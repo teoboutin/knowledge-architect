@@ -557,7 +557,7 @@ forms; the changes the goals predict, a mode of the run or a way to restore, sta
 
 tools/xtask is this repository's maintenance tool, run as `cargo x <command>`. It runs as commands
 the tasks this repository's own instructions require, or whose procedure they fix, per
-`design@xtask@a-local-task-is-the-maintenance-tool-s`: today `changelog`, `skill`, `transcript-kinds`, `gates` and `mutate`, whose list, and the flags
+`design@xtask@a-local-task-is-the-maintenance-tool-s`: today `skill`, `transcript-kinds`, `gates` and `mutate`, whose list, and the flags
 CI passes, are this repository's, while the published library defines its own flags and runs the
 gates, per `design@knowledge-architect@gates-crate`; cargo's own `--locked`, which CI passes ahead of
 the `x` alias, is cargo's.
@@ -646,34 +646,41 @@ cannot run from a downloaded package, follows from `goal@every-target-project-ca
 last sentence states it: the tests and their fixtures are this repository's own. The license files
 sit at the root and as copies
 in each directory under crates/, because an `include` path cannot reach outside the package
-directory, and the changelog ships the same way, per
-`design@knowledge-architect@the-changelog-ships-in-every-crate`. tools/xtask is never published, so
-it carries none of these copies. This keeps out of every package what is particular to this
+directory; a crate's CHANGELOG.md is its own, no copy, per
+`design@knowledge-architect@changelog-per-published-crate`. tools/xtask is never published, so it
+carries none of these files. This keeps out of every package what is particular to this
 repository, itself a target project, per `goal@every-target-project-can-adopt-it`: what
 knowledge-architect provides holds nothing particular to one target project.
 
-### Each published crate ships the root changelog, written by `cargo x changelog` `##the-changelog-ships-in-every-crate`
+### A published crate's package holds the changelog of that crate's entries alone, never the whole project's `##changelog-per-published-crate`
 
-A project moving its pin reads the changelog of every version crossed. Each crate under crates/
-carries a copy of the root CHANGELOG.md, listed in its `include`, so the changelog of a version is
-in the source cargo fetches for that version, and a project reads it there, at the version it pins,
-with no address outside the crate. `cargo x changelog` writes the copies, one command for every
-copy, on the owner's proposal of one `cargo x` subcommand that updates every copy at once. The test `every_published_crate_carries_the_root_changelog` in
-`path@elsewhere@tools/xtask/src/changelog.rs` fails while one differs or a crate's `include` stops listing it, so a
-branch that writes an entry copies it before it can pass the gates. The walk skips the copies, by
-one `skip-files` row of the manifest per copy: they are identical to the root file, which the walk
-skips too, per `design@knowledge-architect@the-changelog-is-outside-the-walk`. One
-changelog for every crate, rather than one per crate, keeps one file to write and gives each crate
-the whole history.
+Each changelog crate, per `design@model@changelog-crates-are-listed-or-published`, every crate
+under crates/ here, holds a CHANGELOG.md in its directory, listed in its `include`, per
+`design@check@changelog-include-check`, that holds that crate's entries alone: `Next release` first,
+then each released version with an entry in that crate, per `design@model@absent-version-section`.
+An entry goes to the crates that `design@knowledge-architect@entry-owning-component` names. The
+changelog of the whole project is one file, CHANGELOG.md at the root, generated from the crates'
+files, per `design@model@assembled-changelog-location`; no package holds it, and no second copy of
+it exists.
 
-**The copies are committed, because cargo packages nothing else.** Measured on cargo 1.98.0: a copy
-that `include` lists and git ignores makes `cargo package --list -p <crate>` exit 101, "files in the
-working directory contain changes that were not yet committed into git"; with the copy absent, the
-crate is packaged without it, and with no error. Re-taken by listing a crate after writing a
-git-ignored copy into it, then after deleting the copy.
+Every crate can be consumed on its own: a project may depend on `git` or on `gates` and on no other
+crate of this repository, and its reader reads the changelog of the crates it depends on. A
+changelog shared by every crate gives that reader the entries of every crate, most of them about a
+surface it never meets, and since no released section is ever removed, per
+`design@knowledge-architect@changelog-section-fixed-at-release`, a shared file grows with every
+release, in every package. A project that keeps a changelog keeps one per published crate, the
+owner reported, as a judgement of expected use; the changelog model the checker reads, declared by
+`[changelog]`, is that shape, per `design@check@changelog-opt-in`, and this repository keeps its own
+changelogs in it, which those checks then judge.
 
-The design this decision did not keep:
-`rejected@knowledge-architect@changelog-copies-written-at-packaging`.
+The nearest rival is the incumbent of this shape: one changelog shared by every crate, copied into
+each package, which keeps one file to write and gives each crate the whole history. It loses on the
+two facts above, `rejected@knowledge-architect@shared-changelog-in-every-crate`. A copy of the
+whole project's changelog in one package alone, the binary's, as its CHANGELOG.md or as a second
+file beside it, keeps the crates' own files and loses on the second fact: it is a second copy of a
+file that grows with every release, and the pin move does not read it, per
+`design@knowledge-architect@changelog-the-pin-reads`. The cost: an entry that concerns several
+crates is written once in each.
 
 ### A published crate's crates.io page is a short CRATES-IO.md that holds no reference, and its README stays repository-facing `##crates-io-page-file`
 
@@ -764,8 +771,9 @@ The bullets below refine the table.
 - **A patch can bring a finding.** A skill change is a patch, and after it a project's installed
   files differ from the new text until it runs the install. A project meets this only when it
   moves its pin. A skill change as a patch over a minor, which no goal ranks: the owner's ranking.
-- Which change gets a CHANGELOG.md entry, and with which class, is
-  `design@knowledge-architect@changelog-entries`.
+- Which change gets an entry in a crate's changelog, and with which category and which class, is
+  `design@knowledge-architect@changelog-entries`, and in which crate,
+  `design@knowledge-architect@entry-owning-component`.
 
 Which number of the version each class moves under 0.x is
 `design@knowledge-architect@zero-x-minor-takes-the-second-number`. A release that changes only
@@ -794,9 +802,9 @@ version when it chooses. Whether to take the book's reading is
 
 ### The changelog records what a consumer must plan for: one entry per change that passes a test `##changelog-entries`
 
-An entry of CHANGELOG.md is written for a consumer planning a move to the version, per
-`goal@every-target-project-can-adopt-it`. It exists when the change passes one of three
-tests, and sits under the subsection of that test:
+An entry of a crate's CHANGELOG.md is written for a consumer planning a move to the version, per
+`goal@every-target-project-can-adopt-it`. It exists when the change passes one of three tests, and
+its category names that test:
 
 - **Migration**: one entry per thing a consumer must change in its own files, saying what.
   Running the install of the agent skills again is never an entry; a change the consumer must make
@@ -805,15 +813,27 @@ tests, and sits under the subsection of that test:
   consumer whose extension tests the checker over its own fixture projects otherwise meets the
   change as failing tests. A check made looser is an entry, a patch, naming the check that
   reports less: a consumer whose tests pin findings of `check`'s own checks must change them.
-  An entry for a change of the rules a project's recorded content must meet cites the section that brings that content to them, an audit axis's section of the audit skill or the goal-setting skill's review of the whole goal set, as a reference, so the move of the pin runs it, per `design@agent-skills@audit-triggers`.
+  An entry for a change of the rules a project's recorded content must meet names the section that
+  brings that content to them by its title, verbatim: an audit axis's section of
+  `skill@knowledge-architect-project-audit`, or the review of the whole goal set,
+  `skill@knowledge-architect-goal-setting@whole-set-review`. It cites none, since a changelog holds
+  no reference, per `design@knowledge-architect@changelogs-hold-no-citation`, and the move of the pin
+  lists each entry that names such a section and runs it, per `design@agent-skills@audit-triggers`.
+  The rival, a category of its own for such an entry, loses because one entry is both a Migration
+  and a trigger, and an entry takes one category; a structured trigger field loses because the
+  grammar is the checker's, for every project, and the field would serve this repository alone.
 - **New features**: something a consumer can start using, in one line; the documentation carries
   the detail.
 - **Workflow**: a change to the installed skills that a person watching agent sessions would
   observe: a new or removed action, file, commit, pull-request shape, or question put to the owner.
-  A rewording or a clarification is not one.
+  A rewording or a clarification is not one. The installed skills are the text the crate
+  agent-skills ships, so `[changelog.category-components]` in knowledge-architect.toml admits this
+  category in that crate's changelog alone.
 
-Each entry carries the surface it touches, one of checks, cli, manifest, library, agent-skills,
-gates, mutate, since the version number alone cannot say which, and the bump class
+Each entry is one list item that tags its category and its class, `- <category>, <class>: <text>`,
+per `design@model@changelog-entry-categories`, in the changelog of each crate that
+`design@knowledge-architect@entry-owning-component` names, so the crate's file says which part of
+the project the change touches, where the version number alone cannot; the class is the one
 `design@knowledge-architect@versioning-policy` gives it. **A change with no entry is at most a
 patch**: every minor or major change passes the migration or the new-feature test. So the
 release's bump is the highest class among its entries, a patch at least, and a review of the
@@ -822,59 +842,125 @@ effect: a change reversed before the release has none, and a change to something
 last release, a skill, a section, a check or a command, edits the entry that announces that addition
 and writes none of its own.
 
+### A changelog entry goes to every crate whose public surface a consumer meets the change through `##entry-owning-component`
+
+An entry of `design@knowledge-architect@changelog-entries` is written in the changelog of the crate
+whose public surface the consumer meets the change through: a finding of a check in `check`, even
+where phase 2, in `model`, reports it; a key of the manifest in `model`, which reads the manifest; a
+command in `cli`; a change of a library item in the crate that defines it, and in every crate that
+re-exports it at a public path. A change that a consumer meets through several crates is an entry in
+each of them, since every crate can be consumed on its own, per
+`design@knowledge-architect@changelog-per-published-crate`, and its reader reads the changelogs of
+the crates it depends on.
+
+The nearest rival places an entry in the crate whose code the change lands in. It is simpler for
+the author, whose diff names that crate, and it shows the reader the internal layering of the
+checker: the reader of a check's finding would have to know that phases 1 to 3 run in `model`, per
+`design@knowledge-architect@model-crate`, to look for it there. A source file at the root for the
+entries of no single crate loses too: the reader of one crate alone never reads it, and the root's
+name, `knowledge-architect`, is the binary's package's, so its heading would collide with the
+binary's in the assembled file, which names each crate by its package, per
+`design@model@assembled-crates-named-by-package`.
+
 ### A changelog section's content is fixed at its release `##changelog-section-fixed-at-release`
 
-CHANGELOG.md has one section per version, and one working section above them, `Next release`,
-which the release renames to its version. The working section may be reworded, restructured or
-pruned at any time. A released section's content never changes; its structure may.
+A crate's CHANGELOG.md has one section per version with an entry in that crate, and one working
+section above them, `Next release`, which the release renames to its version. The working section
+may be reworded, restructured or pruned at any time. A released section's content never changes;
+its structure may.
 
-**A released section is already published, unchangeable.** Every published crate ships a copy of
-the root changelog, per `design@knowledge-architect@the-changelog-ships-in-every-crate`, and a
-version once on crates.io cannot be replaced: the Cargo Book's page on publishing says a publish is
-permanent and its version can never be overwritten, so the section a consumer reads at the version it
-pins is fixed there. A correction of a released section's content in the root would make the
-changelog say two things of one version, and a consumer that planned its move from the copy it
+**A released section is already published, unchangeable.** Every published crate ships its own
+changelog, per `design@knowledge-architect@changelog-per-published-crate`, and a version once on
+crates.io cannot be replaced: the Cargo Book's page on publishing says a publish is permanent and
+its version can never be overwritten, so the section a consumer reads at the version it pins is
+fixed there. A correction of a released section's content in the repository would make the
+changelog say two things of one version, and a consumer that planned its move from the package it
 fetched would never see the correction. The nearest rival, a released section corrected after its
-release, loses on that fact. A change of structure, such as a heading, changes nothing a consumer
-plans from, so it is allowed; whether respelling a released section's span as a reference is one is
-a question `milestone@plans@per-crate-changelogs` answers.
+release, loses on that fact. A change of structure changes nothing a consumer plans from, so it is
+allowed: a heading; an entry moved into another crate's file under its category, with its version,
+its class and its text; and a span rewritten in words that name what it named, the repair of a span
+shaped as a reference, per `design@knowledge-architect@changelogs-hold-no-citation`.
 
-No check reads the changelog, per `design@knowledge-architect@the-changelog-is-outside-the-walk`,
-so no finding asks to change a released section.
+A finding of the bump check, `design@check@changelog-bump-check`, on a released section has no
+repair this head admits, since a version and the classes of its entries are content: it is a
+question on this head or on that check, for `skill@knowledge-architect-design`.
 
-### No check reads the changelog: the root CHANGELOG.md is outside the walk `##the-changelog-is-outside-the-walk`
+### No changelog holds a reference: each crate's changelog is read at the citation-free level `all`, where no span resolves `##changelogs-hold-no-citation`
 
-The root CHANGELOG.md is a row of `[walk] skip-files`, as the copies each crate ships are, per
-`design@knowledge-architect@the-changelog-ships-in-every-crate`, so no check reads a released
-section or the `Next release` section. It is kept out on the owner's argument that the changelog
-faces outward, as a crate's page does, and should hold no reference to real content, a span shaped
-like one being read as a name or a syntax example; the entries do not meet that yet, and
-`milestone@plans@per-crate-changelogs` schedules the work that brings them to it. A crate's page is kept
-free of references by a rule inside the walk instead, per
-`design@knowledge-architect@crates-io-page-file`, and the changelog cannot follow it: it writes
-syntax examples of the grammar, which a check would read as references. A check that read the
-changelog would ask a released section to follow every later change of the grammar, which is a
-change of its content, against `design@knowledge-architect@changelog-section-fixed-at-release`. The
-cost: a span of the `Next release` section that names a renamed or deleted entry is reported by no
-check, against `goal@documentation-stays-consistent` for this project's own changelog; the
-release's review of its changelog reads each entry. The design this decision did not keep:
-`rejected@knowledge-architect@changelog-read-by-every-check`.
+Each crate's CHANGELOG.md is in the walk: the model reads its structure and the changelog checks
+judge it, per `design@check@changelog-opt-in`. It is matched by a glob of the level `all` of
+`[walk.citation-free]` in knowledge-architect.toml, under which a span shaped as a reference is a
+finding whether or not it resolves, and no span resolves, per `design@check@citation-free-paths`. A
+span that names something of the project is written in words, or as a placeholder in angle brackets
+where it illustrates the grammar, never with its backticks removed, per
+`design@agent-skills@plain-text-is-no-repair`. The assembled file at the root is a generated file,
+outside the walk, per `design@model@git-supplies-the-walk`, so its spans, the crates' own, are
+judged once, in the crates' files.
+
+A changelog faces outward: it is read in a consumer's registry sources, on crates.io and in the
+repository, where no reference resolves, so a span shaped as one names nothing to its reader, as on
+a crate's page, per `design@knowledge-architect@crates-io-page-file`. A released section cannot
+follow a citation either: its content is fixed, per
+`design@knowledge-architect@changelog-section-fixed-at-release`, so a citation in it of an entry
+later renamed or removed would dangle for good, where a span written in words keeps its meaning. So
+no text of a changelog owes a reference, per `design@agent-skills@a-reference-claims-a-revisit`.
+The rival level `entries`, under which a changelog could cite the installed text as the installed
+copies do, loses on the second fact: the installed text changes from release to release, and a
+released section cannot follow it. The changelog kept outside the walk loses the checks of its
+shape and of its versions, which need the model to read it. Every check reading the changelog and
+resolving its spans is `rejected@knowledge-architect@changelog-read-by-every-check`.
+
+The cost: a span of `Next release` that names, in words, an entry later renamed or removed is
+reported by no check, against `goal@documentation-stays-consistent` for this project's own
+changelogs; the release's review reads each entry, per
+`design@knowledge-architect@changelog-reviewed-at-the-release`.
 
 ### The branch that makes a change writes its changelog entries `##the-branch-writes-its-changelog-entries`
 
-The branch that makes a change writes its entries, in the `Next release` section, and creates the
-section above the newest released one when it is absent, as it is after a release renames it. It
-writes them because its author knows what changed and in which class at that moment; rebuilt at the
-release from commit messages, an entry is lost when nothing asks for it, as one change to a shipped
-skill after 0.1.0 was.
+The branch that makes a change writes its entries, in the `Next release` section of the changelog
+of each crate that `design@knowledge-architect@entry-owning-component` names, and creates the
+section above the newest released one when it is absent, as it is after a release renames it; the
+assembled file follows, written by `cargo klarch check --fix`. It writes them because its author
+knows what changed and in which class at that moment; rebuilt at the release from commit messages,
+an entry is lost when nothing asks for it, as one change to a shipped skill after 0.1.0 was.
 
 ### The changelog entries are reviewed once, at the release, rather than at every merge `##changelog-reviewed-at-the-release`
 
-The entries are reviewed once, at the release, against the tests of
-`design@knowledge-architect@changelog-entries`, and for the truth of what each says the checker
-reports, refuses or accepts, rather than at every merge, because a release branch can repair any gap
-before anything is published. The release review is where every entry is read against the range,
-and no other axis reads an entry's claims about the checker's behaviour.
+The entries are reviewed once, at the release, for what no check asserts: whether a change owes an
+entry, by the tests of `design@knowledge-architect@changelog-entries`; its category and its class;
+its crate, by `design@knowledge-architect@entry-owning-component`; and the truth of what it says the
+checker reports, refuses or accepts. The shape of each changelog, its sections, the grammar of its
+entries, its preamble, the bump of each version and its spans, is checked at every run, per
+`design@check@changelog-opt-in` and `design@knowledge-architect@changelogs-hold-no-citation`. The
+entries are reviewed at the release rather than at every merge, because a release branch can repair
+any gap before anything is published. The release review is where every entry is read against the
+range, and no other axis reads an entry's claims about the checker's behaviour.
+
+### A project moving its pin reads the changelogs of its dependencies in the sources cargo fetched, through `klarch changelog` `##changelog-the-pin-reads`
+
+The pin move, `skill@knowledge-architect-setup@moving-the-pin`, fetches the new version, then runs
+`cargo klarch changelog knowledge-architect --from <old pin>`, which reads the CHANGELOG.md of every
+crate of the checker's project the consumer depends on, in the registry sources cargo unpacked, and
+prints their entries for the versions crossed in the assembled layout, each version's Migration
+entries under one heading. Which crates it reads, which versions it prints and how it runs Cargo
+are `query`'s, from `design@query@changelog-selects-by-repository`. People read the assembled file
+at its path in the repository, which each crate's preamble names in words, per
+`design@check@category-order-in-preamble`, and links only by a URL the manifest declares, per
+`design@check@preamble-links-only-the-declared-url`.
+
+The constraint derives from `goal@every-target-project-can-adopt-it`: each target project moves to a
+new version when it chooses, and the Migration entries of every version crossed say what it must
+change. With one changelog per crate, per
+`design@knowledge-architect@changelog-per-published-crate`, those entries are spread over one file
+per crate, each with a section per version; read by hand, an entry is missed with no sign, so the
+reading is a tool's, per `goal@tasks-a-tool-does-better-are-the-tool-s`, and the tool is the binary
+the project pins, which links the changelog model. Once cargo has fetched the new version, the
+registry sources hold every crate of the consumer's graph at the version it pins, so the reading
+needs no host but the one cargo fetched from.
+
+The nearest rival reads the assembled file in the checker's repository, on GitHub. Two facts defeat
+it: a sandboxed session may reach the registry and no other host; and a GitHub address needs the
+crate's `repository` and a tag scheme, where a path in the registry sources needs neither.
 
 ### The project stays at 0.x until the owner asks to leave it `##stays-at-zero-x`
 
