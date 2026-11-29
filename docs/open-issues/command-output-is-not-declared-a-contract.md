@@ -77,7 +77,8 @@ yet official."
 
 `design@knowledge-architect@versioning-policy` cannot class a change to a command's report, so each
 such change is classed by the nearest reading, and two changes of one kind already took two classes
-in one release. Under 0.x a patch and a minor are different numbers, so the class decides whether a
+in one release. Under 0.x a patch and a minor are different numbers, per
+`design@knowledge-architect@zero-x-minor-takes-the-second-number`, so the class decides whether a
 consumer's plain `cargo update` reaches the change, which
 `goal@every-target-project-can-adopt-it` relies on. A consumer that parses a report has
 no statement telling it not to.

@@ -834,11 +834,14 @@ The milestone document carries `thread@per-crate-changelogs@changelog-per-compon
   rules on heads name no one as the source of an argument or an approval and quote no one, per
   `primer@design-heads`; the history shows the table proposed by the owner with no rival, the scope
   argued from `goal@every-target-project-can-adopt-it` in the head's last paragraph, the looser
-  check argued on its merits, and "go ahead with the default" an approval. Pass 1 of the
+  check argued on its merits, and "go ahead with the default" an approval; the one cost the owner
+  accepted, that a skill change as a patch can bring a finding, is recorded as the owner's acceptance
+  in the v0.1 plan document (`git show fdde69be^:docs/plans/v0-1-extraction.md`, section 4.5). Pass 1 of the
   design-record axis ruled on such credits under the rule text of its time, that the owner's words
   need no quotation as long as the attribution is correct. Default, built by slice 5's conforming
   step: the credits and the quotations are removed, every row and bullet kept, each argued on its
-  merits. Rival: the attributions stay. The default changes what the record attributes to the
+  merits but the patch row of a skill change, which takes the weak form of `primer@design-heads`
+  as the owner's ranking, since the record names no cost of the rival. Rival: the attributions stay. The default changes what the record attributes to the
   owner, so the owner rules on it.
 
 ## Harvest
