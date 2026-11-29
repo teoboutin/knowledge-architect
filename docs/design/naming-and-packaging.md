@@ -81,9 +81,7 @@ release, in every package. The changelog model the checker reads, declared by `[
 `design@check@changelog-opt-in`, is offered to every adopting project, and most projects need to
 publish and maintain changelogs, the owner reported, as a judgement of expected use. A project whose
 published crates are each consumed on its own meets the first fact as this repository does, so the
-model holds one changelog per published crate. This repository keeps its own changelogs in it,
-which those checks then judge: kept out of the model, they would lose the checks of their shape and
-of their versions.
+model holds one changelog per published crate.
 
 The nearest rival is the incumbent of this shape: one changelog shared by every crate, copied into
 each package, which keeps one file to write and gives each crate the whole history. It loses on the
