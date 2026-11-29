@@ -5,13 +5,12 @@ document; the procedure that edits it is `skill@knowledge-architect-planning@spe
 
 ## In order
 
-1. `milestone@plans@per-crate-changelogs`
-2. `issue@knowledge-architect@no-head-argues-what-becomes-an-ask`
-3. `issue@knowledge-architect@every-crate-takes-a-version-at-each-release`
-4. `issue@create@init-accepts-a-destination-git-ignores`
-5. `issue@knowledge-architect@no-published-command-rewrites-a-branch-s-history`
-6. `issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills`
-7. `issue@knowledge-architect@the-documents-do-not-render-as-a-site`
+1. `issue@knowledge-architect@no-head-argues-what-becomes-an-ask`
+2. `issue@knowledge-architect@every-crate-takes-a-version-at-each-release`
+3. `issue@create@init-accepts-a-destination-git-ignores`
+4. `issue@knowledge-architect@no-published-command-rewrites-a-branch-s-history`
+5. `issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills`
+6. `issue@knowledge-architect@the-documents-do-not-render-as-a-site`
 
 ## Unordered
 

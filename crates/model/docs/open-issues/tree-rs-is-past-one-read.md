@@ -17,7 +17,7 @@ is weighed again at the design or the planning of the next work that changes the
 
 - **Size.** A Read of every line, with no size override, was refused at 32450 tokens, against a
   reader's limit of 25000, by the code-split scout dispatched at the design audit of slice 1 of
-  `milestone@plans@per-crate-changelogs`, at the commit "[review] Repairs of the transcript review:
+  the milestone on per-crate changelogs, at the commit "[review] Repairs of the transcript review:
   D2 closed by the session on the owner's argument, and the owner's words restored where the record
   changed them". The code above the tests read whole, so the size comes from the tests.
 - **Two parts that change apart.** The plan layout's code and `declarations`, the check of the

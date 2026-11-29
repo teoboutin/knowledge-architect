@@ -67,7 +67,8 @@ proposes that the design skill's round state the outcome of the act verdicts, an
 or the commit carry the light ones, which narrows `design@agent-skills@session-acts-on-the-verdicts`;
 another candidate is the lead below, an agent given the light lines with the work's diff.
 
-A fourth instance, the design audit of slice 2 of `milestone@plans@per-crate-changelogs`: its search
+A fourth instance, the design audit of slice 2 of the milestone on per-crate changelogs, the slice
+that created `cargo-reader`: its search
 gave `issue@model@a-rust-item-named-in-prose-has-no-checked-form` the verdict `touches, respect`,
 with the reason that the harvest's heads name the new crate's functions in prose and so cite it. The
 session read the act verdicts and the light lines' actions, not their reasons, and the two heads of

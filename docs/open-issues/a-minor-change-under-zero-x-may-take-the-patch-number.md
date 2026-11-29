@@ -24,7 +24,7 @@ follow the book's reading here and in the check.
 - The Cargo book's semver chapter, as `path@check@docs/grounding/cargo-semver.md` quotes it:
   releases starting with "0.y.z" "can treat changes in "y" as a major release, and "z" as a minor
   release". Under that reading a minor change gives `0.y.(z+1)`.
-- The owner reported, at the ruling on D14 of `milestone@plans@per-crate-changelogs`, having
+- The owner reported, at the ruling on D14 of the milestone on per-crate changelogs, having
   chosen the second number for this project believing it standard practice, without knowing that
   the usual 0.x practice may put a minor change in the patch number; the owner kept the built
   reading for now and asked for this discussion.

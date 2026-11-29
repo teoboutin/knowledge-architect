@@ -47,6 +47,14 @@ every published crate holds a changelog of its own, which the check named `chang
 each such Component, per `design@model@changelog-crates-are-listed-or-published`. Ruled out: a test comparing the
 lists of the four sites, which keeps each of them written by hand.
 
+A lead for the source of the order: `cargo-reader` runs `cargo metadata` and reads the packages it
+lists and the resolved graph, in `path@cargo-reader@src/metadata.rs`, and reads a `Cargo.toml`'s
+`publish` field, in `path@cargo-reader@src/manifest.rs`, so a command can read the published set and
+the dependencies through it. The graph's edges are of every dependency kind, so a source of the publish order separates the
+normal and build dependencies from the dev-dependencies, which a publish does not order by
+(`not established`: which kinds Cargo's publish of a workspace member requires to be published
+first).
+
 ### Why it matters
 
 A list that drifted publishes a crate before one it depends on, and the release stops part-way,

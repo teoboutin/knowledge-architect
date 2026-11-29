@@ -25,8 +25,10 @@ citing a section of the installed text. The milestone's first slice writes one. 
 graded the issue `trigger-met`, with the action `rule-before-work`, so the session put its design
 discussion into the milestone, at the first slice's design audit. The owner moved it out: the issue
 became a `todo`, with no re-entry point, to be designed with the issue on a mechanical check of the
-changelog, when the changelog gets a model and checks of its own. Both issues are closed, their
-work scheduled by `milestone@plans@per-crate-changelogs`.
+changelog, when the changelog gets a model and checks of its own. Both issues are closed, and the
+milestone on per-crate changelogs built their work: the changelogs hold no reference, per
+`design@knowledge-architect@changelogs-hold-no-citation`, and the model reads them and the checks
+judge them, per `design@knowledge-architect@model-crate`.
 
 The suspected mechanism, in one sentence: the trigger test of
 `skill@knowledge-architect-issue-tracking@trigger-test` asks that a trigger name an occasion whose

@@ -93,6 +93,15 @@ built, so these are leads for this work's own design session:
   their own, which both `model` and `bundle` depend on. The three tests of `path@model@src/shipped_set.rs` and the family
   `agents` of `path@check@src/check/agents.rs` stay where they are until then. The owner's argument for that discussion: the
   comparison of the installed files bears on a consumer at a version bump alone, and is nearly never unmet in practice, so it has no need to run early.
+- The level `entries` of `[walk.citation-free]` reads an installed copy for its references, per
+  `design@check@installed-copies-read-at-the-level-entries`, and so is the check that a bundling
+  crate would reuse on the text it builds for another project. A premise this work's design
+  discussion weighs: the owner reported, in the design discussion of the per-crate changelogs, a
+  shape where a project bundles a skill that only its
+  consumers use, such as the usage instructions of a command-line tool it ships, and does not use
+  the tool itself, so it holds no installed copy for the level `entries` to read. The owner's
+  judgement of expected use, open to challenge: such a project should install the skill locally
+  anyway, since its tests would likely have agents use the tool under the skill's guidance.
 - On the owner's word in that discussion, what the Component is for is written when it is created.
   A Component states no goal: that is the statement of the head that argues its existence, written
   in the root's design home with the Component.

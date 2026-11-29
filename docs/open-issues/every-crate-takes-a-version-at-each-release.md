@@ -32,6 +32,12 @@ occasion for the question. On the owner's word, it is discussed before the next 
   skills matching the checker that installed them, and on a project pinning one version for
   all of it, per `goal@every-target-project-can-adopt-it`; per-crate versions must keep both, and the
   exact pins between the crates, the changelog sections and the release skill change with them.
+- **What the changelogs already support.** Each published crate holds a changelog of its own, per
+  `design@knowledge-architect@changelog-per-published-crate`, so per-crate versions need no change
+  to where the entries are. A reversal of the lockstep changes which branch of the bump check runs,
+  per `design@check@changelog-bump-check`: its first branch, every changelog crate setting
+  `version.workspace = true`, judges the versions of every crate's file together; without it each
+  crate's file is judged alone, with versions of its own.
 
 ### Why it matters
 
@@ -50,8 +56,8 @@ document schedules the work: the exact pins between the crates, the changelog se
 versions. Either way it decides whether `design@agent-skills@split-cost-by-publication` names
 crates.io's limits on new crates among the costs a split weighs.
 
-A new published crate is no occasion for it, such as the `cargo` crate that
-`milestone@plans@per-crate-changelogs` adds, or the split of the skill-bundling passes that
+A new published crate is no occasion for it, such as `cargo-reader`, which the milestone on
+per-crate changelogs added, or the split of the skill-bundling passes that
 `issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills` records:
 adding a crate never argues versioning, since a Component's creation weighs how its crate is
 versioned and never sets it, so an occasion tied to a new crate would keep the discussion waiting
