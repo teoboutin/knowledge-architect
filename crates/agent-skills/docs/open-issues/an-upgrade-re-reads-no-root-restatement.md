@@ -51,7 +51,7 @@ disk was not loaded at that dispatch. Repaired by a sentence in
 
 A fourth case, reported by the L2 walk of the sixth pass, also a predicted gap: an agent type the
 crossed version adds. Step 5 of `skill@knowledge-architect-setup@moving-the-pin` runs the audit axes
-the Migration entries cite, and each axis is dispatched as its agent,
+whose sections the Migration entries name by their titles, and each axis is dispatched as its agent,
 `agent@knowledge-architect-design-record-auditor` or `agent@knowledge-architect-workflow-auditor`.
 `skill@knowledge-architect-review@review-invariants` says a subagent "runs on its agent definition
 as the harness registered it when the session started". In the session that ran the install, an

@@ -467,6 +467,11 @@
   `<command> changelog knowledge-architect --from <old pin>` after `cargo fetch` and reads what it
   prints, where it read the binary crate's CHANGELOG.md in the registry. The pin move no longer
   gives a case for a project with no Rust, in step 1 or in step 2.
+- patch: the setup skill's pin move lists, at step 2, each Migration entry that names by
+  its title an axis's section of the project-audit skill, such as "The tripwire axis", or the
+  goal-setting skill's section "Reviewing the whole goal set", and runs each at step 5, where it
+  listed each entry that cited such a section as a reference: the changelogs of the checker's
+  crates hold no reference.
 
 ## 0.10.0
 

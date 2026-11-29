@@ -330,9 +330,9 @@ To move to another version:
    depends on from the checker's repository, the gates and mutation libraries among them, read in
    the sources cargo fetched, each version's Migration entries under one heading. The Migration
    entries name what a project must change in its own files when its pin crosses that version.
-   List each Migration entry that cites an axis's section of
-   `skill@knowledge-architect-project-audit`, or the review of the whole goal set,
-   `skill@knowledge-architect-goal-setting@whole-set-review`, for step 5.
+   List each Migration entry that names, by its title, an axis's section of
+   `skill@knowledge-architect-project-audit`, such as "The tripwire axis", or the section
+   "Reviewing the whole goal set" of `skill@knowledge-architect-goal-setting`, for step 5.
 3. Run `cargo klarch install-agent-skills`, then follow
    `skill@knowledge-architect-agent-configuration` for what an upgrade owes the project's own
    configuration.

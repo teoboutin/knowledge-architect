@@ -389,15 +389,28 @@ applied before the session's verification, per `design@agent-skills@one-run-pass
 ### An audit runs on an occasion whose own work needs the record read under the rules, never on a period `##audit-triggers`
 
 The owner's request is the main occasion. A version that changes the rules recorded content must
-meet cites the section that brings a project's record to them in its Migration entry, an audit
-axis's or the goal-setting skill's review of the whole goal set,
+meet names, in its Migration entry, the section that brings a project's record to them, by its
+title, verbatim: an audit axis's section of `skill@knowledge-architect-project-audit`, or the
+goal-setting skill's review of the whole goal set,
 `skill@knowledge-architect-goal-setting@whole-set-review`, per
-`design@knowledge-architect@changelog-entries`, and `skill@knowledge-architect-setup@moving-the-pin`
-runs either in a branch of its own once the pin move has merged;
-`skill@knowledge-architect-setup@existing-documentation` runs the design-record axis at the end of
-the work that moves a project's documents into the homes. Each occasion is one whose own work needs
-the record read under the rules. The rival, a periodic audit, has no evidence for a period, and
-`design@agent-skills@behaviour-additions-need-real-use` asks for one.
+`design@knowledge-architect@changelog-entries`. `skill@knowledge-architect-setup@moving-the-pin`
+lists each Migration entry that names such a section and runs each in a branch of its own once the
+pin move has merged; `skill@knowledge-architect-setup@existing-documentation` runs the
+design-record axis at the end of the work that moves a project's documents into the homes. Each
+occasion is one whose own work needs the record read under the rules. The rival, a periodic audit,
+has no evidence for a period, and `design@agent-skills@behaviour-additions-need-real-use` asks for
+one.
+
+The entry cites no section: every crate's changelog is citation-free at the level `all`, per
+`design@check@citation-free-paths`, and owes no reference, per
+`design@agent-skills@a-reference-claims-a-revisit`. The title is verbatim because the session that
+moves the pin matches the entry to a section by its words alone, and an entry worded otherwise
+than the title is a trigger that match misses. Two rivals lose. A category of its own, such as
+`Audit`, cannot hold the trigger: one entry is both a Migration, what the project must change in
+its own files, and the trigger of the section that makes the change, and an entry sits under one
+category. A structured field of the entry, checked against the shipped sections, is specific to
+this repository: the grammar of an entry is compiled into the checker for every project, per
+`design@model@changelog-entry-categories`, and would carry a field that one project uses.
 
 ### Each audit axis has an installed agent of its own, which carries the axis's standard `##audit-agent-per-axis`
 
