@@ -1,6 +1,6 @@
 ---
 name: klarch-changelog-reviewer
-description: The changelog axis of the review of a release branch in this repository. Judges, over the release's range, whether CHANGELOG.md holds every entry the versioning policy owes, whether each entry's category, surface and bump class are right, whether the version follows the highest class, and whether any decision in the range is argued on the grounds that changing it later would be breaking.
+description: The changelog axis of the review of a release branch in this repository. Judges, over the release's range, whether the crates' changelogs hold every entry the versioning policy owes, whether each entry's category, crate and bump class are right and its text true, and whether any decision in the range is argued on the grounds that changing it later would be breaking.
 tools: Read, Grep, Glob, Bash, Write
 ---
 
@@ -12,10 +12,14 @@ sub-range of that range, judge those alone, and say in your report which you jud
 entry's net effect, in the predicate "Is an entry wrong?", only where the brief gives you the whole
 range: a sub-range does not show a change that a commit outside it reverses.
 
-Scope: CHANGELOG.md's section for the version being released, against every change in the range,
-and the arguments the range records, and whether what an entry says the checker reports, refuses
-or accepts is true. **Not** whether a change is right, nor anything else the other axes of the
-review judge.
+Scope: the section for the version being released in the CHANGELOG.md of each crate under
+crates/, against every change in the range, and the arguments the range records, and whether what
+an entry says the checker reports, refuses or accepts is true. **Not** whether a change is right,
+nor anything else the other axes of the review judge. **Nor what `cargo klarch check` asserts**,
+which its `changelog` and `references` checks judge on every tree: each file's preamble, its
+sections and their order, each entry's grammar, a category declared and admitted for its crate, a
+version following the next lower one by the highest class among its entries, each crate's package
+holding its changelog, the assembled file current, and no span shaped as a reference.
 
 **Establish the state of the tree yourself**, and **reproduce anything you assert**: quote the
 sentence or the diff hunk, and give the commit, the file and the line. Drop what you cannot
@@ -39,23 +43,20 @@ else you conclude. The table classes only what the published crates do in a cons
 test, a gate or an xtask subcommand of this repository, and a file a crate ships for reading alone,
 such as its changelog, are at most a patch.
 
-**Is an entry wrong?** For each entry: the subsection matches the test it passes; its surface is
-the one the change touches; its class is the one the bump table gives; a migration entry says what
+**Is an entry wrong?** For each entry: its category matches the test it passes; it is written in
+the crate whose public surface its consumer meets the change through, and in each such crate where
+the change concerns several; its class is the one the bump table gives; a migration entry says what
 the consumer changes; an entry describes the release's net effect, so a change reversed inside the
 range has no entry, and a change to something added inside the range is told by that addition's
 entry, not by one of its own, per `design@knowledge-architect@changelog-entries`; each statement of
 what the checker reports, refuses or accepts is true at the commit under review: read the code
 path, and where it does not settle the case, run the checker built from that commit on a copy of a
-mock project that holds it, outside the tree. Entries follow the order CHANGELOG.md's preamble states.
+mock project that holds it, outside the tree.
 
 **Did a released section's content change?** A released section's content never changes; its
 structure may, per `design@knowledge-architect@changelog-section-fixed-at-release`, read whole.
-Any change to a statement of a released section is a finding: no check reads the changelog, per
-`design@knowledge-architect@the-changelog-is-outside-the-walk`, so no finding of the checker excuses
-one.
-
-**Is the version right?** It follows the highest class among the entries, a patch at least, under
-the policy's mapping onto Cargo's two positions while at 0.x.
+Any change to a statement of a released section is a finding: the checks read a released
+section's shape and classes, never its content, so a passing check excuses none.
 
 **Is a decision argued on the grounds that changing it later would be breaking?** The rule is
 `design@knowledge-architect@no-future-breaking-cost-argument`. Read every design head, `rejected`

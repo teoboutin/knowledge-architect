@@ -39,13 +39,15 @@ On a branch of its own, `release-<version>`, under the Git rules of the root `CL
    statement about a past version, such as a released changelog section or an issue entry's
    evidence, and an example inside a skill, such as an xtask manifest's own version, are not
    sites.
-2. **The changelog.** Rename CHANGELOG.md's `## Next release` to `## <version>`, or, where
-   `## <version>` already exists, move the entries into it and delete the `Next release`
-   heading. Then run `cargo x changelog` to write the crates'
-   copies, per
-   `design@knowledge-architect@the-changelog-ships-in-every-crate`. Each branch wrote its own
-   entries there, per `design@knowledge-architect@the-branch-writes-its-changelog-entries`. The
-   version chosen at step 1 follows the highest bump class among its entries, a patch at least.
+2. **The changelog.** In the CHANGELOG.md of each crate under crates/ whose `## Next release`
+   holds an entry, rename that heading to `## <version>`, or, where `## <version>` already exists,
+   move the entries into it, and write an empty `## Next release` above it: every crate's file
+   holds that section, and a version heading with no entry is a finding, so a crate whose section
+   is empty keeps it as it is. Then run `cargo klarch index`, which writes the assembled
+   CHANGELOG.md at the root. Each branch wrote its own entries there, per
+   `design@knowledge-architect@the-branch-writes-its-changelog-entries`. The version chosen at
+   step 1 follows the highest bump class among its entries over every crate, a patch at least,
+   which `cargo klarch check` judges.
 3. **Commit**, with `cargo klarch check --staged` before and
    `cargo klarch commits origin/main..HEAD` after: the whole branch, per
    `instructions@verify-mechanically`, `design@agent-skills@staged-check-before-each-commit`, and
@@ -109,8 +111,7 @@ On a branch of its own, `release-<version>`, under the Git rules of the root `CL
 9. **The gates and the review.** `cargo x gates --require-rebased`, then the push, and the review
    under `skill@knowledge-architect-review`. Its axes include
    `agent@klarch-changelog-reviewer`, dispatched on `v<previous>..<commit under review>`, the head's commit at the dispatch: every change of the range
-   has the entries the policy owes, each entry's class is right, and the version is their highest
-   class, per `design@knowledge-architect@changelog-reviewed-at-the-release`. The axis is one agent
+   has the entries the policy owes, and each entry's class, category and crate are right, per `design@knowledge-architect@changelog-reviewed-at-the-release`. The axis is one agent
    or several, each briefed with some of its predicates or a sub-range of that range, at your
    judgement; an entry's net effect, per `design@knowledge-architect@changelog-entries`, is judged
    by an agent given the whole range. A repair lands as `skill@knowledge-architect-review@what-review-leaves` says, and

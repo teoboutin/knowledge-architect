@@ -33,9 +33,9 @@ appeared; the slice that created the `git` Component, 2026-11-02, where the skil
 crates; and the last two slices of the Component split, 2026-11-06 and 2026-11-07, where the list of
 what a new crate owes missed the release skill's paragraph on a failed publish. The release
 skill's own lists can be derived with no code: the exact pins by the grep its step 1 gives, and the
-published set as `path@xtask@src/changelog.rs` computes it, every directory under crates/ that holds
-a Cargo manifest. The workflow's two loops need a source the workflow runs, which is code, so they
-are this entry's.
+published set as the changelog checks read it, every Component whose `Cargo.toml` Cargo would
+publish, per `design@model@changelog-crates-are-listed-or-published`. The workflow's two loops
+need a source the workflow runs, which is code, so they are this entry's.
 
 Measured at the intake of 2026-11-07, with `cargo metadata --no-deps`: every normal dependency of
 each crate of the loops comes before it in their order, and every workspace package but `xtask` is
@@ -43,8 +43,8 @@ in them, so no list is false today.
 
 Constraints on a fix: `design@knowledge-architect@partial-publish-rerun` publishes each crate before
 the crates that depend on it and skips a version crates.io holds;
-`design@knowledge-architect@the-changelog-ships-in-every-crate` makes every published crate carry
-the changelog copy. Ruled out: a test comparing the lists, which keeps every copy.
+every published crate holds a changelog of its own, which the check named `changelog` requires of
+each such Component, per `design@model@changelog-crates-are-listed-or-published`. Ruled out: a test comparing the lists, which keeps every copy.
 
 ### Why it matters
 

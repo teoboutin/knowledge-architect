@@ -1,8 +1,7 @@
 # xtask
 
-Workflow automation for this repository. Each subcommand is one workflow: `changelog` writes the
-copies of the root changelog that the published crates ship, `skill` prints the source of one
-shipped text whole, `mutate` runs the published hand mutation, `path@mutate@README.md`, over this
+Workflow automation for this repository. Each subcommand is one workflow: `skill` prints the
+source of one shipped text whole, `mutate` runs the published hand mutation, `path@mutate@README.md`, over this
 repository, `transcript-kinds` counts the line kinds of every project's Claude Code transcripts, and
 `gates` runs the project's gates
 (what CI runs) through the published gates library, `path@gates@README.md`, keeps every byte they
@@ -18,7 +17,6 @@ cargo x gates --full              # additionally stream raw output live
 cargo x gates --locked            # pass --locked to every gate that resolves dependencies
 cargo x gates --require-rebased   # add the rebased gate: HEAD must contain origin/main
 cargo x gates --ci                # hold CI's requirements: a test needing node fails without it
-cargo x changelog                 # write the root CHANGELOG.md into every published crate
 cargo x skill <name>              # print a shipped skill, agent, saved workflow or `primer` from
                                   # its source, fragments and snippets inlined, comments kept
 cargo x mutate run --file <F> --replace <OLD> --with <NEW> -- <command>

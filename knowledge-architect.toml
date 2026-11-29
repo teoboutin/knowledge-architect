@@ -47,27 +47,7 @@ registers = ["issue"]
 
 # Directories and files skipped by project-relative path. Every row is checked to exist.
 skip-dirs = []
-#
-# The root changelog and the copies of it that each published crate ships, per
-# `design@knowledge-architect@the-changelog-ships-in-every-crate`. The changelog faces outward, as a
-# crate's page does, and a released section's content is fixed, so a reference or a syntax example
-# in it is no pointer a check judges, per `design@knowledge-architect@the-changelog-is-outside-the-walk`.
-# Each copy is byte-identical to the root's, and a test in tools/xtask fails while one differs.
-skip-files = [
-    "CHANGELOG.md",
-    "crates/agent-skills/CHANGELOG.md",
-    "crates/cargo-reader/CHANGELOG.md",
-    "crates/check/CHANGELOG.md",
-    "crates/cli/CHANGELOG.md",
-    "crates/create/CHANGELOG.md",
-    "crates/gates/CHANGELOG.md",
-    "crates/git/CHANGELOG.md",
-    "crates/model/CHANGELOG.md",
-    "crates/mutate/CHANGELOG.md",
-    "crates/query/CHANGELOG.md",
-    "crates/testing/CHANGELOG.md",
-    "crates/transcript/CHANGELOG.md",
-]
+skip-files = []
 
 # Paths skipped by location.
 #
@@ -83,17 +63,33 @@ exclude = [
 # The files declared free of citations, per `design@check@citation-free-paths`.
 #
 # `all`: each crate's crates.io page, which holds no backticked reference, per
-# `design@knowledge-architect@crates-io-page-file`. `entries`: the installed copies, the primer, each
+# `design@knowledge-architect@crates-io-page-file`; and each crate's changelog, which a consumer
+# reads in its registry, where no reference resolves, and whose released sections are fixed, per
+# `design@knowledge-architect@changelog-section-fixed-at-release`, so a span there is rewritten in
+# words or as a placeholder. `entries`: the installed copies, the primer, each
 # installed skill and each installed agent, which cite only what every installing project holds,
 # per `design@agent-skills@shipped-text-cites-no-entry`. A finding there is repaired in the copy's
 # source under crates/agent-skills/content/, then `cargo klarch install-agent-skills`.
 [walk.citation-free]
-all = ["crates/*/CRATES-IO.md"]
+all = ["crates/*/CRATES-IO.md", "crates/*/CHANGELOG.md"]
 entries = [
     ".claude/knowledge-architect/PRIMER.md",
     ".claude/skills/knowledge-architect-*/",
     ".claude/agents/knowledge-architect-*.md",
 ]
+
+# The changelogs: one per published crate, every Component whose `Cargo.toml` Cargo would publish,
+# per `design@model@changelog-crates-are-listed-or-published`, and the assembled file of the whole
+# project at the root, which `index` and `check --fix` write. Each category's test is
+# `design@knowledge-architect@changelog-entries`; Workflow is a change to the installed skills, which
+# the crate agent-skills ships. The entries of 0.1.0 carry no category and no class.
+[changelog]
+assembled = "CHANGELOG.md"
+categories = ["Migration", "New features", "Workflow"]
+unclassed = ["0.1.0"]
+
+[changelog.category-components]
+Workflow = ["agent-skills"]
 
 # GitHub's rebase merge gives a branch's commits new SHAs, so a message or a document of the
 # branch that cites one of them by SHA would name nothing once it merges, per

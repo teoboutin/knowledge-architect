@@ -4,7 +4,6 @@
 //! shaped this way is `register@xtask@design`. Adding a subcommand is one module plus one
 //! variant below, per `design@xtask@one-module-per-subcommand`.
 
-mod changelog;
 mod gates;
 mod mutate;
 mod skill;
@@ -40,8 +39,6 @@ struct Cli {
 enum Command {
     /// Run the CI gates, keep full logs, print what needs acting.
     Gates(GatesArgs),
-    /// Write the root CHANGELOG.md into every published crate.
-    Changelog,
     /// Print the source of a shipped skill, agent, saved workflow or the primer, its fragments
     /// and snippets inlined and its comments kept.
     Skill {
@@ -65,7 +62,6 @@ enum Command {
 fn main() -> ExitCode {
     match Cli::parse().command {
         Command::Gates(args) => gates::run(&args),
-        Command::Changelog => changelog::run(),
         Command::Skill { name } => skill::run(&name),
         Command::Mutate { command } => mutate::run(&command),
         Command::TranscriptKinds { json } => transcript_kinds::run(json),

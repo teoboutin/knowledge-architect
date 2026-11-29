@@ -23,7 +23,7 @@ The repository is a virtual workspace with Components:
 | `testing` | crates/testing | package `knowledge-architect-testing`: what an extension's tests need to run the checks over a mock project, and this repository's mock projects with the tests over them |
 | `gates` | crates/gates | package `knowledge-architect-gates`: the library that runs a project's merge gates |
 | `mutate` | crates/mutate | package `knowledge-architect-mutate`: the library of the hand mutation, `cargo x mutate` |
-| `xtask` | tools/xtask | the maintenance tool, `cargo x gates`, `cargo x changelog`, `cargo x skill`, `cargo x mutate` and `cargo x transcript-kinds`; never published |
+| `xtask` | tools/xtask | the maintenance tool, `cargo x gates`, `cargo x skill`, `cargo x mutate` and `cargo x transcript-kinds`; never published |
 
 ## Language, tone and style `##language-and-style`
 
@@ -41,7 +41,8 @@ State the consequences of a request explicitly. Never assume the user has consid
 ### When writing into durable files in the project
 
 - Prefer lists and tables over long prose paragraphs when listing different items.
-- **Current reality only**: no changelogs outside CHANGELOG.md, no "formerly known as".
+- **Current reality only**: no history of changes outside a crate's CHANGELOG.md, no "formerly
+  known as".
 
 ## Mechanical validation of documents `##mechanical-validation`
 
@@ -59,7 +60,7 @@ This repository's own rows, each refining or adding to the primer's, per
 | what is outstanding about the agent configuration itself | the agent-config location's issue directory, `register@agent-config@issue` | the issue closes |
 | how a user can use a published crate, beyond the primer's README row | its `path@*@README.md`; its crates.io page is a short `CRATES-IO.md` in the crate, named by `readme` in its Cargo.toml, which points to the README and to docs.rs, per `design@knowledge-architect@crates-io-page-file` | the contract changes |
 | the description of a crate's library API | the crate-level documentation of its lib.rs, which docs.rs renders | its contract changes |
-| what a consumer must change, can start using, or will see agents do differently, per release | CHANGELOG.md at the root: one section per version, and the `Next release` section | a released section's content never changes; its structure may, and the `Next release` section may change at any time, per `design@knowledge-architect@changelog-section-fixed-at-release` |
+| what a consumer must change, can start using, or will see agents do differently, per release | the CHANGELOG.md of each crate whose consumers meet the change: one section per version with an entry in that crate, and the `Next release` section; the CHANGELOG.md at the root is generated from them | a released section's content never changes; its structure may, and the `Next release` section may change at any time, per `design@knowledge-architect@changelog-section-fixed-at-release` |
 | a finding read outside this project, in another project's source or documentation or in a specification, that a decision here leans on; a figure measured in another project goes to what it serves, per `primer@where-knowledge-goes` | `docs/grounding/<subject>.md` in the Component the decision belongs to | the source is superseded, or a better one lands |
 | a Component that maintains the repository rather than shipping in it | `tools/<name>/`, one directory per tool | the tool is retired |
 | the analysis of a workflow file or an audit file this repository receives, or of its own retrospective project file, the outcome of each finding, and the owner's ruling on each one the owner holds, refining the primer's row for a project's retrospective file | one file per received file in `path@knowledge-architect@docs/retrospective-reports/`, per `design@knowledge-architect@committed-findings-analysis`, written under `skill@knowledge-architect-retrospective-intake` with what `skill@klarch-retrospective-intake` adds | the commit that carries out its last outcome, or a later commit of the same branch, deletes it |
@@ -212,12 +213,12 @@ adversarial reviewer runs mutations in, per
   `design@knowledge-architect@push-after-the-commits-check`.
 - A repair folded into an earlier commit, per `primer@branch-commits`, uses the procedure of
   point 2.
-- **The branch writes its CHANGELOG.md entries**, in the `Next release` section, per
-  `design@knowledge-architect@the-branch-writes-its-changelog-entries`. A branch that finds no
-  `Next release` section creates it above the newest released section. After editing it, run
-  `cargo x changelog`, which writes the copy each published crate ships; a test fails while a copy
-  differs, per `design@knowledge-architect@the-changelog-ships-in-every-crate`. Which change gets
-  an entry, under which subsection, in which shape and with which class are
+- **The branch writes its changelog entries**, in the `Next release` section of the CHANGELOG.md
+  of each crate under crates/ whose consumers meet the change, per
+  `design@knowledge-architect@the-branch-writes-its-changelog-entries`; `cargo klarch check` judges
+  each file's shape. The CHANGELOG.md at the root is assembled from them: after editing an entry,
+  run `cargo klarch index`, or `cargo klarch check --fix`, which writes it. Which change gets an
+  entry, under which category, in which crate, in which shape and with which class are
   `design@knowledge-architect@changelog-entries` and `design@knowledge-architect@versioning-policy`:
   read both whole before writing an entry.
 
@@ -272,8 +273,8 @@ git fetch origin main
 git merge-base --is-ancestor origin/main HEAD    # if false, rebase
 ```
 
-A rebase that stops on a conflict in a generated `index.md` is resolved by regenerating it:
-`cargo klarch index`, then `git add` on the file. Its content is computed, so no hand merge is
+A rebase that stops on a conflict in a generated file, an `index.md` or the CHANGELOG.md at the
+root, is resolved by regenerating it: `cargo klarch index`, then `git add` on the file. Its content is computed, so no hand merge is
 needed and none is lost.
 
 **A stopped commit is finished with its own message, kept verbatim**: once the tree resolves the

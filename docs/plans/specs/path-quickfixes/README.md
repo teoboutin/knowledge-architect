@@ -702,18 +702,20 @@ harness, as `Sandbox::serve_claude` does; `check --fix` is never run inside `pla
    `design@model@harness-kinds-cited-without-anchor` and
    `design@check@backticked-bare-id`; the shipped setup, issue-tracking and planning skills
    where they say what `--fix` writes, then `cargo klarch install-agent-skills`. In this
-   repository the root CHANGELOG.md and its copies in the crates are all rows of `[walk] skip-files`,
-   so no `--fix` reads or respells any of them. Entries in the
-   `Next release` section of CHANGELOG.md, then `cargo x changelog`:
-   - New features: `cli`, minor: `check --fix` respells a reference whose target its span names,
-     and prints each rewrite.
-   - Migration: `checks`, minor: a `path` citation of a skill or an agent is a finding; rewrite it
-     as `skill@<name>` or `agent@<name>`, or run `check --fix`.
-   - New features: `checks`, patch: the finding on a backticked path that names no anchor lists
-     the candidates the tree holds, per `argument@path-quickfixes@arg-13`.
+   repository each crate's CHANGELOG.md is at the citation-free level `all` of
+   `[walk.citation-free]`, where a span shaped as a reference is a finding repaired by a rewrite in
+   words, so `--fix` respells none of them; the assembled CHANGELOG.md at the root is a generated
+   file, outside the walk. Entries in the `Next release` section of a crate's CHANGELOG.md, then
+   `cargo klarch index`, which writes the assembled file:
+   - in crates/cli, New features, minor: `check --fix` respells a reference whose target its span
+     names, and prints each rewrite.
+   - in crates/check, Migration, minor: a `path` citation of a skill or an agent is a finding;
+     rewrite it as `skill@<name>` or `agent@<name>`, or run `check --fix`.
+   - in crates/check, New features, patch: the finding on a backticked path that names no anchor
+     lists the candidates the tree holds, per `argument@path-quickfixes@arg-13`.
    Claims: `cargo klarch check` passes with the installed copies committed;
    `cargo test -p knowledge-architect-agent-skills` passes; the shipped edits cite no entry and
-   write `{{command}}`, by a reading. Fails alone on: a changelog copy that differs.
+   write `{{command}}`, by a reading. Fails alone on: a finding of the check named `changelog`.
 7. **The harvest**, below, reviewed before the merge. The spec is deleted in a commit of its own
    after that review.
 

@@ -18,7 +18,7 @@ What the invariant asks, in `path@agent-skills@content/skills/review/SKILL.md`: 
 path outside the project, or under a path its ignore rules cover", a scratch directory "distinct for
 each subagent dispatched together", and, in a Rust project, `CARGO_TARGET_DIR` set by the subagent
 to a directory inside its worktree that the ignore rules cover. Neither `klarch --help` nor the
-commands of this repository's tool, `gates`, `changelog`, `skill` and `mutate`, holds a command that
+commands of this repository's tool, `gates`, `skill`, `mutate` and `transcript-kinds`, holds a command that
 makes them.
 
 Instances, from retrospective files of this repository's sessions:
