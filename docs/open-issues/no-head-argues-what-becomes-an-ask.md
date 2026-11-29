@@ -94,7 +94,6 @@ the scope goal itself names, per `goal@the-owner-decides`.
 
 ### Re-entry point
 
-That discussion, once `milestone@plans@per-crate-changelogs` is finished, on the owner's word,
-which `path@knowledge-architect@docs/roadmap.md` orders; earlier, when the work of
-`issue@knowledge-architect@the-target-project-and-its-asks-are-stated-to-no-adopter` starts. A
-branch of that milestone that takes in a tool that judges a project's quality does not re-enter it.
+That discussion, held once the milestone on per-crate changelogs is finished, on the owner's word,
+and first in the order of `path@knowledge-architect@docs/roadmap.md`; or, if it starts first, the
+work of `issue@knowledge-architect@the-target-project-and-its-asks-are-stated-to-no-adopter`.

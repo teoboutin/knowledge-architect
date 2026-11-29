@@ -190,8 +190,7 @@ It meets both halves of the argument for deleting a landed plan document, for as
 milestone is open: out of the walk, its references never break, and its place under `harvested/`
 is the marker that it describes landed work, whose decisions the design homes hold and win over it,
 per `design@agent-skills@design-home-is-built-intent`. Deleting it at its slice's landing, the rival, takes
-from the later slices of the milestone the record they plan from:
-`rejected@agent-skills@slice-spec-deleted-at-its-landing`. Keeping it after its milestone leaves lost
+from the later slices of the milestone the record they plan from. Keeping it after its milestone leaves lost
 to the owner's argument: harvested specs would accumulate, put outdated matches in every search,
 and raise the migration work of every change of the checker, for little value.
 

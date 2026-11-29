@@ -170,9 +170,9 @@ key in the manifest format that every consumer's checker reads, built for this r
 the workflow for its own text. The owner said of the installed files: "I don't want to cater too
 much to this use case in the installed files"; applying it to the checker is the session's argument.
 Taking content/ into the walk checks the comments with no new format. The reason is about a
-declaration serving this repository alone: a declaration of paths that must cite no entry, which
-`milestone@plans@per-crate-changelogs` builds, would serve any project
-that ships text, and is not covered by it.
+declaration serving this repository alone: a declaration of paths that must cite no entry,
+`[walk.citation-free]` at the level `entries`, per `design@check@citation-free-paths`, serves any
+project that ships text, and is not covered by it.
 
 ### A checked form for a commit, resolved by its subject `##checked-commit-form-by-subject`
 
@@ -883,17 +883,6 @@ the session already acted on; it would also bring back `rejected@agent-skills@re
 and `rejected@agent-skills@repair-defects-left-to-next-pass`. Scoping it to dispatches no skill
 names needed an exemption for each chain. A minimum, one independent verification, ends an
 open-ended chain without forbidding any of them.
-
-### A slice's spec deleted when its slice lands, as a spec is `##slice-spec-deleted-at-its-landing`
-
-`live`. It kept no plan document past its work, but it took from the milestone's later slices the
-spec they plan from, and made the milestone document and the sibling specs re-point their citations
-of it at each landing. A slice's spec kept frozen under its milestone's `harvested/` meets the
-argument for deleting a landed document while the milestone is open: out of the walk, its
-references never break, and its place is the marker that it describes landed work. It is kept here
-because a doubt remains that a later slice builds on an item of a harvested spec whose decision a
-later landing reversed, which `tripwire@agent-skills@harvested-item-built-after-its-reversal`
-watches; this is the candidate if it fires.
 
 ### The deliberation kept inside the plan document the record search reads `##deliberation-in-the-searched-document`
 

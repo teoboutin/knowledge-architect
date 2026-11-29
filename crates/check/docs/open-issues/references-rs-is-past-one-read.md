@@ -18,7 +18,7 @@ work that changes the file's code, per `design@agent-skills@split-issue-reenters
 
 - **Size.** A Read of every line, with no size override, was refused at 66159 tokens, against a
   reader's limit of 25000, by the code-split scout dispatched at the design audit of slice 1 of
-  `milestone@plans@per-crate-changelogs`, at the commit "[review] Repairs of the transcript review:
+  the milestone on per-crate changelogs, at the commit "[review] Repairs of the transcript review:
   D2 closed by the session on the owner's argument, and the owner's words restored where the record
   changed them". Most of the size is the inline tests: the code above `#[cfg(test)]` was 38381 of
   177432 bytes, a figure taken from bytes, not from a Read (`not established` that the code part

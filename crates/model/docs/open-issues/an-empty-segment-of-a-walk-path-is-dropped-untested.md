@@ -23,8 +23,8 @@ states the `.` drop alone, and no test of manifest.rs passes a path holding `//`
   crates/model/src/manifest.rs`, finds none, so no unit test there exercises the empty-segment drop.
   The testing crate was not searched (`not established` that no test elsewhere covers it).
 
-Met by the review before the merge of slice 1 of `milestone@plans@per-crate-changelogs`, whose
-repairs wrote the contrast into the glob-spelling head.
+Met by the review before the merge of slice 1 of the milestone on per-crate changelogs, the slice
+that added `[walk.citation-free]`, whose repairs wrote the contrast into the glob-spelling head.
 
 ### Why it matters
 

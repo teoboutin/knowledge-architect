@@ -231,11 +231,6 @@ referencing each, on the main branch before this spec:
 
 Open entries that bear on the work, read again at the audit:
 
-- `milestone@plans@per-crate-changelogs`, which schedules the check the issue `shipped-text-citing-an-entry-is-unchecked`,
-  since closed, asked for: a fix that wrote a
-  project-specific anchor into shipped text would make a reference that dangles in every
-  installing project. No respelling writes a new anchor, per
-  `criterion@path-quickfixes@shipped-text-stays-portable`.
 - `issue@knowledge-architect@command-output-is-not-declared-a-contract`: the new repair text of a
   raw path and the new `fixed:` lines change a command's printed output.
 - `tripwire@model@candidate-rule-silence`: a span the candidate rule leaves silent gets no
