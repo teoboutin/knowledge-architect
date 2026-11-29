@@ -845,6 +845,7 @@ The milestone document carries `thread@per-crate-changelogs@changelog-per-compon
   merits but the patch row of a skill change, which takes the weak form of `primer@design-heads`
   as the owner's ranking, since the record names no cost of the rival. Rival: the attributions stay. The default changes what the record attributes to the
   owner, so the owner rules on it.
+  **Ruled**, at the review before the merge of slice 5: the default kept, on the owner's approval.
 
 ## Harvest
 
