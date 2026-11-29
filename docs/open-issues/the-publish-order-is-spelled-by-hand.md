@@ -44,7 +44,8 @@ in them, so no list is false today.
 Constraints on a fix: `design@knowledge-architect@partial-publish-rerun` publishes each crate before
 the crates that depend on it and skips a version crates.io holds;
 every published crate holds a changelog of its own, which the check named `changelog` requires of
-each such Component, per `design@model@changelog-crates-are-listed-or-published`. Ruled out: a test comparing the lists, which keeps every copy.
+each such Component, per `design@model@changelog-crates-are-listed-or-published`. Ruled out: a test comparing the
+lists of the four sites, which keeps each of them written by hand.
 
 ### Why it matters
 
