@@ -24,7 +24,33 @@
     `instructions@language-and-style`, which is false once each crate holds its changelog;
   - step 6 of the on-hold `spec@plans@path-quickfixes`, which writes its entries with surfaces into
     the shared changelog, runs `cargo x changelog` twice, and names as a failure "a changelog copy
-    that differs": slice 5 re-points it to the per-crate files and their checks.
+    that differs": slice 5 re-points it to the per-crate files and their checks;
+  - the lists of xtask's commands that name `changelog`, in
+    `issue@xtask@the-reword-the-fold-and-the-merge-predicate-have-no-command` and
+    `issue@knowledge-architect@the-review-s-worktrees-and-scratch-directories-are-made-by-hand`;
+  - the entries owed by surface, "a `manifest` entry for the field, and a `checks` entry for the
+    check", in `issue@check@tooling-for-project-skills`, re-pointed to the crates `model` and
+    `check`;
+  - "runs the audit axes the Migration entries cite", in
+    `issue@agent-skills@an-upgrade-re-reads-no-root-restatement`, reworded to the entries that name
+    an axis by its title;
+  - the root CLAUDE.md's `## Git` point 3, whose regeneration of a generated file at a rebase's
+    conflict names an `index.md` alone, and now covers the assembled CHANGELOG.md, which every
+    branch's entries change.
+- The conforming step, before the harvest, of three heads the harvest touches, as the design audit
+  judged them:
+  - `design@knowledge-architect@package-include-whitelist`: the constraint of
+    `goal@every-target-project-can-adopt-it` stated in the goal's terms, and the cost that
+    `cargo test` cannot run from a downloaded package grounded on that goal, since the fixtures it
+    leaves out are this repository's own;
+  - `design@knowledge-architect@versioning-policy`: the mapping under 0.x split into a head of its
+    own, `zero-x-minor-takes-the-second-number`, whose rival is the book's reading that
+    `issue@knowledge-architect@a-minor-change-under-zero-x-may-take-the-patch-number` holds, and
+    every citer of the mapping re-pointed; and the attributions to the owner and the quotations
+    removed, on the default of D22 of the milestone document;
+  - `design@agent-skills@tripwire-audit-axis`: its title loses the clause on applying the
+    deletions, a second decision that `design@agent-skills@session-removes-an-excluded-tripwire`
+    holds.
 
 ## Claims
 
@@ -122,8 +148,11 @@ design audit:
   asserts, now that the shape is checked.
 - `design@knowledge-architect@the-branch-writes-its-changelog-entries`: the branch writes in the
   crate's file.
-- `design@agent-skills@tripwire-audit-axis`: judged at the audit, whether its "names this axis in
-  its Migration entry" needs a change.
+- `design@agent-skills@tripwire-audit-axis`: its "names this axis in its Migration entry" needs no
+  change, the design audit judged, since "names" holds of a citation and of a section's title alike;
+  its title is conformed, as "Builds" says.
+- `zero-x-minor-takes-the-second-number`, the head of `register@knowledge-architect@design` that
+  the conforming step of "Builds" creates.
 
 ## Decided design
 
@@ -190,9 +219,13 @@ home, by the decided design of the milestone document's "One changelog per publi
 `changelogs-hold-no-citation`, checked free with `cargo klarch id`, since the old slug and title
 would name the rival once every crate's changelog is in the walk: the changelogs are in the walk,
 read for their structure, at the level `all`, and no span of them resolves, which keeps the
-consequence the head was about (the owner, R3). The harvest commit states the pair
-`#changelog-holds-no-citation → changelogs-hold-no-citation`, and re-points every citation of the
-old slug.
+consequence the head was about (the owner, R3). The harvest commit states the thread's pair
+`#changelog-holds-no-citation → changelogs-hold-no-citation`, with its ground: the thread's slug,
+in the singular, would name one changelog, the rival shared file. It also names the old slug of the
+entry, bare, beside the reference to the entry under its new slug, per
+`design@agent-skills@plain-text-is-no-repair`, and re-points every citation of the old slug, found
+by a grep of every tracked file, since a comment of knowledge-architect.toml cites it and
+`cargo klarch show` lists no TOML file.
 
 ## Mapping tables
 
@@ -216,7 +249,7 @@ Each subsection to its category:
 | --- | --- |
 | Migration | Migration |
 | New features | New features |
-| Workflow | Workflow, restricted to agent-skills by `[changelog.category-components]`: each of the 225 Workflow entries of the shared changelog carries the surface `agent-skills`, counted at the commit that adds this spec by reading each entry's subsection with awk |
+| Workflow | Workflow, restricted to agent-skills by `[changelog.category-components]`: each Workflow entry of the shared changelog carries the surface `agent-skills`, as claim 1's script asserts |
 
 ## Harvest
 
