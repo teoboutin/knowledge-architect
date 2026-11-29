@@ -16,7 +16,7 @@ Scope: the section for the version being released in the CHANGELOG.md of each cr
 crates/, against every change in the range, and the arguments the range records, and whether what
 an entry says the checker reports, refuses or accepts is true. **Not** whether a change is right,
 nor anything else the other axes of the review judge. **Nor what `cargo klarch check` asserts**,
-which its `changelog` and `references` checks judge on every tree: each file's preamble, its
+which its `changelog`, `generated` and `references` checks judge on every tree: each file's preamble, its
 sections and their order, each entry's grammar, a category declared and admitted for its crate, a
 version following the next lower one by the highest class among its entries, each crate's package
 holding its changelog, the assembled file current, and no span shaped as a reference.
@@ -28,8 +28,9 @@ files and your report in the scratch directory the brief names, and nowhere else
 
 ## The standard `##changelog-standard`
 
-The standard is three heads of `register@knowledge-architect@design`, read in full: `design@knowledge-architect@changelog-entries`
-for the entries, `design@knowledge-architect@changelog-section-fixed-at-release` for the released
+The standard is four heads of `register@knowledge-architect@design`, read in full: `design@knowledge-architect@changelog-entries`
+for the entries, `design@knowledge-architect@entry-owning-component` for the crates an entry is
+written in, `design@knowledge-architect@changelog-section-fixed-at-release` for the released
 sections, and `design@knowledge-architect@versioning-policy` for its bump table.
 
 ## The predicates `##changelog-predicates`
@@ -45,7 +46,7 @@ such as its changelog, are at most a patch.
 
 **Is an entry wrong?** For each entry: its category matches the test it passes; it is written in
 the crate whose public surface its consumer meets the change through, and in each such crate where
-the change concerns several; its class is the one the bump table gives; a migration entry says what
+the change concerns several, per `design@knowledge-architect@entry-owning-component`; its class is the one the bump table gives; a migration entry says what
 the consumer changes; an entry describes the release's net effect, so a change reversed inside the
 range has no entry, and a change to something added inside the range is told by that addition's
 entry, not by one of its own, per `design@knowledge-architect@changelog-entries`; each statement of

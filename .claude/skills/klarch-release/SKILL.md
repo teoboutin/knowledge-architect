@@ -40,12 +40,13 @@ On a branch of its own, `release-<version>`, under the Git rules of the root `CL
    evidence, and an example inside a skill, such as an xtask manifest's own version, are not
    sites.
 2. **The changelog.** In the CHANGELOG.md of each crate under crates/ whose `## Next release`
-   holds an entry, rename that heading to `## <version>`, or, where `## <version>` already exists,
-   move the entries into it, and write an empty `## Next release` above it: every crate's file
-   holds that section, and a version heading with no entry is a finding, so a crate whose section
-   is empty keeps it as it is. Then run `cargo klarch index`, which writes the assembled
-   CHANGELOG.md at the root. Each branch wrote its own entries there, per
-   `design@knowledge-architect@the-branch-writes-its-changelog-entries`. The version chosen at
+   holds an entry, rename that heading to `## <version>` and write an empty `## Next release`
+   above it, or, where `## <version>` already exists, move the entries into it and leave the
+   emptied `## Next release` in place: every crate's file holds that section, and a version heading
+   with no entry is a finding, so a crate whose section is empty keeps it as it is. Each branch
+   wrote its own entries in its crates' `## Next release`, per
+   `design@knowledge-architect@the-branch-writes-its-changelog-entries`. Then run
+   `cargo klarch index`, which writes the assembled CHANGELOG.md at the root. The version chosen at
    step 1 follows the highest bump class among its entries over every crate, a patch at least,
    which `cargo klarch check` judges.
 3. **Commit**, with `cargo klarch check --staged` before and
