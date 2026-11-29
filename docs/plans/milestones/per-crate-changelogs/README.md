@@ -827,6 +827,19 @@ The milestone document carries `thread@per-crate-changelogs@changelog-per-compon
   `design@knowledge-architect@build-or-test-tools-outside-klarch` settle the owner's doubt on its
   criterion. Default: the doubt stays recorded. Rival: it is removed.
   **Ruled**, at the review before the merge of slice 4: the default kept, on the owner's approval.
+- **D22**, on no thread but a head slice 5's harvest touches, raised by slice 5's design audit.
+  `design@knowledge-architect@versioning-policy`, which slice 5's harvest touches, says "The scope
+  is the owner's ruling", "The table is the owner's scheme", credits the owner with the argument of
+  its first bullet, and quotes two messages of the owner in its second. The current
+  rules on heads name no one as the source of an argument or an approval and quote no one, per
+  `primer@design-heads`; the history shows the table proposed by the owner with no rival, the scope
+  argued from `goal@every-target-project-can-adopt-it` in the head's last paragraph, the looser
+  check argued on its merits, and "go ahead with the default" an approval. Pass 1 of the
+  design-record axis ruled on such credits under the rule text of its time, that the owner's words
+  need no quotation as long as the attribution is correct. Default, built by slice 5's conforming
+  step: the credits and the quotations are removed, every row and bullet kept, each argued on its
+  merits. Rival: the attributions stay. The default changes what the record attributes to the
+  owner, so the owner rules on it.
 
 ## Harvest
 
