@@ -44,7 +44,7 @@
     `cargo test` cannot run from a downloaded package grounded on that goal, since the fixtures it
     leaves out are this repository's own;
   - `design@knowledge-architect@versioning-policy`: the mapping under 0.x split into a head of its
-    own, `zero-x-minor-takes-the-second-number`, whose rival is the book's reading that
+    own, `design@knowledge-architect@zero-x-minor-takes-the-second-number`, whose rival is the book's reading that
     `issue@knowledge-architect@a-minor-change-under-zero-x-may-take-the-patch-number` holds, and
     every citer of the mapping re-pointed; and the attributions to the owner and the quotations
     removed, on the default of D22 of the milestone document;
@@ -151,8 +151,8 @@ design audit:
 - `design@agent-skills@tripwire-audit-axis`: its "names this axis in its Migration entry" needs no
   change, the design audit judged, since "names" holds of a citation and of a section's title alike;
   its title is conformed, as "Builds" says.
-- `zero-x-minor-takes-the-second-number`, the head of `register@knowledge-architect@design` that
-  the conforming step of "Builds" creates.
+- `design@knowledge-architect@zero-x-minor-takes-the-second-number`, the head that the conforming
+  step of "Builds" creates.
 
 ## Decided design
 

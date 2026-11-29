@@ -641,13 +641,16 @@ names, its CRATES-IO.md, whatever `include` says, per
 package, `.cargo_vcs_info.json`, `Cargo.lock` and `Cargo.toml.orig`;
 `cargo package --list -p <crate>` re-takes it, and the release procedure runs it. A new directory is
 shipped only once it is listed, so the test fixtures and the design documents never reach a package,
-and their growth cannot push a package past the crates.io size limit. The cost is accepted:
-`cargo test` cannot run from a downloaded package. The license files sit at the root and as copies
+and their growth cannot push a package past the crates.io size limit. The cost, that `cargo test`
+cannot run from a downloaded package, follows from `goal@every-target-project-can-adopt-it`, as the
+last sentence states it: the tests and their fixtures are this repository's own. The license files
+sit at the root and as copies
 in each directory under crates/, because an `include` path cannot reach outside the package
 directory, and the changelog ships the same way, per
 `design@knowledge-architect@the-changelog-ships-in-every-crate`. tools/xtask is never published, so
-it carries none of these copies. This keeps what a project receives to what it uses, per
-`goal@every-target-project-can-adopt-it`.
+it carries none of these copies. This keeps out of every package what is particular to this
+repository, itself a target project, per `goal@every-target-project-can-adopt-it`: what
+knowledge-architect provides holds nothing particular to one target project.
 
 ### Each published crate ships the root changelog, written by `cargo x changelog` `##the-changelog-ships-in-every-crate`
 
@@ -720,14 +723,15 @@ the same lockstep: the setup skill that recommends them is the same version's, s
 one version for all of it. The cost accepted: a fix to one library alone is released as a version
 of every crate.
 
-### A version's bump is the class of what it changes in a consuming project, mapped onto Cargo's two positions under 0.x `##versioning-policy`
+### A version's bump is the class of what it changes in a consuming project `##versioning-policy`
 
 The table classes what the published crates do in a consuming project: the checks the checker runs
 over its tree, its commands, its manifest, the library APIs and the installed skills. A check, a
 command or an addition in the table is one of those. A change internal to this repository, such as
 a test, a gate or a subcommand of tools/xtask, is outside the table, and so is a file a crate ships
-for reading alone, such as its changelog: each is at most a patch. The scope is the
-owner's ruling.
+for reading alone, such as its changelog: each is at most a patch, since no consuming project meets
+it, and the version tells a consuming project what moving to it may change in it, as the last
+paragraph says.
 
 | bump | when |
 | --- | --- |
@@ -735,50 +739,58 @@ owner's ruling.
 | minor | a check becomes stricter, or a check is added, even when a project must change its content to pass it; additions that change nothing existing; command and manifest changes that only add |
 | major | a command change that breaks existing usage; a change to the documents and homes a project must carry; a manifest that was valid and stops being accepted; a breaking change to the library API |
 
-The table is the owner's scheme. The bullets below refine it. The first is the owner's argument,
-given in the ruling that a stricter check is minor, and the second quotes the owner's ruling that
-a looser check is a patch.
+The bullets below refine the table.
 
 - **A stricter check is minor even when it requires a content change.** Every stricter check may
   require a content change in some project, so a major row that took every content change would
   leave the minor row with no check in it, and two rows that overlap give a changelog entry no
   single class. The major row keeps the changes a project meets as a refusal of its shape: a
   required document or home, and a manifest that stops being accepted.
-- **A looser check is a patch.** The row is the owner's: "IMO, a looser check should be
-  classified as a patch. Because it cannot give rise to a failure in a project who bumps the
-  version, so there is little to no reason to classify it higher." Told that a looser check would
-  then get no changelog entry, the owner ruled: "go ahead with the default, patch with a Migration
-  entry". A check that reports less fails no tree that passed. The one consumer it can fail is a
+- **A looser check is a patch.** A check that reports less fails no tree that passed, so it gives
+  rise to no failure in a project that moves to the version. The one consumer it can fail is a
   test that pins findings of `check`'s own checks, which the section "Testing an extension" of
   `testing`'s crate documentation advises against. Every project pins the checker exactly, per
   `design@agent-skills@exact-pin`, so that consumer meets the change only at an explicit pin move,
   and the Migration entry of `design@knowledge-architect@changelog-entries` names the change for
   it.
-- **Under 0.x, Cargo has two positions.** A requirement "0.3" accepts 0.3.2 and refuses 0.4. So
-  while at 0.x, major and minor both bump 0.MINOR, and patch bumps 0.x.PATCH.
 - **The library API is a surface of its own.** A breaking change there makes an extension fail to
-  compile, which is worse than a new finding, so it is major. Under 0.x a library break and a
-  stricter check therefore get the same version number, 0.MINOR, by the point above. The rule
-  still keeps a library break out of a patch. Which changes to the library are
-  breaking is narrowed by `design@check@ne-minimal`. The gates library's API is a surface of the
-  same kind: a break there makes a project's maintenance binary fail to compile.
+  compile, which is worse than a new finding, so it is major, and never a patch. Which changes to
+  the library are breaking is narrowed by `design@check@ne-minimal`. The gates library's API is a
+  surface of the same kind: a break there makes a project's maintenance binary fail to compile.
 - **The manifest test.** Under a minor release every manifest that was valid stays valid. Renaming
   a key is major, unless the old spelling stays accepted with a deprecation finding.
 - **Size does not make a major.** A major that sometimes means "breaking" and sometimes means
   "large" stops being read as "breaking".
 - **A patch can bring a finding.** A skill change is a patch, and after it a project's installed
   files differ from the new text until it runs the install. A project meets this only when it
-  moves its pin.
+  moves its pin. A skill change as a patch over a minor, which no goal ranks: the owner's ranking.
 - Which change gets a CHANGELOG.md entry, and with which class, is
   `design@knowledge-architect@changelog-entries`.
 
-A version stricter than a patch never reaches a project through a plain `cargo update` while at
-0.x, and a release that changes only skill text publishes every published crate with identical
-code. A
-project can therefore tell from the version alone whether moving to it may make a check stricter,
-refuse its layout or its manifest, or break its extension's build. The Migration entries of every
-version crossed, a patch's included, say what else it must change, per
-`goal@every-target-project-can-adopt-it`.
+Which number of the version each class moves under 0.x is
+`design@knowledge-architect@zero-x-minor-takes-the-second-number`. A release that changes only
+skill text publishes every published crate with identical code. A project can therefore tell from
+the version alone whether moving to it may make a check stricter, refuse its layout or its
+manifest, or break its extension's build. The Migration entries of every version crossed, a
+patch's included, say what else it must change, per `goal@every-target-project-can-adopt-it`.
+
+### Under 0.x, a minor or a major change bumps the second number of the version, and a patch the third `##zero-x-minor-takes-the-second-number`
+
+Under 0.x, Cargo has two positions: a requirement "0.3" accepts 0.3.2 and refuses 0.4, as the
+passages of the Cargo book quoted in `path@check@docs/grounding/cargo-semver.md` say. So while at
+0.x, the classes major and minor of `design@knowledge-architect@versioning-policy` both bump
+0.MINOR, and patch bumps 0.x.PATCH, and a version stricter than a patch never reaches a project
+through a plain `cargo update`. A library break and a stricter check therefore get the same
+version number, 0.MINOR; the class still keeps a library break out of a patch.
+
+The nearest rival gives a minor change the third number, which the Cargo book admits: releases
+under "0.y.z" "can treat changes in "y" as a major release, and "z" as a minor release", as the
+grounding file quotes it. Under that rival a stricter check reaches a consumer's requirement on
+`0.y` through `cargo update`, so the version no longer tells a project whether moving to it may make
+a check stricter, and a project that never edits its requirement moves to a stricter check without
+choosing to, against `goal@every-target-project-can-adopt-it`: each target project moves to a new
+version when it chooses. Whether to take the book's reading is
+`issue@knowledge-architect@a-minor-change-under-zero-x-may-take-the-patch-number`.
 
 ### The changelog records what a consumer must plan for: one entry per change that passes a test `##changelog-entries`
 

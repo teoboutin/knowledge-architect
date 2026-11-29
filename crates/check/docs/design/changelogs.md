@@ -41,8 +41,8 @@ incompatible, as the book's sentence that "0.0.z" releases "are always major cha
 minor release under `0.y.z` the book admits a bump of `z` or of `y`. The check takes `y`, which
 Cargo never forbids, since a bump of the left-most non-zero number is one it reads as
 incompatible: a minor release then never reaches a consumer's requirement on `0.y` through
-`cargo update`, the property `design@knowledge-architect@versioning-policy` gives this repository's
-releases. The passages of the Cargo book, quoted, are `path@check@docs/grounding/cargo-semver.md`. A
+`cargo update`, the property `design@knowledge-architect@zero-x-minor-takes-the-second-number`
+gives this repository's releases. The passages of the Cargo book, quoted, are `path@check@docs/grounding/cargo-semver.md`. A
 pre-release version is no version of the grammar, per
 `design@model@changelog-version-is-a-release-version`, so the check judges none.
 

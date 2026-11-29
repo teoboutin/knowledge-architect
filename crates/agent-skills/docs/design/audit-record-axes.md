@@ -31,7 +31,7 @@ writes. The rival, that outcome removed, leaves a misfiled head unread until a c
 
 The design this decision did not keep: `rejected@agent-skills@wrong-component-outcome-removed`.
 
-### The tripwire axis re-applies the tripwire standard and its lifecycle to every tripwire, as the design-record axis applies its rules, and applies the deletions the standard and the lifecycle decide `##tripwire-audit-axis`
+### The tripwire axis re-applies the tripwire standard and its lifecycle to every tripwire, as the design-record axis applies its rules `##tripwire-audit-axis`
 
 A third axis of the project audit reads every entry of every tripwires home, with the head it guards
 and the history of any ruling of the owner it rests on, against the two fragments of
