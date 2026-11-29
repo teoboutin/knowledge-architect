@@ -1,9 +1,7 @@
 # xtask — design
 
-Workflow automation for this repository. One subcommand per workflow: `changelog`, which writes the
-copies of the root changelog the published crates ship, per
-`design@knowledge-architect@the-changelog-ships-in-every-crate`; `skill`, which prints the source
-of one shipped text with its fragments and snippets inlined and its comments kept; `mutate`, which
+Workflow automation for this repository. One subcommand per workflow: `skill`, which prints the
+source of one shipped text with its fragments and snippets inlined and its comments kept; `mutate`, which
 runs the published hand mutation, per `design@knowledge-architect@mutation-command-host`;
 `transcript-kinds`, which counts the line kinds of Claude Code's transcripts before a value of their
 format is classed; and `gates`, which runs this repository's gate list through the published gates

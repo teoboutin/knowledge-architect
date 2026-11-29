@@ -659,7 +659,7 @@ carries a copy of the root CHANGELOG.md, listed in its `include`, so the changel
 in the source cargo fetches for that version, and a project reads it there, at the version it pins,
 with no address outside the crate. `cargo x changelog` writes the copies, one command for every
 copy, on the owner's proposal of one `cargo x` subcommand that updates every copy at once. The test `every_published_crate_carries_the_root_changelog` in
-`path@xtask@src/changelog.rs` fails while one differs or a crate's `include` stops listing it, so a
+`path@elsewhere@tools/xtask/src/changelog.rs` fails while one differs or a crate's `include` stops listing it, so a
 branch that writes an entry copies it before it can pass the gates. The walk skips the copies, by
 one `skip-files` row of the manifest per copy: they are identical to the root file, which the walk
 skips too, per `design@knowledge-architect@the-changelog-is-outside-the-walk`. One

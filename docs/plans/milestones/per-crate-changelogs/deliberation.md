@@ -175,7 +175,7 @@ owner's agreement to the pin move's shape at R4.
 ### A crate that holds a changelog and sets `include` lists its `CHANGELOG.md` there `##changelog-include-check`
 
 Proposed by the session, R4, from the code-split scout's report: the assertion of the test in
-`path@xtask@src/changelog.rs` needs a home once that module goes. Final state: argued. Moved by
+`path@elsewhere@tools/xtask/src/changelog.rs` needs a home once that module goes. Final state: argued. Moved by
 `argument@per-crate-changelogs@arg-40`. Its shape is in slice 3's spec.
 
 ### A Migration entry names an audit axis by its section title, verbatim, and cites none `##axis-named-in-words`

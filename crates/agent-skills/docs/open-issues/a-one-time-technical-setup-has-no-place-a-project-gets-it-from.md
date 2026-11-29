@@ -42,8 +42,9 @@ problem appears, since neither is read then.
   ones per `design@agent-skills@documentation-presence-is-linted`, and is read at a setup;
 - the files `klarch init --rust` writes, per `design@create@rust-scaffold`, into a project
   with no `Cargo.toml` alone;
-- the Migration entries of the changelog, per `design@knowledge-architect@changelog-entries`, read
-  when a pin moves, for what a project must change.
+- the Migration entries of each published crate's changelog, per
+  `design@knowledge-architect@changelog-entries`, read through `klarch changelog` when a pin moves,
+  for what a project must change.
 
 What is missing: the place where an agent meets a practice when the problem it answers appears; and
 which practices are offered and which asked, for which the rule of what becomes an ask is

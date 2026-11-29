@@ -29,8 +29,8 @@ names the prefix after the project. Open for that check's design session:
 
 - the field's name, its table, and its default when a manifest leaves it out, which decides
   whether every existing manifest must gain the field;
-- the changelog entry it owes: a `manifest` entry for the field, and a `checks` entry for the
-  check;
+- the changelog entries it owes: one in the changelog of the crate `model` for the field, and one
+  in that of the crate `check` for the check;
 - whether a project's own agents and saved workflows follow the same rule: the owner's direction
   names skill names, and `design@agent-skills@project-name-prefix` names skills, agents and saved
   workflows.

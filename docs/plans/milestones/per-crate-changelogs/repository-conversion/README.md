@@ -12,7 +12,7 @@
 - The root CHANGELOG.md replaced by the assembled file, which `cargo klarch check --fix` writes once
   the shared changelog is removed from its path, since its writer refuses a file without the
   generated header.
-- `cargo x changelog` removed: `path@xtask@src/changelog.rs`, its dispatch, its line of
+- `cargo x changelog` removed: `path@elsewhere@tools/xtask/src/changelog.rs`, its dispatch, its line of
   `path@xtask@README.md`, and the preamble of `register@xtask@design` that names it. Its test's
   `include` assertion is now slice 3's check.
 - The Migration entry of the converting release in `cli`'s changelog, from premortem cause 1: that
@@ -86,7 +86,7 @@ slice 4's.
 
 ## Audit subjects
 
-- CHANGELOG.md, `path@xtask@src/changelog.rs`, knowledge-architect.toml, every crate's
+- CHANGELOG.md, `path@elsewhere@tools/xtask/src/changelog.rs`, knowledge-architect.toml, every crate's
   `Cargo.toml` and its `include`.
 - Every decision the milestone document lists as reversed or rewritten, every text listed beside
   it, and the heads listed below.
