@@ -18,8 +18,10 @@ installed text and no command resolves it; this repository's root states the res
   `path@agent-skills@content/` for "conflict" beside "index" or "generated" returns nothing at the
   intake of 2026-11-14.
 - This repository's root `CLAUDE.md`, `instructions@git-workflow` point 3: "A rebase that stops on
-  a conflict in a generated `index.md` is resolved by regenerating it: `cargo klarch index`, then
-  `git add` on the file."
+  a conflict in a generated file, an `index.md` or the CHANGELOG.md at the root, is resolved by
+  regenerating it: `cargo klarch index`, then `git add` on the file." It adds that a conflict in a
+  crate's hand-written CHANGELOG.md is merged by hand first, since every writer of the generated
+  files refuses while a crate's changelog holds a line it cannot read.
 
 The instance: a move-only split of oversized modules in thaum, on 0.9.0, 2026-11-11, C5 of its
 workflow file. Fifteen commits, made on separate branches, each regenerated the rule index;
