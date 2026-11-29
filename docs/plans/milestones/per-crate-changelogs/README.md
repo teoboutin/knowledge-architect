@@ -82,7 +82,7 @@ before each slice. Additions this milestone's work needs:
   CHANGELOG.md`), copied byte for byte into each of the 11 directories under crates/ by `cargo x
   changelog` (`grep -l '"/CHANGELOG.md"' crates/*/Cargo.toml | wc -l`, and `copies` in
   `path@elsewhere@tools/xtask/src/changelog.rs`, which takes every directory under crates/ holding a Cargo.toml),
-  per `design@knowledge-architect@the-changelog-ships-in-every-crate`.
+  per `the-changelog-ships-in-every-crate`.
 - **`cargo x changelog`**: the subcommand of `path@elsewhere@tools/xtask/src/changelog.rs`, whose functions
   `copies` and `sync` write the copies, and whose test
   `every_published_crate_carries_the_root_changelog` fails while one differs.
@@ -146,7 +146,8 @@ What exists today at each site the work touches:
 - **The copies.** Every crate under crates/ lists `/CHANGELOG.md` in its `include`, and `cargo x
   changelog` writes the copies. Each copy and the root file is a row of `[walk] skip-files` in
   knowledge-architect.toml, 13 rows since slice 2 (`sed -n '/^skip-files/,/^]/p' knowledge-architect.toml | grep -c
-  CHANGELOG.md`), per `design@knowledge-architect@the-changelog-is-outside-the-walk`: no check reads
+  CHANGELOG.md`), per `the-changelog-is-outside-the-walk`, now
+  `design@knowledge-architect@changelogs-hold-no-citation`: no check reads
   any of them. The list is written by hand, so a new crate's copy needs a row of its own.
 - **Citations in the changelog.** 85 lines of CHANGELOG.md hold a backticked span shaped as a
   reference with no angle bracket (`grep -E '\`[a-z]+@[^\`<]*\`' CHANGELOG.md | wc -l`), and line
@@ -238,9 +239,9 @@ Kept, and not argued again:
 
 Rejected entries the work changes, each at slice 5's harvest:
 
-- `rejected@knowledge-architect@changelog-copies-written-at-packaging`: a rival of git-ignored
+- `changelog-copies-written-at-packaging`: a rival of git-ignored
   copies, written at packaging, of the shared changelog. Its one citing head,
-  `design@knowledge-architect@the-changelog-ships-in-every-crate`, is reversed, and no copy exists
+  `the-changelog-ships-in-every-crate`, is reversed, and no copy exists
   after slice 5. The harvest moves its citation to the successor head where the successor's
   argument covers the rival, or plans its leaving, as
   `skill@knowledge-architect-decision-recording` says of a reversal. It does not bear on the
@@ -259,8 +260,8 @@ document, and those the record search's triage found:
 
 | decision | change | texts repaired | slice |
 | --- | --- | --- | --- |
-| `design@knowledge-architect@the-changelog-ships-in-every-crate` | reversed: each crate ships its own changelog | `skill@klarch-release` (its `cargo x changelog` step), the root CLAUDE.md (`## Git` point 1, the CHANGELOG.md row of the knowledge table, the `xtask` row of the Component table), `issue@knowledge-architect@the-publish-order-is-spelled-by-hand`, the preamble of `register@xtask@design`, `path@elsewhere@tools/xtask/src/changelog.rs` (removed), the heads `design@knowledge-architect@changelog-section-fixed-at-release`, `design@knowledge-architect@package-include-whitelist` and `design@knowledge-architect@the-changelog-is-outside-the-walk` | 5 |
-| `design@knowledge-architect@the-changelog-is-outside-the-walk` | rewritten under a new slug, `changelogs-hold-no-citation`, since the old one would name the rival: the changelog files are in the walk, read for structure, at the citation-free level `all`; the assembled file is outside the walk by construction. The owner, R3: the head was about its consequences, which this shape keeps | `agent@klarch-changelog-reviewer`, the preamble of `path@check@docs/design/reference-lints.md` ("CHANGELOG.md is read by none of the lints"), the `skip-files` rows and their comment in knowledge-architect.toml, `design@knowledge-architect@changelog-section-fixed-at-release`, each citation of the old slug re-pointed | 5 |
+| `the-changelog-ships-in-every-crate` | reversed: each crate ships its own changelog | `skill@klarch-release` (its `cargo x changelog` step), the root CLAUDE.md (`## Git` point 1, the CHANGELOG.md row of the knowledge table, the `xtask` row of the Component table), `issue@knowledge-architect@the-publish-order-is-spelled-by-hand`, the preamble of `register@xtask@design`, `path@elsewhere@tools/xtask/src/changelog.rs` (removed), the heads `design@knowledge-architect@changelog-section-fixed-at-release`, `design@knowledge-architect@package-include-whitelist` and `the-changelog-is-outside-the-walk`, now `design@knowledge-architect@changelogs-hold-no-citation` | 5 |
+| `the-changelog-is-outside-the-walk` | rewritten under a new slug, `design@knowledge-architect@changelogs-hold-no-citation`, since the old one would name the rival: the changelog files are in the walk, read for structure, at the citation-free level `all`; the assembled file is outside the walk by construction. The owner, R3: the head was about its consequences, which this shape keeps | `agent@klarch-changelog-reviewer`, the preamble of `path@check@docs/design/reference-lints.md` ("CHANGELOG.md is read by none of the lints"), the `skip-files` rows and their comment in knowledge-architect.toml, `design@knowledge-architect@changelog-section-fixed-at-release`, each citation of the old slug re-pointed | 5 |
 | `design@knowledge-architect@changelog-entries` | rewritten: the surface is replaced by the crate's file, the subsection by the category tag, and a Migration entry names an audit axis by its section title | `agent@klarch-changelog-reviewer`, `skill@klarch-release`, the root CLAUDE.md `## Git` point 1, `design@knowledge-architect@versioning-policy`, `design@knowledge-architect@changelog-reviewed-at-the-release`, `design@agent-skills@audit-triggers`, `issue@agent-skills@a-one-time-technical-setup-has-no-place-a-project-gets-it-from` | 5 |
 | `design@agent-skills@audit-triggers` | rewritten: the trigger is a Migration entry that names an axis by its section title, not one that cites it | the installed pin move's step 2 and step 5, `skill@knowledge-architect-project-audit` (its description and its occasions list), the primer's line on the project audit in `primer@installed-skills` and its `primer@coined-terms` ("Migration entry: an entry of the checker's changelog"), `design@agent-skills@tripwire-audit-axis` (judged: its wording "names this axis in its Migration entry" may already hold) | 5 |
 | `design@knowledge-architect@crates-io-page-file` | rewritten: its rule is enforced by the citation-free level `all` | the setup skill's CRATES-IO.md proposal, in `skill@knowledge-architect-setup@rust-project`, which proposes the declaration | 1 |
@@ -325,7 +326,7 @@ each with its outcome. Every other verdict is in [the discussion's search](searc
 ### A project moving its pin finds every entry it must act on, from the sources cargo fetched `##pin-move-finds-every-entry`
 
 Binding. From `goal@every-target-project-can-adopt-it` and the head the work reverses,
-`design@knowledge-architect@the-changelog-ships-in-every-crate`, R1. Met by
+`the-changelog-ships-in-every-crate`, R1. Met by
 `thread@per-crate-changelogs@changelog-the-pin-reads`,
 `thread@per-crate-changelogs@registry-changelog-command` and
 `thread@per-crate-changelogs@category-order-in-preamble`.
@@ -851,7 +852,7 @@ Each slice's row is in its spec. The milestone document's own row:
 | what | thread | home |
 | --- | --- | --- |
 | premortem causes 3 and 4 | `thread@per-crate-changelogs@entry-owning-component`, `thread@per-crate-changelogs@axis-named-in-words` | judged at slice 5's harvest by `skill@knowledge-architect-decision-recording@ruled-tripwires`, a tripwire of the root's tripwires home where admitted |
-| the decided design of "One changelog per published crate" and "What a project moving its pin reads" | `thread@per-crate-changelogs@changelog-per-component`, `thread@per-crate-changelogs@changelog-the-pin-reads` | the heads slice 5 writes in the root design home, in place of `design@knowledge-architect@the-changelog-ships-in-every-crate` |
+| the decided design of "One changelog per published crate" and "What a project moving its pin reads" | `thread@per-crate-changelogs@changelog-per-component`, `thread@per-crate-changelogs@changelog-the-pin-reads` | the heads slice 5 writes in the root design home, in place of `the-changelog-ships-in-every-crate` |
 | the decided design of "Where the changelog's model and its checks live" | `thread@per-crate-changelogs@changelog-model-home` and its three threads | the division between `model` and `check`, a member of `design@knowledge-architect@model-crate`, with its rival in `register@knowledge-architect@rejected` where a recording test admits it and otherwise in that head's body; what is one Component's own, in the heads slice 3 writes in the design homes of `model` and `check` |
 | the acceptance criterion | `thread@per-crate-changelogs@registry-changelog-command` | reported at slice 4's landing and at the deletion of this document; judged then as a recurring cause |
 

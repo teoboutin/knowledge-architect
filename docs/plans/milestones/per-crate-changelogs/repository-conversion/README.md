@@ -119,13 +119,13 @@ slice 4's.
 The seeds of this slice's design audit are the design entries this section cites, as
 `skill@knowledge-architect-planning@working-a-slice` takes them: those below, and the decisions the
 milestone document lists as reversed or rewritten for slice 5, restated here:
-`design@knowledge-architect@the-changelog-ships-in-every-crate`,
-`design@knowledge-architect@the-changelog-is-outside-the-walk`,
+`the-changelog-ships-in-every-crate`,
+`the-changelog-is-outside-the-walk`, now `design@knowledge-architect@changelogs-hold-no-citation`,
 `design@knowledge-architect@changelog-entries`, `design@agent-skills@audit-triggers` and
 `design@agent-skills@a-reference-claims-a-revisit`.
 
 Rejected entries this slice's harvest changes, as the milestone document's "What is already
-decided" says: `rejected@knowledge-architect@changelog-copies-written-at-packaging`, its citation
+decided" says: `changelog-copies-written-at-packaging`, its citation
 moved to the successor head where the successor's argument covers it, or its leaving planned, as
 `skill@knowledge-architect-decision-recording` says of a reversal; and
 `rejected@knowledge-architect@changelog-read-by-every-check`, narrowed to its first reason, its
@@ -210,14 +210,15 @@ From `thread@per-crate-changelogs@axis-named-in-words`.
 
 ### The heads of the reversal
 
-`design@knowledge-architect@the-changelog-ships-in-every-crate` is replaced, in the root design
+`the-changelog-ships-in-every-crate` is replaced, in the root design
 home, by the decided design of the milestone document's "One changelog per published crate" and
 "What a project moving its pin reads", under the tests of
 `skill@knowledge-architect-decision-recording`, its reversal done as
 `skill@knowledge-architect-decision-recording@reversal-check` says.
-`design@knowledge-architect@the-changelog-is-outside-the-walk` is rewritten under the new slug
-`changelogs-hold-no-citation`, checked free with `cargo klarch id`, since the old slug and title
-would name the rival once every crate's changelog is in the walk: the changelogs are in the walk,
+`the-changelog-is-outside-the-walk` is rewritten under the new slug
+`design@knowledge-architect@changelogs-hold-no-citation`, checked free with `cargo klarch id`, since
+the old slug and title would name the rival once every crate's changelog is in the walk: the
+changelogs are in the walk,
 read for their structure, at the level `all`, and no span of them resolves, which keeps the
 consequence the head was about (the owner, R3). The harvest commit states the thread's pair
 `#changelog-holds-no-citation → changelogs-hold-no-citation`, with its ground: the thread's slug,
@@ -257,8 +258,8 @@ Each subsection to its category:
 | --- | --- | --- |
 | one changelog per crate, the assembled file once, the pin move's reading | `thread@per-crate-changelogs@changelog-per-component`, `thread@per-crate-changelogs@changelog-the-pin-reads` | heads of `register@knowledge-architect@design` replacing the reversed head; the shared changelog and the shipped assembled file, A and B, in `register@knowledge-architect@rejected` where a recording test holds, and the root source file of `thread@per-crate-changelogs@cross-crate-entries` |
 | the entry's crate | `thread@per-crate-changelogs@entry-owning-component` | a head of `register@knowledge-architect@design`, beside the rewritten `design@knowledge-architect@changelog-entries` |
-| no citation in a changelog | `thread@per-crate-changelogs@changelog-holds-no-citation` | the rewritten `design@knowledge-architect@the-changelog-is-outside-the-walk`, under the slug `changelogs-hold-no-citation`, the pair `#changelog-holds-no-citation → changelogs-hold-no-citation` |
+| no citation in a changelog | `thread@per-crate-changelogs@changelog-holds-no-citation` | the rewritten `the-changelog-is-outside-the-walk`, under the slug `design@knowledge-architect@changelogs-hold-no-citation`, the pair `#changelog-holds-no-citation → changelogs-hold-no-citation` |
 | the axis named in words | `thread@per-crate-changelogs@axis-named-in-words` | the rewritten `design@agent-skills@audit-triggers`, `design@knowledge-architect@changelog-entries` and `design@agent-skills@a-reference-claims-a-revisit` |
-| the two rejected entries | | `rejected@knowledge-architect@changelog-copies-written-at-packaging`, cited by the successor head or leaving; `rejected@knowledge-architect@changelog-read-by-every-check`, narrowed, `live` |
+| the two rejected entries | | `changelog-copies-written-at-packaging`, cited by the successor head or leaving; `rejected@knowledge-architect@changelog-read-by-every-check`, narrowed, `live` |
 | premortem causes 3 and 4 | `thread@per-crate-changelogs@entry-owning-component`, `thread@per-crate-changelogs@axis-named-in-words` | judged by `skill@knowledge-architect-decision-recording@ruled-tripwires`, a tripwire of `register@knowledge-architect@tripwire` where admitted |
 | premortem cause 1 | `thread@per-crate-changelogs@changelog-the-pin-reads` | the Migration entry of "Builds"; no tripwire |

@@ -367,10 +367,11 @@ Workflow would still exist in only one file."
 ### The head keeping the changelog out is rewritten, and the copy job goes `##arg-23`
 
 R2, the session. Bears on `thread@per-crate-changelogs@changelog-model-home`. "The changelog files
-enter the model, so `design@knowledge-architect@the-changelog-is-outside-the-walk` is reversed in part. The model reads their
+enter the model, so `the-changelog-is-outside-the-walk` is reversed in part. The model reads their
 sections, entries and classes. It never resolves a span as a reference … The assembled file becomes
 a generated file. The check verifies it is current and `--fix` writes it, the same way as
-`index.md`. `cargo x changelog` loses its copy job."
+`index.md`. `cargo x changelog` loses its copy job." The head is now
+`design@knowledge-architect@changelogs-hold-no-citation`.
 
 ### The bump check reads the files in the tree alone, and settles the empty sections `##arg-24`
 
@@ -406,7 +407,8 @@ manifest's order, as a choice that adds few option shapes.
 ### The head keeping the changelog out was about its consequences `##arg-28`
 
 R3, the owner. Bears on `thread@per-crate-changelogs@changelog-model-home`. The owner stated that
-`design@knowledge-architect@the-changelog-is-outside-the-walk` was not about keeping the changelog
+`the-changelog-is-outside-the-walk`, now
+`design@knowledge-architect@changelogs-hold-no-citation`, was not about keeping the changelog
 outside the walk at any cost, but about the consequences that brings, which this shape preserves.
 
 ### The changelog faces the public, and the citation system serves internal documents `##arg-29`
