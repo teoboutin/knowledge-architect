@@ -643,9 +643,10 @@ Versions with no category and no class: 0.1.0.
 
 ## 0.8.0
 
-- Migration, patch: the section `outcomes` of the project-audit skill is now its section "Outcomes", and the section `keep-or-change` of
-  the design skill is now its section "Keep-or-change (evaluating an incumbent design)". Rewrite each
-  reference to either.
+- Migration, patch: the section `outcomes` of the project-audit skill, "Outcomes", and the section
+  `keep-or-change` of the design skill, "Keep-or-change (evaluating an incumbent design)", each take
+  a new slug, the one its heading carries in the skill as this version installs it; neither title
+  changes. Rewrite each reference to either.
 - Migration, patch: the primer states the checker's model, the verification rules, the
   rules of working prose and the checker's CLI facts, the staged check before each commit among them,
   in the primer's sections "The project's documents and how they are checked", "Verify before relying" and "Working prose". A project's
@@ -808,7 +809,8 @@ Versions with no category and no class: 0.1.0.
   to the rules of the primer's section "Design heads" and to its new entry test 2, by running the design-record
   axis, the project-audit skill's section "The design-record axis", after the pin moves.
 - Migration, patch: the decision-recording skill's section on a premortem's tripwires becomes
-  the decision-recording skill's section "Recording a premortem's tripwires", the one home of when and where any
+  a section of a new slug, the one its heading carries in the skill as this version installs it,
+  titled today "Recording a premortem's tripwires", the one home of when and where any
   tripwire the owner ruled on is written, a parked thread's included. A project's text that cites
   the old section cites the new one.
 - New features, patch: the project-audit skill audits a whole project on one

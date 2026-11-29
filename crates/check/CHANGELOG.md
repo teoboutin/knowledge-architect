@@ -38,6 +38,10 @@ Versions with no category and no class: 0.1.0.
   suggests, is spelled with `/` on every system, where one built from its segments would hold `\` on
   Windows. An extension that writes such a path with `Path::display` into a finding or a generated file
   calls `slashed` instead, or its text differs on Windows. Nothing changes on other systems.
+- Migration, major: `[changelog]` is a built-in table of the manifest, which
+  `knowledge-architect-model` parses, so an extension that claimed a top-level table `changelog` no
+  longer receives it: the manifest's resolve reads the table, whose
+  key `categories` is required, and refuses one that does not deserialise.
 - Migration, major: `generated::generated_paths` of `knowledge-architect-model` takes the tree's
   changelog crates as its second argument, what `Model::changelog_crates` returns, or
   `changelog::changelog_crates` before a model is built from a snapshot; and `CHECKS` of the module
@@ -81,11 +85,24 @@ Versions with no category and no class: 0.1.0.
   crate, nothing is assembled, and a file at the assembled path that opens with the generated
   header is a finding naming its deletion. A manifest that declares no such table is checked as
   before, and its `checked:` line names no `changelog`.
+- New features, minor: `declared::PlanKind`, `declared::DELIBERATION_FILE`,
+  `declared::DELIBERATION_SECTIONS`, `listing::frozen_file`, `listing::frozen_at`,
+  `listing::frozen_document`, `listing::Frozen`, `Model::frozen`, `Model::set_frozen` and `table::Anchor::is_milestone` in
+  `knowledge-architect-model`.
 - New features, minor: `slashed` in `knowledge-architect-model`, and in the module `extension` of
   `knowledge-architect-check` and `knowledge-architect`, spells a project-relative path with `/` on
   every system.
 - New features, minor: every published crate compiles for Windows, where `knowledge-architect-git`, and
   each crate that depends on it, did not.
+- New features, minor: `Manifest::citation_free`, `declared::CitationFree`, `declared::Glob`,
+  `declared::Level` and `table::INSTRUCTIONS_KIND` in `knowledge-architect-model`.
+- New features, minor: `Manifest::changelog`, `declared::ChangelogTable`, `Model::changelog_crates`,
+  `Model::set_changelog_crates`, `listing::keeping_row`, and the module `changelog` in
+  `knowledge-architect-model`: the changelog crates read from Cargo, the parse of a crate's
+  changelog, its expected preamble and its read with no manifest, `read_preamble`, the assembled
+  file's text, its layout with no header over crates each placed by a table of its own,
+  `assembled_body_by_table`, the entries of a section it has no place for, `unplaced`, and the
+  refusal its writers share.
 
 ## 0.10.0
 
@@ -203,6 +220,12 @@ Versions with no category and no class: 0.1.0.
 - New features, minor: the package `knowledge-architect-check` holds the checks and the logic of the commands that run them
   or install the workflow as typed functions, with no clap in them, in its module `commands`. A project keeps naming
   `knowledge-architect`, whose every public path stays, and which still holds the binary `klarch`.
+- New features, minor: the package `knowledge-architect-model` holds what knowledge-architect reads of
+  a project, the manifest, the walk, the parse, the entity table, phases 1 to 3 and the resolver, for a
+  tool that needs them and no check. Every public path of `knowledge-architect` stays. `Model` and
+  `Manifest` are that crate's types, so the methods of theirs the checker calls, such as
+  `Model::listing`, are public through `knowledge-architect` too. The summary's checker-source line and
+  the `cargo clean` of the foreign-build refusal name the crate.
 
 ## 0.9.0
 

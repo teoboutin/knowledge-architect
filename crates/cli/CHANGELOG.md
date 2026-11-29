@@ -15,6 +15,23 @@ Versions with no category and no class: 0.1.0.
   version fetches the new version, with `cargo fetch` after editing the pin, then runs `cargo klarch changelog knowledge-architect --from <old pin>` and reads what it
   prints, the entries of every crate it depends on from the checker's repository over the versions
   crossed, in place of this file alone, whatever the installed setup skill it runs says.
+- Migration, major: every plan document is a directory. A spec `docs/plans/specs/<id>.md`, in a group
+  of specs/ or not, moves to `docs/plans/specs/<id>/README.md`, and a slice
+  `docs/plans/milestones/<milestone>/<slice>.md` to `docs/plans/milestones/<milestone>/<slice>/README.md`;
+  a spec file, or a slice file beside a milestone's `README.md`, is a finding naming the directory. A
+  subdirectory of specs/ that holds a `README.md` is a spec, and any other is a group, as before. The
+  sections Threads and Arguments of a plan's `README.md`, a milestone's and each slice's included,
+  move with their items to a `deliberation.md` beside it, which holds those two sections: a
+  `README.md` holding either is a finding. A plan's directory holds nothing else but `search/`,
+  with `discussion-<n>.txt` and `design-audit-<n>.txt` alone, and `transcripts/`, with `<n>.txt`
+  alone, `<n>` a number from 1 with no leading zero; a milestone's holds besides its `index.md`, its
+  slices' directories and `harvested/`. The `.txt` files are never parsed. No citation changes: `spec@plans@<id>`, `spec@<milestone>@<slice>` and every item
+  reference resolve as before, and a `path` reference to a plan document's directory or to a file in
+  it is refused, its finding naming the plan's reference. A project moves each file with `git mv`,
+  moves the two sections by hand, then runs `klarch index`, all in the commit that moves the pin,
+  per the primer's section "Every commit of a branch is judged by the checker at its tip". This holds for every project the consumer's tests build, mock
+  projects included. `init` writes the homes of specs/ and milestones/ with a text that states the
+  new layout.
 - Migration, patch: `id` refuses an argument holding `@`, a whole reference given for the id, with the
   repair after the grammar:
   ``not an id: an id matches [a-z0-9]+(-[a-z0-9]+)+; give the id alone, the part after the last `@` ``.
@@ -26,6 +43,10 @@ Versions with no category and no class: 0.1.0.
   `<command> changelog knowledge-architect --from <pinned>`, by the project's declared command, and
   read what it prints. It said to read the changelog of each version, then set the pin. A consumer
   whose tests pin that text changes them.
+- Migration, major: `[changelog]` is a built-in table of the manifest, which
+  `knowledge-architect-model` parses, so an extension that claimed a top-level table `changelog` no
+  longer receives it: the manifest's resolve reads the table, whose
+  key `categories` is required, and refuses one that does not deserialise.
 - New features, minor: `worklist --seeds-from` takes a plan document's directory or its `README.md`, and
   seeds from that `README.md`'s section "What is already decided"; it refuses a harvested slice.
 - New features, minor: `changelog <package> --from <version> [--to <version>] [--package <name>]…` prints
@@ -52,11 +73,24 @@ Versions with no category and no class: 0.1.0.
   `constrains` or `touches` with the action `respect` or `none` and an empty `owner-question`, as
   their lines under `## Light verdicts`, with no entry text; the line `--verify` prints per subject
   counts its act verdicts.
+- New features, minor: `declared::PlanKind`, `declared::DELIBERATION_FILE`,
+  `declared::DELIBERATION_SECTIONS`, `listing::frozen_file`, `listing::frozen_at`,
+  `listing::frozen_document`, `listing::Frozen`, `Model::frozen`, `Model::set_frozen` and `table::Anchor::is_milestone` in
+  `knowledge-architect-model`.
 - New features, minor: `slashed` in `knowledge-architect-model`, and in the module `extension` of
   `knowledge-architect-check` and `knowledge-architect`, spells a project-relative path with `/` on
   every system.
 - New features, minor: every published crate compiles for Windows, where `knowledge-architect-git`, and
   each crate that depends on it, did not.
+- New features, minor: `Manifest::citation_free`, `declared::CitationFree`, `declared::Glob`,
+  `declared::Level` and `table::INSTRUCTIONS_KIND` in `knowledge-architect-model`.
+- New features, minor: `Manifest::changelog`, `declared::ChangelogTable`, `Model::changelog_crates`,
+  `Model::set_changelog_crates`, `listing::keeping_row`, and the module `changelog` in
+  `knowledge-architect-model`: the changelog crates read from Cargo, the parse of a crate's
+  changelog, its expected preamble and its read with no manifest, `read_preamble`, the assembled
+  file's text, its layout with no header over crates each placed by a table of its own,
+  `assembled_body_by_table`, the entries of a section it has no place for, `unplaced`, and the
+  refusal its writers share.
 - New features, minor: `changelog`, `ChangelogRequest` and `VersionRange` in
   `knowledge-architect-query`, the logic of the command `changelog`, and `cli::ChangelogArgs` with
   the variant `cli::Command::Changelog` in `knowledge-architect`, a binary that flattens
@@ -64,6 +98,18 @@ Versions with no category and no class: 0.1.0.
 
 ## 0.10.0
 
+- Migration, patch: the findings on the installed agent files, one missing, differing or unshipped, a
+  deletion of one not staged, and a root CLAUDE.md that does not import the primer, no longer stop a
+  run in phase 2: the last phase reports them, beside every other finding, in a check named `agents`
+  on the `checked:` line, and a reference to what a missing file defined is reported beside them.
+  `index`, `index --staged`, `id`, `worklist`, `new-component`, `check --fix`'s generated files and
+  an extension's `prepare` no longer wait for them. A consumer's test that pins a stop in phase 2 on
+  such a file changes.
+- Migration, minor: the primer's import line counts only as the root CLAUDE.md's first line, exactly,
+  with no space before or after it; anywhere else, the check `agents` reports that the root
+  CLAUDE.md does not import the installed primer on its first line. A project moves the line to the
+  top of the file, above its title. This holds for every project the consumer's tests build, mock
+  projects included. `init` writes the import line first, then the title.
 - Migration, major: `show` refuses a goal or the root's goals home written with an anchor, exit 2, as
   malformed; `id`, `show` and `worklist` print a goal as `goal@<id>`; and `worklist` gives every
   agent the root's goals as title lines, and no other.
@@ -139,6 +185,12 @@ Versions with no category and no class: 0.1.0.
 - New features, patch: `transcript` labels a command the harness writes with no `commandRun`, as `/compact` and `/restart` do,
   `owner-command`, named by its `<command-name>` tag, and its output `injected command-output`, where it labelled the
   `user` lines `unlabelled` and reported the `local_command` lines as a gap.
+- New features, minor: the package `knowledge-architect-model` holds what knowledge-architect reads of
+  a project, the manifest, the walk, the parse, the entity table, phases 1 to 3 and the resolver, for a
+  tool that needs them and no check. Every public path of `knowledge-architect` stays. `Model` and
+  `Manifest` are that crate's types, so the methods of theirs the checker calls, such as
+  `Model::listing`, are public through `knowledge-architect` too. The summary's checker-source line and
+  the `cargo clean` of the foreign-build refusal name the crate.
 
 ## 0.9.0
 
@@ -209,6 +261,10 @@ Versions with no category and no class: 0.1.0.
 
 ## 0.6.0
 
+- Migration, minor: the installer's namespace holds every
+  `.claude/workflows/knowledge-architect-<name>.js`: `install-agent-skills` writes and removes
+  those files, and `check` compares them byte for byte with the shipped set, as it does the skills
+  and agents. A project renames its own saved workflow of such a name.
 - Migration, major: `check --fix` refuses, exit 2, or 1 where it already installed agent files, when
   the index differs from HEAD and a generated file it would write differs from the one the staged
   tree needs, or when the staged tree's generated files cannot be computed, and it refuses
@@ -260,6 +316,9 @@ Versions with no category and no class: 0.1.0.
 - Migration, major: `cli::Command::Check` takes its arguments, `Command::Check(CheckArgs)`. Code
   that builds or matches the variant by name writes `Command::Check(CheckArgs { fix: false })`, or
   matches `Command::Check(_)`.
+- New features, minor: the reference kinds `spec` and `milestone`, carried by the anchor `plans`, and
+  one anchor per milestone directory, carrying `spec` for its step specs. `show` prints a spec
+  or a milestone document, and every reference to it.
 - New features, minor: `check --fix` applies every safe fix before checking: it installs the agent files
   when one is missing, differs or is no longer shipped, writes every stale or missing generated
   file, lists each, then runs the check. An upgrade that removes a shipped file takes a
