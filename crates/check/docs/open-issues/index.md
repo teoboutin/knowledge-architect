@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-36 entries
+38 entries
 
 | kind | title |
 | --- | --- |
@@ -11,6 +11,7 @@
 | defect | [Under `check --staged` a finding on an installed file can name a repair that does nothing](a-staged-installed-finding-can-name-a-repair-that-does-nothing.md) |
 | defect | [An extension's generated file names one repair whatever tree the run judges, so under `check --staged` it cannot name `index --staged`](an-extension-s-generated-file-names-one-repair-whatever-tree-is-judged.md) |
 | defect | [`install-agent-skills` can exit 2 after it has written files, and lists none of them](install-agent-skills-exits-two-after-writing.md) |
+| defect | [Under the lockstep, the bump finding says "the highest class of its entries" at a file whose entries there are of a lower class](the-lockstep-bump-finding-names-the-class-of-the-file-it-sits-in.md) |
 | defect | [The tests of `check`, `cli` and `testing` read the machine's git configuration, so a machine setting can fail a correct tree](the-tests-read-the-machine-s-git-configuration.md) |
 | deferred | [Developer contracts sit in scoped CLAUDE.md files, which reach agents unreliably and are not required without a harness](a-home-for-developer-contracts-outside-agent-configuration.md) |
 | deferred | [A submodule is a project of its own, or nothing, and the tool has no model for either](a-submodule-is-a-project-of-its-own.md) |
@@ -31,6 +32,7 @@
 | design | [No head argues that a relocation of a project's documents must cost mechanical edits alone, nor defines a relocation](the-cost-of-a-relocation-is-bounded-by-no-argued-head.md) |
 | observation | [`commits` passes a message with no blank line after its subject](a-message-with-no-blank-line-after-its-subject-passes.md) |
 | observation | [The lints on ids may cost as much as their bound of 10%](the-lints-on-ids-may-cost-as-much-as-their-bound.md) |
+| question | [A changelog crate whose changelog no citation-free glob matches may hold a reference, and the assembled changelog copies it](a-changelog-crate-outside-the-citation-free-glob-may-cite.md) |
 | question | [A project's own saved workflow can declare the name of an installed one, and nothing reports it](a-project-workflow-can-declare-an-installed-workflow-s-name.md) |
 | question | [An empty list of agent harnesses serves a project that uses the checker alone, which no longer follows an ask](an-empty-harness-list-serves-a-state-that-follows-no-ask.md) |
 | question | [An extension reads its manifest table as a `toml::Value`, so `check`'s toml version is part of the public API](manifest-table-exposes-the-toml-crate.md) |
