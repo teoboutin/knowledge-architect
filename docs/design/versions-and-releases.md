@@ -109,7 +109,7 @@ its category names that test:
   neither a category nor a field of its own carries the trigger, is
   `design@agent-skills@audit-triggers`.
   A change to where a consumer finds the entries it must act on is an entry, in the changelogs
-  that the exception of `design@knowledge-architect@entry-owning-component` names.
+  that `design@knowledge-architect@entry-owning-component` names for it.
 - **New features**: something a consumer can start using, in one line; the documentation carries
   the detail.
 - **Workflow**: a change to the installed skills that a person watching agent sessions would
@@ -140,9 +140,9 @@ command in `cli`; a change of a library item in the crate that defines it, and i
 re-exports it at a public path. A change that a consumer meets through several crates is an entry in
 each of them, since every crate can be consumed on its own, per
 `design@knowledge-architect@changelog-per-published-crate`, and its reader reads the changelogs of
-the crates it depends on. The exception: a change to where a consumer finds the entries it must act
-on is written in the changelog or changelogs that the consumer's installed text reads, since a
-consumer whose installed text predates the change reads those alone.
+the crates it depends on. A change to where a consumer finds the entries it must act on is met
+through the changelog or changelogs that the consumer's installed text reads, since a consumer
+whose installed text predates the change reads those alone, so its entry is written there.
 
 The nearest rival places an entry in the crate whose code the change lands in. It is simpler for
 the author, whose diff names that crate, and it shows the reader the internal layering of the

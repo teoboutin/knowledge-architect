@@ -46,8 +46,8 @@ such as its changelog, are at most a patch.
 
 **Is an entry wrong?** For each entry: its category matches the test it passes; it is written in
 the crate whose public surface its consumer meets the change through, and in each such crate where
-the change concerns several, per `design@knowledge-architect@entry-owning-component`, its
-exception included; its class is the one the bump table gives; a migration entry says what
+the change concerns several, per `design@knowledge-architect@entry-owning-component`, a change
+of where the entries are included; its class is the one the bump table gives; a migration entry says what
 the consumer changes; an entry describes the release's net effect, so a change reversed inside the
 range has no entry, and a change to something added inside the range is told by that addition's
 entry, not by one of its own, per `design@knowledge-architect@changelog-entries`; each statement of
