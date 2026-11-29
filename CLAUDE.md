@@ -219,8 +219,8 @@ adversarial reviewer runs mutations in, per
   each file's shape. The CHANGELOG.md at the root is assembled from them: after editing an entry,
   run `cargo klarch index`, or `cargo klarch check --fix`, which writes it. Which change gets an
   entry, under which category, in which crate, in which shape and with which class are
-  `design@knowledge-architect@changelog-entries` and `design@knowledge-architect@versioning-policy`:
-  read both whole before writing an entry.
+  `design@knowledge-architect@changelog-entries`, `design@knowledge-architect@entry-owning-component`
+  and `design@knowledge-architect@versioning-policy`: read the three whole before writing an entry.
 
 2. **No operation that can lose content, committed or not.** Read its home whole before any
    operation of this point: `design@knowledge-architect@no-operation-loses-content`, which says what
@@ -275,7 +275,10 @@ git merge-base --is-ancestor origin/main HEAD    # if false, rebase
 
 A rebase that stops on a conflict in a generated file, an `index.md` or the CHANGELOG.md at the
 root, is resolved by regenerating it: `cargo klarch index`, then `git add` on the file. Its content is computed, so no hand merge is
-needed and none is lost.
+needed and none is lost. A conflict in a crate's CHANGELOG.md, which is hand-written, is merged by
+hand first: every writer of the generated files refuses, writing none, while a crate's changelog
+holds a line it cannot read, a conflict marker among them, per
+`design@model@assembled-file-not-overwritten`.
 
 **A stopped commit is finished with its own message, kept verbatim**: once the tree resolves the
 conflict and is staged, `git commit -q --cleanup=verbatim -C REBASE_HEAD`, then
