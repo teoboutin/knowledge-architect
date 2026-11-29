@@ -38,10 +38,11 @@ copy and printed the first copy's directory. Cargo does not track a variable it 
 
 `live`. It gives the reader of a crate consumed on its own the entries of every crate, most of them
 about a surface that reader never meets, in a file that grows with every release, in every package;
-and a project that keeps a changelog keeps one per published crate, the owner reported. It is kept
-as a starting point because a doubt remains on the design kept: an entry placed in a crate whose
-consumers do not meet the change is seen by none of them, no check tells a misplaced entry from a
-placed one, and the shared file put every entry before every reader.
+and the changelog model the checker offers to adopting projects, most of which need to publish and
+maintain changelogs, the owner reported, needs one file per published crate for that same reader.
+It is kept as a starting point because a doubt remains on the design kept: an entry placed in a
+crate whose consumers do not meet the change is seen by none of them, no check tells a misplaced
+entry from a placed one, and the shared file put every entry before every reader.
 
 ### The gates library as the host of the hand mutation `##gates-library-hosts-the-mutation`
 
@@ -110,7 +111,9 @@ the two projects it came from, and a project it does not fit falls back to writi
 in the `Next release` section is reported. It loses because the changelog faces outward and holds no
 reference to the project's content: it is read in a consumer's registry sources, on crates.io and in
 the repository, where no reference resolves, so a span shaped like one is read there as a name or as
-a syntax example.
+a syntax example. It is kept as a starting point because a doubt remains on the design kept: a
+span of `Next release` that names in words an entry later renamed or removed is reported by no
+check, against `goal@documentation-stays-consistent`, where this design reports it.
 
 ### A new crate's real first version, pinning a new version of an existing crate, published by hand before the tag `##first-versions-by-hand-before-the-tag`
 

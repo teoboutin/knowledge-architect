@@ -668,10 +668,13 @@ crate of this repository, and its reader reads the changelog of the crates it de
 changelog shared by every crate gives that reader the entries of every crate, most of them about a
 surface it never meets, and since no released section is ever removed, per
 `design@knowledge-architect@changelog-section-fixed-at-release`, a shared file grows with every
-release, in every package. A project that keeps a changelog keeps one per published crate, the
-owner reported, as a judgement of expected use; the changelog model the checker reads, declared by
-`[changelog]`, is that shape, per `design@check@changelog-opt-in`, and this repository keeps its own
-changelogs in it, which those checks then judge.
+release, in every package. The changelog model the checker reads, declared by `[changelog]`, per
+`design@check@changelog-opt-in`, is offered to every adopting project, and most projects need to
+publish and maintain changelogs, the owner reported, as a judgement of expected use. A project whose
+published crates are each consumed on its own meets the first fact as this repository does, so the
+model holds one changelog per published crate. This repository keeps its own changelogs in it,
+which those checks then judge: kept out of the model, they would lose the checks of their shape and
+of their versions.
 
 The nearest rival is the incumbent of this shape: one changelog shared by every crate, copied into
 each package, which keeps one file to write and gives each crate the whole history. It loses on the
@@ -793,12 +796,12 @@ version number, 0.MINOR; the class still keeps a library break out of a patch.
 
 The nearest rival gives a minor change the third number, which the Cargo book admits: releases
 under "0.y.z" "can treat changes in "y" as a major release, and "z" as a minor release", as the
-grounding file quotes it. Under that rival a stricter check reaches a consumer's requirement on
-`0.y` through `cargo update`, so the version no longer tells a project whether moving to it may make
-a check stricter, and a project that never edits its requirement moves to a stricter check without
-choosing to, against `goal@every-target-project-can-adopt-it`: each target project moves to a new
-version when it chooses. Whether to take the book's reading is
-`issue@knowledge-architect@a-minor-change-under-zero-x-may-take-the-patch-number`.
+grounding file quotes it. Under that rival a patch and a minor change both bump the third number,
+so the version no longer tells a project whether moving to it may make a check stricter, which the
+last paragraph of `design@knowledge-architect@versioning-policy` says the version tells. Every
+project pins the checker exactly, per `design@agent-skills@exact-pin`, so the version is what a
+project reads when it chooses to move its pin, under either numbering. Whether to take the book's
+reading is `issue@knowledge-architect@a-minor-change-under-zero-x-may-take-the-patch-number`.
 
 ### The changelog records what a consumer must plan for: one entry per change that passes a test `##changelog-entries`
 
@@ -818,10 +821,12 @@ its category names that test:
   `skill@knowledge-architect-project-audit`, or the review of the whole goal set,
   `skill@knowledge-architect-goal-setting@whole-set-review`. It cites none, since a changelog holds
   no reference, per `design@knowledge-architect@changelogs-hold-no-citation`, and the move of the pin
-  lists each entry that names such a section and runs it, per `design@agent-skills@audit-triggers`.
-  The rival, a category of its own for such an entry, loses because one entry is both a Migration
-  and a trigger, and an entry takes one category; a structured trigger field loses because the
-  grammar is the checker's, for every project, and the field would serve this repository alone.
+  lists each entry that names such a section and runs it. Why the title is verbatim, and why
+  neither a category nor a field of its own carries the trigger, is
+  `design@agent-skills@audit-triggers`.
+  A change to where a consumer finds the entries it must act on is an entry in the changelog that
+  the consumer's installed text reads, since a consumer whose installed text predates the change
+  reads that file alone.
 - **New features**: something a consumer can start using, in one line; the documentation carries
   the detail.
 - **Workflow**: a change to the installed skills that a person watching agent sessions would
@@ -831,7 +836,8 @@ its category names that test:
   category in that crate's changelog alone.
 
 Each entry is one list item that tags its category and its class, `- <category>, <class>: <text>`,
-per `design@model@changelog-entry-categories`, in the changelog of each crate that
+per `design@model@changelog-entry-categories`, except in a version that `[changelog] unclassed`
+lists, whose entries carry no tag, in the changelog of each crate that
 `design@knowledge-architect@entry-owning-component` names, so the crate's file says which part of
 the project the change touches, where the version number alone cannot; the class is the one
 `design@knowledge-architect@versioning-policy` gives it. **A change with no entry is at most a
@@ -887,8 +893,10 @@ question on this head or on that check, for `skill@knowledge-architect-design`.
 
 ### No changelog holds a reference: each crate's changelog is read at the citation-free level `all`, where no span resolves `##changelogs-hold-no-citation`
 
-Each crate's CHANGELOG.md is in the walk: the model reads its structure and the changelog checks
-judge it, per `design@check@changelog-opt-in`. It is matched by a glob of the level `all` of
+Each crate's CHANGELOG.md is in the walk, since this repository keeps its changelogs in the
+changelog model, per `design@knowledge-architect@changelog-per-published-crate`, and a changelog
+that a `[walk]` row keeps out stops every writer of the assembled file, per
+`design@model@assembled-file-not-overwritten`. It is matched by a glob of the level `all` of
 `[walk.citation-free]` in knowledge-architect.toml, under which a span shaped as a reference is a
 finding whether or not it resolves, and no span resolves, per `design@check@citation-free-paths`. A
 span that names something of the project is written in words, or as a placeholder in angle brackets
@@ -899,16 +907,19 @@ judged once, in the crates' files.
 
 A changelog faces outward: it is read in a consumer's registry sources, on crates.io and in the
 repository, where no reference resolves, so a span shaped as one names nothing to its reader, as on
-a crate's page, per `design@knowledge-architect@crates-io-page-file`. A released section cannot
-follow a citation either: its content is fixed, per
-`design@knowledge-architect@changelog-section-fixed-at-release`, so a citation in it of an entry
-later renamed or removed would dangle for good, where a span written in words keeps its meaning. So
-no text of a changelog owes a reference, per `design@agent-skills@a-reference-claims-a-revisit`.
-The rival level `entries`, under which a changelog could cite the installed text as the installed
-copies do, loses on the second fact: the installed text changes from release to release, and a
-released section cannot follow it. The changelog kept outside the walk loses the checks of its
-shape and of its versions, which need the model to read it. Every check reading the changelog and
-resolving its spans is `rejected@knowledge-architect@changelog-read-by-every-check`.
+a crate's page, per `design@knowledge-architect@crates-io-page-file`. And a released section's
+content is fixed at its release, per
+`design@knowledge-architect@changelog-section-fixed-at-release`: the copy a published package holds
+is never replaced, so a citation in it of an entry later renamed or removed stays stale there, and
+the repository's copy follows the rename only by a rewrite of the span, which that head admits as
+structure. A span written in words asks for no such rewrite, since no check resolves it. So no text
+of a changelog owes a reference, per `design@agent-skills@a-reference-claims-a-revisit`. The rival
+level `entries`, under which a changelog could cite the installed text as the installed copies do,
+loses on both facts: its citations resolve nowhere a consumer reads them, and the installed text
+changes from release to release, so each rename of what a released section cites fails the check
+until that released section is rewritten, while the published copies keep the stale span. Every
+check reading the changelog and resolving its spans is
+`rejected@knowledge-architect@changelog-read-by-every-check`.
 
 The cost: a span of `Next release` that names, in words, an entry later renamed or removed is
 reported by no check, against `goal@documentation-stays-consistent` for this project's own
@@ -918,9 +929,8 @@ changelogs; the release's review reads each entry, per
 ### The branch that makes a change writes its changelog entries `##the-branch-writes-its-changelog-entries`
 
 The branch that makes a change writes its entries, in the `Next release` section of the changelog
-of each crate that `design@knowledge-architect@entry-owning-component` names, and creates the
-section above the newest released one when it is absent, as it is after a release renames it; the
-assembled file follows, written by `cargo klarch check --fix`. It writes them because its author
+of each crate that `design@knowledge-architect@entry-owning-component` names; the assembled file
+follows, written by `cargo klarch check --fix`. It writes them because its author
 knows what changed and in which class at that moment; rebuilt at the release from commit messages,
 an entry is lost when nothing asks for it, as one change to a shipped skill after 0.1.0 was.
 
