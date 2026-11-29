@@ -600,8 +600,8 @@ never takes their place.
   asks to review the whole goal set, or a pin move crosses a version whose Migration entry names
   that review.
 - `skill@knowledge-architect-project-audit`: the owner asks to audit one aspect of the whole
-  project; a pin move crosses a version whose Migration entry cites an audit axis; an adopting
-  project's existing documents have moved.
+  project; a pin move crosses a version whose Migration entry names an audit axis's section by its
+  title; an adopting project's existing documents have moved.
 - `skill@knowledge-architect-retrospective`: once per session, offered when a branch the session
   worked on merges, a plan document leaves, or the session ends.
 - `skill@knowledge-architect-retrospective-intake`: the owner hands the session the project's own
@@ -650,7 +650,8 @@ that text.
 - **project file**: the file of a retrospective's findings on the project's own instructions,
   beside the workflow file of its findings on the installed text and the checker, per
   `skill@knowledge-architect-retrospective@two-files`.
-- **Migration entry**: an entry of the checker's changelog that names what a project must change in
-  its own files when its pin crosses that version, per `skill@knowledge-architect-setup@moving-the-pin`.
+- **Migration entry**: an entry of a changelog of the checker's crates, which
+  `{{command}} changelog` prints, that names what a project must change in its own files when its
+  pin crosses that version, per `skill@knowledge-architect-setup@moving-the-pin`.
 - **horizon**: the occasions after which a tripwire that has not fired leaves its home, which its
   `**Watches until:**` line names, per `skill@knowledge-architect-issue-tracking@tripwire-entry`.

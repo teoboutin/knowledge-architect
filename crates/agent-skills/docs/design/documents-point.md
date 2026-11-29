@@ -45,6 +45,16 @@ as live as a sentence in a document, and closing the issue reaches the code. Thi
 walk, read for the items it defines alone, per `design@model@a-harvested-slice-is-frozen`: it is never
 modified, so its references claim no revisit, and it leaves with its milestone.
 
+**A file the manifest declares citation-free at the level `all` owes no reference**, per
+`design@check@citation-free-paths`, so its text names an entry or a section in words, as a
+Migration entry names an audit axis's section by its title, per `design@agent-skills@audit-triggers`.
+The claim of a revisit would reach no reader: the file is read in a consumer's registry, where no
+reference resolves. For a crate's changelog, a released section could not follow a rename of what
+it names anyway, since its content is fixed at its release, per
+`design@knowledge-architect@changelog-section-fixed-at-release`, and the `Next release` section is
+read by the release's review, which judges each entry's text, per
+`design@knowledge-architect@changelog-reviewed-at-the-release`.
+
 ### A sentence about the past whose reference dangles is rewritten to the present or removed, except an absent entry, skill or agent in a record of a deliberation, and a quotation of the owner is kept with a reference beside it `##a-past-sentence-is-rewritten`
 
 When an entry is deleted or renamed, a sentence that recorded its past, such as what an earlier

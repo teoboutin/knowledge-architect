@@ -329,6 +329,7 @@ Setting up stops at a conformant structure, the goals, and that issue.
 
 ## Moving the pin {{slug:moving-the-pin}}
 
+%% Steps 2 and 5 run the sections a Migration entry names, per `design@agent-skills@audit-triggers`.
 To move to another version:
 
 1. Edit the pin: the three versions in the maintenance crate's `Cargo.toml`, the checker's, the
@@ -344,9 +345,9 @@ To move to another version:
    depends on from the checker's repository, the gates and mutation libraries among them, read in
    the sources cargo fetched, each version's Migration entries under one heading. The Migration
    entries name what a project must change in its own files when its pin crosses that version.
-   List each Migration entry that cites an axis's section of
-   `skill@knowledge-architect-project-audit`, or the review of the whole goal set,
-   `skill@knowledge-architect-goal-setting@whole-set-review`, for step 5.
+   List each Migration entry that names, by its title, an axis's section of
+   `skill@knowledge-architect-project-audit`, such as "The tripwire axis", or the section
+   "Reviewing the whole goal set" of `skill@knowledge-architect-goal-setting`, for step 5.
 3. Run `{{command}} install-agent-skills`, then follow
    `skill@knowledge-architect-agent-configuration` for what an upgrade owes the project's own
    configuration.
