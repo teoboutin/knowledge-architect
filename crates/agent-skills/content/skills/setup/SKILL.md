@@ -329,7 +329,7 @@ Setting up stops at a conformant structure, the goals, and that issue.
 
 ## Moving the pin {{slug:moving-the-pin}}
 
-%% Steps 2 and 5 run the sections a Migration entry names, per `design@agent-skills@audit-triggers`.
+%% Step 2 lists the sections a Migration entry names, and step 5 runs them, per `design@agent-skills@audit-triggers`.
 To move to another version:
 
 1. Edit the pin: the three versions in the maintenance crate's `Cargo.toml`, the checker's, the
