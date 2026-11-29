@@ -336,6 +336,7 @@ To move to another version:
    gates library's and the mutation library's, which move together, and `[project]
    checker-version` in the manifest, which moves with them. Nothing compares the two libraries'
    versions, so they are edited in the same change.
+%% Step 2 reads the changelogs as `design@knowledge-architect@changelog-the-pin-reads` decides.
 2. Read the changelog of every version crossed. Any version but a patch may make a check
    stricter, a version may make one looser, and either changes what a test that pins findings
    sees; a major version may ask for a change to the project's layout. Each published crate ships
