@@ -78,12 +78,14 @@ version number, 0.MINOR; the class still keeps a library break out of a patch.
 
 The nearest rival gives a minor change the third number, which the Cargo book admits: releases
 under "0.y.z" "can treat changes in "y" as a major release, and "z" as a minor release", as the
-grounding file quotes it. Under that rival a patch and a minor change both bump the third number,
-so the version no longer tells a project whether moving to it may make a check stricter, which the
-last paragraph of `design@knowledge-architect@versioning-policy` says the version tells. Every
-project pins the checker exactly, per `design@agent-skills@exact-pin`, so the version is what a
-project reads when it chooses to move its pin, under either numbering. Whether to take the book's
-reading is `issue@knowledge-architect@a-minor-change-under-zero-x-may-take-the-patch-number`.
+grounding file quotes it. Every project pins the checker exactly, per
+`design@agent-skills@exact-pin`, so under either numbering a version of the checker reaches a
+project only when the project chooses to move its pin. Each numbering gives two classes one
+number: this one a minor and a major change, as above, and the rival a patch and a minor change.
+The second number over the third: the session ranked a minor change told apart from a patch above
+a minor change told apart from a major one, which no goal ranks. The owner reported having taken
+the second number as the usual practice, a report that the book's reading puts in question.
+Whether to take the book's reading is `issue@knowledge-architect@a-minor-change-under-zero-x-may-take-the-patch-number`.
 
 ### The changelog records what a consumer must plan for: one entry per change that passes a test `##changelog-entries`
 
@@ -106,9 +108,8 @@ its category names that test:
   lists each entry that names such a section and runs it. Why the title is verbatim, and why
   neither a category nor a field of its own carries the trigger, is
   `design@agent-skills@audit-triggers`.
-  A change to where a consumer finds the entries it must act on is an entry in the changelog that
-  the consumer's installed text reads, since a consumer whose installed text predates the change
-  reads that file alone.
+  A change to where a consumer finds the entries it must act on is an entry, in the changelogs
+  that the exception of `design@knowledge-architect@entry-owning-component` names.
 - **New features**: something a consumer can start using, in one line; the documentation carries
   the detail.
 - **Workflow**: a change to the installed skills that a person watching agent sessions would
@@ -139,7 +140,9 @@ command in `cli`; a change of a library item in the crate that defines it, and i
 re-exports it at a public path. A change that a consumer meets through several crates is an entry in
 each of them, since every crate can be consumed on its own, per
 `design@knowledge-architect@changelog-per-published-crate`, and its reader reads the changelogs of
-the crates it depends on.
+the crates it depends on. The exception: a change to where a consumer finds the entries it must act
+on is written in the changelog or changelogs that the consumer's installed text reads, since a
+consumer whose installed text predates the change reads those alone.
 
 The nearest rival places an entry in the crate whose code the change lands in. It is simpler for
 the author, whose diff names that crate, and it shows the reader the internal layering of the
@@ -176,8 +179,8 @@ question on this head or on that check, for `skill@knowledge-architect-design`.
 ### No changelog holds a reference: each crate's changelog is read at the citation-free level `all`, where no span resolves `##changelogs-hold-no-citation`
 
 Each crate's CHANGELOG.md is in the walk, since this repository keeps its changelogs in the
-changelog model, per `design@knowledge-architect@changelog-per-published-crate`, and a changelog
-that a `[walk]` row keeps out stops every writer of the assembled file, per
+changelog model that `[changelog]` declares in knowledge-architect.toml, and a changelog that a
+`[walk]` row keeps out stops every writer of the assembled file, per
 `design@model@assembled-file-not-overwritten`. It is matched by a glob of the level `all` of
 `[walk.citation-free]` in knowledge-architect.toml, under which a span shaped as a reference is a
 finding whether or not it resolves, and no span resolves, per `design@check@citation-free-paths`. A

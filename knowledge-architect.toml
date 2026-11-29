@@ -81,7 +81,9 @@ entries = [
 # per `design@model@changelog-crates-are-listed-or-published`, and the assembled file of the whole
 # project at the root, which `index` and `check --fix` write. Each category's test is
 # `design@knowledge-architect@changelog-entries`; Workflow is a change to the installed skills, which
-# the crate agent-skills ships. The entries of 0.1.0 carry no category and no class.
+# the crate agent-skills ships. The entries of 0.1.0 carry no category and no class. This repository
+# keeps its changelogs in the model this table declares, so the checker judges their shape and their
+# versions: kept out of it, they would lose those checks.
 [changelog]
 assembled = "CHANGELOG.md"
 categories = ["Migration", "New features", "Workflow"]

@@ -50,5 +50,5 @@ A ruling, through the design skill, between three shapes: the checker reads ever
 crate's changelog at the level `all` whatever `[walk.citation-free]` says, with a test over a mock
 project whose changelog crate sits outside the glob; a finding of the `changelog` check on a
 changelog crate whose changelog no glob of the level `all` matches; or nothing, the glob being the
-project's to keep, with the reason in the commit that deletes this entry. Either change makes the
-checker stricter, so it is placed on its branch as `primer@branch-commits` says.
+project's to keep, with the reason in the commit that deletes this entry. Each of the first two
+shapes makes the checker stricter, so it is placed on its branch as `primer@branch-commits` says.
