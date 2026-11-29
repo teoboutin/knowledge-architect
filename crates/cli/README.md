@@ -129,7 +129,8 @@ here and nowhere else.
 ## `index`
 
 Regenerates every generated file in place, from one walk: each file a registered extension
-generates, and one `index.md` per file-register instance whose directory is there. It takes no
+generates, one `index.md` per file-register instance whose directory is there, and the assembled
+changelog where the manifest's `[changelog]` assembles one. It takes no
 dry-run flag and **writes only where the bytes differ**, naming each file it rewrote:
 
 ```
@@ -164,7 +165,7 @@ the first metadata key and then by id. No summary and no date: a row changes on 
 retitle, regroup and a metadata change, and on nothing else.
 
 **Every generated file is outside the walk by construction** — the tool derives the set, each file
-an extension generates and one index per file-register instance, from the manifest, so no `[walk] skip-files` row names one
+an extension generates, one index per file-register instance and the assembled changelog where one is assembled, from the manifest, so no `[walk] skip-files` row names one
 and none can be created inside the walk.
 
 Running it to look therefore costs nothing, not even an mtime. **Whether a generated file is
