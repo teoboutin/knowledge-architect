@@ -109,7 +109,7 @@ the two projects it came from, and a project it does not fit falls back to writi
 
 `live`. Every span of the changelog that names an entry is checked, so a renamed or deleted entry
 in the `Next release` section is reported. It loses because the changelog faces outward and holds no
-reference to the project's content: it is read in a consumer's registry sources, on crates.io and in
+reference to the project's content: it is read in a consumer's registry sources and in
 the repository, where no reference resolves, so a span shaped like one is read there as a name or as
 a syntax example. It is kept as a starting point because a doubt remains on the design kept: a
 span of `Next release` that names in words an entry later renamed or removed is reported by no
