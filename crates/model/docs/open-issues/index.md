@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-26 entries
+28 entries
 
 | kind | title |
 | --- | --- |
@@ -12,6 +12,7 @@
 | defect | [A backticked span with an empty head and a slash is reported as malformed, which the candidate rule says is silent](a-span-with-an-empty-head-is-malformed-against-its-head.md) |
 | defect | [A `\[changelog\] assembled-url` holding a line break is accepted, and writes a line of its own into every crate's preamble](an-assembled-url-with-a-line-break-injects-a-line-into-every-preamble.md) |
 | defect | [An ignored directory cited with no trailing slash gets a verdict that depends on what is on disk](an-ignored-path-with-no-slash-passes-by-build-state.md) |
+| defect | [The writers' refusal of an entry whose category is restricted to another crate says the category is not declared](the-index-refusal-of-a-restricted-category-names-it-undeclared.md) |
 | design | [A Rust item named in prose has no checked form](a-rust-item-named-in-prose-has-no-checked-form.md) |
 | design | [A slug in the definition form inside a quotation is reported as a misplaced definition](a-slug-in-a-quotation-is-reported-as-a-misplaced-definition.md) |
 | design | [`entity.rs` is past one read](entity-rs-is-past-one-read.md) |
@@ -24,6 +25,7 @@
 | observation | [Plain `check` under a sparse checkout reports every file outside the cone as an unstaged deletion](check-under-a-sparse-checkout-reports-every-file-outside-the-cone.md) |
 | question | [A reference to an anchor's own directory breaks when the anchor moves, where every other reference survives the move](a-reference-to-an-anchor-s-own-directory-breaks-when-the-anchor-moves.md) |
 | question | [Would the model's structural findings be better checked at scan time?](the-structural-findings-might-be-checked-at-scan-time.md) |
+| todo | [No test builds a package that sets its own `version` and inherits only `publish`, so a mutation of that inheritance survives](a-package-inheriting-only-publish-is-untested.md) |
 | todo | [The drop of an empty segment of a `\[walk\]` path is tested by nothing, and its head names only the `.` drop](an-empty-segment-of-a-walk-path-is-dropped-untested.md) |
 | todo | [References are read in Markdown and Rust files only](references-are-read-in-markdown-and-rust-only.md) |
 | todo | [The questions the walk and the path check ask git about ignored paths, fixed on one branch](the-ignore-questions-of-the-walk-on-one-branch.md) |
