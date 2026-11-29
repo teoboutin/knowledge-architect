@@ -401,10 +401,9 @@ occasion is one whose own work needs the record read under the rules. The rival,
 has no evidence for a period, and `design@agent-skills@behaviour-additions-need-real-use` asks for
 one.
 
-The entry cites no section: every crate's changelog is citation-free at the level `all`, per
-`design@check@citation-free-paths`, and owes no reference, per
-`design@agent-skills@a-reference-claims-a-revisit`. The title is verbatim because the session that
-moves the pin matches the entry to a section by its words alone, and an entry worded otherwise
+The entry cites no section, since no changelog holds a reference, per
+`design@knowledge-architect@changelogs-hold-no-citation`. The title is verbatim because the session
+that moves the pin matches the entry to a section by its words alone, and an entry worded otherwise
 than the title is a trigger that match misses. Two rivals lose. A category of its own, such as
 `Audit`, cannot hold the trigger: one entry is both a Migration, what the project must change in
 its own files, and the trigger of the section that makes the change, and an entry sits under one

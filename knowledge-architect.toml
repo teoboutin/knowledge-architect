@@ -63,10 +63,9 @@ exclude = [
 # The files declared free of citations, per `design@check@citation-free-paths`.
 #
 # `all`: each crate's crates.io page, which holds no backticked reference, per
-# `design@knowledge-architect@crates-io-page-file`; and each crate's changelog, which a consumer
-# reads in its registry, where no reference resolves, and whose released sections are fixed, per
-# `design@knowledge-architect@changelog-section-fixed-at-release`, so a span there is rewritten in
-# words or as a placeholder. `entries`: the installed copies, the primer, each
+# `design@knowledge-architect@crates-io-page-file`; and each crate's changelog, which holds no
+# reference, per `design@knowledge-architect@changelogs-hold-no-citation`, so a span there is
+# rewritten in words or as a placeholder. `entries`: the installed copies, the primer, each
 # installed skill and each installed agent, which cite only what every installing project holds,
 # per `design@agent-skills@shipped-text-cites-no-entry`. A finding there is repaired in the copy's
 # source under crates/agent-skills/content/, then `cargo klarch install-agent-skills`.

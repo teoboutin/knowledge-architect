@@ -146,9 +146,10 @@ What exists today at each site the work touches:
 - **The copies.** Every crate under crates/ lists `/CHANGELOG.md` in its `include`, and `cargo x
   changelog` writes the copies. Each copy and the root file is a row of `[walk] skip-files` in
   knowledge-architect.toml, 13 rows since slice 2 (`sed -n '/^skip-files/,/^]/p' knowledge-architect.toml | grep -c
-  CHANGELOG.md`), per `the-changelog-is-outside-the-walk`, now
-  `design@knowledge-architect@changelogs-hold-no-citation`: no check reads
-  any of them. The list is written by hand, so a new crate's copy needs a row of its own.
+  CHANGELOG.md`), per `the-changelog-is-outside-the-walk`: no check reads
+  any of them. Slice 5 reverses that head, its successor
+  `design@knowledge-architect@changelogs-hold-no-citation`. The list is written by hand, so a new
+  crate's copy needs a row of its own.
 - **Citations in the changelog.** 85 lines of CHANGELOG.md hold a backticked span shaped as a
   reference with no angle bracket (`grep -E '\`[a-z]+@[^\`<]*\`' CHANGELOG.md | wc -l`), and line
   101 holds a backticked span of the path `path@knowledge-architect@.cargo/config.toml`, which

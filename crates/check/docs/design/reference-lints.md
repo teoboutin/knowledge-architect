@@ -4,7 +4,8 @@
 
 **The assembled CHANGELOG.md at the root is read by none of the lints**: it is a generated file,
 outside the walk. Each crate's CHANGELOG.md is in the walk, at the citation-free level `all`, per
-`design@check@citation-free-paths`, where every span shaped as a reference is a finding.
+`design@knowledge-architect@changelogs-hold-no-citation`, where every span shaped as a reference is
+a finding, per `design@check@citation-free-paths`.
 
 ### A slug written with a hash sign in backticks, `#<id>` or `<word>#<id>`, is read by no lint `##hash-slug-span-read-by-no-lint`
 
