@@ -1,0 +1,278 @@
+# knowledge-architect design: How the workspace builds and is tested
+
+## 5. How the workspace builds and is tested
+
+### The workspace builds, and its gates run, on Linux, Windows and macOS `##platforms-served`
+
+The build of the workspace and the gates of `design@xtask@gates-list-primary-home` run on the three
+systems, and CI blocks a merge on each, per `design@knowledge-architect@blocking-jobs`, which argues what
+a state of main that fails on one costs. Which tests a system leaves out is
+`design@knowledge-architect@platform-skips`.
+
+Two goals are read so. `goal@every-target-project-can-adopt-it` has every target project able to adopt
+what knowledge-architect provides, and `goal@serves-one-kind-of-project` lists the conditions of a
+target project: neither excludes a platform, so a target project developed or delivered on any is
+served. The rival reading, that a platform is one more thing knowledge-architect may ask of a project,
+finds no such ask in their text. The reading admits every system. The list holds the two that the owner
+asked a job for, beside Linux: Windows, where the owner reported a
+consumer project that the owner wants to start building soon, and macOS. Another system is added by a
+decision, when a project served needs it.
+
+The nearest rival, the gates on Linux alone, lets a crate that does not compile for another system reach
+such a project: where it takes the shape that `skill@knowledge-architect-setup@rust-project` offers, its
+workspace links the checker, the gates library and the hand mutation, through its maintenance crate.
+
+### A test is left out on a system only where it covers development workflow on Windows, or a behaviour the system lacks by nature `##platform-skips`
+
+Every other test of the workspace runs on the three systems of
+`design@knowledge-architect@platforms-served`, and one that fails on a system is repaired, in the test
+or in what it tests.
+
+- **Development workflow** is what a person or an agent does while developing a project, such as the
+  hand mutation, the transcript reader, the work list of the record search and a pre-commit hook.
+  Building a project, running its gates and what the gates run are not, but for the refusal of a pipe on
+  stdout, per `design@gates@gates-refuse-a-pipe`: it holds only outside GitHub Actions, where it protects
+  a person or an agent who pipes the output by hand, and a run on Windows outside Actions is a
+  developer's. A test of it may be left out on
+  Windows, and only there. The owner reported that development workflow would not happen on Windows yet,
+  and that the owner wants it to be followable there later. So what such a test covers is outstanding, and its
+  mark names the issue that holds it: `#[cfg_attr(windows, ignore = "...")]`, under which the test still
+  compiles there, with the issue's reference, and this head's, in a comment.
+- **A behaviour lacked by nature** is one a system does not have at all. Five kinds are admitted: Unix
+  mode bits, a named pipe, and a file name the system refuses; and,
+  on Windows and macOS, the device /dev/full and a working directory that is removed. The test is under
+  `cfg` for the systems that have it, with the reason and this head's reference in a comment, and no issue:
+  running it elsewhere brings nothing, and no work could close the issue. A mark over which the product
+  holds an open defect on that system names its issue too. Where one test holds several cases, the case
+  lacked is left out alone.
+
+The nearest rival leaves out a test wherever it fails on a system: the job of that system then passes
+over a behaviour that a project meets there, and the coverage of the system shrinks with no sign.
+
+### A test that makes a symbolic link fails where the machine refuses links `##no-skip-where-links-are-refused`
+
+A test that makes a link panics where the machine refuses it, and never skips, under
+`KNOWLEDGE_ARCHITECT_CI` or without it. The nearest rival skips there, and fails under that variable.
+`design@gates@ci-flag-for-ci-only-requirements` gives such a skip to a test that needs a tool a machine
+may lack. The right to make a link is read here as no such tool: no system of
+`design@knowledge-architect@platforms-served`, as CI runs it, lacks the right, and the skip's rule would
+be a copy in each package of `design@knowledge-architect@symlink-helper-home`, for a machine that CI
+does not hold. The other reading, under which the right is a tool that a machine may lack, is the rival's.
+A Windows machine on which the tests are to run without that right reopens this.
+
+### Each package whose tests make a symbolic link on every system holds its own copy of the helper that makes one `##symlink-helper-home`
+
+`check`, `cli`, `git`, `mutate`, `testing` and `transcript` each hold, in their test code, the functions
+they use of `link_file` and `link_dir`, which make a link on the three systems. A link made on Unix alone,
+as that of `path@xtask@tests/gates_bin.rs`, which copies its program elsewhere, needs none. The nearest rival is
+one copy, in a crate that the six depend on for their tests. It has no place to be: no crate depends on
+`testing`, per `design@knowledge-architect@no-crate-depends-on-testing`; making a link is no operation
+on a repository, so it is none of `git`'s, per
+`design@git@an-operation-in-git-s-terms-is-the-library-s`; and a crate of its own takes no decision, and
+owes a Component's documents, for two short functions, against
+`skill@knowledge-architect-component-creation@component-criteria`. The cost is a copy in six packages,
+which a change of one leaves behind in the others.
+
+### Every text file of this repository is checked out with LF, and one added with CRLF is committed with LF `##line-endings-of-this-repository`
+
+`path@knowledge-architect@.gitattributes` holds `* text=auto eol=lf`. Under `text=auto` git judges by its
+content whether a file is text, and converts the line endings of one that is, unless git already holds it
+with CRLF; `eol=lf` gives its working copy LF whatever `core.autocrlf` says, as gitattributes(5) says of
+both. The test of `path@xtask@tests/line_endings.rs` asserts the two directions with that setting true
+and false.
+
+A file of this repository is compared, embedded or parsed as the bytes its commit holds, but for the
+generated and installed files, of `design@check@generated-text-compared-without-line-endings`, and what the
+build of `agent-skills` reads, of `design@agent-skills@one-shipped-text-from-any-checkout`. Git for
+Windows checks out CRLF by default: in a clone made under `core.autocrlf=true` with that file emptied,
+tests of `model`, `testing` and `xtask` fail, by the script in the message of the commit
+"[knowledge-architect, mutate] The line endings of this repository and of the hand mutation's git, and the link helper's copies, are recorded".
+
+The nearest rival, `* -text`, checks out every file as committed. It differs only for a file added later
+with CRLF, which it takes in as it is, where a test file that needs its carriage returns is marked as an
+exception under this one. `* text=auto eol=lf` over `* -text`: the session ranked the entry of CRLF into the
+history, which a later development on Windows would meet, above that exception, which no goal ranks.
+
+A project without such a file meets the conversion, and
+`design@check@generated-text-compared-without-line-endings` is for it: its test clones under that setting a project that has none.
+
+### Every component builds under one pinned toolchain `##toolchain-is-pinned`
+
+rust-toolchain.toml at the root names one Rust release, with rustfmt and clippy, and the target of the
+gate that runs clippy for Windows, whose reason is `design@xtask@gates-list-primary-home`, and rustup
+applies it to every cargo invocation in the tree, locally and in CI. fmt and clippy are gates, and
+their verdict is a property of the toolchain as much as of the tree: on floating stable, a release
+adding a clippy lint fails CI on a tree that passes locally, or the reverse, with no change in the
+diff. An upgrade is a one-line commit of that file, and the gates judge it like any other change.
+
+### Every crate takes the documentation lints from the workspace's one lint table, the maintenance tool included `##doc-lints-table`
+
+The lint table of the root `path@knowledge-architect@Cargo.toml`, `[workspace.lints.rust]` and
+`[workspace.lints.clippy]`, holds the lint on `unsafe` code, per
+`design@agent-skills@no-security-axis`, and the documentation lints the setup asks of a published
+crate, per `design@agent-skills@documentation-presence-is-linted`. Every crate takes the
+table whole, with `[lints] workspace = true`, so `xtask`, which is never published, warns on the
+documentation lints too, and its public items are documented as a published crate's are: that is
+the cost accepted. One table is what every crate shares, so a lint the table gains reaches every
+crate. A table of `xtask`'s own, without `workspace = true`, which cargo accepts, would keep it out
+of the documentation lints, at the cost of a second copy of `unsafe_code`, which
+`design@agent-skills@no-security-axis` asks of every crate, and of a lint the workspace's table
+gains later not reaching it unless that copy is edited too.
+
+The nearest rival, a table of the documentation lints in each published crate's manifest, is
+refused by cargo: a crate's `[lints]` cannot take the workspace's table and add lints of its own,
+so each published crate would repeat every lint of the table, `unsafe_code` included, and the
+crates would stop sharing one table, `rejected@knowledge-architect@lint-table-per-published-crate`.
+Observed on cargo 1.98.0, and re-taken by a workspace whose one member declares
+`[lints] workspace = true` and, beside it, `[lints.rust] missing_docs = "warn"`: `cargo check` fails
+to load the member's manifest, with "cannot override `workspace.lints` in `lints`".
+
+### A test holds its scratch directory in a guard, so a run that ends, passing or failing, leaves nothing in the temporary directory `##scratch-removed-by-a-guard`
+
+A scratch directory a test makes, in the temporary directory or elsewhere, is a `tempfile::TempDir`
+whose name opens with `klarch-`, held by the test or by the value it works through, and removed when
+that value is dropped. The lint of `path@knowledge-architect@clippy.toml` refuses a call of
+`std::env::temp_dir`, so the gate stops a directory made by hand, and the sentence of
+`skill@klarch-development@gate-in-this-repository` holds what the lint does not see.
+
+The directory a guard is made in, where it is not the temporary directory, is no scratch directory: a
+test makes it when it is absent and leaves it, inside a build directory that git ignores. Four test
+files make one: `CARGO_TARGET_TMPDIR` in `path@testing@tests/checks_over_mocks.rs`,
+`path@testing@tests/suffixed_references.rs` and `path@testing@tests/scaffold.rs`, and
+`path@elsewhere@crates/cli/target` in `path@cli@tests/fixture_pin.rs`.
+
+A failed assertion unwinds the test, which drops the guard and skips every statement after the
+assertion, so a removal written at the end of the test, the nearest rival, is not run by the test
+that fails. A guard in a `static` is never dropped, so a copy that the tests of one process share
+through one stays after them, and a `static` holds computed results alone. The crate testdir,
+`rejected@knowledge-architect@testdir-for-test-directories`, holds no guard and keeps the directories of
+the last runs. A killed process drops nothing: what it leaves is
+`design@knowledge-architect@nothing-sweeps-a-killed-run`, and the prefix is how a directory its tests
+made is found. The name `tempfile` gives by default says nothing of whose a directory is. A directory
+`/tmp/klarch` shared by every run needs writing rights arranged between the users of a machine, and
+gathers little once a guard removes the files, which the prefix gathers without it.
+
+The measurement: with a `TMPDIR` that names a new directory, `cargo test --workspace` leaves that
+directory empty, and a run of the tests of `testing` in which some are made to fail leaves it empty
+too. An entry left by either, or by a failed test of any package, reopens the decision.
+
+A full temporary directory fails the builds and the tests of every session on the machine, and a
+mutation run reads such a failure as `caught`, per
+`issue@mutate@an-environment-failure-reads-as-caught`. Leaving the cleaning to the machine loses to
+the failure met: directories of the suite's accumulated until the inode table of a temporary
+directory was full, and builds failed there for lack of space. Every scratch directory in the target
+directory, `CARGO_TARGET_TMPDIR`, fails for a test whose project must lie outside every worktree,
+since that directory is inside this one.
+
+### No normal dependency brings `tempfile` into the build of `testing` or of `mutate` `##tempfile-for-tests-alone`
+
+The tests of an extension depend on `testing`, per `design@knowledge-architect@testing-crate`, and a
+maintenance crate that carries the hand mutation depends on `mutate`, per
+`design@knowledge-architect@mutation-command-host`, so a normal dependency of either, or of a crate in
+the build of either, enters the build of each such project. `tempfile` is a dev-dependency of both, and
+of the crates of this workspace in those builds that take it, such as `check`, and
+`cargo tree -i tempfile -p knowledge-architect-testing -p knowledge-architect-mutate -e normal --target all`
+prints no package, which checks the whole of each build.
+
+The nearest rival is `tempfile` as a normal dependency of `mutate`, for the one site of our code in
+those builds that could make a directory in the temporary directory: the scratch in which a `--patch`
+run plans its mutant. The scratch is inside the recovery record that the run claims before it makes
+one, `path@mutate@src/run.rs`, in the git directory, per
+`design@mutate@record-lives-in-the-git-directory`, so a run killed there, or one that panics, leaves it in a claim that
+`restore --discard` drops, per `design@mutate@discard-is-the-callers-word`. `tempfile` would remove its
+directory on a panic and leave it in the temporary directory after a kill.
+
+That argument covers that one site. Other code that needs a directory is not decided here, nor is a
+package outside those builds: a site with no directory of its own to write in is argued when it is met.
+
+### Nothing of this repository sweeps what a killed test run leaves `##nothing-sweeps-a-killed-run`
+
+A killed process drops no guard, per `design@knowledge-architect@scratch-removed-by-a-guard`. The
+directories that the tests of a killed run made stay in the temporary directory, where their prefix
+finds them, and are removed by hand or by the machine. No test looks for an earlier run's directories,
+and no crate of this repository is made to remove them.
+
+They are the directories its running tests held, so their number grows with the number of test
+threads. Each holds a copy of a mock or a project that a test wrote. The scaffold test's build is in
+`CARGO_TARGET_TMPDIR`, on disk, where a killed run leaves it until `cargo clean`. A toolchain that the
+tests start, a linker or rustdoc, keeps files of its own in the temporary directory while it works, and
+a kill can leave them there, under names that do not open with the prefix; no shape weighed here
+removes them.
+
+The command that re-takes it: start `TMPDIR=<a new directory> cargo test --workspace` in a process
+group of its own, send the group `SIGKILL` with `kill -9 -- -<group>` while its tests run, then read
+the directory with `ls` and `du`. A directory made by a test whose name does not open with the prefix,
+or a test that holds a build there, reopens the decision.
+
+The rivals that remove a killed run's files:
+
+- `rejected@knowledge-architect@mod-tempdir-for-its-sweep`, the nearest: it needs no code of ours, and
+  ties the tests to a crate that is young and little used;
+- a sweep by a lock file: each process holds a lock on a file for as long as it lives, and a later one
+  that takes the lock removes that process's directory. It works on Linux, and needs code of ours:
+  - about 100 lines, in a crate of ours around `tempfile`, published or not, since each package that
+    makes such a directory needs it;
+  - a race between the moment a process creates its lock file and the moment it locks it, when another
+    process's sweep could take the lock and remove a directory in use, which needs a retry and a test;
+- `rejected@knowledge-architect@testdir-for-test-directories`, which removes by count, and loses to
+  `design@knowledge-architect@scratch-removed-by-a-guard`.
+
+The sweep is all that a crate of ours would factor, so its cost falls on the sweep alone. `tempfile`
+creates, names and removes a directory, and a test asks for one with one call, which
+`grep -rnoE 'TempDir::(with_prefix_in|with_prefix)\(' --include=*.rs crates tools` lists. The helpers
+around those calls build the fixtures of their own file's tests. The lines that some of them repeat
+prepare a git repository, join a path or write a file, and neither make nor remove the directory. The
+lines that make `CARGO_TARGET_TMPDIR` sit in one package, `testing`. So a crate with no sweep would hold a
+function of one line, which writes the prefix, for the cost of a Component with its documents that takes
+no decision, against `skill@knowledge-architect-component-creation@component-criteria`. Code that several
+packages repeat to make or to remove their directories would reopen that. The owner reported having no
+need soon, for the owner's other projects, of a published crate of ours with a prefix and cleanup on drop.
+
+No fact defeats mod-tempdir or the sweep by a lock file. `tempfile` alone over mod-tempdir: the session
+ranked that crate's youth and low use above a killed run's files left, which no goal ranks. `tempfile`
+alone over a sweep by a lock file: the owner ranked the hassle of implementing it above the files a killed
+run leaves, which no goal ranks. The readings of the two crates are in
+`path@knowledge-architect@docs/grounding/temporary-directory-crates.md`.
+
+### Every build that cargo starts inside a checkout is tied to that checkout `##a-build-is-tied-to-its-checkout`
+
+The `[env]` table of the cargo configuration sets `KNOWLEDGE_ARCHITECT_CHECKOUT` to the checkout's
+root, with `relative` and `force`. Every library root reads it with `option_env!`. A target of a
+package with no library reads it itself. Every build script names it in `rerun-if-env-changed`.
+`path@xtask@tests/checkout.rs` asserts that the compiled value is the checkout's root, that the
+entry is relative and forced, and that every target `cargo metadata` lists is tied.
+
+The standing argument, each point observed on cargo 1.98.0. Each is re-taken by copying a one-crate
+workspace twice, building both copies into one `CARGO_TARGET_DIR`, and reading what the second
+build compiles and what its binary prints:
+
+- **Cargo reuses another checkout's build.** In the two copies, the second compiled nothing and ran
+  the first's binary. `CARGO_MANIFEST_DIR` does not help: cargo does not track a variable it sets
+  itself. It tracks the value of one a crate reads, so with the tie each switch between the copies
+  rebuilds. The cause, from thaum's inspection of its target directory and not re-taken here: a
+  workspace member's fingerprint records paths relative to its package, its path hash leaves out
+  where the checkout sits, and freshness compares the current checkout's source times with the
+  build's.
+- **A build script's run is a unit of its own.** A library that reads the variable recompiles over
+  the output of a build script run from the other checkout. The build script of the agent-skills
+  crate renders each content file from the checkout it runs in, so without its own line a tied
+  library includes the other checkout's text.
+- **The value follows cargo's working directory, not the manifest it builds.** Cargo finds its
+  configuration from where it is started, as it finds the aliases. Started in one checkout with
+  `--manifest-path` naming another, it builds the other with the first one's value; started
+  outside every checkout, it sets none. So the tie holds for a cargo started inside the checkout it
+  builds, which is how the aliases run.
+- **`force` is required.** `cargo run` exports the `[env]` table to the program it starts, and
+  without `force` a cargo that program starts keeps the inherited value over its own.
+
+The nearest rival is a separate `CARGO_TARGET_DIR` per checkout. It is an instruction, and nothing
+checks that a session followed it: thaum's rejected alternatives list three runs of another
+checkout's build, from two review checkouts and one probe, and thaum's own issue on the second says
+whether that reviewer set the directory is not established. The tie is the prevention, and it holds
+whatever target directory the session sets. The separate directory stays an instruction of the
+review skill, for the rebuilds it saves and for the build lock two checkouts would otherwise wait
+on. `design@check@a-foreign-build-is-refused` stays the detector. The cost is a rebuild at each
+switch between checkouts that share a target directory. A single checkout pays nothing.
+
+The design this decision did not keep:
+`rejected@knowledge-architect@build-tied-to-cargo-manifest-dir`.
