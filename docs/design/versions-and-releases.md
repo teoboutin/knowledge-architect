@@ -190,7 +190,7 @@ where it illustrates the grammar, never with its backticks removed, per
 outside the walk, per `design@model@git-supplies-the-walk`, so its spans, the crates' own, are
 judged once, in the crates' files.
 
-A changelog faces outward: it is read in a consumer's registry sources, on crates.io and in the
+A changelog faces outward: it is read in a consumer's registry sources and in the
 repository, where no reference resolves, so a span shaped as one names nothing to its reader, as on
 a crate's page, per `design@knowledge-architect@crates-io-page-file`. And a released section's
 content is fixed at its release, per
