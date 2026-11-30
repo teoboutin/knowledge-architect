@@ -631,7 +631,7 @@ common word rewriting the owner's words (P3).
 `thread@show-redacts-and-ends-at-a-message@transcript-tests-file`.
 
 - **The tests.** The transcript tests of `path@testing@tests/binary.rs`, as "What the work is" bounds
-  them, move to `planned@testing@tests/transcript.rs`, which includes
+  them, move to `path@testing@tests/transcript.rs`, which includes
   `path@testing@tests/support/mod.rs` and `path@testing@tests/links/mod.rs` as
   `path@testing@tests/binary.rs` does. A helper both files use, `run_with_env` among them, goes to
   the support module or is copied, as the implementer judges; the test helper `transcript_dir`,
@@ -837,7 +837,7 @@ a wrong implementation with `cargo x mutate`, per `skill@knowledge-architect-dev
 1. **The transcript tests move to their own file.** Move-only: the move lands in commits that hold
    the move alone, per `skill@knowledge-architect-planning@cutting-steps-and-slices`; the re-points
    and the note below land in a commit of the step apart from them. Builds
-   `planned@testing@tests/transcript.rs`, holding the tests "What the work is" bounds and the helpers
+   `path@testing@tests/transcript.rs`, holding the tests "What the work is" bounds and the helpers
    only they use, the test helper `transcript_dir` among them; a helper both files use goes to
    `path@testing@tests/support/mod.rs` or is copied. In the commit apart: re-points each prose site
    naming `path@testing@tests/binary.rs` for those tests, `path@transcript@CLAUDE.md` and the line of
@@ -879,7 +879,7 @@ a wrong implementation with `cargo x mutate`, per `skill@knowledge-architect-dev
    documentation of `transcript` in `path@transcript@src/command.rs` (its paragraph on the exit-1
    cases of `show`), and `path@cli@README.md`: its listing, its section on `transcript`, and the
    exit-1 row of its table "Exit codes". Claims, each a test in
-   `planned@testing@tests/transcript.rs` but the one of `cli::run`, which goes beside
+   `path@testing@tests/transcript.rs` but the one of `cli::run`, which goes beside
    `run_refuses_a_transcript_show_value_with_both_starts`:
    `--to TEXT` ends after the first line the owner typed after the first line printed that holds
    TEXT, and a line of another label holding TEXT does not end it; `--to-line N` ends after the last
