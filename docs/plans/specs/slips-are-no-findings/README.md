@@ -444,7 +444,7 @@ after its second plan review:
 the slip rule                    crates/agent-skills/content/skills/retrospective/SKILL.md, "What it examines", step 2
 the caught-slips question        the same file, its standing questions, step 2
 H1 to H10 but H3, H5, H7         crates/agent-skills/docs/design/retrospective.md, step 1, slugs in the cut
-H2', slug caught-slips-named-by-instruction
+H2', `design@agent-skills@caught-slips-named-by-instruction`
                                  crates/agent-skills/docs/design/retrospective.md, step 2, in place of H2
 the project tally's sentence     crates/agent-skills/content/skills/retrospective-intake/SKILL.md,
                                  "The analysis file and who holds each outcome", step 2
@@ -761,12 +761,13 @@ bullet, with a `%%` line above it, "%% The tally is `design@agent-skills@<H2'>`.
 H2 is rewritten at step 2 into H2', in its place, with this text:
 
 ```markdown
-### A retrospective names, one line each, the instructions, installed or the project's own, that a review, a check or the session itself caught it not following `##caught-slips-named-by-instruction`
+### A retrospective names, one line each, the instructions, installed or the project's own, whose slips a review, a check or the session itself caught before the merge `##caught-slips-named-by-instruction`
 
 Every retrospective asks which instructions, installed or the project's own, a review, a check or
 the session itself caught the session not following, one line each naming the instruction's
 section, and nothing else: in the workflow's file for an installed instruction, in the project's file
-for one of the project's own. The question watches the delivery of those instructions, per
+for one of the project's own. A failure that reached the main branch, and a caught failure that
+the slip rule keeps a finding, are named as that finding alone, not here. The question watches the delivery of those instructions, per
 `design@agent-skills@premortem-as-watch-points`. `goal@the-workflow-improves-through-real-use` asks
 that what real use shows wrong in the workflow reach knowledge-architect and change it, and the
 lapse rule of `skill@knowledge-architect-agent-configuration@admission-standard` makes the

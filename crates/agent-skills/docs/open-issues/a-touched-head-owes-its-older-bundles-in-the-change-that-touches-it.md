@@ -72,7 +72,8 @@ Instances, from retrospective files of this repository and of thaum:
   statements every question shares; a step before its harvest split it, keeping the shared
   statements under its slug and cutting out `design@agent-skills@standing-questions-uncounted`,
   `design@agent-skills@retrospective-asks-about-installed-edits`,
-  `design@agent-skills@retrospective-asks-about-primer-lapses`,
+  a head on the primer question, which a later step of the branch rewrote into
+  `design@agent-skills@caught-slips-named-by-instruction`,
   `design@agent-skills@retrospective-asks-about-pointers-without-backticks`,
   `design@agent-skills@retrospective-asks-about-rules-on-code-and-splits`,
   `design@agent-skills@retrospective-watches-the-division-of-work`,

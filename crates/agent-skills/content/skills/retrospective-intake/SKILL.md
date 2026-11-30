@@ -235,6 +235,14 @@ Write the analysis in docs/retrospective-reports/ at the project's root, as `<st
 
   A section that points to a cluster analysed in another file has neither line: the outcome is
   given where the cluster is analysed, once, so that it cannot be given twice and differ.
+%% The tally is `design@agent-skills@caught-slips-named-by-instruction`.
+- **The project file's lines on caught slips take one section, with one `Default` and one
+  `Outcome` line for all of them and no analysis per line**: each line, verified against its file,
+  is added with the file's stem and its main commit as a row of one issue entry of the project that
+  tallies them by instruction, and an instruction whose rows come from two project files or more,
+  each no older than the last change of where that instruction is delivered, recurs under the lapse
+  rule of `skill@knowledge-architect-retrospective-intake@admission-rules`, so the intake opens an
+  issue on its delivery and moves its rows there.
 - **A span the checker would refuse is quoted in words**, and an entry an outcome removes, renames
   or creates is named as `primer@where-knowledge-goes` says. A finding about a refused form tempts a
   quotation of that form, and the analysis then fails the check it reports on. The project's paths

@@ -44,7 +44,7 @@ Each finding goes to the file of the project whose text or code must change:
 
 | file | holds |
 | --- | --- |
-| `<YYYY-MM-DD>-<project>-<subject>.md` | what the session did and the version it used, the findings on the project's own instructions, and the project's side of an interaction |
+| `<YYYY-MM-DD>-<project>-<subject>.md` | what the session did and the version it used, the findings on the project's own instructions, the project's side of an interaction, and the lines of the answer on caught slips that name its own instructions |
 | `<YYYY-MM-DD>-<project>-<subject>-klarch-workflow.md` | what the session did and the version it used, the findings on the installed files and on the checker, the workflow's side of an interaction, and the answers to the standing questions |
 
 `<subject>` names the session's work in a few words, in lowercase joined by hyphens, such as
@@ -350,6 +350,13 @@ Write the analysis in docs/retrospective-reports/ at the project's root, as `<st
 
   A section that points to a cluster analysed in another file has neither line: the outcome is
   given where the cluster is analysed, once, so that it cannot be given twice and differ.
+- **The project file's lines on caught slips take one section, with one `Default` and one
+  `Outcome` line for all of them and no analysis per line**: each line, verified against its file,
+  is added with the file's stem and its main commit as a row of one issue entry of the project that
+  tallies them by instruction, and an instruction whose rows come from two project files or more,
+  each no older than the last change of where that instruction is delivered, recurs under the lapse
+  rule of `skill@knowledge-architect-retrospective-intake@admission-rules`, so the intake opens an
+  issue on its delivery and moves its rows there.
 - **A span the checker would refuse is quoted in words**, and an entry an outcome removes, renames
   or creates is named as `primer@where-knowledge-goes` says. A finding about a refused form tempts a
   quotation of that form, and the analysis then fails the check it reports on. The project's paths
