@@ -9,8 +9,9 @@ use std::process::ExitCode;
 
 use serde_json::json;
 
+use crate::inventory::Inventory;
 use crate::output::outln;
-use crate::reader::{project_files, transcript_dir, Corpus, Entry, Inventory, Label, Session};
+use crate::reader::{project_files, transcript_dir, Corpus, Entry, Label, Session};
 
 /// The roles a kept line can carry, which `SearchOptions::roles` takes.
 pub const ROLES: [&str; 11] = [
