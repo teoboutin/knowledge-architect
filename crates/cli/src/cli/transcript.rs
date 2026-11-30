@@ -3,7 +3,7 @@
 
 use clap::{Args, Subcommand};
 
-use knowledge_architect_transcript::{ListOptions, SearchOptions, ShowFrom, ShowOptions};
+use knowledge_architect_transcript::{ListOptions, SearchOptions, ShowFrom, ShowOptions, ShowTo};
 
 /// The arguments of `transcript`.
 #[derive(Args)]
@@ -58,6 +58,14 @@ pub struct TranscriptShowArgs {
     /// print it, is N or above; a subagent's lines are numbered in their own file.
     #[arg(long, value_name = "N", value_parser = clap::value_parser!(usize))]
     pub from_line: Option<usize>,
+    /// End after the first line the owner typed, after the first line printed, whose text contains
+    /// TEXT.
+    #[arg(long, value_name = "TEXT", conflicts_with = "to_line")]
+    pub to: Option<String>,
+    /// End after the last kept line of the session's own file whose number, as `show` and `search`
+    /// print it, is N or below; the subagents' lines print after the session's end.
+    #[arg(long, value_name = "N", value_parser = clap::value_parser!(usize))]
+    pub to_line: Option<usize>,
     /// Print each attached subagent file after the session.
     #[arg(long)]
     pub subagents: bool,
@@ -144,6 +152,12 @@ impl From<TranscriptVerb> for knowledge_architect_transcript::TranscriptVerb {
                     (None, Some(line)) => Some(ShowFrom::Line(line)),
                     (None, None) => None,
                 },
+                // At most one is set, as for the start.
+                to: match (a.to, a.to_line) {
+                    (Some(text), _) => Some(ShowTo::Text(text)),
+                    (None, Some(line)) => Some(ShowTo::Line(line)),
+                    (None, None) => None,
+                },
                 subagents: a.subagents,
                 tools: a.tools,
                 full: a.full,
@@ -177,6 +191,8 @@ mod tests {
             session: "s".to_string(),
             from: Some("f".to_string()),
             from_line: None,
+            to: Some("t".to_string()),
+            to_line: None,
             subagents: true,
             tools: true,
             full: true,
@@ -188,16 +204,20 @@ mod tests {
         };
         assert_eq!(o.session, "s");
         assert_eq!(o.from, Some(ShowFrom::Text("f".to_string())));
+        assert_eq!(o.to, Some(ShowTo::Text("t".to_string())));
         assert!(o.subagents && o.tools && o.full && o.all_projects && o.json);
     }
 
-    /// The claim: `--from-line` reaches the typed function as a start by line number.
+    /// The claim: `--from-line` and `--to-line` reach the typed function as a start and an end by
+    /// line number.
     #[test]
     fn show_converts_a_start_by_line_number() {
         let args = TranscriptShowArgs {
             session: "s".to_string(),
             from: None,
             from_line: Some(12),
+            to: None,
+            to_line: Some(20),
             subagents: false,
             tools: false,
             full: false,
@@ -208,6 +228,7 @@ mod tests {
             panic!("another verb")
         };
         assert_eq!(o.from, Some(ShowFrom::Line(12)));
+        assert_eq!(o.to, Some(ShowTo::Line(20)));
     }
 
     /// The claim: each field of `transcript search` reaches the typed function.
