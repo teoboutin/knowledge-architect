@@ -1181,16 +1181,21 @@ audit's commit writes here.
    its sentence on its rival, on the two failures the auditor's verified draft found:
    - its standing argument rests on `goal@the-workflow-improves-through-real-use`, in "A consuming
      project does not do the workflow's own job" and in its rival's cost, "would filter lapses",
-     and cites no goal. The edit writes the constraint the head takes from that goal, which
-     `skill@knowledge-architect-planning@cutting-steps-and-slices` makes a decision for
-     `skill@knowledge-architect-design`: this part waits for it;
+     and cites no goal. The edit cites that goal with its constraint in one sentence, a decision
+     for `skill@knowledge-architect-design`, which the session closed argued after the audit
+     (`argument@slips-are-no-findings@arg-30`): the citation names the ground the argument already
+     uses, and the rival, citing no goal, fails the standing-argument rule of
+     `primer@design-heads`; no new argument is written;
    - the head holds two decisions: the intake analyses only the project's own file and resolves
      nothing of the workflow file, whose nearest rival is a triage of the workflow file in the
      project; and the workflow file is read for the other side of an interaction finding, whose
      nearest rival is never opening it, and which, read alone, passes no entry test, since the
-     intake skill's bullet "For grounding only" alone states it, with its reason. Whether the second
-     is the first's exception, which an edit must not split from its rule, no record states, and
-     the removal of a statement that fails every entry test from a design home is the owner's: D3.
+     intake skill's bullet "For grounding only" alone states it, with its reason. The edit splits
+     them and the second leaves the design home, stated by that bullet alone: D3, which the session
+     decided (`argument@slips-are-no-findings@arg-30`). The auditor briefed to check found a third
+     statement, that the intake takes "any number at once", which loses to a rival of its own, one
+     file per intake, and passes no entry test read alone: it leaves the head too, stated by the
+     intake skill's bullet "In scope".
 
    Claims: the head passes the rules on design heads, judged alone by the auditor briefed to check,
    before the step's commit. Fails alone on: a head that still bundles both statements, or cites no
@@ -1247,8 +1252,13 @@ repairs every citation of the spec outside it.
   analyses only its own retrospective file", the reading of the workflow file for the other side of
   an interaction finding left to the intake skill's bullet "For grounding only", which states it
   with its reason. Rival: the head kept whole, on the reading that the second statement is the
-  first's exception, which an edit must not split from its rule. Awaiting the owner; step 4a waits
-  for it and for the design skill's answer on the goal its argument cites.
+  first's exception, which an edit must not split from its rule. Decided by the session, not the
+  owner's: the one-decision test of `skill@knowledge-architect-decision-recording@head-shape` makes
+  two statements that lose to different nearest rivals two decisions, so the rule's own test ranks
+  the two readings, and the second statement, passing no entry test, leaves the design home in an
+  edit that writes no new argument and changes no word of the owner, the conforming step's work
+  under `skill@knowledge-architect-planning@cutting-steps-and-slices`
+  (`argument@slips-are-no-findings@arg-30`).
 
 Each default the discussion put to the owner before the plan review was ruled in it:
 
