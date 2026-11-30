@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-10 entries
+11 entries
 
 | kind | title |
 | --- | --- |
@@ -14,3 +14,4 @@
 | todo | [A tool result the harness persisted is shown as its preview, and no header names it](a-persisted-tool-result-is-named-in-no-header.md) |
 | todo | [No option of `klarch transcript show` removes the machine's home paths and the branch's commit SHAs from what it prints](an-option-anonymizes-what-transcript-prints.md) |
 | todo | [`transcript show` has no option that ends its output at a message](show-has-no-option-that-ends-its-output.md) |
+| todo | [Three metadata line types the harness writes at 2.1.332 are unrecognised: `agent-name`, `custom-title` and `data-flow-records`](three-metadata-line-types-of-harness-2-1-332-are-unrecognised.md) |
