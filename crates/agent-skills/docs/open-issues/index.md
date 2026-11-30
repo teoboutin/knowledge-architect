@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-87 entries
+88 entries
 
 | kind | title |
 | --- | --- |
@@ -11,6 +11,7 @@
 | defect | [Texts of the workflow and of this repository send the owner more than the closed list of what is the owner's](texts-send-the-owner-more-than-the-closed-list.md) |
 | defect | [The project-audit skill says a harness may list saved workflows only when a session starts, which two observations contradict](the-audit-skill-says-a-harness-lists-saved-workflows-only-at-session-start.md) |
 | deferred | [The attribution slips of the next release's retrospectives are not counted against the regime of committed transcripts](attribution-slips-are-not-counted-against-the-regime-of-committed-transcripts.md) |
+| deferred | [The slips that reviews, checks and sessions catch before the merge are tallied by instruction until one recurs](caught-slips-are-tallied-by-instruction.md) |
 | deferred | [A project cannot use an unreleased change to a shipped tool through a Cargo patch](co-development-through-a-cargo-patch.md) |
 | deferred | [A dispatched agent writes its report once, at the end, where a file written as it works and annotated by its verifier could fill the gaps](dispatched-agents-write-their-report-as-they-work.md) |
 | deferred | [How parallel work is partitioned among agents, who commits and how the parts are merged, is not designed](how-parallel-work-is-partitioned-among-agents.md) |

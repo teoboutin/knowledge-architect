@@ -63,6 +63,19 @@ file's stem, in the commit that writes the analysis. A missed entry an answer re
 on a part of the work added after the record search is added, in the same commit, as an instance of
 `issue@agent-skills@a-record-search-misses-what-is-added-after-it`.
 
+**The answer on caught slips keeps its section, with one `Default` and one `Outcome` line for all
+its lines, and no analysis per line.** Each line, verified against its file, is added as a row of
+`issue@agent-skills@caught-slips-are-tallied-by-instruction`, with the file's stem and the version
+of knowledge-architect its file names, in the commit that writes the analysis; it names the
+instruction by its reference where this tree holds that section, and in words otherwise. Where an
+issue already records the delivery of that instruction, or collects instances of the act it
+governs, the row goes to that issue as an instance instead. An instruction whose rows in the tally
+come from two received workflow files or more recurs, per the lapse rule of
+`skill@knowledge-architect-agent-configuration@admission-standard`; a row whose version is older
+than the last change of where that instruction is delivered counts for nothing, since that change
+may have repaired it. The intake then opens an issue of kind `design` on the instruction's
+delivery, and moves its rows there as instances, in the same commit.
+
 **Name nothing of the other project in detail**: none of its paths, none of its design heads, none
 of its internals, which tell a reader of this repository nothing. Say it in words where the finding
 needs it, as "the project's design home". The directory's README,
