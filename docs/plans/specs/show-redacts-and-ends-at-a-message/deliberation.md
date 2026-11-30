@@ -10,12 +10,15 @@ audience" names them. The owner's words are attributed here; they are verbatim i
 Proposed by the session in the reply to round 1. Final state: approved. Arguments:
 `argument@show-redacts-and-ends-at-a-message@arg-1`, `argument@show-redacts-and-ends-at-a-message@arg-2`,
 `argument@show-redacts-and-ends-at-a-message@arg-12`, `argument@show-redacts-and-ends-at-a-message@arg-30`,
-`argument@show-redacts-and-ends-at-a-message@arg-45`. Shape: the spec's "Decided design", "`--redact`
-on `show` alone, over everything it prints, with a counts line". The owner agreed in round 2, adding
-that anonymisation is not the point, since a user is identified by the GitHub login, and that what is
-already in the GitHub login or the GitHub e-mail needs no redaction, since it reaches the git
-repository anyway. The reply to round 3 added the counts line, as the conversion of P3. The owner
-accepted the checkpoint table in round 4.
+`argument@show-redacts-and-ends-at-a-message@arg-45`, `argument@show-redacts-and-ends-at-a-message@arg-49`,
+`argument@show-redacts-and-ends-at-a-message@arg-56`, `argument@show-redacts-and-ends-at-a-message@arg-59`.
+Shape: the spec's "Decided design", "`--redact` on `show` alone, over everything it prints, with a
+counts line". The owner agreed in round 2, adding that anonymisation is not the point, since a user
+is identified by the GitHub login, and that what is already in the GitHub login or the GitHub e-mail
+needs no redaction, since it reaches the git repository anyway. The reply to round 3 added the
+counts line, as the conversion of P3. The owner accepted the checkpoint table in round 4. The review
+of the spec, the session's change: the counts line became the output's last line, and it counts the
+other homes too.
 
 ### Every path under the home directory is written from `~`, the project's roots `<project>`, another user's home `<home>` `##home-paths-from-tilde`
 
@@ -26,8 +29,12 @@ encoded form, and `<home>` for another user's home. Reshaped in the reply to rou
 from a linked worktree, from the record search and P1. Final state: approved. Arguments:
 `argument@show-redacts-and-ends-at-a-message@arg-3`, `argument@show-redacts-and-ends-at-a-message@arg-4`,
 `argument@show-redacts-and-ends-at-a-message@arg-21`, `argument@show-redacts-and-ends-at-a-message@arg-32`,
-`argument@show-redacts-and-ends-at-a-message@arg-33`, `argument@show-redacts-and-ends-at-a-message@arg-36`.
-Shape: "Decided design", "The redaction", and "Mapping tables", rows 1 to 3. In round 2 the owner
+`argument@show-redacts-and-ends-at-a-message@arg-33`, `argument@show-redacts-and-ends-at-a-message@arg-36`,
+`argument@show-redacts-and-ends-at-a-message@arg-51`, `argument@show-redacts-and-ends-at-a-message@arg-52`,
+`argument@show-redacts-and-ends-at-a-message@arg-54`. The review of the spec, the session's: the
+bounds of a prefix match, the refusal of an unset home directory, and the order that puts the
+opt-in rule before the home rows. Shape: "Decided design", "The redaction", and "Mapping tables",
+rows 1, 3 and 4. In round 2 the owner
 proposed redacting the paths outside the project directory, which became its own thread; in round 3
 the owner agreed to that thread's default shape, which holds this reshaping, and said that everything
 looked settled; the owner accepted the checkpoint table in round 4. Guarded by AC1.
@@ -41,16 +48,21 @@ the project, system paths included. The reply to round 3 renamed its key `paths-
 Final state: approved. Arguments: `argument@show-redacts-and-ends-at-a-message@arg-13`,
 `argument@show-redacts-and-ends-at-a-message@arg-19`, `argument@show-redacts-and-ends-at-a-message@arg-20`,
 `argument@show-redacts-and-ends-at-a-message@arg-21`, `argument@show-redacts-and-ends-at-a-message@arg-22`,
-`argument@show-redacts-and-ends-at-a-message@arg-23`, `argument@show-redacts-and-ends-at-a-message@arg-38`.
-Shape: "Decided design", "The redaction", and "Mapping tables", row 4. The owner agreed to the
-default shape in round 3, and accepted the checkpoint table in round 4.
+`argument@show-redacts-and-ends-at-a-message@arg-23`, `argument@show-redacts-and-ends-at-a-message@arg-38`,
+`argument@show-redacts-and-ends-at-a-message@arg-52`, `argument@show-redacts-and-ends-at-a-message@arg-53`.
+Shape: "Decided design", "The redaction", and "Mapping tables", row 2. The owner agreed to the
+default shape in round 3, and accepted the checkpoint table in round 4. The review of the spec
+placed the rule second, read on the raw path, and bounded it to a path of at least two path
+components; that bound narrows the owner's round-3 agreement, and is D1 of the spec's "Defaults
+awaiting the owner", awaiting the owner.
 
 ### The hostname is replaced as a whole word, and the user name only as a path segment `##user-and-host-names`
 
 Proposed by the session in the reply to round 1, with a question of a fact only the owner holds:
 whether to keep the hostname out, since the removal step does not list it. Final state: approved.
 Arguments: `argument@show-redacts-and-ends-at-a-message@arg-5`,
-`argument@show-redacts-and-ends-at-a-message@arg-15`, `argument@show-redacts-and-ends-at-a-message@arg-18`.
+`argument@show-redacts-and-ends-at-a-message@arg-15`, `argument@show-redacts-and-ends-at-a-message@arg-18`,
+`argument@show-redacts-and-ends-at-a-message@arg-55`.
 Shape: "Decided design", "The redaction", and "Mapping tables", rows 5 and 6. The owner agreed in
 round 2, with the hostname in, and argued for the user-name rule: the owner's own name is public on
 GitHub, but a user or a contributor of a consuming project might use a pseudonym. The owner accepted
@@ -64,26 +76,33 @@ from the record search and P2. Final state: approved. Arguments:
 `argument@show-redacts-and-ends-at-a-message@arg-35`. Shape: "Decided design", "The redaction", and
 "Mapping tables", row 7. The owner agreed in round 2, and accepted the checkpoint table in round 4.
 
-### A user-level file, `redact.toml`, holds the owner's terms and the opt-in, and a key it does not know is refused `##local-redaction-config`
+### A user-level file, `redact.toml`, holds the owner's terms and the opt-in, and a key it does not know is reported and skipped `##local-redaction-config`
 
 Proposed by the owner in round 2: a local configuration path, a user or project level manifest not
 committed in projects, to add terms to redact automatically; the owner noted that the scope was
 growing beyond what was expected. Shaped by the session in the reply to round 2, at the user level
 alone. The reply to round 3 added the refusal of an unknown key with exit 2, the key's new name and
-the tests' own `HOME` and `XDG_CONFIG_HOME`, each from the record search. Final state: approved.
+the tests' own `HOME` and `XDG_CONFIG_HOME`, each from the record search. The review of the spec
+reversed the refusal of an unknown key, the session's own clause of the reply to round 3, on which
+no ruling of the owner bears: the key is skipped and a header line names it; it also refused an
+unset `APPDATA` and an empty term, read the file before any output, and scoped the location to the
+redaction while the file is the only user-level one. Final state: approved.
 Arguments: `argument@show-redacts-and-ends-at-a-message@arg-14`,
 `argument@show-redacts-and-ends-at-a-message@arg-24`, `argument@show-redacts-and-ends-at-a-message@arg-25`,
 `argument@show-redacts-and-ends-at-a-message@arg-26`, `argument@show-redacts-and-ends-at-a-message@arg-27`,
 `argument@show-redacts-and-ends-at-a-message@arg-37`, `argument@show-redacts-and-ends-at-a-message@arg-38`,
-`argument@show-redacts-and-ends-at-a-message@arg-39`. Shape: "Decided design", "The configuration
-file". The owner agreed to this shape in round 3, and accepted the checkpoint table in round 4.
+`argument@show-redacts-and-ends-at-a-message@arg-39`, `argument@show-redacts-and-ends-at-a-message@arg-50`,
+`argument@show-redacts-and-ends-at-a-message@arg-51`, `argument@show-redacts-and-ends-at-a-message@arg-56`,
+`argument@show-redacts-and-ends-at-a-message@arg-58`, `argument@show-redacts-and-ends-at-a-message@arg-61`.
+Shape: "Decided design", "The configuration file". The owner agreed to this shape in round 3, and
+accepted the checkpoint table in round 4.
 
 ### The commit SHAs a transcript quotes are left as they are `##branch-shas-kept-in-transcripts`
 
 Proposed by the session in the reply to round 1, as its default. Final state: approved. Arguments:
 `argument@show-redacts-and-ends-at-a-message@arg-7`, `argument@show-redacts-and-ends-at-a-message@arg-16`,
-`argument@show-redacts-and-ends-at-a-message@arg-34`. Shape: "Decided design", "The redaction", its
-bullet on SHAs and tokens; "Losing alternatives". The owner agreed in round 2, arguing that a SHA
+`argument@show-redacts-and-ends-at-a-message@arg-34`, `argument@show-redacts-and-ends-at-a-message@arg-61`.
+Shape: "Decided design", "The redaction", its bullet on SHAs and tokens; "Losing alternatives". The owner agreed in round 2, arguing that a SHA
 identifies nothing of importance and that a transcript is no long-lived source of knowledge, and
 accepted the checkpoint table in round 4.
 
@@ -91,16 +110,20 @@ accepted the checkpoint table in round 4.
 
 Proposed by the session in the reply to round 1, as its default, which it said rested on one
 argument and invited the owner to contest. Final state: approved. Arguments:
-`argument@show-redacts-and-ends-at-a-message@arg-8`, `argument@show-redacts-and-ends-at-a-message@arg-20`.
-Shape: "Decided design", "The redaction" and "The installed planning skill". The owner agreed in
+`argument@show-redacts-and-ends-at-a-message@arg-8`, `argument@show-redacts-and-ends-at-a-message@arg-20`,
+`argument@show-redacts-and-ends-at-a-message@arg-61`. Shape: "Decided design", "The redaction" and
+"The installed planning skill". The owner agreed in
 round 2, and accepted the checkpoint table in round 4.
 
 ### `show` ends at a message with `--to` or `--to-line` `##show-ends-at-a-message`
 
 Proposed by the session in the reply to round 1, to bundle into this work. The reply to round 3
-added the condition of P5 for the skill. Final state: approved. Arguments:
+added the condition of P5 for the skill; the review of the spec kept its words that occur only in
+the checkpoint message and dropped its check of the last line printed, and matched `--to` on the
+raw text. Final state: approved. Arguments:
 `argument@show-redacts-and-ends-at-a-message@arg-9`, `argument@show-redacts-and-ends-at-a-message@arg-30`,
-`argument@show-redacts-and-ends-at-a-message@arg-31`. Shape: "Decided design", "`--to` and
+`argument@show-redacts-and-ends-at-a-message@arg-31`, `argument@show-redacts-and-ends-at-a-message@arg-56`,
+`argument@show-redacts-and-ends-at-a-message@arg-57`. Shape: "Decided design", "`--to` and
 `--to-line`" and "The installed planning skill"; "Mapping tables". The owner found it a good idea to
 take here, in round 2, and accepted the checkpoint table in round 4.
 
@@ -143,7 +166,8 @@ accepted the checkpoint table in round 4.
 
 Proposed by the session in the reply to round 3, from the scout's signal that the redaction gives
 `transcript` a second reason to change. Final state: argued. Arguments:
-`argument@show-redacts-and-ends-at-a-message@arg-44`. Shape: "Decided design", "The redaction", its
+`argument@show-redacts-and-ends-at-a-message@arg-44`, `argument@show-redacts-and-ends-at-a-message@arg-58`,
+`argument@show-redacts-and-ends-at-a-message@arg-60`. Shape: "Decided design", "The redaction", its
 last bullet, and "`--redact` on `show` alone". Closed on its argument in the reply to round 3,
 against `skill@knowledge-architect-component-creation@component-criteria`; the owner accepted the
 checkpoint table in round 4.
@@ -266,9 +290,12 @@ is public."
 
 ### What a path outside the project shows, measured `##arg-19`
 
-The reply to round 2, the session, measured over one earlier session of this repository with
-`--full`: 171 occurrences of the scratchpad directory under the home directory, 2 of the directory
-of the retrospective files; across the machine, transcripts name other projects' directories, one
+The reply to round 2, the session, measured over one earlier session of this repository, the one
+whose first message of the owner opens "Is there any issue related to the transcript command and
+things it does not recognizes", in the output of `cargo klarch transcript show <session> --full`:
+171 occurrences of the scratchpad directory under the home directory, 2 of the directory of the
+retrospective files under the home directory, each count taken again at the review of the spec with
+`grep -o` over that output; across the machine, transcripts name other projects' directories, one
 of them shown in the committed transcript as `<redacted>`. "A directory name like that can be what a
 contributor must not publish, for example an employer's project. That is the argument for your
 point." Bears on `thread@show-redacts-and-ends-at-a-message@paths-outside-the-project`.
@@ -370,8 +397,9 @@ The reply to round 3, the session, from the record search. Bears on
 `thread@show-redacts-and-ends-at-a-message@home-paths-from-tilde`: the head "says 'removes every
 path under a home directory', and `~` keeps the rest of the path. The ground for the rewrite: the
 private part of a home path is where it sits, which names the user; the rest names the file." The
-opt-in serves a setup that wants more, and the issue the owner took in at the intake of twenty files
-asked for paths "written relative to it".
+opt-in serves a setup that wants more, and the issue `an-option-anonymizes-what-transcript-prints`,
+which the owner took in at a retrospective intake, in the commit "[intake] The owner takes in the
+option that anonymizes what transcript prints", asked for paths "written relative to it".
 
 ### A sentence of the head on printed paths becomes false, and its exemption holds `##arg-33`
 
@@ -435,7 +463,10 @@ The reply to round 3, the session, from the scout's measurements. Bears on
 `thread@show-redacts-and-ends-at-a-message@reader-split`: "**Size:** a whole read is refused, 37590
 tokens against the 25000 cap"; "**Parts that change apart:** commits 4e6e4ceb, 9c6153df and 4925b155
 changed only the known-set constants and their tests, and this work's classing is a fourth case. The
-known sets are read together with `Inventory::survey`, so they move together."
+known sets are read together with `Inventory::survey`, so they move together." Two precisions, in
+the spec's words: the three commits changed only the known-set constants and their tests within
+the Rust source, each also changing files outside it; and one known set, `KNOWN_ORIGIN_KINDS`, is
+read by the labelling as well as by the survey.
 
 ### The work adds tests of `transcript`; a whole split of `binary.rs` reads tests the work does not touch `##arg-42`
 
@@ -452,8 +483,10 @@ The reply to round 3, the session. Bears on
 verbatim. An agent's finding a plan item uses reaches the discussion only through the session's
 relaying message, which `show` never cuts"; the rival, `--full` for the committed extraction,
 "loses because it prints every injected skill whole: the 949 lines of the design skill appeared in
-this session alone". The extraction committed with this spec shows the design skill's injected text
-as 5 lines and a line "(1029 lines omitted; --full prints them)".
+this session alone". The figure quoted is not a measurement of that text: the extraction committed
+with this spec shows the design skill's injected text as 5 lines and a line "(1029 lines omitted;
+--full prints them)", 1034 lines, and the skill's installed file holds 1037 lines. The argument
+stands at either size.
 
 ### The redaction is a side domain of `transcript`, not a crate of its own `##arg-44`
 
@@ -496,3 +529,149 @@ The reply to round 3, the session, under its "Met outside the task": the reviewe
 never committed, and it reads to the end of the work, so neither `--redact` nor `--to` applies".
 Bears on `thread@show-redacts-and-ends-at-a-message@show-redacts-private-data` and
 `thread@show-redacts-and-ends-at-a-message@show-ends-at-a-message`.
+
+### The counts are the output's last line, not a header line `##arg-49`
+
+The review of the spec, the session. Bears on
+`thread@show-redacts-and-ends-at-a-message@show-redacts-private-data`, against the reply to round 3,
+which put the counts as one more header line: `design@transcript@transcript-format-tolerated-and-reported`
+and `design@agent-skills@unrecognised-entries-reach-upstream` end the header with the request to
+report what it does not recognise, which a counts line after it would displace; and `show` prints
+each entry as it goes, through `outln!`, after the header, so a header line cannot count the
+replacements in the entries. As the last line, after every entry and after a refusal message, the
+counts cover all that was printed; under `--json`, the last object, `{"redacted": {...}}`, one key
+per row of the mapping. The change is the session's: no ruling of the owner bears on where the line
+sits, and round 4 accepted the checkpoint table, an approval that is no ground.
+
+### An unknown key is reported and skipped, not refused, since each project moves to a new version when it chooses `##arg-50`
+
+The review of the spec, the session. Bears on
+`thread@show-redacts-and-ends-at-a-message@local-redaction-config`, and reverses the clause of
+`argument@show-redacts-and-ends-at-a-message@arg-37`: `goal@every-target-project-can-adopt-it` says
+that each target project moves to a new version when it chooses. One user-level file is read by
+binaries of several pinned versions; once the owner writes a key a newer binary reads, a refusal
+stops `--redact`, and with it the planning skill's extraction, in every project pinned to an older
+binary, until that project moves its pin or the owner removes the key. Under one reading of the
+goal, "when it chooses" covers a constraint the owner's own edit creates, and the refusal fails it;
+the header line fails it under none. The leak that argument feared is answered by that line: it names the
+key and says this version ignores it, so the reader of the output sees which redaction was not
+applied, and the session's whole read stays. A file that is no valid TOML, a wrongly typed value
+and an empty term stay refusals: none of them is a key a newer version adds. The verdict on
+`design@agent-skills@pinned-binary-runs-inside-the-project` asked for this shape. No ruling of the
+owner bears on the clause: the reply to round 3 added it as the session's.
+
+### Under `--redact`, a home directory or an `APPDATA` that cannot be read is a refusal `##arg-51`
+
+The review of the spec, the session. Bears on
+`thread@show-redacts-and-ends-at-a-message@home-paths-from-tilde` and
+`thread@show-redacts-and-ends-at-a-message@local-redaction-config`: with `HOME`, and on Windows
+`USERPROFILE`, unset or empty, the home row cannot apply, and a run that went on would print the
+home paths it was asked to redact; `transcript_dir` reads `CLAUDE_CONFIG_DIR` first, so such a run
+can find its transcripts. The same holds of `APPDATA` on Windows, without which the owner's terms
+cannot be read: a refusal with exit 2 naming the variable, as for the home directory.
+
+### The rows are ordered so that no row rewrites a placeholder, the opt-in reading the raw path `##arg-52`
+
+The review of the spec, the session. Bears on
+`thread@show-redacts-and-ends-at-a-message@paths-outside-the-project` and
+`thread@show-redacts-and-ends-at-a-message@home-paths-from-tilde`. In the order the spec first gave,
+the opt-in rule read the `~` and `~-` the home row wrote, so it rewrote a placeholder, against the
+spec's own statement that no row does; and another user's home, written `<home>/` by row 3, no
+longer opened a path, so it escaped the opt-in. With the opt-in second, after the project roots and
+before the home rows, it reads each path as the transcript writes it: row 1 has already written
+every path under a root `<project>`, which opens no path, so every path left is outside the project,
+the home directory's and another user's included; and each replacement is counted under the row
+that made it.
+
+### The opt-in matches a path of at least two components, so the owner's slash commands stay `##arg-53`
+
+The review of the spec, the session. Bears on
+`thread@show-redacts-and-ends-at-a-message@paths-outside-the-project`: the rule as first written
+opened a path at any `/` at a token's start, which matches a slash command the owner types, such
+as `/clear`, and a lone `/`, and would rewrite words the owner typed, against the criterion
+`criterion@show-redacts-and-ends-at-a-message@owner-words-kept-verbatim`. A path of at least two
+components, `/a/b`, `~/a` or `C:\a\b`, excludes them. It narrows the owner's round-3 agreement to the
+default shape, "every absolute or `~` path outside the project", so it is D1 of the spec, awaiting
+the owner, built as written until the owner rules.
+
+### A home or a root matches only where the path segment ends `##arg-54`
+
+The review of the spec, the session. Bears on
+`thread@show-redacts-and-ends-at-a-message@home-paths-from-tilde`: an unbounded prefix match of a
+home `/home/alice` rewrites `/home/alicia/x` into `~ia/x`, and of a root `.../proj` the sibling
+`.../proj-old/` into `<project>-old/`, so a match needs after it a separator, the end of the text,
+or a character that cannot continue a path segment; the encoded forms likewise, with the encoding's
+own characters.
+
+### The hostname is read through `gethostname`, its full name and its first label replaced `##arg-55`
+
+The review of the spec, the session. Bears on
+`thread@show-redacts-and-ends-at-a-message@user-and-host-names`: the standard library reads no
+hostname, and the workspace forbids `unsafe` code, `unsafe_code = "forbid"` in the root
+`Cargo.toml`, so a direct call to the system is out and a crate is the one route; no crate of the
+workspace declares one. A transcript can hold the full name or its first label alone, as a shell
+prompt prints it, so both are replaced.
+
+### `--from` and `--to` match the raw text, a term folds case by Unicode, and the file is read before any output `##arg-56`
+
+The review of the spec, the session. Bears on
+`thread@show-redacts-and-ends-at-a-message@show-ends-at-a-message`,
+`thread@show-redacts-and-ends-at-a-message@show-redacts-private-data` and
+`thread@show-redacts-and-ends-at-a-message@local-redaction-config`: the session chooses the words of
+`--from` and `--to` from the transcript it read, so they are matched before the redaction changes
+them. A term is matched by the crate `regex`, which `transcript` holds, on the escaped literal with
+its case-insensitive flag, which folds case by Unicode, so a term with a letter outside ASCII
+matches in either case. The file is read, and each refusal of `--redact` made, before anything is
+printed, so a refusal with exit 2 follows no output.
+
+### The skill names the words `--to` takes, and gives no check of the last line `##arg-57`
+
+The review of the spec, the session. Bears on
+`thread@show-redacts-and-ends-at-a-message@show-ends-at-a-message`: the reply to round 3 said to pick
+words that occur only in the checkpoint message, `argument@show-redacts-and-ends-at-a-message@arg-31`,
+which the spec had written "occur first"; the spec takes the reply's word, a fact the tool fixes,
+since `--to` ends at the first match. The instruction to check that the last line printed is that
+message answers P5, a predicted lapse, with no evidence from real use, so
+`design@agent-skills@behaviour-additions-need-real-use` admits it not, and it is dropped.
+
+### The user-level file's location is part of the redaction while it is the product's only user-level file `##arg-58`
+
+The review of the spec, the session. Bears on
+`thread@show-redacts-and-ends-at-a-message@local-redaction-config` and
+`thread@show-redacts-and-ends-at-a-message@redaction-module`, answering the scout's finding, which
+the reply to round 3 answered for the redaction alone, that `redact.toml` sits in a directory named
+for the whole product and may belong to no existing Component: while it is the only user-level file the product has, its
+location serves the redaction alone and changes with it, so it goes in
+`planned@transcript@src/redact.rs`; a second user-level file reopens where the location lives,
+then a decision of the root.
+
+### The counts name the other homes too `##arg-59`
+
+The review of the spec, the session. Bears on
+`thread@show-redacts-and-ends-at-a-message@show-redacts-private-data`: the reply to round 3 gave an
+example of the counts naming seven rows, not the other homes; the spec counts every row of the
+mapping, since each is a replacement the reader may need to notice. The addition is the session's,
+made after the round-4 checkpoint the owner accepted, and the review of the spec records it here.
+
+### The redaction stays in `transcript` on the encoded form and on its scope, not on its one consumer `##arg-60`
+
+The review of the spec, the session. Bears on
+`thread@show-redacts-and-ends-at-a-message@redaction-module`: the premise of
+`argument@show-redacts-and-ends-at-a-message@arg-44` that `show` is the redaction's only consumer
+carries no weight for a project that publishes its crates, per
+`skill@knowledge-architect-component-creation@component-crates`. The decision stands on its other
+premises: part of the redaction's rule is the harness's own format, the encoded form, which changes
+with the reader; and the redaction takes no decision outside what a printed transcript holds.
+
+### The SHAs and the tokens each take a head of their own, and the configuration head a slug naming the decision `##arg-61`
+
+The review of the spec, the session. Bears on
+`thread@show-redacts-and-ends-at-a-message@branch-shas-kept-in-transcripts`,
+`thread@show-redacts-and-ends-at-a-message@secrets-left-to-the-reading` and
+`thread@show-redacts-and-ends-at-a-message@local-redaction-config`: the two absences lose to
+different rivals, replacing the branch's SHAs and a short list of token shapes, on arguments that
+share no premise, so each is a decision of its own, per
+`skill@knowledge-architect-decision-recording@head-shape`; the half of the second that is the
+session's read lands in `design@agent-skills@transcript-removal-step`, citing the transcript head.
+The thread `thread@show-redacts-and-ends-at-a-message@local-redaction-config` names the rival it beat, a project-level file kept out of git,
+which this repository calls local, so its head takes the slug `user-level-redaction-file`.
