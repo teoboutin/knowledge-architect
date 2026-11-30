@@ -451,17 +451,17 @@ the project tally's sentence     crates/agent-skills/content/skills/retrospectiv
 the tally issue, `issue@agent-skills@caught-slips-are-tallied-by-instruction`
                                  crates/agent-skills/docs/open-issues/, step 3
 the tally's paragraph            .claude/skills/klarch-retrospective-intake/SKILL.md, "The analysis of a received file", step 3
-the slip rule's head, slug caught-slip-is-no-finding
+the slip rule's head, slug `design@agent-skills@caught-slip-is-no-finding`
                                  crates/agent-skills/docs/design/retrospective.md, harvest
-the head of absence on after-counts, slug no-lapse-after-count-awaited
+the head of absence on after-counts, slug `design@agent-skills@no-lapse-after-count-awaited`
                                  crates/agent-skills/docs/design/retrospective.md, harvest
-the head of absence on the primer's delivery, slug no-question-watches-the-primer-delivery
+the head of absence on the primer's delivery, slug `design@agent-skills@no-question-watches-the-primer-delivery`
                                  crates/agent-skills/docs/design/retrospective.md, harvest
-the tally's head, slug received-caught-slips-tallied
+the tally's head, slug `design@knowledge-architect@received-caught-slips-tallied`
                                  docs/design/agent-configuration.md, harvest, beside
                                  `design@knowledge-architect@committed-findings-analysis`
-rejected entries, slugs caught-slip-kept-as-finding-by-its-cause (S1), caught-slips-left-uncounted
-  (shape A), primer-delivery-watched-by-a-question (the primer question)
+rejected entries, slugs `rejected@agent-skills@caught-slip-kept-as-finding-by-its-cause` (S1), `rejected@agent-skills@caught-slips-left-uncounted`
+  (shape A), `rejected@agent-skills@primer-delivery-watched-by-a-question` (the primer question)
                                  crates/agent-skills/docs/rejected.md, harvest, where the tests admit each
 ```
 
@@ -699,10 +699,10 @@ the issue closed earlier, which found that form could not be answered for subage
 head records.
 
 Once the question leaves, no text states that nothing watches the primer's delivery, so this
-argument lands at the harvest in a head of absence of its own, `no-question-watches-the-primer-delivery`,
+argument lands at the harvest in a head of absence of its own, `design@agent-skills@no-question-watches-the-primer-delivery`,
 "no standing question of the retrospective watches the primer's delivery by an import line", by
 entry test 2 at none. It cites `design@check@primer-import-line`, the decision no longer watched,
-and the `rejected` entry of the question kept, `primer-delivery-watched-by-a-question`, whose
+and the `rejected` entry of the question kept, `rejected@agent-skills@primer-delivery-watched-by-a-question`, whose
 reason is the count above; H2' does not carry it, since H2' answers another question, per
 `design@agent-skills@one-decision-per-head`.
 
@@ -785,9 +785,9 @@ of the work doing its job. The nearest rival, the slip rule with no such answer,
 recurrence out in the consuming project, against that goal.
 ```
 
-At the harvest, H2' cites the slip rule's head, `caught-slip-is-no-finding`, in place of the skill's
-section, the `rejected` entry of shape A, `caught-slips-left-uncounted`, as its nearest rival, and
-the tally's head, `received-caught-slips-tallied`, for this repository's count, each as its
+At the harvest, H2' cites the slip rule's head, `design@agent-skills@caught-slip-is-no-finding`, in place of the skill's
+section, the `rejected` entry of shape A, `rejected@agent-skills@caught-slips-left-uncounted`, as its nearest rival, and
+the tally's head, `design@knowledge-architect@received-caught-slips-tallied`, for this repository's count, each as its
 reference once the harvest writes it.
 
 Conditions:
@@ -967,7 +967,7 @@ instruction until one recurs":
   when an instruction counts as recurring; the discussion that decides it reads the rows, and the
   entry closes with the question, or is rewritten with the rule.
 
-At the harvest the decision gets a head, `received-caught-slips-tallied`, in
+At the harvest the decision gets a head, `design@knowledge-architect@received-caught-slips-tallied`, in
 `register@knowledge-architect@design`, beside `design@knowledge-architect@committed-findings-analysis`,
 which records this repository's intake of received files: by entry test 2, since the intake's
 paragraph states it and H2' restates that this repository's intake counts the lines per
@@ -1267,10 +1267,10 @@ Each default the discussion put to the owner before the plan review was ruled in
 
 | thread | home |
 | --- | --- |
-| `thread@slips-are-no-findings@primer-question-removed` | the retrospective skill, at steps 1 and 2; in `register@agent-skills@design`, the heads step 1 writes and H2' at step 2; at the harvest, in `path@agent-skills@docs/design/retrospective.md`, the head of absence `no-question-watches-the-primer-delivery`, `#primer-question-removed → no-question-watches-the-primer-delivery`, by entry test 2 at none, carrying the argument of "Decided design", #primer-question-removed; in `register@agent-skills@rejected`, the primer question as `primer-delivery-watched-by-a-question`, by test 3 of a losing alternative, refuted by a measurement, the count of "What the work is", cited by that head; the harvest's commit message carries the count's command, and the entry names that commit by its subject, since the spec that holds the command leaves; the rival "Was the primer present?" judged by the tests for a losing alternative, its evidence the closed issue's four received retrospectives |
-| `thread@slips-are-no-findings@slip-is-no-finding` | the slip rule, its `%%` comment, the caught-slips question, the fragment on the two files's row and the installed intake's bullet, at step 2; a head in `path@agent-skills@docs/design/retrospective.md`, `caught-slip-is-no-finding`, `#slip-is-no-finding → caught-slip-is-no-finding`, by entry test 2, since `design@agent-skills@misstated-ruling-rated-by-what-it-changes` and the transcript-reviewer paragraph state a case of its reason and H2' restates it; the head states that it widens the word slip of `design@agent-skills@slip-is-no-firing` to a slip the session itself caught, and why, as the conditions of "Decided design" say, cites `rejected@agent-skills@recurrence-of-slips-fires` with the argument that the tally fires no tripwire, and cites H2' for the recurrence; it cites the `rejected` entry for S1, `caught-slip-kept-as-finding-by-its-cause`, B over S1 recorded on its argument, the cause exception that admits nearly every lapse failing the volume criterion, no ranking of the owner; H2', which argues against shape A, cites the `rejected` entry for shape A, `caught-slips-left-uncounted`, and the slip rule's head, as "Decided design" says; each entry by the tests for a losing alternative; the absorption of the transcript-reviewer paragraph judged by the same tests; the slip rule's `%%` comment re-pointed to the head, its pointers alone; the sentence of `design@agent-skills@intake-takes-the-project-file` on its rival rewritten, as "Decided design" says |
-| `thread@slips-are-no-findings@claim-check-measure` | the two issues, the closed issue and the `rejected` entry, at step 4; a head of absence in `path@agent-skills@docs/design/retrospective.md`, `no-lapse-after-count-awaited`, `#claim-check-measure → no-lapse-after-count-awaited`, "no issue and no `rejected` entry waits on an after-count: a later count of lapses reported in retrospectives, compared with an earlier count", by entry test 2 at none, a policy no text states once the after-counts leave; its argument recorded on its merits, that such a count is too hard to put in place and that the slip rule leaves no count to take, with only the judgement that the volume of consumers would never give statistically meaningful data attributed, as the owner's report; (b) judged by the tests for a losing alternative |
-| `thread@slips-are-no-findings@caught-slips-tally` | the paragraph of `skill@klarch-retrospective-intake` and the tally issue, at step 3; the head `received-caught-slips-tallied` in `path@knowledge-architect@docs/design/agent-configuration.md`, beside `design@knowledge-architect@committed-findings-analysis`, `#caught-slips-tally → received-caught-slips-tallied`, by entry test 2, cited by H2', as "Decided design" says |
+| `thread@slips-are-no-findings@primer-question-removed` | the retrospective skill, at steps 1 and 2; in `register@agent-skills@design`, the heads step 1 writes and H2' at step 2; at the harvest, in `path@agent-skills@docs/design/retrospective.md`, the head of absence `design@agent-skills@no-question-watches-the-primer-delivery`, `#primer-question-removed → no-question-watches-the-primer-delivery`, by entry test 2 at none, carrying the argument of "Decided design", #primer-question-removed; in `register@agent-skills@rejected`, the primer question as `rejected@agent-skills@primer-delivery-watched-by-a-question`, by test 3 of a losing alternative, refuted by a measurement, the count of "What the work is", cited by that head; the harvest's commit message carries the count's command, and the entry names that commit by its subject, since the spec that holds the command leaves; the rival "Was the primer present?" judged by the tests for a losing alternative, its evidence the closed issue's four received retrospectives |
+| `thread@slips-are-no-findings@slip-is-no-finding` | the slip rule, its `%%` comment, the caught-slips question, the fragment on the two files's row and the installed intake's bullet, at step 2; a head in `path@agent-skills@docs/design/retrospective.md`, `design@agent-skills@caught-slip-is-no-finding`, `#slip-is-no-finding → caught-slip-is-no-finding`, by entry test 2, since `design@agent-skills@misstated-ruling-rated-by-what-it-changes` and the transcript-reviewer paragraph state a case of its reason and H2' restates it; the head states that it widens the word slip of `design@agent-skills@slip-is-no-firing` to a slip the session itself caught, and why, as the conditions of "Decided design" say, cites `rejected@agent-skills@recurrence-of-slips-fires` with the argument that the tally fires no tripwire, and cites H2' for the recurrence; it cites the `rejected` entry for S1, `rejected@agent-skills@caught-slip-kept-as-finding-by-its-cause`, B over S1 recorded on its argument, the cause exception that admits nearly every lapse failing the volume criterion, no ranking of the owner; H2', which argues against shape A, cites the `rejected` entry for shape A, `rejected@agent-skills@caught-slips-left-uncounted`, and the slip rule's head, as "Decided design" says; each entry by the tests for a losing alternative; the absorption of the transcript-reviewer paragraph judged by the same tests; the slip rule's `%%` comment re-pointed to the head, its pointers alone; the sentence of `design@agent-skills@intake-takes-the-project-file` on its rival rewritten, as "Decided design" says |
+| `thread@slips-are-no-findings@claim-check-measure` | the two issues, the closed issue and the `rejected` entry, at step 4; a head of absence in `path@agent-skills@docs/design/retrospective.md`, `design@agent-skills@no-lapse-after-count-awaited`, `#claim-check-measure → no-lapse-after-count-awaited`, "no issue and no `rejected` entry waits on an after-count: a later count of lapses reported in retrospectives, compared with an earlier count", by entry test 2 at none, a policy no text states once the after-counts leave; its argument recorded on its merits, that such a count is too hard to put in place and that the slip rule leaves no count to take, with only the judgement that the volume of consumers would never give statistically meaningful data attributed, as the owner's report; (b) judged by the tests for a losing alternative |
+| `thread@slips-are-no-findings@caught-slips-tally` | the paragraph of `skill@klarch-retrospective-intake` and the tally issue, at step 3; the head `design@knowledge-architect@received-caught-slips-tallied` in `path@knowledge-architect@docs/design/agent-configuration.md`, beside `design@knowledge-architect@committed-findings-analysis`, `#caught-slips-tally → received-caught-slips-tallied`, by entry test 2, cited by H2', as "Decided design" says |
 | the premortem | causes 1, 3 and 5 judged by the tripwire standard, each written as a tripwire or named in the harvest's commit with the condition it fails; causes 2 and 4 as their verdicts say |
 
 ## Later consequences

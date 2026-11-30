@@ -955,3 +955,34 @@ dependencies once more than
 
 `live`. Cargo reads the path that `--target-dir` gives from the working directory, so an alias run from a
 subdirectory builds elsewhere.
+
+### A standing question that watches the primer's delivery `##primer-delivery-watched-by-a-question`
+
+`live`. The retrospective asked whether the session or one of its subagents acted as if a rule of
+the primer were absent, to watch the primer's delivery by an import line. Counted on 2026-11-30 over
+the 92 workflow files of the owner's received retrospectives, archived and pending, 87 files answer
+it, 86 of them open their answer with at least one lapse, and none reports the primer missing from a
+context; the command that takes the count again is in the message of the commit "[agent-skills] The harvest of the spec on slips: the slip rule's head, two heads of absence, the tally's head, their rejected designs and two tripwires". Its
+earlier wording, whether the primer reached the session and its subagents, lost because a session
+cannot observe a subagent's context: four received retrospectives answered that it could not be
+observed, or was assumed, as the issue closed in commit 0a3c1a6 lists, read with
+`git show 0a3c1a6^:crates/agent-skills/docs/open-issues/the-primer-question-cannot-be-answered-for-subagents.md`.
+
+### A caught slip kept as a finding where the session names its cause in the text `##caught-slip-kept-as-finding-by-its-cause`
+
+`live`. A slip caught before the merge stayed a finding where the session named its cause in the
+text, an instruction read at one moment and needed at another. That cause admits nearly every lapse
+of a rule of the primer, since the primer is read at the start of every session: the claim check of
+a commit message, the largest family, was reported in twenty-one of the 23 workflow files of one
+intake, as
+`issue@agent-skills@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`
+counts, so the volume of findings each intake reads would fall by almost nothing.
+
+### Caught slips named nowhere `##caught-slips-left-uncounted`
+
+`live`. A slip caught before the merge was no finding, and the retrospective named it nowhere. It
+lost on `goal@the-workflow-improves-through-real-use` as worded: a caught slip that recurs at one
+instruction, the evidence on which the lapse rule moves where the instruction is delivered, would no
+longer reach this repository, nor a project's own intake for its own instructions. Kept on a doubt:
+should the answer on caught slips and its tallies bring no recurrence an intake acts on, this is the
+candidate.
