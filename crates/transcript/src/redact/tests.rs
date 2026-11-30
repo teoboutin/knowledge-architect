@@ -266,15 +266,21 @@ fn a_token_with_a_second_at_is_no_address() {
     );
 }
 
-/// The claim: the user name in prose is kept, and as a whole path segment replaced. Mutation
-/// checked in `Redaction::text`: the user's bound `matches!(c, Some('/' | '\\'))` made `true`;
-/// caught.
+/// The claim: the user name in prose is kept, and as a whole path segment replaced, a final
+/// segment included: at the end of the text, or before a character that cannot continue a
+/// segment. Mutations checked in `Redaction::text`: the user's bound before,
+/// `matches!(prev, Some('/' | '\\'))`, made `true`, and the bound after made
+/// `next.is_some_and(|c| matches!(c, '/' | '\\'))`; each caught.
 #[test]
 fn the_user_name_is_replaced_as_a_path_segment_alone() {
     let mut r = plain();
     assert_eq!(
         r.text("alice wrote /tmp/alice/x, C:\\tmp\\alice\\y and /tmp/alicex/z"),
         "alice wrote /tmp/<user>/x, C:\\tmp\\<user>\\y and /tmp/alicex/z"
+    );
+    assert_eq!(
+        r.text("in '/tmp/alice' and /var/alice: /tmp/alice.txt alice/x /tmp/alice"),
+        "in '/tmp/<user>' and /var/<user>: /tmp/alice.txt alice/x /tmp/<user>"
     );
 }
 
