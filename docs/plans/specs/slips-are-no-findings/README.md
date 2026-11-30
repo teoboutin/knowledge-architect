@@ -521,7 +521,20 @@ would be seen in real sessions before any check could see it, and the argument o
 in a head of its own or in a comment beside the question in the skill's source, names what it
 watches. Each is answered from the session's side: its own transcript, the
 briefs it sent and the reports it received, and a subagent's transcript where an answer needs it.
-The skill never states how many questions there are, so adding one changes no count.
+```
+
+The check of step 1's heads found that H0's last sentence as drafted, "The skill never states how
+many questions there are, so adding one changes no count.", loses to a rival of its own, a skill
+that states its count, as it did before the commit "A pointer is written in a form the checker
+judges, and the repairs from thaum's retrospective of step 4f". It is a decision about an absence,
+which entry test 2 admits at none, with no instruction for a `%%` comment to sit beside, so step 1
+cuts it out as a head of its own, after H0; no text cites it:
+
+```markdown
+### The retrospective skill states no count of its standing questions `##standing-questions-uncounted`
+
+The retrospective skill never states how many standing questions it asks, so adding one changes no
+count.
 ```
 
 H1; re-pointed to it: `issue@agent-skills@patching-an-installed-skill` line 65:
@@ -597,7 +610,9 @@ a dispatched agent came back unfinished or with a report the session could not a
 redoing the work. The two questions watch `design@agent-skills@work-divided-by-judgement`, whose
 failure would be seen in real sessions before any check could see it, per
 `design@agent-skills@premortem-as-watch-points`; the second also brings the evidence
-`issue@agent-skills@dispatched-agents-write-their-report-as-they-work` waits for.
+`issue@agent-skills@dispatched-agents-write-their-report-as-they-work` waits for. The set is these
+two, since each watches one direction of that head's failure, and both leave together if it is
+reversed.
 ```
 
 H9; re-pointed to it: dispatching.md line 163, and the third question of the `%%` comment at line

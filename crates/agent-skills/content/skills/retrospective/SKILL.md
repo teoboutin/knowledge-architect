@@ -95,6 +95,8 @@ finding gets one id in each file, each naming the other, since the two files may
 - Did this session need to change an installed file, and what for?
 - Did this session, or one of its subagents, act as if a rule of the primer were absent? For each:
   the rule, who acted, and what they did.
+%% The question watches `design@agent-skills@no-routing-table`, whose failure only real use shows, per
+%% `design@agent-skills@premortem-as-watch-points`.
 - Did this session miss something a project skill adds to an installed skill?
 - Did this session need to write a reference or a path without backticks, because no checked form
   expresses what it points at? For each: what it pointed at, the checked form that was missing, and
@@ -102,23 +104,28 @@ finding gets one id in each file, each naming the other, since the two files may
   form is also a finding on the checker, in the workflow's file. One written bare is also a finding
   on the project, in the project's file. Text outside the checker's syntax, such as a commit of
   another project, is no answer to this question.
+%% The question watches `goal@tasks-a-tool-does-better-are-the-tool-s`, which asks that a task
+%% recurring in a project's sessions be done by a tool, per
+%% `design@agent-skills@premortem-as-watch-points`. It is asked of every session, since every
+%% session follows the workflow's procedures, where the question that lost in
+%% `rejected@agent-skills@retrospective-asks-for-unrecognised-lines` met a command most sessions never
+%% run; its evidence is real use: the owner's report that each design session wrote a loop to check a
+%% slug free before `klarch id` existed, and `issue@query@a-searcher-fills-its-report-by-a-script-of-its-own`.
 - Did this session, or one of its subagents, write a script or carry by hand over several steps a
   task the installed workflow asks of it, whose result follows from the tree and the workflow's
   rules with no judgement? For each: the task, the instruction that asks it, and the steps or the
   script. Each is also a finding on the checker, in the workflow's file.
-%% The question is `design@agent-skills@premortem-as-watch-points`'s watch on
-%% `goal@the-workflow-leads-to-better-code` and
-%% `goal@projects-are-split-into-modular-units`; a lint the setup ships counts as an
-%% installed rule about code, on the owner's ruling.
+%% The question is `design@agent-skills@retrospective-asks-about-rules-on-code-and-splits`. A lint
+%% the setup ships counts as an installed rule about code: counting it over leaving lints out of the
+%% question, which no goal ranks, is the session's ranking.
 - Did an installed rule or guideline about code or tests, a lint the setup skill ships included,
   prove too hard or too strict to follow in this session's Rust work, or get followed against the
   change's interest? And did one about splitting the project into Components, a module of its code,
   or a subject of a design home, prove too hard or too strict to follow, or get followed against the
   project's interest? For each: the rule, the code or the split, and what following it cost. Each is a finding on the installed text, in the workflow's
   file.
-%% The three questions are `design@agent-skills@premortem-as-watch-points`'s watches, the first two
-%% on `design@agent-skills@work-divided-by-judgement`, the third on
-%% `design@agent-skills@at-least-one-independent-verification`; a subagent's transcript is read with
+%% The first two questions are `design@agent-skills@retrospective-watches-the-division-of-work`, the
+%% third `design@agent-skills@retrospective-asks-about-verified-conclusions`; a subagent's transcript is read with
 %% `{{command}} transcript show --subagents` where an answer needs it.
 - Did this session carry work an agent could have carried, spending context that its design or its
   exchange with the owner needed? For each: the work, and what carrying it cost.
@@ -127,7 +134,7 @@ finding gets one id in each file, each naming the other, since the two files may
 - Did this session act on a returned conclusion that proved wrong after its independent
   verification, or verify a conclusion again where no skill asked for it? For each: the
   conclusion, and who verified it.
-%% The question is `design@agent-skills@premortem-as-watch-points`'s watch on the record search.
+%% The question is `design@agent-skills@retrospective-asks-about-missed-entries`.
 - Did a review, the owner or a later step find an entry of the project's registers that bore on the
   session's work, which the record search of its grounding had not returned? For each, in words:
   the entry, the work, what found it, and why the search missed it: a searcher graded it

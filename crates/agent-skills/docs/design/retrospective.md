@@ -32,63 +32,93 @@ The retrospective is offered once per session, at the first of the moments
 `design@agent-skills@retro-trigger` names, and not again at a later one. Offering it once keeps it
 from interrupting work.
 
-### A retrospective asks a standing question to watch a decision or a goal whose failure only real use shows `##premortem-as-watch-points`
+### A retrospective watches, by a standing question argued on its own, a decision or a goal whose failure only real use shows `##premortem-as-watch-points`
 
-Every retrospective asks whether the session needed to change an installed skill or agent, whether the
-session or one of its subagents acted as if a rule of the primer were absent, whether a project
-skill's addition was missed, whether the session needed to write a reference or a path without
-backticks because no checked form expresses it, whether the session or a subagent wrote a script
-or carried by hand over several steps a mechanical task the installed workflow asks of it, and
-whether an installed rule about code, or about splitting into Components, modules or subjects of a
-design home, proved too hard or too strict, or was followed against the work's interest, whether the session carried work an agent
-could have carried, whether a dispatched agent came back unfinished or with a report the session
-could not act on without redoing the work, whether a returned conclusion proved wrong after its
-independent verification or was verified again where no skill asked, and whether a review, the
-owner or a later step found a register entry bearing on the work that the record search had not
-returned. Real use
-is the test of the workflow, per
-`goal@the-workflow-improves-through-real-use`, and each question watches a
-decision or a goal whose failure would be seen in real sessions before any check could see it:
-`design@agent-skills@overlay-by-separate-skills`, the primer's delivery by an import line in
-`design@check@primer-import-line`, `design@agent-skills@no-routing-table`,
-`design@agent-skills@plain-text-is-no-repair`,
-`goal@tasks-a-tool-does-better-are-the-tool-s`, and, for the question whether a rule or
-guideline about code or tests, or about splitting the project into Components, its code into
-modules or a design home into subjects, proved too hard or too strict or was followed against the
-work's interest, `goal@the-workflow-leads-to-better-code` and
-`goal@projects-are-split-into-modular-units`, whose default shape, default criteria, module
-guidelines and subject standard are learned from use, per `design@agent-skills@default-code-shape`,
-`design@agent-skills@component-criteria-are-guidelines`, `design@agent-skills@module-split-guidelines` and
-`design@agent-skills@subject-split-standard`; a lint
-the setup ships counts as such a rule: the session chose that over leaving lints out of the
-question, which no goal ranks, and the owner approved it; and, for the questions on dispatch,
-`design@agent-skills@work-divided-by-judgement`, watched by the question on work an agent could
-have carried and by the question on an agent that came back unfinished or with an unusable report,
-which also brings the evidence `issue@agent-skills@dispatched-agents-write-their-report-as-they-work`
-waits for, and `design@agent-skills@at-least-one-independent-verification`, watched by the question
-on a returned conclusion; and the record search, `design@agent-skills@record-searched-before-the-work`
-with the bound of `design@query@worklist-bound-is-40000-words`, whose recall no measurement stands
-behind, watched by the question on a missed entry under `goal@records-reach-their-reader`, which
-asks that a recorded item reach the work it bears on. In a consuming project a missed entry is
-caught by that project's review and stays there, so the question is the one channel by which a miss
-reaches this repository; its three causes tell a searcher's judgement from an entry or a part of the
-work that came after the search, the last of which
-`issue@agent-skills@a-record-search-misses-what-is-added-after-it` records instances of. The question on a
-mechanical task watches `goal@tasks-a-tool-does-better-are-the-tool-s`, which asks that a task
-recurring in a project's sessions be done by a tool. Each is answered from the session's side: its own transcript, the briefs
-it sent and the reports it received, and a subagent's transcript where an answer needs it. The question
-on a mechanical task is asked of every session, since every session follows the workflow's procedures, where the question that lost in
-`rejected@agent-skills@retrospective-asks-for-unrecognised-lines` met a command most sessions never
-run; its evidence is real use, the owner's report that each design session wrote a loop to check a
-slug free before `klarch id` existed, and the scripts with which half the searchers of one search filled their reports. The question on a
-reference or a path written without backticks is the one channel by which a checked form missing from the checker, met in a consumer project, reaches this repository, since
-the consumer's own entry for it is not citable here. The primer question asks about behaviour, on
-the owner's direction that it ask a session directly what it observed of the behaviour, with no edit
-of the subagent briefs. A session sees a subagent's brief and its report, not
-its context, unless it reads the subagent's transcript, which `klarch transcript show --subagents`
-prints: asked whether the primer reached the subagents, four received retrospectives answered
-that it could not be observed, or was assumed, as the issue closed in commit 0a3c1a6 lists, read
-with `git show 0a3c1a6^:crates/agent-skills/docs/open-issues/the-primer-question-cannot-be-answered-for-subagents.md`. The skill never states how many questions there are, so adding one changes no count.
+Real use is the test of the workflow, per `goal@the-workflow-improves-through-real-use`, which asks
+that what real use shows unclear, missing or wrong in the workflow reach knowledge-architect and
+change it. Each standing question of the retrospective watches a decision or a goal whose failure
+would be seen in real sessions before any check could see it, and the argument of the question,
+in a head of its own or in a comment beside the question in the skill's source, names what it
+watches. Each is answered from the session's side: its own transcript, the
+briefs it sent and the reports it received, and a subagent's transcript where an answer needs it.
+
+### The retrospective skill states no count of its standing questions `##standing-questions-uncounted`
+
+The retrospective skill never states how many standing questions it asks, so adding one changes no
+count.
+
+### A retrospective asks whether the session needed to change an installed skill or agent `##retrospective-asks-about-installed-edits`
+
+Every retrospective asks whether the session needed to change an installed skill or agent. The
+question watches `design@agent-skills@overlay-by-separate-skills`, whose failure would be seen in
+real sessions before any check could see it, per `design@agent-skills@premortem-as-watch-points`.
+
+### A retrospective asks whether the session or one of its subagents acted as if a rule of the primer were absent, as the session observed it `##retrospective-asks-about-primer-lapses`
+
+Every retrospective asks whether the session or one of its subagents acted as if a rule of the
+primer were absent. The question watches the primer's delivery by an import line in
+`design@check@primer-import-line`, whose failure would be seen in real sessions before any check
+could see it, per `design@agent-skills@premortem-as-watch-points`. Asking what the session observed
+of the behaviour, over making the delivery observable by naming the primer's path in the review
+skill's brief, which changes every brief, which no goal ranks: the owner's ranking. A session sees
+a subagent's brief and its report, not its context, unless it reads the subagent's transcript, which
+`klarch transcript show --subagents` prints: asked whether the primer reached the subagents, four
+received retrospectives answered that it could not be observed, or was assumed, as the issue closed
+in commit 0a3c1a6 lists, read with
+`git show 0a3c1a6^:crates/agent-skills/docs/open-issues/the-primer-question-cannot-be-answered-for-subagents.md`.
+
+### A retrospective asks whether the session wrote a reference or a path without backticks because no checked form expresses it `##retrospective-asks-about-pointers-without-backticks`
+
+Every retrospective asks whether the session needed to write a reference or a path without
+backticks because no checked form expresses it. The question watches
+`design@agent-skills@plain-text-is-no-repair`, whose failure would be seen in real sessions before
+any check could see it, per `design@agent-skills@premortem-as-watch-points`. It is the one channel
+by which a checked form missing from the checker, met in a consumer project, reaches this
+repository, since the consumer's own entry for it is not citable here.
+
+### A retrospective asks whether an installed rule about code or about a split proved too hard or too strict, or was followed against the work's interest `##retrospective-asks-about-rules-on-code-and-splits`
+
+Every retrospective asks whether an installed rule or guideline about code or tests, or about
+splitting the project into Components, its code into modules or a design home into subjects, proved
+too hard or too strict, or was followed against the work's interest. The question watches
+`goal@the-workflow-leads-to-better-code`, which aims what the workflow says about code and tests at
+code of better quality, and `goal@projects-are-split-into-modular-units`, which makes one purpose
+per unit a direction and fixes no rule of splitting, per
+`design@agent-skills@premortem-as-watch-points`: the default shape, the default criteria, the module
+guidelines and the subject standard that serve them are learned from use, per
+`design@agent-skills@default-code-shape`, `design@agent-skills@component-criteria-are-guidelines`,
+`design@agent-skills@module-split-guidelines` and `design@agent-skills@subject-split-standard`.
+
+### A retrospective watches the division of work with agents from both sides: work the session carried that an agent could have, and an agent that came back unfinished or with a report the session could not act on `##retrospective-watches-the-division-of-work`
+
+Every retrospective asks whether the session carried work an agent could have carried, and whether
+a dispatched agent came back unfinished or with a report the session could not act on without
+redoing the work. The two questions watch `design@agent-skills@work-divided-by-judgement`, whose
+failure would be seen in real sessions before any check could see it, per
+`design@agent-skills@premortem-as-watch-points`; the second also brings the evidence
+`issue@agent-skills@dispatched-agents-write-their-report-as-they-work` waits for. The set is these
+two, since each watches one direction of that head's failure, and both leave together if it is
+reversed.
+
+### A retrospective asks whether a returned conclusion proved wrong after its independent verification, or was verified again where no skill asked `##retrospective-asks-about-verified-conclusions`
+
+Every retrospective asks whether a returned conclusion proved wrong after its independent
+verification, or was verified again where no skill asked. The question watches
+`design@agent-skills@at-least-one-independent-verification`, whose failure would be seen in real
+sessions before any check could see it, per `design@agent-skills@premortem-as-watch-points`.
+
+### A retrospective asks whether a review, the owner or a later step found an entry bearing on the work that the record search had not returned, and why the search missed it `##retrospective-asks-about-missed-entries`
+
+Every retrospective asks whether a review, the owner or a later step found a register entry bearing
+on the work that the record search had not returned. The question watches the record search,
+`design@agent-skills@record-searched-before-the-work` with the bound of
+`design@query@worklist-bound-is-40000-words`, whose recall no measurement stands behind, under
+`goal@records-reach-their-reader`, which asks that a recorded item reach the work it bears on, per
+`design@agent-skills@premortem-as-watch-points`. In a consuming project a missed entry is caught by
+that project's review and stays there, so the question is the one channel by which a miss reaches
+this repository; its three causes tell a searcher's judgement from an entry or a part of the work
+that came after the search, the last of which
+`issue@agent-skills@a-record-search-misses-what-is-added-after-it` records instances of.
 
 ### A tool or a procedure a session set up or changed is reported in the retrospective's workflow file, with the part the session finds generic `##tool-report-moment`
 
@@ -154,7 +184,7 @@ need test of
 `design@agent-skills@statement-names-an-act`, so a needless finding is never routed as an
 instruction no agent performs. A cost that a rule about code, tests, or the split into Components,
 modules or subjects of a design home imposes on purpose is reported under the standing question on those rules of
-`design@agent-skills@premortem-as-watch-points`, where its cost is weighed against its reason.
+`design@agent-skills@retrospective-asks-about-rules-on-code-and-splits`, where its cost is weighed against its reason.
 
 ### A retrospective's files go where the owner directs, and nothing of them leaves the machine before the owner's reading and word `##retrospective-destination`
 
@@ -231,7 +261,7 @@ project takes from the workflow without owning them, and the workflow's reposito
 outcome reaches, maintains both and nothing else. The three other outcomes each lose such a
 finding: handled now, it has
 nothing the project can edit; as an issue, it sits in the project's register, where it cannot
-close and which the upstream cannot cite, per `design@agent-skills@premortem-as-watch-points`; as
+close and which the upstream cannot cite, per `design@agent-skills@retrospective-asks-about-pointers-without-backticks`; as
 no change, it is dropped. The audit sends its findings on the installed text upstream for the same
 reason, per `design@agent-skills@audit-outcomes`. Adding a finding to a workflow file not yet sent
 is the session's, since the file stays on the machine and the owner reads it whole before it leaves;

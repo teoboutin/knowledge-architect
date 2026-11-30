@@ -50,7 +50,7 @@ guidelines a Component that departs from one does not fail on that alone, and le
 apply them at each of the moments `design@agent-skills@component-skill-delivery` names. What makes a
 split good is learned from use rather than fixed before it: the criteria are corrected by what the
 retrospective's question on a rule about splitting that proved too hard or too strict brings back,
-per `design@agent-skills@premortem-as-watch-points`, and the changes real use asks of the workflow,
+per `design@agent-skills@retrospective-asks-about-rules-on-code-and-splits`, and the changes real use asks of the workflow,
 per `goal@the-workflow-improves-through-real-use`. The nearest rival, a rule of
 splitting each Component must meet, fixes before any use what the goal leaves to a direction, and
 leaves a session whose project the rule fits badly no move but to break it.

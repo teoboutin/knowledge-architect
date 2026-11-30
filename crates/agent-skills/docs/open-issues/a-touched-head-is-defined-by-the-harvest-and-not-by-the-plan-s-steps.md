@@ -49,6 +49,13 @@ listed the heads its harvest touches by the definition and read the step's heads
 one, `design@xtask@ci-builds-the-tip-alone`, the step alone changed. The plan's search met the
 re-entry point, and the entry stays open.
 
+A fourth instance: the spec of the branch on slips caught before the merge, whose steps 1 and 2
+write into `design@agent-skills@premortem-as-watch-points`: step 1 splits it, re-pointing its citing
+sites, and step 2 rewrites one of the heads cut out of it. The spec lists that head apart, as one
+its steps rewrite, and the heads its harvest touches by the definition; it has the heads step 1
+creates judged alone by the auditor briefed to check, before each step's commit. The plan met the
+re-entry point, and the entry stays open.
+
 The suspected mechanism, in one sentence: the definition names the harvest, while a project whose
 product is text writes heads in its steps.
 
