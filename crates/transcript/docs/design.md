@@ -294,11 +294,13 @@ for a reader in the session.
 
 ### The option is named `--redact`, not `--anonymize`, since its output still names the owner `##option-named-redact`
 
-The output of `show --redact` still names the owner by the GitHub login, which a repository URL
-holds: no row replaces the login, which the repository's own address publishes, so replacing it
-protects nothing. Every e-mail address, the owner's included, is written `<email>`, per
-`design@transcript@email-addresses-replaced`, and the login alone names the owner. The rival name,
-`--anonymize`, promises a result the option does not give.
+The output of `show --redact` can still name the owner: by a GitHub login in a repository's
+address, which the user row replaces only where the login equals the local user name and stands as
+a whole path segment, and which the repository's own address publishes anyway; or by a person's
+name that git prints beside an address, which no row replaces unless the owner lists it as a term.
+Every e-mail address, the owner's included, is written `<email>`, per
+`design@transcript@email-addresses-replaced`. The rival name, `--anonymize`, promises a result the
+option does not give.
 
 ### The e-mail addresses, then the owner's terms, then the hostname are the last rows the redaction applies `##email-then-terms-then-hostname`
 
@@ -416,8 +418,8 @@ assumed that such a directory, an employer's project for example, can be what a 
 publish. One rule switched on is simpler to predict than a list of private places. The rule on by
 default loses: it removes the paths most setups keep useful, which the workflow names, such as the
 session's scratch directory and the directory of the retrospective files. Each is counted in one
-session by `klarch transcript show <session> --full > <out>`, then `grep -o '<directory>' <out> | wc
--l`, `<directory>` the directory's absolute path; a reader takes it again over any session of theirs
+session by `klarch transcript show <session> --full > <out>`, then
+`grep -o '<directory>' <out> | wc -l`, `<directory>` the directory's absolute path; a reader takes it again over any session of theirs
 that used either directory. It was taken over one session of this repository, the one whose first
 message of the owner opens "Is there any issue related to the transcript command", where both counts
 are above zero. An opt-in under the home directory alone loses: a path under `/opt/<employer>/` or
@@ -486,8 +488,10 @@ key to say that a term is a pattern. The nearest rival, a term read as a regular
 matches what the owner did not write: the term `a.b` rewrites `axb`, and the term `C++` rewrites the
 `C` of `C++` alone and prints its `++`. The test `a_term_folds_case_and_leaves_the_placeholders` of
 `path@transcript@src/redact/tests.rs` holds both terms, and with the escape of each term dropped in
-`Redaction::new` by `cargo x mutate run`, it prints `<redacted>++ and <redacted> and <redacted>`
-for `C++ and axb and A.B`, where the literal match prints `<redacted> and axb and <redacted>`.
+`Redaction::new`, it prints `<redacted>++ and <redacted> and <redacted>` for `C++ and axb and A.B`,
+where the literal match prints `<redacted> and axb and <redacted>`; the mutation and its command are
+in the message of the commit "[transcript, cli, agent-skills] The order of the redaction's last rows and the literal match of a term
+are heads of their own, and the refusal head argues where a refusal ends and a skip begins".
 
 ### A term of `redact.toml` matches whatever its case, by Unicode case folding `##terms-matched-whatever-their-case`
 
@@ -497,7 +501,7 @@ prose writes a name in more than one case, at the start of a sentence or in a he
 rival, a match of the case as the owner wrote it, leaves the other spellings printed; folding ASCII
 alone leaves them for a name with a letter outside ASCII.
 
-### Under `--redact`, a home directory or an `APPDATA` unset or empty, and a `redact.toml` that cannot be read or holds a value no version reads, are each a refusal with exit 2, before anything is printed `##redaction-refuses-before-printing`
+### Under `--redact`, a home directory or the location of `redact.toml` unset or empty, and a `redact.toml` that cannot be read or holds a value no version reads, are each a refusal with exit 2, before anything is printed `##redaction-refuses-before-printing`
 
 `show --redact` refuses with exit 2, naming the problem, where the home directory is unset or empty,
 `HOME` and on Windows `USERPROFILE` too; where, on Windows, `APPDATA` is unset or empty, so the file
@@ -514,9 +518,9 @@ value skipped and named in the header as an unknown key is, prints the transcrip
 or the opt-in the owner meant, and the owner learns it only by reading the header: the refusal has
 the file fixed before a transcript is printed. A key the binary does not know is skipped and named
 instead, per `design@transcript@unknown-redaction-key-skipped-and-named`: a newer version reads it,
-so it is no error of the file, and a refusal there stops every project pinned to an older version,
-against `goal@every-target-project-can-adopt-it`, under which each target project moves to a new
-version when it chooses.
+so it is no error of the file, and a refusal there would stop every project pinned to an older
+version, which that head argues against under its reading of
+`goal@every-target-project-can-adopt-it`.
 
 ### A key of `redact.toml` that the binary does not know is skipped and named in the header `##unknown-redaction-key-skipped-and-named`
 
