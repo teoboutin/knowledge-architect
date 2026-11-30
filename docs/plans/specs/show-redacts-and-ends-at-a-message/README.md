@@ -22,8 +22,8 @@ the repository in a commit of its own, after its harvest and the review before t
   list as rewritten, the design home wins, and the disagreement is a defect of this spec.
 - Every name it uses is defined under Names or "New names, in one place", or exists in the tree.
 - Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
-  waits. One default awaits the owner, D1, under "Defaults awaiting the owner"; the work builds it
-  as written until the owner rules.
+  waits. The one default put to the owner, D1, under "Defaults awaiting the owner", is ruled: the
+  owner agreed to it.
 - It was assembled from one session's transcript, `transcripts/1.txt`. The discussion begins at the
   owner's message that opens "I want to add an option to cargo klarch transcript show" and ends at
   the owner's message "q1 q2 q3 defaults", whose second line is "table accepted". Find the session
@@ -528,7 +528,7 @@ common word rewriting the owner's words (P3).
   string is a path only where it holds at least two path components, `~` counting as one and a
   drive `<letter>:` as none, as `/a/b`, `~/a` or `C:\a\b`: a slash command the owner types, such as
   `/clear`, and a lone `/` are no paths, and print unchanged. An encoded form inside such a path is part of it; an encoded home that stands in no
-  path is left to row 3. This bound is D1, awaiting the owner,
+  path is left to row 3. This bound is D1, which the owner agreed to,
   `argument@show-redacts-and-ends-at-a-message@arg-53`. A path holding a space is cut at the space
   and its tail is printed: the session's read catches it, per
   `thread@show-redacts-and-ends-at-a-message@secrets-left-to-the-reading`. Under the opt-in, the
@@ -996,13 +996,14 @@ a wrong implementation with `cargo x mutate`, per `skill@knowledge-architect-dev
 
 ## Defaults awaiting the owner
 
-- **D1**, on `thread@show-redacts-and-ends-at-a-message@paths-outside-the-project`, awaiting the
-  owner: the opt-in rule writes `<outside the project>` only for a path of at least two path
-  components, so a slash command the owner types, such as `/clear`, and a lone `/` print unchanged,
+- **D1**, on `thread@show-redacts-and-ends-at-a-message@paths-outside-the-project`, ruled: the
+  owner agreed to the default after the review of the spec, a ruling that no committed transcript
+  holds, so this attribution is its record. The opt-in rule writes `<outside the project>` only
+  for a path of at least two path components, so a slash command the owner types, such as `/clear`, and a lone `/` print unchanged,
   `argument@show-redacts-and-ends-at-a-message@arg-53`. It narrows the owner's round-3 agreement to
   the default shape of the reply to round 2, the opt-in over every absolute or `~` path outside the
   project; the rival is that shape as it stands, which rewrites the owner's slash commands, words
-  the owner typed. Built as written in "Decided design" until the owner rules.
+  the owner typed. Built as written in "Decided design".
 
 The questions the reply to round 3 put to the owner, ruled in round 4, where the owner took each
 default:
