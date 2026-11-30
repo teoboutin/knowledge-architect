@@ -272,7 +272,8 @@ plan document's items and a commit message attribute what
 `design@agent-skills@only-underivable-premise-attributed` says they attribute, and none of them
 quotes the owner, but an issue entry on the owner's request. The verbatim words of a design discussion, up to the
 owner's word on its last convergence checkpoint, stay in the plan document's committed transcript of
-it, per `design@agent-skills@committed-transcript`; a ruling given after that checkpoint, at a plan
+it, per `design@agent-skills@committed-transcript` and
+`design@agent-skills@transcript-ends-at-the-last-checkpoint`; a ruling given after that checkpoint, at a plan
 review or at the review before the merge, is attributed only. The owner's words verbatim also stay
 in a committed file that leaves once its outcomes are carried out, per `design@agent-skills@committed-audit-report`,
 and in an issue entry where the owner asks it to keep them, per

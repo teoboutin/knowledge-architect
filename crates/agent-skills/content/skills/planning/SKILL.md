@@ -352,9 +352,11 @@ document.
   `shown.md`, its agent directories, `agents.txt` and `work.txt` stay in the scratch space: their
   quotations go stale as the record changes, and "What is already decided" carries the outcome of
   every verdict that changed something.
-%% The span, which discussions get one, where it is filed, its extraction and its end by `--to`, and
-%% an agent's report through the relaying message: `design@agent-skills@committed-transcript`; the end
-%% options: `design@transcript@transcript-query-verbs`.
+%% The file and where it is filed: `design@agent-skills@committed-transcript`; which discussions get
+%% one: `design@agent-skills@transcript-of-a-design-discussion-alone`; its end by `--to`:
+%% `design@agent-skills@transcript-ends-at-the-last-checkpoint`; an agent's report through the
+%% relaying message, without `--full`: `design@agent-skills@agent-reports-relayed`; the end options:
+%% `design@transcript@transcript-query-verbs`.
 - **The transcript of each design discussion that reaches a convergence checkpoint on the full
   path** is committed as `transcripts/<n>.txt` beside the `README.md` of the document it produced
   or rewrites, `<n>` the next number of that `transcripts/`: a discussion that rewrites one slice
@@ -386,11 +388,12 @@ document.
 %% `design@transcript@user-level-redaction-file`.
 - **Before that commit, read the transcript whole and remove** every credential and token, the
   pasted material the owner marks, and any private data `--redact` left. `--redact` replaces the
-  project's roots with `<project>`, the home directory with `~`, another user's home with
-  `<home>`, the user name in a path with `<user>`, the hostname with `<host>`, every e-mail address
-  with `<email>`, and each term of the owner's user-level file, `redact.toml`, with `<redacted>`,
-  and its last line, which the file keeps, counts them; it replaces no token, no credential and
-  nothing else.
+  project's roots with `<project>`; where the owner's user-level file, `redact.toml`, sets
+  `paths-outside-project = true`, every other path outside the project with
+  `<outside the project>`; the home directory with `~`; another user's home with `<home>`; the
+  user name in a path with `<user>`; every e-mail address with `<email>`; each term of
+  `redact.toml` with `<redacted>`; and the hostname with `<host>`. Its last line, which the file
+  keeps, counts them; it replaces no token, no credential and nothing else.
 
 ## Cutting the steps and the slices {{slug:cutting-steps-and-slices}}
 
