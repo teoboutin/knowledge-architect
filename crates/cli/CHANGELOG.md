@@ -47,6 +47,9 @@ Versions with no category and no class: 0.1.0.
   `knowledge-architect-model` parses, so an extension that claimed a top-level table `changelog` no
   longer receives it: the manifest's resolve reads the table, whose
   key `categories` is required, and refuses one that does not deserialise.
+- Migration, major: `cli::TranscriptShowArgs` gains the public fields `to`, `to_line` and
+  `redact`, so a program that builds it by a literal adds them, `None`, `None` and `false` for the
+  run it made before.
 - New features, minor: `worklist --seeds-from` takes a plan document's directory or its `README.md`, and
   seeds from that `README.md`'s section "What is already decided"; it refuses a harvested slice.
 - New features, minor: `changelog <package> --from <version> [--to <version>] [--package <name>]…` prints
@@ -95,6 +98,10 @@ Versions with no category and no class: 0.1.0.
   `knowledge-architect-query`, the logic of the command `changelog`, and `cli::ChangelogArgs` with
   the variant `cli::Command::Changelog` in `knowledge-architect`, a binary that flattens
   `cli::Command` offering the command with no change.
+- New features, minor: `transcript show --to <text>` and `--to-line <n>` end the output at a
+  message, and `transcript show --redact` replaces the machine's private data in everything it
+  prints, reading the owner's terms and an opt-in from the user-level file `redact.toml`, and
+  prints the counts of the replacements last.
 
 ## 0.10.0
 

@@ -175,6 +175,14 @@
   `knowledge-architect-model` parses, so an extension that claimed a top-level table `changelog` no
   longer receives it: the manifest's resolve reads the table, whose
   key `categories` is required, and refuses one that does not deserialise.
+- major: `cli::TranscriptShowArgs` gains the public fields `to`, `to_line` and
+  `redact`, so a program that builds it by a literal adds them, `None`, `None` and `false` for the
+  run it made before.
+
+#### knowledge-architect-transcript
+
+- major: `ShowOptions` gains the public fields `to` and `redact`, so a program that
+  builds it by a literal adds them, `to: None` and `redact: false` for the run it made before.
 
 #### knowledge-architect-create
 
@@ -374,9 +382,18 @@
   `knowledge-architect-query`, the logic of the command `changelog`, and `cli::ChangelogArgs` with
   the variant `cli::Command::Changelog` in `knowledge-architect`, a binary that flattens
   `cli::Command` offering the command with no change.
+- minor: `transcript show --to <text>` and `--to-line <n>` end the output at a
+  message, and `transcript show --redact` replaces the machine's private data in everything it
+  prints, reading the owner's terms and an opt-in from the user-level file `redact.toml`, and
+  prints the counts of the replacements last.
 
 #### knowledge-architect-transcript
 
+- minor: `ShowTo`, the end of `transcript show`, after the first line the owner typed
+  that holds a text or after a line number, as `ShowOptions::to`; and the redaction of
+  `ShowOptions::redact`, which replaces the machine's private data in everything `show` prints, by
+  rows read from the project's roots, the home directory, the user name, the hostname, the e-mail
+  addresses and the user-level file `redact.toml`, and prints the counts of the replacements last.
 - minor: every published crate compiles for Windows, where `knowledge-architect-git`, and
   each crate that depends on it, did not.
 
@@ -552,6 +569,11 @@
   analysis per line, tallies them by instruction in one issue entry of the project, which it opens
   with the first row, and opens an issue on the delivery of an instruction whose rows come from two
   project files or more.
+- patch: the planning skill extracts a committed transcript with one command per
+  session, with `--redact`, the last one ending at the owner's word on the checkpoint with `--to`
+  or `--to-line`, so no output is cut by hand; the session's read of the file before its commit
+  stays, for the tokens, the credentials, the pasted material the owner marks and what `--redact`
+  left.
 
 ## 0.10.0
 

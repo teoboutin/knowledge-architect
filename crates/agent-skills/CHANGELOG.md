@@ -206,6 +206,11 @@ Versions with no category and no class: 0.1.0.
   analysis per line, tallies them by instruction in one issue entry of the project, which it opens
   with the first row, and opens an issue on the delivery of an instruction whose rows come from two
   project files or more.
+- Workflow, patch: the planning skill extracts a committed transcript with one command per
+  session, with `--redact`, the last one ending at the owner's word on the checkpoint with `--to`
+  or `--to-line`, so no output is cut by hand; the session's read of the file before its commit
+  stays, for the tokens, the credentials, the pasted material the owner marks and what `--redact`
+  left.
 
 ## 0.10.0
 
