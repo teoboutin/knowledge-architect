@@ -674,4 +674,4 @@ share no premise, so each is a decision of its own, per
 `skill@knowledge-architect-decision-recording@head-shape`; the half of the second that is the
 session's read lands in `design@agent-skills@transcript-removal-step`, citing the transcript head.
 The thread `thread@show-redacts-and-ends-at-a-message@local-redaction-config` names the rival it beat, a project-level file kept out of git,
-which this repository calls local, so its head takes the slug `user-level-redaction-file`.
+which this repository calls local, so its head is `design@transcript@user-level-redaction-file`.

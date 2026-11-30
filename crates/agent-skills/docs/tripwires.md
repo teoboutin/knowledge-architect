@@ -312,3 +312,23 @@ the standing-state review.
 **Watches until:** three commits on the main branch that add an analysis under
 `path@knowledge-architect@docs/retrospective-reports/` of a workflow file whose version ships the
 slip rule, counted from the commit that writes this line.
+
+## Guarding `design@agent-skills@transcript-removal-step`: the session still reads the whole transcript once `--redact` has run `##token-found-in-a-committed-transcript`
+
+The removal step keeps the session's whole read beside `--redact`, which replaces no token and no
+credential. A session that trusts the option and skips the read passes every procedure of its own
+work: the gates read no transcript, and no reviewer looks for a token in one.
+
+**Fires when:** a procedure after the merge of the branch that committed it, an audit, the review
+of a later branch, or an analysis of a retrospective file under
+`path@knowledge-architect@docs/retrospective-reports/`, finds a credential or a token in a file
+`transcripts/<n>.txt` of a plan document on the main branch. A token the review of the branch that
+committed it reports is a slip, and no firing.
+**Response:** reopen `design@agent-skills@transcript-removal-step` on how the read is delivered,
+and `design@transcript@secrets-left-to-the-reading` with
+`rejected@transcript@token-shapes-listed`, with the instance.
+**Re-entry:** the intake of a retrospective file, `skill@klarch-retrospective-intake`, and the
+standing-state review.
+**Watches until:** three plan documents that hold a file under `transcripts/` deleted at their
+landing on the main branch, `git log --diff-filter=D --name-only -- 'docs/plans/*/*/transcripts/*.txt'`,
+counted from the commit that writes this line.

@@ -304,7 +304,7 @@ is kept while it is the one command over a consumer's dependencies, a weighing a
 
 ### The reader of the harness's transcripts is a crate of its own, which `cli` depends on `##transcript-crate`
 
-`knowledge-architect-transcript`, in crates/transcript, depends on `git` alone, by path and by exact version, for the main
+`knowledge-architect-transcript`, in crates/transcript, depends on `git` alone among the workspace's crates, by path and by exact version, for the main
 worktree's path, and takes the project's root from its caller. It changes when the harness's format does, a reason the checks do
 not share, and imports nothing of them. `cli` depends on it, and offers the command, per `design@knowledge-architect@cli-crate` and `design@knowledge-architect@one-program-for-the-tools`. It serves `goal@tasks-a-tool-does-better-are-the-tool-s`, which reaches searching what a project's past sessions said.
 The nearest rival, a module of `check`, ties a change of that format to the checker's crate for no shared design.
@@ -313,14 +313,27 @@ Against the default criteria of a Component, `skill@knowledge-architect-componen
 transcripts, pays because the reader then changes with the harness's format alone. Its interface,
 the command's function, which takes the project's root, per
 `design@transcript@transcript-command-reads-any-project`, changes on its own when a harness's
-format changes, a reason no other crate shares. Its own tests are the unit tests beside its reader, its command
-and its kinds, which pays because a harness's new format is judged with none of the checker built.
+format changes, a reason no other crate shares. Its own tests are the unit tests beside its modules, the reader,
+the command and the redaction among them, which pays because a harness's new format is judged with none of the checker built.
 It takes the decisions of one domain, how a transcript is read, in `register@transcript@design`,
 which pays because what the reader assumes of a harness's format, which no other crate needs, is
 read where that format changes. Of
-the signals of `skill@knowledge-architect-component-creation@split-signals`: it depends on `git` alone and `cli` on it, with no cycle; an option the command
+the signals of `skill@knowledge-architect-component-creation@split-signals`: it depends on `git` alone among the workspace's crates and `cli` on it, with no cycle; an option the command
 gains crosses into `cli`'s declaration, the cost every command pays under
 `design@cli@command-parsing-home`, and a format change crosses nothing.
+
+The redaction of `show --redact`, per `design@transcript@show-redacts-private-data`, gives the crate a
+second reason to change, a new kind of private data besides a new value of the format, against the
+reason-to-change criterion: it is a side domain of the crate, the module
+`path@transcript@src/redact.rs`, which the component criteria admit, and that cost is taken. It
+does not change apart from the reader, against the purpose criterion a crate of its own would meet:
+part of its rule is the harness's own format, the encoded form of a path, per
+`design@transcript@home-paths-from-tilde`, and it takes no decision outside what a printed
+transcript holds. The nearest rival, a crate of its own for the redaction, would change with the
+reader's format all the same. The location of the user-level file, per
+`design@transcript@user-level-redaction-file`, is part of the redaction while that file is the only
+user-level file the product has: it serves the redaction alone and changes with it. A second
+user-level file reopens where the location lives, then a decision of the root.
 
 ### Creating a project, or a Component in one, is a crate of its own, above the checks `##create-crate`
 

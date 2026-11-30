@@ -352,7 +352,9 @@ document.
   `shown.md`, its agent directories, `agents.txt` and `work.txt` stay in the scratch space: their
   quotations go stale as the record changes, and "What is already decided" carries the outcome of
   every verdict that changed something.
-%% The span, which discussions get one and where it is filed: `design@agent-skills@committed-transcript`.
+%% The span, which discussions get one, where it is filed, its extraction and its end by `--to`, and
+%% an agent's report through the relaying message: `design@agent-skills@committed-transcript`; the end
+%% options: `design@transcript@transcript-query-verbs`.
 - **The transcript of each design discussion that reaches a convergence checkpoint on the full
   path** is committed as `transcripts/<n>.txt` beside the `README.md` of the document it produced
   or rewrites, `<n>` the next number of that `transcripts/`: a discussion that rewrites one slice
@@ -377,7 +379,11 @@ document.
   settled on one word of the owner commit none. A ruling given after the last checkpoint is in no
   transcript, so its attribution in the items is its whole record.
 %% The removal step: `design@agent-skills@transcript-removal-step`; no word of the owner before the
-%% push: `design@agent-skills@transcript-pushed-with-the-branch`.
+%% push: `design@agent-skills@transcript-pushed-with-the-branch`. What `--redact` replaces, and that it
+%% replaces no token: `design@transcript@show-redacts-private-data` and
+%% `design@transcript@secrets-left-to-the-reading`; its counts line:
+%% `design@transcript@redaction-counted-last`; its user-level file:
+%% `design@transcript@user-level-redaction-file`.
 - **Before that commit, read the transcript whole and remove** every credential and token, the
   pasted material the owner marks, and any private data `--redact` left. `--redact` replaces the
   project's roots with `<project>`, the home directory with `~`, another user's home with
