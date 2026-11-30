@@ -107,6 +107,36 @@ fn a_prefix_matches_only_where_its_segment_ends() {
     );
 }
 
+/// The claim: a home, a root and another user's home each match only where the character before
+/// them continues no path segment: after `=`, `:`, `/` or a space, as in `PATH=`, `file:///` or a
+/// list of paths, they are replaced; inside a longer path or a longer name, as
+/// `/mnt/backup/h/alice` or `--root` for the encoded home `-root`, they are not. Mutations checked:
+/// in `Redaction::prefix`, `prev.is_none_or(|c| !continues_segment(c))` made
+/// `true || prev.is_none()`; in
+/// `other_homes`, the same bound made `prev.is_none_or(opens_a_path)`; each caught.
+#[test]
+fn a_prefix_matches_only_where_a_path_opens() {
+    let mut r = plain();
+    assert_eq!(
+        r.text(
+            "PATH=/h/alice/bin:/home/bob/bin:/home/carol/bin --dir=/r/proj/x file:///home/dave/y"
+        ),
+        "PATH=~/bin:<home>/bin:<home>/bin --dir=<project>/x file://<home>/y"
+    );
+    // The user row still takes `alice` as a path segment, where the home row did not match.
+    assert_eq!(
+        r.text("/mnt/backup/h/alice/x /mnt/home/fred/u/ /old/r/proj/x"),
+        "/mnt/backup/h/<user>/x /mnt/home/fred/u/ /old/r/proj/x"
+    );
+    let mut root = Redaction::new(&one("/app"), &one("/root"), None, None, Config::default());
+    let kept = "cargo install --root /opt/x, a non-root user, sub-root. web-app";
+    assert_eq!(root.text(kept), kept);
+    assert_eq!(
+        root.text("/root/x projects/-root-dev and -app"),
+        "~/x projects/~-dev and <project>"
+    );
+}
+
 /// The claim: a root and a home are matched as written and as their canonical form, so a text
 /// holding the directory a link reaches is redacted. Mutation checked in `spellings`:
 /// `.chain(canonical)` removed; caught.

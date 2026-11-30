@@ -222,7 +222,9 @@ impl Piece {
 }
 
 /// A character that can continue a path segment: past a home or a project root, it makes the match
-/// another directory's name, as `/home/alicia` is not under `/home/alice`.
+/// another directory's name, as `/home/alicia` is not under `/home/alice`; before one, it makes the
+/// match the end of a longer path or name, as `/mnt/backup/home/alice` or `--root` for an encoded
+/// home `-root`.
 fn continues_segment(c: char) -> bool {
     c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')
 }
@@ -447,10 +449,12 @@ impl Redaction {
             .collect()
     }
 
-    /// A home directory or a project root, matched where the character after it ends a path
-    /// segment: for a plain form, a separator, the end of the text or a character that cannot
-    /// continue a segment; for an encoded form, the end of the text or no ASCII letter or digit, so
-    /// the encoded home before `-dev-other` is written `~` with the `-` kept.
+    /// A home directory or a project root, matched where the character before it continues no
+    /// path segment, as [`continues_segment`] tells, so a match opens a path and does not end a
+    /// longer name, and where the character after it ends a path segment: for a plain form, a
+    /// separator, the end of the text or a character that cannot continue a segment; for an
+    /// encoded form, the end of the text or no ASCII letter or digit, so the encoded home before
+    /// `-dev-other` is written `~` with the `-` kept.
     fn prefix(
         &mut self,
         pieces: &mut Vec<Piece>,
@@ -459,19 +463,22 @@ impl Redaction {
         placeholder: &'static str,
         encoded_form: bool,
     ) {
-        self.apply(pieces, row, placeholder, |s, _, after| {
+        self.apply(pieces, row, placeholder, |s, before, after| {
             let mut found = Vec::new();
             let mut from = 0;
             while let Some(at) = s[from..].find(prefix) {
                 let start = from + at;
                 let end = start + prefix.len();
+                let prev = s[..start].chars().next_back().or(before);
                 let next = s[end..].chars().next().or(after);
-                let ends = match next {
-                    None => true,
-                    Some(c) if encoded_form => !c.is_ascii_alphanumeric(),
-                    Some(c) => matches!(c, '/' | '\\') || !continues_segment(c),
-                };
-                if ends {
+                let opens = prev.is_none_or(|c| !continues_segment(c));
+                let whole = opens
+                    && match next {
+                        None => true,
+                        Some(c) if encoded_form => !c.is_ascii_alphanumeric(),
+                        Some(c) => matches!(c, '/' | '\\') || !continues_segment(c),
+                    };
+                if whole {
                     found.push((start, end));
                     from = end;
                 } else {
@@ -547,7 +554,9 @@ fn bounded(
 }
 
 /// Another user's home: a path that opens `/home/<x>`, `/Users/<x>` or `C:\Users\<x>`, `<x>` one
-/// segment followed by a separator, which is kept after the placeholder.
+/// segment followed by a separator, which is kept after the placeholder, where the character
+/// before it continues no path segment, as for a home or a root, so `PATH=/home/bob/` and
+/// `file:///home/bob/` are matched and `/mnt/home/bob/` is not.
 fn other_homes(s: &str, before: Option<char>, _after: Option<char>) -> Vec<(usize, usize)> {
     static OTHER: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         regex::Regex::new(r"(?:/home/|/Users/|C:\\Users\\)[^/\\\s]+[/\\]")
@@ -557,7 +566,7 @@ fn other_homes(s: &str, before: Option<char>, _after: Option<char>) -> Vec<(usiz
         .find_iter(s)
         .filter(|m| {
             let prev = s[..m.start()].chars().next_back().or(before);
-            prev.is_none_or(opens_a_path)
+            prev.is_none_or(|c| !continues_segment(c))
         })
         .map(|m| (m.start(), m.end() - 1))
         .collect()
