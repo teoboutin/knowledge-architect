@@ -131,7 +131,7 @@ Line numbers are those of the tree at main `38c93f34`; a step that edits a file 
   under which a caught slip shows nothing wrong. Shape B: S2 for findings, and the caught-slips
   question in place of the primer question. Shape C: S2, with that goal amended.
 - **the tally**: the decision of `thread@slips-are-no-findings@caught-slips-tally`; **the tally
-  issue**: the issue of agent-skills step 3 opens, `caught-slips-are-tallied-by-instruction`; **the
+  issue**: the issue of agent-skills step 3 opens, `issue@agent-skills@caught-slips-are-tallied-by-instruction`; **the
   project tally**: the installed intake's count of a project's own caught slips, D2 below.
 - **the claim-check issue**:
   `issue@agent-skills@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`.
@@ -448,7 +448,7 @@ H2', `design@agent-skills@caught-slips-named-by-instruction`
                                  crates/agent-skills/docs/design/retrospective.md, step 2, in place of H2
 the project tally's sentence     crates/agent-skills/content/skills/retrospective-intake/SKILL.md,
                                  "The analysis file and who holds each outcome", step 2
-the tally issue, id caught-slips-are-tallied-by-instruction
+the tally issue, `issue@agent-skills@caught-slips-are-tallied-by-instruction`
                                  crates/agent-skills/docs/open-issues/, step 3
 the tally's paragraph            .claude/skills/klarch-retrospective-intake/SKILL.md, "The analysis of a received file", step 3
 the slip rule's head, slug caught-slip-is-no-finding
@@ -953,7 +953,7 @@ a standing answer and the review-cost counts:
 > may have repaired it. The intake then opens an issue of kind `design` on the instruction's
 > delivery, and moves its rows there as instances, in the same commit.
 
-The tally issue, `caught-slips-are-tallied-by-instruction` in agent-skills, kind `deferred`, its
+The tally issue, `issue@agent-skills@caught-slips-are-tallied-by-instruction` in agent-skills, kind `deferred`, its
 title "The slips that reviews, checks and sessions catch before the merge are tallied by
 instruction until one recurs":
 
