@@ -297,17 +297,18 @@ fn the_user_name_is_replaced_as_a_path_segment_alone() {
 }
 
 /// The claim: the hostname is a whole word bounded by any character that is no ASCII letter or
-/// digit, `_` and `.` included, case-sensitive, inside a longer word not; its full name and its
-/// first label are each replaced. Mutations checked in `Redaction::text`: the host's bound made
-/// `true`, and in `Redaction::new` the first label not pushed; each caught.
+/// digit, `_` and `.` included and a letter outside ASCII too, case-sensitive, inside a longer word
+/// not; its full name and its first label are each replaced. Mutations checked: in
+/// `Redaction::text`, the host's bound made `true`, and `!c.is_ascii_alphanumeric()` made
+/// `!c.is_alphanumeric()`; in `Redaction::new`, the first label not pushed; each caught.
 #[test]
 fn the_hostname_is_a_whole_word() {
     let mut r = plain();
     assert_eq!(
-        r.text("log_box.txt boxes Box box.example.net box"),
-        "log_<host>.txt boxes Box <host> <host>"
+        r.text("log_box.txt boxes Box box.example.net box ébox"),
+        "log_<host>.txt boxes Box <host> <host> é<host>"
     );
-    assert_eq!(counted(&r)[HOST], 3);
+    assert_eq!(counted(&r)[HOST], 4);
 }
 
 /// The claim: an address is replaced before a term and the hostname, and a term before the
@@ -328,9 +329,11 @@ fn an_address_then_a_term_then_the_hostname() {
     assert_eq!(counted(&r), [0, 0, 0, 0, 0, 1, 2, 1]);
 }
 
-/// The claim: a term matches case-insensitively by Unicode, a term outside ASCII included, and no
+/// The claim: a term matches literally, a character of a regular expression in it included, and
+/// case-insensitively by Unicode, a term outside ASCII included, and no
 /// term rewrites a placeholder an earlier row wrote. Mutation checked in `Redaction::new`:
-/// `.case_insensitive(true)` made `false`; caught.
+/// `.case_insensitive(true)` made `false`, and
+/// `regex::escape(t)` made `t`; each caught.
 #[test]
 fn a_term_folds_case_and_leaves_the_placeholders() {
     let mut r = redaction(Config {
@@ -338,6 +341,8 @@ fn a_term_folds_case_and_leaves_the_placeholders() {
             "éCOLE".to_string(),
             "project".to_string(),
             "host".to_string(),
+            "C++".to_string(),
+            "a.b".to_string(),
         ],
         ..Config::default()
     });
@@ -345,13 +350,19 @@ fn a_term_folds_case_and_leaves_the_placeholders() {
         r.text("École école /r/proj box"),
         "<redacted> <redacted> <project> <host>"
     );
+    assert_eq!(
+        r.text("C++ and axb and A.B"),
+        "<redacted> and axb and <redacted>"
+    );
 }
 
 /// The claim: without the opt-in a system path is kept; with it, a path of two components or more
 /// outside the project is written `<outside the project>`, a home path and another user's home
 /// included and counted under that row alone, while `/clear`, a lone `/` and a path under the
-/// project are kept. Mutations checked in `outside_paths`: `components >= 2` made `>= 1`, and
-/// `prev.is_none_or(opens_a_path)` made `true`; each caught.
+/// project are kept; a drive counts as no component, so `C:\a` is kept, and a path opens after a
+/// quote, a backtick or an opening bracket. Mutations checked in `outside_paths`: `components >= 2`
+/// made `>= 1`, `prev.is_none_or(opens_a_path)` made `true`, and the drive's `&path[2..]` made
+/// `path`; in `opens_a_path`, its set made the backtick alone; each caught.
 #[test]
 fn the_opt_in_writes_every_path_outside_the_project() {
     let text = "run /usr/bin/grep on /h/alice/x and `/home/bob/y`, ~/z, C:\\a\\b; /clear / \
@@ -368,6 +379,10 @@ fn the_opt_in_writes_every_path_outside_the_project() {
          <outside the project> <outside the project> /clear / <project>/src and a/b/c"
     );
     assert_eq!(counted(&on), [1, 5, 0, 0, 0, 0, 0, 0]);
+    assert_eq!(
+        on.text(r#"C:\a ("/o/a/x") '/o/b' (/o/c) [/o/d] {/o/e} </o/f>"#),
+        r#"C:\a ("<outside the project>") '<outside the project>' (<outside the project>) [<outside the project>] {<outside the project>} <<outside the project>>"#
+    );
 }
 
 /// The claim: under the opt-in, a path that holds the encoded root, such as a transcript's path
@@ -432,7 +447,10 @@ fn the_file_takes_its_keys_and_refuses_what_it_cannot_read() {
     }
 }
 
-/// The claim: each key the file skips is a header line naming it.
+/// The claim: each key the file skips is a header line naming it, as the JSON object `--json`
+/// prints, a header of its own kind, and as the text otherwise. The integrated tests run the text
+/// alone. Mutation checked in `Redaction::notes`: `"header": "redact-unknown-key"` made
+/// `"header": "unknown-key"`; caught.
 #[test]
 fn an_unknown_key_is_a_header_line() {
     let r = redaction(Config {
@@ -441,8 +459,10 @@ fn an_unknown_key_is_a_header_line() {
     });
     let notes = r.notes();
     assert_eq!(notes.len(), 1);
+    let text = "redact.toml: the key \"later\" is ignored by this version of the binary";
     assert_eq!(
-        notes[0].1,
-        "# redact.toml: the key \"later\" is ignored by this version of the binary"
+        notes[0].0,
+        json!({"header": "redact-unknown-key", "key": "later", "text": text})
     );
+    assert_eq!(notes[0].1, format!("# {text}"));
 }

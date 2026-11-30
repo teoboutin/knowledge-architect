@@ -1408,6 +1408,53 @@ fn show_to(tag: &str, args: &[&str]) -> (String, String, i32) {
     run_with_env(&sandbox.dir, &all, &[("CLAUDE_CONFIG_DIR", &config)])
 }
 
+/// The claim: `--to TEXT` matches its words as `--from` does, whitespace folded, so a tab between
+/// the words of the owner's line ends it; and a line the owner queued is a line the owner typed,
+/// which ends it too. Mutations checked in `end` of `path@transcript@src/command.rs`:
+/// `contains_words(&e.text, text)` made `e.text.contains(text.as_str())`, and
+/// `e.label.owner_typed()` made `matches!(e.label, Label::Owner)`; each caught.
+#[test]
+fn transcript_show_ends_at_folded_words_and_at_a_queued_line() {
+    let id = "e1e1e1e1-0000-0000-0000-000000000071";
+    let line = |uuid: &str, parent: &str, rest: &str| {
+        format!(
+            r#"{{"uuid":"{uuid}","parentUuid":{parent},"sessionId":"{id}","timestamp":"2026-03-01T10:00:00.000Z","cwd":"{{{{root}}}}","version":"2.1.316",{rest}}}"#
+        ) + "\n"
+    };
+    let owner = |text: &str| {
+        format!(
+            r#""type":"user","origin":{{"kind":"human"}},"message":{{"role":"user","content":"{text}"}}"#
+        )
+    };
+    let session = [
+        line("q1", "null", &owner("the start")),
+        line("q2", r#""q1""#, &owner("end\\twords here")),
+        line(
+            "q3",
+            r#""q2""#,
+            r#""type":"attachment","attachment":{"type":"queued_command","prompt":"queued stop words","origin":{"kind":"human"}}"#,
+        ),
+        line("q4", r#""q3""#, &owner("after")),
+    ]
+    .concat();
+    let (sandbox, config) = transcript_config(
+        "to-folded",
+        &[(&format!("projects/-p/{id}.jsonl"), &session)],
+    );
+    let show = |args: &[&str]| {
+        let mut all = vec!["transcript", "show", "e1e1e1e1"];
+        all.extend_from_slice(args);
+        run_with_env(&sandbox.dir, &all, &[("CLAUDE_CONFIG_DIR", &config)])
+    };
+    let (stdout, stderr, code) = show(&["--to", "end words"]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    assert_eq!(printed_lines(&stdout), ["[L1", "[L2"], "{stdout}");
+    let (stdout, stderr, code) = show(&["--to", "queued stop"]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    assert_eq!(printed_lines(&stdout), ["[L1", "[L2", "[L3"], "{stdout}");
+    assert!(stdout.contains("owner-queued"), "{stdout}");
+}
+
 /// The claim: `--to TEXT` ends after the first line the owner typed after the first line printed
 /// that holds TEXT, and a line of another label holding TEXT, the agent's, does not end it; with
 /// `--from` and the same words it ends at the next such line, not at the start. Mutations checked
@@ -1455,9 +1502,10 @@ fn transcript_show_refuses_both_ends() {
 }
 
 /// The claim: an end that reaches no line prints the header and the `no-line` message naming
-/// `--to` or `--to-line`, in text and in `--json`, and exits 1. Mutation checked in `show` of
-/// `path@transcript@src/command.rs`: the arm `None =>` of the end returning `ExitCode::SUCCESS`
-/// after its message; caught.
+/// `--to` or `--to-line` and what it looked for, in text and in `--json`, and exits 1. Mutations
+/// checked in `show` of `path@transcript@src/command.rs`: the arm `None =>` of the end returning
+/// `ExitCode::SUCCESS` after its message, and the `--to-line` message's `or before it` made
+/// `or after it`; each caught.
 #[test]
 fn transcript_show_an_end_that_reaches_no_line_exits_1() {
     let (stdout, stderr, code) = show_to("to-none", &["--to", "nowhere"]);
@@ -1471,7 +1519,23 @@ fn transcript_show_an_end_that_reaches_no_line_exits_1() {
     let (stdout, stderr, code) = show_to("to-line-none", &["--from-line", "4", "--to-line", "3"]);
     assert_eq!(code, 1, "{stdout}{stderr}");
     assert!(stdout.starts_with("# files read"), "{stdout}");
-    assert!(stdout.contains("--to-line reaches no line"), "{stdout}");
+    assert!(
+        stdout.contains(
+            "--to-line reaches no line: no line e0e0e0e0 keeps from the first line printed is at L3 or before it"
+        ),
+        "{stdout}"
+    );
+    let (stdout, stderr, code) = show_to(
+        "to-line-none-json",
+        &["--from-line", "4", "--to-line", "3", "--json"],
+    );
+    assert_eq!(code, 1, "{stdout}{stderr}");
+    let last = stdout.lines().last().expect("a line");
+    assert!(
+        last.contains(r#""result":"no-line""#)
+            && last.contains("--to-line reaches no line: no line e0e0e0e0 keeps from the first line printed is at L3 or before it"),
+        "{stdout}"
+    );
     // The start itself holds the words, and is no end.
     let (stdout, _, code) = show_to(
         "to-start-only",
