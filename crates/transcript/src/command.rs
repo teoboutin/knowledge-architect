@@ -418,7 +418,7 @@ fn show(root: &Path, dir: &Path, args: &ShowOptions) -> Result<ExitCode, String>
             None => {
                 let message = match from {
                     ShowFrom::Text(text) => {
-                        format!("no line the owner typed in {handle} contains {text:?}")
+                        format!("no line the owner typed in {handle} contains \"{text}\"")
                     }
                     ShowFrom::Line(line) => {
                         format!("no line {handle} keeps is at L{line} or after it")
@@ -436,7 +436,7 @@ fn show(root: &Path, dir: &Path, args: &ShowOptions) -> Result<ExitCode, String>
                 let message = match to {
                     ShowTo::Text(text) => format!(
                         "--to reaches no line: no line the owner typed in {handle} after the \
-                         first line printed contains {text:?}"
+                         first line printed contains \"{text}\""
                     ),
                     ShowTo::Line(line) => format!(
                         "--to-line reaches no line: no line {handle} keeps from the first line \
@@ -619,7 +619,10 @@ fn end(entries: &[&Entry], to: &ShowTo) -> Option<usize> {
 }
 
 /// The refusal of a start or an end that reaches no line: the header, as every run prints it,
-/// so what the reading did not know is reported beside it, then the message.
+/// so what the reading did not know is reported beside it, then the message. A message quotes the
+/// text it looked for between plain quotes, never with `{:?}`, which writes each backslash of a
+/// Windows path `\\` before the redaction of the print site reads it, so that no row would match
+/// it, per `design@transcript@redaction-at-the-print-sites`.
 fn no_line(inventory: &Inventory, message: &str, json: bool, r: &mut Option<Redaction>) {
     header(inventory, json, r);
     if json {
@@ -673,9 +676,9 @@ fn resolve(sessions: &[Session], arg: &str) -> Result<usize, String> {
         .collect();
     match candidates.as_slice() {
         [one] => Ok(*one),
-        [] => Err(format!("no session is named {arg:?}")),
+        [] => Err(format!("no session is named \"{arg}\"")),
         many => Err(format!(
-            "{arg:?} names {} sessions: {}",
+            "\"{arg}\" names {} sessions: {}",
             many.len(),
             many.iter()
                 .map(|&i| sessions[i].handle.as_str())

@@ -631,18 +631,25 @@ fn transcript_redact_holds_the_home_nowhere_in_the_whole_output() {
 /// `counts(r, args.json);` removed after the `no-session` message in `show`; in `no_line`,
 /// `emit(r, message)` made `outln!("{message}")`, and `emit_value(r, json!(...))` made
 /// `outln!("{}", json!(...))`; in `show`, the same two for the `no-session` message; each caught.
+/// The text looked for holds a backslash, which a message quoting it with `{:?}` writes `\\`
+/// before the redaction reads it, so that on Windows the home's row would not match: the test
+/// fails with `{text:?}` restored in the `--from` message, and with `{arg:?}` in the
+/// `no-session` one.
 #[test]
 fn transcript_redact_refusal_messages_are_redacted_and_counted() {
     let r = Redacting::new("redact-no-line");
     r.session("-p", &["words"]);
     let home = r.home();
-    let missing = format!("{home}/nowhere");
+    let missing = format!("{home}/no\\where");
     for (args, says) in [
         (
             vec!["d0d0d0d0", "--from", missing.as_str()],
-            "no line the owner typed in d0d0d0d0 contains \"~/nowhere\"",
+            "no line the owner typed in d0d0d0d0 contains \"~/no\\where\"",
         ),
-        (vec![missing.as_str()], "no session is named \"~/nowhere\""),
+        (
+            vec![missing.as_str()],
+            "no session is named \"~/no\\where\"",
+        ),
     ] {
         let (stdout, stderr, code) =
             r.show_handle_in(&r.sandbox.dir, &[&args[..], &["--redact"]].concat());
