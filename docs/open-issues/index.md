@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-29 entries
+30 entries
 
 | kind | title |
 | --- | --- |
@@ -19,6 +19,7 @@
 | question | [Does the quick-fixes spec still hold now that the installed-file findings are in the last phase?](path-quickfixes-read-against-the-renamed-checker.md) |
 | todo | [A CI run skipped on a draft pull request fills the run history and reads as passing](a-ci-run-skipped-on-a-draft-reads-as-passing.md) |
 | todo | [A pull request's first CI run starts with no build cache, since nothing runs on main to fill one](a-pull-request-s-first-ci-run-starts-with-no-cache.md) |
+| todo | [A session cannot discard its own uncommitted draft of a path by restoring the path](a-session-cannot-discard-its-own-draft-by-a-restore.md) |
 | todo | [A typed command prints and can end the process, rather than returning its data](a-typed-command-prints-and-exits-rather-than-returning-data.md) |
 | todo | [A typed command trusts its caller to have configured the manifest, and answers wrongly when it has not](a-typed-command-trusts-its-caller-to-have-configured-the-manifest.md) |
 | todo | [Every published crate takes a new version at each release, whether its code changed or not](every-crate-takes-a-version-at-each-release.md) |
