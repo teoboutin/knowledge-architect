@@ -10,32 +10,11 @@ mod support;
 use links::link_dir;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use support::{klarch, Sandbox};
+use support::{klarch, project, run_with_env, Sandbox};
 
 /// The directory that holds the transcripts' fixtures: this crate's.
 fn transcript_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-}
-
-/// Stdout, stderr and the exit code of one run in a directory, with environment variables replaced.
-fn run_with_env(dir: &Path, args: &[&str], env: &[(&str, &Path)]) -> (String, String, i32) {
-    let mut command = Command::new(klarch());
-    command.args(args).current_dir(dir);
-    for (name, value) in env {
-        command.env(name, value);
-    }
-    let out = command.output().expect("the binary runs");
-    (
-        String::from_utf8_lossy(&out.stdout).into_owned(),
-        String::from_utf8_lossy(&out.stderr).into_owned(),
-        out.status.code().unwrap_or(-1),
-    )
-}
-
-/// A copy of a mock project, a [`Sandbox`] its caller owns, for a test that needs nothing of its own
-/// in it: each call makes a copy, so no two tests share one.
-fn project(name: &str) -> Sandbox {
-    Sandbox::new(name, name)
 }
 
 // ---- `transcript` ------------------------------------------------------------------------------

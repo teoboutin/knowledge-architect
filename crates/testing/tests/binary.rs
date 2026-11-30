@@ -11,13 +11,7 @@ mod support;
 use links::{link_dir, link_file};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use support::{harnessed, klarch, pinned, run_in, source, Sandbox};
-
-/// A copy of a mock project, a [`Sandbox`] its caller owns, for a test that needs nothing of its own
-/// in it: each call makes a copy, so no two tests share one.
-fn project(name: &str) -> Sandbox {
-    Sandbox::new(name, name)
-}
+use support::{harnessed, klarch, pinned, project, run_in, run_with_env, source, Sandbox};
 
 /// Stdout, stderr and the exit code of one run in one mock project.
 fn run(name: &str, args: &[&str]) -> (String, String, i32) {
@@ -28,21 +22,6 @@ fn run(name: &str, args: &[&str]) -> (String, String, i32) {
 /// The same, with `PATH` replaced, which is how the missing-`git` case is stated.
 fn run_with_path(dir: &Path, args: &[&str], path: &Path) -> (String, String, i32) {
     run_with_env(dir, args, &[("PATH", path)])
-}
-
-/// The same, with environment variables replaced.
-fn run_with_env(dir: &Path, args: &[&str], env: &[(&str, &Path)]) -> (String, String, i32) {
-    let mut command = Command::new(klarch());
-    command.args(args).current_dir(dir);
-    for (name, value) in env {
-        command.env(name, value);
-    }
-    let out = command.output().expect("the binary runs");
-    (
-        String::from_utf8_lossy(&out.stdout).into_owned(),
-        String::from_utf8_lossy(&out.stderr).into_owned(),
-        out.status.code().unwrap_or(-1),
-    )
 }
 
 fn check(dir: &Path) -> (i32, String) {
