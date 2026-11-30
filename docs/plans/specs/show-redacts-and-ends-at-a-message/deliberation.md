@@ -63,7 +63,7 @@ whether to keep the hostname out, since the removal step does not list it. Final
 Arguments: `argument@show-redacts-and-ends-at-a-message@arg-5`,
 `argument@show-redacts-and-ends-at-a-message@arg-15`, `argument@show-redacts-and-ends-at-a-message@arg-18`,
 `argument@show-redacts-and-ends-at-a-message@arg-55`.
-Shape: "Decided design", "The redaction", and "Mapping tables", rows 5 and 6. The owner agreed in
+Shape: "Decided design", "The redaction", and "Mapping tables", rows 5 and 8. The owner agreed in
 round 2, with the hostname in, and argued for the user-name rule: the owner's own name is public on
 GitHub, but a user or a contributor of a consuming project might use a pseudonym. The owner accepted
 the checkpoint table in round 4.
@@ -74,7 +74,7 @@ Proposed by the session in the reply to round 1. The reply to round 3 added the 
 from the record search and P2. Final state: approved. Arguments:
 `argument@show-redacts-and-ends-at-a-message@arg-6`, `argument@show-redacts-and-ends-at-a-message@arg-18`,
 `argument@show-redacts-and-ends-at-a-message@arg-35`. Shape: "Decided design", "The redaction", and
-"Mapping tables", row 7. The owner agreed in round 2, and accepted the checkpoint table in round 4.
+"Mapping tables", row 6. The owner agreed in round 2, and accepted the checkpoint table in round 4.
 
 ### A user-level file, `redact.toml`, holds the owner's terms and the opt-in, and a key it does not know is reported and skipped `##local-redaction-config`
 
@@ -598,7 +598,7 @@ owner agreed to after the review of the spec.
 
 The review of the spec, the session. Bears on
 `thread@show-redacts-and-ends-at-a-message@home-paths-from-tilde`: an unbounded prefix match of a
-home `/home/alice` rewrites `/home/alicia/x` into `~ia/x`, and of a root `.../proj` the sibling
+home `/home/alice` rewrites `/home/alicex/x` into `~x/x`, and of a root `.../proj` the sibling
 `.../proj-old/` into `<project>-old/`, so a match needs after it a separator, the end of the text,
 or a character that cannot continue a path segment; the encoded forms likewise, with the encoding's
 own characters.
