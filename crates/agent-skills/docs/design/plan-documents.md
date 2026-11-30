@@ -106,13 +106,15 @@ Each plan document, a spec, a milestone document or a slice's spec, is a directo
 `design@model@plan-document-directory`: its `README.md` is the document the searches read; its
 `deliberation.md` holds the Threads and Arguments items; its `search/` holds the generated lines of
 its searches, per `design@agent-skills@plan-commits-the-generated-lines`; and its `transcripts/` holds
-the trimmed transcript of each of its design discussions that reached a convergence checkpoint, per `design@agent-skills@committed-transcript`. A slice's
-design audit searches the record with the milestone's `README.md` and the slice's own as its work,
-never the files beside them, per `design@agent-skills@record-searched-before-the-work`, so every
-condition of a decided thread is written in the decided design of a `README.md`, and
-`deliberation.md` holds only the argument: a condition written there alone is one no search checks
-the record against. A `README.md` reaches the files beside it by relative navigation links, and an
-item of `deliberation.md` by its item reference.
+the transcript of each of its design discussions that reached a convergence checkpoint, per
+`design@agent-skills@committed-transcript` and
+`design@agent-skills@transcript-of-a-design-discussion-alone`. A slice's design audit searches the
+record with the milestone's `README.md` and the slice's own as its work, never the files beside
+them, per `design@agent-skills@record-searched-before-the-work`, so every condition of a decided
+thread is written in the decided design of a `README.md`, and `deliberation.md` holds only the
+argument: a condition written there alone is one no search checks the record against. A `README.md`
+reaches the files beside it by relative navigation links, and an item of `deliberation.md` by its
+item reference.
 
 The deliberation, read inside the document the search reads, made that document too large for the
 searchers of a later slice: the Threads, the Arguments and the copy of the search's outcomes made
