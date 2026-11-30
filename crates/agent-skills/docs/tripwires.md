@@ -310,5 +310,5 @@ text makes a finding.
 **Re-entry:** the intake of a retrospective workflow file, `skill@klarch-retrospective-intake`, and
 the standing-state review.
 **Watches until:** three commits on the main branch that add an analysis under
-`path@knowledge-architect@docs/retrospective-reports/`, counted from the commit that writes this
-line.
+`path@knowledge-architect@docs/retrospective-reports/` of a workflow file whose version ships the
+slip rule, counted from the commit that writes this line.
