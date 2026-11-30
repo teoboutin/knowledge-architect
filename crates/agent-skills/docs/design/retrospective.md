@@ -64,17 +64,18 @@ the slip rule keeps a finding, are named as that finding alone, not here. The qu
 that what real use shows wrong in the workflow reach knowledge-architect and change it, and the
 lapse rule of `skill@knowledge-architect-agent-configuration@admission-standard` makes the
 recurrence of a lapse at one point of delivery the evidence that an instruction is delivered at the
-wrong moment. A caught slip is no finding, per the slip rule of
-`skill@knowledge-architect-retrospective@what-it-examines`, so this answer is the channel by which
+wrong moment. A caught slip is no finding, per `design@agent-skills@caught-slip-is-no-finding`,
+so this answer is the channel by which
 its recurrence reaches the intake that can move the instruction: this repository's for an installed
 one, and the project's own for one of the project's, which applies the same lapse rule, per
 `design@agent-skills@intake-shares-the-admission-standard`. Each intake counts the lines per
-instruction. A line carries the instruction alone, which is what the lapse rule reads, so an intake
+instruction, this repository's per `design@knowledge-architect@received-caught-slips-tallied`. A line carries the instruction alone, which is what the lapse rule reads, so an intake
 gives its lines no analysis. The count fires no tripwire and judges no decision wrong: it feeds the
 lapse rule, which moves where an instruction is delivered, so it does not bring back
 `rejected@agent-skills@recurrence-of-slips-fires`, whose count would fire a tripwire on the review
-of the work doing its job. The nearest rival, the slip rule with no such answer, would filter the
-recurrence out in the consuming project, against that goal.
+of the work doing its job. The nearest rival,
+`rejected@agent-skills@caught-slips-left-uncounted`, the slip rule with no such answer, would filter
+the recurrence out in the consuming project, against that goal.
 
 ### A retrospective asks whether the session wrote a reference or a path without backticks because no checked form expresses it `##retrospective-asks-about-pointers-without-backticks`
 
@@ -128,6 +129,59 @@ that project's review and stays there, so the question is the one channel by whi
 this repository; its three causes tell a searcher's judgement from an entry or a part of the work
 that came after the search, the last of which
 `issue@agent-skills@a-record-search-misses-what-is-added-after-it` records instances of.
+
+### A slip caught before the merge is no finding of a retrospective, and is named only in the answer on caught slips `##caught-slip-is-no-finding`
+
+A slip is a failure to follow an instruction that exists and is clear, which the review of the
+session's own work, a check run on it, or the session itself caught before the merge. A retrospective
+reports it as no finding: it is named in one line of the answer on caught slips,
+`design@agent-skills@caught-slips-named-by-instruction`, and nowhere else, whatever cause in the
+text the session names. A slip that reached the main branch is a finding. A case another text makes
+a finding stays one, named as that finding alone: a misstated ruling of the owner that the
+retrospective's paragraph on such a ruling makes a finding, per
+`design@agent-skills@misstated-ruling-rated-by-what-it-changes` and
+`design@agent-skills@ruling-read-by-its-direction`, and a case that the standing question on a
+pointer written without backticks or the one on a mechanical task names also a finding. A failure
+the owner caught is no slip, and stays a finding through the read-back of what the owner corrected.
+The rule reaches findings alone: the answers to the standing questions stay as they are, so the
+question on a missed entry keeps its channel, per
+`design@agent-skills@retrospective-asks-about-missed-entries`.
+
+The word slip is that of `design@agent-skills@slip-is-no-firing`, widened to a slip the session
+itself caught: a failure the session catches in its own work is the procedure of that work working
+as much as one a review catches, and a finding on it costs each intake a reading as much. Watching
+lapses through findings reports only those a review caught, at a volume each intake pays to read,
+and the one lapse that justifies a change of text is a recurrence at one point of delivery, per the
+lapse rule of `skill@knowledge-architect-agent-configuration@admission-standard`, which the answer
+on caught slips carries, one line per slip. Counting that recurrence fires no tripwire and judges no
+decision wrong, so the rule does not bring back `rejected@agent-skills@recurrence-of-slips-fires`.
+The nearest rival, `rejected@agent-skills@caught-slip-kept-as-finding-by-its-cause`, keeps a caught
+slip a finding where the session names its cause in the text; that cause admits nearly every lapse
+of a rule of the primer, so it lowers the volume each intake reads by almost nothing.
+
+### No standing question of the retrospective watches the primer's delivery by an import line `##no-question-watches-the-primer-delivery`
+
+No standing question of the retrospective watches the primer's delivery by an import line,
+`design@check@primer-import-line`. A session without the primer fails where the owner sees it, with
+no references and no registers, and the question that watched the delivery returned lapses, none
+reporting a primer missing from a context, by the count of
+`rejected@agent-skills@primer-delivery-watched-by-a-question`. The lapses reach this repository
+through the answer on caught slips, `design@agent-skills@caught-slips-named-by-instruction`. The
+doubt that another provider or harness may not load the primer is recorded in
+`rejected@agent-skills@head-rules-in-decision-recording` and
+`rejected@check@session-start-hook-primer`.
+
+### No issue and no rejected design waits on a later count of the lapses retrospectives report `##no-lapse-after-count-awaited`
+
+No issue and no `rejected` entry waits on an after-count: a count of the lapses or slips reported in
+the retrospective files of a later batch or release, compared with an earlier count. Such a count is
+too hard to put in place, and the slip rule, `design@agent-skills@caught-slip-is-no-finding`, leaves
+none to take: a caught lapse is no finding, and its line names its instruction alone. The owner
+reported that the volume of consumers would never give statistically meaningful data. A delivery
+that fails shows as a slip that reached the main branch, reported as a finding, or as the recurrence
+of an instruction in the tally of caught slips. The nearest rival, a count of the repair commits of
+`design@agent-skills@review-cost-counts`, counts every kind of repair, not one kind of lapse, so a
+fall in it could not be attributed to a new delivery.
 
 ### A tool or a procedure a session set up or changed is reported in the retrospective's workflow file, with the part the session finds generic `##tool-report-moment`
 

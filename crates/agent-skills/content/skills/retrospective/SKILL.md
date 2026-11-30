@@ -70,8 +70,7 @@ A needless item names the task and the moment it was met. A cost that a rule abo
 the split into Components imposed is answered under the standing question on those rules below, not
 as a needless item.
 
-%% The model is `design@agent-skills@slip-is-no-firing`; the recurrence of caught slips is
-%% `design@agent-skills@caught-slips-named-by-instruction`.
+%% The rule is `design@agent-skills@caught-slip-is-no-finding`.
 **A slip is no finding.** A slip is a failure to follow an instruction that exists and is clear,
 which the review of the session's own work, a check run on it, or the session itself caught
 before the merge; it is named under the standing question on caught slips below, and nowhere

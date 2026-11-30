@@ -6,3 +6,19 @@ this file by an exit of `skill@knowledge-architect-issue-tracking@movement-instr
 `register@knowledge-architect@issue`.
 
 No tripwire yet.
+
+## Guarding `design@knowledge-architect@received-caught-slips-tallied`: sessions name one instruction in different words, so its rows never meet `##caught-slip-rows-never-meet`
+
+The retrospective's answer names an instruction in the words the session chose, and a row names it
+in words where this tree no longer holds its section. Two rows on one instruction written apart
+show no recurrence, and every procedure counts the tally as kept.
+
+**Fires when:** `issue@agent-skills@caught-slips-are-tallied-by-instruction`, or an issue the tally
+moved rows to, holds rows on one instruction under two bullets.
+**Response:** merge the rows, and open an issue of kind `design` on how the answer on caught slips
+names an instruction.
+**Re-entry:** the intake of a retrospective workflow file, `skill@klarch-retrospective-intake`, and
+the standing-state review.
+**Watches until:** three commits on the main branch that add a row to
+`issue@agent-skills@caught-slips-are-tallied-by-instruction`, counted from the commit that writes
+this line.

@@ -60,3 +60,31 @@ rival, the ledger of outcomes in the message of the commit that handles the firs
 on a file whose findings all end in no change: that commit changes no file, and the rebase merge
 drops a commit that changes no file, per
 `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`.
+
+### This repository's intake tallies the caught slips of received workflow files by instruction, and opens an issue on the delivery of one that recurs `##received-caught-slips-tallied`
+
+`skill@klarch-retrospective-intake@received-analysis` gives the answer on caught slips of a received
+workflow file one section, with one `Default` and one `Outcome` line and no analysis per line. Each
+line, verified against its file, becomes a row of `issue@agent-skills@caught-slips-are-tallied-by-instruction`,
+with the file's stem and the version its file names, or an instance of an issue that already records
+that instruction's delivery or collects instances of the act it governs. An instruction whose rows
+come from two received workflow files or more, none older than the last change of where it is
+delivered, recurs, and the intake opens an issue of kind `design` on its delivery and moves its rows
+there.
+
+The slip rule, `design@agent-skills@caught-slip-is-no-finding`, keeps a caught slip's one evidence,
+its recurrence at one instruction, only if something counts the lines per instruction, per
+`design@agent-skills@caught-slips-named-by-instruction`. The intake already keeps such a series, the
+review-cost counts, so the tally is a second series kept the same way. "Recurs" takes its plainest
+reading in the lapse rule of `skill@knowledge-architect-agent-configuration@admission-standard`,
+more than one occurrence, so no threshold is invented; it is counted over workflow files, one per
+retrospective of one session, not over branches, since the workflow file of a project that pins the
+checker names no branch, per `design@agent-skills@version-line-names-the-main-commit`. A row older
+than the last change of its instruction's delivery is set aside before an issue opens, since an
+intake that opens work on a finding without checking whether it is already repaired records work
+already done, as `rejected@agent-skills@retrospective-finding-straight-to-issue` measured. An issue
+that already records the instruction's delivery, or collects instances of its act, is the one home
+of that evidence, so a row goes there. The tally fires no tripwire and judges no decision wrong: it
+feeds the lapse rule, which moves where an instruction is delivered, so it does not bring back
+`rejected@agent-skills@recurrence-of-slips-fires`. The nearest rival, a design issue opened on the
+first caught slip of each instruction, loses on the lapse rule, under which one lapse is no evidence.
