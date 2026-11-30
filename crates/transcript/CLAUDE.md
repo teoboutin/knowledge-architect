@@ -15,5 +15,6 @@ occasion, per `design@transcript@format-classed-on-the-inventory`.
 **`path@transcript@src/output.rs` is a copy of the writer**, per `design@knowledge-architect@a-copy-of-the-writer-per-crate`: every write to stdout goes through it, and a closed stdout ends the command
 with exit 2, per `design@cli@exit-code-ladder`. 
 
-The fixtures under `path@testing@tests/transcripts/` are read by the tests of the binary, in `path@testing@tests/transcript.rs`, per
+The fixtures under `path@testing@tests/transcripts/` are read by the tests of the binary, in `path@testing@tests/transcript.rs` and
+`path@testing@tests/transcript_redact.rs`, per
 `design@testing@binary-tests-in-testing`.
