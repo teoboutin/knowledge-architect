@@ -80,7 +80,8 @@ yielding clause within its direction, a case kept a finding being named as that 
 brought the transcript-reviewer paragraph to its head (`argument@slips-are-no-findings@arg-28`).
 The self-consistency and design-conformance reviewers found that a caught slip of a project's own
 instruction reaches no one; the session put Q3 to the owner, its default D2 built meanwhile
-(`argument@slips-are-no-findings@arg-29`). The owner's word on Q3 is awaited.
+(`argument@slips-are-no-findings@arg-29`). In round 10 the owner took the default D2: a project's
+own instructions follow the same rules as this repository's, with no reason to deviate.
 
 ### Three after-counts are dropped: two issues close on their delivery decision, and the deferred count of attribution slips closes `##claim-check-measure`
 
@@ -140,8 +141,8 @@ decision-record reviewer's reading of `rejected@agent-skills@recurrence-of-slips
 Harvest: `skill@klarch-retrospective-intake`, and the tally issue, at step 3; a head in
 `register@knowledge-architect@design`. The owner's rulings: in round 8, the owner accepted the
 default, listed as D1 in README.md, "Defaults awaiting the owner"; in round 9, the owner approved
-the checkpoint table that listed the session's three decisions after round 8. The project tally,
-Q3, awaits the owner's word, as D2.
+the checkpoint table that listed the session's three decisions after round 8. In round 10, the
+owner took the project tally, the default D2 of Q3.
 
 ## Arguments
 
