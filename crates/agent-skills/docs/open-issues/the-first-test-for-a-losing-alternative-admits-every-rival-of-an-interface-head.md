@@ -53,6 +53,14 @@ test 1 admits them by its letter; they were left without `rejected` entries on t
 reading, in which the derivation sentence limits test 1 too, since the head states both refutations
 and a reader derives them again from it.
 
+A further instance: the branch on `transcript show --redact` and `--to`, 2026-11. Rivals of
+command-line and file-format decisions, `--redact` on all three verbs, the name `--anonymize`, a
+repeated `--redact-term` argument, an environment variable for the terms, and the refusal of a key
+of `redact.toml` the binary does not know among them, would each change an interface others
+consume, so test 1 admits them by its letter; its harvest left them without `rejected` entries on
+the same narrower reading, each refutation stated in the head that meets it, and recorded two
+rivals on tests 3 and 4 alone.
+
 ### Why it matters
 
 `rejected@agent-skills@every-losing-thread-recorded` is `live`, with the owner's judgement that the

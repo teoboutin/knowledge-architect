@@ -71,7 +71,7 @@ zero, so each number has one name. A plan document can be designed long before i
 again before its turn, and audited at each slice, so each of these files is numbered: a second
 discussion or a second audit adds a file beside the first rather than writing over it, and the
 discussions of one plan document stay apart. Which discussions and audits write
-one is `design@agent-skills@committed-transcript` and
+one is `design@agent-skills@transcript-of-a-design-discussion-alone` and
 `design@agent-skills@plan-commits-the-generated-lines`. A date in the name loses on the owner's
 argument: two discussions held on one day would share it, and git records the date. The single
 `transcript.txt` kept for the first discussion would spare a migration at the cost of two names for
