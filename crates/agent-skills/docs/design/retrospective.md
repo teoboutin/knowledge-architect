@@ -292,20 +292,20 @@ hosts too, so each is written once, and points to the retrospective's expectatio
 form for citing a finding; `design@agent-skills@one-skill-per-activity` admits it, since an agent reads another skill only at a step that points to it. A project adds to the intake through a skill
 of its own, per `design@agent-skills@overlay-by-separate-skills`.
 
-### A project's intake analyses only its own retrospective file, reading the workflow file only for the other side of an interaction finding `##intake-takes-the-project-file`
+### A project's intake analyses only its own retrospective file `##intake-takes-the-project-file`
 
-The installed intake takes the project's file of a retrospective, any number at once. The workflow
-file of the same retrospective is read for the other side of an interaction finding, whose id names
-the other file's, and nothing of it is resolved; it is written to only under the outcome of
+The installed intake takes the project's file of a retrospective, and resolves nothing of the
+workflow file of the same retrospective; it writes to that file only under the outcome of
 `design@agent-skills@installed-fix-goes-upstream`. The workflow file goes upstream, per
 `design@agent-skills@retrospective-destination`.
 
-A consuming project does not do the workflow's own job. The checks that judge a workflow finding,
+A consuming project does not do the workflow's own job: what real use shows unclear, missing or
+wrong in the workflow reaches knowledge-architect and changes the workflow there, per
+`goal@the-workflow-improves-through-real-use`. The checks that judge a workflow finding,
 whether it still applies, whether it is already recorded, whether its fix reverses a recorded head,
 read the workflow's history, design homes and rejected alternatives, which a consuming project does
 not hold. The nearest rival, a triage of the workflow file in the project before it is sent, would
-filter lapses and could check none of that history. The workflow file is read for an interaction
-finding's other side because that finding has one id in each file, each naming the other.
+filter lapses and could check none of that history.
 
 ### A finding whose fix lies in the installed text or in the checker is sent upstream, added to the workflow file or to the issue that carries it `##installed-fix-goes-upstream`
 

@@ -81,7 +81,10 @@ brought the transcript-reviewer paragraph to its head (`argument@slips-are-no-fi
 The self-consistency and design-conformance reviewers found that a caught slip of a project's own
 instruction reaches no one; the session put Q3 to the owner, its default D2 built meanwhile
 (`argument@slips-are-no-findings@arg-29`). In round 10 the owner took the default D2: a project's
-own instructions follow the same rules as this repository's, with no reason to deviate.
+own instructions follow the same rules as this repository's, with no reason to deviate. The design
+audit found `design@agent-skills@intake-takes-the-project-file`, whose sentence on its rival the
+harvest rewrites, non-conformant; the session decided both of its repairs, the goal cited and the
+split of D3 (`argument@slips-are-no-findings@arg-30`).
 
 ### Three after-counts are dropped: two issues close on their delivery decision, and the deferred count of attribution slips closes `##claim-check-measure`
 
@@ -481,3 +484,22 @@ project file." / "The installed intake skill gains one sentence: the project's i
 lines per instruction, as this repository's intake does for installed ones." / "**Rival:** a
 project's own caught slips are named nowhere, at 0 instructions. That loses the project-side
 recurrence evidence the lapse rule needs."
+
+### The intake head's goal is cited, and its two statements are split, by the rules on heads `##arg-30`
+
+The session's decisions after the design audit, after round 10. Bears on
+`thread@slips-are-no-findings@slip-is-no-finding`. The goal: the head's argument already rests on
+`goal@the-workflow-improves-through-real-use`, since the checks that judge a workflow finding read
+the workflow's history, which only this repository holds, and what real use shows must reach
+knowledge-architect and change the workflow; citing the goal with its constraint names that ground,
+and the rival, citing no goal, fails the standing-argument rule of `primer@design-heads`, which has
+a head name the goal it derives a constraint from; closed argued under
+`skill@knowledge-architect-design`, in-change, within this spec's discussion. The split: by the
+one-decision test of `skill@knowledge-architect-decision-recording@head-shape`, "the intake
+analyses only the project's file", whose rival is a triage of the workflow file in the project, and
+"the intake reads the workflow file for the other side of an interaction finding", whose rival is
+never opening it, lose to different nearest rivals, so they are two decisions and the test ranks
+the reading that the second is the first's exception; the second passes no entry test and leaves the
+design home, stated by the intake skill's bullet "For grounding only", an edit that writes no new
+argument and changes no word of the owner, the conforming step's work. D3 is decided by the session
+on that ground, its drafted default the shape: the slug kept, the head retitled.
