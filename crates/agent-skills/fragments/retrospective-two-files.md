@@ -3,7 +3,7 @@ Each finding goes to the file of the project whose text or code must change:
 
 | file | holds |
 | --- | --- |
-| `<YYYY-MM-DD>-<project>-<subject>.md` | what the session did and the version it used, the findings on the project's own instructions, and the project's side of an interaction |
+| `<YYYY-MM-DD>-<project>-<subject>.md` | what the session did and the version it used, the findings on the project's own instructions, the project's side of an interaction, and the lines of the answer on caught slips that name its own instructions |
 | `<YYYY-MM-DD>-<project>-<subject>-klarch-workflow.md` | what the session did and the version it used, the findings on the installed files and on the checker, the workflow's side of an interaction, and the answers to the standing questions |
 
 %% A date and a project do not tell two retrospectives apart: three were written on one day, two of

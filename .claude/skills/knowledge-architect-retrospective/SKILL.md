@@ -65,6 +65,13 @@ A needless item names the task and the moment it was met. A cost that a rule abo
 the split into Components imposed is answered under the standing question on those rules below, not
 as a needless item.
 
+**A slip is no finding.** A slip is a failure to follow an instruction that exists and is clear,
+which the review of the session's own work, a check run on it, or the session itself caught
+before the merge; it is named under the standing question on caught slips below, and nowhere
+else. A slip that reached the main branch is a finding. A misstated ruling of the owner that the
+paragraph on such a ruling below makes a finding, and a case that a standing question below names
+also a finding, stay findings, each named as that finding alone.
+
 **Each finding is named by a letter and a number**, so that a fix, an issue or a commit can cite it
 by its id and the stem of its file (`skill@knowledge-architect-retrospective@two-files`), as "W3 of <date>-<project>-<subject>-klarch-workflow":
 **W** for the installed files, **C** for the checker, **P** for the project's own
@@ -84,8 +91,10 @@ finding gets one id in each file, each naming the other, since the two files may
 **Always ask these standing questions**, and answer each with what the session shows:
 
 - Did this session need to change an installed file, and what for?
-- Did this session, or one of its subagents, act as if a rule of the primer were absent? For each:
-  the rule, who acted, and what they did.
+- Which instructions, installed or the project's own, did a review, a check or the session itself
+  catch this session not following? One line each, nothing else: for an installed one, its skill
+  and section or its primer section, in the workflow's file; for one of the project's own, its file
+  and section, in the project's file.
 - Did this session miss something a project skill adds to an installed skill?
 - Did this session need to write a reference or a path without backticks, because no checked form
   expresses what it points at? For each: what it pointed at, the checked form that was missing, and
@@ -130,10 +139,10 @@ finding gets one id in each file, each naming the other, since the two files may
 **A ruling of the owner recorded a little relaxed, or firmer than its hedges, on a detail that is
 not load-bearing, or an argument or a reading attributed to the owner that is not the owner's, or
 an argument or an approval that a design head, a `rejected` entry, a tripwire or an issue entry
-attributes, caught by the transcript reviewer before the merge, is no finding**, and a refinement within the
+attributes, once caught before the merge, is no finding**, and a refinement within the
 ruling's direction is none at all, except in a goal, which binds outright: a goal that rules out
 what the owner has not ruled out knowingly is a finding. The
-reviewer exists to catch that expected rate. A misstated ruling that changed what was
+transcript reviewer exists to catch that expected rate. A misstated ruling that changed what was
 built, or reached the main branch, is one.
 
 **A finding about how the owner works is judged against the skill's expectation set** (`skill@knowledge-architect-retrospective@expectation-sets`). A
@@ -188,7 +197,7 @@ Each finding goes to the file of the project whose text or code must change:
 
 | file | holds |
 | --- | --- |
-| `<YYYY-MM-DD>-<project>-<subject>.md` | what the session did and the version it used, the findings on the project's own instructions, and the project's side of an interaction |
+| `<YYYY-MM-DD>-<project>-<subject>.md` | what the session did and the version it used, the findings on the project's own instructions, the project's side of an interaction, and the lines of the answer on caught slips that name its own instructions |
 | `<YYYY-MM-DD>-<project>-<subject>-klarch-workflow.md` | what the session did and the version it used, the findings on the installed files and on the checker, the workflow's side of an interaction, and the answers to the standing questions |
 
 `<subject>` names the session's work in a few words, in lowercase joined by hyphens, such as

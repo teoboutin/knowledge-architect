@@ -53,19 +53,28 @@ Every retrospective asks whether the session needed to change an installed skill
 question watches `design@agent-skills@overlay-by-separate-skills`, whose failure would be seen in
 real sessions before any check could see it, per `design@agent-skills@premortem-as-watch-points`.
 
-### A retrospective asks whether the session or one of its subagents acted as if a rule of the primer were absent, as the session observed it `##retrospective-asks-about-primer-lapses`
+### A retrospective names, one line each, the instructions, installed or the project's own, whose slips a review, a check or the session itself caught before the merge `##caught-slips-named-by-instruction`
 
-Every retrospective asks whether the session or one of its subagents acted as if a rule of the
-primer were absent. The question watches the primer's delivery by an import line in
-`design@check@primer-import-line`, whose failure would be seen in real sessions before any check
-could see it, per `design@agent-skills@premortem-as-watch-points`. Asking what the session observed
-of the behaviour, over making the delivery observable by naming the primer's path in the review
-skill's brief, which changes every brief, which no goal ranks: the owner's ranking. A session sees
-a subagent's brief and its report, not its context, unless it reads the subagent's transcript, which
-`klarch transcript show --subagents` prints: asked whether the primer reached the subagents, four
-received retrospectives answered that it could not be observed, or was assumed, as the issue closed
-in commit 0a3c1a6 lists, read with
-`git show 0a3c1a6^:crates/agent-skills/docs/open-issues/the-primer-question-cannot-be-answered-for-subagents.md`.
+Every retrospective asks which instructions, installed or the project's own, a review, a check or
+the session itself caught the session not following, one line each naming the instruction's
+section, and nothing else: in the workflow's file for an installed instruction, in the project's file
+for one of the project's own. A failure that reached the main branch, and a caught failure that
+the slip rule keeps a finding, are named as that finding alone, not here. The question watches the delivery of those instructions, per
+`design@agent-skills@premortem-as-watch-points`. `goal@the-workflow-improves-through-real-use` asks
+that what real use shows wrong in the workflow reach knowledge-architect and change it, and the
+lapse rule of `skill@knowledge-architect-agent-configuration@admission-standard` makes the
+recurrence of a lapse at one point of delivery the evidence that an instruction is delivered at the
+wrong moment. A caught slip is no finding, per the slip rule of
+`skill@knowledge-architect-retrospective@what-it-examines`, so this answer is the channel by which
+its recurrence reaches the intake that can move the instruction: this repository's for an installed
+one, and the project's own for one of the project's, which applies the same lapse rule, per
+`design@agent-skills@intake-shares-the-admission-standard`. Each intake counts the lines per
+instruction. A line carries the instruction alone, which is what the lapse rule reads, so an intake
+gives its lines no analysis. The count fires no tripwire and judges no decision wrong: it feeds the
+lapse rule, which moves where an instruction is delivered, so it does not bring back
+`rejected@agent-skills@recurrence-of-slips-fires`, whose count would fire a tripwire on the review
+of the work doing its job. The nearest rival, the slip rule with no such answer, would filter the
+recurrence out in the consuming project, against that goal.
 
 ### A retrospective asks whether the session wrote a reference or a path without backticks because no checked form expresses it `##retrospective-asks-about-pointers-without-backticks`
 
