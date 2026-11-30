@@ -163,8 +163,7 @@ What exists today, each read at main `38c93f34`:
   workflow files of the owner's archived and pending retrospectives, 87 files answer it, 86 of them
   open their answer with at least one lapse, the other with "none found" before a near-miss and a
   slip, and none reports the primer missing from a context. The files are outside the tree, in the
-  owner's directory of received retrospective files, `~/Documents/retrospectives/` on the owner's
-  machine, which holds `archives/` and `pending/`. The count, taken on 2026-11-30 at 13:35 UTC over
+  owner's directory of received retrospective files, which holds `archives/` and `pending/`. The count, taken on 2026-11-30 at 13:35 UTC over
   92 workflow files, read-only, from that directory:
 
   ```sh
