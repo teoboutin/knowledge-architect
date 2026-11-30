@@ -577,5 +577,26 @@ by running `cargo x` as this repository runs it, apart from the published progra
 the decisions of one domain, how this repository is maintained, in `register@xtask@design`, which
 pays because no adopting project reads those decisions, which stay out of every home it reads. Of the
 signals of `skill@knowledge-architect-component-creation@split-signals`: it depends on `cli`, `gates` and `mutate` by path, and includes files of
-`agent-skills` and `transcript` with `#[path]`, per `design@xtask@internals-included-not-exported`;
+`agent-skills` and `transcript` with `#[path]`, per `design@knowledge-architect@internals-included-not-exported`;
 no crate depends on it, so no cycle forms; a task added changes its own module alone.
+
+### A command of the maintenance tool reaches a published crate's internals by including their file with `#[path]`, and the crate exports nothing for it `##internals-included-not-exported`
+
+`path@xtask@src/skill.rs` includes `path@agent-skills@src/render.rs` with `#[path]`, as
+`path@agent-skills@build.rs` does, so the source view that `cargo x skill` prints calls the readers of
+`design@agent-skills@one-placeholder-reader-per-kind`. The library of the agent-skills crate
+declares the file for its own tests alone. `path@xtask@src/main.rs` includes
+`path@transcript@src/reader.rs`, `path@transcript@src/inventory.rs` and
+`path@transcript@src/kinds.rs` the same way, so
+`transcript-kinds` reads and labels the transcripts as every verb of `klarch transcript` does, and
+the transcript library declares `kinds.rs` for its own tests alone. The rival, the function
+exported from the library, `rejected@knowledge-architect@helper-exported-from-a-published-library`, would add to the
+API of a published crate a function no consumer calls. The owner expects the split of the
+agent-skills crate into a bundling utility that publishes the bundling method and the skills
+themselves,
+`issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills`, to change
+how the source view reaches the bundling passes.
+
+The costs: each file's tests also run in the maintenance tool's test binary, and each include allows dead
+code, since each uses part of the file. The crate's own test build allows none, so an item that no unit
+uses still warns there.

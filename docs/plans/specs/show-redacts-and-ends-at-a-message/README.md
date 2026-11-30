@@ -138,7 +138,7 @@ What exists today at each site the work touches:
   the constants, so a value added to a known set is covered by it only once added to its lists.
 - **The maintenance tool** includes `path@transcript@src/kinds.rs` and
   `path@transcript@src/reader.rs` by `#[path]` in `path@xtask@src/main.rs`, as modules `kinds` and
-  `reader` at its root, per `design@xtask@internals-included-not-exported`; `cargo x transcript-kinds`
+  `reader` at its root, per `design@knowledge-architect@internals-included-not-exported`; `cargo x transcript-kinds`
   is the inventory a value is classed on. Two sites of xtask name `crate::reader`: the comment above
   the includes in `path@xtask@src/main.rs`, and the import of `path@xtask@src/transcript_kinds.rs`;
   `path@transcript@src/kinds.rs` imports from `crate::reader` too.
@@ -215,7 +215,7 @@ What exists today at each site the work touches:
 - `goal@every-target-project-can-adopt-it`: each target project moves to a new version when it
   chooses, so a key of the user-level file that a binary does not know is reported and skipped,
   never refused.
-- `design@xtask@internals-included-not-exported`: the maintenance tool includes the reader's files by
+- `design@knowledge-architect@internals-included-not-exported`: the maintenance tool includes the reader's files by
   `#[path]`, so the split keeps xtask building with one more include.
 - `design@cli@command-parsing-home`, `design@cli@arguments-parse-through-clap` and
   `design@cli@exit-code-ladder`: the new options are declared in `cli` and converted into
@@ -257,7 +257,7 @@ on design heads, `primer@design-heads`, before the harvest. The list was drawn f
 `--from-line`, "no option that ends" and "home directory"; it keeps each whose text the work will
 change:
 
-- `design@xtask@internals-included-not-exported`, whose text names the reader's files that xtask
+- `design@knowledge-architect@internals-included-not-exported`, whose text names the reader's files that xtask
   includes, and gains the file step 2 adds.
 
 The six decisions the work rewrites are not in this list, as
@@ -858,7 +858,7 @@ a wrong implementation with `cargo x mutate`, per `skill@knowledge-architect-dev
    `path@transcript@src/kinds.rs` included; the comment above the includes in
    `path@xtask@src/main.rs`, which names `crate::reader`; the sentence of `skill@klarch-development`
    that names the files xtask compiles with `#[path]`, this repository's own skill, edited in place;
-   and `design@xtask@internals-included-not-exported`, whose text step 8 judges. Claims:
+   and `design@knowledge-architect@internals-included-not-exported`, whose text step 8 judges. Claims:
    `cargo test -p knowledge-architect-transcript`, `cargo test -p xtask` and
    `cargo x transcript-kinds` build and pass; the last, run before and after the move with
    `CLAUDE_CONFIG_DIR` set to a scratch directory holding a copy of a fixed set of transcript files,
