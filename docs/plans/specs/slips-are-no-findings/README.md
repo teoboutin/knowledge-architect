@@ -34,6 +34,8 @@ rounds, each named by the opening words of the owner's message:
 7. "For Q2 coming to you: having 2 separate rules there seems like an inconsistency of the
    workflow."
 8. "D1 accepted, and agreed to add to the existing issue"
+9. "agreed on this", the owner's word on the checkpoint table that follows the reopening of
+   `thread@slips-are-no-findings@slip-is-no-finding`.
 
 A task notification between rounds 3 and 4, the return of the record search, is no message of the
 owner and no round. The session's checkpoint table in its reply to round 4 names round 5 for the
@@ -45,10 +47,7 @@ and 7 answer.
 
 The threads and the arguments are in [deliberation](deliberation.md); the generated lines of the
 discussion's two record searches in [the discussion's search](search/discussion-1.txt); the
-transcript in [the transcript](transcripts/1.txt). The committed transcript ends at round 5: the
-session extracts it again after the checkpoint that follows the reopening of
-`thread@slips-are-no-findings@slip-is-no-finding`, and until then the items' attributions are the
-record of rounds 6 to 8.
+transcript in [the transcript](transcripts/1.txt), which ends at round 9.
 
 ## How the work is done
 
