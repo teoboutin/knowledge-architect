@@ -74,7 +74,10 @@ come from two received workflow files or more recurs, per the lapse rule of
 `skill@knowledge-architect-agent-configuration@admission-standard`; a row whose version is older
 than the last change of where that instruction is delivered counts for nothing, since that change
 may have repaired it. The intake then opens an issue of kind `design` on the instruction's
-delivery, and moves its rows there as instances, in the same commit.
+delivery, and moves its rows there as instances, in the same commit. The lines of this
+repository's own project file that name its own instructions take the installed intake's rule,
+and their rows go to the same issue. The decision is
+`design@knowledge-architect@received-caught-slips-tallied`.
 
 **Name nothing of the other project in detail**: none of its paths, none of its design heads, none
 of its internals, which tell a reader of this repository nothing. Say it in words where the finding

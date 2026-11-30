@@ -70,21 +70,17 @@ with the file's stem and the version its file names, or an instance of an issue 
 that instruction's delivery or collects instances of the act it governs. An instruction whose rows
 come from two received workflow files or more, none older than the last change of where it is
 delivered, recurs, and the intake opens an issue of kind `design` on its delivery and moves its rows
-there.
+there. The lines of this repository's own project file that name its own instructions take the
+installed intake's rule, with the same issue as their tally.
 
 The slip rule, `design@agent-skills@caught-slip-is-no-finding`, keeps a caught slip's one evidence,
-its recurrence at one instruction, only if something counts the lines per instruction, per
-`design@agent-skills@caught-slips-named-by-instruction`. The intake already keeps such a series, the
-review-cost counts, so the tally is a second series kept the same way. "Recurs" takes its plainest
-reading in the lapse rule of `skill@knowledge-architect-agent-configuration@admission-standard`,
-more than one occurrence, so no threshold is invented; it is counted over workflow files, one per
-retrospective of one session, not over branches, since the workflow file of a project that pins the
-checker names no branch, per `design@agent-skills@version-line-names-the-main-commit`. A row older
-than the last change of its instruction's delivery is set aside before an issue opens, since an
-intake that opens work on a finding without checking whether it is already repaired records work
-already done, as `rejected@agent-skills@retrospective-finding-straight-to-issue` measured. An issue
-that already records the instruction's delivery, or collects instances of its act, is the one home
-of that evidence, so a row goes there. The tally fires no tripwire and judges no decision wrong: it
-feeds the lapse rule, which moves where an instruction is delivered, so it does not bring back
-`rejected@agent-skills@recurrence-of-slips-fires`. The nearest rival, a design issue opened on the
-first caught slip of each instruction, loses on the lapse rule, under which one lapse is no evidence.
+its recurrence at one instruction, only if something counts the lines per instruction; how an
+intake counts them, over files, with a row older than its instruction's last change of delivery set
+aside and an issue opened on a recurrence, and why the count brings back no firing on a slip, is
+`design@agent-skills@caught-slips-named-by-instruction`. This intake already keeps such a series,
+the review-cost counts, so the tally is a second series kept the same way, in one issue of
+agent-skills. A row of a received workflow file carries the version of knowledge-architect its file
+names, since a workflow file names no main commit, per
+`design@agent-skills@version-line-names-the-main-commit`. An issue that already records the
+instruction's delivery, or collects instances of its act, is the one home of that evidence, so a
+row goes there.

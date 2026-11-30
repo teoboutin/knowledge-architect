@@ -36,9 +36,9 @@ from interrupting work.
 
 Real use is the test of the workflow, per `goal@the-workflow-improves-through-real-use`, which asks
 that what real use shows unclear, missing or wrong in the workflow reach knowledge-architect and
-change it. Each standing question of the retrospective watches a decision or a goal whose failure
-would be seen in real sessions before any check could see it, and the argument of the question,
-in a head of its own or in a comment beside the question in the skill's source, names what it
+change it. Each standing question of the retrospective that watches a decision or a goal whose
+failure would be seen in real sessions before any check could see it has its argument in a head of
+its own or in a comment beside the question in the skill's source, and that argument names what it
 watches. Each is answered from the session's side: its own transcript, the
 briefs it sent and the reports it received, and a subagent's transcript where an answer needs it.
 
@@ -53,7 +53,7 @@ Every retrospective asks whether the session needed to change an installed skill
 question watches `design@agent-skills@overlay-by-separate-skills`, whose failure would be seen in
 real sessions before any check could see it, per `design@agent-skills@premortem-as-watch-points`.
 
-### A retrospective names, one line each, the instructions, installed or the project's own, whose slips a review, a check or the session itself caught before the merge `##caught-slips-named-by-instruction`
+### A retrospective names, one line each, the instructions, installed or the project's own, whose slips a review, a check or the session itself caught before the merge, except a slip another text keeps a finding `##caught-slips-named-by-instruction`
 
 Every retrospective asks which instructions, installed or the project's own, a review, a check or
 the session itself caught the session not following, one line each naming the instruction's
@@ -69,11 +69,24 @@ so this answer is the channel by which
 its recurrence reaches the intake that can move the instruction: this repository's for an installed
 one, and the project's own for one of the project's, which applies the same lapse rule, per
 `design@agent-skills@intake-shares-the-admission-standard`. Each intake counts the lines per
-instruction, this repository's per `design@knowledge-architect@received-caught-slips-tallied`. A line carries the instruction alone, which is what the lapse rule reads, so an intake
-gives its lines no analysis. The count fires no tripwire and judges no decision wrong: it feeds the
-lapse rule, which moves where an instruction is delivered, so it does not bring back
-`rejected@agent-skills@recurrence-of-slips-fires`, whose count would fire a tripwire on the review
-of the work doing its job. The nearest rival,
+instruction, as rows of one issue entry: a project's intake those of its project files, with each
+file's main commit, and this repository's those of received workflow files, per
+`design@knowledge-architect@received-caught-slips-tallied`. A line carries the instruction alone,
+which is what the lapse rule reads, so an intake gives its lines no analysis. "Recurs" takes its
+plainest reading in the lapse rule, more than one occurrence, so no threshold is invented: an
+instruction whose rows come from two files or more recurs, and the intake opens an issue on its
+delivery and moves its rows there. An issue opened on the first caught slip of each instruction
+loses on the lapse rule, under which one lapse is no evidence. Recurrence is counted over files,
+one per retrospective of one session, not over branches, since the workflow file of a project that
+pins the checker names no branch, per `design@agent-skills@version-line-names-the-main-commit`; a
+project's intake counts its project files the same way, so that a project's own caught slips follow
+the rules of installed ones. A row older than the last change of its instruction's delivery is set
+aside before an issue opens, since an intake that opens work on a finding without checking whether
+it is already repaired records work already done, as
+`rejected@agent-skills@retrospective-finding-straight-to-issue` measured. The count fires no
+tripwire and judges no decision wrong: it feeds the lapse rule, which moves where an instruction is
+delivered, so it does not bring back `rejected@agent-skills@recurrence-of-slips-fires`, whose count
+would fire a tripwire on the review of the work doing its job. The nearest rival,
 `rejected@agent-skills@caught-slips-left-uncounted`, the slip rule with no such answer, would filter
 the recurrence out in the consuming project, against that goal.
 
@@ -130,7 +143,7 @@ this repository; its three causes tell a searcher's judgement from an entry or a
 that came after the search, the last of which
 `issue@agent-skills@a-record-search-misses-what-is-added-after-it` records instances of.
 
-### A slip caught before the merge is no finding of a retrospective, and is named only in the answer on caught slips `##caught-slip-is-no-finding`
+### A slip caught before the merge is no finding of a retrospective, and is named only in the answer on caught slips, unless another text makes it a finding `##caught-slip-is-no-finding`
 
 A slip is a failure to follow an instruction that exists and is clear, which the review of the
 session's own work, a check run on it, or the session itself caught before the merge. A retrospective
@@ -142,7 +155,9 @@ retrospective's paragraph on such a ruling makes a finding, per
 `design@agent-skills@misstated-ruling-rated-by-what-it-changes` and
 `design@agent-skills@ruling-read-by-its-direction`, and a case that the standing question on a
 pointer written without backticks or the one on a mechanical task names also a finding. A failure
-the owner caught is no slip, and stays a finding through the read-back of what the owner corrected.
+the owner caught is no slip: it stays a finding through the read-back of what the owner corrected,
+unless it is a minor misstated ruling, which the paragraph on such a ruling makes no finding once
+caught before the merge, per `design@agent-skills@misstated-ruling-rated-by-what-it-changes`.
 The rule reaches findings alone: the answers to the standing questions stay as they are, so the
 question on a missed entry keeps its channel, per
 `design@agent-skills@retrospective-asks-about-missed-entries`.
@@ -153,18 +168,19 @@ as much as one a review catches, and a finding on it costs each intake a reading
 lapses through findings reports only those a review caught, at a volume each intake pays to read,
 and the one lapse that justifies a change of text is a recurrence at one point of delivery, per the
 lapse rule of `skill@knowledge-architect-agent-configuration@admission-standard`, which the answer
-on caught slips carries, one line per slip. Counting that recurrence fires no tripwire and judges no
-decision wrong, so the rule does not bring back `rejected@agent-skills@recurrence-of-slips-fires`.
-The nearest rival, `rejected@agent-skills@caught-slip-kept-as-finding-by-its-cause`, keeps a caught
+on caught slips carries, one line per slip; how an intake counts that recurrence, and why the count
+fires no tripwire, is `design@agent-skills@caught-slips-named-by-instruction`. The nearest rival,
+`rejected@agent-skills@caught-slip-kept-as-finding-by-its-cause`, keeps a caught
 slip a finding where the session names its cause in the text; that cause admits nearly every lapse
 of a rule of the primer, so it lowers the volume each intake reads by almost nothing.
 
 ### No standing question of the retrospective watches the primer's delivery by an import line `##no-question-watches-the-primer-delivery`
 
 No standing question of the retrospective watches the primer's delivery by an import line,
-`design@check@primer-import-line`. A session without the primer fails where the owner sees it, with
-no references and no registers, and the question that watched the delivery returned lapses, none
-reporting a primer missing from a context, by the count of
+`design@check@primer-import-line`. `goal@only-needed-instructions` asks that the workflow state
+only what an agent needs, and the question is not needed: a session without the primer fails where
+the owner sees it, with no references and no registers, and a question that watches the delivery
+returns lapses, none reporting a primer missing from a context, by the count of
 `rejected@agent-skills@primer-delivery-watched-by-a-question`. The lapses reach this repository
 through the answer on caught slips, `design@agent-skills@caught-slips-named-by-instruction`. The
 doubt that another provider or harness may not load the primer is recorded in
