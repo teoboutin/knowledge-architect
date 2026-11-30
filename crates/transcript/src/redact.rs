@@ -127,10 +127,15 @@ fn home_dir(machine: &Machine) -> Result<PathBuf, String> {
 
 /// Where `redact.toml` sits: under `%APPDATA%\knowledge-architect` on Windows, and on Linux and
 /// macOS under `$XDG_CONFIG_HOME/knowledge-architect`, or `~/.config/knowledge-architect` where
-/// that is unset or empty, as the XDG Base Directory specification resolves the base of user
-/// configuration.
+/// that is unset, empty or relative, as the XDG Base Directory specification resolves the base of
+/// user configuration.
 ///
 /// `Err` naming `APPDATA` where, on Windows, it is unset or empty.
+// A relative `XDG_CONFIG_HOME` reads as unset, by the XDG Base Directory specification, version
+// 0.8: "All paths set in these environment variables must be absolute. If an implementation
+// encounters a relative path in any of these variables it should consider the path invalid and
+// ignore it." Read against the working directory, which is the project, such a value would also
+// let a project's tree supply the file.
 fn config_path(machine: &Machine, home: &Path) -> Result<PathBuf, String> {
     let base = if machine.windows {
         set(machine.appdata.clone())
@@ -141,6 +146,7 @@ fn config_path(machine: &Machine, home: &Path) -> Result<PathBuf, String> {
     } else {
         set(machine.xdg_config_home.clone())
             .map(PathBuf::from)
+            .filter(|base| base.is_absolute())
             .unwrap_or_else(|| home.join(".config"))
     };
     Ok(base.join("knowledge-architect").join("redact.toml"))
