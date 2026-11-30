@@ -13,7 +13,7 @@ The nearest rival, `cli` dev-depending on this crate for the fixtures, with its 
 
 ### A test here builds the real `klarch` by asking the cargo that runs it `##nested-cargo-builds-the-binary`
 
-`klarch()` in `path@testing@tests/binary.rs` runs `$CARGO build -p knowledge-architect --bin klarch` once per run, in the test's profile, and runs the path cargo reports.
+`klarch()` in `path@testing@tests/support/mod.rs` runs `$CARGO build -p knowledge-architect --bin klarch` once per run, in the test's profile, and runs the path cargo reports.
 `CARGO_BIN_EXE_klarch` is set for the binary's own package alone, a dev-dependency does not build its binary, and an artifact dependency requires `-Z bindeps`, each read by a test in a workspace of two packages, `cargo test -p b` with `a = { path = "../a" }` and then with `artifact = "bin"`.
 A run in process does not replace it: a command prints to the real stdout and a closed stdout ends the process, per `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`, and `Cli::parse` sits in the binary's `main`.
 The cost is a cargo started by a test, so a binary that does not build fails a test rather than the build.
