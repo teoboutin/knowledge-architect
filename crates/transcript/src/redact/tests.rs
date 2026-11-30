@@ -179,10 +179,12 @@ fn the_home_is_home_or_on_windows_userprofile() {
 }
 
 /// The claim: `redact.toml` is under `$XDG_CONFIG_HOME/knowledge-architect`, or under
-/// `.config/knowledge-architect` of the home where `XDG_CONFIG_HOME` is unset or empty; on Windows
+/// `.config/knowledge-architect` of the home where `XDG_CONFIG_HOME` is unset, empty or relative,
+/// as the XDG Base Directory specification asks of a relative path; on Windows
 /// under `%APPDATA%\knowledge-architect`, refused naming `APPDATA` where it is unset or empty.
 /// Mutations checked in `config_path`: `home.join(".config")` made `home.join(".cfg")`, and
-/// `set(machine.xdg_config_home.clone())` made `machine.xdg_config_home.clone()`; each caught.
+/// `set(machine.xdg_config_home.clone())` made `machine.xdg_config_home.clone()`, and
+/// `.filter(|base| base.is_absolute())` removed; each caught.
 #[test]
 fn the_file_sits_under_the_xdg_base_or_appdata() {
     let home = Path::new("/h/alice");
@@ -191,8 +193,11 @@ fn the_file_sits_under_the_xdg_base_or_appdata() {
     assert_eq!(config_path(&m, home), Ok(home.join(".config").join(&tail)));
     m.xdg_config_home = os("");
     assert_eq!(config_path(&m, home), Ok(home.join(".config").join(&tail)));
-    m.xdg_config_home = os("/x");
-    assert_eq!(config_path(&m, home), Ok(Path::new("/x").join(&tail)));
+    m.xdg_config_home = os("relative/dir");
+    assert_eq!(config_path(&m, home), Ok(home.join(".config").join(&tail)));
+    let absolute = if cfg!(windows) { r"C:\x" } else { "/x" };
+    m.xdg_config_home = os(absolute);
+    assert_eq!(config_path(&m, home), Ok(Path::new(absolute).join(&tail)));
     m.windows = true;
     assert!(config_path(&m, home)
         .expect_err("unset")
