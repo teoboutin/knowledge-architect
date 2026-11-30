@@ -93,6 +93,27 @@ pub fn run_in(dir: &Path, args: &[&str]) -> (String, String, i32) {
     )
 }
 
+/// Stdout, stderr and the exit code of one run in a directory, with environment variables replaced.
+pub fn run_with_env(dir: &Path, args: &[&str], env: &[(&str, &Path)]) -> (String, String, i32) {
+    let mut command = Command::new(klarch());
+    command.args(args).current_dir(dir);
+    for (name, value) in env {
+        command.env(name, value);
+    }
+    let out = command.output().expect("the binary runs");
+    (
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+        out.status.code().unwrap_or(-1),
+    )
+}
+
+/// A copy of a mock project, a [`Sandbox`] its caller owns, for a test that needs nothing of its own
+/// in it: each call makes a copy, so no two tests share one.
+pub fn project(name: &str) -> Sandbox {
+    Sandbox::new(name, name)
+}
+
 /// A throwaway copy of a mock project, pinned to this binary's version, removed when dropped.
 ///
 /// **The copy is a git repository of its own.** The walk is `git ls-files` from the project
