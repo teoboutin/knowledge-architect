@@ -22,7 +22,7 @@ the repository in a commit of its own, after its harvest and the review before t
   list as rewritten, the design home wins, and the disagreement is a defect of this spec.
 - Every name it uses is defined under Names or "New names, in one place", or exists in the tree.
 - Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
-  waits. The three defaults put to the owner, D1 to D3, under "Defaults awaiting the owner", are
+  waits. The five defaults put to the owner, D1 to D5, under "Defaults awaiting the owner", are
   ruled: the owner agreed to each.
 - It was assembled from one session's transcript, `transcripts/1.txt`. The discussion begins at the
   owner's message that opens "I want to add an option to cargo klarch transcript show" and ends at
@@ -1037,6 +1037,20 @@ a wrong implementation with `cargo x mutate`, per `skill@knowledge-architect-dev
   `design@transcript@redaction-counted-last` stands on its argument, that a header line cannot
   count the entries printed after it and would displace the request to report, which ends the
   header; the owner's word approved it. Built as written in "Decided design".
+- **D4**, on `thread@show-redacts-and-ends-at-a-message@local-redaction-config` and
+  `thread@show-redacts-and-ends-at-a-message@show-redacts-private-data`, ruled: the owner accepted
+  the default after the transcript review before the merge, a ruling that no committed transcript
+  holds, so this attribution is its record. The texts that said no ruling of the owner bears on the
+  unknown key's refusal or on the counts line,
+  `argument@show-redacts-and-ends-at-a-message@arg-49`,
+  `argument@show-redacts-and-ends-at-a-message@arg-50` and the opening of
+  `thread@show-redacts-and-ends-at-a-message@local-redaction-config` and the message of the first review's repair commit, now
+  say that the round-4 table stated both and that each went to the owner as D2 and D3.
+- **D5**, on Q2 below, ruled: the owner kept Q2's default after the transcript review before the
+  merge found its premise, that `show` reads one file, partly false, a ruling that no committed
+  transcript holds, so this attribution is its record. The issue stays out of this work: the one
+  output of `show` that its header's cut notices reach is the `no-session` refusal, printed only for
+  a handle that names no session, and that output is never committed.
 
 The questions the reply to round 3 put to the owner, ruled in round 4, where the owner took each
 default:

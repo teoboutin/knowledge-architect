@@ -83,8 +83,8 @@ committed in projects, to add terms to redact automatically; the owner noted tha
 growing beyond what was expected. Shaped by the session in the reply to round 2, at the user level
 alone. The reply to round 3 added the refusal of an unknown key with exit 2, the key's new name and
 the tests' own `HOME` and `XDG_CONFIG_HOME`, each from the record search. The review of the spec
-reversed the refusal of an unknown key, the session's own clause of the reply to round 3, on which
-no ruling of the owner bears: the key is skipped and a header line names it; it also refused an
+reversed the refusal of an unknown key, the session's own clause of the reply to round 3, which the
+checkpoint table the owner accepted in round 4 stated: the key is skipped and a header line names it; it also refused an
 unset `APPDATA` and an empty term, read the file before any output, and scoped the location to the
 redaction while the file is the only user-level one. Final state: approved.
 Arguments: `argument@show-redacts-and-ends-at-a-message@arg-14`,
@@ -540,8 +540,10 @@ report what it does not recognise, which a counts line after it would displace; 
 each entry as it goes, through `outln!`, after the header, so a header line cannot count the
 replacements in the entries. As the last line, after every entry and after a refusal message, the
 counts cover all that was printed; under `--json`, the last object, `{"redacted": {...}}`, one key
-per row of the mapping. The change is the session's: no ruling of the owner bears on where the line
-sits, and round 4 accepted the checkpoint table, an approval that is no ground.
+per row of the mapping. The change is the session's; the checkpoint table the owner accepted in round 4
+showed a header line, so the change went to the owner as D3 of the spec's "Defaults awaiting the
+owner", which the owner accepted; an approval is no ground, and the argument above ranks the
+two shapes.
 
 ### An unknown key is reported and skipped, not refused, since each project moves to a new version when it chooses `##arg-50`
 
@@ -557,8 +559,10 @@ the header line fails it under none. The leak that argument feared is answered b
 key and says this version ignores it, so the reader of the output sees which redaction was not
 applied, and the session's whole read stays. A file that is no valid TOML, a wrongly typed value
 and an empty term stay refusals: none of them is a key a newer version adds. The verdict on
-`design@agent-skills@pinned-binary-runs-inside-the-project` asked for this shape. No ruling of the
-owner bears on the clause: the reply to round 3 added it as the session's.
+`design@agent-skills@pinned-binary-runs-inside-the-project` asked for this shape. The reply to round 3
+added the refusal as the session's, and the checkpoint table the owner accepted in round 4 stated it,
+so the change went to the owner as D2, which the owner accepted; an approval is no ground, and the
+argument above ranks the two shapes.
 
 ### Under `--redact`, a home directory or an `APPDATA` that cannot be read is a refusal `##arg-51`
 
