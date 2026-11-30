@@ -322,6 +322,24 @@ fn the_opt_in_writes_every_path_outside_the_project() {
     assert_eq!(counted(&on), [1, 5, 0, 0, 0, 0, 0, 0]);
 }
 
+/// The claim: under the opt-in, a path that holds the encoded root, such as a transcript's path
+/// under `projects/`, is written `<outside the project>` whole, while an encoded root in no path,
+/// and a path under the plain root, are still written `<project>`. Mutation checked in
+/// `Redaction::text`: the opt-in's call of `apply` moved after the loop over the encoded roots;
+/// caught.
+#[test]
+fn the_opt_in_takes_a_path_that_holds_the_encoded_root() {
+    let mut on = redaction(Config {
+        paths_outside_project: true,
+        ..Config::default()
+    });
+    assert_eq!(
+        on.text("~/.claude/projects/-r-proj/a.jsonl and /h/alice/.claude/projects/-r-proj/b and dir -r-proj, /r/proj/src"),
+        "<outside the project> and <outside the project> and dir <project>, <project>/src"
+    );
+    assert_eq!(counted(&on), [2, 2, 0, 0, 0, 0, 0, 0]);
+}
+
 /// The claim: in a JSON value, each string is redacted before it is serialised, so a Windows path,
 /// whose backslashes the serialisation escapes, is replaced. Mutation checked in
 /// `Redaction::value`: the `Value::String` arm returning the string unchanged; caught.
