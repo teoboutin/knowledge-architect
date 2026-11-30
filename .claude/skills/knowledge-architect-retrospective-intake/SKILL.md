@@ -26,8 +26,9 @@ ranking them; and a publication, as the outcome "sent upstream" says.
 ## What it takes `##what-it-takes`
 
 - **In scope: the project's file of a retrospective**, `<YYYY-MM-DD>-<project>-<subject>.md`, any
-  number of them at once. It holds the findings on the project's own instructions (P) and the
-  project's side of an interaction finding. What each of the retrospective's two files holds is
+  number of them at once. It holds the findings on the project's own instructions (P), the
+  project's side of an interaction finding, and the lines of the answer on caught slips that name
+  its own instructions. What each of the retrospective's two files holds is
   `skill@knowledge-architect-retrospective-intake@report-format`.
 - **For grounding only: the workflow file of the same retrospective**,
   `<YYYY-MM-DD>-<project>-<subject>-klarch-workflow.md`, when it is present. An interaction finding
@@ -45,7 +46,7 @@ Each finding goes to the file of the project whose text or code must change:
 | file | holds |
 | --- | --- |
 | `<YYYY-MM-DD>-<project>-<subject>.md` | what the session did and the version it used, the findings on the project's own instructions, the project's side of an interaction, and the lines of the answer on caught slips that name its own instructions |
-| `<YYYY-MM-DD>-<project>-<subject>-klarch-workflow.md` | what the session did and the version it used, the findings on the installed files and on the checker, the workflow's side of an interaction, and the answers to the standing questions |
+| `<YYYY-MM-DD>-<project>-<subject>-klarch-workflow.md` | what the session did and the version it used, the findings on the installed files and on the checker, the workflow's side of an interaction, and the answers to the standing questions except the lines of the answer on caught slips that name the project's own instructions |
 
 `<subject>` names the session's work in a few words, in lowercase joined by hyphens, such as
 `pin-move`. An interaction finding whose fix may fall on either side goes in both files, each
@@ -353,7 +354,7 @@ Write the analysis in docs/retrospective-reports/ at the project's root, as `<st
 - **The project file's lines on caught slips take one section, with one `Default` and one
   `Outcome` line for all of them and no analysis per line**: each line, verified against its file,
   is added with the file's stem and its main commit as a row of one issue entry of the project that
-  tallies them by instruction, and an instruction whose rows come from two project files or more,
+  tallies them by instruction, which the intake opens with its first row, and an instruction whose rows come from two project files or more,
   each no older than the last change of where that instruction is delivered, recurs under the lapse
   rule of `skill@knowledge-architect-retrospective-intake@admission-rules`, so the intake opens an
   issue on its delivery and moves its rows there.

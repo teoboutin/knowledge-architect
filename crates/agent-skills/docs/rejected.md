@@ -964,9 +964,13 @@ the 92 workflow files of the owner's received retrospectives, archived and pendi
 it, 86 of them open their answer with at least one lapse, and none reports the primer missing from a
 context; the command that takes the count again is in the message of the commit "[agent-skills] The harvest of the spec on slips: the slip rule's head, two heads of absence, the tally's head, their rejected designs and two tripwires". Its
 earlier wording, whether the primer reached the session and its subagents, lost because a session
-cannot observe a subagent's context: four received retrospectives answered that it could not be
-observed, or was assumed, as the issue closed in commit 0a3c1a6 lists, read with
+sees a subagent's brief and its report, not its context, unless it reads the subagent's transcript,
+which `klarch transcript show --subagents` prints: four received retrospectives answered that it
+could not be observed, or was assumed, as the issue closed in commit 0a3c1a6 lists, read with
 `git show 0a3c1a6^:crates/agent-skills/docs/open-issues/the-primer-question-cannot-be-answered-for-subagents.md`.
+Asking what the session observed of the behaviour, over making the delivery observable by naming
+the primer's path in the review skill's brief, which changes every brief, which no goal ranks: the
+owner's ranking.
 
 ### A caught slip kept as a finding where the session names its cause in the text `##caught-slip-kept-as-finding-by-its-cause`
 

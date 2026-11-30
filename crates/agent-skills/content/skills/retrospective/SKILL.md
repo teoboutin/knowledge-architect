@@ -100,15 +100,17 @@ finding gets one id in each file, each naming the other, since the two files may
 
 **Always ask these standing questions**, and answer each with what the session shows:
 
+%% The question is `design@agent-skills@retrospective-asks-about-installed-edits`.
 - Did this session need to change an installed file, and what for?
 %% The question is `design@agent-skills@caught-slips-named-by-instruction`.
 - Which instructions, installed or the project's own, did a review, a check or the session itself
-  catch this session not following? One line each, nothing else: for an installed one, its skill
-  and section or its primer section, in the workflow's file; for one of the project's own, its file
-  and section, in the project's file.
+  catch this session not following before the merge? One line each, nothing else: for an installed
+  one, its skill and section or its primer section, in the workflow's file; for one of the project's
+  own, its file and section, in the project's file.
 %% The question watches `design@agent-skills@no-routing-table`, whose failure only real use shows, per
 %% `design@agent-skills@premortem-as-watch-points`.
 - Did this session miss something a project skill adds to an installed skill?
+%% The question is `design@agent-skills@retrospective-asks-about-pointers-without-backticks`.
 - Did this session need to write a reference or a path without backticks, because no checked form
   expresses what it points at? For each: what it pointed at, the checked form that was missing, and
   whether it was written beside a reference to an issue entry of the project or bare. A missing

@@ -29,8 +29,9 @@ ranking them; and a publication, as the outcome "sent upstream" says.
 
 %% The scope is `design@agent-skills@intake-takes-the-project-file`.
 - **In scope: the project's file of a retrospective**, `<YYYY-MM-DD>-<project>-<subject>.md`, any
-  number of them at once. It holds the findings on the project's own instructions (P) and the
-  project's side of an interaction finding. What each of the retrospective's two files holds is
+  number of them at once. It holds the findings on the project's own instructions (P), the
+  project's side of an interaction finding, and the lines of the answer on caught slips that name
+  its own instructions. What each of the retrospective's two files holds is
   `skill@knowledge-architect-retrospective-intake@report-format`.
 - **For grounding only: the workflow file of the same retrospective**,
   `<YYYY-MM-DD>-<project>-<subject>-klarch-workflow.md`, when it is present. An interaction finding
@@ -239,7 +240,7 @@ Write the analysis in docs/retrospective-reports/ at the project's root, as `<st
 - **The project file's lines on caught slips take one section, with one `Default` and one
   `Outcome` line for all of them and no analysis per line**: each line, verified against its file,
   is added with the file's stem and its main commit as a row of one issue entry of the project that
-  tallies them by instruction, and an instruction whose rows come from two project files or more,
+  tallies them by instruction, which the intake opens with its first row, and an instruction whose rows come from two project files or more,
   each no older than the last change of where that instruction is delivered, recurs under the lapse
   rule of `skill@knowledge-architect-retrospective-intake@admission-rules`, so the intake opens an
   issue on its delivery and moves its rows there.

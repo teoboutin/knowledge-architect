@@ -199,12 +199,13 @@ Versions with no category and no class: 0.1.0.
   crates hold no reference.
 - Workflow, patch: a retrospective no longer asks whether the session or a subagent acted as if a
   rule of the primer were absent. It asks instead which instructions, installed or the project's
-  own, a review, a check or the session itself caught the session not following, one line each:
-  an installed one in the workflow's file, one of the project's own in the project's file. A slip
-  caught before the merge is no finding of a retrospective, and is named in that answer alone. A
-  project's intake gives those lines of its project file one section with no analysis per line,
-  tallies them by instruction in one issue entry of the project, and opens an issue on the
-  delivery of an instruction whose rows come from two project files or more.
+  own, a review, a check or the session itself caught the session not following before the merge,
+  one line each: an installed one in the workflow's file, one of the project's own in the project's
+  file. A slip caught before the merge is no finding of a retrospective, and is named in that
+  answer alone. A project's intake gives those lines of its project file one section with no
+  analysis per line, tallies them by instruction in one issue entry of the project, which it opens
+  with the first row, and opens an issue on the delivery of an instruction whose rows come from two
+  project files or more.
 
 ## 0.10.0
 

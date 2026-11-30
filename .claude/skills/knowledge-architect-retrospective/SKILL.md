@@ -92,9 +92,9 @@ finding gets one id in each file, each naming the other, since the two files may
 
 - Did this session need to change an installed file, and what for?
 - Which instructions, installed or the project's own, did a review, a check or the session itself
-  catch this session not following? One line each, nothing else: for an installed one, its skill
-  and section or its primer section, in the workflow's file; for one of the project's own, its file
-  and section, in the project's file.
+  catch this session not following before the merge? One line each, nothing else: for an installed
+  one, its skill and section or its primer section, in the workflow's file; for one of the project's
+  own, its file and section, in the project's file.
 - Did this session miss something a project skill adds to an installed skill?
 - Did this session need to write a reference or a path without backticks, because no checked form
   expresses what it points at? For each: what it pointed at, the checked form that was missing, and
@@ -198,7 +198,7 @@ Each finding goes to the file of the project whose text or code must change:
 | file | holds |
 | --- | --- |
 | `<YYYY-MM-DD>-<project>-<subject>.md` | what the session did and the version it used, the findings on the project's own instructions, the project's side of an interaction, and the lines of the answer on caught slips that name its own instructions |
-| `<YYYY-MM-DD>-<project>-<subject>-klarch-workflow.md` | what the session did and the version it used, the findings on the installed files and on the checker, the workflow's side of an interaction, and the answers to the standing questions |
+| `<YYYY-MM-DD>-<project>-<subject>-klarch-workflow.md` | what the session did and the version it used, the findings on the installed files and on the checker, the workflow's side of an interaction, and the answers to the standing questions except the lines of the answer on caught slips that name the project's own instructions |
 
 `<subject>` names the session's work in a few words, in lowercase joined by hyphens, such as
 `pin-move`. An interaction finding whose fix may fall on either side goes in both files, each
