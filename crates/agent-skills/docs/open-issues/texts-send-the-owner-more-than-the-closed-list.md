@@ -10,7 +10,7 @@ the record, the code and the sources settles, and gives the owner the rest, whic
 choice between shapes that all survive the argument and a contradiction no argument resolves,
 beside every action that cannot be undone. The project audit sends the owner more: the removal of an
 entry, a head in the wrong Component, and any finding no row names, each of which the argument from
-the goals and the record can settle.
+the goals and the record can settle. The other texts listed below do the same.
 
 ## Details
 
@@ -40,9 +40,7 @@ necessarily one change per text. The texts left:
   a bundled head before its plan's harvest, the auditor took its outcomes from the table it shares
   with the audit and proposed sending the owner the removal of three heads of the split that fail
   every entry test, while the planning skill makes that edit the conforming step's own work, since
-  it writes no new argument and changes no word of the owner. The session relayed the proposal to
-  the owner, who asked why it came to the owner, judged the two rules an inconsistency of the
-  workflow and asked for an issue; the owner then agreed that it be added to this entry.
+  it writes no new argument and changes no word of the owner.
 
 The retrospective intake's texts, and the admission standard's routing of a growth of instructions,
 a provable gap's fill and an instruction no agent performs, were brought into line by the work of
