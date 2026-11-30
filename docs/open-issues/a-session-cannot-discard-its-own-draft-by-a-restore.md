@@ -7,8 +7,8 @@ kind: todo
 
 The rule that no operation loses content bars a restore of a path that holds uncommitted content,
 even where the content is a draft the session wrote and decided to throw away, which is the purpose
-of the restore. The owner proposed an exception for that case, bounded by a check, before the
-command, that the path holds nothing else.
+of the restore. An exception for that case is proposed, bounded by a check, before the command,
+that the path holds nothing else.
 
 ## Details
 
@@ -28,12 +28,11 @@ the commit "[transcript] The user name is replaced as a final path segment too, 
 text or before a character that cannot continue a segment". It reported the breach. The only content
 lost was that draft; the previous commit held everything else, and the tree was clean after.
 
-The owner argued that losing the draft was the point of the command, and proposed an exception with
-a statement that, before such a command, the session verifies that it will not lose more than it
-intends. The session's lead for its shape: a session may discard its own uncommitted change to a
-path by restoring the path, where, just before the command, `git diff -- <path>` and
-`git diff --cached -- <path>` show only hunks the session wrote since the path was last clean, and
-it says so; otherwise the rule stands.
+Losing the draft was the purpose of the command, so the content the rule exists to keep was not
+at stake. The proposed exception: a session may discard its own uncommitted change to a path by
+restoring the path, where, just before the command, it verifies that it will lose no more than it
+intends: `git diff -- <path>` and `git diff --cached -- <path>` show only hunks the session wrote
+since the path was last clean, and it says so; otherwise the rule stands.
 
 The nearest rival, keeping the rule: the session reverts its draft by a reverse edit, which loses
 nothing but costs a rewrite of the draft's region and can leave a part of it behind, or stages the
