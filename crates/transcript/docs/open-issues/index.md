@@ -1,12 +1,14 @@
 **Generated — do not edit.** `cargo klarch index`
 
-7 entries
+9 entries
 
 | kind | title |
 | --- | --- |
 | defect | [`transcript list --branch` lists a session that did no work on the branch](list-branch-lists-a-session-that-did-no-work-on-the-branch.md) |
 | defect | [`transcript list --branch` misses a session that worked on the branch from a linked worktree](list-branch-misses-a-session-that-worked-in-a-worktree.md) |
 | defect | [On Windows the transcripts' directory is looked for through `HOME` alone, and a session of a removed directory is left out](the-transcripts-of-a-windows-machine-can-be-missed.md) |
+| deferred | [A project-level redaction file beside the user-level `redact.toml`, if a term of one project costs over-redaction elsewhere](a-project-level-redaction-file-beside-the-user-level-one.md) |
+| deferred | [`--redact` on `transcript list` and `transcript search`, if their output is ever committed](redact-on-list-and-search.md) |
 | design | [The prompt of a `claude -p` session, left unlabelled on purpose, asks for a finding in every header](a-claude-p-prompt-asks-for-a-finding-in-every-header.md) |
 | design | [A filtered `transcript list` names in its header the cuts of sessions the filter left out](the-header-names-the-cuts-of-sessions-a-filter-left-out.md) |
 | observation | [`transcript show` reads the session's file twice and expects to find the session again](show-reads-the-session-s-file-twice-and-expects-the-session-again.md) |
