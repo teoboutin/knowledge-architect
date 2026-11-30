@@ -637,10 +637,10 @@ common word rewriting the owner's words (P3).
   the support module or is copied, as the implementer judges; the test helper `transcript_dir`,
   which the section alone calls, moves with it. The new tests of the work go in the new file.
 - **The reader.** The known sets, and `Inventory` with its survey and what only they use, move from
-  `path@transcript@src/reader.rs` to `planned@transcript@src/inventory.rs`, a module of the crate's
+  `path@transcript@src/reader.rs` to `path@transcript@src/inventory.rs`, a module of the crate's
   root; the unit tests of `path@transcript@src/reader.rs` move to a file of their own, at a path that
   both the library and xtask's `#[path]` include resolve. `path@xtask@src/main.rs` gains the
-  `#[path]` include of `planned@transcript@src/inventory.rs`. Which other constants move is the
+  `#[path]` include of `path@transcript@src/inventory.rs`. Which other constants move is the
   implementer's: a constant the labelling alone reads may stay. `KNOWN_ORIGIN_KINDS`, read by the
   survey and by the labelling, moves with the known sets and is imported by the labelling, or stays
   with the labelling and is imported by the survey, as the implementer judges.
@@ -849,7 +849,7 @@ a wrong implementation with `cargo x mutate`, per `skill@knowledge-architect-dev
    and the helpers it copies. Fails alone on: a test of the transcript section not found in the new
    file.
 2. **`reader.rs` split.** Move-only, as step 1: the move in commits that hold it alone, the
-   re-points in a commit of the step apart from them. Builds `planned@transcript@src/inventory.rs`,
+   re-points in a commit of the step apart from them. Builds `path@transcript@src/inventory.rs`,
    with the known sets and `Inventory` with its survey, `KNOWN_ORIGIN_KINDS` placed as "Decided
    design", "The moves", says; the unit tests in a file of their own; the include in
    `path@xtask@src/main.rs`, and, where an item it imports moves, the import of
@@ -866,7 +866,7 @@ a wrong implementation with `cargo x mutate`, per `skill@knowledge-architect-dev
    exactly the lines it removes, but the module lines and the imports. Fails alone on: xtask not
    building.
 3. **The six values classed.** Measured first with `cargo x transcript-kinds`; each value added to
-   its known set in `planned@transcript@src/inventory.rs` with its measurement in a comment, the four
+   its known set in `path@transcript@src/inventory.rs` with its measurement in a comment, the four
    metadata types' comments saying they carry no `version`, and a fixture under
    `path@testing@tests/transcripts/` per value; each value added to the hand-written lists of
    `every_known_value_is_surveyed_without_a_note`. Claims: a run of `show` and of `list` over each
