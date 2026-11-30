@@ -4,7 +4,10 @@
 //!
 //! [`transcript`] lists a project's sessions, shows one, or searches them, and prints as it works, per
 //! `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`, so a closed stdout ends the
-//! process with exit 2. It reads under `CLAUDE_CONFIG_DIR`, or under `.claude` of `HOME` where that is unset.
+//! process with exit 2. It reads under `CLAUDE_CONFIG_DIR`, or under `.claude` of `HOME` where that is unset;
+//! under `show --redact`, it also reads the user-level file `redact.toml`, under
+//! `$XDG_CONFIG_HOME/knowledge-architect`, or `~/.config/knowledge-architect` where that is unset,
+//! and `%APPDATA%\knowledge-architect` on Windows.
 //! Its caller gives it the project's root; from a linked worktree, it also reads the sessions of the
 //! same path in the main checkout. Every line is labelled by what the harness recorded of it, never by
 //! a substring of its text, and every line or value the reader does not know is counted and reported, never a failure.
@@ -40,6 +43,7 @@ mod inventory;
 mod kinds;
 mod output;
 mod reader;
+mod redact;
 
 pub use command::{
     check_pattern, check_since, transcript, ListOptions, SearchOptions, ShowFrom, ShowOptions,

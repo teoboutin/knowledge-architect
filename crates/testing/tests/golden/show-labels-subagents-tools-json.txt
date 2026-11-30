@@ -1,0 +1,36 @@
+{"files":3,"header":"read","versions":["2.1.310"]}
+{"category":"assistant content item","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:2","header":"unrecognised","value":"new_item"}
+{"category":"attachment.origin.kind","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:14","header":"unrecognised","value":"robot"}
+{"category":"attachment.type","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:15","header":"unrecognised","value":"new_thing"}
+{"category":"origin.kind","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:9","header":"unrecognised","value":"robot"}
+{"category":"system subtype","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:16","header":"unrecognised","value":"new_sub"}
+{"category":"type","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:18","header":"unrecognised","value":"mystery"}
+{"count":2,"header":"unlabelled"}
+{"at":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:21","header":"not-json"}
+{"count":1,"header":"repeated-uuid"}
+{"header":"gap","text":"each unrecognised value, unlabelled line and line that is no JSON above is a gap of this command: report it as a finding on the checker in the retrospective"}
+{"label":"owner","line":1,"session":"eeeeeeee","text":"<system-reminder>pasted by the owner</system-reminder> and my words","timestamp":"2026-01-03T10:00:00.000Z"}
+{"label":"agent","line":2,"session":"eeeeeeee","text":"the agent speaks","timestamp":"2026-01-03T10:00:01.000Z"}
+{"label":"tool Bash","line":2,"session":"eeeeeeee","text":"Bash {\"command\":\"ls\"}","timestamp":"2026-01-03T10:00:01.000Z"}
+{"label":"tool Agent","line":2,"session":"eeeeeeee","text":"Agent {\"prompt\":\"go\"}","timestamp":"2026-01-03T10:00:01.000Z"}
+{"label":"tool Bash","line":3,"session":"eeeeeeee","text":"file listing","timestamp":"2026-01-03T10:00:02.000Z"}
+{"label":"owner-answer","line":4,"session":"eeeeeeee","text":"Q: Which one?\noptions: A | B\nanswer: B","timestamp":"2026-01-03T10:00:03.000Z"}
+{"label":"injected skill","line":5,"session":"eeeeeeee","text":"Base directory for this skill: /x\nbody line 0\nbody line 1\nbody line 2\nbody line 3\nbody line 4\nbody line 5\nbody line 6\nbody line 7\nbody line 8\nbody line 9\nbody line 10\nbody line 11\nbody line 12\nbody line 13\nbody line 14\nbody line 15\nbody line 16\nbody line 17\nbody line 18\nbody line 19\nbody line 20\nbody line 21\nbody line 22\nbody line 23\nbody line 24\nbody line 25\nbody line 26\nbody line 27\nbody line 28\nbody line 29\nbody line 30\nbody line 31\nbody line 32\nbody line 33\nbody line 34\nbody line 35\nbody line 36\nbody line 37\nbody line 38\nbody line 39\nbody line 40\nbody line 41\nbody line 42\nbody line 43\nbody line 44\nbody line 45\nbody line 46\nbody line 47\nbody line 48\nbody line 49\nbody line 50\nbody line 51\nbody line 52\nbody line 53\nbody line 54\nbody line 55\nbody line 56\nbody line 57\nbody line 58\nbody line 59","timestamp":"2026-01-03T10:00:04.000Z"}
+{"label":"injected meta","line":6,"session":"eeeeeeee","text":"a meta notice","timestamp":"2026-01-03T10:00:05.000Z"}
+{"label":"injected peer","line":7,"session":"eeeeeeee","text":"a peer report","timestamp":"2026-01-03T10:00:06.000Z"}
+{"label":"injected task-notification","line":8,"session":"eeeeeeee","text":"<task-notification>done</task-notification>","timestamp":"2026-01-03T10:00:07.000Z"}
+{"label":"injected unknown","line":9,"session":"eeeeeeee","text":"from a robot","timestamp":"2026-01-03T10:00:08.000Z"}
+{"label":"unlabelled","line":10,"session":"eeeeeeee","text":"[Request interrupted by user] and words after it","timestamp":"2026-01-03T10:00:09.000Z"}
+{"label":"unlabelled","line":11,"session":"eeeeeeee","text":"<bash-stdout>pasted with no command before it</bash-stdout>","timestamp":"2026-01-03T10:00:09.000Z"}
+{"label":"owner-queued","line":12,"session":"eeeeeeee","text":"typed while busy","timestamp":"2026-01-03T10:00:10.000Z"}
+{"label":"injected peer","line":13,"session":"eeeeeeee","text":"a queued report","timestamp":"2026-01-03T10:00:11.000Z"}
+{"label":"injected unknown","line":14,"session":"eeeeeeee","text":"from a queued robot","timestamp":"2026-01-03T10:00:12.000Z"}
+{"label":"owner","line":19,"session":"eeeeeeee","text":"the last owner word","timestamp":"2026-01-03T10:00:16.000Z"}
+{"agent_type":"general-purpose","description":"A review","file":"-proj/eeeeeeee-0000-0000-0000-000000000005/subagents/agent-f00dcafe0001.jsonl","subagent":"eeeeeeee/f00dcafe"}
+{"label":"dispatch","line":1,"session":"eeeeeeee/f00dcafe","text":"the brief of the reviewer","timestamp":"2026-01-03T10:00:02.000Z"}
+{"label":"agent","line":2,"session":"eeeeeeee/f00dcafe","text":"the reviewer reports","timestamp":"2026-01-03T10:00:03.000Z"}
+{"label":"injected peer","line":3,"session":"eeeeeeee/f00dcafe","text":"a follow-up from the dispatcher","timestamp":"2026-01-03T10:00:04.000Z"}
+{"label":"injected meta","line":4,"session":"eeeeeeee/f00dcafe","text":"a skill loaded in the subagent","timestamp":"2026-01-03T10:00:05.000Z"}
+{"agent_type":"workflow-step","description":"A step","file":"-proj/eeeeeeee-0000-0000-0000-000000000005/subagents/workflows/wf_1/agent-f00dcafe0002.jsonl","subagent":"eeeeeeee/f00dcafe"}
+{"label":"dispatch","line":1,"session":"eeeeeeee/f00dcafe","text":"[Workflow harness - user request] relayed","timestamp":"2026-01-03T10:00:02.000Z"}
+{"label":"dispatch","line":2,"session":"eeeeeeee/f00dcafe","text":"[Workflow harness - computed task] the task","timestamp":"2026-01-03T10:00:02.500Z"}

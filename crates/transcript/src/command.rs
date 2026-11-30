@@ -7,11 +7,12 @@
 use std::path::Path;
 use std::process::ExitCode;
 
-use serde_json::json;
+use serde_json::{json, Value};
 
 use crate::inventory::Inventory;
 use crate::output::outln;
 use crate::reader::{project_files, transcript_dir, Corpus, Entry, Label, Session};
+use crate::redact::Redaction;
 
 /// The roles a kept line can carry, which `SearchOptions::roles` takes.
 pub const ROLES: [&str; 11] = [
@@ -75,6 +76,10 @@ pub struct ShowOptions {
     pub all_projects: bool,
     /// One JSON object per line, the header first. No contract.
     pub json: bool,
+    /// Replace the machine's private data in everything printed, by the mapping of
+    /// `crate::redact`, reading the user-level file `redact.toml`, and print the counts of the
+    /// replacements last. `from` and `to` still match the raw text.
+    pub redact: bool,
 }
 
 /// Where `transcript show` starts: one value, so a start by text and a start by line number cannot
@@ -148,7 +153,11 @@ const SEARCH_EXCERPT: usize = 200;
 /// - under [`TranscriptVerb::Search`], a role is not one of [`ROLES`], or the pattern is refused,
 ///   as [`check_pattern`] refuses it;
 /// - under [`TranscriptVerb::List`] or [`TranscriptVerb::Search`], `since` is refused, as
-///   [`check_since`] refuses it.
+///   [`check_since`] refuses it;
+/// - under [`TranscriptVerb::Show`] with `redact`, before anything is printed: the home directory
+///   is unset, `HOME` and on Windows `USERPROFILE` unset or empty; on Windows, `APPDATA` is unset
+///   or empty; or `redact.toml` cannot be read, is no valid TOML, holds `terms` that is no list of
+///   strings or a term empty or of whitespace alone, or `paths-outside-project` that is no boolean.
 ///
 /// Under [`TranscriptVerb::Show`], a `session` that resolves to no one session, a `from` that no
 /// kept line meets, and a `to` that reaches no line from the first line printed, are no `Err`: the
@@ -292,7 +301,7 @@ fn list(root: &Path, dir: &Path, args: &ListOptions) -> Result<ExitCode, String>
         })
         .collect();
     sessions.sort_by(|a, b| a.first_timestamp.cmp(&b.first_timestamp));
-    header(&corpus.inventory, args.json);
+    header(&corpus.inventory, args.json, &mut None);
     for s in &sessions {
         let owner = s.entries.iter().filter(|e| e.label.owner_typed()).count();
         let first = s
@@ -339,6 +348,17 @@ fn list(root: &Path, dir: &Path, args: &ListOptions) -> Result<ExitCode, String>
 }
 
 fn show(root: &Path, dir: &Path, args: &ShowOptions) -> Result<ExitCode, String> {
+    // Read before anything is printed, so a refusal of `--redact` follows no output. The project's
+    // roots are its own and, from a linked worktree, the main checkout's, whatever
+    // `--all-projects` says.
+    let mut redaction = if args.redact {
+        let mut roots = vec![root.to_path_buf()];
+        roots.extend(knowledge_architect_git::main_worktree_path(root));
+        Some(Redaction::from_env(&roots)?)
+    } else {
+        None
+    };
+    let r = &mut redaction;
     // Resolution reads the files the handle may name, and a refusal of it prints their header; the
     // header of a session shown counts only the session's own file, and its subagent files under
     // `--subagents`, beside the files left out of the project.
@@ -350,12 +370,13 @@ fn show(root: &Path, dir: &Path, args: &ShowOptions) -> Result<ExitCode, String>
         Err(message) => {
             // The header first, as every run prints it, so what the reading did not know is
             // reported beside the refusal.
-            header(&index.inventory, args.json);
+            header(&index.inventory, args.json, r);
             if args.json {
-                outln!("{}", json!({ "result": "no-session", "message": message }));
+                emit_value(r, json!({ "result": "no-session", "message": message }));
             } else {
-                outln!("{message}");
+                emit(r, &message);
             }
+            counts(r, args.json);
             return Ok(ExitCode::from(1));
         }
     };
@@ -388,7 +409,7 @@ fn show(root: &Path, dir: &Path, args: &ShowOptions) -> Result<ExitCode, String>
                         format!("no line {handle} keeps is at L{line} or after it")
                     }
                 };
-                no_line(&corpus.inventory, &message, args.json);
+                no_line(&corpus.inventory, &message, args.json, r);
                 return Ok(ExitCode::from(1));
             }
         }
@@ -407,54 +428,57 @@ fn show(root: &Path, dir: &Path, args: &ShowOptions) -> Result<ExitCode, String>
                          printed is at L{line} or before it"
                     ),
                 };
-                no_line(&corpus.inventory, &message, args.json);
+                no_line(&corpus.inventory, &message, args.json, r);
                 return Ok(ExitCode::from(1));
             }
         }
     }
-    header(&corpus.inventory, args.json);
+    header(&corpus.inventory, args.json, r);
     let mut printed = 0;
     if !args.json {
-        outln!(
+        let title = format!(
             "# session {handle}: {}",
             corpus.name(&corpus.files[session.file].path)
         );
+        emit(r, &title);
     }
     for e in &entries {
-        print_entry(&handle, e, args.full, args.json);
+        print_entry(&handle, e, args.full, args.json, r);
         printed += 1;
     }
     if args.subagents {
         for agent in &session.subagents {
             let tag = format!("{handle}/{}", short(&agent.agent_id));
             if args.json {
-                outln!(
-                    "{}",
+                emit_value(
+                    r,
                     json!({
                         "subagent": tag,
                         "agent_type": agent.agent_type,
                         "description": agent.description,
                         "file": corpus.name(&agent.file.path),
-                    })
+                    }),
                 );
             } else {
-                outln!(
+                let title = format!(
                     "# subagent {tag}: {} — {} ({})",
                     agent.agent_type,
                     agent.description,
                     corpus.name(&agent.file.path)
                 );
+                emit(r, &title);
             }
             for e in agent
                 .entries
                 .iter()
                 .filter(|e| args.tools || !matches!(e.label, Label::Tool(_)))
             {
-                print_entry(&tag, e, args.full, args.json);
+                print_entry(&tag, e, args.full, args.json, r);
                 printed += 1;
             }
         }
     }
+    counts(r, args.json);
     Ok(if printed == 0 {
         ExitCode::from(1)
     } else {
@@ -472,7 +496,7 @@ fn search(root: &Path, dir: &Path, args: &SearchOptions) -> Result<ExitCode, Str
     check_date(&args.since)?;
     let pattern = parse_pattern(&args.pattern)?;
     let corpus = read_project(root, dir, args.all_projects, args.subagents)?;
-    header(&corpus.inventory, args.json);
+    header(&corpus.inventory, args.json, &mut None);
     let mut hits = 0;
     for s in corpus
         .sessions
@@ -581,12 +605,43 @@ fn end(entries: &[&Entry], to: &ShowTo) -> Option<usize> {
 
 /// The refusal of a start or an end that reaches no line: the header, as every run prints it,
 /// so what the reading did not know is reported beside it, then the message.
-fn no_line(inventory: &Inventory, message: &str, json: bool) {
-    header(inventory, json);
+fn no_line(inventory: &Inventory, message: &str, json: bool, r: &mut Option<Redaction>) {
+    header(inventory, json, r);
     if json {
-        outln!("{}", json!({ "result": "no-line", "message": message }));
+        emit_value(r, json!({ "result": "no-line", "message": message }));
     } else {
-        outln!("{message}");
+        emit(r, message);
+    }
+    counts(r, json);
+}
+
+/// One line of text, redacted under `--redact`.
+fn emit(r: &mut Option<Redaction>, line: &str) {
+    match r {
+        Some(r) => outln!("{}", r.text(line)),
+        None => outln!("{line}"),
+    }
+}
+
+/// One JSON object, each of its strings redacted under `--redact` before it is serialised.
+fn emit_value(r: &mut Option<Redaction>, value: Value) {
+    let value = match r {
+        Some(r) => r.value(value),
+        None => value,
+    };
+    outln!("{value}");
+}
+
+/// The counts of the replacements, the last line `show --redact` prints, after every entry and
+/// every refusal message; nothing without `--redact`.
+fn counts(r: &mut Option<Redaction>, json: bool) {
+    if let Some(r) = r {
+        let (object, text) = r.counts_line();
+        if json {
+            outln!("{object}");
+        } else {
+            outln!("{text}");
+        }
     }
 }
 
@@ -613,27 +668,36 @@ fn resolve(sessions: &[Session], arg: &str) -> Result<usize, String> {
 }
 
 /// The header: what was read, and what was not recognised.
-fn header(inventory: &Inventory, json: bool) {
-    for (object, text) in inventory.header_lines() {
+///
+/// Under `--redact`, the line naming each key of `redact.toml` this version skips stands before the
+/// request to report what the header does not recognise, which stays its last line, per
+/// `design@agent-skills@unrecognised-entries-reach-upstream`.
+fn header(inventory: &Inventory, json: bool, r: &mut Option<Redaction>) {
+    let mut lines = inventory.header_lines();
+    if let Some(redaction) = r {
+        let at = lines.len() - usize::from(inventory.has_gap());
+        lines.splice(at..at, redaction.notes());
+    }
+    for (object, text) in lines {
         if json {
-            outln!("{object}");
+            emit_value(r, object);
         } else {
-            outln!("{text}");
+            emit(r, &text);
         }
     }
 }
 
-fn print_entry(tag: &str, e: &Entry, full: bool, json: bool) {
+fn print_entry(tag: &str, e: &Entry, full: bool, json: bool, r: &mut Option<Redaction>) {
     if json {
-        outln!(
-            "{}",
+        emit_value(
+            r,
             json!({
                 "session": tag,
                 "line": e.line,
                 "label": e.label.display(),
                 "timestamp": e.timestamp,
                 "text": e.text,
-            })
+            }),
         );
         return;
     }
@@ -642,23 +706,25 @@ fn print_entry(tag: &str, e: &Entry, full: bool, json: bool) {
         .split_once('/')
         .map(|(_, id)| format!("{id} "))
         .unwrap_or_default();
-    outln!(
+    let title = format!(
         "[{agent}L{} {} {}]",
         e.line,
         e.label.display(),
         clock(&e.timestamp, true)
     );
+    emit(r, &title);
     let lines: Vec<&str> = e.text.lines().collect();
     if !full && !e.label.never_cut() && lines.len() > CUT_ABOVE {
+        // Each line printed is redacted alone, so a replacement in a line left out is not counted.
         for line in &lines[..HEAD_LINES] {
-            outln!("{line}");
+            emit(r, line);
         }
         outln!(
             "({} lines omitted; --full prints them)",
             lines.len() - HEAD_LINES
         );
     } else {
-        outln!("{}", e.text);
+        emit(r, &e.text);
     }
     outln!();
 }
