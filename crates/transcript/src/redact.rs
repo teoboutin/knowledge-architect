@@ -19,7 +19,8 @@ use serde_json::{json, Value};
 
 /// The rows of the mapping, in the order they apply, each named as its count is: no row rewrites a
 /// placeholder an earlier row wrote, and each replacement is counted under the row that made it,
-/// per `design@transcript@show-redacts-private-data` and `design@transcript@redaction-counted-last`.
+/// per `design@transcript@show-redacts-private-data` and `design@transcript@redaction-counted-last`;
+/// the last three in the order of `design@transcript@email-then-terms-then-hostname`.
 const ROWS: [&str; 8] = [
     "project",
     "outside the project",
@@ -280,8 +281,9 @@ impl Redaction {
                 hosts.push(label);
             }
         }
-        // Each term an escaped literal, matched case-insensitively, which folds case by Unicode,
-        // per `design@transcript@terms-matched-whatever-their-case`.
+        // Each term an escaped literal, per `design@transcript@term-matched-literally`, matched
+        // case-insensitively, which folds case by Unicode, per
+        // `design@transcript@terms-matched-whatever-their-case`.
         let terms = config
             .terms
             .iter()
@@ -389,9 +391,8 @@ impl Redaction {
         )
     }
 
-    /// Every string of `value` redacted, before it is serialised, so an escaped backslash of a
-    /// Windows path is never what a row reads, per
-    /// `design@transcript@redaction-at-the-print-sites`.
+    /// Every string of `value` redacted, its keys and its other values kept; its caller,
+    /// `emit_value` in `crate::command`, serialises the result after, and says why.
     pub(crate) fn value(&mut self, value: Value) -> Value {
         match value {
             Value::String(s) => Value::String(self.text(&s)),
@@ -443,7 +444,8 @@ impl Redaction {
             });
         }
         // An address, then a term, then the hostname: the hostname, a short word, inside an
-        // address's domain or inside a term would cut either before its own row could match it.
+        // address's domain or inside a term would cut either before its own row could match it,
+        // per `design@transcript@email-then-terms-then-hostname`.
         self.apply(&mut pieces, EMAIL, "<email>", addresses);
         for term in self.terms.clone() {
             self.apply(&mut pieces, TERMS, "<redacted>", |s, _, _| {

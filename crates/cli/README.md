@@ -556,7 +556,8 @@ file the harness names as holding it whole, which the command does not read.
 **`show --redact` replaces the machine's private data in everything it prints**, the header, the
 lines, the subagents and the refusal messages, in text and in `--json`, by these rows, in this
 order, so that no row rewrites what an earlier one wrote, per
-`design@transcript@show-redacts-private-data`:
+`design@transcript@show-redacts-private-data` and
+`design@transcript@email-then-terms-then-hostname`:
 
 | # | what | written |
 | --- | --- | --- |

@@ -383,7 +383,8 @@ document.
 %% The removal step: `design@agent-skills@transcript-removal-step`; no word of the owner before the
 %% push: `design@agent-skills@transcript-pushed-with-the-branch`. What `--redact` replaces, and that it
 %% replaces no token: `design@transcript@show-redacts-private-data` and
-%% `design@transcript@secrets-left-to-the-reading`; its counts line:
+%% `design@transcript@secrets-left-to-the-reading`; the order of its last three rows:
+%% `design@transcript@email-then-terms-then-hostname`; its counts line:
 %% `design@transcript@redaction-counted-last`; its user-level file:
 %% `design@transcript@user-level-redaction-file`.
 - **Before that commit, read the transcript whole and remove** every credential and token, the

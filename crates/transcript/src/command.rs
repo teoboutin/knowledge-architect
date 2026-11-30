@@ -638,8 +638,9 @@ fn emit(r: &mut Option<Redaction>, line: &str) {
     }
 }
 
-/// One JSON object, each of its strings redacted under `--redact` before it is serialised, per
-/// `design@transcript@redaction-at-the-print-sites`.
+/// One JSON object, each of its strings redacted under `--redact` at this print site, per
+/// `design@transcript@redaction-at-the-print-sites`, and before it is serialised: serialisation
+/// writes each backslash of a Windows path `\\`, which no row of the redaction would match.
 fn emit_value(r: &mut Option<Redaction>, value: Value) {
     let value = match r {
         Some(r) => r.value(value),
