@@ -266,6 +266,18 @@ fn a_token_with_a_second_at_is_no_address() {
     );
 }
 
+/// The claim: an address whose local part or domain holds a letter outside ASCII is replaced
+/// whole. Mutation checked in `addresses`: the pattern's `\p{L}\p{N}` made `A-Za-z0-9` and its
+/// `\p{L}{2,}` made `[A-Za-z]{2,}`, the ASCII pattern; caught.
+#[test]
+fn an_address_outside_ascii_is_replaced_whole() {
+    let mut r = plain();
+    assert_eq!(
+        r.text("renée@example.fr and user@münchen.de"),
+        "<email> and <email>"
+    );
+}
+
 /// The claim: the user name in prose is kept, and as a whole path segment replaced, a final
 /// segment included: at the end of the text, or before a character that cannot continue a
 /// segment. Mutations checked in `Redaction::text`: the user's bound before,

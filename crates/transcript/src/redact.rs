@@ -630,11 +630,14 @@ fn drive(s: &str) -> bool {
     b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && b[2] == b'\\'
 }
 
-/// Every e-mail address, `<local>@<domain>.<tld>`, but one whose token, its run of characters with
-/// no whitespace, holds a second `@`, as the checker's references `path@<anchor>@<file>` do.
+/// Every e-mail address, `<local>@<domain>.<tld>`, its letters and digits those of any script, but
+/// one whose token, its run of characters with no whitespace, holds a second `@`, as the checker's
+/// references `path@<anchor>@<file>` do.
 fn addresses(s: &str, _before: Option<char>, _after: Option<char>) -> Vec<(usize, usize)> {
+    // Unicode letters and digits, so an internationalised address, `renée@example.fr` or
+    // `user@münchen.de`, is replaced whole.
     static ADDRESS: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-        regex::Regex::new(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+        regex::Regex::new(r"[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}")
             .expect("the pattern parses")
     });
     ADDRESS
