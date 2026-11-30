@@ -1,0 +1,354 @@
+# files read: 1; harness versions: 2.1.332
+# unrecognised type "agent-name": 21, first at <path removed>:2
+# unrecognised type "custom-title": 21, first at <path removed>:1
+# unrecognised type "data-flow-records": 199, first at <path removed>:14
+# each unrecognised value, unlabelled line and line that is no JSON above is a gap of this command: report it as a finding on the checker in the retrospective
+# session 16ef76ea: <path removed>
+[L6 owner 2026-11-30 08:14]
+I want to discuss something about the retrospective skill.
+I think it is making sessions report too many problems which are "lapses". This increases the volumes intakes have to analyze, for little value overall.
+Watching lapses can only ever report lapses that were caught at review time in any case, which is biased data of little use. I'd like to reduce the amounts of such reports.
+IMO the main culprit is the standing question on acting as if the primer was absent. It was originally put there to watch that the primer was loaded with our method. This has proven true by now, there is no doubt about it. It only ever caused lapses caught at review time to be reported.
+
+[L36 injected skill 2026-11-30 08:14]
+Base directory for this skill: <path removed>
+
+# Discussing design decisions
+
+## Overview `##discussion-overview`
+(1029 lines omitted; --full prints them)
+
+[L132 agent 2026-11-30 08:15]
+I've finished grounding and checked the archive. This is round 1 of a design discussion under `skill@knowledge-architect-design`. The record search hasn't run yet, so no thread can close this round.
+
+## What the record and the archive show
+
+**The question** (`path@agent-skills@content/skills/retrospective/SKILL.md`, line 96):
+
+> - Did this session, or one of its subagents, act as if a rule of the primer were absent? For each: the rule, who acted, and what they did.
+
+**Why it exists.** `design@agent-skills@premortem-as-watch-points` says it watches "the primer's delivery by an import line in `design@check@primer-import-line`". The commit "The primer bounds a word of the owner by its premise…" reworded it into its current form. The old form, "Was the primer present…?", couldn't be answered for subagents.
+
+**What it brought back.** I counted the answers in the workflow files under `<path removed>` (archives and pending) with a regex over the answer block:
+
+- 46 files answer the question.
+- 46 of 46 report at least one lapse.
+- 44 name a catch: a review, the session itself, or the checker. The other 2 are a session noticing its own lapse and reporting it in the turn.
+- None reports a primer that was missing from a context. Every answer cites the rules it says were "absent", which shows the primer was loaded.
+
+So your reading holds. Since the rewording, the question has watched lapses, not delivery.
+
+**One use it did have.** `issue@agent-skills@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit` was built from these answers: 11 of 12 files, then 21 of 23, at least 54 instances. Its closing condition depends on them too:
+
+> Then the retrospectives of a release show whether the count falls.
+
+**Consequence:** if the question is removed, that issue loses the instrument it closes on. Whatever we decide has to rewrite that closing condition as well.
+
+## Threads
+
+**#primer-question-removed** (your proposal). Delete the standing question and its member in `design@agent-skills@premortem-as-watch-points`. Net −1 instruction.
+- Why it works: the decision it watches no longer needs watching. A session without the primer would also fail in a way you'd see while driving it (no references, no registers). That is the "owner would see it anyway" case of the tripwire standard.
+- Cost: the claim-check issue loses its measure (above).
+- My concern is what removal alone does to volume. The read-back still asks for "where they were not followed, and what the owner corrected", and the kind **wrong** includes "a correction". Sessions will probably keep reporting the same lapses there, just under W ids instead of a standing answer. I haven't measured this.
+
+**#slip-is-no-finding** (mine; adds to the first thread, doesn't replace it). Carry the premortem's "A slip is no firing" rule over to the retrospective's findings. Draft:
+
+> **A slip is no finding.** A slip is a failure to follow an instruction that exists and is clear, which the review of the session's own work, or a check run on it, reported before the merge. It is a finding only where the session names its cause in the text: an instruction read at one moment and needed at another, or a cause of `skill@knowledge-architect-retrospective@proposal-shape`. A slip that reached the main branch is a finding.
+
+- Why: the intake already rules a lapse "no change" (`skill@knowledge-architect-retrospective-intake`, line 391). The one lapse that justifies changing text is a recurrence at one point of delivery (the agent-configuration skill's lapse rule). This filter keeps only that case.
+- Instruction count: +1. It could absorb the existing narrow paragraph on rulings recorded "a little relaxed… caught by the transcript reviewer", which is the same idea written for one interaction. That would bring the net to 0. That paragraph has an exception for goals, though, which would have to survive the merge.
+- Nearest rival: removing the question alone. The fact that separates the two is whether lapses migrate into W findings, which I can't measure yet.
+
+**#claim-check-measure** (opened by the consequence above). The claim-check issue needs a closing condition that doesn't depend on the question. Candidates:
+1. The count of repair commits from `design@agent-skills@review-cost-counts`. It measures review cost, but doesn't say which rule caused it.
+2. A filter like #slip-is-no-finding still lets "instruction read at one moment and needed at another" through. That is exactly this issue's mechanism, so the evidence keeps coming without a standing question.
+3. Treat the 54+ instances as enough evidence, and close the issue on the discussion choosing a delivery, without a later count.
+
+I lean to 3 combined with 2. The issue has already proved its recurrence, and the count would come from the biased sample you describe anyway.
+
+## Criteria
+
+| criterion | kind | satisfied by |
+| --- | --- | --- |
+| `goal@the-workflow-improves-through-real-use`: what real use shows still reaches this repository | binding | open: #slip-is-no-finding keeps the cause-bearing lapses |
+| `goal@only-needed-instructions`: no standing question that no decision needs | binding | #primer-question-removed |
+| the volume each intake reads goes down | weighed | open: removal alone may not achieve it |
+| the claim-check issue keeps a closing condition it can reach | binding (from that open issue) | #claim-check-measure |
+
+## Questions for you
+
+1. Have you seen lapses reported as W findings, in the read-back items, as often as they show up in the standing answer? If not, removal alone may be enough, and #slip-is-no-finding becomes a weighed extra rather than necessary.
+2. Do you want the scope to include the other standing questions that may also mostly return slips, such as "Did this session miss something a project skill adds…?" I haven't counted those answers yet.
+
+**Path:** no change is under way, and this reverses a member of a recorded head. That means the full path: a spec, then a branch. The record search runs once the shapes settle, with the draft spec as its input.
+
+| thread | state | position | note |
+| --- | --- | --- | --- |
+| #primer-question-removed | in-discussion | delete the question and its head member | owner's proposal; closure waits for the record search |
+| #slip-is-no-finding | new | apply the premortem's slip rule to findings | adds to #primer-question-removed; may absorb the transcript-reviewer paragraph |
+| #claim-check-measure | new | rewrite the claim-check issue's closing condition | consequence of #primer-question-removed |
+
+[L135 owner 2026-11-30 10:20]
+primer-question-removed agreed, and I agree it is not enough by itself. slip-is-no-finding is what truly solves the problem, I agree with that.
+
+claim-check-measure: can you explain to me what the issue is in detail and what it expects for closure ?
+
+[L148 agent 2026-11-30 10:21]
+## The issue in detail
+
+`issue@agent-skills@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`, kind `design`.
+
+**The rule it is about.** `primer@verify-before-relying`, subsection "Verify a claim before writing it":
+
+> Before each commit, list every factual claim its message makes: a count, a search and its result, a section or line number, the name of a file, a slug or a commit, a quotation or an attribution of the owner […]. Beside each, write the command or the file that checks it; run or open each against the tree the commit holds […]. Writing the message from memory of the work is where the false claims come from.
+
+**The diagnosis is about delivery, not wording.** The rule is clear, but it is delivered in the primer, which a session reads once at its start. The act it governs comes at every commit, often hours of context later. Only two texts restate it at the moment of the act:
+
+- the development skill's step 5, "Commit" (`skill@knowledge-architect-development`), which a session loads only for a change to Rust code;
+- nothing else. A commit of a plan, a head, an issue entry, an intake analysis or a review repair meets no text that recalls the rule.
+
+The one command every session runs right before committing is `cargo klarch check --staged`. It judges the tree, not the claims in the message.
+
+**The evidence.** All of it comes from the standing question we're removing:
+
+| intake | workflow files reporting the lapse |
+| --- | --- |
+| 2026-10-24 | 11 of 12, in three projects |
+| 2026-10-25 to 10-31 | 6 of this repository's 8 |
+| 2026-10-31 to 11-07 | 21 of 23, at least 54 instances |
+
+Later intakes added more, up to the commit of 2026-11-26. The false claims were counts, search results ("nothing else says this"), statements that a text says something, and attributions to you. Most were in commit messages. Some were in answers to you, in heads, in issue entries and in plan documents. All were caught before the merge but one, which reached a main branch.
+
+**Why it matters, per the entry.** Each lapse costs an amend or a history edit. A false claim that survives misleads every later reader of the history, against `goal@agents-work-without-drift`. The agent-configuration skill's lapse rule says what repairs this:
+
+> Where the lapse recurs at one point of delivery, because the instruction is read at one moment and needed at another, the fix moves where it is delivered, and the recurrence is its evidence.
+
+So the issue already has its evidence. What it lacks is a decision on where to deliver the rule.
+
+## What it expects for closure
+
+Its "What would close it" has two parts:
+
+> The discussion picks a delivery at the commit, or rules that none is worth its cost: [the four candidates]. Then the retrospectives of a release show whether the count falls.
+
+The four candidate deliveries:
+
+1. **`check --staged` prints a line on its verdict** recalling the claim check, before the commit. This changes `design@check@phases-gate-the-report`'s summary.
+2. **A sentence in the primer beside the `--staged` instruction.** It is still read at the start, so it probably doesn't fix the mechanism.
+3. **`cargo klarch commits` prints a line above its verdict** listing what it did not judge (counts, searches, quotations, attributions), with a pointer to the rule. It comes after the commit, while an amend still repairs the message. This changes `design@check@every-commit-judged-by-the-tip-checker`'s summary. A retrospective proposed this one.
+4. **A commit hook in the project.** The installed text can't rely on one.
+
+**Part 1** is a design decision. It doesn't depend on the standing question.
+
+**Part 2** is the problem. "The retrospectives of a release show whether the count falls" means counting lapses in the answers to the question we're removing. #slip-is-no-finding makes that count weaker still: a lapse caught by a review would no longer be reported at all.
+
+## What I propose for #claim-check-measure
+
+Rewrite part 2. I see two versions:
+
+- **(a) Drop the after-count.** The issue closes when the discussion picks a delivery, or rules that none is worth its cost. After that, the evidence of a failed delivery arrives the way #slip-is-no-finding admits it: a recurring slip with its cause named as "read at one moment, needed at another". That's a finding on the new delivery, and it reopens the subject.
+- **(b) Keep an after-count from another instrument.** The only durable count that doesn't depend on the question is the repair commits of `design@agent-skills@review-cost-counts`. It counts every kind of repair, not false claims, so a fall in it wouldn't be attributable to the new delivery. I don't see a fact that this count could discriminate.
+
+My default is (a): (b) measures something the delivery can't be judged by. Unless you say otherwise, the spec rewrites the issue's closing condition to (a).
+
+| thread | state | position | note |
+| --- | --- | --- | --- |
+| #primer-question-removed | presumed-settled | delete the question and its head member | your word given; held until the record search runs |
+| #slip-is-no-finding | presumed-settled | apply the premortem's slip rule to the retrospective's findings | your word given; held for the search; its absorption of the transcript-reviewer paragraph is still open |
+| #claim-check-measure | in-discussion | (a): the issue closes on the delivery decision, with no after-count | a fork between (a) and (b); default (a) |
+
+[L151 owner 2026-11-30 10:23]
+claim-check-measure: I agree on dropping the after-count. We have never worked using such methods in this project. They are overall far too hard to put in place, and the consumer volume would never give statistically meaningful data IMO.
+
+[L170 injected skill 2026-11-30 10:24]
+Base directory for this skill: <path removed>
+
+# Planning
+
+Scope: turning the converged design of a discussion into a plan document that a later session
+(875 lines omitted; --full prints them)
+
+[L206 agent 2026-11-30 10:24]
+I've started the record search (`knowledge-architect-record-search`) in the background. Until it returns, no thread can close and I won't edit the tree. The draft spec it reads is at `<path removed>`.
+
+**Path:** this is a spec (full path), one branch with one PR. It changes the retrospective skill's source, the head `design@agent-skills@premortem-as-watch-points`, the two issues' closing conditions, and the agent-skills changelog. Since it is installed text, the change ships to every project that installs the workflow.
+
+| thread | state | position | note |
+| --- | --- | --- | --- |
+| #primer-question-removed | presumed-settled | delete the question and its head member | your word given; held until the search runs |
+| #slip-is-no-finding | presumed-settled | a slip caught before the merge is no finding unless its cause in the text is named | your word given; held for the search; the transcript-reviewer paragraph stays as it is (argued above) |
+| #claim-check-measure | presumed-settled | both issues drop the after-count and close on the delivery decision | your word, with your argument; now covers `issue@agent-skills@a-command-chained-after-a-failing-check-recurs` too; held for the search |
+
+## Decided
+
+- The transcript-reviewer paragraph of `skill@knowledge-architect-retrospective@what-it-examines` is not absorbed into the slip rule. It admits two findings the slip rule would refuse (a goal ruling out what the owner didn't; a misstated ruling that changed what was built), so merging would drop or restate them.
+- #claim-check-measure also covers `issue@agent-skills@a-command-chained-after-a-failing-check-recurs`. Its closing condition ends with the same after-count, which your argument defeats in the same way.
+
+[L380 injected meta 2026-11-30 10:28]
+<system-reminder>
+<tools-used-before-summary>StructuredOutput</tools-used-before-summary>
+</system-reminder>
+
+[L381 injected task-notification 2026-11-30 10:28]
+<task-notification>
+<task-id>wsmnvybvu</task-id>
+<tool-use-id>toolu_0183ScVE2GavvjoagGk2TaJk</tool-use-id>
+<output-file><path removed></output-file>
+<status>completed</status>
+<summary>Dynamic workflow "The record search, from the work list to a passing check of every report; the session edits nothing in the tree until it returns" completed</summary>
+<result>{"notices":"the work holds 751 words, which leaves 39249 of the 40000-word bound\nagent-1  35196 words  unit transcript (14567 words); unit git (10028 words); unit gates (7938 words); unit cli (4315 words); unit agent-config (1853 words)\nagent-2  35422 words  unit create (11861 words); unit mutate (10384 words); unit xtask (9679 words); unit testing (4464 words); unit cargo-reader (2293 words)\nagent-3  35523 words  agent-skills :: The configuration a project holds (35523 words)\nagent-4  34874 words  agent-skills :: The record search (34874 words)\nagent-5  32362 words  agent-skills :: The audit method (32362 words)\nagent-6  35735 words  agent-skills :: The design skill and the rules on heads (28601 words); agent-skills :: What earns a record (10540 words)\nagent-7  36381 words  agent-skills :: Reviews (28004 words); agent-skills :: The developing activity (10919 words)\nagent-8  34980 words  agent-skills :: The retrospective (25143 words); agent-skills :: The shipped set (13460 words)\nagent-9  35813 words  agent-skills :: Plan documents (23422 words); agent-skills :: The agentic-workflow axis (13027 words)\nagent-10  37964 words  agent-skills :: Goals (21162 words); agent-skills :: Dispatching work (17662 words)\nagent-11  35995 words  agent-skills :: Intent and the owner's ground (19863 words); agent-skills :: How the installed text changes (19219 words)\nagent-12  37763 words  agent-skills :: How documents point at each other (10422 words); agent-skills :: The design-record and tripwire axes (9956 words); agent-skills :: Creating or splitting a Component (9497 words); agent-skills :: (remainder) (9133 words)\nagent-13  16819 words  agent-skills :: Splitting code and the design record (8906 words); agent-skills :: Premortems and tripwires (8233 words)\nagent-14  27227 words  check :: The model, the phases and the findings (17393 words); check :: Entities, ids and headings (8002 words); check :: Paths, homes and links (4700 words)\nagent-15  24672 words  check :: Reference spans and their lints (14113 words); check :: The agent configuration (8949 words); check :: The changelog checks (6261 words)\nagent-16  27129 words  check :: (remainder) (11204 words); check :: Extensions and the library API (8951 words); check :: What is prose (6452 words); check :: Git and the walk (3867 words)\nagent-17  26422 words  check :: Generated files and fixes (10458 words); check :: Commit messages (9246 words); check :: Registers and their homes (7847 words); check :: Plan documents (1710 words)\nagent-18  31685 words  knowledge-architect :: 1. The Components and how they depend on each other (23427 words); knowledge-architect :: 4. How work reaches main (5508 words); knowledge-architect :: 6. This repository's agent configuration (3654 words)\nagent-19  30866 words  knowledge-architect :: 3. Versions and releases (21831 words); knowledge-architect :: 5. How the workspace builds and is tested (9632 words)\nagent-20  27371 words  knowledge-architect :: (remainder) (14896 words); knowledge-architect :: 2. Naming, facades and what a package ships (10402 words); knowledge-architect :: 7. What the tools and the workflow hold to together (4954 words)\nagent-21  30762 words  model :: Entities, ids and headings (15892 words); model :: A crate's changelog and the assembled file (9424 words); model :: Anchors and Components (7669 words); model :: The agent configuration as entities (3378 words); model :: Reading a file (650 words)\nagent-22  28550 words  model :: Paths and homes (12207 words); model :: Reference spans (9889 words); model :: The crate and its interface (8528 words); model :: Registers and their homes (7615 words)\nagent-23  32457 words  model :: Plan documents (11896 words); model :: The walk (10805 words); model :: (remainder) (8451 words); model :: Generated files (3482 words); model :: What is prose (3274 words)\nagent-24  28591 words  unit query (28591 words)\nagent-25  2863 words  unit knowledge-architect (2863 words)\n25 agents in <path removed>; run `cargo klarch worklist --verify <path removed>` on their reports","verdictFiles":["<path removed>","<path removed>","<path removed>"],"generatedLines":"<path removed>","closingSections":"<path removed>","statement":"The searchers read the tree as it stood when each read it: the session edits nothing in the tree until the workflow returns, since an edit made meanwhile is read by some verdicts and missed by others."}</result>
+<diagnostics>Per-agent results: <path removed> — one {"type":"result",...} line per completed agent with its full return value.
+If the result above is empty or unexpected, Read this file BEFORE diagnosing — do not assume agents returned non-empty results.
+To re-run with edited post-processing: Workflow({scriptPath: '<path removed>', resumeFromRunId: 'wf_3bfa8398-756', args: {"scratch":"<path removed>","work":["<path removed>"],"subjects":["primer-question-removed","slip-is-no-finding","claim-check-measure"],"seeds":["design@agent-skills@premortem-as-watch-points","design@check@primer-import-line","issue@agent-skills@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit","issue@agent-skills@a-command-chained-after-a-failing-check-recurs","design@agent-skills@review-cost-counts"]}}) — agent() calls replay from cache up to the first one that failed or no longer matches (edited, added, removed, or in a different call order); that call and every later one run again. A call a usage limit refused usually runs again without ending reuse: finished calls after it still come from cache.</diagnostics>
+<usage><agent_count>27</agent_count><agents_done>27</agents_done><agents_error>0</agents_error><agents_skipped>0</agents_skipped><agents_empty_result>0</agents_empty_result><subagent_tokens>3519030</subagent_tokens><tool_uses>300</tool_uses><duration_ms>247177</duration_ms></usage>
+</task-notification>
+
+[L396 agent 2026-11-30 10:28]
+Now the act verdicts.
+
+[L422 agent 2026-11-30 10:30]
+The record search has run and its check passed. Three of its findings need you before anything else, so they come first.
+
+## 1. One premise of your ruling on #claim-check-measure is false
+
+You wrote: "We have never worked using such methods in this project." The record has one live case of exactly that method:
+
+- `issue@agent-skills@attribution-slips-are-not-counted-against-the-regime-of-committed-transcripts` (kind `deferred`). Its baseline is "at least 24 slips, each caught before the merge" over 23 workflow files. Its trigger asks the next release's intake to count the same slips again, compare them with that baseline, and reopen `design@agent-skills@attribution-replaces-quotation` if they rose.
+- `rejected@agent-skills@owner-words-verbatim-in-plan-items` hangs its remaining doubt on that count: "this is the candidate if the count rises".
+
+Your other premise, that consumer volume can't give statistically meaningful data, isn't touched by this. On its own it covers this third count as much as the two other issues. In any case #slip-is-no-finding would stop those caught slips from being reported, so this count couldn't be taken any more.
+
+**Default, unless you say otherwise:**
+- Close the deferred issue, since its count can no longer be taken.
+- Rewrite the rejected entry's re-entry so it reopens on a misstated ruling that reaches the main branch or changes what was built. The retrospective's transcript-reviewer paragraph still reports exactly those, and the deferred issue's baseline counts them as the "major slips".
+
+#claim-check-measure stays `presumed-settled` until you answer on this.
+
+## 2. The slip rule as drafted may not reduce the volume (#slip-is-no-finding)
+
+The draft admits a slip when "the session names its cause in the text: an instruction read at one moment and needed at another". That clause fits almost every lapse of a primer rule, since the primer is always read at the start. The largest family of lapses is the claim check: 21 of the 23 workflow files in one intake. Every one of those sessions could name that cause, so most of what reaches the intake now would still reach it.
+
+Two shapes for the clause:
+
+| | S1: as drafted | S2: no cause exception |
+| --- | --- | --- |
+| rule | a caught slip is a finding only if its cause in the text is named | a caught slip is no finding; a slip that reached the main branch is one |
+| volume | probably falls little: most lapses can claim the delivery cause | falls the most |
+| what is lost | nothing | new evidence that an instruction is delivered at the wrong moment. The two known cases (claim check, chained commands) already have their evidence. A new case would reach this repository only if it hit the main branch or you see it while driving sessions |
+
+The two shapes don't differ on any goal or recorded decision: `goal@the-workflow-improves-through-real-use` names "unclear, missing or wrong", and a lapse of a clear instruction is none of those. So this is a fork on how much volume you trade for that evidence channel. I lean to **S2**, given what you said about the value of caught lapses.
+
+**Default:** S1, since it's the shape you approved, unless you pick S2.
+
+## 3. Editing the head triggers an open issue (#primer-question-removed)
+
+`issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it` has its re-entry met. Removing the primer question from `design@agent-skills@premortem-as-watch-points` touches that head. The head bundles several decisions older than this branch: each standing question with its own rival, and the lint clause. Under the current rule, `design@agent-skills@existing-heads-on-touch`, the change that touches a head must split all of them. That means roughly one head per standing question, with the head's 13 citing sites re-pointed. The issue says this exact cascade cost up to four review rounds in earlier branches, and it proposes three shapes for changing the rule.
+
+**Default:** follow the rule as recorded. A step before the harvest splits the head, and the issue stays open with this branch added as an instance. The rival is to open that issue's discussion first, which widens this work's scope. That choice is yours.
+
+## Settled by me during the search
+
+- **The slip rule gives way where the skill already names a finding.** The search found three texts it would contradict:
+  - the transcript-reviewer paragraph, which comes from `design@agent-skills@ruling-read-by-its-direction` and `design@agent-skills@misstated-ruling-rated-by-what-it-changes` (a goal worded stricter than the ruling; a misstated ruling that changed what was built);
+  - the backticks question ("One written bare is also a finding on the project");
+  - the mechanical-task question ("Each is also a finding on the checker").
+
+  The rule gains one clause: "A case this section or a standing question names as a finding stays one." This is a wording of the decided shape, not a new instruction.
+- `issue@agent-skills@the-repairs-the-re-review-rule-exempts-held-every-record-defect-of-one-review` was graded "worsens", but it isn't affected. The defect it waits for comes from following a rule (the kind **wrong**), not from failing to follow one, so it isn't a slip.
+- **Changelog:** one entry in the agent-skills crate's `Next release`, category Workflow, class patch. That follows `design@knowledge-architect@changelog-entries` and `design@knowledge-architect@versioning-policy`. The issue rewrites need no entry.
+
+| thread | state | position | note |
+| --- | --- | --- | --- |
+| #primer-question-removed | presumed-settled | delete the question and its head member | the search has run; closes on your word unless the head split (point 3) changes your mind |
+| #slip-is-no-finding | in-discussion | S1 vs S2 (point 2) | reopened on a material finding: the cause exception may admit most lapses; default S1 |
+| #claim-check-measure | presumed-settled | drop the after-counts; now also the deferred attribution-slips count | your premise "never worked using such methods" is defeated (point 1); the ruling stands on your volume argument; your extension to the third count is awaited |
+
+## Decided
+
+- The slip rule gains the yielding clause. Ground: the search's conflict verdicts on `design@agent-skills@ruling-read-by-its-direction` and `design@agent-skills@misstated-ruling-rated-by-what-it-changes`, and the two standing questions' "also a finding".
+- The re-review-exemption issue is unaffected. Ground: a slip is defined as a failure to follow, and that issue's defect comes from following the rule.
+- The changelog entry is in agent-skills, Workflow, patch. Ground: the three changelog heads named above.
+
+## Met outside the task
+
+- A searcher wrote that `design@agent-skills@record-searched-before-the-work` holds a before/after comparison of thaum's reviews. I checked the head and found none. Dropped as unsupported.
+
+[L430 owner 2026-11-30 12:38]
+For slip-is-no-finding, S2 is more in line with what I expected. I had not read the previous draft closely enough. There is little point in watching slips caught before merge IMO. And as you say, this cause exception still admits nearly every case.
+
+And we can split the head we touch as its own step before harvest, as you propose.
+
+[L433 agent 2026-11-30 12:39]
+Recording both rulings:
+
+- **#slip-is-no-finding: S2.** You chose it on your argument that watching slips caught before the merge has little value, and on the finding that the cause exception would still admit nearly every case.
+- **Head split:** `design@agent-skills@premortem-as-watch-points` is split in a step of its own before the harvest.
+
+**My reading of your S2 argument, which you can correct:** it also settles point 1 of my last message. `issue@agent-skills@attribution-slips-are-not-counted-against-the-regime-of-committed-transcripts` counts exactly the caught slips you just said aren't worth watching. So my default goes into the spec:
+- that issue closes;
+- `rejected@agent-skills@owner-words-verbatim-in-plan-items` re-enters on a misstated ruling that reaches the main branch or changes what was built.
+
+The search has run and no new subject has opened, so I'm proposing convergence.
+
+## Decided design, as it now stands
+
+1. **The primer question is deleted** from `skill@knowledge-architect-retrospective@what-it-examines`. Its member and its paragraph on the subagent issue leave `design@agent-skills@premortem-as-watch-points`, with the reason: every answer since the rewording cites primer rules, so the primer is delivered, and a session without it would fail where you see it.
+2. **The slip rule (S2)** goes in the same section:
+
+   > **A slip is no finding.** A slip is a failure to follow an instruction that exists and is clear, which the review of the session's own work, or a check run on it, reported before the merge. A slip that reached the main branch is a finding, and so is a case this section or a standing question names as one.
+
+   Instructions: 1 added, 1 removed (the question), net 0.
+3. **Three after-counts dropped:**
+   - the claim-check issue and the chained-command issue each close on their delivery decision, with no later count;
+   - the attribution-slips issue closes, and the rejected entry it served gets its new re-entry.
+4. **A step before the harvest** splits `design@agent-skills@premortem-as-watch-points` under the touched-head rule, re-points its citing sites, and adds this branch as an instance to `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`.
+5. **Changelog:** one entry in the agent-skills crate's `Next release`, Workflow, patch.
+
+## Premortem: assume it shipped and failed
+
+| cause | thread it stresses | outcome |
+| --- | --- | --- |
+| Sessions keep reporting caught slips as W findings through the read-back ("where they were not followed") or the kind **wrong**, so volume doesn't fall | #slip-is-no-finding | dropped as a tripwire: you would see it at the next intake, and the tripwire standard says a cause the owner sees anyway may be dropped on a doubt |
+| A new instruction delivered at the wrong moment no longer reaches this repository, since its slips are caught and not reported | #slip-is-no-finding | not a tripwire: the evidence would land nowhere tripwires are read (condition 2). It is the accepted cost of S2, written into the rule's `%%` comment so a later reader sees the trade |
+| Another harness doesn't load the primer, and with the question gone nobody notices | #primer-question-removed | dropped: such a session would fail visibly to its owner. `rejected@agent-skills@head-rules-in-decision-recording` already records that doubt about other providers |
+| Removing a question makes `design@agent-skills@premortem-as-watch-points` disagree with the skill | #primer-question-removed | a claim of the step that builds it: after the change, the head and the skill name the same questions, checked by reading both |
+
+No acceptance criterion survives: each check here is either visible to you or a claim of the work.
+
+## Checkpoint: contest any of these
+
+**Criteria**
+
+| criterion | kind | satisfied by |
+| --- | --- | --- |
+| `goal@the-workflow-improves-through-real-use`: what real use shows unclear, missing or wrong reaches this repository | binding | met: #slip-is-no-finding keeps every finding of those three kinds, and a slip that reached main |
+| `goal@only-needed-instructions` | binding | met: #primer-question-removed, net 0 instructions |
+| the volume each intake reads goes down | weighed | met by #slip-is-no-finding (S2), subject to the first premortem cause |
+| the claim-check and chained-command issues keep a closing condition they can reach | binding | met: #claim-check-measure |
+| texts that state a finding stay findings (`design@agent-skills@ruling-read-by-its-direction`, `design@agent-skills@misstated-ruling-rated-by-what-it-changes`, the two standing questions) | binding | met: the slip rule's yielding clause |
+
+**Threads**
+
+| thread | state | position | note |
+| --- | --- | --- | --- |
+| #primer-question-removed | approved | delete the question and its head member; the head is split in a step before the harvest | on your words, rounds 1 and 5 |
+| #slip-is-no-finding | approved | S2, with the yielding clause | your pick at the fork, round 5. S1 was ruled out because its cause exception admits nearly every lapse |
+| #claim-check-measure | presumed-settled | drop all three after-counts | the attribution-slips extension rests on my reading of your S2 argument |
+
+**Plan document:** a spec, one branch and one PR. Its steps, in order:
+1. split the head;
+2. change the skill and the head;
+3. rewrite the three issues and the rejected entry;
+4. write the changelog entry and the harvest.
+
+Once you confirm this table, I'll write the spec under `docs/plans/specs/`, with the committed transcript of this discussion, and send it to its four reviewers.
+
+## Decided
+
+- The first and third premortem causes are dropped, since you would see either failure. Ground: the tripwire standard's "a doubt keeps the cause, briefly", whose exception covers a failure the owner would see anyway.
+- The second cause is no tripwire: its evidence lands nowhere tripwires are read (condition 2). It is recorded as the cost of S2.
+- No acceptance criterion. Ground: no check here meets conditions 1, 3 and 4 of the tripwire standard.
+
+[L436 owner 2026-11-30 13:01]
+agreed on the table and the plan, proceed with that.
+
