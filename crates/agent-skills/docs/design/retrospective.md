@@ -305,7 +305,10 @@ wrong in the workflow reaches knowledge-architect and changes the workflow there
 whether it still applies, whether it is already recorded, whether its fix reverses a recorded head,
 read the workflow's history, design homes and rejected alternatives, which a consuming project does
 not hold. The nearest rival, a triage of the workflow file in the project before it is sent, would
-filter lapses and could check none of that history.
+judge in the consuming project findings whose checks need that history. The retrospective's own
+filter, a slip caught before the merge named in one line, per
+`design@agent-skills@caught-slip-is-no-finding`, needs no history, and keeps the recurrence of a
+caught slip reaching this repository.
 
 ### A finding whose fix lies in the installed text or in the checker is sent upstream, added to the workflow file or to the issue that carries it `##installed-fix-goes-upstream`
 
