@@ -6,9 +6,12 @@
 //! A side domain of the crate, applied by `crate::command` at each print site of `show`, never in
 //! `crate::output`, which stays a copy of the writer, per
 //! `design@knowledge-architect@a-copy-of-the-writer-per-crate`. The logic is [`Redaction`], built
-//! from explicit inputs and tested over them; [`Redaction::from_env`] reads the environment, the
-//! hostname and the file, and decides nothing a test of the logic should cover.
+//! from explicit inputs, and the functions that choose the home, the user, the file's location and
+//! the spellings of a path from raw values, each tested over plain strings;
+//! [`Redaction::from_env`] reads those raw values, the environment, the hostname, the canonical
+//! forms and the file's text, and decides nothing a test of the logic should cover.
 
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -85,22 +88,38 @@ pub(crate) fn parse_config(text: &str) -> Result<Config, String> {
     Ok(config)
 }
 
-/// A variable of the environment, an empty value read as unset.
-fn var(name: &str) -> Option<std::ffi::OsString> {
-    std::env::var_os(name).filter(|v| !v.is_empty())
+/// A value of the environment, an empty one read as unset.
+fn set(value: Option<OsString>) -> Option<OsString> {
+    value.filter(|v| !v.is_empty())
 }
 
-/// The home directory: `HOME`, or on Windows `USERPROFILE` where `HOME` is unset.
-fn home_dir() -> Result<PathBuf, String> {
-    if let Some(home) = var("HOME") {
+/// What [`Redaction::from_env`] reads of the machine, raw, for the pure functions below to choose
+/// from: each variable as the environment holds it, `None` where it is absent.
+struct Machine {
+    windows: bool,
+    home: Option<OsString>,
+    userprofile: Option<OsString>,
+    user: Option<OsString>,
+    username: Option<OsString>,
+    xdg_config_home: Option<OsString>,
+    appdata: Option<OsString>,
+}
+
+/// The home directory: `HOME`, or on Windows `USERPROFILE` where `HOME` is unset or empty.
+///
+/// `Err` naming the variable where none is set and not empty.
+fn home_dir(machine: &Machine) -> Result<PathBuf, String> {
+    if let Some(home) = set(machine.home.clone()) {
         return Ok(PathBuf::from(home));
     }
-    if cfg!(windows) {
-        var("USERPROFILE").map(PathBuf::from).ok_or_else(|| {
-            "--redact: neither HOME nor USERPROFILE is set, so the home directory cannot be \
-             redacted"
-                .to_string()
-        })
+    if machine.windows {
+        set(machine.userprofile.clone())
+            .map(PathBuf::from)
+            .ok_or_else(|| {
+                "--redact: neither HOME nor USERPROFILE is set, so the home directory cannot be \
+                 redacted"
+                    .to_string()
+            })
     } else {
         Err("--redact: HOME is not set, so the home directory cannot be redacted".to_string())
     }
@@ -108,18 +127,38 @@ fn home_dir() -> Result<PathBuf, String> {
 
 /// Where `redact.toml` sits: under `%APPDATA%\knowledge-architect` on Windows, and on Linux and
 /// macOS under `$XDG_CONFIG_HOME/knowledge-architect`, or `~/.config/knowledge-architect` where
-/// that is unset, as the XDG Base Directory specification resolves the base of user configuration.
-fn config_path(home: &Path) -> Result<PathBuf, String> {
-    let base = if cfg!(windows) {
-        var("APPDATA").map(PathBuf::from).ok_or_else(|| {
-            "--redact: APPDATA is not set, so redact.toml cannot be found".to_string()
-        })?
+/// that is unset or empty, as the XDG Base Directory specification resolves the base of user
+/// configuration.
+///
+/// `Err` naming `APPDATA` where, on Windows, it is unset or empty.
+fn config_path(machine: &Machine, home: &Path) -> Result<PathBuf, String> {
+    let base = if machine.windows {
+        set(machine.appdata.clone())
+            .map(PathBuf::from)
+            .ok_or_else(|| {
+                "--redact: APPDATA is not set, so redact.toml cannot be found".to_string()
+            })?
     } else {
-        var("XDG_CONFIG_HOME")
+        set(machine.xdg_config_home.clone())
             .map(PathBuf::from)
             .unwrap_or_else(|| home.join(".config"))
     };
     Ok(base.join("knowledge-architect").join("redact.toml"))
+}
+
+/// The local user name: `USER`, or on Windows `USERNAME`, each where set and not empty, or else
+/// the last component of the home directory.
+fn user_name(machine: &Machine, home: &Path) -> Option<String> {
+    set(machine.user.clone())
+        .or_else(|| {
+            if machine.windows {
+                set(machine.username.clone())
+            } else {
+                None
+            }
+        })
+        .map(|u| u.to_string_lossy().into_owned())
+        .or_else(|| home.file_name().map(|n| n.to_string_lossy().into_owned()))
 }
 
 /// A path as the transcript writes it: its display, with no verbatim prefix `\\?\`, which a
@@ -130,15 +169,12 @@ fn spelled(path: &Path) -> String {
     text.trim_end_matches(['/', '\\']).to_string()
 }
 
-/// A path as written and canonicalised, symbolic links resolved, each once: a path with no
-/// component, such as `/`, is left out, since it would match every separator.
-fn spellings(path: &Path) -> Vec<String> {
+/// A path as written and as its canonical form, symbolic links resolved, each once: a path with
+/// no component, such as `/`, is left out, since it would match every separator.
+fn spellings(written: &Path, canonical: Option<&Path>) -> Vec<String> {
     let mut out = Vec::new();
-    for candidate in [Some(path.to_path_buf()), path.canonicalize().ok()]
-        .into_iter()
-        .flatten()
-    {
-        let text = spelled(&candidate);
+    for candidate in std::iter::once(written).chain(canonical) {
+        let text = spelled(candidate);
         let has_component = text
             .split(['/', '\\'])
             .any(|c| !c.is_empty() && !c.ends_with(':'));
@@ -204,23 +240,25 @@ pub(crate) struct Redaction {
 }
 
 impl Redaction {
-    /// The redaction of `roots` and `home`, the user name, the hostname and the file's terms and
-    /// opt-in. Each root and the home are matched as written and canonicalised.
-    pub(crate) fn new(
-        roots: &[PathBuf],
-        home: &Path,
+    /// The redaction of the project roots and the home directory, each given by its
+    /// [`spellings`], the user name, the hostname and the file's terms and opt-in. It reads
+    /// nothing of the machine.
+    fn new(
+        roots: &[String],
+        homes: &[String],
         user: Option<String>,
         hostname: Option<String>,
         config: Config,
     ) -> Redaction {
-        let mut plain_roots: Vec<String> = roots.iter().flat_map(|r| spellings(r)).collect();
+        let mut plain_roots = roots.to_vec();
         plain_roots.sort_by_key(|s| std::cmp::Reverse(s.len()));
         plain_roots.dedup();
         let mut encoded_roots: Vec<String> = plain_roots.iter().map(|r| encoded(r)).collect();
         encoded_roots.sort_by_key(|s| std::cmp::Reverse(s.len()));
         encoded_roots.dedup();
-        let mut homes = spellings(home);
+        let mut homes = homes.to_vec();
         homes.sort_by_key(|s| std::cmp::Reverse(s.len()));
+        homes.dedup();
         let mut encoded_homes: Vec<String> = homes.iter().map(|h| encoded(h)).collect();
         encoded_homes.sort_by_key(|s| std::cmp::Reverse(s.len()));
         encoded_homes.dedup();
@@ -257,25 +295,45 @@ impl Redaction {
     }
 
     /// The redaction of this machine: the home directory, the user name, the hostname, and
-    /// `redact.toml`, read before anything is printed.
+    /// `redact.toml`, read before anything is printed. It reads the raw values alone, the
+    /// variables, the hostname, the canonical form of each root and of the home, and the file's
+    /// text; the functions it hands them to choose from them.
     ///
     /// `Err`, a refusal with exit 2, where the home directory is unset, `APPDATA` is unset on
     /// Windows, or the file cannot be read or is refused by [`parse_config`]. A missing file holds
     /// no terms and leaves the opt-in off.
     pub(crate) fn from_env(roots: &[PathBuf]) -> Result<Redaction, String> {
-        let home = home_dir()?;
-        let path = config_path(&home)?;
+        let var = std::env::var_os;
+        let machine = Machine {
+            windows: cfg!(windows),
+            home: var("HOME"),
+            userprofile: var("USERPROFILE"),
+            user: var("USER"),
+            username: var("USERNAME"),
+            xdg_config_home: var("XDG_CONFIG_HOME"),
+            appdata: var("APPDATA"),
+        };
+        let home = home_dir(&machine)?;
+        let path = config_path(&machine, &home)?;
         let config = match std::fs::read_to_string(&path) {
             Ok(text) => parse_config(&text)?,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Config::default(),
             Err(e) => return Err(format!("--redact: cannot read {}: {e}", path.display())),
         };
-        let user = var("USER")
-            .or_else(|| if cfg!(windows) { var("USERNAME") } else { None })
-            .map(|u| u.to_string_lossy().into_owned())
-            .or_else(|| home.file_name().map(|n| n.to_string_lossy().into_owned()));
+        let user = user_name(&machine, &home);
         let hostname = gethostname::gethostname().to_string_lossy().into_owned();
-        Ok(Redaction::new(roots, &home, user, Some(hostname), config))
+        let root_spellings: Vec<String> = roots
+            .iter()
+            .flat_map(|r| spellings(r, r.canonicalize().ok().as_deref()))
+            .collect();
+        let home_spellings = spellings(&home, home.canonicalize().ok().as_deref());
+        Ok(Redaction::new(
+            &root_spellings,
+            &home_spellings,
+            user,
+            Some(hostname),
+            config,
+        ))
     }
 
     /// The header's lines this redaction adds: one per key of `redact.toml` this version skips,

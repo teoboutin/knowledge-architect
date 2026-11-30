@@ -1,11 +1,16 @@
 use super::*;
 
-/// A redaction of the root `/r/proj` and the home `/h/alice`, neither of which exists, so each is
-/// matched as written alone, with the user `alice`, the host `box.example.net` and `config`.
+/// The spellings of one path.
+fn one(path: &str) -> Vec<String> {
+    vec![path.to_string()]
+}
+
+/// A redaction of the root `/r/proj` and the home `/h/alice`, with the user `alice`, the host
+/// `box.example.net` and `config`.
 fn redaction(config: Config) -> Redaction {
     Redaction::new(
-        &[PathBuf::from("/r/proj")],
-        Path::new("/h/alice"),
+        &one("/r/proj"),
+        &one("/h/alice"),
         Some("alice".to_string()),
         Some("box.example.net".to_string()),
         config,
@@ -55,8 +60,8 @@ fn each_row_writes_its_placeholder_and_counts_it() {
 #[test]
 fn a_root_under_the_home_is_the_project() {
     let mut r = Redaction::new(
-        &[PathBuf::from("/h/alice/dev/proj")],
-        Path::new("/h/alice"),
+        &one("/h/alice/dev/proj"),
+        &one("/h/alice"),
         None,
         None,
         Config::default(),
@@ -74,8 +79,8 @@ fn a_root_under_the_home_is_the_project() {
 #[test]
 fn the_encoded_forms_are_replaced() {
     let mut r = Redaction::new(
-        &[PathBuf::from("/h/alice/dev/proj")],
-        Path::new("/h/alice"),
+        &one("/h/alice/dev/proj"),
+        &one("/h/alice"),
         None,
         None,
         Config::default(),
@@ -102,23 +107,116 @@ fn a_prefix_matches_only_where_its_segment_ends() {
     );
 }
 
-/// The claim: a root and a home reached by a symbolic link are matched in their canonical form, so
-/// a text holding the directory the link reaches is redacted; the link is made by the crate's copy
-/// of `link_dir`, in its reader's tests, per `design@knowledge-architect@symlink-helper-home`.
-/// Mutation checked in `spellings`:
-/// `path.canonicalize().ok()` made `None`; caught.
+/// The claim: a root and a home are matched as written and as their canonical form, so a text
+/// holding the directory a link reaches is redacted. Mutation checked in `spellings`:
+/// `.chain(canonical)` removed; caught.
 #[test]
-fn a_link_s_target_is_matched_too() {
-    let scratch = tempfile::TempDir::with_prefix("klarch-redact-").expect("a scratch directory");
-    let real = scratch.path().join("real");
-    std::fs::create_dir_all(real.join("proj")).expect("the directories");
-    let link = scratch.path().join("link");
-    crate::reader::tests::link_dir(&real, &link);
-    let canonical = spelled(&real.canonicalize().expect("it exists"));
-    let mut r = Redaction::new(&[link.join("proj")], &link, None, None, Config::default());
-    let sep = std::path::MAIN_SEPARATOR;
-    let text = format!("{canonical}{sep}proj{sep}a and {canonical}{sep}b");
-    assert_eq!(r.text(&text), format!("<project>{sep}a and ~{sep}b"));
+fn a_canonical_form_is_matched_too() {
+    let roots = spellings(Path::new("/link/proj"), Some(Path::new("/real/proj")));
+    let homes = spellings(Path::new("/link"), Some(Path::new("/real")));
+    assert_eq!(roots, ["/link/proj", "/real/proj"]);
+    let mut r = Redaction::new(&roots, &homes, None, None, Config::default());
+    assert_eq!(
+        r.text("/link/proj/a /real/proj/a /link/b /real/b"),
+        "<project>/a <project>/a ~/b ~/b"
+    );
+}
+
+/// The claim: a path is spelled as the transcript writes it, with no verbatim prefix `\\?\` and no
+/// trailing separator, each spelling once, and a path with no component, such as `/` or `C:\`, is
+/// left out, since it would match every separator. Mutations checked in `spelled`: the
+/// `strip_prefix` of the verbatim prefix removed, and the `trim_end_matches` removed; in
+/// `spellings`, `has_component &&` removed; each caught.
+#[test]
+fn a_path_is_spelled_as_the_transcript_writes_it() {
+    assert_eq!(
+        spellings(Path::new(r"\\?\C:\Users\alice"), None),
+        [r"C:\Users\alice"]
+    );
+    assert_eq!(spellings(Path::new("/h/alice/"), None), ["/h/alice"]);
+    assert_eq!(
+        spellings(Path::new("/h/alice"), Some(Path::new("/h/alice"))),
+        ["/h/alice"]
+    );
+    assert!(spellings(Path::new("/"), Some(Path::new(r"C:\"))).is_empty());
+}
+
+/// A machine with nothing set, on Windows or not.
+fn machine(windows: bool) -> Machine {
+    Machine {
+        windows,
+        home: None,
+        userprofile: None,
+        user: None,
+        username: None,
+        xdg_config_home: None,
+        appdata: None,
+    }
+}
+
+fn os(s: &str) -> Option<OsString> {
+    Some(OsString::from(s))
+}
+
+/// The claim: the home directory is `HOME`, or on Windows `USERPROFILE` where `HOME` is unset or
+/// empty, and is refused, naming the variables, where none is set and not empty. Mutations checked
+/// in `home_dir`: `set(machine.home.clone())` made `machine.home.clone()`, and the Windows arm's
+/// `machine.windows` made `false`; each caught.
+#[test]
+fn the_home_is_home_or_on_windows_userprofile() {
+    let mut m = machine(false);
+    m.home = os("/h/alice");
+    assert_eq!(home_dir(&m), Ok(PathBuf::from("/h/alice")));
+    m.home = os("");
+    m.userprofile = os("/u/alice");
+    assert!(home_dir(&m).expect_err("unset").contains("HOME is not set"));
+    m.windows = true;
+    assert_eq!(home_dir(&m), Ok(PathBuf::from("/u/alice")));
+    m.userprofile = os("");
+    assert!(home_dir(&m)
+        .expect_err("unset")
+        .contains("neither HOME nor USERPROFILE"));
+}
+
+/// The claim: `redact.toml` is under `$XDG_CONFIG_HOME/knowledge-architect`, or under
+/// `.config/knowledge-architect` of the home where `XDG_CONFIG_HOME` is unset or empty; on Windows
+/// under `%APPDATA%\knowledge-architect`, refused naming `APPDATA` where it is unset or empty.
+/// Mutations checked in `config_path`: `home.join(".config")` made `home.join(".cfg")`, and
+/// `set(machine.xdg_config_home.clone())` made `machine.xdg_config_home.clone()`; each caught.
+#[test]
+fn the_file_sits_under_the_xdg_base_or_appdata() {
+    let home = Path::new("/h/alice");
+    let tail = Path::new("knowledge-architect").join("redact.toml");
+    let mut m = machine(false);
+    assert_eq!(config_path(&m, home), Ok(home.join(".config").join(&tail)));
+    m.xdg_config_home = os("");
+    assert_eq!(config_path(&m, home), Ok(home.join(".config").join(&tail)));
+    m.xdg_config_home = os("/x");
+    assert_eq!(config_path(&m, home), Ok(Path::new("/x").join(&tail)));
+    m.windows = true;
+    assert!(config_path(&m, home)
+        .expect_err("unset")
+        .contains("APPDATA is not set"));
+    m.appdata = os("/a");
+    assert_eq!(config_path(&m, home), Ok(Path::new("/a").join(&tail)));
+}
+
+/// The claim: the user name is `USER`, or on Windows `USERNAME`, each where set and not empty, or
+/// else the last component of the home directory. Mutations checked in `user_name`: the last
+/// `.or_else` over the home's file name removed, and `machine.windows` made `true`; each caught.
+#[test]
+fn the_user_is_user_or_username_or_the_home_s_last_component() {
+    let home = Path::new("/h/alice");
+    let mut m = machine(false);
+    assert_eq!(user_name(&m, home).as_deref(), Some("alice"));
+    m.username = os("win");
+    assert_eq!(user_name(&m, home).as_deref(), Some("alice"));
+    m.windows = true;
+    assert_eq!(user_name(&m, home).as_deref(), Some("win"));
+    m.user = os("");
+    assert_eq!(user_name(&m, home).as_deref(), Some("win"));
+    m.user = os("bob");
+    assert_eq!(user_name(&m, home).as_deref(), Some("bob"));
 }
 
 /// The claim: a reference of the checker, with a second `@`, and one with one `@` and no `.` after

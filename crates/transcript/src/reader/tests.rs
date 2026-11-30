@@ -12,7 +12,7 @@ use serde_json::json;
 ///
 /// Where the machine refuses the link.
 #[track_caller]
-pub(crate) fn link_dir(target: impl AsRef<Path>, link: impl AsRef<Path>) {
+fn link_dir(target: impl AsRef<Path>, link: impl AsRef<Path>) {
     let target: PathBuf = target.as_ref().components().collect();
     #[cfg(unix)]
     let made = std::os::unix::fs::symlink(target, link);
