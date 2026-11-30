@@ -1,7 +1,8 @@
 //! The redaction of `transcript show --redact`: the machine's private data replaced in every string
-//! `show` prints, by the rows of [`ROWS`], in their order, each replacement counted under its row;
-//! and the user-level file `redact.toml`, which adds the owner's terms and the opt-in on paths
-//! outside the project.
+//! `show` prints, by the rows of [`ROWS`], in their order, each replacement counted under its row,
+//! per `design@transcript@show-redacts-private-data`; and the user-level file `redact.toml`, which
+//! adds the owner's terms and the opt-in on paths outside the project, per
+//! `design@transcript@user-level-redaction-file`.
 //!
 //! A side domain of the crate, applied by `crate::command` at each print site of `show`, never in
 //! `crate::output`, which stays a copy of the writer, per
@@ -17,7 +18,8 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 /// The rows of the mapping, in the order they apply, each named as its count is: no row rewrites a
-/// placeholder an earlier row wrote, and each replacement is counted under the row that made it.
+/// placeholder an earlier row wrote, and each replacement is counted under the row that made it,
+/// per `design@transcript@show-redacts-private-data` and `design@transcript@redaction-counted-last`.
 const ROWS: [&str; 8] = [
     "project",
     "outside the project",
@@ -46,9 +48,9 @@ pub(crate) struct Config {
     pub(crate) unknown_keys: Vec<String>,
 }
 
-/// Parse the text of `redact.toml`. Both keys are optional; a key this version does not know is
-/// kept in `unknown_keys` and skipped, since the file is read by the pinned binaries of every
-/// project of the machine and each moves to a new version when it chooses.
+/// Parse the text of `redact.toml`, per `design@transcript@user-level-redaction-file`. Both keys
+/// are optional; a key this version does not know is kept in `unknown_keys` and skipped, per
+/// `design@transcript@unknown-redaction-key-skipped-and-named`.
 ///
 /// `Err` naming the problem where the text is no TOML, `terms` is no list of strings,
 /// `paths-outside-project` is no boolean, or a term is empty or whitespace alone, which would match
@@ -128,7 +130,7 @@ fn home_dir(machine: &Machine) -> Result<PathBuf, String> {
 /// Where `redact.toml` sits: under `%APPDATA%\knowledge-architect` on Windows, and on Linux and
 /// macOS under `$XDG_CONFIG_HOME/knowledge-architect`, or `~/.config/knowledge-architect` where
 /// that is unset, empty or relative, as the XDG Base Directory specification resolves the base of
-/// user configuration.
+/// user configuration, per `design@transcript@user-level-redaction-file`.
 ///
 /// `Err` naming `APPDATA` where, on Windows, it is unset or empty.
 // A relative `XDG_CONFIG_HOME` reads as unset, by the XDG Base Directory specification, version
@@ -153,7 +155,7 @@ fn config_path(machine: &Machine, home: &Path) -> Result<PathBuf, String> {
 }
 
 /// The local user name: `USER`, or on Windows `USERNAME`, each where set and not empty, or else
-/// the last component of the home directory.
+/// the last component of the home directory, per `design@transcript@user-and-host-names`.
 fn user_name(machine: &Machine, home: &Path) -> Option<String> {
     set(machine.user.clone())
         .or_else(|| {
@@ -192,7 +194,7 @@ fn spellings(written: &Path, canonical: Option<&Path>) -> Vec<String> {
 }
 
 /// The harness's encoded form of a path, the name it gives a project's directory: each character
-/// that is no ASCII letter or digit written `-`.
+/// that is no ASCII letter or digit written `-`, per `design@transcript@home-paths-from-tilde`.
 fn encoded(path: &str) -> String {
     path.chars()
         .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
@@ -224,7 +226,7 @@ impl Piece {
 /// A character that can continue a path segment: past a home or a project root, it makes the match
 /// another directory's name, as `/home/alicia` is not under `/home/alice`; before one, it makes the
 /// match the end of a longer path or name, as `/mnt/backup/home/alice` or `--root` for an encoded
-/// home `-root`.
+/// home `-root`. The bounds are those of `design@transcript@home-paths-from-tilde`.
 fn continues_segment(c: char) -> bool {
     c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')
 }
@@ -307,8 +309,8 @@ impl Redaction {
     /// variables, the hostname, the canonical form of each root and of the home, and the file's
     /// text; the functions it hands them to choose from them.
     ///
-    /// `Err`, a refusal with exit 2, where the home directory is unset, `APPDATA` is unset on
-    /// Windows, or the file cannot be read or is refused by [`parse_config`]. A missing file holds
+    /// `Err`, a refusal with exit 2, where the home directory is unset or empty, `APPDATA` is unset
+    /// or empty on Windows, or the file cannot be read or is refused by [`parse_config`]. A missing file holds
     /// no terms and leaves the opt-in off.
     pub(crate) fn from_env(roots: &[PathBuf]) -> Result<Redaction, String> {
         let var = std::env::var_os;
@@ -329,6 +331,9 @@ impl Redaction {
             Err(e) => return Err(format!("--redact: cannot read {}: {e}", path.display())),
         };
         let user = user_name(&machine, &home);
+        // The hostname as the system reports it, through the crate `gethostname`: the standard
+        // library reads none, and a call to the system needs `unsafe` code, which every crate of
+        // the workspace forbids, per `design@agent-skills@no-security-axis`.
         let hostname = gethostname::gethostname().to_string_lossy().into_owned();
         let root_spellings: Vec<String> = roots
             .iter()
@@ -345,7 +350,8 @@ impl Redaction {
     }
 
     /// The header's lines this redaction adds: one per key of `redact.toml` this version skips,
-    /// each as the JSON object `--json` prints and the text otherwise.
+    /// each as the JSON object `--json` prints and the text otherwise, per
+    /// `design@transcript@unknown-redaction-key-skipped-and-named`.
     pub(crate) fn notes(&self) -> Vec<(Value, String)> {
         self.unknown_keys
             .iter()
@@ -362,7 +368,7 @@ impl Redaction {
     }
 
     /// The counts line, the last line `show --redact` prints: as the JSON object `--json` prints
-    /// and the text otherwise.
+    /// and the text otherwise, per `design@transcript@redaction-counted-last`.
     pub(crate) fn counts_line(&self) -> (Value, String) {
         let mut map = serde_json::Map::new();
         for (row, count) in ROWS.iter().zip(self.counts) {
@@ -381,7 +387,7 @@ impl Redaction {
     }
 
     /// Every string of `value` redacted, before it is serialised, so an escaped backslash of a
-    /// Windows path is never what a row reads.
+    /// Windows path is never what a row reads, per `design@transcript@show-redacts-private-data`.
     pub(crate) fn value(&mut self, value: Value) -> Value {
         match value {
             Value::String(s) => Value::String(self.text(&s)),
@@ -422,7 +428,8 @@ impl Redaction {
         self.apply(&mut pieces, OTHER_HOMES, "<home>", other_homes);
         // The user name as a whole path segment: a separator before it, and after it a separator,
         // the end of the text or a character that cannot continue a segment, so a final segment
-        // such as `/tmp/alice` is one, and a word of prose, with no separator before it, never is.
+        // such as `/tmp/alice` is one, and a word of prose, with no separator before it, never is,
+        // per `design@transcript@user-and-host-names`, which bounds the hostname as a whole word.
         if let Some(user) = self.user.clone() {
             self.apply(&mut pieces, USER, "<user>", |s, before, after| {
                 bounded(s, &user, before, after, |prev, next| {
@@ -563,7 +570,8 @@ fn bounded(
 /// Another user's home: a path that opens `/home/<x>`, `/Users/<x>` or `C:\Users\<x>`, `<x>` one
 /// segment followed by a separator, which is kept after the placeholder, where the character
 /// before it continues no path segment, as for a home or a root, so `PATH=/home/bob/` and
-/// `file:///home/bob/` are matched and `/mnt/home/bob/` is not.
+/// `file:///home/bob/` are matched and `/mnt/home/bob/` is not, per
+/// `design@transcript@home-paths-from-tilde`.
 fn other_homes(s: &str, before: Option<char>, _after: Option<char>) -> Vec<(usize, usize)> {
     static OTHER: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         regex::Regex::new(r"(?:/home/|/Users/|C:\\Users\\)[^/\\\s]+[/\\]")
@@ -596,7 +604,8 @@ fn ends_a_path(c: char) -> bool {
 /// Every path of the opt-in: one that opens at `/`, `~/` or a drive `<letter>:\`, at the start of
 /// a token or after a quote, a backtick or an opening bracket, runs to whitespace, a quote, a
 /// backtick or a bracket, and holds at least two path components, `~` counting as one and a drive
-/// as none, so a slash command such as `/clear` and a lone `/` are no paths.
+/// as none, so a slash command such as `/clear` and a lone `/` are no paths, per
+/// `design@transcript@paths-outside-the-project`.
 fn outside_paths(s: &str, before: Option<char>, _after: Option<char>) -> Vec<(usize, usize)> {
     let mut found = Vec::new();
     let mut prev = before;
@@ -632,7 +641,7 @@ fn drive(s: &str) -> bool {
 
 /// Every e-mail address, `<local>@<domain>.<tld>`, its letters and digits those of any script, but
 /// one whose token, its run of characters with no whitespace, holds a second `@`, as the checker's
-/// references `path@<anchor>@<file>` do.
+/// references `path@<anchor>@<file>` do, per `design@transcript@email-addresses-replaced`.
 fn addresses(s: &str, _before: Option<char>, _after: Option<char>) -> Vec<(usize, usize)> {
     // Unicode letters and digits, so an internationalised address, `renée@example.fr` or
     // `user@münchen.de`, is replaced whole.

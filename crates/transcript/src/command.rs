@@ -76,9 +76,23 @@ pub struct ShowOptions {
     pub all_projects: bool,
     /// One JSON object per line, the header first. No contract.
     pub json: bool,
-    /// Replace the machine's private data in everything printed, by the mapping of
-    /// `crate::redact`, reading the user-level file `redact.toml`, and print the counts of the
-    /// replacements last. `from` and `to` still match the raw text.
+    /// Replace the machine's private data in every string printed, the header, the session's and
+    /// the subagents' lines and a refusal's message included: the project's roots,
+    /// its own and from a linked worktree the main checkout's, with `<project>`; under the opt-in
+    /// `paths-outside-project` of `redact.toml`, every other path of two components or more with
+    /// `<outside the project>`; the home directory with `~`; another user's home with `<home>`;
+    /// the user name as a whole path segment with `<user>`; each e-mail address with `<email>`;
+    /// each term of `redact.toml` with `<redacted>`; and the hostname, as a whole word, with
+    /// `<host>`. The counts of the replacements, one per row, print last. `from` and `to` still
+    /// match the text before the redaction, per `design@transcript@show-redacts-private-data`.
+    ///
+    /// The run then reads, before it prints anything, `HOME`, or on Windows `USERPROFILE`, for the
+    /// home directory; `USER`, or on Windows `USERNAME`, for the user name; the hostname; and the
+    /// file `redact.toml`, under `$XDG_CONFIG_HOME/knowledge-architect`, or
+    /// `~/.config/knowledge-architect` where that is unset, empty or relative, and on Windows
+    /// under `%APPDATA%\knowledge-architect`. It fails, as the `# Errors` of [`transcript`] list,
+    /// where the home directory or, on Windows, `APPDATA` is unset or empty, and where the file
+    /// cannot be read or is refused; a missing file holds no terms and leaves the opt-in off.
     pub redact: bool,
 }
 
@@ -348,9 +362,10 @@ fn list(root: &Path, dir: &Path, args: &ListOptions) -> Result<ExitCode, String>
 }
 
 fn show(root: &Path, dir: &Path, args: &ShowOptions) -> Result<ExitCode, String> {
-    // Read before anything is printed, so a refusal of `--redact` follows no output. The project's
-    // roots are its own and, from a linked worktree, the main checkout's, whatever
-    // `--all-projects` says.
+    // Read before anything is printed, so a refusal of `--redact` follows no output, per
+    // `design@transcript@user-level-redaction-file`. The project's roots are its own and, from a
+    // linked worktree, the main checkout's, whatever `--all-projects` says, per
+    // `design@transcript@home-paths-from-tilde`.
     let mut redaction = if args.redact {
         let mut roots = vec![root.to_path_buf()];
         roots.extend(knowledge_architect_git::main_worktree_path(root));
@@ -623,7 +638,8 @@ fn emit(r: &mut Option<Redaction>, line: &str) {
     }
 }
 
-/// One JSON object, each of its strings redacted under `--redact` before it is serialised.
+/// One JSON object, each of its strings redacted under `--redact` before it is serialised, per
+/// `design@transcript@show-redacts-private-data`.
 fn emit_value(r: &mut Option<Redaction>, value: Value) {
     let value = match r {
         Some(r) => r.value(value),
@@ -633,7 +649,8 @@ fn emit_value(r: &mut Option<Redaction>, value: Value) {
 }
 
 /// The counts of the replacements, the last line `show --redact` prints, after every entry and
-/// every refusal message; nothing without `--redact`.
+/// every refusal message, per `design@transcript@redaction-counted-last`; nothing without
+/// `--redact`.
 fn counts(r: &mut Option<Redaction>, json: bool) {
     if let Some(r) = r {
         let (object, text) = r.counts_line();
@@ -671,6 +688,7 @@ fn resolve(sessions: &[Session], arg: &str) -> Result<usize, String> {
 ///
 /// Under `--redact`, the line naming each key of `redact.toml` this version skips stands before the
 /// request to report what the header does not recognise, which stays its last line, per
+/// `design@transcript@unknown-redaction-key-skipped-and-named` and
 /// `design@agent-skills@unrecognised-entries-reach-upstream`.
 fn header(inventory: &Inventory, json: bool, r: &mut Option<Redaction>) {
     let mut lines = inventory.header_lines();

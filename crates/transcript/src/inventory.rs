@@ -1,6 +1,11 @@
 //! The inventory of what a run read and did not recognise, for the header: the sets of values of the
 //! transcripts' format the reader knows, each used or ignored on purpose, and the survey that counts
 //! every value outside them, per `design@transcript@transcript-format-tolerated-and-reported`.
+//!
+//! A module apart from the reader's labelling for two reasons: the reader's file had grown past
+//! what a session reads whole in one pass, and the known sets change apart from the labelling,
+//! since each value of the format classed on the inventory adds to a known set alone, as the
+//! classing of `session-owner` and of `api_error` did.
 
 use std::collections::{BTreeMap, BTreeSet};
 

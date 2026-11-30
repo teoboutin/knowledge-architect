@@ -81,10 +81,11 @@ pub struct TranscriptShowArgs {
     /// One JSON object per line, the header first. No contract.
     #[arg(long)]
     pub json: bool,
-    /// Replace the machine's private data in everything printed: the project's roots, the home
-    /// directory, other users' homes, the user name in a path, the hostname, the e-mail addresses,
-    /// and the terms of the user-level file `redact.toml`; the counts of the replacements print
-    /// last.
+    /// Replace the machine's private data in everything printed: the project's roots; under
+    /// `paths-outside-project = true` in the user-level file `redact.toml`, every other path; the
+    /// home directory; other users' homes; the user name as a whole path segment, the last one
+    /// included; the e-mail addresses; the terms of `redact.toml`; and the hostname. The counts of
+    /// the replacements print last.
     #[arg(long)]
     pub redact: bool,
 }
