@@ -13,6 +13,11 @@ include = ["/src/**", "/Cargo.toml", "/README.md", "/CRATES-IO.md", "/LICENSE-MI
 
 [dependencies]
 regex = "1.13.1"
+# The user-level file of `show --redact`, `redact.toml`.
+toml = "1.1.4"
+# The hostname `show --redact` replaces: the standard library reads none, and the workspace forbids
+# the `unsafe` code a call to the system would need.
+gethostname = "1.1.0"
 # The transcripts are JSON lines.
 serde_json = "1"
 # `main_worktree_path`, per `design@knowledge-architect@checker-asks-git-through-the-crate`; pinned

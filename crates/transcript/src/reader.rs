@@ -1260,4 +1260,4 @@ fn render_answers(result: &Value) -> String {
 
 #[cfg(test)]
 #[path = "reader/tests.rs"]
-mod tests;
+pub(crate) mod tests;

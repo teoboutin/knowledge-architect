@@ -1,0 +1,90 @@
+# files read: 3; harness versions: 2.1.310
+# unrecognised assistant content item "new_item": 1, first at -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:2
+# unrecognised attachment.origin.kind "robot": 1, first at -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:14
+# unrecognised attachment.type "new_thing": 1, first at -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:15
+# unrecognised origin.kind "robot": 1, first at -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:9
+# unrecognised system subtype "new_sub": 1, first at -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:16
+# unrecognised type "mystery": 1, first at -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:18
+# unlabelled lines: 2
+# not JSON: -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:21
+# lines skipped for a repeated uuid: 1
+# each unrecognised value, unlabelled line and line that is no JSON above is a gap of this command: report it as a finding on the checker in the retrospective
+# session eeeeeeee: -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl
+[L1 owner 2026-01-03 10:00]
+<system-reminder>pasted by the owner</system-reminder> and my words
+
+[L2 agent 2026-01-03 10:00]
+the agent speaks
+
+[L2 tool Bash 2026-01-03 10:00]
+Bash {"command":"ls"}
+
+[L2 tool Agent 2026-01-03 10:00]
+Agent {"prompt":"go"}
+
+[L3 tool Bash 2026-01-03 10:00]
+file listing
+
+[L4 owner-answer 2026-01-03 10:00]
+Q: Which one?
+options: A | B
+answer: B
+
+[L5 injected skill 2026-01-03 10:00]
+Base directory for this skill: /x
+body line 0
+body line 1
+body line 2
+body line 3
+(56 lines omitted; --full prints them)
+
+[L6 injected meta 2026-01-03 10:00]
+a meta notice
+
+[L7 injected peer 2026-01-03 10:00]
+a peer report
+
+[L8 injected task-notification 2026-01-03 10:00]
+<task-notification>done</task-notification>
+
+[L9 injected unknown 2026-01-03 10:00]
+from a robot
+
+[L10 unlabelled 2026-01-03 10:00]
+[Request interrupted by user] and words after it
+
+[L11 unlabelled 2026-01-03 10:00]
+<bash-stdout>pasted with no command before it</bash-stdout>
+
+[L12 owner-queued 2026-01-03 10:00]
+typed while busy
+
+[L13 injected peer 2026-01-03 10:00]
+a queued report
+
+[L14 injected unknown 2026-01-03 10:00]
+from a queued robot
+
+[L19 owner 2026-01-03 10:00]
+the last owner word
+
+# subagent eeeeeeee/f00dcafe: general-purpose — A review (-proj/eeeeeeee-0000-0000-0000-000000000005/subagents/agent-f00dcafe0001.jsonl)
+[f00dcafe L1 dispatch 2026-01-03 10:00]
+the brief of the reviewer
+
+[f00dcafe L2 agent 2026-01-03 10:00]
+the reviewer reports
+
+[f00dcafe L3 injected peer 2026-01-03 10:00]
+a follow-up from the dispatcher
+
+[f00dcafe L4 injected meta 2026-01-03 10:00]
+a skill loaded in the subagent
+
+# subagent eeeeeeee/f00dcafe: workflow-step — A step (-proj/eeeeeeee-0000-0000-0000-000000000005/subagents/workflows/wf_1/agent-f00dcafe0002.jsonl)
+[f00dcafe L1 dispatch 2026-01-03 10:00]
+[Workflow harness - user request] relayed
+
+[f00dcafe L2 dispatch 2026-01-03 10:00]
+[Workflow harness - computed task] the task
+

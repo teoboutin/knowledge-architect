@@ -81,6 +81,12 @@ pub struct TranscriptShowArgs {
     /// One JSON object per line, the header first. No contract.
     #[arg(long)]
     pub json: bool,
+    /// Replace the machine's private data in everything printed: the project's roots, the home
+    /// directory, other users' homes, the user name in a path, the hostname, the e-mail addresses,
+    /// and the terms of the user-level file `redact.toml`; the counts of the replacements print
+    /// last.
+    #[arg(long)]
+    pub redact: bool,
 }
 
 /// The arguments of `transcript search`.
@@ -163,6 +169,7 @@ impl From<TranscriptVerb> for knowledge_architect_transcript::TranscriptVerb {
                 full: a.full,
                 all_projects: a.all_projects,
                 json: a.json,
+                redact: a.redact,
             }),
             TranscriptVerb::Search(a) => Self::Search(SearchOptions {
                 pattern: a.pattern,
@@ -198,6 +205,7 @@ mod tests {
             full: true,
             all_projects: true,
             json: true,
+            redact: true,
         };
         let Typed::Show(o) = TranscriptVerb::Show(args).into() else {
             panic!("another verb")
@@ -205,7 +213,7 @@ mod tests {
         assert_eq!(o.session, "s");
         assert_eq!(o.from, Some(ShowFrom::Text("f".to_string())));
         assert_eq!(o.to, Some(ShowTo::Text("t".to_string())));
-        assert!(o.subagents && o.tools && o.full && o.all_projects && o.json);
+        assert!(o.subagents && o.tools && o.full && o.all_projects && o.json && o.redact);
     }
 
     /// The claim: `--from-line` and `--to-line` reach the typed function as a start and an end by
@@ -223,6 +231,7 @@ mod tests {
             full: false,
             all_projects: false,
             json: false,
+            redact: false,
         };
         let Typed::Show(o) = TranscriptVerb::Show(args).into() else {
             panic!("another verb")

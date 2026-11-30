@@ -642,7 +642,7 @@ The review of the spec, the session. Bears on
 the reply to round 3 answered for the redaction alone, that `redact.toml` sits in a directory named
 for the whole product and may belong to no existing Component: while it is the only user-level file the product has, its
 location serves the redaction alone and changes with it, so it goes in
-`planned@transcript@src/redact.rs`; a second user-level file reopens where the location lives,
+`path@transcript@src/redact.rs`; a second user-level file reopens where the location lives,
 then a decision of the root.
 
 ### The counts name the other homes too `##arg-59`
