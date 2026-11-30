@@ -1,9 +1,9 @@
 //! The reader of Claude Code's session transcripts: the files a project's sessions wrote, cut into
-//! sessions, each kept line labelled by what the harness recorded of it, and the inventory of what was not recognised.
+//! sessions, each kept line labelled by what the harness recorded of it.
 //!
 //! What the reader does not know it counts, never fails on and never drops in silence, per
-//! `design@transcript@transcript-format-tolerated-and-reported`: it knows the sets of values under the
-//! "known" constants below, each used or ignored on purpose. Lines are labelled by what the
+//! `design@transcript@transcript-format-tolerated-and-reported`: the sets of values it knows, and the
+//! inventory that counts the others, are `crate::inventory`. Lines are labelled by what the
 //! harness recorded of them, never by a substring of their text, per `design@transcript@transcript-labels-in-code`, and a file is
 //! cut into sessions per `design@transcript@transcript-session-split`.
 

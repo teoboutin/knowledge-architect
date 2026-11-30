@@ -10,8 +10,9 @@ mod skill;
 mod transcript_kinds;
 
 // The transcript reader's own files, so `transcript-kinds` reads and labels as every verb does, per
-// `design@xtask@internals-included-not-exported`. `kinds.rs` names the reader as `crate::reader`, so both
-// sit at this crate's root. Each serves part of its file here, so each allows dead code.
+// `design@xtask@internals-included-not-exported`. `kinds.rs` names the reader as `crate::reader`, and
+// the reader names the inventory as `crate::inventory`, so the three sit at this crate's root. Each
+// serves part of its file here, so each allows dead code.
 #[path = "../../../crates/transcript/src/inventory.rs"]
 #[allow(dead_code)]
 mod inventory;
