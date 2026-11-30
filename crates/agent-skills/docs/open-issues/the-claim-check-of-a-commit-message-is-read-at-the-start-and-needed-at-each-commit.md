@@ -136,5 +136,4 @@ by `check --staged` on its verdict, which changes `design@check@phases-gate-the-
 sentence of the primer beside the staged check, read at the start as now; a line printed by
 `commits` above its verdict, after the commit, where an amend still repairs the message, which
 changes `design@check@every-commit-judged-by-the-tip-checker`'s summary; a project's commit hook,
-which the installed text cannot rely on. Then the retrospectives of a release show whether the
-count falls.
+which the installed text cannot rely on.

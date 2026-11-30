@@ -902,9 +902,8 @@ committed transcripts hold the words of the design discussions in context; and o
 thirteen of whose 23 workflow files report at least 24 slips against the attribution rules, five of
 them, in three files, a quotation, the kind that bears on whether the two regimes, verbatim in plan documents
 and attributed elsewhere, confuse sessions. It is kept here because a doubt remains that
-attribution in the items keeps the scope and the hedges a quotation showed, which
-`issue@agent-skills@attribution-slips-are-not-counted-against-the-regime-of-committed-transcripts`
-counts; this is the candidate if the count rises.
+attribution in the items keeps the scope and the hedges a quotation showed: this is the candidate
+if a misstated ruling of the owner reaches the main branch or changes what was built.
 
 ### A record search's whole output committed beside its plan document `##search-output-committed-whole`
 

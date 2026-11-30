@@ -113,5 +113,4 @@ point of delivery is repaired by moving where the instruction is delivered.
 
 The discussion picks a delivery at the commit and at the push among the candidates above, or rules
 that none is worth its cost; the commit rule's delivery is the installed text's or the setup's, and
-the push rule's is this repository's root's. Then the retrospectives that follow show whether the
-count falls.
+the push rule's is this repository's root's.
