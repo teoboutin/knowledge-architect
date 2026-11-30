@@ -269,7 +269,7 @@ condition ends with the same after-count, which your argument defeats in the sam
 The reply to the record search, between rounds 3 and 4, the session. Bears on
 `thread@slips-are-no-findings@claim-check-measure`. "The record has one live case of exactly that
 method:
-`issue@agent-skills@attribution-slips-are-not-counted-against-the-regime-of-committed-transcripts`
+`attribution-slips-are-not-counted-against-the-regime-of-committed-transcripts`
 (kind `deferred`). Its baseline is "at least 24 slips, each caught before the merge" over 23
 workflow files." / "Your other premise, that consumer volume can't give statistically meaningful
 data, isn't touched by this. On its own it covers this third count as much as the two other issues.
@@ -331,7 +331,7 @@ be split as its own step before the harvest, as the session proposed.
 
 The reply to round 4, the session. Bears on `thread@slips-are-no-findings@claim-check-measure`. "My
 reading of your S2 argument, which you can correct: it also settles point 1 of my last message.
-`issue@agent-skills@attribution-slips-are-not-counted-against-the-regime-of-committed-transcripts`
+`attribution-slips-are-not-counted-against-the-regime-of-committed-transcripts`
 counts exactly the caught slips you just said aren't worth watching."
 
 ### The premortem's four causes, and no acceptance criterion `##arg-19`

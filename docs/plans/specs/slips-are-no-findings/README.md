@@ -138,7 +138,7 @@ Line numbers are those of the tree at main `38c93f34`; a step that edits a file 
 - **the chained-command issue**:
   `issue@agent-skills@a-command-chained-after-a-failing-check-recurs`.
 - **the attribution-slips issue**:
-  `issue@agent-skills@attribution-slips-are-not-counted-against-the-regime-of-committed-transcripts`.
+  `attribution-slips-are-not-counted-against-the-regime-of-committed-transcripts`.
 - **the touched-head issue**:
   `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`.
 - **the touched-head definition issue**:
@@ -346,7 +346,7 @@ searches and to the plan review state them:
   the second search, `touches`: a tally row names a section of an older version that may be renamed
   since; the tally names it by its reference where this tree holds the section, and in words
   otherwise (`thread@slips-are-no-findings@caught-slips-tally`).
-- `issue@agent-skills@attribution-slips-are-not-counted-against-the-regime-of-committed-transcripts`,
+- `attribution-slips-are-not-counted-against-the-regime-of-committed-transcripts`,
   `worsens` in both searches, and `rejected@agent-skills@owner-words-verbatim-in-plan-items`,
   `constrains` with a question for the owner: the issue is a live case of an after-count, which
   defeats the owner's premise of round 3, and the slip rule stops the slips it counts from being
