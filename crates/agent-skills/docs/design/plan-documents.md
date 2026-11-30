@@ -343,7 +343,7 @@ paths among them, and whatever was pasted into the conversation; once pushed to 
 it is readable by anyone until a later commit removes it, and from its history after that. The step
 is the one guard before the push, per
 `design@agent-skills@transcript-pushed-with-the-branch`. A script that finds home paths and e-mail
-addresses could replace part of it: `issue@transcript@an-option-anonymizes-what-transcript-prints`.
+addresses could replace part of it: `spec@plans@show-redacts-and-ends-at-a-message`.
 
 ### A committed transcript is pushed with its branch, with no word of the owner for it `##transcript-pushed-with-the-branch`
 
