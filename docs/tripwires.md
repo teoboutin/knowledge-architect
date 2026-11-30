@@ -5,8 +5,6 @@ not something to do: it is a hypothesis about a future failure plus the response
 this file by an exit of `skill@knowledge-architect-issue-tracking@movement-instruction`. What is outstanding about the project is
 `register@knowledge-architect@issue`.
 
-No tripwire yet.
-
 ## Guarding `design@knowledge-architect@received-caught-slips-tallied`: sessions name one instruction in different words, so its rows never meet `##caught-slip-rows-never-meet`
 
 The retrospective's answer names an instruction in the words the session chose, and a row names it
