@@ -16,9 +16,10 @@ use transcript_fixtures::{harness_root, printed_lines, transcript, transcript_di
 
 // ---- `show --redact` -------------------------------------------------------------------------
 //
-// Every run sets `HOME`, `XDG_CONFIG_HOME` and `APPDATA` to directories of its own, under its
-// sandbox, a `klarch-` guard, so no test reads the machine's `redact.toml` or home; and `USER` and
-// `USERNAME` to a name of its own.
+// Every run of `--redact` sets `XDG_CONFIG_HOME` and `APPDATA` to directories of its own, under
+// its sandbox, a `klarch-` guard, and `HOME` too, but in the runs that test an unset or an empty
+// one, so no test reads the machine's `redact.toml` or home; and `USER` and `USERNAME` to a name
+// of its own. The runs of the golden comparison, without `--redact`, read neither.
 
 /// The user name every run of `--redact` gives.
 const REDACT_USER: &str = "klarchuser";
@@ -46,10 +47,9 @@ fn encoded(path: &str) -> String {
         .collect()
 }
 
-/// The machine's hostname, as the `hostname` command prints it.
+/// The machine's hostname, read by the function the binary reads it with.
 fn machine_hostname() -> String {
-    let out = Command::new("hostname").output().expect("hostname runs");
-    String::from_utf8_lossy(&out.stdout).trim().to_string()
+    gethostname::gethostname().to_string_lossy().into_owned()
 }
 
 /// A copy of the mock `core` with a transcript directory, a home and a configuration directory of
@@ -123,7 +123,14 @@ impl Redacting {
 
     /// One `transcript show d0d0d0d0` with `args`, from `dir`.
     fn show_in(&self, dir: &Path, args: &[&str]) -> (String, String, i32) {
-        let mut all = vec!["transcript", "show", "d0d0d0d0"];
+        let mut all = vec!["d0d0d0d0"];
+        all.extend_from_slice(args);
+        self.show_handle_in(dir, &all)
+    }
+
+    /// One `transcript show` with `args`, the handle first, from `dir`.
+    fn show_handle_in(&self, dir: &Path, args: &[&str]) -> (String, String, i32) {
+        let mut all = vec!["transcript", "show"];
         all.extend_from_slice(args);
         run_with_env(
             dir,
@@ -430,6 +437,8 @@ fn transcript_redact_refuses_what_it_cannot_read_before_any_output() {
             .env("CLAUDE_CONFIG_DIR", &r.config)
             .env("XDG_CONFIG_HOME", &r.xdg)
             .env("APPDATA", &r.appdata)
+            .env("USER", REDACT_USER)
+            .env("USERNAME", REDACT_USER)
             .env_remove("USERPROFILE");
         match home {
             Some(home) => command.env("HOME", home),
@@ -476,13 +485,13 @@ fn golden(name: &str, json: bool) -> String {
 }
 
 /// The claim: without `--redact`, the output of `show` over a fixture is byte for byte what it was
-/// before `--redact` existed, in text, with the subagents and the tools, in `--json` and with
-/// `--full`. Mutation checked in `emit` of `path@transcript@src/command.rs`: the arm `None =>`
-/// printing a space after the line; caught.
+/// before `--redact` existed: with the subagents and the tools, in text and in `--json`, and with
+/// `--full`. The run with the subagents and the tools reaches every print site a plain run
+/// reaches, so no plain run is compared. Mutation checked in `emit` of
+/// `path@transcript@src/command.rs`: the arm `None =>` printing a space after the line; caught.
 #[test]
 fn transcript_without_redact_show_prints_what_it_printed() {
     for (n, (args, name, json)) in [
-        (&[][..], "show-labels.txt", false),
         (
             &["--subagents", "--tools"][..],
             "show-labels-subagents-tools.txt",
@@ -507,12 +516,15 @@ fn transcript_without_redact_show_prints_what_it_printed() {
 
 /// The claim: the whole output of `show --redact --subagents`, over a fixture whose header, lines,
 /// subagent's name and session's file name all hold the home directory, holds it nowhere, in text
-/// and in `--json`, plain and encoded; in `--json`, a Windows home with escaped backslashes is
-/// replaced; the counts line is the last line in text, and the last object, one key per row, in
-/// `--json`. Mutations checked in `path@transcript@src/command.rs`: in `header`, `emit(r, &text)`
-/// made `outln!("{text}")`; in `print_entry`, `emit(r, &e.text)` made `outln!("{}", e.text)`; in
-/// `show`, the subagent's title `emit(r, &title)` made `outln!("{title}")`, and the session's
-/// title the same; in `emit_value`, the redaction removed; each caught.
+/// and in `--json`, plain and encoded, the first lines of a text above 40 lines, which `show` cuts,
+/// included; in `--json`, another user's Windows home, `C:\Users\someone\notes`, whose
+/// backslashes the serialisation escapes, is replaced; the counts line is the last line in text,
+/// and the last object, one key per row, in `--json`. Mutations checked in
+/// `path@transcript@src/command.rs`: in `header`, `emit(r, &text)` made `outln!("{text}")`; in
+/// `print_entry`, `emit(r, &e.text)` made `outln!("{}", e.text)`, and `emit(r, line)` of a cut
+/// text's first lines made `outln!("{line}")`; in `show`, the subagent's title `emit(r, &title)`
+/// made `outln!("{title}")`, and the session's title the same; in `emit_value`, the redaction
+/// removed; each caught.
 #[test]
 fn transcript_redact_holds_the_home_nowhere_in_the_whole_output() {
     let r = Redacting::new("redact-whole");
@@ -538,6 +550,19 @@ fn transcript_redact_holds_the_home_nowhere_in_the_whole_output() {
             "w3",
             r#""w2""#,
             r#""type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"u1","content":"head\n... (truncated 10 chars, full result in {{home}}/t.output)"}]},"toolUseResult":{}"#,
+        ),
+        chain(
+            "w4",
+            r#""w3""#,
+            r#""type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"u2","name":"Bash","input":{}}]}"#,
+        ),
+        chain(
+            "w5",
+            r#""w4""#,
+            &format!(
+                r#""type":"user","message":{{"role":"user","content":[{{"type":"tool_result","tool_use_id":"u2","content":"listed {{{{home}}}}/long{}"}}]}},"toolUseResult":{{}}"#,
+                "\\nline".repeat(45)
+            ),
         ),
     ]
     .concat();
@@ -570,13 +595,16 @@ fn transcript_redact_holds_the_home_nowhere_in_the_whole_output() {
     );
     assert!(raw.contains("# cut by the harness"), "{raw}");
     assert!(raw.contains("# subagent "), "{raw}");
+    assert!(raw.contains("lines omitted"), "{raw}");
     let (stdout, stderr, code) = r.show(&["--redact", "--subagents", "--tools"]);
     assert_eq!(code, 0, "{stdout}{stderr}");
     for f in &forbidden {
         assert!(!stdout.contains(f.as_str()), "{f}:\n{stdout}");
     }
     assert!(
-        stdout.contains("the whole in ~/t.output") && stdout.contains("reads ~/d"),
+        stdout.contains("the whole in ~/t.output")
+            && stdout.contains("reads ~/d")
+            && stdout.contains("listed ~/long"),
         "{stdout}"
     );
     assert!(
@@ -597,46 +625,50 @@ fn transcript_redact_holds_the_home_nowhere_in_the_whole_output() {
     assert_eq!(last.matches(':').count(), 9, "one key per row: {last}");
 }
 
-/// The claim: the counts line is the last line after a `no-line` message, and after a
-/// `no-session` one, the message just before it. Mutations checked in
+/// The claim: the `no-line` and `no-session` messages are redacted, in text and in `--json`, and
+/// the counts line is the last line after each, the message just before it. Mutations checked in
 /// `path@transcript@src/command.rs`: `counts(r, json);` removed from `no_line`, and
-/// `counts(r, args.json);` removed after the `no-session` message in `show`; each caught.
+/// `counts(r, args.json);` removed after the `no-session` message in `show`; in `no_line`,
+/// `emit(r, message)` made `outln!("{message}")`, and `emit_value(r, json!(...))` made
+/// `outln!("{}", json!(...))`; in `show`, the same two for the `no-session` message; each caught.
 #[test]
-fn transcript_redact_counts_after_a_refusal_message() {
+fn transcript_redact_refusal_messages_are_redacted_and_counted() {
     let r = Redacting::new("redact-no-line");
     r.session("-p", &["words"]);
-    let (stdout, stderr, code) = r.show(&["--redact", "--from", "nowhere"]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    let lines: Vec<&str> = stdout.lines().collect();
-    assert_eq!(
-        lines.last(),
-        Some(&counts_line([0; 8]).as_str()),
-        "{stdout}"
-    );
-    assert!(
-        lines[lines.len() - 2].starts_with("no line the owner typed"),
-        "{stdout}"
-    );
-    let all = ["transcript", "show", "ffffffff", "--redact"];
-    let (stdout, stderr, code) = run_with_env(
-        &r.sandbox.dir,
-        &all,
-        &[
-            ("CLAUDE_CONFIG_DIR", &r.config),
-            ("HOME", &r.home),
-            ("XDG_CONFIG_HOME", &r.xdg),
-            ("APPDATA", &r.appdata),
-        ],
-    );
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    let lines: Vec<&str> = stdout.lines().collect();
-    assert_eq!(
-        lines.last(),
-        Some(&counts_line([0; 8]).as_str()),
-        "{stdout}"
-    );
-    assert!(
-        lines[lines.len() - 2].starts_with("no session is named"),
-        "{stdout}"
-    );
+    let home = r.home();
+    let missing = format!("{home}/nowhere");
+    for (args, says) in [
+        (
+            vec!["d0d0d0d0", "--from", missing.as_str()],
+            "no line the owner typed in d0d0d0d0 contains \"~/nowhere\"",
+        ),
+        (vec![missing.as_str()], "no session is named \"~/nowhere\""),
+    ] {
+        let (stdout, stderr, code) =
+            r.show_handle_in(&r.sandbox.dir, &[&args[..], &["--redact"]].concat());
+        assert_eq!(code, 1, "{args:?}: {stdout}{stderr}");
+        assert!(!stdout.contains(&home), "{args:?}: {stdout}");
+        let lines: Vec<&str> = stdout.lines().collect();
+        assert_eq!(
+            lines.last(),
+            Some(&counts_line([0, 0, 1, 0, 0, 0, 0, 0]).as_str()),
+            "{args:?}: {stdout}"
+        );
+        assert_eq!(lines[lines.len() - 2], says, "{args:?}: {stdout}");
+        let (stdout, stderr, code) = r.show_handle_in(
+            &r.sandbox.dir,
+            &[&args[..], &["--redact", "--json"]].concat(),
+        );
+        assert_eq!(code, 1, "{args:?}: {stdout}{stderr}");
+        assert!(!stdout.contains(&json_text(&home)), "{args:?}: {stdout}");
+        let lines: Vec<&str> = stdout.lines().collect();
+        assert!(
+            lines[lines.len() - 2].contains(&json_text(says)),
+            "{args:?}: {stdout}"
+        );
+        assert!(
+            lines[lines.len() - 1].starts_with(r#"{"redacted":{"#),
+            "{args:?}: {stdout}"
+        );
+    }
 }

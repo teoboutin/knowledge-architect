@@ -321,6 +321,7 @@ name = "knowledge-architect-testing"
 version = "0.10.0"
 dependencies = [
  "clap",
+ "gethostname",
  "knowledge-architect",
  "knowledge-architect-agent-skills",
  "knowledge-architect-check",
