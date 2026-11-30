@@ -32,7 +32,17 @@ necessarily one change per text. The texts left:
   and `agent@knowledge-architect-tripwire-auditor`. The planning skill's scoped dispatch of the
   design-record auditor sends the owner such a reading only where no argument ranks the two;
 - the primer's knowledge table, whose row for docs/audit-reports/ says "the owner's ruling on each
-  of its items".
+  of its items";
+- the outcome table of `agent@knowledge-architect-design-record-auditor` where the planning skill
+  dispatches the auditor as a drafter on the heads a plan's harvest touches, per
+  `skill@knowledge-architect-planning@cutting-steps-and-slices`. The instance, on the branch that
+  made a slip caught before the merge no finding of a retrospective, 2026-11: drafting the split of
+  a bundled head before its plan's harvest, the auditor took its outcomes from the table it shares
+  with the audit and proposed sending the owner the removal of three heads of the split that fail
+  every entry test, while the planning skill makes that edit the conforming step's own work, since
+  it writes no new argument and changes no word of the owner. The session relayed the proposal to
+  the owner, who asked why it came to the owner, judged the two rules an inconsistency of the
+  workflow and asked for an issue; the owner then agreed that it be added to this entry.
 
 The retrospective intake's texts, and the admission standard's routing of a growth of instructions,
 a provable gap's fill and an instruction no agent performs, were brought into line by the work of
@@ -49,10 +59,15 @@ records one of these cases on its own.
 A question the argument settles, put to the owner for a ruling, spends the owner's ruling on what
 is not the owner's, against `goal@the-owner-decides`, under which agents
 decide what the argument settles.
+The auditor's case is also a contradiction: two installed texts give one edit two outcomes at
+one moment, the planning skill's the step's own work and the auditor's the owner list, against
+`design@agent-skills@no-two-installed-instructions-contradict`.
 
 ### What would close it
 
 Each text above sends the owner only what the closed list holds, and has the session decide and
 report what the argument settles; the installed texts written under
 `skill@knowledge-architect-agent-configuration`, the heads under
-`skill@knowledge-architect-decision-recording`, each change reviewed.
+`skill@knowledge-architect-decision-recording`, each change reviewed; and
+`agent@knowledge-architect-design-record-auditor`, dispatched by the planning skill, takes its
+outcomes from that skill.
