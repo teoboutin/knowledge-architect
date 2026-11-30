@@ -290,11 +290,10 @@ Touched by the harvest without reversing or rewriting their decisions, from the 
 a grep of "filter lapses" over every design home:
 `design@agent-skills@intake-takes-the-project-file`, whose sentence on its nearest rival, a triage
 that "would filter lapses", the harvest rewrites, as "Decided design", #slip-is-no-finding, says.
-No drafter's verdict on it was taken at planning. The design audit owed before the work, since the
-implementing session is not the discussion's, dispatches the auditor over it as a drafter, per
-`skill@knowledge-architect-planning@cutting-steps-and-slices`: a verified draft that finds it
-non-conformant adds a conforming step before step 5, which the audit's commit writes into
-"Implementation sequence", and a draft that finds it conformant adds none. The watch head is not on
+No drafter's verdict on it was taken at planning. The design audit dispatched the auditor over it
+as a drafter, per `skill@knowledge-architect-planning@cutting-steps-and-slices`, at the spec's last
+commit before the work: the verified draft finds it non-conformant on two rules, and step 4a, which
+the audit wrote, brings it to them before the harvest. The watch head is not on
 the list of heads the harvest touches: steps 1 and 2 rewrite it, and the heads they create are each judged alone by the auditor briefed to check,
 before each step's commit. The drafter's verdict on the watch head was taken at the plan review, on
 the spec's first commit: it fails one decision per head, a misleading title, an approval and a pick
@@ -1160,6 +1159,25 @@ audit's commit writes here.
    the reference verbatim and which the checker never reads, are left as they are; a search for
    "count falls" over the issue registers returns nothing. Fails alone on: a closing condition that
    still counts lapses.
+4a. **The conforming step of `design@agent-skills@intake-takes-the-project-file`**, written by the
+   design audit. Builds: the head brought to the rules on design heads before the harvest rewrites
+   its sentence on its rival, on the two failures the auditor's verified draft found:
+   - its standing argument rests on `goal@the-workflow-improves-through-real-use`, in "A consuming
+     project does not do the workflow's own job" and in its rival's cost, "would filter lapses",
+     and cites no goal. The edit writes the constraint the head takes from that goal, which
+     `skill@knowledge-architect-planning@cutting-steps-and-slices` makes a decision for
+     `skill@knowledge-architect-design`: this part waits for it;
+   - the head holds two decisions: the intake analyses only the project's own file and resolves
+     nothing of the workflow file, whose nearest rival is a triage of the workflow file in the
+     project; and the workflow file is read for the other side of an interaction finding, whose
+     nearest rival is never opening it, and which, read alone, passes no entry test, since the
+     intake skill's bullet "For grounding only" alone states it, with its reason. Whether the second
+     is the first's exception, which an edit must not split from its rule, no record states, and
+     the removal of a statement that fails every entry test from a design home is the owner's: D3.
+
+   Claims: the head passes the rules on design heads, judged alone by the auditor briefed to check,
+   before the step's commit. Fails alone on: a head that still bundles both statements, or cites no
+   goal. The harvest's rewrite of the head's sentence on its rival waits for this step.
 5. **The changelog and the harvest.** Builds: one entry in the `Next release` section of
    `path@agent-skills@CHANGELOG.md`, category Workflow, class patch, written after reading
    `design@knowledge-architect@changelog-entries`,
@@ -1181,7 +1199,11 @@ repairs every citation of the spec outside it.
 - 2 before 3: the intake's paragraph reads the answer step 2 ships, and the tally issue cites H2'.
 - 3 before 4: the attribution-slips count can no longer be taken once the slip rule and the tally
   stand, which is the reason step 4 closes the issue.
-- 4 before 5: the changelog entry and the harvest record what steps 2 to 4 built.
+- 4 before 4a: neither rests on the other; the audit placed 4a last before the harvest, as
+  `skill@knowledge-architect-planning@cutting-steps-and-slices` places a conforming step.
+- 4a before 5: the harvest writes into a head that already conforms, per
+  `design@agent-skills@pre-harvest-conformance`; the changelog entry and the harvest record what
+  steps 2 to 4 built.
 
 ## Defaults awaiting the owner
 
@@ -1202,6 +1224,13 @@ repairs every citation of the spec outside it.
   Rival: a project's own caught slips named nowhere, 0 instructions added, which loses the
   recurrence evidence the project's intake needs. Built as written while the owner's word is
   awaited; the branch merges once the owner rules. Awaiting the owner.
+- **D3**, Q4, from the design audit, on the conforming step 4a: the split of
+  `design@agent-skills@intake-takes-the-project-file`, its slug kept, retitled "A project's intake
+  analyses only its own retrospective file", the reading of the workflow file for the other side of
+  an interaction finding left to the intake skill's bullet "For grounding only", which states it
+  with its reason. Rival: the head kept whole, on the reading that the second statement is the
+  first's exception, which an edit must not split from its rule. Awaiting the owner; step 4a waits
+  for it and for the design skill's answer on the goal its argument cites.
 
 Each default the discussion put to the owner before the plan review was ruled in it:
 
