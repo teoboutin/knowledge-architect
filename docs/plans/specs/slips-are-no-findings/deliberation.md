@@ -10,19 +10,30 @@ met. Final state: approved. Arguments: `argument@slips-are-no-findings@arg-1`,
 `argument@slips-are-no-findings@arg-2`, `argument@slips-are-no-findings@arg-3`,
 `argument@slips-are-no-findings@arg-4`, `argument@slips-are-no-findings@arg-5`,
 `argument@slips-are-no-findings@arg-8`, `argument@slips-are-no-findings@arg-15`,
-`argument@slips-are-no-findings@arg-17`, `argument@slips-are-no-findings@arg-19`. The reply to
-round 1 grounded it with the count of the question's answers and named its cost, the claim-check
-issue's instrument, which opened `thread@slips-are-no-findings@claim-check-measure`. After the
-record search, the session found that removing the member touches the watch head, whose bundled
-decisions the touched-head rule asks split, and put the split, as a step before the harvest, to the
-owner as its default, against the rival of opening the touched-head issue's discussion first. Shape:
-README.md, Decided design, #primer-question-removed. Harvest: the retrospective skill and the head
-step 1 produces for the question, with the reversed decision judged for the `rejected` register.
+`argument@slips-are-no-findings@arg-17`, `argument@slips-are-no-findings@arg-19`,
+`argument@slips-are-no-findings@arg-22`, `argument@slips-are-no-findings@arg-23`,
+`argument@slips-are-no-findings@arg-24`, `argument@slips-are-no-findings@arg-25`,
+`argument@slips-are-no-findings@arg-27`. The reply to round 1 grounded it with the count of the
+question's answers and named its cost, the claim-check issue's instrument, which opened
+`thread@slips-are-no-findings@claim-check-measure`. After the record search, the session found that
+removing the member touches the watch head, whose bundled decisions the touched-head rule asks
+split, and put the split, as a step before the harvest, to the owner as its default, against the
+rival of opening the touched-head issue's discussion first. At the plan review, the
+design-record auditor drafted the split's cut; the session put to the owner, as Q2 of its message
+after the plan review, the auditor's proposal that three of the split's heads, which pass no entry
+test, become `%%` comments. Shape: README.md, Decided design, #primer-question-removed, with the
+cut of step 1 in full. Harvest: the retrospective skill, the heads step 1 produces, the head of the
+primer question rewritten at step 2 into the head of the new standing question of
+`thread@slips-are-no-findings@slip-is-no-finding`, and the reversed decision as a `rejected` entry.
 The owner's rulings: in round 2, the owner agreed to the removal and that it is not enough by
 itself; in round 4, the owner agreed that the head be split as its own step before the harvest; in
-round 5, the owner approved the checkpoint table, which held this thread approved.
+round 5, the owner approved the checkpoint table, which held this thread approved; in round 6, the
+owner took the default of Q2, the three heads as `%%` comments, and said that a head failing every
+entry test should not be kept, since a review flags it anyway. The session then found that Q2 was
+its own to decide, since `skill@knowledge-architect-planning@cutting-steps-and-slices` makes such
+an edit the conforming step's work (`argument@slips-are-no-findings@arg-23`).
 
-### A slip caught before the merge is no finding, with no cause exception; a slip that reached the main branch, and a case the section or a standing question names, stays one `##slip-is-no-finding`
+### A slip caught before the merge is no finding, and the standing question on the primer is replaced by a one-line answer naming each caught slip's instruction `##slip-is-no-finding`
 
 Proposed by the session in the reply to round 1, as an addition to
 `thread@slips-are-no-findings@primer-question-removed`: the tripwire standard's rule that a slip is
@@ -31,20 +42,33 @@ state: approved. Arguments: `argument@slips-are-no-findings@arg-1`,
 `argument@slips-are-no-findings@arg-5`, `argument@slips-are-no-findings@arg-6`,
 `argument@slips-are-no-findings@arg-8`, `argument@slips-are-no-findings@arg-12`,
 `argument@slips-are-no-findings@arg-14`, `argument@slips-are-no-findings@arg-16`,
-`argument@slips-are-no-findings@arg-17`, `argument@slips-are-no-findings@arg-19`. In round 2 the
-owner agreed that it is what truly solves the problem. In the reply to round 3, the session decided
-not to absorb the transcript-reviewer paragraph into the rule. After the record search, the session
-reopened the thread on a material finding, that the cause exception admits nearly every lapse, and
-put S1, its default since it was the shape approved, against S2, with no cause exception, as a fork
-on which no goal and no recorded decision differ; the session also added the yielding clause on the
-search's conflict verdicts. Shape: README.md, Decided design, #slip-is-no-finding. Harvest: the
-retrospective skill, with a head of its own if the entry tests admit one. The owner's rulings: in
-round 4, the owner picked S2 against the session's default S1, saying S2 is closer to what the owner
-expected, that the owner had not read the earlier draft closely enough, and that the cause exception
-still admits nearly every case: S2 over S1, the owner ranked the volume each intake reads above the
-evidence a caught slip brings of an instruction delivered at the wrong moment, which no goal ranks;
-in round 5, the owner approved the checkpoint table, which held this thread approved with the
-yielding clause.
+`argument@slips-are-no-findings@arg-17`, `argument@slips-are-no-findings@arg-19`,
+`argument@slips-are-no-findings@arg-20`, `argument@slips-are-no-findings@arg-22`,
+`argument@slips-are-no-findings@arg-26`. In round 2 the owner agreed that it is what truly solves
+the problem. In the reply to round 3, the session decided not to absorb the transcript-reviewer
+paragraph into the rule. After the record search, the session reopened the thread on a material
+finding, that the cause exception admits nearly every lapse, and put S1, its default since it was
+the shape approved, against S2, with no cause exception, on its premise that the two differ on no
+goal and no recorded decision; the session also added the yielding clause on the search's conflict
+verdicts. In round 4 the owner picked S2. At the plan review, the design-conformance and
+decision-record reviewers defeated that premise: S2 stops a recurring caught slip, which the lapse
+rule makes the evidence of an instruction delivered at the wrong moment, from reaching this
+repository, against `goal@the-workflow-improves-through-real-use`
+(`argument@slips-are-no-findings@arg-20`). The ruling of round 4 rested on that premise, so the
+session reopened the thread and put it to the owner as Q1 of its message after the plan review,
+with three shapes: A, S2 with a reading of the goal the owner rules; B, S2 for findings with a
+one-line standing answer in place of the primer question; C, the goal amended. The session leaned
+to B. In the same message the session refined the rule's wording within its direction: it reaches
+findings only, and a misstated ruling of the owner stays under its own paragraph
+(`argument@slips-are-no-findings@arg-26`). Shape: README.md, Decided design, #slip-is-no-finding.
+Harvest: the slip rule and the new standing question in the retrospective skill, at step 2; a head
+for the slip rule; S1 and shape A as `rejected` entries cited by it. The owner's rulings: in round
+4, the owner picked S2 against the session's default S1, on the premise the session supplied, which
+the plan review defeated; in round 6, the owner ruled shape B, saying it is the correct middle
+ground, which still collects some data on the subject without creating excessive follow-up work.
+B over A: A fails `goal@the-workflow-improves-through-real-use` as worded unless the owner rules a
+reading of it, and the owner ruled B. B over C: C amends a goal, which only the owner does, and the
+owner ruled B.
 
 ### Three after-counts are dropped: two issues close on their delivery decision, and the deferred count of attribution slips closes `##claim-check-measure`
 
@@ -52,9 +76,10 @@ Opened by the session in the reply to round 1, as the consequence of
 `thread@slips-are-no-findings@primer-question-removed` for the claim-check issue, whose closing
 condition counts lapses in the answers to the question removed. Final state: approved. Arguments:
 `argument@slips-are-no-findings@arg-3`, `argument@slips-are-no-findings@arg-7`,
-`argument@slips-are-no-findings@arg-9`, `argument@slips-are-no-findings@arg-10`,
-`argument@slips-are-no-findings@arg-11`, `argument@slips-are-no-findings@arg-12`,
-`argument@slips-are-no-findings@arg-13`, `argument@slips-are-no-findings@arg-18`. In round 2 the
+`argument@slips-are-no-findings@arg-8`, `argument@slips-are-no-findings@arg-9`,
+`argument@slips-are-no-findings@arg-10`, `argument@slips-are-no-findings@arg-11`,
+`argument@slips-are-no-findings@arg-12`, `argument@slips-are-no-findings@arg-13`,
+`argument@slips-are-no-findings@arg-18`, `argument@slips-are-no-findings@arg-21`. In round 2 the
 owner asked what the issue is and what closes it; the reply to round 2 explained it and put (a),
 the after-count dropped, against (b), an after-count from the repair commits, with (a) as default.
 In round 3 the owner agreed to drop the after-count, with the argument of
@@ -65,12 +90,30 @@ premise that the project never worked by such methods; the session told the owne
 its reply, that the ruling stands on the owner's other premise, on consumer volume, and put as its
 default the closure of that issue and a new condition for the `rejected` entry that keeps its doubt
 on it. In the reply to round 4 the session read the owner's argument of round 4, that slips caught
-before the merge are not worth watching, as settling that default, since the issue counts exactly
-those slips, and stated the reading for the owner to correct. Shape: README.md, Decided design,
-#claim-check-measure. Harvest: the two issues, the closed issue and the `rejected` entry; no head.
+before the merge are not worth watching, as settling that default, since the issue's baseline
+counts those slips, and stated the reading for the owner to correct. At the plan review, the
+code-claims reviewer found a second case against the same premise, which the session had dropped
+after the search: `design@agent-skills@record-searched-before-the-work` holds a before-and-after
+comparison of thaum's reviews; the session told the owner in its message after the plan review
+(`argument@slips-are-no-findings@arg-21`). Shape: README.md, Decided design, #claim-check-measure.
+Harvest: the two issues, the closed issue and the `rejected` entry, at step 4; a head of absence.
 The owner's rulings: in round 3, the owner agreed to drop the after-count; in round 5, the owner
 approved the checkpoint table, which held this thread presumed-settled with the extension resting
-on the session's reading, and approved that reading with it.
+on the session's reading, and approved that reading with it. Shape B, ruled in round 6 on
+`thread@slips-are-no-findings@slip-is-no-finding`, leaves the closure standing: its one-line rows
+carry the instruction alone, not the kinds the attribution-slips issue's count compares.
+
+### This repository's intake tallies each line of the answer on caught slips in one issue, and an instruction whose lines come from two branches recurs `##caught-slips-tally`
+
+Proposed by the session in its reply to round 6, to make shape B of
+`thread@slips-are-no-findings@slip-is-no-finding` concrete: what reaches the intake, and what the
+intake does with it. Final state: approved. Arguments: `argument@slips-are-no-findings@arg-22`,
+`argument@slips-are-no-findings@arg-23`, `argument@slips-are-no-findings@arg-26`,
+`argument@slips-are-no-findings@arg-27`. A second record search ran for it; its outcomes are in
+README.md, "What is already decided". Shape: README.md, Decided design, #caught-slips-tally.
+Harvest: `skill@klarch-retrospective-intake`, and the tally issue, at step 3; whether the decision
+earns a head in `register@knowledge-architect@design`, by the entry tests. The owner's ruling: in
+round 8, the owner accepted the default, listed as D1 in README.md, "Defaults awaiting the owner".
 
 ## Arguments
 
@@ -94,11 +137,15 @@ name a catch: a review, the session itself, or the checker. The other 2 are a se
 own lapse and reporting it in the turn. None reports a primer that was missing from a context.
 Every answer cites the rules it says were "absent", which shows the primer was loaded." / "Since
 the rewording, the question has watched lapses, not delivery."
+The figures are wrong: the regex was flawed, and a reviewer found an answer of "none found". The
+count was taken again with its command, README.md, "What the work is".
+
 
 ### The question's one use: the claim-check issue was built from its answers and closes on them `##arg-3`
 
 The reply to round 1, the session. Bears on `thread@slips-are-no-findings@primer-question-removed`,
-`thread@slips-are-no-findings@claim-check-measure`. "`issue@agent-skills@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`
+`thread@slips-are-no-findings@claim-check-measure`.
+"`issue@agent-skills@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`
 was built from these answers: 11 of 12 files, then 21 of 23, at least 54 instances. Its closing
 condition depends on them too" / "if the question is removed, that issue loses the instrument it
 closes on. Whatever we decide has to rewrite that closing condition as well."
@@ -113,10 +160,10 @@ would see it anyway" case of the tripwire standard."
 ### Removing the question alone may not lower the volume, since the read-back still asks for lapses `##arg-5`
 
 The reply to round 1, the session. Bears on `thread@slips-are-no-findings@primer-question-removed`,
-`thread@slips-are-no-findings@slip-is-no-finding`. "The read-back still asks for "where they were not
-followed, and what the owner corrected", and the kind **wrong** includes "a correction". Sessions
-will probably keep reporting the same lapses there, just under W ids instead of a standing answer.
-I haven't measured this."
+`thread@slips-are-no-findings@slip-is-no-finding`. "The read-back still asks for "where they were
+not followed, and what the owner corrected", and the kind **wrong** includes "a correction".
+Sessions will probably keep reporting the same lapses there, just under W ids instead of a standing
+answer. I haven't measured this."
 
 ### The tripwire standard's rule on slips, carried over to findings, keeps only the lapse that justifies a change of text `##arg-6`
 
@@ -144,10 +191,11 @@ include the other standing questions that may mostly return slips; the owner did
 ### The owner agrees to the removal, and holds that the slip rule is what solves the problem `##arg-8`
 
 Round 2, the owner. Bears on `thread@slips-are-no-findings@primer-question-removed`,
-`thread@slips-are-no-findings@slip-is-no-finding`, `thread@slips-are-no-findings@claim-check-measure`.
-The owner agreed to #primer-question-removed, agreed that it is not enough by itself, and agreed that
-#slip-is-no-finding is what truly solves the problem; the owner asked for a detailed explanation of
-the claim-check issue and of what it expects for closure.
+`thread@slips-are-no-findings@slip-is-no-finding`,
+`thread@slips-are-no-findings@claim-check-measure`. The owner agreed to
+`thread@slips-are-no-findings@primer-question-removed`, agreed that it is not enough by itself, and
+agreed that `thread@slips-are-no-findings@slip-is-no-finding` is what truly solves the problem; the
+owner asked for a detailed explanation of the claim-check issue and of what it expects for closure.
 
 ### The claim-check issue's closure has a design part and an after-count, and only the after-count depends on the question `##arg-9`
 
@@ -179,26 +227,29 @@ methods is defeated in `argument@slips-are-no-findings@arg-13`.
 ### The transcript-reviewer paragraph is not absorbed, and the chained-command issue's after-count falls the same way `##arg-12`
 
 The reply to round 3, the session, in its section "Decided". Bears on
-`thread@slips-are-no-findings@slip-is-no-finding`, `thread@slips-are-no-findings@claim-check-measure`.
-"The transcript-reviewer paragraph of `skill@knowledge-architect-retrospective@what-it-examines` is
-not absorbed into the slip rule. It admits two findings the slip rule would refuse (a goal ruling
-out what the owner didn't; a misstated ruling that changed what was built), so merging would drop
-or restate them." / "#claim-check-measure also covers
-`issue@agent-skills@a-command-chained-after-a-failing-check-recurs`. Its closing condition ends with
-the same after-count, which your argument defeats in the same way."
+`thread@slips-are-no-findings@slip-is-no-finding`,
+`thread@slips-are-no-findings@claim-check-measure`. "The transcript-reviewer paragraph of
+`skill@knowledge-architect-retrospective@what-it-examines` is not absorbed into the slip rule. It
+admits two findings the slip rule would refuse (a goal ruling out what the owner didn't; a misstated
+ruling that changed what was built), so merging would drop or restate them." / "#claim-check-measure
+also covers `issue@agent-skills@a-command-chained-after-a-failing-check-recurs`. Its closing
+condition ends with the same after-count, which your argument defeats in the same way."
 
 ### The owner's premise that the project never used after-counts is false: the attribution-slips issue is one `##arg-13`
 
 The reply to the record search, between rounds 3 and 4, the session. Bears on
 `thread@slips-are-no-findings@claim-check-measure`. "The record has one live case of exactly that
-method: `issue@agent-skills@attribution-slips-are-not-counted-against-the-regime-of-committed-transcripts`
+method:
+`issue@agent-skills@attribution-slips-are-not-counted-against-the-regime-of-committed-transcripts`
 (kind `deferred`). Its baseline is "at least 24 slips, each caught before the merge" over 23
 workflow files." / "Your other premise, that consumer volume can't give statistically meaningful
 data, isn't touched by this. On its own it covers this third count as much as the two other issues.
 In any case #slip-is-no-finding would stop those caught slips from being reported, so this count
 couldn't be taken any more." / The default, unless the owner said otherwise: "Close the deferred
 issue, since its count can no longer be taken." / "Rewrite the rejected entry's re-entry so it
-reopens on a misstated ruling that reaches the main branch or changes what was built."
+reopens on a misstated ruling that reaches the main branch or changes what was built." A second case
+was found at the plan review: `argument@slips-are-no-findings@arg-21`.
+
 
 ### The cause exception admits nearly every lapse, and S1 and S2 differ on no goal `##arg-14`
 
@@ -214,6 +265,9 @@ decision: `goal@the-workflow-improves-through-real-use` names "unclear, missing 
 lapse of a clear instruction is none of those. So this is a fork on how much volume you trade for
 that evidence channel. I lean to **S2**" / "**Default:** S1, since it's the shape you approved,
 unless you pick S2."
+The premise that S1 and S2 differ on no goal was defeated at the plan review:
+`argument@slips-are-no-findings@arg-20`.
+
 
 ### Removing the member touches the watch head, which the touched-head rule asks split `##arg-15`
 
@@ -259,3 +313,95 @@ dropped, since you would see either failure." / "The second cause is no tripwire
 lands nowhere tripwires are read (condition 2). It is recorded as the cost of S2." / "No acceptance
 criterion. Ground: no check here meets conditions 1, 3 and 4 of the tripwire standard." The causes
 and their verdicts are in README.md, Premortem.
+At the plan review the verdicts changed: causes 1 and 3 are named for the harvest to judge, and
+cause 2 fired with `argument@slips-are-no-findings@arg-20`; README.md, Premortem, holds them.
+
+### S2 conflicts with a goal: a recurring caught slip is the evidence the lapse rule reads `##arg-20`
+
+The session's message after the plan review, before round 6, from the design-conformance and
+decision-record reviews. Bears on `thread@slips-are-no-findings@slip-is-no-finding`. "When I put S1
+against S2 to you in round 3, I wrote: "The two shapes don't differ on any goal or recorded
+decision" […] You picked S2 in round 4 on that framing. The design-conformance and decision-record
+reviewers showed the premise is false" / "**The recorded lapse rule:** a lapse that recurs at one
+point of delivery is repaired by moving where the instruction is delivered, "and the recurrence is
+its evidence". So a recurring caught slip does show something wrong: the place an instruction is
+delivered." / "**A head's argument says the same:**
+`design@agent-skills@intake-takes-the-project-file` defeats its rival, a triage of the workflow file
+inside the consuming project, partly because that triage "would filter lapses". S2 has the consuming
+session filter exactly those." / "The goal binds outright, so S2 can't land as approved." / The
+shapes: "**A** […] S2, plus a reading of the goal that you rule" / "**B** […] S2 for findings, plus
+one standing question in place of the primer question" / "**C** […] amend the goal" / "I lean to
+**B**: it meets the goal as worded at a small cost." The session's round numbers in this quotation
+name its reply to the record search "round 3"; the ruling it names is that of round 4 in this
+document.
+
+### A second before-and-after comparison against the owner's premise of round 3 `##arg-21`
+
+The session's message after the plan review, before round 6, from the code-claims review. Bears on
+`thread@slips-are-no-findings@claim-check-measure`.
+"`design@agent-skills@record-searched-before-the-work` holds a second before/after comparison: two
+thaum slices audited after a delivery change, whose reviews then missed no entry. It is qualitative,
+with no count. Your ruling on #claim-check-measure stands on your volume argument, which this
+doesn't touch." / "I was wrong to drop a searcher's note saying this".
+
+### The owner rules shape B, and the three heads that pass no entry test as comments `##arg-22`
+
+Round 6, the owner. Bears on `thread@slips-are-no-findings@slip-is-no-finding`,
+`thread@slips-are-no-findings@primer-question-removed`,
+`thread@slips-are-no-findings@caught-slips-tally`. The owner said that shape B of Q1 looks like the
+correct middle ground: it still collects some data on the subject, which is not bad, without
+creating excessive follow-up work. On Q2, the owner took the default, asked why it was put to the
+owner, and said that a head failing every test should not be kept, since a review flags it in any
+case.
+
+### Q2 was the session's to decide, and shape B made concrete as the tally `##arg-23`
+
+The reply to round 6, the session. Bears on `thread@slips-are-no-findings@primer-question-removed`,
+`thread@slips-are-no-findings@caught-slips-tally`. "The auditor took its outcome from the
+design-record audit's outcome table […] This split is a conforming step of a plan, and there
+`skill@knowledge-architect-planning@cutting-steps-and-slices` makes an edit "that writes no new
+argument and changes no word of the owner" the step's own work. Moving H3, H5 and H7 into `%%`
+comments writes no argument and moves your report whole. So it was mine to decide" / "Each line
+goes as a row into one issue of agent-skills that tallies caught slips by instruction, with the
+file's stem, in the commit that writes the analysis. The intake already does exactly this for the
+review-cost counts." / "It does once its rows come from sessions of two branches or more, the
+plainest reading of "recurs" in the lapse rule, so no threshold is invented. If no issue records
+its delivery yet, the intake opens one of kind `design` […] If one exists, the rows are its
+instances." / "**The split's H2** becomes the head of this new question."
+
+### Two outcome rules for one edit are an inconsistency of the workflow `##arg-24`
+
+Round 7, the owner. Bears on `thread@slips-are-no-findings@primer-question-removed`. The owner said
+that having two separate rules for where Q2 goes seems an inconsistency of the workflow, and asked
+for an issue about it.
+
+### The inconsistency goes into the existing issue on texts that send the owner more `##arg-25`
+
+The reply to round 7, the session. Bears on `thread@slips-are-no-findings@primer-question-removed`.
+"`issue@agent-skills@texts-send-the-owner-more-than-the-closed-list` […] lists "the audit's outcome
+tables, which send the owner the removal of an entry"" / "two installed texts give different
+outcomes for one edit at one moment, against
+`design@agent-skills@no-two-installed-instructions-contradict`." / "my default is to add this case
+to the existing one rather than open a second" / "A separate entry would be a second home for one
+cause."
+
+### The slip rule's wording refined within the owner's direction `##arg-26`
+
+The session's messages after the plan review and after the second record search, before round 8.
+Bears on `thread@slips-are-no-findings@slip-is-no-finding`,
+`thread@slips-are-no-findings@caught-slips-tally`. "**The slip rule reaches findings only, as
+worded.** The spec's line saying it "applies to their answers" goes. That keeps the standing
+question on missed search entries, the one channel by which a consumer's missed entry reaches this
+repository" / "**A misstated ruling of yours stays under the existing paragraph.** The yielding
+clause names that paragraph explicitly. A major misstatement caught before the merge stays a
+finding, as `design@agent-skills@misstated-ruling-rated-by-what-it-changes` says." / "It reaches
+findings only. It also counts a slip the session caught itself." / "**Instruction count for shape
+B:**" / "installed text: +1, the slip rule (the new question replaces the old one);" / "this
+repository's intake skill: +1, the tally sentence."
+
+### The owner accepts the tally and the issue instance `##arg-27`
+
+Round 8, the owner. Bears on `thread@slips-are-no-findings@caught-slips-tally`,
+`thread@slips-are-no-findings@primer-question-removed`. The owner accepted D1, the default of
+`thread@slips-are-no-findings@caught-slips-tally`, and agreed to add the case of round 7 to the
+existing issue.
