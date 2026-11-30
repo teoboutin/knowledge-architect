@@ -48,9 +48,9 @@ or line instead. The output, text and JSON alike, is for a reader and no contrac
 `issue@knowledge-architect@command-output-is-not-declared-a-contract`. The exit codes are
 `design@cli@exit-code-ladder`'s: 1 when a verb finds nothing to print, or `show`'s argument names
 no session or more than one, or `--from`, `--from-line`, `--to` or `--to-line` reaches no line; 2 when the transcript
-directory, a file, a regular expression or a date cannot be read, or `--redact` cannot read the
-home directory or its file, per `design@transcript@home-paths-from-tilde` and
-`design@transcript@user-level-redaction-file`.
+directory, a file, a regular expression or a date cannot be read, or `--redact` refuses: no home
+directory, on Windows no `APPDATA`, or a `redact.toml` it cannot read or refuses, per
+`design@transcript@redaction-refuses-before-printing`.
 
 `list --branch` computes the sessions that worked on a branch from the `gitBranch` field every chain
 line carries, which the review before a merge needs, and `list --containing` the session holding
@@ -58,7 +58,7 @@ the message where a piece of work begins. `show --from-line` starts where that w
 line the owner did not type, such as the agent's after a merge, at the number `search` prints: a
 `--from` that matched any line's text would start at an earlier line quoting the same words.
 `show --to` ends where a design discussion ends, at the owner's word on its last checkpoint, for the
-committed transcript of `design@agent-skills@committed-transcript`, after the first line the owner
+committed transcript of `design@agent-skills@transcript-ends-at-the-last-checkpoint`, after the first line the owner
 typed that holds its words, as `--from` starts; it searches after the first line printed, so the
 same words given to both end at their next occurrence and not at the start. `--to-line` ends at a
 line the owner did not type, as `--from-line` starts at one. The
@@ -275,40 +275,59 @@ another directory.
 line, each subagent's line and lines, and the `no-session` and `no-line` messages, the project's
 roots, the paths outside the project under the opt-in of
 `design@transcript@paths-outside-the-project`, the home directory, other users' homes, the user
-name, the hostname, the e-mail addresses and the owner's terms, each by a placeholder of its own.
+name, the e-mail addresses, the owner's terms and the hostname, each by a placeholder of its own.
 The rows apply in that order, each over the text the earlier rows left, so no row rewrites a
-placeholder an earlier row wrote, and each replacement is counted under the row that made it,
-per `design@transcript@redaction-counted-last`. Under `--json`, each string is redacted before it
-is serialised, so a row never reads the escaped backslash of a Windows path. An error `transcript`
-returns, which `klarch` prints to stderr, is outside it: stderr is never committed. `--from` and
-`--to` match the text before the redaction, since a session chooses their words from the
-transcript it read. Without `--redact`, `show` prints what it prints with no redaction and reads
-no file of the redaction.
+placeholder an earlier row wrote, and each replacement is counted under the row that made it, per
+`design@transcript@redaction-counted-last`. The roots precede the home rows, per
+`design@transcript@home-paths-from-tilde`. The e-mail addresses, the terms and the hostname apply
+last, in that order: the hostname, a short word, inside an address's domain or inside a term would
+cut either before its own row could match it, and an address that holds a term is written
+`<email>` whole. An error `transcript` returns, which `klarch` prints to stderr, is outside the
+redaction: stderr is never committed. Without `--redact`, `show` prints what it prints with no
+redaction and reads no file of the redaction.
 
-It serves `goal@tasks-a-tool-does-better-are-the-tool-s`: a committed transcript is stripped of the
-machine's private data before its commit, per `design@agent-skills@transcript-removal-step`, and
-the option takes over the part of that work a rule decides, so each session gets the same result.
-The installed planning skill, `path@cli@README.md` and `path@transcript@src/redact.rs` each state
-what the option replaces.
+It serves `goal@tasks-a-tool-does-better-are-the-tool-s`, which gives a recurring task to a tool once
+the owner has taken it in: a committed transcript is stripped of the machine's private data before
+its commit, per `design@agent-skills@transcript-removal-step`, and, on the owner's word, the owner
+took in the part of that work a rule decides, so each session gets the same result.
 
 The option is on `show` alone: only `show`'s output is committed, and `list` and `search` print
-for a reader in the session. It is named redact and not anonymize: the output still names the
-owner, as a repository URL does, and the GitHub login and e-mail need no replacement, since every
-commit publishes them. The redaction runs at the print sites of `show`, never in
-`path@transcript@src/output.rs`, which stays a copy of the writer, per
-`design@knowledge-architect@a-copy-of-the-writer-per-crate`; a test over the whole output of
-`show --redact --subagents`, in text and in `--json`, checks that each print site applies it.
+for a reader in the session.
+
+### The option is named `--redact`, not `--anonymize`, since its output still names the owner `##option-named-redact`
+
+The output of `show --redact` still names the owner, as a repository URL that holds the GitHub
+login does, and the GitHub login and e-mail need no replacement, since every commit publishes them.
+The rival name, `--anonymize`, promises a result the option does not give.
+
+### The redaction applies at each print site of `show`, to each string before it is serialised, never in the writer `##redaction-at-the-print-sites`
+
+`show` hands each string it prints to the redaction at the site that prints it: each header line,
+the line naming the session's file, each kept line, the subagents' lines and the refusal messages.
+Under `--json`, each string of an object is redacted before the object is serialised, so a row
+never reads the escaped backslash of a Windows path. The rival, the redaction inside
+`path@transcript@src/output.rs`, would make that module more than a copy of the writer, against
+`design@knowledge-architect@a-copy-of-the-writer-per-crate`. Since each print site must apply it, a
+site added later can miss it: a test over the whole output of `show --redact --subagents`, in text
+and in `--json`, checks that each print site applies it.
+
+### `--from` and `--to` match a line's text before the redaction `##from-and-to-match-the-raw-text`
+
+Under `--redact`, `--from` and `--to` find their line by its text as the transcript holds it, not as
+`show` prints it: a session chooses their words from the transcript it read, often in a run
+without `--redact`. The rival, matching the redacted text, would miss a start or an end whose words
+hold a path, a name or a term the redaction replaces.
 
 ### Under `--redact`, `show` ends its output with a line counting each row's replacements, after every entry, never in the header `##redaction-counted-last`
 
 Under `--redact`, the last line `show` prints is
-`# redacted: project <n>, outside the project <n>, home <n>, other homes <n>, user <n>, host <n>, email <n>, terms <n>`,
-and under `--json` the last object is `{"redacted": {...}}`, one key per row. It follows every
-entry, the subagents' included, and a `no-session` or `no-line` message, and it is printed whenever
-`--redact` prints anything, its counts zero or not, so a reader sees that the option ran. The
-planning skill keeps it in the committed file. It lets a reader notice a replacement that should
-not have happened, such as a hostname that is a common word rewriting the owner's words, per
-`design@transcript@user-and-host-names`.
+`# redacted: project <n>, outside the project <n>, home <n>, other homes <n>, user <n>, email <n>, terms <n>, host <n>`,
+the rows in the order they apply, and under `--json` the last object is `{"redacted": {...}}`, one
+key per row. It follows every entry, the subagents' included, and a `no-session` or `no-line`
+message, and it is printed whenever `--redact` prints anything, its counts zero or not, so a reader
+sees that the option ran. The planning skill keeps it in the committed file. It lets a reader
+notice a replacement that should not have happened, such as a hostname that is a common word
+rewriting the owner's words, per `design@transcript@user-and-host-names`.
 
 The nearest rival, a header line, cannot count: `show` prints each entry as it goes, after the
 header, and the header ends with the request to report what it does not recognise, per
@@ -320,71 +339,83 @@ header, and the header ends with the request to report what it does not recognis
 Each project root is written `<project>`: the root `transcript` is handed and, from a linked
 worktree, the main checkout's root, which `knowledge_architect_git::main_worktree_path` gives,
 `--all-projects` or not. The home directory, `HOME`, or `USERPROFILE` on Windows where `HOME` is
-unset, is written `~`. A segment opening `/home/<x>/`, `/Users/<x>/` or `C:\Users\<x>\` that neither
-replaced is written `<home>` with its separator. The roots apply first, so a root under the home
-directory is written `<project>` and not `~`. Each root and the home directory is matched as
-written and canonicalised, symbolic links resolved, with no verbatim prefix `\\?\` on Windows,
-which the transcript never writes, per
+unset or empty, is written `~`. A path that opens `/home/<x>/`, `/Users/<x>/` or `C:\Users\<x>\`
+and that neither replaced is written `<home>` with its separator. The roots apply first, so a root
+under the home directory is written `<project>` and not `~`. Each root and the home directory is
+matched as written and canonicalised, symbolic links resolved, with no verbatim prefix `\\?\` on
+Windows, which the transcript never writes, per
 `issue@transcript@the-transcripts-of-a-windows-machine-can-be-missed`; and each in its plain form
-and in its encoded form. A match is bounded: a plain prefix matches only where the next character
-is a separator, the end of the text, or one that cannot continue a path segment, any but an ASCII
-letter, an ASCII digit, `-`, `_` and `.`, so a home `/home/alice` leaves `/home/alicia/x`; an
-encoded prefix only where the next character is the end of the text or no ASCII letter or digit,
-the encoded home then written `~` with the `-` after it kept. Under `--redact`, a home directory
-that is unset or empty is a refusal with exit 2 naming the variable, before anything is printed:
-a run that went on would print the home paths it was asked to replace, and finds its transcripts
-through `CLAUDE_CONFIG_DIR` all the same.
+and in its encoded form.
+
+A match is bounded on both sides. Before it, the character must not continue a path segment, as an
+ASCII letter, an ASCII digit, `-`, `_` and `.` do, so a match opens a path, at the start of the
+text or after a separator, whitespace, a quote, a bracket, `=` or `:`, as in `PATH=/home/bob/bin`
+or `file:///home/bob/x`, and never ends a longer one, as `/mnt/backup/home/alice` or the `--root` of
+an option would for a home `/home/alice` or an encoded home `-root`. This bound holds for the
+roots, the home directory and another user's home, plain and encoded. After it, a plain prefix
+needs a separator, the end of the text, or a character that cannot continue a path segment, so a
+home `/home/alice` leaves `/home/alicex/x`; an encoded prefix needs the end of the text or no ASCII
+letter or digit, the encoded home then written `~` with the `-` after it kept.
 
 The private part of a path under a home directory is where it sits, which names the user; the
 rest names the file, which the transcript reviewer and a later reader need. The nearest rival,
-`<path removed>` in place of the path, drops which file was meant. Another user's home is replaced
-too, since the removal step of `design@agent-skills@transcript-removal-step` takes every path under
-a home directory.
+`<path removed>` in place of the path, drops which file was meant. Another user's home names that
+user as the home directory names this one, so it is replaced whole: the rival `~<x>/` keeps the
+name `<x>`.
 
 The encoded form is the name the harness gives a project's directory under `projects`, each
 character that is not an ASCII letter or digit written `-`, as the harness documents it in the rule
 `design@transcript@transcript-directory-resolution` quotes, and as the directory names of the
 owner's machine show, listed by `ls "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects"`. The encoding
 writes `/` and `-` alike, so an encoded root's subdirectory `<root>/old` and its sibling
-`<root>-old` are one string, each written `<project>-old`. A name the harness truncates at 200
-characters, which the encoded root then matches in no part, and a name
-`CLAUDE_CODE_PROJECT_DIR_NAME` overrides, which neither encoded row matches, print as the harness
-wrote them, and the session's read catches them; the plain rows still apply to every path the
-transcript writes in full.
+`<root>-old` are one string, each written `<project>-old`. The documentation names two exceptions.
+A name the harness truncates at 200 characters is matched by the encoded root in no part, and its
+start may or may not still match the encoded home, since the documentation does not say which
+characters the truncation keeps. A name `CLAUDE_CODE_PROJECT_DIR_NAME` overrides is matched by
+neither encoded row. Such a name can print as the harness wrote it, and the session's read catches
+it; the plain rows still apply to every path the transcript writes in full.
 
 ### A path outside the project is written `<outside the project>`, under an opt-in of the user's file `##paths-outside-the-project`
 
 Under `paths-outside-project = true` in the file of `design@transcript@user-level-redaction-file`,
-every path that the roots' row left, read as the transcript writes it, before the home rows, is
-written `<outside the project>`: the roots' row has written each path under a root `<project>`,
-which opens no path, so every path left is outside the project, the home directory's, another
-user's home and a system path included. A path opens at a `/`, a `~/` or a drive `<letter>:\` at
-the start of a token or after a quote, a backtick or an opening bracket, and ends at whitespace, a
-quote, a backtick or a bracket; it is one only where it holds at least two path components, `~`
-counting as one and a drive as none, so a slash command the owner types, such as `/clear`, and a
-lone `/` print unchanged, since the owner's words are kept verbatim. A path holding a space is cut
-at the space, and its tail is printed: where a path ends inside free text is a guess, and the
-session's read catches the tail, per `design@agent-skills@transcript-removal-step`. The path that
-a header's cut notice names is written so too, per `design@transcript@cut-text-reported`.
+every path that the plain roots' row left, read as the transcript writes it, before the encoded
+roots and the home rows, is written `<outside the project>`: the plain roots' row has written each
+path under a root `<project>`, which opens no path, so every path left is outside the project, the
+home directory's, another user's home and a system path included. A path into the transcript
+directory, as `~/.claude/projects/<encoded root>/...` before the home row, is one of them, and is written `<outside the project>`
+whole, since the encoded roots apply after it. A path opens at a `/`, a `~/` or a drive
+`<letter>:\` at the start of a token or after a quote, a backtick or an opening bracket, and ends
+at whitespace, a quote, a backtick or a bracket; it is one only where it holds at least two path
+components, `~` counting as one and a drive as none, so a slash command the owner types, such as
+`/clear`, and a lone `/` print unchanged, since the owner's words are kept verbatim. A path holding
+a space is cut at the space, and its tail is printed: where a path ends inside free text is a
+guess, and the session's read catches the tail, per `design@agent-skills@transcript-removal-step`.
+The path that a header's cut notice names is written so too, per
+`design@transcript@cut-text-reported`.
 
 The owner reported that whether a user wants the paths outside the project replaced depends on the
-setup; a directory such as an employer's project, which transcripts name, can be what a
-contributor must not publish. One
-rule switched on is simpler to predict than a list of private places. The rule on by default loses:
-it removes the paths most setups keep useful, such as the transcript directory and the
-retrospective files' directory, which the workflow names. An opt-in under the home directory alone
-loses: a path under `/opt/<employer>/` or `/mnt/work/` can be as private, and a rule half on is
-harder to predict.
+user's setup. The session observed that transcripts name the directories of other projects, and
+that such a directory, an employer's project for example, can be what a contributor must not
+publish. One rule switched on is simpler to predict than a list of private places. The rule on by
+default loses: it removes the paths most setups keep useful, which the workflow names, such as the
+session's scratch directory and the directory of the retrospective files, each counted with
+`grep -o` in the output of `klarch transcript show <session> --full` over one session of this
+repository, the one whose first message of the owner opens "Is there any issue related to the
+transcript command". An opt-in under the home directory alone loses: a path under
+`/opt/<employer>/` or `/mnt/work/` can be as private, and a rule half on is harder to predict.
 
 ### The user name is replaced only as a path segment, the hostname as a whole word `##user-and-host-names`
 
 The local user name, `USER`, `USERNAME` on Windows, or else the last component of the home
-directory, is written `<user>` only where it is a whole path segment, bounded on each side by `/` or
-`\`, as `/tmp/<user>/`, never as a word of prose. The hostname is written `<host>` as a whole word,
-case-sensitive, bounded by the start or the end of the text or by any character that is not an
-ASCII letter or digit, `_` and `.` included, so a file name such as `compile_..._<host>.log` holds
-it; its full name and its first label, the part before its first `.`, are each replaced, the full
-name first, since a transcript can hold either, as a shell prompt prints the first label.
+directory, is written `<user>` only where it is a whole path segment: after a separator, `/` or
+`\`, and before a separator, the end of the text or a character that cannot continue a path
+segment, so `/tmp/<user>/` and a final segment such as `/tmp/<user>` hold it, and a word of prose,
+with no separator before it, never does. The hostname, as the system reports it, is written
+`<host>` as a whole word, case-sensitive, bounded by the start or the end of the text or by any
+character that is not an ASCII letter or digit, `_` and `.` included, so a file name such as
+`compile_..._<host>.log` holds it; its full name and its first label, the part before its first
+`.`, are each replaced, the full name first, since a transcript can hold either, as a shell prompt
+prints the first label.
 
 A user name is often a common word, and the owner's words stay verbatim, so replaced everywhere it
 would rewrite them; it names a person, and the owner reported that a user or a contributor of a
@@ -392,37 +423,31 @@ project that adopts the workflow may write under a pseudonym. A hostname is a wh
 chose, which carries less of that risk, and some: a host named `laptop` rewrites "my laptop", which
 the counts line of `design@transcript@redaction-counted-last` shows.
 
-The hostname is read through the crate `gethostname`: the standard library reads none, and the
-workspace forbids `unsafe` code, `unsafe_code = "forbid"` in the root `Cargo.toml`, which a direct
-call to the system would need.
-
 ### Every e-mail address is written `<email>`, except in a token that holds a second `@` `##email-addresses-replaced`
 
-A string shaped `<local>@<domain>.<tld>` is written `<email>`, unless the run of characters with no
-whitespace that holds it holds a second `@`: the checker's references, such as
-`path@agent-skills@CLAUDE.md`, are shaped like an address and hold two, and transcripts are full
-of them. A reference with one `@` holds no `.` after it, as `skill@knowledge-architect-design`, so
-it never matches. Every address is replaced, the public ones included: telling a public address
+A string shaped `<local>@<domain>.<tld>`, its local part and its domain written with the letters
+and digits of any script, so `renée@example.fr` is replaced whole, is written `<email>`, unless the
+run of characters with no whitespace that holds it holds a second `@`: the checker's references,
+such as `path@agent-skills@CLAUDE.md`, are shaped like an address and hold two, and transcripts are
+full of them. A reference with one `@` holds no `.` after it, as `skill@knowledge-architect-design`,
+so it never matches. Every address is replaced, the public ones included: telling a public address
 from a private one is a knowledge the tool does not have, and replacing one costs nothing.
 
 ### The owner's terms and the opt-in live in a user-level file, `redact.toml`, read under `--redact` alone `##user-level-redaction-file`
 
-The file is `$XDG_CONFIG_HOME/knowledge-architect/redact.toml`, where `XDG_CONFIG_HOME` is set and
-not empty, else `~/.config/knowledge-architect/redact.toml`, on Linux and macOS; and
+The file is `$XDG_CONFIG_HOME/knowledge-architect/redact.toml`, where `XDG_CONFIG_HOME` is set to an
+absolute path, else `~/.config/knowledge-architect/redact.toml`, on Linux and macOS; and
 `%APPDATA%\knowledge-architect\redact.toml` on Windows. The location reads the XDG Base Directory
-specification, https://specifications.freedesktop.org/basedir-spec/latest/: `XDG_CONFIG_HOME` names
-the base directory of a user's configuration files, and where it is unset or empty, `$HOME/.config`
-stands in its place. It is read only under `--redact`, before anything is printed, and a missing
-file is no terms and no opt-in. Its keys, both optional, are `terms`, a list of strings, each
-written `<redacted>` wherever it occurs, matched literally and case-insensitively with Unicode case
-folding, as the crate `regex` matches an escaped literal with its case-insensitive flag, after
-every other row, so a term inside a path breaks no prefix match; and `paths-outside-project`, the
-opt-in of `design@transcript@paths-outside-the-project`. A file that is no valid TOML, a value of the
-wrong type, a term empty or of whitespace alone, which would match at every position or every
-space, and on Windows an unset or empty `APPDATA`, are each a refusal with exit 2 naming the
-problem, before anything is printed. The key is `paths-outside-project`, shorter than the slug of
-the head on the opt-in, since a backticked key equal to a defined id is a finding of the check, per
-`design@check@backticked-bare-id`.
+specification, as `path@transcript@docs/grounding/xdg-base-directory.md` quotes it: where
+`XDG_CONFIG_HOME` is unset or empty, `$HOME/.config` stands in its place, and a relative value is
+invalid and ignored, which also keeps a project's tree, the working directory, from supplying the
+file. It is read only under `--redact`, before anything is printed, and a missing file is no terms
+and no opt-in. Its keys, both optional, are `terms`, a list of strings, each written `<redacted>`
+as `design@transcript@terms-matched-whatever-their-case` says; and `paths-outside-project`, the
+opt-in of `design@transcript@paths-outside-the-project`. What it refuses is
+`design@transcript@redaction-refuses-before-printing`. The key is `paths-outside-project`, shorter
+than the slug of the head on the opt-in, since a backticked key equal to a defined id is a finding
+of the check, per `design@check@backticked-bare-id`.
 
 The terms are facts only the owner holds, set once and applied by every session that does not know
 them. The rivals: a repeated `--redact-term` argument needs terms the session building the command
@@ -431,6 +456,28 @@ quoting rules; a project-level file kept out of git does not reach a new worktre
 `rejected@transcript@ignored-project-file-holds-the-terms`. A term that matters to one project
 costs only an over-redaction in the others. Where the file sits is part of the redaction while it is
 the product's only user-level file, per `design@knowledge-architect@transcript-crate`.
+
+### A term of `redact.toml` matches literally, whatever its case, by Unicode case folding `##terms-matched-whatever-their-case`
+
+Each term is written `<redacted>` wherever it occurs as written, its characters read as themselves
+and not as a pattern, in any case, the case of a letter outside ASCII folded too, so `RENÉE` matches
+the term `renée`. A term is a name the owner wants kept out, and prose writes a name in more than
+one case, at the start of a sentence or in a heading. The nearest rival, a match of the case as the
+owner wrote it, leaves the other spellings printed; folding ASCII alone leaves them for a name
+with a letter outside ASCII.
+
+### Under `--redact`, a home directory, a location or a `redact.toml` the redaction cannot read is a refusal with exit 2, before anything is printed `##redaction-refuses-before-printing`
+
+`show --redact` refuses with exit 2, naming the problem, where the home directory is unset or empty,
+`HOME` and on Windows `USERPROFILE` too; where, on Windows, `APPDATA` is unset or empty, so the file
+cannot be found; and where the file, present, cannot be read, is no valid TOML, holds a value of the wrong
+type, or holds a term empty or of whitespace alone, which would match at every position or every
+space. Each refusal is made before anything is printed, so it follows no output on stdout. The
+nearest rival, going on without the row the missing value serves: a run without the home directory
+prints the home paths it was asked to replace, and finds its transcripts through
+`CLAUDE_CONFIG_DIR` all the same; a run without the file prints the owner's terms. A key the
+binary does not know is the one exception, since it is no defect of the file: a newer version adds
+it, per `design@transcript@unknown-redaction-key-skipped-and-named`.
 
 ### A key of `redact.toml` that the binary does not know is skipped and named in the header `##unknown-redaction-key-skipped-and-named`
 

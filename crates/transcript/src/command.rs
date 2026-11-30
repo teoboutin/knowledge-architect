@@ -84,7 +84,7 @@ pub struct ShowOptions {
     /// the user name as a whole path segment with `<user>`; each e-mail address with `<email>`;
     /// each term of `redact.toml` with `<redacted>`; and the hostname, as a whole word, with
     /// `<host>`. The counts of the replacements, one per row, print last. `from` and `to` still
-    /// match the text before the redaction, per `design@transcript@show-redacts-private-data`.
+    /// match the text before the redaction, per `design@transcript@from-and-to-match-the-raw-text`.
     ///
     /// The run then reads, before it prints anything, `HOME`, or on Windows `USERPROFILE`, for the
     /// home directory; `USER`, or on Windows `USERNAME`, for the user name; the hostname; and the
@@ -363,8 +363,8 @@ fn list(root: &Path, dir: &Path, args: &ListOptions) -> Result<ExitCode, String>
 
 fn show(root: &Path, dir: &Path, args: &ShowOptions) -> Result<ExitCode, String> {
     // Read before anything is printed, so a refusal of `--redact` follows no output, per
-    // `design@transcript@user-level-redaction-file`. The project's roots are its own and, from a
-    // linked worktree, the main checkout's, whatever `--all-projects` says, per
+    // `design@transcript@redaction-refuses-before-printing`. The project's roots are its own and,
+    // from a linked worktree, the main checkout's, whatever `--all-projects` says, per
     // `design@transcript@home-paths-from-tilde`.
     let mut redaction = if args.redact {
         let mut roots = vec![root.to_path_buf()];
@@ -639,7 +639,7 @@ fn emit(r: &mut Option<Redaction>, line: &str) {
 }
 
 /// One JSON object, each of its strings redacted under `--redact` before it is serialised, per
-/// `design@transcript@show-redacts-private-data`.
+/// `design@transcript@redaction-at-the-print-sites`.
 fn emit_value(r: &mut Option<Redaction>, value: Value) {
     let value = match r {
         Some(r) => r.value(value),

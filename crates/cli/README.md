@@ -527,7 +527,7 @@ under it, as a worktree under the root is; `--all-projects` reads every project'
   `n` or below; `--subagents` adds each subagent's lines, after the session's end, `--tools` the tool calls and their
   results, and `--full` an injected or a tool text whole, which otherwise prints its first 5 lines
   beyond 40. A subagent's lines are numbered with its id, as `<id> L<n>`. `--redact` replaces the
-  machine's private data, as the next paragraph says.
+  machine's private data, as the paragraph on `show --redact` below says.
 - **`search <regex>`** prints each line whose text matches, as the line of the text where the match
   starts, with `--role` keeping one role, `tool` keeping the tool lines, `--tool <name>` one tool's
   calls and their results,
@@ -555,29 +555,33 @@ file the harness names as holding it whole, which the command does not read.
 
 **`show --redact` replaces the machine's private data in everything it prints**, the header, the
 lines, the subagents and the refusal messages, in text and in `--json`, by these rows, in this
-order, so that no row rewrites what an earlier one wrote:
+order, so that no row rewrites what an earlier one wrote, per
+`design@transcript@show-redacts-private-data`:
 
 | # | what | written |
 | --- | --- | --- |
 | 1 | the project's root, and from a linked worktree the main checkout's, as written and with its symbolic links resolved, and in the encoded form the harness names a project's directory by, each character that is no ASCII letter or digit written `-` | `<project>` |
-| 2 | under `paths-outside-project = true` alone: every path of at least two components, opening at `/`, `~/` or a drive, still there after row 1 | `<outside the project>` |
-| 3 | the home directory, `HOME`, or `USERPROFILE` on Windows where `HOME` is unset, as written, resolved and encoded | `~` |
+| 2 | under `paths-outside-project = true` alone: every path of at least two components, opening at `/`, `~/` or a drive at the start of a token or after a quote, a backtick or an opening bracket, still there after the plain form of row 1; it applies before the encoded form of row 1, so a path into the transcript directory is written whole | `<outside the project>` |
+| 3 | the home directory, `HOME`, or `USERPROFILE` on Windows where `HOME` is unset or empty, as written, resolved and encoded | `~` |
 | 4 | another user's home, `/home/<x>/`, `/Users/<x>/`, `C:\Users\<x>\` | `<home>/`, `<home>\` |
-| 5 | the user name, `USER`, `USERNAME` on Windows, or the home's last component, as a whole path segment alone, never in prose | `<user>` |
-| 6 | the hostname, its full name and its first label, a whole word, case-sensitive | `<host>` |
-| 7 | an e-mail address, unless its run of characters with no whitespace holds a second `@`, as a reference `path@<anchor>@<file>` does | `<email>` |
-| 8 | each term of `redact.toml`, literal, case-insensitive | `<redacted>` |
+| 5 | the user name, `USER`, `USERNAME` on Windows, or the home's last component, as a whole path segment alone, the last segment of a path included, never in prose | `<user>` |
+| 6 | an e-mail address, its letters and digits those of any script, unless its run of characters with no whitespace holds a second `@`, as a reference `path@<anchor>@<file>` does | `<email>` |
+| 7 | each term of `redact.toml`, literal, case-insensitive | `<redacted>` |
+| 8 | the hostname, its full name and its first label, a whole word, case-sensitive | `<host>` |
 
-A root or a home matches only where the path segment ends, so `/home/alice` does not rewrite
-`/home/alicia`. Its last line counts the replacements of each row, as
-`# redacted: project <n>, outside the project <n>, home <n>, other homes <n>, user <n>, host <n>, email <n>, terms <n>`,
+A root or a home, and another user's home, match only where a path segment starts and ends: the
+character before must not continue a segment, an ASCII letter or digit, `-`, `_` or `.`, so
+`/mnt/backup/home/alice` is not rewritten as a home `/home/alice`, while `PATH=/home/bob/bin` is;
+and the character after must end it, so `/home/alice` does not rewrite `/home/alicex`. Its last
+line counts the replacements of each row, as
+`# redacted: project <n>, outside the project <n>, home <n>, other homes <n>, user <n>, email <n>, terms <n>, host <n>`,
 or the object `{"redacted": {...}}` in `--json`, so a reader sees a replacement that should not
 have happened. `--from` and `--to` match the text before the redaction. A commit SHA, a token and a
 credential are never replaced: read the output whole before committing it.
 
 The user-level file `redact.toml` sits in `$XDG_CONFIG_HOME/knowledge-architect/`, or in
-`~/.config/knowledge-architect/` where `XDG_CONFIG_HOME` is unset or empty, on Linux and macOS, and
-in `%APPDATA%\knowledge-architect\` on Windows. It is read under `--redact` alone, and a missing
+`~/.config/knowledge-architect/` where `XDG_CONFIG_HOME` is unset, empty or relative, on Linux and
+macOS, and in `%APPDATA%\knowledge-architect\` on Windows. It is read under `--redact` alone, and a missing
 file holds no terms and leaves the opt-in off. Both keys are optional:
 
 ```toml
@@ -588,7 +592,7 @@ paths-outside-project = true             # every path outside the project prints
 A key this version does not know is skipped, and named by a header line before the request to report
 what the header does not recognise. A file that is no TOML, a key of the wrong type, and a term empty
 or of whitespace alone are refused with exit 2, before anything is printed; so is a home directory
-that is unset, or on Windows an unset `APPDATA`.
+that is unset or empty, or on Windows an unset or empty `APPDATA`.
 
 **The harness deletes transcripts after 30 days by default**: the setting `cleanupPeriodDays` of
 Claude Code's own settings keeps them longer.

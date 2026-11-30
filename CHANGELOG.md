@@ -385,7 +385,9 @@
 - minor: `transcript show --to <text>` and `--to-line <n>` end the output at a
   message, and `transcript show --redact` replaces the machine's private data in everything it
   prints, reading the owner's terms and an opt-in from the user-level file `redact.toml`, and
-  prints the counts of the replacements last.
+  prints the counts of the replacements last. The file sits under
+  `$XDG_CONFIG_HOME/knowledge-architect` where that variable holds an absolute path, else under
+  `~/.config/knowledge-architect`, and under `%APPDATA%\knowledge-architect` on Windows.
 
 #### knowledge-architect-transcript
 
@@ -394,6 +396,10 @@
   `ShowOptions::redact`, which replaces the machine's private data in everything `show` prints, by
   rows read from the project's roots, the home directory, the user name, the hostname, the e-mail
   addresses and the user-level file `redact.toml`, and prints the counts of the replacements last.
+  The file sits under `$XDG_CONFIG_HOME/knowledge-architect` where that variable holds an absolute
+  path, else under `~/.config/knowledge-architect`, and under `%APPDATA%\knowledge-architect` on
+  Windows; a home directory or an `APPDATA` unset or empty, and a file that cannot be read or is
+  refused, are an error before anything is printed.
 - minor: every published crate compiles for Windows, where `knowledge-architect-git`, and
   each crate that depends on it, did not.
 

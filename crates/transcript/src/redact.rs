@@ -6,7 +6,7 @@
 //!
 //! A side domain of the crate, applied by `crate::command` at each print site of `show`, never in
 //! `crate::output`, which stays a copy of the writer, per
-//! `design@knowledge-architect@a-copy-of-the-writer-per-crate`. The logic is [`Redaction`], built
+//! `design@transcript@redaction-at-the-print-sites`. The logic is [`Redaction`], built
 //! from explicit inputs, and the functions that choose the home, the user, the file's location and
 //! the spellings of a path from raw values, each tested over plain strings;
 //! [`Redaction::from_env`] reads those raw values, the environment, the hostname, the canonical
@@ -54,7 +54,7 @@ pub(crate) struct Config {
 ///
 /// `Err` naming the problem where the text is no TOML, `terms` is no list of strings,
 /// `paths-outside-project` is no boolean, or a term is empty or whitespace alone, which would match
-/// at every position or at every space.
+/// at every position or at every space, per `design@transcript@redaction-refuses-before-printing`.
 pub(crate) fn parse_config(text: &str) -> Result<Config, String> {
     let table: toml::Table = text
         .parse()
@@ -109,7 +109,8 @@ struct Machine {
 
 /// The home directory: `HOME`, or on Windows `USERPROFILE` where `HOME` is unset or empty.
 ///
-/// `Err` naming the variable where none is set and not empty.
+/// `Err` naming the variable where none is set and not empty, per
+/// `design@transcript@redaction-refuses-before-printing`.
 fn home_dir(machine: &Machine) -> Result<PathBuf, String> {
     if let Some(home) = set(machine.home.clone()) {
         return Ok(PathBuf::from(home));
@@ -132,12 +133,11 @@ fn home_dir(machine: &Machine) -> Result<PathBuf, String> {
 /// that is unset, empty or relative, as the XDG Base Directory specification resolves the base of
 /// user configuration, per `design@transcript@user-level-redaction-file`.
 ///
-/// `Err` naming `APPDATA` where, on Windows, it is unset or empty.
-// A relative `XDG_CONFIG_HOME` reads as unset, by the XDG Base Directory specification, version
-// 0.8: "All paths set in these environment variables must be absolute. If an implementation
-// encounters a relative path in any of these variables it should consider the path invalid and
-// ignore it." Read against the working directory, which is the project, such a value would also
-// let a project's tree supply the file.
+/// `Err` naming `APPDATA` where, on Windows, it is unset or empty, per
+/// `design@transcript@redaction-refuses-before-printing`.
+// A relative `XDG_CONFIG_HOME` reads as unset, as the XDG Base Directory specification asks, per
+// `path@transcript@docs/grounding/xdg-base-directory.md`. Read against the working directory,
+// which is the project, such a value would also let a project's tree supply the file.
 fn config_path(machine: &Machine, home: &Path) -> Result<PathBuf, String> {
     let base = if machine.windows {
         set(machine.appdata.clone())
@@ -224,7 +224,7 @@ impl Piece {
 }
 
 /// A character that can continue a path segment: past a home or a project root, it makes the match
-/// another directory's name, as `/home/alicia` is not under `/home/alice`; before one, it makes the
+/// another directory's name, as `/home/alicex` is not under `/home/alice`; before one, it makes the
 /// match the end of a longer path or name, as `/mnt/backup/home/alice` or `--root` for an encoded
 /// home `-root`. The bounds are those of `design@transcript@home-paths-from-tilde`.
 fn continues_segment(c: char) -> bool {
@@ -280,6 +280,8 @@ impl Redaction {
                 hosts.push(label);
             }
         }
+        // Each term an escaped literal, matched case-insensitively, which folds case by Unicode,
+        // per `design@transcript@terms-matched-whatever-their-case`.
         let terms = config
             .terms
             .iter()
@@ -310,7 +312,8 @@ impl Redaction {
     /// text; the functions it hands them to choose from them.
     ///
     /// `Err`, a refusal with exit 2, where the home directory is unset or empty, `APPDATA` is unset
-    /// or empty on Windows, or the file cannot be read or is refused by [`parse_config`]. A missing file holds
+    /// or empty on Windows, or the file cannot be read or is refused by [`parse_config`], per
+    /// `design@transcript@redaction-refuses-before-printing`. A missing file holds
     /// no terms and leaves the opt-in off.
     pub(crate) fn from_env(roots: &[PathBuf]) -> Result<Redaction, String> {
         let var = std::env::var_os;
@@ -387,7 +390,8 @@ impl Redaction {
     }
 
     /// Every string of `value` redacted, before it is serialised, so an escaped backslash of a
-    /// Windows path is never what a row reads, per `design@transcript@show-redacts-private-data`.
+    /// Windows path is never what a row reads, per
+    /// `design@transcript@redaction-at-the-print-sites`.
     pub(crate) fn value(&mut self, value: Value) -> Value {
         match value {
             Value::String(s) => Value::String(self.text(&s)),

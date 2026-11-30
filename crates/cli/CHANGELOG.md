@@ -101,7 +101,9 @@ Versions with no category and no class: 0.1.0.
 - New features, minor: `transcript show --to <text>` and `--to-line <n>` end the output at a
   message, and `transcript show --redact` replaces the machine's private data in everything it
   prints, reading the owner's terms and an opt-in from the user-level file `redact.toml`, and
-  prints the counts of the replacements last.
+  prints the counts of the replacements last. The file sits under
+  `$XDG_CONFIG_HOME/knowledge-architect` where that variable holds an absolute path, else under
+  `~/.config/knowledge-architect`, and under `%APPDATA%\knowledge-architect` on Windows.
 
 ## 0.10.0
 
