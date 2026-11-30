@@ -2,9 +2,9 @@
 //! prints: the measurement this repository's transcript heads take before a value of the format is
 //! classed, per `design@transcript@transcript-format-tolerated-and-reported`.
 //!
-//! The maintenance tool includes this file and `crate::reader` with `#[path]`, and the library
-//! declares it for its own tests alone, so the published API gains no function no consumer calls,
-//! per `design@xtask@internals-included-not-exported`.
+//! The maintenance tool includes this file, `crate::reader` and `crate::inventory` with `#[path]`,
+//! and the library declares it for its own tests alone, so the published API gains no function no
+//! consumer calls, per `design@xtask@internals-included-not-exported`.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 

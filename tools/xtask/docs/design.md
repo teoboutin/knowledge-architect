@@ -139,7 +139,8 @@ binary.
 `path@agent-skills@build.rs` does, so the view calls the readers of
 `design@agent-skills@one-placeholder-reader-per-kind`. The library of the agent-skills crate
 declares the file for its own tests alone. `path@xtask@src/main.rs` includes
-`path@transcript@src/reader.rs` and `path@transcript@src/kinds.rs` the same way, so
+`path@transcript@src/reader.rs`, `path@transcript@src/inventory.rs` and
+`path@transcript@src/kinds.rs` the same way, so
 `transcript-kinds` reads and labels the transcripts as every verb of `klarch transcript` does, and
 the transcript library declares `kinds.rs` for its own tests alone. The rival, the function
 exported from the library, `rejected@xtask@helper-exported-from-a-published-library`, would add to the
