@@ -263,10 +263,10 @@ fn transcript_redact_the_opt_in_writes_the_paths_outside_the_project() {
 
 /// The claim: a home reached by a symbolic link, made by `link_dir`, is matched as written and as
 /// the directory it reaches, and in its encoded form, the `-` after it kept; the root is matched in
-/// its encoded form. Mutation checked in `spellings` of `path@transcript@src/redact.rs`:
-/// `path.canonicalize().ok()` made `None`; caught. The binary is handed the project's root as the
-/// working directory's physical path, so a root reached by a link is tested in the unit test
-/// `a_link_s_target_is_matched_too`.
+/// its encoded form. Mutation checked in `Redaction::from_env` of
+/// `path@transcript@src/redact.rs`: the home's `home.canonicalize().ok().as_deref()` made `None`;
+/// caught. The binary is handed the project's root as the working directory's physical path, so a
+/// root's canonical form is tested in the unit test `a_canonical_form_is_matched_too`.
 #[test]
 fn transcript_redact_a_home_through_a_link_and_the_encoded_forms() {
     let r = Redacting::new("redact-link");
