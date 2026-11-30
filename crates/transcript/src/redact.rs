@@ -399,11 +399,15 @@ impl Redaction {
         for root in &roots {
             self.prefix(&mut pieces, root, PROJECT, "<project>", false);
         }
-        for root in &encoded_roots {
-            self.prefix(&mut pieces, root, PROJECT, "<project>", true);
-        }
+        // Under the opt-in, every path the plain roots left is outside the project, since a path
+        // under a plain root now opens `<project>`, which opens no path; the opt-in reads them
+        // before the encoded roots, so a path that holds an encoded root, as the transcript
+        // directory's `projects/<encoded root>/` does, is written `<outside the project>` whole.
         if self.paths_outside_project {
             self.apply(&mut pieces, OUTSIDE, "<outside the project>", outside_paths);
+        }
+        for root in &encoded_roots {
+            self.prefix(&mut pieces, root, PROJECT, "<project>", true);
         }
         let homes = self.homes.clone();
         let encoded_homes = self.encoded_homes.clone();
