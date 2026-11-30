@@ -47,9 +47,9 @@ briefs it sent and the reports it received, and a subagent's transcript where an
 The retrospective skill never states how many standing questions it asks, so adding one changes no
 count.
 
-### A retrospective asks whether the session needed to change an installed skill or agent `##retrospective-asks-about-installed-edits`
+### A retrospective asks whether the session needed to change an installed file `##retrospective-asks-about-installed-edits`
 
-Every retrospective asks whether the session needed to change an installed skill or agent. The
+Every retrospective asks whether the session needed to change an installed file. The
 question watches `design@agent-skills@overlay-by-separate-skills`, whose failure would be seen in
 real sessions before any check could see it, per `design@agent-skills@premortem-as-watch-points`.
 
