@@ -420,9 +420,15 @@ impl Redaction {
             self.prefix(&mut pieces, home, HOME, "~", true);
         }
         self.apply(&mut pieces, OTHER_HOMES, "<home>", other_homes);
+        // The user name as a whole path segment: a separator before it, and after it a separator,
+        // the end of the text or a character that cannot continue a segment, so a final segment
+        // such as `/tmp/alice` is one, and a word of prose, with no separator before it, never is.
         if let Some(user) = self.user.clone() {
             self.apply(&mut pieces, USER, "<user>", |s, before, after| {
-                bounded(s, &user, before, after, |c| matches!(c, Some('/' | '\\')))
+                bounded(s, &user, before, after, |prev, next| {
+                    matches!(prev, Some('/' | '\\'))
+                        && next.is_none_or(|c| matches!(c, '/' | '\\') || !continues_segment(c))
+                })
             });
         }
         // An address, then a term, then the hostname: the hostname, a short word, inside an
@@ -435,8 +441,9 @@ impl Redaction {
         }
         for host in self.hosts.clone() {
             self.apply(&mut pieces, HOST, "<host>", |s, before, after| {
-                bounded(s, &host, before, after, |c| {
-                    c.is_none_or(|c| !c.is_ascii_alphanumeric())
+                let word = |c: Option<char>| c.is_none_or(|c| !c.is_ascii_alphanumeric());
+                bounded(s, &host, before, after, |prev, next| {
+                    word(prev) && word(next)
                 })
             });
         }
@@ -527,14 +534,14 @@ impl Redaction {
     }
 }
 
-/// Each occurrence of `word` in `s` whose neighbours, inside `s` or the pieces around it, pass
-/// `bound` on both sides.
+/// Each occurrence of `word` in `s` whose neighbours, the characters before and after it inside
+/// `s` or the pieces around it, pass `bound`.
 fn bounded(
     s: &str,
     word: &str,
     before: Option<char>,
     after: Option<char>,
-    bound: impl Fn(Option<char>) -> bool,
+    bound: impl Fn(Option<char>, Option<char>) -> bool,
 ) -> Vec<(usize, usize)> {
     let mut found = Vec::new();
     let mut from = 0;
@@ -543,7 +550,7 @@ fn bounded(
         let end = start + word.len();
         let prev = s[..start].chars().next_back().or(before);
         let next = s[end..].chars().next().or(after);
-        if bound(prev) && bound(next) {
+        if bound(prev, next) {
             found.push((start, end));
             from = end;
         } else {
