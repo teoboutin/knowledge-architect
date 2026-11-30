@@ -59,6 +59,14 @@ their verdicts, and four defaults for the owner", and made none: that work added
 command to the file, and its new tests went in a file of their own. The weighing passes to the next
 work that changes the file's code after it.
 
+A later instance: the commit "[testing] The transcript tests of the binary move to a file of their
+own" moved the tests of `transcript` out of the file into `path@testing@tests/transcript.rs`, as the
+first step of the work that gave `transcript show` its options `--redact` and `--to`, which adds tests
+of that command alone.
+It weighed the split by command and took only that command's part of it, since the whole split reads
+every other command's tests, which that work does not touch. The entry stays open for the other
+commands, and the weighing passes to the next work that changes the file's code after it.
+
 ### Why it matters
 
 A review of a change to the tests of one command reads in parts a file it cannot read whole, which
