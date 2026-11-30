@@ -429,7 +429,7 @@ pub struct TripwiresArgs {
 /// extension runs: a value holding a combination the command refuses, such as `check` with both
 /// `fix` and `staged`, `worklist` with not exactly one of `out`, `verify` and `check` or with an
 /// argument its mode takes none of, `changelog` with a `to` not above its `from`, or
-/// `transcript show` with both `from` and `from_line`; and a
+/// `transcript show` with both `from` and `from_line`, or with both `to` and `to_line`; and a
 /// `worklist` subject that is no id in the grammar of an entry id, which clap refuses while
 /// parsing. Then `Command::Init`, which goes to [`init`], and every could-not-run of the
 /// command's own function.
