@@ -903,8 +903,11 @@ a wrong implementation with `cargo x mutate`, per `skill@knowledge-architect-dev
      reached by a symbolic link, made by `link_dir` of `path@testing@tests/links/mod.rs`, and in
      their encoded form;
    - a root under the home directory prints `<project>`, not `~` (the order of rows 1 and 3);
-   - a home `/home/<a>` does not rewrite `/home/<a>x/`, nor a root its sibling `<root>-old/`, in
-     the plain and the encoded forms;
+   - a home `/home/<a>` does not rewrite `/home/<a>x/`, in the plain and the encoded forms, nor a
+     root its sibling `<root>-old/` in the plain form; in the encoded form a sibling `<root>-old`
+     and a child `<root>/old` are one string, since the encoding writes `/` and `-` alike, so the
+     bound, which lets a `-` end an encoded match, writes `<project>-old` for both, a loss of the
+     harness's encoding that no bound can undo;
    - from a linked worktree, the main checkout's root prints `<project>`, with and without
      `--all-projects`;
    - `path@agent-skills@CLAUDE.md` and `skill@knowledge-architect-design` in a fixture's text are
