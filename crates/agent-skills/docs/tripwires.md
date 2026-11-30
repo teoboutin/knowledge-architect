@@ -255,7 +255,7 @@ split, with the instance found.
 **Re-entry:** the intake of a retrospective workflow file, `skill@klarch-retrospective-intake`, and
 the standing-state review.
 **Watches until:** three commits on the main branch that add analyses of received retrospective
-workflow files, counted for both decisions from the commit that writes this line.
+workflow files, counted for both decisions from commit 15350653.
 
 ## Guarding `design@agent-skills@what-shows-a-goal-met-is-design`: no installed instruction that a goal's measure used to name is removed as unneeded and then found missing `##a-measure-protected-instruction-is-removed-as-unneeded`
 
