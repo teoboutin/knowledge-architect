@@ -24,18 +24,18 @@ const ROWS: [&str; 8] = [
     "home",
     "other homes",
     "user",
-    "host",
     "email",
     "terms",
+    "host",
 ];
 const PROJECT: usize = 0;
 const OUTSIDE: usize = 1;
 const HOME: usize = 2;
 const OTHER_HOMES: usize = 3;
 const USER: usize = 4;
-const HOST: usize = 5;
-const EMAIL: usize = 6;
-const TERMS: usize = 7;
+const EMAIL: usize = 5;
+const TERMS: usize = 6;
+const HOST: usize = 7;
 
 /// What the user-level file holds: the owner's terms, the opt-in, and the keys this version does
 /// not know, which are skipped and named in the header.
@@ -419,17 +419,19 @@ impl Redaction {
                 bounded(s, &user, before, after, |c| matches!(c, Some('/' | '\\')))
             });
         }
+        // An address, then a term, then the hostname: the hostname, a short word, inside an
+        // address's domain or inside a term would cut either before its own row could match it.
+        self.apply(&mut pieces, EMAIL, "<email>", addresses);
+        for term in self.terms.clone() {
+            self.apply(&mut pieces, TERMS, "<redacted>", |s, _, _| {
+                term.find_iter(s).map(|m| (m.start(), m.end())).collect()
+            });
+        }
         for host in self.hosts.clone() {
             self.apply(&mut pieces, HOST, "<host>", |s, before, after| {
                 bounded(s, &host, before, after, |c| {
                     c.is_none_or(|c| !c.is_ascii_alphanumeric())
                 })
-            });
-        }
-        self.apply(&mut pieces, EMAIL, "<email>", addresses);
-        for term in self.terms.clone() {
-            self.apply(&mut pieces, TERMS, "<redacted>", |s, _, _| {
-                term.find_iter(s).map(|m| (m.start(), m.end())).collect()
             });
         }
         pieces

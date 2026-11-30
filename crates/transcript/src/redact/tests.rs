@@ -47,8 +47,8 @@ fn each_row_writes_its_placeholder_and_counts_it() {
     let (object, line) = r.counts_line();
     assert_eq!(
         line,
-        "# redacted: project 1, outside the project 0, home 1, other homes 1, user 1, host 1, \
-         email 1, terms 1"
+        "# redacted: project 1, outside the project 0, home 1, other homes 1, user 1, email 1, \
+         terms 1, host 1"
     );
     assert_eq!(object["redacted"].as_object().map(|m| m.len()), Some(8));
     assert_eq!(object["redacted"]["other homes"], 1);
@@ -260,6 +260,24 @@ fn the_hostname_is_a_whole_word() {
         "log_<host>.txt boxes Box <host> <host>"
     );
     assert_eq!(counted(&r)[HOST], 3);
+}
+
+/// The claim: an address is replaced before a term and the hostname, and a term before the
+/// hostname, so an address whose domain holds the hostname is written `<email>` whole, a term that
+/// holds the hostname as a word matches, and a term inside an address leaves it `<email>`.
+/// Mutations checked in `Redaction::text`: the loop over the hosts moved before the call of
+/// `apply` with `addresses`, and moved between that call and the loop over the terms; each caught.
+#[test]
+fn an_address_then_a_term_then_the_hostname() {
+    let mut r = redaction(Config {
+        terms: vec!["box-backup".to_string(), "jane".to_string()],
+        ..Config::default()
+    });
+    assert_eq!(
+        r.text("jane.doe@box.example.net, the box-backup, jane, box"),
+        "<email>, the <redacted>, <redacted>, <host>"
+    );
+    assert_eq!(counted(&r), [0, 0, 0, 0, 0, 1, 2, 1]);
 }
 
 /// The claim: a term matches case-insensitively by Unicode, a term outside ASCII included, and no

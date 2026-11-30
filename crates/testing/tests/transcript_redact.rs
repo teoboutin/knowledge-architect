@@ -153,9 +153,9 @@ fn counts_line(counts: [usize; 8]) -> String {
         "home",
         "other homes",
         "user",
-        "host",
         "email",
         "terms",
+        "host",
     ];
     let named: Vec<String> = rows
         .iter()
