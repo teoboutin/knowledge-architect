@@ -22,8 +22,8 @@ the repository in a commit of its own, after its harvest and the review before t
   list as rewritten, the design home wins, and the disagreement is a defect of this spec.
 - Every name it uses is defined under Names or "New names, in one place", or exists in the tree.
 - Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
-  waits. The one default put to the owner, D1, under "Defaults awaiting the owner", is ruled: the
-  owner agreed to it.
+  waits. The three defaults put to the owner, D1 to D3, under "Defaults awaiting the owner", are
+  ruled: the owner agreed to each.
 - It was assembled from one session's transcript, `transcripts/1.txt`. The discussion begins at the
   owner's message that opens "I want to add an option to cargo klarch transcript show" and ends at
   the owner's message "q1 q2 q3 defaults", whose second line is "table accepted". Find the session
@@ -60,7 +60,8 @@ Per `skill@knowledge-architect-planning@working-a-slice`, the work of a spec.
 - **Q1, Q2, Q3**: the three questions the reply to round 3 put to the owner, ruled in round 4, under
   "Defaults awaiting the owner".
 - **D1**: the default the review of the spec put to the owner, under "Defaults awaiting the
-  owner".
+  owner"; **D2** and **D3**: the defaults the review before the merge put to the owner, under the
+  same section.
 - **the review of the spec**: the first review of this spec, before its work starts, whose answers
   the arguments from `argument@show-redacts-and-ends-at-a-message@arg-49` on record.
 - **P1 to P7**: the premortem's causes, under Premortem.
@@ -441,7 +442,7 @@ names the directory of the transcripts' fixtures.
 
 **The counts line, last.** Under `--redact`, the last line `show` prints counts the replacements of
 each row of the mapping, in the order of the mapping, as
-`# redacted: project <n>, outside the project <n>, home <n>, other homes <n>, user <n>, host <n>, email <n>, terms <n>`
+`# redacted: project <n>, outside the project <n>, home <n>, other homes <n>, user <n>, email <n>, terms <n>, host <n>`
 in text. Under `--json`, the last object printed is `{"redacted": {<row>: <count>, ...}}`, one key
 per row of the mapping, each key the row's name in the column "counted as". It comes after every
 entry, the subagents' included, and after a refusal message, `no-session` or `no-line`, so it
@@ -472,22 +473,28 @@ common word rewriting the owner's words (P3).
   `argument@show-redacts-and-ends-at-a-message@arg-52`. The order:
   - the project roots first, so a root under the home directory is written `<project>` and not
     `~`;
-  - the opt-in rule on paths outside the project second, read on the raw path: every path still
-    there after row 1 is outside the project, since row 1 has written each path under a root
-    `<project>`, which no longer opens a path; a path under the home directory and another user's
-    home are written `<outside the project>` whole, before rows 3 and 4 could write their `~` or
-    `<home>` in it;
-  - the home directory, then the other homes, then the user name, the hostname and the e-mail
-    addresses;
-  - the owner's terms last, so a term inside a path does not break a prefix match of an earlier
-    row.
-- **A prefix match is bounded.** A home directory or a project root matches only where the
-  character after it is `/`, `\`, the end of the text, or a character that cannot continue a path
-  segment, one that is not an ASCII letter, an ASCII digit, `-`, `_` or `.`; so a home `/home/alice`
-  does not rewrite `/home/alicia/x`, nor a root `.../proj` the path `.../proj-old/`. The encoded
-  forms likewise: an encoded root or home matches where the character after it is the end of the
-  text or no ASCII letter or digit, `-` included, the encoded home then written `~` and the `-`
-  after it kept, as `~-dev-other` for `-home-alice-dev-other`,
+  - the opt-in rule on paths outside the project second, read on the raw path, after the plain
+    form of row 1 and before its encoded form: every path still there after the plain roots is
+    outside the project, since they have written each path under a root `<project>`, which no
+    longer opens a path; a path under the home directory and another user's home are written
+    `<outside the project>` whole, before rows 3 and 4 could write their `~` or `<home>` in it, and
+    so is a path into the transcript directory, `projects/<encoded root>/...`, before the encoded
+    root could write `<project>` in it;
+  - the home directory, then the other homes, then the user name;
+  - the e-mail addresses, then the owner's terms, then the hostname: the hostname, a short word,
+    inside an address's domain or inside a term would cut either before its own row matched it,
+    and an address that holds a term is written `<email>` whole; a term inside a path does not
+    break a prefix match of an earlier row.
+- **A prefix match is bounded.** A home directory, a project root or another user's home matches
+  only where the character before it cannot continue a path segment, one that is not an ASCII
+  letter, an ASCII digit, `-`, `_` or `.`, plain and encoded alike, so `/mnt/backup/home/alice` is
+  no home `/home/alice` and `--root` holds no encoded home `-root`, while `PATH=/home/bob/bin` and
+  `--dir=/home/bob/x` are matched; and only where the character after it is `/`, `\`, the end of
+  the text, or a character that cannot continue a path segment, so a home `/home/alice` does not
+  rewrite `/home/alicex/x`, nor a root `.../proj` the path `.../proj-old/`. The encoded forms
+  likewise after the match: an encoded root or home matches where the character after it is the
+  end of the text or no ASCII letter or digit, `-` included, the encoded home then written `~` and
+  the `-` after it kept, as `~-dev-other` for `-home-alice-dev-other`,
   `argument@show-redacts-and-ends-at-a-message@arg-54`.
 - **The home directory and the project root** are each matched as written and canonicalised, with
   symbolic links resolved, so a home reached through a link is matched (P1); on Windows the
@@ -496,12 +503,13 @@ common word rewriting the owner's words (P3).
   plain form and in its encoded form. The project roots are the root the caller hands `transcript`,
   and from a linked worktree also the main checkout's root, as Names defines them, under
   `--all-projects` too.
-- **The other homes**: a path segment that opens `/home/<x>/`, `/Users/<x>/` or `C:\Users\<x>\`,
-  `<x>` one segment, is written `<home>` followed by the separator, since the removal step speaks of
-  "every path under a home directory".
-- **The user name** is replaced only as a whole path segment, bounded on each side by `/` or `\`,
-  as `/tmp/<user>/`, never as a word of prose: a user name is often a common word, and the owner's
-  words stay verbatim. The local user name is read from `USER`, `USERNAME` on Windows, and else from
+- **The other homes**: a path that opens `/home/<x>/`, `/Users/<x>/` or `C:\Users\<x>\`,
+  `<x>` one segment, is written `<home>` followed by the separator, since another user's home names
+  that user as the home directory names this one.
+- **The user name** is replaced only as a whole path segment, after `/` or `\`, and before `/`,
+  `\`, the end of the text or a character that cannot continue a path segment, as `/tmp/<user>/`
+  or a final `/tmp/<user>`, never as a word of prose: a user name is often a common word, and the
+  owner's words stay verbatim. The local user name is read from `USER`, `USERNAME` on Windows, and else from
   the last component of the home directory.
 - **The hostname** is replaced as a whole word, case-sensitive, a word bounded by the start or the
   end of the text or by a character that is not an ASCII letter or digit: `_` and `.` bound it. The
@@ -513,7 +521,8 @@ common word rewriting the owner's words (P3).
   which a direct call to the system would need,
   `argument@show-redacts-and-ends-at-a-message@arg-55`. A test asserts that the hostname, as the
   function reads it, is replaced.
-- **An e-mail address** is a string shaped `<local>@<domain>.<tld>`. A match inside a token, a run
+- **An e-mail address** is a string shaped `<local>@<domain>.<tld>`, its local part and its domain
+  written with the letters and digits of any script. A match inside a token, a run
   of characters with no whitespace, that holds a second `@` is not an address: the checker's
   references such as `path@agent-skills@CLAUDE.md` are shaped like an address and hold two. A
   reference with one `@` holds no `.` after it, as `skill@knowledge-architect-design`, so it never
@@ -522,7 +531,8 @@ common word rewriting the owner's words (P3).
 - **The owner's terms** are matched literally, case-insensitive with Unicode case folding: each
   term is escaped and matched by the crate `regex`, which `transcript` already holds, with its
   case-insensitive flag, `argument@show-redacts-and-ends-at-a-message@arg-56`.
-- **Paths outside the project**, under the opt-in alone, read on the raw text after row 1: a path
+- **Paths outside the project**, under the opt-in alone, read on the raw text after the plain form
+  of row 1 and before its encoded form: a path
   opens at a `/`, a `~/` or a drive `<letter>:\`, at the start of a token or after a quote, a
   backtick or an opening bracket, and ends at whitespace, a quote, a backtick or a bracket. Such a
   string is a path only where it holds at least two path components, `~` counting as one and a
@@ -548,8 +558,8 @@ common word rewriting the owner's words (P3).
 
 `thread@show-redacts-and-ends-at-a-message@local-redaction-config`.
 
-- The file is `$XDG_CONFIG_HOME/knowledge-architect/redact.toml`, where `XDG_CONFIG_HOME` is set and
-  not empty, else `~/.config/knowledge-architect/redact.toml` under the home directory, on Linux and
+- The file is `$XDG_CONFIG_HOME/knowledge-architect/redact.toml`, where `XDG_CONFIG_HOME` is set to
+  an absolute path, else `~/.config/knowledge-architect/redact.toml` under the home directory, on Linux and
   macOS; `%APPDATA%\knowledge-architect\redact.toml` on Windows, where `APPDATA` unset or empty is a
   refusal with exit 2 naming it, as an unset home directory is. It is never in a project, and it is
   read only under `--redact`, before anything is printed. `path@cli@README.md` documents where it
@@ -675,7 +685,7 @@ common word rewriting the owner's words (P3).
 `thread@show-redacts-and-ends-at-a-message@agent-reports-relayed` and
 `thread@show-redacts-and-ends-at-a-message@redaction-module`: the decision that a discussion's
 record of an agent's report is the session's relaying message lands in
-`design@agent-skills@committed-transcript`, and the redaction as a side domain of the crate in
+`design@agent-skills@agent-reports-relayed`, and the redaction as a side domain of the crate in
 `design@knowledge-architect@transcript-crate`, per "Harvest".
 
 ## Mapping tables
@@ -687,13 +697,13 @@ hostname; "encoded" is the encoded form.
 | # | input | placeholder | counted as |
 | --- | --- | --- | --- |
 | 1 | each project root, as written and canonicalised, plain and encoded, the main checkout's root from a linked worktree included, each bounded as "The redaction" says | `<project>` | project |
-| 2 | under `paths-outside-project = true` alone: every absolute path, or path starting `~/`, of at least two path components, still in the raw text after row 1, system paths and other homes included | `<outside the project>` | outside the project |
+| 2 | under `paths-outside-project = true` alone: every absolute path, or path starting `~/`, of at least two path components, still in the raw text after the plain form of row 1, and read before its encoded form, system paths and other homes included | `<outside the project>` | outside the project |
 | 3 | the home directory, as written and canonicalised, plain; encoded; each bounded as "The redaction" says | `~` | home |
-| 4 | another user's home: `/home/<x>/`, `/Users/<x>/`, `C:\Users\<x>\` | `<home>/`, `<home>\` | other homes |
-| 5 | the local user name as a whole path segment | `<user>` | user |
-| 6 | the hostname, its full name and its first label, a whole word, case-sensitive | `<host>` | host |
-| 7 | an e-mail address, unless its token holds a second `@` | `<email>` | email |
-| 8 | each configured term, literal, case-insensitive with Unicode case folding | `<redacted>` | terms |
+| 4 | another user's home: `/home/<x>/`, `/Users/<x>/`, `C:\Users\<x>\`, bounded before as "The redaction" says | `<home>/`, `<home>\` | other homes |
+| 5 | the local user name as a whole path segment, a final one included | `<user>` | user |
+| 6 | an e-mail address, its letters and digits of any script, unless its token holds a second `@` | `<email>` | email |
+| 7 | each configured term, literal, case-insensitive with Unicode case folding | `<redacted>` | terms |
+| 8 | the hostname, its full name and its first label, a whole word, case-sensitive | `<host>` | host |
 
 Every other character is printed as it is. No row rewrites a placeholder an earlier row wrote.
 
@@ -728,8 +738,8 @@ Under the thread each lost to:
   after it.
 - `thread@show-redacts-and-ends-at-a-message@home-paths-from-tilde`: `<path removed>` for a home
   path, as done by hand until now, since it drops which file was meant, which the transcript
-  reviewer and a later reader need; `~<x>/` for another user's home, since the step speaks of every
-  path under a home directory.
+  reviewer and a later reader need; `~<x>/` for another user's home, since it keeps the name `<x>`,
+  which names that user as the home directory names this one.
 - `thread@show-redacts-and-ends-at-a-message@user-and-host-names`: the user name replaced
   everywhere, since it is often a common word and the owner's words stay verbatim.
 - `thread@show-redacts-and-ends-at-a-message@paths-outside-the-project`: the rule on by default,
@@ -788,8 +798,10 @@ Under the thread each lost to:
   that takes the slug of `thread@show-redacts-and-ends-at-a-message@home-paths-from-tilde`, which cites `design@transcript@transcript-directory-resolution` for the
   documented rule, with the measurement.
 - **The XDG Base Directory specification**: `XDG_CONFIG_HOME` names the base directory of user
-  configuration files, and where it is unset or empty, `$HOME/.config` is used. Recorded at the
-  harvest in the head `design@transcript@user-level-redaction-file`.
+  configuration files, and where it is unset or empty, `$HOME/.config` is used; a relative value is
+  invalid and ignored. Recorded at the harvest in
+  `path@transcript@docs/grounding/xdg-base-directory.md`, which
+  `design@transcript@user-level-redaction-file` cites.
 
 ## Premortem
 
@@ -1007,6 +1019,24 @@ a wrong implementation with `cargo x mutate`, per `skill@knowledge-architect-dev
   the default shape of the reply to round 2, the opt-in over every absolute or `~` path outside the
   project; the rival is that shape as it stands, which rewrites the owner's slash commands, words
   the owner typed. Built as written in "Decided design".
+- **D2**, on `thread@show-redacts-and-ends-at-a-message@local-redaction-config`, ruled: the owner
+  accepted the default as built after the review before the merge, a ruling that no committed
+  transcript holds, so this attribution is its record. A key of `redact.toml` the binary does not
+  know is skipped and named by a header line, and the run goes on,
+  `argument@show-redacts-and-ends-at-a-message@arg-50`. The rival is the shape of the checkpoint
+  table the owner accepted in round 4, an unknown key refused with exit 2, which the review of the
+  spec reversed. The head `design@transcript@unknown-redaction-key-skipped-and-named` stands on
+  its argument, a reading of `goal@every-target-project-can-adopt-it` under which the refusal fails
+  the goal and the header line fails it under none; the owner's word approved it. Built as written
+  in "Decided design".
+- **D3**, on `thread@show-redacts-and-ends-at-a-message@show-redacts-private-data`, ruled: the
+  owner accepted the default as built after the review before the merge, a ruling that no
+  committed transcript holds, so this attribution is its record. The counts are the output's last
+  line, `argument@show-redacts-and-ends-at-a-message@arg-49`. The rival is the shape of the
+  checkpoint table the owner accepted in round 4, a header line of counts. The head
+  `design@transcript@redaction-counted-last` stands on its argument, that a header line cannot
+  count the entries printed after it and would displace the request to report, which ends the
+  header; the owner's word approved it. Built as written in "Decided design".
 
 The questions the reply to round 3 put to the owner, ruled in round 4, where the owner took each
 default:
@@ -1038,9 +1068,9 @@ harvest's commit with the test it fails.
 | the commit SHAs left as they are | `thread@show-redacts-and-ends-at-a-message@branch-shas-kept-in-transcripts` | a head of its own in `register@transcript@design`, taking the thread's slug, a decision about an absence: the option leaves SHAs |
 | no pattern replaces tokens; the session's read stays | `thread@show-redacts-and-ends-at-a-message@secrets-left-to-the-reading` | the tool's half, the option replaces no token pattern, a head of its own in `register@transcript@design`, taking the thread's slug, a decision about an absence; the half that is the session's read in `design@agent-skills@transcript-removal-step`, rewritten, citing the transcript head |
 | the losing alternatives | every thread above | each rival of "Losing alternatives" judged by the tests of `skill@knowledge-architect-decision-recording@losing-alternatives`, `--redact-term`, the environment variable, `--anonymize`, the key an older binary skips in silence, the refusal of an unknown key, a crate of its own and the project-level file among them; the harvest takes the reading of the first test in which its derivation sentence limits test 1 too, as the last instance of `issue@agent-skills@the-first-test-for-a-losing-alternative-admits-every-rival-of-an-interface-head` did, and says so in its commit; an entry for the project-level file states only what the worktree measurement refutes, an ignored file as the only home of the terms, since "Later consequences" names a project-level file as a possible next step |
-| `--to` and `--to-line` | `thread@show-redacts-and-ends-at-a-message@show-ends-at-a-message` | `design@transcript@transcript-query-verbs` rewritten in place; `design@agent-skills@committed-transcript` rewritten |
+| `--to` and `--to-line` | `thread@show-redacts-and-ends-at-a-message@show-ends-at-a-message` | `design@transcript@transcript-query-verbs` rewritten in place; `design@agent-skills@committed-transcript` rewritten, and split by its rivals, the end by `--to` in `design@agent-skills@transcript-ends-at-the-last-checkpoint` |
 | the six values | `thread@show-redacts-and-ends-at-a-message@unrecognised-values-classed` | the comments beside the known sets, written by step 3; no head, since the existing heads govern the classing |
-| a discussion's record of an agent's report | `thread@show-redacts-and-ends-at-a-message@agent-reports-relayed` | `design@agent-skills@committed-transcript` rewritten |
+| a discussion's record of an agent's report | `thread@show-redacts-and-ends-at-a-message@agent-reports-relayed` | `design@agent-skills@agent-reports-relayed`, split from `design@agent-skills@committed-transcript` |
 | the redaction a side domain of `transcript`, and the user-level file's location part of it | `thread@show-redacts-and-ends-at-a-message@redaction-module`, `thread@show-redacts-and-ends-at-a-message@local-redaction-config` | `design@knowledge-architect@transcript-crate` amended, reasoning over the purpose criterion and the reason-to-change criterion of `skill@knowledge-architect-component-creation@component-criteria`, and citing the losing "crate of its own"; the location's scope, part of the redaction while it is the only user-level file the product has |
 | the moves | `thread@show-redacts-and-ends-at-a-message@reader-split`, `thread@show-redacts-and-ends-at-a-message@transcript-tests-file` | the commits of steps 1 and 2; no head, per `design@agent-skills@module-split-guidelines` |
 | the sentence on the paths `transcript` prints | none: a consequence of `thread@show-redacts-and-ends-at-a-message@home-paths-from-tilde` | `design@knowledge-architect@printed-paths-with-slashes`, its one sentence |
