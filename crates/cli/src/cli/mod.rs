@@ -450,6 +450,11 @@ pub fn run(
         }) if args.from.is_some() && args.from_line.is_some() => {
             return Err("`--from` and `--from-line` exclude each other".to_string())
         }
+        Command::Transcript(TranscriptArgs {
+            verb: TranscriptVerb::Show(args),
+        }) if args.to.is_some() && args.to_line.is_some() => {
+            return Err("`--to` and `--to-line` exclude each other".to_string())
+        }
         _ => {}
     }
     // Every command reads the manifest as its extensions resolved it: the files they generate
@@ -759,6 +764,8 @@ mod tests {
                     session: "s".to_string(),
                     from: Some("words".to_string()),
                     from_line: Some(3),
+                    to: None,
+                    to_line: None,
                     subagents: false,
                     tools: false,
                     full: false,
@@ -767,6 +774,30 @@ mod tests {
                 }),
             }),
             "`--from` and `--from-line` exclude each other",
+        );
+    }
+
+    /// The claim: `run` refuses a `TranscriptShowArgs` holding both ends, which clap refuses while
+    /// parsing, rather than drop one in the conversion. Mutation checked: the guard
+    /// `args.to.is_some() &&` made `false &&`; caught.
+    #[test]
+    fn run_refuses_a_transcript_show_value_with_both_ends() {
+        refused_by_run_saying(
+            Command::Transcript(TranscriptArgs {
+                verb: TranscriptVerb::Show(TranscriptShowArgs {
+                    session: "s".to_string(),
+                    from: None,
+                    from_line: None,
+                    to: Some("words".to_string()),
+                    to_line: Some(3),
+                    subagents: false,
+                    tools: false,
+                    full: false,
+                    all_projects: false,
+                    json: false,
+                }),
+            }),
+            "`--to` and `--to-line` exclude each other",
         );
     }
 

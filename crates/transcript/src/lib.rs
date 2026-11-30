@@ -43,7 +43,7 @@ mod reader;
 
 pub use command::{
     check_pattern, check_since, transcript, ListOptions, SearchOptions, ShowFrom, ShowOptions,
-    TranscriptVerb, ROLES,
+    ShowTo, TranscriptVerb, ROLES,
 };
 
 /// The directory of the Component this library belongs to: its own crate directory, evaluated at

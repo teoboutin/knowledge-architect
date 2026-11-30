@@ -62,6 +62,9 @@ pub struct ShowOptions {
     pub session: String,
     /// Where the session starts printing; from its first line where `None`.
     pub from: Option<ShowFrom>,
+    /// Where the session's lines stop printing; at its last kept line where `None`. The attached
+    /// subagent files print after the session's end, whole.
+    pub to: Option<ShowTo>,
     /// Print each attached subagent file after the session.
     pub subagents: bool,
     /// Keep tool calls and tool results.
@@ -82,6 +85,19 @@ pub enum ShowFrom {
     Text(String),
     /// The first kept line of the session's file whose number, as `show` and `search` print it, is
     /// this or above: a start at a line the owner did not type, such as the agent's.
+    Line(usize),
+}
+
+/// Where `transcript show` ends: one value, so an end by text and an end by line number cannot both
+/// be asked for. It bounds the session's own lines, from the first line printed: a subagent's lines
+/// are numbered in their own file.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ShowTo {
+    /// After the first line the owner typed whose text contains this, the first line printed
+    /// excluded, so a start and an end by the same words end at the next line that holds them.
+    Text(String),
+    /// After the last kept line of the session's file whose number, as `show` and `search` print
+    /// it, is this or below.
     Line(usize),
 }
 
@@ -134,8 +150,9 @@ const SEARCH_EXCERPT: usize = 200;
 /// - under [`TranscriptVerb::List`] or [`TranscriptVerb::Search`], `since` is refused, as
 ///   [`check_since`] refuses it.
 ///
-/// Under [`TranscriptVerb::Show`], a `session` that resolves to no one session, and a `from` that
-/// no kept line meets, are no `Err`: the run prints why and returns exit 1.
+/// Under [`TranscriptVerb::Show`], a `session` that resolves to no one session, a `from` that no
+/// kept line meets, and a `to` that reaches no line from the first line printed, are no `Err`: the
+/// run prints why and returns exit 1.
 ///
 /// # Panics
 ///
@@ -363,7 +380,6 @@ fn show(root: &Path, dir: &Path, args: &ShowOptions) -> Result<ExitCode, String>
         match start(&entries, from) {
             Some(start) => entries.drain(..start).for_each(drop),
             None => {
-                header(&corpus.inventory, args.json);
                 let message = match from {
                     ShowFrom::Text(text) => {
                         format!("no line the owner typed in {handle} contains {text:?}")
@@ -372,11 +388,26 @@ fn show(root: &Path, dir: &Path, args: &ShowOptions) -> Result<ExitCode, String>
                         format!("no line {handle} keeps is at L{line} or after it")
                     }
                 };
-                if args.json {
-                    outln!("{}", json!({ "result": "no-line", "message": message }));
-                } else {
-                    outln!("{message}");
-                }
+                no_line(&corpus.inventory, &message, args.json);
+                return Ok(ExitCode::from(1));
+            }
+        }
+    }
+    if let Some(to) = &args.to {
+        match end(&entries, to) {
+            Some(end) => entries.truncate(end),
+            None => {
+                let message = match to {
+                    ShowTo::Text(text) => format!(
+                        "--to reaches no line: no line the owner typed in {handle} after the \
+                         first line printed contains {text:?}"
+                    ),
+                    ShowTo::Line(line) => format!(
+                        "--to-line reaches no line: no line {handle} keeps from the first line \
+                         printed is at L{line} or before it"
+                    ),
+                };
+                no_line(&corpus.inventory, &message, args.json);
                 return Ok(ExitCode::from(1));
             }
         }
@@ -528,6 +559,34 @@ fn start(entries: &[&Entry], from: &ShowFrom) -> Option<usize> {
             .iter()
             .position(|e| e.label.owner_typed() && contains_words(&e.text, text)),
         ShowFrom::Line(line) => entries.iter().position(|e| e.line >= *line),
+    }
+}
+
+/// The count of entries `show` prints, from the first, where it ends: up to the first line the
+/// owner typed holding the text after the first entry, or up to the last kept line at the line
+/// number or before it; `None` where none is.
+fn end(entries: &[&Entry], to: &ShowTo) -> Option<usize> {
+    match to {
+        ShowTo::Text(text) => entries
+            .iter()
+            .skip(1)
+            .position(|e| e.label.owner_typed() && contains_words(&e.text, text))
+            .map(|i| i + 2),
+        ShowTo::Line(line) => match entries.iter().take_while(|e| e.line <= *line).count() {
+            0 => None,
+            n => Some(n),
+        },
+    }
+}
+
+/// The refusal of a start or an end that reaches no line: the header, as every run prints it,
+/// so what the reading did not know is reported beside it, then the message.
+fn no_line(inventory: &Inventory, message: &str, json: bool) {
+    header(inventory, json);
+    if json {
+        outln!("{}", json!({ "result": "no-line", "message": message }));
+    } else {
+        outln!("{message}");
     }
 }
 
@@ -817,6 +876,31 @@ mod tests {
         assert_eq!(
             (line(5), line(6), line(9), line(10)),
             (Some(1), Some(2), Some(2), None)
+        );
+    }
+
+    /// The claim: an end by text takes the first line the owner typed holding it after the first
+    /// line printed, never the agent's nor the first line itself; an end by line number takes the
+    /// last kept line at that number or below it, and none where the first line printed is above
+    /// it. Mutations checked in `end`: `.skip(1)` removed, and `0 => None` made `0 => Some(0)`;
+    /// each caught.
+    #[test]
+    fn show_ends_after_the_owner_s_words_or_at_a_line_number() {
+        let lines = [
+            kept(2, Label::Owner, "the words"),
+            kept(4, Label::Agent, "the words"),
+            kept(5, Label::Owner, "the words again"),
+            kept(9, Label::Owner, "the words once more"),
+        ];
+        let entries: Vec<&Entry> = lines.iter().collect();
+        let text = |t: &str| end(&entries, &ShowTo::Text(t.to_string()));
+        assert_eq!(text("the words"), Some(3));
+        assert_eq!(text("once more"), Some(4));
+        assert_eq!(text("nowhere"), None);
+        let line = |n| end(&entries, &ShowTo::Line(n));
+        assert_eq!(
+            (line(1), line(2), line(4), line(8), line(9), line(10)),
+            (None, Some(1), Some(2), Some(3), Some(4), Some(4))
         );
     }
 
