@@ -290,12 +290,15 @@ The design this decision did not keep: `rejected@agent-skills@ledger-written-dur
 ### A design discussion that reaches a convergence checkpoint on the full path commits its trimmed transcript beside its plan document, ending at the owner's word on its last checkpoint `##committed-transcript`
 
 The planning skill commits, for each design discussion that reaches a convergence checkpoint on the
-full path, the output of `klarch transcript show` without tool calls, for each session the
-discussion spans in order, from the message where the discussion begins to the owner's word on the
-last convergence checkpoint table it showed before the commit that adds or rewrites the plan
-document: the one before the hand-off to planning, or, where a plan review reopens a thread, the
-one that follows the reopening. `klarch transcript show` has no option that ends its output, so the
-output is cut after that message of the owner. The file is `transcripts/<n>.txt` of the plan
+full path, the output of `klarch transcript show --redact` without tool calls and without `--full`,
+for each session the discussion spans in order, from the message where the discussion begins to the
+owner's word on the last convergence checkpoint table it showed before the commit that adds or
+rewrites the plan document: the one before the hand-off to planning, or, where a plan review
+reopens a thread, the one that follows the reopening. The last session's output ends at that
+message of the owner by `--to`, with words that occur only in that message, since `--to` ends at
+the first line the owner typed that holds them, or by `--to-line`, per
+`design@transcript@transcript-query-verbs`: the extraction is one command, and nothing is cut by
+hand, which `goal@tasks-a-tool-does-better-are-the-tool-s` gives the tool. The file is `transcripts/<n>.txt` of the plan
 document, named as `design@model@plan-document-directory` says, `<n>` the next number of that
 `transcripts/`, taken when the transcript is committed. It is committed in that commit, after its
 removal step, per `design@agent-skills@transcript-removal-step`. The discussion that produced a spec
@@ -309,13 +312,13 @@ the milestone.
 Where a plan review reopens a thread before the plan document's branch merges, the same
 discussion's file is extracted again, to the checkpoint that follows.
 
-Only a design discussion commits a transcript, on the owner's argument that only a design
-discussion holds words of the owner worth keeping verbatim: elsewhere, an implementation and a
-design audit included, the owner mostly approves defaults or asks for detail. The nearest rival, an
+Only a design discussion commits a transcript, since only a design discussion holds words of the
+owner worth keeping verbatim: the owner reported that elsewhere, an implementation and a design
+audit included, the owner mostly approves defaults or asks for detail. The nearest rival, an
 excerpt for every reopened thread, brings back those approvals and has no clear end.
 
 The transcript ends at the last checkpoint because a design discussion is where the owner says what
-is worth keeping verbatim, on the owner's argument: what follows it, the assembly, the plan reviews
+is worth keeping verbatim: what follows it, the assembly, the plan reviews
 and, for a spec built on its plan document's branch, the implementation, holds approvals of
 defaults and requests for detail, which an attribution records whole, an approval being no ground,
 per `primer@design-heads`. On the full path, the design skill shows the checkpoint table before the
@@ -324,6 +327,13 @@ owner's last message before the branch merges, adds those approvals and, for a s
 branch, the whole implementation, and can be committed only after the review before the merge. The
 rival ending at the plan document's commit adds only the assembly and the defaults of the plan
 reviews over the checkpoint, and has no boundary the session sees in the conversation.
+
+The file keeps the owner's words, so an agent's report enters it as the discussion used it: through
+the session's message that relays the report, which `show` never cuts, while the report itself,
+delivered as an injected text or a tool result, is cut to its first lines or left out. A finding of
+an agent that a plan item uses reaches the discussion only through that message. The nearest
+rival, `--full`, prints every injected text whole, each skill a session loads among them, into a
+file kept for the owner's words.
 
 Being a `.txt` file, a transcript is never parsed, so a reference, a slug or a commit SHA in it is a
 quotation, not a citation, per `design@model@a-harvested-slice-is-frozen`. It holds the owner's
@@ -336,14 +346,25 @@ little value, on the owner's report: `rejected@agent-skills@owner-words-verbatim
 ### Before its commit, a committed transcript is read whole and stripped of private information `##transcript-removal-step`
 
 Before the commit that holds a transcript, per `design@agent-skills@committed-transcript`, the
-session reads it whole and removes every path under a home directory, every e-mail address, every
-credential and token, and the pasted material the owner marks. The transcript is the harness's log
-as `klarch transcript show` prints it, so it holds what the sessions printed, the machine's home
-paths among them, and whatever was pasted into the conversation; once pushed to a public repository,
-it is readable by anyone until a later commit removes it, and from its history after that. The step
-is the one guard before the push, per
-`design@agent-skills@transcript-pushed-with-the-branch`. A script that finds home paths and e-mail
-addresses could replace part of it: `spec@plans@show-redacts-and-ends-at-a-message`.
+transcript is extracted with `klarch transcript show --redact`, which replaces the project's roots,
+the home directory, other users' homes, the user name in a path, the hostname, every e-mail address
+and the owner's terms, per `design@transcript@show-redacts-private-data`; and the session reads it
+whole and removes every credential and token, the pasted material the owner marks, and whatever
+private data the option left. The transcript is the harness's log as `klarch transcript show`
+prints it, so it holds what the sessions printed, the machine's home paths among them, and whatever
+was pasted into the conversation; once pushed to a public repository, it is readable by anyone
+until a later commit removes it, and from its history after that. The option and the read are the
+one guard before the push, per `design@agent-skills@transcript-pushed-with-the-branch`.
+
+A path under a home directory is written from `~`, not removed: the private part of a home path is
+where it sits, which names the user, and the rest names the file, which the transcript reviewer and
+a later reader need, per `design@transcript@home-paths-from-tilde`. The nearest rival, writing
+`<path removed>` in its place, drops which file was meant.
+
+The read stays whole, the option run or not: the option replaces no token and no credential, per
+`design@transcript@secrets-left-to-the-reading`, and a session that read only where the option had
+nothing to replace would trust a coverage the option does not give. The skill names what the option
+replaces, so the read is known to cover the rest.
 
 ### A committed transcript is pushed with its branch, with no word of the owner for it `##transcript-pushed-with-the-branch`
 

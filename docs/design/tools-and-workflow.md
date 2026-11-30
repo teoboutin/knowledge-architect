@@ -69,7 +69,7 @@ The owner held, of `init`, that removing such a file where the project wrote it 
 the run refuses before it writes. `issue@create@init-outside-a-worktree-deletes-an-owned-file-silently`
 holds the work that reconciles the two.
 
-### `model`, `check`, `query`, `create` and `xtask` print a project-relative path with `/` on every system `##printed-paths-with-slashes`
+### A project-relative path that a tool prints is spelled with `/` on every system `##printed-paths-with-slashes`
 
 A project-relative path that `model`, `check`, `query`, `create` or `xtask` prints, or writes in a repair
 it suggests, is spelled with `/` on every system the tools run on, per
@@ -80,7 +80,8 @@ or one the user gave, is printed as the system writes it, as the paths of the `-
 `git` spells the paths it prints by a function of its own, per
 `design@git@paths-to-git-with-slashes`. Two other crates print a path. Those of `transcript` are no
 project's: they are absolute, or relative to the transcript directory, as `Corpus::name` of
-`path@transcript@src/reader.rs` gives them. What `mutate` prints on Windows is outstanding, in
+`path@transcript@src/reader.rs` gives them, and under `show --redact` their private part is written
+as a placeholder, per `design@transcript@home-paths-from-tilde`. What `mutate` prints on Windows is outstanding, in
 `issue@mutate@the-hand-mutation-fails-in-several-ways-on-windows`.
 
 A reference and a markdown link are spelled with `/`, and a path that Rust joins holds `\` on Windows. So

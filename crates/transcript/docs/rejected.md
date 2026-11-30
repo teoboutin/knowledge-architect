@@ -23,3 +23,19 @@ reads the owner's interrupt in a subagent file as its dispatcher's text, and eve
 session asks for an unlabelled line to be reported that no release of the reader can place.
 Naming the shapes in the transcript reviewer's text instead leaves each session to apply a text
 rule by its own reading, which `design@agent-skills@transcript-extraction-is-the-checker-s` refuses.
+
+### The owner's terms held in a project-level file kept out of git alone `##ignored-project-file-holds-the-terms`
+
+`live`. A file that git ignores does not reach a new worktree: `git worktree add --detach
+.claude/worktrees/probe HEAD`, then `ls .claude/worktrees/probe/CLAUDE.local.md` in this
+repository, whose `CLAUDE.local.md` is ignored, gives "No such file". A session that works in a
+worktree would read no terms, and its `--redact` would print them. The reason covers an ignored
+file as the only home of the terms; a project-level file beside the user-level one is not weighed
+here.
+
+### A short list of token and credential shapes replaced by `--redact` `##token-shapes-listed`
+
+`live`. A list names the shapes it knows, and a token of any other shape passes it unchanged, so
+its output reads as a coverage it does not give, and a session that trusts it reads less than the
+whole file: kept on a doubt, since the session's read is the one guard left for what the option
+does not replace, and `tripwire@agent-skills@token-found-in-a-committed-transcript` watches it.
