@@ -358,13 +358,18 @@ document.
   or rewrites, `<n>` the next number of that `transcripts/`: a discussion that rewrites one slice
   is filed under that slice, and one that rewrites several slices or the milestone's `README.md`
   under the milestone. The file holds, for each session the discussion spans in order, the output
-  of `{{command}} transcript show <session> --from "<opening words>"`, without `--tools`, from the
-  message where the discussion begins to the owner's word on the last checkpoint table the
-  discussion showed before the commit that adds or rewrites the plan document: the one
-  `skill@knowledge-architect-design@threads-and-states` shows before the hand-off to planning, or,
-  where a plan review reopens a thread before the branch merges, the checkpoint that follows the
-  reopening, the same discussion's file then extracted again. `{{command}} transcript show` has no
-  option that ends its output, so cut the last session's output after that message of the owner.
+  of `{{command}} transcript show <session> --from "<opening words>" --redact`, without `--tools`
+  and without `--full`, from the message where the discussion begins to the owner's word on the
+  last checkpoint table the discussion showed before the commit that adds or rewrites the plan
+  document: the one `skill@knowledge-architect-design@threads-and-states` shows before the
+  hand-off to planning, or, where a plan review reopens a thread before the branch merges, the
+  checkpoint that follows the reopening, the same discussion's file then extracted again. The last
+  session's command ends at that message of the owner, as
+  `{{command}} transcript show <session> --from "<opening words>" --to "<words of the owner's word on the checkpoint>" --redact`:
+  `--to` ends after the first line the owner typed, after the first line printed, that holds the
+  words, so choose words that occur only in that message, or give `--to-line <n>`, `<n>` the line
+  number `{{command}} transcript search` prints for it. A report of an agent that an item uses
+  reaches the discussion through the session's message that relays it, which `show` prints whole.
   The file goes in that commit. The discussion that produced the document is one; a later one that
   reaches a checkpoint, such as a design session opened at a slice's or a spec's design audit or a
   rediscussion of a milestone before a slice's turn, is another. A discussion the harness kept no
@@ -373,8 +378,13 @@ document.
   transcript, so its attribution in the items is its whole record.
 %% The removal step: `design@agent-skills@transcript-removal-step`; no word of the owner before the
 %% push: `design@agent-skills@transcript-pushed-with-the-branch`.
-- **Before that commit, read the transcript whole and remove** every path under a home directory,
-  every e-mail address, every credential and token, and the pasted material the owner marks.
+- **Before that commit, read the transcript whole and remove** every credential and token, the
+  pasted material the owner marks, and any private data `--redact` left. `--redact` replaces the
+  project's roots with `<project>`, the home directory with `~`, another user's home with
+  `<home>`, the user name in a path with `<user>`, the hostname with `<host>`, every e-mail address
+  with `<email>`, and each term of the owner's user-level file, `redact.toml`, with `<redacted>`,
+  and its last line, which the file keeps, counts them; it replaces no token, no credential and
+  nothing else.
 
 ## Cutting the steps and the slices {{slug:cutting-steps-and-slices}}
 
