@@ -77,7 +77,7 @@ The standing argument:
   nested agent that quotes a sentence of the primer from its initial context, with no file read.
 
 The retrospective watches this decision with two of its standing questions, per
-`design@agent-skills@premortem-as-watch-points`: work the session carried that an agent could have
+`design@agent-skills@retrospective-watches-the-division-of-work`: work the session carried that an agent could have
 carried, and an agent that came back unfinished or with a report the session could not act on.
 A token bound per agent in the primer lost: `rejected@agent-skills@dispatch-size-hint`.
 
@@ -160,5 +160,5 @@ The standing argument:
 
 The retrospective watches this decision with its standing question on a returned conclusion that
 proved wrong after its independent verification, or was verified again where no skill asked, per
-`design@agent-skills@premortem-as-watch-points`. The wording that made the rule a ceiling lost:
+`design@agent-skills@retrospective-asks-about-verified-conclusions`. The wording that made the rule a ceiling lost:
 `rejected@agent-skills@a-check-is-not-checked-again`.

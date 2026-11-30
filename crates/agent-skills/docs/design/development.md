@@ -42,7 +42,7 @@ stays where its reason is argued at the code. What makes code better is learned 
 than fixed before it: the owner reported that it is hard to define before use, and that a rule or a
 guideline too strict to follow makes agents take actions misaligned with what it was meant for. So
 the retrospective asks whether a rule about code proved too hard or too strict, per
-`design@agent-skills@premortem-as-watch-points`, and its findings change the shape, per
+`design@agent-skills@retrospective-asks-about-rules-on-code-and-splits`, and its findings change the shape, per
 `goal@the-workflow-improves-through-real-use`. The nearest rival, a definition
 of quality fixed as a rule every unit must meet, leaves a session whose code the definition fits
 badly no move but to break the rule or to act against the code's interest. The shape binds the lines a change writes, not every unit it touches: a rule over the

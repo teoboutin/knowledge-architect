@@ -62,7 +62,7 @@ and the overlay rule with it. That threatens `goal@every-target-project-can-adop
 This repository's own three supersessions stand against the agent-configuration skill's "never
 contradicts it" as written, which the first run of the agentic-workflow axis reported. The
 retrospective asks about the need at every session, per
-`design@agent-skills@premortem-as-watch-points`.
+`design@agent-skills@retrospective-asks-about-installed-edits`.
 
 ### What would close it
 

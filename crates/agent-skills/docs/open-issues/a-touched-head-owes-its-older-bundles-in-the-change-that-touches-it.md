@@ -65,7 +65,22 @@ Instances, from retrospective files of this repository and of thaum:
 - the work that had the gates run on Windows and macOS, 2026-11: its harvest wrote into two heads that bundled
   decisions older than the branch, `design@xtask@gates-list-primary-home` and
   `design@model@a-file-register-index-is-rows`, and a step before it split both, the first into three heads, and
-  re-pointed the citing sites.
+  re-pointed the citing sites;
+- the branch on slips caught before the merge, 2026-11: removing the member of the primer question
+  touched `design@agent-skills@premortem-as-watch-points`, which bundled one decision per watched
+  decision of ten standing questions, the ranking of a lint as a rule about code, and the
+  statements every question shares; a step before its harvest split it, keeping the shared
+  statements under its slug and cutting out `design@agent-skills@standing-questions-uncounted`,
+  `design@agent-skills@retrospective-asks-about-installed-edits`,
+  `design@agent-skills@retrospective-asks-about-primer-lapses`,
+  `design@agent-skills@retrospective-asks-about-pointers-without-backticks`,
+  `design@agent-skills@retrospective-asks-about-rules-on-code-and-splits`,
+  `design@agent-skills@retrospective-watches-the-division-of-work`,
+  `design@agent-skills@retrospective-asks-about-verified-conclusions` and
+  `design@agent-skills@retrospective-asks-about-missed-entries`, while the reasons of two
+  questions and the ranking of a lint, which no other text cites, became comments beside their
+  questions in the retrospective skill's source; it re-pointed 12 of the head's 13 citing sites, in that source, four design subdocuments
+  and three issue entries.
 
 Two entries already hold touched heads left unsplit:
 `issue@knowledge-architect@the-git-flow-head-bundles-unargued-statements`, on the owner's word, and

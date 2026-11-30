@@ -43,7 +43,7 @@ words of the draft, so an entry whose subject the draft does not name reads as `
 `respect` even where the draft's rule contradicts it.
 
 The retrospective's question on a missed entry tells a searcher's judgement from an entry or a
-part of the work that came after the search, per `design@agent-skills@premortem-as-watch-points`,
+part of the work that came after the search, per `design@agent-skills@retrospective-asks-about-missed-entries`,
 and only the last cause has an entry, `issue@agent-skills@a-record-search-misses-what-is-added-after-it`.
 
 A refuting stage run by the workflow on every search is a rejected design,
