@@ -629,8 +629,9 @@ fn a_nested_agent_placed_after_its_dispatcher_goes_to_its_dispatcher_s_session()
 /// rather than read from the constants, so a value removed from a set fails. Mutations checked:
 /// `"api-request",` removed from `KNOWN_METADATA_TYPES`, `"scheduled_task_fire",` from
 /// `KNOWN_SYSTEM_SUBTYPES`, `"total_tokens_reminder",` from `KNOWN_ATTACHMENT_TYPES`,
-/// `"coordinator"` from `KNOWN_ORIGIN_KINDS`, and `"thinking"` from `KNOWN_ASSISTANT_ITEMS`;
-/// each caught.
+/// `"coordinator"` from `KNOWN_ORIGIN_KINDS`, `"thinking"` from `KNOWN_ASSISTANT_ITEMS`, and each
+/// of `"agent-name"`, `"custom-title"`, `"data-flow-records"`, `"derived-from"`,
+/// `"plan_mode_exit"` and `"pdf_reference"` from its set; each caught.
 #[test]
 fn every_known_value_is_surveyed_without_a_note() {
     let mut lines: Vec<String> = Vec::new();
@@ -654,6 +655,10 @@ fn every_known_value_is_surveyed_without_a_note() {
         "bridge-session",
         "tools-used",
         "session-owner",
+        "agent-name",
+        "custom-title",
+        "data-flow-records",
+        "derived-from",
     ] {
         lines.push(json!({ "type": kind }).to_string());
     }
@@ -701,6 +706,8 @@ fn every_known_value_is_surveyed_without_a_note() {
         "hook_system_message",
         "thinking_drop",
         "task_reminder",
+        "plan_mode_exit",
+        "pdf_reference",
     ] {
         lines.push(
             json!({ "type": "attachment", "attachment": { "type": attachment } }).to_string(),
