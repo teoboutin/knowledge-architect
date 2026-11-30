@@ -54,7 +54,7 @@ Shape: "Decided design", "The redaction", and "Mapping tables", row 2. The owner
 default shape in round 3, and accepted the checkpoint table in round 4. The review of the spec
 placed the rule second, read on the raw path, and bounded it to a path of at least two path
 components; that bound narrows the owner's round-3 agreement, and is D1 of the spec's "Defaults
-awaiting the owner", awaiting the owner.
+awaiting the owner", which the owner agreed to after the review of the spec.
 
 ### The hostname is replaced as a whole word, and the user name only as a path segment `##user-and-host-names`
 
@@ -591,8 +591,8 @@ opened a path at any `/` at a token's start, which matches a slash command the o
 as `/clear`, and a lone `/`, and would rewrite words the owner typed, against the criterion
 `criterion@show-redacts-and-ends-at-a-message@owner-words-kept-verbatim`. A path of at least two
 components, `/a/b`, `~/a` or `C:\a\b`, excludes them. It narrows the owner's round-3 agreement to the
-default shape, "every absolute or `~` path outside the project", so it is D1 of the spec, awaiting
-the owner, built as written until the owner rules.
+default shape, "every absolute or `~` path outside the project", so it is D1 of the spec, which the
+owner agreed to after the review of the spec.
 
 ### A home or a root matches only where the path segment ends `##arg-54`
 
