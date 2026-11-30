@@ -8,6 +8,13 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: `ShowOptions` gains the public fields `to` and `redact`, so a program that
+  builds it by a literal adds them, `to: None` and `redact: false` for the run it made before.
+- New features, minor: `ShowTo`, the end of `transcript show`, after the first line the owner typed
+  that holds a text or after a line number, as `ShowOptions::to`; and the redaction of
+  `ShowOptions::redact`, which replaces the machine's private data in everything `show` prints, by
+  rows read from the project's roots, the home directory, the user name, the hostname, the e-mail
+  addresses and the user-level file `redact.toml`, and prints the counts of the replacements last.
 - New features, minor: every published crate compiles for Windows, where `knowledge-architect-git`, and
   each crate that depends on it, did not.
 
