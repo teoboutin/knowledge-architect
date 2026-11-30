@@ -183,3 +183,11 @@ work. It brings `cargo_metadata` and `sysinfo` into each package's tests.
 of its maintenance crate, or installs a second program, a change per tool in every project, where
 a command of `klarch` reaches every project by its pin move alone; and each program repeats the
 refusals of a foreign build and of a version other than the pin.
+
+### A function only the maintenance tool calls, exported from a published crate's library `##helper-exported-from-a-published-library`
+
+`live`. An export joins the library API of a published crate, a surface whose every change
+`design@knowledge-architect@versioning-policy` classes and
+`design@knowledge-architect@changelog-entries` announces to consumers, for a function no consumer
+calls: the source view from the agent-skills library, and the inventory of the transcripts' line
+kinds from the transcript library.

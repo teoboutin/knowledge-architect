@@ -4,7 +4,7 @@
 //!
 //! The maintenance tool includes this file, `crate::reader` and `crate::inventory` with `#[path]`,
 //! and the library declares it for its own tests alone, so the published API gains no function no
-//! consumer calls, per `design@xtask@internals-included-not-exported`.
+//! consumer calls, per `design@knowledge-architect@internals-included-not-exported`.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 

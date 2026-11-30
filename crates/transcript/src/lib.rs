@@ -38,7 +38,7 @@ const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 mod command;
 mod inventory;
 // Declared for its own tests alone: the maintenance tool includes it, per
-// `design@xtask@internals-included-not-exported`.
+// `design@knowledge-architect@internals-included-not-exported`.
 #[cfg(test)]
 mod kinds;
 mod output;

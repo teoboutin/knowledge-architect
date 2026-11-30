@@ -132,24 +132,3 @@ comments. Reading it is a task local to this repository, so it is this tool's, p
 `rejected@xtask@source-view-in-the-checker`, would put in the command line of every adopting
 project's checker a command that either finds no source there or ships this repository's in every
 binary.
-
-### A command of this tool reaches a published crate's internals by including their file with `#[path]`, and the crate exports nothing for it `##internals-included-not-exported`
-
-`path@xtask@src/skill.rs` includes `path@agent-skills@src/render.rs` with `#[path]`, as
-`path@agent-skills@build.rs` does, so the view calls the readers of
-`design@agent-skills@one-placeholder-reader-per-kind`. The library of the agent-skills crate
-declares the file for its own tests alone. `path@xtask@src/main.rs` includes
-`path@transcript@src/reader.rs`, `path@transcript@src/inventory.rs` and
-`path@transcript@src/kinds.rs` the same way, so
-`transcript-kinds` reads and labels the transcripts as every verb of `klarch transcript` does, and
-the transcript library declares `kinds.rs` for its own tests alone. The rival, the function
-exported from the library, `rejected@xtask@helper-exported-from-a-published-library`, would add to the
-API of a published crate a function no consumer calls. The owner expects the split of the
-agent-skills crate into a bundling utility that publishes the bundling method and the skills
-themselves,
-`issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills`, to change
-how the view reaches the passes.
-
-The costs: each file's tests also run in this tool's test binary, and each include allows dead
-code, since each uses part of the file. The crate's own test build allows none, so an item that no unit
-uses still warns there.
