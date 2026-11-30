@@ -41,6 +41,8 @@ rounds, each named by the opening words of the owner's message:
 8. "D1 accepted, and agreed to add to the existing issue"
 9. "agreed on this", the owner's word on the checkpoint table that follows the reopening of
    `thread@slips-are-no-findings@slip-is-no-finding`.
+10. "q3 a project's own instruction should follow the same rules as our own.", the owner's word on
+    Q3, after the spec's repair of its second plan review.
 
 A task notification between rounds 3 and 4, the return of the record search, is no message of the
 owner and no round. The session's checkpoint table in its reply to round 4 names round 5 for the
@@ -49,7 +51,7 @@ owner's pick of S2 and rounds 1 and 5 for
 round 4, and the agreement to remove the question in round 2, as the items of this spec cite them.
 Q1 and Q2 name the two questions of the session's messages after the plan review, which round 6
 answers, round 7 following up on Q2. Q3 names the question of the session's message after the
-second plan review, which follows round 9 and awaits the owner's word, D2 below.
+second plan review, which follows round 9 and which round 10 answers, D2 below.
 
 The threads and the arguments are in [deliberation](deliberation.md); the generated lines of the
 discussion's two record searches in [the discussion's search](search/discussion-1.txt); the
@@ -406,7 +408,7 @@ Binding, from `goal@the-workflow-improves-through-real-use`. Met by
 that reached the main branch stays one, and a caught slip that recurs at one instruction, the
 evidence the lapse rule reads, reaches an issue of this repository through the tally where the
 instruction is installed, and an issue of the consuming project through the project tally where it
-is the project's own, which D2 awaits.
+is the project's own, which D2 rules.
 
 ### No standing question that no decision needs `##no-unneeded-standing-question`
 
@@ -1222,8 +1224,9 @@ repairs every citation of the spec outside it.
   as this repository's intake does for installed ones; the fragment on the two files's row of the project
   file names those lines. The shapes and texts are those of "Decided design", #slip-is-no-finding.
   Rival: a project's own caught slips named nowhere, 0 instructions added, which loses the
-  recurrence evidence the project's intake needs. Built as written while the owner's word is
-  awaited; the branch merges once the owner rules. Awaiting the owner.
+  recurrence evidence the project's intake needs. Ruled: in round 10 the owner took the default,
+  on the ground that a project's own instructions follow the same rules as this repository's, with
+  no reason to deviate.
 - **D3**, Q4, from the design audit, on the conforming step 4a: the split of
   `design@agent-skills@intake-takes-the-project-file`, its slug kept, retitled "A project's intake
   analyses only its own retrospective file", the reading of the workflow file for the other side of
