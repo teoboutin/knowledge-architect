@@ -33,6 +33,20 @@ const KNOWN_METADATA_TYPES: &[&str] = &[
     // holds `type`, `accountUuid`, `organizationUuid` and `sessionId` alone, the account that owns
     // the session and no message.
     "session-owner",
+    // The four below, measured with `cargo x transcript-kinds` over every project's files of one
+    // machine, 2026-11-30, harness 2.1.314 to 2.1.332; none carries a `version`, which the
+    // inventory prints as "versions none". `agent-name`, 867 lines, holds `agentName` and
+    // `sessionId`, the name the session's agent was given.
+    "agent-name",
+    // `custom-title`, 867 lines, holds `customTitle` and `sessionId`, the session's title.
+    "custom-title",
+    // `data-flow-records`, 17072 lines, 621 of them in subagent files, holds `v`, `sessionId`, a
+    // `snapshot` on 10, and `records`, a list of objects each with an `event_id` and a `tool_name`:
+    // no message text.
+    "data-flow-records",
+    // `derived-from`, 9 lines, holds `v`, `sessionId` and `sessions`, a list naming the session a
+    // `/clear` derived this one from, with `type`, `id` and `via`.
+    "derived-from",
 ];
 
 /// The `system` subtypes: `local_command`, `compact_boundary` and `model_refusal_no_fallback` are
@@ -94,6 +108,15 @@ const KNOWN_ATTACHMENT_TYPES: &[&str] = &[
     // of the machine the reader was measured on holding one: a reminder the harness injects, with
     // no message of the owner or of the session, which is an assumption over that line alone.
     "task_reminder",
+    // The two below, measured with `cargo x transcript-kinds` over every project's files of one
+    // machine, 2026-11-30, one line each, `renderedRole` `system`: a system reminder the harness
+    // adds, with no message of the owner, whose words sit on the owner's own line. `plan_mode_exit`,
+    // harness 2.1.332, holds `planExists` and `planFilePath`, rendered as the reminder that plan
+    // mode was left.
+    "plan_mode_exit",
+    // `pdf_reference`, harness 2.1.328, holds `filename`, `displayPath`, `fileSize` and
+    // `pageCount`, naming a PDF the owner attached.
+    "pdf_reference",
 ];
 
 /// The `origin.kind` values: `human` is the owner, the others are injected.
