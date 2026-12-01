@@ -149,8 +149,17 @@ On a branch of its own, `release-<version>`, under the Git rules of the root `CL
     main and the version every crate carries. Its `publish` job then waits for the approval of the
     environment `release`, which is the owner's word to publish, per
     `design@knowledge-architect@owner-word-mechanism`. Give the owner the run's address,
-    `gh run list --workflow release.yml --branch v<version> --limit 1 --json url,databaseId`. Only
-    the owner approves: never approve a deployment, though the agent's `gh` can. Then follow the
+    `gh run list --workflow release.yml --branch v<version> --limit 1 --json url,databaseId`. With
+    it, give the owner the published crates whose CHANGELOG.md holds no section `## <version>`: the
+    release gives them a version with no change their consumers plan for, the cost
+    `design@knowledge-architect@version-lockstep` accepts. A crate with no entry in a version has no
+    section for it, per `design@model@absent-version-section`:
+
+    ```sh
+    for f in crates/*/CHANGELOG.md; do grep -qxF '## <version>' "$f" || echo "${f%/CHANGELOG.md}"; done
+    ```
+
+    Only the owner approves: never approve a deployment, though the agent's `gh` can. Then follow the
     run with `gh run watch <run id> --exit-status`, and once it passes, check step 6's first address, the version's, for
     each crate: the version must now be present. The publish credential is a token crates.io issues
     to the run, per `design@knowledge-architect@publish-credential`, so nobody logs in to crates.io
