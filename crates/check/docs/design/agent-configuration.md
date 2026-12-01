@@ -22,10 +22,9 @@ requiring its own file and its own layout, which
 under `claude`, and excludes a mode of the checker for another harness.
 
 The empty list serves the checker's mock projects, every one of which but `unsound` declares it,
-per `path@testing@CLAUDE.md`, so that none changes with the shipped set; and a project on its way
-into conformance with the asks of `goal@serves-one-kind-of-project`, as that goal admits of what
-helps a project follow an ask. Nothing else caters to a project that uses the checker alone: the
-empty list allows that state, and serves it no further.
+per `path@testing@CLAUDE.md`, so that none changes with the shipped set; and a project that uses
+the checker without the workflow, a use `goal@serves-one-kind-of-project` keeps possible at the
+project's own risk, with nothing else built for it but what helps the project follow what it asks.
 
 The design this decision did not keep: `rejected@check@claude-md-in-every-component`.
 

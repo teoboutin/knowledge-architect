@@ -142,9 +142,11 @@ knowledge-architect's decision; how one project meets the rest is its own.
 
 What the rule admits today:
 
-- the asks the scope goal names, among them git, which the checker also runs, per
-  `design@git@repository-variables-dropped` and `design@git@git-floor-for-commit-trees`, and the
-  `claude` harness, which the installed text is written for;
+- the asks the scope goal names: the project is a git repository, which the checker also runs, per
+  `design@git@repository-variables-dropped` and `design@git@git-floor-for-commit-trees`; it uses
+  both the workflow and the checker, the empty harness list keeping the checker's use without the
+  workflow possible, per `design@check@agents-table`; and its agents run under the `claude`
+  harness, which the installed text is written for;
 - the maintenance crate, whose commands the installed text names, per
   `design@agent-skills@maintenance-crate-ask`, the hand mutation among them, per
   `design@agent-skills@hand-mutation-ask`;
