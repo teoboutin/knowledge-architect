@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.11.0
+
 - Migration, minor: the recommended list `rust_project` gains a gate `doc`, after `clippy` and before
   `test`, which runs `cargo doc --workspace --no-deps` with `CARGO_ENCODED_RUSTDOCFLAGS` set to `-D`
   and `warnings` joined by the byte 0x1f, so every rustdoc warning in the documentation it builds fails

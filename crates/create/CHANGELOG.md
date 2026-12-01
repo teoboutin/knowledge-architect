@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.11.0
+
 - Migration, major: every plan document is a directory. A spec `docs/plans/specs/<id>.md`, in a group
   of specs/ or not, moves to `docs/plans/specs/<id>/README.md`, and a slice
   `docs/plans/milestones/<milestone>/<slice>.md` to `docs/plans/milestones/<milestone>/<slice>/README.md`;

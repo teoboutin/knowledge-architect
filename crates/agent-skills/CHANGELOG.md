@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.11.0
+
 - Migration, patch: a plan document under way when the pin moves, whose work is not yet
   harvested, adds to the section "What is already decided" of each live slice's spec, or of the
   spec, the heads its harvest will touch without reversing or rewriting them, each as a reference,

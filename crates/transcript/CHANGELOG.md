@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.11.0
+
 - Migration, major: `ShowOptions` gains the public fields `to` and `redact`, so a program that
   builds it by a literal adds them, `to: None` and `redact: false` for the run it made before.
 - New features, minor: `ShowTo`, the end of `transcript show`, after the first line the owner typed

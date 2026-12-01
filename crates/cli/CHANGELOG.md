@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.11.0
+
 - Migration, patch: this file holds the entries of the package `knowledge-architect` alone, where
   it held a copy of the changelog of the whole project: each published crate of knowledge-architect
   now ships a changelog of its own, holding the entries its consumers meet, so the Migration entries
