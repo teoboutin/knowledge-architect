@@ -16,20 +16,22 @@ not established.
 
 ### What
 
-- **What states the lockstep for the project.** The setup skill's section "Moving the pin", step 1,
-  says that the three versions in the maintenance crate's `Cargo.toml` "move together", with
+- **What states the lockstep for the project.** `skill@knowledge-architect-setup@moving-the-pin`,
+  step 1, says that the three versions in the maintenance crate's `Cargo.toml` "move together", with
   `[project] checker-version`, and that "Nothing compares the two libraries' versions, so they are
   edited in the same change". The scaffold's manifest,
-  `path@agent-skills@snippets/xtask-cargo.toml`, pins all three at `=<version>`, one value the
-  session fills in.
+  `path@agent-skills@snippets/xtask-cargo.toml`, pins all three at `=<version>`.
+  `klarch init --rust` writes that file with the binary's own version in all three pins, per
+  `design@create@rust-scaffold`; a session that copies the snippet from the setup skill fills in one
+  value by hand.
 - **What compares the checker's version alone.** `design@check@installed-binary-version-check`:
   every binary that dispatches a command of the checker refuses a manifest whose `checker-version`
   differs from the `check` library it links; a binary that dispatches none makes no call. The
   maintenance crate's binary dispatches the checker's commands under `cargo klarch`, so its checker
   pin is compared; its `gates` and `mutate` commands call the two libraries, whose versions nothing
   reads.
-- **Measured, by reading the published sources of `knowledge-architect-gates` 0.8.0 and 0.10.0 in
-  the local cargo registry, not by building a project:**
+- **Measured, by reading the published sources of `knowledge-architect-gates` 0.8.0 and 0.10.0 and
+  of `knowledge-architect-mutate` 0.10.0 in the local cargo registry, not by building a project:**
   - `gates` and `mutate` list `clap` as their only dependency, so Cargo resolves any version of
     either beside any version of the checker: no shared type makes a mismatch fail to resolve.
   - Both versions of `gates` export, from `lib.rs`, every item the scaffold's main,
@@ -38,11 +40,16 @@ not established.
     0.10.0 adds `CI_VAR`.
   - Both versions run the checker as a child with the arguments `check` and `commits <range>`
     alone, so neither passes the pinned checker a flag it could refuse.
+  - `rust_project`, the gate list, is byte-identical in the two versions.
+  - `GatesArgs` differs only by the flag `--ci`, which 0.10.0 adds. The scaffold's CI command,
+    `path@agent-skills@snippets/ci.yml`, passes `--locked --fail-fast --require-rebased --full` and
+    no `--ci`, so it parses under both versions.
 - **Not established:** whether a maintenance crate pinning the checker at 0.10.0 and `gates` at
-  0.8.0 builds and runs, which the reading above predicts it does (an assumption until built); which
-  differences between the gate lists of two versions a project would meet, against what its
-  installed skills, of the checker's version, say the gates run; and the same for `mutate`, of which
-  only 0.10.0 is in the local registry.
+  0.8.0 builds and runs, which the reading above predicts it does (an assumption until built); how
+  `run` behaves under each version; for every other pair of versions, which differences between
+  their gate lists a project would meet, against what its installed skills, of the checker's
+  version, say the gates run; and the same for `mutate`, of which only 0.10.0 is in the local
+  registry.
 
 ### Why it matters
 
@@ -56,8 +63,8 @@ serves for the checker alone.
 
 ### What would close it
 
-The experiment: in a scratch project made by `klarch init` with the scaffold of the setup skill, pin
-the checker at the current version and `gates` (then `mutate`) at an older published one, and run
+The experiment: in a scratch project made by `klarch init --rust`, whose three pins it writes at the
+binary's version, edit the `gates` pin (then the `mutate` pin) to an older published version, and run
 `cargo x gates` and `cargo x mutate`; record whether it fails to build, refuses, or runs, and what
 differs from the installed text. Where a drift runs silently, a design discussion under
 `skill@knowledge-architect-design` decides whether something compares the two libraries' versions

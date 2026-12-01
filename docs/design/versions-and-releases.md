@@ -15,17 +15,19 @@ the same lockstep: the setup skill that recommends the first and asks the second
 hand mutation, is the same version's, so a project pins
 one version for all of it.
 
-**Every project that depends on a crate of this workspace pins the checker.** A target project uses
-the checker, per `goal@serves-one-kind-of-project`, which builds nothing only to serve another
-project; the owner reported no project, known or planned, that depends on a crate of this workspace
-without the checker. One package of a project, such as a tool of its own, may still depend on one
-crate alone, as `design@knowledge-architect@changelog-per-published-crate` says. A target project's
-maintenance crate pins the checker, the gates library and the mutation library together, per
-`design@agent-skills@xtask-pins-checker`, and moves them in one change, so a version with identical
-code costs it no step beyond the edit of a number it makes anyway. **A published crate whose
-consumers need not pin the checker reopens this head at that crate's design**, such as the agent
-bundler crate the owner reported planned: for it, a version with identical code is a version its
-consumers see with nothing in it for them.
+**No project knowledge-architect builds for depends on a crate of this workspace without pinning
+the checker.** knowledge-architect asks every target project to use the checker, per
+`goal@serves-one-kind-of-project`, and builds nothing only to serve a state that does not follow an
+ask, nor another project; the owner reported no project, known or planned, that depends on a crate
+published today without the checker. One package of a project, such as a tool of its own, may still
+depend on one crate alone, as `design@knowledge-architect@changelog-per-published-crate` says. A
+target project's maintenance crate pins the checker, the gates library and the mutation library
+together, per `design@agent-skills@xtask-pins-checker`, and moves them in one change, per
+`skill@knowledge-architect-setup@moving-the-pin`, so a version with identical code costs it no step
+beyond the edit of a number it makes anyway. **A change of the scope goal under which
+knowledge-architect serves consumers of a crate who need not pin the checker, as the agent bundler
+crate the owner reported planned may, reopens this head**: for such consumers, a version with
+identical code is one they see with nothing in it for them.
 
 The costs accepted:
 
@@ -33,18 +35,19 @@ The costs accepted:
 - at each release, crates.io receives a version with identical code of every crate the release did
   not change, which is contrary to good practice toward a shared registry: a registry where every
   publisher did so would hold mostly versions with nothing new. This cost grows as the crates
-  stabilize. `skill@klarch-release` lists, at each release, the published crates whose CHANGELOG.md
-  holds no section for the version, per `design@model@absent-version-section`, those to which the
-  release brings no change a consumer plans for, and shows the list to the owner with the publish,
-  so the cost's growth is seen at each release; `grep -n '^## ' crates/*/CHANGELOG.md` takes it
-  again over every version.
+  stabilize; `grep -n '^## ' crates/*/CHANGELOG.md` takes it again over every version, and
+  `skill@klarch-release` shows its growth at each release.
 
 The nearest rival keeps the lockstep for every crate but the gates library and the mutation library,
 which depend on no crate of this workspace and which no published package depends on, so no exact
-pin carries a version to them, `rejected@knowledge-architect@independent-leaf-crates`. What it saves, versions on
-crates.io, no target project's act meets, by the premise above; what it costs, every target project
-meets at each pin move. Versioning every crate on its own still gives a new version to every crate
-that pins a changed one, `rejected@knowledge-architect@per-crate-versions`, and one version line on which a crate with no
+pin carries a version to them, `rejected@knowledge-architect@independent-leaf-crates`. What it saves,
+the versions with identical code of the two libraries on crates.io, reaches no target project, since
+each pins the three crates together, so no argument from the goals defeats either shape. The
+lockstep over that rival: the owner ranked the cost every target project meets at
+each pin move, a mapping from the checker's version to the versions of the two libraries, above the
+versions with identical code on crates.io, which no goal ranks. Versioning every crate on its own
+still gives a new version to every crate that pins a changed one,
+`rejected@knowledge-architect@per-crate-versions`, and one version line on which a crate with no
 entry is left unpublished breaks Cargo's reading of a later patch,
 `rejected@knowledge-architect@sparse-version-line`.
 
@@ -171,9 +174,9 @@ whose public surface the consumer meets the change through: a finding of a check
 where phase 2, in `model`, reports it; a key of the manifest in `model`, which reads the manifest; a
 command in `cli`; a change of a library item in the crate that defines it, and in every crate that
 re-exports it at a public path. A change that a consumer meets through several crates is an entry in
-each of them, since every crate can be consumed on its own by one package of a project, per
-`design@knowledge-architect@changelog-per-published-crate`, and the reader of that package reads the
-changelogs of the crates it depends on. A change to where a consumer finds the entries it must act on is met
+each of them, since a reader of one crate's package by hand reads that crate's changelog alone, per
+`design@knowledge-architect@changelog-per-published-crate`, and the pin move reads the changelogs of
+the crates in the project's graph alone, per `design@query@changelog-selects-by-repository`. A change to where a consumer finds the entries it must act on is met
 through the changelog or changelogs that the consumer's installed text reads, since a consumer
 whose installed text predates the change reads those alone, so its entry is written there.
 
