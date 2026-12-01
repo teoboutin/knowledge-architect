@@ -607,9 +607,13 @@ and reads its exit code as whether every gate passes. Its implementation is the 
 recommended shape is `design@agent-skills@gates-convention`.
 
 The nearest rival ships the development skill another mode for a project with no such command, such
-as running each gate's command in turn. That mode would serve no target project: every Rust target
-project carries the maintenance crate, per `design@agent-skills@maintenance-crate-ask`, which hosts
-such a command, and the setup skill shows it there.
+as running each gate's command in turn. The ask costs a project one command, written with the
+published gates library in the maintenance crate it already carries, per
+`design@agent-skills@maintenance-crate-ask`, and the setup skill shows it there. The mode would
+serve only a project that does not follow the ask, and `goal@serves-one-kind-of-project` builds
+nothing only to serve a state that does not follow an ask, other than what helps a project follow
+what knowledge-architect asks; a second mode of the development skill helps a project follow no
+ask.
 
 ### The setup skill recommends the shape of the gates command, a command of the maintenance crate run by the published gates library `##gates-convention`
 
@@ -716,9 +720,10 @@ names `cargo x mutate`, per `design@agent-skills@hand-mutation-ask`, and a Rust 
 pinned checker through the crate, per `design@agent-skills@pinned-binary-runs-inside-the-project`.
 The setup skill states it, and offers a Rust project no local install of the checker, which would
 leave it with no maintenance crate and a gates command of its own:
-`rejected@agent-skills@rust-project-on-a-local-install`. A workspace for the crate in a Rust project
-that is one package, over that local install: the owner ranked a command of the installed text with
-no name in such a project above the workspace it gains, which no goal ranks. A project with a Cargo workspace or
+`rejected@agent-skills@rust-project-on-a-local-install`. The local install would serve only a
+project that does not follow the ask, which `goal@serves-one-kind-of-project` builds nothing only to
+serve. The cost the session accepted: a Rust project that is one package gains a workspace for the
+crate. A project with a Cargo workspace or
 package of its own writes the crate by hand from the setup skill's blocks, since `klarch init --rust`
 refuses one, per `design@create@rust-scaffold`.
 
@@ -748,7 +753,7 @@ its pin: the list does not enumerate them, since the checker reports each one it
 repair, and a list of them in the skill would be a second home that drifts from the checker's.
 
 `goal@serves-one-kind-of-project` guarantees knowledge-architect's working only as far as a project
-follows what it asks, so an adopter needs the asks to know whether its project is served, and
+follows what knowledge-architect asks, so an adopter needs the asks to know whether its project is served, and
 `goal@adoption-is-easy` has an adopter find what to do in the documentation. The setup skill is the
 text read at adoption, where each ask the checker does not check is verified, per
 `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`. The nearest rival leaves each ask stated in

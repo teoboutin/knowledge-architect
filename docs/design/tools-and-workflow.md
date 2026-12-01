@@ -175,8 +175,9 @@ that a head serves by a mode it ships, such as the by-hand line of
 `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`.
 
 The constraint derives from `goal@serves-one-kind-of-project`: knowledge-architect guarantees its
-working only as far as a project follows what it asks, and builds nothing only to serve a state
-that does not follow an ask, so an ask bounds both the guarantee and what is built. For a property
+working only as far as a project follows what knowledge-architect asks, and builds nothing only to
+serve a state that does not follow an ask, other than what helps a project follow what
+knowledge-architect asks, so an ask bounds both the guarantee and what is built. For a property
 nothing relies on, both bounds are empty: a project that lacks it loses nothing of
 knowledge-architect's working, and nothing would be built only for its absence. Whether a property
 is relied on is read in the shipped text and the tools.
@@ -190,17 +191,17 @@ them. `goal@the-workflow-leads-to-better-code` is served by the recommendation, 
 which removes a gate does not follow it. The rival also needed a definition of a tool that judges
 quality, and that definition left the hand mutation and cargo-mutants to argument.
 
-### An ask is a rule of the checker exactly where a mechanical check of it costs less than an agent's reading and cannot be escaped `##ask-checked-where-cheaper`
+### An ask is a rule of the checker where a mechanical check of it costs less than an agent's reading and cannot be escaped `##ask-checked-where-cheaper`
 
-An ask of `design@knowledge-architect@ask-by-reliance` becomes a rule of the checker exactly where
-checking it mechanically costs less than an agent's reading, and no shape a project can give the
-property passes the check without meeting the ask. Otherwise an agent verifies it by reading, on the
-occasions of `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`.
+An ask of `design@knowledge-architect@ask-by-reliance` becomes a rule of the checker where checking
+it mechanically is easier than an agent's reading, and no shape a project can give the property
+passes the check without meeting the ask. An ask the checker does not check is verified by reading,
+on the occasions of `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`. A check
+that costs more than a reading and gives a better result is neither required nor excluded here.
 
 The constraint derives from `goal@tasks-a-tool-does-better-are-the-tool-s`: a recurring task goes
-to a tool where the tool does it at a lower cost to the agent than the agent's own means, or with a
-better result, so a check of an ask is the checker's where it is cheaper than a reading and its
-result is as good.
+to a tool where the tool does it at a lower cost to the agent than the agent's own means, so a
+complete check that costs less than a reading is the checker's.
 
 The nearest rival makes every ask a rule of the checker. The hand mutation,
 `design@agent-skills@hand-mutation-ask`, defeats it: a project can wire `cargo x mutate` in many
