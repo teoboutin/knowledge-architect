@@ -11,8 +11,8 @@ project follows what knowledge-architect asks. The setup skill lists the asks, p
 `design@agent-skills@asks-stated-in-installed-text`, and says that nothing is guaranteed where one
 is not followed; it states neither the four conditions nor that nothing is guaranteed outside them.
 Only the READMEs of `model`, `check`, `cli`, `query`, `transcript`, `create` and `testing` among
-the published crates state the four conditions, each as a copy of the goal's list. Two texts still
-offer what the asks rule out.
+the published crates state the four conditions, each as a copy of the goal's list. A text still offers
+what the asks rule out.
 
 ## Details
 
@@ -24,15 +24,9 @@ offer what the asks rule out.
 - The READMEs of the published crates other than `model`, `check`, `cli`, `query`, `transcript`,
   `create` and `testing` state neither the four conditions, nor the asks, nor the limit of the
   guarantee.
-- Texts still offer what the asks rule out:
-  - the setup skill's case of a project with no Rust, which installs the checker locally, serves no
-    target project, since a target project's shipped code is Rust: the owner ruled that such a
-    project is no target project and that nothing caters to it, a consumer trying it at its own
-    risk, and the pin move no longer gives it a case, while the setup skill's other sections still
-    do;
-  - `init --vcs none`, per `design@create@init-runs-git-init`, writes a project that is no git
-    repository, a state that does not follow the git ask and whose working the goal does not
-    guarantee.
+- A text still offers what the asks rule out: `init --vcs none`, per
+  `design@create@init-runs-git-init`, writes a project that is no git repository, a state that does
+  not follow the git ask and whose working the goal does not guarantee.
 
 ### Why it matters
 

@@ -589,8 +589,7 @@ skill moves it with the pin.
 A dependency builds no executable for the project, so a Rust project runs the pinned version
 through its maintenance crate, per `design@agent-skills@xtask-pins-checker`, which every Rust target
 project carries, per `design@agent-skills@maintenance-crate-ask`; a Rust project that is one package
-with no workspace gains a workspace for that crate. A project with no Rust installs the binary into
-a directory of its own with `cargo install --locked --root`. A machine-wide install would give two
+with no workspace gains a workspace for that crate. A machine-wide install would give two
 projects on one machine one version, which is what bundling the workflow into the checker avoids,
 per `design@knowledge-architect@binary-bundles-workflow`. A project with an extension runs its own
 binary under a name of its own, per `design@check@declared-command`. The binary that runs
