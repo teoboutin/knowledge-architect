@@ -1,10 +1,11 @@
 **Generated — do not edit.** `cargo klarch index`
 
-14 entries
+15 entries
 
 | kind | title |
 | --- | --- |
 | defect | [A quotation whose last word is cut from its punctuation is refused as words "not in this order"](a-quotation-cut-from-its-punctuation-is-refused-as-out-of-order.md) |
+| defect | [A register's home given as a file of the work is read twice, and its words leave every agent's bound](a-register-home-given-as-work-is-read-twice-and-shrinks-every-agent-s-bound.md) |
 | defect | [`show` answers otherwise than the check on some references, and `issues` calls a new file's date unknown](show-answers-otherwise-than-the-check-on-some-references.md) |
 | defect | [On Windows `worklist` names its reports with a backslash and its files with a verbatim prefix, which the record search's workflow does not read](worklist-spells-its-paths-by-the-system-where-the-search-workflow-reads-slashes.md) |
 | design | [`worklist.rs` is past one read and holds the work list's writer and its judge, which change apart](worklist-rs-holds-a-writer-and-a-judge-past-one-read.md) |
