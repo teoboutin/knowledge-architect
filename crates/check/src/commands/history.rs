@@ -1286,9 +1286,6 @@ pub fn commits(
                     }
                     findings.extend(cited);
                 }
-                for cause in &causes {
-                    why.push_str(&format!("; {cause}"));
-                }
                 summary.push((short.to_string(), Outcome::Failed { why }));
                 if phase == check::Phase::Resolution {
                     // Phase 1 failed and nothing of the tree was read, so it serves as no
