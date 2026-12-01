@@ -205,7 +205,7 @@ The release workflow's check that the tag is the version of every crate, the roo
 assembled over one version line, the bump check's lockstep reading of every crate's file,
 `design@check@changelog-bump-check`, and the one range of the `changelog` command over every crate,
 `design@query@changelog-range-excludes-the-old-pin`, each change with it. The lockstep over it: the
-owner ranked that mapping, met at each pin move, above the versions with identical code on
+session ranked that mapping, met at each pin move, above the versions with identical code on
 crates.io, which no goal ranks.
 
 ### Every published crate on a version of its own `##per-crate-versions`
