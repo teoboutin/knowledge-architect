@@ -7,7 +7,7 @@ kind: design
 
 `goal@serves-one-kind-of-project` asks every target project's agents to run
 under the `claude` harness, excludes a mode of the checker for another harness, and guarantees
-knowledge-architect's working only as far as a project follows what it asks. Several decisions
+knowledge-architect's working only as far as a project follows what knowledge-architect asks. Several decisions
 defeated a rival, or keep a rejected design, on the ground that another harness would lack
 something. That ground stands on no goal.
 
