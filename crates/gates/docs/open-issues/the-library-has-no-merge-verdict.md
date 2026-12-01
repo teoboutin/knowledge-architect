@@ -7,7 +7,7 @@ kind: todo
 
 The library gives no verdict that says whether the gates let a branch merge, from one command with
 the same invocation in every target project. The flag of that invocation is `--merge-ready`, the
-name the owner chose; the invocation becomes an ask once the installed text relies on it, per
+name the owner chose, on the ground that it is explicit; the invocation becomes an ask once the installed text relies on it, per
 `issue@agent-skills@the-branch-and-merge-procedures-are-not-yet-a-fixed-part-of-the-workflow`. The library holds a rebase gate,
 run behind `--require-rebased`, and a `--locked` flag (`GatesArgs` and `rust_project` in
 `path@gates@src/gates.rs`), and this repository's xtask adds one gate to that list. It holds no
