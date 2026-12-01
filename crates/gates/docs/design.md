@@ -15,7 +15,9 @@ The library runs the gates it is given and decides none of them, so a project wr
 beyond its list and the call that runs it: the rest is the library's, per
 `design@knowledge-architect@gates-crate`. A project adds, removes or reorders gates in the list it
 receives, so a Rust project's list is the recommended one, `design@gates@recommended-gate-list`,
-with its own edits. The nearest rival, a list the library fixes, would leave no place for what is
+with its own edits. It removes no gate that an ask of
+`design@knowledge-architect@ask-by-reliance` needs: the clippy gate with warnings denied, which the
+documentation lints of `design@agent-skills@documentation-presence-is-linted` need. The nearest rival, a list the library fixes, would leave no place for what is
 particular to one project, which `goal@generic-tools-and-procedures-are-shipped` keeps in that
 project: a gate of one project's own is in that project's list alone until knowledge-architect's
 owner takes it in.

@@ -501,7 +501,7 @@ flags it parsed. How the gates run is `register@gates@design`. The runner is, al
 `goal@generic-tools-and-procedures-are-shipped`, under which the generic part
 of a tool that knowledge-architect's owner has taken in is shipped so that it serves each target
 project that carries out its activity: the runner is the generic part of a project's gates, and a project
-adopting the workflow gets gates refined over two projects instead of writing its own. A `gates` command of
+that runs the recommended gates command gets gates refined over two projects instead of writing its own. A `gates` command of
 `klarch` lost: it would make that binary run cargo, the linter and the tests, and a tool whose
 result does not exist without running the project's build or its tests is no command of `klarch`,
 per `design@knowledge-architect@build-or-test-tools-outside-klarch`. A published binary configured by a file lost because it leaves the project no place for its

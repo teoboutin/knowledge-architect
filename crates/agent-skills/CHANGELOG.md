@@ -63,6 +63,12 @@ Versions with no category and no class: 0.1.0.
   `mutate` command adds it, with its dependency on the mutation library pinned at the checker's
   version, as the setup skill's section "In a Rust project" shows, and checks that
   `cargo x mutate --help` runs.
+- Migration, patch: knowledge-architect asks every target project to have one gates command whose
+  exit code says whether every gate the project owes passes, which the development skill runs
+  before each commit, and whose gates run clippy with warnings denied, which turns the
+  documentation lints of a published crate into failures. A project with no such command adds one,
+  in the shape the setup skill's section "The gates" recommends, and a project whose gate list
+  dropped `clippy` restores it.
 - Workflow, patch: a plan document is a directory: its `README.md` is what the record
   searches read and holds every condition of a decided thread, its `deliberation.md` the Threads
   and Arguments, its `search/` the generated lines of each design discussion's search and of each

@@ -6,8 +6,8 @@ kind: question
 ## Summary
 
 `design@agent-skills@installed-fix-goes-upstream` closes the set of what a project sends upstream to
-the installed text and the checker. A target project also takes the gates library and the
-mutation library through its maintenance crate, the crates of the commands, `query`, `transcript` and `create`, the harness of an extension's tests, `testing`, and the git library
+the installed text and the checker. A target project also takes the mutation library through its
+maintenance crate, and the gates library where it runs the recommended gates command, the crates of the commands, `query`, `transcript` and `create`, the harness of an extension's tests, `testing`, and the git library
 and the library that reads Cargo through the checker, which depends on them, without owning them. Whether a finding whose fix lies in
 one of those libraries takes the same route is not stated.
 

@@ -220,7 +220,8 @@ harness = ["claude"]   # the default when the table is absent
 ```
 
 With `harness = []` no component owes a CLAUDE.md, and nothing is installed or checked, per
-`design@check@agents-table`.
+`design@check@agents-table`. The empty list serves the checker's mock projects and a project on its
+way into conformance; nothing caters to a project that uses the checker alone.
 
 **Adopting the workflow starts with `init`**, below, which writes the manifest and runs the
 install. By hand, a project first holds the smallest manifest the install accepts, at its root,

@@ -153,13 +153,14 @@ The setup asks a crate a target project publishes to warn on `missing_docs`,
 warnings, turns into failures. A lint answers whether an item is documented with no reading, and
 what its documentation says is the code-claims axis's, per `design@agent-skills@code-claims-scope`;
 a documentation axis of its own would duplicate that method. The code-claims axis does not judge
-whether an item is documented, so the review relies on the lints, which makes them an ask of every
-target project, per `design@knowledge-architect@ask-by-reliance`. This head holds the ask on its
-argument: `goal@the-owner-decides` reserves to
-knowledge-architect's owner the conditions and the asks that
-`goal@serves-one-kind-of-project` itself names, a git repository and the
-`claude` harness, so an ask a design head holds, as this one, changes on an argument, and the change
-is reported to the owner.
+whether an item is documented, so the review relies on the lints turned into failures, which makes
+them an ask of every target project, per `design@knowledge-architect@ask-by-reliance`, held on this
+head's argument: the three lints at `"warn"`, and the clippy gate of the project's gates command,
+`design@agent-skills@gates-convention`, run with warnings denied. A project therefore removes no
+such gate from its list, the one exception of `design@gates@a-project-holds-its-gate-list`. The
+rival, the lints at `"deny"` with no gate asked, fails: `missing_errors_doc` and
+`missing_panics_doc` are clippy's lints, so clippy runs either way, and a gate asked to run it
+denying warnings asks nothing more.
 
 ## Splitting code and the design record
 

@@ -52,9 +52,10 @@ owner's.
 
 ## What knowledge-architect asks of a project `##asks-of-a-project`
 
-An installed instruction or a tool of knowledge-architect relies on each of these, and nothing
-serves a project that does not follow one: there, the instruction fails or the tool gives a wrong
-result.
+Each of these is either a condition knowledge-architect sets on the projects it serves, or a
+property an installed instruction or a tool of knowledge-architect relies on with no other mode
+shipped. knowledge-architect is built for a project that follows every one, and guarantees nothing
+where one is not followed.
 
 - The project is a git repository, which git finds from the project's directory, and its machines
   run `git` 2.36 or newer.
@@ -64,14 +65,17 @@ result.
   of the installer's prefix, `knowledge-architect-`.
 - It carries the maintenance crate of `skill@knowledge-architect-setup@rust-project`, whose commands
   run as `cargo x <command>`, the hand mutation `cargo x mutate` among them.
+- It has one gates command, whose exit code says whether every gate the project owes passes, as
+  `skill@knowledge-architect-setup@setup-gates` says.
 - A crate it publishes warns on `missing_docs`, `clippy::missing_errors_doc` and
-  `clippy::missing_panics_doc`, as `skill@knowledge-architect-setup@rust-project` says.
+  `clippy::missing_panics_doc`, as `skill@knowledge-architect-setup@rust-project` says, and the
+  gates command runs clippy with warnings denied, which turns them into failures.
 - Every crate forbids `unsafe` code, or denies it, as `skill@knowledge-architect-setup@rust-project`
   says.
 
 **Before the setup finishes, verify by reading each ask the check does not judge**: the version of
-`git`, the harness, the maintenance crate with its `cargo x mutate`, and the lints. The check judges
-the rest. An ask the project does not follow yet is a change of its build or of its files, shown to
+`git`, the harness, the maintenance crate with its `cargo x mutate`, the gates command with its
+clippy gate denying warnings, and the lints. The check judges the rest. An ask the project does not follow yet is a change of its build or of its files, shown to
 the owner first.
 
 ## Pin the checker, and decide how it runs `##pin-the-checker`
@@ -86,9 +90,8 @@ them.
   `"<version>"` accepts every later version below the next breaking one. `Cargo.lock` records the
   exact version, and `--locked` turns any change to it into a failure. A dependency alone builds
   no executable for the project: `cargo run -p` runs only the project's own packages, which is why
-  the crate serves the checker's commands itself. **Every Rust project has the maintenance crate**:
-  knowledge-architect asks it of every target project, so that its commands run as
-  `cargo x <command>` in each of them, the hand mutation `cargo x mutate` among them. A Rust project that is one package with no workspace gains
+  the crate serves the checker's commands itself. **Every Rust project has the maintenance crate**,
+  as `skill@knowledge-architect-setup@asks-of-a-project` says. A Rust project that is one package with no workspace gains
   one, through a `[workspace]` table in its `Cargo.toml` whose `members` names the maintenance
   crate. A Rust project that runs the checker from a local install adds the crate, and drops the
   install once `cargo klarch` runs.
@@ -266,10 +269,11 @@ chaining on a piped verdict stays, for every other shell and for `;`.
 
 ## The gates `##setup-gates`
 
-Recommend one command that runs every check the project owes before a merge (formatting, the
+The project has one command that runs every check it owes before a merge (formatting, the
 document check, the commit messages, the linters, the tests), runs them all even when one fails,
-and exits non-zero when any fails. A verdict is then one exit code, and nothing is read from output
-filtered through a pipe. In a Rust project, the shape is the maintenance crate of
+and exits non-zero when any fails: `skill@knowledge-architect-development` runs it before each
+commit. A verdict is then one exit code, and nothing is read from output filtered through a pipe.
+Recommend its shape: in a Rust project, the shape is the maintenance crate of
 `skill@knowledge-architect-setup@rust-project` below, run through the cargo alias `cargo x gates`, whose gates command hands the project's gate
 list to the published library knowledge-architect-gates.
 
@@ -296,6 +300,8 @@ head, argued like any decision, under `skill@knowledge-architect-decision-record
 - `cargo klarch check --fix` until it passes: it writes the installed files, then, once the first
   three phases of the check find nothing, the generated `index.md` files the check would report,
   then runs every check.
+- Verify by reading each ask the check does not judge, as
+  `skill@knowledge-architect-setup@asks-of-a-project` says.
 - Commit the manifest, the documents, the installed files, the root `CLAUDE.md` and, for the
   `claude` harness, the harness settings of `.claude` together,
   ordered on the branch as `primer@branch-commits` says, read whole.
@@ -548,7 +554,7 @@ fn main() -> ExitCode {
 `check`, `commits` over the branch's own commits, `clippy` with warnings denied, `doc`, the
 documentation build with rustdoc's warnings denied, and `test`. Add
 a gate the project owes by pushing a `Gate` to that list, with the distiller that shows its failure;
-remove one only on the owner's word. Pass the main branch as git names it, such as `origin/main`.
+remove one only on the owner's word, and never `clippy`, which the documentation lints need. Pass the main branch as git names it, such as `origin/main`.
 The tool writes every gate's complete output under `target/gates/`, refuses to write its report
 into a pipe outside GitHub Actions, and exits non-zero when any gate fails: read a run in the terminal, or redirect it to
 a file.

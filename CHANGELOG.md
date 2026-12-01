@@ -103,6 +103,12 @@
   `mutate` command adds it, with its dependency on the mutation library pinned at the checker's
   version, as the setup skill's section "In a Rust project" shows, and checks that
   `cargo x mutate --help` runs.
+- patch: knowledge-architect asks every target project to have one gates command whose
+  exit code says whether every gate the project owes passes, which the development skill runs
+  before each commit, and whose gates run clippy with warnings denied, which turns the
+  documentation lints of a published crate into failures. A project with no such command adds one,
+  in the shape the setup skill's section "The gates" recommends, and a project whose gate list
+  dropped `clippy` restores it.
 
 #### knowledge-architect-gates
 
