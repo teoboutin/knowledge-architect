@@ -40,8 +40,6 @@ After the first install, `cargo klarch check` lists what the project still owes,
 repair. That list is this skill's work list. A run reports the first phase that finds anything and
 judges no later phase, so the check runs again after each repair until it passes.
 
-Building the checker needs a Rust toolchain, whatever the project's own language.
-
 **Setting up is done with the owner.** Every step that writes a durable statement on the owner's
 behalf is shown to the owner first: the Components, the goals, the place of each existing document
 that no row of the knowledge table settles,
@@ -98,11 +96,6 @@ them.
   one, through a `[workspace]` table in its `Cargo.toml` whose `members` names the maintenance
   crate. A Rust project that runs the checker from a local install adds the crate, and drops the
   install once `cargo klarch` runs.
-- **A project with no Rust** installs the binary into a
-  directory of its own, ignored by git:
-  `cargo install --locked --root <dir> knowledge-architect --version =<version>`. The binary is
-  `<dir>/bin/klarch`. A plain `cargo install` is machine-wide, and two projects on one machine
-  would then share one version.
 - **A project with an extension** runs its own binary, which registers the extension, through a
   cargo alias. It does not install that binary under the plain name `klarch`: with two binaries of
   that name on the path, the first one found runs.
@@ -127,7 +120,7 @@ messages, in the header of every generated listing and in every installed file:
 
 ```toml
 [project]
-command = "<the command, for instance cargo klarch or tools/bin/klarch>"
+command = "<the command, for instance cargo klarch>"
 ```
 
 When the key is absent, the command is `klarch`. After declaring it, run the install again, so the

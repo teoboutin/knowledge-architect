@@ -14,14 +14,14 @@ projects developed mostly by AI agents.
 ## Install and run
 
 A project pins one exact version, written below as `<version>`, and declares it in its manifest as
-`[project] checker-version = "<version>"`; a binary of another version refuses to run. In a Rust
-project, a maintenance crate depends on this one and runs the checker; any other project installs
-the binary into a directory of its own, added to the project's `.gitignore` before the first check:
+`[project] checker-version = "<version>"`; a binary of another version refuses to run. The project
+is a Rust project, whose maintenance crate depends on this one and runs the checker. A binary its
+user installs creates the project's manifest and agent files, and pins its own version; `--rust`
+also writes the maintenance crate, for a project with no Cargo files yet:
 
 ```sh
-cargo install --locked --root .tools --version =<version> knowledge-architect
-.tools/bin/klarch install-agent-skills
-.tools/bin/klarch check
+cargo install --locked knowledge-architect
+klarch init my-project --rust
 ```
 
 The installed setup skill then leads the setup of the project.

@@ -751,7 +751,7 @@ fires.
 ### A Rust project that runs the checker from a local install and builds its own gates `##rust-project-on-a-local-install`
 
 `live`. The setup skill offered a Rust project that is one package with no workspace the choice of
-installing the binary into a directory of its own, as a project with no Rust does, and building its
+installing the binary into a directory of its own, and building its
 own gates command, so that its build gained no workspace. Such a project has no `cargo x`, so a
 command of the installed text, such as the hand mutation `cargo x mutate`, has no name there, and
 its gates run outside the published gates library the setup skill recommends. The cost it avoided is a workspace in a

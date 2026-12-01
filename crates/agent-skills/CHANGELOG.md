@@ -207,6 +207,9 @@ Versions with no category and no class: 0.1.0.
   `<command> changelog knowledge-architect --from <old pin>` after `cargo fetch` and reads what it
   prints, where it read the binary crate's CHANGELOG.md in the registry. The pin move no longer
   gives a case for a project with no Rust, in step 1 or in step 2.
+- Workflow, patch: the setup skill no longer gives a project with no Rust a way to run the
+  checker: its section "Pin the checker, and decide how it runs" no longer installs the binary into
+  a directory of the project's own with `cargo install --locked --root`.
 - Workflow, patch: the setup skill's pin move lists, at step 2, each Migration entry that names by
   its title an axis's section of the project-audit skill, such as "The tripwire axis", or the
   goal-setting skill's section "Reviewing the whole goal set", and runs each at step 5, where it
