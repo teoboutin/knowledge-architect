@@ -222,7 +222,7 @@ harness = ["claude"]   # the default when the table is absent
 With `harness = []` no component owes a CLAUDE.md, and nothing is installed or checked, per
 `design@check@agents-table`. The empty list serves the checker's mock projects, and a project that
 uses the checker without the workflow, at its own risk: nothing else is built for that use, other
-than what helps the project follow what knowledge-architect asks.
+than what helps the project come to use the workflow.
 
 **Adopting the workflow starts with `init`**, below, which writes the manifest and runs the
 install. By hand, a project first holds the smallest manifest the install accepts, at its root,

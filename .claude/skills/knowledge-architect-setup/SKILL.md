@@ -57,12 +57,14 @@ property an installed instruction or a tool of knowledge-architect relies on wit
 shipped. knowledge-architect is built for a project that follows every one, and guarantees nothing
 where one is not followed.
 
-- The project is a git repository, which git finds from the project's directory, and its machines
-  run `git` 2.36 or newer.
+- The project is a git repository, which git finds from the project's directory. Its machines run
+  `git` 2.36 or newer: that floor is a means of this ask, which a version of knowledge-architect
+  may raise, its changelog saying so.
 - Its agents run under the `claude` harness.
 - It installs the workflow, and its tree passes `cargo klarch check` at the version it pins. Every
-  rule of the checker is part of this ask, such as the one that keeps the project's own skills out
-  of the installer's prefix, `knowledge-architect-`.
+  rule of the checker, such as the one that keeps the project's own skills out of the installer's
+  prefix, `knowledge-architect-`, is a means of this ask, which a version of knowledge-architect may
+  add or change.
 - It carries the maintenance crate of `skill@knowledge-architect-setup@rust-project`, whose commands
   run as `cargo x <command>`, the hand mutation `cargo x mutate` among them.
 - It has one gates command, whose exit code says whether every gate the project owes passes, as

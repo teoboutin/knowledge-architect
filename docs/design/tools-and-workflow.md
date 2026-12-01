@@ -132,21 +132,24 @@ An ask of knowledge-architect has one of two sources:
   Whether to ship such a mode or to ask the property is decided by the head that creates the
   reliance, and that head states the ask and holds it on its argument.
 
-`goal@the-owner-decides` reserves to knowledge-architect's owner each addition, tightening or
-removal of a condition or an ask of `goal@serves-one-kind-of-project`. The owner chose among the
-readings the goal permits: those are the asks the scope goal itself names, so an ask of the second
-source is added, changed or removed on its head's argument, and the change reaches the owner as
-every decision of the agents does. Taking a tool in ships it, offered or recommended, and asks
+Which asks wait on the owner's word is `goal@the-owner-decides`: an ask
+`goal@serves-one-kind-of-project` names does, and neither the means a recorded decision gives that
+ask nor an ask of the second source does. Those are added, changed or removed on their head's
+argument, and the change reaches the owner as every decision of the agents does. Taking a tool in
+ships it, offered or recommended, and asks
 nothing by itself. How an ask is met in every target project, the part relied on, is
 knowledge-architect's decision; how one project meets the rest is its own.
 
 What the rule admits today:
 
-- the asks the scope goal names: the project is a git repository, which the checker also runs, per
-  `design@git@repository-variables-dropped` and `design@git@git-floor-for-commit-trees`; it uses
-  both the workflow and the checker, the empty harness list keeping the checker's use without the
-  workflow possible, per `design@check@agents-table`; and its agents run under the `claude`
-  harness, which the installed text is written for;
+- the asks the scope goal names: the project is a git repository, which the checker also runs; it
+  uses both the workflow and the checker, the empty harness list keeping the checker's use without
+  the workflow possible, per `design@check@agents-table`; and its agents run under the `claude`
+  harness, which the installed text is written for. Their means are recorded decisions, not parts
+  of the named asks: the repository found by git from the project's directory, per
+  `design@git@repository-variables-dropped`, and git 2.36 or newer, per
+  `design@git@git-floor-for-commit-trees`, are means of the git ask, and each rule of the checker
+  is a means of using the checker;
 - the maintenance crate, whose commands the installed text names, per
   `design@agent-skills@maintenance-crate-ask`, the hand mutation among them, per
   `design@agent-skills@hand-mutation-ask`;
