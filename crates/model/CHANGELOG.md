@@ -17,18 +17,17 @@ Versions with no category and no class: 0.1.0.
 - Migration, major: `declared::Shape` gains the variant `Plan(PlanKind)`, which the registers `spec`
   and `milestone` now have, where they had `File` and `Directory`; `table::Constructed::Spec` is
   replaced by `Constructed::Plan(PlanKind)`, which a milestone's anchor also is, where it was
-  `Constructed::Entry`; and `resolve::Cause` gains the variant `Harvested`. A program that matches
-  any of the three exhaustively adds the new arms, and one that tells a plan register by its shape
+  `Constructed::Entry`; `table::Resolution` gains the variant `Harvested { form }`; and
+  `resolve::Cause` gains the variant `Harvested`. A program that matches any of the four
+  exhaustively adds the new arms, and one that tells a plan register by its shape
   reads `Shape::Plan`.
 - Migration, major: `declared::Walk` gains a field private to the crate, the table
   `[walk.citation-free]` as written, so a program that builds a `Walk` by a struct literal, or
   destructures one without `..`, no longer compiles: it takes the value `Manifest::walk` returns, or
   matches with `..`.
-- Migration, major: `generated::generated_paths` of `knowledge-architect-model` takes the tree's
-  changelog crates as its second argument, what `Model::changelog_crates` returns, or
-  `changelog::changelog_crates` before a model is built from a snapshot; and `CHECKS` of the module
-  `run` gains `changelog`, its type `[&str; 5]`. A program that calls the first adds the argument,
-  and one that names the second's type changes it.
+- Migration, major: `generated::generated_paths` takes the tree's changelog crates as its second
+  argument, what `Model::changelog_crates` returns, or `changelog::changelog_crates` before a model
+  is built from a snapshot. A program that calls it adds the argument.
 - New features, minor: `[walk.citation-free]` declares files free of citations, by two lists of
   globs. A file `all` matches holds no reference: every span that parses as one is a finding,
   whether or not it resolves, and every finding in the file names a rewrite in words or a
@@ -51,7 +50,9 @@ Versions with no category and no class: 0.1.0.
   `knowledge-architect-model`.
 - New features, minor: `slashed` in `knowledge-architect-model`, and in the module `extension` of
   `knowledge-architect-check` and `knowledge-architect`, spells a project-relative path with `/` on
-  every system.
+  every system, as the checker spells every such path it prints or writes in a repair; an extension
+  that writes one into a finding or a generated file calls it, where `Path::display` would write
+  `\` on Windows.
 - New features, minor: every published crate compiles for Windows, where `knowledge-architect-git`, and
   each crate that depends on it, did not.
 - New features, minor: `Manifest::citation_free`, `declared::CitationFree`, `declared::Glob`,

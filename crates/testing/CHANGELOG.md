@@ -10,11 +10,8 @@ Versions with no category and no class: 0.1.0.
 
 ## 0.11.0
 
-- Migration, major: `generated::generated_paths` of `knowledge-architect-model` takes the tree's
-  changelog crates as its second argument, what `Model::changelog_crates` returns, or
-  `changelog::changelog_crates` before a model is built from a snapshot; and `CHECKS` of the module
-  `run` gains `changelog`, its type `[&str; 5]`. A program that calls the first adds the argument,
-  and one that names the second's type changes it.
+- Migration, major: `CHECKS`, re-exported from the module `run` of `knowledge-architect-check`,
+  gains `changelog`, its type `[&str; 5]`. A program that names its type changes it.
 - New features, minor: every published crate compiles for Windows, where `knowledge-architect-git`, and
   each crate that depends on it, did not.
 

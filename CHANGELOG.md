@@ -27,24 +27,26 @@
   per the primer's section "Every commit of a branch is judged by the checker at its tip". This holds for every project the consumer's tests build, mock
   projects included. `init` writes the homes of specs/ and milestones/ with a text that states the
   new layout.
+- patch: the repairs of the finding on a span shaped like a path that names no anchor,
+  and of the finding on a `path` reference whose anchor is no anchor of the project, name the form
+  of a file of another project, `path@elsewhere@<project>/<path>`, the project's name as its first
+  segment. A consumer whose tests pin those repair texts changes them.
 - patch: the check named `generated` reports less: a generated file that differs from what
   it would be generated as by its line endings alone is current, as an installed file already was, so
   a clone under `core.autocrlf=true` passes with no declaration of its own. `check --fix` neither
   writes nor refuses over such a file, and `index --staged` does not name its working copy; `index`
   still writes where the bytes differ. A consumer whose tests pin the finding on such a file changes them.
-- patch: a project-relative path that the checker or a command prints, or writes in a repair it
-  suggests, is spelled with `/` on every system, where one built from its segments would hold `\` on
-  Windows. An extension that writes such a path with `Path::display` into a finding or a generated file
-  calls `slashed` instead, or its text differs on Windows. Nothing changes on other systems.
+- patch: the finding that a span "is shaped like a path and names no anchor" reports
+  less: a spec's or a milestone's directory, and every directory under it, is no place it reads a
+  span's first segment from, so a span whose first segment names a file or a directory only there,
+  such as a milestone's `index.md`, is no longer reported. A consumer whose tests pin that finding
+  on such a span changes them.
 - major: `[changelog]` is a built-in table of the manifest, which
   `knowledge-architect-model` parses, so an extension that claimed a top-level table `changelog` no
   longer receives it: the manifest's resolve reads the table, whose
   key `categories` is required, and refuses one that does not deserialise.
-- major: `generated::generated_paths` of `knowledge-architect-model` takes the tree's
-  changelog crates as its second argument, what `Model::changelog_crates` returns, or
-  `changelog::changelog_crates` before a model is built from a snapshot; and `CHECKS` of the module
-  `run` gains `changelog`, its type `[&str; 5]`. A program that calls the first adds the argument,
-  and one that names the second's type changes it.
+- major: `CHECKS` of the module `run` gains `changelog`, its type `[&str; 5]`. A program
+  that names its type changes it.
 
 #### knowledge-architect-agent-skills
 
@@ -133,18 +135,17 @@
 - major: `declared::Shape` gains the variant `Plan(PlanKind)`, which the registers `spec`
   and `milestone` now have, where they had `File` and `Directory`; `table::Constructed::Spec` is
   replaced by `Constructed::Plan(PlanKind)`, which a milestone's anchor also is, where it was
-  `Constructed::Entry`; and `resolve::Cause` gains the variant `Harvested`. A program that matches
-  any of the three exhaustively adds the new arms, and one that tells a plan register by its shape
+  `Constructed::Entry`; `table::Resolution` gains the variant `Harvested { form }`; and
+  `resolve::Cause` gains the variant `Harvested`. A program that matches any of the four
+  exhaustively adds the new arms, and one that tells a plan register by its shape
   reads `Shape::Plan`.
 - major: `declared::Walk` gains a field private to the crate, the table
   `[walk.citation-free]` as written, so a program that builds a `Walk` by a struct literal, or
   destructures one without `..`, no longer compiles: it takes the value `Manifest::walk` returns, or
   matches with `..`.
-- major: `generated::generated_paths` of `knowledge-architect-model` takes the tree's
-  changelog crates as its second argument, what `Model::changelog_crates` returns, or
-  `changelog::changelog_crates` before a model is built from a snapshot; and `CHECKS` of the module
-  `run` gains `changelog`, its type `[&str; 5]`. A program that calls the first adds the argument,
-  and one that names the second's type changes it.
+- major: `generated::generated_paths` takes the tree's changelog crates as its second
+  argument, what `Model::changelog_crates` returns, or `changelog::changelog_crates` before a model
+  is built from a snapshot. A program that calls it adds the argument.
 
 #### knowledge-architect
 
@@ -152,8 +153,8 @@
   it held a copy of the changelog of the whole project: each published crate of knowledge-architect
   now ships a changelog of its own, holding the entries its consumers meet, so the Migration entries
   of this release are in the changelogs of several crates. A project moving its pin across this
-  version fetches the new version, with `cargo fetch` after editing the pin, then runs `cargo klarch changelog knowledge-architect --from <old pin>` and reads what it
-  prints, the entries of every crate it depends on from the checker's repository over the versions
+  version fetches the new version, with `cargo fetch` after editing the pin, then runs `<command> changelog knowledge-architect --from <old pin>`, by the
+  project's declared command, and reads what it prints, the entries of every crate it depends on from the checker's repository over the versions
   crossed, in place of this file alone, whatever the installed setup skill it runs says.
 - major: every plan document is a directory. A spec `docs/plans/specs/<id>.md`, in a group
   of specs/ or not, moves to `docs/plans/specs/<id>/README.md`, and a slice
@@ -203,6 +204,14 @@
 - major: `ShowOptions` gains the public fields `to` and `redact`, so a program that
   builds it by a literal adds them, `to: None` and `redact: false` for the run it made before.
 
+#### knowledge-architect-query
+
+- patch: `id` refuses an argument holding `@`, a whole reference given for the id, with the
+  repair after the grammar:
+  ``not an id: an id matches [a-z0-9]+(-[a-z0-9]+)+; give the id alone, the part after the last `@` ``.
+  The line of a malformed id without `@`, and the exit code 1, are unchanged. A consumer whose tests
+  pin that line for such an argument changes them.
+
 #### knowledge-architect-create
 
 - major: every plan document is a directory. A spec `docs/plans/specs/<id>.md`, in a group
@@ -225,11 +234,8 @@
 
 #### knowledge-architect-testing
 
-- major: `generated::generated_paths` of `knowledge-architect-model` takes the tree's
-  changelog crates as its second argument, what `Model::changelog_crates` returns, or
-  `changelog::changelog_crates` before a model is built from a snapshot; and `CHECKS` of the module
-  `run` gains `changelog`, its type `[&str; 5]`. A program that calls the first adds the argument,
-  and one that names the second's type changes it.
+- major: `CHECKS`, re-exported from the module `run` of `knowledge-architect-check`,
+  gains `changelog`, its type `[&str; 5]`. A program that names its type changes it.
 
 ### New features
 
@@ -240,10 +246,6 @@
   alone, a definition there still counting against a live one of the same id; a harvested slice,
   or an item it defines, is cited from inside its milestone's directory only, and a relative link
   into `harvested/` from outside it is refused.
-- patch: the finding on a span shaped like a path that names no anchor, and the finding
-  on a `path` reference whose anchor is no anchor of the project, name, in their repairs, the form
-  of a file of another project, `path@elsewhere@<project>/<path>`, the project's name as its first
-  segment.
 - minor: where the manifest declares `[changelog]`, the check named `changelog` judges
   each changelog crate's `CHANGELOG.md`: its preamble, which the manifest determines and which a
   finding gives whole; then `## Next release`, required and possibly empty; then one section per
@@ -279,7 +281,9 @@
   `knowledge-architect-model`.
 - minor: `slashed` in `knowledge-architect-model`, and in the module `extension` of
   `knowledge-architect-check` and `knowledge-architect`, spells a project-relative path with `/` on
-  every system.
+  every system, as the checker spells every such path it prints or writes in a repair; an extension
+  that writes one into a finding or a generated file calls it, where `Path::display` would write
+  `\` on Windows.
 - minor: every published crate compiles for Windows, where `knowledge-architect-git`, and
   each crate that depends on it, did not.
 - minor: `Manifest::citation_free`, `declared::CitationFree`, `declared::Glob`,
@@ -338,7 +342,9 @@
   `knowledge-architect-model`.
 - minor: `slashed` in `knowledge-architect-model`, and in the module `extension` of
   `knowledge-architect-check` and `knowledge-architect`, spells a project-relative path with `/` on
-  every system.
+  every system, as the checker spells every such path it prints or writes in a repair; an extension
+  that writes one into a finding or a generated file calls it, where `Path::display` would write
+  `\` on Windows.
 - minor: every published crate compiles for Windows, where `knowledge-architect-git`, and
   each crate that depends on it, did not.
 - minor: `Manifest::citation_free`, `declared::CitationFree`, `declared::Glob`,
@@ -385,7 +391,9 @@
   `knowledge-architect-model`.
 - minor: `slashed` in `knowledge-architect-model`, and in the module `extension` of
   `knowledge-architect-check` and `knowledge-architect`, spells a project-relative path with `/` on
-  every system.
+  every system, as the checker spells every such path it prints or writes in a repair; an extension
+  that writes one into a finding or a generated file calls it, where `Path::display` would write
+  `\` on Windows.
 - minor: every published crate compiles for Windows, where `knowledge-architect-git`, and
   each crate that depends on it, did not.
 - minor: `Manifest::citation_free`, `declared::CitationFree`, `declared::Glob`,
@@ -424,6 +432,15 @@
 
 #### knowledge-architect-query
 
+- minor: `worklist` with `WorklistMode::Write` takes as `seeds_from` a plan document's
+  directory or its `README.md`, and seeds from that `README.md`'s section "What is already decided";
+  it refuses a harvested slice.
+- minor: `worklist` with `WorklistMode::Verify`, when every report passes, writes
+  `closing-sections.md`, every report's `## Decided` and `## Met outside the task` in the order of
+  `agents.txt`, at every occasion. Each verdict file holds its act verdicts whole under
+  `## Act verdicts`, then its light verdicts, `constrains` or `touches` with the action `respect` or
+  `none` and an empty `owner-question`, as their lines under `## Light verdicts`, with no entry text;
+  the line it prints per subject counts its act verdicts.
 - minor: every published crate compiles for Windows, where `knowledge-architect-git`, and
   each crate that depends on it, did not.
 - minor: `changelog`, `ChangelogRequest` and `VersionRange` in
@@ -452,10 +469,11 @@
   `design-audit-<n>.txt`, numbered per audit, and its `transcripts/` the trimmed transcript of each
   design discussion that reaches a convergence checkpoint on the full path, as `<n>.txt`, a slice's
   only where such a discussion rewrites that slice alone. A transcript runs from the message where the
-  discussion begins to the owner's word on its last checkpoint table, and is committed in the
-  commit that adds or rewrites the plan document, after a removal step of every path under a home
-  directory, every e-mail address, every credential and token and the pasted material the owner
-  marks; it is pushed with its branch, with no word of the owner for it. A plan item attributes the
+  discussion begins to the owner's word on its last checkpoint table, extracted with one
+  `transcript show` with `--redact` per session, the last one ending at the owner's word with `--to`
+  or `--to-line`, and is committed in the commit that adds or rewrites the plan document, after a
+  read of the file that removes every credential and token, the pasted material the owner marks and
+  any private data `--redact` left; it is pushed with its branch, with no word of the owner for it. A plan item attributes the
   owner's words, citing the round, and "What is already decided" keeps only the verdicts whose
   outcome changed something, linking the discussion's `search/discussion-<n>.txt` for the rest.
 - patch: a landed slice is moved under its milestone's `harvested/` in a commit of
@@ -598,11 +616,6 @@
   "What knowledge-architect asks of a project", and the setup verifies by reading each ask the
   check does not judge, before it finishes, showing the owner a change for each ask the project
   does not follow yet.
-- patch: the planning skill extracts a committed transcript with one command per
-  session, with `--redact`, the last one ending at the owner's word on the checkpoint with `--to`
-  or `--to-line`, so no output is cut by hand; the session's read of the file before its commit
-  stays, for the tokens, the credentials, the pasted material the owner marks and what `--redact`
-  left.
 
 ## 0.10.0
 

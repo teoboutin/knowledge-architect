@@ -31,33 +31,31 @@ Versions with no category and no class: 0.1.0.
   per the primer's section "Every commit of a branch is judged by the checker at its tip". This holds for every project the consumer's tests build, mock
   projects included. `init` writes the homes of specs/ and milestones/ with a text that states the
   new layout.
+- Migration, patch: the repairs of the finding on a span shaped like a path that names no anchor,
+  and of the finding on a `path` reference whose anchor is no anchor of the project, name the form
+  of a file of another project, `path@elsewhere@<project>/<path>`, the project's name as its first
+  segment. A consumer whose tests pin those repair texts changes them.
 - Migration, patch: the check named `generated` reports less: a generated file that differs from what
   it would be generated as by its line endings alone is current, as an installed file already was, so
   a clone under `core.autocrlf=true` passes with no declaration of its own. `check --fix` neither
   writes nor refuses over such a file, and `index --staged` does not name its working copy; `index`
   still writes where the bytes differ. A consumer whose tests pin the finding on such a file changes them.
-- Migration, patch: a project-relative path that the checker or a command prints, or writes in a repair it
-  suggests, is spelled with `/` on every system, where one built from its segments would hold `\` on
-  Windows. An extension that writes such a path with `Path::display` into a finding or a generated file
-  calls `slashed` instead, or its text differs on Windows. Nothing changes on other systems.
+- Migration, patch: the finding that a span "is shaped like a path and names no anchor" reports
+  less: a spec's or a milestone's directory, and every directory under it, is no place it reads a
+  span's first segment from, so a span whose first segment names a file or a directory only there,
+  such as a milestone's `index.md`, is no longer reported. A consumer whose tests pin that finding
+  on such a span changes them.
 - Migration, major: `[changelog]` is a built-in table of the manifest, which
   `knowledge-architect-model` parses, so an extension that claimed a top-level table `changelog` no
   longer receives it: the manifest's resolve reads the table, whose
   key `categories` is required, and refuses one that does not deserialise.
-- Migration, major: `generated::generated_paths` of `knowledge-architect-model` takes the tree's
-  changelog crates as its second argument, what `Model::changelog_crates` returns, or
-  `changelog::changelog_crates` before a model is built from a snapshot; and `CHECKS` of the module
-  `run` gains `changelog`, its type `[&str; 5]`. A program that calls the first adds the argument,
-  and one that names the second's type changes it.
+- Migration, major: `CHECKS` of the module `run` gains `changelog`, its type `[&str; 5]`. A program
+  that names its type changes it.
 - New features, minor: a landed slice is harvested by moving its directory under its milestone's
   `harvested/`. A harvested slice's files leave the walk and are parsed for their definitions
   alone, a definition there still counting against a live one of the same id; a harvested slice,
   or an item it defines, is cited from inside its milestone's directory only, and a relative link
   into `harvested/` from outside it is refused.
-- New features, patch: the finding on a span shaped like a path that names no anchor, and the finding
-  on a `path` reference whose anchor is no anchor of the project, name, in their repairs, the form
-  of a file of another project, `path@elsewhere@<project>/<path>`, the project's name as its first
-  segment.
 - New features, minor: where the manifest declares `[changelog]`, the check named `changelog` judges
   each changelog crate's `CHANGELOG.md`: its preamble, which the manifest determines and which a
   finding gives whole; then `## Next release`, required and possibly empty; then one section per
@@ -93,7 +91,9 @@ Versions with no category and no class: 0.1.0.
   `knowledge-architect-model`.
 - New features, minor: `slashed` in `knowledge-architect-model`, and in the module `extension` of
   `knowledge-architect-check` and `knowledge-architect`, spells a project-relative path with `/` on
-  every system.
+  every system, as the checker spells every such path it prints or writes in a repair; an extension
+  that writes one into a finding or a generated file calls it, where `Path::display` would write
+  `\` on Windows.
 - New features, minor: every published crate compiles for Windows, where `knowledge-architect-git`, and
   each crate that depends on it, did not.
 - New features, minor: `Manifest::citation_free`, `declared::CitationFree`, `declared::Glob`,

@@ -78,10 +78,11 @@ Versions with no category and no class: 0.1.0.
   `design-audit-<n>.txt`, numbered per audit, and its `transcripts/` the trimmed transcript of each
   design discussion that reaches a convergence checkpoint on the full path, as `<n>.txt`, a slice's
   only where such a discussion rewrites that slice alone. A transcript runs from the message where the
-  discussion begins to the owner's word on its last checkpoint table, and is committed in the
-  commit that adds or rewrites the plan document, after a removal step of every path under a home
-  directory, every e-mail address, every credential and token and the pasted material the owner
-  marks; it is pushed with its branch, with no word of the owner for it. A plan item attributes the
+  discussion begins to the owner's word on its last checkpoint table, extracted with one
+  `transcript show` with `--redact` per session, the last one ending at the owner's word with `--to`
+  or `--to-line`, and is committed in the commit that adds or rewrites the plan document, after a
+  read of the file that removes every credential and token, the pasted material the owner marks and
+  any private data `--redact` left; it is pushed with its branch, with no word of the owner for it. A plan item attributes the
   owner's words, citing the round, and "What is already decided" keeps only the verdicts whose
   outcome changed something, linking the discussion's `search/discussion-<n>.txt` for the rest.
 - Workflow, patch: a landed slice is moved under its milestone's `harvested/` in a commit of
@@ -224,11 +225,6 @@ Versions with no category and no class: 0.1.0.
   "What knowledge-architect asks of a project", and the setup verifies by reading each ask the
   check does not judge, before it finishes, showing the owner a change for each ask the project
   does not follow yet.
-- Workflow, patch: the planning skill extracts a committed transcript with one command per
-  session, with `--redact`, the last one ending at the owner's word on the checkpoint with `--to`
-  or `--to-line`, so no output is cut by hand; the session's read of the file before its commit
-  stays, for the tokens, the credentials, the pasted material the owner marks and what `--redact`
-  left.
 
 ## 0.10.0
 
