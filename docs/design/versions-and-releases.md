@@ -18,16 +18,17 @@ one version for all of it.
 **No project knowledge-architect builds for depends on a crate of this workspace without pinning
 the checker.** knowledge-architect asks every target project to use the checker, per
 `goal@serves-one-kind-of-project`, and builds nothing only to serve a state that does not follow an
-ask, nor another project; the owner reported no project, known or planned, that depends on a crate
-published today without the checker. One package of a project, such as a tool of its own, may still
-depend on one crate alone, as `design@knowledge-architect@changelog-per-published-crate` says. A
-target project's maintenance crate pins the checker, the gates library and the mutation library
+ask, nor another project; the owner reported no target project, known or planned, that depends on a
+crate published today without the checker. One package of a project, such as a tool of its own, may
+still depend on one crate alone, as `design@knowledge-architect@changelog-per-published-crate` says.
+A target project's maintenance crate pins the checker, the gates library and the mutation library
 together, per `design@agent-skills@xtask-pins-checker`, and moves them in one change, per
 `skill@knowledge-architect-setup@moving-the-pin`, so a version with identical code costs it no step
 beyond the edit of a number it makes anyway. **A change of the scope goal under which
-knowledge-architect serves consumers of a crate who need not pin the checker, as the agent bundler
-crate the owner reported planned may, reopens this head**: for such consumers, a version with
-identical code is one they see with nothing in it for them.
+knowledge-architect serves consumers of a crate who need not pin the checker, as the planned agent
+bundler crate may, reopens this head**: the owner reported that crate as having consumers apart from
+the usual target project, often the same projects but not necessarily. For such consumers, a
+version with identical code is one they see with nothing in it for them.
 
 The costs accepted:
 
@@ -35,17 +36,20 @@ The costs accepted:
 - at each release, crates.io receives a version with identical code of every crate the release did
   not change, which is contrary to good practice toward a shared registry: a registry where every
   publisher did so would hold mostly versions with nothing new. This cost grows as the crates
-  stabilize; `grep -n '^## ' crates/*/CHANGELOG.md` takes it again over every version, and
-  `skill@klarch-release` shows its growth at each release.
+  stabilize; `grep -n '^## ' crates/*/CHANGELOG.md` takes it again over every version.
+  `skill@klarch-release` shows, at each release, the crates with no section for the version being
+  released; growth of that list is the evidence that reopens this head.
 
 The nearest rival keeps the lockstep for every crate but the gates library and the mutation library,
 which depend on no crate of this workspace and which no published package depends on, so no exact
 pin carries a version to them, `rejected@knowledge-architect@independent-leaf-crates`. What it saves,
 the versions with identical code of the two libraries on crates.io, reaches no target project, since
-each pins the three crates together, so no argument from the goals defeats either shape. The
-lockstep over that rival: the owner ranked the cost every target project meets at
-each pin move, a mapping from the checker's version to the versions of the two libraries, above the
-versions with identical code on crates.io, which no goal ranks. Versioning every crate on its own
+each pins the three crates together, so no argument from the goals defeats either shape. That saving
+is small now: the owner expects every crate to change at most releases in the short term, and the
+crates to stabilize in the longer term, a report open to challenge. The lockstep over that rival:
+the session ranked the cost every target project meets at each pin move, a mapping from the
+checker's version to the versions of the two libraries, above the versions with identical code on
+crates.io, which no goal ranks. Versioning every crate on its own
 still gives a new version to every crate that pins a changed one,
 `rejected@knowledge-architect@per-crate-versions`, and one version line on which a crate with no
 entry is left unpublished breaks Cargo's reading of a later patch,
