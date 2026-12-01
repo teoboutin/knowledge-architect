@@ -10,6 +10,20 @@ Versions with no category and no class: 0.1.0.
 
 ## 0.11.0
 
+- Migration, patch: `id` refuses an argument holding `@`, a whole reference given for the id, with the
+  repair after the grammar:
+  ``not an id: an id matches [a-z0-9]+(-[a-z0-9]+)+; give the id alone, the part after the last `@` ``.
+  The line of a malformed id without `@`, and the exit code 1, are unchanged. A consumer whose tests
+  pin that line for such an argument changes them.
+- New features, minor: `worklist` with `WorklistMode::Write` takes as `seeds_from` a plan document's
+  directory or its `README.md`, and seeds from that `README.md`'s section "What is already decided";
+  it refuses a harvested slice.
+- New features, minor: `worklist` with `WorklistMode::Verify`, when every report passes, writes
+  `closing-sections.md`, every report's `## Decided` and `## Met outside the task` in the order of
+  `agents.txt`, at every occasion. Each verdict file holds its act verdicts whole under
+  `## Act verdicts`, then its light verdicts, `constrains` or `touches` with the action `respect` or
+  `none` and an empty `owner-question`, as their lines under `## Light verdicts`, with no entry text;
+  the line it prints per subject counts its act verdicts.
 - New features, minor: every published crate compiles for Windows, where `knowledge-architect-git`, and
   each crate that depends on it, did not.
 - New features, minor: `changelog`, `ChangelogRequest` and `VersionRange` in

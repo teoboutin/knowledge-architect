@@ -14,8 +14,8 @@ Versions with no category and no class: 0.1.0.
   it held a copy of the changelog of the whole project: each published crate of knowledge-architect
   now ships a changelog of its own, holding the entries its consumers meet, so the Migration entries
   of this release are in the changelogs of several crates. A project moving its pin across this
-  version fetches the new version, with `cargo fetch` after editing the pin, then runs `cargo klarch changelog knowledge-architect --from <old pin>` and reads what it
-  prints, the entries of every crate it depends on from the checker's repository over the versions
+  version fetches the new version, with `cargo fetch` after editing the pin, then runs `<command> changelog knowledge-architect --from <old pin>`, by the
+  project's declared command, and reads what it prints, the entries of every crate it depends on from the checker's repository over the versions
   crossed, in place of this file alone, whatever the installed setup skill it runs says.
 - Migration, major: every plan document is a directory. A spec `docs/plans/specs/<id>.md`, in a group
   of specs/ or not, moves to `docs/plans/specs/<id>/README.md`, and a slice
@@ -91,7 +91,9 @@ Versions with no category and no class: 0.1.0.
   `knowledge-architect-model`.
 - New features, minor: `slashed` in `knowledge-architect-model`, and in the module `extension` of
   `knowledge-architect-check` and `knowledge-architect`, spells a project-relative path with `/` on
-  every system.
+  every system, as the checker spells every such path it prints or writes in a repair; an extension
+  that writes one into a finding or a generated file calls it, where `Path::display` would write
+  `\` on Windows.
 - New features, minor: every published crate compiles for Windows, where `knowledge-architect-git`, and
   each crate that depends on it, did not.
 - New features, minor: `Manifest::citation_free`, `declared::CitationFree`, `declared::Glob`,
