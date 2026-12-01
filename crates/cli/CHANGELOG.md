@@ -45,6 +45,13 @@ Versions with no category and no class: 0.1.0.
   `<command> changelog knowledge-architect --from <pinned>`, by the project's declared command, and
   read what it prints. It said to read the changelog of each version, then set the pin. A consumer
   whose tests pin that text changes them.
+- Migration, patch: the refusal of `index`, `index --staged` and `check --fix` over a generated file
+  whose directory the tree does not hold names, as its repair, giving the file a path in a
+  directory the tree holds, by the configuration of the extension that generates it or by
+  `[changelog] assembled`, where it named configuring the extension alone; and the refusal of
+  `check --fix` whose staged generated files cannot be computed adds the line
+  `→ where the working tree already holds the repair: stage it, and run again`. A consumer whose
+  tests pin those texts changes them.
 - Migration, major: `[changelog]` is a built-in table of the manifest, which
   `knowledge-architect-model` parses, so an extension that claimed a top-level table `changelog` no
   longer receives it: the manifest's resolve reads the table, whose
