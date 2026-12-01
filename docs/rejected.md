@@ -195,20 +195,23 @@ kinds from the transcript library.
 ### The gates library and the mutation library versioned on their own, every other crate in the lockstep `##independent-leaf-crates`
 
 `live`. What it saves is the versions with identical code of the two libraries on crates.io, which
-no target project's act meets, since every target project pins the checker beside them and moves
-the three in one change. What it costs, every target project meets at each pin move: a mapping from
+no target project's act meets, since every project knowledge-architect builds for pins the checker
+beside them and moves the three in one change. What it costs, every target project meets at each
+pin move: a mapping from
 the checker's version to the versions of the two libraries, which no installed text carries, since
-no placeholder of the shipped text fills in a crate's version. The release workflow's check that the
-tag is the version of every crate, the root changelog assembled over one version line, and the bump
-check's lockstep reading of every crate's file, `design@check@changelog-bump-check`, each change with
-it. It is kept as a starting point because a doubt remains on the design kept: a published crate
-whose consumers need not pin the checker, such as a planned agent bundler crate, is outside its
-premise.
+no placeholder of the shipped text fills in a crate's version, and `klarch init --rust` writes the
+checker's version into all three pins of the maintenance crate, per `design@create@rust-scaffold`.
+The release workflow's check that the tag is the version of every crate, the root changelog
+assembled over one version line, the bump check's lockstep reading of every crate's file,
+`design@check@changelog-bump-check`, and the one range of the `changelog` command over every crate,
+`design@query@changelog-range-excludes-the-old-pin`, each change with it. The lockstep over it: the
+owner ranked that mapping, met at each pin move, above the versions with identical code on
+crates.io, which no goal ranks.
 
 ### Every published crate on a version of its own `##per-crate-versions`
 
-`live`. Every dependency between the crates of this workspace is an exact pin, so a release that
-changes the installed text, the agent-skills crate's, gives a new version to the check, create,
+`live`. Every normal dependency between the crates of this workspace is an exact pin, so a release
+that changes the installed text, the agent-skills crate's, gives a new version to the check, create,
 testing and cli crates too, which pin it directly or through `check`; and each crate's bump class
 would have to carry the changes of its dependencies that cross its public API, which the lockstep's
 highest class over every crate covers.

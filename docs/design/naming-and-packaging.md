@@ -72,21 +72,25 @@ changelog of the whole project is one file, CHANGELOG.md at the root, generated 
 files, per `design@model@assembled-changelog-location`; no package holds it, and no second copy of
 it exists.
 
-Every crate can be consumed on its own by one package: a package of a project, such as a tool of its
-own, may depend on `git` or on `gates` and on no other crate of this repository, while the project
-pins the checker, per `design@knowledge-architect@version-lockstep`, and the reader of that package
-reads the changelog of the crates it depends on. A changelog shared by every crate gives that reader
-the entries of every crate, most of them about a surface it never meets, and since no released section is ever removed, per
-`design@knowledge-architect@changelog-section-fixed-at-release`, a shared file grows with every
-release, in every package. The changelog model the checker reads, declared by `[changelog]`, per
-`design@check@changelog-opt-in`, is offered to every adopting project, and most projects need to
-publish and maintain changelogs, the owner reported, as a judgement of expected use. A project whose
-published crates are each consumed on its own meets the first fact as this repository does, so the
-model holds one changelog per published crate.
+A pin move reads no crate's file alone: `klarch changelog` reads every package of the project's
+graph that shares the named package's repository, per `design@query@changelog-selects-by-repository`.
+The reader of one crate's file is a reader of that crate's package by hand, as of a package of a
+project, such as a tool of its own, that depends on `git` or on `gates` and on no other crate of
+this repository, while the project pins the checker, per
+`design@knowledge-architect@version-lockstep`. A changelog shared by every crate gives that reader
+the entries of every crate, most of them about a surface it never meets. And since no released
+section is ever removed, per `design@knowledge-architect@changelog-section-fixed-at-release`, a
+shared file grows with every release, in every package. The changelog model the checker reads,
+declared by `[changelog]`, per `design@check@changelog-opt-in`, is offered to every adopting
+project, and most projects need to publish and maintain changelogs, the owner reported, as a
+judgement of expected use. A project whose published crates are each consumed on its own meets the
+first fact as this repository does, so the model holds one changelog per published crate.
 
 The nearest rival is the incumbent of this shape: one changelog shared by every crate, copied into
-each package, which keeps one file to write and gives each crate the whole history. It loses on the
-two facts above, `rejected@knowledge-architect@shared-changelog-in-every-crate`. A copy of the
+each package, which keeps one file to write and gives each crate the whole history. The decision
+stands against it on the second fact, a shared file that grows in every package at every release,
+which holds whoever reads it; the first fact adds the reader by hand,
+`rejected@knowledge-architect@shared-changelog-in-every-crate`. A copy of the
 whole project's changelog in one package alone, the binary's, as its CHANGELOG.md or as a second
 file beside it, keeps the crates' own files and loses on the second fact: it is a second copy of a
 file that grows with every release, and the pin move does not read it, per
