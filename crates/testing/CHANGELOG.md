@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.11.0
+
 - Migration, major: `generated::generated_paths` of `knowledge-architect-model` takes the tree's
   changelog crates as its second argument, what `Model::changelog_crates` returns, or
   `changelog::changelog_crates` before a model is built from a snapshot; and `CHECKS` of the module

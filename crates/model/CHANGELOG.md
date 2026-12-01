@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.11.0
+
 - Migration, major: `[changelog]` is a built-in table of the manifest, which
   `knowledge-architect-model` parses, so an extension that claimed a top-level table `changelog` no
   longer receives it: the manifest's resolve reads the table, whose

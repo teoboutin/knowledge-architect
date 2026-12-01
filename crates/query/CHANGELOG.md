@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.11.0
+
 - New features, minor: every published crate compiles for Windows, where `knowledge-architect-git`, and
   each crate that depends on it, did not.
 - New features, minor: `changelog`, `ChangelogRequest` and `VersionRange` in

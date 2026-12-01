@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.11.0
+
 - New features, minor: the published crate `knowledge-architect-cargo-reader` reads what the tools of
   knowledge-architect need of Cargo: a `Cargo.toml`'s package name, `version`, `publish`,
   `repository`, `include`, `exclude`, `readme`, `license-file` and `workspace`, with their

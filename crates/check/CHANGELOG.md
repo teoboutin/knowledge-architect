@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.11.0
+
 - Migration, patch: the repair of the finding on an id written as a plain word, where the word is
   meant as an ordinary term, asks for the entry to be renamed so that its slug is not an ordinary
   word whatever its kind, a design entry included, where it asked a design entry's slug to state its
