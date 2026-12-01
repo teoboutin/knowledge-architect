@@ -12,8 +12,9 @@ contradiction no source or argument resolves.
 
 Whatever the argument settles, the project's owner decides every action that cannot be undone, and
 knowledge-architect's own owner decides each addition, tightening or removal of a
-condition or an ask of `goal@serves-one-kind-of-project`, and whether and when it takes in the generic
-part of a tool or a procedure. A push to the project's repository is not among the actions that
+condition of `goal@serves-one-kind-of-project` or of an ask that goal names, but not of the means a
+recorded decision gives that ask, and whether and when it takes in the generic part of a tool or a
+procedure. A push to the project's repository is not among the actions that
 cannot be undone the owner decides, whatever it holds and whoever it notifies; an action the push
 sets off stays the owner's to decide where it cannot be undone, beyond notifying what the push holds.
 
