@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-28 entries
+29 entries
 
 | kind | title |
 | --- | --- |
@@ -13,6 +13,7 @@
 | question | [A minor change under 0.x may take the patch number, as the Cargo book admits, where this project and its bump check take the second number](a-minor-change-under-zero-x-may-take-the-patch-number.md) |
 | question | [Does a command find each test's recorded mutation whose quoted code has left the source?](no-command-finds-a-recorded-mutation-whose-code-left-the-source.md) |
 | question | [No head states which public items of the published crates a consumer may rely on](no-head-states-which-public-items-a-consumer-may-rely-on.md) |
+| question | [Nothing compares a project's pins of the checker, the gates library and the mutation library, and whether a drift between them fails loudly is not established](nothing-compares-the-pins-of-the-checker-and-its-two-libraries.md) |
 | question | [Does the quick-fixes spec still hold now that files declared citation-free are checked?](path-quickfixes-read-against-the-citation-free-files.md) |
 | question | [Does the quick-fixes spec still hold now that the lints on ids are built?](path-quickfixes-read-against-the-lints-on-ids.md) |
 | question | [Does the quick-fixes spec still hold now that the installed-file findings are in the last phase?](path-quickfixes-read-against-the-renamed-checker.md) |
