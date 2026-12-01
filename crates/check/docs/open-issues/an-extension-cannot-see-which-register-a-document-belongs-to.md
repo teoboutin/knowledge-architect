@@ -51,7 +51,7 @@ Three smaller gaps came out of the same trial:
 - the rustdoc holds no complete `impl Extension`; the only one is in
   `path@testing@tests/extension_api.rs`, which a reader of the published crate does not see.
 
-Thaum's extension, the consumer the tripwire names first, was not examined: whether it meets the
+Thaum's rules extension, a consumer of the library outside this workspace, was not examined: whether it meets the
 same need, and how it works around it, is `not established`.
 
 This entry records an instance of a consumer outside this workspace needing an item that is

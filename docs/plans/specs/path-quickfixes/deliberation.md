@@ -118,7 +118,7 @@ the check requires; no byte outside the span changes.
 
 The reply to round 1. Bears on `thread@path-quickfixes@fix-run-order`, `thread@path-quickfixes@respelling-fixes`. "a reference fix needs the entity
 table, so it must run after the phase gate, never over an incomplete model", from
-the tripwire `phases-gate-the-report-two`, since removed; and "a fix that writes a project-specific anchor into
+the tripwire on a way around the phase gate, since removed; and "a fix that writes a project-specific anchor into
 shipped text produces a reference that passes here and dangles in every installing project", from
 the issue `shipped-text-citing-an-entry-is-unchecked`, since closed.
 

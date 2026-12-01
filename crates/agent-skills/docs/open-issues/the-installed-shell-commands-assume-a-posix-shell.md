@@ -5,7 +5,7 @@ kind: observation
 
 ## Summary
 
-Commands that the installed skills and agents show use heredocs, `SHELLOPTS` and an unquoted `=<version>`.
+Commands that the installed skills and agents show use heredocs and `SHELLOPTS`.
 Claude Code's documentation says that PowerShell is the primary shell on Windows where its tool is on, and
 zsh is macOS's default shell. Neither was run, so whether a command of the installed text fails there is not
 established.
@@ -20,9 +20,7 @@ Read in the installed text, at this entry's opening:
   `agent@knowledge-architect-goal-reviewer` and `agent@knowledge-architect-code-split-scout`: PowerShell has
   no heredoc of that form;
 - `skill@knowledge-architect-setup@harness-shell` writes `"env": {"SHELLOPTS": "pipefail"}` into the harness
-  settings, which bash alone reads;
-- `skill@knowledge-architect-setup@setup-gates` shows `cargo install … --version =<version>`: in zsh a word
-  that opens with `=` is expanded as a command's path, so a version written there fails unless quoted.
+  settings, which bash alone reads.
 
 Read in Claude Code's documentation, the page "Tools reference", its section on the PowerShell tool, on
 2026-11-25: "When the tool is enabled, Claude treats PowerShell as the primary shell. The Bash tool remains
