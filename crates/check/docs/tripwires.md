@@ -8,39 +8,6 @@ Entry shape and the movement instruction between the two files are
 `skill@knowledge-architect-issue-tracking`. The standing re-entry point is the standing-state
 review, which re-reads every tracker file.
 
-## Guarding `design@check@phases-gate-the-report`: a way around the whole-report stop `##phases-gate-the-report-two`
-
-The report stops at the first phase that finds anything, and the whole report stops: the
-per-document form lost on cost, and is `rejected@check@per-document-phase-gate`.
-
-**Fires when:** a flag, an environment variable or a manifest row is added that lets a run report
-a later phase while an earlier one holds findings, or lets a writer write over an incomplete
-model: the gate felt as an obstacle and answered with a way around it, which is the check-family
-selection under another name.
-**Response:** reopen `design@check@phases-gate-the-report` with the per-document form,
-`rejected@check@per-document-phase-gate`, among the candidates, rather than keeping the way around.
-**Re-entry:** the standing-state review on every dispatched review, and any change to the
-arguments of `check`, `index` or a writing command of an extension.
-**Watches until:** the next three release tags.
-
-## Guarding `design@check@the-facade-publishes-what-a-consumer-needs`: a consumer needs an item that is private behind the facade `##private-item-needed`
-
-The decision rests on the premise that the role modules publish every item a consumer of the
-library outside this workspace, a binary, an extension or the extension's tests, needs. A crate of this workspace is met at
-the design of the work that writes it, so it fires nothing here.
-
-**Fires when:** a consumer of the library outside this workspace, thaum's rules extension first, needs an item that is
-private behind the facade, and no public item replaces it. An example still unmet in this library's facade: the records
-listing, for an extension command that lists its own entries, which `model` publishes. The entity table and the anchors
-fired it once, recorded as `issue@check@an-extension-cannot-see-which-register-a-document-belongs-to`.
-**Response:** open a `todo` for the instance. Its fix gives the consumer what it needs under the
-role module its use belongs to, as a 0.MINOR change: the item itself where its shape is fit to
-publish, or a narrow read-only view of it where publishing it would expose `check`'s internals,
-the direction the owner chose for the entity table. Add it to the facade's entry if it changes the
-rule rather than the list.
-**Re-entry:** thaum's migration onto the published crate, and each extension written after it.
-**Watches until:** the next three release tags.
-
 ## Guarding `design@check@safe-fix-definition`: a fix that makes a choice `##fix-makes-a-choice`
 
 **Fires when:** a fix is added to `check --fix` whose bytes are not fully

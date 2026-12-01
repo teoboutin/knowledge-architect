@@ -54,9 +54,8 @@ Three smaller gaps came out of the same trial:
 Thaum's extension, the consumer the tripwire names first, was not examined: whether it meets the
 same need, and how it works around it, is `not established`.
 
-This is the need `tripwire@check@private-item-needed` watches for. The tripwire guards the facade's
-membership for every later item too, so it stays, restated to name the class, and this entry
-records the instance.
+This entry records an instance of a consumer outside this workspace needing an item that is
+private behind the facade, the premise of `design@check@the-facade-publishes-what-a-consumer-needs`.
 
 ### Why it matters
 
