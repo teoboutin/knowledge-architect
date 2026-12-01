@@ -207,7 +207,7 @@ by reading code.
 
 ## The gate {{slug:development-gate}}
 
-Run the project's one gates command, which the setup skill recommends, before each commit that
+Run the project's one gates command, which the setup skill asks of the project, before each commit that
 could fail it and before the review: its exit code says whether every gate passes. Read its output
 in the terminal or from a file; never filter it through a pipe, as the primer's section on the
 checker says of a verdict.

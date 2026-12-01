@@ -597,13 +597,17 @@ binary under a name of its own, per `design@check@declared-command`. The binary 
 `klarch init` is the one exception: it runs before any pin exists, from whatever install its user
 keeps, and writes its own version as the pin, per `design@create@init-command`.
 
-### The setup skill recommends one gates command, a command of the maintenance crate run by the published gates library `##gates-convention`
+### Every target project has one gates command, and the setup skill recommends its shape, a command of the maintenance crate run by the published gates library `##gates-convention`
 
 One command runs every check a project owes before a merge, runs them all when one fails, and exits
-non-zero when any fails, so a verdict is one exit code and nothing is read through a pipe. In a Rust
-project it is a command of the maintenance crate, per `design@agent-skills@xtask-pins-checker`, run
-by the published gates library, per `design@knowledge-architect@gates-crate`; every Rust target project has that
-crate, per `design@agent-skills@maintenance-crate-ask`. The gates a project owes are its own list, per
+non-zero when any fails, so a verdict is one exit code and nothing is read through a pipe. That
+command is an ask, per `design@knowledge-architect@ask-by-reliance`:
+`skill@knowledge-architect-development` runs the project's one gates command before each commit
+and reads its exit code as whether every gate passes, and ships no other mode. Its shape is
+recommended: in a Rust project it is a command of the maintenance crate, per
+`design@agent-skills@xtask-pins-checker`, `cargo x gates`, run by the published gates library, per
+`design@knowledge-architect@gates-crate`; every Rust target project has that crate, per
+`design@agent-skills@maintenance-crate-ask`. The gates a project owes are its own list, per
 `design@gates@a-project-holds-its-gate-list`.
 
 ### The primer asks for `check --staged` after staging and before each commit `##staged-check-before-each-commit`
@@ -696,12 +700,12 @@ loses since the file has two hard links, the second being where cargo links it, 
 
 knowledge-architect asks every target project to carry the maintenance crate of
 `design@agent-skills@xtask-pins-checker`, so that a command of the installed text, such as
-`cargo x gates` or `cargo x mutate`, names one invocation in every project; every target project is
-a Rust project built by Cargo, per `goal@serves-one-kind-of-project`. The ask was
-taken in on the owner's word, and is this head's decision, held on its argument: `goal@the-owner-decides` reserves to
-knowledge-architect's owner the conditions and the asks that the scope goal itself names, a git
-repository and the `claude` harness, so an ask a design head holds changes on an argument, and the
-change is reported to the owner. The setup skill states it, and offers a Rust project no local install of the checker, which would
+`cargo x mutate`, names one invocation in every project; every target project is a Rust project
+built by Cargo, per `goal@serves-one-kind-of-project`. It is an ask per
+`design@knowledge-architect@ask-by-reliance`, held on this head's argument: the installed text
+names `cargo x mutate`, per `design@agent-skills@hand-mutation-ask`, and a Rust project runs its
+pinned checker through the crate, per `design@agent-skills@pinned-binary-runs-inside-the-project`.
+The setup skill states it, and offers a Rust project no local install of the checker, which would
 leave it with no maintenance crate and a gates command of its own:
 `rejected@agent-skills@rust-project-on-a-local-install`. The cost accepted, on the owner's word: a
 Rust project that is one package gains a workspace for the crate. A project with a Cargo workspace or
@@ -716,7 +720,8 @@ and the setup skill states it as part of that crate. It is an ask by
 `design@knowledge-architect@ask-by-reliance`: `skill@knowledge-architect-development` runs the
 mutation with `cargo x mutate run`, never by hand, and
 `agent@knowledge-architect-adversarial-reviewer` runs its mutations with it, and no other mode is
-shipped. The rival, the two texts made conditional on the command, ships a second procedure for
+shipped; this head holds it on its argument, as that rule says of an ask the scope goal does not
+name. The rival, the two texts made conditional on the command, ships a second procedure for
 showing that a test discriminates, for the state `goal@tasks-a-tool-does-better-are-the-tool-s`
 removes: a task that recurs, done by each session's own means where a tool does it. The cost to a
 project is one command of a crate it already carries: the crate the setup skill shows depends on the

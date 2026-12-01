@@ -21,14 +21,11 @@ requiring its own file and its own layout, which
 `goal@serves-one-kind-of-project` asks every target project to run its agents
 under `claude`, and excludes a mode of the checker for another harness.
 
-Every target project uses both the workflow, installed for its harness, and the checker, an ask
-per `design@knowledge-architect@ask-by-reliance`: the workflow installed and the checker asked
-together over a project that uses the checker alone as a state served, which no goal ranks: the
-owner's ranking. The empty list serves the checker's mock projects, every one of which but
-`unsound` declares it, per `path@testing@CLAUDE.md`, so that none changes with the shipped set; and
-a project on its way into conformance, as `goal@serves-one-kind-of-project` admits of what helps a
-project follow an ask. A project that uses the checker alone is a state the empty list allows and
-nothing caters to.
+The empty list serves the checker's mock projects, every one of which but `unsound` declares it,
+per `path@testing@CLAUDE.md`, so that none changes with the shipped set; and a project on its way
+into conformance with the asks of `goal@serves-one-kind-of-project`, as that goal admits of what
+helps a project follow an ask. Nothing else caters to a project that uses the checker alone: the
+empty list allows that state, and serves it no further.
 
 The design this decision did not keep: `rejected@check@claude-md-in-every-component`.
 
