@@ -191,3 +191,31 @@ refusals of a foreign build and of a version other than the pin.
 `design@knowledge-architect@changelog-entries` announces to consumers, for a function no consumer
 calls: the source view from the agent-skills library, and the inventory of the transcripts' line
 kinds from the transcript library.
+
+### The gates library and the mutation library versioned on their own, every other crate in the lockstep `##independent-leaf-crates`
+
+`live`. What it saves is the versions with identical code of the two libraries on crates.io, which
+no target project's act meets, since every target project pins the checker beside them and moves
+the three in one change. What it costs, every target project meets at each pin move: a mapping from
+the checker's version to the versions of the two libraries, which no installed text carries, since
+no placeholder of the shipped text fills in a crate's version. The release workflow's check that the
+tag is the version of every crate, the root changelog assembled over one version line, and the bump
+check's lockstep reading of every crate's file, `design@check@changelog-bump-check`, each change with
+it. It is kept as a starting point because a doubt remains on the design kept: a published crate
+whose consumers need not pin the checker, such as a planned agent bundler crate, is outside its
+premise.
+
+### Every published crate on a version of its own `##per-crate-versions`
+
+`live`. Every dependency between the crates of this workspace is an exact pin, so a release that
+changes the installed text, the agent-skills crate's, gives a new version to the check, create,
+testing and cli crates too, which pin it directly or through `check`; and each crate's bump class
+would have to carry the changes of its dependencies that cross its public API, which the lockstep's
+highest class over every crate covers.
+
+### One version line on which a crate with no entry in a version is left unpublished `##sparse-version-line`
+
+`live`. A crate left unpublished at a version whose second number moved jumps that number at its
+next patch, which Cargo reads as an incompatible version under 0.x, per
+`design@knowledge-architect@zero-x-minor-takes-the-second-number`, so a patch reaches its consumers
+as a break, against `design@knowledge-architect@versioning-policy`.

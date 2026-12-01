@@ -72,10 +72,11 @@ changelog of the whole project is one file, CHANGELOG.md at the root, generated 
 files, per `design@model@assembled-changelog-location`; no package holds it, and no second copy of
 it exists.
 
-Every crate can be consumed on its own: a project may depend on `git` or on `gates` and on no other
-crate of this repository, and its reader reads the changelog of the crates it depends on. A
-changelog shared by every crate gives that reader the entries of every crate, most of them about a
-surface it never meets, and since no released section is ever removed, per
+Every crate can be consumed on its own by one package: a package of a project, such as a tool of its
+own, may depend on `git` or on `gates` and on no other crate of this repository, while the project
+pins the checker, per `design@knowledge-architect@version-lockstep`, and the reader of that package
+reads the changelog of the crates it depends on. A changelog shared by every crate gives that reader
+the entries of every crate, most of them about a surface it never meets, and since no released section is ever removed, per
 `design@knowledge-architect@changelog-section-fixed-at-release`, a shared file grows with every
 release, in every package. The changelog model the checker reads, declared by `[changelog]`, per
 `design@check@changelog-opt-in`, is offered to every adopting project, and most projects need to

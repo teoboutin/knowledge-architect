@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-29 entries
+28 entries
 
 | kind | title |
 | --- | --- |
@@ -21,7 +21,6 @@
 | todo | [A session cannot discard its own uncommitted draft of a path by restoring the path](a-session-cannot-discard-its-own-draft-by-a-restore.md) |
 | todo | [A typed command prints and can end the process, rather than returning its data](a-typed-command-prints-and-exits-rather-than-returning-data.md) |
 | todo | [A typed command trusts its caller to have configured the manifest, and answers wrongly when it has not](a-typed-command-trusts-its-caller-to-have-configured-the-manifest.md) |
-| todo | [Every published crate takes a new version at each release, whether its code changed or not](every-crate-takes-a-version-at-each-release.md) |
 | todo | [No command renames an entry or a Component, or moves entries between Components](no-command-renames-or-moves-an-entry-or-a-component.md) |
 | todo | [No published crate offers the history tasks the workflow asks of a session](no-published-command-rewrites-a-branch-s-history.md) |
 | todo | [No release procedure is shipped to a consuming project](no-release-procedure-is-shipped-to-a-consuming-project.md) |
