@@ -97,6 +97,12 @@
   cargo that built it; under an exported `RUSTC_BOOTSTRAP`, which no gate's child inherits, it does not. A
   project changes that line of the cargo configuration file it keeps under .cargo; its own commands under the alias then run
   with no debug assertions.
+- patch: knowledge-architect asks every target project to run the hand mutation as
+  `cargo x mutate`, a command of its maintenance crate: the development skill and the adversarial
+  reviewer run each mutation with `cargo x mutate run`. A project whose maintenance crate has no
+  `mutate` command adds it, with its dependency on the mutation library pinned at the checker's
+  version, as the setup skill's section "In a Rust project" shows, and checks that
+  `cargo x mutate --help` runs.
 
 #### knowledge-architect-gates
 
@@ -575,6 +581,10 @@
   analysis per line, tallies them by instruction in one issue entry of the project, which it opens
   with the first row, and opens an issue on the delivery of an instruction whose rows come from two
   project files or more.
+- patch: the setup skill lists what knowledge-architect asks of a project, in its section
+  "What knowledge-architect asks of a project", and the setup verifies by reading each ask the
+  check does not judge, before it finishes, showing the owner a change for each ask the project
+  does not follow yet.
 - patch: the planning skill extracts a committed transcript with one command per
   session, with `--redact`, the last one ending at the owner's word on the checkpoint with `--to`
   or `--to-line`, so no output is cut by hand; the session's read of the file before its commit

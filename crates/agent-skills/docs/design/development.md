@@ -131,8 +131,8 @@ A project may run `cargo mutants --in-diff` over a branch's changed code before 
 review, and gives its survivors to the adversarial reviewers as leads. It costs one build and one
 test run per mutant, so it is optional. cargo-mutants is no gate of the list the setup recommends, per
 `design@gates@recommended-gate-list`, and no ask, per
-`goal@serves-one-kind-of-project`: the session chose so, which no goal ranks, and
-the owner approved it. cargo-mutants' book states the two caveats the skill carries: a diff that touches
+`design@knowledge-architect@ask-by-reliance`: no instruction of the installed text and no tool
+relies on it. cargo-mutants' book states the two caveats the skill carries: a diff that touches
 only test code yields no mutant ("Testing code changed in a diff"), and rust flags set in a cargo
 configuration file are ignored ("Limitations"). It replaces no recorded mutation check: it chooses
 its own mutants, per `rejected@mutate@cargo-mutants-instrument`.
@@ -152,14 +152,14 @@ The setup asks a crate a target project publishes to warn on `missing_docs`,
 `clippy::missing_errors_doc` and `clippy::missing_panics_doc`, which its clippy gate, denying
 warnings, turns into failures. A lint answers whether an item is documented with no reading, and
 what its documentation says is the code-claims axis's, per `design@agent-skills@code-claims-scope`;
-a documentation axis of its own would duplicate that method. The lints are asked of every target
-project by this head, on its argument: `goal@the-owner-decides` reserves to
+a documentation axis of its own would duplicate that method. The code-claims axis does not judge
+whether an item is documented, so the review relies on the lints, which makes them an ask of every
+target project, per `design@knowledge-architect@ask-by-reliance`. This head holds the ask on its
+argument: `goal@the-owner-decides` reserves to
 knowledge-architect's owner the conditions and the asks that
 `goal@serves-one-kind-of-project` itself names, a git repository and the
 `claude` harness, so an ask a design head holds, as this one, changes on an argument, and the change
-is reported to the owner. The setup delivers them so that every target project gets them, per
-`goal@generic-tools-and-procedures-are-shipped`, which ships the generic part of
-a tool once knowledge-architect's owner takes it in; the lints were taken in on the owner's word.
+is reported to the owner.
 
 ## Splitting code and the design record
 
