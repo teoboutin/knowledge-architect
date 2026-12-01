@@ -10,7 +10,7 @@ the merge a fixed part of the workflow. Under that plan, the installed text reli
 library and on one merge invocation of the gates command, and both become asks of every target
 project, per `design@knowledge-architect@ask-by-reliance`, the invocation's flag being the one
 `issue@gates@the-library-has-no-merge-verdict` names. Today no installed text relies on either, so
-neither is an ask; the gates command itself is one, per `design@agent-skills@gates-convention`.
+neither is an ask; the gates command itself is one, per `design@agent-skills@one-gates-command-ask`.
 
 ## Details
 

@@ -597,18 +597,27 @@ binary under a name of its own, per `design@check@declared-command`. The binary 
 `klarch init` is the one exception: it runs before any pin exists, from whatever install its user
 keeps, and writes its own version as the pin, per `design@create@init-command`.
 
-### Every target project has one gates command, and the setup skill recommends its shape, a command of the maintenance crate run by the published gates library `##gates-convention`
+### Every target project has one gates command, whose exit code says whether every gate the project owes passes `##one-gates-command-ask`
 
 One command runs every check a project owes before a merge, runs them all when one fails, and exits
 non-zero when any fails, so a verdict is one exit code and nothing is read through a pipe. That
-command is an ask, per `design@knowledge-architect@ask-by-reliance`:
+command is an ask, per `design@knowledge-architect@ask-by-reliance`, held on this head's argument:
 `skill@knowledge-architect-development` runs the project's one gates command before each commit
-and reads its exit code as whether every gate passes, and ships no other mode. Its shape is
-recommended: in a Rust project it is a command of the maintenance crate, per
-`design@agent-skills@xtask-pins-checker`, `cargo x gates`, run by the published gates library, per
-`design@knowledge-architect@gates-crate`; every Rust target project has that crate, per
-`design@agent-skills@maintenance-crate-ask`. The gates a project owes are its own list, per
-`design@gates@a-project-holds-its-gate-list`.
+and reads its exit code as whether every gate passes. Its implementation is the project's; its
+recommended shape is `design@agent-skills@gates-convention`.
+
+The nearest rival ships the development skill another mode for a project with no such command, such
+as running each gate's command in turn. That mode would serve no target project: every Rust target
+project carries the maintenance crate, per `design@agent-skills@maintenance-crate-ask`, which hosts
+such a command, and the setup skill shows it there.
+
+### The setup skill recommends the shape of the gates command, a command of the maintenance crate run by the published gates library `##gates-convention`
+
+The gates command of `design@agent-skills@one-gates-command-ask` is, in the shape the setup skill
+recommends, a command of the maintenance crate, per `design@agent-skills@xtask-pins-checker`,
+`cargo x gates`, run by the published gates library, per `design@knowledge-architect@gates-crate`;
+every Rust target project has that crate, per `design@agent-skills@maintenance-crate-ask`. The gates
+a project owes are its own list, per `design@gates@a-project-holds-its-gate-list`.
 
 ### The primer asks for `check --staged` after staging and before each commit `##staged-check-before-each-commit`
 
@@ -707,8 +716,9 @@ names `cargo x mutate`, per `design@agent-skills@hand-mutation-ask`, and a Rust 
 pinned checker through the crate, per `design@agent-skills@pinned-binary-runs-inside-the-project`.
 The setup skill states it, and offers a Rust project no local install of the checker, which would
 leave it with no maintenance crate and a gates command of its own:
-`rejected@agent-skills@rust-project-on-a-local-install`. The cost accepted, on the owner's word: a
-Rust project that is one package gains a workspace for the crate. A project with a Cargo workspace or
+`rejected@agent-skills@rust-project-on-a-local-install`. A workspace for the crate in a Rust project
+that is one package, over that local install: the owner ranked a command of the installed text with
+no name in such a project above the workspace it gains, which no goal ranks. A project with a Cargo workspace or
 package of its own writes the crate by hand from the setup skill's blocks, since `klarch init --rust`
 refuses one, per `design@create@rust-scaffold`.
 
@@ -741,7 +751,7 @@ repair, and a list of them in the skill would be a second home that drifts from 
 follows what it asks, so an adopter needs the asks to know whether its project is served, and
 `goal@adoption-is-easy` has an adopter find what to do in the documentation. The setup skill is the
 text read at adoption, where each ask the checker does not check is verified, per
-`design@knowledge-architect@ask-checked-where-cheaper`. The nearest rival leaves each ask stated in
+`design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`. The nearest rival leaves each ask stated in
 the head that creates it alone: an adopting project holds none of this repository's record, so the
 session that sets it up could not verify an ask it cannot read, against
 `design@agent-skills@installed-text-works-with-what-an-installing-project-holds`.

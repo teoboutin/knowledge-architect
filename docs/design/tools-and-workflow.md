@@ -152,15 +152,16 @@ What the rule admits today:
   `design@agent-skills@hand-mutation-ask`;
 - one gates command whose exit code says whether every gate the project owes passes, which
   `skill@knowledge-architect-development` runs before each commit, per
-  `design@agent-skills@gates-convention`;
+  `design@agent-skills@one-gates-command-ask`;
 - the documentation lints of a published crate, turned into failures by that command's clippy gate
   with warnings denied, on which the code-claims axis relies, per
   `design@agent-skills@documentation-presence-is-linted`;
-- the lint on `unsafe` code, on which the review's lack of a security axis relies, per
-  `design@agent-skills@no-security-axis`.
+- the lint on `unsafe` code, and in a crate that denies it rather than forbidding it,
+  `clippy::undocumented_unsafe_blocks`, turned into a failure by the same clippy gate, on which the
+  review's lack of a security axis relies, per `design@agent-skills@no-security-axis`.
 
 What it leaves unasked: the shape of the gates command, the library and `cargo x gates`,
-recommended; the `doc` gate, recommended, and `cross_clippy`, offered, per
+recommended, per `design@agent-skills@gates-convention`; the `doc` gate, recommended, and `cross_clippy`, offered, per
 `design@gates@recommended-gate-list` and `design@gates@cross-clippy-gate`; and the diff mutation
 sweep, per `design@agent-skills@diff-mutation-sweep`, since nothing relies on them; and a state
 that a head serves by a mode it ships, such as the by-hand line of
@@ -186,16 +187,23 @@ them. `goal@the-workflow-leads-to-better-code` is served by the recommendation, 
 which removes a gate does not follow it. The rival also needed a definition of a tool that judges
 quality, and that definition left the hand mutation and cargo-mutants to argument.
 
-### An ask is a rule of the checker only where a mechanical check of it costs less than an agent's reading `##ask-checked-where-cheaper`
+### An ask is a rule of the checker exactly where a mechanical check of it costs less than an agent's reading and cannot be escaped `##ask-checked-where-cheaper`
 
-An ask of `design@knowledge-architect@ask-by-reliance` becomes a rule of the checker where checking
-it mechanically costs less than an agent's reading; otherwise an agent verifies it by reading, on
-the occasions of `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`.
+An ask of `design@knowledge-architect@ask-by-reliance` becomes a rule of the checker exactly where
+checking it mechanically costs less than an agent's reading, and no shape a project can give the
+property passes the check without meeting the ask. Otherwise an agent verifies it by reading, on the
+occasions of `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`.
 
-The hand mutation, `design@agent-skills@hand-mutation-ask`, is verified by reading. A project can
-wire `cargo x mutate` in many shapes, and a check of one shape is passed by another that does not
-run the mutation, so no mechanical check of it is complete, while an agent verifies it by reading
-the maintenance crate's main, one file.
+The constraint derives from `goal@tasks-a-tool-does-better-are-the-tool-s`: a recurring task goes
+to a tool where the tool does it at a lower cost to the agent than the agent's own means, or with a
+better result, so a check of an ask is the checker's where it is cheaper than a reading and its
+result is as good.
+
+The nearest rival makes every ask a rule of the checker. The hand mutation,
+`design@agent-skills@hand-mutation-ask`, defeats it: a project can wire `cargo x mutate` in many
+shapes, and a check of one shape is passed by another that does not run the mutation, so no
+mechanical check of it is complete, while an agent verifies it by reading the maintenance crate's
+main, one file.
 
 ### An ask the checker does not check is read at adoption and at the pin move that adds it, by no standing audit `##ask-read-at-adoption-and-at-its-pin-move`
 

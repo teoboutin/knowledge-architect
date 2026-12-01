@@ -9,7 +9,7 @@ it did not keep are `register@gates@rejected`, each cited by the heads whose arg
 **What belongs here:** how the gates run. Which gates a project runs is that project's own; this
 repository's are `design@xtask@gates-list-primary-home`.
 
-### A project holds the gate list the library runs `##a-project-holds-its-gate-list`
+### A project holds the gate list the library runs, and removes from it no gate an ask needs `##a-project-holds-its-gate-list`
 
 The library runs the gates it is given and decides none of them, so a project writes no gate logic
 beyond its list and the call that runs it: the rest is the library's, per
@@ -17,7 +17,9 @@ beyond its list and the call that runs it: the rest is the library's, per
 receives, so a Rust project's list is the recommended one, `design@gates@recommended-gate-list`,
 with its own edits. It removes no gate that an ask of
 `design@knowledge-architect@ask-by-reliance` needs: the clippy gate with warnings denied, which the
-documentation lints of `design@agent-skills@documentation-presence-is-linted` need. The nearest rival, a list the library fixes, would leave no place for what is
+documentation lints of `design@agent-skills@documentation-presence-is-linted` need, and
+`clippy::undocumented_unsafe_blocks` in a crate that denies `unsafe` code rather than forbidding it,
+per `design@agent-skills@no-security-axis`. The nearest rival, a list the library fixes, would leave no place for what is
 particular to one project, which `goal@generic-tools-and-procedures-are-shipped` keeps in that
 project: a gate of one project's own is in that project's list alone until knowledge-architect's
 owner takes it in.

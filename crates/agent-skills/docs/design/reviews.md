@@ -504,5 +504,7 @@ No installed agent reviews security as an axis of its own. The adversarial revie
 reach a panic, a wrong result or a lost input from an accepted input, and code marked `unsafe` is a
 lint gate's to refuse, not a reviewer's to judge. The setup asks every crate of a target project
 for a lint on `unsafe` code, in `skill@knowledge-architect-setup@rust-project`, so the clippy gate
-refuses an `unsafe` block nobody argued; the review relies on that lint, which makes it an ask, per
+refuses an `unsafe` block nobody argued: a crate that forbids it fails to build, and one that denies
+it warns on `clippy::undocumented_unsafe_blocks`, which the clippy gate with warnings denied turns
+into a failure. The review relies on those lints, which makes them an ask, per
 `design@knowledge-architect@ask-by-reliance`.
