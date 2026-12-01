@@ -1,0 +1,66 @@
+---
+kind: question
+---
+# Nothing compares a project's pins of the checker, the gates library and the mutation library, and whether a drift between them fails loudly is not established
+
+## Summary
+
+A target project's maintenance crate pins three crates of this workspace exactly: the checker,
+`knowledge-architect-gates` and `knowledge-architect-mutate`. The checker's version is compared with
+the manifest's pin; the two libraries' versions are compared with nothing. Whether a project whose
+three pins drift apart meets a failure, a compile error or a refused command, or runs silently with
+a gates library or a mutation library of another version than its installed skills describe, is
+not established.
+
+## Details
+
+### What
+
+- **What states the lockstep for the project.** The setup skill's section "Moving the pin", step 1,
+  says that the three versions in the maintenance crate's `Cargo.toml` "move together", with
+  `[project] checker-version`, and that "Nothing compares the two libraries' versions, so they are
+  edited in the same change". The scaffold's manifest,
+  `path@agent-skills@snippets/xtask-cargo.toml`, pins all three at `=<version>`, one value the
+  session fills in.
+- **What compares the checker's version alone.** `design@check@installed-binary-version-check`:
+  every binary that dispatches a command of the checker refuses a manifest whose `checker-version`
+  differs from the `check` library it links; a binary that dispatches none makes no call. The
+  maintenance crate's binary dispatches the checker's commands under `cargo klarch`, so its checker
+  pin is compared; its `gates` and `mutate` commands call the two libraries, whose versions nothing
+  reads.
+- **Measured, by reading the published sources of `knowledge-architect-gates` 0.8.0 and 0.10.0 in
+  the local cargo registry, not by building a project:**
+  - `gates` and `mutate` list `clap` as their only dependency, so Cargo resolves any version of
+    either beside any version of the checker: no shared type makes a mismatch fail to resolve.
+  - Both versions of `gates` export, from `lib.rs`, every item the scaffold's main,
+    `path@agent-skills@snippets/xtask-main.rs`, uses: `project_root`, `rust_project`, `Checker`,
+    `GatesArgs` and `run`, with `rust_project(checker: Checker, base: &str) -> Vec<Gate>` in both.
+    0.10.0 adds `CI_VAR`.
+  - Both versions run the checker as a child with the arguments `check` and `commits <range>`
+    alone, so neither passes the pinned checker a flag it could refuse.
+- **Not established:** whether a maintenance crate pinning the checker at 0.10.0 and `gates` at
+  0.8.0 builds and runs, which the reading above predicts it does (an assumption until built); which
+  differences between the gate lists of two versions a project would meet, against what its
+  installed skills, of the checker's version, say the gates run; and the same for `mutate`, of which
+  only 0.10.0 is in the local registry.
+
+### Why it matters
+
+`design@knowledge-architect@version-lockstep` argues that a project pins one version for all of it,
+and that a version with identical code costs a project no step beyond editing a number it edits
+anyway. Both rest on the three pins moving together, which only the edit of step 1 holds. A drift
+that compiles and runs is silent: the project's gates or hand mutation then behave as another
+version than the installed skills describe, and no check, test or refusal reports it. It bears on
+`goal@every-target-project-can-adopt-it`, whose pin-and-move-when-it-chooses the version check
+serves for the checker alone.
+
+### What would close it
+
+The experiment: in a scratch project made by `klarch init` with the scaffold of the setup skill, pin
+the checker at the current version and `gates` (then `mutate`) at an older published one, and run
+`cargo x gates` and `cargo x mutate`; record whether it fails to build, refuses, or runs, and what
+differs from the installed text. Where a drift runs silently, a design discussion under
+`skill@knowledge-architect-design` decides whether something compares the two libraries' versions
+with the pin, such as the checker reading the maintenance crate's resolved versions, or the
+libraries carrying the version they expect; where every drift fails loudly, the entry closes with
+that measurement, and the setup skill's sentence says how the drift shows.
