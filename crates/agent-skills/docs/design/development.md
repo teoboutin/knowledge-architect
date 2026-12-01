@@ -156,7 +156,7 @@ a documentation axis of its own would duplicate that method. The code-claims axi
 whether an item is documented, so the review relies on the lints turned into failures, which makes
 them an ask of every target project, per `design@knowledge-architect@ask-by-reliance`, held on this
 head's argument: the three lints at `"warn"`, and the clippy gate of the project's gates command,
-`design@agent-skills@gates-convention`, run with warnings denied. A project therefore removes no
+`design@agent-skills@one-gates-command-ask`, run with warnings denied. A project therefore removes no
 such gate from its list, the one exception of `design@gates@a-project-holds-its-gate-list`. The
 rival, the lints at `"deny"` with no gate asked, fails: `missing_errors_doc` and
 `missing_panics_doc` are clippy's lints, so clippy runs either way, and a gate asked to run it

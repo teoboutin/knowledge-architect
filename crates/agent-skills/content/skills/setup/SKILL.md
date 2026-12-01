@@ -74,8 +74,9 @@ where one is not followed.
 - A crate it publishes warns on `missing_docs`, `clippy::missing_errors_doc` and
   `clippy::missing_panics_doc`, as `skill@knowledge-architect-setup@rust-project` says, and the
   gates command runs clippy with warnings denied, which turns them into failures.
-- Every crate forbids `unsafe` code, or denies it, as `skill@knowledge-architect-setup@rust-project`
-  says.
+- Every crate forbids `unsafe` code, or denies it and warns on `undocumented_unsafe_blocks`, which
+  the gates command's clippy gate denying warnings turns into a failure, as
+  `skill@knowledge-architect-setup@rust-project` says.
 
 **Before the setup finishes, verify by reading each ask the check does not judge**: the version of
 `git`, the harness, the maintenance crate with its `cargo x mutate`, the gates command with its
@@ -385,8 +386,7 @@ To move to another version:
 3. Run `{{command}} install-agent-skills`, then follow
    `skill@knowledge-architect-agent-configuration` for what an upgrade owes the project's own
    configuration.
-4. Run the project's gates command of `skill@knowledge-architect-setup@setup-gates`, or, where it has none, `{{command}} check` and the
-   project's tests, and commit the pin, the installed files and the repairs together, ordered on
+4. Run the project's gates command of `skill@knowledge-architect-setup@setup-gates`, and commit the pin, the installed files and the repairs together, ordered on
    the branch as `primer@branch-commits` says. A new version can change what a command prints,
    which only the tests see.
 5. For each axis that step 2 listed, run it under `skill@knowledge-architect-project-audit`, and
@@ -483,7 +483,7 @@ checker, using the library only for `MANIFEST_NAME`, does not.
 `check`, `commits` over the branch's own commits, `clippy` with warnings denied, `doc`, the
 documentation build with rustdoc's warnings denied, and `test`. Add
 a gate the project owes by pushing a `Gate` to that list, with the distiller that shows its failure;
-remove one only on the owner's word, and never `clippy`, which the documentation lints need. Pass the main branch as git names it, such as `origin/main`.
+remove one only on the owner's word, and never `clippy`, which the documentation lints and `undocumented_unsafe_blocks` need. Pass the main branch as git names it, such as `origin/main`.
 The tool writes every gate's complete output under `target/gates/`, refuses to write its report
 into a pipe outside GitHub Actions, and exits non-zero when any gate fails: read a run in the terminal, or redirect it to
 a file.
