@@ -6,8 +6,8 @@ kind: question
 ## Summary
 
 `design@agent-skills@installed-fix-goes-upstream` closes the set of what a project sends upstream to
-the installed text and the checker. A target project also takes the gates library, and from the
-mutation crate's first release that crate too, through its maintenance crate, the crates of the commands, `query`, `transcript` and `create`, the harness of an extension's tests, `testing`, and the git library
+the installed text and the checker. A target project also takes the gates library and the
+mutation library through its maintenance crate, the crates of the commands, `query`, `transcript` and `create`, the harness of an extension's tests, `testing`, and the git library
 and the library that reads Cargo through the checker, which depends on them, without owning them. Whether a finding whose fix lies in
 one of those libraries takes the same route is not stated.
 
@@ -19,9 +19,10 @@ The head reads: "The set is closed to the two: the installed text, which the pro
 [...] and the checker it pins are the text and code a project takes from the workflow without owning
 them". The primer's section `primer@met-outside-the-task` routes an item "whose fix lies in the
 installed text or in the checker" to the retrospective's workflow file, and says nothing of a
-library. The gates library, `knowledge-architect-gates`, is published and pinned by every Rust
-target project's maintenance crate today; the first slice of the milestone that ships the development skill adds
-`knowledge-architect-mutate`, pinned the same way. Found at that slice's design audit, by the record
+library. The gates library, `knowledge-architect-gates`, is published and pinned by the
+maintenance crate the setup skill shows, whose gates command the skill recommends; `knowledge-architect-mutate` is pinned
+the same way, and every target project's maintenance crate runs it, since the hand mutation is an
+ask, per `design@agent-skills@hand-mutation-ask`. Found at that slice's design audit, by the record
 search, which graded the head `bears`.
 
 ### Why it matters

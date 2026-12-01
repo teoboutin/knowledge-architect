@@ -11,7 +11,8 @@ binary of another version than its manifest pins refuses to run, per
 `design@check@installed-binary-version-check`, which
 is what lets a project pin one version and move when it chooses, per
 `goal@every-target-project-can-adopt-it`. The gates library and the mutation library are in
-the same lockstep: the setup skill that recommends them is the same version's, so a project pins
+the same lockstep: the setup skill that recommends the first and asks the second, which runs the
+hand mutation, is the same version's, so a project pins
 one version for all of it. The cost accepted: a fix to one library alone is released as a version
 of every crate.
 

@@ -7,8 +7,7 @@ kind: design
 
 A technical practice can be set up once in a project, such as a development dependency with a lint
 that requires it, and would serve every target project. Nothing works out where a project gets one:
-where an agent meets it at the moment its problem appears, and which practices are offered and which
-are asked.
+where an agent meets it at the moment its problem appears.
 
 ## Details
 
@@ -46,9 +45,9 @@ problem appears, since neither is read then.
   `design@knowledge-architect@changelog-entries`, read through `klarch changelog` when a pin moves,
   for what a project must change.
 
-What is missing: the place where an agent meets a practice when the problem it answers appears; and
-which practices are offered and which asked, for which the rule of what becomes an ask is
-`issue@knowledge-architect@no-head-argues-what-becomes-an-ask`. A lead:
+What is missing: the place where an agent meets a practice when the problem it answers appears.
+Which practices are asked is `design@knowledge-architect@ask-by-reliance`'s: a practice that the
+installed text or a tool relies on, every other one offered. A lead:
 `design@agent-skills@the-workflow-teaches-no-rust-idiom` keeps instructions on idiom out of the
 installed text, and admits a mechanical gate on it once knowledge-architect's owner takes it in.
 

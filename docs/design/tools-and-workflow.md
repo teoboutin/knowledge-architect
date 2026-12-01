@@ -119,3 +119,69 @@ compares within the branch alone, and reports a released section the branch chan
 rewording that keeps the meaning from a change of the content that
 `design@knowledge-architect@changelog-section-fixed-at-release` refuses: no comparison of bytes or
 of sets tells the two apart.
+
+### A property of a target project is an ask exactly when an installed instruction or a tool of knowledge-architect relies on it, with no other mode shipped `##ask-by-reliance`
+
+A property of a target project is an ask of knowledge-architect exactly when an instruction of the
+installed text, or a tool of knowledge-architect, needs it, and knowledge-architect ships no other
+mode that serves its absence: in a project that lacks it, the instruction fails or the tool gives a
+wrong result. Whether to ship such a mode or to ask the property is decided by the head that
+creates the reliance, and that head states the ask. Taking a tool in ships it, offered or
+recommended, and asks nothing by itself. How an ask is met in every target project, the part
+relied on, is knowledge-architect's decision; how one project meets the rest is its own.
+
+What the rule admits today:
+
+- git, which the checker runs, per `design@git@repository-variables-dropped` and
+  `design@git@git-floor-for-commit-trees`;
+- the `claude` harness, which the installed text is written for;
+- the workflow installed and the checker run together, per `design@check@agents-table`;
+- the maintenance crate, whose commands the installed text names, per
+  `design@agent-skills@maintenance-crate-ask`, the hand mutation among them, per
+  `design@agent-skills@hand-mutation-ask`;
+- the documentation lints of a published crate, on which the code-claims axis relies, per
+  `design@agent-skills@documentation-presence-is-linted`;
+- the lint on `unsafe` code, on which the review's lack of a security axis relies, per
+  `design@agent-skills@no-security-axis`.
+
+What it leaves unasked: the `doc` gate, recommended, and `cross_clippy`, offered, per
+`design@gates@recommended-gate-list` and `design@gates@cross-clippy-gate`, and the diff mutation
+sweep, per `design@agent-skills@diff-mutation-sweep`, since nothing relies on them; and a state
+that a head serves by a mode it ships, such as the by-hand line of
+`design@agent-skills@standing-authorization-is-a-workflow-opt-in` and the report returned as text of
+`design@agent-skills@refused-report-returned-as-text`. The setup skill lists every ask, per
+`design@agent-skills@asks-stated-in-installed-text`, and where each is verified is
+`design@knowledge-architect@ask-checked-where-cheaper`.
+
+The constraint derives from `goal@serves-one-kind-of-project`: knowledge-architect guarantees its
+working only as far as a project follows what it asks, and builds nothing only to serve a state
+that does not follow an ask, so an ask bounds both the guarantee and what is built. For a property
+nothing relies on, both bounds are empty: a project that lacks it loses nothing of
+knowledge-architect's working, and nothing would be built only for its absence. Whether a property
+is relied on is read in the shipped text and the tools.
+
+The nearest rival makes a tool taken in that judges a project's quality, a gate or a check, an ask.
+It makes every gate of the recommended list an ask, while a project edits its own list, removing a
+gate included, per `design@gates@a-project-holds-its-gate-list`; and it makes asks that no
+behaviour of knowledge-architect depends on, since nothing fails in a project without them.
+`goal@the-workflow-leads-to-better-code` is served by the recommendation, which
+`klarch init --rust` writes, per `design@create@rust-scaffold`: an ask would add only that a project
+which removes a gate does not follow it. The rival also needed a definition of a tool that judges
+quality, and that definition left the hand mutation and cargo-mutants to argument.
+
+### An ask is a rule of the checker where a mechanical check costs less than an agent's reading, and is otherwise verified by reading at adoption and at the pin move that adds it `##ask-checked-where-cheaper`
+
+An ask of `design@knowledge-architect@ask-by-reliance` becomes a rule of the checker where checking
+it mechanically costs less than an agent's reading. An ask the checker does not check is verified by
+reading: at adoption, by the setup skill, and at a pin move, through the Migration entry of the
+version that adds it, which the pin move reads, per
+`design@knowledge-architect@changelog-the-pin-reads`.
+
+The hand mutation, `design@agent-skills@hand-mutation-ask`, is verified by reading. A project can
+wire `cargo x mutate` in many shapes, and a check of one shape is passed by another that does not
+run the mutation, so no mechanical check of it is complete, while an agent verifies it by reading
+the maintenance crate's main, one file.
+
+The two occasions are the moments an ask enters a project: its adoption, and the version of
+knowledge-architect that adds the ask. A standing audit axis that verifies every ask again lost, as
+the session ranked: the two occasions cover those moments.

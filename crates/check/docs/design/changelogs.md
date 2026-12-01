@@ -19,8 +19,8 @@ own until it declares the table. The nearest rival, the checks on in every proje
 every adopter that has published crates and a changelog of its own convention at its next pin move.
 The goal makes no exception for them: they are no check the workflow needs to work well, since the
 workflow's procedures read the changelog of the checker a project pins, at a pin move, and never the
-project's own. And a check on in every such project would be an ask of it, which
-`issue@knowledge-architect@no-head-argues-what-becomes-an-ask` records that no head can argue yet.
+project's own. And a check on in every such project would make its changelog's convention an ask, per
+`design@knowledge-architect@ask-by-reliance`, which no procedure of the workflow needs.
 
 ### Each released version follows the next lower one by the highest class of its entries, read in the tree alone `##changelog-bump-check`
 

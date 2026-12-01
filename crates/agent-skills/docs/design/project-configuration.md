@@ -603,8 +603,7 @@ One command runs every check a project owes before a merge, runs them all when o
 non-zero when any fails, so a verdict is one exit code and nothing is read through a pipe. In a Rust
 project it is a command of the maintenance crate, per `design@agent-skills@xtask-pins-checker`, run
 by the published gates library, per `design@knowledge-architect@gates-crate`; every Rust target project has that
-crate, per `design@agent-skills@maintenance-crate-ask`, so every adopting project runs the gates
-refined in this repository and in thaum. The gates a project owes are its own list, per
+crate, per `design@agent-skills@maintenance-crate-ask`. The gates a project owes are its own list, per
 `design@gates@a-project-holds-its-gate-list`.
 
 ### The primer asks for `check --staged` after staging and before each commit `##staged-check-before-each-commit`
@@ -709,14 +708,38 @@ Rust project that is one package gains a workspace for the crate. A project with
 package of its own writes the crate by hand from the setup skill's blocks, since `klarch init --rust`
 refuses one, per `design@create@rust-scaffold`.
 
-### The hand mutation is no ask of a target project: the setup skill offers it within the maintenance crate's shape `##hand-mutation-is-no-ask`
+### The hand mutation, `cargo x mutate`, is an ask of every target project, within the maintenance crate `##hand-mutation-ask`
 
-The hand mutation, `design@knowledge-architect@mutation-command-host`, judges nothing about the
-project by itself: it runs a step of the development procedure over a mutation a session writes, so
-it is not among what knowledge-architect asks of a target project, and the setup skill offers it
-within the shape of the maintenance crate that `design@agent-skills@maintenance-crate-ask` asks.
-Which tool taken in becomes an ask is argued by no head, which
-`issue@knowledge-architect@no-head-argues-what-becomes-an-ask` holds.
+Every target project's maintenance crate, which `design@agent-skills@maintenance-crate-ask` asks,
+runs the hand mutation of `design@knowledge-architect@mutation-command-host` as `cargo x mutate`,
+and the setup skill states it as part of that crate. It is an ask by
+`design@knowledge-architect@ask-by-reliance`: `skill@knowledge-architect-development` runs the
+mutation with `cargo x mutate run`, never by hand, and
+`agent@knowledge-architect-adversarial-reviewer` runs its mutations with it, and no other mode is
+shipped. The rival, the two texts made conditional on the command, ships a second procedure for
+showing that a test discriminates, for the state `goal@tasks-a-tool-does-better-are-the-tool-s`
+removes: a task that recurs, done by each session's own means where a tool does it. The cost to a
+project is one command of a crate it already carries: the crate the setup skill shows depends on the
+mutation library, and its main dispatches `mutate`, as `klarch init --rust` writes it, per
+`design@create@rust-scaffold`. It is verified by reading, per
+`design@knowledge-architect@ask-checked-where-cheaper`.
+
+### The setup skill lists every ask of a target project, the checker's rules counted as one ask `##asks-stated-in-installed-text`
+
+`skill@knowledge-architect-setup@asks-of-a-project` lists each ask of
+`design@knowledge-architect@ask-by-reliance`, and a change that adds, changes or removes an ask
+changes the list. The checker's rules are one ask, that the project's tree passes the checker at
+its pin: the list does not enumerate them, since the checker reports each one it judges with its
+repair, and a list of them in the skill would be a second home that drifts from the checker's.
+
+`goal@serves-one-kind-of-project` guarantees knowledge-architect's working only as far as a project
+follows what it asks, so an adopter needs the asks to know whether its project is served, and
+`goal@adoption-is-easy` has an adopter find what to do in the documentation. The setup skill is the
+text read at adoption, where each ask the checker does not check is verified, per
+`design@knowledge-architect@ask-checked-where-cheaper`. The nearest rival leaves each ask stated in
+the head that creates it alone: an adopting project holds none of this repository's record, so the
+session that sets it up could not verify an ask it cannot read, against
+`design@agent-skills@installed-text-works-with-what-an-installing-project-holds`.
 
 ### The installed text requires neither continuous integration nor pull requests, and assumes either only inside an offered shape a project takes or leaves whole `##installed-text-requires-no-ci-and-no-pull-request`
 

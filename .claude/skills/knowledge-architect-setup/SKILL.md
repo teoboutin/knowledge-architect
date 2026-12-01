@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-setup
-description: MUST use when a project adopts the knowledge-architect workflow, after the first install has run, and when a project moves its pin of the checker to another version. Covers how the checker is pinned and run, the declared command, the manifest, its Components and the registers it declares, the documents and register homes each Component carries, the primer's import line, the project's rows of the knowledge table, the project's skill prefix, the gates convention, what happens to the documentation the project already has, and, in a Rust project, the maintenance crate, its aliases, its gates and its continuous integration.
+description: MUST use when a project adopts the knowledge-architect workflow, after the first install has run, and when a project moves its pin of the checker to another version. Covers how the checker is pinned and run, the declared command, the manifest, its Components and the registers it declares, the documents and register homes each Component carries, the primer's import line, the project's rows of the knowledge table, the project's skill prefix, what knowledge-architect asks of a project and how each ask is verified, the gates convention, what happens to the documentation the project already has, and, in a Rust project, the maintenance crate, its aliases, its gates and its continuous integration.
 ---
 
 # Setting up
@@ -40,8 +40,7 @@ After the first install, `cargo klarch check` lists what the project still owes,
 repair. That list is this skill's work list. A run reports the first phase that finds anything and
 judges no later phase, so the check runs again after each repair until it passes.
 
-The checker needs `git` 2.36 or newer, and a project inside a git repository. Building it needs a
-Rust toolchain, whatever the project's own language.
+Building the checker needs a Rust toolchain, whatever the project's own language.
 
 **Setting up is done with the owner.** Every step that writes a durable statement on the owner's
 behalf is shown to the owner first: the Components, the goals, the place of each existing document
@@ -50,6 +49,30 @@ and each choice below that changes the project's build or a file it already has.
 the owner, such as a trial, makes those choices itself, except the goals, which only the owner
 states: such a run writes no goal, and leaves the root's goals home with no entry, awaiting the
 owner's.
+
+## What knowledge-architect asks of a project `##asks-of-a-project`
+
+An installed instruction or a tool of knowledge-architect relies on each of these, and nothing
+serves a project that does not follow one: there, the instruction fails or the tool gives a wrong
+result.
+
+- The project is a git repository, which git finds from the project's directory, and its machines
+  run `git` 2.36 or newer.
+- Its agents run under the `claude` harness.
+- It installs the workflow, and its tree passes `cargo klarch check` at the version it pins. Every
+  rule of the checker is part of this ask, such as the one that keeps the project's own skills out
+  of the installer's prefix, `knowledge-architect-`.
+- It carries the maintenance crate of `skill@knowledge-architect-setup@rust-project`, whose commands
+  run as `cargo x <command>`, the hand mutation `cargo x mutate` among them.
+- A crate it publishes warns on `missing_docs`, `clippy::missing_errors_doc` and
+  `clippy::missing_panics_doc`, as `skill@knowledge-architect-setup@rust-project` says.
+- Every crate forbids `unsafe` code, or denies it, as `skill@knowledge-architect-setup@rust-project`
+  says.
+
+**Before the setup finishes, verify by reading each ask the check does not judge**: the version of
+`git`, the harness, the maintenance crate with its `cargo x mutate`, and the lints. The check judges
+the rest. An ask the project does not follow yet is a change of its build or of its files, shown to
+the owner first.
 
 ## Pin the checker, and decide how it runs `##pin-the-checker`
 
@@ -65,7 +88,7 @@ them.
   no executable for the project: `cargo run -p` runs only the project's own packages, which is why
   the crate serves the checker's commands itself. **Every Rust project has the maintenance crate**:
   knowledge-architect asks it of every target project, so that its commands run as
-  `cargo x <command>` in each of them. A Rust project that is one package with no workspace gains
+  `cargo x <command>` in each of them, the hand mutation `cargo x mutate` among them. A Rust project that is one package with no workspace gains
   one, through a `[workspace]` table in its `Cargo.toml` whose `members` names the maintenance
   crate. A Rust project that runs the checker from a local install adds the crate, and drops the
   install once `cargo klarch` runs.
@@ -428,7 +451,9 @@ checkout. The refusal in the main below stays, and detects a binary built before
 **Its main**: a `gates` command over the recommended list of the gates library, a `klarch`
 command carrying the checker's own commands, and a `mutate` command carrying the mutation library's
 two modes, which apply one mutation, run a command against it and restore the file, as
-`cargo x mutate`. **Every binary that dispatches a command of the
+`cargo x mutate`. The `mutate` command is asked, whatever shape the rest of the main takes:
+`skill@knowledge-architect-development` and `agent@knowledge-architect-adversarial-reviewer` run
+each mutation with `cargo x mutate run`. **Every binary that dispatches a command of the
 checker calls `cli::refuse_another_version` before it dispatches any command but `init`**, which
 it hands to `cli::init` before it locates a project, as the `klarch` arm below does;
 without the call, that binary enforces no pin. Where the `cargo klarch` alias runs an extension's

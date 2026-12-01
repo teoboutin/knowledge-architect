@@ -5,12 +5,11 @@ document; the procedure that edits it is `skill@knowledge-architect-planning@spe
 
 ## In order
 
-1. `issue@knowledge-architect@no-head-argues-what-becomes-an-ask`
-2. `issue@knowledge-architect@every-crate-takes-a-version-at-each-release`
-3. `issue@create@init-accepts-a-destination-git-ignores`
-4. `issue@knowledge-architect@no-published-command-rewrites-a-branch-s-history`
-5. `issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills`
-6. `issue@knowledge-architect@the-documents-do-not-render-as-a-site`
+1. `issue@knowledge-architect@every-crate-takes-a-version-at-each-release`
+2. `issue@create@init-accepts-a-destination-git-ignores`
+3. `issue@knowledge-architect@no-published-command-rewrites-a-branch-s-history`
+4. `issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills`
+5. `issue@knowledge-architect@the-documents-do-not-render-as-a-site`
 
 ## Unordered
 
@@ -38,7 +37,6 @@ document; the procedure that edits it is `skill@knowledge-architect-planning@spe
 - `issue@agent-skills@the-agent-configuration-skill-names-no-place-for-a-local-uncommitted-instruction`
 - `issue@check@manifest-table-exposes-the-toml-crate`
 - `issue@check@core-heads-bundle-decisions-with-many-citing-sites`
-- `issue@check@an-empty-harness-list-serves-a-state-that-follows-no-ask`
 - `issue@check@no-head-argues-that-the-checker-runs-from-a-pre-commit-hook`
 - `issue@check@the-tests-read-the-machine-s-git-configuration`
 - `issue@create@a-new-register-home-still-says-no-entry-yet-after-its-first-entry`
