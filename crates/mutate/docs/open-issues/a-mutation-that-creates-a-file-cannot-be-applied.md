@@ -32,6 +32,32 @@ The case met: the adversarial reviewer of the branch on CI for ready pull reques
 workflow to show that `no_workflow_but_ci_names_a_job_check` of `path@xtask@tests/workflows.rs`
 judges a file added later, and showed the defect it found on an existing file instead.
 
+### A mutation that adds lines after the last line is reported with no line number
+
+An observed minor defect that a created file would meet on every run, since its pre-image is empty.
+`run`, in `path@mutate@src/run.rs`, prints `mutation applied to <file>, first changed line <n>`, and
+finds `n` by zipping the lines of the pre-image and of the mutant and taking the first pair that
+differs. The zip stops at the shorter of the two, so a mutant that keeps every line of the
+pre-image and adds lines after the last one has no differing pair, and the run prints `mutation
+applied to <file>` alone. The mutation is applied all the same: the verdict is unaffected, and the
+line is printed only after the read-back finds the mutant on disk. Reproduced in the branch that
+made `path@knowledge-architect@.github/workflows/platforms.yml` pass no `--require-rebased`, whose
+last line is its `ref:` line:
+
+```sh
+cargo x mutate run --file .github/workflows/platforms.yml \
+  --replace '      ref: ${{ github.event.pull_request.head.sha }}' \
+  --with '      ref: ${{ github.event.pull_request.head.sha }}
+      flags: x' --no-baseline -- true
+```
+
+prints `mutation applied to .github/workflows/platforms.yml`, while the same run that adds a line
+after the first, `--replace 'name: platforms' --with 'name: platforms<newline>x: y'`, prints
+`first changed line 15`; the file's first line is a comment, line 14 is `name: platforms`. Not
+established: whether a mutant that only removes the last lines prints no number too, which the same
+zip predicts. A fix takes the line after the shorter side's last line when the zip finds no
+difference and the two differ.
+
 ### Why it matters
 
 A claim over every file of a directory, a file added later included, has no mutation check by the

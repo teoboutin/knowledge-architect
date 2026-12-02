@@ -18,6 +18,25 @@ current state of the tool and not as its scope.
 compares and writes back one file. A wrong implementation across two files can be checked today
 only by mutating one of them, which may not build, or not at all.
 
+A case met: in the branch that made `path@knowledge-architect@.github/workflows/platforms.yml` pass
+no `--require-rebased`, a first version of the test `platforms_runs_the_gates_on_windows_and_macos`
+of `path@xtask@tests/workflows.rs` compared the workflow whole with an expected text, then asserted
+that the workflow's `flags:` line held no `--require-rebased`. A change to the workflow alone fails
+the whole-file comparison first, so only a change to the workflow and to the test's expected text
+together reached the assertion: two files. The session recorded the assertion as not shown to
+discriminate. The branch's adversarial reviewer reached it with one run on the test file whose
+command applied the workflow's patch and reverted it itself, outside the tool's record. A run
+cannot be nested to hold the second file: a `cargo x mutate run` started as the command of another
+exits with `cannot claim the mutation record at <git dir>/knowledge-architect-mutate: File exists
+(os error 17)`, reproduced in that branch with
+
+```sh
+cargo x mutate run --file .github/workflows/platforms.yml --replace 'name: platforms' \
+  --with 'name: platformz' --no-baseline -- \
+  cargo x mutate run --file .github/workflows/ci.yml --replace 'name: ci' --with 'name: cj' \
+  --no-baseline -- true
+```
+
 ### Why it matters
 
 The owner chose not to limit the crate to one file, at slice 1 of the milestone that shipped it.
