@@ -17,16 +17,19 @@ fn lines(workflow: &str) -> Vec<&str> {
 }
 
 /// The claims: one matrix job runs CI's gates command on each of the three systems, on the pull
-/// request's head with its history, off a draft, under a timeout, with one artifact per system;
-/// and the job `check`, the context the ruleset requires, runs whatever that job answered, off a
-/// draft, and passes on `success` alone; a pull request alone starts the workflow. The whole file but
+/// request's head with its history, under a timeout, with one artifact per system; and the job
+/// `check`, the context the ruleset requires, runs whatever that job answered, and passes on
+/// `success` alone; a pull request alone starts the workflow, on the default activity types, and
+/// no job holds a condition on the draft flag, per `design@knowledge-architect@ci-skips-a-draft`. The whole file but
 /// its comments is compared, since a line added beside those, in any spelling YAML takes, can take a
 /// system out, let a failure pass or leave a step out; a change of the workflow is made here too. The command holds `--ci`, so a test that needs a tool a
 /// machine may lack fails there without it, per `design@gates@ci-flag-for-ci-only-requirements`.
 /// Mutations checked, each caught: `exclude: [{ os: windows-latest }]` added to the matrix;
 /// `shell: bash -c "exit 0" {0}` added to the gates step, and to the step of `check`;
 /// `"continue-on-error": true` added to the job; `"if": runner.os == 'Linux'` added to the gates step;
-/// `--ci` made a comment of the command, ` # --ci`.
+/// `--ci` made a comment of the command, ` # --ci`; `if: ${{ !github.event.pull_request.draft }}`
+/// put back on the job `gates`, and `!github.event.pull_request.draft && ` on the job `check`;
+/// `types: [opened, synchronize, reopened, ready_for_review]` put back under `pull_request`.
 #[test]
 fn ci_runs_the_gates_on_three_systems_behind_one_gathering_job() {
     let workflow = include_str!("../../../.github/workflows/ci.yml");
@@ -34,11 +37,10 @@ fn ci_runs_the_gates_on_three_systems_behind_one_gathering_job() {
 name: ci
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
 permissions:
   contents: read
 concurrency:
-  group: ci-${{ github.event.pull_request.number }}-${{ github.event.pull_request.draft }}
+  group: ci-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
   gates:
@@ -46,7 +48,6 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-    if: ${{ !github.event.pull_request.draft }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
@@ -72,7 +73,7 @@ jobs:
           path: target/gates/
   check:
     needs: gates
-    if: ${{ !github.event.pull_request.draft && always() }}
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
