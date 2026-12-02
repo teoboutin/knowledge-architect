@@ -1,0 +1,33 @@
+# The gates on the two systems of `design@knowledge-architect@platforms-served` that do not block a
+# merge, Windows and macOS, on every pull request: the ruleset on main does not require this
+# workflow, so a failure here shows on the pull request that caused it and does not hold its merge.
+# No job here is named `check`, the context the ruleset requires, since GitHub matches a required
+# check by its name alone, whatever workflow reports it; the decision is
+# `design@knowledge-architect@one-required-context`.
+#
+name: platforms
+
+on:
+  # The same events as ci.yml: the default activity types, no condition on the draft flag.
+  pull_request:
+
+# Read-only: nothing here writes to the repository, comments on the pull request, or
+# publishes anything.
+permissions:
+  contents: read
+
+# A later push to one pull request cancels the run on the earlier head. The group is this
+# workflow's own: GitHub scopes a concurrency group to the repository, shared by any job or
+# workflow that names it, so a group shared with ci.yml would cancel one workflow's run with the
+# other's.
+concurrency:
+  group: platforms-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    uses: ./.github/workflows/gates.yml
+    with:
+      systems: '["windows-latest", "macos-latest"]'
+      ref: ${{ github.event.pull_request.head.sha }}
+      flags: --require-rebased

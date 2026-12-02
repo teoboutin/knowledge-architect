@@ -381,8 +381,8 @@ tools/xtask/tests/workflows.rs     new: the tests that read the workflow files, 
                                    three systems; `publish` needs `verify` and `gates`
 ```
 
-The new files are `planned@knowledge-architect@.github/workflows/gates.yml`,
-`planned@knowledge-architect@.github/workflows/platforms.yml` and
+The new files are `path@knowledge-architect@.github/workflows/gates.yml`,
+`path@knowledge-architect@.github/workflows/platforms.yml` and
 `path@xtask@tests/workflows.rs`. The test `ci_runs_the_gates_on_three_systems_behind_one_gathering_job`
 keeps its name at step 1 and becomes `ci_runs_the_gates_on_linux_in_the_one_required_job` at step 4.
 
