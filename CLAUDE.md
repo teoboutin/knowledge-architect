@@ -310,11 +310,11 @@ plain `--continue` deletes every line of the message opening with `#`. The range
   That starts CI, and every later push to it re-runs it.
 - **After the pull request is opened, and after each push to it, wait for CI with the watch of the
   head's run**, never of the branch's latest run, per `design@knowledge-architect@watch-the-head-run`,
-  run as a background command, which re-invokes the session when it exits:
+  run as one background command, which re-invokes the session when it exits. It reads the run from
+  the pull request's check `check` once GitHub's head of the pull request is `HEAD`:
 
 ```sh
-until id=$(gh run list --workflow ci.yml --commit "$(git rev-parse HEAD)" --json databaseId -q '.[0].databaseId') && [ -n "$id" ]; do sleep 10; done
-gh run watch "$id" --exit-status
+until id=$(gh pr view --json headRefOid,statusCheckRollup -q "select(.headRefOid == \"$(git rev-parse HEAD)\") | .statusCheckRollup[] | select(.workflowName == \"ci\" and .name == \"check\") | .detailsUrl | capture(\"/runs/(?<id>[0-9]+)/\").id") && [ -n "$id" ]; do sleep 10; done; gh run watch "$id" --exit-status
 ```
 
 5. **When CI passed on the current head, merge the pull request through GitHub.** main accepts
@@ -329,21 +329,21 @@ git merge-base --is-ancestor origin/main HEAD    # still true, or go back to poi
                                                  # as `range-diff` shows, is reviewed as a repair is,
                                                  # per `skill@knowledge-architect-review@what-review-leaves`
 gh pr view <branch> --json headRefOid             # equal to `git rev-parse HEAD`
-gh run list --workflow ci.yml --commit $(git rev-parse HEAD) -L 1 --json conclusion -q '.[0].conclusion'
-                                                 # success: the latest run of ci.yml on that head
+gh pr view <branch> --json statusCheckRollup -q '.statusCheckRollup[] | select(.workflowName == "ci" and .name == "check") | .conclusion'
+                                                 # SUCCESS: the check `check` of the latest run of
+                                                 # ci.yml on that head
 gh pr merge <branch> --rebase --delete-branch
 git checkout main && git pull --ff-only
 ```
 
-- The latest run of `ci.yml` on the head is asked for, and its conclusion, rather than the exit
-  code of `gh pr checks` or any run of another workflow, per
-  `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`: a run of
-  `platforms.yml` is no merge verdict.
+- The check `check` of the pull request's head is read, rather than `gh run list --commit`, which
+  can list no run for minutes after the run exists, the exit code of `gh pr checks`, or any run of
+  another workflow, per `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`:
+  a run of `platforms.yml` is no merge verdict.
 - **After the merge, read the run of `platforms.yml` on the pull request's last head, once it has
   finished**, per `design@knowledge-architect@post-merge-platform-read`, read whole. The command
-  reads that head from the merged pull request itself, since a shell variable may not outlive the
-  command that set it:
-  `gh run list --workflow platforms.yml --commit "$(gh pr view <number> --json headRefOid -q .headRefOid)" -L 1 --json databaseId,status,conclusion`.
+  reads the checks of the merged pull request's last head itself:
+  `gh pr view <number> --json statusCheckRollup -q '.statusCheckRollup[] | select(.workflowName == "platforms") | [.name, .status, .conclusion] | @tsv'`.
 - GitHub's rebase merge gives main the branch's commits with the same trees and messages, and new
   SHAs, **except a commit that changes no file, which it drops**:
   a record carried by a message alone rides on a commit that changes a file. So **neither a commit message nor a document cites the
