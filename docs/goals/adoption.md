@@ -15,7 +15,9 @@ efficient. Ownership is no condition. A target project is a project that holds a
 - AI agents drive its development: its code, its documents, its entries and its reviews. An edit
   that a person makes now and then leaves it a target project;
 - its main branch has a linear history, with no merge commit;
-- its owner has decided to use knowledge-architect, from the moment of that decision.
+- its owner has decided to use knowledge-architect, from the moment of that decision;
+- it takes knowledge-architect from a version knowledge-architect publishes, unless it is
+  knowledge-architect's own repository.
 
 knowledge-architect's own repository is one. Every other goal that speaks of a project, or of an
 adopter, means a target project.
