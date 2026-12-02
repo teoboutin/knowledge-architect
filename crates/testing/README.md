@@ -11,7 +11,9 @@ knowledge-architect serves one kind of project, a target project, which holds al
 - the code it builds and ships is Rust, built by Cargo, apart from the code in another language that a platform it is built for requires;
 - AI agents drive its development: its code, its documents, its entries and its reviews;
 - its main branch has a linear history, with no merge commit;
-- its owner has decided to use knowledge-architect.
+- its owner has decided to use knowledge-architect;
+- it takes knowledge-architect from a version knowledge-architect publishes, unless it is
+  knowledge-architect's own repository.
 
 It asks more of a target project than these conditions: among what it asks, the project is a git
 repository, and its agents run under the `claude` harness. Nothing is guaranteed outside these

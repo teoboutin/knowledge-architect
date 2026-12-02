@@ -87,9 +87,10 @@ failure on Windows or macOS, the other systems of `design@knowledge-architect@pl
 blocks no merge. A target project moves to a new version of knowledge-architect when it chooses, per
 `goal@every-target-project-can-adopt-it`, and every published version passes the gates on the three
 systems before the owner's word, per `design@knowledge-architect@release-platform-check`, so a
-failure of one system on main reaches no version a target project adopts. On the owner's word, a
-project other than knowledge-architect that chooses to take main is no target project, takes it at
-its own risk, and is supported by nothing. knowledge-architect itself takes its own main: the owner
+failure of one system on main reaches no version a target project adopts. A project that takes
+knowledge-architect from anything but a published version, other than knowledge-architect's own
+repository, is no target project, per `goal@serves-one-kind-of-project`, and nothing is built for
+it. knowledge-architect itself takes its own main: the owner
 reported that, at present, it is developed on Linux alone, by the owner, its only contributor, so a
 failure that only Windows or macOS shows holds no work on it. A contributor who develops it on
 another system, or a version published without the run on the three systems, reopens the decision.
