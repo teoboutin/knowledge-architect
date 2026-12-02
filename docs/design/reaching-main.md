@@ -38,15 +38,22 @@ history was not already linear.
 ### The merge waits for the latest run of the required workflow on the head to succeed, not for the exit code of `gh pr checks` `##the-merge-waits-for-a-successful-run-on-the-head`
 
 The merge predicate of `instructions@git-workflow` checks that GitHub's head of the pull request is
-the session's `HEAD`, and asks `gh run list --workflow ci.yml --commit <head> -L 1` for the latest
-run of `path@knowledge-architect@.github/workflows/ci.yml` on that head, whose conclusion must be
-`success`. GitHub's required status checks read the latest check suite of each workflow, per
-`path@knowledge-architect@docs/grounding/github-actions.md`, whose reading of that page this head takes, so the latest run is the one the
-ruleset reads, and a successful earlier run of a head run again since is no verdict. A run of
-`path@knowledge-architect@.github/workflows/platforms.yml` on the same head is no merge verdict
-either, per `design@knowledge-architect@one-required-context`. The nearest rival, the exit code of
-`gh pr checks`, waits on every check of the pull request, those of `platforms.yml` included, which
-block no merge, and counts a job that a condition skipped as passing, per the same file.
+the session's `HEAD`, and reads, in `gh pr view --json statusCheckRollup`, the check named `check`
+of the workflow `path@knowledge-architect@.github/workflows/ci.yml` on that head, the context the
+ruleset requires, whose conclusion must be `SUCCESS`. GitHub's required status checks read the
+latest check suite of each workflow, per `path@knowledge-architect@docs/grounding/github-actions.md`, whose reading of that page this
+head takes, so the latest run is the one the ruleset reads, and a successful earlier run of a head
+run again since is no verdict. A run of `path@knowledge-architect@.github/workflows/platforms.yml`
+on the same head is no merge verdict either, per `design@knowledge-architect@one-required-context`.
+
+The rival, `gh run list --workflow ci.yml --commit <head>`, can list no run for minutes after the
+run exists: on this repository's pull request 97, the run 46921954172 of `ci.yml` on its head,
+created at 2026-12-02T16:03:38Z, was listed by that filter, and by the REST filter on `head_sha`,
+only from 16:15:50Z, while `gh run list --workflow ci.yml` with no filter and the pull request's
+`statusCheckRollup` listed it and its check `check`; so the predicate answered no successful run on
+a head whose run had passed. The other rival, the exit code of `gh pr checks`, waits on every check
+of the pull request, those of `platforms.yml` included, which block no merge, and counts a job that
+a condition skipped as passing, per the same file.
 
 ### A pull request reaches main by GitHub's rebase merge, the only method enabled `##rebase-merge-alone`
 
@@ -146,18 +153,19 @@ a view of the work under way, the owner reported not using. The other rivals are
 
 ### A session waits for CI by watching the run of the head commit `##watch-the-head-run`
 
-After the pull request is opened, and after each push to it, a session waits until a run of
-`path@knowledge-architect@.github/workflows/ci.yml` exists whose commit is `git rev-parse HEAD`,
-then follows the latest such run with `gh run watch <run id> --exit-status`, as
+After the pull request is opened, and after each push to it, a session waits until GitHub's head of
+the pull request is `git rev-parse HEAD` and the pull request reports the check `check` of
+`path@knowledge-architect@.github/workflows/ci.yml` on it, then follows that check's run with
+`gh run watch <run id> --exit-status`, the run id read from the check's address, as
 `instructions@git-workflow` point 4 shows; the run of that workflow is the merge's verdict, per
 `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`. Right after a push,
-`gh run list --workflow ci.yml --commit <head>` lists no run for some seconds, while the branch's
-latest run is the previous head's, as on this repository's pull request 97, where the watch of the
-head found the new head's run while the previous head's run was cancelled; so the nearest rival, a
-watch of the branch's latest run, follows a run of another commit. `gh run watch` with no run id
-prints "run ID required when not running interactively" and exits 1 in a shell with no terminal, as
-`gh run watch </dev/null` shows. The harness this repository runs in refuses a foreground `sleep`,
-so the session runs the watch as a background command.
+the branch's latest run is the previous head's, so the nearest rival, a watch of the branch's latest
+run, follows a run of another commit. The rival lookup of the head's run,
+`gh run list --workflow ci.yml --commit <head>`, can list no run for minutes after the run exists, as
+that head records of pull request 97, and a watch that waits on it waits for the filter, not for
+the run. `gh run watch` with no run id prints "run ID required when not running interactively" and
+exits 1 in a shell with no terminal, as `gh run watch </dev/null` shows. The harness this repository
+runs in refuses a foreground `sleep`, so the session runs the watch as a background command.
 
 ### After a merge, a session reads the run of the systems that do not block it `##post-merge-platform-read`
 
