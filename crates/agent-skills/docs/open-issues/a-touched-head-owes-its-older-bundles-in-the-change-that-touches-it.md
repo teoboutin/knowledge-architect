@@ -82,11 +82,23 @@ Instances, from retrospective files of this repository and of thaum:
   `design@agent-skills@retrospective-asks-about-missed-entries`, while the reasons of two
   questions and the ranking of a lint, which no other text cites, became comments beside their
   questions in the retrospective skill's source; it re-pointed 12 of the head's 13 citing sites, in that source, four design subdocuments
-  and three issue entries.
+  and three issue entries;
+- the branch on CI for ready pull requests, 2026-12: a one-line wording fix, that every snippet but
+  the CI workflow is written by `klarch init --rust`, touched
+  `design@agent-skills@shared-text-fragment`. Its review before the merge converted what the record
+  settles: the argument against the pointer read whole stated on its merits, with the owner's
+  judgement that sessions likely skip a pointer attributed as the owner's report, and the argument
+  on how to split stated with no attribution. Three points were left: the ground "the owner ruled
+  that fragments become the main delivery", a ruling of scope whose weak form needs costs the
+  record does not hold; the occasion of a split made a fragment because the owner proposed it, a
+  proposal cited as a ground; and the members bundled in the head, the occasion of a split, how to
+  split, the module guidelines and two rivals of the delivery, a snippet and a harness hook, each
+  with a rival of its own. The owner ruled, during that review, to defer the three to this entry.
 
-One entry holds touched heads left unsplit:
+Two entries hold touched heads left unsplit:
 `issue@check@core-heads-bundle-decisions-with-many-citing-sites`, whose heads were left unsplit
-because a split must first read every site that cites the head, 6 to 39 sites per head.
+because a split must first read every site that cites the head, 6 to 39 sites per head, and this
+one, for `design@agent-skills@shared-text-fragment`, on the owner's word.
 
 The suspected mechanism, in one sentence: the rule assumed a touched head is one the change
 rewrites, and it reaches every head a change edits at all, older debts included.
