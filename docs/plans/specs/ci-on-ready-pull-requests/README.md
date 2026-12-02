@@ -181,8 +181,6 @@ Under `skill@knowledge-architect-planning`, the work of a spec, `skill@knowledge
   `design@knowledge-architect@owner-pushes-the-release-tag`: the owner's word to publish is the
   approval of the `release` environment, which admits only runs of a tag `v*`, and the release tag
   is the owner's to push.
-- `design@knowledge-architect@scratch-worktree-outside-git-rules`: the scratch branch of step 5,
-  made only for a test run, is outside the rules of `instructions@git-workflow`.
 - `design@agent-skills@release-maintenance-build`: no gate replaces the `x` binary that runs it.
 - `design@gates@ci-flag-for-ci-only-requirements`: `--ci`.
 - `goal@generic-tools-and-procedures-are-shipped`: a generic part ships once the owner takes it in.
@@ -211,6 +209,7 @@ The step or the harvest that updates each is named.
 | `design@knowledge-architect@publish-after-merge` | **rewritten**, the one home of the release gate: "after review and CI have judged exactly what it publishes" now holds at the release: the release workflow runs the gates on the three systems at the tagged commit before the approval | the head, at the harvest; the comment of `release.yml`, step 5; `skill@klarch-release` step 12 and `skill@klarch-release@failed-publish`, step 6 |
 | `design@xtask@gates-list-primary-home` | **rewritten**: the gates step runs in the job `check` of `ci.yml` and in the reusable `gates.yml`, called by `platforms.yml` and `release.yml`; its "on every push to a ready pull request" becomes every push to an open pull request and the release tag | the head, at the harvest; the doc comment of `gates()` in `path@xtask@src/gates.rs`, which names CI's command, reworded where false at step 5 |
 | `design@xtask@ci-differs-by-flags` | **a member added**, which its argument covers: CI's command at a tag passes no `--require-rebased`, since a tag is judged, not a branch | the head, at the harvest |
+| `design@gates@rebase-checks-behind-a-flag` | **rewritten**: its "CI passes the flag" holds of CI on a branch, and the release gate's run at a tag passes none, the member above; found by the spec's design audit | the head, at the harvest |
 
 **The issues the work closes, opens or touches:**
 
@@ -658,7 +657,9 @@ D3's. This branch's own pull request, a draft under today's rules, is the instru
    and `lines` move from `path@xtask@src/gates.rs` to `planned@xtask@tests/workflows.rs`. The same
    commit converts this spec's `planned@xtask@tests/workflows.rs` references to `path` references and
    re-points the sentence of `design@knowledge-architect@one-required-context` that names the test's
-   place: pointers, which the move-alone rule admits, not a change of the head.
+   place: pointers, which the move-alone rule admits, not a change of the head. The new file reads
+   `KNOWLEDGE_ARCHITECT_CHECKOUT` with `option_env!`, as every target of `xtask`, a package with no
+   library, must, per `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
    Claims: the moved test passes, and still fails under each mutation its doc comment lists, shown
    with `cargo x mutate`; `path@xtask@src/gates.rs` keeps its four other tests, which pass;
    `cargo klarch check` passes. Fails alone on: the test target not built or not run by
@@ -674,7 +675,8 @@ D3's. This branch's own pull request, a draft under today's rules, is the instru
    conclusion `success`, not `skipped`. Fails alone on: a run on the draft pull request that skips.
 3. **`gates.yml` and `platforms.yml`, the mechanism, not required.** `gates.yml` with its inputs
    `systems`, `ref` and `flags`, each a string; `platforms.yml` as New names gives it. `ci.yml` is
-   unchanged, so nothing that blocks a merge changes. The tests
+   unchanged, so nothing that blocks a merge changes. The same commit converts this spec's `planned`
+   references to the two files to `path` references. The tests
    `gates_yml_runs_the_gates_step_on_each_system_it_is_given`,
    `platforms_runs_the_gates_on_windows_and_macos` and `no_workflow_but_ci_names_a_job_check`.
    Claims: the tests fail under the mutations of today's workflow test applied to `gates.yml`, when a
@@ -701,9 +703,10 @@ D3's. This branch's own pull request, a draft under today's rules, is the instru
    Claims: the test fails when `gates` is removed from `publish`'s `needs`, when a system is removed
    from the call, and when `--require-rebased` is passed, shown with `cargo x mutate`. One run of
    `gates.yml` with the release's inputs passes on the three systems on a commit of main: a scratch
-   workflow on a scratch branch, outside the rules of `instructions@git-workflow` as the measuring
-   runs of the discussion were, calls `gates.yml` with a commit of main as `ref` and the release's
-   flags; the branch is deleted afterwards. That run also shows what `cargo x gates` does with an
+   workflow on a scratch branch calls `gates.yml` with a commit of main as `ref` and the release's
+   flags. The branch follows the rules of `instructions@git-workflow` that a branch that never merges
+   can follow: its commit passes `cargo klarch commits` before its push, it opens no pull request,
+   and it is deleted afterwards. That run also shows what `cargo x gates` does with an
    empty `commits` range; if it fails, the step stops and reports. A tag push stays the owner's.
    Fails alone on: the wrong commit checked out, or the gates failing on a commit of main for a
    reason no branch shows.
@@ -724,7 +727,9 @@ D3's. This branch's own pull request, a draft under today's rules, is the instru
    session following point 4 that watches a run of another commit.
 7. **The shipped workflow, Q1.** `path@agent-skills@snippets/ci.yml` and its paragraph in
    `path@agent-skills@content/skills/setup/SKILL.md`, with the sentence on draft pull requests and the
-   `%%` comment that keeps the reason for Linux alone; `cargo klarch install-agent-skills`; the
+   `%%` comment that keeps the reason for Linux alone, citing `design@knowledge-architect@blocking-jobs`
+   for this repository's premise rather than restating it, per
+   `issue@agent-skills@a-comment-line-may-copy-the-argument-of-the-head-it-cites`; `cargo klarch install-agent-skills`; the
    quotation in `issue@agent-skills@installed-text-assumes-pull-requests-and-ci` brought to the new
    text; the sentence of
    `issue@knowledge-architect@nothing-compares-the-pins-of-the-checker-and-its-two-libraries` on the
@@ -745,7 +750,9 @@ D3's. This branch's own pull request, a draft under today's rules, is the instru
    `design@knowledge-architect@rebase-merge-alone`,
    `design@check@every-commit-judged-by-the-tip-checker` and
    `design@agent-skills@review-repair-appended-or-folded`; the draft bullet takes N's argument. A
-   statement with no argument anywhere goes back to the owner, and waits. Each head the step creates
+   statement with no argument anywhere goes to `skill@knowledge-architect-design`, and the step
+   waits for it, as the conforming step of `skill@knowledge-architect-planning@cutting-steps-and-slices`
+   says. Each head the step creates
    or retitles is judged by `agent@knowledge-architect-design-record-auditor` briefed to check, as
    `skill@knowledge-architect-planning@cutting-steps-and-slices` says, before the step's commit.
    Closes `issue@knowledge-architect@the-git-flow-head-bundles-unargued-statements`.
@@ -795,7 +802,7 @@ owner; the owner ruled both after round 10, during the plan reviews. D3 comes fr
   `issue@knowledge-architect@the-git-flow-head-bundles-unargued-statements`, "the next change that
   edits the head", owe that this work, which edits the head, brings it to the rules. Default: step 8
   does it, from the arguments the record already holds; a statement with no argument anywhere goes
-  back to the owner. Rival: defer again, recorded as the owner's ruling for this change; an earlier
+  to `skill@knowledge-architect-design`, as step 8 says. Rival: defer again, recorded as the owner's ruling for this change; an earlier
   deferral by the owner, given in another branch, is recorded in
   `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`. Under
   the rival, step 8 is dropped, the draft bullet gets its argument at the harvest, and the issue stays
