@@ -54,7 +54,8 @@ On a branch of its own, `release-<version>`, under the Git rules of the root `CL
    `instructions@verify-mechanically`, `design@agent-skills@staged-check-before-each-commit`, and
    `issue@check@branch-sha-citations-are-judged-within-the-range-only`.
    Cargo refuses to package an uncommitted tree, so the commit comes before the next steps. Then
-   push the branch and open a draft pull request, per `instructions@git-workflow`, point 1.
+   push the branch, which has no pull request until its review, per `instructions@git-workflow`,
+   point 1.
 4. **The shipped text cites no entry.** `cargo klarch check` judges this for the primer, the
    skills and the agents, which knowledge-architect.toml declares at the level `entries` of
    `[walk.citation-free]`, per `design@agent-skills@shipped-text-cites-no-entry`: its pass at step
@@ -154,7 +155,8 @@ On a branch of its own, `release-<version>`, under the Git rules of the root `CL
     Once the owner says the push ran, run `git ls-remote origin refs/tags/v<version>`, and go on
     only when it prints the tag's line: it exits 0 whether or not origin holds the tag.
 12. **The owner's approval.** The workflow's `verify` job checks that the tag names a commit on
-    main and the version every crate carries. Its `publish` job then waits for the approval of the
+    main and the version every crate carries, and its `gates` job runs the gates on Linux, Windows
+    and macOS at the tagged commit. Its `publish` job waits for both, then for the approval of the
     environment `release`, which is the owner's word to publish, per
     `design@knowledge-architect@owner-word-mechanism`. Give the owner the run's address,
     `gh run list --workflow release.yml --branch v<version> --limit 1 --json url,databaseId`. With
@@ -209,8 +211,9 @@ The `publish` job uploads the crates one by one, in the order of its list in
 `path@knowledge-architect@.github/workflows/release.yml`, and skips a crate whose version crates.io
 already holds. A crate it uploaded stays published.
 
-- **The `verify` job failed, the owner declined, or nothing was uploaded**: delete the tag, with
-  `git push origin :refs/tags/v<version>`, which you give the owner to run, as step 11's push;
+- **The `verify` job or the `gates` job failed, the owner declined, or nothing was uploaded**:
+  delete the tag, with `git push origin :refs/tags/v<version>`, which you give the owner to run, as
+  step 11's push;
   once the owner says it ran, run `git ls-remote origin refs/tags/v<version>`, and only when it
   prints nothing, `git tag -d v<version>`; repair on a branch, run again on its head the steps that
   step 9 names for a repair, and release the same version again from step 9.

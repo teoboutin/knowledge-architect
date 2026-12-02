@@ -109,8 +109,10 @@ cargo x gates
 Which gates it runs is `design@xtask@gates-list-primary-home`, and the flags CI passes are
 `design@xtask@ci-differs-by-flags`, each read whole before relying on it; `path@xtask@README.md` is
 the usage, with the command of each gate.
-CI runs the same tool on every ready pull request, as
-`cargo --locked x gates --locked --fail-fast --require-rebased --full --ci`. It does not stop at a
+CI runs the same tool on every push to an open pull request, as
+`cargo --locked x gates --locked --fail-fast --require-rebased --full --ci`, on Linux in the
+workflow that blocks a merge and on Windows and macOS in one that does not, and at a release tag on
+the three systems without `--require-rebased`. It does not stop at a
 failure unless `--fail-fast` asks for it, per `design@gates@gates-run-all`. It writes each gate's
 complete output under `path@knowledge-architect@target/gates/`, and prints one verdict line per
 gate plus a distilled extract per failure; when the extract is not enough, the named log holds
@@ -204,9 +206,8 @@ adversarial reviewer runs mutations in, per
 1. **All work happens on a branch.**
 
 - No exception by size or kind.
-- Once it holds a first commit, the branch is pushed and a **draft** pull request is opened for
-  it: `git push -u origin <branch>`, then `gh pr create --draft`. CI does not run on a draft, per
-  `design@knowledge-architect@ci-skips-a-draft`.
+- Once it holds a first commit, the branch is pushed, `git push -u origin <branch>`, and has no
+  pull request until its work is ready, at point 4, per `design@knowledge-architect@ci-skips-a-draft`.
 - **A commit is pushed only after `cargo klarch commits` has passed on it**: in a command of its
   own, or behind `&&` on the bare check. A push after `;`, or after a check whose output went
   through a pipe in a shell without `pipefail`, runs whatever the check found. Its home is
@@ -297,11 +298,19 @@ plain `--continue` deletes every line of the message opening with `#`. The range
 - Every finding gets one of the outcomes of `skill@knowledge-architect-review@what-review-leaves`: repaired, opened as an
   issue entry per `skill@knowledge-architect-issue-tracking`, or judged to need nothing, with the
   reason.
-- Once the branch is rebased and the repairs are pushed, mark the pull request ready:
-  `gh pr ready`. That starts CI, and every later push re-runs it. First check that GitHub has
-  taken the push: `gh pr view <branch> --json headRefOid` must equal `git rev-parse HEAD`. A pull
-  request marked ready before that runs CI on its previous head, and a push that landed while it
-  was a draft is skipped, so no run covers the current head.
+- Once the branch is rebased and the repairs are pushed, open its pull request, not as a draft:
+  `gh pr create`. That starts CI, and every later push to it re-runs it.
+- **After each push to the pull request, wait for CI with the watch of the head's run**: wait until
+  a run of `ci.yml` exists whose commit is `git rev-parse HEAD`, then follow the latest such run.
+  Never watch the latest run of the branch, which right after a push is the previous head's, and
+  never run `gh run watch` with no run id, which a non-interactive shell refuses. The harness
+  refuses a foreground `sleep`, so run the watch as a background command, which re-invokes the
+  session when it exits:
+
+```sh
+until id=$(gh run list --workflow ci.yml --commit "$(git rev-parse HEAD)" --json databaseId -q '.[0].databaseId') && [ -n "$id" ]; do sleep 10; done
+gh run watch "$id" --exit-status
+```
 
 5. **When CI passed on the current head, merge the pull request through GitHub.** main accepts
    no direct push, per `design@knowledge-architect@main-is-guarded-by-a-ruleset`, and takes a rebase
@@ -314,16 +323,23 @@ git merge-base --is-ancestor origin/main HEAD    # still true, or go back to poi
                                                  # branch adds or removes that the rebase changed,
                                                  # as `range-diff` shows, is reviewed as a repair is,
                                                  # per `skill@knowledge-architect-review@what-review-leaves`
-gh pr view <branch> --json isDraft,headRefOid    # isDraft false, headRefOid equal to `git rev-parse HEAD`
-gh run list --commit $(git rev-parse HEAD) --json conclusion -q 'any(.[]; .conclusion == "success")'
-                                                 # true: a run on that head succeeded
+gh pr view <branch> --json headRefOid             # equal to `git rev-parse HEAD`
+gh run list --workflow ci.yml --commit $(git rev-parse HEAD) -L 1 --json conclusion -q '.[0].conclusion'
+                                                 # success: the latest run of ci.yml on that head
+head=$(git rev-parse HEAD)                       # the pull request's last head, read after the merge
 gh pr merge <branch> --rebase --delete-branch
 git checkout main && git pull --ff-only
 ```
 
-- The draft flag is read here, and a successful run on the head asked for rather than the exit
-  code of `gh pr checks`, per `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`:
-  a job skipped on a draft counts as passing.
+- The latest run of `ci.yml` on the head is asked for, and its conclusion, rather than the exit
+  code of `gh pr checks` or any run of another workflow, per
+  `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`: a run of
+  `platforms.yml` is no merge verdict.
+- **After the merge, read the run of `platforms.yml` on the pull request's last head**, Windows and
+  macOS, which block no merge, once it has finished:
+  `gh run list --workflow platforms.yml --commit "$head" -L 1 --json databaseId,status,conclusion`.
+  No workflow runs on main, so this run is the only one of those systems before a release. A
+  failure gets a fix branch or an issue entry, per `skill@knowledge-architect-issue-tracking`.
 - GitHub's rebase merge gives main the branch's commits with the same trees and messages, and new
   SHAs, **except a commit that changes no file, which it drops**:
   a record carried by a message alone rides on a commit that changes a file. So **neither a commit message nor a document cites the
