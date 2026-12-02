@@ -46,6 +46,13 @@ the easiest one to run. The risk it would remove is a session that runs
 with a prompt among the runs in progress, or `gh pr checks --watch`, which counts a skipped job as
 passing. The owner asked that this be recorded here, not built in the work that wrote the watch.
 
+A further lead for the same wait, met by the decision-record review of that work: `gh run watch
+--help` on the owner's machine, 2026-12-02, says that to wait for checks to finish without
+polling, `gh event listen` with the event `com.github.pull_request.check_suite.status.changed.v1`
+reports each check suite, such as a workflow run, when it completes. Not verified against gh's
+documentation, nor run here; a rival of the watch of
+`design@knowledge-architect@watch-the-head-run` that the head does not weigh.
+
 Found by the whole-set review of this repository's goals on the branch that brought them to the
 goal standard, whose reviewers reported it in every layout round.
 
