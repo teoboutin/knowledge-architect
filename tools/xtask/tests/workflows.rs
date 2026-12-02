@@ -16,22 +16,25 @@ fn lines(workflow: &str) -> Vec<&str> {
         .collect()
 }
 
-/// The claims: one matrix job runs CI's gates command on each of the three systems, on the pull
-/// request's head with its history, under a timeout, with one artifact per system; and the job
-/// `check`, the context the ruleset requires, runs whatever that job answered, and passes on
-/// `success` alone; a pull request alone starts the workflow, on the default activity types, and
-/// no job holds a condition on the draft flag, per `design@knowledge-architect@ci-skips-a-draft`. The whole file but
-/// its comments is compared, since a line added beside those, in any spelling YAML takes, can take a
-/// system out, let a failure pass or leave a step out; a change of the workflow is made here too. The command holds `--ci`, so a test that needs a tool a
-/// machine may lack fails there without it, per `design@gates@ci-flag-for-ci-only-requirements`.
-/// Mutations checked, each caught: `exclude: [{ os: windows-latest }]` added to the matrix;
-/// `shell: bash -c "exit 0" {0}` added to the gates step, and to the step of `check`;
-/// `"continue-on-error": true` added to the job; `"if": runner.os == 'Linux'` added to the gates step;
-/// `--ci` made a comment of the command, ` # --ci`; `if: ${{ !github.event.pull_request.draft }}`
-/// put back on the job `gates`, and `!github.event.pull_request.draft && ` on the job `check`;
-/// `types: [opened, synchronize, reopened, ready_for_review]` put back under `pull_request`.
+/// The claims: the job `check`, the one context the ruleset requires, runs CI's gates command
+/// itself on Linux alone, on the pull request's head with its history, under a timeout, with its
+/// artifact on a failure, and calls no reusable workflow, whose job GitHub would report under a
+/// composed name, per `design@knowledge-architect@one-required-context`; a pull request alone starts
+/// the workflow, on the default activity types, and no job holds a condition on the draft flag, per
+/// `design@knowledge-architect@ci-skips-a-draft`; and the gates command is `gates.yml`'s, with the
+/// `flags` of `platforms.yml` substituted for its input. The whole file but its comments is compared,
+/// since a line added beside those, in any spelling YAML takes, can add a system, let a failure pass
+/// or leave a step out; a change of the workflow is made here too. The command holds `--ci`, so a
+/// test that needs a tool a machine may lack fails there without it, per
+/// `design@gates@ci-flag-for-ci-only-requirements`. Mutations checked, each caught:
+/// `runs-on: ubuntu-latest` turned into `runs-on: ${{ matrix.os }}` under a matrix of
+/// `[ubuntu-latest, windows-latest]`; `--fail-fast` removed from the command of `gates.yml`;
+/// `"continue-on-error": true` added to the job; `shell: bash -c "exit 0" {0}` added to the gates
+/// step; `--ci` made a comment of the command, ` # --ci`; `if: ${{ !github.event.pull_request.draft }}`
+/// added to the job; `types: [opened, synchronize, reopened, ready_for_review]` added under
+/// `pull_request`.
 #[test]
-fn ci_runs_the_gates_on_three_systems_behind_one_gathering_job() {
+fn ci_runs_the_gates_on_linux_in_the_one_required_job() {
     let workflow = include_str!("../../../.github/workflows/ci.yml");
     let expected = "\
 name: ci
@@ -43,12 +46,8 @@ concurrency:
   group: ci-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
-  gates:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+  check:
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
       run:
@@ -69,18 +68,41 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: gate-logs-${{ matrix.os }}
+          name: gate-logs-ubuntu-latest
           path: target/gates/
-  check:
-    needs: gates
-    if: ${{ always() }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: the gates passed on every system
-        run: test '${{ needs.gates.result }}' = success
 ";
     assert_eq!(lines(workflow), lines(expected));
+
+    let ci = gates_command(workflow);
+    let called = gates_command(include_str!("../../../.github/workflows/gates.yml"));
+    let flags = value(
+        include_str!("../../../.github/workflows/platforms.yml"),
+        "flags:",
+    );
+    assert_eq!(ci, called.replace("${{ inputs.flags }}", flags));
+}
+
+/// The command of a workflow's step `gates`: the value of the one `run:` line that runs
+/// `cargo --locked x gates`.
+fn gates_command(workflow: &str) -> String {
+    let runs: Vec<&str> = lines(workflow)
+        .into_iter()
+        .filter_map(|l| l.trim_start().strip_prefix("run: "))
+        .filter(|r| r.starts_with("cargo --locked x gates"))
+        .collect();
+    assert_eq!(runs.len(), 1, "{runs:?}");
+    runs[0].to_string()
+}
+
+/// The value of the one line of a workflow whose key, trimmed, is `key`.
+fn value<'a>(workflow: &'a str, key: &str) -> &'a str {
+    let values: Vec<&str> = lines(workflow)
+        .into_iter()
+        .filter_map(|l| l.trim_start().strip_prefix(key))
+        .map(str::trim)
+        .collect();
+    assert_eq!(values.len(), 1, "{key} {values:?}");
+    values[0]
 }
 
 /// The claims: `gates.yml` starts on a call alone, and one matrix job runs CI's gates command on

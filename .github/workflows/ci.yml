@@ -5,12 +5,16 @@
 # `design@xtask@ci-differs-by-flags`; the log groups and the error annotation are
 # `design@gates@annotations-under-actions`.
 #
-# The job `gates` runs that step on each system of `design@knowledge-architect@platforms-served`, and
-# each system blocks a merge, per `design@knowledge-architect@blocking-jobs`. The job `check` gathers
-# what the systems answered into the one status context that the ruleset on main requires.
+# The job `check` runs that step on Linux, the system the project is developed on, which alone
+# blocks a merge, per `design@knowledge-architect@blocking-jobs`; it is the one status context that
+# the ruleset on main requires. It runs the step itself rather than calling gates.yml, since GitHub
+# reports a job that calls a reusable workflow under a composed name, `<job> / <called job>`, which
+# is not `check`, per `design@knowledge-architect@one-required-context`. The other systems of
+# `design@knowledge-architect@platforms-served` run in platforms.yml, which blocks nothing.
 #
 # The merge procedure it serves is root CLAUDE.md `Git`: a pull request is merged through GitHub
-# once `check` passed on its current head, which the ruleset requires up to date with main.
+# once the latest run of this workflow on its current head succeeded, which the ruleset requires
+# up to date with main.
 #
 name: ci
 
@@ -41,18 +45,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  gates:
-    # The whole list of the project on each system: which gates run on one is for the list to say,
-    # and nothing here names a gate, per `design@xtask@gates-list-primary-home`.
-    strategy:
-      # Each system's verdict is reported, whichever fails first.
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+  check:
+    # The whole list of the project: which gates run is for the list to say, and nothing here
+    # names a gate, per `design@xtask@gates-list-primary-home`.
+    runs-on: ubuntu-latest
     # A hung job runs up to the default 360 minutes, so the limit stays explicit.
     timeout-minutes: 30
-    # The one shell every runner has; a Windows runner's own default is PowerShell.
     defaults:
       run:
         shell: bash
@@ -83,28 +81,13 @@ jobs:
       - name: gates
         # `cargo --locked x`: the `x` alias resolves the workspace before the tool starts, and
         # without cargo's own flag it rewrites a drifted Cargo.lock before any gate sees it, per
-        # `design@xtask@ci-passes-locked-ahead-of-the-alias`.
+        # `design@xtask@ci-passes-locked-ahead-of-the-alias`. The command is gates.yml's with
+        # platforms.yml's flags, which a test of tools/xtask/tests/workflows.rs checks.
         run: cargo --locked x gates --locked --fail-fast --require-rebased --full --ci
 
       - name: gate logs
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          # One run refuses two artifacts of one name, so each system's has its own.
-          name: gate-logs-${{ matrix.os }}
+          name: gate-logs-ubuntu-latest
           path: target/gates/
-
-  check:
-    # The context the ruleset requires, so the list of systems changes with no change of a setting.
-    # `always()`: without it this job is skipped when the job it needs fails, and GitHub counts a
-    # skipped job as passing. The decision is `design@knowledge-architect@one-required-context`.
-    needs: gates
-    if: ${{ always() }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-
-    steps:
-      - name: the gates passed on every system
-        # `success` alone passes: a matrix that was cancelled or skipped answers neither `success`
-        # nor `failure`.
-        run: test '${{ needs.gates.result }}' = success
