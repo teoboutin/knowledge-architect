@@ -124,7 +124,8 @@ calls `path@knowledge-architect@.github/workflows/gates.yml` on Windows and macO
 request's head; the ruleset does not require it, per `design@knowledge-architect@one-required-context`.
 A failure that one of those systems alone shows is then seen on the pull request that caused it,
 and read after the merge, per `design@knowledge-architect@post-merge-platform-read`, while the work's
-context is at hand. The nearest rival, `rejected@knowledge-architect@other-systems-weekly-on-main`,
+context is at hand. Its run passes no `--require-rebased`, since its job can start after the merge,
+per `design@xtask@only-the-run-a-merge-waits-for-requires-rebased`. The nearest rival, `rejected@knowledge-architect@other-systems-weekly-on-main`,
 finds such a failure up to a week later, among a week of merges, and needs a schedule and a
 judgement of when to start a run by hand. The cost is the runner time of two more systems on each
 pull request, which blocks no merge. Each pull request over a schedule: the session ranked finding a

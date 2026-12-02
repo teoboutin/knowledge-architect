@@ -308,8 +308,9 @@ as the project names it, such as origin/main. Under a fast-forward or rebase mer
 is the tree the main branch receives only when the branch contains the base; a branch cut before
 `main` moved is tested alone and lands on a different tree. It is first because it builds
 nothing. It is behind a flag because a branch not yet rebased is normal while it is worked on;
-CI passes the flag on a branch, and a run that judges a commit already on the main branch, such as a
-release's, passes none. It reads the local copy of the base, so a caller fetches first.
+the CI run whose verdict a merge waits for passes the flag, and a run that judges a commit already on
+the main branch, such as a release's, or that can start after the merge, passes none. It reads the
+local copy of the base, so a caller fetches first.
 
 ### Under GitHub Actions, the run marks each gate with workflow commands, so the job's log and summary name it `##annotations-under-actions`
 

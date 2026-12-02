@@ -110,11 +110,12 @@ Which gates it runs is `design@xtask@gates-list-primary-home`, and the flags CI 
 `design@xtask@ci-differs-by-flags`, each read whole before relying on it; `path@xtask@README.md` is
 the usage, with the command of each gate.
 CI runs the same tool on every push to an open pull request, per
-`design@knowledge-architect@ci-trigger-shape`, as
-`cargo --locked x gates --locked --fail-fast --require-rebased --full --ci`: on Linux in the
-workflow that blocks a merge, per `design@knowledge-architect@blocking-jobs`, and on Windows and
-macOS in one that does not, per `design@knowledge-architect@other-systems-on-each-pull-request`;
-a release runs it on the three systems, per `design@knowledge-architect@release-platform-check`.
+`design@knowledge-architect@ci-trigger-shape`. On Linux, in the workflow that blocks a merge, per
+`design@knowledge-architect@blocking-jobs`, the command is
+`cargo --locked x gates --locked --fail-fast --require-rebased --full --ci`. On Windows and macOS,
+in a workflow that does not, per `design@knowledge-architect@other-systems-on-each-pull-request`,
+and in a release on the three systems, per `design@knowledge-architect@release-platform-check`, it
+is the same command without `--require-rebased`.
 It does not stop at a
 failure unless `--fail-fast` asks for it, per `design@gates@gates-run-all`. It writes each gate's
 complete output under `path@knowledge-architect@target/gates/`, and prints one verdict line per
