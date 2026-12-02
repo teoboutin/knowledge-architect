@@ -143,3 +143,48 @@ fn the_ci_workflow_runs_flags_the_gates_library_declares() {
     let parsed = Gates::try_parse_from(std::iter::once("gates").chain(flags));
     assert!(parsed.is_ok(), "{line}: {:?}", parsed.err());
 }
+
+/// The claim: the CI workflow the setup skill shows has the shapes this project decided for it, the
+/// default activity types of `pull_request` and no condition on the draft flag, one job `check` on
+/// `ubuntu-latest`, the context a project's ruleset requires, and the gates command with
+/// `--require-rebased` and `--ci`. The snippet holds no comment, so it is compared whole, line by
+/// line, blank lines excepted. Mutations checked, each caught: the draft condition
+/// `if: ${{ !github.event.pull_request.draft }}` added to the job; the line
+/// `types: [opened, synchronize, reopened, ready_for_review]` added under `pull_request`; the job
+/// renamed `gates`; `runs-on: windows-latest`; `--require-rebased` and `--ci` removed from the
+/// command.
+#[test]
+fn the_ci_workflow_a_project_is_shown_runs_on_every_pull_request_on_linux() {
+    let ci = include_str!("../../../crates/agent-skills/snippets/ci.yml");
+    let expected = "\
+name: ci
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: gates
+        run: cargo --locked x gates --locked --fail-fast --require-rebased --full --ci
+      - name: gate logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate-logs
+          path: target/gates/
+";
+    let lines = |text: &str| -> Vec<String> {
+        text.lines()
+            .filter(|l| !l.trim().is_empty())
+            .map(|l| l.trim_end().to_string())
+            .collect()
+    };
+    assert_eq!(lines(ci), lines(expected));
+}

@@ -5,7 +5,9 @@
 # on main and the version of every crate, and the gates passed at that commit on the three systems
 # of `design@knowledge-architect@platforms-served`, so no published version carries a failure of
 # one of them. The decisions are
-# `design@knowledge-architect@publish-after-merge`, `design@knowledge-architect@owner-word-mechanism`,
+# `design@knowledge-architect@publish-after-merge`,
+# `design@knowledge-architect@release-platform-check`,
+# `design@knowledge-architect@owner-word-mechanism`,
 # `design@knowledge-architect@publish-credential` and
 # `design@knowledge-architect@partial-publish-rerun`; the procedure around it is
 # `skill@klarch-release`.
@@ -48,8 +50,10 @@ jobs:
   gates:
     # The gates on the three systems, at the commit the tag names, which no pull request's run
     # checked, since the rebase merge gives main new SHAs: a tag whose tree fails on one system never
-    # reaches the approval, per `design@knowledge-architect@publish-after-merge`. No
+    # reaches the approval, per `design@knowledge-architect@release-platform-check`. No
     # `--require-rebased`: a tag is judged, and is no branch, per `design@xtask@ci-differs-by-flags`.
+    # It needs `verify`, so a tag that `verify` refuses runs no system.
+    needs: verify
     uses: ./.github/workflows/gates.yml
     with:
       systems: '["ubuntu-latest", "windows-latest", "macos-latest"]'

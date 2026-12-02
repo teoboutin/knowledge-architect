@@ -51,6 +51,9 @@ jobs:
     runs-on: ubuntu-latest
     # A hung job runs up to the default 360 minutes, so the limit stays explicit.
     timeout-minutes: 30
+    # An explicit `bash` runs each step with `-o pipefail`, which the shell left unspecified on
+    # Linux does not, per docs/grounding/github-actions.md, so a step that pipes fails on a failing
+    # stage, as in gates.yml.
     defaults:
       run:
         shell: bash

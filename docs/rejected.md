@@ -254,28 +254,29 @@ work is ready, Linux alone blocks a merge, and a release waits for the three sys
 ### A run when a pull request is marked ready, and runs started by hand `##ready-and-dispatched-runs`
 
 `live`. The design: CI starts when a pull request is marked ready, and otherwise on a run started by
-hand with `workflow_dispatch`, to save a run on each push. GitHub's documentation on troubleshooting
-required status checks says that the checks of a run started by `workflow_dispatch` on a pull
-request's head branch "do not satisfy a required status check in a branch ruleset", even where they
-pass on its head commit, so a pull request pushed to after it was marked ready could not merge. What
-it saves is small once Linux alone is required: a median of 4.0 minutes per run, per
-`design@knowledge-architect@blocking-jobs`.
+hand with `workflow_dispatch`, to save a run on each push. The checks of a run started by
+`workflow_dispatch` on a pull request's head branch satisfy no required status check of a branch
+ruleset, even where they pass on its head commit, per `path@knowledge-architect@docs/grounding/github-actions.md`, so a pull request pushed to
+after it was marked ready could not merge. What it saves is small once Linux alone is required: the
+wait of a run on Linux, which `design@knowledge-architect@blocking-jobs` measures.
 
 ### Every system of the gates blocks a merge `##every-system-blocks-a-merge`
 
 `live`. Its premise is that a state of main that fails on one system is one a target project on that
-system cannot take; it fails while the only project that takes main is this one, developed on Linux
-alone, as `design@knowledge-architect@blocking-jobs` records, and a merge then waits for the slowest
-system: a median of 11.3 minutes with the three, against 4.0 with Linux alone, over the runs that head
-names.
+system cannot take; a target project adopts a published version, and every published version passes
+the gates on the three systems before the owner's word, so the premise does not hold. A merge then
+waits for the slowest system, measured against Linux alone in the message of the commit "[plans,
+knowledge-architect, agent-skills, xtask] A spec: CI runs on a pull request opened when the work is
+ready, Linux alone blocks a merge, and a release waits for the three systems".
 
 ### Linux alone on each pull request, and the other systems on a schedule `##other-systems-weekly-on-main`
 
 `live`. The design: each pull request runs the gates on Linux alone, and Windows and macOS run weekly
 on main, near a release, and by hand on a branch judged sensitive to the platform. A defect that only
 one of those systems shows is then found up to a week later, among every merge of that week, where a
-run of each pull request shows it on the one that caused it: over the 18 runs of `ci.yml` with the
+run of each pull request shows it on the one that caused it, and the design needs a schedule and a
+judgement of when to start a run by hand: over the 18 runs of `ci.yml` with the
 three systems, from 2026-11-25 to 2026-12-01, one pull request had such a defect, run 46517048652 on
-Windows, which clippy for Windows run on Linux had passed. A scheduled workflow runs on the latest
-commit of the default branch alone, and is disabled after 60 days with no activity in a public
-repository, per GitHub's documentation on the `schedule` event.
+Windows, which clippy for Windows run on Linux had passed. A scheduled workflow runs on the default
+branch alone, and is turned off after 60 days with no activity in a public repository, per
+`path@knowledge-architect@docs/grounding/github-actions.md`.
