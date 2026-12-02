@@ -383,7 +383,7 @@ tools/xtask/tests/workflows.rs     new: the tests that read the workflow files, 
 
 The new files are `planned@knowledge-architect@.github/workflows/gates.yml`,
 `planned@knowledge-architect@.github/workflows/platforms.yml` and
-`planned@xtask@tests/workflows.rs`. The test `ci_runs_the_gates_on_three_systems_behind_one_gathering_job`
+`path@xtask@tests/workflows.rs`. The test `ci_runs_the_gates_on_three_systems_behind_one_gathering_job`
 keeps its name at step 1 and becomes `ci_runs_the_gates_on_linux_in_the_one_required_job` at step 4.
 
 ## Decided design
@@ -457,7 +457,7 @@ in [the deliberation](deliberation.md).
   `Swatinem/rust-cache`, and the artifact `gate-logs-<system>` uploaded on a failure.
 - **The gates command is one command in two files.** `ci.yml`'s gates command equals `gates.yml`'s
   with `platforms.yml`'s `flags` substituted for `${{ inputs.flags }}`; the test of
-  `planned@xtask@tests/workflows.rs` checks that equality.
+  `path@xtask@tests/workflows.rs` checks that equality.
 - The merge predicate asks for the latest run of `ci.yml` on the head,
   `gh run list --workflow ci.yml --commit <head> -L 1`, and its conclusion `success`: GitHub's
   required checks evaluate the latest check suite of each workflow, and a successful run of
@@ -538,7 +538,7 @@ session's default.
 `thread@ci-on-ready-pull-requests@workflow-test-home`.
 
 - The test that reads `ci.yml` and its helper `lines` move out of `path@xtask@src/gates.rs` into
-  `planned@xtask@tests/workflows.rs`, which covers `ci.yml`, `gates.yml`, `platforms.yml`, and the
+  `path@xtask@tests/workflows.rs`, which covers `ci.yml`, `gates.yml`, `platforms.yml`, and the
   condition of `release.yml` that `publish` needs the gates on the three systems.
 - `path@xtask@src/gates.rs` keeps the gate list and its four other tests.
 - The move lands in a commit that holds the move alone, per
@@ -654,8 +654,8 @@ D3's. This branch's own pull request, a draft under today's rules, is the instru
 4: from step 2 on, every push to it starts a run of the new workflow.
 
 1. **The workflow test moves, unchanged.** `ci_runs_the_gates_on_three_systems_behind_one_gathering_job`
-   and `lines` move from `path@xtask@src/gates.rs` to `planned@xtask@tests/workflows.rs`. The same
-   commit converts this spec's `planned@xtask@tests/workflows.rs` references to `path` references and
+   and `lines` move from `path@xtask@src/gates.rs` to `path@xtask@tests/workflows.rs`. The same
+   commit converts this spec's `path@xtask@tests/workflows.rs` references to `path` references and
    re-points the sentence of `design@knowledge-architect@one-required-context` that names the test's
    place: pointers, which the move-alone rule admits, not a change of the head. The new file reads
    `KNOWLEDGE_ARCHITECT_CHECKOUT` with `option_env!`, as every target of `xtask`, a package with no
@@ -826,7 +826,7 @@ Each row of a thread names the pair of the thread and its entry slug.
 | #post-merge-platform-read → #post-merge-platform-read | a head of its own in `register@knowledge-architect@design`, by the test of one decision per head: its nearest rival, no read with the release gate alone, differs from M's; it passes entry test 2, stated at two sites, `instructions@git-workflow` point 5 and the header comment of `platforms.yml`, which cite it from the harvest on |
 | #watch-the-head-run → `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head` | that head rewritten, its slug kept: no draft flag read, the latest run of `ci.yml` on the head and its conclusion `success`, followed by the watch; the reading on the latest check suite; or a head of its own where it answers another question, as `skill@knowledge-architect-decision-recording@head-shape` decides |
 | #shipped-ci-trigger → none | the `%%` comment of step 7, since `klarch init --rust` writes no `ci.yml`, so entry test 1 does not admit the snippet as a file the command writes; a head of `register@agent-skills@design` only where another entry test admits one |
-| #workflow-test-home → none | the doc comment of `planned@xtask@tests/workflows.rs` states its subject |
+| #workflow-test-home → none | the doc comment of `path@xtask@tests/workflows.rs` states its subject |
 | T, W, K, today's shape, P, the predicate reading the job, R2, the snippet taking M | `register@knowledge-architect@rejected`, or `register@agent-skills@rejected` for the last, each as the recording tests admit, cited by the head whose argument covers it; the readings of "Readings" each names |
 | the issues of "What is already decided" | each brought to the tree as that section says; every citation of this spec in an issue entry repaired before the spec is deleted |
 | the opt-level branch's commit subject, named in Names and in instance 7 of `issue@agent-skills@sessions-misread-which-course-a-design-discussion-takes` | re-checked on main |
