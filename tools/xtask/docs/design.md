@@ -55,11 +55,14 @@ repository's own package as the checker, and, after `clippy`, clippy for Windows
 `design@gates@cross-clippy-stub` fails for an `-msvc` one. No code here is particular to macOS, so no
 gate is for it.
 
-A local run is `cargo x gates`, and
-`path@knowledge-architect@.github/workflows/ci.yml` runs the same tool in one step of the job of each
-system of `design@knowledge-architect@platforms-served`, on every push to a ready pull
-request: `cargo --locked x gates --locked --fail-fast --require-rebased --full --ci`. The step names no
-gate. A list restated as workflow steps drifts from this one, and a gate added to one list and not the
+A local run is `cargo x gates`, and CI runs the same tool in one step, on each system of
+`design@knowledge-architect@platforms-served`: in the job `check` of
+`path@knowledge-architect@.github/workflows/ci.yml` on Linux, and in the job `gates` of
+`path@knowledge-architect@.github/workflows/gates.yml`, called on Windows and macOS on every push to
+an open pull request, and on the three systems at a release tag. The command is
+`cargo --locked x gates --locked --fail-fast --require-rebased --full --ci`, without
+`--require-rebased` at a tag; a test of `path@xtask@tests/workflows.rs` checks that the two files
+write one command. The step names no gate. A list restated as workflow steps drifts from this one, and a gate added to one list and not the
 other makes a local run pass what CI fails, or the reverse. A subset of the gates named for the two
 other systems, the nearest rival there, is such a second list. What it would save is small: on each
 system the gates other than `test` take less time together than `test` alone, and the jobs run in
@@ -93,7 +96,9 @@ legitimately updated `Cargo.lock` must not fail a gate, while in CI lock drift i
 must fail. `--fail-fast`: CI's deliverable is a verdict, a local run's is the complete work list,
 per `design@gates@gates-run-all`. `--require-rebased`, per `design@gates@rebase-checks-behind-a-flag`: the merge predicate in root
 `CLAUDE.md` asks the same ancestry question with git before the merge, and CI's full-depth
-checkout has fetched origin/main before the gate reads it.
+checkout has fetched origin/main before the gate reads it. CI's run at a release tag passes none: a
+tag is judged and is no branch, and the commit it names is on main, which the release's job
+`verify` checks.
 `--full`: the library writes a gate's log and its extract once the gate ends, so of a gate that hangs
 until the job's time limit, the job's log holds the output under this flag alone. Which gate it is, the
 group line says without it, per `design@gates@annotations-under-actions`. `--ci`, per

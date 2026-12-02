@@ -21,7 +21,7 @@ fn lines(workflow: &str) -> Vec<&str> {
 /// artifact on a failure, and calls no reusable workflow, whose job GitHub would report under a
 /// composed name, per `design@knowledge-architect@one-required-context`; a pull request alone starts
 /// the workflow, on the default activity types, and no job holds a condition on the draft flag, per
-/// `design@knowledge-architect@ci-skips-a-draft`; and the gates command is `gates.yml`'s, with the
+/// `design@knowledge-architect@ci-trigger-shape`; and the gates command is `gates.yml`'s, with the
 /// `flags` of `platforms.yml` substituted for its input. The whole file but its comments is compared,
 /// since a line added beside those, in any spelling YAML takes, can add a system, let a failure pass
 /// or leave a step out; a change of the workflow is made here too. The command holds `--ci`, so a

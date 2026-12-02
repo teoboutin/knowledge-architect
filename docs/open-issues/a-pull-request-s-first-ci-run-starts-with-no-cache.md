@@ -16,8 +16,9 @@ the first run of each pull request builds everything.
 Read in the log of run 45581213477, a pull request's run of 2026-11-25: the cache step prints
 "No cache found." The workflow is `path@knowledge-architect@.github/workflows/ci.yml`, whose one trigger is
 `pull_request`. That a cache is read from the pull request's branch or the default branch alone is GitHub's
-documentation as remembered, not read again. With the matrix of three systems, three caches are missing in
-place of one.
+documentation as remembered, not read again. Each pull request runs three systems, Linux in that workflow
+and Windows and macOS in `path@knowledge-architect@.github/workflows/platforms.yml`, so three caches are
+missing in place of one.
 
 ### Why it matters
 

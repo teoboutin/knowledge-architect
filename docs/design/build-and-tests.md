@@ -5,8 +5,9 @@
 ### The workspace builds, and its gates run, on Linux, Windows and macOS `##platforms-served`
 
 The build of the workspace and the gates of `design@xtask@gates-list-primary-home` run on the three
-systems, and CI blocks a merge on each, per `design@knowledge-architect@blocking-jobs`, which argues what
-a state of main that fails on one costs. Which tests a system leaves out is
+systems: on each pull request, where Linux alone blocks its merge, per
+`design@knowledge-architect@blocking-jobs`, and at each release before the owner's word, per
+`design@knowledge-architect@publish-after-merge`. Which tests a system leaves out is
 `design@knowledge-architect@platform-skips`.
 
 Two goals are read so. `goal@every-target-project-can-adopt-it` has every target project able to adopt
@@ -18,9 +19,10 @@ asked a job for, beside Linux: Windows, where the owner reported a
 consumer project that the owner wants to start building soon, and macOS. Another system is added by a
 decision, when a project served needs it.
 
-The nearest rival, the gates on Linux alone, lets a crate that does not compile for another system reach
-such a project: where it takes the shape that `skill@knowledge-architect-setup@rust-project` offers, its
-workspace links the checker, the gates library and the hand mutation, through its maintenance crate.
+The nearest rival, the gates on Linux alone, would publish to such a project a crate that does not
+compile for another system: where it takes the shape that `skill@knowledge-architect-setup@rust-project`
+offers, its workspace links the checker, the gates library and the hand mutation, through its
+maintenance crate. The release's run of the gates on the three systems refuses such a version.
 
 ### A test is left out on a system only where it covers development workflow on Windows, or a behaviour the system lacks by nature `##platform-skips`
 

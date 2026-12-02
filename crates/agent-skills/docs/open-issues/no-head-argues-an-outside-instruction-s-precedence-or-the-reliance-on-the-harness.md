@@ -37,7 +37,7 @@ The statements, each with what it bound:
 Instances seen: one, of an instruction of the configuration followed in place of a project's own.
 `issue@agent-skills@the-agent-configuration-skill-names-no-place-for-a-local-uncommitted-instruction`
 records a session that followed a block of the harness's system prompt, written for cloud sessions,
-and skipped the draft pull request this repository's root `CLAUDE.md` asks for. The instruction it
+and skipped the draft pull request this repository's root `CLAUDE.md` then asked for. The instruction it
 displaced is the project's, not an installed one. No instance is recorded of an installed
 instruction displaced, nor of an installed instruction that defers to one of the configuration.
 

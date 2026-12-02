@@ -66,7 +66,8 @@ discussion, not its conclusions.
    knowledge-architect] The dev profile builds the dependencies at opt-level 1, here and in the
    workspace the setup skill shows". After the second record search the session found that
    `design@agent-skills@in-change-path` gave both the full path, and moved the second to a spec,
-   `spec@plans@ci-on-ready-pull-requests`; it left the first on the in-change path, since a spec
+   whose work landed as `design@knowledge-architect@blocking-jobs` and
+   `design@knowledge-architect@ci-trigger-shape`; it left the first on the in-change path, since a spec
    added and deleted in a branch already built would add a committed transcript and nothing a later
    reader uses. A view raised in that discussion, as input to the discussion this entry asks for:
    the trigger conditions and the name of the two paths are not right, and the choice is more about

@@ -335,8 +335,16 @@ ranks as the lowest.
 A merge to main publishes nothing, and any number of merges land between two releases. A release
 is a branch like any other: reviewed, and merged once CI passes on its head. Then the version's tag
 is pushed on main's head, and the tag starts the release workflow,
-`path@knowledge-architect@.github/workflows/release.yml`, whose first job checks that the tag
-names a commit on main and the version every crate carries. Before the tag is pushed, main's tree
+`path@knowledge-architect@.github/workflows/release.yml`, whose job `verify` checks that the tag
+names a commit on main and the version every crate carries, and whose job `gates` runs the gates on
+the three systems of `design@knowledge-architect@platforms-served` at the commit the tag names,
+through `path@knowledge-architect@.github/workflows/gates.yml`. The job `publish` needs both, so the
+owner is asked to approve only a tag whose tree passed the gates on each system, and no published
+version carries a failure of a system that blocks no merge, per
+`design@knowledge-architect@blocking-jobs`. The run checks the commit that is published: the rebase
+merge gives main new SHAs, so no pull request's run checked the commit main holds. The nearest rival
+for that check, a step of `skill@klarch-release` that looks for a successful run on the three systems
+before the tag, can be skipped, and finds no run on main's commit unless it starts one. Before the tag is pushed, main's tree
 is compared with the reviewed head's: the owner's word is given on a run of a tag, per
 `design@knowledge-architect@owner-word-mechanism`, so that comparison is what ties the tag to the
 tree the review judged. The word is given after the review and the merge, per
