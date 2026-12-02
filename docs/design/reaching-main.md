@@ -66,7 +66,7 @@ its result is `success` alone, which a matrix that was cancelled or skipped is n
 it continue, as its workflow syntax says of `jobs.<job_id>.needs`, and it counts a skipped job as
 passing, per `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`. So without
 `always()` a system that fails leaves the required context passing. A test of
-`path@xtask@src/gates.rs` reads the workflow for each of these conditions.
+`path@xtask@tests/workflows.rs` reads the workflow for each of these conditions.
 
 The nearest rival, one required context per system, puts the list of systems in a setting of GitHub,
 which the owner changes in step with the workflow. The pull request that changes the list reports none
