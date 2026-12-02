@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-9 entries
+11 entries
 
 | kind | title |
 | --- | --- |
@@ -10,6 +10,8 @@
 | deferred | [A project-level redaction file beside the user-level `redact.toml`, if a term of one project costs over-redaction elsewhere](a-project-level-redaction-file-beside-the-user-level-one.md) |
 | deferred | [`--redact` on `transcript list` and `transcript search`, if their output is ever committed](redact-on-list-and-search.md) |
 | design | [The prompt of a `claude -p` session, left unlabelled on purpose, asks for a finding in every header](a-claude-p-prompt-asks-for-a-finding-in-every-header.md) |
+| design | [`transcript list --containing` does not list the session that continues a forked conversation](list-containing-misses-a-fork-s-continuation.md) |
 | design | [A filtered `transcript list` names in its header the cuts of sessions the filter left out](the-header-names-the-cuts-of-sessions-a-filter-left-out.md) |
 | observation | [`transcript show` reads the session's file twice and expects to find the session again](show-reads-the-session-s-file-twice-and-expects-the-session-again.md) |
 | todo | [A tool result the harness persisted is shown as its preview, and no header names it](a-persisted-tool-result-is-named-in-no-header.md) |
+| todo | [The transcript line type `data-flow-incomplete` is not classed](the-type-data-flow-incomplete-is-unclassified.md) |
