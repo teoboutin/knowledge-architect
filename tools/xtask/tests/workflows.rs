@@ -82,3 +82,128 @@ jobs:
 ";
     assert_eq!(lines(workflow), lines(expected));
 }
+
+/// The claims: `gates.yml` starts on a call alone, and one matrix job runs CI's gates command on
+/// each system of its input `systems`, at the commit of its input `ref` with its history, under a
+/// timeout, with one artifact per system, the command taking the caller's `flags` in place of
+/// ci.yml's `--require-rebased`. The whole file but its comments is compared, as for ci.yml.
+/// Mutations checked, each caught: `exclude: [{ os: windows-latest }]` added to the matrix;
+/// `shell: bash -c "exit 0" {0}` added to the gates step; `"continue-on-error": true` added to the
+/// job; `"if": runner.os == 'Linux'` added to the gates step; `--ci` made a comment of the command,
+/// ` # --ci`.
+#[test]
+fn gates_yml_runs_the_gates_step_on_each_system_it_is_given() {
+    let workflow = include_str!("../../../.github/workflows/gates.yml");
+    let expected = "\
+name: gates
+on:
+  workflow_call:
+    inputs:
+      systems:
+        type: string
+        required: true
+      ref:
+        type: string
+        required: true
+      flags:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  gates:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.systems) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+      - name: toolchains
+        run: |
+          cargo --version
+          rustc -vV
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
+      - name: gates
+        run: cargo --locked x gates --locked --fail-fast ${{ inputs.flags }} --full --ci
+      - name: gate logs
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gate-logs-${{ matrix.os }}
+          path: target/gates/
+";
+    assert_eq!(lines(workflow), lines(expected));
+}
+
+/// The claims: `platforms.yml` starts on a pull request alone, on the default activity types, and
+/// calls `gates.yml` on Windows and macOS, at the pull request's head, with `--require-rebased`, in a
+/// concurrency group of its own. Mutation checked: `"windows-latest", ` removed from `systems`;
+/// caught.
+#[test]
+fn platforms_runs_the_gates_on_windows_and_macos() {
+    let workflow = include_str!("../../../.github/workflows/platforms.yml");
+    let expected = "\
+name: platforms
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: platforms-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  gates:
+    uses: ./.github/workflows/gates.yml
+    with:
+      systems: '[\"windows-latest\", \"macos-latest\"]'
+      ref: ${{ github.event.pull_request.head.sha }}
+      flags: --require-rebased
+";
+    assert_eq!(lines(workflow), lines(expected));
+}
+
+/// The names of the jobs of a workflow: the keys indented by two spaces under `jobs:`, the
+/// indentation every workflow of this repository writes.
+fn jobs(workflow: &str) -> Vec<&str> {
+    lines(workflow)
+        .into_iter()
+        .skip_while(|l| *l != "jobs:")
+        .skip(1)
+        .take_while(|l| l.starts_with("  "))
+        .filter(|l| !l.starts_with("   ") && l.ends_with(':'))
+        .map(|l| l.trim().trim_end_matches(':').trim_matches('"'))
+        .collect()
+}
+
+/// The claim: no workflow but ci.yml names a job `check`, the context the ruleset requires, since
+/// GitHub matches a required check by its name alone, so such a job in another workflow would
+/// report the required context, per `design@knowledge-architect@one-required-context`. Every file
+/// of the directory is read, so a workflow added later is judged too. Mutation checked: the job
+/// `gates` of `platforms.yml` renamed `check`; caught.
+#[test]
+fn no_workflow_but_ci_names_a_job_check() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.github/workflows");
+    let mut read = 0;
+    for entry in std::fs::read_dir(&dir).expect("the workflows are readable") {
+        let path = entry.expect("the workflows are readable").path();
+        let text = std::fs::read_to_string(&path).expect("a workflow is readable");
+        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+        let names = jobs(&text);
+        assert!(!names.is_empty(), "{name} names no job");
+        read += 1;
+        if name != "ci.yml" {
+            assert!(!names.contains(&"check"), "{name} names a job `check`");
+        } else {
+            assert!(names.contains(&"check"), "ci.yml names no job `check`");
+        }
+    }
+    assert!(read >= 4, "{read} workflows read");
+}

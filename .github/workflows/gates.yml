@@ -1,0 +1,88 @@
+# The gates on each system a caller gives, at the commit it gives: called by
+# `.github/workflows/platforms.yml` on a pull request and by `.github/workflows/release.yml` at a
+# release tag. It starts on no event of its own.
+#
+# ONE STEP RUNS THE GATES: `cargo x gates`, whose list in tools/xtask/src/gates.rs is the one
+# gate list, per `design@xtask@gates-list-primary-home`. Why each flag is CI's is
+# `design@xtask@ci-differs-by-flags`; the log groups and the error annotation are
+# `design@gates@annotations-under-actions`. The command is the one of ci.yml, with the flags a
+# caller passes in place of its `--require-rebased`, which a test of
+# tools/xtask/tests/workflows.rs checks.
+#
+name: gates
+
+on:
+  workflow_call:
+    inputs:
+      # A JSON list of runner labels, such as '["windows-latest", "macos-latest"]'.
+      systems:
+        type: string
+        required: true
+      # The commit to check out and judge.
+      ref:
+        type: string
+        required: true
+      # The flags of the gates command beyond those every caller passes: `--require-rebased` for a
+      # pull request, none at a tag, which is judged and is no branch.
+      flags:
+        type: string
+        required: true
+
+# Read-only: nothing here writes to the repository or publishes anything.
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    # The whole list of the project on each system: which gates run on one is for the list to say,
+    # and nothing here names a gate, per `design@xtask@gates-list-primary-home`.
+    strategy:
+      # Each system's verdict is reported, whichever fails first.
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.systems) }}
+    runs-on: ${{ matrix.os }}
+    # A hung job runs up to the default 360 minutes, so the limit stays explicit.
+    timeout-minutes: 30
+    # The one shell every runner has; a Windows runner's own default is PowerShell.
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The commit the caller names: a pull request's head, never its synthetic merge commit,
+          # which would be the last commit of the range `commits` judges and never lands; or the
+          # commit a release tag names.
+          ref: ${{ inputs.ref }}
+          # FULL DEPTH. The range check resolves origin/main..HEAD and the rebased gate asks
+          # whether HEAD contains origin/main; a shallow clone answers neither.
+          fetch-depth: 0
+
+      - name: toolchains
+        # Named separately so a runner image that cannot provide the toolchain pinned in
+        # rust-toolchain.toml fails here, with the missing thing in the step name.
+        run: |
+          cargo --version
+          rustc -vV
+
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        # Pinned by commit: a third-party action in a job holding a token. Its default
+        # `cache-workspace-crates: false` is load-bearing: the workspace crates, the
+        # checker among them, are rebuilt on every run, so a restored binary never carries a
+        # stale checker path.
+
+      - name: gates
+        # `cargo --locked x`: the `x` alias resolves the workspace before the tool starts, and
+        # without cargo's own flag it rewrites a drifted Cargo.lock before any gate sees it, per
+        # `design@xtask@ci-passes-locked-ahead-of-the-alias`.
+        run: cargo --locked x gates --locked --fail-fast ${{ inputs.flags }} --full --ci
+
+      - name: gate logs
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          # One run refuses two artifacts of one name, so each system's has its own.
+          name: gate-logs-${{ matrix.os }}
+          path: target/gates/
