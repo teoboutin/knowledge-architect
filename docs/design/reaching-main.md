@@ -107,8 +107,7 @@ pushed from its first commit on, per `design@knowledge-architect@git-flow`, and 
 work is under way, so a run judges a state in the middle of the work, whose verdict has little value,
 and each run is one more thing an agent watches. It also costs a run per draft push and a change of
 the CI file, of the gate-list head and of the procedures of `instructions@git-workflow` that read
-the draft flag. A skipped run reads as passing, which
-`issue@knowledge-architect@a-ci-run-skipped-on-a-draft-reads-as-passing` holds.
+the draft flag. A skipped run reads as passing.
 
 ### No operation can lose content in a checkout that holds work, and the branch's own history is edited only with a clean tree `##no-operation-loses-content`
 

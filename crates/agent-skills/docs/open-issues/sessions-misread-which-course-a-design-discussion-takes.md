@@ -58,6 +58,20 @@ discussion, not its conclusions.
    completeness findings had nothing to change. No installed text covers a spec written after its
    work, per W3 of the retrospective file
    `2026-11-16-knowledge-architect-committed-transcripts-klarch-workflow`.
+7. **Two pieces of work of one discussion, one built on the in-change path, in this repository.**
+   One discussion, opened on a request of the owner with no change under way, settled two pieces of
+   work: the dev profile's opt-level, and how CI runs on branches and releases. The session
+   expected the in-change path for both in its first round, and built the first on it, on the
+   branch `deps-at-opt-level-1`, pull request 96, whose first commit is "[agent-skills, cli, create,
+   knowledge-architect] The dev profile builds the dependencies at opt-level 1, here and in the
+   workspace the setup skill shows". After the second record search the session found that
+   `design@agent-skills@in-change-path` gave both the full path, and moved the second to a spec,
+   `spec@plans@ci-on-ready-pull-requests`; it left the first on the in-change path, since a spec
+   added and deleted in a branch already built would add a committed transcript and nothing a later
+   reader uses. A view raised in that discussion, as input to the discussion this entry asks for:
+   the trigger conditions and the name of the two paths are not right, and the choice is more about
+   the size and the scope of the change than about whether its work began before the discussion
+   opened.
 
 **Suspected mechanism, in one sentence:** the condition that decides the path, whether the change
 was under way before the discussion opened, is stated in a subordinate clause beside examples named
