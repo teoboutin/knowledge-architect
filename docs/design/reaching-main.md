@@ -97,9 +97,10 @@ another system, or a version published without the run on the three systems, reo
 
 The cost accepted: a failure that only Windows or macOS shows stays on main until a fix lands, found
 on the pull request just after the merge rather than before it. Linux alone over every system
-blocking, `rejected@knowledge-architect@every-system-blocks-a-merge`: the session ranked the merge's
-wait above finding a defect that only Windows or macOS shows before the merge rather than on the
-pull request just after it, which no goal ranks. The wait it saves: among the 883 runs of `ci.yml`
+blocking, `rejected@knowledge-architect@every-system-blocks-a-merge`: the owner ranked the merge's
+wait, which the owner reported the other systems slowed a little bit, above finding a defect that
+only Windows or macOS shows before the merge rather than on the pull request just after it, which no
+goal ranks. The wait it saves: among the 883 runs of `ci.yml`
 from 2026-10-15 to 2026-12-01, from a run's creation to its passing `check`, the 15 of the 18 runs
 with the three systems, from 2026-11-25, whose `check` passed at its first attempt took a median of
 11.3 minutes, and the last 30 that ran Linux alone a median of 4.0, as the script in the message of
