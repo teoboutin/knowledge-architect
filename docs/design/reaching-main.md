@@ -51,7 +51,9 @@ run exists: on this repository's pull request 97, the run 46921954172 of `ci.yml
 created at 2026-12-02T16:03:38Z, was listed by that filter, and by the REST filter on `head_sha`,
 only from 16:15:50Z, while `gh run list --workflow ci.yml` with no filter and the pull request's
 `statusCheckRollup` listed it and its check `check`; so the predicate answered no successful run on
-a head whose run had passed. The other rival, the exit code of `gh pr checks`, waits on every check
+a head whose run had passed. On the next head of the same pull request, polled every 10 seconds, the
+run 46925940930, created at 16:29:13Z, was in the rollup within one poll of its creation, in
+the list with no filter 11 seconds later, and in the `--commit` filter not yet at 16:54:18Z. The other rival, the exit code of `gh pr checks`, waits on every check
 of the pull request, those of `platforms.yml` included, which block no merge, and counts a job that
 a condition skipped as passing, per the same file.
 
