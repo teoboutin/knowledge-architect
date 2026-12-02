@@ -7,7 +7,7 @@
 The build of the workspace and the gates of `design@xtask@gates-list-primary-home` run on the three
 systems: on each pull request, where Linux alone blocks its merge, per
 `design@knowledge-architect@blocking-jobs`, and at each release before the owner's word, per
-`design@knowledge-architect@publish-after-merge`. Which tests a system leaves out is
+`design@knowledge-architect@release-platform-check`. Which tests a system leaves out is
 `design@knowledge-architect@platform-skips`.
 
 Two goals are read so. `goal@every-target-project-can-adopt-it` has every target project able to adopt

@@ -337,14 +337,8 @@ is a branch like any other: reviewed, and merged once CI passes on its head. The
 is pushed on main's head, and the tag starts the release workflow,
 `path@knowledge-architect@.github/workflows/release.yml`, whose job `verify` checks that the tag
 names a commit on main and the version every crate carries, and whose job `gates` runs the gates on
-the three systems of `design@knowledge-architect@platforms-served` at the commit the tag names,
-through `path@knowledge-architect@.github/workflows/gates.yml`. The job `publish` needs both, so the
-owner is asked to approve only a tag whose tree passed the gates on each system, and no published
-version carries a failure of a system that blocks no merge, per
-`design@knowledge-architect@blocking-jobs`. The run checks the commit that is published: the rebase
-merge gives main new SHAs, so no pull request's run checked the commit main holds. The nearest rival
-for that check, a step of `skill@klarch-release` that looks for a successful run on the three systems
-before the tag, can be skipped, and finds no run on main's commit unless it starts one. Before the tag is pushed, main's tree
+the three systems at the commit the tag names, per `design@knowledge-architect@release-platform-check`.
+Before the tag is pushed, main's tree
 is compared with the reviewed head's: the owner's word is given on a run of a tag, per
 `design@knowledge-architect@owner-word-mechanism`, so that comparison is what ties the tag to the
 tree the review judged. The word is given after the review and the merge, per
@@ -356,6 +350,24 @@ merge until the publish, and a declined approval or a failed publish leaves that
 until a repair lands. A new crate's placeholder holds none of the project's code, and its moment is
 `design@knowledge-architect@placeholder-at-the-merge-of-its-crate`. The procedure is
 `skill@klarch-release`.
+
+### A release publishes only after the gates passed on the three systems at the commit its tag names `##release-platform-check`
+
+The job `gates` of `path@knowledge-architect@.github/workflows/release.yml` calls
+`path@knowledge-architect@.github/workflows/gates.yml` on the three systems of
+`design@knowledge-architect@platforms-served`, at `github.sha`, the commit the tag names, once the
+job `verify` has passed, so a tag that `verify` refuses runs no system. The job `publish`, which
+waits for the owner's approval, per `design@knowledge-architect@owner-word-mechanism`, needs `verify`
+and `gates`, so the owner is asked to approve only a tag whose tree passed the gates on each system.
+The run passes no `--require-rebased`, per `design@xtask@ci-differs-by-flags`. It checks the commit
+that is published: the rebase merge of `design@knowledge-architect@rebase-merge-alone` gives main new
+SHAs, so no pull request's run checked the commit main holds. A test of
+`path@xtask@tests/workflows.rs` compares the workflow whole.
+
+The nearest rival, a step of `skill@klarch-release` that looks for a successful run on the three
+systems before the tag, can be skipped, and finds no run on main's commit unless it starts one. The
+cost is one run on the three systems per release before the approval, longer while no macOS runner
+is free.
 
 ### The owner's word to publish through the release workflow is the approval of its deployment `##owner-word-mechanism`
 

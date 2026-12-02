@@ -51,11 +51,12 @@ The job logs of both runs hold the timings: `gh run view <run id> --log` prints 
   difference stayed inside the spread between samples. Its time there is mostly process starts.
 
 **Ruled out:** the dev profile's opt-level as the lever for Windows, by the two runs above; the
-measurement and the decision are in the commit message of the branch `deps-at-opt-level-1`, pull
-request 96.
+measurement and the decision are in the message of the commit on main "[agent-skills, cli, create,
+knowledge-architect] The dev profile builds the dependencies at opt-level 1, here and in the
+workspace the setup skill shows".
 
 A merge does not wait for the Windows job, per `design@knowledge-architect@blocking-jobs`; a release
-does, per `design@knowledge-architect@publish-after-merge`, and every pull request still runs it.
+does, per `design@knowledge-architect@release-platform-check`, and every pull request still runs it.
 
 ### Why it matters
 

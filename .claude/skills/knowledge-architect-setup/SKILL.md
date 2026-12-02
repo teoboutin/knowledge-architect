@@ -627,7 +627,7 @@ jobs:
 
 `cargo --locked x` keeps cargo from rewriting a drifted `Cargo.lock` before the tool starts, and
 the tool's own `--locked` reaches every gate that resolves dependencies. The head commit is checked
-out rather than a merge commit, so the range the commits gate judges is the branch's own: whoever
+out rather than a merge commit, so the range the commits gate judges is the branch's own. Whoever
 merges checks that the job passed on the pull request's current head. A project that opens draft
 pull requests gets CI on each push to them. A hung job stops at its time limit rather than the
 default of six hours.

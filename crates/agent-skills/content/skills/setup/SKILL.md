@@ -530,9 +530,11 @@ shows. Its gates' `Checker` names the same package and prefix. The extension's t
 section "Testing an extension" of that crate's documentation: it says which findings a mock plants, and what a test pins.
 
 %% The workflow shown is one job on Linux, whatever systems this repository runs: which systems a
-%% project serves, and how it releases, are the project's own. This repository's split, Linux
-%% blocking a merge and Windows and macOS not, rests on a premise of its own, stated in
-%% `design@knowledge-architect@blocking-jobs`, which says nothing of another project. `--ci` is
+%% project serves, and how it releases, are the project's own. Its cost: a project that delivers on
+%% Windows or macOS is told by no gate of this workflow that it fails there. This repository's
+%% split, Linux blocking a merge and Windows and macOS not, rests on its own release gate,
+%% `design@knowledge-architect@release-platform-check`, and `design@knowledge-architect@blocking-jobs`
+%% says nothing of which systems another project's merge waits for. `--ci` is
 %% argued by `design@gates@ci-flag-for-ci-only-requirements`, and costs a project whose tests read
 %% no variable nothing.
 **Continuous integration** runs the same command on every pull request, with a history deep
@@ -544,7 +546,7 @@ enough for the range and the rebase check:
 
 `cargo --locked x` keeps cargo from rewriting a drifted `Cargo.lock` before the tool starts, and
 the tool's own `--locked` reaches every gate that resolves dependencies. The head commit is checked
-out rather than a merge commit, so the range the commits gate judges is the branch's own: whoever
+out rather than a merge commit, so the range the commits gate judges is the branch's own. Whoever
 merges checks that the job passed on the pull request's current head. A project that opens draft
 pull requests gets CI on each push to them. A hung job stops at its time limit rather than the
 default of six hours.

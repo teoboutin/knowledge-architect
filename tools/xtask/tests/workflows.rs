@@ -1,13 +1,15 @@
 //! The tests that read this repository's GitHub workflow files, under
 //! `path@knowledge-architect@.github/workflows/`: what each workflow runs, on which systems, and
-//! what blocks a merge or a publish. Each test reads a file whole, comments and blank lines
-//! excepted, through `lines`.
+//! what blocks a merge or a publish. One test per workflow compares that file whole, comments and
+//! blank lines excepted, through `lines`; `no_workflow_but_ci_names_a_job_check` reads the job keys
+//! of every file of the directory, through `jobs`.
 
 // This target links no library of its package, so it reads the variable itself.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 /// The lines of a workflow, without its blank ones and its comments. YAML reads ` #` in a plain
-/// scalar as the start of a comment too, which CI does not run, and no scalar of the file holds one.
+/// scalar as the start of a comment too, which CI does not run, and no scalar of these files holds
+/// one.
 fn lines(workflow: &str) -> Vec<&str> {
     workflow
         .lines()
@@ -192,17 +194,42 @@ jobs:
     assert_eq!(lines(workflow), lines(expected));
 }
 
-/// The names of the jobs of a workflow: the keys indented by two spaces under `jobs:`, the
-/// indentation every workflow of this repository writes.
-fn jobs(workflow: &str) -> Vec<&str> {
-    lines(workflow)
-        .into_iter()
-        .skip_while(|l| *l != "jobs:")
-        .skip(1)
-        .take_while(|l| l.starts_with("  "))
-        .filter(|l| !l.starts_with("   ") && l.ends_with(':'))
-        .map(|l| l.trim().trim_end_matches(':').trim_matches('"'))
-        .collect()
+/// The names of the jobs of a workflow: the keys indented by two spaces under `jobs:`, plain or
+/// quoted, whatever value follows them, a flow mapping included. A form this reading does not take,
+/// `jobs` written as a flow mapping or a key with no `:`, fails the assertion rather than hide a
+/// job.
+fn jobs(workflow: &str) -> Vec<String> {
+    let all = lines(workflow);
+    let start = all
+        .iter()
+        .position(|l| l.starts_with("jobs"))
+        .expect("a workflow has jobs");
+    assert_eq!(all[start], "jobs:", "`jobs` is a block mapping");
+    let mut names = Vec::new();
+    for line in all[start + 1..].iter().take_while(|l| l.starts_with("  ")) {
+        if line.starts_with("   ") {
+            continue;
+        }
+        let entry = &line[2..];
+        let (key, rest) = match entry.chars().next() {
+            Some(quote @ ('"' | '\'')) => {
+                let end = entry[1..]
+                    .find(quote)
+                    .unwrap_or_else(|| panic!("an unclosed key: {line}"));
+                (&entry[1..=end], &entry[end + 2..])
+            }
+            _ => match entry.find(':') {
+                Some(colon) => (&entry[..colon], &entry[colon..]),
+                None => panic!("a job key with no `:`: {line}"),
+            },
+        };
+        assert!(
+            rest.trim_start().starts_with(':'),
+            "a job key with no `:`: {line}"
+        );
+        names.push(key.trim().to_string());
+    }
+    names
 }
 
 /// The claim: no workflow but ci.yml names a job `check`, the context the ruleset requires, since
@@ -221,52 +248,84 @@ fn no_workflow_but_ci_names_a_job_check() {
         let names = jobs(&text);
         assert!(!names.is_empty(), "{name} names no job");
         read += 1;
+        let check = names.iter().any(|n| n == "check");
         if name != "ci.yml" {
-            assert!(!names.contains(&"check"), "{name} names a job `check`");
+            assert!(!check, "{name} names a job `check`");
         } else {
-            assert!(names.contains(&"check"), "ci.yml names no job `check`");
+            assert!(check, "ci.yml names no job `check`");
         }
     }
     assert!(read >= 4, "{read} workflows read");
 }
 
-/// The lines of the job `name` of a workflow, its key included: from the key, indented by two
-/// spaces, to the next key so indented.
-fn job<'a>(workflow: &'a str, name: &str) -> Vec<&'a str> {
-    let key = format!("  {name}:");
-    let all = lines(workflow);
-    let start = all
-        .iter()
-        .position(|l| *l == key)
-        .unwrap_or_else(|| panic!("no job {name}"));
-    let mut job = vec![all[start]];
-    job.extend(all[start + 1..].iter().take_while(|l| l.starts_with("   ")));
-    job
-}
-
-/// The claims: `release.yml` calls `gates.yml` on the three systems at the commit the tag names,
-/// with no `--require-rebased`, which judges a branch and not a tag, and its job `publish`, which
-/// waits for the owner's approval, needs that job as well as `verify`, so the approval is asked only
-/// once the gates passed, per `design@knowledge-architect@publish-after-merge`. Mutations checked,
-/// each caught: `gates` removed from `publish`'s `needs`; `"macos-latest"` removed from the call;
-/// `--require-rebased` passed as its `flags`.
+/// The claims: `release.yml` starts on a version tag alone; its job `verify` checks that the tag
+/// names a commit on main and the version of every published crate; its job `gates`, once `verify`
+/// passed, calls `gates.yml` on the three systems at the commit the tag names, with no
+/// `--require-rebased`, which judges a branch and not a tag; and its job `publish`, which waits for
+/// the owner's approval in the environment `release`, needs both and publishes the tag's checkout,
+/// so the approval is asked only once the gates passed on the tree that is published, per
+/// `design@knowledge-architect@release-platform-check`. The whole file but its comments is compared,
+/// as for ci.yml. Mutations checked, each caught: `gates` removed from `publish`'s `needs`;
+/// `"macos-latest"` removed from the call; `--require-rebased` passed as its `flags`;
+/// `if: ${{ always() }}` added to `publish`; `ref: main` given to `publish`'s checkout;
+/// `|| true` added to `verify`'s ancestry check; `needs: verify` removed from `gates`.
 #[test]
 fn release_publishes_only_after_the_gates_on_the_three_systems() {
     let workflow = include_str!("../../../.github/workflows/release.yml");
-    assert_eq!(
-        job(workflow, "gates"),
-        [
-            "  gates:",
-            "    uses: ./.github/workflows/gates.yml",
-            "    with:",
-            "      systems: '[\"ubuntu-latest\", \"windows-latest\", \"macos-latest\"]'",
-            "      ref: ${{ github.sha }}",
-            "      flags: ''",
-        ]
-    );
-    let needs: Vec<&str> = job(workflow, "publish")
-        .into_iter()
-        .filter(|l| l.trim_start().starts_with("needs:"))
-        .collect();
-    assert_eq!(needs, ["    needs: [verify, gates]"]);
+    let expected = r#"name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: the tag names a commit on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: the tag is the version of every published crate
+        run: |
+          for c in knowledge-architect-git knowledge-architect-cargo-reader knowledge-architect-agent-skills knowledge-architect-model knowledge-architect-check knowledge-architect-testing knowledge-architect-query knowledge-architect-transcript knowledge-architect-create knowledge-architect-gates knowledge-architect-mutate knowledge-architect; do
+            v=$(cargo metadata --no-deps --format-version 1 --locked \
+              | jq -r --arg c "$c" '.packages[] | select(.name == $c) | .version')
+            test "v$v" = "$GITHUB_REF_NAME" || { echo "::error::$c is $v, the tag is $GITHUB_REF_NAME"; exit 1; }
+          done
+  gates:
+    needs: verify
+    uses: ./.github/workflows/gates.yml
+    with:
+      systems: '["ubuntu-latest", "windows-latest", "macos-latest"]'
+      ref: ${{ github.sha }}
+      flags: ''
+  publish:
+    needs: [verify, gates]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: rust-lang/crates-io-auth-action@c6f97d42243bad5fab37ca0427f495c86d5b1a18
+        id: auth
+      - name: publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          for c in knowledge-architect-git knowledge-architect-cargo-reader knowledge-architect-agent-skills knowledge-architect-model knowledge-architect-check knowledge-architect-testing knowledge-architect-query knowledge-architect-transcript knowledge-architect-create knowledge-architect-gates knowledge-architect-mutate knowledge-architect; do
+            if curl -sf -A 'knowledge-architect release workflow' "https://crates.io/api/v1/crates/$c/$v" >/dev/null; then
+              echo "$c $v is already on crates.io"
+              continue
+            fi
+            cargo publish --locked -p "$c"
+          done
+"#;
+    assert_eq!(lines(workflow), lines(expected));
 }
