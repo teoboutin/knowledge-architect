@@ -37,6 +37,15 @@ procedure they fix, so its command is this tool's, per
 
 `path@xtask@src/` holds the commands `gates`, `skill`, `mutate` and `transcript-kinds`, and none of these.
 
+**A lead for the wait on CI**, from the plan of `spec@plans@ci-on-ready-pull-requests`, whose work
+has a session watch the run of `ci.yml` on the head commit rather than the latest run: a command
+such as `cargo x ci-watch` that resolves `git rev-parse HEAD`, waits for the latest run of `ci.yml`
+on that commit to exist, follows it, and exits with its verdict, so that the right command is also
+the easiest one to run. Under that plan, the risk it would remove is a session that runs
+`gh run watch` with no run id, which a non-interactive shell refuses and an interactive one answers
+with a prompt among the runs in progress, or `gh pr checks --watch`, which counts a skipped job as
+passing. The owner asked that this be recorded here, not built in that work.
+
 Found by the whole-set review of this repository's goals on the branch that brought them to the
 goal standard, whose reviewers reported it in every layout round.
 
