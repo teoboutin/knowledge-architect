@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-13 entries
+14 entries
 
 | kind | title |
 | --- | --- |
@@ -15,5 +15,6 @@
 | observation | [A reused process id reads as a live run, and blocks `restore` and `--discard`](a-reused-pid-reads-as-a-live-run.md) |
 | observation | [After a run, the target directory holds the last mutant's build until the next build](the-target-directory-holds-the-last-mutant-s-build-after-a-run.md) |
 | todo | [A mutation spanning several files cannot be applied in one run](a-mutation-of-several-files.md) |
+| todo | [A mutation that creates a file cannot be applied](a-mutation-that-creates-a-file-cannot-be-applied.md) |
 | todo | [`cargo x mutate run --replace` takes only a text that occurs once in the file](a-repeated-text-cannot-be-replaced-at-one-of-its-occurrences.md) |
 | todo | [The hand mutation's run reads two states as what they are not, fixed on one branch](the-mutation-run-s-false-verdicts-on-one-branch.md) |

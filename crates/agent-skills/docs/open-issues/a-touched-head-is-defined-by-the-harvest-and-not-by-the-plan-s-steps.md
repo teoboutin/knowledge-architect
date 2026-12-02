@@ -56,6 +56,13 @@ its steps rewrite, and the heads its harvest touches by the definition; it has t
 creates judged alone by the auditor briefed to check, before each step's commit. The plan met the
 re-entry point, and the entry stays open.
 
+A fifth instance: the spec of the branch on CI for ready pull requests, whose step 1 re-points a
+sentence of `design@knowledge-architect@one-required-context` and whose step 8 brings
+`design@knowledge-architect@git-flow` to the rules, splitting it. The spec listed the heads its
+harvest touches by the definition, none, and the heads its steps write in its table of decisions
+reversed or rewritten; the step's new head was judged alone by the auditor briefed to check, before
+the step's commit. Its design audit met the re-entry point, and the entry stays open.
+
 The suspected mechanism, in one sentence: the definition names the harvest, while a project whose
 product is text writes heads in its steps.
 
