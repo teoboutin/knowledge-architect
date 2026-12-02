@@ -19,7 +19,7 @@ outside an offered shape assumes either. The installed text still assumes both i
   `design@agent-skills@plan-landing-is-not-tied-to-its-work` argues in pull requests too: both are
   read again with the installed text.
 - The design skill speaks of "several pull requests" for a milestone.
-- The setup skill recommends continuous integration "on every pull request that is ready", and its
+- The setup skill recommends continuous integration "on every pull request", and its
   gates section says the continuous integration runs the same command.
 
 A search of the installed text for "pull request", "PR", "CI" and "continuous integration", across
