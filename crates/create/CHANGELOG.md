@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- New features, patch: the workspace's Cargo.toml that `init` writes when `InitOptions::rust` is set
+  builds the dependencies at opt-level 1 in the dev profile, `opt-level = 1` under
+  `[profile.dev.package."*"]`, the workspace's own crates staying at 0.
+
 ## 0.11.0
 
 - Migration, major: every plan document is a directory. A spec `docs/plans/specs/<id>.md`, in a group

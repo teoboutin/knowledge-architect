@@ -276,3 +276,43 @@ switch between checkouts that share a target directory. A single checkout pays n
 
 The design this decision did not keep:
 `rejected@knowledge-architect@build-tied-to-cargo-manifest-dir`.
+
+### The dev profile builds every dependency at opt-level 1, and the workspace's own crates at 0 `##dev-deps-opt-level`
+
+The root Cargo.toml sets `opt-level = 1` in `[profile.dev.package."*"]`, which cargo applies to
+every package outside the workspace. The workspace's crates keep the dev profile's opt-level 0, and
+every crate keeps its debug assertions and overflow checks, on by the dev profile's default. The
+setting reaches every dev build: `cargo test`, `cargo clippy`, `cargo doc`, and the build of `klarch`
+that a test asks of the cargo running it, per `design@testing@nested-cargo-builds-the-binary`. The
+aliases build in release, `cargo x` per `design@agent-skills@release-maintenance-build` and
+`cargo klarch` for the reason the comment of `path@knowledge-architect@.cargo/config.toml` gives, so
+it reaches neither. CI builds under the same profile as a local run, with no variable of its own,
+per `design@xtask@ci-differs-by-flags`.
+
+The standing argument is a measurement of one development iteration: an edit inside a function
+body, the build of the test binaries, then one run of the suite. With the dependencies at 1 the
+iteration is shorter than with every crate at 0: the suite runs shorter, and the build after an
+edit takes as long, since an edit inside the workspace rebuilds no dependency. The workspace's
+crates at 1 as well lose, `rejected@knowledge-architect@dev-profile-opt-level`: every edit then
+compiles the edited crate and the crates that depend on it with optimisation. The dependencies at
+2 lose too, `rejected@knowledge-architect@dependencies-at-opt-level-2`. Building the tests in
+release instead loses on `design@agent-skills@release-maintenance-build`, since `cargo test --release`
+writes in the directory of the running `cargo x`. The cost accepted is a longer clean build of the
+dependencies.
+
+The measurement is re-taken in a checkout of its own, with sccache off, `CARGO_BUILD_RUSTC_WRAPPER=`,
+and for each configuration a `CARGO_TARGET_DIR` of its own. The configurations are the profile as it
+stands; the dependencies at 0, and at 2, by editing the table's `opt-level` in the root Cargo.toml;
+and the whole workspace at 1, by `CARGO_PROFILE_DEV_OPT_LEVEL=1` in the environment. A test of the
+suite builds `klarch` through a cargo of its own, which reads the manifest and inherits the
+environment, while a `--config` given to the outer cargo does not reach it: the nested build would
+then use the profile as it stands, a mixed build in the same target directory. Each configuration
+times `cargo test --workspace --no-run` from an empty target directory, the clean build, then adds a
+statement such as `std::hint::black_box(1);` inside the body of the function `reference` of
+`path@model@src/resolver.rs`, and times `cargo test --workspace --no-run` then
+`cargo test --workspace --no-fail-fast`. A `touch` of a file, or a function added to it, measures
+nothing: the build after either takes as long at every opt-level. An iteration measured so that is
+longer than with the dependencies at 0 reopens the decision.
+
+A debugger stepping into a dependency meets optimised code. The comment at the table names the
+override that builds the dependencies at 0 for such a session.

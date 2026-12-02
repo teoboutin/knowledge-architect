@@ -109,7 +109,15 @@ On a branch of its own, `release-<version>`, under the Git rules of the root `CL
    each crate before the crates that depend on it. Its warning "ignoring test `<name>`" for each
    name `<name>` among the files `<name>.rs` that `git ls-files ':(glob)crates/*/tests/*.rs'` lists
    is expected: the whitelist keeps the tests out.
-9. **The gates and the review.** `cargo x gates --require-rebased`, then the push, and the review
+9. **The gates and the review.** First, the opt-level of the workspace's crates, chosen as
+   `design@agent-skills@workspace-opt-level-measured` says, at the occasion
+   `design@agent-skills@workspace-opt-recheck` gives: read `design@knowledge-architect@dev-deps-opt-level`
+   whole, and re-take its iteration, by its command, with the profile as it stands and with the
+   workspace at 1. Where the workspace at 1 gives the shorter iteration,
+   `rejected@knowledge-architect@dev-profile-opt-level` reopens, under
+   `skill@knowledge-architect-design`. This repository's pin is `"self"` and never moves, so the
+   release is its occasion for the re-check that `skill@knowledge-architect-setup@moving-the-pin`
+   gives a pin move. Then `cargo x gates --require-rebased`, then the push, and the review
    under `skill@knowledge-architect-review`. Its axes include
    `agent@klarch-changelog-reviewer`, dispatched on `v<previous>..<commit under review>`, the head's commit at the dispatch: every change of the range
    has the entries the policy owes, and each entry's class, category and crate are right, per `design@knowledge-architect@changelog-reviewed-at-the-release`. The axis is one agent

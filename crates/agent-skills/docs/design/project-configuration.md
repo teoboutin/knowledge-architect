@@ -708,6 +708,81 @@ already, in every project of this shape. Two others lost. A target directory of 
 loses since the file has two hard links, the second being where cargo links it, as
 `stat -c %h target/release/xtask` shows.
 
+### The workspace the setup skill shows builds every dependency at opt-level 1, with no condition `##shipped-dev-profile`
+
+The workspace's Cargo.toml of `design@agent-skills@rust-templates-one-home`, which
+`klarch init --rust` writes, per `design@create@rust-scaffold`, holds `opt-level = 1` in
+`[profile.dev.package."*"]`, with a comment that names the override for a debugger,
+`--config 'profile.dev.package."*".opt-level=0'`. `skill@knowledge-architect-setup@rust-project`
+recommends it with no condition.
+
+The table buys a shorter run of the suite, since the dependency code it runs is optimised, at
+opt-level 1 rather than 2, which gives no shorter iteration and a longer clean build,
+`rejected@knowledge-architect@dependencies-at-opt-level-2`, as
+`design@knowledge-architect@dev-deps-opt-level` measures both, with the command that re-takes them.
+An edit inside the workspace rebuilds no dependency, so the table costs only a longer clean build,
+which a project pays rarely. That cost does not grow with the project's own code, so the choice is
+made once and never re-taken. The nearest rival, the same table kept only where a project
+measures an iteration shorter with it, loses: it asks every session that sets a project up for a
+measurement whose stake is that clean build. The table is a generic part of the project's build,
+shipped on the owner's word, as `goal@generic-tools-and-procedures-are-shipped` reserves the take-in
+to knowledge-architect's owner. The rival, a sentence in `skill@knowledge-architect-development`,
+loses: that skill loads at every change of code, and the table is set once, so every later session
+would load a statement its act does not apply, which `goal@only-needed-instructions` weighs. A
+project set up before the table shipped meets it in the changelog, as a setting it may add, not as
+a change it must make.
+
+### The workspace's own crates build at opt-level 1 only where one measured iteration is shorter with them than without `##workspace-opt-level-measured`
+
+`skill@knowledge-architect-setup@rust-project` has a project whose test suite spends its time in
+its own Rust code set `opt-level = 1` under `[profile.dev]` as well, in its text alone and not in
+the snippet, and keep it where one development iteration, an edit inside a function body, the
+build of the tests and one run of the suite, is shorter with it than without. The section defines
+how that iteration is measured: the workspace's level set by `CARGO_PROFILE_DEV_OPT_LEVEL`, which a
+cargo started by a test inherits where a `--config` given to the outer cargo does not reach it, and
+each level in a target directory of its own. When the measurement is taken again is
+`design@agent-skills@workspace-opt-recheck`.
+
+The standing argument: the workspace's crates at 1 lengthen the build after every edit, and a CI
+that rebuilds the workspace's crates on every run pays that on each run, while they shorten the
+suite only by the share of its time spent in the project's own code. So which level is shorter
+depends on where the suite spends its time: in this repository the workspace at 1 loses,
+`rejected@knowledge-architect@dev-profile-opt-level`, and in a project whose suite runs heavy work in
+its own Rust code it wins, as the owner reported of a project of that kind. The two nearest rivals,
+the workspace's crates at 1 always and at 0 always, lose to that argument, since the answer differs
+between projects. A project that sets its crates at 1 records its choice as any measured decision,
+by the rules on design heads, with the command that re-takes it. The step is a generic part of the
+project's build, shipped on the owner's word, as `goal@generic-tools-and-procedures-are-shipped`
+reserves the take-in to knowledge-architect's owner.
+
+### Every pin move chooses again the opt-level of the workspace's own crates `##workspace-opt-recheck`
+
+`skill@knowledge-architect-setup@moving-the-pin` has every Rust project, whether or not it set its
+crates at 1 at setup, re-take the iteration of `design@agent-skills@workspace-opt-level-measured`
+at both levels before its gates, and keep the shorter.
+
+The standing argument: where the suite spends its time moves as the project grows. In a new
+project, as the owner judged, the workspace's crates at 0 very likely give the shorter iteration,
+and as its features and its suite grow the answer can reverse. So a choice made once, at setup,
+goes stale, and it is made again at a later occasion: the pin move, since every adopting project
+performs it and its section is read whole each time. That occasion is not the moment
+`issue@agent-skills@a-one-time-technical-setup-has-no-place-a-project-gets-it-from` asks for, a
+practice whose problem appears during work. Its cost is one measurement per pin move: per level, a
+clean build, a build after an edit and a run of the suite. The re-check is shipped on the owner's word, as
+`goal@generic-tools-and-procedures-are-shipped` reserves the take-in to knowledge-architect's owner.
+
+The pin move happens only when knowledge-architect publishes a version, so the occasion rests on a
+premise: the owner reported planning to keep releasing versions in the short term. A long gap
+between releases defeats it, and reopens the occasion.
+
+Four rivals lose. The condition judged once, at setup, loses to the argument above: its answer
+reverses as the project grows. The development skill's performance step loads at every change of
+code, for a statement applied about once per pin move, which `goal@only-needed-instructions` weighs.
+A gate that times the suite pays that measurement on every run of the gates. A
+tripwire fails the second condition of `skill@knowledge-architect-decision-recording@ruled-tripwires`:
+the failure is silent, and its evidence exists only when someone measures it. An occasion that does
+not depend on knowledge-architect's releases would beat the pin move, and none is known.
+
 ### Every target project has a maintenance crate whose commands run as `cargo x <command>` `##maintenance-crate-ask`
 
 knowledge-architect asks every target project to carry the maintenance crate of

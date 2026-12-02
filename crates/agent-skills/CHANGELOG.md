@@ -8,6 +8,19 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- New features, patch: the workspace's Cargo.toml that the setup skill shows and `init --rust`
+  writes builds the dependencies at opt-level 1 in the dev profile, `opt-level = 1` under
+  `[profile.dev.package."*"]`, the workspace's own crates staying at 0 and debug assertions on: an
+  edit rebuilds no dependency, so the build after an edit stays as fast, and the cost is a longer
+  clean build. A project may add the table to its root Cargo.toml. The setup skill's section "In a
+  Rust project" adds a step for a project whose test suite spends its time in its own Rust code:
+  `opt-level = 1` under `[profile.dev]` as well, kept where one development iteration, an edit
+  inside a function body, the build of the tests and one run of the suite, is shorter with it.
+- Workflow, patch: at every pin move of a Rust project, the session re-takes that development
+  iteration with the workspace's own crates at opt-level 0 and at 1, and keeps under
+  `[profile.dev]` the level whose iteration is shorter, as the setup skill's section "Moving the
+  pin" says.
+
 ## 0.11.0
 
 - Migration, patch: a plan document under way when the pin moves, whose work is not yet

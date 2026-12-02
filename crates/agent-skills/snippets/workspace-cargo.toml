@@ -1,3 +1,9 @@
 [workspace]
 members = ["xtask"]
 resolver = "2"
+
+# The dependencies build at opt-level 1 in the dev profile, with debug assertions on; the
+# workspace's own crates keep the dev profile's level. To step through a dependency in a debugger,
+# build with `--config 'profile.dev.package."*".opt-level=0'`.
+[profile.dev.package."*"]
+opt-level = 1
