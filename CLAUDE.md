@@ -109,10 +109,13 @@ cargo x gates
 Which gates it runs is `design@xtask@gates-list-primary-home`, and the flags CI passes are
 `design@xtask@ci-differs-by-flags`, each read whole before relying on it; `path@xtask@README.md` is
 the usage, with the command of each gate.
-CI runs the same tool on every push to an open pull request, as
-`cargo --locked x gates --locked --fail-fast --require-rebased --full --ci`, on Linux in the
-workflow that blocks a merge and on Windows and macOS in one that does not, and at a release tag on
-the three systems without `--require-rebased`. It does not stop at a
+CI runs the same tool on every push to an open pull request, per
+`design@knowledge-architect@ci-trigger-shape`, as
+`cargo --locked x gates --locked --fail-fast --require-rebased --full --ci`: on Linux in the
+workflow that blocks a merge, per `design@knowledge-architect@blocking-jobs`, and on Windows and
+macOS in one that does not, per `design@knowledge-architect@other-systems-on-each-pull-request`;
+a release runs it on the three systems, per `design@knowledge-architect@release-platform-check`.
+It does not stop at a
 failure unless `--fail-fast` asks for it, per `design@gates@gates-run-all`. It writes each gate's
 complete output under `path@knowledge-architect@target/gates/`, and prints one verdict line per
 gate plus a distilled extract per failure; when the extract is not enough, the named log holds
@@ -226,8 +229,7 @@ adversarial reviewer runs mutations in, per
 
 2. **No operation that can lose content, committed or not.** Read its home whole before any
    operation of this point: `design@knowledge-architect@no-operation-loses-content`, which says what
-   content loss is and the one exception; main's history is never rewritten, since the ruleset of
-   `design@knowledge-architect@main-is-guarded-by-a-ruleset` blocks force pushes to main.
+   content loss is and the one exception.
 
 - **Before `git reset -- <path>`, run `git diff -- <path>`**: where it shows a difference, the
   working tree does not hold the staged content, and the reset loses it unless a commit holds it.
@@ -258,7 +260,9 @@ adversarial reviewer runs mutations in, per
   editor and keeps the branch's base even when `origin/main` has moved. Check that
   `git diff <old-head> HEAD` is empty and that the branch holds one commit fewer;
   before git 2.44, `git rebase --autosquash` without `-i` folds nothing and exits 0.
-- **main's history is never rewritten.** It is the shared trunk. A pushed branch of your own may
+- **main's history is never rewritten**: the ruleset of
+  `design@knowledge-architect@main-is-guarded-by-a-ruleset` blocks force pushes to main. It is the
+  shared trunk. A pushed branch of your own may
   be rewritten and force-pushed, since origin holds the old head until then. A branch that a live
   worktree has checked out is rewritten only after that worktree is removed.
 - To test a previous state of the project, create a worktree in a place where it pollutes
@@ -300,12 +304,13 @@ plain `--continue` deletes every line of the message opening with `#`. The range
 - Every finding gets one of the outcomes of `skill@knowledge-architect-review@what-review-leaves`: repaired, opened as an
   issue entry per `skill@knowledge-architect-issue-tracking`, or judged to need nothing, with the
   reason.
-- Once the branch is rebased and the repairs are pushed, open its pull request, not as a draft:
-  `gh pr create`, per `design@knowledge-architect@ci-trigger-shape`. That starts CI, and every later
-  push to it re-runs it.
-- **After each push to the pull request, wait for CI with the watch of the head's run**, never of
-  the branch's latest run, per `design@knowledge-architect@watch-the-head-run`, run as a background
-  command, which re-invokes the session when it exits:
+- Once the branch is rebased and the repairs are pushed, open its pull request, not as a draft,
+  with its title and body given so that no prompt waits: `gh pr create --fill`, or
+  `gh pr create --title <title> --body <body>`, per `design@knowledge-architect@ci-trigger-shape`.
+  That starts CI, and every later push to it re-runs it.
+- **After the pull request is opened, and after each push to it, wait for CI with the watch of the
+  head's run**, never of the branch's latest run, per `design@knowledge-architect@watch-the-head-run`,
+  run as a background command, which re-invokes the session when it exits:
 
 ```sh
 until id=$(gh run list --workflow ci.yml --commit "$(git rev-parse HEAD)" --json databaseId -q '.[0].databaseId') && [ -n "$id" ]; do sleep 10; done
@@ -326,7 +331,6 @@ git merge-base --is-ancestor origin/main HEAD    # still true, or go back to poi
 gh pr view <branch> --json headRefOid             # equal to `git rev-parse HEAD`
 gh run list --workflow ci.yml --commit $(git rev-parse HEAD) -L 1 --json conclusion -q '.[0].conclusion'
                                                  # success: the latest run of ci.yml on that head
-head=$(git rev-parse HEAD)                       # the pull request's last head, read after the merge
 gh pr merge <branch> --rebase --delete-branch
 git checkout main && git pull --ff-only
 ```
@@ -335,12 +339,11 @@ git checkout main && git pull --ff-only
   code of `gh pr checks` or any run of another workflow, per
   `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`: a run of
   `platforms.yml` is no merge verdict.
-- **After the merge, read the run of `platforms.yml` on the pull request's last head**, Windows and
-  macOS, which block no merge, once it has finished:
-  `gh run list --workflow platforms.yml --commit "$head" -L 1 --json databaseId,status,conclusion`.
-  No workflow runs on main, so this run is the only one of those systems before a release. A
-  failure gets a fix branch or an issue entry, per `skill@knowledge-architect-issue-tracking`. Its
-  home is `design@knowledge-architect@post-merge-platform-read`.
+- **After the merge, read the run of `platforms.yml` on the pull request's last head, once it has
+  finished**, per `design@knowledge-architect@post-merge-platform-read`, read whole. The command
+  reads that head from the merged pull request itself, since a shell variable may not outlive the
+  command that set it:
+  `gh run list --workflow platforms.yml --commit "$(gh pr view <number> --json headRefOid -q .headRefOid)" -L 1 --json databaseId,status,conclusion`.
 - GitHub's rebase merge gives main the branch's commits with the same trees and messages, and new
   SHAs, **except a commit that changes no file, which it drops**:
   a record carried by a message alone rides on a commit that changes a file. So **neither a commit message nor a document cites the

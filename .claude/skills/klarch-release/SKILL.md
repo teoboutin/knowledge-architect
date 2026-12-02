@@ -54,8 +54,8 @@ On a branch of its own, `release-<version>`, under the Git rules of the root `CL
    `instructions@verify-mechanically`, `design@agent-skills@staged-check-before-each-commit`, and
    `issue@check@branch-sha-citations-are-judged-within-the-range-only`.
    Cargo refuses to package an uncommitted tree, so the commit comes before the next steps. Then
-   push the branch, which has no pull request until its review, per `instructions@git-workflow`,
-   point 1.
+   push the branch, which has no pull request until its work is ready, per
+   `instructions@git-workflow`, points 1 and 4.
 4. **The shipped text cites no entry.** `cargo klarch check` judges this for the primer, the
    skills and the agents, which knowledge-architect.toml declares at the level `entries` of
    `[walk.citation-free]`, per `design@agent-skills@shipped-text-cites-no-entry`: its pass at step
