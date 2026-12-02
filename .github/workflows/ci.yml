@@ -15,14 +15,17 @@
 name: ci
 
 on:
+  # The default activity types, `opened`, `synchronize` and `reopened`, and no condition on the
+  # draft flag: a branch has no pull request until its work is ready, so every push to an open pull
+  # request is checked, per `design@knowledge-architect@ci-skips-a-draft`. A pull request opened as a
+  # draft is checked like any other.
   pull_request:
     # No `push` trigger: `main` receives the tested tree, the branch being up to date with it,
     # and a push trigger beside this one bills every push to an open pull request twice. None on
-    # a branch under way either: that checks a draft's commits, against
-    # `design@knowledge-architect@ci-skips-a-draft`; the fields of the pull request this file reads,
-    # the draft flag, the number and the head, are empty on a push; and its successful run would be
-    # a successful run on the head, which the merge predicate would take for the merge check.
-    types: [opened, synchronize, reopened, ready_for_review]
+    # a branch with no pull request either: that checks a state in the middle of the work; the
+    # fields of the pull request this file reads, the number and the head, are empty on a push; and
+    # its successful run would be a successful run on the head, which the merge predicate would take
+    # for the merge check.
 
 # Read-only: nothing here writes to the repository, comments on the pull request, or
 # publishes anything, so the job is given no token that could.
@@ -30,12 +33,11 @@ permissions:
   contents: read
 
 # A later push to one pull request cancels the run on the earlier head. A cancelled run
-# reports `cancelled`, not `success`, so the merge predicate, which asks for a successful run on
-# the current head, never counts it. The key holds the draft flag: a push to a draft, followed at
-# once by `gh pr ready`, starts two runs on one head, and GitHub may start the push's run last;
-# in a group without the flag, that run, which skips, would cancel the ready run.
+# reports `cancelled`, not `success`, so the merge predicate, which asks for the latest run on
+# the current head and its conclusion `success`, never counts it, per
+# `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`.
 concurrency:
-  group: ci-${{ github.event.pull_request.number }}-${{ github.event.pull_request.draft }}
+  group: ci-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -47,11 +49,6 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-    # A draft is not checked, per `design@knowledge-architect@ci-skips-a-draft`. A job skipped by
-    # `if:` reports `skipped`, which GitHub counts as passing, so the merge predicate reads the
-    # draft flag itself and asks for a successful run, per
-    # `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`.
-    if: ${{ !github.event.pull_request.draft }}
     runs-on: ${{ matrix.os }}
     # A hung job runs up to the default 360 minutes, so the limit stays explicit.
     timeout-minutes: 30
@@ -102,7 +99,7 @@ jobs:
     # `always()`: without it this job is skipped when the job it needs fails, and GitHub counts a
     # skipped job as passing. The decision is `design@knowledge-architect@one-required-context`.
     needs: gates
-    if: ${{ !github.event.pull_request.draft && always() }}
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
