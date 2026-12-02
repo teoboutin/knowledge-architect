@@ -197,7 +197,8 @@ design home of the checker, and here the checker's rules are decided in that hom
 Linear history, no merge commits, and no direct push to main, per `goal@serves-one-kind-of-project`,
 `design@knowledge-architect@main-is-guarded-by-a-ruleset` and
 `design@knowledge-architect@rebase-merge-alone`. This section is a restatement. Its home is
-`design@knowledge-architect@git-flow`, except where a point or one of its bullets names another; the
+`design@knowledge-architect@git-flow`, except where a point or one of its bullets names another, and
+the review before a merge is the installed workflow's, `skill@knowledge-architect-review`; the
 commands and procedures that carry those rules out are this file's own. **A scratch worktree made
 only for temporary testing is outside every rule of this section**, such as the one an
 adversarial reviewer runs mutations in, per
@@ -225,8 +226,8 @@ adversarial reviewer runs mutations in, per
 
 2. **No operation that can lose content, committed or not.** Read its home whole before any
    operation of this point: `design@knowledge-architect@no-operation-loses-content`, which says what
-   content loss is and the one exception, and `design@knowledge-architect@git-flow` for "main's
-   history is never rewritten".
+   content loss is and the one exception; main's history is never rewritten, since the ruleset of
+   `design@knowledge-architect@main-is-guarded-by-a-ruleset` blocks force pushes to main.
 
 - **Before `git reset -- <path>`, run `git diff -- <path>`**: where it shows a difference, the
   working tree does not hold the staged content, and the reset loses it unless a commit holds it.
@@ -266,8 +267,9 @@ adversarial reviewer runs mutations in, per
 - **Confirm that what you committed is what you wrote** before moving on. A file reverted to an
   earlier state passes every check it passed then, so only this comparison finds it.
 
-3. **The branch is rebased on main before review and merge.** GitHub's ruleset refuses to merge a
-   pull request whose branch is behind main; the local check below finds it earlier.
+3. **The branch is rebased on main before review and merge**, per
+   `design@knowledge-architect@rebased-before-review`. GitHub's ruleset refuses to merge a pull
+   request whose branch is behind main; the local check below finds it earlier.
 
 ```sh
 git fetch origin main

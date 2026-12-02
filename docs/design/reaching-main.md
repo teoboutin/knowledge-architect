@@ -2,24 +2,27 @@
 
 ## 4. How work reaches main
 
-### All work goes through a branch, a review and a pull request merged up to date with main `##git-flow`
+### A branch is pushed from its first commit `##git-flow`
 
-- All work happens on a branch. Once it holds a first commit, it is pushed and a draft pull
-  request is opened, which CI does not check, per `design@knowledge-architect@ci-skips-a-draft`. A
-  scratch worktree made only for temporary testing holds no work in this sense, per
-  `design@knowledge-architect@scratch-worktree-outside-git-rules`.
-- The branch is rebased on main before review and merge, and reviewed before any merge. A review
-  repair lands as `design@agent-skills@review-repair-appended-or-folded` decides: appended, and
-  folded where appending leaves an earlier commit failing the per-commit rule below. Where the
-  record of the review goes is `skill@knowledge-architect-review@what-review-leaves`. The owner's
-  reason the fold applies here is that this repository keeps rewriting its checker, so a repair
-  that changes what it judges is no rare case.
-- **Every commit of a branch passes the check under the branch tip's checker**, as
-  `design@check@every-commit-judged-by-the-tip-checker` decides. So work whose intermediate trees cannot
-  pass lands as one commit, squashed before review.
-- main accepts no direct push, per `design@knowledge-architect@main-is-guarded-by-a-ruleset`, and a
-  pull request reaches it by a rebase merge, per `design@knowledge-architect@rebase-merge-alone`.
-  main's history is never rewritten.
+Work reaches main through a branch, since the ruleset of
+`design@knowledge-architect@main-is-guarded-by-a-ruleset` requires a pull request and refuses a
+direct push, and the branch is pushed to origin from its first commit, whatever the work's size or
+kind. A history edit of the branch then drops no pushed commit, which is the loss
+`design@knowledge-architect@no-operation-loses-content` names for a commit no other reference holds:
+origin's branch holds the last pushed head until the edited branch is force-pushed over it. The
+nearest rival, a branch pushed only once its work is ready, keeps every commit of the work in one
+checkout until then, where a history edit or the loss of the checkout loses them. The branch has no pull request until its work is ready, per
+`design@knowledge-architect@ci-skips-a-draft`. A scratch worktree made only for temporary testing
+holds no work in this sense, per `design@knowledge-architect@scratch-worktree-outside-git-rules`.
+
+### A branch is rebased on main before its review `##rebased-before-review`
+
+The ruleset of `design@knowledge-architect@main-is-guarded-by-a-ruleset` merges a branch only once it
+is up to date with main, so that the tree CI judged is the tree main receives, and the same holds of
+the review: rebased before it, the branch the review reads is the tree that lands. The nearest
+rival, a rebase at the merge alone, has the review read a tree that does not land, and every line
+the rebase then changes is read again, as a repair, as the root `CLAUDE.md`'s merge predicate says
+of a rebase after the review; rebased first, only main's moves after the review give such lines.
 
 ### A GitHub ruleset with no bypass guards main `##main-is-guarded-by-a-ruleset`
 
