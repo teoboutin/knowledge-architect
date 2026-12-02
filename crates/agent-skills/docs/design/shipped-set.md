@@ -58,10 +58,9 @@ placeholder but the install's `{{command}}`. The pass is `render_fragments` of
 `path@agent-skills@src/render.rs`. A text is a host only where its act applies the whole fragment,
 and the test `each_fragment_has_its_hosts` of `path@agent-skills@src/lib.rs` holds the list.
 
-The owner proposed it, against the pointer read whole, so that a standard is written once and still
-delivered whole wherever it applies: a
-pointer costs the session a decision to fetch it, which the owner believed sessions likely to skip
-on the ground that they read the target earlier. The owner ruled that fragments become the main
+The nearest rival, the pointer read whole, loses: a fragment is written once and still delivered
+whole wherever it applies, where a pointer costs the session a decision to fetch it, which the
+owner reported sessions are likely to skip on the ground that they read the target earlier. The owner ruled that fragments become the main
 delivery for standards and similar large blocks read whole at several places. One file copied by
 the build also leaves no two statements of a standard to contradict, per
 `design@agent-skills@no-two-installed-instructions-contradict`. The fragments today
@@ -83,8 +82,7 @@ split, the load of the component-creation skill with the signals of a wrong cut,
 skills alone. The occasion is a fragment because the owner proposed a fragment on when to split
 for the design skill; the rule admits no other block smaller than a standard, and the session
 extended it to the development skill. How to split is a fragment of its own, at the cost of one more
-fragment, on the owner's argument that a fragment named for when to split holds no content on how
-to split. Its two rivals each leave content on how to split in the fragment on when to split: the
+fragment, since a fragment named for when to split holds no content on how to split. Its two rivals each leave content on how to split in the fragment on when to split: the
 session's default, the scout dropped from the fragment's hosts, and the scout kept a host of the
 whole, which besides loads into every run of it two sentences no act of it applies, the cost
 `design@agent-skills@context-cost-of-agent-text` counts, and which its own text overrides. The

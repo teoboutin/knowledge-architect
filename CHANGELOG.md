@@ -16,8 +16,8 @@
   inside a function body, the build of the tests and one run of the suite, is shorter with it.
 - patch: the CI workflow the setup skill shows runs on every push to an open pull
   request, a draft included, with no condition on the draft flag, and passes `--ci` to the gates,
-  so a test that needs a tool runs rather than skips; the command needs the gates library at 0.10.0
-  or later. A project may bring its own workflow to it.
+  so a test that needs a tool fails where the tool is missing rather than skips; the command needs
+  the gates library at 0.10.0 or later. A project may bring its own workflow to it.
 
 #### knowledge-architect
 
