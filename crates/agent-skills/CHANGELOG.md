@@ -20,6 +20,10 @@ Versions with no category and no class: 0.1.0.
   iteration with the workspace's own crates at opt-level 0 and at 1, and keeps under
   `[profile.dev]` the level whose iteration is shorter, as the setup skill's section "Moving the
   pin" says.
+- New features, patch: the CI workflow the setup skill shows runs on every push to an open pull
+  request, a draft included, with no condition on the draft flag, and passes `--ci` to the gates,
+  so a test that needs a tool runs rather than skips; the command needs the gates library at 0.10.0
+  or later. A project may bring its own workflow to it.
 
 ## 0.11.0
 

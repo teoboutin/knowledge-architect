@@ -597,19 +597,17 @@ shows. Its gates' `Checker` names the same package and prefix. The extension's t
 `knowledge-architect-testing` to their dev-dependencies, at the same exact version. Before writing them, read the
 section "Testing an extension" of that crate's documentation: it says which findings a mock plants, and what a test pins.
 
-**Continuous integration** runs the same command on every pull request that is ready, with a
-history deep enough for the range and the rebase check:
+**Continuous integration** runs the same command on every pull request, with a history deep
+enough for the range and the rebase check:
 
 ```yaml
 name: ci
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
 permissions:
   contents: read
 jobs:
   check:
-    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -618,7 +616,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
       - name: gates
-        run: cargo --locked x gates --locked --fail-fast --require-rebased --full
+        run: cargo --locked x gates --locked --fail-fast --require-rebased --full --ci
       - name: gate logs
         if: failure()
         uses: actions/upload-artifact@v7
@@ -629,10 +627,10 @@ jobs:
 
 `cargo --locked x` keeps cargo from rewriting a drifted `Cargo.lock` before the tool starts, and
 the tool's own `--locked` reaches every gate that resolves dependencies. The head commit is checked
-out rather than a merge commit, so the range the commits gate judges is the branch's own. A draft
-is skipped, and GitHub counts a skipped job as passing: whoever merges reads the draft flag, and
-checks that the job ran on the pull request's current head. A hung job stops at its time limit
-rather than the default of six hours.
+out rather than a merge commit, so the range the commits gate judges is the branch's own: whoever
+merges checks that the job passed on the pull request's current head. A project that opens draft
+pull requests gets CI on each push to them. A hung job stops at its time limit rather than the
+default of six hours.
 
 **A crate the project publishes** keeps its `README.md` for the project's own readers, with the
 references the checker resolves, and gets a separate, short `CRATES-IO.md` as its crates.io page,
