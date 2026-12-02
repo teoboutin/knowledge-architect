@@ -54,14 +54,14 @@ The job logs of both runs hold the timings: `gh run view <run id> --log` prints 
 measurement and the decision are in the commit message of the branch `deps-at-opt-level-1`, pull
 request 96.
 
-Since `spec@plans@ci-on-ready-pull-requests`, a merge no longer waits for the Windows job; a release
-does, and every pull request still runs it.
+A merge does not wait for the Windows job, per `design@knowledge-architect@blocking-jobs`; a release
+does, per `design@knowledge-architect@publish-after-merge`, and every pull request still runs it.
 
 ### Why it matters
 
 Every pull request runs the Windows job, and a release waits for it before the owner's approval.
-The owner reported, during the design discussion of that spec, that the length of the Windows job
-slowed the merges a little. `design@knowledge-architect@platforms-served` keeps Windows among the
+The owner reported, during the design discussion of `design@knowledge-architect@blocking-jobs`, that
+the length of the Windows job, while it blocked the merges, slowed them a little. `design@knowledge-architect@platforms-served` keeps Windows among the
 systems the gates run on, so the cost recurs on every run.
 
 ### What would close it

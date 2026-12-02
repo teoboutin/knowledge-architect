@@ -29,22 +29,22 @@ procedure they fix, so its command is this tool's, per
   The installed text asks for the fold, per `primer@branch-commits`; this repository fixes its
   procedure.
 - **The merge predicate**, point 5: fetch `origin/main`, check that it is an ancestor of HEAD, read
-  `isDraft` and `headRefOid` with `gh pr view`, check with `gh run list` that a run on the head
+  `headRefOid` with `gh pr view`, check with `gh run list` that the latest run of `ci.yml` on the head
   succeeded, then `gh pr merge --rebase --delete-branch` and `git pull --ff-only`. Its result
-  depends on GitHub's state as well as the tree. Right after `gh pr ready`, the head carries a run
-  skipped while it was a draft and a run in progress, so the predicate owes a wait: until no run on
-  the head is in progress, then the `success` test. The procedure names no wait.
+  depends on GitHub's state as well as the tree. Right after a push, the head's run does not exist
+  yet or is in progress, so the predicate owes a wait: the watch of point 4, a sequence of commands
+  with no command of its own, then the `success` test.
 
 `path@xtask@src/` holds the commands `gates`, `skill`, `mutate` and `transcript-kinds`, and none of these.
 
-**A lead for the wait on CI**, from the plan of `spec@plans@ci-on-ready-pull-requests`, whose work
-has a session watch the run of `ci.yml` on the head commit rather than the latest run: a command
+**A lead for the wait on CI**, under `design@knowledge-architect@watch-the-head-run`, which has a
+session watch the run of `ci.yml` on the head commit rather than the latest run: a command
 such as `cargo x ci-watch` that resolves `git rev-parse HEAD`, waits for the latest run of `ci.yml`
 on that commit to exist, follows it, and exits with its verdict, so that the right command is also
-the easiest one to run. Under that plan, the risk it would remove is a session that runs
+the easiest one to run. The risk it would remove is a session that runs
 `gh run watch` with no run id, which a non-interactive shell refuses and an interactive one answers
 with a prompt among the runs in progress, or `gh pr checks --watch`, which counts a skipped job as
-passing. The owner asked that this be recorded here, not built in that work.
+passing. The owner asked that this be recorded here, not built in the work that wrote the watch.
 
 Found by the whole-set review of this repository's goals on the branch that brought them to the
 goal standard, whose reviewers reported it in every layout round.

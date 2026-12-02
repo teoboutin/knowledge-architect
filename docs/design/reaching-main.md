@@ -12,7 +12,7 @@ kind. A history edit of the branch then drops no pushed commit, which is the los
 origin's branch holds the last pushed head until the edited branch is force-pushed over it. The
 nearest rival, a branch pushed only once its work is ready, keeps every commit of the work in one
 checkout until then, where a history edit or the loss of the checkout loses them. The branch has no pull request until its work is ready, per
-`design@knowledge-architect@ci-skips-a-draft`. A scratch worktree made only for temporary testing
+`design@knowledge-architect@ci-trigger-shape`. A scratch worktree made only for temporary testing
 holds no work in this sense, per `design@knowledge-architect@scratch-worktree-outside-git-rules`.
 
 ### A branch is rebased on main before its review `##rebased-before-review`
@@ -30,23 +30,23 @@ A GitHub ruleset on main, with no bypass, the owner included, requires a pull re
 check of CI on a branch up to date with main, and a linear history, and blocks force pushes and
 deletion. The linear history is a condition of `goal@serves-one-kind-of-project`: a target
 project's main branch has a linear history, with no merge commit, and this repository is one. The
-rules are checked by GitHub, not by a session's discipline, with one gap: a job skipped while the
-pull request was a draft counts as passing, which
-`design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head` answers. The strict
-check makes the tree CI judged the tree main receives, which is
-what matters; a rebase-and-merge button alone, with no ruleset, leaves CI meaningless where the
+rules are checked by GitHub, not by a session's discipline. The strict check makes the tree CI
+judged the tree main receives, which is what matters; a rebase-and-merge button alone, with no ruleset, leaves CI meaningless where the
 history was not already linear.
 
-### The merge reads the draft flag and waits for a successful run of CI on the head, not for the exit code of `gh pr checks` `##the-merge-waits-for-a-successful-run-on-the-head`
+### The merge waits for the latest run of the required workflow on the head to succeed, not for the exit code of `gh pr checks` `##the-merge-waits-for-a-successful-run-on-the-head`
 
-CI skips a draft, per `design@knowledge-architect@ci-skips-a-draft`, and a job that `if:` skips
-reports `skipped`, which GitHub counts as passing. So right after a pull request is marked ready,
-the only run on its head can be the one skipped while it was a draft, and `gh pr checks` then exits
-0, as the commit "Every item of a review report gets an outcome, a head is read against its
-approval, the merge predicate asks for a successful run, and a commit's subject is outside the gap
-head" records it observed. The merge reads the draft flag itself and asks `gh run list` for a run
-on the head whose conclusion is success, as the merge predicate of `instructions@git-workflow`
-does.
+The merge predicate of `instructions@git-workflow` checks that GitHub's head of the pull request is
+the session's `HEAD`, and asks `gh run list --workflow ci.yml --commit <head> -L 1` for the latest
+run of `path@knowledge-architect@.github/workflows/ci.yml` on that head, whose conclusion must be
+`success`. GitHub's required status checks "only evaluate the latest check suite for each
+workflow", as its documentation on troubleshooting required status checks says, so the latest run is
+the one the ruleset reads, and a successful earlier run of a head run again since is no verdict. A run
+of `path@knowledge-architect@.github/workflows/platforms.yml` on the same head is no merge verdict
+either, per `design@knowledge-architect@one-required-context`. The nearest rival, the exit code of
+`gh pr checks`, counts a job that a condition skipped as passing: "A job that is skipped will report
+its status as 'Success'. It will not prevent a pull request from merging, even if it is a required
+check", in the same documentation.
 
 ### A pull request reaches main by GitHub's rebase merge, the only method enabled `##rebase-merge-alone`
 
@@ -59,58 +59,98 @@ the ruleset of `design@knowledge-architect@main-is-guarded-by-a-ruleset` require
 pushed from a checkout is a direct push, which that ruleset refuses, and GitHub offers no fast-forward merge
 method.
 
-### One job gathers the verdicts of the systems into the one status check the ruleset requires `##one-required-context`
+### One job of one workflow, on Linux, reports the one status check the ruleset requires `##one-required-context`
 
-In `path@knowledge-architect@.github/workflows/ci.yml` the job `gates` runs in a matrix over the
-systems of `design@knowledge-architect@platforms-served`, and the job `check` needs it and passes when
-its result is `success` alone, which a matrix that was cancelled or skipped is not. The ruleset of
-`design@knowledge-architect@main-is-guarded-by-a-ruleset` requires the context `check`. Off a draft,
-`check` runs on `always()`: GitHub skips a job that needs a job that failed, unless its condition makes
-it continue, as its workflow syntax says of `jobs.<job_id>.needs`, and it counts a skipped job as
-passing, per `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`. So without
-`always()` a system that fails leaves the required context passing. A test of
-`path@xtask@tests/workflows.rs` reads the workflow for each of these conditions.
+In `path@knowledge-architect@.github/workflows/ci.yml` one job, `check`, runs the gates step on
+`ubuntu-latest`, and the ruleset of `design@knowledge-architect@main-is-guarded-by-a-ruleset`
+requires the context `check`. The job runs the step itself, and calls no reusable workflow: GitHub
+reports a job that calls one under a composed name, `<job name> / <called job name>`, as a run of
+`path@knowledge-architect@.github/workflows/platforms.yml` reports `gates / gates (windows-latest)`,
+so a job `check` calling `path@knowledge-architect@.github/workflows/gates.yml` would report no
+context `check`, and every pull request would wait for it. GitHub matches a required check by its
+name alone: "Required status checks do not take workflow, matrix, or event trigger types into
+account", as its documentation on troubleshooting required status checks says. So no other workflow
+names a job `check`, or its job would report the required context. The systems that do not block a
+merge, per `design@knowledge-architect@blocking-jobs`, run in `platforms.yml`, which the ruleset does
+not require. A test of `path@xtask@tests/workflows.rs` reads the workflows for each of these
+conditions.
 
-The nearest rival, one required context per system, puts the list of systems in a setting of GitHub,
-which the owner changes in step with the workflow. The pull request that changes the list reports none
-of the contexts required before it that it removes, so the old setting refuses it.
+The nearest rival, one required context per system, or a job `check` calling `gates.yml` with the
+ruleset set to the composed name, puts what the workflow names in a setting of GitHub, which the owner
+changes in step with the workflow. The pull request that changes it reports none of the contexts
+required before it that it removes, so the old setting refuses it.
 
-### The gates block a merge on each system they run on, whatever time a system's job takes `##blocking-jobs`
+### Linux, the system the project is developed on, alone blocks a merge `##blocking-jobs`
 
-Each system of `design@knowledge-architect@platforms-served` is part of the status check that a ready
-pull request needs, per `design@knowledge-architect@one-required-context`, so a gate that fails on
-Windows or macOS alone blocks the merge. `goal@every-target-project-can-adopt-it` has each target
-project adopt what knowledge-architect provides and move to a version of it when it chooses, and no
-condition of a target project excludes a platform, as
-`design@knowledge-architect@platforms-served` reads the goals. So a state of main that fails on one
-system is one a target project on that system cannot take. The nearest rival, a run on main after the
-merge, lets such a state reach main. A job of the pull request's run that the ruleset does not require is
-guarded by the merge predicate alone, which a session runs, per
-`design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`.
+The required workflow, `path@knowledge-architect@.github/workflows/ci.yml`, runs the gates on Linux;
+Windows and macOS, the other systems of `design@knowledge-architect@platforms-served`, run on every
+pull request in `path@knowledge-architect@.github/workflows/platforms.yml`, which blocks no merge,
+per `design@knowledge-architect@one-required-context`. `goal@every-target-project-can-adopt-it` has
+each target project move to a new version of knowledge-architect when it chooses: a target project
+adopts a published version, the session's reading against the rival that a target project takes
+main, which the goal's words, a move to a version, do not admit. The owner reported that, as things
+stand, the only project that takes main is knowledge-architect itself, developed on Linux alone by
+the owner, its only contributor; the report is a premise, open to challenge. So a state of main that
+fails on Windows or macOS reaches no project that takes it, and no published version carries it,
+since a release runs the gates on the three systems before the owner's word, per
+`design@knowledge-architect@publish-after-merge`. A failure there shows on the pull request that
+caused it, and is read after the merge, per `design@knowledge-architect@post-merge-platform-read`.
 
-A job that blocks only while it ends within a fixed time is that rival for a slower job. The jobs run in parallel, so
-a merge waits for the slowest alone, and the suite grows with the project, so a fixed time would come
-to exclude a system with no change in what it finds. The time limit in the workflow stops a job that
-hangs.
+What it saves is the merge's wait. Among the 883 runs of `ci.yml` from 2026-10-15 to 2026-12-01,
+from a run's creation to its passing `check`, the 18 that ran the three systems, from 2026-11-25,
+took a median of 11.3 minutes, and the last 30 that ran Linux alone a median of 4.0, as the script in
+the message of the commit "[plans, knowledge-architect, agent-skills, xtask] A spec: CI runs on a pull
+request opened when the work is ready, Linux alone blocks a merge, and a release waits for the three
+systems" re-takes. The rivals are
+`rejected@knowledge-architect@every-system-blocks-a-merge` and
+`rejected@knowledge-architect@other-systems-weekly-on-main`. A contributor on another system, or a
+project that takes main, defeats the premise and reopens the decision.
 
-### CI does not check a draft pull request `##ci-skips-a-draft`
+### CI checks every push to an open pull request, and a branch has no pull request until its work is ready `##ci-trigger-shape`
 
-The CI jobs run only on a pull request marked ready. A session runs every gate of
-`design@xtask@gates-list-primary-home` before the merge, `cargo x gates --require-rebased`, so the
-gates themselves are not given up; what is given up is a failure only CI's machines show, found
-after the review rather than during it. With the three systems of
-`design@knowledge-architect@platforms-served` such a failure is more frequent, since a session runs on
-one of them; on Linux, the gate of that list that runs clippy for Windows reports the compile errors and
-the lints of Windows, and leaves the failures of tests.
+`path@knowledge-architect@.github/workflows/ci.yml` and
+`path@knowledge-architect@.github/workflows/platforms.yml` start on `pull_request` with its default
+activity types, `opened`, `synchronize` and `reopened`, and hold no condition on the draft flag. A
+branch's pull request is opened once the branch is rebased and its review's repairs are pushed, per
+`instructions@git-workflow`, so a run judges the work as it reaches main, never a state in the middle
+of the work, whose verdict has little value and is one more thing an agent watches. A pull request
+opened as a draft is checked like any other. A session runs every gate of
+`design@xtask@gates-list-primary-home` before the push, `cargo x gates --require-rebased`, so what CI
+adds is a failure only its machines show.
 
-The nearest rival, CI on every push of a draft, run
-without `--require-rebased` since that gate fails a draft each time main moves until the branch's
-last rebase, finds such a failure during the review. It loses to what its runs judge: a branch is
-pushed from its first commit on, per `design@knowledge-architect@git-flow`, and several times while its
-work is under way, so a run judges a state in the middle of the work, whose verdict has little value,
-and each run is one more thing an agent watches. It also costs a run per draft push and a change of
-the CI file, of the gate-list head and of the procedures of `instructions@git-workflow` that read
-the draft flag. A skipped run reads as passing.
+GitHub's `on.pull_request` has no filter on the draft state, as its workflow syntax documents: its
+filters are `types`, `branches`, `branches-ignore`, `paths` and `paths-ignore`. So the nearest rival,
+a run started by `types: [ready_for_review]` alone, starts no run on a push to a ready pull request,
+and a ruleset that requires a context no run reports leaves the merge blocked until the pull request
+is turned back to a draft and marked ready after every push; its one gain, the draft pull request as
+a view of the work under way, the owner reported not using. The other rivals are
+`rejected@knowledge-architect@ci-skips-a-draft` and
+`rejected@knowledge-architect@ready-and-dispatched-runs`.
+
+### A session waits for CI by watching the run of the head commit `##watch-the-head-run`
+
+After a push to a pull request, a session waits until a run of
+`path@knowledge-architect@.github/workflows/ci.yml` exists whose commit is `git rev-parse HEAD`,
+then follows the latest such run with `gh run watch <run id> --exit-status`, as
+`instructions@git-workflow` point 4 shows; the run of that workflow is the merge's verdict, per
+`design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`. Right after a push,
+the latest run of the branch is the previous head's, since GitHub creates the new run some seconds
+later, so the nearest rival, a watch of the branch's latest run, follows a run of another commit: the
+owner reported agents ending such a watch on the previous head's run. `gh run watch` with no run id
+asks which run to follow, which a non-interactive shell refuses. The harness this repository runs in
+refuses a foreground `sleep`, so the session runs the watch as a background command.
+
+### After a merge, a session reads the run of the systems that do not block it `##post-merge-platform-read`
+
+Once a pull request is merged, the session reads the conclusion of the latest run of
+`path@knowledge-architect@.github/workflows/platforms.yml` on its last head, as
+`instructions@git-workflow` point 5 shows. No workflow runs on main, so that run is the only one of
+Windows and macOS before a release. A failure gets a fix branch, which repairs the code or the test
+rather than leave the test out on a system, per `design@knowledge-architect@platform-skips`, or an
+issue entry. The nearest rival, no read, the release gate of
+`design@knowledge-architect@publish-after-merge` alone, finds such a failure at the next release,
+traced back among every merge since, once the work's context is gone. The release gate stays the
+backstop: a failure nobody read delays a release, and no version carries it.
 
 ### No operation can lose content in a checkout that holds work, and the branch's own history is edited only with a clean tree `##no-operation-loses-content`
 

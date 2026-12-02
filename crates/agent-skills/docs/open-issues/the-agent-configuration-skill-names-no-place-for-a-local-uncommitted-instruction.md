@@ -17,7 +17,7 @@ harness offers one, a `CLAUDE.local.md` at the project's root, which it loads at
 
 The case met: on the owner's machine, Remote Control sessions receive a system-prompt block
 written for cloud sessions, which says the `gh` CLI is unavailable; a session followed it, skipped
-the draft pull request the root `CLAUDE.md` asks for at a branch's first push, and told the owner it
+the draft pull request the root `CLAUDE.md` then asked for at a branch's first push, and told the owner it
 could not open one, while `gh` was installed and logged in. The cause is a harness defect,
 reported upstream as issue 100759 of the anthropics/claude-code repository. The owner asked for
 a counter-instruction local to the machine, and it was written as a gitignored `CLAUDE.local.md`

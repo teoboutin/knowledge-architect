@@ -21,7 +21,7 @@ name: ci
 on:
   # The default activity types, `opened`, `synchronize` and `reopened`, and no condition on the
   # draft flag: a branch has no pull request until its work is ready, so every push to an open pull
-  # request is checked, per `design@knowledge-architect@ci-skips-a-draft`. A pull request opened as a
+  # request is checked, per `design@knowledge-architect@ci-trigger-shape`. A pull request opened as a
   # draft is checked like any other.
   pull_request:
     # No `push` trigger: `main` receives the tested tree, the branch being up to date with it,

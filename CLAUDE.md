@@ -208,7 +208,7 @@ adversarial reviewer runs mutations in, per
 
 - No exception by size or kind.
 - Once it holds a first commit, the branch is pushed, `git push -u origin <branch>`, and has no
-  pull request until its work is ready, at point 4, per `design@knowledge-architect@ci-skips-a-draft`.
+  pull request until its work is ready, at point 4, per `design@knowledge-architect@ci-trigger-shape`.
 - **A commit is pushed only after `cargo klarch commits` has passed on it**: in a command of its
   own, or behind `&&` on the bare check. A push after `;`, or after a check whose output went
   through a pipe in a shell without `pipefail`, runs whatever the check found. Its home is
@@ -301,13 +301,11 @@ plain `--continue` deletes every line of the message opening with `#`. The range
   issue entry per `skill@knowledge-architect-issue-tracking`, or judged to need nothing, with the
   reason.
 - Once the branch is rebased and the repairs are pushed, open its pull request, not as a draft:
-  `gh pr create`. That starts CI, and every later push to it re-runs it.
-- **After each push to the pull request, wait for CI with the watch of the head's run**: wait until
-  a run of `ci.yml` exists whose commit is `git rev-parse HEAD`, then follow the latest such run.
-  Never watch the latest run of the branch, which right after a push is the previous head's, and
-  never run `gh run watch` with no run id, which a non-interactive shell refuses. The harness
-  refuses a foreground `sleep`, so run the watch as a background command, which re-invokes the
-  session when it exits:
+  `gh pr create`, per `design@knowledge-architect@ci-trigger-shape`. That starts CI, and every later
+  push to it re-runs it.
+- **After each push to the pull request, wait for CI with the watch of the head's run**, never of
+  the branch's latest run, per `design@knowledge-architect@watch-the-head-run`, run as a background
+  command, which re-invokes the session when it exits:
 
 ```sh
 until id=$(gh run list --workflow ci.yml --commit "$(git rev-parse HEAD)" --json databaseId -q '.[0].databaseId') && [ -n "$id" ]; do sleep 10; done
@@ -341,7 +339,8 @@ git checkout main && git pull --ff-only
   macOS, which block no merge, once it has finished:
   `gh run list --workflow platforms.yml --commit "$head" -L 1 --json databaseId,status,conclusion`.
   No workflow runs on main, so this run is the only one of those systems before a release. A
-  failure gets a fix branch or an issue entry, per `skill@knowledge-architect-issue-tracking`.
+  failure gets a fix branch or an issue entry, per `skill@knowledge-architect-issue-tracking`. Its
+  home is `design@knowledge-architect@post-merge-platform-read`.
 - GitHub's rebase merge gives main the branch's commits with the same trees and messages, and new
   SHAs, **except a commit that changes no file, which it drops**:
   a record carried by a message alone rides on a commit that changes a file. So **neither a commit message nor a document cites the

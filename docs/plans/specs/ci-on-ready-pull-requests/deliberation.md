@@ -168,7 +168,7 @@ follow whichever shape wins, under `goal@generic-tools-and-procedures-are-shippe
 Round 1, the session, from the first record search. Bears on
 `thread@ci-on-ready-pull-requests@ci-trigger-shape`. "The searchers judged it a fork, as I did. N, T
 and K each meet every binding constraint, and no fact ranks them." Under N, `design@knowledge-architect@git-flow` and
-`design@knowledge-architect@ci-skips-a-draft` change their statements, `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head` drops
+`rejected@knowledge-architect@ci-skips-a-draft` (its successor `design@knowledge-architect@ci-trigger-shape`) change their statements, `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head` drops
 its read of the draft flag, `design@knowledge-architect@main-is-guarded-by-a-ruleset` loses its gap, and
 `design@xtask@gates-list-primary-home`'s "on every push to a ready pull request" stays true under N
 and becomes false under T. `the-git-flow-head-bundles-unargued-statements`
@@ -241,7 +241,7 @@ Round 2, the session. Bears on `thread@ci-on-ready-pull-requests@platform-check-
 clippy reports Windows compile errors and lints, and no test failures, as `platforms-served` already
 says. A Windows test failure, such as a path with `\`, line endings, or a file still open when it is
 deleted, gets through." The history count decides how many of each kind CI caught; cross clippy
-exists since 2026-11-25. The heads that state the limit are `design@knowledge-architect@ci-skips-a-draft`
+exists since 2026-11-25. The heads that state the limit are `rejected@knowledge-architect@ci-skips-a-draft` (its successor `design@knowledge-architect@ci-trigger-shape`)
 and `design@gates@cross-clippy-gate`, not `design@knowledge-architect@platforms-served`, as the plan
 review found.
 
