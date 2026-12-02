@@ -84,21 +84,27 @@ required before it that it removes, so the old setting refuses it.
 The required workflow, `path@knowledge-architect@.github/workflows/ci.yml`, runs the gates on Linux,
 and its run is the merge's verdict, per `design@knowledge-architect@one-required-context`; a
 failure on Windows or macOS, the other systems of `design@knowledge-architect@platforms-served`,
-blocks no merge. `goal@every-target-project-can-adopt-it` has each target project move to a new
-version of knowledge-architect when it chooses: a target project adopts a published version, and a
-project that chooses to take main is no target project, takes it at its own risk, and is supported
-by nothing; the owner chose among the readings the goal permits. Every published version passes the
-gates on the three systems before the owner's word, per
-`design@knowledge-architect@release-platform-check`, so a failure of one system on main reaches no
-version a target project adopts. A version published without that run reopens the decision.
+blocks no merge. A target project moves to a new version of knowledge-architect when it chooses, per
+`goal@every-target-project-can-adopt-it`, and every published version passes the gates on the three
+systems before the owner's word, per `design@knowledge-architect@release-platform-check`, so a
+failure of one system on main reaches no version a target project adopts. On the owner's word, a
+project other than knowledge-architect that chooses to take main is no target project, takes it at
+its own risk, and is supported by nothing. knowledge-architect itself takes its own main: the owner
+reported that, at present, it is developed on Linux alone, by the owner, its only contributor, so a
+failure that only Windows or macOS shows holds no work on it. A contributor who develops it on
+another system, or a version published without the run on the three systems, reopens the decision.
 
-What it saves is the merge's wait. Among the 883 runs of `ci.yml` from 2026-10-15 to 2026-12-01,
-from a run's creation to its passing `check`, the 15 of the 18 runs with the three systems, from
-2026-11-25, whose `check` passed at its first attempt took a median of 11.3 minutes, and the last 30
-that ran Linux alone a median of 4.0, as the script in the message of the commit "[plans,
-knowledge-architect, agent-skills, xtask] A spec: CI runs on a pull request opened when the work is
-ready, Linux alone blocks a merge, and a release waits for the three systems" re-takes. The rival is
-`rejected@knowledge-architect@every-system-blocks-a-merge`.
+The cost accepted: a failure that only Windows or macOS shows stays on main until a fix lands, found
+on the pull request just after the merge rather than before it. Linux alone over every system
+blocking, `rejected@knowledge-architect@every-system-blocks-a-merge`: the session ranked the merge's
+wait above finding a defect that only Windows or macOS shows before the merge rather than on the
+pull request just after it, which no goal ranks. The wait it saves: among the 883 runs of `ci.yml`
+from 2026-10-15 to 2026-12-01, from a run's creation to its passing `check`, the 15 of the 18 runs
+with the three systems, from 2026-11-25, whose `check` passed at its first attempt took a median of
+11.3 minutes, and the last 30 that ran Linux alone a median of 4.0, as the script in the message of
+the commit "[plans, knowledge-architect, agent-skills, xtask] A spec: CI runs on a pull request
+opened when the work is ready, Linux alone blocks a merge, and a release waits for the three
+systems" re-takes.
 
 ### Windows and macOS run the gates on every pull request, in a workflow that blocks no merge `##other-systems-on-each-pull-request`
 
@@ -110,13 +116,16 @@ and read after the merge, per `design@knowledge-architect@post-merge-platform-re
 context is at hand. The nearest rival, `rejected@knowledge-architect@other-systems-weekly-on-main`,
 finds such a failure up to a week later, among a week of merges, and needs a schedule and a
 judgement of when to start a run by hand. The cost is the runner time of two more systems on each
-pull request, which blocks no merge.
+pull request, which blocks no merge. Each pull request over a schedule: the session ranked finding a
+defect on the pull request that caused it, with no schedule and no judgement of when to start a run,
+above the runner minutes the schedule saves, which no goal ranks.
 
 ### CI checks every push to an open pull request, and a branch has no pull request until its work is ready `##ci-trigger-shape`
 
 `path@knowledge-architect@.github/workflows/ci.yml` and
 `path@knowledge-architect@.github/workflows/platforms.yml` start on `pull_request` with its default
-activity types, `opened`, `synchronize` and `reopened`, and hold no condition on the draft flag. A
+activity types, `opened`, `synchronize` and `reopened`, per `path@knowledge-architect@docs/grounding/github-actions.md`, and hold no
+condition on the draft flag. A
 branch's pull request is opened once the branch is rebased and its review's repairs are pushed, per
 `instructions@git-workflow`, so a run judges the work as it reaches main, never a state in the middle
 of the work, whose verdict has little value and is one more thing an agent watches. A pull request
@@ -139,16 +148,14 @@ After the pull request is opened, and after each push to it, a session waits unt
 `path@knowledge-architect@.github/workflows/ci.yml` exists whose commit is `git rev-parse HEAD`,
 then follows the latest such run with `gh run watch <run id> --exit-status`, as
 `instructions@git-workflow` point 4 shows; the run of that workflow is the merge's verdict, per
-`design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`. The owner reported
-that, as far as the owner knew, the agents' watch caught the previous run, which was skipped and
-reported a pass. The session split that report into two causes, two runs on one head, which
-`design@knowledge-architect@ci-trigger-shape` removes, and the race with the previous head's run,
-which this head answers: right after a push, `gh run list --workflow ci.yml --commit <head>`
-returns no run for some seconds, as the session observed on this repository's pull request 97, so
-the nearest rival, a watch of the branch's latest run, follows a run of another commit. `gh run
-watch` with no run id prints "run ID required when not running interactively" and exits 1 in a
-shell with no terminal, as `gh run watch </dev/null` shows. The harness this repository runs in
-refuses a foreground `sleep`, so the session runs the watch as a background command.
+`design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`. Right after a push,
+`gh run list --workflow ci.yml --commit <head>` lists no run for some seconds, while the branch's
+latest run is the previous head's, as on this repository's pull request 97, where the watch of the
+head found the new head's run while the previous head's run was cancelled; so the nearest rival, a
+watch of the branch's latest run, follows a run of another commit. `gh run watch` with no run id
+prints "run ID required when not running interactively" and exits 1 in a shell with no terminal, as
+`gh run watch </dev/null` shows. The harness this repository runs in refuses a foreground `sleep`,
+so the session runs the watch as a background command.
 
 ### After a merge, a session reads the run of the systems that do not block it `##post-merge-platform-read`
 

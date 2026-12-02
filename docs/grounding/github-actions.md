@@ -9,6 +9,10 @@ branch, on 2026-12-02. A page is named by its path in that repository, under the
 
 ## What starts a workflow on a pull request
 
+- **`pull_request` starts a workflow on three activity types by default.**
+  `path@elsewhere@docs/content/actions/reference/workflows-and-actions/events-that-trigger-workflows.md`,
+  section `pull_request`: "By default, a workflow only runs when a `pull_request` event's activity
+  type is `opened`, `synchronize`, or `reopened`."
 - **`on.pull_request` has no filter on the draft state.** `path@elsewhere@docs/content/actions/reference/workflows-and-actions/workflow-syntax.md`
   documents, for `pull_request`, the filters `on.<event_name>.types`,
   `on.<pull_request|pull_request_target>.<branches|branches-ignore>` and

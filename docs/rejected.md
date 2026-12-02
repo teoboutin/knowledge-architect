@@ -263,8 +263,10 @@ wait of a run on Linux, which `design@knowledge-architect@blocking-jobs` measure
 ### Every system of the gates blocks a merge `##every-system-blocks-a-merge`
 
 `live`. Its premise is that a state of main that fails on one system is one a target project on that
-system cannot take; a target project adopts a published version, and every published version passes
-the gates on the three systems before the owner's word, so the premise does not hold. A merge then
+system cannot take. It does not hold here: a target project adopts a published version, and every
+published version passes the gates on the three systems before the owner's word; on the owner's
+word, a project other than knowledge-architect that chooses to take main is no target project; and
+knowledge-architect itself is developed on Linux alone, as the owner reported at present. A merge then
 waits for the slowest system, measured against Linux alone in the message of the commit "[plans,
 knowledge-architect, agent-skills, xtask] A spec: CI runs on a pull request opened when the work is
 ready, Linux alone blocks a merge, and a release waits for the three systems".
