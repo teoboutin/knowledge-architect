@@ -84,8 +84,9 @@ jobs:
       - name: gates
         # `cargo --locked x`: the `x` alias resolves the workspace before the tool starts, and
         # without cargo's own flag it rewrites a drifted Cargo.lock before any gate sees it, per
-        # `design@xtask@ci-passes-locked-ahead-of-the-alias`. The command is gates.yml's with
-        # platforms.yml's flags, which a test of tools/xtask/tests/workflows.rs checks.
+        # `design@xtask@ci-passes-locked-ahead-of-the-alias`. The command is gates.yml's with this
+        # job's own flag, `--require-rebased`, which a test of tools/xtask/tests/workflows.rs
+        # checks.
         run: cargo --locked x gates --locked --fail-fast --require-rebased --full --ci
 
       - name: gate logs

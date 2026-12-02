@@ -5,9 +5,10 @@
 # ONE STEP RUNS THE GATES: `cargo x gates`, whose list in tools/xtask/src/gates.rs is the one
 # gate list, per `design@xtask@gates-list-primary-home`. Why each flag is CI's is
 # `design@xtask@ci-differs-by-flags`; the log groups and the error annotation are
-# `design@gates@annotations-under-actions`. The command is the one of ci.yml, with the flags a
-# caller passes in place of its `--require-rebased`, which a test of
-# tools/xtask/tests/workflows.rs checks.
+# `design@gates@annotations-under-actions`. The command is the one of ci.yml without its
+# `--require-rebased`, which no run here passes, per
+# `design@xtask@only-the-run-a-merge-waits-for-requires-rebased`; a test of
+# tools/xtask/tests/workflows.rs checks that the two commands differ by that flag alone.
 #
 name: gates
 
@@ -20,11 +21,6 @@ on:
         required: true
       # The commit to check out and judge.
       ref:
-        type: string
-        required: true
-      # The flags of the gates command beyond those every caller passes: `--require-rebased` for a
-      # pull request, none at a tag, which is judged and is no branch.
-      flags:
         type: string
         required: true
 
@@ -56,8 +52,7 @@ jobs:
           # which would be the last commit of the range `commits` judges and never lands; or the
           # commit a release tag names.
           ref: ${{ inputs.ref }}
-          # FULL DEPTH. The range check resolves origin/main..HEAD and the rebased gate asks
-          # whether HEAD contains origin/main; a shallow clone answers neither.
+          # FULL DEPTH. The range check resolves origin/main..HEAD; a shallow clone cannot.
           fetch-depth: 0
 
       - name: toolchains
@@ -77,7 +72,7 @@ jobs:
         # `cargo --locked x`: the `x` alias resolves the workspace before the tool starts, and
         # without cargo's own flag it rewrites a drifted Cargo.lock before any gate sees it, per
         # `design@xtask@ci-passes-locked-ahead-of-the-alias`.
-        run: cargo --locked x gates --locked --fail-fast ${{ inputs.flags }} --full --ci
+        run: cargo --locked x gates --locked --fail-fast --full --ci
 
       - name: gate logs
         if: failure()

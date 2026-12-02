@@ -8,6 +8,9 @@
 # workflow's run on the pull request's last head, per
 # `design@knowledge-architect@post-merge-platform-read`.
 #
+# The run judges the code on these systems alone, and passes no `--require-rebased`, per
+# `design@xtask@only-the-run-a-merge-waits-for-requires-rebased`.
+#
 name: platforms
 
 on:
@@ -33,4 +36,3 @@ jobs:
     with:
       systems: '["windows-latest", "macos-latest"]'
       ref: ${{ github.event.pull_request.head.sha }}
-      flags: --require-rebased

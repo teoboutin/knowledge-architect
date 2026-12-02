@@ -23,14 +23,16 @@ fn lines(workflow: &str) -> Vec<&str> {
 /// artifact on a failure, and calls no reusable workflow, whose job GitHub would report under a
 /// composed name, per `design@knowledge-architect@one-required-context`; a pull request alone starts
 /// the workflow, on the default activity types, and no job holds a condition on the draft flag, per
-/// `design@knowledge-architect@ci-trigger-shape`; and the gates command is `gates.yml`'s, with the
-/// `flags` of `platforms.yml` substituted for its input. The whole file but its comments is compared,
-/// since a line added beside those, in any spelling YAML takes, can add a system, let a failure pass
-/// or leave a step out; a change of the workflow is made here too. The command holds `--ci`, so a
+/// `design@knowledge-architect@ci-trigger-shape`; and the gates command is `gates.yml`'s with
+/// ci.yml's own flag, `--require-rebased`, per
+/// `design@xtask@only-the-run-a-merge-waits-for-requires-rebased`. The whole file but its
+/// comments is compared, since a line added beside those, in any spelling YAML takes, can add a
+/// system, let a failure pass or leave a step out; a change of the workflow is made here too. The command holds `--ci`, so a
 /// test that needs a tool a machine may lack fails there without it, per
 /// `design@gates@ci-flag-for-ci-only-requirements`. Mutations checked, each caught:
 /// `runs-on: ubuntu-latest` turned into `runs-on: ${{ matrix.os }}` under a matrix of
 /// `[ubuntu-latest, windows-latest]`; `--fail-fast` removed from the command of `gates.yml`;
+/// `--require-rebased` removed from the command of `ci.yml`;
 /// `"continue-on-error": true` added to the job; `shell: bash -c "exit 0" {0}` added to the gates
 /// step; `--ci` made a comment of the command, ` # --ci`; `if: ${{ !github.event.pull_request.draft }}`
 /// added to the job; `types: [opened, synchronize, reopened, ready_for_review]` added under
@@ -77,11 +79,7 @@ jobs:
 
     let ci = gates_command(workflow);
     let called = gates_command(include_str!("../../../.github/workflows/gates.yml"));
-    let flags = value(
-        include_str!("../../../.github/workflows/platforms.yml"),
-        "flags:",
-    );
-    assert_eq!(ci, called.replace("${{ inputs.flags }}", flags));
+    assert_eq!(ci.replace(" --require-rebased", ""), called);
 }
 
 /// The command of a workflow's step `gates`: the value of the one `run:` line that runs
@@ -96,25 +94,15 @@ fn gates_command(workflow: &str) -> String {
     runs[0].to_string()
 }
 
-/// The value of the one line of a workflow whose key, trimmed, is `key`.
-fn value<'a>(workflow: &'a str, key: &str) -> &'a str {
-    let values: Vec<&str> = lines(workflow)
-        .into_iter()
-        .filter_map(|l| l.trim_start().strip_prefix(key))
-        .map(str::trim)
-        .collect();
-    assert_eq!(values.len(), 1, "{key} {values:?}");
-    values[0]
-}
-
 /// The claims: `gates.yml` starts on a call alone, and one matrix job runs CI's gates command on
 /// each system of its input `systems`, at the commit of its input `ref` with its history, under a
-/// timeout, with one artifact per system, the command taking the caller's `flags` in place of
-/// ci.yml's `--require-rebased`. The whole file but its comments is compared, as for ci.yml.
-/// Mutations checked, each caught: `exclude: [{ os: windows-latest }]` added to the matrix;
-/// `shell: bash -c "exit 0" {0}` added to the gates step; `"continue-on-error": true` added to the
-/// job; `"if": runner.os == 'Linux'` added to the gates step; `--ci` made a comment of the command,
-/// ` # --ci`.
+/// timeout, with one artifact per system, the command being ci.yml's without its
+/// `--require-rebased`, which no caller passes, per
+/// `design@xtask@only-the-run-a-merge-waits-for-requires-rebased`. The whole file but its
+/// comments is compared, as for ci.yml. Mutations checked, each caught:
+/// `exclude: [{ os: windows-latest }]` added to the matrix; `shell: bash -c "exit 0" {0}` added to
+/// the gates step; `"continue-on-error": true` added to the job; `"if": runner.os == 'Linux'` added
+/// to the gates step; `--ci` made a comment of the command, ` # --ci`.
 #[test]
 fn gates_yml_runs_the_gates_step_on_each_system_it_is_given() {
     let workflow = include_str!("../../../.github/workflows/gates.yml");
@@ -127,9 +115,6 @@ on:
         type: string
         required: true
       ref:
-        type: string
-        required: true
-      flags:
         type: string
         required: true
 permissions:
@@ -156,7 +141,7 @@ jobs:
           rustc -vV
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
       - name: gates
-        run: cargo --locked x gates --locked --fail-fast ${{ inputs.flags }} --full --ci
+        run: cargo --locked x gates --locked --fail-fast --full --ci
       - name: gate logs
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -168,9 +153,8 @@ jobs:
 }
 
 /// The claims: `platforms.yml` starts on a pull request alone, on the default activity types, and
-/// calls `gates.yml` on Windows and macOS, at the pull request's head, with `--require-rebased`, in a
-/// concurrency group of its own. Mutation checked: `"windows-latest", ` removed from `systems`;
-/// caught.
+/// calls `gates.yml` on Windows and macOS, at the pull request's head, in a concurrency group of its
+/// own. Mutation checked: `"windows-latest", ` removed from `systems`; caught.
 #[test]
 fn platforms_runs_the_gates_on_windows_and_macos() {
     let workflow = include_str!("../../../.github/workflows/platforms.yml");
@@ -189,7 +173,6 @@ jobs:
     with:
       systems: '[\"windows-latest\", \"macos-latest\"]'
       ref: ${{ github.event.pull_request.head.sha }}
-      flags: --require-rebased
 ";
     assert_eq!(lines(workflow), lines(expected));
 }
@@ -260,13 +243,12 @@ fn no_workflow_but_ci_names_a_job_check() {
 
 /// The claims: `release.yml` starts on a version tag alone; its job `verify` checks that the tag
 /// names a commit on main and the version of every published crate; its job `gates`, once `verify`
-/// passed, calls `gates.yml` on the three systems at the commit the tag names, with no
-/// `--require-rebased`, which judges a branch and not a tag; and its job `publish`, which waits for
+/// passed, calls `gates.yml` on the three systems at the commit the tag names; and its job `publish`, which waits for
 /// the owner's approval in the environment `release`, needs both and publishes the tag's checkout,
 /// so the approval is asked only once the gates passed on the tree that is published, per
 /// `design@knowledge-architect@release-platform-check`. The whole file but its comments is compared,
 /// as for ci.yml. Mutations checked, each caught: `gates` removed from `publish`'s `needs`;
-/// `"macos-latest"` removed from the call; `--require-rebased` passed as its `flags`;
+/// `"macos-latest"` removed from the call;
 /// `if: ${{ always() }}` added to `publish`; `ref: main` given to `publish`'s checkout;
 /// `|| true` added to `verify`'s ancestry check; `needs: verify` removed from `gates`.
 #[test]
@@ -301,7 +283,6 @@ jobs:
     with:
       systems: '["ubuntu-latest", "windows-latest", "macos-latest"]'
       ref: ${{ github.sha }}
-      flags: ''
   publish:
     needs: [verify, gates]
     runs-on: ubuntu-latest
