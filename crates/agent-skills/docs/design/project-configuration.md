@@ -695,7 +695,8 @@ crate itself, in release: cargo finds it fresh, and leaves it in place, where th
 inputs of the cargo that built it. Where it does not, the gate builds it again and replaces it, as two inputs do: a
 profile setting given by `--config` to the cargo that built it alone, and an exported `RUSTC_BOOTSTRAP`,
 which `design@gates@gates-scrub-rustc-bootstrap` removes from every child. No test of this repository
-builds its release `xtask`: `path@testing@tests/scaffold.rs` builds into a target directory of its own.
+builds its release `xtask`: `path@testing@tests/scaffold.rs` builds the maintenance crate of another
+workspace, the one `init --rust` writes, into a target directory of its own.
 
 The costs accepted: a release build of the maintenance crate after an edit of it or of a crate it links;
 the project's own release settings, where they are slow; and no debug assertions in the project's own
