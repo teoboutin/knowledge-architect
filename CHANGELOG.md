@@ -1,5 +1,41 @@
 **Generated — do not edit.** `cargo klarch index`
 
+## Next release
+
+### New features
+
+#### knowledge-architect-agent-skills
+
+- patch: the workspace's Cargo.toml that the setup skill shows and `init --rust`
+  writes builds the dependencies at opt-level 1 in the dev profile, `opt-level = 1` under
+  `[profile.dev.package."*"]`, the workspace's own crates staying at 0 and debug assertions on: an
+  edit rebuilds no dependency, so the build after an edit stays as fast, and the cost is a longer
+  clean build. A project may add the table to its root Cargo.toml. The setup skill's section "In a
+  Rust project" adds a step for a project whose test suite spends its time in its own Rust code:
+  `opt-level = 1` under `[profile.dev]` as well, kept where one development iteration, an edit
+  inside a function body, the build of the tests and one run of the suite, is shorter with it.
+
+#### knowledge-architect
+
+- patch: the workspace's Cargo.toml that `init --rust` writes builds the dependencies
+  at opt-level 1 in the dev profile, `opt-level = 1` under `[profile.dev.package."*"]`, the
+  workspace's own crates staying at 0, as the setup skill's section "In a Rust project" says.
+
+#### knowledge-architect-create
+
+- patch: the workspace's Cargo.toml that `init` writes when `InitOptions::rust` is set
+  builds the dependencies at opt-level 1 in the dev profile, `opt-level = 1` under
+  `[profile.dev.package."*"]`, the workspace's own crates staying at 0.
+
+### Workflow
+
+#### knowledge-architect-agent-skills
+
+- patch: at every pin move of a Rust project, the session re-takes that development
+  iteration with the workspace's own crates at opt-level 0 and at 1, and keeps under
+  `[profile.dev]` the level whose iteration is shorter, as the setup skill's section "Moving the
+  pin" says.
+
 ## 0.11.0
 
 ### Migration

@@ -58,6 +58,19 @@ looks for a gate, and not when code for another system first fails; it meets the
 `klarch init --rust` writes, in the setup skill and in a Migration entry. The work weighed a sentence on the
 gate in the setup skill and wrote none, on `goal@only-needed-instructions`.
 
+A third instance: the dev profile, in two halves that meet the question differently. The
+dependencies at opt-level 1, `design@agent-skills@shipped-dev-profile`, answer no problem met later,
+since their one cost, the clean build, does not grow with the project's code: they are carried by
+the precedent's places alone, the workspace's Cargo.toml that `klarch init --rust` writes, the setup
+skill's section for a Rust project, and a changelog entry for a project set up before it. The
+workspace's own crates at opt-level 1, `design@agent-skills@workspace-opt-level-measured`, answer a
+question whose answer moves as the project grows, and that half has a moment: every pin move
+re-takes the measurement, per `design@agent-skills@workspace-opt-recheck`, in the section "Moving
+the pin" of the setup skill. The pin move serves a choice that a measurement decides at any time; it
+does not answer the moment this entry asks for, a practice whose problem appears during work. That
+occasion also depends on knowledge-architect publishing new versions: an occasion for the re-check
+that does not depend on them is still missing.
+
 Suspected mechanism: the places that carry a practice are tied to an activity, a setup, a pin move or
 a change of code, and the problem a one-time setup answers is met during any of them.
 

@@ -45,3 +45,9 @@ edition = "2021"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/teoboutin/knowledge-architect"
 keywords = ["agentic", "software-design", "documentation", "design-decisions", "ai-agents"]
+
+# The dev profile builds every dependency at opt-level 1, and the workspace's own crates at 0, with
+# debug assertions on, per `design@knowledge-architect@dev-deps-opt-level`. To step through a
+# dependency in a debugger, build with `--config 'profile.dev.package."*".opt-level=0'`.
+[profile.dev.package."*"]
+opt-level = 1

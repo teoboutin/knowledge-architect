@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- New features, patch: the workspace's Cargo.toml that `init --rust` writes builds the dependencies
+  at opt-level 1 in the dev profile, `opt-level = 1` under `[profile.dev.package."*"]`, the
+  workspace's own crates staying at 0, as the setup skill's section "In a Rust project" says.
+
 ## 0.11.0
 
 - Migration, patch: this file holds the entries of the package `knowledge-architect` alone, where

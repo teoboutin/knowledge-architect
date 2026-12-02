@@ -222,3 +222,22 @@ highest class over every crate covers.
 next patch, which Cargo reads as an incompatible version under 0.x, per
 `design@knowledge-architect@zero-x-minor-takes-the-second-number`, so a patch reaches its consumers
 as a break, against `design@knowledge-architect@versioning-policy`.
+
+### The whole workspace at opt-level 1 in the dev profile `##dev-profile-opt-level`
+
+`live`. Measured by the iteration that `design@knowledge-architect@dev-deps-opt-level` re-takes, on
+one machine: the build of the test binaries after an edit inside a function body took longer, in
+the mean, than with the workspace's crates at 0, and the whole iteration, that build and one run of
+the suite, took longer than with the dependencies alone at 1. In CI the workspace's crates are built
+on every run, so the test build of every run, a warm cache included, took longer, in the runs that
+the message of the commit "[agent-skills, cli, create, knowledge-architect] The dev profile builds
+the dependencies at opt-level 1, here and in the workspace the setup skill shows" records with the
+workflows that took them. Each release re-takes that iteration with the workspace's crates at 0 and
+at 1, per `skill@klarch-release@release-branch`; the workspace at 1 measured shorter there reopens
+this entry.
+
+### The dependencies at opt-level 2 in the dev profile `##dependencies-at-opt-level-2`
+
+`live`. Measured by the iteration that `design@knowledge-architect@dev-deps-opt-level` re-takes, on
+one machine: with the dependencies at 2 the iteration was no shorter than at 1, and the clean build
+of the tests took longer.

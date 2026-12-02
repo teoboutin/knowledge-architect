@@ -361,7 +361,11 @@ To move to another version:
 3. Run `cargo klarch install-agent-skills`, then follow
    `skill@knowledge-architect-agent-configuration` for what an upgrade owes the project's own
    configuration.
-4. Run the project's gates command of `skill@knowledge-architect-setup@setup-gates`, and commit the pin, the installed files and the repairs together, ordered on
+4. In a Rust project, first re-take the development iteration that
+   `skill@knowledge-architect-setup@rust-project` defines, with the workspace's own crates at
+   opt-level 0 and at 1, and keep under `[profile.dev]` the level whose iteration is shorter: where
+   the suite spends its time moves as the project's code and tests grow. Then run the project's
+   gates command of `skill@knowledge-architect-setup@setup-gates`, and commit the pin, the installed files and the repairs together, ordered on
    the branch as `primer@branch-commits` says. A new version can change what a command prints,
    which only the tests see.
 5. For each axis that step 2 listed, run it under `skill@knowledge-architect-project-audit`, and
@@ -385,13 +389,30 @@ directory and `cargo klarch` as the declared command; it refuses a project that 
 writes them by hand.
 
 **The workspace.** A project with no `Cargo.toml` gets a virtual workspace at its root, whose
-members name the crate:
+members name the crate. Its dev profile builds the dependencies at opt-level 1: an edit rebuilds
+no dependency, so the build after an edit stays as fast, and a run of the test suite spends less
+time in dependency code; the cost is a longer clean build.
 
 ```toml
 [workspace]
 members = ["xtask"]
 resolver = "2"
+
+# The dependencies build at opt-level 1 in the dev profile, with debug assertions on; the
+# workspace's own crates keep the dev profile's level. To step through a dependency in a debugger,
+# build with `--config 'profile.dev.package."*".opt-level=0'`.
+[profile.dev.package."*"]
+opt-level = 1
 ```
+
+Where the test suite spends its time in the project's own Rust code, also set `opt-level = 1` under
+`[profile.dev]`, for the workspace's own crates, and keep it where one development iteration is
+shorter with it than without. The iteration is an edit inside a function body, the build of the
+tests and one run of the suite, each level in a target directory of its own and set by
+`CARGO_PROFILE_DEV_OPT_LEVEL`: a cargo that a test starts inherits that variable, and does not see
+a `--config` given to the outer cargo, so the suite would measure a mixed build. The workspace's
+crates at 1 lengthen the build after each edit, and a continuous integration that rebuilds them on
+every run pays that on each run.
 
 **The crate.** It depends on the checker, the gates library and the mutation library, all three
 pinned exactly to the version the project uses, and on clap:
