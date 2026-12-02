@@ -34,7 +34,8 @@ Instances, from retrospective files of this repository and of thaum:
   decision-record reviewer asked for the whole head brought to the rules, and four rounds of that
   axis followed the first review, "Each round found further statements, older than the branch";
   four decisions were split out, one removed by the next round, and the owner ruled that the rest
-  waits for `issue@knowledge-architect@the-git-flow-head-bundles-unargued-statements`;
+  wait for an issue of their own, which a later change that edited the head closed by bringing the
+  head to the rules;
 - the finding repairs of this repository, 2026-11-12, W2 of its workflow file: removing one
   citation from a head that bundled five decisions with 26 citing sites owed its whole split; "One
   citation removed led to nine new heads, three review rounds on the decision-record axis, and the
@@ -83,8 +84,7 @@ Instances, from retrospective files of this repository and of thaum:
   questions in the retrospective skill's source; it re-pointed 12 of the head's 13 citing sites, in that source, four design subdocuments
   and three issue entries.
 
-Two entries already hold touched heads left unsplit:
-`issue@knowledge-architect@the-git-flow-head-bundles-unargued-statements`, on the owner's word, and
+One entry holds touched heads left unsplit:
 `issue@check@core-heads-bundle-decisions-with-many-citing-sites`, whose heads were left unsplit
 because a split must first read every site that cites the head, 6 to 39 sites per head.
 

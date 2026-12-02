@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-38 entries
+39 entries
 
 | kind | title |
 | --- | --- |
@@ -36,6 +36,7 @@
 | question | [A project's own saved workflow can declare the name of an installed one, and nothing reports it](a-project-workflow-can-declare-an-installed-workflow-s-name.md) |
 | question | [An extension reads its manifest table as a `toml::Value`, so `check`'s toml version is part of the public API](manifest-table-exposes-the-toml-crate.md) |
 | question | [Does the `"self"` pin hold where a project commits a copy of the checker's crate and builds from it](the-self-pin-is-accepted-over-a-tracked-copy-of-the-checker.md) |
+| question | [Whether a branch that makes the checker stricter is rare in this repository](whether-stricter-checker-changes-are-rare-in-this-repository.md) |
 | todo | [An extension cannot see which register, anchor or entry a document belongs to](an-extension-cannot-see-which-register-a-document-belongs-to.md) |
 | todo | [`commits` sees a citation of a branch commit by SHA only when the cited commit is in the range it judges](branch-sha-citations-are-judged-within-the-range-only.md) |
 | todo | [No check holds that a project's changelog crates declare one `repository`](no-check-holds-that-the-changelog-crates-share-one-repository.md) |

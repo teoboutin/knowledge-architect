@@ -203,7 +203,7 @@ The step or the harvest that updates each is named.
 | `design@knowledge-architect@platforms-served` | **rewritten**: its first sentence, "CI blocks a merge on each", and its rival paragraph, which the release gate answers instead | the head, at the harvest; it is cited by 18 sites the checker reads, each read for a statement that CI blocks a merge on each system: none but the heads of this table states it |
 | `design@knowledge-architect@one-required-context` | **rewritten**: `ci.yml` has one job, `check`, on Linux, which runs the gates step itself, since GitHub reports a job that calls a reusable workflow as `<job name> / <reusable job name>`; no gathering job and no `always()`; the systems that do not block run in `platforms.yml`, which the ruleset does not require, and no other workflow names a job `check`. Its sentence that names `path@xtask@src/gates.rs` as the test's place | the sentence naming the test's place, re-pointed at step 1; the head, at the harvest; the comment of `ci.yml`, step 4 |
 | `design@knowledge-architect@ci-skips-a-draft` | **rewritten under a new slug**, #ci-trigger-shape by default, its availability re-checked with `cargo klarch id` at the harvest, since the old slug would name what the head denies: CI does not check a branch before its pull request, which is opened when the work is ready; its argument, a run judging a state in the middle of the work, stays | its sentence that cited `a-ci-run-skipped-on-a-draft-reads-as-passing`, which the commit that adds this spec closes, ended at "A skipped run reads as passing."; the head, at the harvest; every citation of the old slug, re-pointed at the harvest, the old slug carried beside the new reference where `primer@where-knowledge-goes` asks; the comments of `ci.yml`, step 2; `instructions@git-workflow` point 1, step 6 |
-| `design@knowledge-architect@git-flow` | **rewritten**: its first bullet's draft pull request at the first commit; and, under D3, the whole head brought to the rules on design heads | step 8 under D3; that issue closed by step 8, or its draft statement struck from its list where D3 is ruled the other way; `instructions@git-workflow` point 1, step 6 |
+| `design@knowledge-architect@git-flow` | **rewritten**: its first bullet's draft pull request at the first commit; and, under D3, the whole head brought to the rules on design heads | step 8 under D3; that issue closed by step 8, D3 being ruled at its default; `instructions@git-workflow` point 1, step 6 |
 | `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head` | **rewritten**: the merge no longer reads the draft flag, and asks for the latest run of `ci.yml` on the head and its conclusion `success`, the run a watch keyed on the head follows | the head, at the harvest; the comment of `ci.yml`, step 2; `instructions@git-workflow` points 4 and 5, step 6; `issue@xtask@the-reword-the-fold-and-the-merge-predicate-have-no-command`, whose text on the predicate reads `isDraft` and `gh pr ready`, at the harvest |
 | `design@knowledge-architect@main-is-guarded-by-a-ruleset` | **rewritten**: its gap, "a job skipped while the pull request was a draft counts as passing", is gone | the head, at the harvest |
 | `design@knowledge-architect@publish-after-merge` | **rewritten**, the one home of the release gate: "after review and CI have judged exactly what it publishes" now holds at the release: the release workflow runs the gates on the three systems at the tagged commit before the approval | the head, at the harvest; the comment of `release.yml`, step 5; `skill@klarch-release` step 12 and `skill@klarch-release@failed-publish`, step 6 |
@@ -224,9 +224,8 @@ The step or the harvest that updates each is named.
   `question`, answered by the owner's ruling on Q1 in round 10, is closed by the commit that adds
   this spec, which schedules its work, per `skill@knowledge-architect-planning@spec-or-milestone`;
   step 7 does what it names.
-- `issue@knowledge-architect@the-git-flow-head-bundles-unargued-statements`: closed by step 8 under
-  D3's default; where D3 is ruled the other way, the draft bullet gets its argument at the harvest
-  and the entry stays open for its other bullets.
+- `the-git-flow-head-bundles-unargued-statements`: closed by step 8, D3
+  being ruled at its default.
 - `issue@knowledge-architect@a-pull-request-s-first-ci-run-starts-with-no-cache`: its "With the
   matrix of three systems, three caches are missing in place of one" becomes false at step 4, and is
   reworded at the harvest.
@@ -271,7 +270,7 @@ also cover the threads of the opt-level branch.
   `owner-question` of their reports, whether the owner uses the draft pull requests; the owner's
   report of round 2 answered it.
 - `a-ci-run-skipped-on-a-draft-reads-as-passing`, `closes`, and
-  `issue@knowledge-architect@the-git-flow-head-bundles-unargued-statements`, `trigger-met` (first
+  `the-git-flow-head-bundles-unargued-statements`, `trigger-met` (first
   search): listed above. The latter's re-entry point, "the next change that edits the head", is this
   work: D3.
 - `issue@agent-skills@a-one-time-technical-setup-has-no-place-a-project-gets-it-from`, `trigger-met`
@@ -290,7 +289,7 @@ also cover the threads of the opt-level branch.
   above.
 - `design@knowledge-architect@git-flow`, `conflicts` with
   `thread@ci-on-ready-pull-requests@post-merge-platform-read`, and
-  `issue@knowledge-architect@the-git-flow-head-bundles-unargued-statements`, `worsens` (second
+  `the-git-flow-head-bundles-unargued-statements`, `worsens` (second
   search): the read after the merge, written in `instructions@git-workflow` point 5, would widen
   `design@knowledge-architect@git-flow` by an unargued statement, so it gets a home of its own: see
   the Harvest.
@@ -405,8 +404,8 @@ in [the deliberation](deliberation.md).
 - The merge predicate no longer reads the draft flag. It still checks that GitHub's head of the pull
   request is `git rev-parse HEAD`, and asks for the latest run of `ci.yml` on that head, whose
   conclusion must be `success`, per "Two workflows".
-- The draft bullet of `design@knowledge-architect@git-flow` gets its argument, with the rest of that
-  head under D3.
+- The draft bullet of `design@knowledge-architect@git-flow` becomes a pointer to the head that holds
+  N's argument, with the rest of that head brought to the rules under D3.
 - The nearest rival, T, and the others: "Losing alternatives".
 
 ### Each pull request runs the three systems, and Linux alone blocks its merge
@@ -749,13 +748,14 @@ D3's. This branch's own pull request, a draft under today's rules, is the instru
    `design@knowledge-architect@main-is-guarded-by-a-ruleset`,
    `design@knowledge-architect@rebase-merge-alone`,
    `design@check@every-commit-judged-by-the-tip-checker` and
-   `design@agent-skills@review-repair-appended-or-folded`; the draft bullet takes N's argument. A
+   `design@agent-skills@review-repair-appended-or-folded`; the draft bullet becomes a pointer to the
+   head the harvest rewrites under #ci-trigger-shape, which holds N's argument. A
    statement with no argument anywhere goes to `skill@knowledge-architect-design`, and the step
    waits for it, as the conforming step of `skill@knowledge-architect-planning@cutting-steps-and-slices`
    says. Each head the step creates
    or retitles is judged by `agent@knowledge-architect-design-record-auditor` briefed to check, as
    `skill@knowledge-architect-planning@cutting-steps-and-slices` says, before the step's commit.
-   Closes `issue@knowledge-architect@the-git-flow-head-bundles-unargued-statements`.
+   Closes `the-git-flow-head-bundles-unargued-statements`.
    Claims: every statement of the head as it stands at step 8 has a home in the step's result, a
    head, an argued statement of the remaining head, or a statement recorded as no decision;
    `cargo klarch check` passes. Fails alone on: a statement of the old head with no home.
@@ -783,7 +783,8 @@ D3's. This branch's own pull request, a draft under today's rules, is the instru
 
 Q1 was ruled in round 10: the session's default. D1 and D2 come from the second record search,
 whose reports asked them in their field `owner-question`, which the discussion did not put to the
-owner; the owner ruled both after round 10, during the plan reviews. D3 comes from the plan reviews.
+owner; the owner ruled both after round 10, during the plan reviews. D3 comes from the plan reviews;
+the owner ruled it after the plan reviews, during the implementation of this spec.
 
 - **D1, ruled: the default.** On `thread@ci-on-ready-pull-requests@release-platform-check` and
   `thread@ci-on-ready-pull-requests@watch-the-head-run`: `goal@generic-tools-and-procedures-are-shipped`
@@ -797,16 +798,16 @@ owner; the owner ruled both after round 10, during the plan reviews. D3 comes fr
   asked that a shape that keeps the watch from ending on the wrong run be recorded in
   `issue@xtask@the-reword-the-fold-and-the-merge-predicate-have-no-command`, not built in this work;
   the commit that adds this spec adds that lead there.
-- **D3, awaiting the owner; its default is built.** On `design@knowledge-architect@git-flow`:
+- **D3, ruled: the default.** On `design@knowledge-architect@git-flow`:
   `design@agent-skills@existing-heads-on-touch` and the re-entry point of
-  `issue@knowledge-architect@the-git-flow-head-bundles-unargued-statements`, "the next change that
+  `the-git-flow-head-bundles-unargued-statements`, "the next change that
   edits the head", owe that this work, which edits the head, brings it to the rules. Default: step 8
   does it, from the arguments the record already holds; a statement with no argument anywhere goes
   to `skill@knowledge-architect-design`, as step 8 says. Rival: defer again, recorded as the owner's ruling for this change; an earlier
   deferral by the owner, given in another branch, is recorded in
-  `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`. Under
-  the rival, step 8 is dropped, the draft bullet gets its argument at the harvest, and the issue stays
-  open.
+  `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`. The
+  owner ruled the default after the plan reviews, during the implementation: step 8 brings the head
+  to the rules in this branch.
 
 ## Harvest
 
@@ -831,7 +832,7 @@ Each row of a thread names the pair of the thread and its entry slug.
 | the issues of "What is already decided" | each brought to the tree as that section says; every citation of this spec in an issue entry repaired before the spec is deleted |
 | the opt-level branch's commit subject, named in Names and in instance 7 of `issue@agent-skills@sessions-misread-which-course-a-design-discussion-takes` | re-checked on main |
 | D1, D2 | ruled: nothing more to harvest |
-| D3 | as the owner rules, step 8 |
+| D3 | ruled at its default: step 8 |
 | this spec | deleted by the branch that builds its work, after the review before the merge, cited as `spec@plans@ci-on-ready-pull-requests` |
 
 ## Later consequences

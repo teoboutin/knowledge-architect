@@ -171,7 +171,7 @@ and K each meet every binding constraint, and no fact ranks them." Under N, `des
 `design@knowledge-architect@ci-skips-a-draft` change their statements, `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head` drops
 its read of the draft flag, `design@knowledge-architect@main-is-guarded-by-a-ruleset` loses its gap, and
 `design@xtask@gates-list-primary-home`'s "on every push to a ready pull request" stays true under N
-and becomes false under T. `issue@knowledge-architect@the-git-flow-head-bundles-unargued-statements`
+and becomes false under T. `the-git-flow-head-bundles-unargued-statements`
 names "a pull request opened only when the work is ready" as the draft bullet's rival, which is N.
 
 ### The owner proposes W: a run when marked ready, and runs started by hand `##arg-7`
