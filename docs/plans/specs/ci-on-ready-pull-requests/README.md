@@ -66,7 +66,7 @@ work.
 `argument@ci-on-ready-pull-requests@arg-36`, that `design@agent-skills@in-change-path` sends this
 work to a plan document, since it was not under way when the discussion opened. The owner agreed in
 round 9 to one spec for this branch, while holding, in round 8, that the trigger conditions and the
-name of the two paths are not right, and that the choice is more about the size and the scope of a
+name of the two paths are not very right, in the owner's view, and that the choice is more about the size and the scope of a
 change; that view is recorded in
 `issue@agent-skills@sessions-misread-which-course-a-design-discussion-takes`.
 

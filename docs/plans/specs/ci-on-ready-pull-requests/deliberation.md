@@ -41,12 +41,14 @@ shape M. Arguments: `argument@ci-on-ready-pull-requests@arg-10`,
 Decided design, "Each pull request runs the three systems, and Linux alone blocks its merge". The
 owner reported in round 3 that the only target project that uses main is knowledge-architect
 itself, developed on Linux alone, which the owner can guarantee as its owner and only contributor as
-of now; that report defeats the premise of `design@knowledge-architect@blocking-jobs`. The weighing that remains
-is the session's ranking, which the owner approved in round 3 by agreeing to "N+M": M over P, the
-session ranked a defect found on the pull request that caused it, with no schedule and no judgement
-of when to dispatch a run, above the runner minutes P saves, which no goal ranks; M over today's
-shape, the session ranked the merge's wait above finding a defect only Windows or macOS shows before
-the merge rather than just after it, which no goal ranks. The word was held until the second record
+of now; that report defeats the premise of `design@knowledge-architect@blocking-jobs`. M over P is
+the session's ranking, which the owner approved in round 3 by agreeing to "N+M": the session ranked
+a defect found on the pull request that caused it, with no schedule and no judgement of when to
+dispatch a run, above the runner minutes P saves, which no goal ranks. M over today's shape is the
+owner's ranking, which the owner made first, in round 2, reporting that the checks of the other
+systems slowed the merges a little bit and mattered only at a release: the owner ranked the merge's
+wait above finding a defect only Windows or macOS shows before the merge rather than just after it,
+which no goal ranks. The word was held until the second record
 search ran, and closed in the session's reply to round 6; the owner agreed to the checkpoint table in
 rounds 9 and 10.
 
@@ -461,7 +463,7 @@ defeated by the goal's words and by the owner's report that only this project us
 Round 8, the owner. Bears on no thread of this work: on
 `issue@agent-skills@sessions-misread-which-course-a-design-discussion-takes`. The owner agreed to
 keep the opt-level branch on the in-change path, and reported the view that the trigger conditions
-and the name of the two paths are not right: the choice is more about the size and the scope of the
+and the name of the two paths are not very right, in the owner's view: the choice is more about the size and the scope of the
 change.
 
 ### The owner's point is a design question of this project, recorded as an issue `##arg-39`

@@ -89,11 +89,14 @@ Instances, from retrospective files of this repository and of thaum:
   settles: the argument against the pointer read whole stated on its merits, with the owner's
   judgement that sessions likely skip a pointer attributed as the owner's report, and the argument
   on how to split stated with no attribution. Three points were left: the ground "the owner ruled
-  that fragments become the main delivery", a ruling of scope whose weak form needs costs the
-  record does not hold; the occasion of a split made a fragment because the owner proposed it, a
-  proposal cited as a ground; and the members bundled in the head, the occasion of a split, how to
-  split, the module guidelines and two rivals of the delivery, a snippet and a harness hook, each
-  with a rival of its own. The owner ruled, during that review, to defer the three to this entry.
+  that fragments become the main delivery", a ruling of scope, which the form "X over Y, which no
+  goal ranks: the owner's ranking" converts with no new input from the owner; the occasion of a
+  split made a fragment because the owner proposed it, a proposal cited as a ground, which needs
+  the owner; and the members bundled in the head, the occasion of a split, how to split, the module
+  guidelines and two rivals of the delivery, a snippet and a harness hook, each with a rival of its
+  own, whose split decides nothing. The owner ruled, during that review, to defer the three to this
+  entry, and ruled so again knowing that the first and the third need no ruling of the owner, which
+  keeps that branch narrower.
 
 Two entries hold touched heads left unsplit:
 `issue@check@core-heads-bundle-decisions-with-many-citing-sites`, whose heads were left unsplit

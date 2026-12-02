@@ -70,7 +70,7 @@ discussion, not its conclusions.
    `design@knowledge-architect@ci-trigger-shape`; it left the first on the in-change path, since a spec
    added and deleted in a branch already built would add a committed transcript and nothing a later
    reader uses. A view raised in that discussion, as input to the discussion this entry asks for:
-   the trigger conditions and the name of the two paths are not right, and the choice is more about
+   the trigger conditions and the name of the two paths are not very right, in that view, and the choice is more about
    the size and the scope of the change than about whether its work began before the discussion
    opened.
 
