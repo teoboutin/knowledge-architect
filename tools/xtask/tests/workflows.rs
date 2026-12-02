@@ -229,3 +229,44 @@ fn no_workflow_but_ci_names_a_job_check() {
     }
     assert!(read >= 4, "{read} workflows read");
 }
+
+/// The lines of the job `name` of a workflow, its key included: from the key, indented by two
+/// spaces, to the next key so indented.
+fn job<'a>(workflow: &'a str, name: &str) -> Vec<&'a str> {
+    let key = format!("  {name}:");
+    let all = lines(workflow);
+    let start = all
+        .iter()
+        .position(|l| *l == key)
+        .unwrap_or_else(|| panic!("no job {name}"));
+    let mut job = vec![all[start]];
+    job.extend(all[start + 1..].iter().take_while(|l| l.starts_with("   ")));
+    job
+}
+
+/// The claims: `release.yml` calls `gates.yml` on the three systems at the commit the tag names,
+/// with no `--require-rebased`, which judges a branch and not a tag, and its job `publish`, which
+/// waits for the owner's approval, needs that job as well as `verify`, so the approval is asked only
+/// once the gates passed, per `design@knowledge-architect@publish-after-merge`. Mutations checked,
+/// each caught: `gates` removed from `publish`'s `needs`; `"macos-latest"` removed from the call;
+/// `--require-rebased` passed as its `flags`.
+#[test]
+fn release_publishes_only_after_the_gates_on_the_three_systems() {
+    let workflow = include_str!("../../../.github/workflows/release.yml");
+    assert_eq!(
+        job(workflow, "gates"),
+        [
+            "  gates:",
+            "    uses: ./.github/workflows/gates.yml",
+            "    with:",
+            "      systems: '[\"ubuntu-latest\", \"windows-latest\", \"macos-latest\"]'",
+            "      ref: ${{ github.sha }}",
+            "      flags: ''",
+        ]
+    );
+    let needs: Vec<&str> = job(workflow, "publish")
+        .into_iter()
+        .filter(|l| l.trim_start().starts_with("needs:"))
+        .collect();
+    assert_eq!(needs, ["    needs: [verify, gates]"]);
+}

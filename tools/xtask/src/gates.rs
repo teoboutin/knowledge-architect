@@ -18,8 +18,9 @@ const WINDOWS: &str = "x86_64-pc-windows-gnu";
 
 /// This repository's gates: the recommended list of a Rust project that uses the checker, with
 /// the checker being this repository's own package, built from the checkout, and clippy for Windows
-/// after clippy, except on Windows, where clippy runs for the machine's own target. CI runs it through
-/// `cargo --locked x gates --locked --fail-fast --require-rebased --full --ci`: `--locked` is a
+/// after clippy, except on Windows, where clippy runs for the machine's own target. CI runs it on a
+/// pull request through `cargo --locked x gates --locked --fail-fast --require-rebased --full --ci`,
+/// and at a release tag through the same command without `--require-rebased`: `--locked` is a
 /// flag because locally a legitimately updated `Cargo.lock` must not fail a gate, while in CI lock
 /// drift is exactly what must fail, per `design@xtask@ci-differs-by-flags`.
 fn gates() -> Vec<Gate> {

@@ -1,7 +1,10 @@
 # The publish of one version of every published crate to crates.io.
 #
 # A version tag pushed to a commit on main starts it, and the owner's approval of the `release`
-# environment is the owner's word to publish. The decisions are
+# environment is the owner's word to publish. The approval is asked only once the tag names a commit
+# on main and the version of every crate, and the gates passed at that commit on the three systems
+# of `design@knowledge-architect@platforms-served`, so no published version carries a failure of
+# one of them. The decisions are
 # `design@knowledge-architect@publish-after-merge`, `design@knowledge-architect@owner-word-mechanism`,
 # `design@knowledge-architect@publish-credential` and
 # `design@knowledge-architect@partial-publish-rerun`; the procedure around it is
@@ -42,8 +45,19 @@ jobs:
             test "v$v" = "$GITHUB_REF_NAME" || { echo "::error::$c is $v, the tag is $GITHUB_REF_NAME"; exit 1; }
           done
 
+  gates:
+    # The gates on the three systems, at the commit the tag names, which no pull request's run
+    # checked, since the rebase merge gives main new SHAs: a tag whose tree fails on one system never
+    # reaches the approval, per `design@knowledge-architect@publish-after-merge`. No
+    # `--require-rebased`: a tag is judged, and is no branch, per `design@xtask@ci-differs-by-flags`.
+    uses: ./.github/workflows/gates.yml
+    with:
+      systems: '["ubuntu-latest", "windows-latest", "macos-latest"]'
+      ref: ${{ github.sha }}
+      flags: ''
+
   publish:
-    needs: verify
+    needs: [verify, gates]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Waits for the owner's approval. crates.io's trusted publisher names this environment, so a run
