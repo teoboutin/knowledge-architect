@@ -602,3 +602,24 @@ pub fn worklist_whole(sandbox: &Sandbox, args: &[&str]) -> (String, String, i32)
     }
     sandbox.run(&all)
 }
+
+/// The claim of a refused invocation: exit 2, and the project left as it was.
+pub fn refused_with_an_untouched_tree(sandbox: &Sandbox, args: &[&str]) {
+    let status = || {
+        let out = sandbox
+            .git_command(&["status", "--porcelain", "--ignored"])
+            .output()
+            .expect("git status");
+        String::from_utf8_lossy(&out.stdout).into_owned()
+    };
+    let before = status();
+    let (out, stderr, code) = sandbox.run(args);
+    assert_eq!(code, 2, "{args:?}: {out}{stderr}");
+    assert_eq!(status(), before, "{args:?} touched the tree");
+}
+
+/// A Rust source whose unbound string literal cites `reference`, which the walk reads as a
+/// citation unless a checker directory covers it.
+pub fn a_tool_citing(reference: &str) -> String {
+    format!("pub fn f() {{\n    println!(\"{{}}\", \"`{reference}`\");\n}}\n")
+}
