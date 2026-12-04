@@ -1,0 +1,1501 @@
+//! The tests of the manifest's parse and resolve, the register list's included, each over a
+//! manifest stated as text.
+
+use super::*;
+
+/// The manifest of the checkout these tests were compiled from.
+///
+/// `CARGO_MANIFEST_DIR` is legitimate here and nowhere else: it is baked in at compile
+/// time, which is wrong for a binary and exactly right for a test that only ever runs
+/// against the tree it was built from.
+pub(crate) fn this_project() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .ancestors()
+        .nth(2)
+        .expect("this crate sits two levels below the project root")
+        .to_path_buf()
+}
+
+/// A declaration with the components named, parsed from text.
+///
+/// Written out rather than taken from a checkout: what is under test is what the file
+/// says, and the paths below need not exist for that.
+fn declaring(components: &str) -> Manifest {
+    declaring_full(components, "", "[]", "[]", "[]", "[]")
+}
+
+/// The statement of each complaint, in order.
+fn whats(m: &Manifest) -> Vec<String> {
+    m.complaints().iter().map(|f| f.what.clone()).collect()
+}
+
+#[test]
+fn the_homes_a_complaint_lists_read_as_prose_at_every_count() {
+    assert_eq!(list_homes(&["design"]), "design home");
+    assert_eq!(list_homes(&["design", "goal"]), "design and goal homes");
+    assert_eq!(
+        list_homes(&["design", "goal", "issue"]),
+        "design, goal and issue homes"
+    );
+}
+
+/// The same, with every path list the manifest can declare spelled out, and `extra`
+/// holding whole tables.
+fn declaring_full(
+    components: &str,
+    extra: &str,
+    skip_dirs: &str,
+    skip_files: &str,
+    exclude: &str,
+    ext_files: &str,
+) -> Manifest {
+    let text = format!(
+        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [{components}]\n\n\
+         {extra}\
+         [walk]\nskip-dirs = {skip_dirs}\nskip-files = {skip_files}\n\
+         exclude = {exclude}\n\n\
+         [ext]\nfiles = {ext_files}\n"
+    );
+    Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
+}
+
+/// A declaration with one table added after the project and before the walk.
+fn with_agents(extra: &str) -> Manifest {
+    let text = format!(
+        "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n{extra}\n\
+         [walk]\nskip-dirs = []\nskip-files = []\n"
+    );
+    Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
+}
+
+/// The claim: an assembled changelog in the installer's namespace is a complaint where the
+/// project serves the harness, and none where it serves none, since nothing is installed.
+/// Mutation checked: in `Manifest::parse`, `assembled.filter(|p| manifest.owned(p))` made
+/// `assembled.filter(|_| false)`; caught.
+#[test]
+fn an_assembled_changelog_in_the_installer_s_namespace_is_refused() {
+    let table =
+        "[changelog]\ncategories = [\"A\"]\nassembled = \".claude/knowledge-architect/ALL.md\"\n";
+    let served = with_agents(table);
+    assert_eq!(served.complaints().len(), 1, "{:?}", served.complaints());
+    assert!(served.complaints()[0]
+        .what
+        .contains("installer's namespace"));
+    let unserved = with_agents(&format!("[agents]\nharness = []\n\n{table}"));
+    assert!(
+        unserved.complaints().is_empty(),
+        "{:?}",
+        unserved.complaints()
+    );
+}
+
+/// The claim: `commits` refuses branch SHAs only where `[commits] refuse-branch-shas` is
+/// true, and an unknown key of the table is refused with the manifest. Mutation: defaulting
+/// the flag to true fails the absent case.
+#[test]
+fn branch_shas_are_refused_only_where_the_manifest_turns_it_on() {
+    assert!(!with_agents("").refuses_branch_shas());
+    assert!(!with_agents("[commits]\n").refuses_branch_shas());
+    assert!(!with_agents("[commits]\nrefuse-branch-shas = false\n").refuses_branch_shas());
+    assert!(with_agents("[commits]\nrefuse-branch-shas = true\n").refuses_branch_shas());
+    let text = "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n[commits]\nno-such-key = true\n\n\
+                [walk]\nskip-dirs = []\nskip-files = []\n";
+    assert!(Manifest::parse(Path::new("/nowhere"), text).is_err());
+}
+
+/// The claim: without an `[agents]` table the project serves `claude` and every component
+/// owes a CLAUDE.md; `harness = []` drops that document and nothing else. Mutation: ignoring
+/// the harness in `required_documents` fails the empty case.
+#[test]
+fn the_agent_document_is_required_only_under_the_claude_harness() {
+    let default = with_agents("");
+    assert!(default.serves_claude());
+    assert!(default.required_documents().contains(&AGENT_DOCUMENT));
+    let none = with_agents("[agents]\nharness = []\n");
+    assert!(!none.serves_claude());
+    assert_eq!(none.required_documents(), vec!["README.md"]);
+    assert!(!none.owned(Path::new(".claude/agents/knowledge-architect-a.md")));
+}
+
+/// The claim: a harness the tool does not know is a phase-1 complaint naming it, and leaves
+/// the list. Mutation: keeping an unknown value loses the complaint.
+#[test]
+fn an_unknown_harness_is_refused_and_named() {
+    let m = with_agents("[agents]\nharness = [\"claude\", \"gemini\"]\n");
+    let complaints: Vec<&str> = m.complaints().iter().map(|f| f.what.as_str()).collect();
+    assert_eq!(
+        complaints,
+        ["[agents] harness `gemini` is no harness this tool knows"]
+    );
+    assert!(m.serves_claude());
+}
+
+/// The claim: the namespace is the prefixed skill directories, agent files and workflow files, and the
+/// installer's own directory; a project's own skill and anything else are outside it.
+#[test]
+fn the_owned_namespace_is_named_by_its_prefix() {
+    for owned in [
+        ".claude/skills/knowledge-architect-planning/SKILL.md",
+        ".claude/skills/knowledge-architect-planning/notes/a.md",
+        ".claude/agents/knowledge-architect-routing-reviewer.md",
+        ".claude/workflows/knowledge-architect-agentic-workflow-audit.js",
+        ".claude/knowledge-architect/PRIMER.md",
+    ] {
+        assert!(owned_path(Path::new(owned)), "{owned}");
+    }
+    for other in [
+        ".claude/skills/thaum-developing/SKILL.md",
+        ".claude/agents/thaum-rules-reviewer.md",
+        ".claude/knowledge-architect",
+        ".claude/skills/knowledge-architect-planning",
+        ".claude/skills/project-knowledge-architect-x/SKILL.md",
+        ".claude/agents/project-knowledge-architect-x.md",
+        ".claude/agents/knowledge-architect-dir/nested.md",
+        ".claude/workflows/project-audit.js",
+        ".claude/workflows/knowledge-architect-dir/nested.js",
+        "docs/knowledge-architect-x.md",
+        "CLAUDE.md",
+    ] {
+        assert!(!owned_path(Path::new(other)), "{other}");
+    }
+    // A name that is not UTF-8, which Windows refuses, per
+    // `design@knowledge-architect@platform-skips`; what the git library does of one that a listing
+    // gives there is `issue@git@paths-are-decoded-outside-the-listings`.
+    #[cfg(unix)]
+    {
+        use std::os::unix::ffi::OsStrExt;
+        let bytes = b"x\xff/.claude/agents/knowledge-architect-x.md";
+        let odd = Path::new(std::ffi::OsStr::from_bytes(bytes));
+        assert!(
+            !owned_path(odd),
+            "a component that is not UTF-8 owns nothing"
+        );
+    }
+}
+
+/// The claim: a command that cannot be printed on one line in a code span is refused in
+/// phase 1, and the default takes its place.
+#[test]
+fn an_unprintable_command_is_refused() {
+    for bad in ["\"\"", "\"a\\nb\"", "\"a`b\""] {
+        let text = format!(
+            "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\ncommand = {bad}\n\n\
+             [walk]\nskip-dirs = []\nskip-files = []\n"
+        );
+        let m = Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration");
+        assert_eq!(m.complaints().len(), 1, "{bad}");
+        assert_eq!(m.command(), "klarch", "{bad}");
+    }
+}
+
+/// The claim: the command is the declared one, and `klarch` when none is declared.
+#[test]
+fn the_command_is_declared_or_the_binary_name() {
+    assert_eq!(with_agents("").command(), "klarch");
+    let text = "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\ncommand = \"cargo klarch\"\n\n\
+                [walk]\nskip-dirs = []\nskip-files = []\n";
+    let m = Manifest::parse(Path::new("/nowhere"), text).expect("a declaration");
+    assert_eq!(m.command(), "cargo klarch");
+}
+
+/// A manifest whose `[project]` holds the given `checker-version` line, or none.
+fn with_pin(line: &str) -> Result<Manifest, String> {
+    let text = format!(
+        "[project]\n{line}\nname = \"p\"\ncomponents = []\n\n\
+         [walk]\nskip-dirs = []\nskip-files = []\n"
+    );
+    Manifest::parse(Path::new("/nowhere"), &text)
+}
+
+/// The claim: `[project] checker-version` reads a version and the two sentinels, and refuses
+/// an absent key and a string of none of the three forms as a complaint whose text opens with
+/// the key, per `design@check@installed-binary-version-check`.
+#[test]
+fn the_checker_version_reads_three_forms_and_refuses_the_rest() {
+    let read = |line: &str| with_pin(line).expect("a declaration");
+    assert_eq!(
+        read("checker-version = \"0.2.0\"").pin(),
+        Some(&Pin::Version("0.2.0".to_string()))
+    );
+    assert_eq!(
+        read("checker-version = \"10.0.1\"").pin(),
+        Some(&Pin::Version("10.0.1".to_string()))
+    );
+    assert_eq!(
+        read("checker-version = \"fixture\"").pin(),
+        Some(&Pin::Fixture)
+    );
+    assert_eq!(
+        read("checker-version = \"self\"").pin(),
+        Some(&Pin::OwnBuild)
+    );
+    for good in ["\"fixture\"", "\"self\"", "\"0.0.0\""] {
+        let m = read(&format!("checker-version = {good}"));
+        assert!(m.complaints().is_empty(), "{good}: {:?}", m.complaints());
+        assert!(m.pin_complaint().is_none(), "{good}");
+    }
+    let absent = read("");
+    assert_eq!(absent.pin(), None);
+    let complaint = absent.pin_complaint().expect("the key's complaint");
+    assert_eq!(complaint.what, "[project] checker-version is absent");
+    for bad in [
+        "01.2.3",
+        "0.2",
+        "0.2.0-rc.1",
+        "0.2.0+b",
+        "v0.2.0",
+        "latest",
+        "",
+        "1.2.3.4",
+        "99999999999999999999.0.0",
+    ] {
+        let m = read(&format!("checker-version = \"{bad}\""));
+        assert_eq!(m.pin(), None, "{bad}");
+        let complaint = m.pin_complaint().expect("the key's complaint");
+        assert!(
+            complaint.what.starts_with("[project] checker-version")
+                && complaint
+                    .what
+                    .contains("is not a version, \"fixture\" or \"self\""),
+            "{bad}: {complaint:?}"
+        );
+    }
+}
+
+/// The claim: a value of the key that is not a string fails the parse, as any mistyped key
+/// does.
+#[test]
+fn a_checker_version_that_is_not_a_string_fails_the_parse() {
+    for bad in [
+        "checker-version = 1",
+        "checker-version = true",
+        "checker-version = [\"0.2.0\"]",
+    ] {
+        assert!(with_pin(bad).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn this_repository_declares_a_readable_manifest() {
+    let m = Manifest::load(&this_project()).expect("the manifest");
+    assert!(m.registers().by_name("design").is_some());
+}
+
+#[test]
+fn the_component_at_the_root_exists_whether_or_not_anything_is_declared() {
+    let m = declaring("");
+    let components = m.components();
+    assert_eq!(components.all().len(), 1);
+    let root = &components.all()[0];
+    assert!(root.is_root());
+    // Named by the project, because it has no basename to be named by.
+    assert_eq!(root.name, "a-project");
+}
+
+#[test]
+fn a_dot_segment_is_dropped_from_every_declared_path() {
+    // A dot-spelled `docs` and a plain one are one declaration: git lists neither a `.`
+    // segment nor a trailing separator, and a row spelled with one matched nothing.
+    let m = declaring_full(
+        "\"./crates/./an-engine/\"",
+        "[locations.papers]\npath = \"./docs/papers\"\nregisters = [\"issue\"]\n\n\
+         [locations.here]\npath = \".\"\nregisters = [\"issue\"]\n\n",
+        "[\"./build\"]",
+        "[\"docs/./index.md\"]",
+        "[\"./vendor/\"]",
+        "[\"./notes/x.md\"]",
+    );
+    // `.` is the root, spelled the way the root component spells it, and the root is a
+    // component already: the one complaint, and the location is no anchor.
+    assert_eq!(
+        whats(&m),
+        vec!["[locations.here] names the project root".to_string()]
+    );
+    let components = m.components();
+    assert_eq!(components.all()[1].path, PathBuf::from("crates/an-engine"));
+    assert_eq!(components.all()[1].name, "an-engine");
+    assert_eq!(m.locations()["papers"].path, PathBuf::from("docs/papers"));
+    assert!(!m.locations().contains_key("here"));
+    assert_eq!(m.walk().skip_dirs, vec![PathBuf::from("build")]);
+    assert_eq!(m.walk().skip_files, vec![PathBuf::from("docs/index.md")]);
+    assert_eq!(m.walk().exclude, vec![PathBuf::from("vendor")]);
+}
+
+#[test]
+fn the_refused_anchor_is_the_deeper_one_whatever_the_declaration_order() {
+    // `a` is declared first and sits inside `b`'s issue directory. Judged in declaration
+    // order `a` would be accepted and `b` refused for holding `a`'s home; judged
+    // shallowest first, `b` stands and `a` is the one refused.
+    let m = declaring_full(
+        "",
+        "[locations.a]\npath = \"notes/open-issues/x\"\nregisters = [\"issue\"]\n\n\
+         [locations.b]\npath = \"notes\"\nregisters = [\"issue\"]\n\n",
+        "[]",
+        "[]",
+        "[]",
+        "[]",
+    );
+    assert_eq!(whats(&m).len(), 1, "{:?}", whats(&m));
+    assert!(
+        whats(&m)[0].contains("the location `a` sits inside the issue register's directory"),
+        "{:?}",
+        whats(&m)
+    );
+    assert!(m.locations().contains_key("b"));
+    assert!(!m.locations().contains_key("a"));
+}
+
+#[test]
+fn a_refused_register_is_no_register_and_a_location_naming_it_says_so() {
+    let m = declaring_full(
+        "",
+        "[registers.path]\nscope = \"opt-in\"\nshape = \"file\"\n\n\
+         [registers.Notes]\nscope = \"opt-in\"\nshape = \"file\"\n\n\
+         [locations.papers]\npath = \"papers\"\nregisters = [\"path\", \"issue\"]\n\n",
+        "[]",
+        "[]",
+        "[]",
+        "[]",
+    );
+    let whats = whats(&m);
+    assert!(
+        whats
+            .iter()
+            .any(|w| w.contains("`path` is the reserved kind")),
+        "{whats:?}"
+    );
+    assert!(
+        whats
+            .iter()
+            .any(|w| w.contains("`Notes` cannot be spelled in a reference's kind segment")),
+        "{whats:?}"
+    );
+    assert!(
+        whats
+            .iter()
+            .any(|w| w.contains("[locations.papers] carries `path`, which is no register")),
+        "{whats:?}"
+    );
+    assert!(m.registers().by_name("path").is_none());
+    assert!(m.registers().by_name("Notes").is_none());
+    assert_eq!(m.locations()["papers"].registers, vec!["issue".to_string()]);
+}
+
+/// The claim: every kind name is refused as the name of a Component, a location or the
+/// project, and a harness kind's name as a register's, per
+/// `design@model@kind-names-refused-as-anchors`. Mutation checked: deleting the anchor
+/// refusal accepts the component `parts/design`.
+#[test]
+fn a_kind_name_is_refused_for_every_anchor_and_a_harness_kind_for_a_register() {
+    let m = declaring_full(
+        "\"parts/design\", \"parts/skill\"",
+        "[registers.agent]\nscope = \"opt-in\"\nshape = \"file\"\n\n\
+         [registers.note]\nscope = \"opt-in\"\nshape = \"file\"\n\n\
+         [locations.primer]\npath = \"papers\"\nregisters = [\"issue\"]\n\n\
+         [locations.note]\npath = \"notes\"\nregisters = [\"issue\"]\n\n",
+        "[]",
+        "[]",
+        "[]",
+        "[]",
+    );
+    let whats = whats(&m);
+    assert!(
+        whats.iter().any(|w| w.starts_with(
+            "[project] components row `parts/design` gives the anchor the name `design`"
+        )),
+        "{whats:#?}"
+    );
+    for name in ["design", "skill", "primer", "note"] {
+        assert!(
+            whats
+                .iter()
+                .any(|w| w.contains(&format!("the name `{name}`, which is the name of a kind"))),
+            "{name}: {whats:#?}"
+        );
+    }
+    assert!(
+        whats
+            .iter()
+            .any(|w| w.contains("`agent` is a kind of the agent harness")),
+        "{whats:#?}"
+    );
+    assert!(m.registers().by_name("agent").is_none());
+    assert!(m.registers().by_name("note").is_some());
+}
+
+/// The same refusals under `harness = []`: the kind names are the tool's words, whatever the
+/// harness. Mutation checked: refusing the harness kinds only under `claude` accepts them.
+#[test]
+fn a_kind_name_is_refused_under_no_harness_too() {
+    let m = declaring_full(
+        "\"parts/skill\"",
+        "[agents]\nharness = []\n\n[registers.agent]\nscope = \"opt-in\"\nshape = \"file\"\n\n",
+        "[]",
+        "[]",
+        "[]",
+        "[]",
+    );
+    let whats = whats(&m);
+    assert!(
+        whats
+            .iter()
+            .any(|w| w.contains("the name `skill`, which is the name of a kind")),
+        "{whats:#?}"
+    );
+    assert!(
+        whats
+            .iter()
+            .any(|w| w.contains("`agent` is a kind of the agent harness")),
+        "{whats:#?}"
+    );
+}
+
+#[test]
+fn a_register_named_planned_is_refused_as_a_reserved_kind() {
+    // The claim, per `design@model@planned-path-form`: `planned` is a kind of the tree, so a
+    // register of that name would never be reached by a reference.
+    let m = declaring_full(
+        "",
+        "[registers.planned]\nscope = \"opt-in\"\nshape = \"file\"\n\n",
+        "[]",
+        "[]",
+        "[]",
+        "[]",
+    );
+    let whats = whats(&m);
+    assert!(
+        whats
+            .iter()
+            .any(|w| w.contains("`planned` is the reserved kind")),
+        "{whats:?}"
+    );
+    assert!(m.registers().by_name("planned").is_none());
+}
+
+#[test]
+fn a_register_named_register_is_refused_as_a_reserved_kind() {
+    // The claim, per `design@model@registers-are-declared`: `register` is the kind naming a
+    // register's home, so a register of that name would never be reached by a reference.
+    // Mutation checked: `REGISTER_KIND` removed from the refusal, which declares it.
+    let m = declaring_full(
+        "",
+        "[registers.register]\nscope = \"opt-in\"\nshape = \"file\"\n\n",
+        "[]",
+        "[]",
+        "[]",
+        "[]",
+    );
+    let whats = whats(&m);
+    assert!(
+        whats
+            .iter()
+            .any(|w| w.contains("`register` is the reserved kind of a register's home")),
+        "{whats:?}"
+    );
+    assert!(m.registers().by_name("register").is_none());
+}
+
+#[test]
+fn a_location_named_register_is_refused_as_a_kind_name() {
+    // The claim, per `design@model@kind-names-refused-as-anchors`: `register` is a kind's
+    // name, so an anchor of that name would be shadowed in a reference's head.
+    let m = declaring_full(
+        "",
+        "[locations.register]\npath = \"notes\"\nregisters = [\"issue\"]\n\n",
+        "[]",
+        "[]",
+        "[]",
+        "[]",
+    );
+    let whats = whats(&m);
+    assert!(
+        whats
+            .iter()
+            .any(|w| w.contains("`register`, which is the name of a kind")),
+        "{whats:?}"
+    );
+}
+
+#[test]
+fn a_location_carrying_two_registers_at_one_directory_keeps_the_first_named() {
+    let m = declaring_full(
+        "",
+        "[registers.note]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"open-issues\"\n\n\
+         [locations.papers]\npath = \"papers\"\nregisters = [\"issue\", \"note\"]\n\n",
+        "[]",
+        "[]",
+        "[]",
+        "[]",
+    );
+    assert_eq!(whats(&m).len(), 1, "{:?}", whats(&m));
+    assert!(
+        whats(&m)[0].contains(
+            "[locations.papers] carries the note and issue registers at one directory, \
+             `open-issues`"
+        ),
+        "{:?}",
+        whats(&m)
+    );
+    assert_eq!(m.locations()["papers"].registers, vec!["issue".to_string()]);
+}
+
+// The refusal is `design@model@anchor-names-unique`.
+#[test]
+fn two_anchors_sharing_a_name_keep_the_first_declared() {
+    let m = declaring("\"a/widget\", \"b/widget\"");
+    assert_eq!(whats(&m).len(), 1, "{:?}", whats(&m));
+    assert!(
+        whats(&m)[0].contains("`widget` names 2 anchors: `a/widget` and `b/widget`"),
+        "{:?}",
+        whats(&m)
+    );
+    let components = m.components();
+    let paths: Vec<&Path> = components.all().iter().map(|c| c.path.as_path()).collect();
+    assert_eq!(paths, vec![Path::new(""), Path::new("a/widget")]);
+}
+
+#[test]
+fn a_parent_segment_or_an_absolute_path_is_a_complaint_and_the_row_is_dropped() {
+    // What such a row names depends on where the manifest sits, not on the tree, and
+    // the nesting check would read `..` as one more segment of the path.
+    let m = declaring_full(
+        "\"crates/../crates/an-engine\", \"tools/a-tool\"",
+        "[locations.up]\npath = \"docs/../docs\"\nregisters = [\"issue\"]\n\n",
+        "[\"/build\"]",
+        "[\"../x.md\"]",
+        "[\"/vendor\"]",
+        "[\"../y.md\"]",
+    );
+    let complaints = whats(&m);
+    // The `[ext] files` row belongs to an extension's table, which is the extension's to
+    // normalise; the manifest keeps the table as written.
+    assert_eq!(complaints.len(), 5, "{complaints:#?}");
+    for label in ["[walk] skip-files", "[walk] exclude"] {
+        assert!(
+            complaints.iter().any(|c| c.contains(label)),
+            "{label}: {complaints:#?}"
+        );
+    }
+    assert!(
+        complaints[0].contains("`crates/../crates/an-engine` in [project] components")
+            && complaints[0].contains("`..` segment"),
+        "{complaints:#?}"
+    );
+    assert!(
+        complaints[1].contains("in [locations.up] path"),
+        "{complaints:#?}"
+    );
+    assert!(
+        complaints[2].contains("`/build` in [walk] skip-dirs is not project-relative"),
+        "{complaints:#?}"
+    );
+    let components = m.components();
+    let names: Vec<&str> = components.all().iter().map(|c| c.name.as_str()).collect();
+    assert_eq!(
+        names,
+        vec!["a-project", "a-tool"],
+        "the refused row is gone"
+    );
+    assert!(m.locations().is_empty());
+    assert!(m.walk().skip_dirs.is_empty());
+}
+
+#[test]
+fn a_declared_component_is_named_by_the_basename_of_its_path() {
+    let m = declaring("\"crates/an-engine\", \"tools/a-tool\"");
+    let components = m.components();
+    let names: Vec<&str> = components.all().iter().map(|c| c.name.as_str()).collect();
+    // The root first, then declaration order.
+    assert_eq!(names, vec!["a-project", "an-engine", "a-tool"]);
+}
+
+#[test]
+fn a_document_belongs_to_the_deepest_component_that_holds_it() {
+    // Nested on purpose: first-match would give the outer component the inner one's
+    // documents, and every slug defined inside the inner one would then answer to the
+    // wrong name.
+    let m = declaring("\"crates\", \"crates/an-engine\"");
+    let components = m.components();
+    let owner = |p: &str| components.owning(Path::new(p)).name.clone();
+    assert_eq!(owner("crates/an-engine/docs/design.md"), "an-engine");
+    assert_eq!(owner("crates/other/docs/design.md"), "crates");
+    // Under no declared component: the root's, which is the fallback rather than a case.
+    assert_eq!(owner("docs/design.md"), "a-project");
+    assert_eq!(owner("README.md"), "a-project");
+}
+
+#[test]
+fn a_component_is_found_by_the_name_a_reference_spells() {
+    let m = declaring("\"crates/an-engine\"");
+    let components = m.components();
+    assert_eq!(
+        components.by_name("an-engine").map(|c| c.path.clone()),
+        Some(PathBuf::from("crates/an-engine"))
+    );
+    assert!(components.by_name("a-project").is_some_and(|c| c.is_root()));
+    assert!(
+        components.by_name("crates").is_none(),
+        "the path is not the name"
+    );
+}
+
+#[test]
+fn the_built_in_registers_exist_before_anything_is_declared() {
+    let m = declaring("");
+    let names: Vec<&str> = m
+        .registers()
+        .all()
+        .iter()
+        .map(|r| r.name.as_str())
+        .collect();
+    assert_eq!(
+        names,
+        vec![
+            "design",
+            "goal",
+            "principle",
+            "tripwire",
+            "rejected",
+            "issue",
+            "spec",
+            "milestone",
+            "thread",
+            "argument",
+            "criterion",
+            "acceptance"
+        ]
+    );
+    // The item registers read the level-three headings of one section each.
+    let thread = m
+        .registers()
+        .by_name("thread")
+        .expect("the thread register");
+    assert_eq!(
+        (thread.shape, thread.scope, thread.level),
+        (Shape::Section, Scope::OptIn, Some(3))
+    );
+    assert_eq!(thread.section.as_deref(), Some("Threads"));
+    // The plan registers are carried by the plan anchors alone, so no component owes them.
+    let spec = m.registers().by_name("spec").expect("the spec register");
+    assert_eq!(
+        (spec.shape, spec.scope),
+        (Shape::Plan(PlanKind::Spec), Scope::OptIn)
+    );
+    assert_eq!(spec.dir, "specs");
+    let milestone = m
+        .registers()
+        .by_name("milestone")
+        .expect("the milestone register");
+    assert_eq!(
+        (milestone.shape, milestone.scope),
+        (Shape::Plan(PlanKind::Milestone), Scope::OptIn)
+    );
+    assert_eq!(milestone.dir, "milestones");
+    assert!(m.plans());
+    let issue = m.registers().by_name("issue").expect("the issue register");
+    assert_eq!(issue.shape, Shape::File);
+    assert_eq!(issue.dir, "open-issues");
+    assert_eq!(issue.sections, vec!["Summary", "Details"]);
+    assert_eq!(issue.kinds, ISSUE_KINDS);
+    assert_eq!(
+        m.registers()
+            .by_name("tripwire")
+            .expect("the tripwire register")
+            .shape,
+        Shape::Heading
+    );
+    assert!(whats(&m).is_empty());
+}
+
+/// A register declaration, folded into the built-in registers.
+/// A declaration with one Component, `widget`, and `body` beside it.
+fn with_widget(body: &str) -> Manifest {
+    let text = format!(
+        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"widget\"]\n\n\
+         {body}\n\
+         [walk]\nskip-dirs = []\nskip-files = []\n\n\
+         "
+    );
+    Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
+}
+
+/// The claim: the root alone carries `goal`, and its directory is taken in every Component: a
+/// location naming `goal` is refused that register; a register declared `scope = "component"`
+/// at `dir = "goals"` is refused; and an `opt-in` register at `dir = "goals"` is refused by
+/// each Component it names, the root and another alike. Mutations checked, each caught: in
+/// `resolve_anchors`, `if known.scope == Scope::Root {` made `if false {`; in
+/// `resolve_registers`, `if register.scope == Scope::OptIn {` made
+/// `if register.scope != Scope::Component {`; and in `resolve_components`, the root-scoped
+/// filter made `r.scope == Scope::Root && false`.
+#[test]
+fn the_root_alone_carries_goal_and_its_directory_is_taken_in_every_component() {
+    let m = with_widget("[locations.notes]\npath = \"notes\"\nregisters = [\"goal\"]\n");
+    assert!(
+        whats(&m).iter().any(|c| c
+            .contains("[locations.notes] carries `goal`, which the project's root alone carries")),
+        "{:?}",
+        whats(&m)
+    );
+    let m = with_widget(
+        "[registers.aim]\nscope = \"component\"\nshape = \"heading\"\ndir = \"goals\"\nlevel = 2\n",
+    );
+    assert!(
+        whats(&m)
+            .iter()
+            .any(|c| c.contains("the aim and goal registers share the home directory `goals`")),
+        "{:?}",
+        whats(&m)
+    );
+    for component in ["widget", "a-project"] {
+        let m = with_widget(&format!(
+            "[registers.aim]\nscope = \"opt-in\"\nshape = \"heading\"\ndir = \"goals\"\n\
+             level = 2\ncomponents = [\"{component}\"]\n"
+        ));
+        assert!(
+            whats(&m)
+                .iter()
+                .any(|c| c.contains(component) && c.contains("goal")),
+            "{component}: {:?}",
+            whats(&m)
+        );
+    }
+}
+
+fn with_registers(body: &str) -> Manifest {
+    let text = format!(
+        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+         {body}\n\
+         [walk]\nskip-dirs = []\nskip-files = []\n\n\
+         "
+    );
+    Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
+}
+
+#[test]
+fn a_declared_register_carries_its_scope_shape_dir_sections_and_metadata() {
+    let m = with_registers(
+        "[registers.interpretation]\nscope = \"opt-in\"\nshape = \"file\"\n\
+         dir = \"interpretations\"\nsections = [\"Rules\", \"Reading\"]\n\n\
+         [registers.interpretation.metadata.status]\nvalues = [\"settled\", \"ambiguous\"]\n",
+    );
+    let r = m
+        .registers()
+        .by_name("interpretation")
+        .expect("the declared register");
+    assert_eq!((r.scope, r.shape), (Scope::OptIn, Shape::File));
+    assert_eq!(r.dir, "interpretations");
+    assert_eq!(r.sections, vec!["Rules", "Reading"]);
+    assert_eq!(
+        r.metadata,
+        vec![(
+            "status".to_string(),
+            vec!["settled".to_string(), "ambiguous".to_string()]
+        )]
+    );
+    assert!(!r.built_in);
+    assert!(whats(&m).is_empty(), "{:#?}", whats(&m));
+}
+
+#[test]
+fn a_declared_register_with_no_scope_or_no_shape_is_a_complaint() {
+    let m = with_registers("[registers.reading]\nshape = \"file\"\n");
+    assert_eq!(whats(&m).len(), 1);
+    assert!(whats(&m)[0].contains("scope"), "{:?}", whats(&m));
+    let m = with_registers("[registers.reading]\nscope = \"opt-in\"\n");
+    assert!(whats(&m)[0].contains("shape"), "{:?}", whats(&m));
+}
+
+#[test]
+fn a_built_in_register_accepts_kinds_on_issue_and_nothing_anywhere_else() {
+    // The one extensible thing about a built-in, and the refusals beside it.
+    let m = with_registers("[registers.issue]\nkinds = [\"defect\", \"todo\"]\n");
+    assert!(whats(&m).is_empty(), "{:?}", whats(&m));
+    assert_eq!(
+        m.registers().by_name("issue").expect("issue").kinds,
+        vec!["defect", "todo"]
+    );
+    // Each of the five in turn: a declaration the tool then discards is configuration
+    // that looks applied and is not, so each owes its own complaint.
+    for (row, key) in [
+        ("scope = \"opt-in\"", "scope"),
+        ("shape = \"heading\"", "shape"),
+        ("dir = \"issues\"", "dir"),
+        ("sections = [\"One\"]", "sections"),
+        (
+            "[registers.issue.metadata.theme]\nvalues = [\"a\"]",
+            "metadata",
+        ),
+    ] {
+        let m = with_registers(&format!("[registers.issue]\n{row}\n"));
+        assert_eq!(whats(&m).len(), 1, "{key}");
+        assert!(whats(&m)[0].contains(key), "{key}: {:?}", whats(&m));
+    }
+    let m = with_registers("[registers.issue]\ndir = \"issues\"\n");
+    // The compiled storage stands whatever the declaration said.
+    assert_eq!(
+        m.registers().by_name("issue").expect("issue").dir,
+        "open-issues"
+    );
+    assert_eq!(
+        m.registers().by_name("issue").expect("issue").shape,
+        Shape::File
+    );
+    let m = with_registers("[registers.design]\nkinds = [\"a\"]\n");
+    assert_eq!(whats(&m).len(), 1);
+    assert!(whats(&m)[0].contains("kinds"), "{:?}", whats(&m));
+}
+
+#[test]
+fn the_built_in_heading_registers_carry_their_entry_level_and_issue_none() {
+    let m = declaring("");
+    let level = |name: &str| m.registers().by_name(name).expect("a register").level;
+    assert_eq!(level("design"), Some(3));
+    assert_eq!(level("goal"), Some(2));
+    assert_eq!(level("tripwire"), Some(2));
+    assert_eq!(level("rejected"), Some(3));
+    assert_eq!(level("issue"), None);
+}
+
+#[test]
+fn a_heading_register_declares_its_level_and_a_file_register_does_not() {
+    let heading = "[registers.note]\nscope = \"opt-in\"\nshape = \"heading\"\n";
+    let m = with_registers(&format!("{heading}level = 4\n"));
+    assert!(whats(&m).is_empty(), "{:?}", whats(&m));
+    assert_eq!(m.registers().by_name("note").expect("note").level, Some(4));
+    // Missing: the check could not tell an entry from section text.
+    let m = with_registers(heading);
+    assert_eq!(whats(&m).len(), 1, "{:?}", whats(&m));
+    assert!(
+        whats(&m)[0].contains("declares no level"),
+        "{:?}",
+        whats(&m)
+    );
+    // Out of range. Level one is the document's title, and markdown has six levels.
+    for bad in [0, 1, 7] {
+        let m = with_registers(&format!("{heading}level = {bad}\n"));
+        assert_eq!(whats(&m).len(), 1, "{bad}: {:?}", whats(&m));
+        assert!(
+            whats(&m)[0].contains(&format!("declares level {bad}")),
+            "{bad}: {:?}",
+            whats(&m)
+        );
+    }
+    for good in [2, 6] {
+        let m = with_registers(&format!("{heading}level = {good}\n"));
+        assert!(whats(&m).is_empty(), "{good}: {:?}", whats(&m));
+    }
+    // Not an integer: refused when the manifest is read, naming the key.
+    let text = format!(
+        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+         {heading}level = \"3\"\n\n\
+         [walk]\nskip-dirs = []\nskip-files = []\n\n\
+         "
+    );
+    let e = Manifest::parse(Path::new("/nowhere"), &text).expect_err("a string level");
+    assert!(e.contains("level"), "{e}");
+    // On a file register: its entries are files, so a level would be read by nothing.
+    let m =
+        with_registers("[registers.reading]\nscope = \"opt-in\"\nshape = \"file\"\nlevel = 2\n");
+    assert_eq!(whats(&m).len(), 1, "{:?}", whats(&m));
+    assert!(
+        whats(&m)[0].contains("on a file register"),
+        "{:?}",
+        whats(&m)
+    );
+    assert_eq!(
+        m.registers().by_name("reading").expect("reading").level,
+        None
+    );
+    // On a built-in register, whose level is compiled in.
+    let m = with_registers("[registers.design]\nlevel = 2\n");
+    assert_eq!(whats(&m).len(), 1, "{:?}", whats(&m));
+    assert!(whats(&m)[0].contains("sets level"), "{:?}", whats(&m));
+    assert_eq!(
+        m.registers().by_name("design").expect("design").level,
+        Some(3)
+    );
+}
+
+#[test]
+fn a_declared_register_defaults_its_directory_to_its_own_name() {
+    let m = with_registers("[registers.reading]\nscope = \"opt-in\"\nshape = \"file\"\n");
+    assert_eq!(
+        m.registers().by_name("reading").expect("reading").dir,
+        "reading"
+    );
+}
+
+#[test]
+fn a_location_declares_its_path_and_the_registers_it_carries() {
+    let m =
+        with_registers("[locations.agent-config]\npath = \".claude\"\nregisters = [\"issue\"]\n");
+    let l = m.locations().get("agent-config").expect("the location");
+    assert_eq!(l.path, PathBuf::from(".claude"));
+    assert_eq!(l.registers, vec!["issue"]);
+}
+
+#[test]
+fn the_walk_up_finds_the_root_from_below_it() {
+    let root = this_project();
+    let deep = root.join("crates/check/src");
+    assert_eq!(Manifest::find(&deep).expect("a manifest").root(), root);
+}
+
+/// The claim: a declared Directory register names what its entries carry, an `opt-in`
+/// register of the heading or file shape, and every other name is a complaint that leaves the
+/// list, per `design@model@declarable-directory-register`; the built-in `milestone` carries the
+/// slice specs and the four item registers.
+#[test]
+fn a_directory_register_carries_only_what_a_location_could_carry() {
+    let carried = "[registers.note]\nscope = \"opt-in\"\nshape = \"heading\"\nlevel = 3\n\n\
+                   [registers.card]\nscope = \"opt-in\"\nshape = \"file\"\n\n\
+                   [registers.shared]\nscope = \"component\"\nshape = \"file\"\n\n\
+                   [registers.other]\nscope = \"opt-in\"\nshape = \"directory\"\n\
+                   carries = [\"note\"]\n\n";
+    let m = with_registers(&format!(
+        "{carried}[registers.subject]\nscope = \"opt-in\"\nshape = \"directory\"\n\
+         carries = [\"note\", \"card\"]\n"
+    ));
+    // A second register would share the entry's directory with the first, so it leaves.
+    let w = whats(&m);
+    assert_eq!(w.len(), 1, "{w:?}");
+    assert!(w[0].contains("carries `card` besides `note`"), "{w:?}");
+    let subject = m.registers().by_name("subject").expect("subject");
+    assert_eq!(subject.shape, Shape::Directory);
+    assert_eq!(subject.carries, ["note"]);
+
+    let m = with_registers(&format!(
+        "{carried}[registers.subject]\nscope = \"opt-in\"\nshape = \"directory\"\n\
+         carries = [\"note\", \"nothing\", \"design\", \"shared\", \"spec\", \"other\"]\n"
+    ));
+    let w = whats(&m);
+    for refused in [
+        "carries `nothing`, which is no register",
+        "carries `design`, which is a built-in register",
+        "carries `shared`, which is carried by every component already",
+        "carries `spec`, which is a built-in register",
+        "carries `other`, which is a directory register",
+    ] {
+        assert!(w.iter().any(|c| c.contains(refused)), "{refused}: {w:?}");
+    }
+    assert_eq!(w.len(), 5, "{w:?}");
+    assert_eq!(
+        m.registers().by_name("subject").expect("subject").carries,
+        ["note"]
+    );
+
+    for (body, complaint) in [
+        ("shape = \"directory\"\n", "declares no carries"),
+        (
+            "shape = \"directory\"\ncarries = []\n",
+            "declares no carries",
+        ),
+        (
+            "shape = \"heading\"\nlevel = 3\ncarries = [\"note\"]\n",
+            "carries on a heading register",
+        ),
+        (
+            "shape = \"directory\"\ncarries = [\"note\"]\nlevel = 3\n",
+            "a level on a directory register",
+        ),
+        (
+            "shape = \"directory\"\ncarries = [\"note\"]\nsections = [\"A\"]\n",
+            "sections or metadata on a directory register",
+        ),
+        (
+            "shape = \"directory\"\ncarries = [\"note\"]\n\n\
+             [registers.subject.metadata.status]\nvalues = [\"open\"]\n",
+            "sections or metadata on a directory register",
+        ),
+    ] {
+        let m = with_registers(&format!(
+            "{carried}[registers.subject]\nscope = \"opt-in\"\n{body}"
+        ));
+        let w = whats(&m);
+        assert!(
+            w.iter().any(|c| c.contains(complaint)),
+            "{complaint}: {w:?}"
+        );
+    }
+    let m = with_registers("[registers.milestone]\ncarries = [\"design\"]\n");
+    assert!(
+        whats(&m)
+            .iter()
+            .any(|c| c.contains("declares a plan register")),
+        "{:?}",
+        whats(&m)
+    );
+    let m = with_registers("[registers.design]\ncarries = [\"goal\"]\n");
+    assert!(
+        whats(&m)
+            .iter()
+            .any(|c| c.contains("sets carries on a built-in")),
+        "{:?}",
+        whats(&m)
+    );
+    let milestone = m
+        .registers()
+        .by_name(MILESTONE_REGISTER)
+        .expect("milestone");
+    assert_eq!(
+        milestone.carries,
+        [
+            SPEC_REGISTER,
+            "thread",
+            "argument",
+            "criterion",
+            "acceptance"
+        ]
+    );
+}
+
+/// The claim: a register declared at its carrier's own path, `dir = "."`, is opt-in, and a
+/// location carrying one carries nothing else, so no other home sits inside it, per
+/// `design@model@home-at-the-carrier-path`: AC2 of the discussion that made the shape
+/// declarable.
+#[test]
+fn a_register_at_its_carrier_s_path_is_opt_in_and_alone_at_its_location() {
+    let body = "[locations.gdd]\npath = \"game-design\"\nregisters = [\"subject\", \"issue\"]\n\n\
+                [registers.subject]\nscope = \"opt-in\"\nshape = \"heading\"\nlevel = 3\n\
+                dir = \".\"\n";
+    let m = with_registers(body);
+    let w = whats(&m);
+    assert_eq!(w.len(), 1, "{w:?}");
+    assert!(
+        w[0].contains("carries the subject register at its own path, and `issue` besides"),
+        "{w:?}"
+    );
+    assert_eq!(m.locations()["gdd"].registers, ["subject"]);
+    let subject = m.registers().by_name("subject").expect("subject");
+    assert_eq!(
+        subject.home_in(Path::new("game-design")),
+        PathBuf::from("game-design")
+    );
+
+    let m = with_registers(
+        "[registers.subject]\nscope = \"component\"\nshape = \"heading\"\nlevel = 3\n\
+         dir = \".\"\n",
+    );
+    let w = whats(&m);
+    assert!(
+        w.iter()
+            .any(|c| c.contains("puts its home at each component's docs/")),
+        "{w:?}"
+    );
+    assert!(m.registers().by_name("subject").is_none());
+
+    // One repair fits every directory outside the grammar, a `/` or a `..` and an upper-case
+    // letter alike, so the action names no cause.
+    for bad in ["./x", "..", "a/b", "Notes"] {
+        let m = with_registers(&format!(
+            "[registers.subject]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"{bad}\"\n"
+        ));
+        let found: Vec<&Finding> = m
+            .complaints()
+            .iter()
+            .filter(|f| f.what.contains("is not one plain segment"))
+            .collect();
+        assert_eq!(found.len(), 1, "{bad}: {:?}", whats(&m));
+        assert_eq!(
+            found[0].action,
+            "rename it in lower-case letters and digits, as words joined by hyphens",
+            "{bad}"
+        );
+    }
+}
+
+/// The claim: a declared register's complaint names the repair its own cause needs, never
+/// one shared by every complaint, per `design@check@finding-names-the-repair`. Mutation
+/// checked: `Complaints::push` giving every complaint the one action it gave before.
+#[test]
+fn each_register_complaint_names_its_own_repair() {
+    let note = "[registers.note]\nscope = \"opt-in\"\n";
+    for (body, complaint, repair) in [
+        (
+            "[registers.issue]\nscope = \"opt-in\"\ndir = \"issues\"\n".to_string(),
+            "sets scope, dir on a built-in register",
+            "remove scope, dir from the table; a built-in register's storage is fixed, and \
+             a register stored otherwise is declared under a name of its own",
+        ),
+        (
+            "[registers.design]\nkinds = [\"a\"]\n".to_string(),
+            "[registers.design] sets kinds",
+            "remove kinds from the table",
+        ),
+        (
+            format!("{note}shape = \"file\"\nkinds = [\"a\"]\n"),
+            "[registers.note] sets kinds",
+            "remove kinds from the table",
+        ),
+        (
+            "[registers.note]\nshape = \"file\"\n".to_string(),
+            "declares scope nothing",
+            "set scope to `component`, carried by every component, or to `opt-in`, carried \
+             by the components it names and the locations that name it",
+        ),
+        (
+            format!("{note}shape = \"list\"\n"),
+            "declares shape list",
+            "set shape to `heading`, `file` or `directory`",
+        ),
+        (
+            format!("{note}shape = \"heading\"\nlevel = 3\nsections = [\"A\"]\n"),
+            "sections or metadata on a heading register",
+            "remove sections and metadata, or set shape to `file`, whose entries take them",
+        ),
+        (
+            format!("{note}shape = \"directory\"\ncarries = [\"issue\"]\nsections = [\"A\"]\n"),
+            "sections or metadata on a directory register",
+            "remove sections and metadata, or set shape to `file`, whose entries take them",
+        ),
+        (
+            format!("{note}shape = \"directory\"\n"),
+            "declares no carries",
+            "set carries to the registers each entry carries",
+        ),
+        (
+            format!("{note}shape = \"file\"\ncarries = [\"issue\"]\n"),
+            "carries on a file register",
+            "remove carries, or set shape to `directory`",
+        ),
+        (
+            "[registers.note]\nscope = \"component\"\nshape = \"file\"\n\
+             components = [\"a-project\"]\n"
+                .to_string(),
+            "names components, and its scope `component`",
+            "remove components, or set scope to `opt-in` to have only the components it \
+             names carry it",
+        ),
+        (
+            format!("{note}shape = \"heading\"\nlevel = 7\n"),
+            "declares level 7",
+            "set level to the heading level of the entries, from 2 to 6",
+        ),
+        (
+            format!("{note}shape = \"heading\"\n"),
+            "declares no level",
+            "set level to the heading level of the entries, from 2 to 6",
+        ),
+        (
+            format!("{note}shape = \"directory\"\ncarries = [\"issue\"]\nlevel = 3\n"),
+            "a level on a directory register",
+            "remove level, or set shape to `heading`",
+        ),
+        (
+            format!("{note}shape = \"file\"\nlevel = 3\n"),
+            "a level on a file register",
+            "remove level, or set shape to `heading`",
+        ),
+    ] {
+        let m = with_registers(&body);
+        let found: Vec<&Finding> = m
+            .complaints()
+            .iter()
+            .filter(|f| f.what.contains(complaint))
+            .collect();
+        assert_eq!(found.len(), 1, "{complaint}: {:?}", whats(&m));
+        assert_eq!(found[0].action, repair, "{complaint}");
+    }
+}
+
+/// The claim: an anchor name no reference can spell is repaired where the name comes from:
+/// the project's name, a component's directory, a location's table; and a component row that
+/// spells the root, `.` or an empty string, is deleted, since its name is empty and no rename
+/// of it is possible. Mutation checked: the empty-name arm removed, so the row `.` is told to
+/// rename its directory.
+#[test]
+fn an_anchor_name_no_reference_can_spell_is_repaired_where_it_is_declared() {
+    let parse = |name: &str, components: &str, extra: &str| {
+        Manifest::parse(
+            Path::new("/nowhere"),
+            &format!(
+                "[project]\nchecker-version = \"fixture\"\nname = \"{name}\"\n\
+                 components = [{components}]\n\n{extra}\
+                 [walk]\nskip-dirs = []\nskip-files = []\n"
+            ),
+        )
+        .expect("a declaration")
+    };
+    let spelled = |m: &Manifest| -> Vec<(String, String)> {
+        m.complaints()
+            .iter()
+            .filter(|f| f.what.contains("which cannot be spelled in a reference"))
+            .map(|f| (f.what.clone(), f.action.clone()))
+            .collect()
+    };
+    for row in ["\".\"", "\"\""] {
+        let found = spelled(&parse("a-project", row, ""));
+        assert_eq!(
+            found,
+            [(
+                "[project] components row `` gives the anchor the name ``, which cannot be \
+                 spelled in a reference"
+                    .to_string(),
+                "delete the row; it spells the project's root, which is a component already"
+                    .to_string()
+            )],
+            "{row}"
+        );
+    }
+    let found = spelled(&parse("a-project", "\"crates/my engine\"", ""));
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(
+        found[0].1,
+        "rename the directory and its row, its last segment in letters, digits, `.`, `-` \
+         and `_`"
+    );
+    let found = spelled(&parse(
+        "a-project",
+        "",
+        "[locations.\"side notes\"]\npath = \"notes\"\nregisters = [\"issue\"]\n\n",
+    ));
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(
+        found[0].1,
+        "rename the table, in letters, digits, `.`, `-` and `_`"
+    );
+    let found = spelled(&parse("a project", "", ""));
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(
+        found[0].1,
+        "rename the project in [project] name, in letters, digits, `.`, `-` and `_`"
+    );
+}
+
+/// The claim: an anchor refused for a reserved word, a kind's name or a name another anchor
+/// already wears is renamed where its name is declared, the project's name, a Component's
+/// directory and its row, or a location's table, and a shared name names the rename of each
+/// of the two anchors.
+#[test]
+fn a_refused_anchor_name_is_renamed_where_it_is_declared() {
+    let actions = |name: &str, components: &str, extra: &str| -> Vec<(String, String)> {
+        Manifest::parse(
+            Path::new("/nowhere"),
+            &format!(
+                "[project]\nchecker-version = \"fixture\"\nname = \"{name}\"\n\
+                 components = [{components}]\n\n{extra}\
+                 [walk]\nskip-dirs = []\nskip-files = []\n"
+            ),
+        )
+        .expect("a declaration")
+        .complaints()
+        .iter()
+        .map(|f| (f.what.clone(), f.action.clone()))
+        .collect()
+    };
+    let reserved = "this word is reserved by the tool";
+    let kind = "a reference's first segment is read as a kind before an anchor, so an anchor \
+                of this name could not be told apart from the kind";
+    let cases = [
+        (
+            actions("elsewhere", "", ""),
+            format!("rename the project in [project] name; {reserved}"),
+        ),
+        (
+            actions("a-project", "\"parts/elsewhere\"", ""),
+            format!(
+                "rename the directory `parts/elsewhere` and its row in [project] components; \
+                 {reserved}"
+            ),
+        ),
+        (
+            actions(
+                "a-project",
+                "",
+                "[locations.elsewhere]\npath = \"notes\"\nregisters = [\"issue\"]\n\n",
+            ),
+            format!("rename the table [locations.elsewhere]; {reserved}"),
+        ),
+        (
+            actions("design", "", ""),
+            format!("rename the project in [project] name; {kind}"),
+        ),
+        (
+            actions("a-project", "\"parts/design\"", ""),
+            format!(
+                "rename the directory `parts/design` and its row in [project] components; \
+                 {kind}"
+            ),
+        ),
+        (
+            actions(
+                "a-project",
+                "",
+                "[locations.design]\npath = \"notes\"\nregisters = [\"issue\"]\n\n",
+            ),
+            format!("rename the table [locations.design]; {kind}"),
+        ),
+        (
+            actions("widget", "\"parts/widget\"", ""),
+            "rename the project in [project] name or the directory `parts/widget` and its \
+             row in [project] components; a reference names its anchor by that one word, so \
+             two of them cannot share it"
+                .to_string(),
+        ),
+        (
+            actions(
+                "a-project",
+                "\"parts/widget\"",
+                "[locations.widget]\npath = \"notes\"\nregisters = [\"issue\"]\n\n",
+            ),
+            "rename the table [locations.widget] or the directory `parts/widget` and its row \
+             in [project] components; a reference names its anchor by that one word, so two \
+             of them cannot share it"
+                .to_string(),
+        ),
+    ];
+    for (found, action) in cases {
+        assert_eq!(found.len(), 1, "{found:#?}");
+        assert_eq!(found[0].1, action, "{}", found[0].0);
+    }
+}
+
+/// The claim: an `opt-in` register names the Components that carry it, each at its own
+/// `docs/<dir>/`, and a name that is no Component, or a home that would give a directory of a
+/// Component two meanings, is a complaint that leaves that Component out, per
+/// `design@model@a-component-carries-what-a-project-attaches`.
+#[test]
+fn an_opt_in_register_is_carried_by_the_components_it_names() {
+    let declaring = |registers: &str| {
+        Manifest::parse(
+            Path::new("/nowhere"),
+            &format!(
+                "[project]\nchecker-version = \"fixture\"\nname = \"game\"\n\
+                 components = [\"crates/engine\"]\n\n{registers}\n\
+                 [walk]\nskip-dirs = []\nskip-files = []\n"
+            ),
+        )
+        .expect("a declaration")
+    };
+    let m = declaring(
+        "[registers.lore]\nscope = \"opt-in\"\nshape = \"heading\"\nlevel = 3\n\
+         components = [\"game\", \"engine\"]\n",
+    );
+    assert!(whats(&m).is_empty(), "{:?}", whats(&m));
+    let lore = m.registers().by_name("lore").expect("lore");
+    assert_eq!(lore.components, ["game", "engine"]);
+    let carried: Vec<&str> = m
+        .registers()
+        .carried_by_component("engine", false)
+        .map(|r| r.name.as_str())
+        .collect();
+    assert!(
+        carried.contains(&"lore") && carried.contains(&"design"),
+        "{carried:?}"
+    );
+
+    // Each cause carries its own repair: an unknown name is fixed in the name, the other
+    // three in the register's directory, so no action names a repair its cause does not need.
+    for (body, complaint, repair, left) in [
+        (
+            "components = [\"game\", \"nowhere\"]\n",
+            "names the component `nowhere`, which is no component of this project",
+            "name a component as a reference does, `game` or the last segment of a row of \
+             [project] components, or remove the name",
+            vec!["game"],
+        ),
+        (
+            "dir = \".\"\ncomponents = [\"engine\"]\n",
+            "whose home would be the component's docs/ itself",
+            "give the register a directory of its own, or remove the name and carry the \
+             register by a location, which keeps it at the location's own path",
+            vec![],
+        ),
+        (
+            "dir = \"plans\"\ncomponents = [\"game\", \"engine\"]\n",
+            "names the component `game`, whose home would be the plans directory",
+            "give the register another directory; the tool constructs the anchor `plans` at \
+             that one",
+            vec!["engine"],
+        ),
+        (
+            "dir = \"design\"\ncomponents = [\"engine\"]\n",
+            "which keeps the design register at docs/design/ already",
+            "give the lore register another directory; one directory answers for one register",
+            vec![],
+        ),
+    ] {
+        let m = declaring(&format!(
+            "[registers.lore]\nscope = \"opt-in\"\nshape = \"heading\"\nlevel = 3\n{body}"
+        ));
+        let w = whats(&m);
+        assert!(
+            w.iter().any(|c| c.contains(complaint)),
+            "{complaint}: {w:?}"
+        );
+        let found = m
+            .complaints()
+            .iter()
+            .find(|f| f.what.contains(complaint))
+            .expect("the complaint");
+        assert_eq!(found.action, repair, "{complaint}");
+        assert_eq!(
+            m.registers().by_name("lore").expect("lore").components,
+            left
+        );
+    }
+    // A location inside the home a Component keeps for an attached register is refused, as
+    // inside any register home.
+    let m = declaring(
+        "[locations.inner]\npath = \"crates/engine/docs/lore/sub\"\nregisters = [\"issue\"]\n\n\
+         [registers.lore]\nscope = \"opt-in\"\nshape = \"heading\"\nlevel = 3\n\
+         components = [\"engine\"]\n",
+    );
+    assert!(
+        whats(&m).iter().any(|c| c.contains(
+            "the location `inner` sits inside the lore register's directory \
+             `crates/engine/docs/lore` of `engine`"
+        )),
+        "{:?}",
+        whats(&m)
+    );
+    // Two opt-in registers at one directory of one Component: the later in name order leaves.
+    let m = declaring(
+        "[registers.lore]\nscope = \"opt-in\"\nshape = \"heading\"\nlevel = 3\n\
+         dir = \"world\"\ncomponents = [\"engine\"]\n\n\
+         [registers.maps]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"world\"\n\
+         components = [\"engine\"]\n",
+    );
+    assert!(
+        whats(&m).iter().any(|c| c.contains(
+            "[registers.maps] names the component `engine`, which keeps \
+                                 the lore register at docs/world/ already"
+        )),
+        "{:?}",
+        whats(&m)
+    );
+    for (table, complaint) in [
+        (
+            "[registers.lore]\nscope = \"component\"\nshape = \"file\"\ncomponents = [\"game\"]\n",
+            "its scope `component` makes every component carry it",
+        ),
+        (
+            "[registers.design]\ncomponents = [\"game\"]\n",
+            "sets components on a built-in",
+        ),
+    ] {
+        let w = whats(&declaring(table));
+        assert!(
+            w.iter().any(|c| c.contains(complaint)),
+            "{complaint}: {w:?}"
+        );
+    }
+}
+
+#[test]
+fn a_directory_outside_any_project_is_an_error_and_says_what_is_missing() {
+    let e = Manifest::find(Path::new("/")).expect_err("no project at /");
+    assert!(e.contains(MANIFEST_NAME), "{e}");
+}
+
+#[test]
+fn an_unknown_key_is_rejected_rather_than_ignored() {
+    // A misspelled key that parsed and did nothing would be an exclusion silently not
+    // applied, which is the failure mode this whole file exists to make impossible.
+    let scratch = tempfile::TempDir::with_prefix("klarch-manifest-unknown-key-")
+        .expect("a scratch directory");
+    let dir = scratch.path();
+    std::fs::write(dir.join(MANIFEST_NAME), "[walk]\nsuffix = []\n").expect("write");
+    let e = Manifest::load(dir).expect_err("unknown key");
+    assert!(e.contains("suffix"), "{e}");
+}
