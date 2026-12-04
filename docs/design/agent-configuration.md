@@ -102,5 +102,4 @@ row goes there.
 **Relies on:**
 
 - `design@agent-skills@caught-slip-is-no-finding`
-- `design@agent-skills@caught-slips-named-by-instruction`
 - `design@agent-skills@version-line-names-the-main-commit`

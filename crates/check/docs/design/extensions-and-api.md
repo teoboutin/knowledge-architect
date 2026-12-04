@@ -136,7 +136,6 @@ The designs this decision did not keep: `rejected@check@doc-hidden-test-items` a
 
 **Relies on:**
 
-- `design@knowledge-architect@api-facade`
 - `design@agent-skills@integrated-test-through-public-api`
 
 ### What a run fetches before any check is gathered once, and no caller outside the crate assembles `Inputs` `##inputs-are-gathered`
