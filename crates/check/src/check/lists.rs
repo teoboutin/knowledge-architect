@@ -6,7 +6,9 @@
 //! Component. A principle without the list, a second list, a list with no item, and an item that is
 //! not one Component's name or `*` in backticks are each a finding. One list per principle, read
 //! by one parse, gives every reader of the list the same Components; an item that is not a
-//! Component's name would name nothing a reader can act on.
+//! Component's name would name nothing a reader can act on. A list on an entry of any other
+//! register is a finding too: the record search reads the list of a principle alone, so a list
+//! elsewhere would name Components no reader acts on.
 //!
 //! **A design head or a principle may carry one `**Relies on:**` bullet list, its last block**,
 //! naming the design heads and principles it stands on: if one were reversed, the entry would have
@@ -57,6 +59,16 @@ pub(crate) fn check_under(model: &Model, anchors: &Anchors) -> Vec<Finding> {
         .map(|a| a.name.as_str())
         .collect();
     let mut out = constrains(model, &entities, &components);
+    out.extend(elsewhere(
+        model,
+        anchors,
+        &entities,
+        table::CONSTRAINS_LABEL,
+        &[Kind::new(PRINCIPLE_REGISTER)],
+        "a principle carries",
+        "delete the list: a principle names the Components whose design it constrains with that \
+         list, and no other entry constrains a Component's design",
+    ));
     out.extend(relies_on(model, anchors, &entities));
     out.extend(stray(model, anchors, &entities));
     out
@@ -206,9 +218,33 @@ fn relies_on(model: &Model, anchors: &Anchors, entities: &Entities) -> Vec<Findi
             }
         }
     }
-    // A list on any other entry, reported once at its label: an entry nested in another, a plan's
-    // item in its plan document, is the one named, as the entry whose heading is nearest above it.
-    let mut elsewhere: BTreeMap<(PathBuf, u32), (u32, String)> = BTreeMap::new();
+    out.extend(elsewhere(
+        model,
+        anchors,
+        entities,
+        table::RELIES_ON_LABEL,
+        &carriers,
+        "a design head and a principle carry",
+        "delete the list, and keep in the entry's text each citation it names; a design head or a \
+         principle marks what it stands on with that list",
+    ));
+    out
+}
+
+/// The findings on a list labelled `label` in an entry of any register but `carriers`, each
+/// reported once at its label with `repair`, saying that only `carriers_say` such a list: an
+/// entry nested in another, a plan's item in its plan document, is the one named, as the entry
+/// whose heading is nearest above the list.
+fn elsewhere(
+    model: &Model,
+    anchors: &Anchors,
+    entities: &Entities,
+    label: &str,
+    carriers: &[Kind],
+    carriers_say: &str,
+    repair: &str,
+) -> Vec<Finding> {
+    let mut found: BTreeMap<(PathBuf, u32), (u32, String)> = BTreeMap::new();
     for register in anchors.registers().all() {
         let kind = Kind::new(&register.name);
         if carriers.contains(&kind) {
@@ -216,9 +252,9 @@ fn relies_on(model: &Model, anchors: &Anchors, entities: &Entities) -> Vec<Findi
         }
         for (anchor, id, sites) in entities.of_kind(&kind) {
             let Some(site) = sites.first() else { continue };
-            for list in table::labelled_lists(model, site, table::RELIES_ON_LABEL) {
+            for list in table::labelled_lists(model, site, label) {
                 let entry = table::spelled(kind.name(), anchor, id);
-                let at = elsewhere
+                let at = found
                     .entry((site.file.clone(), list.line))
                     .or_insert((site.line, entry.clone()));
                 if site.line > at.0 {
@@ -227,19 +263,17 @@ fn relies_on(model: &Model, anchors: &Anchors, entities: &Entities) -> Vec<Findi
             }
         }
     }
-    for ((file, line), (_, entry)) in elsewhere {
-        out.push(Finding::at(
-            &file,
-            line,
-            format!(
-                "`{entry}` carries a `**Relies on:**` list, which only a design head and a \
-                 principle carry"
-            ),
-            "delete the list, and keep in the entry's text each citation it names; a design head \
-             or a principle marks what it stands on with that list",
-        ));
-    }
-    out
+    found
+        .into_iter()
+        .map(|((file, line), (_, entry))| {
+            Finding::at(
+                &file,
+                line,
+                format!("`{entry}` carries a `{label}` list, which only {carriers_say}"),
+                repair,
+            )
+        })
+        .collect()
 }
 
 /// The findings on one `**Relies on:**` list of the design head or the principle `entry`, defined
@@ -650,6 +684,38 @@ mod tests {
                  list, which only a design head and a principle carry",
                 "docs/plans/specs/a-spec/README.md:9  `criterion@a-spec@a-criterion` carries a \
                  `**Relies on:**` list, which only a design head and a principle carry",
+            ],
+        );
+    }
+
+    /// The claim: a `**Constrains:**` list on an entry of any register but `principle` is a
+    /// finding at its label, reported once, as a `**Relies on:**` list elsewhere is; a principle's
+    /// is none. Mutation checked: in `check_under`, the call of `elsewhere` for
+    /// `table::CONSTRAINS_LABEL` given the carriers `&[Kind::new(PRINCIPLE_REGISTER),
+    /// Kind::new("design")]`, which admits the head's list; caught.
+    #[test]
+    fn a_constrains_list_on_another_entry_is_a_finding() {
+        let design = "# a-project — design\n\n\
+             ### A decision `##a-decision`\n\n\
+             Its argument.\n\n\
+             **Constrains:**\n\n\
+             - `a-part`\n";
+        let issue = "---\nkind: todo\n---\n# An issue\n\n## Summary\n\nx\n\n\
+             **Constrains:**\n\n- `*`\n";
+        let principles = "# Principles\n\n### A rule `##a-rule`\n\nIts argument.\n\n\
+             **Constrains:**\n\n- `*`\n";
+        let found = found_in(&[
+            ("docs/design.md", design),
+            ("notes/open-issues/an-issue.md", issue),
+            ("docs/principles.md", principles),
+        ]);
+        exactly(
+            &found,
+            &[
+                "docs/design.md:7  `design@a-project@a-decision` carries a `**Constrains:**` \
+                 list, which only a principle carries",
+                "notes/open-issues/an-issue.md:10  `issue@notes@an-issue` carries a \
+                 `**Constrains:**` list, which only a principle carries",
             ],
         );
     }

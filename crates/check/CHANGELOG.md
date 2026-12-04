@@ -34,7 +34,8 @@ Versions with no category and no class: 0.1.0.
   principles it stands on, and `lists` reports an item that is not one reference to a design head
   or a principle, an item the entry's body above the label does not cite, an item naming the entry
   itself or named a second time, a list with no item, a list that is not the entry's last block,
-  and a list on an entry of any other register. For both labels, `lists` reports a list outside
+  and a list on an entry of any other register; and a `**Constrains:**` list on an entry of any
+  register but `principle`. For both labels, `lists` reports a list outside
   every entry of every register, and a line a reader takes for the label that the parse reads as
   none, such as `**Relies on**:`, a label in a block quote, or a label with text after it on its
   line.
