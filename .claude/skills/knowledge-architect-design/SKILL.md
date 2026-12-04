@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-design
-description: MUST use when a design discussion has an open solution space — requirements still being discovered, several defensible shapes, a technical choice with real trade-offs — when evaluating whether to keep or change an existing design or architecture, when a recurring bug trend suggests the design itself is the problem, when a choice about how something is built, or an owner's word that settles one, is met during another task and the decision creates a design head, contradicts a statement of one, or adds a member its argument does not cover, before starting a change the owner asks for or proposes, unless a plan document, an outcome the owner ruled in an audit, an intake or a review, or a design head or a failing test already states what the owner asks for or proposes, or the change decides nothing (a typo, a stale pointer, a rewording), to ground it and to find out whether it is bounded work that needs only one proposal, built on its default, since a request or a proposal of the owner does not by itself settle a design, or when a discussion is reverting to multiple-choice menus, minimal-solution defaults, or approval-seeking closers. Covers bounded work, threads and their states, criteria, decision authority and material findings, the loop from grounding to convergence and the premortem, the hand-off to planning, and verdicts on keeping or changing an incumbent design. Requires a frontier-tier model (Opus-class or stronger).
+description: MUST use when a design discussion has an open solution space — requirements still being discovered, several defensible shapes, a technical choice with real trade-offs — when evaluating whether to keep or change an existing design or architecture, when a recurring bug trend suggests the design itself is the problem, when a choice about how something is built, or an owner's word that settles one, is met during another task and the decision creates a design head, contradicts a statement of one, or adds a member its argument does not cover, before starting a change the owner asks for or proposes, unless a plan document, an outcome the owner ruled in an audit, an intake or a review, or a design head or a failing test already states what the owner asks for or proposes, or the change decides nothing (a typo, a stale pointer, a rewording), to ground it and to find out whether it is bounded work, which takes the bounded path and is built in the change that decides it, since a request or a proposal of the owner does not by itself settle a design, or when a discussion is reverting to multiple-choice menus, minimal-solution defaults, or approval-seeking closers. Covers the bounded path and the test that chooses it, threads and their states, criteria, decision authority and material findings, a decision met during work, the loop from grounding to convergence and the premortem, the hand-off to planning, and verdicts on keeping or changing an incumbent design. Requires a frontier-tier model (Opus-class or stronger).
 ---
 
 # Discussing design decisions
@@ -108,7 +108,7 @@ decides nothing against an argument.
   first — the finding stays on the thread's ledger line, marked
   unacknowledged, and is carried into the plan document that
   `skill@knowledge-architect-planning` writes from the ledger, among its
-  defaults awaiting the owner; on the in-change path below, into the
+  defaults awaiting the owner; on the bounded path below, into the
   commit message that carries the deliberation. For convergence, such a
   thread counts in its earlier closed state. The ledger does not outlive
   the discussion, and those do. It is not a fired tripwire. This is not
@@ -127,53 +127,47 @@ decides nothing against an argument.
   comply while still disagreeing, record the disagreement as a parked
   thread (a declared exception to closure by the owner's word — see Who moves what), and note the
   acknowledged consequence on the ledger, so that the plan document, or
-  the commit message on the in-change path, carries it and the next session
+  the commit message on the bounded path, carries it and the next session
   knows the decision was informed.
 
-**Two paths, which differ in where the deliberation is kept.** Neither
-bounds what is proposed, how many threads are opened, or how many rounds
-the discussion takes: that depends on what grounding, investigation and
-evidence bring, which nobody knows in advance.
+**Two paths, which differ in where the deliberation is kept and the design is built.** Neither
+bounds what is proposed, how many threads are opened, or how many rounds the discussion takes: that
+depends on what grounding, investigation and evidence bring, which nobody knows in advance. The test
+of `skill@knowledge-architect-design@bounded-work` chooses between them, after the grounding and its
+record search; neither the number of decisions the work makes, nor whether one earns a head, nor
+whether the work began before the discussion opened decides it.
 
-- **The in-change path.** It is open when the decision lands in the
-  change under way: its work, where that change began before the
-  discussion opened, as an issue fix or a review repair already under
-  way does, or its
-  record, whenever the discussion opened, for a decision that no work
+- **The bounded path.** Taken by work the test classes bounded, and by a decision that no work
   implements and that is not part of any spec, which
-  `skill@knowledge-architect-decision-recording@when-recording-happens` records when it is made. No
-  plan document is written. Its grounding applies `skill@knowledge-architect-design@what-earns-a-head`. The deliberation goes in the message of the
-  commit that writes the decision's design entry, or, for a decision
-  that earns none, of the commit that implements it, or, where neither
-  exists, where `skill@knowledge-architect-review@what-review-leaves`
-  puts a record carried by a message: every thread with its final state, the
-  ground of each closure: its argument, or the owner's word recorded by what it brings, as
-  `skill@knowledge-architect-design@what-earns-a-head` says, the rivals that lost with
-  their reasons, every premortem cause with its outcome, its acceptance criteria, and the
-  lines of `generated-lines.md` that the grounding's record search wrote, which the review before
-  the merge reads. The decision is
-  recorded at that landing like any other, under
-  `skill@knowledge-architect-decision-recording`:
+  `skill@knowledge-architect-decision-recording@when-recording-happens` records when it is made,
+  whatever the test says, since a plan document carries work. No plan document is written, no
+  code-split scout is dispatched, no plan review runs, and no transcript is committed. The session
+  builds the design right after convergence, in the change that decided it. The record goes in the
+  message of the commit that writes the decision's design entry, or, for a decision that earns
+  none, of the commit that implements it, or, where neither exists, where
+  `skill@knowledge-architect-review@what-review-leaves` puts a record carried by a message: every
+  thread with its proposer, its final state and the ground of its closure: its argument, or the
+  owner's word recorded by what it brings, as `skill@knowledge-architect-design@what-earns-a-head`
+  says; the arguments on each side; the owner's rulings, attributed; the rivals that lost with their
+  reasons; every premortem cause with its outcome; its acceptance criteria; the test's quotations,
+  migration instructions and readings; and the lines of `generated-lines.md` that the grounding's
+  record search wrote, which the review before the merge reads. The decisions are recorded at that
+  landing like any other, under `skill@knowledge-architect-decision-recording`:
   `skill@knowledge-architect-decision-recording@reversal-check` decides the Component of a decision
-  that reverses a recorded one, and `skill@knowledge-architect-design@what-earns-a-head`
-  decides whether any other decision earns a design head at all. Apply both before proposing to the
-  owner where a decision lands. Where the premortem runs, nothing of the decision is implemented
-  or committed before it has run, so the record that carries the deliberation carries its causes
-  and its criteria.
-- **The full path.** Otherwise, and whenever a discussion converges on
-  work that no longer lands in the change under way (it needs a branch
-  of its own, several pull requests, or nobody has started it): the
-  hand-off to planning of loop step 8. A decision that is cheap to
-  reverse and whose work comes later takes it too. A design session
-  opened at a design audit under `skill@knowledge-architect-planning@working-a-slice`
-  takes the full path, and that skill says which plan documents its
-  converged design is written into.
-  A choice among shapes stated in full, which
-  `skill@knowledge-architect-planning@working-a-slice` puts to the owner in
-  one message, ends at the owner's ruling, with no premortem.
+  that reverses a recorded one, and `skill@knowledge-architect-design@what-earns-a-head` decides
+  whether any other decision earns a design head at all. Apply both before proposing to the owner
+  where a decision lands. The review before the merge reviews them, its design-conformance axis
+  included. Where the premortem runs, nothing of the decision is implemented or committed before it
+  has run, so the record carries its causes and its criteria.
+- **The full path.** Taken by work the test does not class bounded: the hand-off to planning of
+  loop step 8. A design session opened at a design audit under
+  `skill@knowledge-architect-planning@working-a-slice` takes the full path, and that skill says
+  which plan documents its converged design is written into. A choice among shapes stated in full,
+  which `skill@knowledge-architect-planning@working-a-slice` puts to the owner in one message, ends
+  at the owner's ruling, with no premortem.
 
-On the in-change path, the premortem runs when a later reversal of this decision would touch any of the four; the four never
-decide which path is taken.
+On the bounded path, the premortem runs when a later reversal of this decision would touch any of
+the four; the four never decide which path is taken.
 To decide, state what that reversal would touch, in nouns. The four: stored
 data that would have to be migrated; an interface other code or other
 people already consume; behavior users have adapted to, in the sense
@@ -182,36 +176,99 @@ which is not the same as any user-visible string; or a decided thread
 that would have to be REOPENED if this one changed, as opposed to one
 that merely reads it.
 
+### A decision met during work
+
+- **Inside work a plan document plans**, it lands in that work, as
+  `skill@knowledge-architect-planning@working-a-slice` says; the test is not applied, since the
+  plan's review covered that work's scope.
+- **Inside bounded work, a decision the work needs, where the work with that decision fails the
+  test**: the classification was wrong. Stop, and report it at the top of the turn as a material
+  finding against the classification. The work moves to the full path, and no choice of the owner
+  keeps it on the bounded path:
+  - the decision gets a record search of its own, as loop step 1 says;
+  - a plan document is written for the whole work, the decision included, a spec or a milestone as
+    `skill@knowledge-architect-planning@spec-or-milestone` says, the current branch carrying it or
+    its first slice, and it goes through the plan reviews before the rest is built;
+  - where the commits already on the branch change what the project's per-commit gate checks, the
+    plan document goes on a branch of its own from the main branch, is reviewed and merged, and the
+    work's branch is rebased onto it; otherwise it is committed on the same branch, and the code
+    already written stays there;
+  - the plan document lists the heads the branch's commits already touched, with those its
+    remaining work will touch, and conforms them as
+    `skill@knowledge-architect-planning@cutting-steps-and-slices` says, since the work is then
+    planned;
+  - it gets no separate design audit when the work continues in the session that wrote it, per
+    the last paragraph of `skill@knowledge-architect-planning@working-a-slice`; otherwise point 2
+    of that section applies.
+- **A decision the work does not need** goes where `primer@met-outside-the-task` sends it.
+- **A decision no work implements** takes the bounded path.
+
 ## Bounded work `##bounded-work`
 
-Whether a request is a design question or bounded work, a clear requirement whose main risk is
-over-building, is known only after grounding. So a change the owner asks for or proposes starts
-here, at loop step 1, the search for standing entries included, unless a plan document, an outcome
-the owner ruled in an audit, an intake or a review, or a design head or a failing test already
-states what the owner asks for or proposes, or the change decides nothing: a typo, a stale pointer,
-a rewording. A request or a proposal of the owner does not by itself settle a design; a ruling of
-the owner on a question the session put is no proposal. After the grounding, the work is
-**bounded** when all three hold:
+Whether a request is a design question or bounded work is known only after grounding. So a change
+the owner asks for or proposes starts here, at loop step 1, the search for standing entries
+included, unless a plan document, an outcome the owner ruled in an audit, an intake or a review, or
+a design head or a failing test already states what the owner asks for or proposes, or the change
+decides nothing: a typo, a stale pointer, a rewording. A request or a proposal of the owner does
+not by itself settle a design; a ruling of the owner on a question the session put is no proposal.
 
-- it reverses no recorded decision, as `skill@knowledge-architect-decision-recording@reversal-check` asks;
-- every decision it makes fails the entry tests of `skill@knowledge-architect-design@what-earns-a-head`, so none earns a design head;
-- no second defensible shape survives the nearest-rival test of loop step 3. State the strongest
-  open reading of the problem beside the bounded one: the design question the bounded framing would
-  suppress.
+**The test.** After the grounding and its record search, the work is **bounded**, and takes the
+bounded path, when all three hold:
 
-Then send **one message**: what the grounding found, the proposal, its nearest rival and the fact
-that defeats it, the consequences the owner must know, and the default, which you then build: the
-work proceeds on it unless the owner stops it, or redirects it with a goal, a fact or an argument,
-a part that cannot be undone waiting for the owner's word, per `primer@question-authority`.
-A reply that brings an argument, a new shape or a doubt returns the work to the loop, on the
-in-change path or the full path. The commit that implements bounded work carries the proposal and,
-if one came, the owner's answer, recorded by what it brings, as `skill@knowledge-architect-design@what-earns-a-head` says,
-and the lines of `generated-lines.md` that the grounding's record search wrote, which the review
-before the merge reads.
+1. **Function.** For each Component the work writes into, every statement of its **purpose head**,
+   the head of the root's design home that argues the Component's existence, stays true, and the
+   change needs no new statement there. Where the Component has no purpose head, state the
+   Component's function from its README and its code, as your own reading, in the message that
+   states the class, for the owner to contest.
+2. **Contract.** No other Component and no consumer has to adapt, and none gains a new kind of
+   thing to rely on.
+   - A dependent **adapts** when it must change what it does: its behaviour, or a choice of its own.
+   - A **mechanical migration**, in which every edit a dependent must make follows from the change
+     alone and leaves it no choice, keeps the work bounded, even where it breaks the build: a
+     function moved or renamed; a signature reordered with the same meaning; an enum variant that a
+     wildcard arm absorbs or that falls into an existing path. An enum variant the dependent must
+     decide how to handle, a new event kind its exhaustive `match` has to act on, is a new kind: the
+     dependent adapts.
+   - A new member of a kind the Component's README or design home already lists is no new kind: an
+     option of an existing command, a supported platform, a displayed field.
+3. **One branch.** The work fits one branch and one pull request. Work that needs more than one
+   takes the full path, since decided design not yet built needs a home across branches, and that
+   home is a plan document.
 
-Misclassifying costs in both directions: a bounded problem does not need a discussion, and an open
-one needs argument. Territory that looks technical is often not bounded (error handling can turn out
-to be user-communication design).
+**The flag.** For each change a user or a dependent can observe, quote the sentence of the purpose
+head, the README or the design home that admits it; state each break a dependent meets as a
+migration instruction, such as "rename X to Y". An instruction that cannot be written without
+"decide how to" shows the work is not bounded. An observable change that no sentence of a stated
+contract admits fails the test: the work takes the full path. Where no README and no head states
+the contract, state the contract you read from the code, as your own reading, for the owner to
+contest. The message that states the class carries the quotations, the instructions and these
+readings, and so does the commit message; the owner and the design-conformance reviewer contest
+them. That message is the one message below where after the search no thread has a surviving rival,
+and otherwise the round after the search.
+
+**Exclusion.** The move of an adopting project's existing documents into the workflow's homes is
+planned work, whatever the test says.
+
+**Neither the number of decisions nor whether one earns a head decides the class.** The bounded
+path writes and reverses heads, recorded at its landing.
+
+Illustrations: a bug fix toward the stated contract is bounded; the fix of a design defect, where
+the contract is what is wrong, is not. A dependency update, a documentation or record fix, a test, a
+port to another platform, a small option on an existing command and a visual adjustment of an
+interface are bounded; a new command, a new file format, and a change to a test-harness Component
+every suite depends on that every suite must adapt to, are not.
+
+**The loop runs as long as it needs**, threads and rounds unbounded. Where after the search no
+thread has a surviving rival, send **one message**: what the grounding found, the class with the
+test's quotations and instructions, the proposal, its nearest rival and the fact that defeats it,
+the consequences the owner must know, and the default, which you then build: the work proceeds on
+it unless the owner stops it, or redirects it with a goal, a fact or an argument, a part that
+cannot be undone waiting for the owner's word, per `primer@question-authority`. A reply that brings
+an argument keeps the work on the bounded path, unless the argument shows the test fails.
+
+Misclassifying costs in both directions: a bounded problem does not need a plan document, and work
+that changes a Component's function or contract needs one. Territory that looks technical is often
+not bounded (error handling can turn out to be user-communication design).
 
 ## What earns a head `##what-earns-a-head`
 
@@ -264,8 +321,9 @@ change to the design home, it is design; if the design home would be unaffected,
 included, or adds a member the head's argument does not cover, goes to the design skill before its
 text is written**, unless it was argued there, under `skill@knowledge-architect-design`. This is the case of
 a decision met during another task and settled there, by the owner's word or by the session's own
-choice. The design skill's in-change path keeps the deliberation in the commit message, so the task
-needs no plan document and no new session. An addition that answers another question than the
+choice. Where the task's work, with the decision, passes the design skill's test of bounded work,
+its bounded path keeps the record in the commit message, so the task needs no plan document and no
+new session; where it fails the test, the work moves to the full path, as that skill says. An addition that answers another question than the
 head's takes a head of its own, by the test of one decision per head of
 `skill@knowledge-architect-decision-recording@head-shape`. A member the head's
 argument covers is recorded directly, routed as the next paragraph says; where the owner approved
@@ -442,7 +500,7 @@ carry no state: every criterion ever named, with its kind and its
 current satisfaction line. A thread slug you cannot place is a
 tracking failure to repair in that turn, not a row to drop. The checkpoint happens at two
 moments: when proposing convergence, and before
-the hand-off to planning on the full path. On the in-change path, a
+the hand-off to planning on the full path. On the bounded path, a
 ledger that holds a single thread skips it. The full
 table is presented for contest ("contest any of these"), one batch
 confirmation over the whole ledger — never a per-item ratification
@@ -626,8 +684,12 @@ choices whose option space genuinely is closed and consequence-free.
    form of the path you expect: on the full path, the draft of the
    spec, which `skill@knowledge-architect-planning`, loaded then,
    writes as `skill@knowledge-architect-planning@when-planning-starts`
-   says; on the in-change path and for bounded work, the draft of the
-   commit message, which you write in your scratch space. The
+   says; on the bounded path, the draft of the commit message, which
+   you write in your scratch space, holding what the planning skill's
+   draft holds: what the work is, what is decided, the threads as they
+   stand, the design as proposed and the losing alternatives, not the
+   arguments; the full record is written into the commit message after
+   the search. The
    classification after the search still decides the path. A searcher
    given the question alone cannot tell whether a `rejected` design
    comes back, since that verdict is given against a shape. When the
@@ -641,14 +703,16 @@ choices whose option space genuinely is closed and consequence-free.
    changed since the first rounds.
 
    **Where you expect the full path, once the draft exists and before
-   the search, dispatch `agent@knowledge-architect-code-split-scout`**
+   the search, and where the test sends the work to the full path after
+   the search, at that moment, dispatch `agent@knowledge-architect-code-split-scout`**
    with the draft as its work, as its description says: it reads the
    code the work touches from a point of view apart from yours, which
    drafted the shapes it judges. It reports signals and decides
    nothing. Each signal it reports in a module or a Component the work
    writes into opens a thread of the discussion, where you weigh it and
    write the split's shape, or that none is made, into the draft before
-   the search, so that the search reads it, the thread staying open
+   the search, so that the search reads it, or, for a scout dispatched
+   after the search, with a search of its own, the thread staying open
    until the search has run. Where none is made over code the work
    does not write, a doc comment not counting as writing it, and the
    signal is not outweighed by the signals against a split, it becomes
@@ -661,8 +725,8 @@ choices whose option space genuinely is closed and consequence-free.
    work its discussion did not decide, and so is a signal over code a
    work does not write met where that work is implemented or reviewed;
    where that routing opens an issue on a split of code, the issue
-   takes the same kind and re-entry point. The in-change path and
-   bounded work dispatch no scout.
+   takes the same kind and re-entry point. The bounded path dispatches
+   no scout.
 
    Run the search, the saved workflow
    `knowledge-architect-record-search`, as the description of
@@ -861,7 +925,7 @@ choices whose option space genuinely is closed and consequence-free.
    - **The decision wrong**: it is an acceptance criterion, admitted only
      where it meets conditions 1, 3 and 4 of the standard below.
      `skill@knowledge-architect-planning` writes it into the plan document, or,
-     on the in-change path, the change applies it as a test.
+     on the bounded path, the change applies it as a test.
    **A cause is named, not ruled.** It is judged by the standard below at the end of the work
    that implements the decision, on its wording then, as
    `skill@knowledge-architect-decision-recording@ruled-tripwires` says, and
@@ -946,7 +1010,7 @@ choices whose option space genuinely is closed and consequence-free.
    entry.
 
 8. **On the full path, hand off to `skill@knowledge-architect-planning`, in this
-   session.** On the in-change path there is no hand-off: the work
+   session.** On the bounded path there is no hand-off: the work
    continues in the change, and the deltas are the draft of the commit
    message that carries the deliberation.
    The ledger, the criteria table, the arguments and the facts they
@@ -1022,7 +1086,7 @@ the same exchange, plus:
   owner brings instances and a suspicion; writing that one-sentence
   mechanism statement is your job.
 - **The losing side relocates, never deletes.** Record the losing
-  alternatives in the plan document, or the commit message on the in-change
+  alternatives in the plan document, or the commit message on the bounded
   path; which of them earn an entry is
   `skill@knowledge-architect-decision-recording@losing-alternatives`. Design
   the winner to absorb what was right in them.
@@ -1037,7 +1101,7 @@ the same exchange, plus:
   "undocumented" as "disposable" in a project that documents nothing.
 
 Verdict record — the account step 8 hands off on the full path, or
-the commit message carries on the in-change path, specialized for a
+the commit message carries on the bounded path, specialized for a
 verdict on an incumbent. Fill every slot. A decision that evaluates no
 incumbent design hands off under step 8 alone: it has no recurring
 failure to diagnose, so it has no Mechanism slot to fill, and this form
@@ -1049,6 +1113,6 @@ is not the shape for it.
 - Causes: the specific evidence that would flip this verdict, each with its outcome
 - Losing alternatives: what they were, and where the winner absorbs them
 - Recorded at: the plan document, or, for a verdict no work implements,
-  such as keep, where the in-change path puts its deliberation; the design
+  such as keep, where the bounded path puts its record; the design
   entry of the owning Component, when the verdict earns one, at the
-  harvest or, on the in-change path, when the verdict is made
+  harvest or, on the bounded path, when the verdict is made
