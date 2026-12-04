@@ -3,9 +3,9 @@
 //! written. It reads no model, per `design@query@verify-reads-the-snapshot-and-no-model`.
 
 use super::format::{
-    actions, fenced, listed, parse_snapshot, parse_work, role_of, verdicts, Listed, Shown, Work,
-    AGENTS_FILE, CHANGED_MARK, CITES_SEED_MARK, DECIDED, GRADED_ABOVE, MET_OUTSIDE, QUOTE_WORDS,
-    REPORT_FILE, SEED_MARK, SHOWN_FILE, WORK_FILE,
+    actions, fenced, parse_agents, parse_snapshot, parse_work, verdicts, Agents, Listed, Shown,
+    Work, AGENTS_FILE, CHANGED_MARK, DECIDED, GRADED_ABOVE, MET_OUTSIDE, QUOTE_WORDS, REPORT_FILE,
+    SHOWN_FILE, WORK_FILE,
 };
 use crate::output::outln;
 use std::collections::BTreeMap;
@@ -150,30 +150,10 @@ pub(super) fn read_list(dir: &Path) -> Result<List, String> {
     let list_path = dir.join(AGENTS_FILE);
     let text =
         std::fs::read_to_string(&list_path).map_err(|e| format!("{}: {e}", list_path.display()))?;
-    let mut agents: BTreeMap<String, BTreeMap<String, Listed>> = BTreeMap::new();
-    let mut order: Vec<(String, String)> = Vec::new();
-    for (n, line) in text.lines().enumerate() {
-        let parts: Vec<&str> = line.split(' ').collect();
-        let role = parts.get(1).and_then(|w| role_of(w));
-        let marks = parts.get(3..).unwrap_or_default();
-        let (Some(agent), Some(reference), Some(listed)) = (
-            parts.first(),
-            parts.get(2),
-            role.and_then(|r| listed(r, marks)),
-        ) else {
-            return Err(format!(
-                "{}:{}: not a line `<agent> <role> <reference>`, then `{SEED_MARK}` or \
-                 `{CITES_SEED_MARK}`, then `{CHANGED_MARK}`, each where it applies",
-                list_path.display(),
-                n + 1
-            ));
-        };
-        order.push((agent.to_string(), reference.to_string()));
-        agents
-            .entry(agent.to_string())
-            .or_default()
-            .insert(reference.to_string(), listed);
-    }
+    let Agents {
+        by_agent: agents,
+        order,
+    } = parse_agents(&text).map_err(|e| format!("{}{e}", list_path.display()))?;
     let work_path = dir.join(WORK_FILE);
     let work = parse_work(
         &std::fs::read_to_string(&work_path)

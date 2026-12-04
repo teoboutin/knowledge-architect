@@ -2,9 +2,9 @@
 //! snapshot and `work.txt`, from the clusters and the packing of `path@query@src/graph.rs`.
 
 use super::format::{
-    fenced, snapshot, verdicts, work_subjects, work_text, AGENTS_FILE, CHANGED_MARK,
-    CITES_SEED_MARK, DECIDED, GRADED_ABOVE, MET_OUTSIDE, QUOTE_WORDS, REPORT_FILE, SEED_MARK,
-    SHOWN_FILE, WORK_FILE,
+    agents_line, fenced, snapshot, verdicts, work_subjects, work_text, Listed, AGENTS_FILE,
+    CHANGED_MARK, DECIDED, GRADED_ABOVE, MET_OUTSIDE, QUOTE_WORDS, REPORT_FILE, SHOWN_FILE,
+    WORK_FILE,
 };
 use super::Asked;
 use crate::graph::{self, Graph, Role};
@@ -573,19 +573,15 @@ pub(super) fn render(
                     .filter(|c| seeds.contains(c))
                     .map(|&c| graph.entries[c].reference())
                     .collect();
-                let mut mark = if seeds.contains(&i) {
-                    format!(" {SEED_MARK}")
-                } else if !cited.is_empty() {
-                    format!(" {CITES_SEED_MARK}")
-                } else {
-                    String::new()
-                };
-                if changed.contains(&i) {
-                    mark.push_str(&format!(" {CHANGED_MARK}"));
-                }
-                list.push_str(&format!(
-                    "{agent} {} {reference}{mark}\n",
-                    entry.role.word()
+                list.push_str(&agents_line(
+                    &agent,
+                    &reference,
+                    &Listed {
+                        role: entry.role,
+                        seed: seeds.contains(&i),
+                        cites_seed: !cited.is_empty(),
+                        changed: changed.contains(&i),
+                    },
                 ));
                 entries.push_str(&entry_block(entry, changed.contains(&i)));
                 let seed_field = if seeds.contains(&i) {

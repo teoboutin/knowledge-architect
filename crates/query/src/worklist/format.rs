@@ -175,6 +175,61 @@ pub(super) fn actions(role: Role, verdict: &str) -> &'static [&'static str] {
     }
 }
 
+/// One line of `agents.txt`: `<agent> <role> <reference>`, then the seed mark, `seed` before
+/// `cites-seed` where both apply, then the changed-since mark, each where it applies.
+pub(super) fn agents_line(agent: &str, reference: &str, listed: &Listed) -> String {
+    let mut mark = if listed.seed {
+        format!(" {SEED_MARK}")
+    } else if listed.cites_seed {
+        format!(" {CITES_SEED_MARK}")
+    } else {
+        String::new()
+    };
+    if listed.changed {
+        mark.push_str(&format!(" {CHANGED_MARK}"));
+    }
+    format!("{agent} {} {reference}{mark}\n", listed.role.word())
+}
+
+/// The entries of `agents.txt`, by agent then by reference, and the `(agent, reference)` pairs in
+/// the order of its lines, which the outputs keep: the map sorts `agent-10` before `agent-2`.
+pub(super) struct Agents {
+    pub(super) by_agent: BTreeMap<String, BTreeMap<String, Listed>>,
+    pub(super) order: Vec<(String, String)>,
+}
+
+/// What an `agents.txt` of text `text` holds, as [`agents_line`] writes it, or `Err` with
+/// `:<line>: ` and the shape a line takes, for the caller to put its path before.
+pub(super) fn parse_agents(text: &str) -> Result<Agents, String> {
+    let mut agents: BTreeMap<String, BTreeMap<String, Listed>> = BTreeMap::new();
+    let mut order: Vec<(String, String)> = Vec::new();
+    for (n, line) in text.lines().enumerate() {
+        let parts: Vec<&str> = line.split(' ').collect();
+        let role = parts.get(1).and_then(|w| role_of(w));
+        let marks = parts.get(3..).unwrap_or_default();
+        let (Some(agent), Some(reference), Some(listed)) = (
+            parts.first(),
+            parts.get(2),
+            role.and_then(|r| listed(r, marks)),
+        ) else {
+            return Err(format!(
+                ":{}: not a line `<agent> <role> <reference>`, then `{SEED_MARK}` or \
+                 `{CITES_SEED_MARK}`, then `{CHANGED_MARK}`, each where it applies",
+                n + 1
+            ));
+        };
+        order.push((agent.to_string(), reference.to_string()));
+        agents
+            .entry(agent.to_string())
+            .or_default()
+            .insert(reference.to_string(), listed);
+    }
+    Ok(Agents {
+        by_agent: agents,
+        order,
+    })
+}
+
 /// The marks of a line of `agents.txt` after its reference, as the entry they describe: a seed
 /// mark, then a changed-since mark, each where it applies, or `None` for any other words.
 pub(super) fn listed(role: Role, marks: &[&str]) -> Option<Listed> {
