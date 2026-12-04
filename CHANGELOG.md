@@ -178,6 +178,24 @@
   iteration with the workspace's own crates at opt-level 0 and at 1, and keeps under
   `[profile.dev]` the level whose iteration is shorter, as the setup skill's section "Moving the
   pin" says.
+- patch: the record search, at a design grounding, a design audit and a retrospective
+  intake, reads a selection of the record rather than the whole of it: its saved workflow writes
+  the title listing with `worklist --titles`, dispatches a new agent, the seed reviewer, once per
+  listing, which reads every title, trigger, re-entry
+  point and firing clause against the work and returns seeds to add and entries to pull in, then
+  runs `worklist --out` with them. Its `args` gain `planned`, the files the work will change or
+  create, and, at an intake, `components`, the Components the received findings name; it writes
+  under `scratch` into `titles/`, `seed-review-<n>/` and `search/`, and returns `search`, the
+  directory of the work list, which the session keeps until the review before the merge. A thread
+  opened after the search gets a search whose whole selection is graded against the thread.
+- patch: the design-conformance reviewer runs `worklist --left-out` on the search's
+  directory its brief names, reads the entries the search left out, and labels a finding on one of
+  them "left out by the search"; at the review before a merge, its axis is owed whenever the commit
+  message carries the generated lines of a grounding's record search, whatever their verdicts.
+- patch: the heads a plan document lists as touched, which the design-record auditor
+  judges before the work, are those its steps or its harvest change without reversing their
+  decision, not those of its harvest alone; a head a step writes into is brought to the rules
+  before that step's commit, by a conforming step or in the step itself.
 
 ## 0.11.0
 

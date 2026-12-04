@@ -117,12 +117,13 @@ revisit when its entry changes. The list is optional, and no other entry carries
 item the body does not cite, a list with no item, a list that is not the entry's last block, and a
 list on any other entry.
 
-%% The rule: `design@agent-skills@existing-heads-on-touch`; planned before the harvest in planned
+%% The rule: `design@agent-skills@existing-heads-on-touch`; planned before the change in planned
 %% work: `design@agent-skills@pre-harvest-conformance`.
 **A head that a change touches is brought to the rules on design heads before the change lands**:
 its title to the rule it argues, each decision it bundles to a head of its own, its ground to its
-argument. In work a plan document plans, a head its harvest will touch without reversing or
-rewriting its decision is listed in the plan and brought to them by a step before the harvest, as
+argument. In work a plan document plans, a head its work or its harvest will touch without
+reversing or rewriting its decision is listed in the plan and brought to them before the change
+that touches it, a head the harvest writes into by a step before the harvest, as
 `skill@knowledge-architect-planning@cutting-steps-and-slices` says; a head the list missed, and a
 head any other change touches, in the change that touches it. Re-pointing a
 reference in a head, to a renamed entry or a migrated form, does not touch it; adding or removing

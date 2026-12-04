@@ -224,7 +224,7 @@ so in one line rather than being omitted, so a reader can tell an empty section 
 | How the work is done | in a milestone document: a pointer to `skill@knowledge-architect-planning@working-a-slice`, with an instruction to read it whole before each slice, and any addition the milestone's work needs. In a spec: one line naming this skill |
 | Names | every project shorthand the document uses, expanded to the file, function or command it names |
 | What the work is | what exists today at each site the work touches; what is outside the work and why, each exclusion naming the work or the decision that owns it |
-| What is already decided | the recorded decisions the design rests on and does not argue again, as references; and each recorded decision the work reverses or rewrites, with every text the reversal will repair, as the repair bullet of `skill@knowledge-architect-decision-recording@reversal-check` finds them, those `{{command}} show` lists as referencing it and those a grep of its wording returns (a tripwire, an issue, a restatement in a `CLAUDE.md` or a skill, a README, a comment), and the step, slice or harvest that judges or updates each; the heads its harvest will touch without reversing or rewriting them, as `skill@knowledge-architect-planning@cutting-steps-and-slices` lists them; and each entry the discussion's search gave a verdict whose outcome changed something, the design, a thread or the work, with that outcome, and a link to each discussion's `search/discussion-<n>.txt` for the other verdicts |
+| What is already decided | the recorded decisions the design rests on and does not argue again, as references; and each recorded decision the work reverses or rewrites, with every text the reversal will repair, as the repair bullet of `skill@knowledge-architect-decision-recording@reversal-check` finds them, those `{{command}} show` lists as referencing it and those a grep of its wording returns (a tripwire, an issue, a restatement in a `CLAUDE.md` or a skill, a README, a comment), and the step, slice or harvest that judges or updates each; the heads its work or its harvest will touch without reversing or rewriting them, as `skill@knowledge-architect-planning@cutting-steps-and-slices` lists them; and each entry the discussion's search gave a verdict whose outcome changed something, the design, a thread or the work, with that outcome, and a link to each discussion's `search/discussion-<n>.txt` for the other verdicts |
 | Criteria | one item per criterion, ``### <criterion> `##<id>` ``: its kind, its source and its satisfaction |
 | Threads | in `deliberation.md`: one item per thread, ``### <resolution> `##<id>` ``: who proposed it and in which round, its final state, the arguments that moved it, the section that carries its shape, and the owner's ruling that closed it, attributed, with its round, or, for a thread closed `argued`, the argument that closed it |
 | Arguments | in `deliberation.md`: one item per argument of the discussion, ``### <argument> `##arg-<n>` ``: its round, who gave it, the threads it bears on, and its key words, the session's verbatim and the owner's attributed |
@@ -441,7 +441,9 @@ becomes an issue or none as loop step 1 of `skill@knowledge-architect-design@dis
 - **The record side.** Run `{{command}} worklist --out <dir>`, `<dir>` a new directory of your
   scratch space outside the project, with `--work` each `README.md` of the plan document that its
   design audits will take, since the threshold of its notices is the bound less the words of the
-  work. Of the notices it prints, keep each one on the cluster of a design subject the harvest
+  work, and `--seed` each head the harvest names, and one head of each subject the harvest only adds
+  heads to, since the command weighs a subject's notice only where its selection holds one of the
+  subject's heads, and then over the whole subject. Of the notices it prints, keep each one on the cluster of a design subject the harvest
   writes into, a subject holding a head the harvest names; a notice on a remainder or on the goals
   of a cluster names no subject of the harvest. Each subject so kept, and each subject whose heads
   the harvest will make answer questions about parts that change apart, is split by the subject
@@ -464,20 +466,23 @@ becomes an issue or none as loop step 1 of `skill@knowledge-architect-design@dis
 %% dispatched no drafter, twice in one session, and a third list fell short at the same point: the
 %% claim check of `primer@verify-before-relying` is read at the start and needed here, so the lapse
 %% rule of `skill@knowledge-architect-agent-configuration@admission-standard` delivers it here.
-**A head the harvest touches is brought to the rules on design heads by a step before the
-harvest**, so that the harvest writes into heads that already conform, and the review before the
-merge judges the harvest's change rather than a head's older defects. A head the harvest touches is
-one whose text it changes without reversing or rewriting its decision; re-pointing a reference does
-not touch a head, nor does adding a `**Relies on:**` list of references the head's body already
-cites, as `skill@knowledge-architect-decision-recording@head-shape` says.
+**A head the plan's work or its harvest touches is brought to the rules on design heads before the
+change that touches it**, so that the change writes into a head that already conforms, and the
+review judges the change rather than the head's older defects: a head the harvest writes into, by a
+step before the harvest; a head a step writes into, before that step's commit, by a conforming step
+or in the step itself. A head is touched where a step or the harvest changes its text without
+reversing or rewriting its decision; re-pointing a reference does not touch a head, nor does adding
+a `**Relies on:**` list of references the head's body already cites, as
+`skill@knowledge-architect-decision-recording@head-shape` says.
 
-- **The list.** The section "What is already decided" of a spec lists the heads its harvest will
-  touch, each as a reference, apart from the decisions it reverses or rewrites; the list is drawn
+- **The list.** The section "What is already decided" of a spec lists the heads its work or its
+  harvest will touch, each as a reference, apart from the decisions it reverses or rewrites; the list is drawn
   from a search, not from memory, per `primer@verify-before-relying`: of the heads that
   `{{command}} show` lists as citing each decision the work changes, and those a grep of the changed
-  rule's wording returns in the design homes of every Component, it keeps each whose text the
-  harvest will change, and a list that keeps none names the search it ran; in a milestone, each
-  slice's spec lists those its own harvest will touch, since its design audit takes them as seeds.
+  rule's wording returns in the design homes of every Component, it keeps each whose text a step or
+  the harvest will change, and a list that keeps none names the search it ran; in a milestone, each
+  slice's spec lists those its own work or harvest will touch, since its design audit takes them as
+  seeds.
 - **The judgement.** Once the list exists, dispatch `agent@knowledge-architect-design-record-auditor`
   as a drafter, never the design-record axis's saved workflow, which audits the whole record, since
   the auditor reads the heads from a point of view apart from yours. Its brief names the commit it is
@@ -493,8 +498,9 @@ cites, as `skill@knowledge-architect-decision-recording@head-shape` says.
   bullet says, whatever outcome the draft proposes.
 - **The conforming step.** Each head a verified draft finds non-conformant gets a step that brings it
   to the rules of `primer@design-heads` and
-  `skill@knowledge-architect-decision-recording@head-shape`, read whole, before the harvest, or, in
-  a milestone, a slice of its own where the work is large, such as a head bundling many decisions,
+  `skill@knowledge-architect-decision-recording@head-shape`, read whole, before the harvest, or,
+  for a head a step writes into, before that step's commit or in that step, or, in a milestone, a
+  slice of its own where the work is large, such as a head bundling many decisions,
   each with its citing sites to read. An edit that writes no
   new argument and changes no word of the owner, a move to the Component that
   `skill@knowledge-architect-decision-recording@owning-component` settles included, is the step's
@@ -607,7 +613,8 @@ design the gap defeats or on the ruling the documents reserve to the owner.
 1. **Ground**: the Component's `CLAUDE.md`, its design home, its `rejected` home; then the
    milestone's `README.md` entire, then the slice's `README.md`, and the items of a
    `deliberation.md` that either cites where a shape's argument is needed. The issues and the
-   tripwires, of every anchor, are read at the audit.
+   tripwires, of every anchor, reach the audit through its search, whose seed review reads every
+   trigger, re-entry point and firing clause.
 %% The fit lines, one per entry given a verdict other than `unrelated`: a judgement that an entry
 %% bears on nothing is the claim a later reader cannot check without it, and an entry that did bear
 %% and was dismissed is the failure the search exists to prevent. The rival, no record of such an
@@ -621,12 +628,14 @@ design the gap defeats or on the ruling the documents reserve to the owner.
    a tripwire whose firing condition, or a `deferred` issue whose trigger, the planned code meets, and an issue of any kind the slice's code touches, closes, makes worse or depends on. A cause of the milestone document's premortem whose firing condition the planned
    code meets bears on it too: read it in the milestone document, since no register holds it before
    the harvest. Run the
-   search of the whole record, the saved workflow `knowledge-architect-record-search`, as the
+   record search, the saved workflow `knowledge-architect-record-search`, as the
    description of `agent@knowledge-architect-record-searcher` says, with `work` the milestone's
    `README.md` and the slice's `README.md`, and no other file, `subjects` `slice-audit`,
-   `seedsFrom` the slice's `README.md`, and `since` the commit that last changed the slice's
+   `seedsFrom` the slice's `README.md`, `planned` the files of the project that the slice's Builds
+   and Audit subjects name, and `since` the commit that last changed the slice's
    `README.md`, `git log -1 --format=%H -- <slice>/README.md`; for a spec, `work` and `seedsFrom`
-   the spec's `README.md`, `subjects` `spec-audit` and `since` the commit that last changed it. `deliberation.md`, `search/` and `transcripts/` are never the
+   the spec's `README.md`, `subjects` `spec-audit`, `planned` the files of the project that its
+   steps' Builds name, and `since` the commit that last changed it. `deliberation.md`, `search/` and `transcripts/` are never the
    search's work: the decided design carries every condition the search checks. `seedsFrom` takes as
    seeds the design entries and the declared-register entries the `README.md`'s section "What is already
    decided" cites. The search's check writes, beside the verdict file of its subject, `gaps.md`, each verdict other than `constrains` and
@@ -658,7 +667,7 @@ design the gap defeats or on the ruling the documents reserve to the owner.
 %% planning may not at the slice. This text alone states it, so it earns no head; the dispatch it
 %% repeats is `design@agent-skills@scoped-auditor-on-touched-heads`.
    Dispatch `agent@knowledge-architect-design-record-auditor` over the
-   heads the slice's or the spec's harvest touches, as
+   heads the slice's or the spec's work or harvest touches, as
    `skill@knowledge-architect-planning@cutting-steps-and-slices` says, since the record moves
    between the plan's writing and its work: each head it finds non-conformant that no planned step
    conforms is a gap. Sort each gap:
@@ -794,8 +803,9 @@ these four:
   It reports a shape, an acceptance criterion, a default, a step or a harvest row that contradicts
   a goal, that contradicts or widens a head the document does not list as reversed or rewritten,
   or that brings back a rejected design, and reads beside them the verdict files of the discussion's
-  record search, whose directory its brief names, and the document's `search/discussion-<n>.txt` files,
-  reporting a verdict the document leaves unanswered. A conflict with a goal goes to the owner.
+  record search, whose directory its brief names, the entries that search left out, and the
+  document's `search/discussion-<n>.txt` files, reporting a verdict the document leaves unanswered,
+  and labelling "left out by the search" a finding on an entry the search did not read. A conflict with a goal goes to the owner.
 - `agent@knowledge-architect-transcript-reviewer` reads the discussion's transcripts and checks that
   everything the discussion established that must outlive it is in the document or has another
   durable outcome, and that no ruling of the owner is recorded reversed, relaxed or turned from its

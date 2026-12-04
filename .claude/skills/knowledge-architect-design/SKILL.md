@@ -612,8 +612,13 @@ choices whose option space genuinely is closed and consequence-free.
    the owner's proposal if one was made and your own, and challenge
    each on its failures, its costs and its benefits, with measurements,
    in the slots step 4 gives every proposal.
-   **Once the shapes settle, and before any thread closes, a search of
-   the whole record runs, with the draft as its work.** The draft is
+   **Once the shapes settle, and before any thread closes, a record
+   search runs, with the draft as its work.** It reads a selection of
+   the record: every goal; the principles in the scope of the
+   Components the planned files touch; each seed, those you give and
+   those its seed review adds after reading the title of every entry,
+   with the entries that cite it and those it cites; and each entry
+   the seed review pulls in. The draft is
    the draft of the document that will carry the deliberation, in the
    form of the path you expect: on the full path, the draft of the
    spec, which `skill@knowledge-architect-planning`, loaded then,
@@ -629,7 +634,7 @@ choices whose option space genuinely is closed and consequence-free.
    grep, and that the search has not run. A goal the discussion sets
    through `skill@knowledge-architect-goal-setting` is no part of the
    search's work; only its consequences on the design are. It is the
-   discussion's one search of the whole record, never a pass over what
+   discussion's one search of the draft, never a pass over what
    changed since the first rounds.
 
    **Where you expect the full path, once the draft exists and before
@@ -659,13 +664,17 @@ choices whose option space genuinely is closed and consequence-free.
    Run the search, the saved workflow
    `knowledge-architect-record-search`, as the description of
    `agent@knowledge-architect-record-searcher` says, with the draft as
-   its `work`, each thread's slug in its `subjects`, and as its `seeds`
-   the decisions read so far that the problem and the shapes rest on or may
-   change, never a goal: a goal is graded by a goal agent and reaches
-   the cluster agents by its title, and an entry citing a seed is never
-   `unrelated`, so a goal seed puts every entry citing it in
-   `generated-lines.md`, and into the outcomes the round after the
-   search states.
+   its `work`, each thread's slug in its `subjects`, as its `planned`
+   the files of the project the draft says the work will change or
+   create, and as its `seeds` the decisions read so far that the
+   problem and the shapes rest on or may change, never a goal: a goal
+   is graded whole by a goal agent whatever the seeds, and an entry
+   citing a seed is never `unrelated`, so a goal seed puts every
+   selected entry citing it in `generated-lines.md`, and into the
+   outcomes the round after the search states. Keep the directory the
+   workflow returns as `search` until the review before the merge:
+   the design-conformance reviewer reads there what the search left
+   out.
    `cargo klarch show <kind>@<anchor>@<id>` reads any other entry the
    question bears on. Act on the verdict files the search writes as
    that description says, each verdict by its action:
@@ -696,7 +705,10 @@ choices whose option space genuinely is closed and consequence-free.
    path, the plan document records them. When a thread opens, after the search, on a
    subject its work did not cover, run a search of its own, with the
    draft extended by that thread as the work and the thread as its
-   subject: the search judged the record against the draft it was given. Where the record is silent, read the code and its history; where it is empty, state that the record starts with this
+   subject: the search judged the record against the draft it was
+   given. Its selection is graded whole against the thread, the
+   entries the first search read included, and no verdict of the
+   first search stands for it. Where the record is silent, read the code and its history; where it is empty, state that the record starts with this
    discussion. A record that
    carries a verdict but no decision — a review, an audit, an
    automated report, a prescribed change nobody ruled on — grounds

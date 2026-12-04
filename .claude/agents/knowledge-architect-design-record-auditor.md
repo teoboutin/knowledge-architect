@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-design-record-auditor
-description: Drafts the verdicts of the design-record axis of a project audit for one group of entries, design heads, principles and rejected designs, against the rules on design heads and principles, on the Component a head belongs to and on rejected designs, one draft file per entry, and the same for a re-check after the audit's edits. Beside each head it reads the tripwires and the issues that cite the head, and the history of any ruling of the owner the head rests on. Briefed to calibrate, it compares the verdicts every group gave on the shared sample; briefed to verify, it tries to refute another auditor's drafts; briefed to check, it judges alone each head a proposed edit creates or retitles; briefed on an application, it judges every entry the session's application of a pass changed. The axis's saved workflow dispatches it, for its drafts, its calibration, its verify and its check steps and the judgement of an application, as `skill@knowledge-architect-project-audit@design-record-axis` says; a session without the workflow dispatches it as the workflow's steps do, a scratch directory and a worktree of its own for each, as `skill@knowledge-architect-review@review-invariants` says. The planning skill dispatches it as a drafter, to calibrate and to check, on the heads a plan's harvest will touch, as `skill@knowledge-architect-planning@cutting-steps-and-slices` says.
+description: Drafts the verdicts of the design-record axis of a project audit for one group of entries, design heads, principles and rejected designs, against the rules on design heads and principles, on the Component a head belongs to and on rejected designs, one draft file per entry, and the same for a re-check after the audit's edits. Beside each head it reads the tripwires and the issues that cite the head, and the history of any ruling of the owner the head rests on. Briefed to calibrate, it compares the verdicts every group gave on the shared sample; briefed to verify, it tries to refute another auditor's drafts; briefed to check, it judges alone each head a proposed edit creates or retitles; briefed on an application, it judges every entry the session's application of a pass changed. The axis's saved workflow dispatches it, for its drafts, its calibration, its verify and its check steps and the judgement of an application, as `skill@knowledge-architect-project-audit@design-record-axis` says; a session without the workflow dispatches it as the workflow's steps do, a scratch directory and a worktree of its own for each, as `skill@knowledge-architect-review@review-invariants` says. The planning skill dispatches it as a drafter, to calibrate and to check, on the heads a plan's work or its harvest will touch, as `skill@knowledge-architect-planning@cutting-steps-and-slices` says.
 tools: Read, Grep, Glob, Bash, Write
 ---
 
@@ -317,8 +317,9 @@ list on any other entry.
 
 **A head that a change touches is brought to the rules on design heads before the change lands**:
 its title to the rule it argues, each decision it bundles to a head of its own, its ground to its
-argument. In work a plan document plans, a head its harvest will touch without reversing or
-rewriting its decision is listed in the plan and brought to them by a step before the harvest, as
+argument. In work a plan document plans, a head its work or its harvest will touch without
+reversing or rewriting its decision is listed in the plan and brought to them before the change
+that touches it, a head the harvest writes into by a step before the harvest, as
 `skill@knowledge-architect-planning@cutting-steps-and-slices` says; a head the list missed, and a
 head any other change touches, in the change that touches it. Re-pointing a
 reference in a head, to a renamed entry or a migrated form, does not touch it; adding or removing
@@ -330,20 +331,24 @@ as a new member does.
 ### When a subject is split
 
 A level-two subject of a design home holds the heads a piece of work reads together: one part of the
-Component, such as a command, a register or an activity. The record search reads each subject's
-heads together, with the `rejected` entries they cite and the issues and tripwires that cite them,
-each of the same Component or declared location, as one cluster that one agent reads whole. A subject
-is split into subjects read apart when:
+Component, such as a command, a register or an activity. The record search reads the heads it
+selects of each subject together, with the `rejected` entries they cite and the issues and tripwires
+that cite them, each of the same Component or declared location, as one cluster that one agent reads
+whole; a search whose seeds reach a whole subject reads it whole. A subject is split into subjects
+read apart when:
 
-- `cargo klarch worklist --out <dir>` names its cluster in a notice, as its own entries exceed the
-  bound the work leaves of the words one agent is given; or
+- `cargo klarch worklist --out <dir>` names its cluster in a notice, as the subject's own entries,
+  counted whole whatever the search selects of them, exceed the bound the work leaves of the words
+  one agent is given; or
 - its heads answer questions about parts of the Component that change apart.
 
 A split moves headings and decides nothing. One that the planning of a piece of work finds is a step
 before the harvest that writes into the subject, as
 `skill@knowledge-architect-planning@cutting-steps-and-slices` says; one met otherwise, outside planning
 or while the work is built, is a fix in a commit of its own, as `primer@met-outside-the-task` says. To see the notices, run `cargo klarch worklist --out <dir>` with
-`<dir>` a new directory of your scratch space outside the project.
+`<dir>` a new directory of your scratch space outside the project and `--seed` one head of each
+subject to judge, since the command weighs a subject's notice only where its selection holds one of
+the subject's heads.
 
 ### A principle
 

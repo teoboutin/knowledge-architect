@@ -514,7 +514,8 @@ klarch worklist --titles <DIR>      a mode: writes titles.md, the title listing 
 klarch worklist --left-out <DIR>    a mode: prints the left-out list from the snapshot of the search
                                     whose scratch directory is <DIR>
 
-knowledge-architect-seed-reviewer   the installed agent of the seed review, source
+`agent@knowledge-architect-seed-reviewer`
+                                    the installed agent of the seed review, source
                                     crates/agent-skills/content/agents/seed-reviewer.md
 "left out by the search"            the label the conformance reviewer gives a finding on a left-out entry
 ```
@@ -736,7 +737,7 @@ and `thread@scoped-record-search@subject-notice`. Computed by `worklist --out` i
 
 From `thread@scoped-record-search@seed-review` and `thread@scoped-record-search@seed-review-load`.
 
-- **One agent**, `knowledge-architect-seed-reviewer`, or one per listing above the bound, as "Its
+- **One agent**, `agent@knowledge-architect-seed-reviewer`, or one per listing above the bound, as "Its
   load" says, which also does the title pass: both readers
   hold the same input and make the same judgement, so one carrier takes both, per
   `primer@dispatching-work`.

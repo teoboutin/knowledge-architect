@@ -6,7 +6,7 @@ kind: design
 ## Summary
 
 A retrospective intake receives a batch of files, each holding findings on unrelated subjects, and
-grounds them in one search of the whole record. The owner doubts that one verdict file per cluster
+grounds them in one record search. The owner doubts that one verdict file per cluster
 of findings, which `design@query@occasion-shaped-output` states, is enough, and believes the intake
 may need a different procedure with more steps to partition its work. The discussion
 waits for the first intake run under a text that lets agents establish any item.

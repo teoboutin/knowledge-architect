@@ -10,11 +10,13 @@ check's output, or an extension's hook, is no command of this crate: the command
 **A new command is a function here and a declaration in `cli`**, per `design@cli@command-parsing-home`, re-exported from
 `path@query@src/lib.rs`. It holds no clap type.
 
-**`id` and `worklist --out` call `foundation::complete_working_tree` of `model` before they answer**, per
-`design@check@phases-gate-the-report`; `show`, `issues`, `tripwires` and `anchors` run no phase, and `changelog` builds no model.
+**`id`, `worklist --out` and `worklist --titles` call `foundation::complete_working_tree` of `model` before they answer**, per
+`design@check@phases-gate-the-report`; `show`, `issues`, `tripwires`, `anchors`, `worklist --verify`, `worklist --check` and
+`worklist --left-out` run no phase, the last three reading the work list `--out` wrote, and `changelog` builds no model.
 
 **`path@query@src/output.rs` is a copy of the writer**, per `design@knowledge-architect@a-copy-of-the-writer-per-crate`: every write to stdout goes through it, and a closed stdout ends the command
 with exit 2, per `design@cli@exit-code-ladder`. 
 
-The tests of the commands' output are the binary's, in `path@testing@tests/binary.rs`, and `changelog`'s in
-`path@testing@tests/changelog_command.rs`, over a consumer's graph.
+The tests of the commands' output are the binary's, in `path@testing@tests/binary.rs`; `worklist`'s in
+`path@testing@tests/worklist_out.rs`, `path@testing@tests/worklist_selection.rs` and `path@testing@tests/worklist_verify.rs`;
+and `changelog`'s in `path@testing@tests/changelog_command.rs`, over a consumer's graph.
