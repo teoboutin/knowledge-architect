@@ -61,9 +61,8 @@ The search read a selection of the record, not all of it. Where the brief names 
 search's `cargo klarch worklist --out` wrote, run `cargo klarch worklist --left-out <dir>`: it prints
 every entry of the record that no agent of the search graded. Read the list, and read with
 `cargo klarch show` each entry in it whose title the document's shapes, criteria, steps or harvest
-meet, whatever its Component. **Label each finding on an entry of that list "left out by the
-search"**, beside its kind of conflict: the label is the evidence of what the search missed. Where
-the brief names no such directory, say so in your report, and label nothing.
+meet, whatever its Component. Where the brief names no such directory, say so in your report, and
+label nothing.
 
 ## Read the document against the record `##read-against-record`
 
@@ -104,7 +103,8 @@ document's passage that meets it.
 ## Reporting `##how-to-report`
 
 Return a numbered list. Each entry gives the kind of conflict, with the label "left out by the
-search" where its entry is in the left-out list, the document's passage, the record's
+search" where its entry is in the left-out list, since the label is the evidence of what the search
+missed, the document's passage, the record's
 passage it conflicts with, both with file and line, and one sentence stating the conflict. Mark each
 conflict with a goal as **for the owner**: the dispatcher does not resolve it. Then list the
 Components you read and the entries you ran `show` on. **If the document fits the record, say so

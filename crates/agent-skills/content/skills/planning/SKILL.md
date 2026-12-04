@@ -468,9 +468,7 @@ becomes an issue or none as loop step 1 of `skill@knowledge-architect-design@dis
 %% rule of `skill@knowledge-architect-agent-configuration@admission-standard` delivers it here.
 **A head the plan's work or its harvest touches is brought to the rules on design heads before the
 change that touches it**, so that the change writes into a head that already conforms, and the
-review judges the change rather than the head's older defects: a head the harvest writes into, by a
-step before the harvest; a head a step writes into, before that step's commit, by a conforming step
-or in the step itself. A head is touched where a step or the harvest changes its text without
+review judges the change rather than the head's older defects. A head is touched where a step or the harvest changes its text without
 reversing or rewriting its decision; re-pointing a reference does not touch a head, nor does adding
 a `**Relies on:**` list of references the head's body already cites, as
 `skill@knowledge-architect-decision-recording@head-shape` says.
@@ -614,7 +612,8 @@ design the gap defeats or on the ruling the documents reserve to the owner.
    milestone's `README.md` entire, then the slice's `README.md`, and the items of a
    `deliberation.md` that either cites where a shape's argument is needed. The issues and the
    tripwires, of every anchor, reach the audit through its search, whose seed review reads every
-   trigger, re-entry point and firing clause.
+   trigger and every firing clause, and each re-entry point an issue states under a `### Re-entry`
+   or `### Re-entry point` subsection or in a paragraph that names it.
 %% The fit lines, one per entry given a verdict other than `unrelated`: a judgement that an entry
 %% bears on nothing is the claim a later reader cannot check without it, and an entry that did bear
 %% and was dismissed is the failure the search exists to prevent. The rival, no record of such an
@@ -632,7 +631,7 @@ design the gap defeats or on the ruling the documents reserve to the owner.
    description of `agent@knowledge-architect-record-searcher` says, with `work` the milestone's
    `README.md` and the slice's `README.md`, and no other file, `subjects` `slice-audit`,
    `seedsFrom` the slice's `README.md`, `planned` the files of the project that the slice's Builds
-   and Audit subjects name, and `since` the commit that last changed the slice's
+   name, the files its work will change or create, and `since` the commit that last changed the slice's
    `README.md`, `git log -1 --format=%H -- <slice>/README.md`; for a spec, `work` and `seedsFrom`
    the spec's `README.md`, `subjects` `spec-audit`, `planned` the files of the project that its
    steps' Builds name, and `since` the commit that last changed it. `deliberation.md`, `search/` and `transcripts/` are never the

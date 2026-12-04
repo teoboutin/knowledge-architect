@@ -33,7 +33,9 @@ the discussion at which it is raised again", with no fixed subsection name. In t
 re-entry is a discussion raised on the owner's word.
 
 The seed review of the record search, at the grounding of a discussion and of a retrospective
-intake and at the audit of a slice or of a spec, reads every issue's re-entry point, and pulls in
+intake and at the audit of a slice or of a spec, reads each issue's re-entry point that the issue
+states under a `### Re-entry` or `### Re-entry point` subsection or in a paragraph that names a
+re-entry point, in any case, and pulls in
 an issue whose re-entry point the work meets, which a searcher then reads whole and grades,
 so a design issue's re-entry point is read before designed or planned work, and before bounded work
 the design skill grounds, per `design@agent-skills@bounded-path-in-design`. Other work that does not go
