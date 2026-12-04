@@ -155,10 +155,13 @@ that would flip them, losing arguments absorbed rather than deleted.
 
 ## What it expects of you
 
-This section restates, for you, the expectation set that the retrospective skill carries in
-`skill@knowledge-architect-retrospective@expectation-sets`, `path@agent-skills@content/skills/retrospective/SKILL.md`,
-which the retrospective applies and the intake and the admission standard read, per
-`design@agent-skills@expectation-set-bounds-scope`.
+This section restates, for you, the design skill's expectations. Each is a principle of
+knowledge-architect, in `register@principle`, under `principle@workflow-designed-within-expectations`,
+and the installed text delivers them in one shared text, `path@agent-skills@fragments/expectation-sets.md`,
+which the retrospective, the intake, the agent-configuration skill and the agent-text reviewer
+apply, per `design@agent-skills@expectation-set-bounds-scope`. One expectation binds every installed
+text: you do not end a session in the middle of its work, and where one ends anyway, you recover
+its work, by resuming it or from its transcript, per `principle@sessions-end-between-pieces-of-work`.
 
 The skill is scoped on purpose. It does not try to behave well under
 every possible way of working, and it is not grown to absorb each new
@@ -274,9 +277,8 @@ decisions already made without either party noticing.
 
 ## What the setup skill expects of you
 
-This section restates the setup skill's expectation set, which the retrospective skill
-carries in `skill@knowledge-architect-retrospective@expectation-sets`, as the section above does for the
-design skill.
+This section restates the setup skill's expectation, `principle@owner-present-at-setup`, which
+the shared text of the section above delivers, as that section does for the design skill.
 
 **You are present to rule.** The setup proposes and you rule: the
 Components, the goals, the place of each existing document that no row

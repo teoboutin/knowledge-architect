@@ -126,14 +126,17 @@ The order is a suggestion; the content is not.
   - **a defect of the text**: unclear, missing, wrong or needless, as `skill@knowledge-architect-retrospective-intake@report-format` defines the four;
   - **a lapse of the session**: the instruction exists, is clear, and was not followed. What
     repairs it is the lapse rule of `skill@knowledge-architect-retrospective-intake@admission-rules`;
-  - **about the owner's behaviour under an installed skill**: judged against that skill's
-    expectation set, in `skill@knowledge-architect-retrospective@expectation-sets`, read whole at
-    this check. Behaviour the set says the skill assumes otherwise is outside that skill's scope.
-    An installed skill with no set has no such test yet, and a finding on the project's own skill
-    has none. **A finding that two installed instructions leave no move satisfying both is always
-    in scope**, and is never closed by citing an expectation set;
-%% The sets bound a skill's scope per `design@agent-skills@expectation-set-bounds-scope`; the
-%% missing sets are `issue@agent-skills@expectation-sets-for-the-installed-skills`.
+  - **about the owner's behaviour under an installed skill**: judged against the expectations
+    below, those of every installed text and that skill's own. Behaviour an expectation rules out
+    is outside that skill's scope. An installed skill with no set of its own is bounded by those
+    of every installed text alone, and a finding on the project's own skill has no such test.
+    **A finding that two installed instructions leave no move satisfying both is always in
+    scope**, and is never closed by citing an expectation;
+%% The expectations bound a skill's scope per `design@agent-skills@expectation-set-bounds-scope`;
+%% the missing sets are `issue@agent-skills@expectation-sets-for-the-installed-skills`.
+
+    {{fragment:expectation-sets.md}}
+
   - **an observation**: a use that went well, or a behaviour not reproduced. It needs no action.
 - **e. Its scope.** The goal it serves or threatens, from the project's goals home,
   `register@goal`; a finding on the installed text or on the checker has its scope in the

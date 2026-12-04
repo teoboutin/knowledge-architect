@@ -28,6 +28,6 @@ contradiction a structure causes is answered by removing structure. An instructi
 of an agent at a step only on a property of the step that holds whatever the task's size, such as
 a point of view apart from the session's, an output whose form a command checks, or an occasion
 most work meets; any other dispatch is the session's to judge, as `primer@dispatching-work` says. For an installed skill, a
-finding about the owner's behaviour outside the skill's expectation set,
-`skill@knowledge-architect-retrospective@expectation-sets`, is no gap; a finding that two installed
+finding about a situation that an expectation this text states rules out, of every installed
+text or of that skill, is no gap; a finding that two installed
 instructions leave no move satisfying both is always in scope. An installed agent has no expectation set, since it never works with the owner.

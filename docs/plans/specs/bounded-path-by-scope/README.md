@@ -135,7 +135,7 @@ Per `skill@knowledge-architect-planning@working-a-slice`, the work of a spec.
   workflow-wide one this work adds.
 - **the umbrella principle**: the principle of
   `thread@bounded-path-by-scope@workflow-designed-within-expectations`.
-- **the expectations fragment**: the fragment that holds the sets, `planned@agent-skills@fragments/expectation-sets.md`.
+- **the expectations fragment**: the fragment that holds the sets, `path@agent-skills@fragments/expectation-sets.md`.
 - **Q1 to Q3**: the causes of the second discussion's premortem, under Premortem.
 
 ## What the work is
@@ -807,7 +807,7 @@ reaches no adopting project's design session through the installed text.
 ### The expectations as one fragment (#expectation-set-as-fragment)
 
 The expectation sets, the workflow-wide expectation included, are one fragment,
-`planned@agent-skills@fragments/expectation-sets.md`, with a row of `FRAGMENT_HOSTS`, hosted by the
+`path@agent-skills@fragments/expectation-sets.md`, with a row of `FRAGMENT_HOSTS`, hosted by the
 retrospective skill, which applies it, the retrospective intake, the agent-configuration skill and
 `agent@knowledge-architect-agent-text-reviewer`, which apply it through
 `path@agent-skills@fragments/admission-evidence.md`, the session's decision for the reviewer
@@ -1139,7 +1139,7 @@ comparison here, as "The verdicts whose outcome changed something" says.
 
 ### Step 8: the expectations fragment
 
-- **Builds**: `planned@agent-skills@fragments/expectation-sets.md`, holding the sets of
+- **Builds**: `path@agent-skills@fragments/expectation-sets.md`, holding the sets of
   `skill@knowledge-architect-retrospective@expectation-sets` and the workflow-wide expectation of
   "Sessions end between pieces of work", each argued from the side of an installing project, which
   holds none of this repository's principles; a placeholder line `{{fragment:expectation-sets.md}}`
