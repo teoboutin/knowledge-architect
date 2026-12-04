@@ -354,6 +354,11 @@ with the instance and the search's seeds and pull-ins.
 **Re-entry:** the retrospective intake, whose received file answers the question of
 `design@agent-skills@retrospective-asks-about-missed-entries`, an entry outside the selection that
 the seed review did not pull in being one of its causes; and each audit report.
-**Watches until:** five plan documents deleted at their landing on the main branch,
-`git log --diff-filter=D --name-only -- 'docs/plans/specs/*/README.md' 'docs/plans/milestones/*/README.md'`,
-counted from the commit that writes this line.
+**Watches until:** five plan documents deleted at their landing on the main branch whose committed
+search lines carry the mark `(seed)` or `(pull-in)`, so that each ran its search under the
+selection, counted from the commit that writes this line:
+`git log --diff-filter=D --format=%h --name-only -- 'docs/plans/*/*/search/*.txt'` lists each
+deleted search file with its commit, and `git show <commit>^:<path> | grep -c '(seed)\|(pull-in)'`
+tells whether it ran so. A plan document
+whose search read the whole record exercises nothing of the decision. Five is the writer's
+judgement of the searches under the selection that let a merged miss show.

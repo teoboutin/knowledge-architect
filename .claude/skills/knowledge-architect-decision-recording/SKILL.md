@@ -196,8 +196,9 @@ If none of these fits, **ask the owner before writing it anywhere.**
 **A principle** is a design decision whose argument states why every future design decision on its
 subject must follow it, for a goal of the project or another criterion the argument names. It binds
 those decisions as a presumption stronger than a head's, as `primer@goals-bind` says. It is an entry of the principles home of the project's root,
-a level-three heading like a head, and stands on its argument like a head: the designs it did not
-keep go to the root's `rejected` home, each cited from the principle.
+a level-three heading like a head, and stands on its argument like a head: each design it did not
+keep is a `rejected` entry it cites, in the root's `rejected` home, or, where a head of a Component
+cites it as its own rival too, in that Component's home, cited by both.
 
 **The test reads the argument, not the reach of the rule.** Any decision constrains some later
 work, so a test of reach admits nearly every head under a wide reading and almost none under a

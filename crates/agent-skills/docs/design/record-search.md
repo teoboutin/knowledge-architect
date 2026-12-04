@@ -246,7 +246,10 @@ seed review's additions, per `design@query@seeded-selection` and `design@agent-s
 and gives no other entry a reading: an entry left out of the selection is read by the seed review
 by its title alone. What a title does not show is left to the reviews, which get the left-out list
 and label a finding on an entry in it "left out by the search", per
-`design@agent-skills@verdicts-reach-the-conformance-review`.
+`design@agent-skills@verdicts-reach-the-conformance-review`. A choice of what to read by the work
+needs a judgement that the work list exists to remove from the searchers: here `worklist` computes
+the selection from the seeds and the pull-ins, so the one judgement left is the seed review's,
+which reads every title against the work, and what it misses is counted by the reviewers' label.
 
 It serves `goal@agents-work-without-drift`, which has what agents build stay within the recorded
 design, at a cost that follows the work's scope. A search of the whole record costs the same
@@ -727,7 +730,9 @@ settled into, which a reviewer dispatched at the checkpoint would read again,
 The nearest rival, the session's own reading of the record, is the reading those sessions had, and
 the searcher is its capability form, per `design@agent-skills@capabilities-not-structure`. The
 occasions are the owner's: the search runs at least at a design discussion's grounding and at the
-audits of a plan's steps, the main moments design is discussed, and should miss nothing.
+audits of a plan's steps, the main moments design is discussed. It reads a selection, per
+`design@agent-skills@search-reads-a-selection`, whose misses are left to the reviews that read the
+left-out list, and are counted by their label.
 
 At the design audit the search reads every kind of entry, as at every other occasion: its unit is
 the cluster of `design@query@cluster-rooted-at-a-subject`, under which a standing entry is judged

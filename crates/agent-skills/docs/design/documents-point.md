@@ -129,7 +129,10 @@ file that leaves once its outcomes are carried out, per `primer@design-heads`. T
 for an entry the work removes or is still to create rests on this: for such an entry the
 checker has nothing left to check, and what the principle refuses is avoiding the check on a live
 entry, which leaves dangling references and makes grounding less efficient. A renamed entry's old
-slug is in the same case, since nothing resolves it once the rename lands. It evades nothing: no entry remains,
+slug is in the same case, since nothing resolves it once the rename lands, and so is a skill or an
+agent the work removes or is still to create: the tree holds none, and
+`design@check@backticked-bare-id` leaves its bare name silent while it does not, so the checker
+has nothing left to check for it either. It evades nothing: no entry remains,
 or none exists yet, that a checked form could cite, and a bare slug no entry defines is silent, per
 `design@check@backticked-bare-id`. The form is the bare slug in backticks over the bare slug in plain text, which no goal ranks: the
 owner's ranking. The scope is records of a deliberation only, since every other document states current reality, where a

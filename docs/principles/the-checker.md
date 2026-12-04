@@ -90,10 +90,10 @@ the histories consumers have, with rewritten tags, shallow clones and imported s
 which would cost design and code of its own.
 
 The nearest rival is a check that a released section of a changelog equals its content at the
-version's tag. Its comparison with the tag reads history before the branch. The owner judged the
-value of that check relatively low, believing that any review would flag a released section changed
-in content easily, even without being asked to watch for that case: a judgement of expected use,
-open to challenge. A narrower rival that
+version's tag. Its comparison with the tag reads history before the branch. The owner reported the
+value of that check relatively low, believing that any review would flag a released section
+changed in content easily, even without being asked to watch for that case: a judgement of expected use, open
+to challenge. A narrower rival that
 compares within the branch alone, and reports a released section the branch changes, cannot tell a
 rewording that keeps the meaning from a change of the content that
 `design@knowledge-architect@changelog-section-fixed-at-release` refuses: no comparison of bytes or
@@ -137,7 +137,7 @@ namespace are knowledge-architect's by their path, per `design@check@owned-names
 how a fix counts them is `design@check@a-fix-counts-the-installer-s-namespace-whole`. A fix that
 makes a choice, or touches git or a hand-written file, would rewrite what a writer meant, so its
 repair stays the reader's. The test is what keeps `--fix` safe to run after every edit, which serves
-`goal@agents-work-without-drift`. `tripwire@check@fix-makes-a-choice` watches
+`goal@agents-work-without-drift`. `tripwire@knowledge-architect@fix-makes-a-choice` watches
 it.
 
 **Constrains:**

@@ -64,8 +64,9 @@ head states, delete it and name the design and its reason beside that instructio
 It serves `goal@documentation-stays-consistent`: a head cites the designs its argument
 covers, per `design@agent-skills@rejected-citation-direction`, and this check is what makes every
 `rejected` entry reachable from the text a design session reads, the head, rather than only from
-`show`. Only a citation from a design entry counts among the texts of a Component, a judgement the owner
-reported; a principle's counts too, since a principle stands on its argument like a head and the
+`show`. Only a citation from a design entry counts among the texts of a Component, over a citation
+from a goal counting too: the owner ranked writing a head of absence for a design not built above
+an entry that a goal alone makes reachable, which no goal ranks; a principle's counts too, since a principle stands on its argument like a head and the
 designs it did not keep are `rejected` entries it cites, per `design@agent-skills@principle-standard`; a citation counts by
 the reference rule of `design@agent-skills@a-reference-claims-a-revisit`.
 
@@ -93,8 +94,8 @@ register has outgrown it. In the directory shape, `README.md` is the head: an in
 bullet list of markdown links, one per subdocument, each target written relative to the README.
 The entries and their slug anchors live in the subdocuments.
 
-**Both shapes serve every heading register**, so `design`, `goal`, `tripwire` and `rejected` accept the same
-two, and so does any heading register a project declares.
+**Both shapes serve every heading register**, so `design`, `goal`, `principle`, `tripwire` and `rejected` accept
+the same two, and so does any heading register a project declares.
 
 Five assertions carry the shape, split over three places. phase 2 asserts exactly one
 home per anchor and register and that a directory home carries its `README.md`;
@@ -182,10 +183,8 @@ The lists the rule admits today are a principle's `**Constrains:**` list and the
 list of a design head or a principle. The parse is the model's, `table::labelled_lists` in
 `path@model@src/records.rs`, and the checks are
 `path@check@src/check/lists.rs`, apart from `references` and `registers`, each a subject of its own.
-The grammar both read: the label alone on its line, outside a fenced block and an HTML comment; the
-bullets `-`, `*` or `+` after it, blank lines allowed; a line opening with two spaces or more
-continuing an item; the list ending at a paragraph, a heading, a fence, a comment or a thematic
-break. The doc comment of `labelled_lists` states it whole.
+The grammar both read is the doc comment of `labelled_lists`, which states it whole: where a label
+stands, what a bullet is, which lines continue an item and which end the list.
 
 - **Every principle carries one `**Constrains:**` list**, per `design@model@design-principles`: a
   principle without one, a second list, a list with no item, and an item that is not one Component's

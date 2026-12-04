@@ -137,9 +137,11 @@ nothing.
 One case is not settled: a file of the installer's namespace that the version does not ship.
 `design@check@owned-namespace-check` gives it to the install, which removes it, whoever wrote it,
 and so does `check --fix`, per `design@check@fix-scope`, on which `init` and `new-component` end.
-The owner held, of `init`, that removing such a file where the project wrote it is a loss, which
-the run refuses before it writes. `issue@create@init-outside-a-worktree-deletes-an-owned-file-silently`
-holds the work that reconciles the two.
+By the rule above such a file is what the project wrote, since this version installs nothing at its
+path, so removing it is a loss the rule has a run refuse before it writes. `init` removes it today
+and lists it as `fixed: removed`, against the rule, which
+`issue@create@init-outside-a-worktree-deletes-an-owned-file-silently` records with the work that
+reconciles the two.
 
 **Constrains:**
 
