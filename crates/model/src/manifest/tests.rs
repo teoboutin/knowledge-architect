@@ -760,6 +760,36 @@ fn the_root_alone_carries_goal_and_its_directory_is_taken_in_every_component() {
     }
 }
 
+/// The claim: a project that declared a register of its own named `principle` meets the
+/// refusal of a declaration that sets the storage of a built-in register, which names each key it
+/// sets and tells it to declare a register stored otherwise under a name of its own, and the
+/// compiled register stands. Mutation checked: in `Registers::built_in` of
+/// `path@model@src/manifest/registers.rs`, the principle's entry removed, which accepts the
+/// declaration as a register of the project's; caught.
+#[test]
+fn a_declared_register_named_principle_is_refused_as_a_built_in() {
+    let m = with_registers(
+        "[registers.principle]\nscope = \"component\"\nshape = \"heading\"\ndir = \"rules\"\n\
+         level = 2\n",
+    );
+    assert_eq!(
+        whats(&m),
+        ["[registers.principle] sets scope, shape, dir, level on a built-in register"]
+    );
+    assert!(
+        m.complaints()[0]
+            .action
+            .contains("a register stored otherwise is declared under a name of its own"),
+        "{:?}",
+        m.complaints()
+    );
+    let principle = m.registers().by_name("principle").expect("the register");
+    assert_eq!(
+        (principle.scope, principle.dir.as_str(), principle.level),
+        (Scope::Root, "principles", Some(3))
+    );
+}
+
 /// A register declaration, folded into the built-in registers.
 fn with_registers(body: &str) -> Manifest {
     let text = format!(

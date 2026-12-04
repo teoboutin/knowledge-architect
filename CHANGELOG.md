@@ -10,13 +10,19 @@
   root, docs/principles.md or a docs/principles/ directory behind a `README.md` that links
   every subdocument, a heading register whose entries are level-three headings; a project creates
   it, with a title and no entry, and so does every project the consumer's tests build, mock projects
-  included. A principles home in a Component other than the root is a finding, and a location that
-  names `principle` in its `registers` is refused.
+  included. An existing docs/principles.md or docs/principles/ at the root becomes that home and is
+  judged as one: each level-three heading in it is a principle and owes its slug and a
+  `**Constrains:**` list. The same file or directory in another Component is refused, a finding of
+  phase 2 that stops the run. A location that names `principle` in its `registers` is refused, and
+  so is a register the manifest declares under the name `principle` with a storage of its own.
 - major: `CHECKS` of the module `run` gains `lists`, its type `[&str; 6]`. A program that
   names its type changes it.
 - patch: a `rejected` entry cited by a principle is no longer reported as cited by no
   design entry, and the finding on one cited by neither reads "is cited by no design entry and no
   principle". A consumer whose tests pin that finding's text changes them.
+- patch: a goals home in a Component other than the root that holds a slugged heading at
+  another level than two is told to have each entry moved, where it was told to be deleted as
+  holding no entry. A consumer whose tests pin that repair text changes them.
 
 #### knowledge-architect-agent-skills
 
@@ -41,8 +47,8 @@
 - minor: a principle is cited `principle@<id>`, and the principles home
   `register@<register>` with the register `principle`, each with no anchor; the same reference
   written with an anchor is malformed.
-  The check `lists` reports a principle whose body carries no `**Constrains:**` list, a list with
-  no item, and an item that is not one Component's name or `*`, in backticks.
+  The check `lists` reports a principle whose body carries no `**Constrains:**` list or two, a
+  list with no item, and an item that is not one Component's name or `*`, in backticks.
 
 #### knowledge-architect-agent-skills
 

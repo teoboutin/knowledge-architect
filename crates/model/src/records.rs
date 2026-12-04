@@ -322,41 +322,56 @@ impl ListItem {
     }
 }
 
-/// Every list labelled `label` in the section of the heading entry defined at `site`: the
-/// heading and the body under it, through the line before the next heading at or above its
-/// level, as [`records`] reads its body. Empty where the site is in no document of the model.
+/// Every list labelled `label` in the section of the heading entry defined at `site`: from the
+/// nearest heading at or above the site, the entry's own, through the line before the next heading
+/// at or above its level, as [`records`] reads its body, or the whole document where no heading is
+/// at or above the site. Empty where the site is in no document of the model.
 ///
-/// The label is a line holding the label alone, outside a fenced block. Its items are the bullets
-/// that follow it, `-`, `*` or `+` at most three spaces in, blank lines allowed before the first
-/// and between two; a line indented further that is no bullet continues the item above it. The
-/// list ends at the first other line. A label with no bullet after it gives a list with no item,
-/// which a check reports: the parse decides no validity.
+/// The label is a line holding the label alone, trimmed, outside a fenced block and outside an
+/// HTML comment, the lines the scan reads as no prose. Its items are the bullets that follow it,
+/// `-`, `*` or `+` at most three spaces in and followed by a space, blank lines allowed before the
+/// first and between two; a line that is no bullet and opens with two spaces or more continues the
+/// item above it. The list ends at the first other line: a paragraph, a heading, a line of a
+/// fenced block or of an HTML comment, and a thematic break, such as `* * *` or `---`, which
+/// markdown reads as no item. A label with no bullet after it gives a list with no item, and an
+/// entry may hold several labels: a check reports both, since the parse decides no validity.
 pub fn labelled_lists(model: &Model, site: &Site, label: &str) -> Vec<LabelledList> {
     let Some(doc) = model.documents().iter().find(|d| d.rel == site.file) else {
         return Vec::new();
     };
     let (from, to) = section(doc, site.line);
-    let lines: Vec<(u32, &str)> = doc
+    // A line of a fenced block or of an HTML comment carries no label and no item, and it ends a
+    // list, as a renderer ends one there: read past, it would join two lists into one.
+    let lines: Vec<(u32, Option<&str>)> = doc
         .text
         .lines()
         .enumerate()
         .map(|(i, l)| (i as u32 + 1, l))
-        .filter(|(n, _)| *n >= from && *n <= to && !doc.parsed.fenced.contains(n))
+        .filter(|(n, _)| *n >= from && *n <= to)
+        .map(|(n, l)| {
+            let read = !doc.parsed.fenced.contains(&n) && !doc.parsed.inert.contains(&n);
+            (n, read.then_some(l))
+        })
         .collect();
     let mut out = Vec::new();
     let mut at = 0;
     while at < lines.len() {
         let (line, text) = lines[at];
         at += 1;
-        if text.trim() != label {
+        if text.map(str::trim) != Some(label) {
             continue;
         }
         let mut items: Vec<ListItem> = Vec::new();
         while at < lines.len() {
-            let (n, text) = lines[at];
+            let (n, Some(text)) = lines[at] else {
+                break;
+            };
             if text.trim().is_empty() {
                 at += 1;
                 continue;
+            }
+            if thematic_break(text) {
+                break;
             }
             if let Some(item) = bullet(text) {
                 items.push(ListItem {
@@ -377,7 +392,8 @@ pub fn labelled_lists(model: &Model, site: &Site, label: &str) -> Vec<LabelledLi
 }
 
 /// The text after a bullet marker, `-`, `*` or `+` at most three spaces in and followed by a
-/// space, or `None` where the line opens no bullet.
+/// space, or `None` where the line opens no bullet. The caller tells a thematic break apart first,
+/// since `* * *` opens with a marker and a space.
 fn bullet(text: &str) -> Option<&str> {
     let indent = text.len() - text.trim_start_matches(' ').len();
     if indent > 3 {
@@ -387,6 +403,18 @@ fn bullet(text: &str) -> Option<&str> {
     ["- ", "* ", "+ "]
         .iter()
         .find_map(|marker| rest.strip_prefix(marker))
+}
+
+/// Whether `text` is a thematic break as CommonMark reads one: at most three spaces in, then three
+/// or more of one of `*`, `-` and `_`, with spaces or tabs between them and nothing else. A line
+/// of bullet characters such as `* * *` or `- - -` is one, and opens no list item.
+fn thematic_break(text: &str) -> bool {
+    let indent = text.len() - text.trim_start_matches(' ').len();
+    if indent > 3 {
+        return false;
+    }
+    let marks: Vec<char> = text.chars().filter(|c| *c != ' ' && *c != '\t').collect();
+    marks.len() >= 3 && ['*', '-', '_'].contains(&marks[0]) && marks.iter().all(|c| *c == marks[0])
 }
 
 /// One entry, by the three segments of its reference: its kind, its anchor and its id.
@@ -821,5 +849,93 @@ mod tests {
         );
         assert_eq!(found[0].items[0].backticked(), Some("check"));
         assert_eq!(found[0].items[1].backticked(), None);
+    }
+
+    /// The lists of one principles home holding `text`, read at the entry whose heading is on
+    /// line 3.
+    fn lists_of(text: &str) -> Vec<LabelledList> {
+        let model = Model::from_documents(vec![(
+            PathBuf::from("docs/principles.md"),
+            text.to_string(),
+        )]);
+        let site = Site {
+            file: PathBuf::from("docs/principles.md"),
+            line: 3,
+        };
+        labelled_lists(&model, &site, CONSTRAINS_LABEL)
+    }
+
+    /// The items of each list, as their texts.
+    fn texts(lists: &[LabelledList]) -> Vec<Vec<&str>> {
+        lists
+            .iter()
+            .map(|l| l.items.iter().map(|i| i.text.as_str()).collect())
+            .collect()
+    }
+
+    /// The claim: a list ends where a renderer ends it, at a fenced block, at an HTML comment and
+    /// at a thematic break, which is no item; and a label inside a comment is no label. Mutations
+    /// checked, each caught: in `labelled_lists`, `let (n, Some(text)) = lines[at] else { break; };`
+    /// made to read the line's text past a fence, `let (n, text) = (lines[at].0,
+    /// lines[at].1.unwrap_or(""));`, which joins the bullet after the fence to the list;
+    /// `&& !doc.parsed.inert.contains(&n)` removed, which reads the commented-out list; and in
+    /// `bullet`, `|| thematic_break(text)` removed, which reads `* * *` and `- - -` as items.
+    #[test]
+    fn a_labelled_list_ends_at_a_fence_a_comment_and_a_thematic_break() {
+        let fence = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n\n\
+                     ```rust\nfn x() {}\n```\n\n- a second list\n";
+        assert_eq!(texts(&lists_of(fence)), vec![vec!["`part`"]]);
+        for rule in ["* * *", "- - -", "___", "  * * *"] {
+            let text = format!(
+                "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n{rule}\n\
+                 - after the break\n"
+            );
+            assert_eq!(texts(&lists_of(&text)), vec![vec!["`part`"]], "{rule}");
+        }
+        let comment = "# Principles\n\n### A rule `##a-rule`\n\nIts argument.\n\n<!--\n\
+                       **Constrains:**\n\n- `part`\n-->\n";
+        assert_eq!(lists_of(comment), Vec::new());
+    }
+
+    /// The claim: a bullet opens with `-`, `*` or `+`, and a line that is no bullet and opens
+    /// with two spaces continues the item above it. Mutations checked, each caught: in `bullet`,
+    /// `["- ", "* ", "+ "]` made `["- "]`, which ends the list at the `*` bullet; and in
+    /// `labelled_lists`, `text.starts_with("  ")` made `text.starts_with("     ")`, which ends
+    /// the list at the two-space continuation.
+    #[test]
+    fn a_labelled_list_takes_each_bullet_marker_and_a_two_space_continuation() {
+        let text = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `one`\n\
+                    * `two`,\n  continued\n+ `three`\n";
+        assert_eq!(
+            texts(&lists_of(text)),
+            vec![vec!["`one`", "`two`, continued", "`three`"]]
+        );
+    }
+
+    /// The claim: a label is a line holding the label alone: a label followed by items on its
+    /// own line, and one inside a sentence, are none. Mutation checked: in `labelled_lists`,
+    /// `if text.map(str::trim) != Some(label) {` made
+    /// `if !text.is_some_and(|t| t.contains(label)) {`, which reads both; caught.
+    #[test]
+    fn a_label_is_a_line_holding_it_alone() {
+        let text = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:** `part`\n\n\
+                    Its **Constrains:** list is below.\n\n- `part`\n";
+        assert_eq!(lists_of(text), Vec::new());
+    }
+
+    /// The claim: `backticked` gives the text of an item that is one backticked span and nothing
+    /// else, and refuses an empty span and two spans. Mutation checked: in
+    /// `ListItem::backticked`, `(!inner.is_empty() && !inner.contains('`')).then_some(inner)` made
+    /// `Some(inner)`; caught.
+    #[test]
+    fn backticked_takes_one_span_alone() {
+        let item = |text: &str| ListItem {
+            line: 1,
+            text: text.to_string(),
+        };
+        assert_eq!(item("`check`").backticked(), Some("check"));
+        assert_eq!(item("``").backticked(), None);
+        assert_eq!(item("`a` `b`").backticked(), None);
+        assert_eq!(item("check").backticked(), None);
     }
 }

@@ -1,16 +1,15 @@
 //! The labelled lists an entry carries: a principle's `**Constrains:**` list.
 //!
-//! **Every principle carries a `**Constrains:**` bullet list**, naming the Components whose design
-//! it constrains: one or more Component names in backticks, or `*`, in backticks, for every
-//! Component. A principle without the list, a list with no item, and an item that is not one
-//! Component's name or `*` in backticks are each a finding. The list is what a search reads to
-//! decide which work a principle binds, and that reading takes only the items that name a
-//! Component or `*`, since it runs no check: an item it cannot read would leave the principle
-//! out of a search that should read it, with nothing to say so.
+//! **Every principle carries one `**Constrains:**` bullet list**, naming the Components whose
+//! design it constrains: one or more Component names in backticks, or `*`, in backticks, for every
+//! Component. A principle without the list, a second list, a list with no item, and an item that is
+//! not one Component's name or `*` in backticks are each a finding. One list per principle, read
+//! by one parse, gives every reader of the list the same Components; an item that is not a
+//! Component's name would name nothing a reader can act on.
 //!
-//! The parse is the model's, `table::labelled_lists`, so a reader of the list and this check read
-//! the same items. This module holds the checks of the lists alone, apart from `references` and
-//! `registers`, each a subject of its own.
+//! The parse is the model's, `table::labelled_lists`, so any reader of the list and this check
+//! read the same items. This module holds the checks of the lists alone, apart from `references`
+//! and `registers`, each a subject of its own.
 
 use crate::model::declared::PRINCIPLE_REGISTER;
 use crate::model::table::{self, Anchors, Entities, Kind};
@@ -49,6 +48,19 @@ pub(crate) fn check_under(model: &Model, anchors: &Anchors) -> Vec<Finding> {
                 CONSTRAINS_REPAIR,
             ));
         }
+        // A second list is reported at its label, the first standing as the principle's list.
+        for list in lists.iter().skip(1) {
+            out.push(Finding::at(
+                &site.file,
+                list.line,
+                format!(
+                    "the principle `{id}` carries a second `**Constrains:**` list, beside the one at \
+                     line {}",
+                    lists[0].line
+                ),
+                "merge the two into one list: a principle carries one `**Constrains:**` list",
+            ));
+        }
         for list in &lists {
             if list.items.is_empty() {
                 out.push(Finding::at(
@@ -85,4 +97,73 @@ pub(crate) fn check_under(model: &Model, anchors: &Anchors) -> Vec<Finding> {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    // Every fixture spells its text inline: the checker reads no string literal of its own
+    // source, per `design@check@checker-source-literals-are-data`.
+
+    /// The findings over a principles home of the root holding `text`, in a project whose root is
+    /// `a-project`, with a Component `a-part` and a location `notes`, an anchor that is no
+    /// Component.
+    fn found(text: &str) -> Vec<String> {
+        let manifest = Manifest::parse(
+            std::path::Path::new("/nowhere"),
+            "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
+             components = [\"parts/a-part\"]\n\n\
+             [locations.notes]\npath = \"notes\"\nregisters = [\"issue\"]\n\n\
+             [walk]\nskip-dirs = []\nskip-files = []\n\n",
+        )
+        .expect("a declaration");
+        let anchors = Anchors::of(&manifest, &[] as &[PathBuf]);
+        let model = Model::from_documents(vec![(
+            PathBuf::from("docs/principles.md"),
+            text.to_string(),
+        )]);
+        check_under(&model, &anchors)
+            .iter()
+            .map(|f| f.to_string())
+            .collect()
+    }
+
+    /// The claim: a principle owes one `**Constrains:**` list of Components: no list, a second
+    /// list, a list with no item, and an item naming an anchor that is no Component or nothing at
+    /// all, are each a finding at its line; the root's and a Component's names and `*` are not.
+    /// Mutations checked, each caught: in `check_under`, `if lists.is_empty() {` made `if false {`; `for list in lists.iter().skip(1) {` made
+    /// `for list in lists.iter().skip(2) {`; `.filter(|a| a.is_component)` made
+    /// `.filter(|a| a.is_component || true)`, which admits `notes`; and `name == "*" ||` removed.
+    #[test]
+    fn a_principle_owes_one_constrains_list_of_components() {
+        let text = "# Principles\n\n\
+                    ### No list `##no-list`\n\nIts argument.\n\n\
+                    ### Two lists `##two-lists`\n\n**Constrains:**\n\n- `a-part`\n\n\
+                    More argument.\n\n**Constrains:**\n\n- `a-project`\n\n\
+                    ### An empty list `##an-empty-list`\n\n**Constrains:**\n\nProse.\n\n\
+                    ### Names no Component `##names-no-component`\n\n**Constrains:**\n\n\
+                    - `notes`\n- `nowhere`\n- `a-project`\n- `a-part`\n- `*`\n";
+        let found = found(text);
+        let expected = [
+            "docs/principles.md:3  the principle `no-list` carries no `**Constrains:**` list",
+            "docs/principles.md:15  the principle `two-lists` carries a second `**Constrains:**` \
+             list, beside the one at line 9",
+            "docs/principles.md:21  the `**Constrains:**` list of the principle `an-empty-list` \
+             holds no item",
+            "docs/principles.md:29  the `**Constrains:**` list of the principle \
+             `names-no-component` holds an item that names no Component: `notes`",
+            "docs/principles.md:30  the `**Constrains:**` list of the principle \
+             `names-no-component` holds an item that names no Component: `nowhere`",
+        ];
+        assert_eq!(found.len(), expected.len(), "{found:#?}");
+        for start in expected {
+            assert_eq!(
+                found.iter().filter(|f| f.starts_with(start)).count(),
+                1,
+                "{start}\n{found:#?}"
+            );
+        }
+    }
 }

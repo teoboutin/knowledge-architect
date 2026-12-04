@@ -501,7 +501,7 @@ pub(super) fn build_registers(
         if let Some(at) = built_in {
             // A built-in register's storage is what the word component means, so a
             // declaration may extend only what is extensible about it. `issue` extends its
-            // kind list; the four heading registers extend nothing.
+            // kind list; the heading registers extend nothing.
             let mut wrong: Vec<&str> = Vec::new();
             if decl.scope.is_some() {
                 wrong.push("scope");
