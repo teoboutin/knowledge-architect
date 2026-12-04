@@ -317,16 +317,29 @@ revisit when its entry changes. The list is optional, and no other entry carries
 item the body does not cite, a list with no item, a list that is not the entry's last block, and a
 list on any other entry.
 
-**A head that a change touches is brought to the rules on design heads before the change lands**:
-its title to the rule it argues, each decision it bundles to a head of its own, its ground to its
-argument. In work a plan document plans, a head its work or its harvest will touch without
-reversing or rewriting its decision is listed in the plan and brought to them before the change
-that touches it, a head the harvest writes into by a step before the harvest, as
-`skill@knowledge-architect-planning@cutting-steps-and-slices` says; a head the list missed, and a
-head any other change touches, in the change that touches it. Re-pointing a
-reference in a head, to a renamed entry or a migrated form, does not touch it; adding or removing
-one does. Adding a `**Relies on:**` list of references the head's body already cites does not touch
-it either, since the list changes no decision and no argument. Where bringing it to the rule would relax or turn a ranking or a report the head
+**A head that a change touches is brought to the rules on design heads**, its title to the rule it
+argues, each decision it bundles to a head of its own, its ground to its argument, in one of three
+cases:
+
+- **In work a plan document plans**, a head its work or its harvest will touch without reversing or
+  rewriting its decision is listed in the plan and brought to the rules before the change that
+  touches it, a head the harvest writes into by a step before the harvest, as the section
+  `skill@knowledge-architect-planning@cutting-steps-and-slices` of the planning skill says.
+- **A head that list missed** is brought to the rules in the change that touches it, a step's or
+  the harvest's, and named in that change's commit message as missed by the list.
+- **In every change no plan document plans**, the bounded path of `skill@knowledge-architect-design`
+  included, a head the change touches owes only the statements the change writes, moves or makes
+  false. Each **older debt** of the head, a defect the change neither wrote, moved nor made false,
+  is opened in the same change as an **older-debt issue** under
+  `skill@knowledge-architect-issue-tracking`: of kind `deferred`, naming the head and the defect,
+  its trigger the next pass of the design-record axis of
+  `skill@knowledge-architect-project-audit`, which acts on it. Whoever meets the head finds its
+  older debts, the session or a reviewer; no auditor is dispatched for them.
+
+Re-pointing a reference in a head, to a renamed entry or a migrated form, does not touch it; adding
+or removing one does, and that touch owes what the case it falls in owes. Adding a
+`**Relies on:**` list of references the head's body already cites does not touch it either, since
+the list changes no decision and no argument. Where bringing it to the rule would relax or turn a ranking or a report the head
 attributes to the owner, as a title moved from the members the owner named to a rule that admits others, the change goes to the owner as one proposal,
 as a new member does.
 
