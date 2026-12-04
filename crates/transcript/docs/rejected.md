@@ -32,9 +32,3 @@ repository, whose `CLAUDE.local.md` is ignored, gives "No such file". A session 
 worktree would read no terms, and its `--redact` would print them. The reason covers an ignored
 file as the only home of the terms; a project-level file beside the user-level one is not weighed
 here.
-
-### A short list of token and credential shapes replaced by `--redact` `##token-shapes-listed`
-
-`live`. A list names the shapes it knows, and a token of any other shape passes it unchanged, so
-its output reads as a coverage it does not give, and a session that trusts it reads less than the
-whole file, where the session's read is the one guard left for what the option does not replace.

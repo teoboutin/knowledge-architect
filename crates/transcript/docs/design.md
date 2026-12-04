@@ -593,7 +593,7 @@ of knowledge.
 `--redact` replaces no token and no credential: the session's whole read of the transcript before
 its commit removes them, per `design@agent-skills@transcript-removal-step`. The nearest rival, a
 short list of token shapes, reads as a coverage it does not give, so a session would trust it in
-place of the read: `rejected@transcript@token-shapes-listed`.
+place of the read.
 
 **Relies on:**
 
