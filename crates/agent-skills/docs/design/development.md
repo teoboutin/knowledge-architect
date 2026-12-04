@@ -261,16 +261,18 @@ out in that work. Sending every signal met at implementation or review to an iss
 the rows of `primer@met-outside-the-task` that
 `design@agent-skills@met-outside-the-task-outcomes` routes it by.
 
-The owner argued that what matters in `design@agent-skills@splits-planned-before-work` is when a
-split of code is weighed: at the planning of a work, not at its implementation, and that an issue
-on such a split is weighed again at planning. The owner reported that, before
+What matters in `design@agent-skills@splits-planned-before-work` is when a split of code is weighed:
+at the planning of a work, not at its implementation, so an issue on such a split is weighed again
+at planning. The owner reported that, before
 `design@agent-skills@splits-planned-before-work`, the standing-state reviewer often found and
 weighed split issues at the review before the merge, which would have added far
 more unplanned work, at a time ill suited to it; this is the owner's report, a premise open to
 challenge. The
-re-entry point keeps the issue where the split is weighed: the record search reads a `design` issue whole at the
-grounding of the next designed or planned work, and grades a met re-entry point `trigger-met`,
-with the action `rule-before-work`, per `design@agent-skills@verdict-report`. That answers the
+re-entry point keeps the issue where the split is weighed: at the grounding of the next designed or
+planned work, the seed review reads every issue's re-entry point and pulls in a `design` issue whose
+re-entry point the work meets, per `design@agent-skills@seed-review`, and the search reads it whole
+and grades it `trigger-met`, with the action `rule-before-work`, per
+`design@agent-skills@verdict-report`. That answers the
 owner's report, cited by `design@agent-skills@splits-planned-before-work`, that an issue on a split
 is likely to sit untouched for a long time. The premise: no review reads a `design` issue's
 re-entry point, the question `issue@agent-skills@an-issue-s-re-entry-point-is-read-by-no-review`
@@ -339,8 +341,8 @@ It finds the code side of a split planned before the work, per
 `path@agent-skills@fragments/when-to-split.md`, per `design@agent-skills@shared-text-fragment`, and
 reads the component-creation skill's criteria and signals against a split by their references. The
 design skill dispatches it at the grounding of a discussion that expects its full path, once the
-draft exists and before the search of the whole record, so that each thread a signal opens is in the
-work the search reads, per `design@agent-skills@search-runs-once-the-shapes-settle`; the in-change
+draft exists and before the record search's seed review, so that each thread a signal opens is in the
+work the seed review and the search read, per `design@agent-skills@search-runs-once-the-shapes-settle`; the in-change
 path and bounded work dispatch none. The planning skill dispatches it again at the design audit of
 each slice, and of a spec where one runs, for the reason `design@agent-skills@design-audit-checks-fit`
 states. Its report is never committed, since a plan document's directory holds no such file, per

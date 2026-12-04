@@ -49,7 +49,8 @@ it is a directory. For each Component on the list, read whole:
 Run `{{command}} show goal@<id>` on every goal and `{{command}} show <kind>@<anchor>@<id>` on
 every design entry the document cites, to read the entry and every text that references it.
 
-%% The verdicts read beside the record, and the axis owed at a merge: `design@agent-skills@verdicts-reach-the-conformance-review`.
+%% The verdicts read beside the record, and the axis owed at a merge: `design@agent-skills@verdicts-reach-the-conformance-review`
+%% and `design@agent-skills@conformance-axis-owed-at-a-searched-merge`.
 %% The verdict files are read only where the brief names their directory: a search's directory is
 %% in a scratch space, which may be gone by the review, most often by the review before a merge.
 Then read the verdicts of the record search that grounded the document: the verdict files,
@@ -60,8 +61,7 @@ and `{{command}} show` on each entry a line gives a verdict other than `constrai
 line of the commit message gives a verdict other than `constrains` and `unrelated`, a line
 ``- `<reference>`: <verdict>, <action>.``.
 
-%% The left-out list and its label: `design@agent-skills@verdicts-reach-the-conformance-review`,
-%% rewritten by `spec@plans@scoped-record-search`.
+%% The left-out list and its label: `design@agent-skills@verdicts-reach-the-conformance-review`.
 The search read a selection of the record, not all of it. Where the brief names the directory the
 search's `{{command}} worklist --out` wrote, run `{{command}} worklist --left-out <dir>`: it prints
 every entry of the record that no agent of the search graded. Read the list, and read with

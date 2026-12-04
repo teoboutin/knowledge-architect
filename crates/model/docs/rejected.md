@@ -387,3 +387,17 @@ checked whatever its suffix, so no set is left to widen and no suffix can be mis
 `live`. It shows in the manifest itself which tables are an extension's. It loses because the
 refusal of an unclaimed table already reports a table nobody owns, and because it changes the
 manifest format of every project and every mock for no check that reads the difference.
+
+### A principles home in every Component `##principle-home-in-every-component`
+
+`live`. A rule that spans Components, placed in the home of each Component it binds, is stated
+piecewise: one rule, that every reference in every prose is judged with no opt-out, was stated by 13
+heads across `check`, `model` and `agent-skills`, counted over the search whose generated lines the commit "[plans] The milestone on split guidelines, splits planned before the work, and plan documents as directories" records, and no head stated it as
+one, so no reader saw it whole. It would change the document grammar, a register every Component
+carries.
+
+### A mark on design heads, left in their Component's design home, that makes them principles `##principles-marked-in-place`
+
+`live`. A head marked in place keeps a rule that spans Components stated piecewise, the 13 heads
+across three Components that `rejected@model@principle-home-in-every-component` counts, so no reader sees it whole. It would change the document grammar of
+every design home.

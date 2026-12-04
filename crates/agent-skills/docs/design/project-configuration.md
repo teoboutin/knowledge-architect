@@ -210,14 +210,14 @@ listings and no design home as a place to read, while the design skill's groundi
 them, reaches only work that goes through it. Every session that changes code meets the moment,
 code changed outside the development skill included, such as a plan's harvest or an issue's
 closure, so `design@agent-skills@primer-limit` admits it, and the development skill points to it. It is no
-search of the whole record: `design@agent-skills@record-searched-before-the-work` keeps that search
+record search: `design@agent-skills@record-searched-before-the-work` keeps that search
 for the work that goes through the design skill, a plan or an intake.
 
 The nearest rival, the same sentence in the issue-tracking skill's section on diagnosing, loads at
 the diagnosis of a new problem and reaches no change that is not a bug. Sending every fix through
-the design skill's grounding dispatches the record search. A fix runs no search of the whole
-record: `skill@knowledge-architect-development`
-grounds it in this reading alone. The owner stated that grounding in the design record concerns
+the design skill's grounding dispatches the record search. A fix runs no record search:
+`skill@knowledge-architect-development`
+grounds it in this reading alone. The owner reported that grounding in the design record concerns
 additions and new features, not fixes, with an exception the owner was not sure occurs, a bug found
 to make the design fail or to be inherent to it, and the search costs a dispatch of many agents; a change the
 owner asks for or proposes goes through the design skill and its search, unless a record states it,
@@ -236,6 +236,19 @@ When a decision conflicts with a goal, the likely cause is that the owner missed
 goal prevails, and the conflict goes to the owner, per `goal@the-owner-decides`.
 The rival, every recorded decision binding as the owner's word, would let an unreviewed implication
 of an approval overrule a goal.
+
+A principle, an entry of the principles home `register@principle`, binds as a presumption above a
+head and below a goal: every search whose work touches a Component its `**Constrains:**` list
+names reads it whole, per `design@query@seeded-selection`, and a head that conflicts with it is
+presumed the defect, unless the head's body argues the departure, citing the principle: the
+principle does not apply to the case, or applying it gives a worse shape on named grounds. Its
+argument states why every future decision on its subject must follow it, per
+`design@agent-skills@principle-standard`, so a head that departs from it unargued has not met that
+argument; the precedence mirrors how `primer@intent-and-claims` ranks a design home over code. A
+principle stands on its argument like a head, reversed by a better argument, so it does not reach a
+goal's rank. The rival, a principle reversed only on the owner's word, is a goal by another name,
+against `primer@design-heads`, under which the owner's intent earns no head of its own: an intent
+that binds that way is drafted as a goal.
 
 ### Every commit of a branch is judged by the checker at the branch's tip, so a change that sets what that checker requires goes in the branch's first commit `##branch-commits-judged-at-tip`
 
@@ -434,7 +447,8 @@ fragments, `path@agent-skills@fragments/head-entry-tests.md`,
 every session applies them, to tell during any task whether a decision needs a head, goes to the
 design skill or belongs in a comment, and to read a head at every grounding. The third is held by
 the decision-recording skill's section `skill@knowledge-architect-decision-recording@head-shape`,
-beside the first two, and by the texts that judge a head; the hosts test of
+beside the first two, and by the texts that judge a head, the rules of a `**Relies on:**` list of
+`design@model@relies-on-list` among its rules; the hosts test of
 `path@agent-skills@src/lib.rs` holds the lists. The decision-recording skill keeps the procedures
 of writing a head. A text whose act applies a rule on design heads, a text that writes or judges a
 head among them, hosts the fragment that holds the rule rather than pointing to it, and a new rule

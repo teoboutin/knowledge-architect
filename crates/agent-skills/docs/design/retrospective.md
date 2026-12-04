@@ -170,13 +170,15 @@ sessions before any check could see it, per `design@agent-skills@premortem-as-wa
 Every retrospective asks whether a review, the owner or a later step found a register entry bearing
 on the work that the record search had not returned. The question watches the record search,
 `design@agent-skills@record-searched-before-the-work` with the bound of
-`design@query@worklist-bound-is-40000-words`, whose recall no measurement stands behind, under
+`design@query@worklist-bound-is-40000-words`, and the selection it reads, per
+`design@agent-skills@search-reads-a-selection`, whose recall in real use no measurement stands behind yet, under
 `goal@records-reach-their-reader`, which asks that a recorded item reach the work it bears on, per
 `design@agent-skills@premortem-as-watch-points`. In a consuming project a missed entry is caught by
 that project's review and stays there, so the question is the one channel by which a miss reaches
-this repository; its three causes tell a searcher's judgement from an entry or a part of the work
-that came after the search, the last of which
-`issue@agent-skills@a-record-search-misses-what-is-added-after-it` records instances of.
+this repository; its four causes tell a searcher's judgement, and an entry outside the selection
+that the seed review did not pull in, from an entry or a part of the work that came after the
+search, the last of which `issue@agent-skills@a-record-search-misses-what-is-added-after-it` records
+instances of.
 
 **Relies on:**
 

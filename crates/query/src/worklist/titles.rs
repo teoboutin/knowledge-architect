@@ -1,5 +1,5 @@
 //! `worklist --titles`: the title listing the seed review reads before `--out`, per
-//! #seed-review and #seed-review-load of `spec@plans@scoped-record-search`.
+//! `design@agent-skills@seed-review`.
 //!
 //! The listing holds what a title shows of every entry of the record but the goals, which the goal
 //! agents grade whole at every search: the title of each design head, principle, `rejected` entry

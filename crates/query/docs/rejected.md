@@ -110,3 +110,30 @@ move would miss their Migration entries.
 preamble changing when a changelog crate is added, removed or moved, and a graph holding two
 versions of a project's crates whose lists differ would need a rule for which wins; the output order
 it buys, the publisher's, changes no entry a pin move reads.
+
+### Every head of the level-two subject of each selected head selected too `##subject-expansion`
+
+`live`. Over the 45 searches the size measurement reports of the 49 searches this repository ran from 2026-11-10 to 2026-12-02 under the current verdict set, which sets
+three aside as abnormal and names no fourth, it held 32.6% of the entries against 9.9% for the
+selection of `design@query@seeded-selection`, three times the cost, and it reached 25 or 26 of the 34
+independent direction changes the 49 searches recorded outside one intake against 19, about 6 more; the title listing the seed review reads shows every subject for about 7% of the record's words.
+The scripts are in the message of the commit "[agent-skills, query, model, check, testing, knowledge-architect, plans] The harvest of the scoped record search: the selection, the seed review, the principles and the `**Relies on:**` list recorded".
+
+### Every head of each Component holding a seed selected, with the heads of other Components that cite a seed `##component-selection`
+
+`live`. It reached 29 or 30 of the same 34 direction changes here and about 87% in thaum, but
+held 51.8% of the entries over the same 45 searches, 57% and 60% of the words: its cost grows with the size of a
+Component rather than with the scope of the work, and what it still missed were general rules held
+in other Components. The scripts are in the message of the commit "[agent-skills, query, model, check, testing, knowledge-architect, plans] The harvest of the scoped record search: the selection, the seed review, the principles and the `**Relies on:**` list recorded". It is kept here
+because a doubt remains: it reached more direction changes than the selection kept, and is the
+candidate should the label "left out by the search" show the selection missing too much.
+
+### Seeds computed from the files the work touches `##path-derived-seeds`
+
+`live`. Against a random baseline adding the same number of entries, each file seed with its
+neighbourhood reached 13 of the 15 direction changes the session's seeds missed here, at 58% of the
+words, against 12.0 by chance; its cheapest form reached 5 for 2.9 by chance here, and 5 for 3.5 to
+4.4 in thaum: the extra reach came from the extra reading, not from picking the right entries. A
+search runs before the work and must predict its files, and in one of thaum's searches a direction
+change removed the files that would have led to it. The scripts are in the message of the commit
+"[agent-skills, query, model, check, testing, knowledge-architect, plans] The harvest of the scoped record search: the selection, the seed review, the principles and the `**Relies on:**` list recorded".

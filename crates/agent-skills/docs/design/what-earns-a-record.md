@@ -115,7 +115,7 @@ argument meets that design, or in a closing sentence of its body, never between 
 one argument, where it would take the next sentence's antecedent. A `rejected` entry names no winner; `show` on it
 lists every citation of it, with the file and the line of each. A design rejected with nothing built in its place is cited by a
 head of absence, per `design@agent-skills@losing-shape-test`, and the checker reports an entry that
-no design entry cites, per `design@check@orphan-rejected-entry`.
+no design entry and no principle cites, per `design@check@orphan-rejected-entry`.
 
 It serves `goal@design-is-recorded-with-its-arguments` and
 `goal@records-reach-their-reader`: the owner observed that rejected alternatives are missed in
@@ -131,6 +131,51 @@ loser wrong, and an entry that names no winner drops it. The designs this decisi
 **Relies on:**
 
 - `design@agent-skills@a-reference-claims-a-revisit`
+
+### A decision is a principle when its argument states why every future decision on its subject must follow it, which the deletion test reads `##principle-standard`
+
+The standard is the fragment `path@agent-skills@fragments/principle-standard.md`, hosted by
+`skill@knowledge-architect-decision-recording@principle-standard`, the writer's, and by the two
+judges of a head, `agent@knowledge-architect-decision-record-reviewer` and
+`agent@knowledge-architect-design-record-auditor`, per `design@agent-skills@shared-text-fragment`. A
+principle is a design decision whose argument states why every future design decision on its
+subject must follow it, for a goal of the project or another criterion the argument names. The test
+reads the argument: delete from the head its comparison with its rivals, its measurements and any
+fork's choice, and where what remains, the goal or the named criterion and the constraint drawn
+from it, still entails the rule for every future decision on the subject, the decision is a
+principle; otherwise it is a head. A fork's choice is never a principle. A principle describes no
+single built shape: what argues one shape is its comparison with the shape's rivals, which the
+deletion test removes, so a head of its own states that shape and cites the principle, and a head
+that held both is split. What fails the test goes elsewhere: a decision on one built shape is a head; a
+rule that recurs across heads with no argument for its future obligation leaves those heads as
+heads, and its promotion is a new decision under the design skill, never a reclassification during
+an audit; a purpose, a scope or a ranking is a goal; a convention kept for consistency alone earns
+no head; and a list of members is no principle by itself. A principle may constrain one Component:
+a rule recurring in several Components is a hint, never a requirement. The standard is no entry
+test: it places a decision the entry tests of `primer@design-heads` already admit, per
+`design@agent-skills@a-head-is-owed-by-an-entry-test`, and a decision already built may be a
+principle.
+
+Any decision constrains some later work, so a test of how far a rule reaches admits nearly every
+head under a wide reading and almost none under a narrow one: a test worded "constrains work not
+yet built", read against 178 heads, did not discriminate, `rejected@agent-skills@entry-test-for-unbuilt-work`.
+The deletion test reads the text instead: every head names its nearest rival, so a head whose rule
+exists only because that rival lost fails it, which a reader checks in the head rather than
+estimates. A principle binds the decisions of its subject above a head, per
+`design@agent-skills@goals-bind`, so the standard admits only a rule whose argument already states
+that obligation; a rule obliged without one would bind on an argument nobody wrote. The scope by
+Component is no part of the test, since under a test of the argument the count of Components a rule
+reaches is not what makes it obliged. The standard carries its failing cases and part of its
+argument, since a judge applying a one-line definition rebuilds the argument from memory each time
+or applies the rule loosely. Whether a judge applies it alike to the same head is not measured by
+agents' agreement, per `design@agent-skills@synthetic-evidence-not-built`: a verdict on a candidate
+is a decision of the session that judges it, listed in its turn's "Decided" section, per
+`primer@decided-section`, where the owner contests it.
+
+**Relies on:**
+
+- `design@agent-skills@shared-text-fragment`
+- `design@agent-skills@goals-bind`
 
 ### A subject is split when `klarch worklist` names its cluster above the bound, or when its heads answer questions about parts that change apart, by a standard every writer and judge of a head hosts `##subject-split-standard`
 
@@ -150,10 +195,16 @@ each judge reports a subject the standard says to split.
 The direction is the owner's: a standard of how to split, and a strong incentive to split early;
 the owner chose the notice and the split as a fix of its own for the incentive, and asked that the
 decision-recording skill, its reviewer and the design-record axis of the audit look for subjects to
-split. A cluster above the bound is read whole, by one agent alone, at a peak of context the
-bound of `design@query@worklist-bound-is-40000-words` exists to keep below the point where its cost
-ramps up, and thaum's state-model subject held 55,103 words at thaum's commit edd2cb5d: so the first
-test is a rule, on that ground of cost. The second test is a guideline the writer weighs, since
+split. A search reads a selection, per `design@query@seeded-selection`, and its worst case, a
+selection that reaches a whole subject, as a seed list of 192 entries selected 797 of the 979
+entries of this repository's record in one search, packs the subject whole, as a search of the whole
+record did; so the notice stays computed over each whole subject that holds a selected head,
+whatever the selection holds of it. A cluster above the bound is then read whole, by one agent
+alone, at a peak of context the bound of `design@query@worklist-bound-is-40000-words` exists to keep
+below the point where its cost ramps up, and thaum's state-model subject held 55,103 words at
+thaum's commit edd2cb5d: so the first test is a rule, on that ground of cost. A ground that every
+search reads every subject whole, which the selection makes false, would leave the rule without
+one. The second test is a guideline the writer weighs, since
 `goal@projects-are-split-into-modular-units` makes one purpose per unit a direction and fixes no
 rule of splitting. The citations between heads give no split point, since most subjects are one
 connected group of heads beside a few that cite nothing of theirs, measured over this repository at

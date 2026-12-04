@@ -32,12 +32,15 @@ document touches. It reports a contradiction of a goal always, for the owner; a 
 widening of a head that the document's "What is already decided" does not list as reversed or
 rewritten; a rejected alternative brought back without a recorded reopening; and an acceptance
 criterion whose observable the record rules out. The second rule keeps it from reporting each
-widening the document makes on purpose. It runs only commands that read the project.
+widening the document makes on purpose. It also reads the entries the document's record searches
+left out of their selections, and labels a finding on one of them "left out by the search", per
+`design@agent-skills@verdicts-reach-the-conformance-review`. It runs only commands that read the
+project.
 
 `goal@agents-work-without-drift` has what agents build stay within the design
 the project has recorded, a design not kept coming back only by a change that reopens it on
 purpose. A plan document states what its work will build, so a reading of it against the record
-before that work starts is where a departure is caught at the lowest cost. The owner named the
+before that work starts is where a departure is caught at the lowest cost. The owner reported the
 lack: no review read a plan document against the recorded goals and design. The other reviewers
 read the document against itself, against the code, or against the discussion. The design audit
 reads design homes, but not goals, and it is run by the session that implements the work, which
@@ -49,7 +52,7 @@ synthetic-evidence-and-plan-reviews holds both, as its instances 1 and 2, and
 decision-record reviewer extended to plan documents, judges the record a diff writes and holds a
 plan's items as not decisions yet, so it would carry two questions with two yardsticks. The cold
 implementer, the other rival, asks whether the document can be acted on, and a document that
-contradicts a goal can. The reviewer depends on a record worded wide enough. The owner stated where
+contradicts a goal can. The reviewer depends on a record worded wide enough. The owner reported where
 a miss then belongs: every part of the workflow depends on a project keeping its goals and design
 records with diligence, an owner still watches what the agents do and interrupts them where they
 act against the owner's intent, and whether a miss is a defect of the published workflow or of the
@@ -57,7 +60,7 @@ project's own documentation is the retrospective's to judge. Its cost is one mor
 of those moments; what it buys is a reader of the record that neither the author nor the
 implementing session is, which the two acceptance criteria above show the other reviews lacked.
 
-### The design-conformance reviewer reads the verdicts of the work's record search beside the record, and is owed at a merge whose commit message carries a verdict other than `constrains` and `unrelated` `##verdicts-reach-the-conformance-review`
+### The design-conformance reviewer reads the verdicts of the work's record search and the entries its selection left out beside the record `##verdicts-reach-the-conformance-review`
 
 On the full path, the design-conformance reviewer reads the verdict files of the discussion's record
 search, in the directory its brief names, beside the goals, design and rejected homes, per
@@ -67,11 +70,24 @@ reads a plan document's committed `search/discussion-<n>.txt` files, the searche
 `design@agent-skills@plan-commits-the-generated-lines`, and runs `show` on each entry a line gives a
 verdict other than `constrains` and `unrelated`, reporting such a verdict the work answers by a
 change that the document's "What is already decided" does not record with that outcome. On the in-change path and for bounded work, the commit message carries the generated
-lines of the grounding's search; at the review before the merge of a branch whose message carries
-one with a verdict other than `constrains` and `unrelated`, the axis is dispatched on that message
-and the branch's diff, runs `show` on each entry such a line names, reports a verdict the work leaves
-unanswered, and reads as declared departures the heads the diff rewrites and those the message names
-as reversed.
+lines of the grounding's search; at the review before the merge, the axis, owed as
+`design@agent-skills@conformance-axis-owed-at-a-searched-merge` says, is dispatched on that message
+and the branch's diff, runs `show` on each entry a line gives a verdict other than `constrains` and
+`unrelated`, reports a verdict the work leaves unanswered, and reads as declared departures the heads
+the diff rewrites and those the message names as reversed.
+
+At every occasion, it runs `klarch worklist --left-out` on the directory of each search its brief
+names, which the session keeps until the review before the merge: the entries of the snapshot's
+whole record that the search's selection did not hold, per
+`design@query@worklist-writes-and-verifies-the-reports`, a pull-in graded `unrelated` being read and
+so not left out. It labels each finding on an entry of that list "left out by the search", so that
+what the selection missed lands in the review records, where it is counted, per
+`design@agent-skills@search-reads-a-selection`. The list is computed from the snapshot and never committed: the
+lines a plan document or a commit message keeps cannot give it, since a pull-in graded `unrelated`
+has no line and the planned files are in no lines file, and a committed list would be a second
+record of the search beside its generated lines, per
+`design@agent-skills@search-record-kept-per-occasion`:
+`rejected@agent-skills@left-out-list-committed`.
 
 The session acts on each verdict as `design@agent-skills@session-acts-on-the-verdicts` says, after
 the verdict's one independent verification, per `design@agent-skills@at-least-one-independent-verification`; this reviewer's
@@ -79,17 +95,34 @@ reading is a review of the work, which that minimum admits, and this reviewer al
 against the work, so on the full path the verdict files add reading and no dispatch. The rival, the
 verdicts recorded and read by no reviewer, leaves a verdict the session misjudged to surface only
 after the work, the rework the search before the work exists to prevent, per
-`design@agent-skills@record-searched-before-the-work`. A `constrains` verdict asks the work only to
-keep within the sentence it quotes, and an `unrelated` one asks nothing, so a branch whose lines hold
-no other verdict owes no dispatch for them. The cost is one more dispatch at the review before the
-merge of a branch whose grounding's search gave a verdict that changes the work, outside a plan
-document.
+`design@agent-skills@record-searched-before-the-work`.
 
 **Relies on:**
 
 - `design@agent-skills@plan-read-against-the-record`
 - `design@agent-skills@plan-commits-the-generated-lines`
 - `design@agent-skills@record-searched-before-the-work`
+
+### At the review before a merge, the design-conformance axis is owed whenever the commit message carries a grounding search's lines `##conformance-axis-owed-at-a-searched-merge`
+
+A branch whose commit message carries the generated lines of a grounding's record search, on the
+in-change path or for bounded work, owes the design-conformance axis at its review before the merge,
+whatever the verdicts its lines hold, reading as
+`design@agent-skills@verdicts-reach-the-conformance-review` says. The search read a selection, per
+`design@agent-skills@search-reads-a-selection`, and left entries that no agent graded, which only
+this reviewer reads against the work: on `goal@agents-work-without-drift`, which has what agents
+build stay within the recorded design, read as ranking a departure caught before the merge above one
+more dispatch whenever a search left entries unread, against the reading that leaves a branch whose
+lines hold only `constrains` and `unrelated` with no dispatch. That rival rests on a `constrains`
+verdict asking the work only to keep within the sentence it quotes and an `unrelated` one asking
+nothing, which holds of what the search graded and says nothing of what it left out. The cost is one
+more dispatch at the review before the merge of every branch whose grounding ran a search, outside a
+plan document.
+
+**Relies on:**
+
+- `design@agent-skills@verdicts-reach-the-conformance-review`
+- `design@agent-skills@search-reads-a-selection`
 
 ### Before every merge, the transcript reviewer runs alone and last, and not with the other axes `##transcript-review-last-before-merge`
 

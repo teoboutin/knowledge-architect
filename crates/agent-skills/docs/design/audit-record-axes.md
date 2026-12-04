@@ -2,21 +2,28 @@
 
 ## The design-record and tripwire axes
 
-### The design-record axis re-applies to every entry the rules on design heads, on the subject a head sits in and on rejected alternatives, reading the tripwires and issues that bear on each head and judging neither them, the restatements nor the code `##design-record-axis`
+### The design-record axis re-applies to every entry the rules on design heads and principles, on the subject a head sits in and on rejected alternatives, reading the tripwires and issues that bear on each head and judging neither them, the restatements nor the code `##design-record-axis`
 
-Its corpus is every design head and every rejected alternative of every Component. Its rules are
-`primer@design-heads` and `skill@knowledge-architect-decision-recording@head-shape` for a head,
-the split standard of `design@agent-skills@subject-split-standard` for the subject it sits in, and
+Its corpus is every design head and every rejected alternative of every Component, and every
+principle of the root's principles home. Its rules are `primer@design-heads` and
+`skill@knowledge-architect-decision-recording@head-shape` for a head or a principle, the rules of its
+`**Relies on:**` list among them; the principle standard of
+`design@agent-skills@principle-standard`, which tells a head that is a principle, applied as a split
+of the head into a principle and the head of its built shape, and a principle that is none, with
+the rules of its `**Constrains:**` list; the presumption of a principle over a head, per
+`design@agent-skills@goals-bind`, a head conflicting with a principle without an argued departure
+routed as a divergence; the split standard of `design@agent-skills@subject-split-standard` for the
+subject a head sits in; and
 `skill@knowledge-architect-decision-recording@losing-alternatives` for a rejected alternative; the
 Component it sits in is judged per `design@agent-skills@design-record-axis-judges-the-component`. Each
 head is read with the tripwires guarding it, the issues naming it and the history behind each
-citation of the owner. The owner narrowed the axis to that reading, so that the audit of the design
-takes into account the tripwires and the issues that bear on it. The audit repairs a tripwire or an issue only where its own edit makes it stale: the conformance of
+citation of the owner. The axis is narrowed to that reading, so that the audit of the design takes
+into account the tripwires and the issues that bear on it. The audit repairs a tripwire or an issue only where its own edit makes it stale: the conformance of
 a tripwire or an issue to its own register's rules is the axis of that register, the tripwire
 axis's for a tripwire, per `design@agent-skills@tripwire-audit-axis`, and a judgement of
 it here would read entries the decision record does not hold, while a stale one the audit's edit
-leaves is a defect of the audit itself. The restatements of a head in other texts are another axis, on
-the owner's word, since reading them is another reading altogether. The truth of a head about the code is
+leaves is a defect of the audit itself. The restatements of a head in other texts are another axis,
+since reading them is another reading altogether. The truth of a head about the code is
 another axis too, since it reads the code rather than the decision record. A head the axis meets
 false of the code gets an issue. The axis is carried by
 `agent@knowledge-architect-design-record-auditor`.
@@ -130,9 +137,9 @@ judged alone. One checker per group reads the rules once for every created head 
 one per proposal reads them once per head. A retitle is judged with them, since the owner rules on
 its new title as on a created head.
 
-### The heads a plan's harvest will touch are judged by the design-record auditor dispatched on the list alone, never by a pass of the axis `##scoped-auditor-on-touched-heads`
+### The heads a plan's work or its harvest will touch are judged by the design-record auditor dispatched on the list alone, never by a pass of the axis `##scoped-auditor-on-touched-heads`
 
-Once a plan document lists the heads its harvest will touch, per
+Once a plan document lists the heads its work or its harvest will touch, per
 `design@agent-skills@pre-harvest-conformance`, the session dispatches
 `agent@knowledge-architect-design-record-auditor` as a drafter on that list, its group the listed
 heads, as `skill@knowledge-architect-planning@cutting-steps-and-slices` says. A list above the group size of

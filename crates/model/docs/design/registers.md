@@ -6,24 +6,41 @@
 
 `[registers.<name>]` declares a register's `scope`, `shape`, `dir`, `level`, `sections`,
 `metadata.<key>.values`, for a Directory register `carries`, per
-`design@model@declarable-directory-register`, and for an `opt-in` register the `components` that
-carry it, per `design@model@a-component-carries-what-a-project-attaches`; `[locations.<name>]`
-declares a directory and the registers it carries.
-Eleven registers are compiled in — `design`, `tripwire`, `rejected`, `issue`, carried by every
+`design@model@declarable-directory-register`, for an `opt-in` register the `components` that
+carry it, per `design@model@a-component-carries-what-a-project-attaches`, and its search rule,
+`search-whole-for`, below; `[locations.<name>]` declares a directory and the registers it carries.
+Twelve registers are compiled in — `design`, `tripwire`, `rejected`, `issue`, carried by every
 component; `goal`, carried by the project's root alone, per
-`design@model@goal-register-carried-by-the-root-alone`; `spec` and `milestone`, carried by the
+`design@model@goal-register-carried-by-the-root-alone`; `principle`, carried by the root alone too,
+per `design@model@design-principles`; `spec` and `milestone`, carried by the
 anchor `plans`, `spec` also by each milestone anchor, per `design@model@plan-register`; and the four
 item registers, carried by the plan anchors, per `design@model@item-registers-built-in`. A
-declaration for one of the first five accepts `kinds` on `issue` and nothing else, because the
-storage of the first four is what the word component means, and the goals home's is what the root
-holds for the whole project. A table for a plan register or an item register is refused whole, and
-so is any of their names in a location's `registers` list, as is `goal` there, and a
+declaration for one of the first six accepts `kinds` on `issue` and nothing else, because the
+storage of the first four is what the word component means, and the goals home's and the
+principles home's are what the root holds for the whole project. A table for a plan register or an
+item register is refused whole, and so is any of their names in a location's `registers` list, as
+are `goal` and `principle` there, and a
 component register whose home at the root would be the plans directory: the plans layout is the
 tool's, and a declaration that changes it changes nothing a project can rely on. A declared
 register named `path`, `planned`, `register` or a harness kind is refused too: a reference whose
 kind segment is that word never reaches the register. Setting `scope`, `shape`, `dir`, `level`,
-`sections`, `metadata`, `carries` or `components` on a built-in is a finding, and the compiled
-value stands.
+`sections`, `metadata`, `carries`, `components` or `search-whole-for` on a built-in is a finding,
+and the compiled value stands.
+
+**A declared register may carry `search-whole-for`, a list of Component names**: a record search
+whose work touches one of them selects every entry of the register, each read whole with no hop
+from it, per `design@query@seeded-selection`. Phase 1 refuses an empty list and an item that names
+no Component. Without the rule, the register's entries are selected as design heads are, through
+the citations of the search's seeds. The rule serves a register whose entries bear on the work of
+some Components through no citation: in thaum, the owner reported a register of interpretations of
+an external rule set that needs reading whole when the work touches engine behaviour and not
+otherwise, and over thaum's searches each interpretation a selection of the seeds' citations missed
+was one citation away from one used as a seed. The rule is the project's, since which Components a
+register bears on is no fact the checker holds, and optional, since a register whose entries are
+cited where they bear needs none. The nearest rival, every declared register selected whole at
+every search, grows the selection with the register's size whatever the work touches. A rule that
+names the wrong Components misses entries silently, which a review's label "left out by the
+search" shows, per `design@agent-skills@verdicts-reach-the-conformance-review`.
 
 **Declarations go in the manifest because its header promises that what is checked is said in one
 place.** Its bulk is comments, which is what a declaration owes a reader.
@@ -41,6 +58,67 @@ register's one carrier, a goal is cited with no anchor, per
 **Relies on:**
 
 - `design@agent-skills@goals-home-at-the-root-only`
+
+### Design principles are a register the project's root alone carries, cited with no anchor, each principle naming the Components it constrains `##design-principles`
+
+The register `principle` is compiled in, carried by the root alone, its home `register@principle`, a
+heading register whose entries are level-three headings, in one file or in a directory behind a
+`README.md` that links every subdocument, per `design@check@heading-register-two-shapes`. A
+principle is cited `principle@<id>`, with no anchor, as a goal is, per
+`design@model@root-register-reference-has-no-anchor`, a `principle` span with an anchor being
+malformed; a principles home in another Component is refused in phase 2, its repair naming the
+decision-recording skill. Each principle carries one `**Constrains:**` bullet list: one or more
+Component names in backticks, or `*` in backticks for every Component, which the model parses and
+the checker judges, per `design@check@labelled-lists-checked`; the record search reads a principle
+whole where the work touches a Component its list names, per `design@query@seeded-selection`. What a
+principle is, and how a decision is judged one, is `design@agent-skills@principle-standard`; how it
+binds, `design@agent-skills@goals-bind`.
+
+A principle states a rule every future decision on its subject must follow, and such a rule spans
+Components: one rule, that every reference in every prose is judged with no opt-out, was stated
+piecewise by 13 heads across `check`, `model` and `agent-skills`, counted over the search whose generated lines the commit "[plans] The milestone on split guidelines, splits planned before the work, and plan documents as directories" records, and no
+head stated it as one. A home in each Component, or a mark on heads left in
+their Component's design home, keeps such a rule piecewise, so no reader sees it whole:
+`rejected@model@principle-home-in-every-component` and `rejected@model@principles-marked-in-place`. The root is where design crossing Components lives,
+per `primer@checker-model`, so a root-only register refines that rather than adding a place; and
+since the tool fixes its one carrier, the reference names no anchor. The list of Components a
+principle constrains replaces the placement by Component that a design home gives a head, since a
+principle bound to the Components of its home would miss the Components it binds elsewhere.
+
+**Relies on:**
+
+- `design@check@heading-register-two-shapes`
+- `design@model@root-register-reference-has-no-anchor`
+
+### A design head or a principle may end with a `**Relies on:**` list naming the heads and principles it stands on, each also cited in its body `##relies-on-list`
+
+A design head or a principle may end with a bullet list labelled `**Relies on:**`: each item one
+reference to a design head or a principle the entry stands on, such that if that one were reversed
+the entry would have to be argued again. The list is optional, since some heads stand on none; it is
+the entry's last block; each item is also cited in the body above it, where the reason for the
+reliance lives; and a principle's list may hold heads as well as principles. The model parses the
+list, and the checker judges it, per `design@check@labelled-lists-checked`. Every reference still
+claims a revisit, per `design@agent-skills@a-reference-claims-a-revisit`: the list marks which of the
+body's citations are premises of the standing argument, which the reversal check reads first.
+
+About half of the citations between heads express reliance, in a stratified sample of 80 citations
+here and 50 in thaum at their heads of 2026-12-04, 46% and 50%, by the scripts the message of the
+commit "[agent-skills, query, model, check, testing, knowledge-architect, plans] The harvest of the scoped record search: the selection, the seed review, the principles and the `**Relies on:**` list recorded" holds; the rest are pointers, member lists
+and contrasts, so a reader cannot tell a premise from a pointer by the citation alone. A labelled
+list marks the premises without changing the argument, and the body citation keeps the reason in
+the argument: a list with no citation in the body would state a reliance nobody argued. A list of
+principles alone, on the premise that a principle stands on no built shape, lost: stating no built
+shape is not standing on none, as `principle@no-history-beyond-the-branch` argues from
+`design@check@check-reads-no-range-of-history`, `rejected@check@principle-relies-on-principles-only`.
+The list is a syntax of its own, unlike the `void` marker of
+`rejected@check@validity-marker-checked`, which no entry carried: every entry that opts in carries
+the list, and the reversal check of `skill@knowledge-architect-decision-recording@reversal-check`
+reads it. The record search's selection does not read it, per `design@query@seeded-selection`, since
+the lists are partial.
+
+**Relies on:**
+
+- `design@agent-skills@a-reference-claims-a-revisit`
 
 ### An `opt-in` register declared with `dir = "."` keeps its home at its carrier's own directory, and that carrier carries no other register `##home-at-the-carrier-path`
 

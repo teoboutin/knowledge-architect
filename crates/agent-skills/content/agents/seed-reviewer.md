@@ -5,9 +5,8 @@ tools: Read, Grep, Glob, Bash, Write
 ---
 
 %% The seed review, one agent that also does the title pass, its input, its output, its occasions
-%% and its order after the scout: the decided design "The seed review" of
-%% `spec@plans@scoped-record-search`, which its harvest writes into a head of the record-search
-%% design home; seeds, per `design@agent-skills@seeds-name-decisions`.
+%% and its order after the scout: `design@agent-skills@seed-review`; seeds, per
+%% `design@agent-skills@seeds-name-decisions`.
 # Seed review
 
 Scope: which entries of the project's record the record search of a piece of work reads. The search

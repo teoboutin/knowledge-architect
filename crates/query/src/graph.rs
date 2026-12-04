@@ -198,7 +198,7 @@ impl Graph {
     }
 
     /// The entries an agent given `groups` holds by their title line alone, per
-    /// #context-outside-the-selection of `spec@plans@scoped-record-search`: every entry but a goal that an
+    /// `design@query@context-entries-given-whole`: every entry but a goal that an
     /// entry they grade cites, that none of them grades, and that is no context entry: a
     /// principle, whatever grades it, and an entry no group grades and the graph does not give
     /// whole. An issue or a tripwire another group grades is given nothing, as a context entry

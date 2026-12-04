@@ -25,8 +25,8 @@ design takes of the same goal.
   carries, reads the same goal the wide way: "no project holds back any of them beyond what a
   declaration of its manifest switches off".
 
-Instance: the step that judged the principle candidates of `spec@plans@scoped-record-search` found
-that, once the comparison with the rival is deleted, the goal's words alone do not entail the rule
+Instance: the judgement of the principle candidates that filled the principles home,
+`register@principle`, found that, once the comparison with the rival is deleted, the goal's words alone do not entail the rule
 "no declaration exempts a document from a rule", so the head is no principle as the record stands.
 The rule rests on the head's asymmetry, exempting a document about to be deleted against exempting a
 rule.

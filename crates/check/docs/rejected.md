@@ -324,9 +324,8 @@ read better and to avoid a confusion point.
 
 ### A validity marker the checker reads `##validity-marker-checked`
 
-`live`. It would make `void` mechanical. A heading register has no field for it, per
-`design@model@registers-are-declared`, so it needs a syntax of its own, and when the register was
-built no entry of this repository was marked `void`, so it would protect none.
+`live`. It would make `void` mechanical. When the register was built no entry of this repository
+was marked `void`, so it would protect none.
 
 ### A `--fix` that converts the paragraphs of a rejected-alternatives document into `rejected` entries `##fix-converting-old-entries`
 
@@ -434,3 +433,11 @@ this repository's entries on purpose and which the build removes, so the read wo
 exemption for a syntax that this repository's source alone holds, in a checker whose rules are the
 same in every tree, per `design@check@the-regime-has-no-opt-out`. The installed copies hold the
 text as an installing project reads it, with no such line.
+
+### A principle's `**Relies on:**` list that holds principles alone `##principle-relies-on-principles-only`
+
+`live`. It rested on the premise that a principle, which states no single built shape, stands on
+none, and would have had the checker refuse a head in a principle's list. The premise is false: a
+principle can state a rule and rely on a built fact, as `principle@no-history-beyond-the-branch`,
+which passes the principle standard, argues from `design@check@check-reads-no-range-of-history`. It
+would change the grammar of the list every project writes.

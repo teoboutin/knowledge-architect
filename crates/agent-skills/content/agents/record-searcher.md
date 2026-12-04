@@ -18,7 +18,7 @@ tools: Read, Grep, Glob, Bash, Edit, Write
 %% `design@agent-skills@verdict-states-a-conclusion`; a seed and its citers:
 %% `design@agent-skills@a-seed-and-its-citers-are-never-unrelated`; a principle's verdicts, those of
 %% a design entry, per `design@agent-skills@verdict-report`; the selection and the seed review:
-%% the decided design of `spec@plans@scoped-record-search`;
+%% `design@agent-skills@seed-review` and `design@query@seeded-selection`;
 %% the command's checks: `design@query@worklist-writes-and-verifies-the-reports`.
 You read whole the entries of the project's record that one agent was given, and give each entry
 you grade a verdict against a piece of work. The record is every goal, principle, design entry,

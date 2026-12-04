@@ -1,6 +1,6 @@
 //! `worklist --left-out`: the entries of the record a search's selection did not hold, computed
-//! from the snapshot `--out` wrote, per #left-out-list-survives of
-//! `spec@plans@scoped-record-search`, for the reviewers who label a finding on one of them. It
+//! from the snapshot `--out` wrote, per `design@agent-skills@verdicts-reach-the-conformance-review`,
+//! for the reviewers who label a finding on one of them. It
 //! reads no model and no report, so the list is the search's whatever the tree has become since.
 
 use super::format::{parse_searched, snapshot_entries, SHOWN_FILE};

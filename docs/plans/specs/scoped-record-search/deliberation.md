@@ -361,7 +361,7 @@ and instructing the reviewers to look closer at the items the search did not inc
 The reply to round 1, the session. Thread: `thread@scoped-record-search@seeded-selection`. Key words:
 "The second premise is a fact, and it hits your proposal directly. A selection built from citations
 misses any reliance that was written as a bare pointer, or not written at all." The premise is that of
-`design@agent-skills@search-reads-the-whole-record`, resting on
+`search-reads-the-whole-record`, resting on
 `issue@agent-skills@pointers-written-bare-to-clear-a-finding-reach-no-check`.
 
 ### The primer already gives a reference the meaning of reliance, with a gap for heads of the same Component `##arg-7`
@@ -830,7 +830,7 @@ reason that each brief judges its partition meanwhile.
 
 Round 15, the owner, answering Q11 during the review of this spec. Thread:
 `thread@scoped-record-search@seed-review`. The owner took the session's default: the clause of
-`design@agent-skills@search-reads-the-whole-record` that attributes to the owner the judgement,
+`search-reads-the-whole-record` that attributes to the owner the judgement,
 withdrawn under Q7, that a choice by a cluster's title was bad practice is removed in the review's
 repairs, and the head stands on its other premise until the harvest reverses it.
 
@@ -838,5 +838,5 @@ repairs, and the head stands on its other premise until the harvest reverses it.
 
 Round 16, the owner, ruling D1 during the review of this spec. Thread:
 `thread@scoped-record-search@work-split`. The owner took the default, the first of the three shapes
-of `issue@agent-skills@a-touched-head-is-defined-by-the-harvest-and-not-by-the-plan-s-steps`: a
+of `a-touched-head-is-defined-by-the-harvest-and-not-by-the-plan-s-steps`: a
 touched head is a head the plan's work or its harvest touches.

@@ -237,7 +237,7 @@ installed copy no span is resolved:**
 | --- | --- |
 | `skill@<name>`, `agent@<name>`, `primer@<slug>`, with a section where the kind takes one | admitted |
 | `instructions@<slug>` | a finding: it names a section of the project's own root CLAUDE.md |
-| a `path` or `register` reference under a reserved anchor, `*`, `plans` or `elsewhere`, and `register@goal` | admitted |
+| a `path` or `register` reference under a reserved anchor, `*`, `plans` or `elsewhere`, `register@goal` and `register@principle` | admitted |
 | a `path` or `register` reference under any other anchor, one the project declares or the checker constructs: a Component's, a location's, a plan document's, a directory entry's | a finding |
 | `planned@<anchor>@<path>` | a finding: the form is legal only in a plan document |
 | a reference to an entry of any register, a plan item included | a finding |

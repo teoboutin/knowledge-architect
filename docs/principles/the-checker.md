@@ -23,9 +23,9 @@ code that checks the real tree.
 These are compiled in, and none of them describes a project:
 
 - **What the word _component_ means**: the documents a component carries, the four built-in
-  component registers and the register `goal` the root alone carries, per
-  `design@model@components-carry-the-same-documents`, `design@model@registers-are-declared` and
-  `design@model@goal-register-carried-by-the-root-alone`, and
+  component registers and the registers `goal` and `principle` the root alone carries, per
+  `design@model@components-carry-the-same-documents`, `design@model@registers-are-declared`,
+  `design@model@goal-register-carried-by-the-root-alone` and `design@model@design-principles`, and
   the starting text
   `init` and `new-component` write in each document and home: a title and a line on what it
   holds, or that it holds no entry yet, with no entry, no reference and no link, so it passes every check in any project, and no

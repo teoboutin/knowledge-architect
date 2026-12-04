@@ -331,8 +331,8 @@ A head that a change touches is brought, before the change lands, to the rules o
 `primer@design-heads` and `skill@knowledge-architect-decision-recording@head-shape`: its title to the
 rule it argues, each decision it bundles to a head of its own, its ground to its argument. In a
 change no plan document plans, and for a head a plan's list missed, it is brought to them in the
-change that touches it; in planned work, by a step before the harvest, per
-`design@agent-skills@pre-harvest-conformance`.
+change that touches it; in planned work, before the change that touches it, a head the harvest
+writes into by a step before the harvest, per `design@agent-skills@pre-harvest-conformance`.
 
 Where bringing a head to the rules would relax or turn a ranking or a report the head attributes to
 the owner, as a title moved from the members the owner named to a rule that admits others,
@@ -355,30 +355,35 @@ says, so a head is repaired at the cost of one read. The whole record is repaire
 project audit, on the occasions of `design@agent-skills@audit-triggers`, per
 `design@agent-skills@audit-repairs-the-whole-record`.
 
-### In planned work, a head the harvest will touch is listed in the plan and conformed by a step before the harvest `##pre-harvest-conformance`
+### In planned work, a head the plan's work or its harvest will touch is listed in the plan and conformed before the change that touches it `##pre-harvest-conformance`
 
-A plan document lists, in its section "What is already decided", the heads its harvest will touch
-without reversing or rewriting their decision, a milestone's in each slice's spec, and a step before
-the harvest brings each one found non-conformant to the rules, or a slice of its own where the work
-is large, as `skill@knowledge-architect-planning@cutting-steps-and-slices` says; which heads are found
+A plan document lists, in its section "What is already decided", the heads its work or its harvest
+will touch without reversing or rewriting their decision, a milestone's in each slice's spec, and
+each one found non-conformant is brought to the rules before the change that touches it: one the
+harvest writes into by a step before the harvest, or a slice of its own where the work is large, and
+one a step writes into before that step's commit or in that step, as
+`skill@knowledge-architect-planning@cutting-steps-and-slices` says; which heads are found
 non-conformant is `design@agent-skills@scoped-auditor-on-touched-heads`. Each conforming edit is
 routed by the authority that settles it, per `primer@question-authority`, never by the outcome table
 of an audit: an edit that must write what a head's argument does not hold is a decision, and goes to
 the design skill, per `primer@design-heads`, and a move to the Component the record settles is the
-step's work. A head the list missed is conformed in the harvest, per
-`design@agent-skills@existing-heads-on-touch`, and named in the harvest's commit as missed by the
-list.
+step's work. A head the list missed is conformed in the change that touches it, a step's or the
+harvest's, per `design@agent-skills@existing-heads-on-touch`, and named in that change's commit as
+missed by the list.
 
-It serves `goal@design-is-recorded-with-its-arguments`: a head the harvest edits states its decision
+It serves `goal@design-is-recorded-with-its-arguments`: a head the work or the harvest edits states its decision
 and the argument for it when the review before the merge reads it. The step comes
 before the harvest on the owner's report: the design-record review cannot judge fairly a head the
 harvest changed without conforming it, and conforming it in the harvest brings into the harvest
 work nobody planned, often hard to do properly there. The record shows such work sitting undone:
 `issue@check@core-heads-bundle-decisions-with-many-citing-sites` holds two heads that bundle
 decisions, each with many citing sites to read before a split, left to whoever next touches them.
-Listed, their conformance is a step the plan sizes and the review reads apart from the harvest. The
-nearest rival, conformance in the harvest as in a change no plan document plans, is
-`rejected@agent-skills@conformance-in-the-harvest`.
+Listed, their conformance is a step the plan sizes and the review reads apart from the harvest. A
+head a step of the work edits is touched by a change as much as one the harvest edits, per
+`design@agent-skills@existing-heads-on-touch`, so the list holds it too: a list of the harvest's
+heads alone leaves a step's edit to conform a head no plan sized, the same unplanned work in a step
+instead of the harvest. The nearest rival, conformance in the harvest as in a change no plan
+document plans, is `rejected@agent-skills@conformance-in-the-harvest`.
 
 **Relies on:**
 
