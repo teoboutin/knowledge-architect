@@ -49,6 +49,10 @@ The designs this decision did not keep: `rejected@check@fixture-marker-macro`,
 `rejected@check@unit-tests-moved-under-tests`, `rejected@check@literals-as-data-in-every-crate` and
 `rejected@check@no-string-literal-read`.
 
+**Relies on:**
+
+- `design@check@the-regime-has-no-opt-out`
+
 ### A binary built from another checkout of the tool is refused before any command `##a-foreign-build-is-refused`
 
 Two checkouts sharing one
@@ -161,3 +165,7 @@ the key switches a real project's pin off, the stance `design@check@the-regime-h
 takes for rules over documents. A copy of a mock project outside its library carries the version.
 The same values accepted wherever they are written are
 `rejected@check@sentinels-accepted-everywhere`, which this decision did not keep.
+
+**Relies on:**
+
+- `design@check@the-regime-has-no-opt-out`

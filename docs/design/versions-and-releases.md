@@ -55,6 +55,11 @@ still gives a new version to every crate that pins a changed one,
 entry is left unpublished breaks Cargo's reading of a later patch,
 `rejected@knowledge-architect@sparse-version-line`.
 
+**Relies on:**
+
+- `design@check@installed-binary-version-check`
+- `design@agent-skills@xtask-pins-checker`
+
 ### A version's bump is the class of what it changes in a consuming project `##versioning-policy`
 
 The table classes what the published crates do in a consuming project: the checks the checker runs
@@ -107,6 +112,10 @@ the version alone whether moving to it may make a check stricter, refuse its lay
 manifest, or break its extension's build. The Migration entries of every version crossed, a
 patch's included, say what else it must change, per `goal@every-target-project-can-adopt-it`.
 
+**Relies on:**
+
+- `design@agent-skills@exact-pin`
+
 ### Under 0.x, a minor or a major change bumps the second number of the version, and a patch the third `##zero-x-minor-takes-the-second-number`
 
 Under 0.x, Cargo has two positions: a requirement "0.3" accepts 0.3.2 and refuses 0.4, as the
@@ -126,6 +135,11 @@ The second number over the third: the session ranked a minor change told apart f
 a minor change told apart from a major one, which no goal ranks. The owner reported having taken
 the second number as the usual practice, a report that the book's reading puts in question.
 Whether to take the book's reading is `issue@knowledge-architect@a-minor-change-under-zero-x-may-take-the-patch-number`.
+
+**Relies on:**
+
+- `design@knowledge-architect@versioning-policy`
+- `design@agent-skills@exact-pin`
 
 ### The changelog records what a consumer must plan for: one entry per change that passes a test `##changelog-entries`
 
@@ -171,6 +185,10 @@ effect: a change reversed before the release has none, and a change to something
 last release, a skill, a section, a check or a command, edits the entry that announces that addition
 and writes none of its own.
 
+**Relies on:**
+
+- `design@knowledge-architect@versioning-policy`
+
 ### A changelog entry goes to every crate whose public surface a consumer meets the change through `##entry-owning-component`
 
 An entry of `design@knowledge-architect@changelog-entries` is written in the changelog of the crate
@@ -192,6 +210,11 @@ entries of no single crate loses too: the reader of one crate alone never reads 
 name, `knowledge-architect`, is the binary's package's, so its heading would collide with the
 binary's in the assembled file, which names each crate by its package, per
 `design@model@assembled-crates-named-by-package`.
+
+**Relies on:**
+
+- `design@knowledge-architect@changelog-per-published-crate`
+- `design@query@changelog-selects-by-repository`
 
 ### A changelog section's content is fixed at its release `##changelog-section-fixed-at-release`
 
@@ -215,6 +238,10 @@ shaped as a reference, per `design@knowledge-architect@changelogs-hold-no-citati
 A finding of the bump check, `design@check@changelog-bump-check`, on a released section has no
 repair this head admits, since a version and the classes of its entries are content: it is a
 question on this head or on that check, for `skill@knowledge-architect-design`.
+
+**Relies on:**
+
+- `design@knowledge-architect@changelog-per-published-crate`
 
 ### No changelog holds a reference: each crate's changelog is read at the citation-free level `all`, where no span resolves `##changelogs-hold-no-citation`
 
@@ -250,6 +277,12 @@ The cost: a span of `Next release` that names, in words, an entry later renamed 
 reported by no check, against `goal@documentation-stays-consistent` for this project's own
 changelogs; the release's review reads each entry, per
 `design@knowledge-architect@changelog-reviewed-at-the-release`.
+
+**Relies on:**
+
+- `design@check@citation-free-paths`
+- `design@knowledge-architect@changelog-section-fixed-at-release`
+- `design@agent-skills@a-reference-claims-a-revisit`
 
 ### The branch that makes a change writes its changelog entries `##the-branch-writes-its-changelog-entries`
 
@@ -297,6 +330,10 @@ The nearest rival reads the assembled file in the checker's repository, on GitHu
 it: a sandboxed session may reach the registry and no other host; and a GitHub address needs the
 crate's `repository` and a tag scheme, where a path in the registry sources needs neither.
 
+**Relies on:**
+
+- `design@knowledge-architect@changelog-per-published-crate`
+
 ### The project stays at 0.x until the owner asks to leave it `##stays-at-zero-x`
 
 Breaking changes are allowed, and expected, while the shape of the tool and of its workflow
@@ -330,6 +367,11 @@ converged. A consumer that pins a version pays a migration only when it moves it
 migration is a present cost, which `design@knowledge-architect@capability-cost-before-migration`
 ranks as the lowest.
 
+**Relies on:**
+
+- `design@knowledge-architect@stays-at-zero-x`
+- `design@knowledge-architect@capability-cost-before-migration`
+
 ### A version of the project's code is published from main, after its merge, on the owner's word `##publish-after-merge`
 
 A merge to main publishes nothing, and any number of merges land between two releases. A release
@@ -351,6 +393,10 @@ until a repair lands. A new crate's placeholder holds none of the project's code
 `design@knowledge-architect@placeholder-at-the-merge-of-its-crate`. The procedure is
 `skill@klarch-release`.
 
+**Relies on:**
+
+- `design@knowledge-architect@owner-word-mechanism`
+
 ### A release publishes only after the gates passed on the three systems at the commit its tag names `##release-platform-check`
 
 The job `gates` of `path@knowledge-architect@.github/workflows/release.yml` calls
@@ -369,6 +415,10 @@ systems before the tag, can be skipped, and finds no run on main's commit unless
 cost is one run on the three systems per release before the approval, longer while no macOS runner
 is free.
 
+**Relies on:**
+
+- `design@knowledge-architect@rebase-merge-alone`
+
 ### The owner's word to publish through the release workflow is the approval of its deployment `##owner-word-mechanism`
 
 The publish job of the release workflow runs in the GitHub environment `release`, whose required
@@ -385,6 +435,10 @@ credential that publishes; the approval is recorded by GitHub against the run of
 The approval is a separate act with its own record, not a barrier against an agent: an agent whose
 `gh` holds the owner's token with the `repo` scope can approve a pending deployment through the API.
 That the approval is the owner's alone is an instruction of `skill@klarch-release`.
+
+**Relies on:**
+
+- `design@knowledge-architect@publish-credential`
 
 ### A release's tag is created, pushed and deleted on origin by the owner, and each push read back on origin by the session `##owner-pushes-the-release-tag`
 
@@ -506,6 +560,11 @@ every later new crate. Lifting "Require trusted publishing" on an existing crate
 loses to `design@knowledge-architect@publish-credential`, under which no stored credential can
 publish a version of these crates.
 
+**Relies on:**
+
+- `design@knowledge-architect@version-lockstep`
+- `design@knowledge-architect@publish-credential`
+
 ### A new crate's placeholder is published at the merge of the branch that adds the crate, and names its development `##placeholder-at-the-merge-of-its-crate`
 
 The placeholder of a new crate is published after the merge of the branch that adds the crate to
@@ -537,6 +596,11 @@ chose a placeholder taken once the crate's work is under way over it, which no g
 argument that a README naming the crate's development shows that development under way; the moment,
 the merge rather than the start of the crate's work, is the session's choice, which no goal ranks,
 and the owner approved it.
+
+**Relies on:**
+
+- `design@knowledge-architect@version-lockstep`
+- `design@knowledge-architect@publish-after-merge`
 
 ### A publish that stopped part-way is completed by re-running the job, which skips a version crates.io already holds `##partial-publish-rerun`
 

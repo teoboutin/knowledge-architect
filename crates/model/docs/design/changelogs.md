@@ -38,6 +38,11 @@ the working tree, a snapshot's blobs for `check --staged` and `commits`, so ever
 reads one set of changelog crates. The rival, reading each `Cargo.toml` from the files the survey
 hands over after the walk, would decide the walk from what the walk produces.
 
+**Relies on:**
+
+- `design@model@one-list-of-generated-files`
+- `design@model@assembled-changelog-from-two-crates`
+
 ### A changelog entry is one list item that tags its category and its class, under no category heading `##changelog-entry-categories`
 
 A crate's changelog is its preamble, per `design@check@category-order-in-preamble`; then
@@ -88,6 +93,10 @@ crate's file holds together, per `design@check@changelog-bump-check`, so a headi
 adds nothing a check or a reader uses. The rival, every version's heading in every crate's file,
 adds an empty heading to each file a release does not change.
 
+**Relies on:**
+
+- `design@check@changelog-bump-check`
+
 ### The assembled changelog is at the path `[changelog] assembled` names `##assembled-changelog-location`
 
 The assembled changelog, the one changelog of the whole project, is generated at the path
@@ -117,6 +126,10 @@ The path `[changelog] assembled` names, its default included, per
 
 The nearest rival, a path accepted as declared, leaves a declaration that no writer can carry out:
 a run that loops, a write into the install's files, or a hand-written changelog overwritten.
+
+**Relies on:**
+
+- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
 
 ### Only a project with two changelog crates or more has an assembled changelog `##assembled-changelog-from-two-crates`
 
@@ -201,3 +214,8 @@ lacks the header names the repair the writers accept, moving that file away, and
 which would refuse, per `design@check@finding-names-the-repair`. The three writers refuse by one
 function of `model`, over the parsed changelogs and the texts the gathering already reads of each
 generated path, so no writer refuses what another would write over.
+
+**Relies on:**
+
+- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `design@check@phases-gate-the-report`

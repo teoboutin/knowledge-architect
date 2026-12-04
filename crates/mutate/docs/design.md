@@ -79,6 +79,10 @@ The nearest rival, the settings of the machine, gives the mutation's author the 
 for their checkouts, and a verdict that depends on the machine. A verdict is about the one mutation its caller names, per
 `design@mutate@mutation-command`.
 
+**Relies on:**
+
+- `design@mutate@mutation-command`
+
 ## How a run gives its verdict
 
 ### A verdict is never the tool's exit code, which says only whether the run started and whether the tree is owed a look `##report-not-gate`
@@ -147,6 +151,11 @@ or on it, reverses under neither, as thaum's commit "[mutate] The review's findi
 unsound discharge dropped, and the binary put under test" measured. Byte comparison has no such
 bound. Every failure of either is a refusal that writes nothing.
 
+**Relies on:**
+
+- `design@knowledge-architect@no-operation-loses-content`
+- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
+
 ### Nothing discharges a recovery record but the caller's `--discard` `##discard-is-the-callers-word`
 
 A restore that refuses leaves the record standing, and the caller drops it with `--discard` once
@@ -164,6 +173,10 @@ opened has truncated it, so the record stays unless the file still holds its pre
 is where the content is kept when the crate cannot put it back, so that the crate's own writes lose
 none of it, per `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
 
+**Relies on:**
+
+- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
+
 ### A hard kill of a run does not reach the command it started `##hard-kill-leaves-the-command`
 
 The run starts the caller's command with `std::process` and waits on it, and the command does not
@@ -180,6 +193,11 @@ call the prctl(2) manual page marks Linux-specific, and a process group of the c
 reaches it on the signals a handler can catch, never on `SIGKILL`. The session chose the stray
 process over a dependency on `libc` and code for one platform, which no goal ranks; the owner
 approved it.
+
+**Relies on:**
+
+- `design@mutate@record-survives-the-run`
+- `design@mutate@restore-by-comparison`
 
 ### The recovery record lives in the git directory `##record-lives-in-the-git-directory`
 

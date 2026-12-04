@@ -24,6 +24,11 @@ particular to one project, which `goal@generic-tools-and-procedures-are-shipped`
 project: a gate of one project's own is in that project's list alone until knowledge-architect's
 owner takes it in.
 
+**Relies on:**
+
+- `design@knowledge-architect@gates-crate`
+- `design@knowledge-architect@ask-by-reliance`
+
 ### The library offers a recommended gate list to a Rust project that uses the checker `##recommended-gate-list`
 
 `rust_project` builds the recommended list of a Rust project that uses the checker. It takes how
@@ -77,6 +82,10 @@ finds again what `design@gates@cross-clippy-stub` holds,
 project until the target is installed, and in every project whose crates refuse the stub,
 `rejected@gates@cross-clippy-in-the-recommended-list`.
 
+**Relies on:**
+
+- `design@gates@a-project-holds-its-gate-list`
+
 ### The cross clippy gate names a stub as the target's compiler, so a machine needs no cross compiler `##cross-clippy-stub`
 
 The gate of `design@gates@cross-clippy-gate` sets `CC`, `CXX` and `AR` for its target to the program
@@ -105,6 +114,10 @@ wrongly, which the gates of that system report; and an `-msvc` target fails unde
 generated lib file" of the `cc` crate, so code particular to it is not judged. The command that takes it
 again is in the message of the commit "[review] Repairs of the second review of the record of the gates on
 Windows and macOS".
+
+**Relies on:**
+
+- `design@gates@cross-clippy-gate`
 
 ### The `doc` gate denies every rustdoc warning through the source of rustdoc flags cargo reads first, set in its own environment `##doc-gate-denial`
 
@@ -184,6 +197,10 @@ The costs accepted:
   fails both `clippy` and `doc`. `-A missing_docs` in the gate would avoid the second report, and
   is gate logic only for that.
 
+**Relies on:**
+
+- `design@gates@a-project-holds-its-gate-list`
+
 ### The `doc` gate leaves out `--document-private-items` and `--lib`, so it documents a library's public items, the text docs.rs renders, and a binary's private items `##doc-gate-item-scope`
 
 The doc gate runs without `--document-private-items`, so a broken link in the documentation of a
@@ -204,12 +221,20 @@ documentation checked adds the flag to the doc gate in its own list, per
 running `cargo doc --workspace --no-deps --document-private-items --message-format=short` and the
 same command without the flag, and comparing their warnings.
 
+**Relies on:**
+
+- `design@gates@a-project-holds-its-gate-list`
+
 ### The library owns the gates' flags `##the-library-owns-the-flags`
 
 The flags of a gates run are the library's `GatesArgs`, which derives clap's `Args`, so a project's
 binary flattens them into its own command and every project's gates take the same flags: the flags
 are gate logic, of which a project writes none, per `design@gates@a-project-holds-its-gate-list`.
 clap's major version is therefore part of the library's interface, as it is of `cli`'s.
+
+**Relies on:**
+
+- `design@gates@a-project-holds-its-gate-list`
 
 ### `--ci` sets one variable in every gate's environment, which every later requirement CI holds and a local run does not reads `##ci-flag-for-ci-only-requirements`
 
@@ -226,6 +251,10 @@ flag per requirement, which keeps the command whole and adds a flag at each requ
 flag setting one variable. The owner chose the last over both, which no goal ranks. The flag is the
 library's, per `design@gates@the-library-owns-the-flags`: a requirement a project's tests read is
 met by the same flag in every project.
+
+**Relies on:**
+
+- `design@gates@the-library-owns-the-flags`
 
 ### The distillers are a closed set the library holds `##distillers-are-a-closed-set`
 
@@ -247,6 +276,11 @@ repeats each of those at every site, and a site that misses the scrub passes nig
 that CI rejects, the false green the gates exist to exclude. A gate with a need the helper does
 not meet is met by extending the helper, so every child keeps the contracts. The command
 `grep -rn 'Command::new' crates/gates/src` finds the one site.
+
+**Relies on:**
+
+- `design@gates@gates-scrub-rustc-bootstrap`
+- `design@gates@streams-through-two-pipes`
 
 ### A child's stdout and stderr are read concurrently through two pipes `##streams-through-two-pipes`
 

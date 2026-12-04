@@ -13,9 +13,17 @@ consults a record pays for none of the checks, and each of them can change with 
 every gate, so a reader of this head is what catches it. A command that needs a check's output goes to `check`, as
 `design@knowledge-architect@query-crate` says of `model`.
 
+**Relies on:**
+
+- `design@knowledge-architect@model-crate`
+
 ### Each function takes a manifest its caller configures, and a program that links no check reads a project with an extension as it stands `##a-function-takes-a-configured-manifest`
 
 `cli::run` configures the manifest with each extension the binary registers before it dispatches, so a binary's commands of this crate read a project as that binary's `check` does. A program that links this crate and no check holds no extension: it walks what the extension generates, and `id` and `worklist --out` refuse the extension's table. No pin is refused here either, since a binary refuses it before dispatching. `goal@documentation-has-a-structure-and-a-model` asks that a tool of knowledge-architect can tell whether what it read is complete and right. The interface the project offers a consumer is the command line of `klarch`, the gates and the mutation libraries and the framework an extension's binary is built on, an intent of the owner not yet drafted as a goal, which the owner said may be incomplete, and this crate holds what no extension is written against, per `design@knowledge-architect@api-facade`: so the binaries that offer these commands configure the manifest before they dispatch and read as their `check` does, while a program that links this crate and no check uses no interface the project offers, and reads the project as it stands. Which public items the project offers a consumer is `issue@knowledge-architect@no-head-states-which-public-items-a-consumer-may-rely-on`. A manifest its caller configures over a type only `extension::configure` returns, placed in `model`, which each function would take: the session ranked the rival's cost, a change to `Manifest` as the facades publish it whose extent is not established, above a program that links no check reading otherwise than a binary, which no goal ranks. The enforcement of the precondition is `issue@knowledge-architect@a-typed-command-trusts-its-caller-to-have-configured-the-manifest`.
+
+**Relies on:**
+
+- `design@knowledge-architect@api-facade`
 
 ### `anchors` lists every anchor of a project, computed as a run computes them, with the home of each register it carries but a plan's `##anchors-listing-command`
 
@@ -60,6 +68,11 @@ lists none: a plan named like an anchor is refused by `check`, per
 reader, such as a label or a new entry of another register, has another rule. The nearest rival, a
 test of one named anchor's design and `rejected` entries, needs the owning anchor before the thread
 can name it: `rejected@query@slug-test-of-one-anchor`.
+
+**Relies on:**
+
+- `design@check@phases-gate-the-report`
+- `design@check@one-question-one-command`
 
 ### A tripwire guards no `rejected` entry `##tripwire-guards-no-rejected-entry`
 
@@ -135,6 +148,10 @@ each, and the session reads each repeated line; 156 of those lines were the 25 g
 `design@query@goal-context-once` grades once apart. The issue on those repeated lines recorded the
 counts until it was deleted; `git log --diff-filter=D --name-only -- crates/query/docs/open-issues/` lists it.
 
+**Relies on:**
+
+- `design@query@context-entries-given-whole`
+
 ### A search unit whose load exceeds half the bound gets agents of its own, and the others are packed together whole `##search-unit-above-half-the-bound-alone`
 
 A search unit's load is the load of one group holding all of it, per
@@ -189,6 +206,10 @@ nearest rival, a context entry given by its title alone, packs fewer agents and 
 without the head's text, which the rule exists to give it. A context entry counts in its agent's load,
 per `design@query@clusters-packed-under-a-word-bound`.
 
+**Relies on:**
+
+- `design@query@cluster-rooted-at-a-subject`
+
 ### Goals reach a cluster agent as their title lines, and goal agents grade every goal whole, once `##goal-context-once`
 
 A cluster agent is given, read only, the title line of each goal, all of them the root's, since the
@@ -207,6 +228,10 @@ copied into that cluster with the goals they refine: `rejected@query@goals-copie
 One goal agent for the whole goals home loses to a goals home that can exceed the bound, as the
 owner judged. Goals that bring in their citers: `rejected@query@goals-pull-their-citers`.
 
+**Relies on:**
+
+- `design@agent-skills@searcher-grades-goals`
+
 ### Every entry no cluster holds, goals apart, is in the remainder of its search unit `##residual-grouped-by-search-unit`
 
 One remainder per search unit that has any, packed with the unit's clusters, as one group where the
@@ -220,6 +245,10 @@ single-site instruction, each a shape the reference rule admits, which made 14 e
 ed9dd60 and 55 in thaum at edd2cb5d, counted while the remainder still held the goals no head
 serves. The design this decision did not keep:
 `rejected@query@one-residual-group`.
+
+**Relies on:**
+
+- `design@query@constructed-anchor-in-its-home-s-unit`
 
 ### `worklist --out` writes, into a directory outside the project, each agent's group, the skeleton of its report and what its check reads, and `worklist --verify` judges the filled reports against what it wrote, so that no searcher derives its group or writes its report by hand `##worklist-writes-and-verifies-the-reports`
 
@@ -252,6 +281,10 @@ its report by hand, listed one entry under two lists in the discussion that prod
 register, and only the searcher's own correction, appended to its report, showed it. The command's
 output is read by its own `--verify`, the searcher and the session, and is no contract with another
 reader, per `issue@knowledge-architect@command-output-is-not-declared-a-contract`.
+
+**Relies on:**
+
+- `design@check@phases-gate-the-report`
 
 ### Each line of a report skeleton names the verdicts its entry's register admits `##skeleton-names-the-admitted-verdicts`
 
@@ -290,6 +323,10 @@ would miss the entries recorded before the work, `rejected@agent-skills@delta-se
 and `--since` draws attention where the record moved under a spec written earlier. Code is not
 marked, since the record is the registers' entries, per `design@query@record-is-every-register-entry`.
 
+**Relies on:**
+
+- `design@query@record-is-every-register-entry`
+
 ### `worklist --seeds-from` seeds from a plan document's section "What is already decided", its decisions only `##seeds-from-the-plan-s-decided-section`
 
 `--seeds-from <plan>` takes a spec's, a slice's or a milestone's directory, or its `README.md`, and
@@ -307,6 +344,10 @@ the plan document, is a script each audit writes again: the slice of the integra
 2026-11-07, extracted its 54 seeds by `grep` from the decided sections of its milestone document and
 its spec, as the issue on that seeding recorded until it was deleted;
 `git log --diff-filter=D --name-only -- crates/agent-skills/docs/open-issues/` lists it.
+
+**Relies on:**
+
+- `design@agent-skills@seeds-name-decisions`
 
 ### `worklist --out` takes a snapshot of every entry's show text, and `worklist --verify` writes from it and reads no model `##verify-reads-the-snapshot-and-no-model`
 
@@ -399,6 +440,10 @@ come back. The files stay one per subject, on
 the argument of `design@query@occasion-shaped-output` that a subject handed to an agent is that
 subject's file.
 
+**Relies on:**
+
+- `design@query@occasion-shaped-output`
+
 ### A light verdict's line in a verdict file keeps the searcher's quotation and reason `##light-line-keeps-its-reason`
 
 Under `## Light verdicts` of each `verdicts-<subject>.md`, per
@@ -408,6 +453,10 @@ that bore on the design in the search that measured the split, which the session
 lines without them let through: `rejected@query@light-lines-without-reason`. The cost is the
 reasons' words in the light part, which `sed -s -n '/^## Light verdicts/,$p' <dir>/verdicts-*.md | wc -c`
 takes over a passing search's directory.
+
+**Relies on:**
+
+- `design@query@verdicts-split-by-action`
 
 ### A passing `worklist --verify` gathers every report's closing sections into `closing-sections.md`, which the dispatching session reads in place of each report `##closing-sections-file`
 
@@ -430,6 +479,10 @@ agent of the workflow, a copy of the same reading. The command writes them, per
 does at a lower cost or with a better result, is done by a tool once the owner has taken it in: the
 reading recurs at every search, and the owner took the task in, on the owner's word given as Q3 of
 the review before the merge of the branch that built the record search's saved workflow.
+
+**Relies on:**
+
+- `design@agent-skills@search-runs-a-saved-workflow`
 
 ### The items are packed into the fewest agents first-fit-decreasing gives, spread evenly, under the bound left once the work is counted, an item above it alone `##clusters-packed-under-a-word-bound`
 
@@ -512,6 +565,10 @@ range serves every selected crate while every crate of a project takes one versi
 `design@knowledge-architect@version-lockstep`: a project whose crates take versions of their own
 would need a range per crate.
 
+**Relies on:**
+
+- `design@knowledge-architect@version-lockstep`
+
 ### `changelog` places each crate's entries by the table its own preamble states `##changelog-places-each-crate-by-its-own-preamble`
 
 Each selected file is read by the model's parse, and its table, its categories and its `unclassed`
@@ -521,6 +578,10 @@ The nearest rival, every crate placed by one table merged from all the
 preambles, prints an entry of a category its own preamble does not list wherever another selected
 crate's preamble lists it, and reports it nowhere: `--package` selects crates of two projects
 together, whose preambles differ.
+
+**Relies on:**
+
+- `design@check@category-order-in-preamble`
 
 ### `changelog` reports after its output whatever of the selected files it cannot print, and then exits 1 `##changelog-reports-what-it-cannot-print`
 

@@ -22,6 +22,11 @@ workflow's procedures read the changelog of the checker a project pins, at a pin
 project's own. And a check on in every such project would make its changelog's convention an ask, per
 `design@knowledge-architect@ask-by-reliance`, which no procedure of the workflow needs.
 
+**Relies on:**
+
+- `design@check@nothing-of-a-project-is-compiled-in`
+- `design@knowledge-architect@ask-by-reliance`
+
 ### Each released version follows the next lower one by the highest class of its entries, read in the tree alone `##changelog-bump-check`
 
 A released version must be a successor of the next lower version that the highest class among its
@@ -59,6 +64,10 @@ The versions are those the changelogs hold: no tag and no history is read, per
 release chosen by a person from the classes of the `Next release` entries and checked by the
 release's review alone, is what the check replaces: a count over a section that every gate passes
 when it is wrong.
+
+**Relies on:**
+
+- `design@knowledge-architect@no-history-beyond-the-branch`
 
 ### A changelog crate's package holds its `CHANGELOG.md`, as Cargo lists the files it packages `##changelog-include-check`
 
@@ -112,3 +121,7 @@ the tree, against `goal@documentation-stays-consistent`: a tree that passes conf
 the checker holds, a generated file's rule, that it holds what the tree renders, among them. The
 nearest rival, the file walked with no finding, leaves that stale text standing in a passing tree.
 A file at the path without the header is the project's, and is judged as any walked file.
+
+**Relies on:**
+
+- `design@model@assembled-changelog-from-two-crates`

@@ -86,6 +86,11 @@ which is the evasion
 `design@agent-skills@plain-text-is-no-repair` refuses, and serves
 `goal@documentation-stays-consistent`.
 
+**Relies on:**
+
+- `design@agent-skills@plain-text-is-no-repair`
+- `design@model@a-reference-is-live-in-every-prose`
+
 ### A backticked span that is exactly a defined id is a finding, whose repair names every reference the id can take `##backticked-bare-id`
 
 The scanner records every backticked span that is one word in the grammar of one segment or more,
@@ -128,6 +133,10 @@ finding on a span that is not meant as a pointer reopens the exact match.
 chooses none.** A skill and an agent of one name, and an agent's section slug shared by three agents,
 are among the cases the census found, 18 such ids here and 41 in thaum, in the spec named above. Choosing the nearest definition would make the checker supply a meaning the writer did not
 write, so the writer chooses. The same holds for the plain-word lint.
+
+**Relies on:**
+
+- `design@model@two-segment-ids`
 
 ### A plain word that is exactly a defined id is a finding `##plain-word-lint`
 
@@ -187,6 +196,11 @@ The three lints on ids, `design@check@reference-shape-outside-span`,
 no respelling of a hand-written file is among the fixes `design@check@fix-scope` admits, per
 `design@check@safe-fix-definition`. Respelling a span into its reference is the subject of
 `spec@plans@path-quickfixes`.
+
+**Relies on:**
+
+- `design@check@fix-scope`
+- `design@check@safe-fix-definition`
 
 ### The lints on ids make a check over this repository no more than 10% slower than one without them `##id-lints-cost-bound`
 
@@ -255,6 +269,10 @@ other checks name their repair in such a file is
 holds free of citations is held so by the check, not by a reading. The nearest rival, one level that
 refuses every reference, is `rejected@check@one-citation-free-level`.
 
+**Relies on:**
+
+- `design@agent-skills@shipped-text-cites-no-entry`
+
 ### A finding raised in a citation-free file names no repair that the file's level refuses `##citation-free-repairs-name-admitted-forms`
 
 The lints on ids and the unanchored-path lint keep reading a citation-free file, and no repair a
@@ -276,3 +294,8 @@ sends the reader to a form the level reports, so its repair trades the old findi
 own. It serves `goal@documentation-stays-consistent`: conformance is established by running the
 checker and following its findings, not by a reader who knows the level's rules, so each repair a
 finding names clears that finding rather than raising another.
+
+**Relies on:**
+
+- `design@check@citation-free-paths`
+- `design@agent-skills@plain-text-is-no-repair`

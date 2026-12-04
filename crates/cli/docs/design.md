@@ -25,6 +25,11 @@ make an installed instruction false there, where
 with what the installing project holds, or need a substitution per argument. The helpers an extension's own commands need from a run, such as
 assembling a complete working tree, are public in the same module for the same reason.
 
+**Relies on:**
+
+- `design@check@declared-command`
+- `design@agent-skills@installed-text-works-with-what-an-installing-project-holds`
+
 ### A command of klarch is parsed in this crate, and its logic takes a domain's types `##command-parsing-home`
 
 This crate is the nearest the binaries among those every binary offering these commands depends on, per
@@ -48,6 +53,11 @@ The
 nearest rival is `rejected@cli@each-crate-parses-its-commands`. The cost accepted: each new command touches two crates. `gates` and `mutate` keep that shape, since
 the binary that offers them is each project's own maintenance binary, which no shared crate sits above.
 
+**Relies on:**
+
+- `design@agent-skills@command-parsed-nearest-the-binaries`
+- `design@agent-skills@top-level-binary-crate`
+
 ### Every command's arguments are declared through clap, and every binary tests its declaration `##arguments-parse-through-clap`
 
 The commands are a clap `Subcommand` enum, `knowledge_architect::cli::Command`, and a binary that registers extensions
@@ -63,6 +73,10 @@ declaration (`conflicts_with`, `requires`, `ArgGroup`) that a test checks as a w
 **Each binary tests its own declaration**, with clap's `Command::debug_assert`, and asserts that
 an unknown argument is refused. A declaration is checked only by such a test: clap finds a
 malformed one at the first invocation that reaches it, not at build time.
+
+**Relies on:**
+
+- `design@cli@the-commands-are-a-library-module`
 
 ### Every command's exit code says whether it ran before it says what it found `##exit-code-ladder`
 
@@ -87,6 +101,11 @@ that fails its check, and a gate that treats both as a failure cannot say which 
 clap supplies 2 for a parse failure, per `design@cli@arguments-parse-through-clap`, so
 the boundary costs nothing at the parse. What the ladder costs is that a command routes its own
 unreadable-input errors to 2 rather than to the code it uses for a negative answer.
+
+**Relies on:**
+
+- `design@cli@the-commands-are-a-library-module`
+- `design@cli@arguments-parse-through-clap`
 
 ### An invocation of a command of `cli::Command` that its arguments refuse writes nothing `##a-refusal-by-arguments-writes-nothing`
 
@@ -119,6 +138,12 @@ Tests in `path@testing@tests/binary.rs` show the rule on the commands they give 
 declare over every command the declaration holds. No test is built to detect every breach: the owner does not think a
 mechanical test that detects any breach is worth trying everything for, and asked that the effort on it stay
 reasonable.
+
+**Relies on:**
+
+- `design@cli@exit-code-ladder`
+- `design@cli@the-commands-are-a-library-module`
+- `design@cli@arguments-parse-through-clap`
 
 ### The binary is named `klarch` `##binary-name`
 

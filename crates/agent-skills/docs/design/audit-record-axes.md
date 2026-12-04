@@ -55,6 +55,12 @@ axis in its Migration entry, per `design@knowledge-architect@changelog-entries` 
 owner's request. It removes what never deserved an entry, which a horizon cannot. Grouping the
 deletions lets the owner read one group at a time rather than one entry at a time.
 
+**Relies on:**
+
+- `design@agent-skills@tripwire-admission-test`
+- `design@agent-skills@session-removes-an-excluded-tripwire`
+- `design@agent-skills@doubt-keeps-the-cause`
+
 ### The design-record axis is dispatched in bounded groups calibrated on a shared sample `##design-record-axis-dispatch`
 
 Its saved workflow's preflight lists every entry of every Component, in the order the auditor's
@@ -104,6 +110,11 @@ readings differ between groups, not inside one.
 
 The design this decision did not keep: `rejected@agent-skills@session-settles-calibration`.
 
+**Relies on:**
+
+- `design@agent-skills@audit-agent-per-axis`
+- `design@agent-skills@one-run-pass`
+
 ### Each head a proposed split, merge, rename, retitle or move would create is judged alone inside the run, before the owner rules `##created-heads-checked-in-the-run`
 
 In the design-record axis's run, for each group whose verified findings propose a split, a merge, a
@@ -142,6 +153,14 @@ has it. The session verifies the drafts.
   together do not read a rule alike, whatever dispatched them; a head created by a split, judged
   only as part of the split, is the edit most often undone.
 
+**Relies on:**
+
+- `design@agent-skills@pre-harvest-conformance`
+- `design@agent-skills@design-record-axis-dispatch`
+- `design@agent-skills@calibration-in-the-run`
+- `design@agent-skills@created-heads-checked-in-the-run`
+- `design@agent-skills@dispatch-fixed-only-on-a-step-property`
+
 ### Every head and rejected entry whose text the application of a design-record pass changes, beyond a re-pointed reference, is judged after the application, against every rule `##application-judged-by-diff`
 
 After the owner's ruling, the session commits its application of a pass of the design-record axis,
@@ -178,6 +197,10 @@ reports, in the commit "The analyses of seven retrospective files, with the owne
 each". The cross-check's reading of tripwires runs
 before the application, and can only predict what the edits will do.
 
+**Relies on:**
+
+- `design@agent-skills@application-judged-by-diff`
+
 ### The judgement of a design-record pass's application is a mode of the axis's saved workflow, one auditor per group `##application-judge-in-workflow`
 
 The judge of `design@agent-skills@application-judged-by-diff` is the axis's saved workflow, run
@@ -187,3 +210,8 @@ rule within one context, the count of the thaum pass that head gives. A dispatch
 skill puts a step outside the saved workflow, against
 `design@agent-skills@audit-axis-runs-a-workflow`. The run applies nothing, so
 `design@agent-skills@apply-stays-with-the-session` holds.
+
+**Relies on:**
+
+- `design@agent-skills@application-judged-by-diff`
+- `design@agent-skills@audit-axis-runs-a-workflow`

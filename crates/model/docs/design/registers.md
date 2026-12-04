@@ -38,6 +38,10 @@ to the root's home, or turned into a design head, where it holds one. Since the 
 register's one carrier, a goal is cited with no anchor, per
 `design@model@root-register-reference-has-no-anchor`.
 
+**Relies on:**
+
+- `design@agent-skills@goals-home-at-the-root-only`
+
 ### An `opt-in` register declared with `dir = "."` keeps its home at its carrier's own directory, and that carrier carries no other register `##home-at-the-carrier-path`
 
 A location at `<path>` carrying such a register is that register's home, so a Directory register
@@ -56,6 +60,10 @@ the home one segment under the location, at `<path>/<dir>/`, a directory level t
 need. A home under a Component's `docs/` is placed by attaching the register to the Component, per
 `design@model@a-component-carries-what-a-project-attaches`, with no location to name. The owner chose
 to keep this key beside that attachment rather than replace it: `rejected@model@carrier-dir-replaced-by-components`.
+
+**Relies on:**
+
+- `design@model@anchor-collisions-refused`
 
 ### A declaration that is wrong is a phase-1 finding, and absent from the configuration `##a-wrong-declaration-is-a-finding`
 
@@ -86,6 +94,10 @@ declares none — an undeclared block is metadata nothing checks.
 a document opening on a thematic break: a paragraph between two thematic breaks has blank lines
 around it, and a block has none.
 
+**Relies on:**
+
+- `design@model@a-failed-parse-is-loud`
+
 ### An entry's frontmatter block is read as prose, outside the document's structure `##frontmatter-is-prose`
 
 **The block is prose, entire, and its lines are marked as a fence.** That marking keeps a value
@@ -98,6 +110,10 @@ extension that reads its own markers in prose reads them in a value too.
 underline for the `key: value` lines above it, so left in place a block would open the document
 with a level-two heading nobody wrote. Each byte becomes a space rather than being removed, so
 every offset the analysis returns is an offset into the file as written.
+
+**Relies on:**
+
+- `design@model@grammars-not-prefixes`
 
 ### A project declares a Directory register, each entry an anchor carrying the register its `carries` names `##declarable-directory-register`
 
@@ -128,6 +144,10 @@ not a manifest edit, and moving the home is one manifest edit, the property
 per subject. The rival that makes each subdirectory of a location an anchor, with no Directory
 register, is `rejected@model@subdirectory-anchors-location`.
 
+**Relies on:**
+
+- `design@model@anchor-collisions-refused`
+
 ### A register an entry carries keeps the directory shape alone, the entry's README its head `##entry-anchor-carries`
 
 The home of what an entry carries is the entry's own directory, beside its `README.md`, which is
@@ -138,6 +158,10 @@ homes, which that head refuses: `<id>.md` beside an entry is a phase-2 finding. 
 entry carries keeps its generated `index.md` in the entry. The rule is a declared Directory
 register's alone: a plan document is no entry of that shape, per
 `design@model@plan-model-first-class`.
+
+**Relies on:**
+
+- `design@check@heading-register-two-shapes`
 
 ### An entry of a declared Directory register carries `path`, and its directory and README are named by the entry's reference `##entry-anchor-path-kind`
 

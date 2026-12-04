@@ -85,6 +85,12 @@ no other verdict owes no dispatch for them. The cost is one more dispatch at the
 merge of a branch whose grounding's search gave a verdict that changes the work, outside a plan
 document.
 
+**Relies on:**
+
+- `design@agent-skills@plan-read-against-the-record`
+- `design@agent-skills@plan-commits-the-generated-lines`
+- `design@agent-skills@record-searched-before-the-work`
+
 ### Before every merge, the transcript reviewer runs alone and last, and not with the other axes `##transcript-review-last-before-merge`
 
 The installed review skill sends the transcript reviewer before every merge to the main branch once,
@@ -149,6 +155,11 @@ And a second full review would be owed whenever the first gives findings, where 
 as a repair, per `design@agent-skills@only-a-head-changing-repair-is-reviewed-again`. A ruling
 recorded after the last transcript review is read by no reviewer, a gap that
 `issue@agent-skills@a-repair-of-the-last-transcript-review-can-make-another-axis-owed` records.
+
+**Relies on:**
+
+- `design@agent-skills@default-ruled-before-merge`
+- `design@agent-skills@only-a-head-changing-repair-is-reviewed-again`
 
 ### Subagents dispatched together each get a scratch directory of their own `##a-scratch-directory-per-subagent`
 
@@ -244,6 +255,10 @@ extraction drops a tool result, such as the dispatcher's reading of a file, unle
 nearest rival, a reviewer that returns only the path, keeps its findings out of the transcript the
 last review reads.
 
+**Relies on:**
+
+- `design@agent-skills@transcript-review-last-before-merge`
+
 ### A review or an audit judges a text by the criteria that bind its writer at the time of the review, and by no other `##reviews-judge-by-the-writer-s-criteria`
 
 A review or an audit the installed text owes or offers judges a text by the criteria that bind its
@@ -268,6 +283,10 @@ of scope that reported a clause added within the owner's ruling made a stricter 
 criterion a major finding, per `design@agent-skills@ruling-read-by-its-direction`. Divergent verdicts
 that a review standard and an audit standard give over one text are a defect provable by reading,
 per `design@agent-skills@behaviour-additions-need-real-use`.
+
+**Relies on:**
+
+- `design@agent-skills@no-two-installed-instructions-contradict`
 
 ### Every review whose diff adds to or changes agent-facing text owes an axis that judges each statement against the standard on that text `##review-judges-additions`
 
@@ -339,6 +358,11 @@ the review's six axes and its finding.
 The design this decision did not keep:
 `rejected@agent-skills@transcript-reviewer-reports-every-clause`.
 
+**Relies on:**
+
+- `design@agent-skills@only-underivable-premise-attributed`
+- `design@agent-skills@ruling-read-by-its-direction`
+
 ### Wherever fidelity to the position the owner was shown is judged, approved or not yet ruled, a refinement within its direction is no finding, except a goal's wording stricter than the ruling `##ruling-read-by-its-direction`
 
 An acceptance, an agreement or an approval of the owner approves the idea and the direction, not
@@ -366,6 +390,10 @@ reviews and of the audits agree, per `design@agent-skills@reviews-judge-by-the-w
 How a misstatement this reading finds is rated is
 `design@agent-skills@misstated-ruling-rated-by-what-it-changes`.
 
+**Relies on:**
+
+- `design@agent-skills@reviews-judge-by-the-writer-s-criteria`
+
 ### A session is extracted with the checker's `transcript show`, and no installed text holds an extraction rule of its own `##transcript-extraction-is-the-checker-s`
 
 The transcript reviewer extracts each session with `klarch transcript show --from --full`, or with
@@ -377,6 +405,11 @@ reviewer's text, with the command as a helper, is applied by a script each sessi
 and stands in two homes beside the command's, against `design@check@one-question-one-command`; a
 fragment the build copies would still leave each session to write the script. It serves
 `goal@agents-get-a-complete-workflow`.
+
+**Relies on:**
+
+- `design@transcript@transcript-labels-in-code`
+- `design@check@one-question-one-command`
 
 ### A transcript is found by the transcript command's listing, never by a session identifier `##transcript-found-by-listing`
 
@@ -391,6 +424,10 @@ process keeps the earlier identifier in its paths while the harness writes a new
 identifier it sees reads the session before the clear. The same reason holds at the three texts,
 which is why it has this home. The listing is computed from the transcripts, per
 `design@transcript@transcript-query-verbs`.
+
+**Relies on:**
+
+- `design@transcript@transcript-session-split`
 
 ### A misstated ruling is critical only when it reverses the ruling, or relaxes it in what is built or a load-bearing decision `##misstated-ruling-rated-by-what-it-changes`
 
@@ -442,6 +479,11 @@ general-purpose reviewer briefed with the standard judges unevenly, per
 `rejected@agent-skills@one-generic-auditor-agent`, so the axis is an installed agent, per
 `design@agent-skills@additions-review-agent`.
 
+**Relies on:**
+
+- `design@agent-skills@default-code-shape`
+- `design@agent-skills@module-split-guidelines`
+
 ### Where a project implements an external specification, an installed reviewer works out what it requires before reading the code `##spec-first-axis`
 
 `agent@knowledge-architect-spec-first-reviewer` finds what the specification requires for a
@@ -485,6 +527,10 @@ rows sit in `skill@knowledge-architect-review@review-axes`, for the reason
 and spec-first axes are dispatched at moments only the development activity names, so they are rows
 of `skill@knowledge-architect-development@code-review-axes`, which the review skill's sentence on an
 activity's added axes reaches. Each row has one home.
+
+**Relies on:**
+
+- `design@agent-skills@review-judges-additions`
 
 ### The code-claims reviewer reads every statement a diff writes about code, and the completeness of a changed public interface's documentation `##code-claims-scope`
 

@@ -56,6 +56,10 @@ repository, which this head reads as a `.git` at or above the project's director
 search finds it. Such a project is outside a worktree to the checker here, an error per
 `design@git@failed-git-is-an-error`, and so is a pre-commit hook's run in it.
 
+**Relies on:**
+
+- `design@model@git-supplies-the-walk`
+
 ### `GIT_INDEX_FILE` is the index every command reads, so a pre-commit hook judges the tree its commit records `##index-file-variable-kept`
 
 Every git invocation keeps `GIT_INDEX_FILE`: it is the index `git commit` records, so
@@ -85,6 +89,10 @@ project can run the checker from that hook is argued by no head, which
 `issue@check@no-head-argues-that-the-checker-runs-from-a-pre-commit-hook` holds.
 `init` alone refuses it: `init` belongs to no commit, and with the variable set git would
 list and stage the project it writes through an index no commit of that project records.
+
+**Relies on:**
+
+- `design@check@staged-tree-source`
 
 ### A listed path is read as git's bytes, never decoded `##a-path-is-bytes`
 
@@ -162,6 +170,10 @@ enters the library once a second tool needs it, loses to this: under a count of 
 operation changes its home when a tool is added, with no change to the operation, so the design and
 the code move after the fact.
 
+**Relies on:**
+
+- `design@knowledge-architect@git-crate`
+
 ### The library depends on no crate that brings the model's parse into a tool's build, and reads no project document through that parse `##the-library-brings-no-parse-of-the-model-into-a-tool-s-build`
 
 `path@git@Cargo.toml` declares no dependency on a crate of knowledge-architect, and no function of
@@ -173,3 +185,7 @@ the dependency: the two tests of `path@testing@tests/dependency_rules.rs` judge 
 record and the crate `testing`, and neither reads this crate. Whether the library also knows nothing
 of the workflow is argued by no head, which
 `issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head` holds.
+
+**Relies on:**
+
+- `design@knowledge-architect@git-crate`

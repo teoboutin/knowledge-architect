@@ -15,6 +15,11 @@ checkout until then, where a history edit or the loss of the checkout loses them
 `design@knowledge-architect@ci-trigger-shape`. A scratch worktree made only for temporary testing
 holds no work in this sense, per `design@knowledge-architect@scratch-worktree-outside-git-rules`.
 
+**Relies on:**
+
+- `design@knowledge-architect@main-is-guarded-by-a-ruleset`
+- `design@knowledge-architect@no-operation-loses-content`
+
 ### A branch is rebased on main before its review `##rebased-before-review`
 
 The ruleset of `design@knowledge-architect@main-is-guarded-by-a-ruleset` merges a branch only once it
@@ -24,6 +29,10 @@ rival, a rebase at the merge alone, has the review read a tree that does not lan
 the rebase then changes is read again, as a repair, as the merge predicate of
 `instructions@git-workflow` says of a rebase after the review; rebased first, only main's moves
 after the review give such lines.
+
+**Relies on:**
+
+- `design@knowledge-architect@main-is-guarded-by-a-ruleset`
 
 ### A GitHub ruleset with no bypass guards main `##main-is-guarded-by-a-ruleset`
 
@@ -68,6 +77,10 @@ the ruleset of `design@knowledge-architect@main-is-guarded-by-a-ruleset` require
 pushed from a checkout is a direct push, which that ruleset refuses, and GitHub offers no fast-forward merge
 method.
 
+**Relies on:**
+
+- `design@knowledge-architect@main-is-guarded-by-a-ruleset`
+
 ### One job of one workflow, on Linux, reports the one status check the ruleset requires `##one-required-context`
 
 In `path@knowledge-architect@.github/workflows/ci.yml` one job, `check`, runs the gates step on
@@ -87,6 +100,10 @@ The nearest rival, one required context per system, or a job `check` calling `ga
 ruleset set to the composed name, puts what the workflow names in a setting of GitHub, which the owner
 changes in step with the workflow. The pull request that changes it reports none of the contexts
 required before it that it removes, so the old setting refuses it.
+
+**Relies on:**
+
+- `design@knowledge-architect@main-is-guarded-by-a-ruleset`
 
 ### Linux, the system the project is developed on, alone blocks a merge `##blocking-jobs`
 
@@ -116,6 +133,10 @@ with the three systems, from 2026-11-25, whose `check` passed at its first attem
 the commit "[plans, knowledge-architect, agent-skills, xtask] A spec: CI runs on a pull request
 opened when the work is ready, Linux alone blocks a merge, and a release waits for the three
 systems" re-takes.
+
+**Relies on:**
+
+- `design@knowledge-architect@release-platform-check`
 
 ### Windows and macOS run the gates on every pull request, in a workflow that blocks no merge `##other-systems-on-each-pull-request`
 
@@ -170,6 +191,10 @@ the run. `gh run watch` with no run id prints "run ID required when not running 
 exits 1 in a shell with no terminal, as `gh run watch </dev/null` shows. The harness this repository
 runs in refuses a foreground `sleep`, so the session runs the watch as a background command.
 
+**Relies on:**
+
+- `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`
+
 ### After a merge, a session reads the run of the systems that do not block it `##post-merge-platform-read`
 
 Once a pull request is merged, the session reads the conclusion of the latest run of
@@ -215,6 +240,10 @@ A commit message is a document, per `design@check@a-commit-message-is-a-document
 deliberation it may carry. The script that takes the measurement again is in the message of the
 commit "[review] Second decision-record repairs: the git flow head split, a head for the stopped
 rebase, and two questions to the owner".
+
+**Relies on:**
+
+- `design@check@a-commit-message-is-a-document`
 
 ### A scratch worktree made only for temporary testing is outside every Git rule `##scratch-worktree-outside-git-rules`
 

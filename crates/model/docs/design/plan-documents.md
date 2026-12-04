@@ -27,6 +27,10 @@ path can be followed in every project that installs it, as
 `design@agent-skills@installed-text-works-with-what-an-installing-project-holds` has an installed text be. A fixed path is the tool's convention, not a project compiled in, per
 `design@check@nothing-of-a-project-is-compiled-in`.
 
+**Relies on:**
+
+- `design@agent-skills@installed-text-works-with-what-an-installing-project-holds`
+
 ### A project has one plans directory, in its root component `##plans-at-root`
 
 Most work spans components, so a plan sits at the root whatever its subject: the milestone that
@@ -48,6 +52,10 @@ docs/plans/ is a phase-2 finding, so a plan document always sits in a home and i
 specs/ keeps its groups, per `design@check@groups-are-subdirectories`: a directory of specs/, or of
 a group of specs/, that holds a `README.md` is a spec, and any other directory of specs/ is a group.
 A spec file of specs/ is a phase-2 finding whose repair names the directory it moves to.
+
+**Relies on:**
+
+- `design@model@plan-model-first-class`
 
 ### Every plan document is a directory, holding its `README.md` and only the files the plans layout admits beside it `##plan-document-directory`
 
@@ -92,6 +100,12 @@ beside it without a second home for each, of a kind no register has: that rival 
 `rejected@model@spec-as-one-file`. The layout is a file format every adopting project writes, so a
 change to it is a Migration entry of the checker's changelog.
 
+**Relies on:**
+
+- `design@agent-skills@discussion-record-apart`
+- `design@agent-skills@plan-commits-the-generated-lines`
+- `design@agent-skills@committed-transcript`
+
 ### The plan registers take a shape of their own, and leave the Directory shape to a declared register `##plan-model-first-class`
 
 `spec` and `milestone` take the plan shape, of the kind spec or milestone, which no declaration can
@@ -110,6 +124,12 @@ four item registers. Extending the generic shape to admit them breaks that rulin
 departure as a condition on a register's name inside a shape a project declares, which then changes
 whenever the planning skill changes what a plan document holds. That rival is
 `rejected@model@plans-on-the-directory-shape`.
+
+**Relies on:**
+
+- `design@model@declarable-directory-register`
+- `design@model@entry-anchor-path-kind`
+- `design@check@plan-document-sections-by-kind`
 
 ### A plan document is cited by its kind, `spec` or `milestone`, and a slice in its milestone's anchor `##plan-document-kinds`
 
@@ -141,6 +161,10 @@ plan document is section text, and a slug anywhere else in it defines nothing. I
 of their own because a heading register has one home file per anchor and one level, where a plan
 holds four kinds across the documents of its directory; an extension runs after the entity table is
 built, so items are the table's own, per `design@check@an-extension-plugs-in-through-phased-hooks`.
+
+**Relies on:**
+
+- `design@check@an-extension-plugs-in-through-phased-hooks`
 
 ### An item is cited from inside its own plan only `##plan-item-scope`
 
@@ -205,6 +229,10 @@ their items, per `design@model@an-entity-belongs-to-its-anchor`, and its slices 
 namespace of items, which the duplicate check reads whole, and the citation forms through the
 milestone need no slice anchor. The rival is `rejected@model@slice-directory-as-an-anchor`.
 
+**Relies on:**
+
+- `design@model@an-entity-belongs-to-its-anchor`
+
 ### A harvested slice is frozen: its directory under its milestone's `harvested/` leaves the walk by construction and is parsed for definitions only `##a-harvested-slice-is-frozen`
 
 **A milestone's `harvested/` is the one frozen location.** When a slice lands, its directory is
@@ -261,6 +289,11 @@ The rivals, and the facts that defeat them:
   `design@model@a-reference-is-live-in-every-prose` among them, refuse a walked file whose references
   go unjudged.
 
+**Relies on:**
+
+- `design@check@the-regime-has-no-opt-out`
+- `design@model@a-reference-is-live-in-every-prose`
+
 ### A harvested slice, and every item it defines, is cited from inside its milestone only `##a-harvested-slice-is-cited-from-inside-its-milestone`
 
 A citation of a harvested slice, or of an item it defines, from a file outside the milestone's
@@ -272,3 +305,7 @@ reversed; cited from inside the milestone alone, it is read beside the documents
 and every citation of it leaves with the milestone's directory, which leaves whole. The rival, a
 harvested slice cited from anywhere, as a live slice is, puts a citation of a frozen record in a
 document that outlives it and reads it apart from the documents that reversed it.
+
+**Relies on:**
+
+- `design@model@a-harvested-slice-is-frozen`

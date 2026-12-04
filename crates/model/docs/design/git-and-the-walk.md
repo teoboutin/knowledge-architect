@@ -77,6 +77,11 @@ neither set, so no glob matches it: its findings are its sources'. The resolved 
 `Manifest::citation_free`, and the library's `declared` module names `CitationFree`, `Glob` and
 `Level`.
 
+**Relies on:**
+
+- `design@agent-skills@shipped-text-cites-no-entry`
+- `design@check@installed-copies-read-at-the-level-entries`
+
 ### A glob of `[walk.citation-free]` that matches nothing a level reads is a phase-2 finding at the manifest `##citation-free-glob-matches-nothing`
 
 **A glob is checkable, as every other declaration of the walk is**, per
@@ -98,6 +103,10 @@ repair that reaches it; `commits` compares no installed file, per
 The rival, a glob that matches nothing passing in silence, is the dead row that
 `design@model@git-supplies-the-walk` refuses for every declared path.
 
+**Relies on:**
+
+- `design@model@git-supplies-the-walk`
+
 ### A walked file that a glob of each level of `[walk.citation-free]` matches is a phase-2 finding at the file `##citation-free-levels-overlap`
 
 The two levels admit different spans, so a declaration that puts one file under both says two
@@ -107,6 +116,10 @@ is the tree's phase's, since `Manifest::parse` reads no file and the tree's phas
 walked paths. `CitationFree::level` answers `all` for such a file, the stricter level: there every
 span that parses as a reference is a finding, per `design@check@citation-free-paths`, so a caller
 that reads the file past the phase-2 finding reports every span that either level reports.
+
+**Relies on:**
+
+- `design@check@citation-free-paths`
 
 ### A glob of `[walk.citation-free]` is written in a dialect of three rules, and in no glob library's dialect `##citation-free-glob-dialect`
 
@@ -122,6 +135,10 @@ classes, alternatives and escapes, and each of its spellings would be one a mani
 a later version must keep accepting, by the manifest test of
 `design@knowledge-architect@versioning-policy`. A dialect of three rules, written here, holds no
 spelling the project did not choose.
+
+**Relies on:**
+
+- `design@knowledge-architect@versioning-policy`
 
 ### A glob of `[walk.citation-free]` holding a leading `/`, a `.`, a `..` or an empty segment is refused, where a `[walk]` path's `.` and empty segments are dropped `##citation-free-glob-spelling`
 

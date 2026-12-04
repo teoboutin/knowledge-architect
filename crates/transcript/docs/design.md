@@ -24,6 +24,11 @@ it is a published crate's to automate, not the maintenance tool's, per
 the tool, so that each session of a target project gets the same result. The nearest rival, a command of the maintenance tool, is
 never published, so a project that adopts the workflow, such as thaum, would have no copy.
 
+**Relies on:**
+
+- `design@cli@the-commands-are-a-library-module`
+- `design@xtask@a-local-task-is-the-maintenance-tool-s`
+
 ### The transcript command reads Claude Code's transcripts, and no other harness's `##transcript-reads-claude-code-alone`
 
 The reader knows one harness's layout and fields, Claude Code's.
@@ -105,6 +110,10 @@ dispatched by a session that did not dispatch it, with nothing reporting it. The
 rule, the subagent files read apart from every session, leaves `show --subagents` unable to
 print a session's subagents after its lines, and the transcript reviewer to read what a session
 dispatched.
+
+**Relies on:**
+
+- `design@transcript@transcript-session-split`
 
 ### A session's handle is its `sessionId`'s first 8 characters, numbered from `#2` so that every handle names one session `##one-handle-per-session`
 
@@ -212,6 +221,11 @@ the sets, and a value is classed on that measurement, per
 would fail on each release that adds a type, `rejected@transcript@strict-transcript-reader`; a silent
 tolerant one hides a renamed field, against `design@model@a-failed-parse-is-loud`.
 
+**Relies on:**
+
+- `design@agent-skills@unrecognised-entries-reach-upstream`
+- `design@model@a-failed-parse-is-loud`
+
 ### A value of the transcripts' format is classed on the inventory the reader's own files take, never on a pipeline written for the occasion `##format-classed-on-the-inventory`
 
 Before a value outside the known sets is classed, its line kind is measured with
@@ -253,6 +267,10 @@ transcript directory `design@transcript@transcript-directory-resolution` resolve
 temporary task directory, where the file may be gone when the reviewer reads; told of the cut and
 the path, the reviewer reads the file where it exists.
 
+**Relies on:**
+
+- `design@transcript@transcript-format-tolerated-and-reported`
+
 ### A project's transcripts are the files whose first line ran in the project's root or under it `##transcript-directory-resolution`
 
 The transcript directory is `$CLAUDE_CONFIG_DIR/projects/`, or `~/.claude/projects/` where the
@@ -292,6 +310,10 @@ took in the part of that work a rule decides, so each session gets the same resu
 The option is on `show` alone: only `show`'s output is committed, and `list` and `search` print
 for a reader in the session.
 
+**Relies on:**
+
+- `design@agent-skills@transcript-removal-step`
+
 ### The option is named `--redact`, not `--anonymize`, since its output still names the owner `##option-named-redact`
 
 The output of `show --redact` can still name the owner: by a GitHub login in a repository's
@@ -319,6 +341,11 @@ the term `<hostname>-backup` printed `<host>-backup`, counted `terms 0`. The tes
 `an_address_then_a_term_then_the_hostname` of `path@transcript@src/redact/tests.rs` holds both
 cases, and fails where the hostname's row moves before either.
 
+**Relies on:**
+
+- `design@transcript@user-and-host-names`
+- `design@transcript@email-addresses-replaced`
+
 ### The redaction applies at each print site of `show`, never in the writer `##redaction-at-the-print-sites`
 
 `show` hands each string it prints to the redaction at the site that prints it: each header line,
@@ -328,6 +355,10 @@ The rival, the redaction inside
 `design@knowledge-architect@a-copy-of-the-writer-per-crate`. Since each print site must apply it, a
 site added later can miss it: a test over the whole output of `show --redact --subagents`, in text
 and in `--json`, checks that each print site applies it.
+
+**Relies on:**
+
+- `design@knowledge-architect@a-copy-of-the-writer-per-crate`
 
 ### `--from` and `--to` match a line's text before the redaction `##from-and-to-match-the-raw-text`
 
@@ -479,6 +510,10 @@ quoting rules; a project-level file kept out of git does not reach a new worktre
 costs only an over-redaction in the others. Where the file sits is part of the redaction while it is
 the product's only user-level file, per `design@knowledge-architect@transcript-crate`.
 
+**Relies on:**
+
+- `design@check@backticked-bare-id`
+
 ### A term of `redact.toml` matches as the literal text the owner wrote, never as a pattern `##term-matched-literally`
 
 Each term is written `<redacted>` wherever its text occurs, each of its characters read as itself,
@@ -537,6 +572,10 @@ owner's own edit creates, and the refusal fails it, while the header line fails 
 key skipped in silence loses too: the reader of the output would not know which redaction was not
 applied, which the header line tells.
 
+**Relies on:**
+
+- `design@agent-skills@pinned-binary-runs-inside-the-project`
+
 ### The commit SHAs a transcript quotes are left as they are `##branch-shas-kept-in-transcripts`
 
 `--redact` replaces no commit SHA, the branch's own included. A committed transcript is a quotation
@@ -545,9 +584,17 @@ the checker never parses, so a SHA in it is no citation, per
 `show` does not take; and a SHA identifies nothing private, in a file that is no long-lived source
 of knowledge.
 
+**Relies on:**
+
+- `design@agent-skills@committed-transcript`
+
 ### No pattern replaces tokens or credentials: the session's read keeps that part `##secrets-left-to-the-reading`
 
 `--redact` replaces no token and no credential: the session's whole read of the transcript before
 its commit removes them, per `design@agent-skills@transcript-removal-step`. The nearest rival, a
 short list of token shapes, reads as a coverage it does not give, so a session would trust it in
 place of the read: `rejected@transcript@token-shapes-listed`.
+
+**Relies on:**
+
+- `design@agent-skills@transcript-removal-step`

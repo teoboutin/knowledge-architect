@@ -48,6 +48,10 @@ committed index at once, and a listing cannot drift by a character, line endings
 
 The design this decision did not keep: `rejected@model@lines-flag-on-interpretation-index`.
 
+**Relies on:**
+
+- `design@check@generated-files-are-pure`
+
 ### The index of a file register, and of specs/, takes its rows from the walked entries, not from the instance's declarations `##index-rows-from-walked-entries`
 
 A group is the subdirectory an entry sits in, so an undeclared group still lists its entries and a

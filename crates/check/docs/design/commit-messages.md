@@ -34,6 +34,10 @@ as a branch that makes the checker stricter does, per
 commit existed, and a second pass would take bytes of a commit out of the regime of
 `design@check@a-commit-message-is-a-document` — under `-m` a `#` line is committed verbatim.
 
+**Relies on:**
+
+- `design@check@a-commit-message-is-a-document`
+
 ### One command judges messages, after the commit exists `##one-command-judges-messages-after-the-commit`
 
 `commits <range>` judges every commit of the range against its own tree, with its first parent. It
@@ -89,6 +93,10 @@ The per-commit model judges each commit's tree and its message, per
 in either, and one that would read every archived input at every step of the range decides nothing
 about them; `check` is what judges a checkout against such a check.
 
+**Relies on:**
+
+- `design@check@every-commit-judged-by-the-tip-checker`
+
 ### A message's references resolve against its commit's tree or its first parent's, and its lints stand where either tree holds what they name `##message-references-resolve-in-either-tree`
 
 A commit that closes an issue deletes the entry and names it in the message, and against its own tree alone every such message would dangle. A
@@ -117,6 +125,10 @@ remote `main` to `HEAD`, so what is judged is the branch's own commits and never
 check and no gate reads the history before that base, per
 `design@knowledge-architect@no-history-beyond-the-branch`, which this head serves for `check`.
 
+**Relies on:**
+
+- `design@knowledge-architect@no-history-beyond-the-branch`
+
 ### No check judges a change of a frozen file: the review before a merge does `##a-frozen-file-is-guarded-by-the-review`
 
 `commits` judges no change of a file under a milestone's harvested/, as `check` judges none: a
@@ -138,6 +150,10 @@ goal: `goal@documentation-stays-consistent` binds in the texts the checker reads
 parsed for definitions only, is none, a reading the owner confirmed. Its cost is an edit of a
 frozen file that the review misses, which reaches the main branch with nothing reporting it. The
 design not kept: `rejected@check@commits-refuses-a-change-under-harvested`.
+
+**Relies on:**
+
+- `design@model@a-harvested-slice-is-frozen`
 
 ### `commits` refuses a citation of a commit of its range by SHA, where the manifest turns it on `##branch-shas-are-refused`
 

@@ -46,6 +46,10 @@ stability of goals, which that entry's reason does not reach, since its reason n
 acyclicity alone. It is the one exception to `design@check@no-citation-direction-rule`. A
 relocation still edits no document: the goals home cites the root, which no manifest edit moves.
 
+**Relies on:**
+
+- `design@check@the-regime-has-no-opt-out`
+
 ### No rule on the direction of a citation is checked outside a goals home `##no-citation-direction-rule`
 
 A search's clusters are built per `design@query@record-is-every-register-entry`. 
@@ -55,4 +59,8 @@ issues would buy acyclicity alone, which serves a transitive membership that mer
 A goals home is the one place a direction is checked, for a reason of its own, the stability of a
 goal, per `design@check@goals-home-cites-only-goals-and-root-homes`.
 The design this decision did not keep: `rejected@check@citation-direction-checked`.
+
+**Relies on:**
+
+- `design@query@record-is-every-register-entry`
 

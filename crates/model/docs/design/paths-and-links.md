@@ -42,6 +42,10 @@ every file in this tree, so writing it before a local path is a deliberate misst
 what removing the backticks costs, and that move is refused as a repair by
 `design@agent-skills@plain-text-is-no-repair`.
 
+**Relies on:**
+
+- `design@model@escape-anchor-elsewhere`
+
 ### The generic anchor `*` names every component's own copy, of a path under `path` and of a register's home under `register` `##generic-anchor-names-every-component-copy`
 
 **The generic anchor `*`**, `path@*@<path>`, marks each component's own copy of a path, as in
@@ -99,6 +103,11 @@ into a link.
 The designs this decision did not keep: `rejected@model@home-kind-word` and
 `rejected@model@path-to-either-home-shape`.
 
+**Relies on:**
+
+- `design@check@heading-register-two-shapes`
+- `design@model@trailing-slash-claims-directory`
+
 ### A `path` reference whose target is a register's home is a finding, whose repair names the `register` form `##path-to-a-home-is-reported`
 
 A home target is a heading register's file, its directory, or that directory's `README.md`, which
@@ -127,6 +136,10 @@ prevent. The finding repairs nothing by itself:
 no fix of `check --fix` respells it.
 
 The design this decision did not keep: `rejected@model@path-to-home-beside-register-form`.
+
+**Relies on:**
+
+- `design@model@register-home-reference`
 
 ### Every path reference names its kind and its anchor, `` `path@<anchor>@<path>` `` `##every-path-names-its-anchor`
 
@@ -157,6 +170,10 @@ The designs this decision did not keep: `rejected@model@bare-root-relative-path`
 `rejected@model@path-without-kind-prefix`, `rejected@model@at-prefix-root-relative-path` and
 `rejected@model@retired-form-rs-suffix`.
 
+**Relies on:**
+
+- `design@model@an-entity-belongs-to-its-anchor`
+
 ### A `path` citation of a plan document, or of anything inside its directory, is refused, and its finding names the plan's kind `##plan-document-path-citation-refused`
 
 A plan document is cited by its kind, per `design@model@plan-document-kinds`. A `path` citation of
@@ -175,6 +192,10 @@ files beside it by a relative navigation link, per `design@check@links-are-navig
 item by its item reference. The README of the plans directory, and the README and index of each of
 its two homes, are not plan documents, and are cited `path@plans@<file>`.
 
+**Relies on:**
+
+- `design@model@plan-document-kinds`
+
 ### The word `plans` names the anchor the tool constructs at the plans directory, and no project may declare it `##plans-is-a-reserved-anchor`
 
 The anchor is constructed per `design@model@plan-register`. The word is reserved like the two words
@@ -182,6 +203,10 @@ of `path`, so a citation of a plan reads `spec@plans@<id>` in every project, wit
 in it: there is one plans directory, so the root anchor in every such citation would carry no
 information. The manifest's resolution refuses a declared anchor named `plans`, and it is no
 anchor: every pointer at it would read as the reserved meaning.
+
+**Relies on:**
+
+- `design@model@plan-register`
 
 ### A path a plan's work will create is cited `planned@<anchor>@<path>`, from the plans directory only, and reported once it exists `##planned-path-form`
 
@@ -209,6 +234,11 @@ the manifest refuses a register of that name, as it refuses `path`.
 
 The design this decision did not keep: `rejected@model@planned-path-in-every-document`.
 
+**Relies on:**
+
+- `design@model@plan-register`
+- `design@agent-skills@plain-text-is-no-repair`
+
 ### A trailing slash claims a directory, and its absence claims a file `##trailing-slash-claims-directory`
 
 The kind claim sits in the span itself — greppable, visible to the reader, checkable — rather
@@ -229,3 +259,7 @@ The exemption is exactly as wide as git's own answer, deliberately, nested ignor
 **The question is asked with the reference's own kind claim.** A directory claim is spelled with
 its trailing slash and a file claim without, because a `dir/` pattern matches a path git can tell
 is a directory, and a target that does not exist yet is a directory only if the spelling says so.
+
+**Relies on:**
+
+- `design@model@git-supplies-the-walk`

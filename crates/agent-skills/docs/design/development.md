@@ -17,6 +17,10 @@ activity of `goal@agents-get-a-complete-workflow`. A project's own development
 skill stays and only adds, per `design@agent-skills@overlay-by-separate-skills`, since one installed
 text cannot hold what is particular to each project.
 
+**Relies on:**
+
+- `design@agent-skills@overlay-by-separate-skills`
+
 ### The development skill states a default shape of code, which binds the lines a change writes `##default-code-shape`
 
 The installed text states one default shape of code: one responsibility per unit, read as one
@@ -74,6 +78,10 @@ budget. The workflow targets frontier-tier models, per
 `design@agent-skills@frontier-tier-only`, so idiom is a case their judgement handles, and an
 instruction on it is read by every session that loads the development skill.
 
+**Relies on:**
+
+- `design@agent-skills@frontier-tier-only`
+
 ### Each test a change adds names its claim, and a test of logic carries a recorded mutation `##test-economy`
 
 A test that maps to no claim is cost with no information: the owner reported that agents add tests
@@ -109,6 +117,10 @@ serves other projects. Its nearest rival, every test through the public API, is
 `rejected@check@unit-tests-moved-under-tests`: as its measurement shows, a unit test often runs over
 private functions, which such a move makes public or whose tests it drops, so the guideline leaves a
 unit test where it is.
+
+**Relies on:**
+
+- `design@agent-skills@default-code-shape`
 
 ### A change to a code path a project declares performance-critical measures before and after, and no review judges speed by reading `##performance-opt-in`
 
@@ -146,6 +158,10 @@ retrospective's workflow file. A consumer that no longer owns a tool may otherwi
 it, and thaum's mutation tool was built because outside tools fell short. Co-developing a shipped
 tool through a Cargo `[patch]` waits for a first real need, `issue@agent-skills@co-development-through-a-cargo-patch`.
 
+**Relies on:**
+
+- `design@agent-skills@installed-fix-goes-upstream`
+
 ### That a published crate's public items are documented is a lint's to check, through the clippy gate `##documentation-presence-is-linted`
 
 The setup asks a crate a target project publishes to warn on `missing_docs`,
@@ -161,6 +177,11 @@ such gate from its list, the one exception of `design@gates@a-project-holds-its-
 rival, the lints at `"deny"` with no gate asked, fails: `missing_errors_doc` and
 `missing_panics_doc` are clippy's lints, so clippy runs either way, and a gate asked to run it
 denying warnings asks nothing more.
+
+**Relies on:**
+
+- `design@agent-skills@code-claims-scope`
+- `design@knowledge-architect@ask-by-reliance`
 
 ## Splitting code and the design record
 
@@ -290,6 +311,11 @@ and a `deferred` trigger is read by the standing-state reviewer at every merge, 
 split back to review time; and the split is no known undesigned work of
 `design@agent-skills@undesigned-work-is-an-issue`, since whether and where to split is open.
 
+**Relies on:**
+
+- `design@agent-skills@splits-planned-before-work`
+- `design@agent-skills@verdict-report`
+
 ### A subject of the design record above the bound that a harvest writes into is found at planning by the notice of `klarch worklist --out`, a command, and no agent is dispatched for it `##record-split-found-by-a-command`
 
 At planning, the session finds the subjects of the design record its harvest writes into that are
@@ -307,6 +333,10 @@ fix a dispatch. The nearest rival, a record scout, an agent reading the record a
 subjects to split, loses to the command on that ground, where the code side keeps an agent,
 `design@agent-skills@code-split-scout`, on a point of view apart.
 
+**Relies on:**
+
+- `design@agent-skills@dispatch-fixed-only-on-a-step-property`
+
 ### A split's move lands in commits that hold the move alone, each building and passing the project's checks before its push `##move-lands-in-move-only-commits`
 
 The move of a split lands in commits that hold the move alone, each building and passing the
@@ -319,6 +349,10 @@ The nearest rival, the move folded into the commits of the work that needs it, p
 diff the work's review reads: kept apart, the review of the move reads a move and the review of the
 work reads the work. Each commit is checked before its push, since a commit before a branch's tip
 may be built by no other run.
+
+**Relies on:**
+
+- `design@agent-skills@installed-text-requires-no-ci-and-no-pull-request`
 
 ### An installed scout reads the code a planned piece of work touches for signals of a split or of a Component to create, before the record search of its design and at each design audit, and decides nothing `##code-split-scout`
 
@@ -346,3 +380,10 @@ the shapes it chose, from the view that chose them. The scout decides nothing an
 place to cut: the session weighs each signal and decides whether and how to split, in the thread the
 signal opens or by the audit's sorts, since a split is a design decision, weighed in the discussion
 the session holds against the record it has read.
+
+**Relies on:**
+
+- `design@agent-skills@splits-planned-before-work`
+- `design@agent-skills@search-runs-once-the-shapes-settle`
+- `design@agent-skills@design-audit-checks-fit`
+- `design@agent-skills@dispatch-fixed-only-on-a-step-property`

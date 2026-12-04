@@ -31,6 +31,10 @@ copies a project kept are its own documents, whose slugs are misplaced definitio
 `goal@records-reach-their-reader`: a citation of a skill, an agent or a section is checked,
 and `show` lists every one.
 
+**Relies on:**
+
+- `design@check@agents-table`
+
 ### Under the `claude` harness, the root CLAUDE.md is modelled and no scoped CLAUDE.md is `##root-instructions-alone-modelled`
 
 The root CLAUDE.md alone is modelled, as the owner chose: "I'd model only root CLAUDE.md
@@ -62,6 +66,10 @@ documentation with no check, would pass a skill no session can use. An agent's `
 documentation of subagents, "at most 256 characters", holds no `:` and does not start with `-`; the
 id grammar is stricter, and stands as its own requirement.
 
+**Relies on:**
+
+- `design@model@two-segment-ids`
+
 ### The installed skills, agents and primer are defined from the installed copies of the tree being judged `##installed-entities-from-the-tree`
 
 The model holds the installed copies, parsed like a walked document and walked by nothing:
@@ -83,3 +91,7 @@ section in an upgrade and repairs its citations passes `commits` on every commit
   as a build placeholder, per `design@agent-skills@content-mirrors-the-install-layout`, so the
   definitions are the installed copies', which this repository installs with each change to
   content/.
+
+**Relies on:**
+
+- `design@check@installed-binary-version-check`

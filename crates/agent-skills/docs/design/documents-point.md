@@ -52,6 +52,10 @@ Migration entry names an audit axis's section by its title, per `design@agent-sk
 Why this repository's changelogs are at that level is
 `design@knowledge-architect@changelogs-hold-no-citation`.
 
+**Relies on:**
+
+- `design@model@an-unresolved-reference-is-never-dropped`
+
 ### A sentence about the past whose reference dangles is rewritten to the present or removed, except an absent entry, skill or agent in a record of a deliberation, and a quotation of the owner is kept with a reference beside it `##a-past-sentence-is-rewritten`
 
 When an entry is deleted or renamed, a sentence that recorded its past, such as what an earlier
@@ -66,6 +70,10 @@ an entry its tree does not hold is named by its bare slug instead, and a skill o
 bare name, per the same head. A frozen file, under a milestone's `harvested/`, is never rewritten:
 it is out of the walk, so none of its references is reported as dangling, per
 `design@model@a-harvested-slice-is-frozen`.
+
+**Relies on:**
+
+- `design@agent-skills@plain-text-is-no-repair`
 
 ### Plain text is never the repair of a finding, except text in the checker's syntax beside the issue that records its missing form, an absent entry's, skill's or agent's bare name in a record of a deliberation, and a quotation, and no instruction offers an unchecked form as the way to clear one `##plain-text-is-no-repair`
 
@@ -171,3 +179,7 @@ stands beside a citation of the whole plan, because an item reference is refused
 `design@model@plan-item-scope`.
 
 The design this decision did not keep: `rejected@agent-skills@checked-commit-form-by-subject`.
+
+**Relies on:**
+
+- `design@agent-skills@a-past-sentence-is-rewritten`

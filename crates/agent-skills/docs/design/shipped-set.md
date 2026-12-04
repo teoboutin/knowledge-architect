@@ -115,6 +115,10 @@ every change of a list. The shape chosen lets a list change before the owner has
 leaves the owner the report of each change and the right to contest it. The rule decides what a list holds, so a change the session
 makes is checkable against the rule by any reader.
 
+**Relies on:**
+
+- `design@agent-skills@shared-text-fragment`
+
 ### Code that decides which lines are inlined reads each kind of placeholder through one reader `##one-placeholder-reader-per-kind`
 
 A fragment placeholder is read by `fragment_placeholder` and a snippet placeholder by
@@ -157,6 +161,10 @@ installer's namespace" records. So the build fails unless that name equals the i
 stem, or the prefix the build adds to the file would namespace nothing, per
 `design@check@owned-namespace-check`.
 
+**Relies on:**
+
+- `design@check@owned-namespace-check`
+
 ### The shipped text carries comments for this repository, `%%` lines the build removes `##shipped-text-line-comments`
 
 A line of a file of content/ whose first two characters are `%%` is a comment for this
@@ -178,6 +186,10 @@ reference in it, so a citation there would go unchecked, and the owner judged li
 for the long term". The marker `%%` has no Markdown meaning, reads as a comment in Mermaid and
 Obsidian, and cannot collide with a Rust snippet, whose comments are `//`.
 
+**Relies on:**
+
+- `design@agent-skills@local-intent-binds`
+
 ### content/ is in the walk, so the references of its comments are checked against this repository `##content-is-in-the-walk`
 
 The `%%` comments of `design@agent-skills@shipped-text-line-comments` are checked
@@ -190,6 +202,10 @@ the walk followed.
 
 The design this decision did not keep:
 `rejected@agent-skills@published-checker-reads-percent-lines`.
+
+**Relies on:**
+
+- `design@agent-skills@shipped-text-line-comments`
 
 ### The shipped text cites only what every installing project holds, and so no entry of this repository `##shipped-text-cites-no-entry`
 
@@ -254,6 +270,11 @@ the `%%` lines, per `design@agent-skills@shipped-text-line-comments`, and no tre
 this repository's entries, per `design@agent-skills@shipped-text-cites-no-entry`, which states what
 the shipped text may name and cite.
 
+**Relies on:**
+
+- `design@agent-skills@shipped-text-line-comments`
+- `design@agent-skills@shipped-text-cites-no-entry`
+
 ### An installed skill or agent names only the installed set's skills and agents, and the project's own `##no-external-handoff`
 
 An installed skill or agent hands off only to another skill or agent of the set its version ships,
@@ -307,3 +328,7 @@ is also the artifact's. A name built on a verb form, such as discussing-design-d
 sentence and grows long. That argument is the owner's: "naming an "action" makes the skill names
 into full sentences, which is weird and often too long". The rule binds a project's own skills too,
 through the agent-configuration skill.
+
+**Relies on:**
+
+- `design@agent-skills@one-skill-per-activity`

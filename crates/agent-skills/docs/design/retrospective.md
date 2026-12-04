@@ -19,6 +19,10 @@ which every retrospective of every project would load and answer though most of 
 never ran the command. Its cost: it relies on the session carrying the header's line, or the
 reviewer's report of it, into its retrospective.
 
+**Relies on:**
+
+- `design@transcript@transcript-format-tolerated-and-reported`
+
 ### A retrospective is offered at a moment an event names, never at one the agent judges `##retro-trigger`
 
 The retrospective is offered when one of three events occurs: a branch the session worked on has
@@ -52,6 +56,11 @@ count.
 Every retrospective asks whether the session needed to change an installed file. The
 question watches `design@agent-skills@overlay-by-separate-skills`, whose failure would be seen in
 real sessions before any check could see it, per `design@agent-skills@premortem-as-watch-points`.
+
+**Relies on:**
+
+- `design@agent-skills@overlay-by-separate-skills`
+- `design@agent-skills@premortem-as-watch-points`
 
 ### A retrospective names, one line each, the instructions, installed or the project's own, whose slips a review, a check or the session itself caught before the merge, except a slip another text keeps a finding `##caught-slips-named-by-instruction`
 
@@ -90,6 +99,13 @@ would fire a tripwire on the review of the work doing its job. The nearest rival
 `rejected@agent-skills@caught-slips-left-uncounted`, the slip rule with no such answer, would filter
 the recurrence out in the consuming project, against that goal.
 
+**Relies on:**
+
+- `design@agent-skills@premortem-as-watch-points`
+- `design@agent-skills@caught-slip-is-no-finding`
+- `design@agent-skills@intake-shares-the-admission-standard`
+- `design@agent-skills@version-line-names-the-main-commit`
+
 ### A retrospective asks whether the session wrote a reference or a path without backticks because no checked form expresses it `##retrospective-asks-about-pointers-without-backticks`
 
 Every retrospective asks whether the session needed to write a reference or a path without
@@ -98,6 +114,11 @@ backticks because no checked form expresses it. The question watches
 any check could see it, per `design@agent-skills@premortem-as-watch-points`. It is the one channel
 by which a checked form missing from the checker, met in a consumer project, reaches this
 repository, since the consumer's own entry for it is not citable here.
+
+**Relies on:**
+
+- `design@agent-skills@plain-text-is-no-repair`
+- `design@agent-skills@premortem-as-watch-points`
 
 ### A retrospective asks whether an installed rule about code or about a split proved too hard or too strict, or was followed against the work's interest `##retrospective-asks-about-rules-on-code-and-splits`
 
@@ -112,6 +133,10 @@ guidelines and the subject standard that serve them are learned from use, per
 `design@agent-skills@default-code-shape`, `design@agent-skills@component-criteria-are-guidelines`,
 `design@agent-skills@module-split-guidelines` and `design@agent-skills@subject-split-standard`.
 
+**Relies on:**
+
+- `design@agent-skills@premortem-as-watch-points`
+
 ### A retrospective watches the division of work with agents from both sides: work the session carried that an agent could have, and an agent that came back unfinished or with a report the session could not act on `##retrospective-watches-the-division-of-work`
 
 Every retrospective asks whether the session carried work an agent could have carried, and whether
@@ -123,12 +148,22 @@ failure would be seen in real sessions before any check could see it, per
 two, since each watches one direction of that head's failure, and both leave together if it is
 reversed.
 
+**Relies on:**
+
+- `design@agent-skills@work-divided-by-judgement`
+- `design@agent-skills@premortem-as-watch-points`
+
 ### A retrospective asks whether a returned conclusion proved wrong after its independent verification, or was verified again where no skill asked `##retrospective-asks-about-verified-conclusions`
 
 Every retrospective asks whether a returned conclusion proved wrong after its independent
 verification, or was verified again where no skill asked. The question watches
 `design@agent-skills@at-least-one-independent-verification`, whose failure would be seen in real
 sessions before any check could see it, per `design@agent-skills@premortem-as-watch-points`.
+
+**Relies on:**
+
+- `design@agent-skills@at-least-one-independent-verification`
+- `design@agent-skills@premortem-as-watch-points`
 
 ### A retrospective asks whether a review, the owner or a later step found an entry bearing on the work that the record search had not returned, and why the search missed it `##retrospective-asks-about-missed-entries`
 
@@ -142,6 +177,11 @@ that project's review and stays there, so the question is the one channel by whi
 this repository; its three causes tell a searcher's judgement from an entry or a part of the work
 that came after the search, the last of which
 `issue@agent-skills@a-record-search-misses-what-is-added-after-it` records instances of.
+
+**Relies on:**
+
+- `design@agent-skills@record-searched-before-the-work`
+- `design@agent-skills@premortem-as-watch-points`
 
 ### A slip caught before the merge is no finding of a retrospective, and is named only in the answer on caught slips, unless another text makes it a finding `##caught-slip-is-no-finding`
 
@@ -174,6 +214,10 @@ fires no tripwire, is `design@agent-skills@caught-slips-named-by-instruction`. T
 slip a finding where the session names its cause in the text; that cause admits nearly every lapse
 of a rule of the primer, so it lowers the volume each intake reads by almost nothing.
 
+**Relies on:**
+
+- `design@agent-skills@caught-slips-named-by-instruction`
+
 ### No standing question of the retrospective watches the primer's delivery by an import line `##no-question-watches-the-primer-delivery`
 
 No standing question of the retrospective watches the primer's delivery by an import line,
@@ -187,6 +231,11 @@ doubt that another provider or harness may not load the primer is recorded in
 `rejected@agent-skills@head-rules-in-decision-recording` and
 `rejected@check@session-start-hook-primer`.
 
+**Relies on:**
+
+- `design@check@primer-import-line`
+- `design@agent-skills@caught-slips-named-by-instruction`
+
 ### No issue and no rejected design waits on a later count of the lapses retrospectives report `##no-lapse-after-count-awaited`
 
 No issue and no `rejected` entry waits on an after-count: a count of the lapses or slips reported in
@@ -198,6 +247,10 @@ that fails shows as a slip that reached the main branch, reported as a finding, 
 of an instruction in the tally of caught slips. The nearest rival, a count of the repair commits of
 `design@agent-skills@review-cost-counts`, counts every kind of repair, not one kind of lapse, so a
 fall in it could not be attributed to a new delivery.
+
+**Relies on:**
+
+- `design@agent-skills@caught-slip-is-no-finding`
 
 ### A tool or a procedure a session set up or changed is reported in the retrospective's workflow file, with the part the session finds generic `##tool-report-moment`
 
@@ -226,6 +279,10 @@ accepted. A report is lost when no retrospective runs, the loss
 is a tool set up after the retrospective of its session ran, since a retrospective is offered once
 per session, per `design@agent-skills@retro-offered-once`.
 
+**Relies on:**
+
+- `design@agent-skills@installed-fix-goes-upstream`
+
 ### A retrospective counts what each branch merged in its session cost in review and in correction `##review-cost-counts`
 
 For each branch merged in its session before it runs, the retrospective counts what the workflow
@@ -243,6 +300,10 @@ A repair is counted whether appended or folded, since `skill@knowledge-architect
 folds a repair that would leave an earlier commit failing, and a count of commits alone misses it.
 The counts are answers in the workflow's file, so the series reaches this repository, where
 `issue@agent-skills@the-review-cost-counts-are-not-compared-yet` holds it.
+
+**Relies on:**
+
+- `design@agent-skills@installed-text-requires-no-ci-and-no-pull-request`
 
 ### A retrospective reports an instruction followed at a cost that neither the result nor its reason needed `##needless-instruction`
 
@@ -326,6 +387,11 @@ filter, a slip caught before the merge named in one line, per
 `design@agent-skills@caught-slip-is-no-finding`, needs no history, and keeps the recurrence of a
 caught slip reaching this repository.
 
+**Relies on:**
+
+- `design@agent-skills@retrospective-destination`
+- `design@agent-skills@caught-slip-is-no-finding`
+
 ### A finding whose fix lies in the installed text or in the checker is sent upstream, added to the workflow file or to the issue that carries it `##installed-fix-goes-upstream`
 
 A finding of the project's file whose fix lies in the installed text or in the checker takes the
@@ -371,6 +437,12 @@ paragraph after the primer's table, not a row of it: the table gives an item its
 row, so a row after row 1 would never reach an item that bears on the current work, and the item
 would go upstream only when it does not.
 
+**Relies on:**
+
+- `design@agent-skills@retrospective-destination`
+- `design@agent-skills@overlay-by-separate-skills`
+- `design@agent-skills@retro-trigger`
+
 ### The intake's session decides each finding's outcome by authority, and puts to the owner only what the owner holds `##intake-outcome-authority`
 
 The session decides each outcome as `primer@question-authority` routes it, per
@@ -407,6 +479,10 @@ before the merge, as `goal@the-owner-decides` asks of every decision the agents
 make. The session weighs such an
 addition as any other, per `design@agent-skills@intent-through-goals-not-overrule`.
 
+**Relies on:**
+
+- `design@agent-skills@questions-go-to-their-authority`
+
 ### An analysis of a project's retrospective file is committed at once, its owner items ruled before the branch merges, and leaves with its last outcome `##committed-intake-analysis`
 
 The analysis is one file per analysed file in docs/retrospective-reports/ at the project's root,
@@ -431,6 +507,11 @@ It takes the shape of the audit's report file, `design@agent-skills@committed-au
 argument holds here: the commit messages alone keep the outcomes and lose the evidence each ruling
 was given on. A home each project chooses loses too: the skill could name no path, and the primer's
 last row, to ask the owner, would fire at the first intake of every project.
+
+**Relies on:**
+
+- `design@agent-skills@default-ruled-before-merge`
+- `design@agent-skills@committed-audit-report`
 
 ### An intake marks the received project file it analysed once the analysis leaves, and moves it where the owner's instructions name a place `##received-file-marked`
 

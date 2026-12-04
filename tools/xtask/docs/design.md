@@ -128,6 +128,11 @@ ruleset merges no branch behind main, and the release gate of
 `design@knowledge-architect@release-platform-check` judges every published version on the three
 systems.
 
+**Relies on:**
+
+- `design@knowledge-architect@main-is-guarded-by-a-ruleset`
+- `design@knowledge-architect@other-systems-on-each-pull-request`
+
 ### CI passes `--locked` to cargo ahead of the `x` alias, as well as to the tool `##ci-passes-locked-ahead-of-the-alias`
 
 In CI lock drift must fail, per `design@xtask@ci-differs-by-flags`. The tool's flag alone, the
@@ -135,6 +140,10 @@ nearest rival, reaches its children alone: the `x` alias resolves the workspace
 before the tool starts and rewrites a drifted lock, so CI also passes cargo's own `--locked`
 ahead of the alias. Re-taken by deleting one package block from `Cargo.lock`: `cargo x --help`
 exits 0 and restores the block, and `cargo --locked x --help` exits 101.
+
+**Relies on:**
+
+- `design@xtask@ci-differs-by-flags`
 
 ### CI builds and tests the branch's tip alone `##ci-builds-the-tip-alone`
 
@@ -159,3 +168,7 @@ comments. Reading it is a task local to this repository, so it is this tool's, p
 `rejected@xtask@source-view-in-the-checker`, would put in the command line of every adopting
 project's checker a command that either finds no source there or ships this repository's in every
 binary.
+
+**Relies on:**
+
+- `design@xtask@a-local-task-is-the-maintenance-tool-s`

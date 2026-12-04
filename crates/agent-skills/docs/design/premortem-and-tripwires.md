@@ -33,6 +33,12 @@ excludes. This is no grant of judgement within a boundary, which
 `primer@question-authority` applied once the record ranks the question. The design this decision
 did not keep: `rejected@agent-skills@owner-rules-each-tripwire`.
 
+**Relies on:**
+
+- `design@agent-skills@tripwire-admission-test`
+- `design@agent-skills@design-home-is-built-intent`
+- `design@agent-skills@owner-rules-at-a-fork`
+
 ### A tripwire stands on the standard whoever proposed it, so its wording and its scope change on the session's judgement under that standard while it watches the same cause `##tripwire-stands-on-the-standard`
 
 A cause the owner proposes, or one derived from the owner's words, is judged by the standard of
@@ -63,6 +69,10 @@ which can record the owner's ranking at a fork, per `design@agent-skills@heads-s
 Giving the owner's word a standing of its own brings back part of
 `rejected@agent-skills@owner-rules-each-tripwire`.
 
+**Relies on:**
+
+- `design@agent-skills@tripwire-admission-test`
+
 ### The session removes a recorded tripwire that a condition of the standard excludes, in an audit as elsewhere, but for a removal on the doubt's weight `##session-removes-an-excluded-tripwire`
 
 The session removes a recorded tripwire that a condition of the standard excludes, the commit
@@ -82,6 +92,10 @@ argument, per `goal@the-owner-decides`. The session's removal of a tripwire a co
 wherever it is found, a removal on the doubt's weight excepted, over a split that keeps an audit's
 removals on the owner's list, both meeting that goal, which ranks neither: the owner's ranking. Keeping each removal
 with the owner brings back part of `rejected@agent-skills@owner-rules-each-tripwire`.
+
+**Relies on:**
+
+- `design@agent-skills@tripwire-stands-on-the-standard`
 
 ### A cause becomes a tripwire only where its failure is silent, its evidence lands where tripwires are read, it is what the decision forbids, and its numbers have a basis `##tripwire-admission-test`
 
@@ -183,6 +197,10 @@ admits. The cost: such a clause fires later, only once a later procedure reads t
 rarely while audits are rare; a horizon that counts the occasions of a later procedure then shows an
 audit not run as a horizon not reached, not as a pass.
 
+**Relies on:**
+
+- `design@agent-skills@tripwire-admission-test`
+
 ### Every tripwire names the occasions after which, unfired, it leaves `##tripwire-horizon`
 
 A tripwire carries a fourth line, `**Watches until:**`, naming the first occasions that exercise its
@@ -244,3 +262,7 @@ dispatcher's ranges are computed from, and the tripwire auditor runs only comman
 project. A fetch also needs a reachable remote, which an agent's environment may not give.
 `git ls-remote` lists the remote's tags and writes nothing, but does not supply the tagged commits a
 count needs in the local history, so it shows that a tag is missing and the dispatcher fetches it.
+
+**Relies on:**
+
+- `design@agent-skills@installed-text-works-with-what-an-installing-project-holds`

@@ -20,11 +20,19 @@ session keeps its context for what needs it, the design, the decisions and the q
 owner, and hands the reading to the agents it dispatches, per
 `goal@session-orchestrates-the-work`.
 
+**Relies on:**
+
+- `design@query@cluster-rooted-at-a-subject`
+
 ### A report that fails `klarch worklist --verify` goes back to its searcher, and its dispatcher never repairs it `##failing-report-goes-back-to-its-searcher`
 
 A report of `agent@knowledge-architect-record-searcher` that fails `klarch worklist --verify` goes
 back to its agent and is never repaired by the dispatcher, since choosing a verdict or an action routes an act, which
 is the grading `design@agent-skills@one-record-searcher` gives the searcher.
+
+**Relies on:**
+
+- `design@agent-skills@one-record-searcher`
 
 ### The record search's steps live in one saved workflow for every occasion, which the searcher's description names with the `args` the session chooses `##search-runs-a-saved-workflow`
 
@@ -66,6 +74,10 @@ The standing argument:
   cannot run the workflow reads the steps from the script, per
   `design@agent-skills@fallback-dispatch-line`.
 
+**Relies on:**
+
+- `design@agent-skills@search-workflow-ships-installed`
+
 ### The record search's saved workflow ships in the installed text, on the owner's take-in of its generic part `##search-workflow-ships-installed`
 
 `goal@generic-tools-and-procedures-are-shipped` ships the generic part of a tool a target project
@@ -90,6 +102,10 @@ or Node.js API access", so the step is an agent, a dispatch fixed on a property 
 `--out` itself and giving the workflow the directories, costs the session one command and the same
 choice of flags it makes to fill `args`, and saves nothing.
 
+**Relies on:**
+
+- `design@agent-skills@dispatch-fixed-only-on-a-step-property`
+
 ### The record search's workflow returns every line `worklist --out` printed, as `notices` `##worklist-notices-returned`
 
 The worklist step returns, beside the directories, every line `--out` printed on stdout, and the
@@ -99,6 +115,10 @@ in `write` of `path@query@src/worklist/write.rs`, and writes them into no file o
 nearest rival, a step that returns the directories alone, loses them. No agent is added for the
 notices, which the step returns from the run it makes for the command's sake, per
 `design@agent-skills@record-split-found-by-a-command`.
+
+**Relies on:**
+
+- `design@agent-skills@design-audit-checks-fit`
 
 ### The record search's workflow sends each failing report back to its searcher for at most `maxRounds` runs of `worklist --verify`, then returns the reports still failing `##report-loop-in-the-workflow`
 
@@ -126,6 +146,11 @@ that recurs and that a tool does at a lower cost is done by a tool once the owne
 the loop recurs at every search, and the owner took in the workflow, as
 `design@agent-skills@search-workflow-ships-installed` records.
 
+**Relies on:**
+
+- `design@agent-skills@failing-report-goes-back-to-its-searcher`
+- `design@agent-skills@search-workflow-ships-installed`
+
 ### The session edits nothing in the tree while the record search's workflow runs `##session-edits-nothing-while-the-search-runs`
 
 The workflow's `meta` description, the `statement` of its result and the searcher's description
@@ -139,6 +164,10 @@ admits without real use: no other text makes the searcher's premise true for a w
 nothing else tells the session the premise it must keep. The nearest rival, the searchers reading a
 worktree at a commit, fails on the uncommitted draft of the work and the uncommitted entries a
 search often reads.
+
+**Relies on:**
+
+- `design@agent-skills@behaviour-additions-need-real-use`
 
 ### A session that cannot run the record search's workflow dispatches its steps by hand, in the script's order, with the script's prompts, read from the script `##fallback-dispatch-line`
 
@@ -171,6 +200,10 @@ The standing argument:
   would, as the premortem of the discussion that designed the workflow named; the steps keep the
   one home of `design@agent-skills@search-runs-a-saved-workflow`.
 
+**Relies on:**
+
+- `design@agent-skills@search-runs-a-saved-workflow`
+
 ### A standing authorization in the user's or the project's instructions is an opt-in for the Workflow tool `##standing-authorization-is-a-workflow-opt-in`
 
 The opt-in is read in the Workflow tool's description, which counts as one "The user invoked a
@@ -191,6 +224,10 @@ The record searcher judges by relevance on purpose, and the standing-state revie
 tripwire and every deferred trigger by rule, per
 `design@agent-skills@standing-state-review-before-every-merge`. The rival, the reviewer in a second
 mode, puts both standards in one text, which lets a session apply the wrong one.
+
+**Relies on:**
+
+- `design@agent-skills@standing-state-review-before-every-merge`
 
 
 ### A search reads the whole record, every search unit, whatever the work `##search-reads-the-whole-record`
@@ -216,6 +253,10 @@ the owner did not know. The nearest rival, the session's reading alone, is the r
 sessions had. The cost is the goal agents' reading, each goal once, and a title line per goal in
 each cluster agent it binds; `klarch worklist --out` re-takes it, printing each agent's load, and
 title lines that make a large part of a cluster agent's load reopen the cost.
+
+**Relies on:**
+
+- `design@query@goal-context-once`
 
 ### The searcher gives each entry one verdict its register admits and an action its verdict admits, each verdict routing an act `##verdict-report`
 
@@ -290,6 +331,11 @@ Its cost is a line per citer of every seed: the design grounding and the design 
 which many entries cite, per `design@agent-skills@seeds-name-decisions`, while the intake seeds the
 goals and the design heads its findings name.
 
+**Relies on:**
+
+- `design@query@occasion-shaped-output`
+- `design@agent-skills@seeds-name-decisions`
+
 ### A verdict states the searcher's conclusion, never a condition, and what only the owner answers goes in its `owner-question` `##verdict-states-a-conclusion`
 
 The searcher reads whole a goal or an entry before a verdict rests on it, resolves every doubt the
@@ -350,6 +396,11 @@ or that of an agent the session chooses to dispatch, and no fixed step of the wo
 session misjudges has a reader at the plan document's review and at the merge, per
 `design@agent-skills@verdicts-reach-the-conformance-review`.
 
+**Relies on:**
+
+- `design@agent-skills@at-least-one-independent-verification`
+- `design@query@light-line-keeps-its-reason`
+
 ### Each occasion of the record search keeps, of its output, the generated lines alone, in the record that occasion already writes `##search-record-kept-per-occasion`
 
 Where the occasion's record goes:
@@ -377,6 +428,10 @@ kept, holds the searchers' quotations, which go stale as the record changes, at 
 of the lines, while the outcome the occasion records carries every reason that changed something:
 `rejected@agent-skills@search-output-committed-whole`.
 
+**Relies on:**
+
+- `design@agent-skills@verdicts-reach-the-conformance-review`
+
 ### A plan document commits, of a record search's output, the generated lines alone, as a `.txt` file `##plan-commits-the-generated-lines`
 
 Of what `klarch worklist` writes, a plan document commits the generated lines alone, each as a `.txt`
@@ -389,6 +444,11 @@ space, per `design@agent-skills@agents-write-in-scratch`: the searchers' reasons
 a reason that changed something is carried by the outcome the plan document records, and a report's
 quotations go stale as the record changes. The rival, committing the whole output, is
 `rejected@agent-skills@search-output-committed-whole`.
+
+**Relies on:**
+
+- `design@agent-skills@search-record-kept-per-occasion`
+- `design@model@a-harvested-slice-is-frozen`
 
 ### The design skill's record search runs once the shapes settle `##search-runs-once-the-shapes-settle`
 
@@ -425,6 +485,11 @@ The rivals: the search at the first challenge,
 widens after it; a search before the challenge and another after it,
 `rejected@agent-skills@search-before-and-after-the-challenge`; and a design-conformance reviewer
 dispatched at the checkpoint, `rejected@agent-skills@conformance-reader-at-the-checkpoint`.
+
+**Relies on:**
+
+- `design@agent-skills@no-thread-closes-before-the-search`
+- `design@agent-skills@search-reads-the-draft`
 
 ### The design skill's record search reads, as its work, the draft of the document that will carry the deliberation `##search-reads-the-draft`
 
@@ -494,6 +559,11 @@ decisions its own spec names, not on those another slice built:
 `rejected@agent-skills@slice-audit-seeded-by-the-milestone`. The intake's seeds, the design
 heads and goals its received findings name, are the findings' own citations, and stay, so `worklist`
 takes a goal as a seed. The design this decision did not keep: `rejected@agent-skills@goal-seeds`.
+
+**Relies on:**
+
+- `design@agent-skills@a-seed-and-its-citers-are-never-unrelated`
+- `design@query@goal-context-once`
 
 ### The record search runs where design is discussed, before the work `##record-searched-before-the-work`
 
@@ -582,6 +652,10 @@ the grouping of the entries and the checks a report can be given from the agents
 what judgement still misses. The designs this decision did not keep:
 `rejected@agent-skills@conformance-reader-at-the-checkpoint` and
 `rejected@agent-skills@delta-search-at-convergence`.
+
+**Relies on:**
+
+- `design@agent-skills@behaviour-additions-need-real-use`
 
 ### A design audit checks that its spec still fits the record and the code, a `constrains` verdict a fit and every other verdict but `unrelated` a gap `##design-audit-checks-fit`
 

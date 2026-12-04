@@ -15,6 +15,10 @@ of types no less nameable, which the owner approved; the narrow view an extensio
 per `issue@check@an-extension-cannot-see-which-register-a-document-belongs-to`. Nothing is public for this crate's own tests: an item becomes public because a consumer needs it, which an integrated test can show, and a claim no consumer could observe is a unit test's, per
 `design@agent-skills@integrated-test-through-public-api`.
 
+**Relies on:**
+
+- `design@agent-skills@integrated-test-through-public-api`
+
 ### The resolver says what a reference names or why it names nothing, with no finding attached `##resolver-outcome`
 
 The function of each kind, in `model::resolve`, returns a `Target`, or a `Cause` holding what its
@@ -29,6 +33,10 @@ A cause's two texts, what is wrong and what repairs it, per `design@check@findin
 `Cause::texts`. `show` prints them, and a tool over the documents needs them and no check, per
 `design@knowledge-architect@model-crate`. The nearest rival is
 `rejected@model@cause-words-in-the-lints`.
+
+**Relies on:**
+
+- `design@knowledge-architect@model-crate`
 
 ### A test tells a cause's text by a fragment, and compares the text whole only where its claim is that the text holds nothing of a kind `##cause-text-by-fragment-unless-absence`
 
@@ -64,6 +72,10 @@ target the rules cover as absent, against `design@model@ignored-targets-are-not-
 tree git holds gathers its own in `check`, per `design@check@staged-tree-source`, since no working tree
 holds what it reads. The nearest rival is `rejected@model@ignore-batch-in-the-checks`.
 
+**Relies on:**
+
+- `design@model@ignored-targets-are-not-asserted`
+
 ### The function that spells a printed project-relative path is `model`'s `##path-spelling-home`
 
 `slashed`, public beside `escaped`, spells a path as
@@ -77,6 +89,10 @@ The nearest rival is one public function of `git`, which `check`, `query` and `c
 `design@git@an-operation-in-git-s-terms-is-the-library-s`: who calls a function is no ground for a place
 there, and printing a path is no operation on a repository.
 
+**Relies on:**
+
+- `design@git@an-operation-in-git-s-terms-is-the-library-s`
+
 ### An extension's phase-1 contribution reaches the model as data `##contribution-is-data`
 
 `model::extension::Contribution` holds the tables a binary's extensions claim, their complaints, their
@@ -85,6 +101,10 @@ from each extension's `tables` and `resolve`, per
 `design@check@an-extension-plugs-in-through-phased-hooks`. Phase 1 is then a pure function a test drives
 with a value, and a tool with no extension has no trait to name. The nearest rival is
 `rejected@model@contribution-as-a-trait`.
+
+**Relies on:**
+
+- `design@check@an-extension-plugs-in-through-phased-hooks`
 
 ### An extension claims the manifest tables it reads, and `model` refuses a table nobody claims `##an-extension-claims-its-manifest-tables`
 
@@ -104,9 +124,17 @@ skipping the regime in silence.
 **A table keeps the extension's own name at the top level.** A namespace for extension tables is
 `rejected@model@extension-table-namespace`.
 
+**Relies on:**
+
+- `design@check@the-regime-has-no-opt-out`
+
 ### This crate depends on no code that judges a document's content `##no-check-below-the-model`
 
 A tool over the documents needs the model and no check, per `design@knowledge-architect@model-crate`, so
 such a dependency would put every check into the build of each of those tools. `cargo tree -e normal -p
 knowledge-architect-model` lists no such crate; a dev-dependency builds into no consumer. Phases 1 to 3 read no shipped text either, so
 `agent-skills` is no dependency of this crate.
+
+**Relies on:**
+
+- `design@knowledge-architect@model-crate`

@@ -53,6 +53,10 @@ function, fails `every_tracked_rust_file_yields_prose`. An upgrade of `pulldown-
 an event fails to compile, since the extractor matches its events as Rust enum variants. The designs this decision did not keep: `rejected@model@syn-rust-parser` and
 `rejected@model@rust-analyzer-syntax-crate`.
 
+**Relies on:**
+
+- `design@model@grammars-not-prefixes`
+
 ### A Rust name is collected where it is declared, never where it is used `##names-collected-where-declared`
 
 **A name is the one thing prose cannot reach**, and the identifier form of a rule marker exists

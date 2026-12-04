@@ -41,6 +41,10 @@ discussion, most of which create no Component. Placing it in the planning skill 
 decision: whether a Component exists is a decision about how the project is built, which
 `primer@design-heads` places in the design record, not a choice of how work is cut into branches.
 
+**Relies on:**
+
+- `design@agent-skills@one-skill-per-activity`
+
 ### The default criteria of a Component are guidelines, corrected by use, that a Component departing from one does not fail on that alone `##component-criteria-are-guidelines`
 
 `goal@projects-are-split-into-modular-units` has the workflow lead a target
@@ -85,6 +89,10 @@ decision-recording skill, which the writer of the head loads at step 3 of
 `skill@knowledge-architect-component-creation@creation-procedure`, the decision-record reviewer and
 the design-record auditor host it whole, and that step restates it in one sentence with its pointer.
 
+**Relies on:**
+
+- `design@agent-skills@component-criteria-are-guidelines`
+
 ### A Component that holds Rust code is one crate `##component-crate-mapping`
 
 A split creates one crate for each Component it cuts out that holds Rust code in its own files, and
@@ -110,6 +118,11 @@ one shape fewer to weigh in a split and to search for in a project, against no m
 module shape. "One reason to change" is the test for a Component as for a function, so the criteria
 of `design@agent-skills@component-criteria-are-guidelines` and the default code shape of
 `design@agent-skills@default-code-shape` read the same way at two scales.
+
+**Relies on:**
+
+- `design@agent-skills@component-split-signals`
+- `design@agent-skills@split-cost-by-publication`
 
 ### The cost of the crate a split creates is weighed by whether the project publishes `##split-cost-by-publication`
 
@@ -201,6 +214,10 @@ The rivals lost:
   crate, the fact `rejected@knowledge-architect@git-module-made-public` lost on. The owner chose to
   keep an intermediate Component without Rust code.
 
+**Relies on:**
+
+- `design@agent-skills@dependency-decision-home`
+
 ### The installed text states no occasion on which an intermediate Component is created `##no-installed-rule-on-when-an-intermediate-component-exists`
 
 The installed text says what an intermediate Component is and which decisions it holds, per
@@ -213,6 +230,11 @@ candidate with a ground in the record: a purpose the nested Components serve tog
 the intermediate Component's goals home and refined by their goals. It needs goals of a Component,
 which `design@agent-skills@goals-home-at-the-root-only` excludes. The owner chose silence over a
 guideline that no use supports, to learn from the first project that creates one.
+
+**Relies on:**
+
+- `design@agent-skills@behaviour-additions-need-real-use`
+- `design@agent-skills@goals-home-at-the-root-only`
 
 ### That a Component is bound by the design of every intermediate Component enclosing it is stated once, in the primer, for every reading of a design home `##enclosing-design-read-at-grounding`
 
@@ -233,6 +255,11 @@ The session chose one paragraph of the primer over a clause in each of those fiv
 goal ranks; the owner approved it. The five clauses state one fact five times, and a sixth list
 written later would miss it; the paragraph costs a place in every session's load, which
 `design@agent-skills@primer-limit` admits for what every reading of a design home meets.
+
+**Relies on:**
+
+- `design@agent-skills@shared-code-decisions-go-to-the-lowest-enclosing-component`
+- `design@agent-skills@primer-limit`
 
 ### A decision about how Components depend on each other belongs to the one Component it constrains, or to the root where it constrains more than one `##dependency-decision-home`
 

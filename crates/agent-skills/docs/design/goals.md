@@ -14,6 +14,10 @@ leaves on the owner's word alone. The rule is the owner's, and the
 goal-setting skill states it. A goal drafted to move what the project builds is
 expected to be unmet when it is written, per `design@agent-skills@goal-drafted-to-move-the-tree`.
 
+**Relies on:**
+
+- `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`
+
 ### A goal entry states an outcome, in a body with no bound on its length `##goal-entry-shape`
 
 A goal is a heading stating an outcome as a sentence, with its slug, at the level `model` gives the
@@ -114,6 +118,10 @@ the owner bounded by its context turned into a universal with no qualifier, read
 intent and not for what it rules out. The deliberations that read those histories, and that brought
 the standard to the three kinds, are the plan documents of the work that built it, which
 `git log --name-only -- docs/plans/` finds.
+
+**Relies on:**
+
+- `design@agent-skills@shared-text-fragment`
 
 ### A goal is a purpose the project exists for, a scope that bounds one, or a ranking between two, and any other statement is design `##a-goal-is-a-purpose-the-project-exists-for`
 
@@ -266,6 +274,10 @@ Its cost: no text of a goal says when it is met, so whether merged work moved to
 against them is judged only where a head, a review or an audit asks. Which review and which audit
 ask it is open, in `issue@agent-skills@audit-axes-beyond-the-design-record`.
 
+**Relies on:**
+
+- `design@agent-skills@goal-drafted-to-move-the-tree`
+
 ### No goal refines another: a statement grounded on a goal is a design head that cites it `##no-goal-refines-another`
 
 Rule 8 of the goal standard: no goal states that it refines another. A statement grounded on
@@ -309,6 +321,10 @@ every reference to a goal of a Component, so a project that stated such goals re
 goal set. The rival, every Component stating at least one goal,
 is `rejected@agent-skills@a-goal-for-every-component`. A Component that may keep goals, but none
 stating its place in the split, fails the same test of the skeleton.
+
+**Relies on:**
+
+- `design@agent-skills@goal-outcome-survives-empty-skeleton`
 
 ### No installed text tells an agent how to resolve a goal that reads two ways: the routing of every question decides it `##no-instruction-for-a-goal-read-two-ways`
 
@@ -442,6 +458,12 @@ requirement of `goal@only-needed-instructions` only as unmeasured, `minor`; the 
 was written with that requirement, and a later branch removed it on the owner's word that it was
 wrong and missed when the owner read the drafts.
 
+**Relies on:**
+
+- `design@agent-skills@goals-home-at-the-root-only`
+- `design@agent-skills@what-shows-a-goal-met-is-design`
+- `design@agent-skills@goal-one-meaning-any-breadth`
+
 ### A goal review stops at its first round, from the second on, with no blocking finding left on the wording the previous round read `##goal-review-stops-on-old-wording`
 
 A goal review in rounds, in draft mode and over the whole goal set alike, stops when a round from the
@@ -523,6 +545,11 @@ finds. The counts of the review of the whole goal set are in its record, which
 the commit "The goals the owner ruled at the end of the review of the whole goal set, under the
 revised standard".
 
+**Relies on:**
+
+- `design@agent-skills@convergence-count-scope`
+- `design@agent-skills@goal-finding-grades`
+
 ### A goal's wording proposed in another activity is ruled as its own item, never inside a batch approval of other items `##goal-edit-ruled-alone`
 
 A goal's wording that a plan's default, a review's repair, an audit's item or a design discussion
@@ -550,6 +577,10 @@ fresh reviewers, a committed record and a stop on a count, per
 merges from the review on the session's word: the owner rules on every goal of the set before the
 branch merges, where an audit's settled repairs merge on the session's word. That argument defeats the rival, a fourth axis of the
 project audit with its saved workflow, `rejected@agent-skills@goal-set-review-as-an-audit-axis`.
+
+**Relies on:**
+
+- `design@agent-skills@one-skill-per-activity`
 
 ### The review of the whole goal set runs in rounds the owner answers, over a record committed in docs/goal-reviews/ `##whole-set-rounds`
 
@@ -640,3 +671,9 @@ that obeys both the record committed each round and the check that every referen
 resolves, per `design@agent-skills@no-two-installed-instructions-contradict`. It is stated in
 `skill@knowledge-architect-goal-setting@drawing-out-intent` and
 `skill@knowledge-architect-goal-setting@whole-set-review`.
+
+**Relies on:**
+
+- `design@agent-skills@goal-batch-ruled-in-the-tree`
+- `design@agent-skills@whole-set-rounds`
+- `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`

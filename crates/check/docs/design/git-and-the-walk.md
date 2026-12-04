@@ -47,3 +47,7 @@ asks, as for `commits`, and the version pin, compared before any command per
 `commits <rev>~1..<rev>`, or `commits <rev>` for a root commit, judges a given commit's tree with
 the tip checker, and a second judge with `check`'s rules would give one tree two verdicts, per
 `design@check@one-question-one-command`.
+
+**Relies on:**
+
+- `design@check@one-question-one-command`
