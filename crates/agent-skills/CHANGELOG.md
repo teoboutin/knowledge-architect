@@ -22,6 +22,11 @@ Versions with no category and no class: 0.1.0.
   the principle standard, and each head against it; a decision the standard admits goes to the
   principles home, with its `**Constrains:**` list, rather than to a Component's design home; and a
   `rejected` entry a principle cites stays in its home, as one a design head cites does.
+- Workflow, patch: a design head or a principle may end with a `**Relies on:**` list of the design
+  heads and principles it stands on, each also cited in its body, as the decision-recording skill's
+  section "What a head holds and how it is shaped" says; adding such a list of references the body
+  already cites does not touch the head, and a reversal argues again each head and principle whose
+  list names the reversed decision.
 - New features, patch: the workspace's Cargo.toml that the setup skill shows and `init --rust`
   writes builds the dependencies at opt-level 1 in the dev profile, `opt-level = 1` under
   `[profile.dev.package."*"]`, the workspace's own crates staying at 0 and debug assertions on: an

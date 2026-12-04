@@ -49,6 +49,7 @@ change:
   past that named the old slug is rewritten to state the present, or removed, never retargeted and
   never turned into plain text, as `skill@knowledge-architect-issue-tracking` says of a deleted
   entry, a record of a deliberation naming it as `primer@where-knowledge-goes` says; a verbatim quotation of the owner is left as it is, with a reference to the current entry
-  beside it.
+  beside it. A head or a principle whose `**Relies on:**` list names the incumbent stands on it:
+  its argument is argued again against the successor, not only its reference re-pointed.
 - **Close the issue entry that asked the question**, in this commit rather than a later one, and
   rewrite whatever half of it survives rather than deleting the whole.

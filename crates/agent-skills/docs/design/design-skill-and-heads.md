@@ -309,7 +309,10 @@ and a change that re-points references across the record, as a renamed entry or 
 reference form does, would otherwise owe the repair of every head it passes through, which is a
 project audit's scope, not that change's. Adding a reference, or rewording a sentence, is more
 than re-pointing, and so is removing one: a removed reference counted as a touch over one exempted
-as re-pointing is, which no goal ranks: the owner's ranking.
+as re-pointing is, which no goal ranks: the owner's ranking. Adding a `**Relies on:**` list of
+references the head's body already cites does not touch it either, like re-pointing a reference,
+since the list changes no decision and no argument: each item is already cited in the body, where
+its argument lives.
 
 It serves `goal@design-is-recorded-with-its-arguments`: a head the record keeps states its decision
 and the argument for it, so one that a change edits leaves the change doing so. In a change no plan

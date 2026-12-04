@@ -304,6 +304,17 @@ rival, or a decision the head does not take. A slug or a title that misleads mis
 reader, or undermines the decision it names, so rename it even when that means rewriting every
 reference in the project.
 
+**A head or a principle may end with a `**Relies on:**` list** of the design heads and principles
+it stands on: each one whose reversal would force it to be argued again. The list is the entry's
+last block, a line holding `**Relies on:**` alone and then one bullet per entry, its reference in
+backticks and nothing else. Each item is also cited in the body above the label, in the sentence of
+the argument that says why the entry stands on it: the reason lives in the argument, and the list
+only marks which of the body's citations are premises. Every other citation still claims a revisit
+when its entry changes. The list is optional, and no other entry carries one. `cargo klarch check`
+reports an item that is not one reference to a design head or a principle, an item the body does
+not cite, a list with no item, a list that is not the entry's last block, and a list on any other
+entry.
+
 **A head that a change touches is brought to the rules on design heads before the change lands**:
 its title to the rule it argues, each decision it bundles to a head of its own, its ground to its
 argument. In work a plan document plans, a head its harvest will touch without reversing or
@@ -311,7 +322,8 @@ rewriting its decision is listed in the plan and brought to them by a step befor
 `skill@knowledge-architect-planning@cutting-steps-and-slices` says; a head the list missed, and a
 head any other change touches, in the change that touches it. Re-pointing a
 reference in a head, to a renamed entry or a migrated form, does not touch it; adding or removing
-one does. Where bringing it to the rule would relax or turn a ranking or a report the head
+one does. Adding a `**Relies on:**` list of references the head's body already cites does not touch
+it either, since the list changes no decision and no argument. Where bringing it to the rule would relax or turn a ranking or a report the head
 attributes to the owner, as a title moved from the members the owner named to a rule that admits others, the change goes to the owner as one proposal,
 as a new member does.
 

@@ -294,6 +294,10 @@ pub fn cited_within(
 /// The label of the list of Components a principle constrains, alone on its line.
 pub const CONSTRAINS_LABEL: &str = "**Constrains:**";
 
+/// The label of the list of the design heads and principles a head or a principle stands on,
+/// alone on its line.
+pub const RELIES_ON_LABEL: &str = "**Relies on:**";
+
 /// A labelled bullet list written in an entry's body: the label alone on its line, then a bullet
 /// list, blank lines allowed between them.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -302,6 +306,10 @@ pub struct LabelledList {
     pub line: u32,
     /// Each item, in order; empty where no bullet follows the label.
     pub items: Vec<ListItem>,
+    /// The first line after the list, in the entry's section, that is not blank, whatever it
+    /// holds, a line of a fenced block or of an HTML comment included; `None` where the list is
+    /// the entry's last block.
+    pub followed_by: Option<u32>,
 }
 
 /// One item of a [`LabelledList`].
@@ -335,6 +343,8 @@ impl ListItem {
 /// fenced block or of an HTML comment, and a thematic break, such as `* * *` or `---`, which
 /// markdown reads as no item. A label with no bullet after it gives a list with no item, and an
 /// entry may hold several labels: a check reports both, since the parse decides no validity.
+/// Each list names the first line that follows it in the section and is not blank, so a check
+/// tells whether it is the entry's last block.
 pub fn labelled_lists(model: &Model, site: &Site, label: &str) -> Vec<LabelledList> {
     let Some(doc) = model.documents().iter().find(|d| d.rel == site.file) else {
         return Vec::new();
@@ -342,13 +352,16 @@ pub fn labelled_lists(model: &Model, site: &Site, label: &str) -> Vec<LabelledLi
     let (from, to) = section(doc, site.line);
     // A line of a fenced block or of an HTML comment carries no label and no item, and it ends a
     // list, as a renderer ends one there: read past, it would join two lists into one.
-    let lines: Vec<(u32, Option<&str>)> = doc
+    let raw: Vec<(u32, &str)> = doc
         .text
         .lines()
         .enumerate()
         .map(|(i, l)| (i as u32 + 1, l))
         .filter(|(n, _)| *n >= from && *n <= to)
-        .map(|(n, l)| {
+        .collect();
+    let lines: Vec<(u32, Option<&str>)> = raw
+        .iter()
+        .map(|&(n, l)| {
             let read = !doc.parsed.fenced.contains(&n) && !doc.parsed.inert.contains(&n);
             (n, read.then_some(l))
         })
@@ -386,7 +399,17 @@ pub fn labelled_lists(model: &Model, site: &Site, label: &str) -> Vec<LabelledLi
             }
             at += 1;
         }
-        out.push(LabelledList { line, items });
+        // Read on the raw text: a fence or a comment after the list is a block after it, though
+        // the parse reads no label or item in it.
+        let followed_by = raw[at..]
+            .iter()
+            .find(|(_, l)| !l.trim().is_empty())
+            .map(|&(n, _)| n);
+        out.push(LabelledList {
+            line,
+            items,
+            followed_by,
+        });
     }
     out
 }
@@ -921,6 +944,33 @@ mod tests {
         let text = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:** `part`\n\n\
                     Its **Constrains:** list is below.\n\n- `part`\n";
         assert_eq!(lists_of(text), Vec::new());
+    }
+
+    /// The claim: a list names the first line after it in the entry's section that is not blank,
+    /// a paragraph, a fence or a comment alike, and none where only blank lines and the next
+    /// entry's heading follow it. Mutations checked: in `labelled_lists`, the search over the
+    /// lines the parse reads, `lines[at..]`, with `.find(|(_, l)| l.is_some_and(|l|
+    /// !l.trim().is_empty()))`, which misses the fence and the comment; and `raw[at..]` made
+    /// `raw[at + 1..]`, which skips the line that ends the list.
+    #[test]
+    fn a_labelled_list_names_the_block_that_follows_it_in_its_entry() {
+        let followed = |text: &str| -> Vec<Option<u32>> {
+            lists_of(text).iter().map(|l| l.followed_by).collect()
+        };
+        let last = "# Principles\n\n### A rule `##a-rule`\n\nIts argument.\n\n**Constrains:**\n\n\
+                    - `part`\n\n   \n\n### The next rule `##next-rule`\n\nIts body.\n";
+        assert_eq!(followed(last), vec![None]);
+        let paragraph = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n\n\
+                         More argument.\n";
+        assert_eq!(followed(paragraph), vec![Some(9)]);
+        let fence = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n\n\
+                     ```text\nfenced\n```\n";
+        assert_eq!(followed(fence), vec![Some(9)]);
+        let comment = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n\n\
+                       <!-- a note -->\n";
+        assert_eq!(followed(comment), vec![Some(9)]);
+        let empty = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n";
+        assert_eq!(followed(empty), vec![None]);
     }
 
     /// The claim: `backticked` gives the text of an item that is one backticked span and nothing

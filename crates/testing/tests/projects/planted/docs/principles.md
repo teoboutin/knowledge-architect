@@ -16,3 +16,15 @@ Prose where a bullet is owed.
 
 - `nowhere`
 - `*`
+
+### A rule that stands on a decision `##rule-on-a-decision`
+
+It stands on `design@planted@twice-defined`, a principle's list holding a head.
+
+**Constrains:**
+
+- `*`
+
+**Relies on:**
+
+- `design@planted@twice-defined`

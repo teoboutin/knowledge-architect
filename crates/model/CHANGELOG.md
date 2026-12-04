@@ -11,8 +11,9 @@ Versions with no category and no class: 0.1.0.
 - New features, minor: the built-in register `principle`, carried by the project's root alone, as
   `goal` is: `declared::PRINCIPLE_REGISTER` names it, `Registers::all` lists it after `goal`, and
   `Registers::is_root_register_name` answers true for it. `table::labelled_lists`, with
-  `table::LabelledList`, `table::ListItem` and `table::CONSTRAINS_LABEL`, reads the labelled
-  bullet lists of a heading entry's section.
+  `table::LabelledList`, `table::ListItem`, `table::CONSTRAINS_LABEL` and
+  `table::RELIES_ON_LABEL`, reads the labelled bullet lists of a heading entry's section, each with
+  the first line that follows it in the section and is not blank, `LabelledList::followed_by`.
 
 ## 0.11.0
 
