@@ -67,6 +67,31 @@ Versions with no category and no class: 0.1.0.
   judges before the work, are those its steps or its harvest change without reversing their
   decision, not those of its harvest alone; a head a step writes into is brought to the rules
   before that step's commit, by a conforming step or in the step itself.
+- Workflow, patch: the design skill's two short courses, bounded work and the in-change path, are
+  one bounded path, chosen after the grounding and its record search by a test on the scope of the
+  change rather than by the number of decisions or by when the work began: every statement of the
+  purpose head of each Component the work writes into stays true, no other Component or consumer
+  must adapt or gains a new kind of thing to rely on, a mechanical migration keeping the work
+  bounded, and the work fits one branch. Each observable change is admitted by a quoted sentence of
+  the purpose head, the README or the design home, and each break is stated as a migration
+  instruction, in the message that states the class and in the commit message, which the
+  design-conformance reviewer contests. The bounded path builds a requested change with no plan
+  document, writes and reverses heads at its landing, and records its deliberation in the commit
+  message, with no committed transcript; work found unbounded mid-way moves to the full path with a
+  record search and a plan document of its own. "In-change path" leaves every installed text. In a
+  change no plan document plans, a touched head owes only what the change writes, moves or makes
+  false, and each older defect of it is opened as a `deferred` issue whose trigger is the next pass
+  of the design-record axis.
+- Workflow, patch: a project audit acts on a finding an issue entry records, and its repair closes
+  the issue, unless the entry holds a reason to wait: the owner's deferral, a trigger or a re-entry
+  point naming another occasion not yet occurred, or an issue a pass of the audit opened for a
+  finding it did not repair. The verifier marks known only such a draft, and the workflow auditor's
+  drafter records the issue in a field `recorded-by`.
+- Workflow, patch: the expectations the installed workflow is designed under ship as one shared
+  text, hosted by the retrospective and intake skills, the agent-configuration skill and the
+  agent-text reviewer, and gain one for every installed text: the owner does not end a session in
+  the middle of its work, and recovers a session that ended anyway. The agent-configuration skill
+  is loaded when a design discussion decides what an agent-facing text will instruct.
 
 ## 0.11.0
 
