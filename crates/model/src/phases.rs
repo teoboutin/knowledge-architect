@@ -234,6 +234,7 @@ mod phase_tests {
             "CLAUDE.md",
             "docs/design.md",
             "docs/goals.md",
+            "docs/principles.md",
             "docs/tripwires.md",
             "docs/rejected.md",
             "docs/open-issues/README.md",
@@ -292,7 +293,7 @@ mod phase_tests {
     #[test]
     fn a_location_holding_the_root_s_homes_is_the_one_finding_and_owns_no_slug() {
         // The shape the cascade entry was about: a location at the root's `docs/`, refused for
-        // holding the five homes, and a slug in the design home that it would have owned. The
+        // holding the six homes, and a slug in the design home that it would have owned. The
         // refusal is the one finding; nothing reports the slug misplaced against the location.
         let m = manifest("[locations.papers]\npath = \"docs\"\nregisters = [\"issue\"]\n");
         let model = Model::from_documents(vec![(
@@ -305,7 +306,7 @@ mod phase_tests {
         assert!(
             stop.findings[0]
                 .what
-                .contains("holds the design, goal, tripwire, rejected and issue homes"),
+                .contains("holds the design, goal, principle, tripwire, rejected and issue homes"),
             "{:#?}",
             stop.findings
         );

@@ -2,7 +2,47 @@
 
 ## Next release
 
+### Migration
+
+#### knowledge-architect-check
+
+- major: every project carries the home of the built-in register `principle` at its
+  root, docs/principles.md or a docs/principles/ directory behind a `README.md` that links
+  every subdocument, a heading register whose entries are level-three headings; a project creates
+  it, with a title and no entry, and so does every project the consumer's tests build, mock projects
+  included. A principles home in a Component other than the root is a finding, and a location that
+  names `principle` in its `registers` is refused.
+- major: `CHECKS` of the module `run` gains `lists`, its type `[&str; 6]`. A program that
+  names its type changes it.
+- patch: a `rejected` entry cited by a principle is no longer reported as cited by no
+  design entry, and the finding on one cited by neither reads "is cited by no design entry and no
+  principle". A consumer whose tests pin that finding's text changes them.
+
+#### knowledge-architect-agent-skills
+
+- patch: the rules on a project's design record gain the principle standard of the
+  decision-recording skill's section "A principle, and the standard it meets": a decision whose
+  argument states why every future design decision on its subject must follow it is a principle, in
+  the root's principles home, and binds as a presumption above a head and below a goal, a head that
+  conflicts with a principle without arguing the departure being presumed the defect. A project
+  judges its heads by the standard in a pass of the design-record axis, the project-audit skill's
+  section "The design-record axis", run after the pin move as the setup skill's section "Moving
+  the pin" says.
+
+#### knowledge-architect-testing
+
+- major: `CHECKS`, re-exported from the module `run` of `knowledge-architect-check`,
+  gains `lists`, its type `[&str; 6]`. A program that names its type changes it.
+
 ### New features
+
+#### knowledge-architect-check
+
+- minor: a principle is cited `principle@<id>`, and the principles home
+  `register@<register>` with the register `principle`, each with no anchor; the same reference
+  written with an anchor is malformed.
+  The check `lists` reports a principle whose body carries no `**Constrains:**` list, a list with
+  no item, and an item that is not one Component's name or `*`, in backticks.
 
 #### knowledge-architect-agent-skills
 
@@ -19,14 +59,26 @@
   so a test that needs a tool fails where the tool is missing rather than skips; the command needs
   the gates library at 0.10.0 or later. A project may bring its own workflow to it.
 
+#### knowledge-architect-model
+
+- minor: the built-in register `principle`, carried by the project's root alone, as
+  `goal` is: `declared::PRINCIPLE_REGISTER` names it, `Registers::all` lists it after `goal`, and
+  `Registers::is_root_register_name` answers true for it. `table::labelled_lists`, with
+  `table::LabelledList`, `table::ListItem` and `table::CONSTRAINS_LABEL`, reads the labelled
+  bullet lists of a heading entry's section.
+
 #### knowledge-architect
 
+- minor: `init` writes the principles home of the root, docs/principles.md, with a
+  title and no entry.
 - patch: the workspace's Cargo.toml that `init --rust` writes builds the dependencies
   at opt-level 1 in the dev profile, `opt-level = 1` under `[profile.dev.package."*"]`, the
   workspace's own crates staying at 0, as the setup skill's section "In a Rust project" says.
 
 #### knowledge-architect-create
 
+- minor: `init` writes the principles home of the root, docs/principles.md, with a
+  title and no entry.
 - patch: the workspace's Cargo.toml that `init` writes when `InitOptions::rust` is set
   builds the dependencies at opt-level 1 in the dev profile, `opt-level = 1` under
   `[profile.dev.package."*"]`, the workspace's own crates staying at 0.
@@ -35,6 +87,11 @@
 
 #### knowledge-architect-agent-skills
 
+- patch: a design discussion's grounding, a reading of the design before a change and
+  the record check of an edit to agent-facing text read the root's principles home whole; the
+  decision-record review and the design-record audit judge each principle as a head and against
+  the principle standard, and each head against it; and a decision the standard admits goes to the
+  principles home, with its `**Constrains:**` list, rather than to a Component's design home.
 - patch: at every pin move of a Rust project, the session re-takes that development
   iteration with the workspace's own crates at opt-level 0 and at 1, and keeps under
   `[profile.dev]` the level whose iteration is shorter, as the setup skill's section "Moving the

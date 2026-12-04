@@ -250,8 +250,8 @@ impl Inbound {
 /// The `(anchor, id)` of every entry of kind `cited` that some entry of kind `within` cites
 /// inside its own section, its heading and the body under it.
 ///
-/// A reference counts only where it is written: in a design entry's section, for the orphan
-/// check of `design@check@orphan-rejected-entry`, and not in the citing register's
+/// A reference counts only where it is written: in a design entry's or a principle's section, for
+/// the orphan check of `design@check@orphan-rejected-entry`, and not in the citing register's
 /// home outside any entry, nor in any other document. The anchor is the one the span writes,
 /// which is the entry's own, since an entity belongs to its anchor.
 pub fn cited_within(
@@ -289,6 +289,104 @@ pub fn cited_within(
         }
     }
     out
+}
+
+/// The label of the list of Components a principle constrains, alone on its line.
+pub const CONSTRAINS_LABEL: &str = "**Constrains:**";
+
+/// A labelled bullet list written in an entry's body: the label alone on its line, then a bullet
+/// list, blank lines allowed between them.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LabelledList {
+    /// The line of the label.
+    pub line: u32,
+    /// Each item, in order; empty where no bullet follows the label.
+    pub items: Vec<ListItem>,
+}
+
+/// One item of a [`LabelledList`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ListItem {
+    /// The line of its bullet.
+    pub line: u32,
+    /// Its text after the bullet marker, its continuation lines joined by a space, trimmed.
+    pub text: String,
+}
+
+impl ListItem {
+    /// The text inside the item's backticks, where the item is one backticked span and nothing
+    /// else, as a Component's name or `*` is written in a `**Constrains:**` list.
+    pub fn backticked(&self) -> Option<&str> {
+        let inner = self.text.strip_prefix('`')?.strip_suffix('`')?;
+        (!inner.is_empty() && !inner.contains('`')).then_some(inner)
+    }
+}
+
+/// Every list labelled `label` in the section of the heading entry defined at `site`: the
+/// heading and the body under it, through the line before the next heading at or above its
+/// level, as [`records`] reads its body. Empty where the site is in no document of the model.
+///
+/// The label is a line holding the label alone, outside a fenced block. Its items are the bullets
+/// that follow it, `-`, `*` or `+` at most three spaces in, blank lines allowed before the first
+/// and between two; a line indented further that is no bullet continues the item above it. The
+/// list ends at the first other line. A label with no bullet after it gives a list with no item,
+/// which a check reports: the parse decides no validity.
+pub fn labelled_lists(model: &Model, site: &Site, label: &str) -> Vec<LabelledList> {
+    let Some(doc) = model.documents().iter().find(|d| d.rel == site.file) else {
+        return Vec::new();
+    };
+    let (from, to) = section(doc, site.line);
+    let lines: Vec<(u32, &str)> = doc
+        .text
+        .lines()
+        .enumerate()
+        .map(|(i, l)| (i as u32 + 1, l))
+        .filter(|(n, _)| *n >= from && *n <= to && !doc.parsed.fenced.contains(n))
+        .collect();
+    let mut out = Vec::new();
+    let mut at = 0;
+    while at < lines.len() {
+        let (line, text) = lines[at];
+        at += 1;
+        if text.trim() != label {
+            continue;
+        }
+        let mut items: Vec<ListItem> = Vec::new();
+        while at < lines.len() {
+            let (n, text) = lines[at];
+            if text.trim().is_empty() {
+                at += 1;
+                continue;
+            }
+            if let Some(item) = bullet(text) {
+                items.push(ListItem {
+                    line: n,
+                    text: item.trim().to_string(),
+                });
+            } else if let (Some(last), true) = (items.last_mut(), text.starts_with("  ")) {
+                last.text.push(' ');
+                last.text.push_str(text.trim());
+            } else {
+                break;
+            }
+            at += 1;
+        }
+        out.push(LabelledList { line, items });
+    }
+    out
+}
+
+/// The text after a bullet marker, `-`, `*` or `+` at most three spaces in and followed by a
+/// space, or `None` where the line opens no bullet.
+fn bullet(text: &str) -> Option<&str> {
+    let indent = text.len() - text.trim_start_matches(' ').len();
+    if indent > 3 {
+        return None;
+    }
+    let rest = &text[indent..];
+    ["- ", "* ", "+ "]
+        .iter()
+        .find_map(|marker| rest.strip_prefix(marker))
 }
 
 /// One entry, by the three segments of its reference: its kind, its anchor and its id.
@@ -671,5 +769,57 @@ mod tests {
             !found[0].matches("defect"),
             "the kind is a column, not the text"
         );
+    }
+
+    /// The claim: a labelled list is read from the entry's own section alone: its bullets after
+    /// the label, blank lines between them allowed, a further-indented line continuing the item
+    /// above, the list ending at the first other line; a label with no bullet after it is a list
+    /// with no item; a label inside a fenced block, or in the next entry's section, is none.
+    /// Mutations checked, each caught: in `labelled_lists`, `!doc.parsed.fenced.contains(n)`
+    /// removed, which reads the fenced label; `if text.trim().is_empty() {` made
+    /// `if text.trim().is_empty() && false {`, which ends the list at its first blank line; and in
+    /// `bullet`, `if indent > 3 {` made `if indent > 1 {`, which ends the list at a bullet three
+    /// spaces in.
+    #[test]
+    fn a_labelled_list_is_read_from_its_entry_s_section_alone() {
+        let text = "# Principles\n\n\
+                    ### One rule `##one-rule`\n\n\
+                    Its argument.\n\n\
+                    **Constrains:**\n\n\
+                    - `check`\n\n\
+                    \x20\x20\x20- `model`,\n\
+                    \x20\x20\x20\x20\x20continued\n\
+                    A paragraph that ends it.\n\n\
+                    - `after`\n\n\
+                    **Constrains:**\n\n\
+                    More prose.\n\n\
+                    ```markdown\n**Constrains:**\n- `fenced`\n```\n\n\
+                    ### Another rule `##another-rule`\n\n\
+                    **Constrains:**\n\n\
+                    - `*`\n";
+        let model = Model::from_documents(vec![(
+            PathBuf::from("docs/principles.md"),
+            text.to_string(),
+        )]);
+        let site = Site {
+            file: PathBuf::from("docs/principles.md"),
+            line: 3,
+        };
+        let found = labelled_lists(&model, &site, CONSTRAINS_LABEL);
+        let items: Vec<Vec<(u32, &str)>> = found
+            .iter()
+            .map(|l| l.items.iter().map(|i| (i.line, i.text.as_str())).collect())
+            .collect();
+        assert_eq!(
+            items,
+            vec![vec![(9, "`check`"), (11, "`model`, continued")], vec![]],
+            "{found:#?}"
+        );
+        assert_eq!(
+            found.iter().map(|l| l.line).collect::<Vec<_>>(),
+            vec![7, 17]
+        );
+        assert_eq!(found[0].items[0].backticked(), Some("check"));
+        assert_eq!(found[0].items[1].backticked(), None);
     }
 }

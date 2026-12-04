@@ -146,15 +146,18 @@ too how many of the owner's rulings on the owner list went against the default.
 
 ## The design-record axis `##design-record-axis`
 
-**The corpus**: every design head of every Component, and every entry of its `rejected`
-home.
+**The corpus**: every design head of every Component, every principle of the root's principles
+home, and every entry of a Component's `rejected` home.
 
 **The rules**: every rule of `primer@design-heads` and of
 `skill@knowledge-architect-decision-recording@head-shape` for a head, the split standard of
 `skill@knowledge-architect-decision-recording@current-design` for the subject it sits in, the questions of
 `skill@knowledge-architect-decision-recording@owning-component` for the Component it sits in, and
 every rule of `skill@knowledge-architect-decision-recording@losing-alternatives` for a `rejected`
-entry.
+entry; for a principle, the rules of a head and the principle standard of
+`skill@knowledge-architect-decision-recording@principle-standard`, which also judges whether a head
+is a principle recorded as a head; and, for a head, the presumption of a principle over it of
+`primer@goals-bind`.
 
 **Not in this axis**: whether a head is true of the code, and the restatements of a head in other
 texts.
@@ -182,7 +185,7 @@ and proposes each finding's outcome; the report gathers all of it. Its `args`:
 | `history` | a git range whose commit messages record this audit's earlier passes, for the verifiers; the preflight finds the report file of every earlier pass of the axis, of any audit, by its path |
 | `previous` | for a re-check, the commit the previous pass audited, against which each finding is classified as on old or new text |
 | `kept` | for a re-check, the path of the file of entries and rules the owner ruled to keep |
-| `sample` | optional: the calibration sample, each entry a head's or a `rejected` entry's reference; the preflight chooses one when it is left out, and a re-check may keep the entries whose readings differed |
+| `sample` | optional: the calibration sample, each entry a head's, a principle's or a `rejected` entry's reference; the preflight chooses one when it is left out, and a re-check may keep the entries whose readings differed |
 | `counts` | optional: `groupSize` and `checkersPerGroup`; a key left out takes its default, written in the script |
 | `from` | optional: `calibration` or `verify`, to restart a run from the files it already wrote; or `application`, to judge the session's application of the pass |
 | `applied` | with `from` set to `application`: the commit that holds the application |
@@ -211,9 +214,9 @@ uncommitted work in the tree.
 
 | outcome | the findings |
 | --- | --- |
-| applied in the branch | a rewording; the tense; a missing or wrong reference; an approval or an argument attributed in a head, removed; a fork's choice recorded with the provenance of its ranking; the owner's pick at a fork cited as a ground, recorded in the weak form; a split that touches no word of the owner; a rejected design repaired in place, its reason made checkable or its marker set; a tripwire or an issue made stale by an edit of the audit, repaired in place |
+| applied in the branch | a rewording; the tense; a missing or wrong reference; an approval or an argument attributed in a head, removed; a fork's choice recorded with the provenance of its ranking; the owner's pick at a fork cited as a ground, recorded in the weak form; a split that touches no word of the owner; a head the principle standard admits, moved into the principles home and split from the built shape it states, where the move touches no word of the owner; a rejected design repaired in place, its reason made checkable or its marker set; a tripwire or an issue made stale by an edit of the audit, repaired in place |
 | put to the owner, on the owner list | a change that relaxes or turns a ranking or a report the head attributes to the owner, such as a title moved from the members the owner named to a rule that admits others; the removal of a head that fails every entry test; the removal of a rejected design that fails every recording test; an intent of the owner cited as a ground, drafted as a goal where it states a purpose, a scope or a ranking; a head in the wrong Component |
-| an issue entry | a head false of the code, kind `defect`; a split or a move the owner approved that is too large for the branch, kind `design` |
+| an issue entry | a head false of the code, kind `defect`; a split or a move the owner approved that is too large for the branch, kind `design`; a head that conflicts with a principle and argues no departure, where the principle's argument stands, kind `design`, since the head is presumed the defect and its repair is a decision |
 
 A tripwire or an issue is edited only where an edit of the audit makes it stale. An issue whose
 "What would close it" an edit of the audit does is closed in that commit.

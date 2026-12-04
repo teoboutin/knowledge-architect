@@ -976,7 +976,13 @@ mod tests {
             .map(|n| at(n))
             .collect();
         out.push(at("docs"));
-        for name in ["design.md", "goals.md", "tripwires.md", "rejected.md"] {
+        for name in [
+            "design.md",
+            "goals.md",
+            "principles.md",
+            "tripwires.md",
+            "rejected.md",
+        ] {
             out.push(at(&format!("docs/{name}")));
         }
         out.push(at("docs/open-issues"));
@@ -2617,8 +2623,8 @@ mod tests {
         assert_eq!(holding.len(), 1, "{found:#?}");
         assert!(
             holding[0].contains(
-                "the location `papers` at `docs` holds the design, goal, tripwire, rejected and \
-                 issue homes of `a-project`"
+                "the location `papers` at `docs` holds the design, goal, principle, tripwire, \
+                 rejected and issue homes of `a-project`"
             ),
             "{found:#?}"
         );

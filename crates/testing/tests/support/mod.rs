@@ -324,3 +324,42 @@ pub fn harnessed(tag: &str) -> Sandbox {
     sandbox.stage();
     sandbox
 }
+
+/// The `core` mock with a Component `part` that carries every home it owes, and `extra` written
+/// beside them; staged.
+pub fn core_with_a_part(tag: &str, extra: &[(&str, &str)]) -> Sandbox {
+    let manifest = std::fs::read_to_string(source("core").join("knowledge-architect.toml"))
+        .expect("the core manifest");
+    let mut files: Vec<(&str, String)> = vec![
+        (
+            "knowledge-architect.toml",
+            manifest.replace("components = []", "components = [\"part\"]"),
+        ),
+        ("part/README.md", "# part\n\nA Component.\n".to_string()),
+        (
+            "part/docs/design.md",
+            "# part — design\n\nNo entry.\n".to_string(),
+        ),
+        (
+            "part/docs/tripwires.md",
+            "# part — tripwires\n\nNo entry.\n".to_string(),
+        ),
+        (
+            "part/docs/rejected.md",
+            "# part — rejected\n\nNo entry.\n".to_string(),
+        ),
+        (
+            "part/docs/open-issues/README.md",
+            "# part — open issues\n".to_string(),
+        ),
+        // The generated index of an issue home with no entry, as the root's in `core`; written
+        // here since `index` refuses a tree holding a phase-2 finding.
+        (
+            "part/docs/open-issues/index.md",
+            "**Generated — do not edit.** `klarch index`\n\n0 entries\n".to_string(),
+        ),
+    ];
+    files.extend(extra.iter().map(|(p, t)| (*p, t.to_string())));
+    let borrowed: Vec<(&str, &str)> = files.iter().map(|(p, t)| (*p, t.as_str())).collect();
+    Sandbox::seeded(tag, "core", &borrowed)
+}

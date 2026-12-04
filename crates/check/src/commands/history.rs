@@ -1676,6 +1676,10 @@ mod tests {
             ("CLAUDE.md", "# tiny\n\nNothing holds of any code.\n"),
             ("docs/design.md", "# tiny: design\n\nNo decision.\n"),
             ("docs/goals.md", "# Goals: tiny\n\nNo goal.\n"),
+            (
+                "docs/principles.md",
+                "# Principles: tiny\n\nNo principle.\n",
+            ),
             ("docs/tripwires.md", "# Tripwires: tiny\n\nNone.\n"),
             ("docs/rejected.md", "# tiny: rejected designs\n\nNone.\n"),
             ("docs/open-issues/README.md", "# Open issues\n\nNone.\n"),

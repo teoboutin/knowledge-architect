@@ -88,8 +88,8 @@ pub mod declared {
     pub use crate::manifest::{
         normalise_list, normalise_one, owned_path, LocationDecl, Pin, PlanKind, Register,
         Registers, Scope, Shape, Walk, AGENT_DOCUMENT, DELIBERATION_FILE, DELIBERATION_SECTIONS,
-        GOAL_REGISTER, ISSUE_REGISTER, MILESTONE_REGISTER, OWNED_PREFIX, REJECTED_REGISTER,
-        SPEC_REGISTER, TRIPWIRE_REGISTER,
+        GOAL_REGISTER, ISSUE_REGISTER, MILESTONE_REGISTER, OWNED_PREFIX, PRINCIPLE_REGISTER,
+        REJECTED_REGISTER, SPEC_REGISTER, TRIPWIRE_REGISTER,
     };
 }
 
@@ -126,7 +126,10 @@ pub mod table {
         EVERY_ANCHOR, INSTRUCTIONS_KIND, REGISTER_KIND,
     };
     pub use crate::model::DumpRow;
-    pub use crate::records::{cited_within, edges, records, EntryKey, Inbound, Record};
+    pub use crate::records::{
+        cited_within, edges, labelled_lists, records, EntryKey, Inbound, LabelledList, ListItem,
+        Record, CONSTRAINS_LABEL,
+    };
 }
 
 /// What a reference names, or why it names nothing, with no finding attached.

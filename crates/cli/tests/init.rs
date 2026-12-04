@@ -255,7 +255,10 @@ fn the_git_rule_holds_in_every_case() {
 }
 
 /// `init` then `check` passes, at the root: a document the check comes to require that `init` does
-/// not write fails it, per `design@create@init-command`.
+/// not write fails it, per `design@create@init-command`. The claim on the principles home: `init`
+/// writes it at the root, titled for what it holds and holding no principle, and the check passes
+/// over it. Mutation checked: the `"principle"` arm of `home_text` in `path@create@src/command.rs`
+/// removed, which writes the generic text of an unknown register; caught.
 #[test]
 fn init_then_check_passes_at_the_root() {
     let scratch = Scratch::new("ac3-root");
@@ -267,6 +270,13 @@ fn init_then_check_passes_at_the_root() {
     assert!(out.contains("PASSED: no findings"), "{out}");
     let goals = std::fs::read_to_string(scratch.path("probe/docs/goals.md")).expect("written");
     assert!(!goals.contains("\n## "), "no goal is written: {goals}");
+    let principles =
+        std::fs::read_to_string(scratch.path("probe/docs/principles.md")).expect("written");
+    assert!(principles.starts_with("# Principles\n"), "{principles}");
+    assert!(
+        !principles.contains("\n### "),
+        "no principle is written: {principles}"
+    );
 }
 
 /// The claim: `init` writes the plans directory in the layout the model defines, and no text of

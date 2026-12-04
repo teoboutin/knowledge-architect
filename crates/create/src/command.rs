@@ -596,6 +596,13 @@ fn home_text(register: &str, anchor: &str) -> String {
             "Goals",
             format!("What {anchor} is for. No entry yet: the goals are stated with the owner."),
         ),
+        "principle" => (
+            "Principles",
+            format!(
+                "The rules every future design decision of {anchor} on their subject follows, \
+                 and why. No entry yet."
+            ),
+        ),
         "design" => (
             "Design",
             format!("How {anchor} is built, and why. No entry yet."),

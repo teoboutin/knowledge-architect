@@ -198,7 +198,17 @@ mod planted {
     ///
     /// The definition-site findings are not here: whether a home EXISTS is phase 2, and a slug
     /// or an entry id where none may sit is phase 3, and both are `unsound`'s.
-    const PLANTED: [(&str, &[&str]); 4] = [
+    const PLANTED: [(&str, &[&str]); 5] = [
+        (
+            "lists",
+            &[
+                // In docs/principles.md, one principle per defect of a `**Constrains:**` list: none,
+                // one with no item, and an item naming no Component beside an admitted `*`.
+                "docs/principles.md:3  the principle `rule-with-no-list` carries no",
+                "docs/principles.md:9  the `**Constrains:**` list of the principle `rule-with-an-empty-list` holds no item",
+                "docs/principles.md:17  the `**Constrains:**` list of the principle `rule-naming-no-component` holds an item that names no Component: `nowhere`",
+            ],
+        ),
         (
             "references",
             &[

@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: `CHECKS`, re-exported from the module `run` of `knowledge-architect-check`,
+  gains `lists`, its type `[&str; 6]`. A program that names its type changes it.
+
 ## 0.11.0
 
 - Migration, major: `CHECKS`, re-exported from the module `run` of `knowledge-architect-check`,

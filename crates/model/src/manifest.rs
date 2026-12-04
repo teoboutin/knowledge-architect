@@ -10,9 +10,9 @@
 //! rather than two: a directory either declares itself a project or it does not, and the tool
 //! refuses to run outside one instead of guessing a root from its own location.
 //!
-//! **Eleven registers are compiled in and the rest are declared.** `design`, `tripwire`,
-//! `rejected` and `issue` are what the word component means here, and `goal` is the root's alone, so
-//! a project neither adds nor removes them; `spec` and `milestone` are the plan documents, carried by the plan anchors,
+//! **Twelve registers are compiled in and the rest are declared.** `design`, `tripwire`,
+//! `rejected` and `issue` are what the word component means here, and `goal` and `principle` are
+//! the root's alone, so a project neither adds nor removes them; `spec` and `milestone` are the plan documents, carried by the plan anchors,
 //! which the tool constructs at [`PLANS_DIR`]. `[registers.<name>]` declares further ones, and
 //! `[locations.<name>]` names a directory that carries a subset of them. The argument is
 //! `design@model@registers-are-declared`, and for `goal`
@@ -65,6 +65,10 @@ pub const ISSUE_REGISTER: &str = "issue";
 /// The built-in heading register of what the project is for, carried by the project's root alone
 /// and cited with no anchor, per `design@model@goal-register-carried-by-the-root-alone`.
 pub const GOAL_REGISTER: &str = "goal";
+
+/// The built-in heading register of the rules every future design decision on their subject
+/// follows, carried by the project's root alone and cited with no anchor, as [`GOAL_REGISTER`] is.
+pub const PRINCIPLE_REGISTER: &str = "principle";
 
 /// The built-in heading register of evidence that would flip a decision, by the name a
 /// reference spells in kind position.
@@ -236,7 +240,8 @@ pub enum Scope {
     /// Every component carries it.
     Component,
     /// The project's root alone carries it, by a rule compiled into the tool that no declaration
-    /// changes, so a reference to it names no anchor. Only the built-in `goal` has it.
+    /// changes, so a reference to it names no anchor. Only the built-in `goal` and `principle`
+    /// have it.
     Root,
     /// Only the locations that name it carry it.
     OptIn,
@@ -351,7 +356,7 @@ impl Registers {
     /// Whether `name` is the name of a register the project's root alone carries. The scope is
     /// the tool's alone to give, to a built-in register, so the name answers with no manifest.
     pub fn is_root_register_name(name: &str) -> bool {
-        name == GOAL_REGISTER
+        name == GOAL_REGISTER || name == PRINCIPLE_REGISTER
     }
 
     /// The compiled-in registers, before any declaration is read.
@@ -375,6 +380,10 @@ impl Registers {
             Register {
                 scope: Scope::Root,
                 ..heading(GOAL_REGISTER, "goals", 2)
+            },
+            Register {
+                scope: Scope::Root,
+                ..heading(PRINCIPLE_REGISTER, "principles", 3)
             },
             heading(TRIPWIRE_REGISTER, "tripwires", 2),
             heading(REJECTED_REGISTER, "rejected", 3),
@@ -2760,6 +2769,7 @@ pub(crate) mod tests {
             vec![
                 "design",
                 "goal",
+                "principle",
                 "tripwire",
                 "rejected",
                 "issue",

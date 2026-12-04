@@ -8,6 +8,7 @@ pub(crate) mod agents;
 pub(crate) mod changelog;
 pub(crate) mod citation_free;
 pub(crate) mod generated;
+pub(crate) mod lists;
 pub(crate) mod references;
 pub(crate) mod registers;
 
@@ -212,10 +213,11 @@ impl<'a> Inputs<'a> {
 /// alone and is otherwise left out of a report's checks, since a project that declares none is
 /// asked nothing. An extension adds its own, per
 /// `design@check@an-extension-plugs-in-through-phased-hooks`.
-pub const CHECKS: [&str; 5] = [
+pub const CHECKS: [&str; 6] = [
     "agents",
     "generated",
     "registers",
+    "lists",
     "references",
     "changelog",
 ];
@@ -242,6 +244,7 @@ pub(crate) fn run(
         structure.instances = counts.instances;
         structure.entries = counts.entries;
     }
+    findings.extend(lists::check(model, manifest, inputs));
     {
         let (found, c) = references::check(model, manifest, inputs);
         findings.extend(found);

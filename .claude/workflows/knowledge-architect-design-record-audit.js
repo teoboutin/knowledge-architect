@@ -15,7 +15,7 @@ export const meta = {
 //   previous    optional: for a re-check, the commit the previous pass audited
 //   kept        optional: the path of the kept list, for a re-check
 //   sample      optional: the calibration sample, an array of entries, each { ref } for a design
-//               head or a rejected entry; the preflight chooses one if absent
+//               head, a principle or a rejected entry; the preflight chooses one if absent
 //   counts      optional: { groupSize, checkersPerGroup }, each missing key taking its default
 //   from        optional: 'calibration' or 'verify', to restart from the files a run wrote; or
 //               'application', to judge the session's application of a pass instead of auditing
@@ -114,7 +114,7 @@ const DONE = {
   required: ['done', 'notes'],
 }
 
-// An entry is named by its reference, a design head's or a rejected entry's.
+// An entry is named by its reference, a design head's, a principle's or a rejected entry's.
 const id = (e) => e.ref
 const show = (e) => e.ref
 
@@ -166,14 +166,15 @@ if (args.from === 'application') {
       'project audit. From the project root:',
     '- run git worktree add --detach ' + judging + ' ' + args.applied + ', and work in that ' +
       'worktree for every step below;',
-    '- list every design head and every rejected entry whose text differs between ' +
+    '- list every design head, every principle and every rejected entry whose text differs between ' +
       args.commit + ' and ' + args.applied + ', a head the application created included and one it ' +
       'removed left out, and an entry whose only change is the target of a reference left out too, ' +
       'its words unchanged; read git diff ' + args.commit + ' ' + args.applied + ' over every ' +
-      'Component\'s design home and rejected home whole. Order them as the section ' +
-      'take-your-group of the agent definition ' + AUDITOR + ' states, which you read whole, each ' +
-      'as { ref, file, line }, a head\'s ref design@<component>@<slug>, a rejected entry\'s ' +
-      'rejected@<component>@<slug>;',
+      'Component\'s design home and rejected home, and the root\'s principles home, whole. Order ' +
+      'them as the section take-your-group of the agent definition ' + AUDITOR + ' states, which ' +
+      'you read whole, a principle among the root Component\'s entries, each as { ref, file, line }, ' +
+      'a head\'s ref design@<component>@<slug>, a principle\'s principle@<slug>, a rejected ' +
+      'entry\'s rejected@<component>@<slug>;',
     '- write that list, as JSON, to ' + at(dir, 'entries.json') + ', creating the directory;',
     '- run cargo klarch issues and save its output to ' + at(dir, 'issues.txt') + ', and ' +
       'cargo klarch tripwires to ' + at(dir, 'tripwires.txt') + '.',
@@ -270,8 +271,10 @@ if (!args.from) {
       'Component\'s entries in the order the section take-your-group of the agent definition ' +
       AUDITOR + ' states, which you read whole in the worktree. Run the checker command cargo klarch ' +
       'model for the level-three headings that end with a slug, in each Component\'s design home ' +
-      'and rejected home. Give each as { ref, file, line }, a head\'s ref ' +
-      'design@<component>@<slug>, a rejected entry\'s rejected@<component>@<slug>;',
+      'and rejected home, and in the root\'s principles home, a principle among the root ' +
+      'Component\'s entries. Give each as { ref, file, line }, a head\'s ref ' +
+      'design@<component>@<slug>, a principle\'s principle@<slug>, a rejected entry\'s ' +
+      'rejected@<component>@<slug>;',
     '- write that list, as JSON, to ' + at(preflightDir, 'entries.json') + ', creating the directory;',
     args.sample ? '' : '- choose the calibration sample: about five entries, from different ' +
       'Components where there are several, in the same shape;',
@@ -443,13 +446,15 @@ log('verify: ' + verdicts.length + ' of ' + groups.length + ' groups verified; '
 // The counts the report copies: the script holds each exactly, so no agent takes one by reading.
 const all = groups.reduce((t, g) => t.concat(g.entries), [])
 const perComponent = {}
+// A principle's reference names no anchor: it is counted under the principles home.
 for (const e of all) {
-  const c = e.ref.split('@')[1]
+  const c = e.ref.startsWith('principle@') ? 'principles home' : e.ref.split('@')[1]
   perComponent[c] = (perComponent[c] || 0) + 1
 }
 const countLines = [
   'entries: ' + all.length + ', of which ' + all.filter((e) => e.ref.startsWith('design@')).length +
-    ' design heads and ' + all.filter((e) => e.ref.startsWith('rejected@')).length + ' rejected ' +
+    ' design heads, ' + all.filter((e) => e.ref.startsWith('principle@')).length + ' principles and ' +
+    all.filter((e) => e.ref.startsWith('rejected@')).length + ' rejected ' +
     'entries; per Component: ' + Object.keys(perComponent).map((c) => c + ' ' + perComponent[c]).join(', '),
   ofRecord
     ? 'drafts of record: ' + ofRecord.conforms + ' conforming, ' + ofRecord.fails + ' failing'
