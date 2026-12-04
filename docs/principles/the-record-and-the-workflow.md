@@ -1,6 +1,6 @@
 # knowledge-architect principles: The record and the workflow
 
-The principles on where the record lives and how a finding is repaired, on what the installed text needs of the project that installs it, and on what knowledge-architect asks of a project and how a cost is argued.
+The principles on where the record lives and how a finding is repaired, on what the installed text needs of the project that installs it, on what knowledge-architect asks of a project and how a cost is argued, and on the situations the workflow and the checker are designed for.
 
 ## The record
 
@@ -284,3 +284,76 @@ ranks as the lowest.
 
 - `design@knowledge-architect@stays-at-zero-x`
 - `design@knowledge-architect@capability-cost-before-migration`
+
+## The situations the workflow is designed for
+
+### The workflow and the checker are designed for the situations the expectations state, and a decision that serves a situation an expectation contradicts is rejected `##workflow-designed-within-expectations`
+
+An expectation is a situation that the workflow and the checker are designed for and that no check
+can verify: how the owner drives the sessions of the agents, or the shape of the project, such as a
+design intent that is discoverable. Each expectation is a principle of this home that cites this
+one. The installed text delivers them to an installing project, which holds the installed text and
+not this repository's principles, per `design@agent-skills@expectation-set-bounds-scope`.
+
+- A design decision that adds an instruction or a check names the situation it serves, and no
+  expectation contradicts that situation.
+- A decision that serves a situation an expectation contradicts is rejected on this ground. The
+  rejection names the expectation the situation contradicts, and the design-conformance review
+  reads that rejection.
+- An expectation is added or removed by an argument that the situation it rules out is
+  implausible and could be covered only by instructions or checks out of proportion to it, as the
+  paragraph below says, as any principle changes. No word of the owner alone adds or removes one.
+- An expectation is no ask of `principle@ask-by-reliance`: an ask is a property of a target project
+  that the setup skill lists and verifies, and an expectation is a situation that no check can
+  verify.
+
+The constraint derives from `goal@only-needed-instructions`: the workflow does not grow without
+bound, and a case that judgement handles well enough gets no instruction. The situations an
+adversarial owner, an environment or a project's shape can create have no limit, so without a
+bound on the situations served, the instructions and the checks grow with each one found. A check that serves a situation an expectation rules out
+costs every project that runs the checker, in run time and in findings to read, for a case no goal
+asks the checker to catch, so the same bound applies to the checks. An
+expectation is admitted where the situation it rules out is implausible and could be covered only
+by instructions out of proportion to it: a person who put themselves in it on purpose would
+probably not pursue the goals the project serves, and covering it would load every session with
+text that serves those goals less well. This argues for the set's existence and states no scope on
+target projects, so the expectations are principles, not goals.
+
+The nearest rival keeps only `design@agent-skills@expectation-set-bounds-scope`, which bounds the
+edits of one installed skill once a finding of a retrospective arrives. It judges no design before
+the design is proposed, and it bounds no check of the checker.
+
+**Constrains:**
+
+- `*`
+
+### The owner does not end a session in the middle of its work, and recovers the work of a session that ended anyway `##sessions-end-between-pieces-of-work`
+
+The workflow and the checker are designed for sessions that end between pieces of work, per
+`principle@workflow-designed-within-expectations`. Where a session ends before its work or its
+decisions are written, the owner recovers them, by resuming the session or from the harness's
+transcript of it. No instruction of the workflow and no check covers a decision that was never
+written, on any path of the design skill.
+
+What degrades where it does not hold: the decisions a session reached and did not write are lost
+to the record, and a later session grounds on a record that lacks them. No rule can prevent this,
+since no rule makes a session write what it has not written yet; a rule could only add a step at
+which the same loss occurs earlier. The expectation passes the test of
+`principle@workflow-designed-within-expectations` on its second limb: a session may end early, but
+no instruction or check could cover the loss, and the owner holds the means to recover it, the
+session itself or its transcript. The full path has the gap between the convergence of a
+discussion and the commit of its plan document, and the bounded path the gap between its
+convergence and the commit that records it, so a rule for one path alone would cover a risk the
+other accepts.
+
+The nearest rival is a rule on the bounded path that writes the decisions before the work is
+built. It leaves the same loss possible before the rule's own write, and the full path has the same
+gap with no such rule.
+
+**Constrains:**
+
+- `*`
+
+**Relies on:**
+
+- `principle@workflow-designed-within-expectations`

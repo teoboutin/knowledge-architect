@@ -12,6 +12,6 @@ too, in that Component's `rejected` home, cited by both.
 The principles are grouped by subject, one subdocument per subject, listed below. A subject heading
 carries no principle; each principle is one level-three heading below it.
 
-- [The record and the workflow](the-record-and-the-workflow.md): where the record lives and how a finding is repaired, what the installed text needs of the project that installs it, and what is asked of a target project and how a cost is argued
+- [The record and the workflow](the-record-and-the-workflow.md): where the record lives and how a finding is repaired, what the installed text needs of the project that installs it, what is asked of a target project and how a cost is argued, and the situations the workflow and the checker are designed for
 - [The tools](the-tools.md): what a command answers, writes and prints, how the tools reach git and Cargo, and how code is tested
 - [The checker](the-checker.md): what a check reads, what a finding says, and what a fix and a generated file hold
