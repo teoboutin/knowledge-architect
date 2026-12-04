@@ -133,7 +133,7 @@ spec merged alone sends its work to a later branch and a later session, which ne
 the work did not need. Both strain `design@agent-skills@in-change-path` and
 `design@agent-skills@design-hands-off-to-planning`, and threaten `goal@agents-get-a-complete-workflow`,
 since a session that cannot tell which procedure applies follows the wrong one.
-`spec@plans@bounded-path-by-scope` replaces the bounded course and the in-change path by one
+`spec@plans@bounded-path-by-scope` plans the replacement of the bounded course and the in-change path by one
 bounded path chosen by the scope of the change, and narrows this issue to the merge of a spec at its
 harvest.
 
