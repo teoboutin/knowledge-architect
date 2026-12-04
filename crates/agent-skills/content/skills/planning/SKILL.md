@@ -16,7 +16,7 @@ reads, and it re-enters at each slice's audit and at each landing.
 - **The design discussion** that produces the converged design:
   `skill@knowledge-architect-design`. On its full path, it ends at convergence and the premortem,
   its causes named and its acceptance criteria written, and hands off to this skill; its
-  in-change path writes no plan document.
+  bounded path writes no plan document.
 - **Writing the code** of a step, its claims and its tests: `skill@knowledge-architect-development`
   for the project's Rust code, and the project's own development procedure for any other code.
 - **Dispatching the reviewers**: `skill@knowledge-architect-review`.
@@ -337,8 +337,9 @@ document.
 %% `design@agent-skills@only-underivable-premise-attributed`;
 %% the generated lines alone committed: `design@agent-skills@plan-commits-the-generated-lines`.
 - **The owner's words are attributed in the items**, as `primer@design-heads` says of a plan
-  document's items and a commit message, each citing its round; the verbatim words of a design discussion are in its transcript, a
-  file of `transcripts/`.
+  document's items and a commit message, each citing its round; the verbatim words of a design discussion on the full path are in its
+  transcript, a file of `transcripts/`; a bounded-path discussion commits none, and its words survive
+  only as its commit message's attributions.
 %% A discussion's search takes its transcript's number so that one number finds both; the rival,
 %% numbering the searches on their own, breaks that, and so would a second search of one discussion
 %% taking a number of its own. The numbered names: `design@model@plan-document-directory`.
@@ -535,8 +536,8 @@ Claims and Audit subjects, and is not checked:
 An acceptance criterion is a bet about a decision the work is built on, where a claim is a bet about
 the work itself: firing a criterion reopens the decision, not the step. It lives in the plan
 document of the work that can judge it, in its acceptance criteria section, and in no file of its
-own. One of the in-change path, which has no plan document, is
-`skill@knowledge-architect-design@discussion-loop` step 7's. Each acceptance criterion of a plan
+own. One of the bounded path, which has no plan document, is in its commit message, per
+`skill@knowledge-architect-design@discussion-loop` step 7. Each acceptance criterion of a plan
 document names:
 
 - the decision it guards, as a reference to its thread;
@@ -709,7 +710,7 @@ design the gap defeats or on the ruling the documents reserve to the owner.
    A choice among shapes that can be stated in full, each with its consequence, is put to the owner
    in one message, with a default; several such gaps go in one question, each under a label,
    `Q<n>`, since each is written in place as a thread with its slug. The slice's documents exist, so
-   the ruling is not left to a commit message as the in-change path would leave it: it is written in
+   the ruling is not left to a commit message as the bounded path would leave it: it is written in
    place in the milestone's documents by the rule of
    `skill@knowledge-architect-planning@spec-contents`, as a thread attributing the owner's ruling,
    like the audit's other answers, and the audit's commit lists it among its gaps. It is no

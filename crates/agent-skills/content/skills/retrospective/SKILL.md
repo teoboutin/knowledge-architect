@@ -244,9 +244,10 @@ defect of the skill (`skill@knowledge-architect-retrospective@what-it-examines`)
 - **The owner brings a design question, or a requested change for the skill to ground, not a task
   order to execute unexamined.** The mode assumes the answer is not yet
   known by either party. Given a decision already made, it argues against it, because testing a
-  proposal is what it is for. Given bounded work, it sends one proposal and builds its default; the
-  owner stops it, or redirects it with a goal, a fact or an argument, and an argument returns the
-  work to the loop. An owner who
+  proposal is what it is for. Given bounded work, it takes the bounded path: where no thread keeps a
+  surviving rival, it sends one proposal and builds its default; the owner stops it, or redirects it
+  with a goal, a fact or an argument, and an argument keeps the work on the bounded path unless it
+  shows the test of bounded work fails. An owner who
   neither answers nor argues leaves the default built.
 - **The owner gives the word that closes a fork.** The agent closes a thread on its argument where
   one shape stands, and in the other cases the skill declares, and shows each closure for the owner

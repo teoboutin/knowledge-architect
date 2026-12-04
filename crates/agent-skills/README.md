@@ -24,15 +24,15 @@ human reader. A node in brackets is no skill.
 ```text
 design ──(full path)──▶ planning ──▶ [the work] ──▶ review ──▶ [merge] ──▶ retrospective
   │                                      ▲                                (offered once)
-  └──(in-change path, bounded work)──────┘                                      │
+  └──(bounded path)───────────────────────┘                                      │
                                                     on the owner's word: retrospective-intake
 ```
 
 - `skill@knowledge-architect-design` grounds a design question, or a change the owner asks for or
   proposes, unless a plan document, an outcome the owner ruled in an audit, an intake or a review, or
   a design head or a failing test already states it, or the change decides nothing. On its full path it hands off to `skill@knowledge-architect-planning`, which
-  writes a spec or a milestone; on its in-change path, and for bounded work, the work goes on in the
-  change under way.
+  writes a spec or a milestone; on its bounded path, chosen by a test on the scope of the change, the
+  work is built in the change that decides it.
 - `skill@knowledge-architect-planning` carries the plan document through the work, the review and
   the harvest, and deletes it when its work lands.
 - `skill@knowledge-architect-review` runs before every merge to the main branch, and whenever an
@@ -113,9 +113,9 @@ about an existing architecture — the assistant:
   shape cannot be built at all stops the work rather than proceeding,
   and work that cannot be undone (a migration run, a release shipped)
   is held for your word while the reversible part goes ahead;
-- keeps the deliberation where the work lands: a decision whose work, or whose record, lands in the
-  change under way takes the in-change path, with no plan document, and its argument goes in that
-  change's commit message; other work goes to a plan document. Neither path bounds how many threads or
+- keeps the deliberation where the work lands: work that changes no Component's function or
+  contract and fits one branch takes the bounded path, with no plan document, and its record goes in
+  that change's commit message; other work goes to a plan document. Neither path bounds how many threads or
   rounds the discussion takes;
 - builds discriminating evidence (a failing test, a prototype, a
   benchmark) when the discussion stalls on intuitions — with both
@@ -175,9 +175,10 @@ skill, however the discussion was being conducted.
 not a task order to execute unexamined.** The mode assumes
 the answer is not yet known by either party. Give it a decision you
 have already made and it will argue against it, because testing a
-proposal is what it is for. Give it bounded work and it sends one
-proposal and builds its default; you stop it, or redirect it with a goal,
-a fact or an argument, which turns the work into a discussion.
+proposal is what it is for. Give it bounded work and, where no shape
+has a surviving rival, it sends one proposal and builds its default; you
+stop it, or redirect it with a goal, a fact or an argument, which it
+argues on the bounded path unless it shows the work is not bounded.
 
 **You give the word that closes a fork.**
 The assistant closes a thread itself where one shape stands, each rival

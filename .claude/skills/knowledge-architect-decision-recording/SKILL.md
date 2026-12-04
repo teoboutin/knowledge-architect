@@ -22,7 +22,9 @@ configuration, this one owns where the argument lands.
 design home holds built intent: the design as built and its reasons, against which the code is
 checked. A head written before the code exists would report a defect in code nobody has written.
 While the work is open, the decision is unbuilt intent, and the spec or the milestone document is
-the only place it exists, on the main branch or on the work's. Writing it into the design homes from there is
+the only place it exists, on the main branch or on the work's, except on the bounded path of
+`skill@knowledge-architect-design`, which builds it in the change that decided it and records it in
+that change's commit message. Writing it into the design homes from there is
 the **harvest**, and it happens in the change that lands the work.
 
 A decision that no work implements, such as a policy, and that is not part of any spec, is
@@ -272,7 +274,7 @@ git show <commit>^:<path of the file>                      # a file as it stood 
 **`-G` matches any commit whose diff touches the slug. `-S` matches only a change in how many times
 it occurs, so it misses every revision.**
 
-When a decision was taken with no spec, on the in-change path of `skill@knowledge-architect-design`,
+When a decision was taken with no spec, on the bounded path of `skill@knowledge-architect-design`,
 the deliberation is where that path puts it.
 
 ## What a head holds and how it is shaped `##head-shape`
@@ -335,8 +337,9 @@ conversion of an older attribution writes "X over Y, which no goal ranks: the ow
 "the session's", after reading the head's history, `git log -L`, and the plan document that carried
 the fork, and never costs it has to invent. A plan document's items and a commit message attribute
 the owner's rulings and arguments.
-None of these texts quotes the owner: the verbatim words of a design discussion stay in its plan
-document's committed transcripts, and in a committed file that leaves once its outcomes are carried
+None of these texts quotes the owner: the verbatim words of a full-path design discussion stay in
+its plan document's committed transcripts, those of a bounded-path discussion survive only as its
+commit message's attributions, and in a committed file that leaves once its outcomes are carried
 out. An attribution keeps the scope and the hedges of the owner's words, and is checked, like a
 quotation, against the question it answered.
 
@@ -382,7 +385,7 @@ discussion minted it in the same grammar and checked it for a collision with the
 entries before using it, for that reason. When the name misleads about the decision, the entry takes
 a slug that names the decision, by the rule below on a slug that misleads, and the text that keeps the
 deliberation states the pair, `#<thread> → <entry slug>`: the plan document's harvest row, or the
-commit message on the in-change path. `git log --grep` on either name then finds a commit message
+commit message on the bounded path. `git log --grep` on either name then finds a commit message
 that states the pair, and `git log -G` a plan document's diff that does.
 
 **A list item is not a definition site either**, so a decision written as one bullet among several
@@ -437,7 +440,7 @@ later session that weighs a split or a merge of the Component then meets the arg
 defeat.
 
 **A head is read against the position the owner was shown before it is written.** The title and
-the body state the position as the owner saw it, in a plan document's thread or in the discussion of the in-change path. The position is read by its direction: a clause
+the body state the position as the owner saw it, in a plan document's thread or in the discussion of the bounded path. The position is read by its direction: a clause
 that relaxes it, drops part of it or turns it can still meet every title test, and is still
 not the position the owner was shown: it goes to the owner, as a change of the decision. A refinement within its
 direction, stricter, more detailed or reworded, is the head's to state.
@@ -613,15 +616,15 @@ meets it.
 
 A premortem names causes. **At the end of the work that implements the
 decision**, the session judges each surviving cause by the standard below, on the wording the cause
-has then: on the full path of `skill@knowledge-architect-design`, at the harvest; on its in-change
+has then: on the full path of `skill@knowledge-architect-design`, at the harvest; on its bounded
 path, in the commit that records the decision. A parked thread's tripwire is judged the same way, and so is a tripwire anything else names, such
 as a recurring acceptance criterion, written in the change that records its decision or in a later
 one.
 **It writes each cause that passes with the decision it guards**, in the tripwires home of the
 Component that owns that decision, so the decision's head exists before the tripwire that names it,
 and **lists every cause with its outcome**, a dropped one with the condition it fails, in its turn's
-"Decided" section and in the record of the work: the harvest's commit message, or the in-change
-commit message. No cause is put to the owner, who reads the work and contests any outcome with a
+"Decided" section and in the record of the work: the harvest's commit message, or the bounded
+path's commit message. No cause is put to the owner, who reads the work and contests any outcome with a
 goal, a fact or an argument.
 
 **A recorded tripwire's wording, scope and removal are the session's**, judged by the standard

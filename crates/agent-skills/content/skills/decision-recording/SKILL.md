@@ -22,7 +22,9 @@ configuration, this one owns where the argument lands.
 design home holds built intent: the design as built and its reasons, against which the code is
 checked. A head written before the code exists would report a defect in code nobody has written.
 While the work is open, the decision is unbuilt intent, and the spec or the milestone document is
-the only place it exists, on the main branch or on the work's. Writing it into the design homes from there is
+the only place it exists, on the main branch or on the work's, except on the bounded path of
+`skill@knowledge-architect-design`, which builds it in the change that decided it and records it in
+that change's commit message. Writing it into the design homes from there is
 the **harvest**, and it happens in the change that lands the work.
 
 A decision that no work implements, such as a policy, and that is not part of any spec, is
@@ -113,15 +115,15 @@ so **renaming one means rewriting every reference in the same change.** Grep bef
 
 A premortem names causes. **At the end of the work that implements the
 decision**, the session judges each surviving cause by the standard below, on the wording the cause
-has then: on the full path of `skill@knowledge-architect-design`, at the harvest; on its in-change
+has then: on the full path of `skill@knowledge-architect-design`, at the harvest; on its bounded
 path, in the commit that records the decision. A parked thread's tripwire is judged the same way, and so is a tripwire anything else names, such
 as a recurring acceptance criterion, written in the change that records its decision or in a later
 one.
 **It writes each cause that passes with the decision it guards**, in the tripwires home of the
 Component that owns that decision, so the decision's head exists before the tripwire that names it,
 and **lists every cause with its outcome**, a dropped one with the condition it fails, in its turn's
-"Decided" section and in the record of the work: the harvest's commit message, or the in-change
-commit message. No cause is put to the owner, who reads the work and contests any outcome with a
+"Decided" section and in the record of the work: the harvest's commit message, or the bounded
+path's commit message. No cause is put to the owner, who reads the work and contests any outcome with a
 goal, a fact or an argument.
 
 **A recorded tripwire's wording, scope and removal are the session's**, judged by the standard

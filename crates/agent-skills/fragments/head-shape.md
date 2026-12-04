@@ -30,7 +30,7 @@ discussion minted it in the same grammar and checked it for a collision with the
 entries before using it, for that reason. When the name misleads about the decision, the entry takes
 a slug that names the decision, by the rule below on a slug that misleads, and the text that keeps the
 deliberation states the pair, `#<thread> → <entry slug>`: the plan document's harvest row, or the
-commit message on the in-change path. `git log --grep` on either name then finds a commit message
+commit message on the bounded path. `git log --grep` on either name then finds a commit message
 that states the pair, and `git log -G` a plan document's diff that does.
 
 **A list item is not a definition site either**, so a decision written as one bullet among several
@@ -90,7 +90,7 @@ defeat.
 
 %% The reading by direction: `design@agent-skills@ruling-read-by-its-direction`.
 **A head is read against the position the owner was shown before it is written.** The title and
-the body state the position as the owner saw it, in a plan document's thread or in the discussion of the in-change path. The position is read by its direction: a clause
+the body state the position as the owner saw it, in a plan document's thread or in the discussion of the bounded path. The position is read by its direction: a clause
 that relaxes it, drops part of it or turns it can still meet every title test, and is still
 not the position the owner was shown: it goes to the owner, as a change of the decision. A refinement within its
 direction, stricter, more detailed or reworded, is the head's to state.
