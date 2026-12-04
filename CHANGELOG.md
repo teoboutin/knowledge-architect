@@ -47,8 +47,9 @@
   `rejected` entries their heads cite and the issues and tripwires citing those heads, each
   `--pull-in` alone, every entry of a declared register whose `search-whole-for` names a Component
   the work touches, every goal, and every principle whose `**Constrains:**` list names `*` or a
-  Component the work touches, or that is a seed. A run with no seed and no pull-in grades the goals
-  and those principles alone.
+  Component the work touches, or that is a seed or a pull-in. A run with no seed and no pull-in
+  grades the goals and those principles alone. `--verify` and `--left-out` refuse a work list whose
+  snapshot opens with no account of the search, one an earlier version wrote: run `--out` again.
 - major: `WorklistArgs` gains the fields `titles`, `left_out`, `pull_ins`, `planned` and
   `components`, and `Command::Worklist` holds it boxed, `Command::Worklist(Box<WorklistArgs>)`; a
   program that builds the value names the fields and boxes it.
@@ -59,10 +60,12 @@
   seeds give, not the whole record: the seeds, every entry that cites a seed and every entry a seed
   cites, the `rejected` entries their heads cite and the issues and tripwires citing those heads,
   each pull-in alone, every entry of a declared register whose `search-whole-for` names a Component
-  the work touches, every goal, and the principles in scope. A caller that has every entry graded
-  gives each as a pull-in.
+  the work touches, every goal, and the principles in scope or pulled in. A caller that has every
+  entry graded gives each as a pull-in. Under `WorklistMode::Verify` and `WorklistMode::LeftOut`, a
+  snapshot that opens with no account of the search, one an earlier version wrote, is refused.
 - major: `WorklistMode::Write` gains the fields `pull_ins`, `planned` and `components`,
-  and `WorklistMode` the variants `Titles` and `LeftOut`; a program that builds or matches the value
+  and `WorklistMode` the variants `Titles`, with the files of the work whose words leave its bound,
+  and `LeftOut`; a program that builds or matches the value
   names them.
 
 #### knowledge-architect-testing
@@ -129,10 +132,12 @@
 
 - minor: `worklist --out` takes `--pull-in <ref>`, an entry selected alone,
   `--planned <path>`, a file the work will change or create, which touches its Component and every
-  Component enclosing it, and `--component <name>`, a Component the work touches at an intake; it
-  prints the selection's size against the whole record's, and its snapshot lists the planned files,
-  the Components named, the seeds, the pull-ins and the selection. `worklist --titles <dir>` writes
-  the title listing a seed review reads, and `worklist --left-out <dir>` prints the entries a
+  Component enclosing it, the project's root given as `.`, and `--component <name>`, a Component the
+  work touches at an intake; a seed and a pull-in are read with the backticks and the whitespace
+  around them dropped; it prints the selection's size against the whole record's, and its snapshot
+  lists the planned files, the Components named, the seeds, the pull-ins and the selection.
+  `worklist --titles <dir>` writes the title listing a seed review reads, cut by search unit above
+  the bound less the words of the `--work` files, and `worklist --left-out <dir>` prints the entries a
   search's selection did not hold. `worklist --verify` marks the line of a seed `(seed)` and that of
   a pull-in `(pull-in)` in `generated-lines.md` and `fit-lines.md`.
 - minor: `init` writes the principles home of the root, docs/principles.md, with a

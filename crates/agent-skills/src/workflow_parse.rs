@@ -221,30 +221,29 @@ fn record_search_lines(functions: &[&str], cases: &str, call: &str) -> Option<Ve
 /// The claim: `worklistCommand` maps every argument of the workflow, and the seeds and the pull-ins
 /// the seed review chose, in a fixed order, `--out` into the directory it is given, then `--work`,
 /// `--subject`, `--seed`, `--pull-in`, `--planned`, `--component`, `--since`, `--seeds-from` and
-/// `--bound`; and `titlesCommand` maps `--titles` into its directory, then `--planned`,
+/// `--bound`; and `titlesCommand` maps `--titles` into its directory, then `--work`, `--planned`,
 /// `--component` and `--bound`, and nothing else. Each element once and single-quoted, each inner
-/// `'` written `'\''`, so a backticked seed runs no substitution; an absent list adds no flag; and
-/// an empty `since` is passed on, for `--out` to refuse.
+/// `'` written `'\''`, so a backticked seed runs no substitution; and an absent list adds no flag.
 /// Mutation checked: in `worklistCommand`, `for (const s of chosen.seeds)` made
 /// `for (const s of chosen.seeds.slice(0, -1))`, which drops the last seed; caught. And
 /// `for (const p of chosen.pullIns)` made `for (const p of [])`; caught. And in `titlesCommand`,
 /// `for (const p of a.planned || [])` made `for (const p of [])`; caught. And in `quoted`,
 /// `String(value).replace(/'/g, "'\\''")` made `String(value)`, and the same made
-/// `String(value).replace(/'/, "'\\''")`, which escapes the first `'` alone; each caught. And
-/// `if (a.since !== undefined)` made `if (a.since)`, which drops an empty `since`; caught.
+/// `String(value).replace(/'/, "'\\''")`, which escapes the first `'` alone; each caught. And in
+/// `titlesCommand`, `for (const w of a.work) line.push('--work', quoted(w))` removed; caught.
 #[test]
 fn the_record_search_s_flag_builders_map_every_argument() {
     // Bound by a `const`, which the checker does not read: a seed here names no entry.
     const EXPECTED: [&str; 4] = [
         r#"klarch worklist --out '/s/a b/search' --work 'w.md' --work 'it'\''s o'\''k.md' --subject 't-one' --subject 't-two' --seed '`design@x@one`' --seed 'issue@x@two' --pull-in 'tripwire@x@three' --pull-in 'issue@y@four' --planned 'src/a b.rs' --component 'x' --since 'abc123' --seeds-from 'docs/plans/specs/s/README.md' --bound '30000'"#,
-        "klarch worklist --out '/s/b/search' --work 'w.md' --since ''",
-        "klarch worklist --titles '/s/a b/titles' --planned 'src/a b.rs' --component 'x' --bound '30000'",
-        "klarch worklist --titles '/s/b/titles'",
+        "klarch worklist --out '/s/b/search' --work 'w.md'",
+        r#"klarch worklist --titles '/s/a b/titles' --work 'w.md' --work 'it'\''s o'\''k.md' --planned 'src/a b.rs' --component 'x' --bound '30000'"#,
+        "klarch worklist --titles '/s/b/titles' --work 'w.md'",
     ];
     let full = r#"{ scratch: '/s/a b', work: ['w.md', "it's o'k.md"], subjects: ['t-one', 't-two'],
           seeds: ['`design@x@one`', 'issue@x@two'], planned: ['src/a b.rs'], components: ['x'],
           since: 'abc123', seedsFrom: 'docs/plans/specs/s/README.md', bound: 30000, maxRounds: 2 }"#;
-    let bare = "{ scratch: '/s/b', work: ['w.md'], since: '' }";
+    let bare = "{ scratch: '/s/b', work: ['w.md'] }";
     let cases = format!(
         "[[{full}, {{ seeds: ['`design@x@one`', 'issue@x@two'], pullIns: ['tripwire@x@three', 'issue@y@four'] }}],
           [{bare}, {{ seeds: [], pullIns: [] }}]]"
@@ -267,24 +266,26 @@ fn the_record_search_s_flag_builders_map_every_argument() {
     assert_eq!(got, EXPECTED);
 }
 
-/// The claim: `reviewedEntries` gives the session's seeds as given, then each seed a reviewer adds,
-/// then each pull-in, each entry once whether or not it is written in backticks, in the order of the
-/// reviewers, and never an entry as a pull-in that is a seed of the session or of any reviewer.
+/// The claim: `reviewedEntries` gives the session's seeds, then each seed a reviewer adds, then each
+/// pull-in, each entry once and bare, without the backticks and the whitespace it is written with,
+/// in the order of the reviewers, and never an entry as a pull-in that is a seed of the session or
+/// of any reviewer.
 /// Mutation checked: in `reviewedEntries`, `if (key && !seen.has(key))` made `if (key)`, which
 /// repeats an entry; caught. And the loop over the reviewers' seeds made to run after the loop over
 /// their pull-ins, which makes a seed a later reviewer adds a pull-in of an earlier one; caught. And
 /// in `bare`, the alternative of its pattern that matches the closing backticks removed, which
-/// keeps them; caught.
+/// keeps them; caught. And `into.push(key)` made `into.push(r)`, which passes a reference as
+/// written, the session's seed in backticks and the padded pull-in; caught.
 #[test]
 fn the_seed_review_s_lists_are_merged_once_each() {
     // Bound by a `const`, which the checker does not read: a reference here names no entry.
-    const EXPECTED: &str = r#"{"seeds":["`design@x@one`","design@x@two","design@y@three"],"pullIns":["issue@x@four","tripwire@y@five"]}"#;
+    const EXPECTED: &str = r#"{"seeds":["design@x@one","design@x@two","design@y@three"],"pullIns":["issue@x@four","tripwire@y@five","issue@z@six"]}"#;
     let cases = r#"[[['`design@x@one`'], [
         { seeds: [{ reference: 'design@x@two', reason: 'r' }],
           pullIns: [{ reference: '`design@y@three`', reason: 'r' }, { reference: 'issue@x@four', reason: 'r' }] },
         { seeds: [{ reference: 'design@x@one', reason: 'r' }, { reference: ' design@y@three ', reason: 'r' }],
           pullIns: [{ reference: '`issue@x@four`', reason: 'r' }, { reference: 'tripwire@y@five', reason: 'r' },
-                    { reference: 'design@x@two', reason: 'r' }] },
+                    { reference: 'design@x@two', reason: 'r' }, { reference: ' issue@z@six ', reason: 'r' }] },
     ]]]"#;
     let Some(got) = record_search_lines(
         &["bare", "reviewedEntries"],

@@ -172,6 +172,16 @@ pub(super) fn searched_text(searched: &Searched) -> String {
 /// which `--out` never writes there.
 pub(super) fn parse_searched(text: &str) -> Result<Searched, String> {
     let mut searched = Searched::default();
+    // `--out` writes the account, empty or not, closed by a blank line, so a snapshot that opens
+    // with an entry was written before the account existed: its search's selection is unknown, and
+    // reading it as empty would report every entry left out.
+    if text.starts_with("=== ") {
+        return Err(
+            ":1: holds no account of the search before its first entry, so it was written \
+                    by an `--out` that wrote none"
+                .to_string(),
+        );
+    }
     for (n, line) in text.lines().enumerate() {
         if line.starts_with("=== ") {
             break;
@@ -425,7 +435,14 @@ pub(super) struct Shown {
 /// opening with `text`, the entry's own text up to the line that is that fence alone, a blank
 /// line, and its inbound list in a fence of its own, as `snapshot` writes it.
 pub(super) fn parse_snapshot(text: &str) -> Result<BTreeMap<String, Shown>, String> {
-    let mut out = BTreeMap::new();
+    Ok(snapshot_entries(text)?.into_iter().collect())
+}
+
+/// The entries of the snapshot of text `text`, as [`parse_snapshot`] reads them, in the order the
+/// snapshot gives them: a line `=== ` inside an entry's fenced block is part of that block, never
+/// an entry of its own.
+pub(super) fn snapshot_entries(text: &str) -> Result<Vec<(String, Shown)>, String> {
+    let mut out = Vec::new();
     let mut lines = text.lines();
     while let Some(line) = lines.next() {
         let Some(reference) = line.strip_prefix("=== ") else {
@@ -460,7 +477,7 @@ pub(super) fn parse_snapshot(text: &str) -> Result<BTreeMap<String, Shown>, Stri
         }
         let inbound = blocks.pop().unwrap_or_default();
         let own = blocks.pop().unwrap_or_default();
-        out.insert(reference.to_string(), Shown { own, inbound });
+        out.push((reference.to_string(), Shown { own, inbound }));
     }
     Ok(out)
 }

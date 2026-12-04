@@ -68,6 +68,11 @@ fn project() -> Graph {
                 .to_string(),
         ),
     ];
+    graph_over(&docs)
+}
+
+/// The graph of `docs`, each a path and its text, under `MANIFEST`.
+fn graph_over(docs: &[(&str, String)]) -> Graph {
     let manifest = Manifest::parse(Path::new("/nowhere"), MANIFEST).expect("a declaration");
     let model = Model::from_documents(
         docs.iter()
@@ -99,7 +104,12 @@ fn names(g: &Graph, set: &BTreeSet<usize>) -> Vec<String> {
 
 /// The selection of the project for these seeds, pull-ins and touched Components, with the rule
 /// of the register `rule`.
-fn selected(g: &Graph, seeds: &[&str], pull_ins: &[&str], touched: &[&str]) -> Selection {
+pub(crate) fn selected(
+    g: &Graph,
+    seeds: &[&str],
+    pull_ins: &[&str],
+    touched: &[&str],
+) -> Selection {
     let whole_for: BTreeMap<String, Vec<String>> =
         [("rule".to_string(), vec!["inner".to_string()])].into();
     select(
@@ -316,4 +326,140 @@ fn the_restriction_keeps_a_cluster_with_a_selected_head_and_moves_the_rest_to_it
             ),
         ]
     );
+}
+
+/// A second project, for the boundaries of the selection: under the subject `One`, `head-p` cites
+/// `head-q` and an issue, `head-q` cites `shape-q`, which cites `head-t`, and `head-u` stands
+/// alone, long; under `Two`, `head-s` and `head-t`. The issue `on-q-and-s` cites `head-q`, `head-s`
+/// and `shape-s`; the issue `on-shape` cites `shape-q` alone; the issue `cited-issue` cites
+/// nothing.
+pub(crate) fn wide() -> Graph {
+    let issue =
+        |cites: &str| format!("---\nkind: todo\n---\n# An issue\n\n## Summary\n\n{cites}\n");
+    let long = "word ".repeat(60);
+    graph_over(&[
+        (
+            "docs/design.md",
+            format!(
+                "# Design\n\n## One\n\n\
+                 ### Head p `##head-p`\n\nIt stands on `design@a-project@head-q` and reads \
+                 `issue@a-project@cited-issue`.\n\n\
+                 ### Head q `##head-q`\n\nIt covers `rejected@a-project@shape-q`.\n\n\
+                 ### Head u `##head-u`\n\n{long}\n\n\
+                 ## Two\n\n### Head s `##head-s`\n\nx\n\n### Head t `##head-t`\n\nx\n"
+            ),
+        ),
+        (
+            "docs/goals.md",
+            "# Goals\n\n## A goal `##a-goal`\n\nx\n".to_string(),
+        ),
+        (
+            "docs/rejected.md",
+            "# Rejected\n\n### Shape q `##shape-q`\n\n`live`. It lost to \
+             `design@a-project@head-t`.\n\n### Shape s `##shape-s`\n\n`live`. x\n"
+                .to_string(),
+        ),
+        ("docs/principles.md", PRINCIPLES.to_string()),
+        ("docs/tripwires.md", "# Tripwires\n".to_string()),
+        (
+            "docs/open-issues/on-q-and-s.md",
+            issue(
+                "It names `design@a-project@head-q`, `design@a-project@head-s` and \
+                 `rejected@a-project@shape-s`.",
+            ),
+        ),
+        (
+            "docs/open-issues/on-shape.md",
+            issue("It names `rejected@a-project@shape-q`."),
+        ),
+        ("docs/open-issues/cited-issue.md", issue("x")),
+    ])
+}
+
+/// The claim: an entry that cites a seed is selected whatever its register, a head included, and
+/// the standing entries are attached through the heads of V1 alone: neither an issue citing a
+/// `rejected` entry of V1, nor an issue a head of V1 cites. Mutations checked, each caught: in
+/// `select`, `.chain(near(&graph.cited_by, seed))` removed, which drops `head-p`;
+/// `for &i in v1.iter().filter(|&&i| role(i) == Role::Unit) {` made `for &i in v1.iter() {`, which
+/// attaches `on-shape` through `shape-q`; and `.filter(|&c| role(c) == Role::Rejected),` made
+/// `.filter(|&c| matches!(role(c), Role::Rejected | Role::Issue | Role::Tripwire)),`, which
+/// attaches `cited-issue` through `head-p`.
+#[test]
+fn v1_holds_a_citing_head_and_attaches_through_its_heads_alone() {
+    let g = wide();
+    let from_q = selected(&g, &["design@a-project@head-q"], &[], &[]);
+    assert_eq!(
+        beyond_the_constant(&g, &from_q),
+        [
+            "design@a-project@head-p",
+            "design@a-project@head-q",
+            "issue@a-project@on-q-and-s",
+            "rejected@a-project@shape-q",
+        ]
+    );
+}
+
+/// The claim: a head an attached issue cites, outside the selection, is given whole and not by its
+/// title; a head only an attached `rejected` entry cites, and a `rejected` entry an attached issue
+/// cites, are given by their titles and not whole; and an entry a kept cluster holds is not also
+/// moved to its unit's remainder. Mutations checked, each caught: in `select`,
+/// `.filter(|&&a| matches!(role(a), Role::Issue | Role::Tripwire))` made
+/// `.filter(|&&a| true || matches!(role(a), Role::Issue | Role::Tripwire))`, which gives `head-t`
+/// whole; `.filter(|&c| role(c) == Role::Unit && !graded.contains(&c))` made
+/// `.filter(|&c| role(c) != Role::Goal && !graded.contains(&c))`, which gives `shape-s` whole; in
+/// `restrict`, `members.difference(&in_clusters).copied().collect()` made
+/// `members.iter().copied().collect()`, which grades `on-q-and-s` twice; and in `cited_titles` of
+/// `path@query@src/graph.rs`, `_ => !self.held.contains(&c) && !self.given_whole.contains(&c),`
+/// made `_ => !self.held.contains(&c),`, which lists `head-s` among the titles too.
+#[test]
+fn an_attached_issue_s_head_is_given_whole_and_anything_else_cited_by_its_title() {
+    let g = wide();
+    let selection = selected(&g, &["design@a-project@head-q"], &[], &[]);
+    assert_eq!(
+        names(&g, &selection.given_whole),
+        ["design@a-project@head-s"]
+    );
+    let r = restrict(&g, &selection);
+    let holding: Vec<&str> = r
+        .groups
+        .iter()
+        .filter(|grp| grp.entries.contains(&at(&g, "issue@a-project@on-q-and-s")))
+        .map(|grp| grp.name.as_str())
+        .collect();
+    assert_eq!(holding, ["a-project :: One"]);
+    let one = r
+        .groups
+        .iter()
+        .position(|grp| grp.name == "a-project :: One")
+        .expect("the subject One");
+    let refs = |list: Vec<usize>| -> Vec<String> {
+        list.iter().map(|&i| g.entries[i].reference()).collect()
+    };
+    assert_eq!(refs(r.context(&[one])), ["design@a-project@head-s"]);
+    assert_eq!(
+        refs(r.cited_titles(&[one])),
+        [
+            "design@a-project@head-t",
+            "issue@a-project@cited-issue",
+            "rejected@a-project@shape-s"
+        ]
+    );
+}
+
+/// The claim: a principle out of scope is graded where the seed review pulls it in, since a pull-in
+/// is read whole and a principle agent is the one reader of a principle whole; and it is not graded
+/// where it is neither pulled in nor a seed. Mutation checked: in `select`,
+/// `graded.extend(asked.pull_ins);` made
+/// `graded.extend(asked.pull_ins.iter().filter(|&&i| role(i) != Role::Principle));`; caught.
+#[test]
+fn a_principle_pulled_in_is_graded_and_one_neither_pulled_in_nor_seeded_is_not() {
+    let g = project();
+    let graded = |s: &Selection| s.graded.contains(&at(&g, "principle@of-other"));
+    assert!(graded(&selected(&g, &[], &["principle@of-other"], &[])));
+    assert!(!graded(&selected(
+        &g,
+        &[],
+        &["design@a-project@head-d"],
+        &[]
+    )));
 }
