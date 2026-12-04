@@ -13,7 +13,11 @@ Versions with no category and no class: 0.1.0.
   `Registers::is_root_register_name` answers true for it. `table::labelled_lists`, with
   `table::LabelledList`, `table::ListItem`, `table::CONSTRAINS_LABEL` and
   `table::RELIES_ON_LABEL`, reads the labelled bullet lists of a heading entry's section, each with
-  the first line that follows it in the section and is not blank, `LabelledList::followed_by`.
+  the first line that follows it in the section and is not blank, `LabelledList::followed_by`; a
+  label followed on its line by an HTML comment alone is a label, and a line right after an item
+  continues it, as markdown's lazy continuation does, unless it opens a heading, a block quote or
+  an ordered list item. `table::labelled_lists_in` reads them over a whole document, and
+  `table::near_labels` gives the lines a reader takes for a label that the parse reads as none.
 
 ## 0.11.0
 

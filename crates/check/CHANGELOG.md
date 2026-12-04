@@ -32,8 +32,12 @@ Versions with no category and no class: 0.1.0.
   list with no item, and an item that is not one Component's name or `*`, in backticks. A design
   head or a principle may end with a `**Relies on:**` bullet list naming the design heads and
   principles it stands on, and `lists` reports an item that is not one reference to a design head
-  or a principle, an item the entry's body above the label does not cite, a list with no item, a
-  list that is not the entry's last block, and a list on an entry of any other register.
+  or a principle, an item the entry's body above the label does not cite, an item naming the entry
+  itself or named a second time, a list with no item, a list that is not the entry's last block,
+  and a list on an entry of any other register. For both labels, `lists` reports a list outside
+  every entry of every register, and a line a reader takes for the label that the parse reads as
+  none, such as `**Relies on**:`, a label in a block quote, or a label with text after it on its
+  line.
 
 ## 0.11.0
 

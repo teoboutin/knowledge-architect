@@ -335,21 +335,95 @@ impl ListItem {
 /// at or above its level, as [`records`] reads its body, or the whole document where no heading is
 /// at or above the site. Empty where the site is in no document of the model.
 ///
-/// The label is a line holding the label alone, trimmed, outside a fenced block and outside an
-/// HTML comment, the lines the scan reads as no prose. Its items are the bullets that follow it,
-/// `-`, `*` or `+` at most three spaces in and followed by a space, blank lines allowed before the
-/// first and between two; a line that is no bullet and opens with two spaces or more continues the
-/// item above it. The list ends at the first other line: a paragraph, a heading, a line of a
-/// fenced block or of an HTML comment, and a thematic break, such as `* * *` or `---`, which
-/// markdown reads as no item. A label with no bullet after it gives a list with no item, and an
-/// entry may hold several labels: a check reports both, since the parse decides no validity.
-/// Each list names the first line that follows it in the section and is not blank, so a check
-/// tells whether it is the entry's last block.
+/// The label is a line holding the label alone, trimmed, an HTML comment on the same line removed
+/// since a renderer shows nothing of it, outside a fenced block and outside an HTML comment, the
+/// lines the scan reads as no prose. Its items are the bullets that follow it, `-`, `*` or `+` at
+/// most three spaces in and followed by a space, blank lines allowed before the first and between
+/// two. A line that is no bullet continues the item above it where it opens with two spaces or
+/// more, and also, as markdown's lazy continuation, where it comes right after a line of the item
+/// with no blank line between and opens no block that interrupts a paragraph: a heading, a block
+/// quote or an ordered list item. The list ends at the first other line: a paragraph after a blank
+/// line, a heading, a block quote, an ordered list, a line of a fenced block or of an HTML comment,
+/// and a thematic break, such as `* * *` or `---`, which markdown reads as no item. A label with
+/// no bullet after it gives a list with no item, and an entry may hold several labels: a check
+/// reports both, since the parse decides no validity. Each list names the first line that follows
+/// it in the section and is not blank, so a check tells whether it is the entry's last block.
 pub fn labelled_lists(model: &Model, site: &Site, label: &str) -> Vec<LabelledList> {
     let Some(doc) = model.documents().iter().find(|d| d.rel == site.file) else {
         return Vec::new();
     };
     let (from, to) = section(doc, site.line);
+    lists_in(doc, from, to, label)
+}
+
+/// Every list labelled `label` in the document at `file`, read from its first line to its last,
+/// by the grammar of [`labelled_lists`], whatever entry holds it or none. Empty where no
+/// document of the model is at `file`.
+pub fn labelled_lists_in(model: &Model, file: &Path, label: &str) -> Vec<LabelledList> {
+    let Some(doc) = model.documents().iter().find(|d| d.rel == file) else {
+        return Vec::new();
+    };
+    lists_in(doc, 1, doc.text.lines().count() as u32, label)
+}
+
+/// The lines of the document at `file` that a reader takes for the label `label` and that
+/// [`labelled_lists`] reads as none: outside a fenced block and an HTML comment, a line whose
+/// text, its HTML comments, its block-quote markers and its bold markers removed, opens with the
+/// label's words in any case, then a colon, whether the colon was inside or outside the bold
+/// and whatever follows it on the line. The label alone, or followed by an HTML comment alone, is
+/// the label, and no line of this list. Empty where no document of the model is at `file`.
+pub fn near_labels(model: &Model, file: &Path, label: &str) -> Vec<u32> {
+    let Some(doc) = model.documents().iter().find(|d| d.rel == file) else {
+        return Vec::new();
+    };
+    let words = label.trim_matches('*').trim_end_matches(':').to_lowercase();
+    doc.text
+        .lines()
+        .enumerate()
+        .map(|(i, l)| (i as u32 + 1, l))
+        .filter(|(n, _)| !doc.parsed.fenced.contains(n) && !doc.parsed.inert.contains(n))
+        .filter(|(_, l)| !is_label(l, label))
+        .filter(|(_, l)| {
+            let mut text = without_comments(l);
+            loop {
+                let opened = text.trim_start();
+                match opened.strip_prefix('>') {
+                    Some(rest) => text = rest.to_string(),
+                    None => break,
+                }
+            }
+            let text = text.replace("**", "").replace("__", "").to_lowercase();
+            text.trim_start()
+                .strip_prefix(&words)
+                .is_some_and(|rest| rest.trim_start().starts_with(':'))
+        })
+        .map(|(n, _)| n)
+        .collect()
+}
+
+/// Whether `text` is the label `label` alone, an HTML comment on the line removed.
+fn is_label(text: &str, label: &str) -> bool {
+    without_comments(text).trim() == label
+}
+
+/// `text` with every HTML comment that opens and closes on it removed.
+fn without_comments(text: &str) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(open) = rest.find("<!--") {
+        let Some(close) = rest[open..].find("-->") else {
+            break;
+        };
+        out.push_str(&rest[..open]);
+        rest = &rest[open + close + 3..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// The lists labelled `label` between the lines `from` and `to` of `doc`, by the grammar of
+/// [`labelled_lists`].
+fn lists_in(doc: &Document, from: u32, to: u32, label: &str) -> Vec<LabelledList> {
     // A line of a fenced block or of an HTML comment carries no label and no item, and it ends a
     // list, as a renderer ends one there: read past, it would join two lists into one.
     let raw: Vec<(u32, &str)> = doc
@@ -371,36 +445,44 @@ pub fn labelled_lists(model: &Model, site: &Site, label: &str) -> Vec<LabelledLi
     while at < lines.len() {
         let (line, text) = lines[at];
         at += 1;
-        if text.map(str::trim) != Some(label) {
+        if !text.is_some_and(|t| is_label(t, label)) {
             continue;
         }
         let mut items: Vec<ListItem> = Vec::new();
+        // Whether the line before is a line of the last item, so a paragraph line right after
+        // it continues the item, as markdown's lazy continuation reads it.
+        let mut in_item = false;
         while at < lines.len() {
             let (n, Some(text)) = lines[at] else {
                 break;
             };
             if text.trim().is_empty() {
+                in_item = false;
                 at += 1;
                 continue;
             }
             if thematic_break(text) {
                 break;
             }
+            let lazy = in_item && !interrupts_a_paragraph(text);
             if let Some(item) = bullet(text) {
                 items.push(ListItem {
                     line: n,
                     text: item.trim().to_string(),
                 });
-            } else if let (Some(last), true) = (items.last_mut(), text.starts_with("  ")) {
+            } else if let (Some(last), true) = (items.last_mut(), text.starts_with("  ") || lazy) {
                 last.text.push(' ');
                 last.text.push_str(text.trim());
             } else {
                 break;
             }
+            in_item = true;
             at += 1;
         }
         // Read on the raw text: a fence or a comment after the list is a block after it, though
-        // the parse reads no label or item in it.
+        // the parse reads no label or item in it. The line that ends the list is not blank, since
+        // the loop above consumes every blank line it reads; the search skips a blank line only
+        // where the parse reads none, as a blank line inside a comment opened at the list's end.
         let followed_by = raw[at..]
             .iter()
             .find(|(_, l)| !l.trim().is_empty())
@@ -412,6 +494,28 @@ pub fn labelled_lists(model: &Model, site: &Site, label: &str) -> Vec<LabelledLi
         });
     }
     out
+}
+
+/// Whether `text`, a line that is no bullet and no thematic break, opens a block that ends a
+/// paragraph in markdown, so it cannot continue an item lazily: a heading, a block quote or an
+/// ordered list item, each at most three spaces in. A fence and an HTML comment are lines the
+/// parse does not read, and end the list before this is asked.
+fn interrupts_a_paragraph(text: &str) -> bool {
+    let indent = text.len() - text.trim_start_matches(' ').len();
+    if indent > 3 {
+        return false;
+    }
+    let rest = &text[indent..];
+    let hashes = rest.len() - rest.trim_start_matches('#').len();
+    let heading = (1..=6).contains(&hashes)
+        && rest[hashes..]
+            .chars()
+            .next()
+            .is_none_or(|c| c == ' ' || c == '\t');
+    let digits = rest.len() - rest.trim_start_matches(|c: char| c.is_ascii_digit()).len();
+    let ordered = (1..=9).contains(&digits)
+        && (rest[digits..].starts_with(". ") || rest[digits..].starts_with(") "));
+    heading || rest.starts_with('>') || ordered
 }
 
 /// The text after a bullet marker, `-`, `*` or `+` at most three spaces in and followed by a
@@ -839,7 +943,7 @@ mod tests {
                     **Constrains:**\n\n\
                     - `check`\n\n\
                     \x20\x20\x20- `model`,\n\
-                    \x20\x20\x20\x20\x20continued\n\
+                    \x20\x20\x20\x20\x20continued\n\n\
                     A paragraph that ends it.\n\n\
                     - `after`\n\n\
                     **Constrains:**\n\n\
@@ -868,7 +972,7 @@ mod tests {
         );
         assert_eq!(
             found.iter().map(|l| l.line).collect::<Vec<_>>(),
-            vec![7, 17]
+            vec![7, 18]
         );
         assert_eq!(found[0].items[0].backticked(), Some("check"));
         assert_eq!(found[0].items[1].backticked(), None);
@@ -971,6 +1075,103 @@ mod tests {
         assert_eq!(followed(comment), vec![Some(9)]);
         let empty = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n";
         assert_eq!(followed(empty), vec![None]);
+    }
+
+    /// The claim: a bullet and a thematic break open at most three spaces in: a line four spaces
+    /// in is neither, and continues the item above it. Mutations checked: in `bullet`, `if indent
+    /// > 3 {` made `if indent > 4 {`, which reads the four-space bullet as a second item; and in
+    /// `thematic_break`, the same, which ends the list at the four-space break.
+    #[test]
+    fn a_bullet_and_a_thematic_break_open_at_most_three_spaces_in() {
+        let bullet = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `one`\n\
+                      \x20\x20\x20\x20- `two`\n";
+        assert_eq!(texts(&lists_of(bullet)), vec![vec!["`one` - `two`"]]);
+        let rule = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n\
+                    \x20\x20\x20\x20* * *\n";
+        assert_eq!(texts(&lists_of(rule)), vec![vec!["`part` * * *"]]);
+    }
+
+    /// The claim: a line right after a line of an item, with no blank line between, continues the
+    /// item, as markdown's lazy continuation reads it, unless it opens a heading, a block quote or
+    /// an ordered list item, which end the list; after a blank line, a paragraph ends the list.
+    /// Mutations checked: in `lists_in`, `let lazy = in_item && !interrupts_a_paragraph(text);`
+    /// made `let lazy = false;`, which ends the list at the lazy line; `in_item = false;` in the
+    /// branch of a blank line removed, which joins the paragraph after the blank; and in
+    /// `interrupts_a_paragraph`, `heading || rest.starts_with('>') || ordered` made `false`.
+    #[test]
+    fn a_line_right_after_an_item_continues_it_unless_it_opens_a_block() {
+        let lists = |after: &str| {
+            let text = format!(
+                "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n{after}"
+            );
+            lists_of(&text)
+                .iter()
+                .map(|l| {
+                    let items: Vec<String> = l.items.iter().map(|i| i.text.clone()).collect();
+                    (items, l.followed_by)
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            lists("more words\n"),
+            vec![(vec!["`part` more words".to_string()], None)]
+        );
+        for block in [
+            "#### A subheading\n",
+            "> quoted\n",
+            "1. first\n",
+            "\nA paragraph.\n",
+        ] {
+            let ends = lists(block);
+            assert_eq!(ends[0].0, vec!["`part`".to_string()], "{block:?}");
+            assert!(ends[0].1.is_some(), "{block:?}");
+        }
+    }
+
+    /// The claim: a label followed on its line by an HTML comment alone is the label, since a
+    /// renderer shows the label alone. Mutation checked: in `is_label`,
+    /// `without_comments(text).trim() == label` made `text.trim() == label`; caught.
+    #[test]
+    fn a_label_followed_by_a_comment_alone_is_the_label() {
+        let text =
+            "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:** <!-- the parts -->\n\n\
+                    - `part`\n";
+        assert_eq!(texts(&lists_of(text)), vec![vec!["`part`"]]);
+    }
+
+    /// The claim: a line a reader takes for the label and the parse reads as none is a near label:
+    /// the colon outside the bold, another case, a block quote, text after the label, or no bold;
+    /// the label alone, the label with a comment, a sentence that does not open with the label's
+    /// words, and a fenced line are none. Mutations checked, each caught: in `near_labels`, the
+    /// loop that strips the block-quote markers made to strip none,
+    /// `Some(rest) => text = rest.to_string(),` made `Some(_) => break,`; `.replace("**", "")`
+    /// removed; `.to_lowercase()` of the text removed; and `.filter(|(_, l)| !is_label(l, label))`
+    /// removed.
+    #[test]
+    fn a_line_a_reader_takes_for_the_label_is_a_near_label() {
+        let text = "# Design\n\n### A decision `##a-decision`\n\n\
+                    **Relies on**:\n\
+                    **Relies On:**\n\
+                    > **Relies on:**\n\
+                    **Relies on:** `design@a@b`\n\
+                    Relies on: plain words\n\
+                    **Relies on:**\n\
+                    **Relies on:** <!-- a note -->\n\
+                    It relies on: nothing here.\n\
+                    ```text\n**Relies On:**\n```\n";
+        let model =
+            Model::from_documents(vec![(PathBuf::from("docs/design.md"), text.to_string())]);
+        assert_eq!(
+            near_labels(&model, Path::new("docs/design.md"), RELIES_ON_LABEL),
+            vec![5, 6, 7, 8, 9]
+        );
+        assert_eq!(
+            labelled_lists_in(&model, Path::new("docs/design.md"), RELIES_ON_LABEL)
+                .iter()
+                .map(|l| l.line)
+                .collect::<Vec<_>>(),
+            vec![10, 11]
+        );
     }
 
     /// The claim: `backticked` gives the text of an item that is one backticked span and nothing

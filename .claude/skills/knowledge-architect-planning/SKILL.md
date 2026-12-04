@@ -411,7 +411,8 @@ becomes an issue or none as loop step 1 of `skill@knowledge-architect-design@dis
 harvest**, so that the harvest writes into heads that already conform, and the review before the
 merge judges the harvest's change rather than a head's older defects. A head the harvest touches is
 one whose text it changes without reversing or rewriting its decision; re-pointing a reference does
-not touch a head, as `skill@knowledge-architect-decision-recording@head-shape` says.
+not touch a head, nor does adding a `**Relies on:**` list of references the head's body already
+cites, as `skill@knowledge-architect-decision-recording@head-shape` says.
 
 - **The list.** The section "What is already decided" of a spec lists the heads its harvest will
   touch, each as a reference, apart from the decisions it reverses or rewrites; the list is drawn

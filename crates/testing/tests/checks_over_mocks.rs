@@ -215,6 +215,15 @@ mod planted {
                 "docs/design.md:19  the `**Relies on:**` list of `design@planted@names-what-it-stands-on` names `design@planted@list-not-last`, which the entry's body does not cite",
                 "docs/design.md:25  the `**Relies on:**` list of `design@planted@list-not-last` is not the last block of the entry: line 29 follows it",
                 "docs/rejected.md:7  `rejected@planted@uncited-design` carries a `**Relies on:**` list",
+                // Then a list holding an item that is no reference, its own entry and a repeated
+                // item; a list with no item; a near spelling of the label; and, in notes/lists.md,
+                // a list outside every entry.
+                "docs/design.md:37  the `**Relies on:**` list of `design@planted@malformed-list` holds an item that is not one reference",
+                "docs/design.md:38  the `**Relies on:**` list of `design@planted@malformed-list` names the entry itself",
+                "docs/design.md:40  the `**Relies on:**` list of `design@planted@malformed-list` names `design@planted@twice-defined` a second time",
+                "docs/design.md:46  the `**Relies on:**` list of `design@planted@empty-list` holds no item",
+                "docs/design.md:52  `**Relies on**:` reads as the label `**Relies on:**` and is none",
+                "notes/lists.md:5  a `**Constrains:**` list stands outside every entry",
             ],
         ),
         (

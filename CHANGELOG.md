@@ -51,8 +51,12 @@
   list with no item, and an item that is not one Component's name or `*`, in backticks. A design
   head or a principle may end with a `**Relies on:**` bullet list naming the design heads and
   principles it stands on, and `lists` reports an item that is not one reference to a design head
-  or a principle, an item the entry's body above the label does not cite, a list with no item, a
-  list that is not the entry's last block, and a list on an entry of any other register.
+  or a principle, an item the entry's body above the label does not cite, an item naming the entry
+  itself or named a second time, a list with no item, a list that is not the entry's last block,
+  and a list on an entry of any other register. For both labels, `lists` reports a list outside
+  every entry of every register, and a line a reader takes for the label that the parse reads as
+  none, such as `**Relies on**:`, a label in a block quote, or a label with text after it on its
+  line.
 
 #### knowledge-architect-agent-skills
 
@@ -76,7 +80,11 @@
   `Registers::is_root_register_name` answers true for it. `table::labelled_lists`, with
   `table::LabelledList`, `table::ListItem`, `table::CONSTRAINS_LABEL` and
   `table::RELIES_ON_LABEL`, reads the labelled bullet lists of a heading entry's section, each with
-  the first line that follows it in the section and is not blank, `LabelledList::followed_by`.
+  the first line that follows it in the section and is not blank, `LabelledList::followed_by`; a
+  label followed on its line by an HTML comment alone is a label, and a line right after an item
+  continues it, as markdown's lazy continuation does, unless it opens a heading, a block quote or
+  an ordered list item. `table::labelled_lists_in` reads them over a whole document, and
+  `table::near_labels` gives the lines a reader takes for a label that the parse reads as none.
 
 #### knowledge-architect
 

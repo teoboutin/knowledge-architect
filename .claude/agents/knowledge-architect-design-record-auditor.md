@@ -304,16 +304,16 @@ rival, or a decision the head does not take. A slug or a title that misleads mis
 reader, or undermines the decision it names, so rename it even when that means rewriting every
 reference in the project.
 
-**A head or a principle may end with a `**Relies on:**` list** of the design heads and principles
-it stands on: each one whose reversal would force it to be argued again. The list is the entry's
-last block, a line holding `**Relies on:**` alone and then one bullet per entry, its reference in
-backticks and nothing else. Each item is also cited in the body above the label, in the sentence of
-the argument that says why the entry stands on it: the reason lives in the argument, and the list
-only marks which of the body's citations are premises. Every other citation still claims a revisit
-when its entry changes. The list is optional, and no other entry carries one. `cargo klarch check`
-reports an item that is not one reference to a design head or a principle, an item the body does
-not cite, a list with no item, a list that is not the entry's last block, and a list on any other
-entry.
+**A head or a principle may end with a list of what it stands on**, labelled `**Relies on:**`: the
+design heads and principles whose reversal would force it to be argued again. The list is the
+entry's last block, a line holding `**Relies on:**` alone and then one bullet per entry, its
+reference in backticks and nothing else. Each item is also cited in the body above the label, in the
+sentence of the argument that says why the entry stands on it: the reason lives in the argument, and
+the list only marks which of the body's citations are premises. Every other citation still claims a
+revisit when its entry changes. The list is optional, and no other entry carries one.
+`cargo klarch check` reports an item that is not one reference to a design head or a principle, an
+item the body does not cite, a list with no item, a list that is not the entry's last block, and a
+list on any other entry.
 
 **A head that a change touches is brought to the rules on design heads before the change lands**:
 its title to the rule it argues, each decision it bundles to a head of its own, its ground to its
