@@ -5,12 +5,12 @@
 ### The session records or drops each premortem cause by the standard at the end of the work, and the owner reads it and contests any outcome `##tripwire-recording-authority`
 
 A premortem names causes and puts none to the owner. At the end of the work that implements the
-decision, the harvest on the full path or the commit that records the decision on the in-change
+decision, the harvest on the full path or the commit that records the decision on the bounded
 path, the session judges each cause by the standard of
 `design@agent-skills@tripwire-admission-test`, on the wording the cause has then, writes those that
 pass in the tripwires home of the Component that owns the decision, and lists every cause with its
 outcome in its turn's "Decided" section and in the record of the work, the harvest's or the
-in-change commit message. A tripwire names the decision it guards, and a head exists from the
+bounded path's commit message. A tripwire names the decision it guards, and a head exists from the
 landing of its work, per `design@agent-skills@design-home-is-built-intent`, so the tripwire is
 written with the head.
 

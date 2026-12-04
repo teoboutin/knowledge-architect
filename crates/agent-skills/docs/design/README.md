@@ -21,7 +21,7 @@ carries no decision; each decision is one level-three head below it.
 - [The record search](record-search.md): the agent that reads the record before the work, and how it grades
 - [Premortems and tripwires](premortem-and-tripwires.md): which causes become tripwires, and how long they watch
 - [How documents point at each other](documents-point.md): where a reference is written, and how a dangling one is repaired
-- [Plan documents](plan-documents.md): specs, milestones and the roadmap, how a plan document is written, reviewed and leaves, and the in-change path
+- [Plan documents](plan-documents.md): specs, milestones and the roadmap, how a plan document is written, reviewed and leaves, and the bounded path
 - [Reviews](reviews.md): the review before a merge, its axes, and the transcript review
 - [Dispatching work](dispatching.md): how a session divides the work between itself and the agents it dispatches, and what verification a returned claim needs
 - [Components](components.md): the activity of creating or splitting a Component, how Components map to crates, and the signals and shapes of a split

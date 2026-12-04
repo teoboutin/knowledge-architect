@@ -41,6 +41,6 @@ finding both tripwires, reads as support for that rival.
 
 Either a sourced fact that ranks the judge's reading above the standing-state review as the catch,
 such as a tripwire or an issue the application leaves false that the standing-state review does not
-read, or a measurement of one, added to the head on the in-change path of
+read, or a measurement of one, added to the head on the bounded path of
 `skill@knowledge-architect-design`; or that design discussion concluding that the standing-state
 review suffices, and the head reversed.

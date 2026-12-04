@@ -71,12 +71,13 @@ unanswered. Since the verdict files sit in a scratch space that may be gone by t
 reads a plan document's committed `search/discussion-<n>.txt` files, the searches' generated lines, per
 `design@agent-skills@plan-commits-the-generated-lines`, and runs `show` on each entry a line gives a
 verdict other than `constrains` and `unrelated`, reporting such a verdict the work answers by a
-change that the document's "What is already decided" does not record with that outcome. On the in-change path and for bounded work, the commit message carries the generated
+change that the document's "What is already decided" does not record with that outcome. On the bounded path, the commit message carries the generated
 lines of the grounding's search; at the review before the merge, the axis, owed as
 `design@agent-skills@conformance-axis-owed-at-a-searched-merge` says, is dispatched on that message
 and the branch's diff, runs `show` on each entry a line gives a verdict other than `constrains` and
 `unrelated`, reports a verdict the work leaves unanswered, and reads as declared departures the heads
-the diff rewrites and those the message names as reversed.
+the diff rewrites and those the message names as reversed. It also contests the test's quotations
+and migration instructions that the message carries, per `design@agent-skills@bounded-path-in-design`.
 
 At every occasion, it runs `klarch worklist --left-out` on the directory of each search its brief
 names, which the session keeps until the review before the merge: the entries of the snapshot's
@@ -108,7 +109,7 @@ after the work, the rework the search before the work exists to prevent, per
 ### At the review before a merge, the design-conformance axis is owed whenever the commit message carries a grounding search's lines `##conformance-axis-owed-at-a-searched-merge`
 
 A branch whose commit message carries the generated lines of a grounding's record search, on the
-in-change path or for bounded work, owes the design-conformance axis at its review before the merge,
+bounded path, owes the design-conformance axis at its review before the merge,
 whatever the verdicts its lines hold, reading as
 `design@agent-skills@verdicts-reach-the-conformance-review` says. The search read a selection, per
 `design@agent-skills@search-reads-a-selection`, and left entries that no agent graded, which only

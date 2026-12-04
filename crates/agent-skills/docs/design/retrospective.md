@@ -367,8 +367,9 @@ the owner hands it to an intake. The nearest
 rival, a section of the retrospective that avoids describing twice how the report is read, loses
 on that practice: a session with no session to examine would load the procedure for examining one,
 and every retrospective offer would load the intake. The intake hosts the report's format and the kinds of a defect as fragments the retrospective
-hosts too, so each is written once, and points to the retrospective's expectation sets and to its
-form for citing a finding; `design@agent-skills@one-skill-per-activity` admits it, since an agent reads another skill only at a step that points to it. A project adds to the intake through a skill
+hosts too, so each is written once, hosts the expectations fragment as the retrospective does, per
+`design@agent-skills@expectation-set-bounds-scope`, and points to the retrospective's form for citing
+a finding; `design@agent-skills@one-skill-per-activity` admits it, since an agent reads another skill only at a step that points to it. A project adds to the intake through a skill
 of its own, per `design@agent-skills@overlay-by-separate-skills`.
 
 ### A project's intake analyses only its own retrospective file `##intake-takes-the-project-file`

@@ -159,32 +159,45 @@ are no unit of the history, per `design@agent-skills@step-is-no-commit`.
 
 - `design@agent-skills@no-two-installed-instructions-contradict`
 
-### An installed skill's scope is bounded by a stated expectation set, which the retrospective carries `##expectation-set-bounds-scope`
+### The expectations ship as one fragment, hosted by the texts that apply them, and bound the scope of every edit of the installed text `##expectation-set-bounds-scope`
 
-An installed skill may state what it expects of the owner: the assumptions about the owner's
-behaviour and the project's shape that the skill is built on, each naming what degrades when it
-does not hold. The set is the scope test for every proposed edit of the skill: a finding that
-describes an owner's behaviour outside the set is not a gap, and no instruction is written for it.
-The set scopes the owner's behaviour only. A finding that two installed instructions leave no move
-satisfying both is always in scope: no session can follow such a pair as written, whatever the
-owner's behaviour, per `design@agent-skills@no-two-installed-instructions-contradict`.
+The expectations are this repository's principles, each citing
+`principle@workflow-designed-within-expectations`: the situations the workflow is designed for, of
+how the owner drives the sessions and of the project's shape, each naming what degrades when it does
+not hold. The installed text delivers them to an installing project, which holds the installed text
+and not this repository's principles, in one fragment, `path@agent-skills@fragments/expectation-sets.md`:
+the expectation of every installed text, and one set per installed skill that states one, today the
+design, setup and review skills'. The fragment is the scope test for every proposed edit of an
+installed text: a finding that describes a situation an expectation rules out is not a gap, and no
+instruction is written for it. The expectations scope the owner's behaviour and the project's
+shape. A finding that two installed instructions leave no move satisfying both is always in scope:
+no session can follow such a pair as written, whatever the owner's behaviour, per
+`design@agent-skills@no-two-installed-instructions-contradict`.
 
-The sets live in the retrospective skill, which applies them, and two other installed texts read
-them by a pointer to its section: the intake, at its check of a finding's kind, and the admission
-standard of the agent-configuration skill, which every judge of agent-facing text reads. A file of
-the sets' own would add a pointer from the retrospective and remove none, since each other text
-would point to it as it points to the retrospective's section. All run in the installing project,
-which holds the installed files and not this component's README, so a set they apply has to ship. A
-set inside the skill it bounds would be read on every use of that skill, and an agent reading it
-would check the owner against a list. The README restates each set for the owner, who is the one it
-describes. It works with `design@agent-skills@behaviour-additions-need-real-use`: that entry says what evidence
-admits an addition, and this one says which gaps are worth admitting. In the designing-together
-repository, a rule for an abandoned discussion was argued, approved, written and reverted in one
-session, and four further review findings about the user's behaviour were queued behind it on the
-same reasoning. Only the design skill and the setup skill state a set so far:
+The fragment's hosts are the texts that apply it: the retrospective skill; the intake, at its check
+of a finding's kind; the admission standard of the agent-configuration skill, which every judge of
+agent-facing text reads; and the agent-text reviewer, which applies the standard. All run in the
+installing project, so a set they apply has to ship. Each host applies the whole fragment, so it
+pays nothing for loading it, per the primer's section on where knowledge goes, and the fragment adds
+no pointer, so the reason of `rejected@agent-skills@separate-expectation-sets-file`, a file that adds
+a pointer and removes none, does not reach it. The design skill does not host it: a set inside the
+skill it bounds would be read on every use of that skill, and an agent reading it would check the
+owner against a list; its sessions meet the expectations as principles through the grounding here,
+and through the agent-configuration skill's trigger when the design decides agent-facing text, per
+`design@agent-skills@admission-rules-home`. The crate README restates the design and setup sets for
+the owner, who is the one they describe. It works with
+`design@agent-skills@behaviour-additions-need-real-use`: that entry says what evidence admits an
+addition, and this one says which gaps are worth admitting. In the designing-together repository, a
+rule for an abandoned discussion was argued, approved, written and reverted in one session, and four
+further review findings about the user's behaviour were queued behind it on the same reasoning.
+Only the design, setup and review skills state a set so far:
 `issue@agent-skills@expectation-sets-for-the-installed-skills`.
 
 The design this decision did not keep: `rejected@agent-skills@separate-expectation-sets-file`.
+
+**Relies on:**
+
+- `principle@workflow-designed-within-expectations`
 
 ### No two installed instructions that meet at one moment leave a session without a move that obeys both, and each says what it requires plainly enough to follow `##no-two-installed-instructions-contradict`
 
@@ -298,8 +311,11 @@ the shape of a repair with its instruction count and net growth, the record chec
 of a need-test failure. Every actor that writes or judges agent-facing text applies it at the moment it judges: a
 session writing such text, a skill that moves text into it, the review axis on agent-facing text,
 the agentic-workflow axis's auditors and repair steps, a retrospective's proposals, and an analysis
-of received findings. A session writing the text, a skill's move included, reaches it through the
-agent-configuration skill's trigger. The section is four fragments, the need test with the outcomes
+of received findings. A session writing the text, a skill's move included, and a design discussion
+that decides what an agent-facing text will instruct reach it through the agent-configuration
+skill's trigger, the second so that the standard, the expectations included, is read before the
+instructions are chosen, not after: no design session loads the retrospective skill, and an
+adopting project's grounding reads that project's principles, not this repository's. The section is four fragments, the need test with the outcomes
 of its failure, evidence and kind, the shape of a repair, and the record check, per
 `design@agent-skills@shared-text-fragment`, with the rule on a text's size cost after the shape of
 a repair, per `design@agent-skills@context-cost-of-agent-text`, and each judging actor's text hosts those it applies

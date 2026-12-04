@@ -143,13 +143,6 @@ them, and cannot judge so many entries reliably. It is kept here because a doubt
 measurement shows that agents given a bounded load judge better, and one agent sees every entry
 beside every other, where a group sees only its own.
 
-### A separate installed skill for bounded problems `##separate-bounded-problem-skill`
-
-`live`. Whether work is bounded is known only after the design skill's grounding, so a separate
-skill would repeat that grounding to classify at all. It is kept here because a doubt remains:
-`tripwire@agent-skills@a-shortcut-decision-earns-a-head` watches whether the path lets a decision
-that earns a head skip its discussion, and this alternative is a candidate if it fires.
-
 ### A second entry test that admits a decision because it constrains work not yet built `##entry-test-for-unbuilt-work`
 
 `live`. Read against the 178 heads the design homes held at commit ca83444, which replaced it, by
@@ -233,7 +226,7 @@ it, where the head's ground is read from the head itself. It is kept here becaus
 `issue@agent-skills@a-member-recorded-directly-lies-beyond-its-head-s-argument` reopens the routing
 of a new member, with this alternative among the candidates.
 
-### Conformance of the heads a harvest touches done in the harvest, as for a change no plan document plans `##conformance-in-the-harvest`
+### Conformance of the heads a harvest touches done in the harvest, as for a head a plan's list missed `##conformance-in-the-harvest`
 
 `live`. The design-record review cannot judge fairly a head the harvest changed without conforming
 it, and conforming it in the harvest brings into the harvest work nobody planned, often hard to do
@@ -613,15 +606,6 @@ summed from the agents' completion reports. It is
 kept because a doubt remains: a session may read the exceptions of
 `design@agent-skills@settled-means-recorded` too widely and build a proposal ungrounded, and this
 alternative is a candidate if it does.
-
-### The design skill split into a grounding skill and a discussion skill `##grounding-split-from-discussion`
-
-`live`. The grounding decides whether a
-discussion is needed, so the split puts the discussion behind a second load, the failure of a skill
-not loaded; and what it saves, the words of the discussion's sections in a session the bounded path
-ends, is small beside the record search the grounding runs anyway. It is kept because a doubt
-remains, which the harvest of `spec@plans@bounded-path-by-scope` judges: sessions that load the
-skill and run the discussion on work the owner judges bounded would make it a candidate.
 
 ### The design skill's record search given the question alone as its work `##search-work-is-the-question`
 
@@ -1011,3 +995,26 @@ directory, whose layout admits the generated lines alone, against
 `design@agent-skills@search-record-kept-per-occasion`; and it would go stale as the record changes,
 while the snapshot of `klarch worklist --out` holds the selection as the search read it. It would
 change a plan document's layout, a format every project's checker reads.
+
+### Bounded work classed by three conditions: no recorded decision reversed, no decision that earns a head, no second defensible shape `##bounded-by-three-conditions`
+
+`live`. The number of decisions does not measure the scope of a change. Of three counted uses of
+bounded work, two were classed on a false second condition: the rootpoint branch of commits 8bdeced
+and d20eac7 of another project, whose messages say the proposal was "put to the owner as bounded
+work"; the branch that moved three value checks into the command-line declaration; and the branch on
+the cleanup of what the tests leave in the temporary directory, whose review found three decisions
+that earned heads. A further branch was classed bounded and its reviewers found no head owed and
+none contradicted. Each project's count is re-taken on its main branch with
+`git log main --oneline -i --grep='as bounded work'` and
+`git log main --oneline -i --grep='in-change path'`.
+
+### A short path chosen by whether the work began before the discussion opened `##in-change-path-by-timing`
+
+`live`. Timing does not measure the scope of a change, and sessions misread which course applied.
+In this repository, the discussion that made a plan document keep one transcript per discussion
+opened with no change under way and took the in-change path to the implementation, though work
+nobody had started owed the full path; and the discussion that settled the dev profile's opt-level
+and how CI runs built the first on the in-change path, on the branch `deps-at-opt-level-1`, pull
+request 96, before its second record search found both owed the full path. The owner reported a
+session taking the in-change path for an issue whose fix needed a full-path discussion, its
+examples, "an issue fix or a review repair already under way", read as kinds of work.

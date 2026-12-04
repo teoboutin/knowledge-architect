@@ -287,8 +287,10 @@ entries that may bear on the work, each read whole without its neighbours, among
 whose trigger or re-entry point the work meets and every tripwire whose firing condition it meets.
 The listing counts against the bound less the words of the work, which each reviewer reads beside
 it; above it, `--titles` writes one listing per search unit, and the workflow dispatches one seed
-reviewer per listing. At the grounding the code-split scout runs before it, so that each thread a
-signal opens is in the draft it reads, per `design@agent-skills@code-split-scout`.
+reviewer per listing. At the grounding of a discussion that expects its full path the code-split
+scout runs before it, so that each thread a signal opens is in the draft it reads; where the test
+sends work to the full path after the search, the scout runs then, and each thread it opens gets a
+search of its own, per `design@agent-skills@code-split-scout`.
 
 A selection by citation misses a direction change on the same subject that no citation joins to the
 seeds, and every reliance written as a bare pointer, which
@@ -392,8 +394,8 @@ it, it is `constrains`, action `none`, `against: -`, its reason naming the seed,
 `klarch worklist --verify` writes, per `design@query@occasion-shaped-output`, while an `unrelated`
 verdict enters none:
 
-- at the design grounding, `generated-lines.md`, which the commit message carries on the in-change
-  path and for bounded work, and which the plan document commits as `search/discussion-<n>.txt` on
+- at the design grounding, `generated-lines.md`, which the commit message carries on the bounded
+  path, and which the plan document commits as `search/discussion-<n>.txt` on
   the full path, its "What is already decided" giving the outcome of each verdict that changed
   something, per `design@agent-skills@search-record-kept-per-occasion`;
 - at the design audit, `fit-lines.md`, which the audit's commit message carries and the audit's
@@ -494,7 +496,7 @@ Where the occasion's record goes:
   `search/discussion-<n>.txt`, the line of each entry given a verdict other than `unrelated`, and its
   "What is already decided" gives each verdict whose outcome changed the design, a thread or the
   work, with that outcome, and links that file for the others;
-- on the in-change path and for bounded work, the commit message carries the lines of
+- on the bounded path, the commit message carries the lines of
   `generated-lines.md`;
 - at a design audit, the record `design@agent-skills@design-audit-checks-fit` gives, `fit-lines.md`;
 - at an intake, the analysis that holds a cluster of findings carries the generated line of each
@@ -585,8 +587,10 @@ the document that will carry the deliberation, in the form of the path the sessi
 full path the draft of the spec, which the planning skill writes, per
 `design@agent-skills@design-hands-off-to-planning`, whose threads and arguments the assembly then
 writes into the plan document's `deliberation.md`, per `design@agent-skills@discussion-record-apart`;
-on the in-change path and for bounded work the draft of the commit message, which the design skill
-writes. Each thread is a subject of the work. The
+on the bounded path the draft of the commit message, which the design skill writes, holding what
+the planning skill's draft holds and not the arguments, per
+`rejected@agent-skills@deliberation-in-the-searched-document`; the full record is written into the
+commit message after the search. Each thread is a subject of the work. The
 draft is never read as the discussion's state, and the plan document is never assembled from it, per
 `design@agent-skills@ledger-from-transcript`.
 
@@ -662,7 +666,7 @@ many entries. The design this decision did not keep: `rejected@agent-skills@goal
 The installed design skill dispatches the search at its loop step 1, once the shapes settle and
 before any thread closes, as `design@agent-skills@search-runs-once-the-shapes-settle` and
 `design@agent-skills@no-thread-closes-before-the-search` order it, with
-the draft as the work, the threads as its subjects and seeds as `design@agent-skills@seeds-name-decisions` says, for a design question and for bounded work alike,
+the draft as the work, the threads as its subjects and seeds as `design@agent-skills@seeds-name-decisions` says, for a design question and for bounded work alike, the class stated only after it,
 per `design@agent-skills@bounded-path-in-design`, and again for a thread that opens on a subject the
 first work did not cover, with the draft extended by that thread as the work and the thread as its
 subject: that search grades every entry of its selection against the thread, those the first search

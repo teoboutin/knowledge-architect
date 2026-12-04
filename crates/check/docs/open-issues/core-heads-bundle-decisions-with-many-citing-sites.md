@@ -35,10 +35,11 @@ One more, found by the decision-record reviewer of the review before the merge o
 **Suspected mechanism**: each head grew by appending a bold paragraph for a decision argued later
 in the same subject, and a citing site then cited the head for whichever paragraph it needed.
 
-**The re-entry point**: the next change that touches one of the two heads, in a branch other than
-the one that opened this entry, which `design@agent-skills@existing-heads-on-touch` brings to the
-rules on heads; or the next run of the design-record axis of
-`skill@knowledge-architect-project-audit`.
+**The re-entry point**: the next work a plan document plans that touches one of the two heads, in a
+branch other than the one that opened this entry, which `design@agent-skills@existing-heads-on-touch`
+brings to the rules on heads before the change that touches it; or the next run of the
+design-record axis of `skill@knowledge-architect-project-audit`. A change no plan document plans
+owes only what it writes, moves or makes false, so it does not repair the bundle.
 
 Not established: whether every citing site cites one part alone. The sites were not all read.
 

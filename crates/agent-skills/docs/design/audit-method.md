@@ -55,18 +55,18 @@ follows, since the fallback for a harness without the tool is the script's own s
 
 - `design@agent-skills@workflow-axis-lenses`
 
-### Fresh agents re-check each pass of an audit, and passes repeat while the violations left fall, until the owner stops them `##audit-passes-repeat-while-the-count-falls`
+### Fresh agents re-check each pass of an audit, and passes repeat while the violations left fall, until the owner stops them, a finding whose issue holds no reason to wait counting as a violation left `##audit-passes-repeat-while-the-count-falls`
 
 After a pass's edits, the axis's saved workflow runs again, given the kept list and the commit the
 previous pass audited, and its findings start the next pass. Passes repeat while the violations
 left fall from one pass to the next, until the owner judges what is left small enough. A violation
-left is a finding of a re-check that a reading confirms, that is on no kept list and that no issue
-entry records. Which of them the count reads is `design@agent-skills@convergence-count-scope`. A
+left is a finding of a re-check that a reading confirms and that is on no kept list, unless an issue
+entry records it and holds a reason to wait, as the outcome table defines one, per
+`design@agent-skills@audit-outcomes`: a finding whose issue holds none is still to repair. Which of them the count reads is `design@agent-skills@convergence-count-scope`. A
 pass where that count does not fall goes to the owner as a question, with the counts, and starts no
-pass on its own. The stop rule is the owner's, given in place of a fixed threshold: "As long as we
-observe a "convergence", and the amount of leftover violations is small enough, I think that is
-good. If you ask an LLM to find a flaw or defect in something, it will nearly always find one IMO.
-Especialy if that something is prose and not code."
+pass on its own. The stop rule, a convergence with a count left small enough in place of a fixed
+threshold, is the owner's ranking, which no goal ranks; the owner reported judging that an agent asked to
+find a defect nearly always finds one, in prose above all.
 
 The rival, a lighter method with no re-check, lost on real audits, whose commits
 `git log --grep='design-record axis'` finds: in the first audit of the design-record axis on this
@@ -359,8 +359,17 @@ otherwise put to the owner. A review applies the same table, so the two judge on
 and routes the decision by `primer@question-authority` to the same two outcomes. A provable gap is filled in the branch, from the fact it
 names, per `design@agent-skills@behaviour-additions-need-real-use`. Work too large for the branch and a finding the
 owner defers each become an issue. A finding outside the axis takes the first case of
-`primer@met-outside-the-task` that applies. A finding that an issue entry already records, or that
-is on the kept list, takes no action.
+`primer@met-outside-the-task` that applies. A finding on the kept list takes no action. A finding
+that an issue entry records takes no action only where the entry holds a reason to wait: it records
+the owner's deferral; its trigger, or a `design` issue's re-entry point, names an occasion other than
+a pass of the axis that has not occurred; or a pass of the audit opened it for a finding it did not
+repair. Otherwise the finding takes the outcome its axis gives it, and its repair closes the issue
+in the commit that applies it; a finding put to the owner keeps its issue open until the ruling.
+So an older debt that a change no plan document plans opened as an issue, its trigger the next pass
+of the design-record axis, per `design@agent-skills@existing-heads-on-touch`, is repaired by that
+pass. The rival, no action on every recorded finding, leaves each such debt until someone works its
+issue; the reasons to wait keep an audit from repairing an issue that waits on purpose, a later
+discussion included.
 
 A finding on the installed text is never edited in a project that installs it, per
 `skill@knowledge-architect-agent-configuration@installed-files-never-edited`. It is sent upstream,
@@ -384,9 +393,8 @@ standing, against that head. Its cost stands: each repair writes new text, which
 `design@agent-skills@repair-proposals-audited` reads before the repair lands.
 
 Most findings of the design-record axis are text edits, so they are applied at once: the owner
-thinks the goal for that axis is usually immediate application, with little reason to delay since
-those are mostly text edits, unless some design entries have major issues that bear on the
-project's goals, for example.
+reported expecting most such findings to need no delay, unless an entry's defect bears on the
+project's goals.
 
 **Relies on:**
 
@@ -397,8 +405,11 @@ project's goals, for example.
 The verifier is the axis's own auditor under a verify brief, per
 `design@agent-skills@audit-agent-per-axis`, in its auditor's worktree. It checks every quotation
 against the tree, a quotation or an attribution of the owner against the question it answered, and
-that what a draft describes exists. It marks known a draft whose finding an issue entry records, and
-kept a draft on the kept list. It marks a finding that a ruling's premise has proved false as
+that what a draft describes exists. It marks known a draft whose finding an issue entry records only
+where it has read the entry whole and found a reason to wait in it, per
+`design@agent-skills@audit-outcomes`, since the issues listing shows none, and kept a draft on the
+kept list. The audit's saved workflows count as known the drafts so marked, by the field each
+verifier returns. It marks a finding that a ruling's premise has proved false as
 bearing on that ruling, and leaves it to the session. Its verdict per draft is verified, refuted or
 plausible, with a reason, and a refuted draft is kept with its reason, for the session's sample. It
 reads the kept list, the issues listing, the commit messages of the audit's earlier passes and the

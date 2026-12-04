@@ -2,51 +2,78 @@
 
 ## The design skill and the rules on heads
 
-### Bounded work takes a path inside the design skill, after its grounding `##bounded-path-in-design`
+### Bounded work is classed after the design skill's grounding, by a test on the scope of the change: the function of each Component it writes into, the contract its dependents rely on, and one branch `##bounded-path-in-design`
 
-Whether a request is a design question or bounded work, a clear requirement whose main risk is
-over-building, is known only after the grounding of the design skill's loop step 1, its search for
-standing entries included, so the one message is sent only once that search has run, per
-`design@agent-skills@search-runs-once-the-shapes-settle`. The work is bounded when it reverses no recorded decision, every
-decision it makes fails the entry tests, per `design@agent-skills@a-head-is-owed-by-an-entry-test`,
-and no second defensible shape survives the nearest-rival test. The skill then sends one message,
-the proposal with its nearest rival, the strongest open reading set aside, the consequences and the
-default, which it builds, per `design@agent-skills@derived-decision-proceeds-on-default`; the owner
-stops it, or redirects it with a goal, a fact or an argument, per
-`design@agent-skills@intent-through-goals-not-overrule`, and an argument in the reply returns the
-work to the loop. The commit that implements it carries the proposal and, if one came, the owner's
-answer, recorded by what it brings, per `design@agent-skills@heads-stand-on-argument`. What sends a session to this grounding is
-`design@agent-skills@settled-means-recorded`.
+Whether a request is a design question or bounded work is known only after the grounding of the
+design skill's loop step 1, its record search included, so the class is stated only once that
+search has run, per `design@agent-skills@search-runs-once-the-shapes-settle`. The work is bounded,
+and takes the bounded path of `design@agent-skills@bounded-path-records-in-the-commit-message`, when
+all three hold:
 
-The owner argued that whether a task is bounded work, which does not change the project's design,
-cannot be determined without going through the design skill's grounding steps. The
-grounding gives bounded work the search for standing entries that no step gave it, and applying the
-entry tests at classification keeps a head from being written for a decision that earns none. The nearest rival, a separate installed skill for
-bounded problems, would repeat the grounding to classify at all; it is in the rejected
-alternatives. A bounded path names no skill outside the installed set, per
+1. **Function.** For each Component the work writes into, every statement of its purpose head, the
+   head of the root's design home that argues the Component's existence, stays true, and the change
+   needs no new statement there. Where the Component has no purpose head, the session states its
+   function from its README and its code, as its own reading, for the owner to contest.
+2. **Contract.** No other Component and no consumer has to adapt, that is, change its behaviour or a
+   choice of its own, and none gains a new kind of thing to rely on. A mechanical migration, in which
+   every edit a dependent must make follows from the change alone and leaves it no choice, keeps the
+   work bounded, even where it breaks the build. A new member of a kind the Component's README or
+   design home already lists is no new kind.
+3. **One branch.** The work fits one branch and one pull request, since decided design not yet
+   built needs a plan document as its home across branches, per
+   `design@agent-skills@design-home-is-built-intent`.
+
+Each change a user or a dependent can observe makes the session quote the sentence of the purpose
+head, the README or the design home that admits it, and each break a dependent meets is stated as a
+migration instruction; an instruction that cannot be written without "decide how to", or an
+observable change no sentence admits, sends the work to the full path. Where no README and no head
+states the contract, the session states the contract it reads from the code, as its own reading.
+The message that states the class and the commit message carry the quotations, the instructions and
+these readings, which the owner and the design-conformance reviewer contest, so the class can be
+contested from the record. The move of an adopting project's existing documents is planned work
+whatever the test says, per `design@agent-skills@adopting-existing-docs`. Neither the number of
+decisions nor whether one earns a head decides the class: the bounded path writes and reverses
+heads, recorded at its landing.
+
+The test serves `goal@agents-get-a-complete-workflow`: a session that cannot tell which procedure
+applies follows the wrong one. The function of a Component in the project, with a change of
+observable behaviour as a flag, measures the scope of a change, and the purpose head anchors that
+function in the record. The nearest rival classed the work as bounded when it reversed no recorded
+decision, every decision it made failed the entry tests and no second defensible shape survived the
+nearest-rival test; the number of decisions does not measure the scope of a change, and in real use
+two of three counted uses were classed on a false second condition,
+`rejected@agent-skills@bounded-by-three-conditions`. Consumer-facing behaviour alone as the
+criterion misses a maintenance Component that bears on the whole project's design while facing no
+consumer; the purpose head alone lets a whole new command of a query Component pass, which the
+contract half catches; and "adapt" read as any change of the public API classes a rename as not
+bounded, though its migration needs no decision.
+
+The grounding gives bounded work the record search that no step gave it. The nearest rival on
+where the class is judged, a separate installed skill for bounded problems, would repeat the
+grounding to classify at all; a design skill split into a grounding skill and a discussion skill
+would put the discussion behind a second load, the failure of a skill not loaded. A bounded path names no skill outside the installed set, per
 `design@agent-skills@no-external-handoff`.
 
-The designs this decision did not keep: `rejected@agent-skills@separate-bounded-problem-skill`, and
-`rejected@agent-skills@grounding-split-from-discussion`, which puts the grounding and the discussion
-in two skills.
+The design this decision did not keep: `rejected@agent-skills@bounded-by-three-conditions`.
 
 **Relies on:**
 
-- `design@agent-skills@a-head-is-owed-by-an-entry-test`
+- `design@agent-skills@design-home-is-built-intent`
 
 ### A change the owner asks for or proposes goes to the design skill unless a record the session can see already states it, or the change decides nothing `##settled-means-recorded`
 
-The design skill's description, the primer's entry for it and the skill's section on bounded work
-send a session to the skill before it starts a change the owner asks for or proposes, unless a plan
+The design skill's description, the primer's entry for it and the skill's section on the bounded
+path send a session to the skill before it starts a change the owner asks for or proposes, unless a plan
 document, an outcome the owner ruled in an audit, an intake or a review, or a design head or a
 failing test already states what the owner asks for or proposes, or the change decides nothing: a
 typo, a stale pointer, a rewording. A request or a proposal of the owner does not by itself settle a
 design, and a ruling of the owner on a question the session put is no proposal. A decision met
 during another task, which the session makes or a word of the owner settles, is routed by
 `design@agent-skills@new-or-reshaped-head-needs-design`.
-A proposal of the owner that is a member a head's argument covers goes through the grounding, ends
-on the bounded path in one message, and is recorded directly, per
-`design@agent-skills@extension-follows-the-ground`.
+A proposal of the owner that is a member a head's argument covers goes through the grounding, and
+is recorded directly, per `design@agent-skills@extension-follows-the-ground`; it takes the bounded
+path where the test of `design@agent-skills@bounded-path-in-design` holds, which a member can fail on
+its contract half.
 
 Whether a design is settled is what the grounding finds out, per
 `design@agent-skills@bounded-path-in-design`. A trigger that asks a session to judge it before the
@@ -111,8 +138,8 @@ challenge and refine proposals, against `goal@design-with-agents-as-counterparts
 whose exchange is open and argued, and `design@agent-skills@capabilities-not-structure`, under which
 the installed text imposes no count the work does not need. The rival, a bound on threads or rounds
 to save tokens and the owner's attention, buys nothing: the owner can end a discussion at any
-point, and bounded work already gets a single proposal. A path chosen by the cost of reversal, or by where the work lands, changes where the
-deliberation is kept, never how large the discussion may grow.
+point. The path is chosen by the scope of the change, per `design@agent-skills@bounded-path-in-design`,
+and changes where the deliberation is kept, never how large the discussion may grow.
 
 **Relies on:**
 
@@ -324,14 +351,22 @@ The design this decision did not keep: `rejected@agent-skills@member-routed-by-a
 
 - `design@agent-skills@heads-stand-on-argument`
 
-### A head that a change touches is brought to the rules on heads before the change lands `##existing-heads-on-touch`
+### A head that planned work touches is brought to the rules before the change lands, and a head that a change no plan document plans touches owes only what the change writes, moves or makes false, each older debt opened as an issue `##existing-heads-on-touch`
 
-A head that a change touches is brought, before the change lands, to the rules of
-`primer@design-heads` and `skill@knowledge-architect-decision-recording@head-shape`: its title to the
-rule it argues, each decision it bundles to a head of its own, its ground to its argument. In a
-change no plan document plans, and for a head a plan's list missed, it is brought to them in the
-change that touches it; in planned work, before the change that touches it, a head the harvest
-writes into by a step before the harvest, per `design@agent-skills@pre-harvest-conformance`.
+A head that a change touches is held to the rules of `primer@design-heads` and
+`skill@knowledge-architect-decision-recording@head-shape`, its title to the rule it argues, each
+decision it bundles to a head of its own, its ground to its argument, in three cases:
+
+- **In work a plan document plans**, the head is brought to the rules before the change that
+  touches it, a head the harvest writes into by a step before the harvest, per
+  `design@agent-skills@pre-harvest-conformance`.
+- **A head that a plan's list missed** is brought to them in the change that touches it.
+- **In every change no plan document plans**, the bounded path's included, the head owes only the
+  statements the change writes, moves or makes false. Each older debt of it, a defect the change
+  neither wrote, moved nor made false, is opened in the same change as an issue entry of kind
+  `deferred` naming the head and the defect, its trigger the next pass of the design-record axis of
+  a project audit, which acts on it, per `design@agent-skills@audit-outcomes`. Older debts are found
+  by whoever meets the head, the session or a reviewer; no dispatch of an auditor is owed.
 
 Where bringing a head to the rules would relax or turn a ranking or a report the head attributes to
 the owner, as a title moved from the members the owner named to a rule that admits others,
@@ -342,17 +377,22 @@ and a change that re-points references across the record, as a renamed entry or 
 reference form does, would otherwise owe the repair of every head it passes through, which is a
 project audit's scope, not that change's. Adding a reference, or rewording a sentence, is more
 than re-pointing, and so is removing one: a removed reference counted as a touch over one exempted
-as re-pointing is, which no goal ranks: the owner's ranking. Adding a `**Relies on:**` list of
+as re-pointing is, which no goal ranks: the owner's ranking; that touch, like any, owes what its
+case owes. Adding a `**Relies on:**` list of
 references the head's body already cites does not touch it either, like re-pointing a reference,
 since the list changes no decision and no argument: each item is already cited in the body, where
 its argument lives.
 
 It serves `goal@design-is-recorded-with-its-arguments`: a head the record keeps states its decision
-and the argument for it, so one that a change edits leaves the change doing so. In a change no plan
-document plans, the rules apply at the moment a session already reads the head and changes what it
-says, so a head is repaired at the cost of one read. The whole record is repaired at once only by a
-project audit, on the occasions of `design@agent-skills@audit-triggers`, per
-`design@agent-skills@audit-repairs-the-whole-record`.
+and the argument for it, so one that a change edits leaves the change doing so. A debt older than a
+change no plan document plans is outside that change's scope, whatever path the change took: a
+bounded change made to repair the heads it touches can lose its bounded scope at review time, and a
+change that decides nothing would owe more than one that writes into a head. The issue keeps the
+debt where `cargo klarch issues` lists it and the next audit acts on it. The whole record is
+repaired at once only by a project audit, on the occasions of `design@agent-skills@audit-triggers`,
+per `design@agent-skills@audit-repairs-the-whole-record`. The rival, an older debt left to the next
+audit with no issue, leaves it where no listing shows it, and an audit that does not reach the head
+never meets it, where the issue is listed by `cargo klarch issues` and acted on by the next pass; the rival, the narrow rule on the bounded path alone, loses to the same scope argument.
 
 ### In planned work, a head the plan's work or its harvest will touch is listed in the plan and conformed before the change that touches it `##pre-harvest-conformance`
 
@@ -381,8 +421,8 @@ Listed, their conformance is a step the plan sizes and the review reads apart fr
 head a step of the work edits is touched by a change as much as one the harvest edits, per
 `design@agent-skills@existing-heads-on-touch`, so the list holds it too: a list of the harvest's
 heads alone leaves a step's edit to conform a head no plan sized, the same unplanned work in a step
-instead of the harvest. The nearest rival, conformance in the harvest as in a change no plan
-document plans, is `rejected@agent-skills@conformance-in-the-harvest`.
+instead of the harvest. The nearest rival, conformance in the harvest as for a head a plan's
+list missed, is `rejected@agent-skills@conformance-in-the-harvest`.
 
 **Relies on:**
 

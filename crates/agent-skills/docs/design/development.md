@@ -342,8 +342,10 @@ It finds the code side of a split planned before the work, per
 reads the component-creation skill's criteria and signals against a split by their references. The
 design skill dispatches it at the grounding of a discussion that expects its full path, once the
 draft exists and before the record search's seed review, so that each thread a signal opens is in the
-work the seed review and the search read, per `design@agent-skills@search-runs-once-the-shapes-settle`; the in-change
-path and bounded work dispatch none. The planning skill dispatches it again at the design audit of
+work the seed review and the search read, per `design@agent-skills@search-runs-once-the-shapes-settle`; the bounded path
+dispatches none, and where the test of `design@agent-skills@bounded-path-in-design` sends work to the
+full path after the search, the scout is dispatched at that moment, each signal opening a thread
+with a search of its own. The planning skill dispatches it again at the design audit of
 each slice, and of a spec where one runs, for the reason `design@agent-skills@design-audit-checks-fit`
 states. Its report is never committed, since a plan document's directory holds no such file, per
 `design@model@plan-document-directory`.

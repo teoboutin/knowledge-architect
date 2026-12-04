@@ -5,8 +5,10 @@ kind: todo
 
 ## Summary
 
-The retrospective skill carries two expectation sets, the design skill's and the setup skill's,
-whose one item the owner stated. The other installed skills state none, so a retrospective finding
+Three installed skills state an expectation set, the design, setup and review skills', each
+expectation a principle of `register@principle` and a part of the fragment
+`path@agent-skills@fragments/expectation-sets.md`, beside the expectation of every installed text.
+The other installed skills state none, so a retrospective finding
 about them cannot be judged against one.
 
 ## Details
@@ -16,9 +18,10 @@ about them cannot be judged against one.
 An expectation set lists the assumptions an installed skill makes about the owner's behaviour and
 the project's shape, each naming what degrades when it does not hold. The owner: "It is probably a
 model worth following for the other installed skills (not necessarily with the same set)." Each
-set states assumptions about the owner's behaviour, which are the owner's to state, so each is
-written with the owner, item by item, and lands in the retrospective skill, with its restatement
-in the README of the agent-skills component.
+set states assumptions about the owner's behaviour, which rest on the owner's report of how the
+owner works, so each is written with the owner, item by item, argued as
+`principle@workflow-designed-within-expectations` says, and lands as one principle per expectation
+and in the fragment, with its restatement in the README of the agent-skills component.
 
 A case the planning skill's set would decide: a rootpoint session worked six slices of a milestone in
 one branch, by the owner's direction, where the planning skill defines a slice as "one branch and
@@ -35,5 +38,6 @@ exists to prevent.
 
 ### What would close it
 
-A set for each installed skill that has assumptions worth stating, ruled by the owner, in the
-retrospective skill and the README; or the owner's ruling that a skill needs none.
+A set for each installed skill that has assumptions worth stating, written with the owner, as
+principles and in the fragment and the README; or the argument, with the owner, that a skill needs
+none.
