@@ -60,6 +60,10 @@ structure the checker reads, per `design@model@plan-register`. This serves
 `goal@documentation-stays-consistent`: reviews and audits judge whether the code departs from what
 the documents state, which a design home lets them judge only where every entry it holds is built.
 
+**Relies on:**
+
+- `design@model@plan-register`
+
 ### A head prevails over diverging code until the divergence closes, never by following the code `##head-prevails-over-diverging-code`
 
 A head can be wrong, and while it
@@ -84,6 +88,10 @@ from the record settles. The nearest rival, every divergence holding its part of
 owner's word, sends the owner a question the record answers wherever the head stands, since a design
 home is built intent the code is checked against.
 
+**Relies on:**
+
+- `design@agent-skills@questions-go-to-their-authority`
+
 ### A reason recorded at the code binds as intent at its scale, below the design home `##local-intent-binds`
 
 `primer@intent-and-claims` has two classes, and `primer@verify-before-relying` a third. A
@@ -107,6 +115,11 @@ design is evaluated. A comment is part of the code, so the head prevails over it
 `goal@agents-work-without-drift`. In a project whose comments the checker does
 not read, a reference in a comment is not checked, which weakens this record there:
 `issue@model@references-are-read-in-markdown-and-rust-only`.
+
+**Relies on:**
+
+- `design@agent-skills@head-prevails-over-diverging-code`
+- `design@agent-skills@a-head-is-owed-by-an-entry-test`
 
 ### A design head carries the standing argument, and history carries the deliberation `##standing-argument-in-head`
 
@@ -145,6 +158,11 @@ That agents take the route through history is measured, not assumed: a scan of a
 a `git show` or `git log` command naming a deleted plan document re-takes it, and a scan that finds
 none in a project whose specs are deleted reopens this decision. The cost is accepted: a reader
 without a clone of the repository cannot reach a deliberation.
+
+**Relies on:**
+
+- `design@agent-skills@spec-or-milestone-leaves-at-landing`
+- `design@agent-skills@goal-one-meaning-any-breadth`
 
 ### A design head stands on its argument, and what the owner brings lands by its kind `##heads-stand-on-argument`
 
@@ -201,6 +219,12 @@ an approval of a default put at a fork as the owner's choice, which
 wider form, citing every ruling of the owner, is `rejected@agent-skills@head-cites-every-owner-ruling`,
 which an audit measured.
 
+**Relies on:**
+
+- `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`
+- `design@agent-skills@fork-choice-names-whose-ranking-it-was`
+- `design@agent-skills@questions-go-to-their-authority`
+
 ### A choice at a fork is recorded in a weak form, which names the rivals and the costs weighed and reopens without the owner on an argument or a fact the fork's record does not hold `##fork-choice-in-weak-form`
 
 A fork's choice names the rivals and the costs that were weighed. It reopens without the owner on an argument or a fact that ranks the shapes, since the
@@ -243,6 +267,11 @@ weighing the owner did not make. A choice stated with no source, "X over Y: <cos
 <cost>", leaves a later session finding who chose only in the commits and the plan documents, which
 is `rejected@agent-skills@member-routed-by-approval-scope`.
 
+**Relies on:**
+
+- `design@agent-skills@fork-choice-in-weak-form`
+- `design@agent-skills@extension-follows-the-ground`
+
 ### A head, a rejected entry, a tripwire and an issue entry name no one as the source of an argument or of an approval, and attribute only what a session could not derive, to where it first came from `##only-underivable-premise-attributed`
 
 `primer@design-heads` states it: a design head, a `rejected` entry, a tripwire and an issue entry
@@ -265,6 +294,10 @@ the fork was, per `design@agent-skills@extension-follows-the-ground`. An approva
 move, since the weak form reopens alike whoever chose, so the approval is kept in a plan document's
 items and the commit message, where the transcript reviewer matches it against the transcript. The
 rival, the approval kept in heads, records what no later move reads.
+
+**Relies on:**
+
+- `design@agent-skills@extension-follows-the-ground`
 
 ### The owner's words verbatim stay only in a record that leaves once its work is done, and every other record attributes the owner without quoting `##attribution-replaces-quotation`
 
@@ -309,6 +342,12 @@ met: `rejected@agent-skills@owner-words-verbatim-in-plan-items`.
 
 The design this decision did not keep: `rejected@agent-skills@owner-words-quoted-in-head`.
 
+**Relies on:**
+
+- `design@agent-skills@only-underivable-premise-attributed`
+- `design@agent-skills@committed-transcript`
+- `design@agent-skills@plain-text-is-no-repair`
+
 ### An issue entry keeps the owner's words verbatim where the owner asks it to, and only there, marked as quoted and never as the ground of a ruling `##owner-words-kept-in-an-issue-on-request`
 
 An issue entry holds the owner's words verbatim only where the owner asks it to keep them, marked
@@ -317,6 +356,10 @@ ruling; the rest of the entry attributes, per `design@agent-skills@attribution-r
 An issue entry leaves when it closes, as the committed files that leave once their outcomes are
 carried out do, per `design@agent-skills@committed-audit-report`. The exception is chosen over an
 issue entry that never quotes the owner, which no goal ranks: the session's ranking.
+
+**Relies on:**
+
+- `design@agent-skills@attribution-replaces-quotation`
 
 ### A fork closes on the owner's word, and a thread with one shape standing closes on its argument `##owner-rules-at-a-fork`
 
@@ -353,6 +396,12 @@ watches.
 
 The design this decision did not keep: `rejected@agent-skills@every-thread-closed-by-argument`.
 
+**Relies on:**
+
+- `design@agent-skills@decisions-reported-to-the-owner`
+- `design@agent-skills@questions-go-to-their-authority`
+- `design@agent-skills@intent-through-goals-not-overrule`
+
 ### The owner changes a decision through a goal, a fact or an argument, and gives no word that decides against an argument without one `##intent-through-goals-not-overrule`
 
 The owner decides what `primer@question-authority` reserves to the owner, a fork among it, and
@@ -385,6 +434,10 @@ evidence on, "Stop" ends a discussion, and a goal changes through
 `skill@knowledge-architect-goal-setting`. The nearest rival, the owner able to
 overrule any decision for any reason, keeps that path for a case none of the three shows.
 
+**Relies on:**
+
+- `design@agent-skills@heads-stand-on-argument`
+
 ### A default that holds no fork, on bounded work or settled by the record, is built without waiting for the owner's word `##derived-decision-proceeds-on-default`
 
 The bounded path's one message names its default, which the session builds: the owner stops it, or
@@ -407,6 +460,11 @@ for the owner's word, sends the owner the defaults that, by the owner's report r
 is a delivery of
 `design@agent-skills@questions-go-to-their-authority` where a skill writes a default, and a head
 of its own because its rival, the wait, is another than that head's.
+
+**Relies on:**
+
+- `design@agent-skills@decisions-reported-to-the-owner`
+- `design@agent-skills@questions-go-to-their-authority`
 
 ### A default put to the owner is built, and the branch that builds it merges once the owner has ruled on it `##default-ruled-before-merge`
 
@@ -464,3 +522,10 @@ the `model` crate, the content of its default D4 written into a head before the 
 slice 1 of the milestone on split guidelines and plan directories, a head that stated its default
 D2 while D2 awaited the owner. The issue that recorded them is read with
 `git log --diff-filter=D -- crates/agent-skills/docs/open-issues/a-built-default-awaiting-the-owner-enters-a-head-only-once-the-owner-rules.md`.
+
+**Relies on:**
+
+- `design@agent-skills@default-ruled-before-merge`
+- `design@agent-skills@heads-stand-on-argument`
+- `design@agent-skills@fork-choice-names-whose-ranking-it-was`
+- `design@agent-skills@design-home-is-built-intent`

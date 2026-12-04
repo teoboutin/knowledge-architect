@@ -33,6 +33,10 @@ owner ruled it out: "since it designates something 'real', it rigidifies the wor
 'hardcodes' that one step equals one commit. This is likely to cause conflicts with other workflow
 instructions, for example fixing with a commit a 'met outside this task' item".
 
+**Relies on:**
+
+- `design@agent-skills@capabilities-not-structure`
+
 ### A layer of planned work has one plan document `##spec-and-milestone`
 
 The work of one PR has one plan document, its spec. A milestone has a milestone document and one
@@ -82,6 +86,10 @@ the design homes. The milestone's directory leaves whole once its last slice has
 default it lists is ruled, per `design@agent-skills@default-ruled-before-merge`: in the commit that
 deletes it with the last slice's spec, or in the commit that records the last ruling.
 
+**Relies on:**
+
+- `design@check@links-are-navigation-rows`
+
 ### A milestone's design is split across its documents by lifetime, from the session that converged `##milestone-split-by-lifetime`
 
 The design of a milestone is split across its documents from the start, by lifetime: a slice's spec holds what
@@ -99,6 +107,10 @@ gap, its answer and the decision it follows from, so an edit in place loses no r
 audit found.
 
 The design this decision did not keep: `rejected@agent-skills@milestone-holds-every-slice-design`.
+
+**Relies on:**
+
+- `design@model@a-harvested-slice-is-frozen`
 
 ### The record of a discussion sits in its plan document's directory beside the document the search reads, and every condition of a decided thread is in that document `##discussion-record-apart`
 
@@ -128,6 +140,10 @@ strain on the quality of each agent's reading that a larger bound of `worklist` 
 The rival is `rejected@agent-skills@deliberation-in-the-searched-document`. The arrangement serves
 `goal@records-reach-their-reader`, under which a slice's search meets what bears on the slice: a
 search whose agents cannot read their work whole meets it in part.
+
+**Relies on:**
+
+- `design@agent-skills@record-searched-before-the-work`
 
 ### A spec or a milestone leaves when its work lands, in a commit of its own after the review before the merge `##spec-or-milestone-leaves-at-landing`
 
@@ -196,6 +212,11 @@ from the later slices of the milestone the record they plan from. Keeping it aft
 to the owner's argument: harvested specs would accumulate, put outdated matches in every search,
 and raise the migration work of every change of the checker, for little value.
 
+**Relies on:**
+
+- `design@agent-skills@spec-or-milestone-leaves-at-landing`
+- `design@agent-skills@design-home-is-built-intent`
+
 ### A discussion whose decision lands in the change under way keeps its deliberation in that change's commit message `##in-change-path`
 
 The design skill has two paths, which differ only in where the deliberation is kept until the
@@ -236,6 +257,12 @@ investigation and experiment bring, which nobody knows in advance. The separate 
 discussion to one thread, against `design@agent-skills@structure-the-flow`. The cost is a long
 commit message when a discussion inside a task grows to several threads; its length is not bounded,
 since a bound on it would bound the discussion.
+
+**Relies on:**
+
+- `design@agent-skills@design-home-is-built-intent`
+- `design@agent-skills@new-or-reshaped-head-needs-design`
+- `design@agent-skills@structure-the-flow`
 
 ### On the full path the planning skill writes the draft the record search reads and the plan document, and the design skill writes no plan document `##design-hands-off-to-planning`
 
@@ -375,6 +402,10 @@ The read stays whole, the option run or not: the option replaces no token and no
 nothing to replace would trust a coverage the option does not give. The skill names what the option
 replaces, so the read is known to cover the rest.
 
+**Relies on:**
+
+- `design@transcript@secrets-left-to-the-reading`
+
 ### A committed transcript is pushed with its branch, with no word of the owner for it `##transcript-pushed-with-the-branch`
 
 Once its removal step is done, per `design@agent-skills@transcript-removal-step`, the commit that
@@ -432,6 +463,11 @@ leaves open; the reopening is one stopping point where a ruling at the premortem
 the firing were two. The cost: a criterion that costs real work enters a plan on the standard
 alone, and the owner meets that cost by reading the plan document.
 The design this decision did not keep: `rejected@agent-skills@owner-rules-each-criterion`.
+
+**Relies on:**
+
+- `design@agent-skills@criteria-test-silent-premises`
+- `design@agent-skills@tripwire-recording-authority`
 
 ### An acceptance criterion is admitted only where its failure is silent, its firing shows the decision wrong, and a number in it has a basis `##criteria-test-silent-premises`
 
@@ -514,6 +550,10 @@ the fix the owner called absurd: the plan document committed after the work it p
 begins on a branch of its own, after the document is merged. This holds for a spec as for a milestone document, whose slice
 that changes what the per-commit gate checks is the one this exception meets.
 
+**Relies on:**
+
+- `design@check@every-commit-judged-by-the-tip-checker`
+
 ### Undesigned work is an issue `##undesigned-work-is-an-issue`
 
 Work that is known but not designed is a `todo` or `deferred` issue in the owning anchor, with its
@@ -521,6 +561,10 @@ leads in the entry. The plan document that schedules it closes the issue in the 
 document. The knowledge table gives what is outstanding one home, the issue register of the anchor
 it belongs to, per `design@agent-skills@knowledge-table-home`: the issue register holds the work,
 and the roadmap only orders it, per `design@agent-skills@roadmap-orders-issues`.
+
+**Relies on:**
+
+- `design@agent-skills@knowledge-table-home`
 
 ### The roadmap holds only the order of known work, and every row is a checked reference `##roadmap-orders-issues`
 
@@ -536,6 +580,10 @@ roadmap register of its own, holding undesigned work, lost: two registers would 
 undesigned work, which needs a routing rule and hides one of them from the issue listing.
 
 The design this decision did not keep: `rejected@agent-skills@no-roadmap`.
+
+**Relies on:**
+
+- `design@agent-skills@knowledge-table-home`
 
 ### The roadmap's order is the owner's `##roadmap-order-is-the-owners`
 
@@ -555,6 +603,10 @@ for the milestone's later slices and leaving with the milestone, per
 `design@agent-skills@harvested-slice-kept`. A progress
 file would be a third document about the same work, with a lifetime of its own, where
 `design@agent-skills@knowledge-table-home` gives each kind of statement one home.
+
+**Relies on:**
+
+- `design@agent-skills@knowledge-table-home`
 
 ### The plan documents of a discussion record the whole of it, each thread with every argument it uses `##plan-records-the-exchange`
 
@@ -582,6 +634,10 @@ On the in-change path, the commit message carries the same record, for the same 
 state and resolution, leaves the rulings and the arguments to memory. The rival that kept the
 owner's words verbatim in the items is `rejected@agent-skills@owner-words-verbatim-in-plan-items`.
 The cost is a longer plan document to write and to read.
+
+**Relies on:**
+
+- `design@model@plan-item-scope`
 
 ### An argument is an item, without a state `##arguments-as-items`
 
@@ -616,3 +672,7 @@ dangling citation the checker reports: the same reason at two sites, and a proce
 text and the checker must keep consistent, per `design@agent-skills@instruction-record-is-minimal`.
 The argument is the owner's, against citing a plan's items from another plan: such a citation
 forces design work at a moment that may not be the best one for it.
+
+**Relies on:**
+
+- `design@model@plan-item-scope`

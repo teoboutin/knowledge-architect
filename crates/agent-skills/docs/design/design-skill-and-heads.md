@@ -30,6 +30,10 @@ The designs this decision did not keep: `rejected@agent-skills@separate-bounded-
 `rejected@agent-skills@grounding-split-from-discussion`, which puts the grounding and the discussion
 in two skills.
 
+**Relies on:**
+
+- `design@agent-skills@a-head-is-owed-by-an-entry-test`
+
 ### A change the owner asks for or proposes goes to the design skill unless a record the session can see already states it, or the change decides nothing `##settled-means-recorded`
 
 The design skill's description, the primer's entry for it and the skill's section on bounded work
@@ -65,6 +69,10 @@ asked them a question the skill answers. The rival that loads the skill for ever
 `rejected@agent-skills@design-load-unconditioned`, pays a second record search for the work of a
 plan document, which was searched at the grounding of the discussion that converged on it or at its
 design audit.
+
+**Relies on:**
+
+- `design@agent-skills@bounded-path-in-design`
 
 ### The design skill is written for frontier-tier models only `##frontier-tier-only`
 
@@ -106,6 +114,10 @@ the installed text imposes no count the work does not need. The rival, a bound o
 to save tokens and the owner's attention, buys nothing: the owner can end a discussion at any
 point, and bounded work already gets a single proposal. A path chosen by the cost of reversal, or by where the work lands, changes where the
 deliberation is kept, never how large the discussion may grow.
+
+**Relies on:**
+
+- `design@agent-skills@capabilities-not-structure`
 
 ### A decision met in any activity goes to the design skill only when it creates a head, contradicts one, or adds a member its argument does not cover `##new-or-reshaped-head-needs-design`
 
@@ -166,6 +178,10 @@ add members the owner never saw, so it holds only with the routing of
 
 The design this decision did not keep: `rejected@agent-skills@title-states-built-instance`.
 
+**Relies on:**
+
+- `design@agent-skills@extension-follows-the-ground`
+
 ### A head's title and its slug must not mislead about the decision `##title-misleads-bar`
 
 A title misleads when a session acting on the title alone would do what the body excludes: add a
@@ -225,6 +241,11 @@ title rule fewer, and titles kept short, above titles that reviews push to be fa
 which no goal ranks. That push is the pressure toward restating the body that
 `design@agent-skills@title-misleads-bar` measures.
 
+**Relies on:**
+
+- `design@agent-skills@title-misleads-bar`
+- `design@agent-skills@reviews-judge-by-the-writer-s-criteria`
+
 ### No word bound limits a head's title `##no-title-word-bound`
 
 A head's title has no bound on its words. What keeps it short is the rule of
@@ -239,6 +260,11 @@ which its message holds whole, run from the repository's root as `python3 -I <sc
 a median that moves toward the length of a body reopens this decision. The rival, a word bound,
 has no argument that places its value, and a bound blocks the title of a set closed on purpose,
 which lists its members, per `design@agent-skills@title-states-the-rule`.
+
+**Relies on:**
+
+- `design@agent-skills@title-misleads-bar`
+- `design@agent-skills@title-states-the-rule`
 
 ### A head holds one decision, and parts that lose to different nearest rivals are separate heads `##one-decision-per-head`
 
@@ -270,6 +296,10 @@ recorded stay few, per `design@agent-skills@a-head-is-owed-by-an-entry-test`.
 
 The design this decision did not keep: `rejected@agent-skills@head-split-by-independent-reversal`.
 
+**Relies on:**
+
+- `design@agent-skills@a-head-is-owed-by-an-entry-test`
+
 ### A member that a head's argument covers is recorded directly, and one that the owner's choice at a fork names goes to the owner `##extension-follows-the-ground`
 
 A new member of a head, which the head's rule admits and its body does not name, is routed by the
@@ -290,6 +320,10 @@ the design skill costs a reversal for an ordinary extension, which
 covers it" too widely; the design-conformance reviewer reads every plan document against the heads.
 
 The design this decision did not keep: `rejected@agent-skills@member-routed-by-approval-scope`.
+
+**Relies on:**
+
+- `design@agent-skills@heads-stand-on-argument`
 
 ### A head that a change touches is brought to the rules on heads before the change lands `##existing-heads-on-touch`
 
@@ -346,6 +380,10 @@ Listed, their conformance is a step the plan sizes and the review reads apart fr
 nearest rival, conformance in the harvest as in a change no plan document plans, is
 `rejected@agent-skills@conformance-in-the-harvest`.
 
+**Relies on:**
+
+- `design@agent-skills@existing-heads-on-touch`
+
 ### A write into a design home, or an edit of agent-facing text a head describes, loads the decision-recording skill first, with no condition judged before it `##design-home-write-loads-recording`
 
 A session loads the decision-recording skill before it writes into a design home, whatever its
@@ -372,6 +410,10 @@ written by hand and drift, where the skill's are a fragment the build writes, an
 text, not an issue fix or a review repair that writes a head. The cost is one skill load on every
 edit of a design home, rewordings included; a rewording records no decision and leaves by the last
 sentence of the backstop of `primer@design-heads`.
+
+**Relies on:**
+
+- `design@agent-skills@one-home-for-head-rules`
 
 ### The design skill guards the outcome of a discussion, and its tables are a display `##outcome-over-display`
 

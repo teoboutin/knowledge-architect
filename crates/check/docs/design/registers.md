@@ -42,6 +42,12 @@ project audit brings every entry to the line, per `design@agent-skills@tripwire-
 standing-state reviewer reads each entry written after it, per
 `design@agent-skills@standing-state-review-before-every-merge`.
 
+**Relies on:**
+
+- `design@agent-skills@tripwire-horizon`
+- `design@agent-skills@tripwire-audit-axis`
+- `design@agent-skills@standing-state-review-before-every-merge`
+
 ### A `rejected` entry that no design entry cites is a finding `##orphan-rejected-entry`
 
 The last phase reports, at its definition site, every `rejected` entry that no entry of a `design`
@@ -61,6 +67,10 @@ the reference rule of `design@agent-skills@a-reference-claims-a-revisit`.
 
 The designs this decision did not keep: `rejected@check@goal-citing-a-rejected-entry`,
 `rejected@check@entry-reachable-by-citing-a-goal` and `rejected@check@no-orphan-check`.
+
+**Relies on:**
+
+- `design@agent-skills@rejected-citation-direction`
 
 ### A register instance's own options sit beside it, in `register.toml` `##instance-options-beside-the-instance`
 
@@ -151,6 +161,10 @@ documents' move into directories does not ask to take, which
 `design@knowledge-architect@capability-cost-before-migration` counts before any migration.
 
 The design this decision did not keep: `rejected@check@theme-metadata-key`.
+
+**Relies on:**
+
+- `design@knowledge-architect@capability-cost-before-migration`
 
 ### The issue register's kind list is closed `##issue-kind-list-closed`
 

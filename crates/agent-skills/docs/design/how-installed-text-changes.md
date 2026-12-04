@@ -30,6 +30,10 @@ Installed texts alone would leave a skill free to disagree with what the checker
 adopting project meets as a check that fails on a document the skill told it to write. A reason that passes no test goes in a
 `%%` comment at the instruction it explains, per `design@agent-skills@shipped-text-line-comments`.
 
+**Relies on:**
+
+- `design@agent-skills@no-two-installed-instructions-contradict`
+
 ### An instruction about how an agent behaves is added to agent-facing text only on evidence from real use `##behaviour-additions-need-real-use`
 
 A defect provable by reading is repaired on reading, and an instruction about how an agent behaves
@@ -150,6 +154,10 @@ to work on its own. So the installed text imposes no structure the work does not
 contradiction a structure causes is answered by removing structure rather than by adding a rule. An instance: a plan whose steps are its commits meets the primer's
 instruction that a fix met outside the task takes a commit of its own, which is why a spec's steps
 are no unit of the history, per `design@agent-skills@step-is-no-commit`.
+
+**Relies on:**
+
+- `design@agent-skills@no-two-installed-instructions-contradict`
 
 ### An installed skill's scope is bounded by a stated expectation set, which the retrospective carries `##expectation-set-bounds-scope`
 
@@ -323,3 +331,8 @@ reads the standard in the main session, which loads a skill and reads an agent's
 opening its file.
 
 The design this decision did not keep: `rejected@agent-skills@admission-standard-in-primer`.
+
+**Relies on:**
+
+- `design@agent-skills@shared-text-fragment`
+- `design@agent-skills@one-skill-per-activity`

@@ -94,6 +94,11 @@ to be told what its installed text cites.
 The cost accepted: the finding names the installed copy, not the source its repair edits, and its
 message is the same in every project, whether or not it holds that source.
 
+**Relies on:**
+
+- `design@check@the-regime-has-no-opt-out`
+- `design@check@installed-files-outside-the-walk`
+
 ### Ownership of an installed file is decided by a name, in a namespace the installer owns `##owned-namespace-check`
 
 The install deletes every file of the installer's namespace that the version does not ship. The namespace
@@ -132,6 +137,10 @@ that does not import the shipped primer there, with the line as its repair. The 
 sign followed by .claude/knowledge-architect/PRIMER.md. The rival delivery is
 `rejected@check@session-start-hook-primer`.
 
+**Relies on:**
+
+- `design@check@owned-namespace-check`
+
 ### The import line counts only as the root CLAUDE.md's first line `##import-on-first-line`
 
 A root CLAUDE.md imports the primer, for the check of `design@check@primer-import-line`, only when
@@ -160,6 +169,10 @@ git init -q && claude -p "Without using any tool: if your context holds a sectio
 The session quotes the sentence, "The goals are the only statements assumed to come from the
 owner."; over a root CLAUDE.md with no import line it answers ABSENT.
 
+**Relies on:**
+
+- `design@knowledge-architect@capability-cost-before-migration`
+
 ### The first line is compared with the import line byte for byte `##import-line-exact-bytes`
 
 A byte-order mark before the line and the line ending after it, LF or CRLF, are not part of it, and
@@ -170,3 +183,7 @@ byte-order mark and over one with CRLF line endings, quotes the primer's sentenc
 refused, before or after, so that one byte string is the only accepted line, which the finding's
 repair states and which needs no reading of how the harness treats spaces: four leading ones make an
 indented code block in CommonMark, and the harness's parser is not documented as CommonMark.
+
+**Relies on:**
+
+- `design@check@import-on-first-line`

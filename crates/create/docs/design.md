@@ -28,6 +28,10 @@ change of what a Component carries reaches `init` with no edit to it, per
 `design@check@one-question-one-command`. What each document starts with is
 `design@check@nothing-of-a-project-is-compiled-in`'s.
 
+**Relies on:**
+
+- `design@check@safe-fix-definition`
+
 ### `init` follows `cargo init` wherever no argument departs from it `##init-follows-cargo-init`
 
 Rust is the language of every project knowledge-architect serves, per
@@ -53,6 +57,10 @@ this act, and `git init` uses the same word for a repository: `cargo init d` cre
 does not exist, measured with cargo 1.98.0. `bootstrap <name>`, the rival, named the same act in a
 word neither of them types for it.
 
+**Relies on:**
+
+- `design@create@init-follows-cargo-init`
+
 ### `init` declares the project's command at creation when `--command` names one `##init-declares-the-command`
 
 `--command <CMD>` writes `[project] command` into the manifest `init` creates, per
@@ -62,6 +70,10 @@ keeps in its own tree. The rival, no flag, leaves such a project to edit
 the manifest by hand after its creation, and a command left undeclared is the default, which no
 check reports, so the messages and the installed files name a command that project does not run.
 
+**Relies on:**
+
+- `design@check@declared-command`
+
 ### `init` refuses a project name that begins with the installer's prefix `##init-refuses-the-installer-s-prefix`
 
 A name that begins with `knowledge-architect-` is refused, exit 2, before any write: a project's
@@ -69,6 +81,10 @@ own skills take its name and a hyphen as their prefix by default, per
 `design@agent-skills@project-name-prefix`, and under that name the prefix is the installer's
 namespace, whose files every install deletes. The name `knowledge-architect` itself is accepted,
 since its prefix, `knowledge-architect-`, is the namespace only with the hyphen.
+
+**Relies on:**
+
+- `design@agent-skills@project-name-prefix`
 
 ### `init` asks for no confirmation, and every refusal comes before its first write `##init-asks-no-confirmation`
 
@@ -95,6 +111,10 @@ closed early, which ends every command with 2, per `design@cli@exit-code-ladder`
 completes such a run.
 
 The design this decision did not keep: `rejected@create@init-asks-for-confirmation`.
+
+**Relies on:**
+
+- `design@create@init-follows-cargo-init`
 
 ### `init` keeps a hand-written document that exists, so it serves an existing project `##init-keeps-existing-files`
 
@@ -144,6 +164,12 @@ not `git clean`, which deletes both. Whether PATH is inside a worktree is asked 
 The designs this decision did not keep: `rejected@create@init-git-init-anywhere-outside-a-worktree`
 and `rejected@create@init-refused-outside-a-repository-root`.
 
+**Relies on:**
+
+- `design@create@init-follows-cargo-init`
+- `design@model@git-supplies-the-walk`
+- `design@git@failed-git-is-an-error`
+
 ### `new-component` adds a Component behind the writer gate, writing what the check requires of it `##component-command`
 
 `klarch new-component <DIR>` runs inside a located project and behind the writer gate, so over a
@@ -158,6 +184,11 @@ documents and the home of every register it carries, through the code `init` use
 carries the register `goal`, per `design@model@goal-register-carried-by-the-root-alone`. What a Component owes
 beyond its files, its purpose and the record a split moves into it, is no command's to write:
 `skill@knowledge-architect-component-creation` states it.
+
+**Relies on:**
+
+- `design@check@phases-gate-the-report`
+- `design@model@goal-register-carried-by-the-root-alone`
 
 ### The manifest is edited with a format-preserving editor, and parsed before it is written `##component-manifest-edit`
 
@@ -190,6 +221,11 @@ line `target`, `target/`, `/target` or `/target/` does. This is the
 shape of `design@agent-skills@xtask-pins-checker`, and it gives a new project the gates of the list
 `design@gates@recommended-gate-list` recommends, a gate being a tool whose generic part
 `goal@generic-tools-and-procedures-are-shipped` has shipped so that it serves each target project that carries out its activity.
+
+**Relies on:**
+
+- `design@create@init-follows-cargo-init`
+- `design@agent-skills@xtask-pins-checker`
 
 ### `init --rust` writes no CI workflow `##init-writes-no-ci-workflow`
 

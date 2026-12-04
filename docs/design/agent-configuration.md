@@ -34,6 +34,13 @@ workflow file would only carry it back to this repository. The root
 The rule is the owner's: the owner chose the rule over the list of the three members above, which
 are what it admits today.
 
+**Relies on:**
+
+- `design@agent-skills@retrospective-destination`
+- `design@knowledge-architect@the-record-lives-in-the-repository`
+- `design@agent-skills@audit-outcomes`
+- `design@agent-skills@installed-fix-goes-upstream`
+
 ### Each finding of a workflow file this repository receives, and of its own retrospective project file, gets one of three outcomes, in a committed analysis that leaves when its last outcome is carried out `##committed-findings-analysis`
 
 A workflow file that this repository receives, written by a retrospective or by a project audit's
@@ -61,6 +68,13 @@ on a file whose findings all end in no change: that commit changes no file, and 
 drops a commit that changes no file, per
 `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`.
 
+**Relies on:**
+
+- `design@agent-skills@committed-intake-analysis`
+- `design@agent-skills@intake-outcome-authority`
+- `design@knowledge-architect@workflow-findings-stay-here`
+- `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`
+
 ### This repository's intake tallies the caught slips of received workflow files by instruction, and opens an issue on the delivery of one that recurs `##received-caught-slips-tallied`
 
 `skill@klarch-retrospective-intake@received-analysis` gives the answer on caught slips of a received
@@ -84,3 +98,9 @@ names, since a workflow file names no main commit, per
 `design@agent-skills@version-line-names-the-main-commit`. An issue that already records the
 instruction's delivery, or collects instances of its act, is the one home of that evidence, so a
 row goes there.
+
+**Relies on:**
+
+- `design@agent-skills@caught-slip-is-no-finding`
+- `design@agent-skills@caught-slips-named-by-instruction`
+- `design@agent-skills@version-line-names-the-main-commit`

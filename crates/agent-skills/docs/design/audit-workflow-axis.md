@@ -92,6 +92,11 @@ The designs this decision did not keep: `rejected@agent-skills@workflow-corpus-s
 `rejected@agent-skills@narrower-two-readings-lens` and
 `rejected@agent-skills@divergent-verdicts-without-lens`.
 
+**Relies on:**
+
+- `design@agent-skills@capabilities-not-structure`
+- `design@agent-skills@admission-rules-home`
+
 ### The agentic-workflow axis admits a finding only when a reading confirms it, and a gap that only predicts what an agent would do leads to no edit `##workflow-axis-finding-standard`
 
 A finding is admitted in a class whose evidence a reading checks: a contradiction, two instructions
@@ -132,6 +137,11 @@ source of a misbehaviour the owner had seen.
 
 The design this decision did not keep: `rejected@agent-skills@two-readings-left-to-judgement`.
 
+**Relies on:**
+
+- `design@agent-skills@behaviour-additions-need-real-use`
+- `design@agent-skills@admission-rules-home`
+
 ### One installed agent carries the agentic-workflow axis's standard, its brief choosing its lens, or its role as a verifier or a checker `##workflow-auditor-agent`
 
 `agent@knowledge-architect-workflow-auditor` holds the standard every auditor of the axis follows:
@@ -156,6 +166,10 @@ of its own, would carry the axis's standard outside the axis's agent, the shape
 `design@agent-skills@audit-agent-per-axis` rejects in one generic auditor.
 
 The design this decision did not keep: `rejected@agent-skills@workflow-auditor-per-lens`.
+
+**Relies on:**
+
+- `design@agent-skills@audit-agent-per-axis`
 
 ### A verifier of the agentic-workflow axis marks a finding that carries a tripwire's firing evidence, after reading the tripwire whole, and leaves the firing to the session `##tripwires-read-by-the-audit`
 
@@ -225,6 +239,10 @@ sort dropped a finding and left a ruling of the owner off the next pass's kept l
 
 The designs this decision did not keep: `rejected@agent-skills@one-repair-per-finding` and
 `rejected@agent-skills@workflow-repair-steps-reused`.
+
+**Relies on:**
+
+- `design@agent-skills@capabilities-not-structure`
 
 ### A cost one session met is weighed against every other occasion an instruction serves before the instruction is removed or narrowed `##one-session-cost-weighed-before-removal`
 
@@ -297,6 +315,10 @@ the burden `design@agent-skills@one-run-pass` keeps from it. The step adds one a
 to a pass.
 
 The design this decision did not keep: `rejected@agent-skills@repair-defects-left-to-next-pass`.
+
+**Relies on:**
+
+- `design@agent-skills@one-run-pass`
 
 ### Each repair of agent-facing text is read against the goals, the design heads and the rejected alternatives it touches before the owner rules on it `##repairs-read-against-the-record`
 

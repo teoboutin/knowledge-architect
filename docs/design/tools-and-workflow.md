@@ -27,6 +27,10 @@ reaches through a separate tool. The checker reads the files git lists in one tr
 in a tracker can be the target of no checked reference, it is not versioned with the code, and no
 commit's check reads it.
 
+**Relies on:**
+
+- `design@model@git-supplies-the-walk`
+
 ### A tool of knowledge-architect that writes into a project loses nothing the project wrote `##a-tool-s-writes-lose-nothing-the-project-wrote`
 
 A command of knowledge-architect that writes into a project neither overwrites nor removes content
@@ -92,6 +96,10 @@ hold the rule for each text a test reads.
 The nearest rival builds every `PathBuf` with `/`: its sites are each `join` and each `push`, more than
 the sites that print, and each is one to forget. A change of `Finding` alone lost: other sites print a
 path, and a finding's text can hold `\` as a character of its own.
+
+**Relies on:**
+
+- `design@knowledge-architect@platforms-served`
 
 ### No check and no gate reads the history before the base of the branch it judges `##no-history-beyond-the-branch`
 
@@ -191,6 +199,10 @@ them. `goal@the-workflow-leads-to-better-code` is served by the recommendation, 
 which removes a gate does not follow it. The rival also needed a definition of a tool that judges
 quality, and that definition left the hand mutation and cargo-mutants to argument.
 
+**Relies on:**
+
+- `design@gates@a-project-holds-its-gate-list`
+
 ### An ask is a rule of the checker where a mechanical check of it costs less than an agent's reading and cannot be escaped `##ask-checked-where-cheaper`
 
 An ask of `design@knowledge-architect@ask-by-reliance` becomes a rule of the checker where checking
@@ -209,6 +221,11 @@ shapes, and a check of one shape is passed by another that does not run the muta
 mechanical check of it is complete, while an agent verifies it by reading the maintenance crate's
 main, one file.
 
+**Relies on:**
+
+- `design@knowledge-architect@ask-by-reliance`
+- `design@agent-skills@hand-mutation-ask`
+
 ### An ask the checker does not check is read at adoption and at the pin move that adds it, by no standing audit `##ask-read-at-adoption-and-at-its-pin-move`
 
 An ask that `design@knowledge-architect@ask-checked-where-cheaper` leaves to reading is verified at
@@ -220,3 +237,8 @@ knowledge-architect that adds the ask.
 The two occasions over a standing audit axis that verifies every ask again: the session ranked the
 reading such an axis costs in every audit above the cost of an ask that lapses after adoption
 unseen, which no goal ranks.
+
+**Relies on:**
+
+- `design@knowledge-architect@ask-checked-where-cheaper`
+- `design@knowledge-architect@changelog-the-pin-reads`

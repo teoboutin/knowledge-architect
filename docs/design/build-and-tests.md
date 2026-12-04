@@ -51,6 +51,10 @@ or in what it tests.
 The nearest rival leaves out a test wherever it fails on a system: the job of that system then passes
 over a behaviour that a project meets there, and the coverage of the system shrinks with no sign.
 
+**Relies on:**
+
+- `design@knowledge-architect@platforms-served`
+
 ### A test that makes a symbolic link fails where the machine refuses links `##no-skip-where-links-are-refused`
 
 A test that makes a link panics where the machine refuses it, and never skips, under
@@ -61,6 +65,10 @@ may lack. The right to make a link is read here as no such tool: no system of
 be a copy in each package of `design@knowledge-architect@symlink-helper-home`, for a machine that CI
 does not hold. The other reading, under which the right is a tool that a machine may lack, is the rival's.
 A Windows machine on which the tests are to run without that right reopens this.
+
+**Relies on:**
+
+- `design@knowledge-architect@platforms-served`
 
 ### Each package whose tests make a symbolic link on every system holds its own copy of the helper that makes one `##symlink-helper-home`
 
@@ -74,6 +82,11 @@ on a repository, so it is none of `git`'s, per
 owes a Component's documents, for two short functions, against
 `skill@knowledge-architect-component-creation@component-criteria`. The cost is a copy in six packages,
 which a change of one leaves behind in the others.
+
+**Relies on:**
+
+- `design@knowledge-architect@no-crate-depends-on-testing`
+- `design@git@an-operation-in-git-s-terms-is-the-library-s`
 
 ### Every text file of this repository is checked out with LF, and one added with CRLF is committed with LF `##line-endings-of-this-repository`
 
@@ -187,6 +200,12 @@ directory on a panic and leave it in the temporary directory after a kill.
 That argument covers that one site. Other code that needs a directory is not decided here, nor is a
 package outside those builds: a site with no directory of its own to write in is argued when it is met.
 
+**Relies on:**
+
+- `design@knowledge-architect@testing-crate`
+- `design@knowledge-architect@mutation-command-host`
+- `design@mutate@record-lives-in-the-git-directory`
+
 ### Nothing of this repository sweeps what a killed test run leaves `##nothing-sweeps-a-killed-run`
 
 A killed process drops no guard, per `design@knowledge-architect@scratch-removed-by-a-guard`. The
@@ -235,6 +254,10 @@ ranked that crate's youth and low use above a killed run's files left, which no 
 alone over a sweep by a lock file: the owner ranked the hassle of implementing it above the files a killed
 run leaves, which no goal ranks. The readings of the two crates are in
 `path@knowledge-architect@docs/grounding/temporary-directory-crates.md`.
+
+**Relies on:**
+
+- `design@knowledge-architect@scratch-removed-by-a-guard`
 
 ### Every build that cargo starts inside a checkout is tied to that checkout `##a-build-is-tied-to-its-checkout`
 
@@ -318,3 +341,7 @@ longer than with the dependencies at 0 reopens the decision.
 
 A debugger stepping into a dependency meets optimised code. The comment at the table names the
 override that builds the dependencies at 0 for such a session.
+
+**Relies on:**
+
+- `design@agent-skills@release-maintenance-build`

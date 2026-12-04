@@ -46,6 +46,10 @@ a reference is to a file, and a line number goes stale at the next edit.
 
 The design this decision did not keep: `rejected@check@ignored-first-segment-reported`.
 
+**Relies on:**
+
+- `design@model@every-path-names-its-anchor`
+
 ### A path reference names the deepest anchor that holds its target, inside meaning a proper descendant `##deepest-anchor-wins`
 
 **The deepest anchor wins, and inside means a proper descendant.** A reference whose target

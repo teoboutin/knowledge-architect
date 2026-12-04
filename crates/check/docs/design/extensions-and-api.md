@@ -35,6 +35,10 @@ table alone, prepares no extension.
 **`check`'s summary prints its own count lines, then each extension's**, and the list of checks
 performed names `check`'s checks, then each extension's.
 
+**Relies on:**
+
+- `design@check@phases-gate-the-report`
+
 ### An extension is handed a snapshot, `Tree::Snapshot`, for a commit's tree and for the tree git's index would commit alike `##an-extension-reads-a-snapshot`
 
 `extension::Tree` has two variants: `Checkout`, the working tree, which an extension may read on
@@ -130,6 +134,11 @@ the refusal in its own suite. Its facade is shaped as `design@knowledge-architec
 The designs this decision did not keep: `rejected@check@doc-hidden-test-items` and
 `rejected@check@testing-feature-for-test-items`.
 
+**Relies on:**
+
+- `design@knowledge-architect@api-facade`
+- `design@agent-skills@integrated-test-through-public-api`
+
 ### What a run fetches before any check is gathered once, and no caller outside the crate assembles `Inputs` `##inputs-are-gathered`
 
 Two gatherings, one in each of `model` and `check`: `Gathered` of `model` reads what phases 1 to 3 and the resolver read,
@@ -182,6 +191,10 @@ re-examined before the project leaves 0.x. When it leaves is
 
 The design this decision did not keep: `rejected@check@non-exhaustive-on-growing-enums`.
 
+**Relies on:**
+
+- `design@knowledge-architect@zero-x-minor-takes-the-second-number`
+
 ### A hook added to `Extension` or `Prepared` has a default body only when doing nothing is a correct answer `##trait-defaults`
 
 The two traits have no default method. A hook added later gets a default body only when an
@@ -196,3 +209,6 @@ where that falls short of this argument.
 
 The design this decision did not keep: `rejected@check@no-op-hook-defaults`.
 
+**Relies on:**
+
+- `design@check@ne-minimal`

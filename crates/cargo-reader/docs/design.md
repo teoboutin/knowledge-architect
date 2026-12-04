@@ -34,6 +34,10 @@ since Cargo 1.75, shows: a reader that refused them would answer for one Cargo, 
 whatever its value, so a manifest Cargo accepts is never refused for a field no caller asked about.
 These items are named in prose, per `issue@model@a-rust-item-named-in-prose-has-no-checked-form`.
 
+**Relies on:**
+
+- `design@cargo-reader@a-manifest-is-read-as-written`
+
 ### A manifest is read as it is written, with no default of Cargo's applied `##a-manifest-is-read-as-written`
 
 Each field of `Package` but its `name`, which Cargo requires as a string, is `Absent`, `Set` to
@@ -63,6 +67,11 @@ same reason, an error on a manifest whose package Cargo reports:
 `rejected@cargo-reader@project-table-refused`. Cargo's refusal of `[project]` under
 the 2024 edition depends on a second field, `edition`, so the read takes no account of it, per
 `design@cargo-reader@a-field-is-refused-by-its-type`.
+
+**Relies on:**
+
+- `design@cargo-reader@failed-cargo-is-an-error`
+- `design@cargo-reader@a-field-is-refused-by-its-type`
 
 ### The caller finds the workspace's manifest, so the read of a manifest touches no file `##the-caller-finds-the-workspace-manifest`
 

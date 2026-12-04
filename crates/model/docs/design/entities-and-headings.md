@@ -100,6 +100,12 @@ tree that still holds one-word ids, as a project's at its upgrade, by counting t
 the backticked words equal to each, `git grep -nwF` on each id, since the lints read ids of two
 segments only. This serves `goal@documentation-stays-consistent`.
 
+**Relies on:**
+
+- `design@check@backticked-bare-id`
+- `design@check@plain-word-lint`
+- `design@knowledge-architect@capability-cost-before-migration`
+
 ### An entry's heading puts its statement before its slug `##statement-precedes-the-slug`
 
 **The statement precedes the slug in the heading**, so a document outline lists the entries
@@ -165,6 +171,11 @@ block that markdown does not render as a heading is still read as one, per
   after the container's markers. One shape per heading keeps the scanner line by line, and keeps
   every heading findable by a search for lines opening with `#`.
 - **A Rust comment holds no section**, so a comment line underlined with dashes is not reported.
+
+**Relies on:**
+
+- `design@model@an-entry-is-a-heading-at-the-register-level`
+- `design@check@phases-gate-the-report`
 
 ### An entity of a register belongs to its anchor and is unique inside one register instance, and a reference to it names all three, `` `<kind>@<anchor>@<id>` ``, but where the tool fixes the anchor `##an-entity-belongs-to-its-anchor`
 

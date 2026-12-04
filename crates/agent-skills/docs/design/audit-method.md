@@ -20,6 +20,10 @@ goal-setting, since its methodology is goal-setting's and an activity is its met
 `design@agent-skills@goal-set-review-in-goal-setting`; the argument above, two standards in one
 text, does not reach one standard that serves a draft and a whole set.
 
+**Relies on:**
+
+- `design@agent-skills@one-skill-per-activity`
+
 ### An audit's method holds for every axis, each axis giving its own dispatch `##audit-method`
 
 The method of `skill@knowledge-architect-project-audit@audit-method` holds for every axis. An axis
@@ -46,6 +50,10 @@ sample are the design-record axis's dispatch, per `design@agent-skills@design-re
 No point of the method serves an axis with no saved workflow: every axis has one, and a new axis is
 designed with its own. The rival that keeps such points for a future axis keeps text no session
 follows, since the fallback for a harness without the tool is the script's own steps.
+
+**Relies on:**
+
+- `design@agent-skills@workflow-axis-lenses`
 
 ### Fresh agents re-check each pass of an audit, and passes repeat while the violations left fall, until the owner stops them `##audit-passes-repeat-while-the-count-falls`
 
@@ -88,6 +96,10 @@ at each firing, with the same explanation each time. Dropping the count for the 
 alone drops the convergence signal the stop rule reads.
 
 The design this decision did not keep: `rejected@agent-skills@plain-confirmed-findings-count`.
+
+**Relies on:**
+
+- `design@agent-skills@audit-passes-repeat-while-the-count-falls`
 
 ### A pass of an axis is one run of its saved workflow, from its preflight to its report, with one more run to judge its application where the axis has one, and the session reads each report after its run, never between its steps `##one-run-pass`
 
@@ -147,6 +159,10 @@ plan document of that work holds the measurement, and
 The designs this decision did not keep: `rejected@agent-skills@three-runs-per-pass` and
 `rejected@agent-skills@session-rereads-every-draft`.
 
+**Relies on:**
+
+- `design@agent-skills@audit-axis-runs-a-workflow`
+
 ### A report step of an audit workflow writes its report through the shell, and returns it as text only where the harness refuses that write `##refused-report-returned-as-text`
 
 The five report steps of the three saved workflows, the pass's report in each and the report of the
@@ -167,6 +183,10 @@ it, and the cut text carries "truncated <n> chars", which
 `grep -rhoE 'truncated [0-9]+ chars' ~/.claude/projects` finds in the sessions' transcripts. A
 harness that delivered every result whole would reopen the rival. The record searcher returns its
 report as text on the same refusal, per `design@agent-skills@one-record-searcher`.
+
+**Relies on:**
+
+- `design@agent-skills@report-written-through-the-shell`
 
 ### Every count an audit run holds is computed by its saved workflow, never taken by an agent's reading `##run-counts-computed-by-the-workflow`
 
@@ -290,6 +310,10 @@ by the report's size at each pass, and the tree by nothing once the file leaves.
 
 The design this decision did not keep: `rejected@agent-skills@commit-messages-as-audit-record`.
 
+**Relies on:**
+
+- `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`
+
 ### Every finding of an audit takes exactly one outcome of its axis's table, and none is left to judgement `##audit-outcomes`
 
 Every finding takes exactly one outcome, from the generic table of
@@ -352,6 +376,10 @@ thinks the goal for that axis is usually immediate application, with little reas
 those are mostly text edits, unless some design entries have major issues that bear on the
 project's goals, for example.
 
+**Relies on:**
+
+- `design@agent-skills@no-two-installed-instructions-contradict`
+
 ### One adversarial verifier per auditor tries to refute that auditor's drafts inside the run `##verifier-in-the-run`
 
 The verifier is the axis's own auditor under a verify brief, per
@@ -410,6 +438,11 @@ its own files, and the trigger of the section that makes the change, and an entr
 category. A structured field of the entry, checked against the shipped sections, is specific to
 this repository: the grammar of an entry is compiled into the checker for every project, per
 `design@model@changelog-entry-categories`, and would carry a field that one project uses.
+
+**Relies on:**
+
+- `design@agent-skills@behaviour-additions-need-real-use`
+- `design@knowledge-architect@changelogs-hold-no-citation`
 
 ### Each audit axis has an installed agent of its own, which carries the axis's standard `##audit-agent-per-axis`
 

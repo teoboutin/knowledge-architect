@@ -44,6 +44,13 @@ and the install leaving such a file too, `design@check@index-takes-no-dry-run`,
 `design@check@index-staged-write` and `design@agent-skills@overlay-by-separate-skills` are reversed to
 avoid a harmless rewrite.
 
+**Relies on:**
+
+- `design@check@one-question-one-command`
+- `design@check@index-takes-no-dry-run`
+- `design@check@index-staged-write`
+- `design@agent-skills@overlay-by-separate-skills`
+
 ### `index` takes no dry-run flag, since writing a generated file destroys nothing `##index-takes-no-dry-run`
 
 **Writing a generated file destroys nothing**, since its content is a function of the walked tree,
@@ -66,6 +73,10 @@ generated header, which holds the claim at a path the manifest names, where the 
 written a file of its own, and no write while the file would omit what a changelog crate holds. All are checked over **every** destination before any is written, so a refusal
 comes before the first write, exit 2. A write that fails for another reason exits 2 when nothing
 was written before it, and 1 once something was, naming what it wrote.
+
+**Relies on:**
+
+- `design@check@generated-files-are-pure`
 
 ### One question has one command that answers it `##one-question-one-command`
 
@@ -165,6 +176,10 @@ The test is what keeps `--fix` safe to run after every edit, which serves
 `goal@agents-work-without-drift`. `tripwire@check@fix-makes-a-choice` watches
 it.
 
+**Relies on:**
+
+- `design@check@owned-namespace-check`
+
 ### `--fix` applies only the kinds of repair added to it on purpose, each passing the safe-fix test `##fix-scope`
 
 `--fix` applies a repair only when it passes `design@check@safe-fix-definition`. Passing the test
@@ -183,6 +198,10 @@ the namespace, is never removed, since git holds no copy of it. The generated fi
 install-then-index sequence from an upgrade.
 
 The design this decision did not keep: `rejected@check@fix-converting-old-entries`.
+
+**Relies on:**
+
+- `design@check@safe-fix-definition`
 
 ### A fix run over a manifest it accepts writes before the model's gate only what does not depend on the model, and the generated files only after the gate and every refusal, then runs the full check `##fix-before-the-checks`
 
@@ -203,6 +222,10 @@ verifier: `--fix` only writes before it verifies, so the rejected design of an `
 a diff and a `--write` that applies it, a second command answering whether a file is current in its
 own format, `rejected@check@index-diff-with-write-flag`, is not reopened.
 
+**Relies on:**
+
+- `design@check@phases-gate-the-report`
+
 ### A fix run leaves a deletion its own install made unstaged, for the last phase to report `##fix-leaves-its-deletion-unstaged`
 
 An upgrade that removes a shipped file leaves one thing to do: the deletion is unstaged, the last
@@ -213,8 +236,16 @@ install just made as done, adds a special case to the family `agents` of the las
 the cost of the extra run, which no goal ranks, on the owner's report that deleting or renaming a
 skill is rare, and that more than one run to handle one is not much of a problem.
 
+**Relies on:**
+
+- `design@check@safe-fix-definition`
+
 ### A fix run whose write fails exits 2 only while it has written nothing, and 1 once it has written `##fix-exit-code-after-a-write`
 
 A failed write exits 2 with nothing written, and 1 after any write, the install's writes and
 deletions counting as writes, since code 2 of `design@cli@exit-code-ladder`, the command could not
 run, promises an untouched tree.
+
+**Relies on:**
+
+- `design@cli@exit-code-ladder`

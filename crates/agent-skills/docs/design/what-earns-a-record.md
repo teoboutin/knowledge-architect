@@ -69,6 +69,12 @@ design homes hold built intent, per `design@agent-skills@design-home-is-built-in
 
 The design this decision did not keep: `rejected@agent-skills@entry-test-for-unbuilt-work`.
 
+**Relies on:**
+
+- `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`
+- `design@agent-skills@local-intent-binds`
+- `design@agent-skills@design-home-is-built-intent`
+
 ### A design not kept earns an entry by the recording tests, not by having been rejected `##losing-alternatives-filter`
 
 A design not kept earns an entry in the `rejected` home only if it passes the tests of the
@@ -98,6 +104,10 @@ such a head the right solution where the design is not built. The state of a thr
 closed, not whether an argument defeated a shape, and a rule keyed on the state would drop a
 superseded thread that lost on its merits.
 
+**Relies on:**
+
+- `design@agent-skills@losing-alternatives-filter`
+
 ### A design head cites the `rejected` entries its argument covers, and an entry names no design it lost to `##rejected-citation-direction`
 
 A design head names each `rejected` entry its argument covers: inside the sentence where its
@@ -117,6 +127,10 @@ loser wrong, and an entry that names no winner drops it. The designs this decisi
 `rejected@agent-skills@entry-names-the-decision-it-lost-to`,
 `rejected@agent-skills@both-directions-written-by-hand` and
 `rejected@agent-skills@both-directions-checked-for-symmetry`.
+
+**Relies on:**
+
+- `design@agent-skills@a-reference-claims-a-revisit`
 
 ### A subject is split when `klarch worklist` names its cluster above the bound, or when its heads answer questions about parts that change apart, by a standard every writer and judge of a head hosts `##subject-split-standard`
 
@@ -150,6 +164,12 @@ keeps it working. The delivery to a judge by a pointer loses to the fragment by
 `design@agent-skills@shared-text-fragment`. The design this decision did not keep:
 `rejected@check@split-enforced-by-a-check`.
 
+**Relies on:**
+
+- `design@query@clusters-packed-under-a-word-bound`
+- `design@query@worklist-bound-is-40000-words`
+- `design@agent-skills@shared-text-fragment`
+
 ### A design thread's slug becomes its entry's slug, unless it misleads about the decision as approved `##thread-slug-is-entry-id`
 
 A thread of a design discussion is named by a slug minted in the entry-id grammar and checked for
@@ -175,3 +195,9 @@ two rules would give opposite orders, a pair no session can both obey, per
 during the discussion once it drifts, lost: every earlier delta carries the old slug, and the
 assembly that reads them from the transcript, per `design@agent-skills@ledger-from-transcript`,
 would read one thread as two.
+
+**Relies on:**
+
+- `design@agent-skills@title-misleads-bar`
+- `design@agent-skills@no-two-installed-instructions-contradict`
+- `design@agent-skills@ledger-from-transcript`

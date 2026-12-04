@@ -24,3 +24,8 @@ their definitions alone, per `design@model@a-harvested-slice-is-frozen`.
 
 The lists are the planning skill's, which owns the shape of a plan document, per
 `design@agent-skills@design-hands-off-to-planning`; a change to them changes this head.
+
+**Relies on:**
+
+- `design@model@plan-items-by-section`
+- `design@model@a-harvested-slice-is-frozen`

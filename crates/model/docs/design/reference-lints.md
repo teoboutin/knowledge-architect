@@ -158,6 +158,10 @@ It serves `goal@documentation-has-a-structure-and-a-model`: a reference is writt
 every project, with one reading, and a goal named by its id alone is written so in every project
 that installs the workflow.
 
+**Relies on:**
+
+- `design@model@goal-register-carried-by-the-root-alone`
+
 ### Each anchored form of a reference to a register the root alone carries is malformed, never a second spelling `##anchored-root-register-reference-is-malformed`
 
 A reference to a register the root alone carries, per
@@ -172,6 +176,10 @@ its one repair the form with no anchor.
 
 It serves `goal@documentation-has-a-structure-and-a-model`: each entry has one reference, with one
 reading.
+
+**Relies on:**
+
+- `design@model@root-register-reference-has-no-anchor`
 
 ### Every level-two heading of a section home of the harness is a section, and owes a slug `##section-homes-carry-slugs`
 

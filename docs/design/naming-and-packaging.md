@@ -15,6 +15,10 @@ package knowledge-architect. The cost: a reference says `cli` where cargo says
 The design this decision did not keep:
 `rejected@knowledge-architect@crate-directory-named-after-project`.
 
+**Relies on:**
+
+- `design@model@components-carry-the-same-documents`
+
 ### The package that holds the binary keeps the name `knowledge-architect`, whichever crate holds the checks `##the-binary-crate-keeps-the-package-name`
 
 A project that runs the checker or writes an extension names this package alone of the checker's for what it builds: its dependency line, its `cargo install` and an extension's imports
@@ -24,6 +28,10 @@ which such a project's build does not name.
 The rival, a new name for the top-level crate, changes every project's dependency line and every extension's imports
 to gain a name, and an installed setup snippet would change with them; a migration is its whole cost, per
 `design@knowledge-architect@capability-cost-before-migration`, and the name buys a consumer no capability.
+
+**Relies on:**
+
+- `design@knowledge-architect@capability-cost-before-migration`
 
 ### The crates of the checker's tools are facades, those an extension is written against with role modules, and every other module is private `##api-facade`
 
@@ -97,6 +105,10 @@ file that grows with every release, and the pin move does not read it, per
 `design@knowledge-architect@changelog-the-pin-reads`. The cost: an entry that concerns several
 crates is written once in each.
 
+**Relies on:**
+
+- `design@knowledge-architect@changelog-section-fixed-at-release`
+
 ### A published crate's crates.io page is a short CRATES-IO.md that holds no reference, and its README stays repository-facing `##crates-io-page-file`
 
 Each crate under crates/ names a CRATES-IO.md beside its README as its crates.io page, with
@@ -129,3 +141,7 @@ one command, which serves `goal@every-target-project-can-adopt-it`.
 
 The design this decision did not keep:
 `rejected@knowledge-architect@workflow-as-marketplace-plugin`.
+
+**Relies on:**
+
+- `design@knowledge-architect@version-lockstep`

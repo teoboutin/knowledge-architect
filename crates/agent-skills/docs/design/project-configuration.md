@@ -98,6 +98,10 @@ back, `design@agent-skills@work-divided-by-judgement` and
 `design@agent-skills@at-least-one-independent-verification`, since every session that can dispatch
 meets the question in every activity, subagents included, and no skill loads at that moment.
 
+**Relies on:**
+
+- `design@agent-skills@frontier-tier-only`
+
 ### The primer states the checker's model a reader needs `##checker-model-in-primer`
 
 `primer@checker-model` states the manifest, the anchors, the documents every Component carries,
@@ -148,6 +152,10 @@ Passes 2 and 3 of the agentic-workflow axis repaired by cause: 14 causes, 16 ins
 removed"; and F121, an approved default, in the report file of pass 6, which the commit "[audit]
 Pass 6 of the agentic-workflow axis applied by cause; the audit stops" removed.
 
+**Relies on:**
+
+- `design@check@finding-names-the-repair`
+
 ### The primer states the rules for verifying a claim before relying on it or writing it, and a skill keeps only the narrower rule its own moment needs `##verification-in-primer`
 
 `primer@verify-before-relying` holds them: a claim about how anything behaves is established from
@@ -172,6 +180,10 @@ not the case. Every session meets claims, so the rules pass
 rule, loses on the five directives no installed text stated in any form: following the whole path,
 a transfer's property, a commit message's claims checked by its writer, precedent, and confidence
 uncorrelated with correctness.
+
+**Relies on:**
+
+- `design@agent-skills@primer-limit`
 
 ### Before proposing a change to code, a session reads the record of that code, wherever its task came from `##code-change-reads-its-record`
 
@@ -210,6 +222,10 @@ additions and new features, not fixes, with an exception the owner was not sure 
 to make the design fail or to be inherent to it, and the search costs a dispatch of many agents; a change the
 owner asks for or proposes goes through the design skill and its search, unless a record states it,
 per `design@agent-skills@settled-means-recorded`.
+
+**Relies on:**
+
+- `design@agent-skills@primer-limit`
 
 ### The goals are the only statements assumed to come from the owner, and a recorded decision binds as a presumption `##goals-bind`
 
@@ -273,6 +289,10 @@ the owner's at a fork.
 
 The design this decision did not keep: `rejected@agent-skills@delegated-decision-state`.
 
+**Relies on:**
+
+- `design@agent-skills@no-two-installed-instructions-contradict`
+
 ### An answer of the owner on a reading or a fact is recorded with its source, never as the owner's ruling `##answer-keeps-its-authority`
 
 `primer@labelled-items` states it beside the label rule of
@@ -320,6 +340,10 @@ owner did not make, against `goal@the-owner-decides`.
 
 The design this decision did not keep: `rejected@agent-skills@owner-reading-answer-put-back`.
 
+**Relies on:**
+
+- `design@agent-skills@primer-limit`
+
 ### Something met outside the task takes the first outcome of the primer's table that applies, routed by its authority, unless its fix lies in the installed text or in the checker, and the turn lists every item `##met-outside-the-task-outcomes`
 
 `primer@met-outside-the-task` gives four outcomes, the first that applies. An item that bears on
@@ -346,6 +370,10 @@ wrote. The directive sits
 in the primer since every session meets something outside its task.
 
 The design this decision did not keep: `rejected@agent-skills@finding-reported-not-recorded`.
+
+**Relies on:**
+
+- `design@agent-skills@questions-go-to-their-authority`
 
 ### A turn that decided what the owner could have decided ends with a Decided section `##decisions-reported-to-the-owner`
 
@@ -391,6 +419,11 @@ readings that move in different directions the question is already the owner's, 
 agent behaves, admitted per `design@agent-skills@behaviour-additions-need-real-use` on a behaviour
 the owner asked for, what a session lacks without it being any way to tell the owner that it read
 a goal.
+
+**Relies on:**
+
+- `design@agent-skills@decisions-reported-to-the-owner`
+- `design@agent-skills@goal-one-meaning-any-breadth`
 
 ### Each rule on design heads has one home, a fragment hosted by every text whose act applies it, and the primer hosts those every session applies `##one-home-for-head-rules`
 
@@ -447,6 +480,11 @@ head-shape.md but its `%%` lines, the cost `design@agent-skills@context-cost-of-
 The rules in the decision-recording skill alone, `rejected@agent-skills@head-rules-in-decision-recording`,
 leave the parts every session applies unread at a grounding.
 
+**Relies on:**
+
+- `design@agent-skills@shared-text-fragment`
+- `design@agent-skills@primer-limit`
+
 ### A directive is restated only where the restatement is no longer than a pointer to it `##restatement-size-test`
 
 A directive is restated at its point of delivery only when the restatement is no longer than a
@@ -476,6 +514,10 @@ and for a standard by the fragment, whose copy is written by the build and not b
 
 The design this decision did not keep: `rejected@agent-skills@directive-restated-everywhere`.
 
+**Relies on:**
+
+- `design@agent-skills@shared-text-fragment`
+
 ### The size cost of agent-facing text is counted in the context of the sessions that load it, never in the text's length `##context-cost-of-agent-text`
 
 The rule is `path@agent-skills@fragments/context-cost.md`: a statement a session applies to its act
@@ -500,6 +542,10 @@ session's load, and `design@agent-skills@primer-limit` admits it, since every se
 a text goes. Its cost is the rule's length in every session, re-taken with `wc -w` over the
 fragment's lines but its `%%` line.
 
+**Relies on:**
+
+- `design@agent-skills@primer-limit`
+
 ### The primer names the plans directory the checker fixes `##plans-directory-in-primer`
 
 The plans directory is docs/plans/ in every project, per `design@model@plans-dir-fixed`, so the
@@ -507,6 +553,10 @@ primer's row for unbuilt work names it, and the installed skills name it in plai
 own row for it would only repeat the primer's, and is removed, per
 `design@agent-skills@knowledge-table-home`. A row each project declared lost: once the checker
 fixes the path, a declared one could name no other.
+
+**Relies on:**
+
+- `design@model@plans-dir-fixed`
 
 ### A project skill reaches a session through its own description and through the skill of the activity it serves, with no table mapping it to an installed skill `##no-routing-table`
 
@@ -537,6 +587,10 @@ contradict an installed one, the installed text is wrong for that project, and t
 it. A project that needs to change one instruction has no means yet:
 `issue@agent-skills@patching-an-installed-skill`.
 
+**Relies on:**
+
+- `design@check@installed-files-compared-by-bytes`
+
 ### For an activity the installed set covers, its installed skill loads with the project's skills that add to it, and no skill from outside both takes their place `##installed-skill-takes-precedence`
 
 The paragraph that opens the primer's list of installed skills says that a skill from outside the
@@ -557,6 +611,10 @@ that evidence of real use falls short of what
 `design@agent-skills@behaviour-additions-need-real-use` asks, an exception that head names. The
 nearest rival, the installed skill as the one skill loaded, shuts out a project skill whose
 description says it loads together with an installed one.
+
+**Relies on:**
+
+- `design@agent-skills@overlay-by-separate-skills`
 
 ### A project's own files in the installer's directories carry its name as a prefix `##project-name-prefix`
 
@@ -586,6 +644,10 @@ left behind by a move of the pin is refused at its first command rather than run
 writes the key, per `design@create@init-command`, or the setup skill does by hand, and the setup
 skill moves it with the pin.
 
+**Relies on:**
+
+- `design@check@installed-binary-version-check`
+
 ### A project runs its pinned checker from inside the project, never from a machine-wide install `##pinned-binary-runs-inside-the-project`
 
 A dependency builds no executable for the project, so a Rust project runs the pinned version
@@ -597,6 +659,10 @@ per `design@knowledge-architect@binary-bundles-workflow`. A project with an exte
 binary under a name of its own, per `design@check@declared-command`. The binary that runs
 `klarch init` is the one exception: it runs before any pin exists, from whatever install its user
 keeps, and writes its own version as the pin, per `design@create@init-command`.
+
+**Relies on:**
+
+- `design@knowledge-architect@binary-bundles-workflow`
 
 ### Every target project has one gates command, whose exit code says whether every gate the project owes passes `##one-gates-command-ask`
 
@@ -616,6 +682,10 @@ nothing only to serve a state that does not follow an ask, other than what helps
 what knowledge-architect asks; a second mode of the development skill helps a project follow no
 ask.
 
+**Relies on:**
+
+- `design@knowledge-architect@ask-by-reliance`
+
 ### The setup skill recommends the shape of the gates command, a command of the maintenance crate run by the published gates library `##gates-convention`
 
 The gates command of `design@agent-skills@one-gates-command-ask` is, in the shape the setup skill
@@ -623,6 +693,12 @@ recommends, a command of the maintenance crate, per `design@agent-skills@xtask-p
 `cargo x gates`, run by the published gates library, per `design@knowledge-architect@gates-crate`;
 every Rust target project has that crate, per `design@agent-skills@maintenance-crate-ask`. The gates
 a project owes are its own list, per `design@gates@a-project-holds-its-gate-list`.
+
+**Relies on:**
+
+- `design@agent-skills@one-gates-command-ask`
+- `design@agent-skills@xtask-pins-checker`
+- `design@knowledge-architect@gates-crate`
 
 ### The primer asks for `check --staged` after staging and before each commit `##staged-check-before-each-commit`
 
@@ -642,6 +718,10 @@ before a commit, so a command that judges the commit's tree is used only where a
 instructions already ask for it. Its rival, dropping the instruction until a real session shows
 the lack, keeps the rule and leaves the command undelivered. Its cost is an instruction no observed
 session asked for.
+
+**Relies on:**
+
+- `design@agent-skills@primer-limit`
 
 ### The skills name the staged forms of the checker's commands for a commit of part of the working tree `##staged-forms-for-a-partial-commit`
 
@@ -674,6 +754,10 @@ every target project gets its gates and its maintenance commands in one shape, p
 `design@agent-skills@maintenance-crate-ask`, where the generic parts that
 `goal@generic-tools-and-procedures-are-shipped` has shipped serve it. The cost accepted: building the
 gates builds the checker, which the check gate needs anyway, and the mutation library.
+
+**Relies on:**
+
+- `design@agent-skills@exact-pin`
 
 ### The alias `x` runs the maintenance crate in the release profile, apart from what the gates `clippy`, `doc` and `test` build `##release-maintenance-build`
 
@@ -735,6 +819,10 @@ would load a statement its act does not apply, which `goal@only-needed-instructi
 project set up before the table shipped meets it in the changelog, as a setting it may add, not as
 a change it must make.
 
+**Relies on:**
+
+- `design@knowledge-architect@dev-deps-opt-level`
+
 ### The workspace's own crates build at opt-level 1 only where one measured iteration is shorter with them than without `##workspace-opt-level-measured`
 
 `skill@knowledge-architect-setup@rust-project` has a project whose test suite spends its time in
@@ -786,6 +874,10 @@ tripwire fails the second condition of `skill@knowledge-architect-decision-recor
 the failure is silent, and its evidence exists only when someone measures it. An occasion that does
 not depend on knowledge-architect's releases would beat the pin move, and none is known.
 
+**Relies on:**
+
+- `design@agent-skills@workspace-opt-level-measured`
+
 ### Every target project has a maintenance crate whose commands run as `cargo x <command>` `##maintenance-crate-ask`
 
 knowledge-architect asks every target project to carry the maintenance crate of
@@ -804,6 +896,13 @@ crate. A project with a Cargo workspace or
 package of its own writes the crate by hand from the setup skill's blocks, since `klarch init --rust`
 refuses one, per `design@create@rust-scaffold`.
 
+**Relies on:**
+
+- `design@agent-skills@xtask-pins-checker`
+- `design@knowledge-architect@ask-by-reliance`
+- `design@agent-skills@hand-mutation-ask`
+- `design@agent-skills@pinned-binary-runs-inside-the-project`
+
 ### The hand mutation, `cargo x mutate`, is an ask of every target project, within the maintenance crate `##hand-mutation-ask`
 
 Every target project's maintenance crate, which `design@agent-skills@maintenance-crate-ask` asks,
@@ -821,6 +920,11 @@ mutation library, and its main dispatches `mutate`, as `klarch init --rust` writ
 `design@create@rust-scaffold`. It is verified by reading, per
 `design@knowledge-architect@ask-checked-where-cheaper`.
 
+**Relies on:**
+
+- `design@agent-skills@maintenance-crate-ask`
+- `design@knowledge-architect@ask-by-reliance`
+
 ### The setup skill lists every ask of a target project, the checker's rules counted as one ask `##asks-stated-in-installed-text`
 
 `skill@knowledge-architect-setup@asks-of-a-project` lists each ask of
@@ -837,6 +941,11 @@ text read at adoption, where each ask the checker does not check is verified, pe
 the head that creates it alone: an adopting project holds none of this repository's record, so the
 session that sets it up could not verify an ask it cannot read, against
 `design@agent-skills@installed-text-works-with-what-an-installing-project-holds`.
+
+**Relies on:**
+
+- `design@knowledge-architect@ask-by-reliance`
+- `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`
 
 ### The installed text requires neither continuous integration nor pull requests, and assumes either only inside an offered shape a project takes or leaves whole `##installed-text-requires-no-ci-and-no-pull-request`
 

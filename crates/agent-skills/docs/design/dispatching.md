@@ -81,6 +81,11 @@ The retrospective watches this decision with two of its standing questions, per
 carried, and an agent that came back unfinished or with a report the session could not act on.
 A token bound per agent in the primer lost: `rejected@agent-skills@dispatch-size-hint`.
 
+**Relies on:**
+
+- `design@agent-skills@capabilities-not-structure`
+- `design@agent-skills@primer-limit`
+
 ### An instruction fixes a dispatch of an agent at a step only on a property of the step that holds whatever the task's size `##dispatch-fixed-only-on-a-step-property`
 
 An instruction fixes a dispatch at a step only on a property of the step that holds whatever the
@@ -106,6 +111,10 @@ The rule on fixed dispatches tests a property of the step. Without the test, the
 are a list, which a later writer extends by analogy, and the threshold of size comes back, which
 `design@agent-skills@work-divided-by-judgement` argues against. Every fixed dispatch of the
 installed text fits one of the properties above.
+
+**Relies on:**
+
+- `design@agent-skills@work-divided-by-judgement`
 
 ### A claim the work acts on gets at least one independent verification before it is acted on, by a session other than its author, against the evidence its report carries, and one is enough `##at-least-one-independent-verification`
 
