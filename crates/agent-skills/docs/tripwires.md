@@ -3,26 +3,23 @@
 Evidence that would reopen a decision of `register@agent-skills@design`. A tripwire leaves this
 file by an exit of `skill@knowledge-architect-issue-tracking@movement-instruction`. What is outstanding is `register@agent-skills@issue`.
 
-## Guarding `design@agent-skills@bounded-path-in-design`: a decision taken on the bounded path earns a head `##a-shortcut-decision-earns-a-head`
+## Guarding `design@agent-skills@bounded-path-in-design`: a new capability classed bounded as a member of a listed kind `##new-capability-passes-as-a-listed-member`
 
-The decision rests on the premise that a session classifies work as bounded only when every
-decision it makes fails the entry tests, and does not use the path to skip a discussion.
+The decision rests on the premise that a session quotes, for each observable change, a sentence of a
+purpose head, a README or a design home that admits it, and does not stretch "a new member of a kind
+already listed" until a new capability passes the contract half of the test.
 
-**Fires when:** a later procedure, such as an audit, the review of a branch that did not make it,
-or a retrospective file the intake receives, finds on the main branch a decision taken on the
-bounded path that passes an entry test of `design@agent-skills@a-head-is-owed-by-an-entry-test`.
-**Response:** reopen `design@agent-skills@bounded-path-in-design` on its three conditions.
-**Re-entry:** the decision-record review of a branch whose diff touches code that a commit made on
-the bounded path by another branch introduced, which reads that commit's message; the intake of a
-retrospective file, which reads each tripwire whose firing evidence the file carries; and each pass
-of a project audit, whose report marks a finding that bears on a tripwire.
-**Watches until:** three commits on the main branch whose message says its proposal was put to the
-owner as bounded work, found by `git log -i --grep='as bounded work'` and confirmed by reading each,
-and for each of them a later commit on the main branch that changes a file it changed and that the
-first release tag containing it does not contain, counted from the commit that writes this line: a
-release tag is set on the main branch after a merge, so a commit it does not contain came from
-another branch. No instruction asks a bounded-path commit for that phrase, so the search can miss
-one worded otherwise: the watch then runs longer than three such commits, and no firing is lost.
+**Fires when:** a later procedure, such as an audit, the review of a branch that did not make it, or
+a retrospective file the intake receives, finds on the main branch a change classed bounded whose
+quotation admits a new capability, a kind of thing no sentence of the quoted text listed, as a
+member of a listed kind, after the review before its merge accepted the quotation.
+**Response:** reopen `design@agent-skills@bounded-path-in-design` on its contract half and the flag.
+**Re-entry:** the decision-record and design-conformance reviews of a branch whose diff touches code
+that a bounded-path commit of another branch introduced, which read that commit's message; the
+intake of a retrospective file; and each pass of a project audit.
+**Watches until:** one pass of the design-record axis of a project audit, and five merges to the
+main branch whose commit message states a class of the bounded path with its quotations, counted
+from the commit that writes this line.
 
 ## Guarding `design@agent-skills@one-decision-per-head`: a split that separates a rule from its own exception `##split-rule-from-exception`
 
@@ -339,3 +336,21 @@ deleted search file with its commit, and `git show <commit>^:<path> | grep -c '(
 tells whether it ran so. A plan document
 whose search read the whole record exercises nothing of the decision. Five is the writer's
 judgement of the searches under the selection that let a merged miss show.
+
+## Guarding `design@agent-skills@expectation-set-bounds-scope`: an expectation that constrains too few Components `##expectation-constrains-too-few-components`
+
+The decision rests on the premise that each expectation's principle names in its `**Constrains:**`
+list every Component whose design it bounds, so that a record search on work in those Components
+reads it.
+
+**Fires when:** a later procedure, such as the review of a branch, an audit or a retrospective file
+the intake receives, finds on the main branch a decision that serves a situation an expectation
+rules out, in a Component that expectation's `**Constrains:**` list does not name, whose record
+search therefore did not read it.
+**Response:** reopen `design@agent-skills@expectation-set-bounds-scope` on whether the expectations
+should constrain every Component, with the lists of the expectations' principles.
+**Re-entry:** the design-conformance review of a branch whose search did not read an expectation
+the work bears on; the intake of a retrospective file; and each pass of the design-record axis.
+**Watches until:** one pass of the design-record axis of a project audit, counted from the commit
+that writes this line.
+

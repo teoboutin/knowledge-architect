@@ -92,8 +92,10 @@ would load those rules into every run of it, the same cost, under a host rule na
 which weakens the rule for every fragment; and the scout reading the default shape by a pointer
 loses to this head's argument. Who decides each fragment's host list is
 `design@agent-skills@host-lists-are-the-session-s`; the admission standard's four fragments
-follow from its split by subsection, under the host rule. The expectation sets stay behind a pointer, since the reader needs one skill's set, which
-varies per finding. The pointer it replaces had left the writer of about 35 tripwires of this
+follow from its split by subsection, under the host rule. The expectations are a fragment too, hosted by the four texts that apply them, per
+`design@agent-skills@expectation-set-bounds-scope`: a pointer to the retrospective's section would
+reach every skill's set as well, so the reader loads them all either way, and the fragment removes
+the pointer's cost, the one the primer's section on where knowledge goes names. The pointer it replaces had left the writer of about 35 tripwires of this
 repository and thaum without the rule they broke. The snippet pass cannot carry prose: it runs last,
 so a snippet keeps its `%%` lines and its placeholders, and every snippet but the CI workflow is
 written into a new project by `klarch init --rust`, per `design@create@init-writes-no-ci-workflow`. A harness hook delivering pointed sections was defeated on its making

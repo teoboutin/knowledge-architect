@@ -37,8 +37,8 @@ intake and at the audit of a slice or of a spec, reads each issue's re-entry poi
 states under a `### Re-entry` or `### Re-entry point` subsection or in a paragraph that names a
 re-entry point, in any case, and pulls in
 an issue whose re-entry point the work meets, which a searcher then reads whole and grades,
-so a design issue's re-entry point is read before designed or planned work, and before bounded work
-the design skill grounds, per `design@agent-skills@bounded-path-in-design`. Other work that does not go
+so a design issue's re-entry point is read before designed or planned work, and before work on the
+bounded path, which the design skill grounds, per `design@agent-skills@bounded-path-in-design`. Other work that does not go
 through the design skill meets it at no step.
 
 A real instance, in a slice of thaum on knowledge-architect 0.6.0: an issue of kind `question`

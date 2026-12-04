@@ -88,7 +88,7 @@ Per `skill@knowledge-architect-planning@working-a-slice`, the work of a spec.
   audit that acts on a finding an issue records; the open-space issue closes" deletes it; its text is
   read with `git show` on that commit's parent, at
   `path@elsewhere@crates/agent-skills/docs/open-issues/the-open-space-test-may-admit-every-problem.md`.
-- **the tripwire**: `tripwire@agent-skills@a-shortcut-decision-earns-a-head`.
+- **the tripwire**: `a-shortcut-decision-earns-a-head`.
 - **W1 of the tmp-cleanup retrospective**: finding W1 of the received workflow file
   2026-11-25-knowledge-architect-tmp-cleanup-klarch-workflow, which the tree does not hold: of three
   uses of bounded work, two were classed bounded on a false second condition. Instance 5 of the
@@ -340,8 +340,8 @@ or the harvest row that updates each. A text that cites the head and stays true 
 
 | head | what changes | texts the reversal repairs, and who repairs each |
 | --- | --- | --- |
-| `design@agent-skills@in-change-path` | the in-change path leaves; its record-in-the-commit-message rule passes to the bounded path, chosen by the test; the slug is renamed at harvest row 1 | the design skill, the primer and the fragment `head-entry-tests.md` (step 2); the planning, retrospective-intake and decision-recording skills, the decision-record reviewer, the fragments `head-shape.md` and `three-homes.md` and the crate README (step 3); `design@agent-skills@design-hands-off-to-planning` and `design@agent-skills@plan-records-the-exchange`, which cite it (harvest row 1); the design home's index, the README.md of `register@agent-skills@design` (harvest row 1); the misread issue, and `issue@agent-skills@a-tripwire-on-agent-behaviour-fires-where-this-project-cannot-see`, re-pointed to the renamed slug (harvest row 5) |
-| `design@agent-skills@bounded-path-in-design` | the three conditions leave for the test; its argument that the class is known only after the grounding stays, with `rejected@agent-skills@separate-bounded-problem-skill` and `rejected@agent-skills@grounding-split-from-discussion` | the design skill and the primer (step 2); the retrospective skill and the crate README (step 3); `design@agent-skills@settled-means-recorded` and `design@agent-skills@record-searched-before-the-work`, which cite it (harvest row 1); the tripwire (harvest row 3); the two rejected entries (harvest row 2); `issue@agent-skills@an-issue-s-re-entry-point-is-read-by-no-review`, which says a re-entry point is read "before bounded work" (harvest row 5) |
+| `in-change-path`, now `design@agent-skills@bounded-path-records-in-the-commit-message` | the in-change path leaves; its record-in-the-commit-message rule passes to the bounded path, chosen by the test; the slug is renamed at harvest row 1 | the design skill, the primer and the fragment `head-entry-tests.md` (step 2); the planning, retrospective-intake and decision-recording skills, the decision-record reviewer, the fragments `head-shape.md` and `three-homes.md` and the crate README (step 3); `design@agent-skills@design-hands-off-to-planning` and `design@agent-skills@plan-records-the-exchange`, which cite it (harvest row 1); the design home's index, the README.md of `register@agent-skills@design` (harvest row 1); the misread issue, and `issue@agent-skills@a-tripwire-on-agent-behaviour-fires-where-this-project-cannot-see`, re-pointed to the renamed slug (harvest row 5) |
+| `design@agent-skills@bounded-path-in-design` | the three conditions leave for the test; its argument that the class is known only after the grounding stays, with `separate-bounded-problem-skill` and `grounding-split-from-discussion` | the design skill and the primer (step 2); the retrospective skill and the crate README (step 3); `design@agent-skills@settled-means-recorded` and `design@agent-skills@record-searched-before-the-work`, which cite it (harvest row 1); the tripwire (harvest row 3); the two rejected entries (harvest row 2); `issue@agent-skills@an-issue-s-re-entry-point-is-read-by-no-review`, which says a re-entry point is read "before bounded work" (harvest row 5) |
 | `design@agent-skills@settled-means-recorded` | a member a head's argument covers no longer ends on the bounded path by that alone: it can fail the contract half of the test; "the skill's section on bounded work" is renamed | the section `skill@knowledge-architect-design@bounded-work` (step 2); `rejected@agent-skills@trigger-judges-settled-design` and `rejected@agent-skills@design-load-unconditioned`, which cite it (stay true) |
 | `design@agent-skills@design-hands-off-to-planning` | its sentence on the in-change path's draft names the bounded path | `skill@knowledge-architect-planning` scope note (step 3); `design@agent-skills@search-reads-the-draft` (harvest row 1) |
 | `design@agent-skills@existing-heads-on-touch` | in every change no plan document plans, the bounded path's included, a touched head owes only what the change writes, moves or makes false, and each older debt opens an older-debt issue; its clause that a removed reference touches the head keeps its words, and such a touch owes what any touch owes (D2) | the touched-head rule of `path@agent-skills@fragments/head-shape.md` (step 4); `design@agent-skills@pre-harvest-conformance`, whose rival sentence describes "a change no plan document plans" (harvest row 1), and `rejected@agent-skills@conformance-in-the-harvest`, whose title says "as for a change no plan document plans" (harvest row 2); `design@agent-skills@attribution-replaces-quotation` (below); the touched-head issue (harvest row 5); `issue@check@core-heads-bundle-decisions-with-many-citing-sites`, whose re-entry point rests on a touch conforming the bundle (harvest row 5); `issue@agent-skills@the-review-cost-counts-are-not-compared-yet`, which cites it (stays true: see the search outcomes) |
@@ -361,12 +361,12 @@ or the harvest row that updates each. A text that cites the head and stays true 
 | `design@agent-skills@admission-rules-home` | the actors that reach the standard through the agent-configuration skill's trigger gain a design discussion that decides what an agent-facing text will instruct | the agent-configuration skill's description and the primer's entry (step 9) |
 | `design@agent-skills@verifier-in-the-run` | the verifier marks known a draft only where the issue entry, read whole, holds a reason to wait | the three auditor agents (step 5); `design@agent-skills@one-run-pass` (harvest row 1); `design@agent-skills@workflow-auditor-agent` and `design@agent-skills@at-least-one-independent-verification`, which cite it, read at harvest row 1; the tripwires `tripwire@agent-skills@verifier-refutes-a-true-finding`, `tripwire@agent-skills@verifiers-wave-findings-through` and `tripwire@agent-skills@conforming-draft-wrong`, which watch the verifiers' refutations and samples, not the known mark (stay true, read at harvest row 3) |
 
-The tripwire `tripwire@agent-skills@a-shortcut-decision-earns-a-head` did not fire: its firing
+The tripwire `a-shortcut-decision-earns-a-head` did not fire: its firing
 clause needs a later procedure to find on the main branch a bounded-path decision that passes an
 entry test, and none was found. It leaves because its decision is reversed: the bounded path
 writes and reverses heads, so a bounded-path decision that passes an entry test is the intended
 case, and the premise it watches is gone. It leaves at harvest row 3, and the doubt of
-`rejected@agent-skills@separate-bounded-problem-skill` that names it is judged at harvest row 2 on
+`separate-bounded-problem-skill` that names it is judged at harvest row 2 on
 that basis.
 
 ### Heads the work or its harvest touches without reversing them
@@ -404,8 +404,8 @@ takes step 1.
 - `design@agent-skills@seed-review`: the scout's timing at the grounding.
 - `design@agent-skills@convergence-count-scope` and `design@agent-skills@one-run-pass`: read for the
   count of violations left and the verifier's mark.
-- The rejected entries `rejected@agent-skills@separate-bounded-problem-skill` and
-  `rejected@agent-skills@grounding-split-from-discussion`, rewritten at harvest row 2.
+- The rejected entries `separate-bounded-problem-skill` and
+  `grounding-split-from-discussion`, rewritten at harvest row 2.
 
 ### The verdicts whose outcome changed something
 
@@ -433,7 +433,7 @@ in [the discussion's search file](search/discussion-1.txt).
 - `the-open-space-test-may-admit-every-problem`, the open-space issue, `closes`, `close-with-the-work`:
   the commit that adds this spec closes it, since the third condition it asks about leaves with this
   work, and repairs its two citations, in the misread issue and in
-  `rejected@agent-skills@grounding-split-from-discussion`.
+  `grounding-split-from-discussion`.
 - `issue@agent-skills@the-review-cost-counts-are-not-compared-yet`, `trigger-met`: no comparison is
   owed, since the decisions argue from scope, not from counts of review rounds: an older debt is
   outside the change's scope however many rounds it would cost, and the plan review is dropped
@@ -441,7 +441,7 @@ in [the discussion's search file](search/discussion-1.txt).
 - `issue@agent-skills@the-review-does-not-ask-whether-items-are-cited-where-they-bear`,
   `trigger-met`: left open, since its questions do not bear on the class check this work adds, per
   `issue@agent-skills@a-deferred-trigger-brings-unrelated-work-into-a-design-at-a-bad-moment`.
-- `tripwire@agent-skills@a-shortcut-decision-earns-a-head`, `fires`: its clause is not met; it
+- `a-shortcut-decision-earns-a-head`, `fires`: its clause is not met; it
   leaves because its decision is reversed, above.
 - `issue@agent-skills@sessions-misread-which-course-a-design-discussion-takes` and the touched-head
   issue, `touches`: narrowed by the harvest, to the spec-merge rule and to the full path.
@@ -472,7 +472,7 @@ in [the discussion's search file](search/discussion-1.txt).
   `thread@bounded-path-by-scope@audit-acts-on-recorded-findings`, though its seed reviewer asked: the
   four changes to the draft after the first search, the one-branch condition, the exclusion of the
   move of an adopting project's documents, the scout's timing and F3, came from the first search's
-  own verdicts on the entries it read, `design@agent-skills@in-change-path`,
+  own verdicts on the entries it read, `in-change-path`, now `design@agent-skills@bounded-path-records-in-the-commit-message`,
   `design@agent-skills@adopting-existing-docs`, `design@agent-skills@code-split-scout` and
   `issue@agent-skills@texts-send-the-owner-more-than-the-closed-list`, and the first search graded
   the tripwire.
@@ -1006,10 +1006,10 @@ site written in other words escapes it.
     with no costs added since the plan that carried them names none; "The shape is the owner's: ..."
     keeps its argument without the attribution. Kind: a split, forks' choices recorded with the
     provenance of their ranking, an argument attributed, removed.
-  - `rejected@agent-skills@separate-bounded-problem-skill`: the sentences naming the owner as
+  - `separate-bounded-problem-skill`: the sentences naming the owner as
     proposer and quoting the owner leave; the argument stays in the first sentence. Kind: a rejected
     design repaired in place.
-  - `rejected@agent-skills@grounding-split-from-discussion`: "The owner raised it as a view to
+  - `grounding-split-from-discussion`: "The owner raised it as a view to
     consider, uncertain, and withdrew it on the argument." leaves. Kind: a rejected design repaired
     in place.
 
@@ -1241,16 +1241,16 @@ approved the default, after the plan reviews.
 | row | what it harvests | threads | home |
 | --- | --- | --- | --- |
 | 1a | the test, rewritten in place in `design@agent-skills@bounded-path-in-design`, whose slug still names its decision; its argument written without the attribution to the owner it holds today: `#bounded-work-test → bounded-path-in-design` | `thread@bounded-path-by-scope@bounded-work-test` | `register@agent-skills@design` |
-| 1b | the one bounded path and its record in the commit message, rewritten from `design@agent-skills@in-change-path` under the slug `bounded-path-records-in-the-commit-message`, since the old slug names the losing rival; the old slug named beside the new reference; the names of the paths in the same head, since a name earns no head of its own: `#one-bounded-path → bounded-path-records-in-the-commit-message`, `#path-names → bounded-path-records-in-the-commit-message` | `thread@bounded-path-by-scope@one-bounded-path`, `thread@bounded-path-by-scope@path-names` | `register@agent-skills@design` |
-| 1c | a new head, `bounded-work-found-unbounded-moves-to-the-full-path`, a slug that names the decision, not the case that stays as today: `#decision-met-in-planned-work → bounded-work-found-unbounded-moves-to-the-full-path` | `thread@bounded-path-by-scope@decision-met-in-planned-work` | `register@agent-skills@design` |
+| 1b | the one bounded path and its record in the commit message, rewritten from `in-change-path`, now `design@agent-skills@bounded-path-records-in-the-commit-message` under its new slug, since the old slug names the losing rival; the old slug named beside the new reference; the names of the paths in the same head, since a name earns no head of its own: `#one-bounded-path → design@agent-skills@bounded-path-records-in-the-commit-message`, `#path-names → design@agent-skills@bounded-path-records-in-the-commit-message` | `thread@bounded-path-by-scope@one-bounded-path`, `thread@bounded-path-by-scope@path-names` | `register@agent-skills@design` |
+| 1c | a new head, `design@agent-skills@bounded-work-found-unbounded-moves-to-the-full-path`, a slug that names the decision, not the case that stays as today: `#decision-met-in-planned-work → design@agent-skills@bounded-work-found-unbounded-moves-to-the-full-path` | `thread@bounded-path-by-scope@decision-met-in-planned-work` | `register@agent-skills@design` |
 | 1d | `design@agent-skills@existing-heads-on-touch` rewritten in place: `#bounded-path-leaves-older-debts → existing-heads-on-touch` | `thread@bounded-path-by-scope@bounded-path-leaves-older-debts` | `register@agent-skills@design` |
 | 1e | `design@agent-skills@audit-outcomes`, `design@agent-skills@audit-passes-repeat-while-the-count-falls` and `design@agent-skills@verifier-in-the-run` rewritten in place: `#audit-acts-on-recorded-findings → audit-outcomes` | `thread@bounded-path-by-scope@audit-acts-on-recorded-findings` | `register@agent-skills@design` |
 | 1f | the other heads of the table "Reversed or rewritten", rewritten in place under the reversal check; the heads listed as touched, edited where their text names the old courses or the old audit outcome; the design home's index. Each head's title takes the points of the decision-record review on the thread titles, a title stating the rule with its limits and no account of the change | the threads of rows 1a to 1e | `register@agent-skills@design` |
-| 2 | each losing alternative, judged by `skill@knowledge-architect-decision-recording@losing-alternatives`; the entry of the three conditions, where it is written, carries the evidence of W1 under Names, before row 5 narrows the misread issue, or the head of row 1a carries it; `rejected@agent-skills@separate-bounded-problem-skill`, whose doubt names the tripwire, judged on the tripwire's exit by reversal, and `rejected@agent-skills@grounding-split-from-discussion`, whose doubt this spec's commit re-points, rewritten or removed by the same tests, with no attribution to the owner; `rejected@agent-skills@conformance-in-the-harvest`, whose title says "as for a change no plan document plans", reworded | the threads of row 1 | `register@agent-skills@rejected` |
-| 3 | the removal of `tripwire@agent-skills@a-shortcut-decision-earns-a-head`, its decision reversed; P1, P3 and P5 judged as tripwires by `skill@knowledge-architect-decision-recording@ruled-tripwires`, P3 and P5 against its condition 3; `tripwire@agent-skills@verifier-refutes-a-true-finding`, `tripwire@agent-skills@verifiers-wave-findings-through` and `tripwire@agent-skills@conforming-draft-wrong` read against the rewritten `design@agent-skills@verifier-in-the-run`; the commit message states every cause P1 to P6 with its outcome: P2 and P4 clauses of the design, P6 dropped on condition 3 | `thread@bounded-path-by-scope@bounded-work-test`, `thread@bounded-path-by-scope@bounded-path-leaves-older-debts`, `thread@bounded-path-by-scope@decision-met-in-planned-work` | `register@agent-skills@tripwire` |
+| 2 | each losing alternative, judged by `skill@knowledge-architect-decision-recording@losing-alternatives`; the entry of the three conditions, where it is written, carries the evidence of W1 under Names, before row 5 narrows the misread issue, or the head of row 1a carries it; `separate-bounded-problem-skill`, whose doubt names the tripwire, judged on the tripwire's exit by reversal, and `grounding-split-from-discussion`, whose doubt this spec's commit re-points, rewritten or removed by the same tests, with no attribution to the owner; `rejected@agent-skills@conformance-in-the-harvest`, whose title says "as for a change no plan document plans", reworded | the threads of row 1 | `register@agent-skills@rejected` |
+| 3 | the removal of `a-shortcut-decision-earns-a-head`, its decision reversed; P1, P3 and P5 judged as tripwires by `skill@knowledge-architect-decision-recording@ruled-tripwires`, P3 and P5 against its condition 3; `tripwire@agent-skills@verifier-refutes-a-true-finding`, `tripwire@agent-skills@verifiers-wave-findings-through` and `tripwire@agent-skills@conforming-draft-wrong` read against the rewritten `design@agent-skills@verifier-in-the-run`; the commit message states every cause P1 to P6 with its outcome: P2 and P4 clauses of the design, P6 dropped on condition 3 | `thread@bounded-path-by-scope@bounded-work-test`, `thread@bounded-path-by-scope@bounded-path-leaves-older-debts`, `thread@bounded-path-by-scope@decision-met-in-planned-work` | `register@agent-skills@tripwire` |
 | 4 | the commit message of step 4 reports no comparison for the review-cost counts, and that of step 11 reports `issue@agent-skills@the-review-does-not-ask-whether-items-are-cited-where-they-bear` left open | `thread@bounded-path-by-scope@bounded-path-leaves-older-debts` | the commit messages |
 | 5 | the misread issue narrowed to the spec-merge rule, after row 2 carries the W1 evidence; the touched-head issue narrowed to the full path, its removal clause closed by D2; the issues that state the old courses as current, `issue@agent-skills@an-issue-s-re-entry-point-is-read-by-no-review`, `issue@agent-skills@a-deferred-trigger-brings-unrelated-work-into-a-design-at-a-bad-moment`, `issue@knowledge-architect@heads-stand-on-heads-they-do-not-cite` and `issue@agent-skills@the-application-judge-s-tripwire-reading-names-no-fact-against-the-standing-state-review`, reworded where they do; `issue@check@core-heads-bundle-decisions-with-many-citing-sites`, whose re-entry point rests on a touch conforming the bundle, reworded; `issue@agent-skills@a-tripwire-on-agent-behaviour-fires-where-this-project-cannot-see` re-pointed to the renamed slug; an issue that names a past in-change discussion keeps it | `thread@bounded-path-by-scope@spec-merge-timing`, `thread@bounded-path-by-scope@bounded-path-leaves-older-debts` | `register@agent-skills@issue`, `register@knowledge-architect@issue`, `register@check@issue` |
-| 6 | the citations of this spec, in the misread issue and in `rejected@agent-skills@grounding-split-from-discussion`, rewritten so none dangles once the spec leaves | none | those entries |
+| 6 | the citations of this spec, in the misread issue and in `grounding-split-from-discussion`, rewritten so none dangles once the spec leaves | none | those entries |
 | 7 | `design@agent-skills@expectation-set-bounds-scope` rewritten in place, the principles its decisions' home and the fragment its delivery; `design@agent-skills@shared-text-fragment` and `design@agent-skills@intake-skill-home` rewritten where they say the sets stay behind a pointer; `design@agent-skills@admission-rules-home` gaining the member a design discussion; `design@agent-skills@outcome-over-display`, `design@agent-skills@workflow-axis-finding-standard` and `design@agent-skills@intent-through-goals-not-overrule` read for the sets' home; `issue@agent-skills@expectation-sets-for-the-installed-skills` reworded where it names the sets' home; Q2 judged as a tripwire by `skill@knowledge-architect-decision-recording@ruled-tripwires`; the commit message states Q1 to Q3 with their outcomes. The principles themselves land in steps 6 and 7: `#workflow-designed-within-expectations`, `#sessions-end-between-pieces-of-work` and `#expectations-as-principles → register@principle` | `thread@bounded-path-by-scope@workflow-designed-within-expectations`, `thread@bounded-path-by-scope@expectations-as-principles`, `thread@bounded-path-by-scope@sessions-end-between-pieces-of-work`, `thread@bounded-path-by-scope@agent-config-loaded-when-designing-instructions`, `thread@bounded-path-by-scope@expectation-set-as-fragment` | `register@agent-skills@design`, `register@agent-skills@tripwire`, `register@agent-skills@issue` |
 
 ## Later consequences

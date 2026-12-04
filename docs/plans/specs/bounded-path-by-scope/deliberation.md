@@ -33,7 +33,7 @@ had withdrawn, rests since the second discussion on
 6 that the full path has the same gap (`argument@bounded-path-by-scope@arg-27`). The
 completions of the reply to round 3 (one branch, the exclusion of the move of an adopting project's
 documents, the scout's timing) were confirmed with the checkpoint table in round 5. Harvest: row 1,
-the rewrites of `design@agent-skills@in-change-path`, `design@agent-skills@bounded-path-in-design`
+the rewrites of `in-change-path`, now `design@agent-skills@bounded-path-records-in-the-commit-message`, `design@agent-skills@bounded-path-in-design`
 and the heads they reach; row 2.
 
 ### A decision met during work lands in planned work as today, and moves bounded work to the full path on the same branch when it fails the test `##decision-met-in-planned-work`

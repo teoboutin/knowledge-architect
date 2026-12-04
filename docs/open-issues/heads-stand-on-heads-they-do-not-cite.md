@@ -73,5 +73,5 @@ cites a decision, which the reversal check reads, does not list it, against
 
 Each line answered: a sentence citing the head relied on, with why, added to the citing head's body
 and the head added to its `**Relies on:**` list, decided per head under
-`skill@knowledge-architect-design` on its in-change path, since it adds argument; or the line judged
+`skill@knowledge-architect-design` on its bounded path, since it adds argument; or the line judged
 no reliance, with the reason, and removed.

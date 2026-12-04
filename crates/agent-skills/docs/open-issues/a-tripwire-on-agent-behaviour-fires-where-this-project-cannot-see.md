@@ -17,7 +17,7 @@ reach it. Finding W2 of the retrospective of 2026-10-05.
 The instances, in `register@agent-skills@tripwire`:
 
 - The tripwires first recorded from the premortem of the decision now recorded as
-  `design@agent-skills@new-or-reshaped-head-needs-design`, and of `design@agent-skills@in-change-path`,
+  `design@agent-skills@new-or-reshaped-head-needs-design`, and of `in-change-path`, now `design@agent-skills@bounded-path-records-in-the-commit-message`,
   named the transcript review and the standing-state review as re-entry points. Some have since
   fired or been replaced. Neither reviewer does the check: the transcript reviewer does not read
   the tripwires homes, and the standing-state reviewer is given no transcript. The standing-state

@@ -43,13 +43,16 @@ receiver, which cites each finding by its id and its file's stem, so one prefix 
 finding in one kind of file. An `F` item is numbered within the audit report file of its pass,
 which holds the item and the owner's ruling on it, per `design@agent-skills@committed-audit-report`.
 
-### A design home holds built intent, and a plan document holds unbuilt intent `##design-home-is-built-intent`
+### A design home holds built intent, and a plan document holds unbuilt intent, except on the bounded path, which builds it in the change that decided it `##design-home-is-built-intent`
 
 A design home holds the design as built and its reasons, and the code is checked against it. A plan
 document holds decided design that is not built yet, and each decision moves into the design home at
 the landing of the work that builds it, not when the spec is written. While the work is open, the
 spec or the milestone document, on the main branch or on the work's, is the only place the
-decision exists. A decision that no work implements, such as a policy, and that is not part of
+decision exists. The bounded path is the exception: it builds the decision in the change that
+decided it, right after convergence, and records it in that change's commit message, per
+`design@agent-skills@bounded-path-records-in-the-commit-message`, so no decided design waits for
+its work across a branch. A decision that no work implements, such as a policy, and that is not part of
 any spec, counts as built intent, since nothing waits to be built, and is recorded when it is made.
 A slice's spec kept under its milestone's `harvested/` holds design that is built, and is no design
 home: it is frozen and out of the walk, per `design@model@a-harvested-slice-is-frozen`, its decisions
@@ -314,15 +317,17 @@ it, per `design@agent-skills@committed-transcript` and
 review or at the review before the merge, is attributed only. The owner's words verbatim also stay
 in a committed file that leaves once its outcomes are carried out, per `design@agent-skills@committed-audit-report`,
 and in an issue entry where the owner asks it to keep them, per
-`design@agent-skills@owner-words-kept-in-an-issue-on-request`. An attribution is checked against
+`design@agent-skills@owner-words-kept-in-an-issue-on-request`. A discussion on the bounded path
+commits no transcript, per `design@agent-skills@transcript-of-a-design-discussion-alone`, so its
+commit message's attributions are the owner's only record of it. An attribution is checked against
 the question it answered, as a quotation is: by its writer, with the owner's words beside it, at
 the close of the decision-recording skill,
 `skill@knowledge-architect-decision-recording@before-you-finish`, and by the transcript reviewer,
 the decision-record reviewer and the auditors' verifiers, and it keeps the scope and the hedges of
 the words: a hedge dropped records a firmer ruling than the owner gave, which the reading of a
 ruling by its direction, `design@agent-skills@ruling-read-by-its-direction`, does not excuse. A
-quotation already in a head is converted when a change touches the head, per
-`design@agent-skills@existing-heads-on-touch`; the reference a rename sets beside a quotation does
+quotation already in a head is converted when planned work touches the head, or where a change no
+plan document plans writes that statement, per `design@agent-skills@existing-heads-on-touch`; the reference a rename sets beside a quotation does
 not count, per `design@agent-skills@a-past-sentence-is-rewritten`.
 
 It serves `goal@design-is-recorded-with-its-arguments`, whose text asks a recorded decision for
@@ -441,10 +446,11 @@ overrule any decision for any reason, keeps that path for a case none of the thr
 
 - `design@agent-skills@heads-stand-on-argument`
 
-### A default that holds no fork, on bounded work or settled by the record, is built without waiting for the owner's word `##derived-decision-proceeds-on-default`
+### A default that holds no fork, on the bounded path or settled by the record, is built without waiting for the owner's word `##derived-decision-proceeds-on-default`
 
-The bounded path's one message names its default, which the session builds: the owner stops it, or
-redirects it with a goal, a fact or an argument, and a part that cannot be undone waits for the owner's word, per
+Where after the record search no thread has a surviving rival, the bounded path's one message names
+its default, which the session builds: the owner stops it, or redirects it with a goal, a fact or an
+argument, and a part that cannot be undone waits for the owner's word, per
 `skill@knowledge-architect-design@bounded-work`, and the turn lists it under "Decided", per
 `design@agent-skills@decisions-reported-to-the-owner`. A default whose every premise comes from
 the record, a measurement or a source is the session's decision in the same way: in a plan
@@ -519,7 +525,7 @@ has recorded. The deferral was also not followed in three pieces of work of this
 lapse found by a review, while the condition was delivered at both acts, since
 `primer@installed-skills` loads the decision-recording skill before writing into a design home and
 the harvest of `skill@knowledge-architect-planning@working-a-slice` loads it too, so the lapses show no gap in its
-delivery: an in-change decision's default written into a head in its implementing commit,
+delivery: a default of a decision met during a change, written into a head in its implementing commit,
 removed by the decision-record re-review and written back after the ruling; in the slice that built
 the `model` crate, the content of its default D4 written into a head before the ruling; and in
 slice 1 of the milestone on split guidelines and plan directories, a head that stated its default
