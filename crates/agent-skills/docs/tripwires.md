@@ -313,29 +313,6 @@ the standing-state review.
 `path@knowledge-architect@docs/retrospective-reports/` of a workflow file whose version ships the
 slip rule, counted from the commit that writes this line.
 
-## Guarding `design@agent-skills@transcript-removal-step`: the session still reads the whole transcript once `--redact` has run `##token-found-in-a-committed-transcript`
-
-The removal step keeps the session's whole read beside `--redact`, which replaces no token and no
-credential. A session that trusts the option and skips the read passes every procedure of its own
-work: the gates read no transcript, and no reviewer looks for a token in one.
-
-**Fires when:** a procedure after the merge of the branch that committed it finds a credential or a
-token in a file `transcripts/<n>.txt` that the main branch holds or held: a milestone's, which stays
-on the main branch across its slices, read by the session or the review of a later slice, or any
-plan document's in the main branch's history, a spec's leaving in the branch that adds it, reported
-in a retrospective file whose analysis lands under
-`path@knowledge-architect@docs/retrospective-reports/`. A token the review of the branch that
-committed it reports is a slip, and no firing.
-**Response:** reopen `design@agent-skills@transcript-removal-step` on how the read is delivered,
-and `design@transcript@secrets-left-to-the-reading` with
-`rejected@transcript@token-shapes-listed`, with the instance.
-**Re-entry:** the session and the review of a later slice of the milestone that holds the file,
-the review through `agent@knowledge-architect-standing-state-reviewer`, which reads this entry; and
-the intake of a retrospective file, `skill@klarch-retrospective-intake`.
-**Watches until:** three plan documents that hold a file under `transcripts/` deleted at their
-landing on the main branch, `git log --diff-filter=D --name-only -- 'docs/plans/*/*/transcripts/*.txt'`,
-counted from the commit that writes this line.
-
 ## Guarding `design@agent-skills@search-reads-a-selection`: a direction change the selection leaves out is caught by a review before the merge `##left-out-direction-change-merged`
 
 The decision rests on the premise that a direction change on an entry the selection left out, whose
