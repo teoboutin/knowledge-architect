@@ -677,8 +677,9 @@ fn worklist_check_judges_one_report_and_writes_nothing() {
 /// of its act verdicts, and of the generated lines. A snapshot that lacks an entry `agents.txt`
 /// lists, as one an older `--out` wrote, stops the run before any report is judged, with exit 2,
 /// no `PASSED` line, and none of the outputs of the passing run before it; one cut short, or one
-/// whose entry lacks its second block, as an older `--out` wrote it, is refused the same way.
-/// Mutations checked, in `verify` of `path@query@src/worklist/judge.rs`: `if !missing.is_empty() {` made
+/// whose entry lacks its second block, as an older `--out` wrote it, is refused the same way, and
+/// so is one that opens with no account of the search, as an `--out` before the selection wrote
+/// it. Mutations checked, in `verify` of `path@query@src/worklist/judge.rs`: `if !missing.is_empty() {` made
 /// `if false {`, which reaches the lookup of the missing entry; and, in the count line of each
 /// subject, `{count}` made `0`, `{acts}` made `0`, `{acts}` made `{count}`, and `{count}` made
 /// `{acts}`; each caught.
@@ -756,15 +757,21 @@ fn worklist_verify_writes_from_the_snapshot_and_refuses_one_that_lacks_an_entry(
     let lacking = format!("{}{}", &shown[..start], &shown[end..]);
     // Cut short: its last fence never closed.
     let cut = shown[..shown.trim_end().rfind('\n').expect("a last line")].to_string();
-    // One block per entry, as an older `--out` wrote it.
-    let one_block: String = worklist_snapshot(&out)
-        .iter()
-        .map(|(r, own, inbound)| format!("=== {r}\n\n````text\n{own}\n\n{inbound}\n````\n\n"))
-        .collect();
+    // One block per entry, as an older `--out` wrote it, under the account of the search.
+    let account = &shown[..shown.find("=== ").expect("an entry")];
+    let one_block: String =
+        std::iter::once(account.to_string())
+            .chain(worklist_snapshot(&out).iter().map(|(r, own, inbound)| {
+                format!("=== {r}\n\n````text\n{own}\n\n{inbound}\n````\n\n")
+            }))
+            .collect();
+    // No account of the search, as an `--out` before the selection wrote it.
+    let no_account = shown[shown.find("=== ").expect("an entry")..].to_string();
     for (snapshot, expected) in [
         (lacking, format!("lacks {head}")),
         (cut, "cut short".to_string()),
         (one_block, "does not open its two fenced blocks".to_string()),
+        (no_account, "holds no account of the search".to_string()),
     ] {
         // Each refusal follows a passing run, whose outputs it must not leave.
         std::fs::write(out.join("shown.md"), &shown).expect("the snapshot restored");
@@ -879,7 +886,7 @@ fn worklist_verify_at_an_audit_writes_the_gaps_and_the_fit_lines() {
 /// selection did not hold, in the snapshot's order, then their count, and never a pull-in, even
 /// one graded `unrelated`; it reads the snapshot alone, so it answers after the reports are
 /// judged. Mutation checked: in `left_out_of` of `path@query@src/worklist/left_out.rs`,
-/// `.filter(|r| !searched.selected.contains(*r))` made `.filter(|_| true)`, which lists every
+/// `.filter(|r| !selected.contains(r.as_str()))` made `.filter(|_| true)`, which lists every
 /// entry; caught.
 #[test]
 fn worklist_left_out_lists_what_the_selection_did_not_hold_and_no_pull_in() {

@@ -20,7 +20,7 @@ mod write;
 
 use self::judge::{check, verify};
 use self::left_out::left_out;
-use self::titles::titles;
+use self::titles::{titles, TitlesAsked};
 use self::write::write;
 use crate::Manifest;
 use std::path::{Path, PathBuf};
@@ -39,8 +39,9 @@ pub enum WorklistMode {
         /// the work leaves goes to an agent alone. A work longer than the bound leaves 0, and every
         /// group then goes to an agent alone.
         bound: usize,
-        /// The references the work names, each with or without its backticks: each seed is
-        /// selected with every entry that cites it and every entry it cites, one hop, and the
+        /// The references the work names, each with or without its backticks and the whitespace
+        /// around it: each seed is selected with every entry that cites it and every entry it
+        /// cites, one hop, and the
         /// standing entries those attach; a goal or a principle seed is selected alone. A seed
         /// that names no entry of the record refuses the run.
         seeds: Vec<String>,
@@ -89,15 +90,22 @@ pub enum WorklistMode {
     },
     /// Write the title listing the seed review reads into `dir`, a new or empty directory outside
     /// the project: `titles.md`, the title of every design head, principle, `rejected` entry and
-    /// entry of a declared register, every issue's title with its trigger and its re-entry point,
-    /// and every tripwire's title with its firing clause, by search unit, under the planned files
-    /// and the Components they touch; or, where `titles.md` would hold more words than `bound`,
-    /// one `titles-<search unit>.md` per search unit in its place, each under the same lines.
+    /// entry of a declared register; every issue's title with its trigger, from a `### Trigger`
+    /// subsection, and its re-entry point, from a `### Re-entry` or `### Re-entry point`
+    /// subsection or else from the first paragraph that names a re-entry point, in any case; and
+    /// every tripwire's title with its firing clause, the text after `**Fires when:**` up to the
+    /// entry's next bold label; by search unit, under the planned files and the Components they
+    /// touch. Where `titles.md` would hold more words than `bound` leaves once the work's words are
+    /// counted, one `titles-<search unit>.md` per search unit takes its place, each under the same
+    /// lines. A planned file that is the project's root is listed as `.`.
     Titles {
         /// Where the listing goes.
         dir: std::path::PathBuf,
-        /// The words one listing holds at most before the listing is cut by search unit.
+        /// The words one listing holds at most, the work's words included, before the listing
+        /// is cut by search unit: each seed reviewer reads the work beside its listing.
         bound: usize,
+        /// The files of the work, as `Write` takes them: their words come out of the bound.
+        work: Vec<PathBuf>,
         /// The files the work will change or create, as `Write` takes them.
         planned: Vec<PathBuf>,
         /// The Components named at an intake, as `Write` takes them.
@@ -106,7 +114,9 @@ pub enum WorklistMode {
     /// Print the left-out list of the search whose work list is in `dir`, a directory `Write`
     /// wrote: every entry of the record its snapshot holds that no agent of the search graded, one
     /// reference per line, in the snapshot's order, then the count. It reads the snapshot alone,
-    /// and writes nothing. A pull-in was graded, whatever its verdict, so it is never left out.
+    /// and writes nothing. A pull-in was graded, whatever its verdict, so it is never left out. A
+    /// snapshot that opens with no account of the search, which an earlier `Write` wrote, is
+    /// refused, since its selection is unknown.
     LeftOut {
         /// The directory the work list was written into.
         dir: std::path::PathBuf,
@@ -156,17 +166,18 @@ pub enum WorklistMode {
 ///   plan document whose path holds a line break, nothing written, and a write that failed, the files before it left in
 ///   place;
 /// - under `WorklistMode::Titles`, an incomplete model, a directory inside the project or not
-///   empty, a Component named that is none, and a planned file outside the project or whose path
-///   holds a line break, nothing written; and a write that failed, the files before it left in
+///   empty, a Component named that is none, a planned file outside the project or whose path
+///   holds a line break, and a file of the work it cannot read or whose path holds a line break,
+///   nothing written; and a write that failed, the files before it left in
 ///   place;
-/// - under `WorklistMode::LeftOut`, a snapshot it cannot read, or whose account of the search or
-///   whose entries it cannot parse;
+/// - under `WorklistMode::LeftOut`, a snapshot it cannot read, whose account of the search or
+///   whose entries it cannot parse, or that opens with no account;
 /// - under `WorklistMode::Verify`, a file of the work list it cannot read or parse: `agents.txt`;
 ///   `work.txt`, with a line other than `work`, `subject`, `spec` and `since` lines, a subject that
 ///   is no id or one listed twice, a `spec` line that is not a citation then a path, or a `spec`
 ///   or `since` line given twice; `shown.md`, cut short, an entry lacking one of its two blocks,
-///   a line of its account of the search of another shape than `--out` writes, or lacking an
-///   entry `agents.txt` lists; a report, or a report line it cannot parse; and a removal or a
+///   a line of its account of the search of another shape than `--out` writes, no account before
+///   its first entry, or lacking an entry `agents.txt` lists; a report, or a report line it cannot parse; and a removal or a
 ///   write that failed. Nothing is judged where one of the first three stops it, and none of the
 ///   outputs, the verdict files, the generated lines, the gaps, the fit lines and the closing
 ///   sections, is left, unless a removal fails: removing the outputs of a
@@ -211,9 +222,20 @@ pub fn worklist(
         WorklistMode::Titles {
             dir,
             bound,
+            work,
             planned,
             components,
-        } => titles(manifest, dir, *bound, planned, components, checker),
+        } => titles(
+            manifest,
+            &TitlesAsked {
+                dir,
+                bound: *bound,
+                work,
+                planned,
+                components,
+            },
+            checker,
+        ),
         WorklistMode::LeftOut { dir } => left_out(dir),
         WorklistMode::Verify { dir } => verify(dir),
         WorklistMode::Check { agent_dir } => check(agent_dir),

@@ -63,7 +63,8 @@ cargo klarch worklist --out <dir> [--work <path>]… [--subject <id>]… [--seed
                          [--pull-in <ref>]… [--planned <path>]… [--component <name>]…
                          [--since <commit>] [--seeds-from <spec>] [--bound <words>]
                                        the work list of a search of the selection its seeds give, one directory per agent
-cargo klarch worklist --titles <dir> [--planned <path>]… [--component <name>]… [--bound <words>]
+cargo klarch worklist --titles <dir> [--work <path>]… [--planned <path>]… [--component <name>]…
+                         [--bound <words>]
                                        the title listing the seed review reads
 cargo klarch worklist --left-out <dir> the entries a search's selection did not hold
 cargo klarch worklist --verify <dir>   check the reports, and write the verdicts per subject and the commit lines
@@ -443,7 +444,8 @@ The options:
 - `--seed <ref>`: an entry the work names, selected with its neighbours; the report line of an
   entry that is or cites it names it, and such an entry is never given `unrelated`;
 - `--pull-in <ref>`: an entry the seed review pulled in, selected alone;
-- `--planned <path>`: a file the work will change or create, existing or not, inside the project;
+- `--planned <path>`: a file the work will change or create, existing or not, inside the project,
+  the project's root itself written `.` in the snapshot;
 - `--component <name>`: a Component the work touches, given at an intake, which plans no file;
 - `--work <path>`: a file of the work, listed in `work.txt` for the agents; a file given twice, in
   any spelling, counts once;
@@ -472,21 +474,25 @@ path that is no plan document, and a path of a planned file, of a file of the wo
 document holding a line break. A write that fails stops it with exit 2, naming the path, the files
 written before it left in place.
 
-**`worklist --titles <dir> [--planned <path>]… [--component <name>]… [--bound <words>]`** writes
+**`worklist --titles <dir> [--work <path>]… [--planned <path>]… [--component <name>]…
+[--bound <words>]`** writes
 into `<dir>`, a new or empty directory outside the project, the title listing the seed review
 reads: `titles.md`, under the planned files and the Components they touch, by search unit, a line
 `- <reference>  <title>` for every entry but the goals, with, indented below it, an issue's
 `Trigger:`, from its `### Trigger` subsection, and its `Re-entry point:`, from a `### Re-entry` or
-`### Re-entry point` subsection or a paragraph that opens `Re-entry point:`, and a tripwire's
-`Fires when:`. Where `titles.md` would hold more words than the bound, 40,000 by default, it writes
-one `titles-<search unit>.md` per search unit in its place. It prints each file with its words, and
+`### Re-entry point` subsection, in any case, or else from the first paragraph that names a
+re-entry point, in any case, and a tripwire's `Fires when:`, up to the entry's next bold label.
+Where `titles.md` would hold more words than the bound, 40,000 by default, leaves once the words of
+the `--work` files are counted, since each seed reviewer reads the work beside its listing, it
+writes one `titles-<search unit>.md` per search unit in its place. It prints each file with its words, and
 refuses as `--out` does.
 
 **`worklist --left-out <dir>`** prints, from the snapshot of the work list `--out` wrote into
 `<dir>`, every entry of the record the selection did not hold, one reference per line in the
 snapshot's order, then their count against the record's. A pull-in was graded, whatever its
 verdict, so it is never left out. It reads the snapshot alone and writes nothing; a snapshot it
-cannot read or parse stops it with exit 2.
+cannot read or parse stops it with exit 2, and so does one that opens with no account of the search,
+which an earlier version of `--out` wrote.
 
 **`worklist --verify <dir>`** first removes every `verdicts-*.md`, `generated-lines.md`, `gaps.md`,
 `fit-lines.md` and `closing-sections.md` of `<dir>`, then reads `work.txt`, `agents.txt`, the

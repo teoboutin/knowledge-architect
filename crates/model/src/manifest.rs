@@ -321,6 +321,9 @@ impl Components {
 
     /// The component a project-relative path belongs to, whether or not the tree holds it: the
     /// deepest declared path that holds it, and the component at the root where none does. The
+    /// path is compared by its components, so it is spelled as git lists it: relative, with no
+    /// `.` and no `..` segment. Spelled otherwise, as `./<dir>/...`, with a `..` segment or as an
+    /// absolute path, it can be given a component other than its own, such as the root. The
     /// components enclosing that one are those of [`Components::all`] whose path holds the
     /// returned component's path.
     ///

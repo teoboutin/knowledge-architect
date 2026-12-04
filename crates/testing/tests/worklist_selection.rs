@@ -292,3 +292,105 @@ fn worklist_titles_writes_the_listing_and_cuts_it_by_search_unit_above_the_bound
     assert!(stderr.contains("inside the project"), "{stderr}");
     assert!(!sandbox.path("inside").exists());
 }
+
+/// The claim: the snapshot's account lists the planned files and the Components named, the
+/// project's root given as a planned file spelled `.`, which touches the root Component; and
+/// `--left-out` and `--verify` read that account back. Mutations checked, each caught: in `write`
+/// of `path@query@src/worklist/write.rs`, `planned: planned_files.iter().map(|p| slashed(p))
+/// .collect(),` made `planned: Vec::new(),`, and `components: named_components.to_vec(),` made
+/// `components: Vec::new(),`; and in `touched`, the spelling of the root as `.` removed, which
+/// writes a line `planned ` that both readers refuse.
+#[test]
+fn worklist_out_lists_the_planned_files_and_the_components_and_spells_the_root_as_a_dot() {
+    let (sandbox, out) = worklist_project("worklist-planned-root");
+    let out_text = out.to_string_lossy().into_owned();
+    let (stdout, stderr, code) = sandbox.run(&[
+        "worklist",
+        "--out",
+        &out_text,
+        "--seed",
+        "design@core-mock@first-head",
+        "--planned",
+        ".",
+        "--planned",
+        "widget/src/new.rs",
+        "--component",
+        "widget",
+    ]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    assert!(
+        stdout.contains("the work touches the Components core-mock, widget"),
+        "{stdout}"
+    );
+    let shown = std::fs::read_to_string(out.join("shown.md")).expect("the snapshot");
+    assert!(
+        shown.starts_with(
+            "planned .\nplanned widget/src/new.rs\ncomponent widget\n\
+             seed design@core-mock@first-head\n"
+        ),
+        "{shown}"
+    );
+    let (stdout, stderr, code) = sandbox.run(&["worklist", "--left-out", &out_text]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    let (stdout, stderr, code) = sandbox.run(&["worklist", "--verify", &out_text]);
+    assert_eq!(code, 1, "the unfilled reports fail, read: {stdout}{stderr}");
+}
+
+/// The claim: a seed and a pull-in are taken with the whitespace around them trimmed, as the
+/// workflow's `bare` trims them. Mutation checked: in `named_entries` of
+/// `path@query@src/worklist/write.rs`, `given.trim().trim_matches('`')` made
+/// `given.trim_matches('`')`; caught.
+#[test]
+fn worklist_out_takes_a_seed_and_a_pull_in_with_whitespace_around_them() {
+    let (sandbox, out) = worklist_project("worklist-padded-seed");
+    let out_text = out.to_string_lossy().into_owned();
+    let (stdout, stderr, code) = sandbox.run(&[
+        "worklist",
+        "--out",
+        &out_text,
+        "--seed",
+        " design@core-mock@first-head ",
+        "--pull-in",
+        " `design@widget@gears-turn`",
+    ]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    let marks = worklist_marks(&out);
+    assert!(
+        marks.contains_key("design@core-mock@first-head"),
+        "{marks:?}"
+    );
+    assert!(marks.contains_key("design@widget@gears-turn"), "{marks:?}");
+}
+
+/// The claim: `--titles` takes the files of the work, whose words come out of the bound the
+/// listing is cut by, since each seed reviewer reads the work beside its listing; a cut listing
+/// says so on stdout. Mutations checked, each caught: in `titles` of
+/// `path@query@src/worklist/titles.rs`, `listings(&graph, &planned, &touched, bound_left)` made
+/// `listings(&graph, &planned, &touched, bound)`; and `if files.len() > 1 {` made
+/// `if files.len() > 100 {`.
+#[test]
+fn worklist_titles_takes_the_work_s_words_out_of_the_bound() {
+    let (sandbox, out) = worklist_project("worklist-titles-work");
+    let out_text = out.to_string_lossy().into_owned();
+    let (stdout, stderr, code) = sandbox.run(&["worklist", "--titles", &out_text]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    let listing = std::fs::read_to_string(out.join("titles.md")).expect("titles.md");
+    let words = listing.split_whitespace().count();
+    let work = sandbox.outside("work.md");
+    std::fs::write(&work, "one two three four five").expect("the work");
+    let work_text = work.to_string_lossy().into_owned();
+    let bound = words.to_string();
+    let cut = sandbox.outside("cut");
+    let cut_text = cut.to_string_lossy().into_owned();
+    let (stdout, stderr, code) = sandbox.run(&[
+        "worklist", "--titles", &cut_text, "--bound", &bound, "--work", &work_text,
+    ]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    assert!(!cut.join("titles.md").exists(), "{stdout}");
+    assert!(
+        stdout.contains("the work holds 5 words, which leaves")
+            && stdout.contains("above the")
+            && stdout.contains("one listing per search unit"),
+        "{stdout}"
+    );
+}

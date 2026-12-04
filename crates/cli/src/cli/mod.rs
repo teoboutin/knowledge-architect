@@ -208,11 +208,12 @@ pub struct WorklistArgs {
     /// tripwires that cite those heads; each pull-in alone; every entry of a declared register
     /// whose `search-whole-for` names a Component the work touches; every goal; and every
     /// principle whose `**Constrains:**` list names `*` or a Component the work touches, or that
-    /// is a seed. It writes `agents.txt`, `work.txt`, `shown.md`, the snapshot no agent is given,
-    /// which also lists the planned files, the Components named, the seeds, the pull-ins and every
-    /// entry selected, and per agent a directory holding its entries whole, with its context
-    /// entries, the title lines of the entries they cite outside the selection, and the goal title
-    /// lines, and the report it fills. It prints the selection's size against the whole record's.
+    /// is a seed or a pull-in. It writes `agents.txt`, `work.txt`, `shown.md`, the snapshot no
+    /// agent is given, which also lists the planned files, the Components named, the seeds, the
+    /// pull-ins and every entry selected, and per agent a directory holding its entries whole,
+    /// with its context entries, the title lines of the principles its entries cite and of the
+    /// other entries they cite that no agent grades, and the goal title lines, and the report it
+    /// fills. It prints the selection's size against the whole record's.
     #[arg(
         long,
         value_name = "DIR",
@@ -222,10 +223,13 @@ pub struct WorklistArgs {
     pub out: Option<std::path::PathBuf>,
     /// Write the title listing the seed review reads into DIR, a new or empty directory outside
     /// the project: `titles.md`, the title of every design head, principle, `rejected` entry and
-    /// entry of a declared register, every issue's title with its trigger and its re-entry point,
-    /// and every tripwire's title with its firing clause, by search unit, under the planned files
-    /// and the Components they touch; or, where it would hold more words than the bound,
-    /// `titles-<search unit>.md` per search unit.
+    /// entry of a declared register; every issue's title with its trigger, from a `### Trigger`
+    /// subsection, and its re-entry point, from a `### Re-entry` or `### Re-entry point`
+    /// subsection or else from the first paragraph that names a re-entry point, in any case; and
+    /// every tripwire's title with its firing clause, up to the entry's next bold label; by search
+    /// unit, under the planned files and the Components they touch. Where it would hold more words
+    /// than the bound leaves once the words of the work, which each seed reviewer reads beside
+    /// it, are counted, it writes `titles-<search unit>.md` per search unit instead.
     #[arg(long, value_name = "DIR", conflicts_with_all = ["verify", "left_out"])]
     pub titles: Option<std::path::PathBuf>,
     /// Print the left-out list of the search whose work list `--out` wrote into DIR: every entry
@@ -269,8 +273,8 @@ pub struct WorklistArgs {
     )]
     pub check: Option<std::path::PathBuf>,
     /// The words one agent is given at most, the work's words included; a group above what the
-    /// work leaves goes to an agent alone. With `--titles`, the words one listing holds at most
-    /// before it is cut by search unit.
+    /// work leaves goes to an agent alone. With `--titles`, the words one listing holds at most,
+    /// the work's words included, before it is cut by search unit.
     #[arg(
         long,
         value_name = "WORDS",
@@ -311,13 +315,13 @@ pub struct WorklistArgs {
     )]
     pub components: Vec<String>,
     /// A file of the work, repeatable: `work.txt` lists it for the agents to read, and its words
-    /// come out of the bound. A relative path is read from the working directory; a file given
+    /// come out of the bound; with `--titles`, its words come out of the bound alone. A relative path is read from the working directory; a file given
     /// twice, in any spelling, counts once. A file that cannot be read, or whose path holds a line
     /// break, is refused, nothing written.
     #[arg(
         long = "work",
         value_name = "PATH",
-        conflicts_with_all = ["verify", "titles", "left_out"]
+        conflicts_with_all = ["verify", "left_out"]
     )]
     pub work: Vec<std::path::PathBuf>,
     /// A subject of the work, repeatable, an id in the grammar `[a-z0-9]+(-[a-z0-9]+)+`; with
@@ -612,14 +616,13 @@ fn worklist_mode(args: &WorklistArgs) -> Result<WorklistMode, String> {
         subject_id(subject)?;
     }
     // What each mode takes beside its directory: `--out` takes every argument, `--titles` the
-    // bound, the planned files and the Components, and the others none.
+    // bound, the files of the work, the planned files and the Components, and the others none.
     let search = !args.seeds.is_empty()
         || !args.pull_ins.is_empty()
-        || !args.work.is_empty()
         || !args.subjects.is_empty()
         || args.since.is_some()
         || args.seeds_from.is_some();
-    let touched = !args.planned.is_empty() || !args.components.is_empty();
+    let touched = !args.planned.is_empty() || !args.components.is_empty() || !args.work.is_empty();
     let bound = args.bound != DEFAULT_WORKLIST_BOUND;
     let modes = [
         &args.out,
@@ -653,14 +656,15 @@ fn worklist_mode(args: &WorklistArgs) -> Result<WorklistMode, String> {
     if let Some(dir) = &args.titles {
         if search {
             return Err(
-                "`--titles` takes none of `--seed`, `--pull-in`, `--work`, `--subject`, \
-                 `--since` and `--seeds-from`"
+                "`--titles` takes none of `--seed`, `--pull-in`, `--subject`, `--since` and \
+                 `--seeds-from`"
                     .to_string(),
             );
         }
         return Ok(WorklistMode::Titles {
             dir: dir.clone(),
             bound: args.bound,
+            work: args.work.clone(),
             planned: args.planned.clone(),
             components: args.components.clone(),
         });
@@ -1037,7 +1041,8 @@ mod tests {
     /// `--left-out`, each naming its mode, as clap refuses it while parsing. Mutations checked,
     /// each caught: in `worklist_mode`, `|| !args.pull_ins.is_empty()` removed from `search`;
     /// `!args.planned.is_empty() ||` removed from `touched`; `|| !args.components.is_empty()`
-    /// removed from `touched`; `|| args.since.is_some()` removed from `search`; and
+    /// removed from `touched`; `|| !args.work.is_empty()` removed from `touched`;
+    /// `|| args.since.is_some()` removed from `search`; and
     /// `if search || touched || bound {` made `if search || touched {`.
     #[test]
     fn run_refuses_every_argument_of_out_beside_another_reading_mode() {
@@ -1078,9 +1083,10 @@ mod tests {
         }
     }
 
-    /// The claim: `--titles` takes the bound, the planned files and the Components, and refuses
-    /// the seeds, the pull-ins, the work, the subjects, `--since` and `--seeds-from`. Mutation
-    /// checked: in `worklist_mode`, `if search {` of the `--titles` arm made `if false {`; caught.
+    /// The claim: `--titles` takes the bound, the files of the work, the planned files and the
+    /// Components, and refuses the seeds, the pull-ins, the subjects, `--since` and `--seeds-from`.
+    /// Mutations checked, each caught: in `worklist_mode`, `if search {` of the `--titles` arm made
+    /// `if false {`; and `work: args.work.clone(),` of the `Titles` value made `work: Vec::new(),`.
     #[test]
     fn titles_takes_the_bound_and_the_touched_components_alone() {
         let titles = WorklistArgs {
@@ -1088,15 +1094,19 @@ mod tests {
             bound: 7,
             planned: vec![std::path::PathBuf::from("p.rs")],
             components: vec!["a-part".to_string()],
+            work: vec![std::path::PathBuf::from("w.md")],
             ..worklist_args()
         };
         assert!(matches!(
             worklist_mode(&titles),
-            Ok(WorklistMode::Titles { bound: 7, ref planned, ref components, .. })
-                if planned.len() == 1 && components.len() == 1
+            Ok(WorklistMode::Titles { bound: 7, ref planned, ref components, ref work, .. })
+                if planned.len() == 1 && components.len() == 1 && work.len() == 1
         ));
         for case in each_argument_of_out().into_iter().filter(|c| {
-            c.planned.is_empty() && c.components.is_empty() && c.bound == DEFAULT_WORKLIST_BOUND
+            c.planned.is_empty()
+                && c.components.is_empty()
+                && c.work.is_empty()
+                && c.bound == DEFAULT_WORKLIST_BOUND
         }) {
             refused_by_run_saying(
                 Command::Worklist(Box::new(WorklistArgs {

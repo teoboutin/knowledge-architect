@@ -1368,24 +1368,26 @@ fn a_planned_file_touches_its_deepest_component_and_every_one_enclosing_it() {
     assert_eq!(names(&[], &["inner"]), ["inner"]);
 }
 
-/// An issue, a tripwire and a head, each with what the title listing reads of it, in a project
-/// of `table_of`'s manifest.
+/// An issue, a tripwire, a head, a goal and a rule, each with what the title listing reads of it,
+/// in a project of `table_of`'s manifest. The tripwire's clauses are lines of one paragraph, as the
+/// tripwire standard writes them; a trigger wraps onto a line opening `#<id>`, which is no heading.
 fn titled_graph() -> Graph {
     let (model, anchors, entities) = table_of(&[
         (
             "docs/design.md",
             "# Design\n\n## A subject\n\n### A head `##a-head`\n\nIts argument.\n",
         ),
+        ("docs/goals.md", "# Goals\n\n## A goal `##a-goal`\n\nx\n"),
         (
             "docs/tripwires.md",
             "# Tripwires\n\n## Guarding the head `##a-wire`\n\n**Fires when:** a first line\n\
-             and a second.\n\n**Watches until:** x.\n",
+             and a second.\n**Response:** a response.\n**Watches until:** x.\n",
         ),
         (
             "docs/open-issues/by-subsection.md",
             "---\nkind: deferred\n---\n# By subsection\n\n## Summary\n\n\
              ```text\n### Re-entry point\nfenced\n```\n\n## Details\n\n\
-             ### Trigger\n\nThe trigger\nwhole.\n\n\
+             ### Trigger\n\nThe trigger\n#a-thread whole.\n\n\
              ### Re-entry point\n\nThe point.\n\n### Why it matters\n\nx\n",
         ),
         (
@@ -1396,19 +1398,43 @@ fn titled_graph() -> Graph {
         (
             "docs/open-issues/by-paragraph.md",
             "---\nkind: todo\n---\n# By paragraph\n\n## Details\n\nRe-entry point: the next\n\
-             change.\n\nAnother paragraph.\n",
+             change.\n### Why it matters\nAnother paragraph.\n",
+        ),
+        (
+            "docs/open-issues/by-the-point.md",
+            "---\nkind: design\n---\n# By the point\n\n## Details\n\nx\n\n\
+             The re-entry point: a discussion.\n",
+        ),
+        (
+            "docs/open-issues/by-a-bold-point.md",
+            "---\nkind: design\n---\n# By a bold point\n\n## Details\n\nx\n\n\
+             **The re-entry point**: the next audit.\n",
+        ),
+        (
+            "docs/open-issues/by-its-point.md",
+            "---\nkind: design\n---\n# By its point\n\n## Details\n\nx\n\n\
+             The issue waits. Its re-entry point is the next change\nof the parser.\n",
         ),
         ("notes/rules.md", "# Rules\n\n## A rule `##a-rule`\n\nx\n"),
     ]);
     graph::graph(&model, &anchors, &entities)
 }
 
-/// The claim: the listing gives each entry's title, an issue's trigger and its re-entry point in
-/// each of its three forms, a heading in a fenced block read as none, and a tripwire's firing
-/// clause, each its lines joined; and no goal. Mutations checked, each caught: in `marked`,
-/// `(!fenced && l.starts_with('#'), l)` made `(l.starts_with('#'), l)`, which reads the fenced
-/// heading as the re-entry point; in `line`, `.or_else(|| paragraph(body, RE_ENTRY_PARAGRAPH))`
-/// removed; and `RE_ENTRY` made `["Re-entry point"]`, which misses the short subsection.
+/// The claim: the listing gives each entry's title; an issue's trigger, a wrapped line opening
+/// `#<id>` kept in it, and its re-entry point from either subsection, in any case, or else from
+/// the first paragraph that names one, `Re-entry point:`, `The re-entry point:`,
+/// `**The re-entry point**:` or `Its re-entry point is` within a paragraph, each paragraph ending
+/// at a heading; a heading in a fenced block read as none; and a tripwire's firing clause up to its
+/// next bold label, each its lines joined. Mutations checked, each caught: in `marked`,
+/// `} else if is_atx_heading(l) {` made `} else if l.starts_with('#') {`, which cuts the trigger at
+/// `#a-thread`, and `let kind = if fenced {` made `let kind = if false {`, which reads the fenced
+/// heading as the re-entry point; in `line`, `.or_else(|| re_entry_paragraph(body))` removed;
+/// `RE_ENTRY` made `["Re-entry point"]`, which misses the short subsection; in
+/// `re_entry_paragraph`, `p.replace("**", "").to_lowercase()` made `p.clone()`, which misses
+/// the three other forms; in `paragraphs`, `if kind == Kind::Prose && !l.trim().is_empty() {` made
+/// `if kind != Kind::Fenced && !l.trim().is_empty() {`, which runs a paragraph on past its
+/// heading; and in `firing_clause`, `|| (n > 0 && opens_a_bold_label(l))` removed, which takes the
+/// response and the horizon into the firing clause.
 #[test]
 fn the_title_listing_gives_each_issue_s_trigger_and_re_entry_point_and_each_firing_clause() {
     let g = titled_graph();
@@ -1422,7 +1448,7 @@ fn the_title_listing_gives_each_issue_s_trigger_and_re_entry_point_and_each_firi
     };
     assert_eq!(
         listed("issue@a-project@by-subsection"),
-        "- issue@a-project@by-subsection  By subsection\n  Trigger: The trigger whole.\n  \
+        "- issue@a-project@by-subsection  By subsection\n  Trigger: The trigger #a-thread whole.\n  \
          Re-entry point: The point.\n"
     );
     assert_eq!(
@@ -1435,6 +1461,21 @@ fn the_title_listing_gives_each_issue_s_trigger_and_re_entry_point_and_each_firi
         "- issue@a-project@by-paragraph  By paragraph\n  Re-entry point: the next change.\n"
     );
     assert_eq!(
+        listed("issue@a-project@by-the-point"),
+        "- issue@a-project@by-the-point  By the point\n  Re-entry point: The re-entry point: a \
+         discussion.\n"
+    );
+    assert_eq!(
+        listed("issue@a-project@by-a-bold-point"),
+        "- issue@a-project@by-a-bold-point  By a bold point\n  Re-entry point: **The re-entry \
+         point**: the next audit.\n"
+    );
+    assert_eq!(
+        listed("issue@a-project@by-its-point"),
+        "- issue@a-project@by-its-point  By its point\n  Re-entry point: The issue waits. Its \
+         re-entry point is the next change of the parser.\n"
+    );
+    assert_eq!(
         listed("tripwire@a-project@a-wire"),
         "- tripwire@a-project@a-wire  Guarding the head\n  Fires when: a first line and a \
          second.\n"
@@ -1445,9 +1486,14 @@ fn the_title_listing_gives_each_issue_s_trigger_and_re_entry_point_and_each_firi
     );
 }
 
-/// The claim: the listing is one file where it holds at most the bound's words, and one file per
-/// search unit above it, each under the planned files and the Components touched. Mutation
-/// checked: in `listings`, `if words(&whole) <= bound {` made `if true {`; caught.
+/// The claim: the listing is one file where it holds at most the bound's words, exactly the bound
+/// included, and one file per search unit above it, each under the planned files and the
+/// Components touched; it holds no goal; and within a unit a head comes first, then the issues,
+/// then the tripwires. Mutations checked, each caught: in `listings`, `if words(&whole) <= bound {`
+/// made `if true {`, and made `if words(&whole) < bound {`; in `by_unit`,
+/// `.filter(|&i| graph.entries[i].role != Role::Goal)` made `.filter(|_| true)`, which lists the
+/// goal; and `order.sort_by_key(|&i| graph.entries[i].role);` made `order.sort_by_key(|&i| i);`,
+/// which lists the tripwire before the issues.
 #[test]
 fn the_title_listing_is_cut_by_search_unit_above_the_bound() {
     let g = titled_graph();
@@ -1470,4 +1516,83 @@ fn the_title_listing_is_cut_by_search_unit_above_the_bound() {
         .1
         .starts_with("# The titles of notes\n\nThe planned files:\n\n- docs/design.md\n\n"));
     assert!(!cut[0].1.contains("rule@notes@a-rule"));
+    assert!(!one[0].1.contains("goal@"), "{}", one[0].1);
+    let at = |text: &str, reference: &str| text.find(reference).expect(reference);
+    let text = &one[0].1;
+    assert!(at(text, "- design@a-project@a-head") < at(text, "- issue@a-project@by-subsection"));
+    assert!(at(text, "- issue@a-project@by-subsection") < at(text, "- tripwire@a-project@a-wire"));
+    let exact = text.split_whitespace().count();
+    assert_eq!(
+        super::titles::listings(&g, &planned, &touched, exact).len(),
+        1
+    );
+    assert_eq!(
+        super::titles::listings(&g, &planned, &touched, exact - 1).len(),
+        2
+    );
+}
+
+/// The claim: a subject's notice weighs the whole subject, wherever the selection holds one of its
+/// heads, and only there: a subject the selection reaches through an issue alone gets none; a
+/// cluster above the bound in the packing gets no second notice; and the words weighed are the
+/// whole subject's, not the selection's part of it. Mutations checked, each caught: in `notices`,
+/// `.any(|&i| whole.entries[i].role == Role::Unit && graph.held.contains(&i));` made
+/// `.any(|&i| graph.held.contains(&i));`, which names `Two`; the `continue` of a cluster in `above`
+/// removed, which names `One` twice; and `whole.own_words(g)` made the words of the subject's
+/// selected entries alone, which names nothing at the bound of those words.
+#[test]
+fn a_subject_s_notice_weighs_the_whole_subject_where_a_head_of_it_is_selected() {
+    let whole = crate::selection::tests::wide();
+    let selection =
+        crate::selection::tests::selected(&whole, &["design@a-project@head-q"], &[], &[]);
+    let graph = crate::selection::restrict(&whole, &selection);
+    let one = graph
+        .groups
+        .iter()
+        .position(|g| g.name == "a-project :: One")
+        .expect("One");
+    let named = |above: &[usize], bound: usize| -> Vec<String> {
+        notices(&whole, &graph, above, bound)
+            .iter()
+            .map(|l| l.split('"').nth(1).unwrap_or(l).to_string())
+            .collect()
+    };
+    assert_eq!(named(&[one], 1), ["a-project :: One"]);
+    let part = graph.own_words(one);
+    let whole_one = whole
+        .groups
+        .iter()
+        .position(|g| g.name == "a-project :: One")
+        .expect("One");
+    assert!(whole.own_words(whole_one) > part);
+    assert_eq!(named(&[], part), ["a-project :: One"]);
+}
+
+/// The claim: the snapshot's account of the search refuses a line that names nothing, and a
+/// snapshot that holds no account, one whose first line is an entry's, which an `--out` that wrote
+/// none left; and the left-out list reads each entry as the snapshot's parse does, so a line
+/// `=== <reference>` in an entry's text counts no entry. Mutations checked, each caught: in
+/// `parse_searched`, `if item.is_empty() {` made `if false {`, and `if text.starts_with("=== ") {`
+/// made `if false {`; and in `left_out_of`, `let entries = snapshot_entries(text)` made to read
+/// each line opening `=== ` as an entry.
+#[test]
+fn the_left_out_list_reads_the_snapshot_s_entries_and_refuses_one_with_no_account() {
+    let entry = |reference: &str, body: &str| {
+        format!("=== {reference}\n\n```text\n{reference}  a.md:1\n\n{body}\n```\n\n```text\n```\n")
+    };
+    let snapshot = format!(
+        "seed design@a@one\nselected design@a@one\n\n{}{}",
+        entry("design@a@one", "````text\n=== design@a@two\n````"),
+        entry("design@a@two", "x")
+    );
+    assert_eq!(
+        super::left_out::left_out_of(&snapshot),
+        Ok((vec!["design@a@two".to_string()], 2))
+    );
+    assert_eq!(
+        parse_searched("seed \n\n=== design@a@one\n"),
+        Err(":1: the line `seed` names nothing".to_string())
+    );
+    assert!(parse_searched(&entry("design@a@one", "x"))
+        .is_err_and(|e| e.contains("holds no account of the search")));
 }

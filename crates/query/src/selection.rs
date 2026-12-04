@@ -20,8 +20,8 @@
 //!
 //! The restriction keeps the grouping: each cluster keeps its selected entries, and a selected
 //! entry whose cluster keeps no unit entry goes to its search unit's remainder. A head that no
-//! group grades and that an attached issue or tripwire cites is given whole where that entry is
-//! graded; every other entry a graded entry cites that no group grades is given by its title
+//! group grades and that an attached issue or tripwire cites is given whole to every agent whose
+//! graded entries cite it, the agent of that issue or tripwire among them; every other entry a graded entry cites that no group grades is given by its title
 //! line, as [`Graph::cited_titles`] says.
 //!
 //! A pure function of the graph, so a test states its project as text, as the tests of
@@ -50,8 +50,8 @@ pub(crate) struct Asked<'a> {
 pub(crate) struct Selection {
     /// Every entry an agent grades.
     pub graded: BTreeSet<usize>,
-    /// The heads no agent grades that an attached issue or tripwire cites, given whole to the
-    /// agent that grades that entry.
+    /// The heads no agent grades that an attached issue or tripwire cites, given whole to every
+    /// agent whose graded entries cite one, the agent of that issue or tripwire among them.
     pub given_whole: BTreeSet<usize>,
 }
 
@@ -183,4 +183,4 @@ pub(crate) fn restrict(graph: &Graph, selection: &Selection) -> Graph {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

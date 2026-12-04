@@ -29,8 +29,10 @@ pub(super) const DECIDED_SECTION: &str = "What is already decided";
 ///
 /// Every refusal comes before the first write, so a refused run leaves `dir` as it found it: an
 /// incomplete model, per `design@check@phases-gate-the-report`, a `dir` the walk would read or that
-/// holds anything, a seed that names no entry of the record, a file of the work it cannot read, a
-/// `since` git refuses, and a `seeds_from` that is no plan document or is a harvested slice.
+/// holds anything, a seed or a pull-in that names no entry of the record, a Component named that
+/// is none, a planned file outside the project or whose path holds a line break, a `seeds_from`
+/// that is no plan document or is a harvested slice, a `since` git refuses, and a file of the work
+/// it cannot read or whose path holds a line break.
 pub(super) fn write(
     manifest: &Manifest,
     asked: &Asked,
@@ -114,9 +116,8 @@ pub(super) fn write(
         }
     };
 
-    // The entries whose file changed since the commit `--since` names, and that commit's subject,
-    // which `work.txt` keeps for the fit lines. Only an entry's own file is compared, never code,
-    // per `design@query@record-is-every-register-entry`.
+    // The selection the seeds, the pull-ins and the touched Components give, and the grouping
+    // restricted to it.
     let whole_for: BTreeMap<String, Vec<String>> = anchors
         .registers()
         .all()
@@ -134,6 +135,9 @@ pub(super) fn write(
     );
     let mut graph = selection::restrict(&whole, &selected);
 
+    // The entries whose file changed since the commit `--since` names, and that commit's subject,
+    // which `work.txt` keeps for the fit lines. Only an entry's own file is compared, never code,
+    // per `design@query@record-is-every-register-entry`.
     let mut changed: BTreeSet<usize> = BTreeSet::new();
     let mut since_subject: Option<String> = None;
     if let Some(commit) = since {
@@ -150,19 +154,7 @@ pub(super) fn write(
     // Each file of the work is read and refused in the order given, a file given twice included,
     // and known by the real path `absolute` gives an existing file; what the work weighs, and the
     // bound it leaves, is `work_load`'s.
-    let mut work_files: Vec<(PathBuf, String)> = Vec::new();
-    for path in work {
-        let text = std::fs::read_to_string(path).map_err(|e| {
-            format!(
-                "the file of the work {}: {e}. Nothing was written.",
-                path.display()
-            )
-        })?;
-        let real = absolute(path)?;
-        refuse_a_line_break("the file of the work", &real, WORK_FILE)?;
-        work_files.push((real, text));
-    }
-    let (work_paths, work_words, bound_left) = work_load(&work_files, bound);
+    let (work_paths, work_words, bound_left) = work_load(&read_work(work)?, bound);
 
     let plan = graph::plan(&mut graph, bound_left);
     let agent_groups: Vec<Vec<usize>> = plan.agents.iter().map(|a| a.groups.clone()).collect();
@@ -264,29 +256,8 @@ pub(super) fn write(
             names.join("; ")
         );
     }
-    // A subject's notice weighs the whole subject wherever the selection holds one of its heads,
-    // per #subject-notice of `spec@plans@scoped-record-search`: a split of the subject answers the bound
-    // of a search that reaches it whole, whatever this one reached. The other groups are weighed
-    // as they are packed.
-    for (g, group) in whole.groups.iter().enumerate() {
-        let reached = group.kind == graph::GroupKind::Cluster
-            && group
-                .entries
-                .iter()
-                .any(|&i| whole.entries[i].role == Role::Unit && graph.held.contains(&i));
-        if reached {
-            if let Some(line) = notice(group, whole.own_words(g), bound_left) {
-                outln!("{line}");
-            }
-        }
-    }
-    for &g in &plan.above {
-        if graph.groups[g].kind == graph::GroupKind::Cluster {
-            continue;
-        }
-        if let Some(line) = notice(&graph.groups[g], graph.own_words(g), bound_left) {
-            outln!("{line}");
-        }
+    for line in notices(&whole, &graph, &plan.above, bound_left) {
+        outln!("{line}");
     }
     outln!(
         "{} agents in {}; run `{} worklist --verify {}` on their reports",
@@ -371,6 +342,12 @@ pub(super) fn touched(
                 path.display()
             ));
         };
+        // The root itself is spelled `.`, as a file of the snapshot's account names something.
+        let rel = if rel.as_os_str().is_empty() {
+            Path::new(".")
+        } else {
+            rel
+        };
         if !files.iter().any(|p| p == rel) {
             files.push(rel.to_path_buf());
         }
@@ -380,7 +357,8 @@ pub(super) fn touched(
 }
 
 /// The entries `named` names, by index, each a reference of the record, written with or without
-/// backticks, or `Err` refusing the first that names none, as `what`.
+/// backticks and the whitespace around them, or `Err` refusing the first that names none, as
+/// `what`.
 fn named_entries(
     named: &[String],
     what: &str,
@@ -390,7 +368,7 @@ fn named_entries(
 ) -> Result<BTreeSet<usize>, String> {
     let mut out = BTreeSet::new();
     for given in named {
-        let reference = given.trim_matches('`');
+        let reference = given.trim().trim_matches('`');
         let found = match crate::model::table::candidate(reference, anchors) {
             Candidate::Reference { .. } => index.get(reference),
             _ => None,
@@ -435,6 +413,37 @@ pub(super) fn touched_components(
     out
 }
 
+/// The notices of a run whose whole record is `whole`, whose selection is `graph`, and whose groups
+/// above the bound `bound` are `above`, indices into `graph`'s groups.
+///
+/// A subject's notice weighs the whole subject, as `whole` holds it, wherever the selection holds
+/// one of its heads, per #subject-notice of `spec@plans@scoped-record-search`: a split of the
+/// subject answers the bound of a search that reaches it whole, whatever this one reached, and a
+/// subject the selection reaches through an issue or a `rejected` entry alone is reached by no head
+/// of it. A cluster above the bound in the selection is that subject in part, so its notice is the
+/// whole one's and it gets none of its own. The other groups, a remainder, a goals file and a
+/// principles file, are weighed as they are packed.
+pub(super) fn notices(whole: &Graph, graph: &Graph, above: &[usize], bound: usize) -> Vec<String> {
+    let mut out = Vec::new();
+    for (g, group) in whole.groups.iter().enumerate() {
+        let reached = group.kind == graph::GroupKind::Cluster
+            && group
+                .entries
+                .iter()
+                .any(|&i| whole.entries[i].role == Role::Unit && graph.held.contains(&i));
+        if reached {
+            out.extend(notice(group, whole.own_words(g), bound));
+        }
+    }
+    for &g in above {
+        if graph.groups[g].kind == graph::GroupKind::Cluster {
+            continue;
+        }
+        out.extend(notice(&graph.groups[g], graph.own_words(g), bound));
+    }
+    out
+}
+
 /// The notice for a group alone on its agent above the bound, whose own entries hold `own` words,
 /// or `None`.
 ///
@@ -467,6 +476,25 @@ pub(super) fn notice(group: &graph::Group, own: usize, bound: usize) -> Option<S
             group.name,
         ),
     })
+}
+
+/// Each file of the work, by the real path `absolute` gives it, and its text, in the order given,
+/// a file given twice included; or `Err` refusing the first that cannot be read, or whose path
+/// holds a line break, which `work.txt` cannot list.
+pub(super) fn read_work(work: &[PathBuf]) -> Result<Vec<(PathBuf, String)>, String> {
+    let mut files: Vec<(PathBuf, String)> = Vec::new();
+    for path in work {
+        let text = std::fs::read_to_string(path).map_err(|e| {
+            format!(
+                "the file of the work {}: {e}. Nothing was written.",
+                path.display()
+            )
+        })?;
+        let real = absolute(path)?;
+        refuse_a_line_break("the file of the work", &real, WORK_FILE)?;
+        files.push((real, text));
+    }
+    Ok(files)
 }
 
 /// What the work weighs, given each of its files by its real path and its text, in the order

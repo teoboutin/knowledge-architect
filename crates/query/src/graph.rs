@@ -115,7 +115,7 @@ impl Entry {
 pub(crate) enum GroupKind {
     /// A unit with what it gathers.
     Cluster,
-    /// What no cluster of a search unit holds, its goals apart.
+    /// What no cluster of a search unit holds, its goals and its principles apart.
     Remainder,
     /// The goals of one goals file of a search unit.
     Goals,
@@ -124,16 +124,17 @@ pub(crate) enum GroupKind {
     Principles,
 }
 
-/// A cluster, the remainder of a search unit, or a file of its goals.
+/// A cluster, the remainder of a search unit, or a file of its goals or of its principles.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Group {
     /// What a reader is told the group is: for a cluster, `<anchor> :: <heading>`, or
-    /// `<anchor> :: <path>` for a unit with no heading, the anchor being its unit's; for a goals
-    /// file, `<search unit> :: <path>`; for a remainder, `<search unit> :: (remainder)`.
+    /// `<anchor> :: <path>` for a unit with no heading, the anchor being its unit's; for a goals or
+    /// a principles file, `<search unit> :: <path>`; for a remainder, `<search unit> ::
+    /// (remainder)`.
     pub name: String,
     /// The order of two groups of one load, each part compared as bytes: for a cluster, its unit's
-    /// anchor, path and heading; for a goals file, its search unit and its path; for a remainder,
-    /// its search unit and `(remainder)`.
+    /// anchor, path and heading; for a goals or a principles file, its search unit and its path;
+    /// for a remainder, its search unit and `(remainder)`.
     pub key: (String, String, String),
     /// The search unit the group belongs to.
     pub unit: String,
@@ -1389,9 +1390,11 @@ mod tests {
 
     /// The claim: `plan` numbers the cluster agents before the goal agents, and packs a search
     /// unit whose load is exactly half the bound with the others, since only one that exceeds half
-    /// gets agents of its own. Mutations checked: in `plan`, `for goals in [false, true] {` made
-    /// `for goals in [true, false] {`, which numbers the goal agents first; and `load * 2 > bound`
-    /// made `load * 2 >= bound`, which gives the root an agent of its own; each caught.
+    /// gets agents of its own. Mutations checked: in `plan`, the first two of `families` swapped,
+    /// `|k| matches!(k, GroupKind::Cluster | GroupKind::Remainder),` and
+    /// `|k| k == GroupKind::Goals,` exchanged, which numbers the goal agents first; and
+    /// `load * 2 > bound` made `load * 2 >= bound`, which gives the root an agent of its own; each
+    /// caught.
     #[test]
     fn plan_numbers_cluster_agents_first_and_keeps_a_unit_at_half_the_bound_shared() {
         // A long issue of the root, so the root's load is above the others' together.

@@ -30,7 +30,7 @@ if (args.subjects !== undefined && !isList(args.subjects)) throw new Error('subj
 if (args.seeds !== undefined && !isList(args.seeds)) throw new Error('seeds: a list of references')
 if (args.planned !== undefined && !isList(args.planned)) throw new Error('planned: a list of paths')
 if (args.components !== undefined && !isList(args.components)) throw new Error('components: a list of Component names')
-if (args.since !== undefined && typeof args.since !== 'string') throw new Error('since: a commit')
+if (args.since !== undefined && !(typeof args.since === 'string' && args.since !== '')) throw new Error('since: a commit')
 if (args.seedsFrom !== undefined && typeof args.seedsFrom !== 'string') throw new Error('seedsFrom: a path')
 if (args.bound !== undefined && !Number.isInteger(args.bound)) throw new Error('bound: an integer')
 const maxRounds = args.maxRounds === undefined ? 3 : args.maxRounds
@@ -54,9 +54,11 @@ function quoted(value) {
   return "'" + String(value).replace(/'/g, "'\\''") + "'"
 }
 
-// The command that writes the title listing the seed reviewers read, into dir.
+// The command that writes the title listing the seed reviewers read, into dir; the work's words come
+// out of its bound, since each reviewer reads the work beside its listing.
 function titlesCommand(a, dir) {
   const line = ['cargo klarch worklist --titles', quoted(dir)]
+  for (const w of a.work) line.push('--work', quoted(w))
   for (const p of a.planned || []) line.push('--planned', quoted(p))
   for (const c of a.components || []) line.push('--component', quoted(c))
   if (a.bound !== undefined) line.push('--bound', quoted(a.bound))
@@ -85,25 +87,25 @@ function bare(reference) {
   return String(reference).trim().replace(/^`+|`+$/g, '')
 }
 
-// The seeds and the pull-ins of the search: the session's seeds as given, then each seed a seed
+// The seeds and the pull-ins of the search, each bare: the session's seeds, then each seed a seed
 // reviewer adds, then each pull-in, each entry once, and an entry that is a seed never a pull-in,
 // since a seed is read whole already.
 function reviewedEntries(given, reviews) {
   const seen = new Set()
   const seeds = []
   const pullIns = []
-  const take = (list, into, asGiven) => {
+  const take = (list, into) => {
     for (const r of list) {
       const key = bare(r)
       if (key && !seen.has(key)) {
         seen.add(key)
-        into.push(asGiven ? r : key)
+        into.push(key)
       }
     }
   }
-  take(given, seeds, true)
-  for (const r of reviews) take(r.seeds.map((x) => x.reference), seeds, false)
-  for (const r of reviews) take(r.pullIns.map((x) => x.reference), pullIns, false)
+  take(given, seeds)
+  for (const r of reviews) take(r.seeds.map((x) => x.reference), seeds)
+  for (const r of reviews) take(r.pullIns.map((x) => x.reference), pullIns)
   return { seeds, pullIns }
 }
 
@@ -176,6 +178,10 @@ const reviewBrief = (listing, n) => lines([
   'The files of the work, each to read whole:',
   args.work.map((w) => '- ' + w).join('\n'),
   'The seeds the session gave: ' + ((args.seeds || []).join(', ') || 'none') + '.',
+  args.seedsFrom !== undefined
+    ? 'The work list also takes as seeds the design entries and the entries of declared registers ' +
+      'that the section "What is already decided" of ' + args.seedsFrom + ' cites.'
+    : '',
   args.components && args.components.length
     ? 'The Components the received findings name: ' + args.components.join(', ') + '.'
     : 'The planned files: ' + ((args.planned || []).join(', ') || 'none') + '.',
@@ -297,7 +303,7 @@ for (let round = 1; ; round++) {
     log(sendBack.length
       ? 'the check still fails after ' + round + ' runs'
       : 'the check fails at its run ' + round + ' and names no report to send back')
-    return { failing, verifyOutput: checked.output, notices, search: searchDir }
+    return { failing, verifyOutput: checked.output, notices, search: searchDir, seedReviewMetOutside: metOutside }
   }
   log('run ' + round + ': ' + sendBack.length + ' reports fail, sent back')
   await pipeline(sendBack,
