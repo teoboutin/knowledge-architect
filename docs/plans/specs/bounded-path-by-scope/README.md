@@ -745,8 +745,9 @@ A principle in the root's principles home, `**Constrains:**` `*`:
 - A decision serving a situation outside them is rejected on this ground; the rejection names the
   expectation the situation contradicts, and the design-conformance review reads that rejection
   (Q1).
-- The set gains or loses a situation by an argument of the form below, as any principle changes; no
-  word of the owner alone changes it.
+- The set gains or loses a situation by an argument of the form below, as any principle changes,
+  or, where that argument leaves two sets standing, by the owner's choice at that fork, per
+  `goal@the-owner-decides`; a word of the owner where no fork stands changes nothing.
 - An expectation differs from an ask of `principle@ask-by-reliance`: an ask is a property the setup
   skill lists and verifies; an expectation is a situation no check can verify, of how the owner
   drives sessions or of the project's shape, such as a design intent that is discoverable.
