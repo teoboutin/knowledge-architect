@@ -355,7 +355,7 @@ or the harvest row that updates each. A text that cites the head and stays true 
 | `design@agent-skills@design-home-is-built-intent` | decided and unbuilt design is in a plan document until it lands, except on the bounded path, which builds it in the change that decided it and records it in that change's commit message | `primer@intent-and-claims`, "Design that is decided and not built is in a plan document until it lands" (step 2); `path@agent-skills@content/skills/decision-recording/SKILL.md`, lines 24 and 25 (step 3) |
 | `design@agent-skills@audit-outcomes` | a finding an issue records takes its outcome unless its entry holds a reason to wait | the fragment `finding-outcomes.md` and the project-audit skill (step 5); `issue@agent-skills@an-upstream-finding-stays-in-every-later-old-text-count`, whose quotations of the row "nothing" step 5 makes stale (step 5); `design@agent-skills@workflow-axis-finding-standard`, `design@agent-skills@tripwire-audit-axis`, `design@agent-skills@root-cause-repair`, `design@agent-skills@installed-fix-goes-upstream` and `design@knowledge-architect@workflow-findings-stay-here` cite it, and are read at harvest row 1 for a restatement of "no action"; `rejected@agent-skills@wrong-component-outcome-removed`, which cites it for the owner list (stays true) |
 | `design@agent-skills@audit-passes-repeat-while-the-count-falls` | a violation left excludes only a finding whose issue holds a reason to wait | point 4 of the project-audit method (step 5); `issue@agent-skills@an-upstream-finding-stays-in-every-later-old-text-count`, which quotes point 4 (step 5); `design@agent-skills@convergence-count-scope` (harvest row 1); `rejected@agent-skills@audit-without-calibration-or-recheck`, which names it as the re-check, and `issue@agent-skills@no-check-compares-an-audit-pass-s-owner-list-count-with-the-previous-pass-s`, which cites it on the count of the owner list (stay true) |
-| `design@agent-skills@expectation-set-bounds-scope` | the decisions move to the principles, the umbrella and one per expectation; the head keeps the delivery: one fragment hosted by the retrospective, the intake and the agent-configuration skill, the per-skill scope of edits, and the README's restatement for the owner; "only the design skill and the setup skill state a set" is corrected to the three sets | the retrospective, intake and agent-configuration skills and `path@agent-skills@fragments/admission-evidence.md` (step 8); the two sections of `path@agent-skills@README.md` that cite it (step 8); `rejected@agent-skills@separate-expectation-sets-file` (stays true); `design@agent-skills@outcome-over-display`, `design@agent-skills@workflow-axis-finding-standard` and `design@agent-skills@intent-through-goals-not-overrule`, read at harvest row 7; `issue@agent-skills@expectation-sets-for-the-installed-skills`, which names the sets' home (harvest row 7) |
+| `design@agent-skills@expectation-set-bounds-scope` | the decisions move to the principles, the umbrella and one per expectation; the head keeps the delivery: one fragment hosted by the retrospective, the intake and the agent-configuration skills and the agent-text reviewer, the per-skill scope of edits, and the README's restatement for the owner; "only the design skill and the setup skill state a set" is corrected to the three sets; its sentence "The set scopes the owner's behaviour only" is corrected to the owner's behaviour and the project's shape, which its definition already names | the retrospective, intake and agent-configuration skills and `path@agent-skills@fragments/admission-evidence.md` (step 8); the two sections of `path@agent-skills@README.md` that cite it (step 8); `rejected@agent-skills@separate-expectation-sets-file` (stays true); `design@agent-skills@outcome-over-display`, `design@agent-skills@workflow-axis-finding-standard` and `design@agent-skills@intent-through-goals-not-overrule`, read at harvest row 7; `issue@agent-skills@expectation-sets-for-the-installed-skills`, which names the sets' home (harvest row 7) |
 | `design@agent-skills@shared-text-fragment` | its sentence "The expectation sets stay behind a pointer, since the reader needs one skill's set, which varies per finding" turns false: the sets are a fragment | harvest row 7 |
 | `design@agent-skills@intake-skill-home` | the intake hosts the expectations fragment instead of pointing to the retrospective's sets | harvest row 7 |
 | `design@agent-skills@admission-rules-home` | the actors that reach the standard through the agent-configuration skill's trigger gain a design discussion that decides what an agent-facing text will instruct | the agent-configuration skill's description and the primer's entry (step 9) |
@@ -462,8 +462,8 @@ in [the discussion's search file](search/discussion-1.txt).
   the owner: whether the expectations are goals or principles. The owner ruled principles in round
   14, and the umbrella principle's clause that the set gains a situation on the owner's word left.
 - Third search, `principle@ask-by-reliance`, `conflicts`, `check-reversal`: it stands; the umbrella
-  principle states that an ask is of what a project holds, which the setup skill lists and checks,
-  and an expectation of how the owner drives sessions, which no check can verify.
+  principle states that an ask is a property the setup skill lists and verifies, and an expectation
+  a situation no check can verify, of the owner's behaviour or of the project's shape.
 - Third search, `design@agent-skills@admission-rules-home`, `conflicts`, `check-reversal`: rewritten
   with the member a design discussion, in the table above.
 - Third search, `design@agent-skills@expectation-set-bounds-scope`, `conflicts`, `check-reversal`:
@@ -740,16 +740,16 @@ F2's clause on the bounded path, which would protect against a risk the full pat
 A principle in the root's principles home, `**Constrains:**` `*`:
 
 - The workflow and the checker are designed for the situations the expectations state. A design
-  decision that adds an instruction or a check names the situation it serves, and that situation is
-  inside the expectations.
+  decision that adds an instruction or a check names the situation it serves, and no expectation
+  contradicts that situation.
 - A decision serving a situation outside them is rejected on this ground; the rejection names the
   expectation the situation contradicts, and the design-conformance review reads that rejection
   (Q1).
 - The set gains or loses a situation by an argument of the form below, as any principle changes; no
   word of the owner alone changes it.
-- An expectation differs from an ask of `principle@ask-by-reliance`: an ask is of what a project
-  holds, its files and its declarations, which the setup skill lists and checks; an expectation is
-  of how the owner drives sessions, which no check can verify.
+- An expectation differs from an ask of `principle@ask-by-reliance`: an ask is a property the setup
+  skill lists and verifies; an expectation is a situation no check can verify, of how the owner
+  drives sessions or of the project's shape, such as a design intent that is discoverable.
 
 Argument: without it, the workflow and the checker can grow without bound in instructions and checks,
 to cover every adversarial situation, environment and owner behaviour, the owner's argument of round
