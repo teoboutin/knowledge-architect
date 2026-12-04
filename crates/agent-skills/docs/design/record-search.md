@@ -200,9 +200,8 @@ to touch it. The owner believed the whole record the safer reading, judged a cho
 title bad practice here, and believed the bearing is found only from the search's results. The rival, clusters chosen
 by the work, needs the judgement the work list removes, and rests on every pointer being a
 reference, which `issue@agent-skills@pointers-written-bare-to-clear-a-finding-reach-no-check` shows
-it is not. A lighter pass for the Components a piece of work does not touch waits for a project
-whose whole record costs more agents than one grounding should, per
-`issue@agent-skills@a-lighter-pass-for-untouched-components`. Its cost is the packing of
+it is not. A selection computed from seeds, with a review of the seeds over every title, is planned
+by `spec@plans@scoped-record-search`, which reverses this head. Its cost is the packing of
 `design@query@clusters-packed-under-a-word-bound`, re-taken with `klarch worklist --out` over the
 tree.
 
