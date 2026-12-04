@@ -363,3 +363,115 @@ pub fn core_with_a_part(tag: &str, extra: &[(&str, &str)]) -> Sandbox {
     let borrowed: Vec<(&str, &str)> = files.iter().map(|(p, t)| (*p, t.as_str())).collect();
     Sandbox::seeded(tag, "core", &borrowed)
 }
+
+/// The manifest of the worklist project: the root `core-mock`, a Component `widget` whose design
+/// home is a directory, and a location `notes` carrying a declared file register with groups and a
+/// declared Directory register, `topic`, whose entry anchors the tool constructs, each carrying a
+/// declared heading register `rule`.
+pub const WORKLIST_MANIFEST: &str =
+    "[project]\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
+    components = [\"widget\"]\n\n\
+    [locations.notes]\npath = \"notes\"\nregisters = [\"reading\", \"topic\"]\n\n\
+    [registers.reading]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"readings\"\n\
+    sections = [\"Reading\"]\n\n\
+    [registers.topic]\nscope = \"opt-in\"\nshape = \"directory\"\ndir = \"topics\"\n\
+    carries = [\"rule\"]\n\n\
+    [registers.rule]\nscope = \"opt-in\"\nshape = \"heading\"\ndir = \"rules\"\nlevel = 2\n\n\
+    [walk]\nskip-dirs = []\nskip-files = []\n\n[agents]\nharness = []\n";
+
+/// The root's design home, one file: a head before any subject, then two subjects. The second
+/// subject's head is long, so that a small bound puts its cluster above it, and the root's search
+/// unit above half of a bound the others fit under.
+pub const WORKLIST_DESIGN: &str = "# Design — core-mock\n\n\
+    ### One decision `##one-decision`\n\nA decision under no subject. The design it did not keep is \
+    `rejected@core-mock@other-way`.\n\n\
+    ## First subject\n\n\
+    ### A first head `##first-head`\n\nIt serves `goal@fine-goal`.\n\n\
+    ## Second subject\n\n\
+    ### A long head `##long-head`\n\n\
+    one two three four five six seven eight nine ten one two three four five six seven eight nine \
+    ten one two three four five six seven eight nine ten one two three four five six seven eight \
+    nine ten one two three four five six seven eight nine ten one two three four five six seven \
+    eight nine ten one two three four five six seven eight nine ten one two three four five six.\n";
+
+pub const WORKLIST_GOALS: &str = "# Goals — core-mock\n\nThe root's prose.\n\n\
+    ## A fine goal `##fine-goal`\n\nIt refines `goal@middle-goal`.\n\n\
+    ## A middle goal `##middle-goal`\n\nIt refines `goal@top-goal`.\n\n\
+    ## A top goal `##top-goal`\n\nThe top.\n";
+
+pub const WORKLIST_TRIPWIRES: &str = "# Tripwires — core-mock\n\n\
+    ## Guarding `design@core-mock@first-head`: a premise `##first-premise`\n\n\
+    **Fires when:** x.\n";
+
+pub fn worklist_issue(cites: &str) -> String {
+    format!(
+        "---\nkind: todo\n---\n# An issue\n\n## Summary\n\nIt names {cites}.\n\n## Details\n\n\
+         ### What\n\nx\n\n### Why it matters\n\nx\n\n### What would close it\n\nx\n"
+    )
+}
+
+/// The worklist project, and a directory outside it for the work list, which does not exist yet.
+///
+/// Beside the entries above: an issue of the root citing heads of both its subjects, one of
+/// `widget` citing a head of the root, and a topic of `notes`, `alpha-topic`,
+/// whose rule is an entry of an anchor the tool constructs.
+pub fn worklist_project(tag: &str) -> (Sandbox, PathBuf) {
+    let on_goal = worklist_issue("`goal@top-goal`");
+    let on_head = worklist_issue("`design@core-mock@first-head`");
+    let on_both = worklist_issue("`design@core-mock@first-head` and `design@core-mock@long-head`");
+    let on_the_root = worklist_issue("`design@core-mock@first-head`");
+    let sandbox = Sandbox::seeded(
+        tag,
+        "core",
+        &[
+            ("knowledge-architect.toml", WORKLIST_MANIFEST),
+            ("docs/design.md", WORKLIST_DESIGN),
+            ("docs/goals.md", WORKLIST_GOALS),
+            ("docs/tripwires.md", WORKLIST_TRIPWIRES),
+            ("docs/open-issues/on-the-goal.md", &on_goal),
+            ("docs/open-issues/on-the-head.md", &on_head),
+            ("docs/open-issues/on-both-subjects.md", &on_both),
+            ("widget/README.md", "# widget\n\nA Component.\n"),
+            ("widget/docs/open-issues/on-the-root.md", &on_the_root),
+            ("widget/docs/rejected.md", "# Rejected — widget\n"),
+            ("widget/docs/tripwires.md", "# Tripwires — widget\n"),
+            (
+                "widget/docs/open-issues/README.md",
+                "# Open issues — widget\n",
+            ),
+            (
+                "widget/docs/design/README.md",
+                "# Design — widget\n\n- [Parts](parts.md)\n",
+            ),
+            (
+                "widget/docs/design/parts.md",
+                "# Parts\n\n## The gears\n\n### Gears turn `##gears-turn`\n\nThey do.\n\n\
+                 ## The springs\n\n### Springs coil `##springs-coil`\n\nThey do.\n",
+            ),
+            ("notes/readings/README.md", "# Readings\n"),
+            (
+                "notes/readings/top-reading.md",
+                "# Top\n\n## Reading\n\nx\n",
+            ),
+            (
+                "notes/readings/loops/loop-reading.md",
+                "# Loop\n\n## Reading\n\nx\n",
+            ),
+            ("notes/topics/README.md", "# Topics\n"),
+            (
+                "notes/topics/alpha-topic/README.md",
+                "# Alpha\n\n- [Rules](rules.md)\n",
+            ),
+            (
+                "notes/topics/alpha-topic/rules.md",
+                "# Rules — alpha\n\n## An alpha rule `##alpha-rule`\n\nx\n",
+            ),
+        ],
+    );
+    // The generated indexes of the issue homes and of the topics, written as the tree holds them.
+    let (stdout, stderr, code) = sandbox.run(&["index"]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    sandbox.stage();
+    let out = sandbox.outside("out");
+    (sandbox, out)
+}
