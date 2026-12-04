@@ -133,11 +133,9 @@ The order is a suggestion; the content is not.
   - **a lapse of the session**: the instruction exists, is clear, and was not followed. What
     repairs it is the lapse rule of `skill@knowledge-architect-retrospective-intake@admission-rules`;
   - **about the owner's behaviour under an installed skill**: judged against the expectations
-    below, those of every installed text and that skill's own. Behaviour an expectation rules out
-    is outside that skill's scope. An installed skill with no set of its own is bounded by those
-    of every installed text alone, and a finding on the project's own skill has no such test.
-    **A finding that two installed instructions leave no move satisfying both is always in
-    scope**, and is never closed by citing an expectation;
+    below, those of every installed text and that skill's own; a finding on the project's own
+    skill has no such test. A finding that two installed instructions leave no move satisfying
+    both is never closed by citing an expectation;
 
     The installed workflow is designed for the situations below: its expectations of how the owner
     drives the sessions and of the project's shape. Each names what degrades when it does not hold.
@@ -352,8 +350,9 @@ of an agent at a step only on a property of the step that holds whatever the tas
 a point of view apart from the session's, an output whose form a command checks, or an occasion
 most work meets; any other dispatch is the session's to judge, as `primer@dispatching-work` says. For an installed skill, a
 finding about a situation that an expectation this text states rules out, of every installed
-text or of that skill, is no gap; a finding that two installed
-instructions leave no move satisfying both is always in scope. An installed agent has no expectation set, since it never works with the owner.
+text or of that skill, is no gap. An installed agent has no expectation set of its own, since it
+never works with the owner; the expectations of every installed text bound it as they bound the
+others.
 
 ### The shape of a repair
 

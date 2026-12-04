@@ -127,11 +127,9 @@ The order is a suggestion; the content is not.
   - **a lapse of the session**: the instruction exists, is clear, and was not followed. What
     repairs it is the lapse rule of `skill@knowledge-architect-retrospective-intake@admission-rules`;
   - **about the owner's behaviour under an installed skill**: judged against the expectations
-    below, those of every installed text and that skill's own. Behaviour an expectation rules out
-    is outside that skill's scope. An installed skill with no set of its own is bounded by those
-    of every installed text alone, and a finding on the project's own skill has no such test.
-    **A finding that two installed instructions leave no move satisfying both is always in
-    scope**, and is never closed by citing an expectation;
+    below, those of every installed text and that skill's own; a finding on the project's own
+    skill has no such test. A finding that two installed instructions leave no move satisfying
+    both is never closed by citing an expectation;
 %% The expectations bound a skill's scope per `design@agent-skills@expectation-set-bounds-scope`;
 %% the missing sets are `issue@agent-skills@expectation-sets-for-the-installed-skills`.
 
