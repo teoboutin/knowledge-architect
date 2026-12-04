@@ -197,8 +197,10 @@ draft of record is that of the group whose listed entries hold it; judge only th
   entry: where one holds, the draft is refuted, and the entry is kept on a doubt. For a removal on
   the doubt's weight, confirm that the owner would see the failure as the draft names it. For a
   condition 1 failure, confirm that the test, the check or the procedure named counts the failure as a failure.
-- Mark known a draft whose finding an issue entry records, naming the entry, and kept-list a draft
-  on the kept list.
+- Mark known a draft whose finding an issue entry records, naming the entry, and only where you
+  have read that entry whole and found in it a reason to wait, as the outcome table defines it; a
+  draft an issue records with no reason to wait stays a finding, with the entry named, since its
+  repair closes the issue. Mark kept-list a draft on the kept list.
 - Mark `bears-on-ruling` a draft whose finding is that a ruling's premise has proved false, and
   `fires` a draft that proposes fired or carries a firing's evidence. Do not settle either: the
   session does.

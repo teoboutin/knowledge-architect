@@ -202,8 +202,10 @@ draft of record is that of the group whose listed entries hold it; judge only th
 
 - Try to refute each draft that proposes a change: check every quotation against your worktree, and
   a quotation or an attribution of the owner against the question it answered, in its source.
-- Mark known a draft whose finding an issue entry records, naming the entry, and kept a draft on
-  the kept list.
+- Mark known a draft whose finding an issue entry records, naming the entry, and only where you
+  have read that entry whole and found in it a reason to wait, as the outcome table defines it; a
+  draft an issue records with no reason to wait stays a finding, with the entry named, since its
+  repair closes the issue. Mark kept a draft on the kept list.
 - Mark `bears-on-ruling` a draft whose finding is that a ruling's premise has proved false, and
   `bears-on-tripwire` a draft whose finding carries a tripwire's firing evidence, naming the
   tripwire, after reading it whole with `{{command}} show`. Do not settle either: the session does.
