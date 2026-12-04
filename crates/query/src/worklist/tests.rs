@@ -1597,3 +1597,92 @@ fn the_left_out_list_reads_the_snapshot_s_entries_and_refuses_one_with_no_accoun
     assert!(parse_searched(&entry("design@a@one", "x"))
         .is_err_and(|e| e.contains("holds no account of the search")));
 }
+
+/// The claim: the planned files are made relative to the project's root, by either spelling of
+/// it, each once in the order first given, the root itself spelled `.`; a file outside the
+/// project, and one whose path holds a line break, are refused, naming the file that cannot list
+/// it. Mutations checked, in `planned_relative`: `if !files.iter().any(|p| p == rel) {` made
+/// `if true {`, which keeps a file given twice twice; `Path::new(".")` made `Path::new("")`;
+/// `refuse_a_line_break("the planned file", real, listing)?;` removed; each caught.
+#[test]
+fn the_planned_files_are_made_relative_each_once_and_a_line_break_is_refused() {
+    let real = Path::new("/real/project");
+    let read = Path::new("/read/project");
+    let given = |paths: &[&str]| -> Vec<(PathBuf, PathBuf)> {
+        paths
+            .iter()
+            .map(|p| (PathBuf::from(p), PathBuf::from(p)))
+            .collect()
+    };
+    let files = planned_relative(
+        &[real, read],
+        &given(&[
+            "/real/project/a/b.rs",
+            "/read/project/c.md",
+            "/real/project/a/b.rs",
+            "/real/project",
+        ]),
+        SHOWN_FILE,
+    )
+    .expect("every file inside the project");
+    assert_eq!(
+        files,
+        [
+            PathBuf::from("a/b.rs"),
+            PathBuf::from("c.md"),
+            PathBuf::from(".")
+        ]
+    );
+    let outside = planned_relative(&[real, read], &given(&["/elsewhere/x.rs"]), SHOWN_FILE)
+        .expect_err("a file outside the project");
+    assert!(outside.contains("/elsewhere/x.rs") && outside.contains("outside the project"));
+    let broken = planned_relative(
+        &[real, read],
+        &given(&["/real/project/a\nb.rs"]),
+        SHOWN_FILE,
+    )
+    .expect_err("a path holding a line break");
+    assert!(broken.contains("line break") && broken.contains(SHOWN_FILE));
+}
+
+/// The claim: a seed or a pull-in is found by its reference, with or without its backticks and
+/// the whitespace around it; one that names no entry is refused, the refusal naming what it was
+/// given as. Mutations checked, in `named_entries`: `given.trim().trim_matches('`')` made
+/// `given.as_str()`, which misses a padded or backticked reference; and
+/// `Candidate::Reference { .. } => index.get(reference),` made `Candidate::Reference { .. } => None,`;
+/// each caught.
+#[test]
+fn a_named_entry_is_found_by_its_reference_and_one_naming_nothing_is_refused() {
+    let (model, anchors, entities) = table_of(&[(
+        "docs/design.md",
+        "# Design\n\n## First\n\n### One head `##h-one`\n\nOne.\n",
+    )]);
+    let graph = graph::graph(&model, &anchors, &entities);
+    let index: BTreeMap<String, usize> = graph
+        .entries
+        .iter()
+        .enumerate()
+        .map(|(i, e)| (e.reference(), i))
+        .collect();
+    let manifest = Manifest::parse(
+        Path::new("/nowhere"),
+        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+         [agents]\nharness = []\n\n[walk]\nskip-dirs = []\nskip-files = []\n",
+    )
+    .expect("a declaration");
+    let one = index["design@a-project@h-one"];
+    let given = [" `design@a-project@h-one` ".to_string()];
+    assert_eq!(
+        named_entries(&given, "pull-in", &index, &anchors, &manifest),
+        Ok(BTreeSet::from([one]))
+    );
+    let refused = named_entries(
+        &["design@a-project@nothing-here".to_string()],
+        "pull-in",
+        &index,
+        &anchors,
+        &manifest,
+    )
+    .expect_err("a reference naming no entry");
+    assert!(refused.contains("the pull-in design@a-project@nothing-here names no entry"));
+}

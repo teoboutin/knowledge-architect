@@ -68,22 +68,36 @@ pub(super) fn touched(
             ));
         }
     }
+    let resolved = planned
+        .iter()
+        .map(|path| Ok((path.clone(), absolute(path)?)))
+        .collect::<Result<Vec<_>, String>>()?;
+    let files = planned_relative(&[root, manifest.root()], &resolved, listing)?;
+    let touched = touched_components(&components, &files, named);
+    Ok((files, touched))
+}
+
+/// The planned files, each given as typed and by its real path, made relative to the project's
+/// root, which `roots` spells by its real path and by the path the manifest was read at: each once,
+/// in the order first given, the root itself spelled `.`, as a file of the snapshot's account
+/// names something; or `Err` refusing the first whose path holds a line break, which `listing`, the
+/// file that lists each planned file on a line, cannot hold, or that is outside the project, since
+/// no Component holds it.
+pub(super) fn planned_relative(
+    roots: &[&Path],
+    resolved: &[(PathBuf, PathBuf)],
+    listing: &str,
+) -> Result<Vec<PathBuf>, String> {
     let mut files: Vec<PathBuf> = Vec::new();
-    for path in planned {
-        let real = absolute(path)?;
-        refuse_a_line_break("the planned file", &real, listing)?;
-        let Some(rel) = real
-            .strip_prefix(root)
-            .ok()
-            .or_else(|| real.strip_prefix(manifest.root()).ok())
-        else {
+    for (given, real) in resolved {
+        refuse_a_line_break("the planned file", real, listing)?;
+        let Some(rel) = roots.iter().find_map(|root| real.strip_prefix(root).ok()) else {
             return Err(format!(
                 "the planned file {}: it is outside the project, so no Component holds it: give \
                  a file of the project, existing or to be created. Nothing was written.",
-                path.display()
+                given.display()
             ));
         };
-        // The root itself is spelled `.`, as a file of the snapshot's account names something.
         let rel = if rel.as_os_str().is_empty() {
             Path::new(".")
         } else {
@@ -93,8 +107,7 @@ pub(super) fn touched(
             files.push(rel.to_path_buf());
         }
     }
-    let touched = touched_components(&components, &files, named);
-    Ok((files, touched))
+    Ok(files)
 }
 
 /// The Components a work touches, by name: for each planned file, project-relative, the deepest

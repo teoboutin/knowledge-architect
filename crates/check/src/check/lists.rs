@@ -649,7 +649,7 @@ mod tests {
     /// The claim: a `**Relies on:**` list on an entry of any register but `design` and
     /// `principle` is a finding at its label, reported once, naming the entry nearest above it
     /// where two entries hold it, as a spec and the criterion under it do. Mutations checked, each
-    /// caught: in `relies_on`, `if carriers.contains(&kind) {` made `if kind.name() == "design" {`,
+    /// caught: in `elsewhere`, `if carriers.contains(&kind) {` made `if kind.name() == "design" {`,
     /// which reports the principle's list; `if site.line > at.0 {` made `if false {`, which names
     /// the spec in place of its criterion; and the loop over `anchors.registers().all()` made to
     /// skip every register, `if carriers.contains(&kind) || true {`.

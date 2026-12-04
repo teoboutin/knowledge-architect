@@ -930,7 +930,7 @@ mod tests {
     /// the label, blank lines between them allowed, a further-indented line continuing the item
     /// above, the list ending at the first other line; a label with no bullet after it is a list
     /// with no item; a label inside a fenced block, or in the next entry's section, is none.
-    /// Mutations checked, each caught: in `labelled_lists`, `!doc.parsed.fenced.contains(n)`
+    /// Mutations checked, each caught: in `lists_in`, `!doc.parsed.fenced.contains(&n) &&`
     /// removed, which reads the fenced label; `if text.trim().is_empty() {` made
     /// `if text.trim().is_empty() && false {`, which ends the list at its first blank line; and in
     /// `bullet`, `if indent > 3 {` made `if indent > 1 {`, which ends the list at a bullet three
@@ -1002,11 +1002,11 @@ mod tests {
 
     /// The claim: a list ends where a renderer ends it, at a fenced block, at an HTML comment and
     /// at a thematic break, which is no item; and a label inside a comment is no label. Mutations
-    /// checked, each caught: in `labelled_lists`, `let (n, Some(text)) = lines[at] else { break; };`
+    /// checked, each caught: in `lists_in`, `let (n, Some(text)) = lines[at] else { break; };`
     /// made to read the line's text past a fence, `let (n, text) = (lines[at].0,
     /// lines[at].1.unwrap_or(""));`, which joins the bullet after the fence to the list;
-    /// `&& !doc.parsed.inert.contains(&n)` removed, which reads the commented-out list; and in
-    /// `bullet`, `|| thematic_break(text)` removed, which reads `* * *` and `- - -` as items.
+    /// `&& !doc.parsed.inert.contains(&n)` removed, which reads the commented-out list; and
+    /// `if thematic_break(text) {` made `if false {`, which reads `* * *` and `- - -` as items.
     #[test]
     fn a_labelled_list_ends_at_a_fence_a_comment_and_a_thematic_break() {
         let fence = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n\n\
@@ -1027,7 +1027,7 @@ mod tests {
     /// The claim: a bullet opens with `-`, `*` or `+`, and a line that is no bullet and opens
     /// with two spaces continues the item above it. Mutations checked, each caught: in `bullet`,
     /// `["- ", "* ", "+ "]` made `["- "]`, which ends the list at the `*` bullet; and in
-    /// `labelled_lists`, `text.starts_with("  ")` made `text.starts_with("     ")`, which ends
+    /// `lists_in`, `text.starts_with("  ")` made `text.starts_with("     ")`, which ends
     /// the list at the two-space continuation.
     #[test]
     fn a_labelled_list_takes_each_bullet_marker_and_a_two_space_continuation() {
@@ -1040,9 +1040,9 @@ mod tests {
     }
 
     /// The claim: a label is a line holding the label alone: a label followed by items on its
-    /// own line, and one inside a sentence, are none. Mutation checked: in `labelled_lists`,
-    /// `if text.map(str::trim) != Some(label) {` made
-    /// `if !text.is_some_and(|t| t.contains(label)) {`, which reads both; caught.
+    /// own line, and one inside a sentence, are none. Mutation checked: in `is_label`,
+    /// `without_comments(text).trim() == label` made `without_comments(text).contains(label)`,
+    /// which reads both; caught.
     #[test]
     fn a_label_is_a_line_holding_it_alone() {
         let text = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:** `part`\n\n\
@@ -1052,7 +1052,7 @@ mod tests {
 
     /// The claim: a list names the first line after it in the entry's section that is not blank,
     /// a paragraph, a fence or a comment alike, and none where only blank lines and the next
-    /// entry's heading follow it. Mutations checked: in `labelled_lists`, the search over the
+    /// entry's heading follow it. Mutations checked: in `lists_in`, the search over the
     /// lines the parse reads, `lines[at..]`, with `.find(|(_, l)| l.is_some_and(|l|
     /// !l.trim().is_empty()))`, which misses the fence and the comment; and `raw[at..]` made
     /// `raw[at + 1..]`, which skips the line that ends the list.

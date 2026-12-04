@@ -273,7 +273,7 @@ pub(super) fn write(
 /// The entries `named` names, by index, each a reference of the record, written with or without
 /// backticks and the whitespace around them, or `Err` refusing the first that names none, as
 /// `what`.
-fn named_entries(
+pub(super) fn named_entries(
     named: &[String],
     what: &str,
     index: &BTreeMap<String, usize>,

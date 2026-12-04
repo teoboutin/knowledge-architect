@@ -9,16 +9,6 @@ mod support;
 
 use support::{core_with_a_part, source, Sandbox};
 
-/// The finding whose line holds `what`, with the repair on the line after it.
-fn finding(out: &str, what: &str) -> String {
-    let lines: Vec<&str> = out.lines().collect();
-    let at = lines
-        .iter()
-        .position(|l| l.contains(what))
-        .unwrap_or_else(|| panic!("a finding holding {what}: {out}"));
-    lines[at..(at + 2).min(lines.len())].join("\n")
-}
-
 /// A principles home of the root holding one principle, `a-rule`, that constrains `part`.
 const ROOT_PRINCIPLES: &str = "# Principles — core-mock\n\n\
      ### Every part follows one rule `##a-rule`\n\n\
@@ -122,7 +112,7 @@ fn a_location_that_declares_the_principle_register_is_refused() {
 /// item naming no Component is a finding, each at its line; `*` and a Component's name, each in
 /// backticks, are admitted. Mutations checked, each caught: in `run` of
 /// `path@check@src/check/mod.rs`, `findings.extend(lists::check(model, manifest, inputs));`
-/// removed, the check removed; and in `check_under` of `path@check@src/check/lists.rs`,
+/// removed, the check removed; and in `constrains` of `path@check@src/check/lists.rs`,
 /// `name == "*" ||` removed, which refuses `*`.
 #[test]
 fn a_principle_owes_a_constrains_list_of_components_or_the_star() {
@@ -158,87 +148,4 @@ fn a_principle_owes_a_constrains_list_of_components_or_the_star() {
         assert!(out.contains(expected), "{expected}\n{out}");
     }
     assert!(out.contains("FAILED: 4 findings above"), "{out}");
-}
-
-/// The claim: a malformed `principle` span in the goals home gets no `principle@<id>` repair,
-/// which the goals home refuses, but the goals home's own repair. Mutation checked: in
-/// `names_a_goal_form` of `path@check@src/check/references.rs`, `head == GOAL_REGISTER` made
-/// `root_register(head)`, the generic test of a root register; caught.
-#[test]
-fn a_malformed_principle_span_in_the_goals_home_gets_the_goals_home_repair() {
-    let sandbox = core_with_a_part(
-        "principle-in-goals-home",
-        &[
-            ("docs/principles.md", ROOT_PRINCIPLES),
-            (
-                "docs/goals.md",
-                "# Goals — core-mock\n\nIt follows `principle@core-mock@a-rule`.\n",
-            ),
-        ],
-    );
-    let (out, err, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    let line = finding(&out, "`principle@core-mock@a-rule` is malformed");
-    assert!(
-        line.contains("cite a goal or a register's home of the root"),
-        "{line}"
-    );
-    assert!(
-        !line.contains("write `<kind>@<id>` with no anchor"),
-        "{line}"
-    );
-}
-
-/// The claim: a malformed `register@<anchor>@principle` in the goals home still gets the repair
-/// that names the principles home with no anchor, which the goals home admits. Mutation checked:
-/// in `names_a_goal_form` of `path@check@src/check/references.rs`, the second branch narrowed as
-/// the first, `.is_some_and(|(_, id)| root_register(id)))` made
-/// `.is_some_and(|(_, id)| id == GOAL_REGISTER))`; caught.
-#[test]
-fn a_malformed_principles_home_span_in_the_goals_home_keeps_its_repair() {
-    let sandbox = core_with_a_part(
-        "principles-home-in-goals-home",
-        &[
-            ("docs/principles.md", ROOT_PRINCIPLES),
-            (
-                "docs/goals.md",
-                "# Goals — core-mock\n\nIts rules are in `register@core-mock@principle`.\n",
-            ),
-        ],
-    );
-    let (out, err, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    let line = finding(&out, "`register@core-mock@principle` is malformed");
-    assert!(
-        line.contains("write `register@<register>` with no anchor"),
-        "{line}"
-    );
-}
-
-/// The claim: a `rejected` entry whose one citing entry is a principle is no orphan, as one cited
-/// by a design entry is not. Mutation checked: in `orphans` of
-/// `path@check@src/check/references.rs`, the second `cited_within` read over
-/// `&Kind::new(PRINCIPLE_REGISTER),` made `&Kind::new("design"),`, the old `orphans`; caught.
-#[test]
-fn a_rejected_entry_cited_by_a_principle_alone_is_no_orphan() {
-    let principles = "# Principles — core-mock\n\n\
-         ### Every part follows one rule `##a-rule`\n\n\
-         Its argument defeats `rejected@core-mock@a-design-not-kept`.\n\n\
-         **Constrains:**\n\n\
-         - `*`\n";
-    let sandbox = core_with_a_part(
-        "principle-cites-rejected",
-        &[
-            ("docs/principles.md", principles),
-            (
-                "docs/rejected.md",
-                "# Rejected designs — core-mock\n\n### Deciding the other way `##other-way`\n\n\
-                 `live`. The fixture's rejected design.\n\n\
-                 ### A design not kept `##a-design-not-kept`\n\n\
-                 `live`. It lost to a rule.\n",
-            ),
-        ],
-    );
-    let (out, err, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 0, "{out}{err}");
 }

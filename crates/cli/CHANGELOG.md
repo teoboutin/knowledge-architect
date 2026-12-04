@@ -9,12 +9,13 @@ Versions with no category and no class: 0.1.0.
 ## Next release
 
 - Migration, major: `worklist --out` reads the selection of the record its seeds give, not the
-  whole record: the seeds, every entry that cites a seed and every entry a seed cites, the
-  `rejected` entries their heads cite and the issues and tripwires citing those heads, each
+  whole record: the seeds, every entry that cites a seed and every entry a seed cites but a goal
+  or a principle, the `rejected` entries their heads cite and the issues and tripwires citing those heads, each
   `--pull-in` alone, every entry of a declared register whose `search-whole-for` names a Component
   the work touches, every goal, and every principle whose `**Constrains:**` list names `*` or a
   Component the work touches, or that is a seed or a pull-in. A run with no seed and no pull-in
-  grades the goals and those principles alone. `--verify` and `--left-out` refuse a work list whose
+  grades the goals, those principles and the entries of the registers a `search-whole-for` rule
+  selects alone. `--verify` and `--left-out` refuse a work list whose
   snapshot opens with no account of the search, one an earlier version wrote: run `--out` again.
 - Migration, major: `WorklistArgs` gains the fields `titles`, `left_out`, `pull_ins`, `planned` and
   `components`, and `Command::Worklist` holds it boxed, `Command::Worklist(Box<WorklistArgs>)`; a

@@ -33,7 +33,7 @@
 //! | module | for |
 //! | --- | --- |
 //! | the crate root | the nouns every consumer meets: [`Manifest`], [`Model`], [`Document`], [`Finding`], [`MANIFEST_NAME`], [`component_dir`] |
-//! | [`declared`] | what a manifest declares: the registers, their shapes, the names of the built-in ones |
+//! | [`declared`] | what a manifest declares: the registers, their shapes, the names of the built-in ones, and the Components, [`Component`](declared::Component) and [`Components`](declared::Components) |
 //! | [`document`] | reading a document's parse: prose regions, scopes, code spans, observations |
 //! | [`listing`] | what the tree holds beside the walked documents, and how the walk filters it |
 //! | [`table`] | the entity table, the anchors, and the records over them |

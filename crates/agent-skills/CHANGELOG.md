@@ -49,7 +49,9 @@ Versions with no category and no class: 0.1.0.
   listing, which reads every title but the goals', every trigger and firing clause, and each
   re-entry point an issue states under a `### Re-entry` or `### Re-entry point` subsection or in a
   paragraph that names it, against the work, and returns seeds to add and entries to pull in, then
-  runs `worklist --out` with them. Its `args` gain `planned`, the files the work will change or
+  runs `worklist --out` with them; where `--out` refuses a seed or a pull-in that a seed reviewer
+  alone chose and that names no entry, the workflow drops it, runs `--out` again and names the drop
+  in `notices`, so a `refusal` it returns names an argument of the session's own. Its `args` gain `planned`, the files the work will change or
   create, and, at an intake, `components`, the Components the received findings name; it writes
   under `scratch` into `titles/`, `seed-review-<n>/` and `search/`, and returns `search`, the
   directory of the work list, which the session keeps until the review before the merge. A thread

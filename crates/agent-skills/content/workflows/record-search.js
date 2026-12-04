@@ -43,13 +43,14 @@ const lines = (xs) => xs.filter(Boolean).join('\n')
 const titlesDir = at(args.scratch, 'titles')
 const searchDir = at(args.scratch, 'search')
 
-%% The seven functions below are pure, and the tests of the agent-skills crate's `workflow_parse`
+%% The eight functions below are pure, and the tests of the agent-skills crate's `workflow_parse`
 %% module read each from its `function <name>(` line to the next line that is a lone `}` and run it
 %% under `node`: `the_record_search_s_flag_builders_map_every_argument` runs `titlesCommand` and
 %% `worklistCommand` with `quoted`, `the_seed_review_s_lists_are_merged_once_each` runs
-%% `reviewedEntries` with `bare`, and `the_record_search_s_failing_reports_merge_the_check_s_output`
+%% `reviewedEntries` with `bare`, `a_refused_entry_only_a_seed_reviewer_chose_is_dropped` runs
+%% `dropRefused` with `bare`, and `the_record_search_s_failing_reports_merge_the_check_s_output`
 %% runs `failingReports` with `agentName`. Keep each in that form, and keep each calling nothing
-%% outside the seven. The flag builders and the merges are functions of their own because their
+%% outside the eight. The flag builders and the merges are functions of their own because their
 %% failure is silent: a dropped or misquoted seed or pull-in weakens the search, a report the merge
 %% leaves out is sent back by nobody, and nothing reports either.
 %% `agentName`: the last name agent-<n> in a directory or a file path an agent returns, or null
@@ -120,6 +121,24 @@ function reviewedEntries(given, reviews) {
   return { seeds, pullIns }
 }
 
+// Where `--out` refused a seed or a pull-in that a seed reviewer chose and the session did not give,
+// the seeds and the pull-ins without it, and the notice that says so; null for any other refusal,
+// which names an argument of the session's own, so the session repairs its `args`. A reviewer's
+// reference that names no entry is the reviewer's slip, which no argument of the session reaches.
+function dropRefused(refusal, given, chosen) {
+  const m = /the (seed|pull-in) (\S+) names no entry of the record/.exec(String(refusal))
+  if (!m) return null
+  const reference = bare(m[2])
+  if (given.some((g) => bare(g) === reference)) return null
+  if (!chosen.seeds.includes(reference) && !chosen.pullIns.includes(reference)) return null
+  const keep = (list) => list.filter((r) => r !== reference)
+  return {
+    chosen: { seeds: keep(chosen.seeds), pullIns: keep(chosen.pullIns) },
+    notice: 'the seed review chose the ' + m[1] + ' ' + reference +
+      ', which names no entry of the record: dropped, and --out run again',
+  }
+}
+
 // The reports a failing check sends back, each agent once with all its findings: those the check's
 // agent returned, and each line of the output that names its report, so that a line the agent left
 // out, such as the error of a line the check cannot read, still sends the report back. An agent the
@@ -153,7 +172,8 @@ const runBrief = (purpose, command, onSuccess, listed) => lines([
   'Edit nothing, and run no other command but a listing of ' + listed + '.',
 ])
 
-// The title listing: one listing, titles.md, or one per search unit above the bound.
+// The title listing: one listing, titles.md, or, where the whole listing exceeds the bound, one per
+// search unit that holds an entry.
 phase('titles')
 const TITLED = {
   type: 'object',
@@ -206,12 +226,15 @@ const reviewed = await parallel(listings.map((listing, i) => () => agent(reviewB
   { agentType: SEED_REVIEWER, schema: REVIEWED, phase: 'seed review', label: 'seed review ' + (i + 1) })))
 const missing = listings.filter((_, i) => !reviewed[i])
 if (missing.length) throw new Error('no seed review returned for ' + missing.join(', '))
-const chosen = reviewedEntries(args.seeds || [], reviewed)
+const fromReview = reviewedEntries(args.seeds || [], reviewed)
 const metOutside = reviewed.map((r) => r.metOutside).filter(Boolean).join('\n')
-log(chosen.seeds.length + ' seeds, ' + chosen.pullIns.length + ' pull-ins')
+log(fromReview.seeds.length + ' seeds, ' + fromReview.pullIns.length + ' pull-ins')
 
 // The work list: `worklist --out` returns the agent directories it wrote and the notices it printed
-// on stdout, which it writes into no file, the selection's size among them.
+// on stdout, which it writes into no file, the selection's size among them. A refusal of a reference
+// only a seed reviewer chose drops it and runs `--out` again, which a refused run leaves possible,
+// since it writes nothing; each run drops one reference of a finite list, so the loop ends. Any
+// other refusal names an argument of the session's own, and is returned.
 phase('worklist')
 const LISTED = {
   type: 'object',
@@ -221,18 +244,28 @@ const LISTED = {
     refusal: { type: 'string' },
   },
 }
-const listed = await agent(runBrief('the command that writes the work list of a record search',
-  worklistCommand(args, searchDir, chosen),
-  'return agents, the name of each directory agent-<n> it wrote under ' + searchDir +
-    ', and notices, every line it printed on stdout, verbatim.',
-  searchDir), { effort: 'low', schema: LISTED, phase: 'worklist', label: 'worklist' })
-if (!listed) throw new Error('the worklist step returned nothing')
-if (listed.refusal) return { refusal: listed.refusal, seeds: chosen.seeds, pullIns: chosen.pullIns }
+let chosen = fromReview
+const dropped = []
+let listed
+for (;;) {
+  listed = await agent(runBrief('the command that writes the work list of a record search',
+    worklistCommand(args, searchDir, chosen),
+    'return agents, the name of each directory agent-<n> it wrote under ' + searchDir +
+      ', and notices, every line it printed on stdout, verbatim.',
+    searchDir), { effort: 'low', schema: LISTED, phase: 'worklist', label: 'worklist ' + (dropped.length + 1) })
+  if (!listed) throw new Error('the worklist step returned nothing')
+  if (!listed.refusal) break
+  const drop = dropRefused(listed.refusal, args.seeds || [], chosen)
+  if (!drop) return { refusal: listed.refusal, seeds: chosen.seeds, pullIns: chosen.pullIns }
+  chosen = drop.chosen
+  dropped.push(drop.notice)
+  log(drop.notice)
+}
 const names = (listed.agents || []).map(agentName)
 if (!names.length || names.some((n) => !n)) {
   throw new Error('the worklist step returned no agent directory agent-<n>: ' + JSON.stringify(listed.agents))
 }
-const notices = listed.notices || ''
+const notices = lines([...dropped, listed.notices || ''])
 log(names.length + ' agent directories')
 
 const REPORT = {
