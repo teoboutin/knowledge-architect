@@ -11,7 +11,9 @@ mod support;
 use links::{link_dir, link_file};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use support::{harnessed, klarch, pinned, project, run_in, run_with_env, source, Sandbox};
+use support::{
+    core_with_a_part, harnessed, klarch, pinned, project, run_in, run_with_env, source, Sandbox,
+};
 
 /// Stdout, stderr and the exit code of one run in one mock project.
 fn run(name: &str, args: &[&str]) -> (String, String, i32) {
@@ -57,7 +59,7 @@ fn the_binary_passes_over_a_project_that_declares_only_what_it_reads() {
     let (code, out) = check(&mock.dir);
     assert_eq!(code, 0, "{out}");
     assert!(
-        out.contains("checked: generated, registers, references\n"),
+        out.contains("checked: generated, registers, lists, references\n"),
         "{out}"
     );
     assert!(out.ends_with("PASSED: no findings\n"), "{out}");
@@ -402,6 +404,10 @@ fn tiny_project(history: &History, unloadable: bool) {
         "docs/goals.md",
         "# Goals — tiny\n\n## Be committed, so a message has a tree `##tiny-goal`\n\n\
          The one goal of this project.\n",
+    );
+    history.write(
+        "docs/principles.md",
+        "# Principles — tiny\n\nNo principle yet.\n",
     );
     history.write(
         "docs/tripwires.md",
@@ -8811,45 +8817,6 @@ fn a_refused_path_shape_is_one_finding_and_the_run_goes_on() {
 }
 
 // --- the register `goal` is the root's alone, and is cited with no anchor ----------------------
-
-/// The `core` mock with a Component `part` that carries every home it owes, and `extra` written
-/// beside them; staged.
-fn core_with_a_part(tag: &str, extra: &[(&str, &str)]) -> Sandbox {
-    let manifest = std::fs::read_to_string(source("core").join("knowledge-architect.toml"))
-        .expect("the core manifest");
-    let mut files: Vec<(&str, String)> = vec![
-        (
-            "knowledge-architect.toml",
-            manifest.replace("components = []", "components = [\"part\"]"),
-        ),
-        ("part/README.md", "# part\n\nA Component.\n".to_string()),
-        (
-            "part/docs/design.md",
-            "# part — design\n\nNo entry.\n".to_string(),
-        ),
-        (
-            "part/docs/tripwires.md",
-            "# part — tripwires\n\nNo entry.\n".to_string(),
-        ),
-        (
-            "part/docs/rejected.md",
-            "# part — rejected\n\nNo entry.\n".to_string(),
-        ),
-        (
-            "part/docs/open-issues/README.md",
-            "# part — open issues\n".to_string(),
-        ),
-        // The generated index of an issue home with no entry, as the root's in `core`; written
-        // here since `index` refuses a tree holding a phase-2 finding.
-        (
-            "part/docs/open-issues/index.md",
-            "**Generated — do not edit.** `klarch index`\n\n0 entries\n".to_string(),
-        ),
-    ];
-    files.extend(extra.iter().map(|(p, t)| (*p, t.to_string())));
-    let borrowed: Vec<(&str, &str)> = files.iter().map(|(p, t)| (*p, t.as_str())).collect();
-    Sandbox::seeded(tag, "core", &borrowed)
-}
 
 /// The claim: a goals home in a Component other than the root is refused, at phase 2, with the
 /// repair of its case: deleted where it holds no goal, its goals moved where it holds one; and the

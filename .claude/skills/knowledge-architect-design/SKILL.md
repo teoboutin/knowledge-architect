@@ -31,8 +31,9 @@ closed `approved` or `argued`.
 - a **bucket** is the group of threads sharing one state in a table.
 
 Distinct from every one of these is the project's **decision record**:
-the design homes of its Components and their `rejected` homes,
-which the discussion grounds against and the harvest records into.
+the design homes of its Components, the principles home of its root,
+and their `rejected` homes, which the discussion grounds against and
+the harvest records into.
 A metaphor that names a defined concept, such as a tripwire, is vocabulary
 once defined, per `primer@working-prose`.
 
@@ -603,8 +604,9 @@ choices whose option space genuinely is closed and consequence-free.
 1. **Ground first**: read `primer@verify-before-relying` again, whole,
    then the project's record: its homes before the first round, and its
    search when this step says. The
-   goals home of the project's root; the design homes of the root and of
-   every Component the question touches; their `rejected` homes; their
+   goals home of the project's root; its principles home, whole; the
+   design homes of the root and of every Component the question
+   touches; their `rejected` homes; their
    `README.md` files, which state their contracts; and a search of the
    record by `grep` for the question's subject. Then draft the shapes,
    the owner's proposal if one was made and your own, and challenge

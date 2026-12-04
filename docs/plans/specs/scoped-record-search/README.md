@@ -534,7 +534,7 @@ each new flag and mode.
 From `thread@scoped-record-search@design-principles`.
 
 - A built-in register carried by the root alone, as `goal` is: kind `principle`, home
-  `planned@knowledge-architect@docs/principles/`, a heading register whose entries are level-three
+  `register@principle`, a heading register whose entries are level-three
   headings, cited `principle@<id>` with no anchor; a `principle` span with an anchor is malformed, as
   for `goal`. Its home takes either shape, one file or a directory behind a `README.md` that links
   every subdocument, per `design@check@heading-register-two-shapes`: "Both shapes serve every heading
@@ -1075,7 +1075,7 @@ Builds:
 
 1. **The first commit of the branch**: the register `principle` in the model (`Registers::built_in`,
    `is_root_register_name`), its `**Constrains:**` list parsed and checked, the empty home
-   `planned@knowledge-architect@docs/principles/` with its `README.md`, the home in `home_text` of
+   `register@principle` with its `README.md`, the home in `home_text` of
    `create`, the homes of the mock projects of `testing` and of every Rust fixture that writes the
    required homes, the first branch of `names_a_goal_form` narrowed to `goal`, the repair of the
    root-alone finding per register, the principle citation in `orphans`, the principles home in

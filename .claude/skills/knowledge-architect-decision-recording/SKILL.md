@@ -177,6 +177,11 @@ Component too.
 4. Does it shape how a single Component is implemented, or its own interface, a rule that it does
    not depend on another Component included? Then it belongs in that Component's design home.
 
+**A decision the principle standard of `skill@knowledge-architect-decision-recording@principle-standard`
+admits** goes to none of these homes: it is a principle, in the principles home of the project's
+root, its `**Constrains:**` list naming the Components whose design it constrains. A decision about
+which Components exist and how they depend on each other stays a head, placed by point 1.
+
 If it is a statement about what the project is _for_ rather than about how it is built, it is a
 goal, not a decision. Goals are a register of their own, in the goals home of the project's root,
 each entry a level-two heading carrying a slug. A decision that leans on one names it as
@@ -184,6 +189,51 @@ each entry a level-two heading carrying a slug. A decision that leans on one nam
 argues the Component's existence, which point 1 places.
 
 If none of these fits, **ask the owner before writing it anywhere.**
+
+## A principle, and the standard it meets `##principle-standard`
+
+**A principle** is a design decision whose argument states why every future design decision on its
+subject must follow it, for a goal of the project or another criterion the argument names. It binds
+those decisions as a presumption stronger than a head's, as `primer@goals-bind` says, and lists the
+Components whose design it constrains. It is an entry of the principles home of the project's root,
+a level-three heading like a head, and stands on its argument like a head: the designs it did not
+keep go to the root's `rejected` home, each cited from the principle.
+
+**The test reads the argument, not the reach of the rule.** Any decision constrains some later
+work, so a test of reach admits nearly every head under a wide reading and almost none under a
+narrow one. A head whose argument says only why this shape was chosen is no principle, however
+often its rule applies elsewhere.
+
+**The deletion test.** Delete from the head its comparison with its rivals, its measurements and
+any fork's choice. Where what remains, the goal or the named criterion and the constraint drawn
+from it, still entails the rule for every future decision on the subject, the decision is a
+principle; otherwise it is a head. A fork's choice is never a principle.
+
+**A principle describes no single built shape.** A head of its own states that shape and cites the
+principle. Where a principle and the shape that applies it are written as one head, they are split.
+
+**What fails the test, and where it goes instead:**
+
+- a decision on one built shape, whose argument defeats its rivals for that shape: a head;
+- a rule that recurs across heads without an argument for its future obligation: those heads stay
+  heads; making the rule a principle is a new decision with its own argument, under
+  `skill@knowledge-architect-design`, never a reclassification during an audit;
+- a purpose of the project, a scope that bounds one or a ranking between two: a goal, under
+  `skill@knowledge-architect-goal-setting`;
+- a convention kept for consistency alone: no head at all, by the second entry test of
+  `primer@design-heads`;
+- a list of members, the heads that apply one rule: no principle by itself; the rule it collects
+  may be one, where its argument holds.
+
+**Scope.** A principle may constrain one Component. A rule that recurs in the heads of several
+Components is a hint that a principle may exist, never a requirement; the test stays the argument.
+The standard is no entry test: it places a decision the entry tests of `primer@design-heads`
+already admit, and a decision already built may be a principle.
+
+**The `**Constrains:**` list.** A principle's body carries a line holding `**Constrains:**` alone,
+followed by a bullet list: the name, in backticks, of each Component whose design its argument
+constrains, or the one item `*`, in backticks, for every Component. `cargo klarch check` reports a
+principle with no list, a list with no item, and an item that names no Component.
 
 ## A decision approved with no argument `##unargued-approval`
 

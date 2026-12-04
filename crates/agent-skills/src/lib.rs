@@ -282,6 +282,14 @@ mod tests {
             ],
         ),
         (
+            "principle-standard.md",
+            &[
+                ".claude/agents/knowledge-architect-decision-record-reviewer.md",
+                ".claude/agents/knowledge-architect-design-record-auditor.md",
+                ".claude/skills/knowledge-architect-decision-recording/SKILL.md",
+            ],
+        ),
+        (
             "owning-component.md",
             &[
                 ".claude/agents/knowledge-architect-design-record-auditor.md",

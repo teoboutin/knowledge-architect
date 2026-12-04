@@ -8,6 +8,19 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, patch: the rules on a project's design record gain the principle standard of the
+  decision-recording skill's section "A principle, and the standard it meets": a decision whose
+  argument states why every future design decision on its subject must follow it is a principle, in
+  the root's principles home, and binds as a presumption above a head and below a goal, a head that
+  conflicts with a principle without arguing the departure being presumed the defect. A project
+  judges its heads by the standard in a pass of the design-record axis, the project-audit skill's
+  section "The design-record axis", run after the pin move as the setup skill's section "Moving
+  the pin" says.
+- Workflow, patch: a design discussion's grounding, a reading of the design before a change and
+  the record check of an edit to agent-facing text read the root's principles home whole; the
+  decision-record review and the design-record audit judge each principle as a head and against
+  the principle standard, and each head against it; and a decision the standard admits goes to the
+  principles home, with its `**Constrains:**` list, rather than to a Component's design home.
 - New features, patch: the workspace's Cargo.toml that the setup skill shows and `init --rust`
   writes builds the dependencies at opt-level 1 in the dev profile, `opt-level = 1` under
   `[profile.dev.package."*"]`, the workspace's own crates staying at 0 and debug assertions on: an

@@ -56,6 +56,7 @@ fn the_walk_obeys_the_project_that_declares_it() {
             "docs/plans/README.md".to_string(),
             "docs/plans/milestones/README.md".to_string(),
             "docs/plans/specs/README.md".to_string(),
+            "docs/principles.md".to_string(),
             "docs/rejected.md".to_string(),
             "docs/tripwires.md".to_string(),
             "notes/a.md".to_string(),

@@ -23,7 +23,7 @@
 //! is asked in [`judge_part`] before a span is resolved and after each observation is judged, and
 //! its rule is `super::citation_free`'s, as the goals home's rule is asked here and held apart.
 //!
-//! **A `rejected` entry that no design entry cites is reported**, per
+//! **A `rejected` entry that no design entry and no principle cites is reported**, per
 //! `design@check@orphan-rejected-entry`: the one finding of this family raised over the entities
 //! rather than over a span, and over a tree only, since a commit message holds no design entry.
 //!
@@ -31,7 +31,7 @@
 //! definitions are found while the table is built, and `model`'s `foundation` reports them: where a
 //! definition may sit is a question about a register's shape.
 
-use crate::model::declared::{GOAL_REGISTER, REJECTED_REGISTER};
+use crate::model::declared::{GOAL_REGISTER, PRINCIPLE_REGISTER, REJECTED_REGISTER};
 use std::path::Path;
 
 use crate::model::document::Observation;
@@ -86,16 +86,26 @@ pub(crate) fn check_under(
     (out, counts)
 }
 
-/// Every `rejected` entry that no design entry cites, one finding at its definition site.
+/// Every `rejected` entry that no design entry and no principle cites, one finding at its
+/// definition site.
 ///
 /// Raised here, over a tree, and not in [`judge_part`], which `commits` also runs over each
 /// commit message: a message holds no design entry, so the question is only the tree's. A
-/// citation counts only inside a design entry's section, per `table::cited_within`, so a
-/// reference from a goal, an issue, a tripwire or another `rejected` entry leaves the entry
-/// reported, per `design@check@orphan-rejected-entry`.
+/// citation counts only inside a design entry's or a principle's section, per
+/// `table::cited_within`, so a reference from a goal, an issue, a tripwire or another `rejected`
+/// entry leaves the entry reported, per `design@check@orphan-rejected-entry`. A principle counts as
+/// a design entry does, since it stands on its argument like a head and its rejected rivals are
+/// cited from it.
 fn orphans(model: &Model, entities: &Entities, anchors: &Anchors) -> Vec<Finding> {
     let rejected = Kind::new(REJECTED_REGISTER);
-    let cited = table::cited_within(model, anchors, entities, &Kind::new("design"), &rejected);
+    let mut cited = table::cited_within(model, anchors, entities, &Kind::new("design"), &rejected);
+    cited.extend(table::cited_within(
+        model,
+        anchors,
+        entities,
+        &Kind::new(PRINCIPLE_REGISTER),
+        &rejected,
+    ));
     let mut out = Vec::new();
     for (anchor, id, sites) in entities.of_kind(&rejected) {
         if cited.contains(&(anchor.to_string(), id.to_string())) {
@@ -105,11 +115,14 @@ fn orphans(model: &Model, entities: &Entities, anchors: &Anchors) -> Vec<Finding
         out.push(Finding::at(
             &site.file,
             site.line,
-            format!("the `rejected` entry `{id}` of `{anchor}` is cited by no design entry"),
-            "cite it from the design head whose argument covers it, or from a head of absence \
-             that records the decision not to build it; where what it lost to is an instruction \
-             no head states, delete it and name the design and its reason beside that \
-             instruction",
+            format!(
+                "the `rejected` entry `{id}` of `{anchor}` is cited by no design entry and no \
+                 principle"
+            ),
+            "cite it from the design head or the principle whose argument covers it, or from a \
+             head of absence that records the decision not to build it; where what it lost to is \
+             an instruction no head states, delete it and name the design and its reason beside \
+             that instruction",
         ));
     }
     out
@@ -461,17 +474,22 @@ fn names_an_admitted_form(cause: &resolve::Cause) -> bool {
     }
 }
 
-/// Whether a malformed span's own repair names a form the goals home admits: the span's kind is a
-/// register the project's root alone carries, or it is a `register` span naming such a register
-/// after an anchor. These are the two shapes `table::candidate` repairs with a form that names no
-/// anchor, `<kind>@<id>` and `register@<register>`; every other malformed span is repaired with a
-/// form that names an anchor or a harness kind, both refused in a goals home.
+/// Whether a malformed span's own repair names a form the goals home admits: the span's kind is
+/// `goal`, or it is a `register` span naming a register the project's root alone carries after an
+/// anchor. These are the two shapes `table::candidate` repairs with a form the goals home admits,
+/// `goal@<id>` and `register@<register>`; every other malformed span is repaired with a form that
+/// names an anchor, a harness kind or an entry of another register, all refused in a goals home.
+///
+/// The first branch names `goal` alone, not every root register: a malformed `principle` span is
+/// repaired with `principle@<id>`, a principle, which a goals home refuses, per
+/// `design@check@goals-home-cites-only-goals-and-root-homes`. The second keeps every root
+/// register, since the home of each is a register's home of the root, which the goals home admits.
 fn names_a_goal_form(span: &str, anchors: &Anchors) -> bool {
     let Some((head, rest)) = span.split_once('@') else {
         return false;
     };
     let root_register = |name: &str| anchors.registers().is_root_register(name);
-    root_register(head)
+    head == GOAL_REGISTER
         || (head == table::REGISTER_KIND
             && rest
                 .split_once('@')

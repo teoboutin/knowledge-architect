@@ -172,9 +172,10 @@ fn the_primer_s_model_section_names_every_kind_and_reserved_word() {
     }
 }
 
-/// Each `register` and `goal` reference the shipped set writes, read in a project other than this
-/// one, is well formed, and each `register` reference whose anchor is no placeholder resolves
-/// there: a form that names this repository's anchors, or the goals home with an anchor, would
+/// Each `register` reference and each reference to a register the root alone carries, `goal` and
+/// `principle`, that the shipped set writes, read in a project other than this one, is well
+/// formed, and each `register` reference whose anchor is no placeholder resolves there: a form
+/// that names this repository's anchors, or a root register's home or entry with an anchor, would
 /// pass this repository's own check and dangle in every installing project.
 fn shipped_register_and_goal_violations(copies: &[(PathBuf, String)]) -> Vec<String> {
     use crate::entity::{candidate, Anchors, Candidate, REGISTER_KIND};
@@ -188,7 +189,7 @@ fn shipped_register_and_goal_violations(copies: &[(PathBuf, String)]) -> Vec<Str
                 continue;
             };
             let head = span.split('@').next().unwrap_or_default();
-            if head != REGISTER_KIND && head != crate::manifest::GOAL_REGISTER {
+            if head != REGISTER_KIND && !crate::manifest::Registers::is_root_register_name(head) {
                 continue;
             }
             let at = format!("{}:{} writes `{span}`", doc.rel.display(), l.line);
@@ -208,21 +209,29 @@ fn shipped_register_and_goal_violations(copies: &[(PathBuf, String)]) -> Vec<Str
     out
 }
 
-/// The claim: every `register` and `goal` form the shipped set writes is well formed in a project
-/// other than this one, and every `register` form with no placeholder resolves there, the root's
-/// goals home in the form with no anchor among them. A `goal` form is checked for its shape alone:
-/// the shipped text cites no entry, so it writes a goal with a placeholder id. Mutation checked:
-/// `register@goal` written back with `*` as its anchor at one shipped line, caught as malformed.
+/// The claim: every `register`, `goal` and `principle` form the shipped set writes is well formed
+/// in a project other than this one, and every `register` form with no placeholder resolves there,
+/// the root's goals and principles homes in the form with no anchor among them. A `goal` or a
+/// `principle` form is checked for its shape alone: the shipped text cites no entry, so it writes
+/// one with a placeholder id. Mutations checked: `register@goal` written back with `*` as its
+/// anchor at one shipped line, caught as malformed; in `shipped_register_and_goal_violations`,
+/// `!crate::manifest::Registers::is_root_register_name(head)` made
+/// `head != crate::manifest::GOAL_REGISTER`, which reads no `principle` span, caught by the planted
+/// principle span written with the anchor `*`.
 #[test]
 fn the_shipped_set_writes_register_and_goal_forms_every_project_resolves() {
     let found = shipped_register_and_goal_violations(&shipped());
     assert!(found.is_empty(), "{found:#?}");
     let planted = vec![(
         PathBuf::from(".claude/skills/x/SKILL.md"),
-        "# X\n\n## A section {{slug:a-section}}\n\nRead `register@*@goal` and \
-         `register@knowledge-architect@design`.\n"
+        "# X\n\n## A section {{slug:a-section}}\n\nRead `register@*@goal`, \
+         `principle@*@a-rule` and `register@knowledge-architect@design`.\n"
             .replace("{{slug:a-section}}", "`##a-section`"),
     )];
     let found = shipped_register_and_goal_violations(&planted);
-    assert_eq!(found.len(), 2, "{found:#?}");
+    assert_eq!(found.len(), 3, "{found:#?}");
+    assert!(
+        found.iter().any(|f| f.contains("`principle@*@a-rule`")),
+        "{found:#?}"
+    );
 }

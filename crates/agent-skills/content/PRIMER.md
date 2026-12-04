@@ -20,6 +20,14 @@ procedure (`skill@knowledge-architect-decision-recording`). **When a decision co
 the likely cause is that the owner missed the conflict: the goal prevails, and the conflict goes to
 the owner.**
 
+%% `design@agent-skills@goals-bind`.
+**A principle binds as a presumption stronger than a design head's, and below a goal.** A principle
+is a decision whose argument states why every future design decision on its subject must follow
+it; the project's root keeps them in its principles home, `register@principle`. **A head that
+conflicts with a principle is presumed the defect**, unless its body argues the departure, citing
+the principle: that the principle does not apply to its case, or that applying it gives a worse
+shape on named grounds.
+
 ## A question goes to the authority that answers it {{slug:question-authority}}
 
 What an external specification the project implements says is answered by its text. What the code
@@ -86,7 +94,9 @@ to judge is never room to act against an instruction.
 
 ## Intent and claims {{slug:intent-and-claims}}
 
-- **A design home is built intent**: the design as built and its reasons, and the decisions that
+%% `design@agent-skills@design-home-is-built-intent`: the principles home is a member.
+- **A design home is built intent**, the root's principles home among them: the design as built
+  and its reasons, and the decisions that
   no work implements and that are not part of any spec, recorded when made. Design that is decided and not built is in a plan
   document until it lands. Check the code against a design home, never the other way. A divergence
   is a defect in one of them: say which. Where the head stands, its argument undefeated, the code is
@@ -341,7 +351,7 @@ milestone, the home of each register it carries.
 declares, named by its basename, or the project's root, named by the manifest's project name; it
 carries the required documents,
 every component register, and each `opt-in` register whose `components` names it; the root alone
-carries the register `goal`, which no declaration gives another anchor. A **location** carries only the registers it declares, their homes
+carries the registers `goal` and `principle`, which no declaration gives another anchor. A **location** carries only the registers it declares, their homes
 directly under its path, or at its path for a register declared with `dir = "."`. The checker
 constructs the anchor `plans` at docs/plans/, one anchor per spec directory and one per milestone
 directory, a slice's directory being none, and, under the home of every directory register,
@@ -351,7 +361,7 @@ path the tree does not hold) and `plans` are reserved.
 **Every Component carries** `path@*@README.md`, `path@*@CLAUDE.md` while the project serves the
 `claude` harness, and the home of each component register: `register@*@design`,
 `register@*@rejected`, `register@*@tripwire` and `register@*@issue`. The root carries besides the
-goals home, `register@goal`.
+goals home, `register@goal`, and the principles home, `register@principle`.
 
 %% `design@agent-skills@enclosing-design-read-at-grounding`.
 **A Component is bound by the design of the root and of every intermediate Component that encloses
@@ -359,13 +369,20 @@ it.** An intermediate Component, whose own files hold no Rust code, holds the de
 Components nested under its directory share, as the root's design binds the Components its
 decisions concern; so a reading of a Component's design home, before a change or in a discussion,
 includes the design homes of the intermediate Components enclosing it.
+%% The reading of the principles home answers another question than the enclosing design homes,
+%% so it takes a head of its own, which the harvest of `spec@plans@scoped-record-search` writes.
+**A reading of the design before a change also reads the whole principles home**, the root's, since
+a principle binds every Component its `**Constrains:**` list names, whatever Component holds the
+change.
 
 **A register's entries**:
 
-- a **heading register**, such as `design`, `rejected`, `goal` and `tripwire`, keeps its home in
-  one file, or in a directory behind a `README.md` that links every subdocument. An entry is a
-  heading at the register's level, its statement first and its slug last: level 3 for `design` and
-  `rejected`, level 2 for `goal` and `tripwire`;
+- a **heading register**, such as `design`, `rejected`, `goal`, `principle` and `tripwire`, keeps
+  its home in one file, or in a directory behind a `README.md` that links every subdocument. An
+  entry is a heading at the register's level, its statement first and its slug last: level 3 for
+  `design`, `principle` and `rejected`, level 2 for `goal` and `tripwire`. A principle's body
+  carries a `**Constrains:**` line, alone, followed by a bullet list: one or more Component names
+  in backticks, or `*`, in backticks, for every Component;
 - a **file register**, such as `issue`, keeps its home in a directory: one file per entry, whose
   basename is the entry's id, beside a hand-written `README.md` and a generated `index.md`;
 - a **directory register**, which a project declares, keeps its home in a directory: one directory per
@@ -381,9 +398,10 @@ includes the design homes of the intermediate Components enclosing it.
 
 An id matches `[a-z0-9]+(-[a-z0-9]+)+`: two segments or more.
 
-**A reference** is one backticked span, `<kind>@<anchor>@<id>`, but a goal's, which names no anchor
-since the root alone carries the register: `goal@<id>`, and its home `register@goal`; the same
-reference written with an anchor is malformed. The kind is a register's name, a built-in
+**A reference** is one backticked span, `<kind>@<anchor>@<id>`, but a goal's and a principle's,
+which name no anchor since the root alone carries each register: `goal@<id>` and `principle@<id>`,
+and their homes `register@goal` and `register@principle`; the same reference written with an
+anchor is malformed. The kind is a register's name, a built-in
 one or one the manifest declares, and the reference names one entry of it; or `register`, which names a register's home; or `path`, which
 names a file or a directory under the anchor; or `planned`, which names, in a plan document, a
 path its work will create. The harness kinds take no anchor: `skill@<name>` and `agent@<name>`,
@@ -448,6 +466,7 @@ it was written.
 | what the project is for, whom or what that serves, and which of two purposes comes first | the goals home of the project's root | the owner abandons the goal, or rules that it is no purpose, scope or ranking |
 | what a Component is for | the root's design home, in the head that argues the Component's existence | the design changes: the entry is rewritten in place |
 | how the project or a Component is built, and why | that Component's design home, `register@*@design` | the design changes: the entry is rewritten in place |
+| a rule every future design decision on its subject must follow, and why | the principles home of the project's root, `register@principle` | the rule changes: the entry is rewritten in place |
 | a design not kept, and why | that Component's `register@*@rejected`, each entry cited by the design heads whose argument covers it | it is reopened, chosen and built; the owner rules it fails every recording test; or no design head cites it any longer and no head of absence is written for it; a reversal moves the reversed decision into it if it meets a recording test of `skill@knowledge-architect-decision-recording` |
 | what is outstanding: a defect, an unexplained observation, an open question, missing work | one file in the owning anchor's issue directory, `register@*@issue` in a Component | the issue closes |
 | evidence that would flip a recorded decision whose work exists, or that no work implements | the owning Component's tripwires home, `register@*@tripwire` | it fires, its horizon passes, its decision is gone, another entry or a check takes it over, or a condition of the tripwire standard of `skill@knowledge-architect-decision-recording@ruled-tripwires` excludes it |

@@ -8,6 +8,12 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- New features, minor: the built-in register `principle`, carried by the project's root alone, as
+  `goal` is: `declared::PRINCIPLE_REGISTER` names it, `Registers::all` lists it after `goal`, and
+  `Registers::is_root_register_name` answers true for it. `table::labelled_lists`, with
+  `table::LabelledList`, `table::ListItem` and `table::CONSTRAINS_LABEL`, reads the labelled
+  bullet lists of a heading entry's section.
+
 ## 0.11.0
 
 - Migration, major: `[changelog]` is a built-in table of the manifest, which

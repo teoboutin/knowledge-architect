@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-decision-record-reviewer
-description: The decision-record axis of a dispatched review. Judges the record a diff leaves in the design homes and the rejected designs — which decisions earned an entry, whether each head is rewritten in place and carries its standing argument, whether each design not kept is recorded with its slug, its marker, a checkable reason and a citing head, whether a reversal did all it owes — and whether every name a commit message cites resolves.
+description: The decision-record axis of a dispatched review. Judges the record a diff leaves in the design homes, the principles home and the rejected designs — which decisions earned an entry, whether each head is rewritten in place and carries its standing argument, whether each design not kept is recorded with its slug, its marker, a checkable reason and a citing head, whether a reversal did all it owes — and whether every name a commit message cites resolves.
 tools: Read, Grep, Glob, Bash, Write
 ---
 
@@ -328,6 +328,51 @@ before the harvest that writes into the subject, as
 or while the work is built, is a fix in a commit of its own, as `primer@met-outside-the-task` says. To see the notices, run `cargo klarch worklist --out <dir>` with
 `<dir>` a new directory of your scratch space outside the project.
 
+### A principle
+
+**A principle** is a design decision whose argument states why every future design decision on its
+subject must follow it, for a goal of the project or another criterion the argument names. It binds
+those decisions as a presumption stronger than a head's, as `primer@goals-bind` says, and lists the
+Components whose design it constrains. It is an entry of the principles home of the project's root,
+a level-three heading like a head, and stands on its argument like a head: the designs it did not
+keep go to the root's `rejected` home, each cited from the principle.
+
+**The test reads the argument, not the reach of the rule.** Any decision constrains some later
+work, so a test of reach admits nearly every head under a wide reading and almost none under a
+narrow one. A head whose argument says only why this shape was chosen is no principle, however
+often its rule applies elsewhere.
+
+**The deletion test.** Delete from the head its comparison with its rivals, its measurements and
+any fork's choice. Where what remains, the goal or the named criterion and the constraint drawn
+from it, still entails the rule for every future decision on the subject, the decision is a
+principle; otherwise it is a head. A fork's choice is never a principle.
+
+**A principle describes no single built shape.** A head of its own states that shape and cites the
+principle. Where a principle and the shape that applies it are written as one head, they are split.
+
+**What fails the test, and where it goes instead:**
+
+- a decision on one built shape, whose argument defeats its rivals for that shape: a head;
+- a rule that recurs across heads without an argument for its future obligation: those heads stay
+  heads; making the rule a principle is a new decision with its own argument, under
+  `skill@knowledge-architect-design`, never a reclassification during an audit;
+- a purpose of the project, a scope that bounds one or a ranking between two: a goal, under
+  `skill@knowledge-architect-goal-setting`;
+- a convention kept for consistency alone: no head at all, by the second entry test of
+  `primer@design-heads`;
+- a list of members, the heads that apply one rule: no principle by itself; the rule it collects
+  may be one, where its argument holds.
+
+**Scope.** A principle may constrain one Component. A rule that recurs in the heads of several
+Components is a hint that a principle may exist, never a requirement; the test stays the argument.
+The standard is no entry test: it places a decision the entry tests of `primer@design-heads`
+already admit, and a decision already built may be a principle.
+
+**The `**Constrains:**` list.** A principle's body carries a line holding `**Constrains:**` alone,
+followed by a bullet list: the name, in backticks, of each Component whose design its argument
+constrains, or the one item `*`, in backticks, for every Component. `cargo klarch check` reports a
+principle with no list, a list with no item, and an item that names no Component.
+
 ## The rules on rejected designs, a reversal and the deliberation `##rejected-and-reversal-rules`
 
 These rules are written for the session that records, and you judge the record against them;
@@ -528,6 +573,15 @@ to the design skill.
 A head that argues from a goal's words without naming the goal is the common miss of the standing
 argument. The owner's ground a head attributes is read in its source, against the question it
 answered: an answer to another question is not the owner's ground for this one.
+
+**Does each principle the diff writes meet every rule of
+`agent@knowledge-architect-decision-record-reviewer@design-head-rules`?** Judge it as a head, and
+against the principle standard there: the deletion test, read on its argument; a built shape it
+describes, which is split into a head of its own; and its `**Constrains:**` list, which names the
+Components whose design its argument constrains. A head the diff writes that the standard admits
+is a principle recorded as a head, and a principle it writes that the standard refuses is a head
+recorded as a principle. A head the diff writes that conflicts with a principle without arguing
+the departure in its body, citing the principle, is a finding, per `primer@goals-bind`.
 
 **Does each subject a head of the diff sits in meet the split standard of `agent@knowledge-architect-decision-record-reviewer@design-head-rules`?** Report a
 subject the standard says to split, with the test it meets.

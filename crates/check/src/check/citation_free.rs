@@ -52,8 +52,8 @@ const PLAIN_WORD_RENAME: &str = "; where the word is meant as an ordinary term, 
 const ENTRIES_REPAIR: &str = "rewrite the sentence in words, naming what it points at with no \
      reference, or cite only what every installing project holds: a skill, an agent or a section \
      of the primer, a path under the anchor `*`, `plans` or `elsewhere`, a register's home under `*` \
-     or `plans`, or `register@goal`; where the sentence illustrates a form, write a placeholder in \
-     angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed";
+     or `plans`, `register@goal` or `register@principle`; where the sentence illustrates a form, \
+     write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed";
 
 /// The finding on a span that parses as a reference, in a file at `level`, or `None` where the
 /// level admits it or the file is at none. A span the level admits is resolved by the caller as
@@ -104,8 +104,8 @@ pub(crate) fn span_finding(
 /// **It admits what every installing project holds**: a harness kind but `instructions`, since
 /// the shipped set defines every skill, agent and section of the primer; a `path` or a `register`
 /// reference under a reserved anchor, `*` and `plans` naming what each project carries and
-/// `elsewhere` nothing of the project; and `register@goal`, the root's home of a register only
-/// the root carries. **It refuses what names this project**: an entry of any register, a plan
+/// `elsewhere` nothing of the project; and `register@goal` and `register@principle`, the root's
+/// homes of the registers only the root carries. **It refuses what names this project**: an entry of any register, a plan
 /// item included; a `path` or a `register` reference under an anchor the project declares or
 /// constructs, a Component's, a location's or a plan document's; a `planned` reference, a form
 /// legal only in a plan document; and `instructions@<slug>`, a section of this project's own root

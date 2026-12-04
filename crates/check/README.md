@@ -73,8 +73,8 @@ harness, a root CLAUDE.md the walk keeps out. Phase 3 builds the entity table: a
 defined twice. Each of these says the model is incomplete, and a finding computed from the model
 afterwards would be unreliable in both directions, so the run prints that phase's findings, says
 which phases were not judged, and exits 1. Phase 4 is every check, over the complete model:
-`check`'s `agents`, `generated`, `registers`, `references` and, where the manifest declares
-`[changelog]`, `changelog`, each a module under
+`check`'s `agents`, `generated`, `registers`, `lists`, `references` and, where the manifest
+declares `[changelog]`, `changelog`, each a module under
 `path@check@src/check/`, then each registered extension's, per
 `design@check@an-extension-plugs-in-through-phased-hooks`. `agents` judges, under the `claude`
 harness, each installed agent file missing, differing or unshipped, a deletion of one not staged,
@@ -110,7 +110,8 @@ entries = [".claude/knowledge-architect/PRIMER.md", ".claude/skills/knowledge-ar
   files the walk reads.
 - **`entries`**: the file holds no reference to an entry or to an anchor of the project. It may
   cite a skill, an agent or a section of the primer, a path under the anchor `*`, `plans` or
-  `elsewhere`, a register's home under `*` or `plans`, and the goals home, `register@goal`; a
+  `elsewhere`, a register's home under `*` or `plans`, the goals home, `register@goal`, and the
+  principles home, `register@principle`; a
   reference to an entry of any register, a `path` or `register` reference under an anchor the
   project declares or constructs, a `planned` reference and an `instructions` reference are
   findings. A refused span is not resolved; an admitted one is resolved as anywhere else. Every
@@ -234,11 +235,17 @@ or touches git or a hand-written file, and stays the reader's.
 
 ## Registers
 
-**Eleven registers are compiled in.** `design`, `tripwire`, `rejected` and `issue` are what the
-word component means to this tool. `goal` is the root's alone: a goals home in any other Component,
-and a location that declares it, is refused, and a goal is cited `goal@<id>`, its home
-`register@goal`, with no anchor. `rejected` holds the designs a Component did not keep,
-per `design@check@rejected-register`, each cited by the design entries whose argument covers it, and an entry no design entry cites is a
+**Twelve registers are compiled in.** `design`, `tripwire`, `rejected` and `issue` are what the
+word component means to this tool. `goal` and `principle` are the root's alone: a goals or a
+principles home in any other Component, and a location that declares either register, is refused,
+and a goal is cited `goal@<id>`, its home `register@goal`, a principle `principle@<id>`, its home
+`register@principle`, with no anchor. The principles home, docs/principles.md or a docs/principles/
+directory, holds the rules every future design decision on their subject follows, each a
+level-three heading whose body carries a `**Constrains:**` bullet list: one or more Component
+names in backticks, or `*`, in backticks, for every Component. The `lists` check reports a
+principle with no such list, a list with no item, and an item that is not one Component's name or
+`*` in backticks. `rejected` holds the designs a Component did not keep,
+per `design@check@rejected-register`, each cited by the design entries whose argument covers it, and an entry no design entry and no principle cites is a
 finding, per `design@check@orphan-rejected-entry`. `spec` and `milestone` are the plan documents, and `thread`,
 `argument`, `criterion` and `acceptance` their items, described under "Plan documents" below. A project declares further ones in its
 `knowledge-architect.toml`. The first two tables are from thaum, whose `rules` location carries
@@ -290,7 +297,7 @@ a `README.md` that links every subdocument. It declares `level`, from 2 to 6: ev
 level in its home is an entry and carries a slug, per
 `design@model@an-entry-is-a-heading-at-the-register-level`, and a slug at any other level defines
 nothing, per `design@model@a-slug-elsewhere-defines-nothing`. The built-in levels are 3 for
-`design` and `rejected`, and 2 for `goal` and `tripwire`. A heading is a line that opens with `#` marks, at most
+`design`, `principle` and `rejected`, and 2 for `goal` and `tripwire`. A heading is a line that opens with `#` marks, at most
 three spaces in, followed by a space or a tab and text. A setext heading, a heading after a list or
 block-quote marker on its line, and a heading with no text are reported in any markdown document,
 per `design@model@headings-open-with-hash-marks`.
@@ -326,8 +333,8 @@ included, each keeping its home at `<component>/docs/<dir>/`, per
 Component's `docs/` itself, at the root's plans directory, or at the directory of another register
 the Component carries.
 
-`[registers.issue]` accepts `kinds` and nothing else; the design, goal, tripwire and rejected
-registers accept nothing, `level`, `carries` and `components` included, and a table for a plan register or an
+`[registers.issue]` accepts `kinds` and nothing else; the design, goal, principle, tripwire and
+rejected registers accept nothing, `level`, `carries` and `components` included, and a table for a plan register or an
 item register is refused whole. The
 arguments are `design@model@registers-are-declared` and
 `design@check@a-file-register-is-a-directory-of-entries`.

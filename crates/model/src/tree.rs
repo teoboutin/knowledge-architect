@@ -1248,8 +1248,8 @@ fn declarations(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inpu
 /// otherwise be reported only as a misplaced definition, a finding that hides the repair. The
 /// repair has two cases, per `design@check@finding-names-the-repair`: a home that holds no entry
 /// heading is deleted; one that holds entries has each moved, which for `goal` is the
-/// goal-setting skill's, or turned into a design head. Read over the walked set, so a commit's
-/// own listing decides under `commits`.
+/// goal-setting skill's and for `principle` the decision-recording skill's, or turned into a
+/// design head. Read over the walked set, so a commit's own listing decides under `commits`.
 fn foreign_root_homes(
     out: &mut Vec<Finding>,
     model: &Model,
@@ -1291,10 +1291,16 @@ fn foreign_root_homes(
                 anchor.name
             );
             let action = if holds_entries {
+                // The skill that moves an entry is the one its register's entries are written
+                // under: a goal is the owner's, a principle a decision like a head.
+                let through = if register.name == crate::manifest::PRINCIPLE_REGISTER {
+                    "a principle through the project's decision-recording"
+                } else {
+                    "a goal through the project's goal-setting"
+                };
                 format!(
-                    "move each entry to the root's home of the register, a goal through the \
-                     project's goal-setting, or turn it into a design head of `{}`; then delete \
-                     the home",
+                    "move each entry to the root's home of the register, {through}, or turn it \
+                     into a design head of `{}`; then delete the home",
                     anchor.name
                 )
             } else {
@@ -1327,7 +1333,13 @@ mod plans_tests {
             .map(|n| at(n))
             .collect();
         out.push(at("docs"));
-        for name in ["design.md", "goals.md", "tripwires.md", "rejected.md"] {
+        for name in [
+            "design.md",
+            "goals.md",
+            "principles.md",
+            "tripwires.md",
+            "rejected.md",
+        ] {
             out.push(at(&format!("docs/{name}")));
         }
         out.push(at("docs/open-issues"));

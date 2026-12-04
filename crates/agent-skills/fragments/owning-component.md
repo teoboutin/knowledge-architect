@@ -21,6 +21,13 @@ Component too.
 4. Does it shape how a single Component is implemented, or its own interface, a rule that it does
    not depend on another Component included? Then it belongs in that Component's design home.
 
+%% The exception is a member of the two heads named above, rewritten by the harvest of
+%% `spec@plans@scoped-record-search`.
+**A decision the principle standard of `skill@knowledge-architect-decision-recording@principle-standard`
+admits** goes to none of these homes: it is a principle, in the principles home of the project's
+root, its `**Constrains:**` list naming the Components whose design it constrains. A decision about
+which Components exist and how they depend on each other stays a head, placed by point 1.
+
 If it is a statement about what the project is _for_ rather than about how it is built, it is a
 goal, not a decision. Goals are a register of their own, in the goals home of the project's root,
 each entry a level-two heading carrying a slug. A decision that leans on one names it as

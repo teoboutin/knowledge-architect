@@ -8,6 +8,23 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: every project carries the home of the built-in register `principle` at its
+  root, docs/principles.md or a docs/principles/ directory behind a `README.md` that links
+  every subdocument, a heading register whose entries are level-three headings; a project creates
+  it, with a title and no entry, and so does every project the consumer's tests build, mock projects
+  included. A principles home in a Component other than the root is a finding, and a location that
+  names `principle` in its `registers` is refused.
+- Migration, major: `CHECKS` of the module `run` gains `lists`, its type `[&str; 6]`. A program that
+  names its type changes it.
+- Migration, patch: a `rejected` entry cited by a principle is no longer reported as cited by no
+  design entry, and the finding on one cited by neither reads "is cited by no design entry and no
+  principle". A consumer whose tests pin that finding's text changes them.
+- New features, minor: a principle is cited `principle@<id>`, and the principles home
+  `register@<register>` with the register `principle`, each with no anchor; the same reference
+  written with an anchor is malformed.
+  The check `lists` reports a principle whose body carries no `**Constrains:**` list, a list with
+  no item, and an item that is not one Component's name or `*`, in backticks.
+
 ## 0.11.0
 
 - Migration, patch: the repair of the finding on an id written as a plain word, where the word is

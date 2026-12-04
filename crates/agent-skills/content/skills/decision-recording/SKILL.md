@@ -48,6 +48,10 @@ ruling that picks another shape is a repair, landed as
 
 {{fragment:owning-component.md}}
 
+## A principle, and the standard it meets {{slug:principle-standard}}
+
+{{fragment:principle-standard.md}}
+
 ## A decision approved with no argument {{slug:unargued-approval}}
 
 %% Without the search, a batch approval of an unargued default gives a head with neither an argument

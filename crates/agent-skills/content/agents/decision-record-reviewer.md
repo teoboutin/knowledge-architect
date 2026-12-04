@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-decision-record-reviewer
-description: The decision-record axis of a dispatched review. Judges the record a diff leaves in the design homes and the rejected designs — which decisions earned an entry, whether each head is rewritten in place and carries its standing argument, whether each design not kept is recorded with its slug, its marker, a checkable reason and a citing head, whether a reversal did all it owes — and whether every name a commit message cites resolves.
+description: The decision-record axis of a dispatched review. Judges the record a diff leaves in the design homes, the principles home and the rejected designs — which decisions earned an entry, whether each head is rewritten in place and carries its standing argument, whether each design not kept is recorded with its slug, its marker, a checkable reason and a citing head, whether a reversal did all it owes — and whether every name a commit message cites resolves.
 tools: Read, Grep, Glob, Bash, Write
 ---
 
@@ -72,6 +72,10 @@ instead.
 
 {{fragment:subject-split.md}}
 
+### A principle
+
+{{fragment:principle-standard.md}}
+
 ## The rules on rejected designs, a reversal and the deliberation {{slug:rejected-and-reversal-rules}}
 
 These rules are written for the session that records, and you judge the record against them;
@@ -114,6 +118,15 @@ to the design skill.
 A head that argues from a goal's words without naming the goal is the common miss of the standing
 argument. The owner's ground a head attributes is read in its source, against the question it
 answered: an answer to another question is not the owner's ground for this one.
+
+**Does each principle the diff writes meet every rule of
+`agent@knowledge-architect-decision-record-reviewer@design-head-rules`?** Judge it as a head, and
+against the principle standard there: the deletion test, read on its argument; a built shape it
+describes, which is split into a head of its own; and its `**Constrains:**` list, which names the
+Components whose design its argument constrains. A head the diff writes that the standard admits
+is a principle recorded as a head, and a principle it writes that the standard refuses is a head
+recorded as a principle. A head the diff writes that conflicts with a principle without arguing
+the departure in its body, citing the principle, is a finding, per `primer@goals-bind`.
 
 **Does each subject a head of the diff sits in meet the split standard of `agent@knowledge-architect-decision-record-reviewer@design-head-rules`?** Report a
 subject the standard says to split, with the test it meets.
