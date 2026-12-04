@@ -48,7 +48,11 @@
   `register` reference that names the register `principle` and no anchor; either reference written
   with an anchor is malformed.
   The check `lists` reports a principle whose body carries no `**Constrains:**` list or two, a
-  list with no item, and an item that is not one Component's name or `*`, in backticks.
+  list with no item, and an item that is not one Component's name or `*`, in backticks. A design
+  head or a principle may end with a `**Relies on:**` bullet list naming the design heads and
+  principles it stands on, and `lists` reports an item that is not one reference to a design head
+  or a principle, an item the entry's body above the label does not cite, a list with no item, a
+  list that is not the entry's last block, and a list on an entry of any other register.
 
 #### knowledge-architect-agent-skills
 
@@ -70,8 +74,9 @@
 - minor: the built-in register `principle`, carried by the project's root alone, as
   `goal` is: `declared::PRINCIPLE_REGISTER` names it, `Registers::all` lists it after `goal`, and
   `Registers::is_root_register_name` answers true for it. `table::labelled_lists`, with
-  `table::LabelledList`, `table::ListItem` and `table::CONSTRAINS_LABEL`, reads the labelled
-  bullet lists of a heading entry's section.
+  `table::LabelledList`, `table::ListItem`, `table::CONSTRAINS_LABEL` and
+  `table::RELIES_ON_LABEL`, reads the labelled bullet lists of a heading entry's section, each with
+  the first line that follows it in the section and is not blank, `LabelledList::followed_by`.
 
 #### knowledge-architect
 
@@ -99,6 +104,11 @@
   the principle standard, and each head against it; a decision the standard admits goes to the
   principles home, with its `**Constrains:**` list, rather than to a Component's design home; and a
   `rejected` entry a principle cites stays in its home, as one a design head cites does.
+- patch: a design head or a principle may end with a `**Relies on:**` list of the design
+  heads and principles it stands on, each also cited in its body, as the decision-recording skill's
+  section "What a head holds and how it is shaped" says; adding such a list of references the body
+  already cites does not touch the head, and a reversal argues again each head and principle whose
+  list names the reversed decision.
 - patch: at every pin move of a Rust project, the session re-takes that development
   iteration with the workspace's own crates at opt-level 0 and at 1, and keeps under
   `[profile.dev]` the level whose iteration is shorter, as the setup skill's section "Moving the

@@ -244,7 +244,11 @@ directory, holds the rules every future design decision on their subject follows
 level-three heading whose body carries a `**Constrains:**` bullet list: one or more Component
 names in backticks, or `*`, in backticks, for every Component. The `lists` check reports a
 principle with no such list, a list with no item, and an item that is not one Component's name or
-`*` in backticks. `rejected` holds the designs a Component did not keep,
+`*` in backticks. A design head or a principle may end with a `**Relies on:**` bullet list, the
+label alone on its line, naming the design heads and principles it stands on, each also cited in
+the entry's body above the label; the `lists` check reports an item that is not one reference to a
+design head or a principle, an item the body does not cite, a list with no item, a list that is not
+the entry's last block, and a list on an entry of any other register. `rejected` holds the designs a Component did not keep,
 per `design@check@rejected-register`, each cited by the design entries whose argument covers it, and an entry no design entry and no principle cites is a
 finding, per `design@check@orphan-rejected-entry`. `spec` and `milestone` are the plan documents, and `thread`,
 `argument`, `criterion` and `acceptance` their items, described under "Plan documents" below. A project declares further ones in its

@@ -1,4 +1,5 @@
-//! The labelled lists an entry carries: a principle's `**Constrains:**` list.
+//! The labelled lists an entry carries: a principle's `**Constrains:**` list, and the
+//! `**Relies on:**` list of a design head or a principle.
 //!
 //! **Every principle carries one `**Constrains:**` bullet list**, naming the Components whose
 //! design it constrains: one or more Component names in backticks, or `*`, in backticks, for every
@@ -7,12 +8,25 @@
 //! by one parse, gives every reader of the list the same Components; an item that is not a
 //! Component's name would name nothing a reader can act on.
 //!
+//! **A design head or a principle may carry one `**Relies on:**` bullet list, its last block**,
+//! naming the design heads and principles it stands on: if one were reversed, the entry would have
+//! to be argued again. Each item is one reference to a design head or a principle, also cited in
+//! the entry's body, everything above the label: the reason for a reliance lives in the argument,
+//! and the list only marks which of its citations are premises. A list on an entry of any other
+//! register, an item that is not one such reference, an item the body does not cite, a list with no
+//! item, and a list that is not the entry's last block are each a finding. The last-block rule
+//! also refuses a second list, which is not the last block either.
+//!
 //! The parse is the model's, `table::labelled_lists`, so any reader of the list and this check
 //! read the same items. This module holds the checks of the lists alone, apart from `references`
 //! and `registers`, each a subject of its own.
 
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+
 use crate::model::declared::PRINCIPLE_REGISTER;
-use crate::model::table::{self, Anchors, Entities, Kind};
+use crate::model::document::Observation;
+use crate::model::table::{self, Anchors, Candidate, Entities, Kind, LabelledList, Site};
 use crate::model::{Finding, Manifest, Model};
 
 use super::Inputs;
@@ -36,6 +50,13 @@ pub(crate) fn check_under(model: &Model, anchors: &Anchors) -> Vec<Finding> {
         .filter(|a| a.is_component)
         .map(|a| a.name.as_str())
         .collect();
+    let mut out = constrains(model, &entities, &components);
+    out.extend(relies_on(model, anchors, &entities));
+    out
+}
+
+/// The findings on each principle's `**Constrains:**` list.
+fn constrains(model: &Model, entities: &Entities, components: &[&str]) -> Vec<Finding> {
     let mut out = Vec::new();
     for (_, id, sites) in entities.of_kind(&Kind::new(PRINCIPLE_REGISTER)) {
         let Some(site) = sites.first() else { continue };
@@ -99,6 +120,169 @@ pub(crate) fn check_under(model: &Model, anchors: &Anchors) -> Vec<Finding> {
     out
 }
 
+/// The repair of a finding on an item of a `**Relies on:**` list: what an item is.
+const RELIES_ON_REPAIR: &str = "list under a line holding `**Relies on:**` alone, the last block \
+     of a design head or a principle, one bullet per design head or principle the entry stands on, \
+     each its reference in backticks and nothing else, and each cited in the entry's body above \
+     the label, where its argument says why the entry stands on it";
+
+/// The findings on every `**Relies on:**` list: on a design head's or a principle's, its items and
+/// its place; on any other entry's, the list itself.
+fn relies_on(model: &Model, anchors: &Anchors, entities: &Entities) -> Vec<Finding> {
+    let carriers = [Kind::new("design"), Kind::new(PRINCIPLE_REGISTER)];
+    let mut out = Vec::new();
+    for kind in &carriers {
+        for (anchor, id, sites) in entities.of_kind(kind) {
+            let Some(site) = sites.first() else { continue };
+            let entry = table::spelled(kind.name(), anchor, id);
+            for list in table::labelled_lists(model, site, table::RELIES_ON_LABEL) {
+                out.extend(carried(model, anchors, site, &entry, &list));
+            }
+        }
+    }
+    // A list on any other entry, reported once at its label: an entry nested in another, a plan's
+    // item in its plan document, is the one named, as the entry whose heading is nearest above it.
+    let mut elsewhere: BTreeMap<(PathBuf, u32), (u32, String)> = BTreeMap::new();
+    for register in anchors.registers().all() {
+        let kind = Kind::new(&register.name);
+        if carriers.contains(&kind) {
+            continue;
+        }
+        for (anchor, id, sites) in entities.of_kind(&kind) {
+            let Some(site) = sites.first() else { continue };
+            for list in table::labelled_lists(model, site, table::RELIES_ON_LABEL) {
+                let entry = table::spelled(kind.name(), anchor, id);
+                let at = elsewhere
+                    .entry((site.file.clone(), list.line))
+                    .or_insert((site.line, entry.clone()));
+                if site.line > at.0 {
+                    *at = (site.line, entry);
+                }
+            }
+        }
+    }
+    for ((file, line), (_, entry)) in elsewhere {
+        out.push(Finding::at(
+            &file,
+            line,
+            format!(
+                "`{entry}` carries a `**Relies on:**` list, which only a design head and a \
+                 principle carry"
+            ),
+            "delete the list, and keep in the entry's text each citation it names; a design head \
+             or a principle marks what it stands on with that list",
+        ));
+    }
+    out
+}
+
+/// The findings on one `**Relies on:**` list of the design head or the principle `entry`, defined
+/// at `site`: a list with no item, an item that is not one reference to a design head or a
+/// principle, an item the body above the label does not cite, and a list that is not the entry's
+/// last block.
+fn carried(
+    model: &Model,
+    anchors: &Anchors,
+    site: &Site,
+    entry: &str,
+    list: &LabelledList,
+) -> Vec<Finding> {
+    let mut out = Vec::new();
+    if list.items.is_empty() {
+        out.push(Finding::at(
+            &site.file,
+            list.line,
+            format!("the `**Relies on:**` list of `{entry}` holds no item"),
+            RELIES_ON_REPAIR,
+        ));
+    }
+    let cited = body_citations(model, anchors, site, list.line);
+    for item in &list.items {
+        let named = item
+            .backticked()
+            .map(|span| table::candidate(span, anchors));
+        let Some(Candidate::Reference { kind, anchor, id }) = named else {
+            out.push(Finding::at(
+                &site.file,
+                item.line,
+                format!(
+                    "the `**Relies on:**` list of `{entry}` holds an item that is not one \
+                     reference to a design head or a principle: {}",
+                    item.text
+                ),
+                RELIES_ON_REPAIR,
+            ));
+            continue;
+        };
+        if kind.name() != "design" && kind.name() != PRINCIPLE_REGISTER {
+            out.push(Finding::at(
+                &site.file,
+                item.line,
+                format!(
+                    "the `**Relies on:**` list of `{entry}` names `{}`, which is neither a design \
+                     head nor a principle",
+                    item.text.trim_matches('`')
+                ),
+                RELIES_ON_REPAIR,
+            ));
+            continue;
+        }
+        if !cited.contains(&(kind.name().to_string(), anchor.to_string(), id.to_string())) {
+            out.push(Finding::at(
+                &site.file,
+                item.line,
+                format!(
+                    "the `**Relies on:**` list of `{entry}` names `{}`, which the entry's body \
+                     does not cite",
+                    item.text.trim_matches('`')
+                ),
+                "cite it in the body, above the label, in the sentence of the argument that \
+                 says why the entry stands on it, or remove the item: the list only marks which \
+                 citations of the body are premises",
+            ));
+        }
+    }
+    if let Some(next) = list.followed_by {
+        out.push(Finding::at(
+            &site.file,
+            list.line,
+            format!(
+                "the `**Relies on:**` list of `{entry}` is not the last block of the entry: line \
+                 {next} follows it"
+            ),
+            "move the list to the end of the entry, after its body, and merge a second list into \
+             it: an entry carries one `**Relies on:**` list, its last block",
+        ));
+    }
+    out
+}
+
+/// Every reference the entry defined at `site` writes above the line `label`, from its heading
+/// down, as `(kind, anchor, id)`: the body a `**Relies on:**` item must be cited in.
+fn body_citations(
+    model: &Model,
+    anchors: &Anchors,
+    site: &Site,
+    label: u32,
+) -> Vec<(String, String, String)> {
+    let Some(doc) = model.documents().iter().find(|d| d.rel == site.file) else {
+        return Vec::new();
+    };
+    doc.observations
+        .iter()
+        .filter(|l| l.line >= site.line && l.line < label)
+        .filter_map(|l| match &l.what {
+            Observation::Span(span) => match table::candidate(span, anchors) {
+                Candidate::Reference { kind, anchor, id } => {
+                    Some((kind.name().to_string(), anchor.to_string(), id.to_string()))
+                }
+                _ => None,
+            },
+            _ => None,
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -111,6 +295,12 @@ mod tests {
     /// `a-project`, with a Component `a-part` and a location `notes`, an anchor that is no
     /// Component.
     fn found(text: &str) -> Vec<String> {
+        found_in(&[("docs/principles.md", text)])
+    }
+
+    /// The findings over the documents `docs`, each a path and its text, in the project `found`
+    /// describes.
+    fn found_in(docs: &[(&str, &str)]) -> Vec<String> {
         let manifest = Manifest::parse(
             std::path::Path::new("/nowhere"),
             "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
@@ -119,11 +309,13 @@ mod tests {
              [walk]\nskip-dirs = []\nskip-files = []\n\n",
         )
         .expect("a declaration");
-        let anchors = Anchors::of(&manifest, &[] as &[PathBuf]);
-        let model = Model::from_documents(vec![(
-            PathBuf::from("docs/principles.md"),
-            text.to_string(),
-        )]);
+        let present: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
+        let anchors = Anchors::of(&manifest, &present);
+        let model = Model::from_documents(
+            docs.iter()
+                .map(|(p, t)| (PathBuf::from(p), t.to_string()))
+                .collect(),
+        );
         check_under(&model, &anchors)
             .iter()
             .map(|f| f.to_string())
@@ -165,5 +357,208 @@ mod tests {
                 "{start}\n{found:#?}"
             );
         }
+    }
+
+    /// Asserts that `found` holds exactly the findings that start with each of `expected`, each
+    /// once.
+    fn exactly(found: &[String], expected: &[&str]) {
+        assert_eq!(found.len(), expected.len(), "{found:#?}");
+        for start in expected {
+            assert_eq!(
+                found.iter().filter(|f| f.starts_with(start)).count(),
+                1,
+                "{start}\n{found:#?}"
+            );
+        }
+    }
+
+    /// A design home of `a-part` with three heads the lists below can name.
+    const PART_DESIGN: &str = "# a-part — design\n\n\
+         ### A first decision `##first-decision`\n\nIts argument.\n\n\
+         ### A second decision `##second-decision`\n\nIts argument.\n\n\
+         ### A third decision `##third-decision`\n\nIts argument.\n";
+
+    /// The claim: each item of a `**Relies on:**` list is cited in the entry's body, the text above
+    /// the label; an item cited only in the list, or only below it, is a finding at its line.
+    /// Mutations checked, each caught: in `carried`, `if !cited.contains(` made
+    /// `if false && !cited.contains(`, the check removed; and in `body_citations`,
+    /// `l.line >= site.line && l.line < label` made `l.line >= site.line`, which counts the
+    /// list's own items as citations.
+    #[test]
+    fn a_relies_on_item_owes_a_citation_in_the_body() {
+        let design = "# a-project — design\n\n\
+             ### A decision `##a-decision`\n\n\
+             It stands on `design@a-part@first-decision`, and on\n\
+             `design@a-part@second-decision`.\n\n\
+             **Relies on:**\n\n\
+             - `design@a-part@first-decision`\n\
+             - `design@a-part@second-decision`\n\
+             - `design@a-part@third-decision`\n\n\
+             ### Another decision `##another-decision`\n\n\
+             Its argument.\n\n\
+             **Relies on:**\n\n\
+             - `design@a-part@first-decision`\n\n\
+             Below the list, it stands on `design@a-part@first-decision`.\n";
+        let found = found_in(&[
+            ("docs/design.md", design),
+            ("parts/a-part/docs/design.md", PART_DESIGN),
+        ]);
+        exactly(
+            &found,
+            &[
+                "docs/design.md:12  the `**Relies on:**` list of `design@a-project@a-decision` \
+                 names `design@a-part@third-decision`, which the entry's body does not cite",
+                "docs/design.md:18  the `**Relies on:**` list of \
+                 `design@a-project@another-decision` is not the last block of the entry: line 22 \
+                 follows it",
+                "docs/design.md:20  the `**Relies on:**` list of \
+                 `design@a-project@another-decision` names `design@a-part@first-decision`, which \
+                 the entry's body does not cite",
+            ],
+        );
+    }
+
+    /// The claim: an item is one reference to a design head or a principle: a goal, a `rejected`
+    /// entry, plain text and two spans are each a finding; a head and a principle are not, and a
+    /// principle's list may hold a head beside a principle. Mutations checked, each caught: in
+    /// `carried`, `if kind.name() != "design" && kind.name() != PRINCIPLE_REGISTER {` made
+    /// `if false {`, which admits the goal and the `rejected` entry; and
+    /// `&& kind.name() != PRINCIPLE_REGISTER` removed, which refuses the principle.
+    #[test]
+    fn a_relies_on_item_is_one_reference_to_a_head_or_a_principle() {
+        let principles = "# Principles\n\n\
+             ### A rule `##a-rule`\n\nIts argument.\n\n**Constrains:**\n\n- `*`\n\n\
+             ### A rule on a rule `##rule-on-a-rule`\n\n\
+             It stands on `principle@a-rule` and on `design@a-part@first-decision`.\n\n\
+             **Constrains:**\n\n- `a-part`\n\n\
+             **Relies on:**\n\n\
+             - `principle@a-rule`\n\
+             - `design@a-part@first-decision`\n";
+        let design = "# a-project — design\n\n\
+             ### A decision `##a-decision`\n\n\
+             It serves `goal@a-goal`, defeats `rejected@a-project@a-design`, and stands on\n\
+             `principle@a-rule`.\n\n\
+             **Relies on:**\n\n\
+             - `goal@a-goal`\n\
+             - `rejected@a-project@a-design`\n\
+             - the rule above\n\
+             - `principle@a-rule` `principle@a-rule`\n\
+             - `principle@a-rule`\n";
+        let found = found_in(&[
+            ("docs/principles.md", principles),
+            ("docs/design.md", design),
+            ("parts/a-part/docs/design.md", PART_DESIGN),
+        ]);
+        exactly(
+            &found,
+            &[
+                "docs/design.md:10  the `**Relies on:**` list of `design@a-project@a-decision` \
+                 names `goal@a-goal`, which is neither a design head nor a principle",
+                "docs/design.md:11  the `**Relies on:**` list of `design@a-project@a-decision` \
+                 names `rejected@a-project@a-design`, which is neither a design head nor a \
+                 principle",
+                "docs/design.md:12  the `**Relies on:**` list of `design@a-project@a-decision` \
+                 holds an item that is not one reference to a design head or a principle: the \
+                 rule above",
+                "docs/design.md:13  the `**Relies on:**` list of `design@a-project@a-decision` \
+                 holds an item that is not one reference to a design head or a principle: \
+                 `principle@a-rule` `principle@a-rule`",
+            ],
+        );
+    }
+
+    /// The claim: a `**Relies on:**` list is the last block of its entry: a paragraph, a fence or
+    /// a second list after it is a finding at its label, and so is a label with no item; a list
+    /// followed by blank lines and the next heading is none. Mutations checked, each caught: in
+    /// `carried`, `if let Some(next) = list.followed_by {` made `if let Some(next) = None::<u32> {`,
+    /// the check removed; and `if list.items.is_empty() {` made `if false {`.
+    #[test]
+    fn a_relies_on_list_is_the_entry_s_last_block() {
+        let design = "# a-project — design\n\n\
+             ### Followed by a paragraph `##followed-by-a-paragraph`\n\n\
+             It stands on `design@a-part@first-decision`.\n\n\
+             **Relies on:**\n\n\
+             - `design@a-part@first-decision`\n\n\
+             More of its argument.\n\n\
+             ### Followed by a fence `##followed-by-a-fence`\n\n\
+             It stands on `design@a-part@first-decision`.\n\n\
+             **Relies on:**\n\n\
+             - `design@a-part@first-decision`\n\n\
+             ```text\nan illustration\n```\n\n\
+             ### Two lists `##two-lists`\n\n\
+             It stands on `design@a-part@first-decision` and `design@a-part@second-decision`.\n\n\
+             **Relies on:**\n\n\
+             - `design@a-part@first-decision`\n\n\
+             **Relies on:**\n\n\
+             - `design@a-part@second-decision`\n\n\
+             ### An empty list `##an-empty-list`\n\n\
+             Its argument.\n\n\
+             **Relies on:**\n\n\
+             ### The last block `##the-last-block`\n\n\
+             It stands on `design@a-part@first-decision`.\n\n\
+             **Relies on:**\n\n\
+             - `design@a-part@first-decision`\n\n\n\
+             ## A subject\n";
+        let found = found_in(&[
+            ("docs/design.md", design),
+            ("parts/a-part/docs/design.md", PART_DESIGN),
+        ]);
+        exactly(
+            &found,
+            &[
+                "docs/design.md:7  the `**Relies on:**` list of \
+                 `design@a-project@followed-by-a-paragraph` is not the last block of the entry: \
+                 line 11 follows it",
+                "docs/design.md:17  the `**Relies on:**` list of \
+                 `design@a-project@followed-by-a-fence` is not the last block of the entry: line 21 \
+                 follows it",
+                "docs/design.md:29  the `**Relies on:**` list of `design@a-project@two-lists` is \
+                 not the last block of the entry: line 33 follows it",
+                "docs/design.md:41  the `**Relies on:**` list of `design@a-project@an-empty-list` \
+                 holds no item",
+            ],
+        );
+    }
+
+    /// The claim: a `**Relies on:**` list on an entry of any register but `design` and
+    /// `principle` is a finding at its label, reported once, naming the entry nearest above it
+    /// where two entries hold it, as a spec and the criterion under it do. Mutations checked, each
+    /// caught: in `relies_on`, `if carriers.contains(&kind) {` made `if kind.name() == "design" {`,
+    /// which reports the principle's list; `if site.line > at.0 {` made `if false {`, which names
+    /// the spec in place of its criterion; and the loop over `anchors.registers().all()` made to
+    /// skip every register, `if carriers.contains(&kind) || true {`.
+    #[test]
+    fn a_relies_on_list_on_another_entry_is_a_finding() {
+        let rejected = "# a-project — rejected designs\n\n\
+             ### A design `##a-design`\n\n\
+             `live`. It lost to `design@a-part@first-decision`.\n\n\
+             **Relies on:**\n\n\
+             - `design@a-part@first-decision`\n";
+        let spec = "# A spec\n\n## Criteria\n\n\
+             ### A criterion `##a-criterion`\n\n\
+             It reads `design@a-part@first-decision`.\n\n\
+             **Relies on:**\n\n\
+             - `design@a-part@first-decision`\n";
+        let principles = "# Principles\n\n\
+             ### A rule `##a-rule`\n\n\
+             It stands on `design@a-part@first-decision`.\n\n\
+             **Constrains:**\n\n- `*`\n\n\
+             **Relies on:**\n\n\
+             - `design@a-part@first-decision`\n";
+        let found = found_in(&[
+            ("docs/rejected.md", rejected),
+            ("docs/plans/specs/a-spec/README.md", spec),
+            ("docs/principles.md", principles),
+            ("parts/a-part/docs/design.md", PART_DESIGN),
+        ]);
+        exactly(
+            &found,
+            &[
+                "docs/rejected.md:7  `rejected@a-project@a-design` carries a `**Relies on:**` \
+                 list, which only a design head and a principle carry",
+                "docs/plans/specs/a-spec/README.md:9  `criterion@a-spec@a-criterion` carries a \
+                 `**Relies on:**` list, which only a design head and a principle carry",
+            ],
+        );
     }
 }

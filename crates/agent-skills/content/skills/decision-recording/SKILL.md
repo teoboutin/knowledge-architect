@@ -96,6 +96,8 @@ README, conventionally one bullet per subdocument.
 ### <The decision, stated as a sentence> `##<slug>`
 
 <The shape, present tense. Then the standing argument, per `skill@knowledge-architect-decision-recording@head-shape`.>
+
+<Where the head stands on other heads or principles, its `**Relies on:**` list, per `skill@knowledge-architect-decision-recording@head-shape`.>
 ```
 
 The slug is an identifier. Code comments, tripwires, other documents and `git log -G` all cite it,

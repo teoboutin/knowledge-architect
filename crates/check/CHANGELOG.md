@@ -29,7 +29,11 @@ Versions with no category and no class: 0.1.0.
   `register` reference that names the register `principle` and no anchor; either reference written
   with an anchor is malformed.
   The check `lists` reports a principle whose body carries no `**Constrains:**` list or two, a
-  list with no item, and an item that is not one Component's name or `*`, in backticks.
+  list with no item, and an item that is not one Component's name or `*`, in backticks. A design
+  head or a principle may end with a `**Relies on:**` bullet list naming the design heads and
+  principles it stands on, and `lists` reports an item that is not one reference to a design head
+  or a principle, an item the entry's body above the label does not cite, a list with no item, a
+  list that is not the entry's last block, and a list on an entry of any other register.
 
 ## 0.11.0
 

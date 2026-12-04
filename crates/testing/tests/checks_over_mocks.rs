@@ -207,6 +207,14 @@ mod planted {
                 "docs/principles.md:3  the principle `rule-with-no-list` carries no",
                 "docs/principles.md:9  the `**Constrains:**` list of the principle `rule-with-an-empty-list` holds no item",
                 "docs/principles.md:17  the `**Constrains:**` list of the principle `rule-naming-no-component` holds an item that names no Component: `nowhere`",
+                // In docs/design.md, a `**Relies on:**` list naming a goal and a head its body does
+                // not cite, and one that is not its head's last block; in docs/rejected.md, a list
+                // on an entry that is no head and no principle. The principle listing a head in
+                // docs/principles.md is admitted.
+                "docs/design.md:18  the `**Relies on:**` list of `design@planted@names-what-it-stands-on` names `goal@planted-goal`, which is neither",
+                "docs/design.md:19  the `**Relies on:**` list of `design@planted@names-what-it-stands-on` names `design@planted@list-not-last`, which the entry's body does not cite",
+                "docs/design.md:25  the `**Relies on:**` list of `design@planted@list-not-last` is not the last block of the entry: line 29 follows it",
+                "docs/rejected.md:7  `rejected@planted@uncited-design` carries a `**Relies on:**` list",
             ],
         ),
         (
