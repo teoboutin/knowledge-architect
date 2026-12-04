@@ -15,7 +15,7 @@ the merge has read the tip that holds it.
   spec.
 - Every name it uses is defined in it, under Names or New names, or exists in the tree.
 - Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
-  waits: one default awaits it, D1, under "Defaults awaiting the owner".
+  waits: no default awaits it; D1, under "Defaults awaiting the owner", is ruled.
 - **The spec merges before its work, in a pull request of its own**, per
   `design@agent-skills@plan-landing-is-not-tied-to-its-work`: step 1's first commit adds a built-in
   register with a required home, which changes what the per-commit gate checks, so the commit that
@@ -46,12 +46,16 @@ every message of the session between round n and round n + 1:
 | 11 | "agreed on this table" |
 | 12 | "Q8: I think we planned to add to the design standard about citing other heads" |
 | 13 | "q9 default, session judges" |
+| 14 | "Q10 default, leave for later" |
+| 15 | "q11 default" |
+| 16 | "D1 defqult too" |
 
-The questions the session put to the owner carry the labels Q1 to Q9 and the material findings F1
-to F4, numbered in the transcript but for Q8 and Q9; the owner's answers are attributed in the
-items of [the deliberation](deliberation.md). Rounds 12 and 13 answer Q8 and Q9, which the session
-put during the first review of this spec, after the owner's word on the last checkpoint table: the
-committed transcript ends before them, so their attribution in this spec is their whole record.
+The questions the session put to the owner carry the labels Q1 to Q11 and the material findings F1
+to F4, numbered in the transcript but for Q8 to Q11; the owner's answers are attributed in the
+items of [the deliberation](deliberation.md). Rounds 12 to 15 answer Q8 to Q11, and round 16
+rules D1; the session put them during the reviews of this spec, after the owner's word on the last
+checkpoint table: the committed transcript ends before them, so their attribution in this spec is
+their whole record.
 
 ## How the work is done
 
@@ -225,20 +229,26 @@ snapshot and the report's line grammar, which the third module of the split answ
   `issue@agent-skills@a-record-search-misses-what-is-added-after-it` schedules on the owner's word:
   this discussion does not reopen it, so the issue's re-entry point, a design discussion whose own
   work includes that reopening, is not met, and the issue is not edited;
-- the rest of `issue@agent-skills@the-review-does-not-ask-whether-items-are-cited-where-they-bear`:
-  this work answers part of it, on the owner's ruling Q8 of round 12: whether a head cites what it
-  relies on, by the `**Relies on:**` standard, each item cited in the body and judged by the
-  decision-record review axis; and a departure from what bears on the work, by the conformance
-  reviewer owed at every merge whose message carries a grounding search's lines. The rest, the
-  citation of entries at code sites and the review table's other questions, is separate work, and
-  the harvest rewrites the issue to what remains;
+- the rest of `issue@agent-skills@the-review-does-not-ask-whether-items-are-cited-where-they-bear`.
+  The owner ruled Q8 in round 12: the standard that a head cites what it relies on, the
+  `**Relies on:**` standard, each item cited in the body and judged by the decision-record review
+  axis, answers part of the issue, and the citation of heads in code is separate work. Two parts
+  are the session's decisions, not the owner's: that the conformance reviewer, owed at every merge
+  whose message carries a grounding search's lines, answers the issue's question on a departure
+  from what bears on the work; and that the review table's other questions are separate work too.
+  The harvest rewrites the issue to what remains;
 - how parallel work is partitioned among agents in general,
   `issue@agent-skills@how-parallel-work-is-partitioned-among-agents`, which stays open with its
   question: this spec decides only how step 2's one-time pass is partitioned, per
   `thread@scoped-record-search@conformance-partition`;
 - narrowing V1 to the `**Relies on:**` lists, which waits for the lists to be complete, per
   "Later consequences";
-- thaum's own manifest rule for its register `rules`, which thaum writes after its pin move.
+- thaum's own manifest rule for its register `rules`, which thaum writes after its pin move;
+- widening `thread@scoped-record-search@rerun-per-thread` to a decided thread whose shape changes
+  after the search, an option an agent the session dispatched to answer the search's verdicts
+  offered in the reply to round 8, and the session did not take: a shape that changes after the
+  search is the case `issue@agent-skills@a-record-search-misses-what-is-added-after-it` records, and
+  is left to it.
 
 ## What is already decided
 
@@ -284,7 +294,7 @@ by the harvest; every other site is judged and updated at the step named.
 
 | head | change | texts repaired, and the step |
 | --- | --- | --- |
-| `design@agent-skills@search-reads-the-whole-record` | reversed: the search reads a selection. Its ground: the owner withdrew in round 10 (Q7) the judgement the head attributes to the owner, that a choice by title was bad practice; the owner reported in round 10 that titles hold fairly good information to carry such a decision, better since `design@agent-skills@one-decision-per-head`, a judgement of what is plausible, recorded as the owner's report; and the coverage measured over K01 to K49 and S1 to S16 | the issue this spec closes, in this spec's commit; the wording "the whole record" at step 3 in `path@query@README.md` (line 5), `path@query@CRATES-IO.md` (line 3), `path@cli@README.md` (lines 64 and 376), and in `path@agent-skills@content/skills/design/SKILL.md` (lines 497 and 513), `path@agent-skills@content/skills/planning/SKILL.md` (line 623), `path@agent-skills@content/skills/retrospective-intake/SKILL.md` (line 66), `path@agent-skills@content/skills/development/SKILL.md` (lines 22 and 31), the doc comment of `worklist` in `path@cli@src/cli/mod.rs` (line 98), which is its help text, and the module docs of `path@query@src/graph.rs` (line 1) and `path@query@src/worklist.rs` (lines 1 and 145) |
+| `design@agent-skills@search-reads-the-whole-record` | reversed: the search reads a selection. Its ground: the owner withdrew in round 10 (Q7) the judgement the head attributes to the owner, that a choice by title was bad practice, a clause that left the head in the first review's repairs, on the owner's word Q11 of round 15, the head standing meanwhile on its other premise, that the rival rests on every pointer being a reference; the owner reported in round 10 that titles hold fairly good information to carry such a decision, better since `design@agent-skills@one-decision-per-head`, a judgement of what is plausible, recorded as the owner's report; and the coverage measured over K01 to K49 and S1 to S16 | the issue this spec closes, in this spec's commit; the wording "the whole record" at step 3 in `path@query@README.md` (line 5), `path@query@CRATES-IO.md` (line 3), `path@cli@README.md` (lines 64 and 376), and in `path@agent-skills@content/skills/design/SKILL.md` (lines 497 and 513), `path@agent-skills@content/skills/planning/SKILL.md` (line 623), `path@agent-skills@content/skills/retrospective-intake/SKILL.md` (line 66), `path@agent-skills@content/skills/development/SKILL.md` (lines 22 and 31), the doc comment of `worklist` in `path@cli@src/cli/mod.rs` (line 98), which is its help text, and the module docs of `path@query@src/graph.rs` (line 1) and `path@query@src/worklist.rs` (lines 1 and 145) |
 | `design@agent-skills@seeds-name-decisions` | rewritten: seeds decide the selection, the seed review adds to them; a goal or principle seed is not expanded | `path@agent-skills@content/skills/design/SKILL.md` line 558, `path@agent-skills@docs/design/record-search.md` lines 280, 288 and 501, `register@query@design` line 304; step 3 |
 | `design@agent-skills@record-searched-before-the-work` | rewritten: every standing entry is covered at each occasion by the seed review's reading of every trigger, re-entry point and firing clause, and read whole when pulled in; a new thread's search grades its whole selection against the thread; the evidence on misses is argued again with the measurements of this spec | `path@agent-skills@content/skills/design/SKILL.md` line 495, `path@agent-skills@content/skills/planning/SKILL.md` lines 614 to 640, `path@agent-skills@docs/design/plan-documents.md` line 113, `path@agent-skills@docs/design/project-configuration.md` line 199, `path@agent-skills@docs/design/record-search.md` line 404, `path@agent-skills@docs/design/retrospective.md` line 137, `path@agent-skills@docs/design/reviews.md` lines 12 and 82, `issue@agent-skills@a-pending-ruled-file-is-reached-by-no-installed-search` (lines 80 and 97), `issue@agent-skills@a-record-search-misses-what-is-added-after-it` (line 111); step 3 |
 | `design@agent-skills@search-runs-once-the-shapes-settle` | rewritten: the search once the shapes settle reads the selection of the draft; a thread opened after it gets a search of its own selection, per `thread@scoped-record-search@rerun-per-thread`, never a pass over the entries changed since, per `rejected@agent-skills@delta-search-at-convergence`; its cost argument is argued again | `path@agent-skills@content/skills/design/SKILL.md` lines 494 to 520, `path@agent-skills@docs/design/design-skill-and-heads.md` line 10, `path@agent-skills@docs/design/development.md` line 336, `path@agent-skills@docs/design/record-search.md` lines 429 and 499, `register@agent-skills@rejected` line 489; step 3 |
@@ -309,6 +319,7 @@ by the harvest; every other site is judged and updated at the step named.
 | `design@agent-skills@shared-code-decisions-go-to-the-lowest-enclosing-component` | rewritten: except a decision the principle standard admits, which goes to the principles home with its `**Constrains:**` list | `path@agent-skills@content/skills/component-creation/SKILL.md` line 53, `path@agent-skills@docs/design/components.md` lines 207 and 228, `path@agent-skills@fragments/owning-component.md` line 7; step 1 |
 | `design@agent-skills@dependency-decision-home` | rewritten first sentence: "a decision that constrains the code of more than one Component, other than one the principle standard admits"; a dependency decision stays a head | `path@agent-skills@content/skills/component-creation/SKILL.md` line 56, `path@agent-skills@docs/design/components.md` line 169, `path@agent-skills@docs/design/goals.md` line 292, `path@agent-skills@fragments/owning-component.md` line 5; step 1 |
 | `design@agent-skills@repairs-read-against-the-record` | member: the record check also reads the principles home | `skill@knowledge-architect-agent-configuration@admission-standard` through its source, `path@agent-skills@docs/design/audit-workflow-axis.md` line 199, `path@agent-skills@docs/design/premortem-and-tripwires.md` line 167, `register@agent-skills@tripwire` lines 103 and 111; step 1 |
+| `design@agent-skills@pre-harvest-conformance`, `design@agent-skills@scoped-auditor-on-touched-heads` | rewritten, by D1, ruled in round 16: a touched head is a head the plan's work or its harvest touches, not the harvest alone; conformance stays out of the harvest, per `rejected@agent-skills@conformance-in-the-harvest` | the definition in `path@agent-skills@content/skills/planning/SKILL.md` lines 459, 460, 467 to 470 and 658; `path@agent-skills@docs/design/audit-record-axes.md` line 125, `path@agent-skills@docs/design/design-skill-and-heads.md` lines 301 and 327, `path@agent-skills@fragments/head-shape.md` line 107; re-read: `issue@agent-skills@a-record-search-misses-what-is-added-after-it` (line 88), `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it` (lines 117 and 118); step 3, and the harvest closes `issue@agent-skills@a-touched-head-is-defined-by-the-harvest-and-not-by-the-plan-s-steps` |
 | `design@agent-skills@existing-heads-on-touch` | one sentence added: adding a `**Relies on:**` list of references the head's body already cites touches no head, like re-pointing a reference, since the list changes no decision and no argument | `path@agent-skills@fragments/head-shape.md` line 106 and the texts that host it, `path@agent-skills@docs/design/audit-method.md` line 426, `path@agent-skills@docs/design/design-skill-and-heads.md` line 332, `path@agent-skills@docs/design/owner-and-intent.md` line 288; re-read: the two touched-head issues, `issue@agent-skills@the-review-cost-counts-are-not-compared-yet`, `issue@check@core-heads-bundle-decisions-with-many-citing-sites`; step 2 |
 | `design@agent-skills@verdict-report` | member: `principle` takes the row of `design`, with the skeleton of `design@query@skeleton-names-the-admitted-verdicts` | `path@agent-skills@content/agents/record-searcher.md` line 16, `path@agent-skills@content/skills/retrospective-intake/SKILL.md` line 76, `path@agent-skills@docs/design/development.md` line 279, `issue@agent-skills@a-light-verdict-s-demand-can-be-left-unanswered`, `register@query@design` lines 245 and 259; step 3 |
 | `design@check@orphan-rejected-entry` | rewritten: a citation from a principle counts, as one from a design entry does | `orphans` in `path@check@src/check/references.rs` (line 27, the function with its doc comment at lines 89 to 116, and the tests at lines 1050 to 1054, 1145, 1195 and 1236), `path@agent-skills@content/agents/routing-reviewer.md` line 42, `path@agent-skills@docs/design/what-earns-a-record.md` line 108, `path@check@README.md` line 242, `path@model@src/records.rs` line 254, `issue@query@no-command-lists-the-standing-entries-citing-a-set-of-entries` (line 60); step 1 |
@@ -336,6 +347,13 @@ harvested from `thread@scoped-record-search@design-principles`.
   turn false at step 1;
 - the heads step 4 splits or moves into the principles home.
 
+By D1, ruled in round 16, a touched head is a head the plan's work or its harvest touches, so the
+list holds the heads a step edits, `design@model@root-register-reference-has-no-anchor` at step 1
+and the heads step 4 splits or moves, beside those the harvest writes into; step 2's
+`**Relies on:**` lists touch no head, per F2. A head a step edits is brought to the rules before
+that step's commit, by the conforming step or in the step itself; one the harvest writes into,
+before the harvest.
+
 The list was drawn from the verdicts of the discussion's search, the rows of the table above and
 the citing sites `cargo klarch show` lists. The design-record auditor of
 `skill@knowledge-architect-planning@cutting-steps-and-slices` judges it at the design audit that
@@ -362,8 +380,9 @@ their outcome; the other verdicts are in [the discussion's search](search/discus
   decision the entry tests already admit; and the grounding reads the whole principles home, the
   root's, as it reads the root's design home, so the head's premise stays true. The head stands.
 - `issue@agent-skills@the-review-does-not-ask-whether-items-are-cited-where-they-bear`
-  (trigger-met): answered in part, on the owner's ruling Q8 of round 12, as "Outside the work"
-  says; the issue stays open, and the harvest rewrites it to what remains.
+  (trigger-met): answered in part, on the owner's ruling Q8 of round 12 and two decisions of the
+  session, as "Outside the work" says; the issue stays open, and the harvest rewrites it to what
+  remains.
 - `design@agent-skills@record-split-found-by-a-command`, `design@agent-skills@subject-split-standard`
   and `design@agent-skills@design-audit-checks-fit`: answered by
   `thread@scoped-record-search@subject-notice` and `thread@scoped-record-search@subject-split-ground`.
@@ -373,13 +392,20 @@ their outcome; the other verdicts are in [the discussion's search](search/discus
 - `issue@agent-skills@how-parallel-work-is-partitioned-among-agents` (trigger-met): answered in
   part by `thread@scoped-record-search@conformance-partition`, which decides only how step 2's
   one-time pass is partitioned and earns no head. The issue stays open, its question intact, and
-  becomes a `todo` with no trigger, in the review's repairs, on the owner's word (round "Q10
-  default, leave for later"): the workflow needs no decision on it to work today, since a brief
-  judges each partition, so its work adds a capability on a new subject.
+  becomes a `todo` with no trigger, in the review's repairs, on the owner's word Q10 of round 14:
+  the owner kept the question for later and judged it no `deferred` entry since, as far as the
+  owner knows, the workflow needs no decision on it to function today, and its work adds a
+  capability, or guidance, on a new subject. The session's reason beside it: each brief judges its
+  partition meanwhile.
 - `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`
   (depends-on): answered by F2, the list is no touch.
 - `issue@agent-skills@a-touched-head-is-defined-by-the-harvest-and-not-by-the-plan-s-steps`
-  (trigger-met, owner-question): D1.
+  (trigger-met, owner-question): D1, ruled in round 16 on its default, the first of the issue's
+  three shapes. The work meets the issue's closing condition, "The discussion picks a shape and
+  rewrites the planning skill's definition and the two heads to it": step 3 rewrites the
+  definition in the planning skill's source, and the harvest rewrites
+  `design@agent-skills@pre-harvest-conformance` and
+  `design@agent-skills@scoped-auditor-on-touched-heads` and closes the issue in its commit.
 - `worklist-rs-holds-a-writer-and-a-judge-past-one-read` of `query` (closes): closed in the commit
   that adds this spec, its split planned whole by `thread@scoped-record-search@worklist-split`.
 - `issue@model@manifest-rs-is-past-one-read`, `issue@testing@binary-rs-is-past-one-read` (closes or
@@ -926,6 +952,13 @@ for an entry applies, so each entry has one outcome.
   root-only register, on K16's facts.
 - A principle's list holding principles only: lost to F1.
 - The conformance pass writing an argument for an uncited reliance: lost to F2.
+- The conformance pass carried by one agent per design-home file, each in its own worktree, the
+  parts combined by cherry-pick, which an agent the session dispatched to answer the search's
+  verdicts proposed in the reply to round 8: lost to `thread@scoped-record-search@conformance-partition`.
+  The pass writes only `**Relies on:**` lists, one design-home file per agent, so the parts are
+  disjoint files and a shared tree loses nothing, while a worktree per agent costs a cold build
+  each and a round of cherry-picks, per the facts of
+  `issue@agent-skills@how-parallel-work-is-partitioned-among-agents`.
 - A new thread's search skipping what the first search read: lost to F3.
 - The left-out list committed as a file: lost to `thread@scoped-record-search@left-out-list-survives`.
 
@@ -1242,8 +1275,9 @@ Bears on `thread@scoped-record-search@work-split` and the list of heads the harv
 `issue@agent-skills@a-touched-head-is-defined-by-the-harvest-and-not-by-the-plan-s-steps` met its
 re-entry point at this planning, and its three shapes are not ranked by the record. Default: "a head
 the plan's work or its harvest touches", the reading five plans took by its reason; the list then
-includes the heads step 4 writes into, while step 2's lists touch no head, per F2. The issue stays
-open. Not ruled.
+includes the heads step 4 writes into, while step 2's lists touch no head, per F2. **Ruled** in
+round 16: the owner took the default. The work then answers the issue's closing condition, as
+"What is already decided" says, and the harvest closes it.
 
 ## Harvest
 
@@ -1263,8 +1297,9 @@ open. Not ruled.
 | the subject-split ground | `thread@scoped-record-search@subject-split-ground` | `design@agent-skills@subject-split-standard`, its ground rewritten |
 | the code moves and the modules | `thread@scoped-record-search@worklist-split`, `thread@scoped-record-search@manifest-split`, `thread@scoped-record-search@selection-module`, `thread@scoped-record-search@list-checks-module`, `thread@scoped-record-search@planning-skill-source`, `thread@scoped-record-search@code-moves-placement` | no head: module doc comments and commit messages, per `primer@design-heads`; the split issues closed or gaining their instances |
 | the work split | `thread@scoped-record-search@work-split` | no head: this spec and its commits |
+| the definition of a touched head, D1 | `thread@scoped-record-search@work-split` | `design@agent-skills@pre-harvest-conformance` and `design@agent-skills@scoped-auditor-on-touched-heads`, rewritten; `issue@agent-skills@a-touched-head-is-defined-by-the-harvest-and-not-by-the-plan-s-steps` closed in the harvest's commit |
 | the losing designs with no thread of their own: a `principle` register carried by every Component, or a mark on heads in place; a principle's list holding principles only; the left-out list committed as a file | `thread@scoped-record-search@design-principles`, `thread@scoped-record-search@principle-relies-on`, `thread@scoped-record-search@left-out-list-survives` | judged by the tests of `skill@knowledge-architect-decision-recording@losing-alternatives`: each would change a document grammar or a file format, test 1, so each is written as a `rejected` entry, the first in `register@model@rejected`, cited by the register's head, with K16's evidence; the second in `register@check@rejected`, cited by the head of the list checks, with F1's fact; the third in `register@agent-skills@rejected`, cited by `design@agent-skills@verdicts-reach-the-conformance-review` |
-| the issue the work answers in part | | `issue@agent-skills@the-review-does-not-ask-whether-items-are-cited-where-they-bear` rewritten to what remains, citation at code sites and the review table's other questions, on the owner's ruling Q8 of round 12 |
+| the issue the work answers in part | | `issue@agent-skills@the-review-does-not-ask-whether-items-are-cited-where-they-bear` rewritten to what remains: the citation of heads in code, on the owner's ruling Q8 of round 12, and the review table's other questions, on the session's decision |
 | the figures the heads rest on | | each head the harvest writes on a figure of this spec carries the command that re-takes it, or names by its subject the commit whose message keeps the script that took it, per `primer@design-heads`; the scripts of the discussion's measurements, in the session's scratch space, were not committed |
 | premortem P2 and P5 | | judged as tripwires by `skill@knowledge-architect-decision-recording@ruled-tripwires` |
 | the acceptance criterion | | reported at step 3, and judged again when the spec leaves |
@@ -1282,3 +1317,7 @@ open. Not ruled.
   design-record axis, whose section the Migration entry of `agent-skills` names.
 - The recall of the seed review is watched by the label "left out by the search" in the review
   records, and by the question of `design@agent-skills@retrospective-asks-about-missed-entries`.
+- A search function of `query` across the project's documentation, which the owner expected in
+  round 1 to attenuate further the risk of relying on searches and reviewers, may replace or narrow
+  the seed review's title pass;
+  that is a design decision of its own, reopening `thread@scoped-record-search@seed-review`.

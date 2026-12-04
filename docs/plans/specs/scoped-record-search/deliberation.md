@@ -27,12 +27,14 @@ Proposed by the owner in round 3, a subagent that checks the seed list with a fr
 the session in the reply to round 3 with the title pass of
 `thread@scoped-record-search@remainder-pass`, into one agent with two output lists. Approved: the
 owner agreed in round 4; its occasions, its order and its input were argued in the reply to round 8
-and agreed on the checkpoint table in round 11. Arguments: `argument@scoped-record-search@arg-5`,
+and agreed on the checkpoint table in round 11. Arguments: `argument@scoped-record-search@arg-1`,
+`argument@scoped-record-search@arg-5`,
 `argument@scoped-record-search@arg-9`, `argument@scoped-record-search@arg-19`,
 `argument@scoped-record-search@arg-22`, `argument@scoped-record-search@arg-25`,
 `argument@scoped-record-search@arg-39`, `argument@scoped-record-search@arg-41`,
 `argument@scoped-record-search@arg-50`,
-`argument@scoped-record-search@arg-53`, `argument@scoped-record-search@arg-57`. It absorbs
+`argument@scoped-record-search@arg-53`, `argument@scoped-record-search@arg-57`,
+`argument@scoped-record-search@arg-59`. It absorbs
 `thread@scoped-record-search@remainder-pass` and `thread@scoped-record-search@seed-definition`.
 Shape: Decided design, "The seed review". Harvest: a new head in the record-search design home,
 citing `rejected@agent-skills@one-agent-reads-every-standing-entry` where its argument meets that
@@ -125,8 +127,11 @@ new thread's search". Harvest: `design@agent-skills@record-searched-before-the-w
 Proposed by the session in the reply to round 3 as a milestone of three slices; the owner argued in
 round 4 that the parts work together and proposed doing all at once with reviews between pieces. The
 session proposed in the reply to round 4 one spec with four steps; approved on the checkpoint table,
-round 11. Arguments: `argument@scoped-record-search@arg-30`, `argument@scoped-record-search@arg-42`.
-Shape: Implementation sequence. Harvest: none, this spec and its commits.
+round 11. Arguments: `argument@scoped-record-search@arg-30`, `argument@scoped-record-search@arg-42`,
+`argument@scoped-record-search@arg-60`. Shape: Implementation sequence. Harvest: none, this spec and
+its commits; by D1, the definition of a touched head in
+`design@agent-skills@pre-harvest-conformance` and
+`design@agent-skills@scoped-auditor-on-touched-heads`, rewritten.
 
 ### The register lands in the branch's first commit, with empty homes, and the code moves follow `##code-moves-placement`
 
@@ -224,11 +229,16 @@ Proposed by the session in the reply to round 8, on the verdict on
 `issue@agent-skills@how-parallel-work-is-partitioned-among-agents`. Closed `argued` on the facts
 that issue gives: agents sharing one tree are safe only while their parts touch disjoint files, and a
 part per design-home file is disjoint by construction; the session verifies and commits each part, so
-no agent's commit can lose another's uncommitted content. It decides this one pass alone: the first
-review of this spec found that the discussion argued no general partition, so the thread earns no
-head, and the issue stays open with its question intact. Arguments:
-`argument@scoped-record-search@arg-50`. Shape: Decided design, "The `**Relies on:**` list". Harvest:
-none.
+no agent's commit can lose another's uncommitted content. Its rival, proposed in the reply to round
+8 by an agent the session dispatched to answer the search's verdicts: one agent per design-home
+file, each in its own worktree, the parts combined by cherry-pick. Defeated by those facts: the pass
+writes only `**Relies on:**` lists, one design-home file per agent, so the parts are disjoint files
+and a shared tree loses nothing, while a worktree per agent costs a cold build each and a round of
+cherry-picks. It decides this one pass alone: the first review of this spec found that the
+discussion argued no general partition, so the thread earns no head, and the issue stays open with
+its question intact, a `todo` on the owner's word Q10 of round 14. Arguments:
+`argument@scoped-record-search@arg-50`, `argument@scoped-record-search@arg-58`. Shape: Decided
+design, "The `**Relies on:**` list"; Losing alternatives. Harvest: none.
 
 ### An entry a graded entry cites outside the selection is given by its title line, but a head an attached entry cites is given whole `##context-outside-the-selection`
 
@@ -302,11 +312,14 @@ and its code alone is past one read. Arguments: `argument@scoped-record-search@a
 ### The search costs the same whatever the scope, and its misses would mostly be caught by later reviews `##arg-1`
 
 Round 1, the owner. Threads: `thread@scoped-record-search@seeded-selection`,
-`thread@scoped-record-search@component-selection`. The owner reported that the searches cost 2 to 3%
+`thread@scoped-record-search@component-selection`, `thread@scoped-record-search@seed-review`. The
+owner reported that the searches cost 2 to 3%
 of the owner's weekly quota, sometimes up to 5%, run at the same size whatever the scope, and run
 again at every new decision; that the owner now judged a work significantly against the design to be
 rare, and most misses small; and that plan reviews and merge reviews would catch most problems at a
-lower cost, so a few misses would not change the owner's mind. The owner asked for two measurements:
+lower cost, so a few misses would not change the owner's mind; and expected that relying more on
+searches and reviewers would be attenuated further, as a risk, once the `query` crate provides
+advanced search functions across the project's documentation. The owner asked for two measurements:
 how much the method reduces the load, and how much it would have missed in past searches, counting
 only direction changes.
 
@@ -803,3 +816,27 @@ each past direction change, the owner's ranking of a review's catch below the se
 left-out list given to the reviewers. Whether the seed review misses too much is judged by its first
 real uses, through the label "left out by the search". The same review found that the lines file
 cannot give the left-out list, which the snapshot gives.
+
+### Q10 ruled: the issue on partitioning parallel work becomes a todo with no trigger `##arg-58`
+
+Round 14, the owner, answering Q10 during the first review of this spec. Thread:
+`thread@scoped-record-search@conformance-partition`. The owner took the session's default, leaving
+`issue@agent-skills@how-parallel-work-is-partitioned-among-agents` for later, and would make it a
+`todo` with no trigger, since, as far as the owner knows, the workflow needs no decision on it to
+function today, and its work adds a capability, or guidance, on a new subject. The session adds the
+reason that each brief judges its partition meanwhile.
+
+### Q11 ruled: the withdrawn judgement leaves the head now, not at the harvest `##arg-59`
+
+Round 15, the owner, answering Q11 during the review of this spec. Thread:
+`thread@scoped-record-search@seed-review`. The owner took the session's default: the clause of
+`design@agent-skills@search-reads-the-whole-record` that attributes to the owner the judgement,
+withdrawn under Q7, that a choice by a cluster's title was bad practice is removed in the review's
+repairs, and the head stands on its other premise until the harvest reverses it.
+
+### D1 ruled: a touched head is a head the plan's work or its harvest touches `##arg-60`
+
+Round 16, the owner, ruling D1 during the review of this spec. Thread:
+`thread@scoped-record-search@work-split`. The owner took the default, the first of the three shapes
+of `issue@agent-skills@a-touched-head-is-defined-by-the-harvest-and-not-by-the-plan-s-steps`: a
+touched head is a head the plan's work or its harvest touches.
