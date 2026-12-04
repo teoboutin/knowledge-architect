@@ -91,7 +91,8 @@ script. The run's worktrees are removed once the pass's findings have their outc
 4. **The re-check.** After the edits, run the axis's saved workflow again, given the entries, the
    texts and the rules the owner ruled to keep, as a file, and the commit the previous pass
    audited. A finding of the re-check that a
-   reading confirms, that is not on the kept list, and that no issue entry records, is a violation
+   reading confirms, that is not on the kept list, and that no issue entry holding a reason to wait
+   records, as `skill@knowledge-architect-project-audit@finding-outcomes` defines it, is a violation
    left, whether a draft missed it or an edit made it: repair it or put it to the owner. The
    re-check gets its findings as the axis's section says. The audit stops when
    the owner judges what is left small enough. The violations left then take their outcomes, as
@@ -296,7 +297,7 @@ judges whether each fired, and a fired tripwire moves as
 A cause's findings on the installed text are sent upstream, as below. Its findings on the
 project's own text take the outcome its repair's edits on that text take in the table below:
 applied in the branch when every such edit falls in the applied row, the owner list otherwise. A
-finding marked known or kept, and a predicted gap, take instead the outcome
+finding marked known, which its issue's reason to wait holds back, or kept, and a predicted gap, take instead the outcome
 `skill@knowledge-architect-project-audit@finding-outcomes` and the table below give them. The
 cross-check proposes each cause's outcome, and the session decides it. An item of the owner list is
 one cause, with the ids of its findings, the repair, its count and a default. The owner list states

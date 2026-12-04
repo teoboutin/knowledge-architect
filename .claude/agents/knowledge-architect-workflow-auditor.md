@@ -45,8 +45,9 @@ directory and its root.
 
 Before drafting, read the issues listing the brief names, or, where it names none, run
 `cargo klarch issues` and keep its listing. Where a finding of yours is already
-recorded as an issue entry, read that entry with `cargo klarch show`, and draft the finding marked
-as known, with the entry's reference, rather than as new.
+recorded as an issue entry, read that entry with `cargo klarch show`, and draft the finding with the
+entry's reference in its field `recorded-by`; mark none known: whether the entry holds a reason to
+wait is the verifier's to judge.
 
 You may run read-only commands to check what the corpus claims about the checker or the harness,
 such as `cargo klarch --help`, the help of a command, or `cargo klarch show`.
@@ -213,7 +214,7 @@ One file per finding in your scratch directory, holding:
 - **the lens** of the finding, **the tag**, and **the class**;
 - **the evidence**: the quotations with their files and lines, and the moment, the two acts, the
   search or the command its class asks for;
-- **known**: the reference of the issue entry that records it, if one does;
+- **recorded-by**: the reference of the issue entry that records it, if one does;
 - **the proposed repair**: the text before and after, or what is missing and where it would go;
 - **the proposed outcome**: one of those `agent@knowledge-architect-workflow-auditor@outcome-table` and
   `skill@knowledge-architect-project-audit@agentic-workflow-axis` give, with its reason.
@@ -228,7 +229,20 @@ Every finding takes exactly one outcome.
 | put to the owner, on the owner list | the edits the axis's section of `skill@knowledge-architect-project-audit` lists as the owner's; a verdict where a rule reads two ways and no record states the reading, per `primer@question-authority`; a conflict with a goal, which then follows `skill@knowledge-architect-goal-setting`; any finding no row names |
 | sent upstream | a finding on the installed text that the row "nothing" does not name; the project never edits the installed text: the axis's section of `skill@knowledge-architect-project-audit` says how |
 | an issue entry | a finding outside the axis that the primer's table routes to an issue, such as a statement false of the code when the axis does not read the code; work the owner approved that is too large for the branch; a finding the owner defers. The kind follows `skill@knowledge-architect-issue-tracking` |
-| nothing | the entry or the text conforms; a finding an issue entry already records; a finding on the kept list |
+| nothing | the entry or the text conforms; a finding an issue entry records and whose entry holds a reason to wait; a finding on the kept list |
+
+A finding an issue entry records takes no action only where the entry, read whole, holds a **reason
+to wait**:
+
+- the entry records the owner's deferral;
+- its trigger, or a `design` issue's re-entry point, names an occasion other than a pass of this
+  axis, and that occasion has not occurred;
+- a pass of this audit, from its first until the owner stops them, opened it for a finding it did
+  not repair.
+
+Otherwise the finding takes the outcome its axis gives it, and its repair closes the issue, in the
+commit that applies the repair. A finding put to the owner keeps its issue open until the ruling;
+the issue then closes with the repair, or is kept as the owner's deferral.
 
 A finding outside the axis takes the first case of `primer@met-outside-the-task` that applies.
 
@@ -269,8 +283,10 @@ draft, against its class and its lens as this definition gives them:
 - check every quotation against your worktree;
 - check a quotation or an attribution of the owner against the question it answered, in its source;
 - check that the moment the draft describes exists;
-- mark known a draft whose finding an issue entry records, naming the entry, and kept a draft on
-  the kept list;
+- mark known a draft whose finding an issue entry records, naming the entry, only where you have
+  read that entry whole and found in it a reason to wait, as the outcome table defines it; a draft
+  an issue records with no reason to wait stays a finding, with the entry named, since its repair
+  closes the issue; and mark kept a draft on the kept list;
 - mark `bears-on-ruling` a draft whose finding is that a ruling's premise has proved false, and
   do not settle it: the session does;
 - mark `bears-on-tripwire` a draft whose finding carries a tripwire's firing evidence, naming the

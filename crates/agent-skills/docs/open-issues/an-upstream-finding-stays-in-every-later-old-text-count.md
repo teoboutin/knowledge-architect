@@ -9,7 +9,7 @@ In a project that installs the workflow, a finding of the agentic-workflow axis 
 text is sent upstream and is not edited there. The installed text stays the same until a new
 version ships, so every later pass of the same audit can find it again, on text that is still old.
 Point 4 of `skill@knowledge-architect-project-audit@audit-method` counts it as a violation left on
-old text, since it is on no kept list and no issue entry records it. The count on old text then
+old text, since it is on no kept list and no issue entry holding a reason to wait records it. The count on old text then
 cannot fall below the number of such findings, however well the project's own repairs converge.
 
 ## Details
@@ -23,15 +23,18 @@ The chain, in the installed `skill@knowledge-architect-project-audit`:
 
 - `skill@knowledge-architect-project-audit@finding-outcomes`: the row "sent upstream" takes "a finding on
   the installed text that the row "nothing" does not name; the project never edits the installed
-  text". The row "nothing" names "a finding an issue entry already records; a finding on the kept
-  list".
+  text". The row "nothing" names "a finding an issue entry records and whose entry holds a reason to
+  wait; a finding on the kept list". A reason to wait is the owner's deferral, a trigger or a
+  `design` issue's re-entry point naming another occasion that has not occurred, or an issue a pass
+  of the audit opened for a finding it did not repair.
 - `skill@knowledge-architect-project-audit@agentic-workflow-axis`, its paragraph "Sent upstream":
   every such finding goes into one file per audit, "written when the audit stops". Nothing reaches
   the upstream project, and nothing changes in the installed text, while the audit runs.
 - `skill@knowledge-architect-project-audit@audit-method`, point 4: "A finding of the re-check that
-  a reading confirms, that is not on the kept list, and that no issue entry records, is a violation
-  left". The kept list holds "the entries, the texts and the rules the owner ruled to keep"; a
-  finding sent upstream is not ruled kept, and its outcome is not an issue entry. Old text is "text
+  a reading confirms, that is not on the kept list, and that no issue entry holding a reason to
+  wait records, ... is a violation left". The kept list holds "the entries, the texts and the rules
+  the owner ruled to keep"; a finding sent upstream is not ruled kept, and its outcome is not an
+  issue entry, so no issue holds a reason to wait for it. Old text is "text
   the previous pass also read, whose words no commit changed after the commit that pass audited".
   The installed text's words do not change during the audit, so a finding on it is on old text.
 - The same point: "The count on old text is expected to fall from one pass to the next; a pass
