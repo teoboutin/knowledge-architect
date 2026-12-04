@@ -89,7 +89,7 @@ fn worklist_out_reads_the_seed_s_selection_and_prints_its_size() {
 
 /// The claim: the notice of a subject above the bound weighs the whole subject wherever the
 /// selection holds one of its heads, though the selection holds the subject in part. Mutation
-/// checked: in `write` of `path@query@src/worklist/write.rs`, the loop over the whole record's
+/// checked: in `notices` of `path@query@src/worklist/write.rs`, the loop over the whole record's
 /// clusters made to skip every cluster, `if reached {` made `if false {`, which leaves the notice
 /// to the restricted groups; caught.
 #[test]

@@ -204,9 +204,10 @@ pub struct IdArgs {
 pub struct WorklistArgs {
     /// Write the work list into DIR, a new or empty directory outside the project. The search
     /// reads a selection of the record: the seeds, every entry that cites a seed and every entry a
-    /// seed cites, one hop, with the `rejected` entries their heads cite and the issues and
-    /// tripwires that cite those heads; each pull-in alone; every entry of a declared register
-    /// whose `search-whole-for` names a Component the work touches; every goal; and every
+    /// seed cites, one hop, but a goal or a principle, which a hop never selects, with the
+    /// `rejected` entries their heads cite and the issues and tripwires that cite those heads; each
+    /// pull-in alone; every entry of a declared register whose `search-whole-for` names a
+    /// Component the work touches; every goal; and every
     /// principle whose `**Constrains:**` list names `*` or a Component the work touches, or that
     /// is a seed or a pull-in. It writes `agents.txt`, `work.txt`, `shown.md`, the snapshot no
     /// agent is given, which also lists the planned files, the Components named, the seeds, the
@@ -283,7 +284,8 @@ pub struct WorklistArgs {
     )]
     pub bound: usize,
     /// A reference the work names, repeatable: it is selected with every entry that cites it and
-    /// every entry it cites, a goal or a principle alone; each report line of an entry that cites
+    /// every entry it cites, but a goal or a principle, which a hop never selects; a goal or a
+    /// principle seed is selected alone; each report line of an entry that cites
     /// it, or is it, names it, and such an entry is never given the verdict `unrelated`.
     #[arg(long = "seed", value_name = "REF", conflicts_with_all = ["verify", "titles", "left_out"])]
     pub seeds: Vec<String>,

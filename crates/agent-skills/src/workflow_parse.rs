@@ -10,7 +10,8 @@
 //!
 //! The tests of the record search's workflow run three parts of its script: `titlesCommand` and
 //! `worklistCommand`, the flag builders, with `quoted`, on fixed `args`; `reviewedEntries`, the merge
-//! of the seed reviewers' lists, with `bare`, on fixed returns of the reviewers; and
+//! of the seed reviewers' lists, with `bare`, on fixed returns of the reviewers; `dropRefused`, the
+//! drop of a reference only a seed reviewer chose that `--out` refused, with `bare`; and
 //! `failingReports`, the merge of the failing reports, with `agentName`, on fixed returns of the
 //! check's agent. Each function is taken from the
 //! installed text, `{{command}}` replaced by a command of the test's, and run under `node`. The
@@ -295,6 +296,54 @@ fn the_seed_review_s_lists_are_merged_once_each() {
         return eprintln!("{SKIPPED}");
     };
     assert_eq!(got, [EXPECTED]);
+}
+
+/// The claim: `dropRefused` drops from the seeds and the pull-ins a reference `--out` refused as
+/// naming no entry where a seed reviewer chose it and the session did not give it, with a notice
+/// naming it; and returns nothing, so that the refusal reaches the session, for a reference the
+/// session gave, written bare or in backticks, for a reference neither list holds, and for any other
+/// refusal. Mutation checked: in `dropRefused`, `if (given.some((g) => bare(g) === reference)) return
+/// null` removed, which drops the session's own seed; caught. And
+/// `if (!chosen.seeds.includes(reference) && !chosen.pullIns.includes(reference)) return null`
+/// removed, which drops a reference no list holds and loops; caught. And `keep(chosen.pullIns)` made
+/// `chosen.pullIns`, which keeps the refused pull-in; caught.
+#[test]
+fn a_refused_entry_only_a_seed_reviewer_chose_is_dropped() {
+    // Bound by a `const`, which the checker does not read: a reference here names no entry.
+    const EXPECTED: [&str; 5] = [
+        r#"{"chosen":{"seeds":["design@x@one","design@x@two"],"pullIns":["issue@x@four"]},"notice":"the seed review chose the pull-in tripwire@y@five, which names no entry of the record: dropped, and --out run again"}"#,
+        r#"{"chosen":{"seeds":["design@x@one"],"pullIns":["issue@x@four","tripwire@y@five"]},"notice":"the seed review chose the seed design@x@two, which names no entry of the record: dropped, and --out run again"}"#,
+        "null",
+        "null",
+        "null",
+    ];
+    let chosen =
+        "{ seeds: ['design@x@one', 'design@x@two'], pullIns: ['issue@x@four', 'tripwire@y@five'] }";
+    let refused = |what: &str, reference: &str| {
+        format!(
+            "'the {what} {reference} names no entry of the record: give the reference of a design \\
+             entry. Nothing was written.\\nexit: 2'"
+        )
+    };
+    let cases = format!(
+        "[[{}, ['`design@x@one`'], {chosen}],
+          [{}, ['`design@x@one`'], {chosen}],
+          [{}, ['`design@x@one`'], {chosen}],
+          [{}, ['design@x@one'], {chosen}],
+          ['the planned file /x: it is outside the project', [], {chosen}]]",
+        refused("pull-in", "tripwire@y@five"),
+        refused("seed", "design@x@two"),
+        refused("seed", "design@x@one"),
+        refused("pull-in", "issue@z@nowhere"),
+    );
+    let Some(got) = record_search_lines(
+        &["bare", "dropRefused"],
+        &cases,
+        "([refusal, given, chosen]) => JSON.stringify(dropRefused(refusal, given, chosen))",
+    ) else {
+        return eprintln!("{SKIPPED}");
+    };
+    assert_eq!(got, EXPECTED);
 }
 
 /// What `failingReports` of the installed record search returns for each of `cases`, a JavaScript

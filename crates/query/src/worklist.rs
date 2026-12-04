@@ -43,7 +43,7 @@ pub enum WorklistMode {
         bound: usize,
         /// The references the work names, each with or without its backticks and the whitespace
         /// around it: each seed is selected with every entry that cites it and every entry it
-        /// cites, one hop, and the
+        /// cites, one hop, but a goal or a principle, which a hop never selects, and the
         /// standing entries those attach; a goal or a principle seed is selected alone. A seed
         /// that names no entry of the record refuses the run.
         seeds: Vec<String>,
@@ -244,8 +244,9 @@ pub fn worklist(
     }
 }
 
-/// What `WorklistMode::Write` asks, borrowed: one argument of `write`, whose nine would exceed
-/// the seven clippy's `too_many_arguments` admits, which the clippy gate refuses.
+/// What `WorklistMode::Write` asks, borrowed: one argument of `write`, whose ten fields, with the
+/// manifest and the checker beside them, would make twelve arguments, beyond the seven clippy's
+/// `too_many_arguments` admits, which the clippy gate refuses.
 struct Asked<'a> {
     dir: &'a Path,
     bound: usize,

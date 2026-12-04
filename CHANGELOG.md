@@ -43,12 +43,13 @@
 #### knowledge-architect
 
 - major: `worklist --out` reads the selection of the record its seeds give, not the
-  whole record: the seeds, every entry that cites a seed and every entry a seed cites, the
-  `rejected` entries their heads cite and the issues and tripwires citing those heads, each
+  whole record: the seeds, every entry that cites a seed and every entry a seed cites but a goal
+  or a principle, the `rejected` entries their heads cite and the issues and tripwires citing those heads, each
   `--pull-in` alone, every entry of a declared register whose `search-whole-for` names a Component
   the work touches, every goal, and every principle whose `**Constrains:**` list names `*` or a
   Component the work touches, or that is a seed or a pull-in. A run with no seed and no pull-in
-  grades the goals and those principles alone. `--verify` and `--left-out` refuse a work list whose
+  grades the goals, those principles and the entries of the registers a `search-whole-for` rule
+  selects alone. `--verify` and `--left-out` refuse a work list whose
   snapshot opens with no account of the search, one an earlier version wrote: run `--out` again.
 - major: `WorklistArgs` gains the fields `titles`, `left_out`, `pull_ins`, `planned` and
   `components`, and `Command::Worklist` holds it boxed, `Command::Worklist(Box<WorklistArgs>)`; a
@@ -189,7 +190,9 @@
   listing, which reads every title but the goals', every trigger and firing clause, and each
   re-entry point an issue states under a `### Re-entry` or `### Re-entry point` subsection or in a
   paragraph that names it, against the work, and returns seeds to add and entries to pull in, then
-  runs `worklist --out` with them. Its `args` gain `planned`, the files the work will change or
+  runs `worklist --out` with them; where `--out` refuses a seed or a pull-in that a seed reviewer
+  alone chose and that names no entry, the workflow drops it, runs `--out` again and names the drop
+  in `notices`, so a `refusal` it returns names an argument of the session's own. Its `args` gain `planned`, the files the work will change or
   create, and, at an intake, `components`, the Components the received findings name; it writes
   under `scratch` into `titles/`, `seed-review-<n>/` and `search/`, and returns `search`, the
   directory of the work list, which the session keeps until the review before the merge. A thread

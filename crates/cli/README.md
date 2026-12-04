@@ -382,7 +382,8 @@ The work list of a record search, for the record searcher the workflow installs,
 **selection** of the record that the search's seeds give:
 
 - the seeds, every entry that cites a seed and every entry a seed cites, one hop in both
-  directions; a goal or a principle seed is selected alone;
+  directions, but a goal or a principle, which a hop never selects; a goal or a principle seed is
+  selected alone;
 - the `rejected` entries a head of those cites, and the issues and tripwires that cite one, of any
   search unit;
 - each pull-in, alone: nothing it cites or that cites it, and nothing attached through it;
