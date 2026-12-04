@@ -196,12 +196,12 @@ mode, puts both standards in one text, which lets a session apply the wrong one.
 ### A search reads the whole record, every search unit, whatever the work `##search-reads-the-whole-record`
 
 The search gives no cluster, remainder or goals file a lighter reading because the work seems not
-to touch it. The owner believed the whole record the safer reading, judged a choice by a cluster's
-title bad practice here, and believed the bearing is found only from the search's results. The rival, clusters chosen
-by the work, needs the judgement the work list removes, and rests on every pointer being a
-reference, which `issue@agent-skills@pointers-written-bare-to-clear-a-finding-reach-no-check` shows
-it is not. Its cost is the packing of `design@query@clusters-packed-under-a-word-bound`, re-taken
-with `klarch worklist --out` over the tree.
+to touch it. The owner believed the whole record the safer reading, and believed the bearing is
+found only from the search's results. The rival, clusters chosen by the work, needs the judgement
+the work list removes, and rests on every pointer being a reference, which
+`issue@agent-skills@pointers-written-bare-to-clear-a-finding-reach-no-check` shows it is not. Its
+cost is the packing of `design@query@clusters-packed-under-a-word-bound`, re-taken with
+`klarch worklist --out` over the tree.
 
 ### Goal agents grade every goal, beside the session's own reading of the goals its grounding names `##searcher-grades-goals`
 
