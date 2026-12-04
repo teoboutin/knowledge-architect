@@ -13,15 +13,21 @@
 //! to be argued again. Each item is one reference to a design head or a principle, also cited in
 //! the entry's body, everything above the label: the reason for a reliance lives in the argument,
 //! and the list only marks which of its citations are premises. A list on an entry of any other
-//! register, an item that is not one such reference, an item the body does not cite, a list with no
-//! item, and a list that is not the entry's last block are each a finding. The last-block rule
-//! also refuses a second list, which is not the last block either.
+//! register, an item that is not one such reference, an item the body does not cite, an item naming
+//! the entry itself or named a second time, a list with no item, and a list that is not the entry's
+//! last block are each a finding. The last-block rule also refuses a second list, which is not the
+//! last block either.
+//!
+//! **A label no check of an entry reads is a finding, for both labels**, in every Markdown
+//! document: a list outside every entry of every register, and a line a reader takes for a label
+//! that the parse reads as none, such as `**Relies on**:` or a label in a block quote. Either
+//! would otherwise hold a list a reader sees and no check judges.
 //!
 //! The parse is the model's, `table::labelled_lists`, so any reader of the list and this check
 //! read the same items. This module holds the checks of the lists alone, apart from `references`
 //! and `registers`, each a subject of its own.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 use crate::model::declared::PRINCIPLE_REGISTER;
@@ -52,6 +58,66 @@ pub(crate) fn check_under(model: &Model, anchors: &Anchors) -> Vec<Finding> {
         .collect();
     let mut out = constrains(model, &entities, &components);
     out.extend(relies_on(model, anchors, &entities));
+    out.extend(stray(model, anchors, &entities));
+    out
+}
+
+/// The two labels, each with the repair of a near label and of a list outside every entry.
+const LABELS: [(&str, &str); 2] = [
+    (
+        table::CONSTRAINS_LABEL,
+        "move it into the principle whose Components it names, or delete it: only a principle \
+         carries a `**Constrains:**` list",
+    ),
+    (
+        table::RELIES_ON_LABEL,
+        "move it to the end of the design head or the principle that stands on its items, or \
+         delete it: only a design head or a principle carries a `**Relies on:**` list",
+    ),
+];
+
+/// The findings on a label in no place a check reads it, in every Markdown document: a line a
+/// reader takes for a label that the parse reads as none, and a list that stands outside every
+/// entry of every register, which no check of an entry would read.
+fn stray(model: &Model, anchors: &Anchors, entities: &Entities) -> Vec<Finding> {
+    let mut out = Vec::new();
+    for (label, outside) in LABELS {
+        // Every label some entry's section holds, whatever the register: the others stand
+        // outside every entry.
+        let mut held: BTreeSet<(PathBuf, u32)> = BTreeSet::new();
+        for register in anchors.registers().all() {
+            for (_, _, sites) in entities.of_kind(&Kind::new(&register.name)) {
+                let Some(site) = sites.first() else { continue };
+                for list in table::labelled_lists(model, site, label) {
+                    held.insert((site.file.clone(), list.line));
+                }
+            }
+        }
+        for doc in model.documents().iter().filter(|d| d.is_markdown()) {
+            for line in table::near_labels(model, &doc.rel, label) {
+                let text = doc.text.lines().nth(line as usize - 1).unwrap_or_default();
+                out.push(Finding::at(
+                    &doc.rel,
+                    line,
+                    format!(
+                        "`{}` reads as the label `{label}` and is none, so no check reads its list",
+                        text.trim()
+                    ),
+                    format!("write `{label}` alone on its line, its items as bullets below it"),
+                ));
+            }
+            for list in table::labelled_lists_in(model, &doc.rel, label) {
+                if !held.contains(&(doc.rel.clone(), list.line)) {
+                    out.push(Finding::at(
+                        &doc.rel,
+                        list.line,
+                        format!("a `{label}` list stands outside every entry"),
+                        outside,
+                    ));
+                }
+            }
+        }
+    }
     out
 }
 
@@ -197,6 +263,7 @@ fn carried(
         ));
     }
     let cited = body_citations(model, anchors, site, list.line);
+    let mut listed: Vec<(String, String, String)> = Vec::new();
     for item in &list.items {
         let named = item
             .backticked()
@@ -227,7 +294,31 @@ fn carried(
             ));
             continue;
         }
-        if !cited.contains(&(kind.name().to_string(), anchor.to_string(), id.to_string())) {
+        let key = (kind.name().to_string(), anchor.to_string(), id.to_string());
+        if table::spelled(kind.name(), anchor, id) == entry {
+            out.push(Finding::at(
+                &site.file,
+                item.line,
+                format!("the `**Relies on:**` list of `{entry}` names the entry itself"),
+                "remove the item: an entry stands on other entries, and its own reversal argues \
+                 it again whatever its list holds",
+            ));
+            continue;
+        }
+        if listed.contains(&key) {
+            out.push(Finding::at(
+                &site.file,
+                item.line,
+                format!(
+                    "the `**Relies on:**` list of `{entry}` names `{}` a second time",
+                    item.text.trim_matches('`')
+                ),
+                "remove the second item: a list names each entry it stands on once",
+            ));
+            continue;
+        }
+        listed.push(key.clone());
+        if !cited.contains(&key) {
             out.push(Finding::at(
                 &site.file,
                 item.line,
@@ -325,9 +416,10 @@ mod tests {
     /// The claim: a principle owes one `**Constrains:**` list of Components: no list, a second
     /// list, a list with no item, and an item naming an anchor that is no Component or nothing at
     /// all, are each a finding at its line; the root's and a Component's names and `*` are not.
-    /// Mutations checked, each caught: in `check_under`, `if lists.is_empty() {` made `if false {`; `for list in lists.iter().skip(1) {` made
-    /// `for list in lists.iter().skip(2) {`; `.filter(|a| a.is_component)` made
-    /// `.filter(|a| a.is_component || true)`, which admits `notes`; and `name == "*" ||` removed.
+    /// Mutations checked, each caught: in `constrains`, `if lists.is_empty() {` made `if false {`;
+    /// `for list in lists.iter().skip(1) {` made `for list in lists.iter().skip(2) {`; and
+    /// `name == "*" ||` removed; in `check_under`, `.filter(|a| a.is_component)` made
+    /// `.filter(|a| a.is_component || true)`, which admits `notes`.
     #[test]
     fn a_principle_owes_one_constrains_list_of_components() {
         let text = "# Principles\n\n\
@@ -558,6 +650,110 @@ mod tests {
                  list, which only a design head and a principle carry",
                 "docs/plans/specs/a-spec/README.md:9  `criterion@a-spec@a-criterion` carries a \
                  `**Relies on:**` list, which only a design head and a principle carry",
+            ],
+        );
+    }
+
+    /// The claim: a citation in the entry's heading is a citation of its body, which runs from the
+    /// heading down to the label. Mutation checked: in `body_citations`,
+    /// `.filter(|l| l.line >= site.line && l.line < label)` made
+    /// `.filter(|l| l.line > site.line && l.line < label)`; caught.
+    #[test]
+    fn a_citation_in_the_heading_is_one_of_the_body() {
+        let design = "# a-project — design\n\n\
+             ### Builds on `design@a-part@first-decision` `##builds-on`\n\n\
+             Its argument.\n\n\
+             **Relies on:**\n\n\
+             - `design@a-part@first-decision`\n";
+        let found = found_in(&[
+            ("docs/design.md", design),
+            ("parts/a-part/docs/design.md", PART_DESIGN),
+        ]);
+        exactly(&found, &[]);
+    }
+
+    /// The claim: an item naming its own entry, and an item a list names a second time, are each a
+    /// finding at its line. Mutations checked, each caught: in `carried`,
+    /// `if table::spelled(kind.name(), anchor, id) == entry {` made `if false {`; and
+    /// `if listed.contains(&key) {` made `if false {`.
+    #[test]
+    fn a_relies_on_item_names_another_entry_once() {
+        let design = "# a-project — design\n\n\
+             ### A decision `##a-decision`\n\n\
+             It stands on `design@a-part@first-decision` and restates `design@a-project@a-decision`.\n\n\
+             **Relies on:**\n\n\
+             - `design@a-project@a-decision`\n\
+             - `design@a-part@first-decision`\n\
+             - `design@a-part@first-decision`\n";
+        let found = found_in(&[
+            ("docs/design.md", design),
+            ("parts/a-part/docs/design.md", PART_DESIGN),
+        ]);
+        exactly(
+            &found,
+            &[
+                "docs/design.md:9  the `**Relies on:**` list of `design@a-project@a-decision` \
+                 names the entry itself",
+                "docs/design.md:11  the `**Relies on:**` list of `design@a-project@a-decision` \
+                 names `design@a-part@first-decision` a second time",
+            ],
+        );
+    }
+
+    /// The claim: a line a reader takes for either label that the parse reads as none is a finding
+    /// at its line, in an entry or outside every one, so no list escapes its checks by a near
+    /// spelling. Mutation checked: in `stray`, `for line in table::near_labels(model, &doc.rel,
+    /// label) {` made to read no line, `for line in Vec::<u32>::new() {`; caught.
+    #[test]
+    fn a_near_label_is_a_finding() {
+        let design = "# a-project — design\n\n\
+             ### A decision `##a-decision`\n\n\
+             It serves `goal@a-goal`.\n\n\
+             **Relies on**:\n\n\
+             - `goal@a-goal`\n";
+        let readme = "# a-project\n\n> **Constrains:**\n> - `a-part`\n";
+        let found = found_in(&[("docs/design.md", design), ("README.md", readme)]);
+        exactly(
+            &found,
+            &[
+                "docs/design.md:7  `**Relies on**:` reads as the label `**Relies on:**` and is \
+                 none, so no check reads its list",
+                "README.md:3  `> **Constrains:**` reads as the label `**Constrains:**` and is none, \
+                 so no check reads its list",
+            ],
+        );
+    }
+
+    /// The claim: a list of either label outside every entry, in a home's preamble or in a
+    /// document that holds no entry, is a finding at its label; one an entry holds is not.
+    /// Mutations checked, each caught: in `stray`, `if !held.contains(&(doc.rel.clone(),
+    /// list.line)) {` made `if false {`, the check removed; and the register loop that fills
+    /// `held` made to skip every register, `anchors.registers().all().iter().take(0)`, which
+    /// reports the lists the entries hold.
+    #[test]
+    fn a_labelled_list_outside_every_entry_is_a_finding() {
+        let design = "# a-project — design\n\n\
+             Its preamble.\n\n\
+             **Relies on:**\n\n\
+             - `design@a-part@first-decision`\n\n\
+             ### A decision `##a-decision`\n\n\
+             It stands on `design@a-part@first-decision`.\n\n\
+             **Relies on:**\n\n\
+             - `design@a-part@first-decision`\n";
+        let readme = "Its Components.\n\n**Constrains:**\n\n- `a-part`\n";
+        let principles = "# Principles\n\n### A rule `##a-rule`\n\nIts argument.\n\n\
+             **Constrains:**\n\n- `*`\n";
+        let found = found_in(&[
+            ("docs/design.md", design),
+            ("README.md", readme),
+            ("docs/principles.md", principles),
+            ("parts/a-part/docs/design.md", PART_DESIGN),
+        ]);
+        exactly(
+            &found,
+            &[
+                "docs/design.md:5  a `**Relies on:**` list stands outside every entry",
+                "README.md:3  a `**Constrains:**` list stands outside every entry",
             ],
         );
     }

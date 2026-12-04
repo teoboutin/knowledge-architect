@@ -27,3 +27,28 @@ It stands on `design@planted@twice-defined`.
 - `design@planted@twice-defined`
 
 Planted: a paragraph after the list.
+
+### A decision whose list is malformed `##malformed-list`
+
+It stands on `design@planted@twice-defined`.
+
+**Relies on:**
+
+- the decision above
+- `design@planted@malformed-list`
+- `design@planted@twice-defined`
+- `design@planted@twice-defined`
+
+### A decision whose list holds no item `##empty-list`
+
+Its argument, and a label with nothing under it.
+
+**Relies on:**
+
+### A decision whose label is misspelt `##near-label`
+
+It stands on `design@planted@twice-defined`.
+
+**Relies on**:
+
+- `design@planted@twice-defined`

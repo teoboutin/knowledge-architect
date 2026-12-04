@@ -127,8 +127,8 @@ pub mod table {
     };
     pub use crate::model::DumpRow;
     pub use crate::records::{
-        cited_within, edges, labelled_lists, records, EntryKey, Inbound, LabelledList, ListItem,
-        Record, CONSTRAINS_LABEL, RELIES_ON_LABEL,
+        cited_within, edges, labelled_lists, labelled_lists_in, near_labels, records, EntryKey,
+        Inbound, LabelledList, ListItem, Record, CONSTRAINS_LABEL, RELIES_ON_LABEL,
     };
 }
 

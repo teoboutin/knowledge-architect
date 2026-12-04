@@ -1,7 +1,7 @@
 ---
 kind: todo
 ---
-# Thirteen design heads stand on a head they do not cite, so no `**Relies on:**` list can name it
+# Design heads stand on heads they do not cite, so no list names the reliance
 
 ## Summary
 
@@ -9,7 +9,9 @@ The conformance pass of `spec@plans@scoped-record-search` marked, with a `**Reli
 the reliances a head's body already cites, since a list item the body does not cite is a finding and
 writing the citation adds argument to the head. Its agents found thirteen reliances they were
 certain of that no body cites. Each stays unmarked until its head gains a sentence that cites the
-head it stands on and says why.
+head it stands on and says why. The entry is the root's: its lines name heads of six Components,
+`agent-skills`, `model`, `check`, `create`, `git` and the root, so no one Component's register owns
+it.
 
 ## Details
 
@@ -27,10 +29,12 @@ Each line: the head, the head it stands on, and the sentence of its body that sh
 - `design@agent-skills@only-underivable-premise-attributed` on
   `design@agent-skills@fork-choice-in-weak-form`: "An approval changes no later move, since the weak
   form reopens alike whoever chose".
-- `design@model@anchor-collisions-refused` on `design@check@deepest-anchor-wins`: its refusals are the
-  declarations that take away the rule that the deepest anchor wins.
-- `design@check@deepest-anchor-wins` on `design@model@every-path-names-its-anchor`: choosing among the
-  anchors a path reference must name presupposes that every path names its anchor.
+- `design@model@anchor-collisions-refused` on `design@check@deepest-anchor-wins`: "the deepest
+  anchor wins, so a document under a location belongs to it and not to the component holding it.
+  Four declarations take that rule away".
+- `design@check@deepest-anchor-wins` on `design@model@every-path-names-its-anchor`: "A reference
+  whose target sits inside another anchor is refused with the right anchor named" presupposes that
+  every path names its anchor.
 - `design@create@init-refuses-the-installer-s-prefix` on `design@check@owned-namespace-check`: "the
   installer's namespace, whose files every install deletes" is that head's decision.
 - `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head` on
@@ -41,14 +45,19 @@ Each line: the head, the head it stands on, and the sentence of its body that sh
 - `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file` on
   `design@knowledge-architect@rebase-merge-alone`: "GitHub's rebase merge drops it" is its ground.
 - `design@knowledge-architect@post-merge-platform-read` on
-  `design@knowledge-architect@other-systems-on-each-pull-request`: the run it reads exists only
-  because that head runs Windows and macOS on each pull request.
+  `design@knowledge-architect@other-systems-on-each-pull-request`: "No workflow runs on main, so that
+  run is the only one of Windows and macOS before a release", a run that exists because that head
+  runs the two systems on each pull request.
 - `design@agent-skills@session-removes-an-excluded-tripwire` on
-  `design@agent-skills@tripwire-admission-test`: the conditions it applies are that head's.
+  `design@agent-skills@tripwire-admission-test`: "The session removes a recorded tripwire that a
+  condition of the standard excludes", the conditions being that head's.
 - `design@knowledge-architect@owner-confirms-the-trusted-publisher` on
-  `design@knowledge-architect@publish-credential`: the setting it checks is the one that head turns on.
-- `design@git@per-user-ignore-file-pinned` on `design@model@git-supplies-the-walk`: the harm it pins
-  against holds only because the walk is git's listing with `--exclude-standard`.
+  `design@knowledge-architect@publish-credential`: "The field verifies that the crate requires
+  trusted publishing, so that a publish with no configured publisher fails", the setting that head
+  turns on.
+- `design@git@per-user-ignore-file-pinned` on `design@model@git-supplies-the-walk`: "a line there
+  would otherwise take an untracked live document out of every check on one clone and not on
+  another", a harm that holds because the walk is git's listing.
 
 Each was judged by one agent of the pass, from the citing head's body; none was verified by a second
 reader. The pass covered every design-home file of this repository, so a head missing here is either

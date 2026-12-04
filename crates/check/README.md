@@ -247,8 +247,12 @@ principle with no such list, a list with no item, and an item that is not one Co
 `*` in backticks. A design head or a principle may end with a `**Relies on:**` bullet list, the
 label alone on its line, naming the design heads and principles it stands on, each also cited in
 the entry's body above the label; the `lists` check reports an item that is not one reference to a
-design head or a principle, an item the body does not cite, a list with no item, a list that is not
-the entry's last block, and a list on an entry of any other register. `rejected` holds the designs a Component did not keep,
+design head or a principle, an item the body does not cite, an item naming the entry itself or named
+a second time, a list with no item, a list that is not the entry's last block, and a list on an
+entry of any other register. For both labels, it also reports a list outside every entry, and a
+line a reader takes for the label that is none, such as `**Relies on**:`, a label in a block quote or
+a label with text after it on its line; a label followed on its line by an HTML comment alone is the
+label. `rejected` holds the designs a Component did not keep,
 per `design@check@rejected-register`, each cited by the design entries whose argument covers it, and an entry no design entry and no principle cites is a
 finding, per `design@check@orphan-rejected-entry`. `spec` and `milestone` are the plan documents, and `thread`,
 `argument`, `criterion` and `acceptance` their items, described under "Plan documents" below. A project declares further ones in its

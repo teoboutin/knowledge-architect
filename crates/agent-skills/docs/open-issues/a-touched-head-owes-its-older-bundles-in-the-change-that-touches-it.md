@@ -22,7 +22,8 @@ each decision it bundles to a head of its own, its ground to its argument. In wo
 plans, a head its harvest will touch [...] is brought to them by a step before the harvest [...]; a
 head the list missed, and a head any other change touches, in the change that touches it.
 Re-pointing a reference in a head, to a renamed entry or a migrated form, does not touch it; adding
-or removing one does." For a change no plan document plans, the rule acts at the edit, and in
+or removing one does. Adding a `**Relies on:**` list of references the head's body already cites
+does not touch it either, since the list changes no decision and no argument." For a change no plan document plans, the rule acts at the edit, and in
 planned work at a step before the harvest, where some instances below split their heads. Its
 decision is `design@agent-skills@existing-heads-on-touch`, whose clause on a removed reference is
 the owner's ruling.
