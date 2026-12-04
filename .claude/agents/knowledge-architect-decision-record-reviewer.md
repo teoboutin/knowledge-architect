@@ -107,8 +107,9 @@ change to the design home, it is design; if the design home would be unaffected,
 included, or adds a member the head's argument does not cover, goes to the design skill before its
 text is written**, unless it was argued there, under `skill@knowledge-architect-design`. This is the case of
 a decision met during another task and settled there, by the owner's word or by the session's own
-choice. The design skill's in-change path keeps the deliberation in the commit message, so the task
-needs no plan document and no new session. An addition that answers another question than the
+choice. Where the task's work, with the decision, passes the design skill's test of bounded work,
+its bounded path keeps the record in the commit message, so the task needs no plan document and no
+new session; where it fails the test, the work moves to the full path, as that skill says. An addition that answers another question than the
 head's takes a head of its own, by the test of one decision per head of
 `skill@knowledge-architect-decision-recording@head-shape`. A member the head's
 argument covers is recorded directly, routed as the next paragraph says; where the owner approved

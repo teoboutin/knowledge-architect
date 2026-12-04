@@ -96,7 +96,8 @@ to judge is never room to act against an instruction.
 
 - **A design home is built intent**: the design as built and its reasons, and the decisions that
   no work implements and that are not part of any spec, recorded when made. Design that is decided and not built is in a plan
-  document until it lands. Check the code against a design home, never the other way. A divergence
+  document until it lands, except on the design skill's bounded path, which builds it in the change
+  that decided it and records it in that change's commit message. Check the code against a design home, never the other way. A divergence
   is a defect in one of them: say which. Where the head stands, its argument undefeated, the code is
   the defect: fix it, or open an issue. Where the session finds the head's
   argument defeated, the head's
@@ -597,7 +598,7 @@ never takes their place.
   starting a change the owner asks for or proposes, unless a plan document, an outcome the owner
   ruled in an audit, an intake or a review, or a design head or a failing test already states what
   the owner asks for or proposes, or the change decides nothing (a typo, a stale pointer, a
-  rewording), to ground it and find out whether it is bounded work, since a request or a proposal of
+  rewording), to ground it and find out whether it is bounded work, which takes the bounded path, since a request or a proposal of
   the owner does not by itself settle a design;
   whether to keep or change an existing design; a bug trend suggests the design is the problem; a
   discussion is reverting to multiple-choice menus, minimal-solution defaults, or approval-seeking
@@ -655,11 +656,11 @@ that text.
   request with its own spec, each a directory, per `skill@knowledge-architect-planning@planning-terms`.
 - **harvested, frozen**: a landed slice's spec, moved under its milestone's `harvested/`, which no
   commit modifies, per `skill@knowledge-architect-planning@planning-terms`.
-- **bounded work**: a requested change whose main risk is over-building, which the design skill's
-  grounding finds and builds on one proposal, per `skill@knowledge-architect-design@bounded-work`.
-- **in-change path, full path**: the design skill's two paths, the in-change path keeping the
-  deliberation in the commit message of the change under way and the full path handing it to a plan
-  document, per `skill@knowledge-architect-design@decision-authority`.
+- **bounded work, bounded path, full path**: the design skill's two paths, chosen after the
+  grounding by a test on the scope of the change, per `skill@knowledge-architect-design@bounded-work`:
+  the bounded path, taken by bounded work, builds the design in the change that decides it and keeps
+  its record in that change's commit message, and the full path hands it to a plan document, per
+  `skill@knowledge-architect-design@decision-authority`.
 - **thread**: one open question or proposal of a design discussion, the unit that carries a state,
   per `skill@knowledge-architect-design@discussion-overview`.
 - **premortem**: the step before a design discussion converges that assumes the design shipped and
