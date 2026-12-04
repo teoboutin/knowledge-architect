@@ -5,9 +5,12 @@
 This spec is the plan of the work that replaces the design skill's two short courses, bounded work
 and the in-change path, by one **bounded path**, chosen by a test on the scope of the change rather
 than by the number of decisions it makes or by when its work began; and that lets a project audit
-act on a finding an issue entry records, unless the entry holds a reason to wait. The work edits
-the installed text under `path@agent-skills@content/` and `path@agent-skills@fragments/`, and the
-record of `agent-skills`. It writes no Rust code.
+act on a finding an issue entry records, unless the entry holds a reason to wait; and that records
+the expectations the workflow is designed under as principles, delivered by one fragment, with the
+agent-configuration skill loaded when a design decides what agent-facing text will instruct. The
+work edits the root's principles home and the installed text under `path@agent-skills@content/` and `path@agent-skills@fragments/`, and the
+record of `agent-skills`. Its only Rust change is a row of `FRAGMENT_HOSTS` in
+`path@agent-skills@src/lib.rs`, a test table.
 
 The spec is written for a session that did not witness the design discussion that produced it. It
 leaves the repository in a commit of its own, after its harvest and the review before the merge.
@@ -20,8 +23,8 @@ leaves the repository in a commit of its own, after its harvest and the review b
   waits. D1, D2 and D3 are ruled, under "Defaults awaiting the owner"; none awaits the owner.
 - The work starts on the branch that adds this spec, named by its id. No step changes what the
   per-commit gate checks, so the spec need not merge before its work.
-- It was assembled from one session's transcript. The discussion begins at the owner's message that
-  opens "I'd like to change how bounded and in-change paths of the design skill are selected", and
+- It was assembled from one session's transcript, which holds two design discussions. The first
+  begins at the owner's message that opens "I'd like to change how bounded and in-change paths of the design skill are selected", and
   ends at the owner's word on the last checkpoint table, the message that opens "agreed on this
   design". Find the session by that opening message, not by its name. The committed copy is
   [the discussion's transcript](transcripts/1.txt). It holds 5 owner messages, called rounds 1 to 5
@@ -35,8 +38,26 @@ leaves the repository in a commit of its own, after its harvest and the review b
   "The reply to round n" is every message of the session between round n and round n+1. The reply
   to round 3 holds the outcome of the first record search, the reply to round 4 that of the
   second, with the last checkpoint table and the premortem.
+- The second discussion, in the same session after the plan reviews, begins at the owner's message
+  that opens "D1 D2 defaults." and ends at the owner's word on its checkpoint table, the message
+  "agreed on this table". The committed copy is [the second discussion's transcript](transcripts/2.txt).
+  It holds 10 owner messages, called rounds 6 to 15:
+  - **round 6**: "D1 D2 defaults.";
+  - **round 7**: "it is not a lack of rule";
+  - **round 8**: "sessions-end-between-pieces-of-work agreed, D3 agreed.";
+  - **round 9**: "btw, what head exists about the expectation set";
+  - **round 10**: "workflow-designed-within-expectations is important as a design principles";
+  - **round 11**: "agreed on shape A with the default.";
+  - **round 12**: "btw, the agent config skill points to the retrospective skill";
+  - **round 13**: "no need for another search for expectation-set-as-fragment";
+  - **round 14**: "expectation set are principles here.";
+  - **round 15**: "agreed on this table".
+
+  The reply to round 13 holds the outcome of the third search, and the reply to round 14 the
+  checkpoint table and the premortem of the second discussion.
 - The threads and the arguments are in [the deliberation](deliberation.md). The generated lines of
-  the two record searches are in [the discussion's search file](search/discussion-1.txt).
+  the first discussion's two record searches are in [the first search file](search/discussion-1.txt),
+  those of the third search in [the second search file](search/discussion-2.txt).
 
 ## How the work is done
 
@@ -99,9 +120,23 @@ Per `skill@knowledge-architect-planning@working-a-slice`, the work of a spec.
 - **the audit's saved workflows**: `path@agent-skills@content/workflows/design-record-audit.js`,
   `path@agent-skills@content/workflows/tripwire-audit.js` and
   `path@agent-skills@content/workflows/agentic-workflow-audit.js`.
-- **the first search** and **the second search**: the record searches of the discussion, the first
-  on every thread then open, the second on `thread@bounded-path-by-scope@audit-acts-on-recorded-findings`
-  alone.
+- **the first search** and **the second search**: the record searches of the first discussion, the
+  first on every thread then open, the second on `thread@bounded-path-by-scope@audit-acts-on-recorded-findings`
+  alone. **The third search**: the record search of the second discussion, on
+  `thread@bounded-path-by-scope@workflow-designed-within-expectations`,
+  `thread@bounded-path-by-scope@expectations-as-principles`,
+  `thread@bounded-path-by-scope@sessions-end-between-pieces-of-work` and
+  `thread@bounded-path-by-scope@agent-config-loaded-when-designing-instructions`; it read both entries
+  `thread@bounded-path-by-scope@expectation-set-as-fragment` touches.
+- **the expectation sets**: the section `skill@knowledge-architect-retrospective@expectation-sets`,
+  "What the installed skills expect of the owner", source
+  `path@agent-skills@content/skills/retrospective/SKILL.md`: 13 bullets for the design skill, 1 for
+  the setup skill and 1 for the review skill. **An expectation** is one bullet of it, or the
+  workflow-wide one this work adds.
+- **the umbrella principle**: the principle of
+  `thread@bounded-path-by-scope@workflow-designed-within-expectations`.
+- **the expectations fragment**: the fragment that holds the sets, `planned@agent-skills@fragments/expectation-sets.md`.
+- **Q1 to Q3**: the causes of the second discussion's premortem, under Premortem.
 
 ## What the work is
 
@@ -190,6 +225,41 @@ What exists today at each site the work touches:
 - **The record of agent-skills**: the heads, the tripwire, the rejected entries and the issues
   "What is already decided" lists.
 
+- **The expectation sets**, found by `grep -rni "expectation"` over `path@agent-skills@content/`,
+  `path@agent-skills@fragments/`, the design homes of every Component, the principles home `register@principle`
+  and `path@agent-skills@README.md`, each hit read:
+  - `path@agent-skills@content/skills/retrospective/SKILL.md`, the section
+    `skill@knowledge-architect-retrospective@expectation-sets`, which holds the sets, and line 180,
+    which judges a finding about how the owner works against it;
+  - `path@agent-skills@content/skills/retrospective-intake/SKILL.md`, lines 129 to 136: kind d of a
+    finding, "judged against that skill's expectation set, in
+    `skill@knowledge-architect-retrospective@expectation-sets`, read whole at this check", and the
+    `%%` comment citing `design@agent-skills@expectation-set-bounds-scope` and
+    `issue@agent-skills@expectation-sets-for-the-installed-skills`;
+  - `path@agent-skills@fragments/admission-evidence.md`, lines 30 to 33, a finding outside a skill's
+    expectation set is no gap, by a pointer to the retrospective's section; hosted by the
+    agent-configuration skill, the intake and `agent@knowledge-architect-agent-text-reviewer`, per
+    `FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs`;
+  - `path@agent-skills@content/skills/project-audit/SKILL.md`, line 237: how the owner works is
+    outside the agentic-workflow axis, "which the retrospective judges against the expectation sets";
+  - `path@agent-skills@README.md`, the sections "What it expects of you" and "What the setup skill
+    expects of you", which restate the design and setup sets for the owner and cite
+    `design@agent-skills@expectation-set-bounds-scope`;
+  - the heads `design@agent-skills@expectation-set-bounds-scope`, which holds the decision;
+    `design@agent-skills@shared-text-fragment`, whose sentence "The expectation sets stay behind a
+    pointer, since the reader needs one skill's set, which varies per finding" the fragment reverses;
+    `design@agent-skills@intake-skill-home`, whose intake "points to the retrospective's expectation
+    sets"; `design@agent-skills@outcome-over-display`, `design@agent-skills@workflow-axis-finding-standard`
+    and `design@agent-skills@intent-through-goals-not-overrule`, which name the sets;
+  - the principles home, `register@principle`, which holds no expectation; the primer's one hit,
+    `primer@verify-before-relying`, is another sense of the word.
+- **The agent-configuration skill's trigger**: its description, in
+  `path@agent-skills@content/skills/agent-configuration/SKILL.md`, opens "MUST use before adding or
+  editing the project's root CLAUDE.md, a scoped CLAUDE.md next to code, a project skill, or a
+  project subagent definition, and after an install that changes the installed files"; its entry in
+  `primer@installed-skills` reads "before editing a `CLAUDE.md`, a skill or an agent; after an
+  install that changes the installed files".
+
 **Outside the work:**
 
 - **When a spec merges apart from its work**, the merge rule of
@@ -200,6 +270,8 @@ What exists today at each site the work touches:
   The touched-head issue is narrowed to it by the harvest.
 - **The questions of `issue@agent-skills@the-review-does-not-ask-whether-items-are-cited-where-they-bear`**:
   left open, per the search outcomes below.
+- **Expectation sets for the other installed skills**: `issue@agent-skills@expectation-sets-for-the-installed-skills`
+  stays open; this work converts the sets that exist and adds the workflow-wide expectation only.
 - **An illustration naming another project.** The discussion used a test-harness crate of another
   project, thaum, as an example. Installed text names none, per
   `principle@installed-text-works-with-what-an-installing-project-holds`: it says "a test-harness
@@ -221,6 +293,18 @@ which stands: the first search graded it `conflicts`, since the test would class
 adopting project's documents as a records fix; its own argument, that the move decides which
 recorded decisions still hold, stands under the new test, so the bounded path names it as an
 exclusion, per `thread@bounded-path-by-scope@one-bounded-path`.
+
+The second discussion rests besides on `design@agent-skills@principle-standard`, which places
+each new principle, `design@agent-skills@one-decision-per-head`, which defeats shape B,
+`design@agent-skills@principles-read-at-grounding`, by which a design discussion here reads the
+principles home, `design@agent-skills@behaviour-additions-need-real-use`, which the umbrella
+principle sits beside, and `rejected@agent-skills@separate-expectation-sets-file`, which stays:
+it rejected a file reached by pointers, and the fragment adds no pointer, per
+`thread@bounded-path-by-scope@expectation-set-as-fragment`. `design@agent-skills@goals-bind`
+stands: its sentence "The rival, a principle reversed only on the owner's word, is a goal by another
+name" is answered by the umbrella principle changing the set by argument alone, per
+`thread@bounded-path-by-scope@expectations-as-principles`. `principle@ask-by-reliance` stands: the
+umbrella principle states how an expectation differs from an ask.
 
 Respected besides, each read against the design:
 
@@ -264,6 +348,10 @@ or the harvest row that updates each. A text that cites the head and stays true 
 | `design@agent-skills@design-home-is-built-intent` | decided and unbuilt design is in a plan document until it lands, except on the bounded path, which builds it in the change that decided it and records it in that change's commit message | `primer@intent-and-claims`, "Design that is decided and not built is in a plan document until it lands" (step 2); `path@agent-skills@content/skills/decision-recording/SKILL.md`, lines 24 and 25 (step 3) |
 | `design@agent-skills@audit-outcomes` | a finding an issue records takes its outcome unless its entry holds a reason to wait | the fragment `finding-outcomes.md` and the project-audit skill (step 5); `issue@agent-skills@an-upstream-finding-stays-in-every-later-old-text-count`, whose quotations of the row "nothing" step 5 makes stale (step 5); `design@agent-skills@workflow-axis-finding-standard`, `design@agent-skills@tripwire-audit-axis`, `design@agent-skills@root-cause-repair`, `design@agent-skills@installed-fix-goes-upstream` and `design@knowledge-architect@workflow-findings-stay-here` cite it, and are read at harvest row 1 for a restatement of "no action"; `rejected@agent-skills@wrong-component-outcome-removed`, which cites it for the owner list (stays true) |
 | `design@agent-skills@audit-passes-repeat-while-the-count-falls` | a violation left excludes only a finding whose issue holds a reason to wait | point 4 of the project-audit method (step 5); `issue@agent-skills@an-upstream-finding-stays-in-every-later-old-text-count`, which quotes point 4 (step 5); `design@agent-skills@convergence-count-scope` (harvest row 1); `rejected@agent-skills@audit-without-calibration-or-recheck`, which names it as the re-check, and `issue@agent-skills@no-check-compares-an-audit-pass-s-owner-list-count-with-the-previous-pass-s`, which cites it on the count of the owner list (stay true) |
+| `design@agent-skills@expectation-set-bounds-scope` | the decisions move to the principles, the umbrella and one per expectation; the head keeps the delivery: one fragment hosted by the retrospective, the intake and the agent-configuration skill, the per-skill scope of edits, and the README's restatement for the owner; "only the design skill and the setup skill state a set" is corrected to the three sets | the retrospective, intake and agent-configuration skills and `path@agent-skills@fragments/admission-evidence.md` (step 8); the two sections of `path@agent-skills@README.md` that cite it (step 8); `rejected@agent-skills@separate-expectation-sets-file` (stays true); `design@agent-skills@outcome-over-display`, `design@agent-skills@workflow-axis-finding-standard` and `design@agent-skills@intent-through-goals-not-overrule`, read at harvest row 7; `issue@agent-skills@expectation-sets-for-the-installed-skills`, which names the sets' home (harvest row 7) |
+| `design@agent-skills@shared-text-fragment` | its sentence "The expectation sets stay behind a pointer, since the reader needs one skill's set, which varies per finding" turns false: the sets are a fragment | harvest row 7 |
+| `design@agent-skills@intake-skill-home` | the intake hosts the expectations fragment instead of pointing to the retrospective's sets | harvest row 7 |
+| `design@agent-skills@admission-rules-home` | the actors that reach the standard through the agent-configuration skill's trigger gain a design discussion that decides what an agent-facing text will instruct | the agent-configuration skill's description and the primer's entry (step 9) |
 | `design@agent-skills@verifier-in-the-run` | the verifier marks known a draft only where the issue entry, read whole, holds a reason to wait | the three auditor agents (step 5); `design@agent-skills@one-run-pass` (harvest row 1); `design@agent-skills@workflow-auditor-agent` and `design@agent-skills@at-least-one-independent-verification`, which cite it, read at harvest row 1; the tripwires `tripwire@agent-skills@verifier-refutes-a-true-finding`, `tripwire@agent-skills@verifiers-wave-findings-through` and `tripwire@agent-skills@conforming-draft-wrong`, which watch the verifiers' refutations and samples, not the known mark (stay true, read at harvest row 3) |
 
 The tripwire `tripwire@agent-skills@a-shortcut-decision-earns-a-head` did not fire: its firing
@@ -363,6 +451,16 @@ in [the discussion's search file](search/discussion-1.txt).
 - `issue@agent-skills@a-spec-worked-without-its-design-audit-missed-a-critical-gap`, `touches`: the
   spec written when bounded work is found unbounded gets its design audit as "Where a decision met
   during work lands" says.
+- Third search, `design@agent-skills@goals-bind`, `conflicts`, `check-reversal`, with a question for
+  the owner: whether the expectations are goals or principles. The owner ruled principles in round
+  14, and the umbrella principle's clause that the set gains a situation on the owner's word left.
+- Third search, `principle@ask-by-reliance`, `conflicts`, `check-reversal`: it stands; the umbrella
+  principle states that an ask is of what a project holds, which the setup skill lists and checks,
+  and an expectation of how the owner drives sessions, which no check can verify.
+- Third search, `design@agent-skills@admission-rules-home`, `conflicts`, `check-reversal`: rewritten
+  with the member a design discussion, in the table above.
+- Third search, `design@agent-skills@expectation-set-bounds-scope`, `conflicts`, `check-reversal`:
+  rewritten, in the table above.
 - The second search needed no wider scope than
   `thread@bounded-path-by-scope@audit-acts-on-recorded-findings`, though its seed reviewer asked: the
   four changes to the draft after the first search, the one-branch condition, the exclusion of the
@@ -411,6 +509,8 @@ mechanical migration      content/skills/design/SKILL.md, section "bounded work"
 an older-debt issue       fragments/head-shape.md, its touched-head rule
 a reason to wait          fragments/finding-outcomes.md
 recorded-by (draft field) content/agents/workflow-auditor.md, the fields of a draft
+expectation-sets.md       fragments/, the expectations fragment
+an expectation            fragments/expectation-sets.md
 the full path             existing: content/skills/design/SKILL.md, section "decision authority"
 ```
 
@@ -499,9 +599,11 @@ decisions does not measure the scope of a change (`argument@bounded-path-by-scop
   the review before the merge reviews them, its design-conformance axis included. Decided and
   unbuilt design is in a plan document until it lands, except on the bounded path, which builds it
   in the change that decided it and records it in that change's commit message: the bounded path
-  builds right after convergence, the gap the in-change path had with no rule; a session ended
-  early leaves the discussion in the harness's transcript; and a rule asking a session to foresee
-  its end could not be followed reliably.
+  builds right after convergence, the gap the in-change path had with no rule. No rule covers a
+  session ended before it wrote its decisions, on this path or the full path: that case is outside
+  the workflow's expectations, per
+  `thread@bounded-path-by-scope@sessions-end-between-pieces-of-work`, and the owner
+  recovers it from the harness's transcript.
 - **The premortem runs** when a later reversal of the decision would touch any of the four (stored
   data, a consumed interface, behaviour users adapted to, a decided thread that would reopen), as
   the in-change path's did; the four never decide the path.
@@ -612,6 +714,103 @@ Argument: the owner's argument of round 4 (`argument@bounded-path-by-scope@arg-2
 `argument@bounded-path-by-scope@arg-25`. Nearest rival: the current outcome, "nothing" for every
 recorded finding, which leaves each older debt until someone works its issue.
 
+### Sessions end between pieces of work (#sessions-end-between-pieces-of-work)
+
+A workflow-wide expectation, recorded as a principle and delivered in the expectations fragment:
+**the owner does not end a session in the middle of its work.** Where one ends anyway, before the
+work or its decisions are written, the owner recovers it, by resuming the session or from its
+transcript. No text of the workflow and no check covers a decision that was never written, on any
+path. It is the ground on which F2's clause on a session ended early was withdrawn.
+
+Argument: the owner's arguments of rounds 6 and 7 (`argument@bounded-path-by-scope@arg-27`,
+`argument@bounded-path-by-scope@arg-29`): the full path has the same gap between convergence and
+the commit of its spec, and no rule can make a session write what it has not written. Nearest rival:
+F2's clause on the bounded path, which would protect against a risk the full path already accepts
+(`argument@bounded-path-by-scope@arg-28`).
+
+### The umbrella principle (#workflow-designed-within-expectations)
+
+A principle in the root's principles home, `**Constrains:**` `*`:
+
+- The workflow and the checker are designed for the situations the expectations state. A design
+  decision that adds an instruction or a check names the situation it serves, and that situation is
+  inside the expectations.
+- A decision serving a situation outside them is rejected on this ground; the rejection names the
+  expectation the situation contradicts, and the design-conformance review reads that rejection
+  (Q1).
+- The set gains or loses a situation by an argument of the form below, as any principle changes; no
+  word of the owner alone changes it.
+- An expectation differs from an ask of `principle@ask-by-reliance`: an ask is of what a project
+  holds, its files and its declarations, which the setup skill lists and checks; an expectation is
+  of how the owner drives sessions, which no check can verify.
+
+Argument: without it, the workflow and the checker can grow without bound in instructions and checks,
+to cover every adversarial situation, environment and owner behaviour, the owner's argument of round
+10 (`argument@bounded-path-by-scope@arg-33`). An expectation is admitted where the situation it rules
+out is implausible and could be handled only by instructions out of proportion to it; a person who
+put themselves in it on purpose would probably not pursue the goals the project serves; covering it
+would cost every session and make the workflow less efficient at those goals. This argues for the
+set's existence and states no scope on target projects, which is why the expectations are principles
+and not goals, the owner's argument of round 14 (`argument@bounded-path-by-scope@arg-44`). Nearest
+rival: the head `design@agent-skills@expectation-set-bounds-scope` alone, which binds one skill's
+edits after a retrospective finding arrives, and would not have rebutted F2's clause before it was
+proposed (`argument@bounded-path-by-scope@arg-32`).
+
+### Each expectation a principle (#expectations-as-principles, #expectation-conversion-scope)
+
+- Each expectation of the design skill's and the setup skill's sets becomes a principle of its own
+  in the root's principles home, with its `**Constrains:**` list naming the Components it bounds and
+  its argument stating what degrades where it does not hold. Where it rests on how the owner works,
+  that is recorded as the owner's report, a premise a measurement can overturn, per
+  `primer@design-heads`. The workflow-wide expectation of
+  `thread@bounded-path-by-scope@sessions-end-between-pieces-of-work` is one too.
+- `design@agent-skills@expectation-set-bounds-scope` is rewritten: the principles are the decisions'
+  home; the installed text is their delivery to an installing project, which holds the installed
+  text and not this repository's principles.
+- The conversion is done in this branch.
+
+Argument: the owner's point of round 10, that the searchers do not read a set held in a skill
+(`argument@bounded-path-by-scope@arg-34`), and shape A of `argument@bounded-path-by-scope@arg-35`: a
+record search reads every principle that constrains a Component its planned files touch, so each
+expectation reaches every search whose work it bounds. Nearest rival: shape B, one principle holding
+the whole set, defeated by `design@agent-skills@one-decision-per-head`, since each expectation answers
+its own question and loses to its own rival. The conversion in this branch: a half-converted set would
+grade designs against part of it and read as complete (`argument@bounded-path-by-scope@arg-37`); this
+branch over a separate branch, the session ranking the cost of a half-converted record above this
+branch's size, which no goal ranks, a default the owner approved in round 11.
+
+### The agent-configuration skill at design time (#agent-config-loaded-when-designing-instructions)
+
+The agent-configuration skill's description, and its entry in `primer@installed-skills`, gain the
+moment "when a design discussion decides what an agent-facing text will instruct", so its admission
+standard, the expectations included, is read before the instructions are chosen.
+`design@agent-skills@admission-rules-home` gains that member among the actors that reach the
+standard through the skill's trigger. No root CLAUDE.md line is written.
+
+Argument: the owner's argument of round 11, that the standard is read when an instruction is written,
+after the design chose it (`argument@bounded-path-by-scope@arg-38`); here the grounding reads the
+principles, but an adopting project's design sessions read its own principles, and no design session
+loads the retrospective skill (`argument@bounded-path-by-scope@arg-39`). The load is spent in the
+discussions where the standard decides the outcome. Nearest rival: a root CLAUDE.md line, which
+reaches no adopting project's design session through the installed text.
+
+### The expectations as one fragment (#expectation-set-as-fragment)
+
+The expectation sets, the workflow-wide expectation included, are one fragment,
+`planned@agent-skills@fragments/expectation-sets.md`, with a row of `FRAGMENT_HOSTS`, hosted by the
+retrospective skill, which applies it, the retrospective intake and the agent-configuration skill. It
+is not hosted by the design skill: a set inside the skill it bounds would be read on every use of the
+skill, and an agent reading it would check the owner against a list, per
+`design@agent-skills@expectation-set-bounds-scope`; here the design skill's sessions meet the
+expectations as principles through the grounding.
+
+Argument: the owner's proposal of round 12 (`argument@bounded-path-by-scope@arg-40`) and
+`argument@bounded-path-by-scope@arg-41`: a fragment adds no pointer, so the reason of
+`rejected@agent-skills@separate-expectation-sets-file`, a file that "adds one pointer and removes
+none", does not reach it; a pointer read at design time is the one most likely skipped; each host
+applies the set, so it pays nothing for loading it, per `primer@where-knowledge-goes`. Nearest rival:
+the pointer to the retrospective's section, as today.
+
 ### Names (#path-names)
 
 "The bounded path" and "the full path". "In-change path" leaves the primer's coined terms and every
@@ -679,6 +878,35 @@ The course a discussion takes today, and the course it takes after the work:
   `thread@bounded-path-by-scope@audit-acts-on-recorded-findings`): an audit would repair a `design`
   issue whose re-entry point is a later discussion, pre-empting it.
 
+- **One principle holding the whole expectation set** (shape B, lost to
+  `thread@bounded-path-by-scope@expectations-as-principles`): it bundles one decision per
+  expectation, each with its own argument, which `design@agent-skills@one-decision-per-head` rules out.
+- **The umbrella principle alone, the set left in the skill** (shape C, lost to
+  `thread@bounded-path-by-scope@expectations-as-principles`): the searchers would still not read the
+  set.
+- **The expectations as goals** (shape G, lost to
+  `thread@bounded-path-by-scope@expectations-as-principles`, on the owner's ruling of round 14): the
+  set's argument is the argument for its existence, not a scope on target projects; a principle
+  changed only on the owner's word is a goal by another name, per `design@agent-skills@goals-bind`.
+- **The conversion in a separate branch** (lost to
+  `thread@bounded-path-by-scope@expectation-conversion-scope`): the record would grade designs against
+  part of the set until it lands.
+- **A root CLAUDE.md line asking sessions to confront their additions with the expectations**
+  (`thread@bounded-path-by-scope@no-root-line-for-expectations`, superseded by
+  `thread@bounded-path-by-scope@agent-config-loaded-when-designing-instructions`): the trigger delivers
+  the standard at design time through the installed text, which reaches an adopting project, and a
+  root line would restate it.
+- **The pointer to the retrospective's section** (lost to
+  `thread@bounded-path-by-scope@expectation-set-as-fragment`): a pointer read at design time is the one
+  most likely skipped. `rejected@agent-skills@separate-expectation-sets-file` stays, its reason not
+  reaching a fragment.
+- **The expectations fragment hosted by the design skill** (lost to
+  `thread@bounded-path-by-scope@expectation-set-as-fragment`): read on every use of the skill, it would
+  make an agent check the owner against a list.
+- **F2's clause on a session ended early, on the bounded path** (lost to
+  `thread@bounded-path-by-scope@sessions-end-between-pieces-of-work`): no rule can make a session write
+  what it has not written, on either path.
+
 ## Readings
 
 None: the work reads no external specification.
@@ -697,10 +925,18 @@ failed:
 | P5 | a late misclassification leaves a plan document written after part of its work, which its review can hardly change | `thread@bounded-path-by-scope@decision-met-in-planned-work` | named, for harvest row 3 to judge against condition 3: the decision accepts the cost, since the rest of the work is still reviewed, and the plan document goes first on a branch of its own where the commits change what the per-commit gate checks |
 | P6 | a long bounded-path discussion loses the owner's verbatim words | `thread@bounded-path-by-scope@one-bounded-path` | dropped: it fails condition 3, since the decision endorses the absence of a transcript (F2) |
 
+The second discussion's premortem, at its checkpoint in the reply to round 14:
+
+| # | cause | thread it stresses | outcome |
+| --- | --- | --- | --- |
+| Q1 | a session rejects a needed instruction by declaring its situation outside the expectations without the argument | `thread@bounded-path-by-scope@workflow-designed-within-expectations` | converted into a clause of the design: a rejection names the expectation the situation contradicts, and the design-conformance review reads that rejection |
+| Q2 | an expectation constrains too few Components, so a search that should grade against it never reads it | `thread@bounded-path-by-scope@expectations-as-principles` | named, for harvest row 7 to judge as a tripwire; the umbrella's `*` limits the damage, since every search still reads the bound itself |
+| Q3 | an expectation converted as a principle fails the principle standard, its argument naming nothing that degrades | `thread@bounded-path-by-scope@expectations-as-principles` | a claim of step 7: each principle is judged by the design-record auditor briefed to check, before its commit |
+
 ## Acceptance criteria
 
 None. Each decision here would show itself wrong only in later sessions' use of the installed text,
-which is a tripwire's ground (P1, P3, P5), not a check the built text can apply; each check the built
+which is a tripwire's ground (P1, P3, P5, Q2), not a check the built text can apply; each check the built
 text can apply is a claim of the step that builds it, per
 `skill@knowledge-architect-planning@acceptance-criteria`.
 
@@ -855,24 +1091,86 @@ comparison here, as "The verdicts whose outcome changed something" says.
     `path@agent-skills@content/workflows/` showing nothing.
 - **Fails alone on**: an audit that repairs an issue deliberately waiting, or skips an older debt.
 
-### Step 6: the changelog entry
+### Step 6: the umbrella principle and the workflow-wide expectation
+
+- **Builds**: in the root's principles home, `register@principle`, the principle of "The umbrella
+  principle", `**Constrains:**` `*`, and the principle of "Sessions end between pieces of work",
+  `**Constrains:**` `*`, since it bounds what every Component builds, each written under
+  `skill@knowledge-architect-decision-recording@principle-standard`, read whole, in the file of
+  that home whose subject holds it.
+- **Claims**: each principle passes the principle standard's deletion test and cites
+  `principle@ask-by-reliance` where it states the distinction, checked by
+  `agent@knowledge-architect-design-record-auditor` briefed to check, on each principle's text,
+  before the step's commit; `cargo klarch check` passes.
+- **Fails alone on**: a principle the auditor finds is a goal, a head or a list of members.
+
+### Step 7: one principle per expectation of the design and setup sets
+
+- **Builds**: one principle per bullet of the design skill's and the setup skill's sets of
+  `skill@knowledge-architect-retrospective@expectation-sets`, in the root's principles home, each
+  with its `**Constrains:**` list naming the Components it bounds, its argument stating what
+  degrades where it does not hold, a fact about how the owner works attributed as the owner's report,
+  and a citation of the umbrella principle; written under
+  `skill@knowledge-architect-decision-recording@principle-standard`. Each relocates a decision the
+  installed text already states and adds none.
+- **Claims**: each principle passes the principle standard, checked by
+  `agent@knowledge-architect-design-record-auditor` briefed to check, on each principle's text,
+  before the step's commit (Q3); each bullet of the two sets has its principle, checked by a reading
+  of the section against the principles home; `cargo klarch check` passes.
+- **Fails alone on**: an expectation whose argument names nothing that degrades.
+
+### Step 8: the expectations fragment
+
+- **Builds**: `planned@agent-skills@fragments/expectation-sets.md`, holding the sets of
+  `skill@knowledge-architect-retrospective@expectation-sets` and the workflow-wide expectation of
+  "Sessions end between pieces of work", each argued from the side of an installing project, which
+  holds none of this repository's principles; a placeholder line `{{fragment:expectation-sets.md}}`
+  in the retrospective skill's section, in kind d of the intake's check, in place of its pointer and
+  its instruction to read the section whole, and in the agent-configuration skill's admission
+  standard; a row of `FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs` naming the three installed
+  copies; `path@agent-skills@fragments/admission-evidence.md`, lines 30 to 33, and the sections "What
+  it expects of you" and "What the setup skill expects of you" of `path@agent-skills@README.md`,
+  brought to the fragment and to the principles; the `%%` comments that cite
+  `design@agent-skills@expectation-set-bounds-scope` updated with the text they explain. Then
+  `cargo klarch install-agent-skills`.
+- **Claims**: `cargo test -p knowledge-architect-agent-skills` passes, its tests holding the
+  fragment's hosts; `grep -rl "The owner does not end a session in the middle of its work" .claude`
+  returns the three hosts' installed copies and no other; the design skill's installed copy holds no
+  expectation, checked by a reading.
+- **Fails alone on**: a host that still reaches the sets by a pointer, or a fourth host.
+
+### Step 9: the agent-configuration skill at design time
+
+- **Builds**: the description of `path@agent-skills@content/skills/agent-configuration/SKILL.md` and
+  its entry in `primer@installed-skills`, source `path@agent-skills@content/PRIMER.md`, gain the
+  moment "when a design discussion decides what an agent-facing text will instruct". Then
+  `cargo klarch install-agent-skills`.
+- **Claims**: both installed copies name the moment, checked by
+  `grep -rn "decides what an agent-facing text will instruct" .claude/skills/knowledge-architect-agent-configuration .claude/knowledge-architect`
+  returning one line in each.
+- **Fails alone on**: a design discussion on agent-facing text that does not load the skill.
+
+### Step 10: the changelog entry
 
 - **Builds**: entries in the `Next release` section of `path@agent-skills@CHANGELOG.md`, per
   `design@knowledge-architect@changelog-entries`, `design@knowledge-architect@entry-owning-component`
   and `design@knowledge-architect@versioning-policy`, read whole: the installed skills are the crate
   agent-skills' surface, so the entries go there alone. One **Workflow, patch** entry for the
-  bounded path, its test and the paths' names, and one for an audit acting on recorded findings: a
+  bounded path, its test and the paths' names, one for an audit acting on recorded findings, and one
+for the expectations delivered as one fragment, with the agent-configuration skill loaded when a
+design decides agent-facing text: a
   person watching agent sessions observes a requested change built with no plan document, an older
   debt opened as an issue, and an audit repairing a recorded finding. A **Migration** entry is owed
   only where a step renames a section slug of an installed skill, which a project's own text may
   cite; this spec keeps them. Then `cargo klarch index`, which writes the root CHANGELOG.md.
 - **Claims**: `cargo klarch check` passes on the changelog's shape; the entries describe the net
-  effect, checked by a reading against "Decided design".
+  effect of steps 2 to 9, checked by a reading against "Decided design".
 - **Fails alone on**: a check finding on the changelog.
 
-### Step 7: the harvest
+### Step 11: the harvest
 
-- **Builds**: every row of "Harvest".
+- **Builds**: every row of "Harvest", the losing alternatives of the second discussion judged at row
+  2 with the others.
 - **Claims**: each row is done, checked by `cargo klarch show` on each new or rewritten entry and by
   the review before the merge.
 - **Fails alone on**: a harvest row left undone.
@@ -883,8 +1181,13 @@ comparison here, as "The verdicts whose outcome changed something" says.
 - Step 2 before step 3: the other texts point at the bounded path the design skill defines.
 - Step 3 before step 4: step 4 edits a fragment whose other mentions step 3 re-points.
 - Step 4 before step 5: the older-debt issue's trigger is what step 5's audit acts on.
-- Step 5 before step 6: the changelog describes the net effect of steps 2 to 5.
-- Step 6 before step 7: the harvest consumes the built text.
+- Step 5 before step 6: the umbrella principle is written once the bounded path's text is built, so
+  its first instance, F2's clause, is already withdrawn there.
+- Step 6 before step 7: each expectation's principle cites the umbrella principle.
+- Step 7 before step 8: the fragment delivers the decisions the principles hold.
+- Step 8 before step 9: the trigger loads a standard that already holds the expectations.
+- Step 9 before step 10: the changelog describes the net effect of steps 2 to 9.
+- Step 10 before step 11: the harvest consumes the built text.
 
 ## Defaults awaiting the owner
 
@@ -926,9 +1229,10 @@ approved the default, after the plan reviews.
 | 1f | the other heads of the table "Reversed or rewritten", rewritten in place under the reversal check; the heads listed as touched, edited where their text names the old courses or the old audit outcome; the design home's index. Each head's title takes the points of the decision-record review on the thread titles, a title stating the rule with its limits and no account of the change | the threads of rows 1a to 1e | `register@agent-skills@design` |
 | 2 | each losing alternative, judged by `skill@knowledge-architect-decision-recording@losing-alternatives`; the entry of the three conditions, where it is written, carries the evidence of W1 under Names, before row 5 narrows the misread issue, or the head of row 1a carries it; `rejected@agent-skills@separate-bounded-problem-skill`, whose doubt names the tripwire, judged on the tripwire's exit by reversal, and `rejected@agent-skills@grounding-split-from-discussion`, whose doubt this spec's commit re-points, rewritten or removed by the same tests, with no attribution to the owner; `rejected@agent-skills@conformance-in-the-harvest`, whose title says "as for a change no plan document plans", reworded | the threads of row 1 | `register@agent-skills@rejected` |
 | 3 | the removal of `tripwire@agent-skills@a-shortcut-decision-earns-a-head`, its decision reversed; P1, P3 and P5 judged as tripwires by `skill@knowledge-architect-decision-recording@ruled-tripwires`, P3 and P5 against its condition 3; `tripwire@agent-skills@verifier-refutes-a-true-finding`, `tripwire@agent-skills@verifiers-wave-findings-through` and `tripwire@agent-skills@conforming-draft-wrong` read against the rewritten `design@agent-skills@verifier-in-the-run`; the commit message states every cause P1 to P6 with its outcome: P2 and P4 clauses of the design, P6 dropped on condition 3 | `thread@bounded-path-by-scope@bounded-work-test`, `thread@bounded-path-by-scope@bounded-path-leaves-older-debts`, `thread@bounded-path-by-scope@decision-met-in-planned-work` | `register@agent-skills@tripwire` |
-| 4 | the commit message of step 4 reports no comparison for the review-cost counts, and that of step 7 reports `issue@agent-skills@the-review-does-not-ask-whether-items-are-cited-where-they-bear` left open | `thread@bounded-path-by-scope@bounded-path-leaves-older-debts` | the commit messages |
+| 4 | the commit message of step 4 reports no comparison for the review-cost counts, and that of step 11 reports `issue@agent-skills@the-review-does-not-ask-whether-items-are-cited-where-they-bear` left open | `thread@bounded-path-by-scope@bounded-path-leaves-older-debts` | the commit messages |
 | 5 | the misread issue narrowed to the spec-merge rule, after row 2 carries the W1 evidence; the touched-head issue narrowed to the full path, its removal clause closed by D2; the issues that state the old courses as current, `issue@agent-skills@an-issue-s-re-entry-point-is-read-by-no-review`, `issue@agent-skills@a-deferred-trigger-brings-unrelated-work-into-a-design-at-a-bad-moment`, `issue@knowledge-architect@heads-stand-on-heads-they-do-not-cite` and `issue@agent-skills@the-application-judge-s-tripwire-reading-names-no-fact-against-the-standing-state-review`, reworded where they do; `issue@check@core-heads-bundle-decisions-with-many-citing-sites`, whose re-entry point rests on a touch conforming the bundle, reworded; `issue@agent-skills@a-tripwire-on-agent-behaviour-fires-where-this-project-cannot-see` re-pointed to the renamed slug; an issue that names a past in-change discussion keeps it | `thread@bounded-path-by-scope@spec-merge-timing`, `thread@bounded-path-by-scope@bounded-path-leaves-older-debts` | `register@agent-skills@issue`, `register@knowledge-architect@issue`, `register@check@issue` |
 | 6 | the citations of this spec, in the misread issue and in `rejected@agent-skills@grounding-split-from-discussion`, rewritten so none dangles once the spec leaves | none | those entries |
+| 7 | `design@agent-skills@expectation-set-bounds-scope` rewritten in place, the principles its decisions' home and the fragment its delivery; `design@agent-skills@shared-text-fragment` and `design@agent-skills@intake-skill-home` rewritten where they say the sets stay behind a pointer; `design@agent-skills@admission-rules-home` gaining the member a design discussion; `design@agent-skills@outcome-over-display`, `design@agent-skills@workflow-axis-finding-standard` and `design@agent-skills@intent-through-goals-not-overrule` read for the sets' home; `issue@agent-skills@expectation-sets-for-the-installed-skills` reworded where it names the sets' home; Q2 judged as a tripwire by `skill@knowledge-architect-decision-recording@ruled-tripwires`; the commit message states Q1 to Q3 with their outcomes. The principles themselves land in steps 6 and 7: `#workflow-designed-within-expectations`, `#sessions-end-between-pieces-of-work` and `#expectations-as-principles → register@principle` | `thread@bounded-path-by-scope@workflow-designed-within-expectations`, `thread@bounded-path-by-scope@expectations-as-principles`, `thread@bounded-path-by-scope@sessions-end-between-pieces-of-work`, `thread@bounded-path-by-scope@agent-config-loaded-when-designing-instructions`, `thread@bounded-path-by-scope@expectation-set-as-fragment` | `register@agent-skills@design`, `register@agent-skills@tripwire`, `register@agent-skills@issue` |
 
 ## Later consequences
 
@@ -938,4 +1242,7 @@ approved the default, after the plan reviews.
   for the next discussion on the review axes.
 - The next pass of the design-record axis acts on the older-debt issues that changes no plan
   document plans open.
-- P1, P3 and P5, where the harvest keeps them, are read by the tripwire axis and the retrospectives.
+- The other installed skills gain expectation sets under
+  `issue@agent-skills@expectation-sets-for-the-installed-skills`, each a principle and a part of the
+  fragment.
+- P1, P3, P5 and Q2, where the harvest keeps them, are read by the tripwire axis and the retrospectives.
