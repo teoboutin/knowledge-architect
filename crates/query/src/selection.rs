@@ -1,5 +1,5 @@
 //! The selection a record search reads, computed from its seeds, per
-//! #seeded-selection of `spec@plans@scoped-record-search`: which entries of the record an agent grades,
+//! `design@query@seeded-selection`: which entries of the record an agent grades,
 //! and the groups of `path@query@src/graph.rs` restricted to them.
 //!
 //! - **V1**: the seeds, every entry that cites a seed and every entry a seed cites, one hop in

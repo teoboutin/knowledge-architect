@@ -203,7 +203,7 @@ pub(super) fn write(
         outln!("the work holds {work_words} words, which leaves {bound_left} of the {bound}-word bound");
     }
     // The selection's size against the whole record's, so a seed list that inflates it is seen
-    // at once, per premortem P4 of `spec@plans@scoped-record-search`.
+    // at once, per `design@query@seeded-selection`.
     let words = |set: &mut dyn Iterator<Item = usize>| -> usize {
         set.map(|i| graph.entries[i].words).sum()
     };
@@ -392,8 +392,7 @@ fn named_entries(
 
 /// The Components a work touches, by name: for each planned file, project-relative, the deepest
 /// Component whose directory holds it and every Component enclosing that one, the root included;
-/// and each Component `named`, alone, per the table "A planned file and the Components it
-/// touches" of `spec@plans@scoped-record-search`.
+/// and each Component `named`, alone, per `design@query@seeded-selection`.
 pub(super) fn touched_components(
     components: &Components,
     planned: &[PathBuf],
@@ -417,7 +416,7 @@ pub(super) fn touched_components(
 /// above the bound `bound` are `above`, indices into `graph`'s groups.
 ///
 /// A subject's notice weighs the whole subject, as `whole` holds it, wherever the selection holds
-/// one of its heads, per #subject-notice of `spec@plans@scoped-record-search`: a split of the
+/// one of its heads, per `design@agent-skills@subject-split-standard`: a split of the
 /// subject answers the bound of a search that reaches it whole, whatever this one reached, and a
 /// subject the selection reaches through an issue or a `rejected` entry alone is reached by no head
 /// of it. A cluster above the bound in the selection is that subject in part, so its notice is the

@@ -54,6 +54,9 @@ any spec, counts as built intent, since nothing waits to be built, and is record
 A slice's spec kept under its milestone's `harvested/` holds design that is built, and is no design
 home: it is frozen and out of the walk, per `design@model@a-harvested-slice-is-frozen`, its decisions
 are in the design homes since its harvest, and a design home wins over it where they disagree.
+The principles home of the project's root, `register@principle`, is a design home for every rule
+that names one: it holds the principles as built and their reasons, per
+`design@model@design-principles`.
 The rival, a design home holding intent built or not, needs a marker on every entry to tell the two apart, and checking the code against an unbuilt entry reports
 a defect in code nobody has written. Unbuilt intent has a checked home because plan documents are a
 structure the checker reads, per `design@model@plan-register`. This serves

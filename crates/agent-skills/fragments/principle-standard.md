@@ -1,5 +1,5 @@
 %% Delivered as a fragment: `design@agent-skills@shared-text-fragment`. The standard's head is
-%% written by the harvest of `spec@plans@scoped-record-search`, citing
+%% `design@agent-skills@principle-standard`, citing
 %% `rejected@agent-skills@entry-test-for-unbuilt-work`, the test of reach this standard refuses.
 **A principle** is a design decision whose argument states why every future design decision on its
 subject must follow it, for a goal of the project or another criterion the argument names. It binds

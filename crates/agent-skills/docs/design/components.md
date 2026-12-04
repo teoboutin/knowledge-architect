@@ -176,8 +176,12 @@ Rust code, so it is no crate, and
 each Component nested under it that holds Rust code is a crate, per
 `design@agent-skills@component-crate-mapping`.
 A decision that shapes how the code of several Components is written goes to the design home of the
-lowest intermediate Component enclosing them all, or to the root's where none encloses them all.
-Two decisions binding several Components are the root's whatever encloses them: a decision on their
+lowest intermediate Component enclosing them all, or to the root's where none encloses them all,
+unless the principle standard of `design@agent-skills@principle-standard` admits it: a principle
+goes to the root's principles home, per `design@model@design-principles`, its `**Constrains:**`
+list naming the Components whose design it binds, so that its rule is stated once whatever
+Components it binds, where a rule placed by the homes of the Components it binds was found stated
+piecewise in three of them. Two decisions binding several Components are the root's whatever encloses them: a decision on their
 shape, packaging or layout, as which Components exist and how they depend on each other, per
 `design@agent-skills@dependency-decision-home`, on the owner's condition, which the session argued
 by extending the owner's argument for dependency decisions, that the layout is then read in one
@@ -257,15 +261,41 @@ written later would miss it; the paragraph costs a place in every session's load
 - `design@agent-skills@shared-code-decisions-go-to-the-lowest-enclosing-component`
 - `design@agent-skills@primer-limit`
 
+### A reading of the design before a change reads the root's principles home whole `##principles-read-at-grounding`
+
+A reading of a Component's design before a change, or in a discussion, reads the whole principles
+home of the project's root, `register@principle`, beside the design homes of the Component and of
+the Components enclosing it. The primer's section on the project's documents states it, beside the
+paragraph of `design@agent-skills@enclosing-design-read-at-grounding`, and the design skill's
+grounding names the home. A principle binds every Component its `**Constrains:**` list names,
+whatever Component holds the change, per `design@agent-skills@goals-bind`, so a reading of the
+enclosing design homes alone misses a principle that binds the change from the root's home: the
+root is where design crossing Components lives, per `design@model@design-principles`. The reading
+keeps true the premise of `design@agent-skills@a-head-is-owed-by-an-entry-test` that every grounding
+reads the design homes whole, now that a design decision can sit in the principles home. It is no
+member of `design@agent-skills@enclosing-design-read-at-grounding`, whose argument covers the design
+of the Components enclosing the one touched, a tree the principles home is not part of. The record
+search reads only the principles in its scope, per `design@query@seeded-selection`; the session's
+reading is the whole home, read once, at a cost that grows with the count of principles, which the
+principle standard of `design@agent-skills@principle-standard` keeps to rules whose argument states
+their obligation.
+
+**Relies on:**
+
+- `design@agent-skills@goals-bind`
+- `design@model@design-principles`
+
 ### A decision about how Components depend on each other belongs to the one Component it constrains, or to the root where it constrains more than one `##dependency-decision-home`
 
-Which Components exist, and a decision that constrains the code of more than one Component, such as
-one depending on another, are the root's design home's. A rule that one Component does not depend on
+Which Components exist, and a decision that constrains the code of more than one Component, other
+than one the principle standard of `design@agent-skills@principle-standard` admits, such as one
+depending on another, are the root's design home's; a dependency decision stays a head, since which
+Components exist and how they depend on each other describes the project's built layout, one shape. A rule that one Component does not depend on
 another constrains that Component's code alone, and is that Component's. Points 1 and 4 of the
 decision-recording skill's rule on the owning Component state it, and the component-creation skill
 restates it in one sentence. The test is what the decision constrains: a dependency of one
 Component on another gives the second a consumer of its interface and bars it from depending on the
-first, while a rule against a dependency leaves the other Component free, the owner's argument.
+first, while a rule against a dependency leaves the other Component free.
 
 The rivals lost:
 

@@ -34,7 +34,7 @@ necessarily one change per text. The texts left:
 - the primer's knowledge table, whose row for docs/audit-reports/ says "the owner's ruling on each
   of its items";
 - the outcome table of `agent@knowledge-architect-design-record-auditor` where the planning skill
-  dispatches the auditor as a drafter on the heads a plan's harvest touches, per
+  dispatches the auditor as a drafter on the heads a plan's work or its harvest touches, per
   `skill@knowledge-architect-planning@cutting-steps-and-slices`. The instance, on the branch that
   made a slip caught before the merge no finding of a retrospective, 2026-11: drafting the split of
   a bundled head before its plan's harvest, the auditor took its outcomes from the table it shares

@@ -103,9 +103,8 @@ rival, or a decision the head does not take. A slug or a title that misleads mis
 reader, or undermines the decision it names, so rename it even when that means rewriting every
 reference in the project.
 
-%% The list and its checks: their heads are written by the harvest of
-%% `spec@plans@scoped-record-search`, in the design homes of `model` and `check`; its rules are
-%% here per `design@agent-skills@one-home-for-head-rules`.
+%% The list and its checks: `design@model@relies-on-list` and `design@check@labelled-lists-checked`;
+%% its rules are here per `design@agent-skills@one-home-for-head-rules`.
 **A head or a principle may end with a list of what it stands on**, labelled `**Relies on:**`: the
 design heads and principles whose reversal would force it to be argued again. The list is the
 entry's last block, a line holding `**Relies on:**` alone and then one bullet per entry, its

@@ -241,9 +241,8 @@ of a new member, with this alternative among the candidates.
 `live`. The design-record review cannot judge fairly a head the harvest changed without conforming
 it, and conforming it in the harvest brings into the harvest work nobody planned, often hard to do
 properly there, on the owner's report. It is kept here because a doubt remains: a plan's list may
-miss heads its harvest touches, which the harvest then conforms as this alternative does, and
-`issue@agent-skills@a-touched-head-is-defined-by-the-harvest-and-not-by-the-plan-s-steps` holds
-what a list must count.
+miss heads its work or its harvest touches, which the harvest then conforms as this alternative
+does, as `design@agent-skills@pre-harvest-conformance` admits.
 
 ### A head's title stating the instance built, the members or the mechanism that exist `##title-states-built-instance`
 
@@ -485,8 +484,8 @@ so it needs a syntax of its own that the head-only direction does not.
 
 `live`. It would read the proposals as they stand at convergence, with an existing agent, against
 the homes of the Components the question touches. The design skill's search reads the draft the
-shapes have settled into, the whole record, with a verdict per entry the command checks, before any
-thread closes, per `design@agent-skills@search-runs-once-the-shapes-settle` and
+shapes have settled into, against the selection its seeds give after a seed review of every title
+of the record, with a verdict per entry the command checks, before any thread closes, per `design@agent-skills@search-runs-once-the-shapes-settle` and
 `design@agent-skills@search-reads-the-draft`, and the design-conformance reviewer
 reads the plan document once it is written, per `design@agent-skills@plan-read-against-the-record`,
 so a reader at the checkpoint would read the same shapes against the same record a third time. A
@@ -989,3 +988,28 @@ instruction, the evidence on which the lapse rule moves where the instruction is
 longer reach this repository, nor a project's own intake for its own instructions. Kept on a doubt:
 should the answer on caught slips and its tallies bring no recurrence an intake acts on, this is the
 candidate.
+
+### A record search that reads the whole record, every search unit, whatever the work `##whole-record-search`
+
+`live`. It gave no cluster, remainder or goals file a lighter reading because the work seemed not to
+touch it. The owner believed the whole record the safer reading, and believed the bearing is found
+only from the search's results; a choice by the work needs the judgement the work list removes, and
+rests on every pointer being a reference, which
+`issue@agent-skills@pointers-written-bare-to-clear-a-finding-reach-no-check` shows it is not. It cost
+the same whatever the work: over the 45 searches the size measurement reports of the 49 searches this repository ran from 2026-11-10 to 2026-12-02 under the current verdict set, which sets three aside as abnormal and names no fourth, 1,127 entries and about 298,000 words on average, and 26
+agents in one search of 2026-12, against 12 to 17% of the words for a selection by seeds, measured
+by the scripts the message of the commit "[agent-skills, query, model, check, testing, knowledge-architect, plans] The harvest of the scoped record search: the selection, the seed review, the principles and the `**Relies on:**` list recorded" holds. It still missed: five standing
+entries recorded days before the searches that missed them, and a head graded `unrelated` that then
+decided a question of the work. It is kept here because a doubt remains: the selection misses
+direction changes a title does not show, which the label "left out by the search" counts, and this
+is the candidate should those labels recur.
+
+### The left-out list of a record search committed as a file `##left-out-list-committed`
+
+`live`. The lines a plan document or a commit message keeps cannot give the list, since a pull-in
+graded `unrelated` has no line and the planned files are in no lines file, so a committed list would
+be a file of its own beside the generated lines, a second record of one search in a plan document's
+directory, whose layout admits the generated lines alone, against
+`design@agent-skills@search-record-kept-per-occasion`; and it would go stale as the record changes,
+while the snapshot of `klarch worklist --out` holds the selection as the search read it. It would
+change a plan document's layout, a format every project's checker reads.

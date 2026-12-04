@@ -15,14 +15,14 @@ next work that changes the file's code, per `design@agent-skills@split-issue-ree
 ### What
 
 - **Size.** A Read of the whole file was refused at 40,748 tokens, against a reader's limit of
-  25,000, in the design discussion of `spec@plans@scoped-record-search`. Most of the size is the
-  inline tests: at the branch of that spec, the code above `#[cfg(test)]` is 35,532 of 115,487
+  25,000, in the design discussion of the work that added the register `principle`. Most of the
+  size is the inline tests: at the branch of that work, the code above `#[cfg(test)]` is 35,532 of 115,487
   bytes, a figure taken with `head` and `wc -c`, not from a Read (`not established` that the code
   part alone fits one read).
 - **The signals against.** None counted: no work has counted the parts of the file that change
   apart, nor what every change reads together.
 
-The instance: `spec@plans@scoped-record-search` writes no code of the file but two places of its
+The instance: the work that added the register `principle` writes no code of the file but two places of its
 tests: the `present` list of the fixture `all_of`, which gained the principles home, and the message
 one test asserts, which names the principles home among those a location holds. Its plan weighed
 the split and did not take it, and opened this entry, per `design@agent-skills@split-not-needed-is-an-issue`.

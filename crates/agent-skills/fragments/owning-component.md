@@ -21,8 +21,8 @@ Component too.
 4. Does it shape how a single Component is implemented, or its own interface, a rule that it does
    not depend on another Component included? Then it belongs in that Component's design home.
 
-%% The exception rewrites the two heads named above, which the harvest of
-%% `spec@plans@scoped-record-search` rewrites to it.
+%% The exception is part of the two heads named above, and its standard is
+%% `design@agent-skills@principle-standard`.
 **A decision the principle standard of `skill@knowledge-architect-decision-recording@principle-standard`
 admits** goes to none of these homes: it is a principle, in the principles home of the project's
 root, its `**Constrains:**` list naming the Components whose design it constrains. A decision about

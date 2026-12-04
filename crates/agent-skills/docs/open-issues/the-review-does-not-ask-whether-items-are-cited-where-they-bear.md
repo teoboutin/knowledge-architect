@@ -7,8 +7,11 @@ kind: design
 
 The review the installed text owes before a merge names neither of two questions: whether each
 recorded item that bears on the work is cited where it bears, and whether the work departs from
-what bears on it. No design head decides that the review asks them, nor which axis carries each,
-and no plan document schedules the work.
+what bears on it. Each is answered in part: a head or a principle cites in its body each entry it
+stands on and may mark them in a `**Relies on:**` list, which the decision-record axis judges, and
+the design-conformance reviewer is owed at every merge whose message carries a grounding search's
+lines. What remains: whether an item is cited where it bears in the code, the review table's other
+questions, and the readings and the retrospective question below. No plan document schedules it.
 
 ## Details
 
@@ -33,6 +36,22 @@ The statements, none of which a design head argues, each with what it bound:
   is reversed, since that fragment names a search and no such listing, and the reading of what is
   outstanding before a change that is not to code.
 
+Answered in part, by the work of the commit "[agent-skills, query, model, check, testing,
+knowledge-architect, plans] The harvest of the scoped record search: the selection, the seed
+review, the principles and the `**Relies on:**` list recorded":
+
+- the first question, for the design record: on the owner's ruling, the standard that a head cites
+  what it relies on, each item of its `**Relies on:**` list also cited in its body, per
+  `design@model@relies-on-list`, and judged by the decision-record axis, answers it for the citations
+  between heads and principles; the citation of heads in code, where a comment cites what bears on
+  its code, the owner kept for separate work;
+- the second question, at a merge: the design-conformance reviewer, owed at every merge whose
+  message carries a grounding search's lines, per
+  `design@agent-skills@conformance-axis-owed-at-a-searched-merge`, and reading the entries that
+  search left out, per `design@agent-skills@verdicts-reach-the-conformance-review`, asks whether the work departs from
+  what bears on it, for work that went through a grounding; the session's decision, as is the
+  judgement that the review table's other questions are separate work.
+
 A lead the owner named bears on the second question: a review axis that reads the work against the
 project's goals at a merge or at a plan document, with the collection there of evidence of whether
 the goals are met. The owner left it open, judged that it can never be met mechanically, and named
@@ -44,8 +63,8 @@ search may hold work to them less well than before. What a project builds to col
 goal met is a design decision that no target project has taken:
 `issue@agent-skills@a-target-project-collects-no-feedback-from-use`. Today the design-conformance
 reviewer reads a plan document against the goals, per
-`design@agent-skills@plan-read-against-the-record`, and at a merge only under the condition of
-`design@agent-skills@verdicts-reach-the-conformance-review`; the goals axis before a merge reads
+`design@agent-skills@plan-read-against-the-record`, and at a merge whose message carries a grounding
+search's lines, per `design@agent-skills@conformance-axis-owed-at-a-searched-merge`; the goals axis before a merge reads
 the goals a branch changes, not the work against them, per
 `design@agent-skills@goals-axis-in-the-review-before-a-merge`.
 
@@ -53,8 +72,8 @@ Instances seen: none is recorded of a departure that passed a review before a me
 measured is the absence in the text: `git grep -n 'cited where' -- crates/agent-skills/content/skills/review/`
 returns nothing, and `grep -rn -i fared crates/agent-skills/content` returns nothing, so the
 retrospective holds no question on how the review fared. The design-conformance axis reads a plan
-document against the record, and at a merge only under a condition, and the code review axes judge
-shape and claims.
+document against the record, and at a merge only where a grounding ran a search, and the code
+review axes judge shape and claims.
 
 The suspected mechanism, in one sentence: the two questions were stated as what the review asks
 before any axis was argued to carry them, so the review's table of axes was never read against
@@ -80,8 +99,9 @@ citation that is missing.
 ### What would close it
 
 A design discussion under `skill@knowledge-architect-design` that argues, from a target project's
-side as `path@agent-skills@CLAUDE.md` says, whether the review before a merge asks each question
-and on which axis of its table, whether a review reads the work against the goals and collects
+side as `path@agent-skills@CLAUDE.md` says, whether the review before a merge asks whether an item
+is cited where it bears in the code, and whether it asks of work no grounding searched whether it
+departs from what bears on it, and on which axis of its table, whether a review reads the work against the goals and collects
 evidence of them at a merge or a plan document, what a session reads before a reversal and before a change that is
 not to code, and whether the retrospective asks how the review fared. Then a head for each
 decision that earns one, and the installed text edited to it, or the recorded decision that a

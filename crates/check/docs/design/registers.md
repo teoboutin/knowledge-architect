@@ -35,9 +35,10 @@ The designs this decision did not keep: `rejected@check@paragraphs-with-show-pri
 A tripwire's `**Watches until:**` line, which `design@agent-skills@tripwire-horizon` gives every
 entry, is written and read by the sessions and the reviewers that the installed workflow sends, and
 no check of `check` reads it. Whether a horizon has passed is an event over the history the
-checker does not judge, and a presence check would read a field of a heading entry, the syntax
-`rejected@check@validity-marker-checked` refused for the `rejected` register. The owner chose to
-keep the line out of the checker for now, judging a check not yet needed. The tripwire axis of the
+checker does not judge. A presence check of the line, which a labelled line the model parses as it
+parses the lists of `design@model@relies-on-list` would serve, loses to the line kept out of the
+checker for now, which no goal ranks: the owner's ranking, the owner judging such a check not yet
+needed. The tripwire axis of the
 project audit brings every entry to the line, per `design@agent-skills@tripwire-audit-axis`, and the
 standing-state reviewer reads each entry written after it, per
 `design@agent-skills@standing-state-review-before-every-merge`.
@@ -48,12 +49,13 @@ standing-state reviewer reads each entry written after it, per
 - `design@agent-skills@tripwire-audit-axis`
 - `design@agent-skills@standing-state-review-before-every-merge`
 
-### A `rejected` entry that no design entry cites is a finding `##orphan-rejected-entry`
+### A `rejected` entry that no design entry and no principle cites is a finding `##orphan-rejected-entry`
 
 The last phase reports, at its definition site, every `rejected` entry that no entry of a `design`
-register cites inside its own section, in any anchor. A citation from any other text, a goal, an
+register and no principle cites inside its own section, in any anchor. A citation from any other text, a goal, an
 issue, a tripwire, another `rejected` entry, or a design home outside its entries, does not count.
-The finding names the repair: cite it from the design head whose argument covers it, or from a head
+The finding names the repair: cite it from the design head or the principle whose argument covers
+it, or from a head
 of absence that records the decision not to build it; or, where what it lost to is an instruction no
 head states, delete it and name the design and its reason beside that instruction, which
 `skill@knowledge-architect-decision-recording@losing-alternatives` admits since no head cites it. It is raised over a tree in
@@ -62,7 +64,9 @@ head states, delete it and name the design and its reason beside that instructio
 It serves `goal@documentation-stays-consistent`: a head cites the designs its argument
 covers, per `design@agent-skills@rejected-citation-direction`, and this check is what makes every
 `rejected` entry reachable from the text a design session reads, the head, rather than only from
-`show`. Only a citation from a design entry counts, on the owner's judgement; a citation counts by
+`show`. Only a citation from a design entry counts among the texts of a Component, a judgement the owner
+reported; a principle's counts too, since a principle stands on its argument like a head and the
+designs it did not keep are `rejected` entries it cites, per `design@agent-skills@principle-standard`; a citation counts by
 the reference rule of `design@agent-skills@a-reference-claims-a-revisit`.
 
 The designs this decision did not keep: `rejected@check@goal-citing-a-rejected-entry`,
@@ -172,3 +176,39 @@ An unknown kind is a finding naming the list, and adding one is a reviewed manif
 decides which subsections the entry owes, so an unknown one would owe the wrong three in silence, which is what makes refusing it load-bearing
 rather than tidy. The open set is `rejected@check@open-issue-kind-set`.
 
+### A labelled list a session acts on is judged by the checker on the model's one parse, and a list or a label no check reads is a finding `##labelled-lists-checked`
+
+The lists the rule admits today are a principle's `**Constrains:**` list and the `**Relies on:**`
+list of a design head or a principle. The parse is the model's, `table::labelled_lists` in
+`path@model@src/records.rs`, and the checks are
+`path@check@src/check/lists.rs`, apart from `references` and `registers`, each a subject of its own.
+The grammar both read: the label alone on its line, outside a fenced block and an HTML comment; the
+bullets `-`, `*` or `+` after it, blank lines allowed; a line opening with two spaces or more
+continuing an item; the list ending at a paragraph, a heading, a fence, a comment or a thematic
+break. The doc comment of `labelled_lists` states it whole.
+
+- **Every principle carries one `**Constrains:**` list**, per `design@model@design-principles`: a
+  principle without one, a second list, a list with no item, and an item that is not one Component's
+  name or `*` in backticks are each a finding. A list on an entry of any other register is a
+  finding too, since the record search reads the list of a principle alone, so a list elsewhere
+  names Components no reader acts on.
+- **A `**Relies on:**` list**, per `design@model@relies-on-list`, is a finding on an entry that is
+  neither a design head nor a principle, where an item is not one reference to a design head or a
+  principle, where the body does not cite an item, where an item names the entry itself or is
+  named twice, where the list holds no item, and where it is not the entry's last block. A principle's
+  list may hold heads: `rejected@check@principle-relies-on-principles-only`.
+- **A label no check of an entry reads is a finding, for both labels**: a list outside every entry,
+  and a line a reader takes for a label that the parse reads as none, such as `**Relies on**:` or a
+  label in a block quote, each of which would hold a list a reader sees and no check judges.
+
+It serves `goal@documentation-stays-consistent`: a list a session reads to act, the reversal check
+on a `**Relies on:**` list or the record search on a `**Constrains:**` list, says what the checker
+has judged it to say. One parse for every reader gives each the same items, where a second parse,
+in the selection or a reviewer's reading, would let two readers see two lists. The nearest rival, the
+lists judged by the reviews alone, leaves a list naming no Component, or an item its body does not
+argue, to pass every run while the search or the reversal check acts on it.
+
+**Relies on:**
+
+- `design@model@design-principles`
+- `design@model@relies-on-list`

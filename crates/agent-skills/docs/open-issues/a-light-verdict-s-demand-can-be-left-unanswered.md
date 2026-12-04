@@ -81,8 +81,7 @@ kind, a head that names an item of the library.
 
 A demand left unanswered is found after the work is built, where it costs rework, or is not found. It
 strains `design@agent-skills@session-acts-on-the-verdicts` and the premise of
-`design@query@verdicts-split-by-action` and
-`design@agent-skills@verdicts-reach-the-conformance-review`, that a light verdict asks the work only
+`design@query@verdicts-split-by-action`, that a light verdict asks the work only
 to keep within the sentence it quotes, against `goal@agents-work-without-drift`.
 
 ### What would close it

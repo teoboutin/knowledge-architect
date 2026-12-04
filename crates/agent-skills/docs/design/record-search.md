@@ -38,7 +38,8 @@ is the grading `design@agent-skills@one-record-searcher` gives the searcher.
 
 The installed text ships the saved workflow `knowledge-architect-record-search`, per
 `design@agent-skills@search-workflow-ships-installed`, which holds the
-steps of the search, their order and the prompt of each agent: the work list written, per
+steps of the search, their order and the prompt of each agent: the title listing written and the seed
+review, per `design@agent-skills@seed-review`; the work list written, per
 `design@agent-skills@workflow-runs-the-worklist`; one `agent@knowledge-architect-record-searcher`
 per agent directory, each given that directory as its scratch directory; and the check of every
 report, a failing one sent back to its searcher, per
@@ -47,8 +48,9 @@ declares, per `design@agent-skills@saved-workflow-name-is-its-file-stem`. The oc
 in the flags their `args` give, and `seedsFrom` alone switches the outputs to `gaps.md` and
 `fit-lines.md`, so one workflow serves the design grounding, the retrospective intake and the design
 audit. The searcher's description keeps what the session needs: what the agent does; the workflow's
-name and its `args`, the work files, the subjects and the seeds, and at an audit `since` and
-`seedsFrom`, which the session chooses; the act on each result; what each output is for; and the
+name and its `args`, the work files, the subjects, the seeds, the planned files, the Components the
+received findings name at an intake, which plans no file, and at an audit `since` and `seedsFrom`,
+which the session chooses; the act on each result; what each output is for; and the
 acts of `design@agent-skills@session-acts-on-the-verdicts`. The design, planning and
 retrospective-intake skills name the workflow where they dispatch the search, each with the `args`
 of its occasion.
@@ -57,7 +59,8 @@ The standing argument:
 
 - **It serves `goal@session-orchestrates-the-work`**, under which the main session keeps its focus
   on the design and the decisions: the session chooses the inputs, runs the workflow and acts on
-  what it returns, and no dispatch or check of a searcher passes through its context. The nearest
+  what it returns, and no dispatch or check of a seed reviewer or a searcher passes through its
+context. The nearest
   rival, the dispatch kept in the description and reworded so that a session dispatches better by
   hand, leaves one dispatch and one check per searcher in the session: 24 to 27 in each of the five
   searches the intake of forty-seven retrospective files counted, dispatched by hand, and 36 in the
@@ -89,18 +92,24 @@ goal a part is taken in by the owner's choice, not because it is generic, so tha
 premise of this head: a ruling of the owner that withdrew it would move the workflow out of the
 installed text, into a `klarch-` workflow of this repository, the nearest rival.
 
-### The record search's workflow runs `worklist --out` through an agent of its own `##workflow-runs-the-worklist`
+### The record search's workflow runs each command of `klarch worklist` through an agent of its own `##workflow-runs-the-worklist`
 
-The workflow's first step is one agent that runs `klarch worklist --out` with the flags the
-session's `args` give, and returns the agent directories it wrote. Where `--out` refuses, which it
-does on stderr with exit 2, the agent returns that stderr, the workflow returns it as `refusal`, and
-the session repairs its `args` and runs the workflow again.
+The workflow's first step is one agent that runs `klarch worklist --titles`, which writes the title
+listings the seed reviewers read, per `design@agent-skills@seed-review`; after the seed review, one
+agent runs `klarch worklist --out` with the flags the session's `args` give and the seeds and
+pull-ins the seed reviewers returned, and returns the agent directories it wrote. Each command
+writes into a directory of its own under the scratch directory the `args` name, since each refuses
+a directory that holds anything. Where either refuses, which it does on stderr with exit 2, the
+agent returns that stderr, the workflow returns it as `refusal`, with the seeds and pull-ins the
+seed review chose where `--out` refused, and the session repairs its `args` and runs the workflow
+again.
 
 A script runs no command: the Workflow tool's authoring reference says a script has "No filesystem
 or Node.js API access", so the step is an agent, a dispatch fixed on a property of the step, per
 `design@agent-skills@dispatch-fixed-only-on-a-step-property`. The nearest rival, the session running
-`--out` itself and giving the workflow the directories, costs the session one command and the same
-choice of flags it makes to fill `args`, and saves nothing.
+each command itself and giving the workflow the directories, costs the session a command and the
+same choice of flags it makes to fill `args` each time, and saves nothing; and `--out` takes the seed
+review's lists, which return inside the workflow.
 
 **Relies on:**
 
@@ -230,15 +239,87 @@ mode, puts both standards in one text, which lets a session apply the wrong one.
 - `design@agent-skills@standing-state-review-before-every-merge`
 
 
-### A search reads the whole record, every search unit, whatever the work `##search-reads-the-whole-record`
+### A record search reads the selection its seeds give, not the whole record `##search-reads-a-selection`
 
-The search gives no cluster, remainder or goals file a lighter reading because the work seems not
-to touch it. The owner believed the whole record the safer reading, and believed the bearing is
-found only from the search's results. The rival, clusters chosen by the work, needs the judgement
-the work list removes, and rests on every pointer being a reference, which
-`issue@agent-skills@pointers-written-bare-to-clear-a-finding-reach-no-check` shows it is not. Its
-cost is the packing of `design@query@clusters-packed-under-a-word-bound`, re-taken with
-`klarch worklist --out` over the tree.
+The record search reads the selection that `klarch worklist --out` computes from its seeds and the
+seed review's additions, per `design@query@seeded-selection` and `design@agent-skills@seed-review`,
+and gives no other entry a reading: an entry left out of the selection is read by the seed review
+by its title alone. What a title does not show is left to the reviews, which get the left-out list
+and label a finding on an entry in it "left out by the search", per
+`design@agent-skills@verdicts-reach-the-conformance-review`.
+
+It serves `goal@agents-work-without-drift`, which has what agents build stay within the recorded
+design, at a cost that follows the work's scope. A search of the whole record costs the same
+whatever the work: over the 45 searches the size measurement reports of the 49 searches this repository ran from 2026-11-10 to 2026-12-02 under the current verdict set,
+which sets three aside as abnormal and names no fourth, a search read 1,127 entries and about 298,000
+words on average, and one search of 2026-12 packed the record into 26 agents. The selection of each
+search's seeds read 12 to 17% of the record's words over those searches and over the 16 searches of
+thaum from 2026-11-03 that recorded an outcome. The selection over the whole record: the owner ranked
+the rework that a later review's catch of a miss costs below the cost of reading the whole record at
+every search, which no goal ranks. The owner reported that work significantly against the design
+should only rarely happen, more rarely still at a critical scale, most misses being small mistakes
+with low impact. The scripts of these counts, each naming the corpus it reads, are in the message
+of the commit "[agent-skills, query, model, check, testing, knowledge-architect, plans] The harvest of the scoped record search: the selection, the seed review, the principles and the `**Relies on:**` list recorded"; `klarch worklist --out` prints each search's selection against the
+whole record, in entries and words, and labels "left out by the search" that recur on direction
+changes in the review records reopen the decision. The nearest rival, the whole record at every
+search, is `rejected@agent-skills@whole-record-search`.
+
+**Relies on:**
+
+- `design@query@seeded-selection`
+- `design@agent-skills@seed-review`
+
+### Before the selection is computed, a seed review that reads every title of the record adds seeds and pull-ins `##seed-review`
+
+At each occasion of the record search, before `klarch worklist --out`, the seed review,
+`agent@knowledge-architect-seed-reviewer`, reads the work; the session's seeds; the planned files,
+the files of the project the work will change or create, or at an intake, which plans no file, the
+Components the received findings name; and the title listing `klarch worklist --titles` writes: the
+title of every design head, principle, `rejected` entry and entry of a declared register, every
+issue's title with its trigger and its re-entry point where the issue states one, and every
+tripwire's title with its firing clause, since a title shows neither. It opens an entry whole, or a
+planned file's comments, only where a title leaves a doubt. It returns two lists: seeds to add, the
+heads the work changes or stands on, whose neighbourhood the selection then holds; and pull-ins, the
+entries that may bear on the work, each read whole without its neighbours, among them every issue
+whose trigger or re-entry point the work meets and every tripwire whose firing condition it meets.
+The listing counts against the bound less the words of the work, which each reviewer reads beside
+it; above it, `--titles` writes one listing per search unit, and the workflow dispatches one seed
+reviewer per listing. At the grounding the code-split scout runs before it, so that each thread a
+signal opens is in the draft it reads, per `design@agent-skills@code-split-scout`.
+
+A selection by citation misses a direction change on the same subject that no citation joins to the
+seeds, and every reliance written as a bare pointer, which
+`issue@agent-skills@pointers-written-bare-to-clear-a-finding-reach-no-check` shows exists: of the 34
+independent direction changes that the 49 searches this repository ran from 2026-11-10 to 2026-12-02 under the current verdict set recorded
+outside one intake, verified one by one, the selection of the session's seeds alone reached
+19; of the 16 changes outside it under either of two classifications, 5 contradicted a general rule,
+5 were seeds the session missed, 3 uncited reliances, and 3 a shared mechanism or a premise held in no
+head, and the title showed the collision's subject in 8 of them, perhaps in 6 more. So the seed
+review reads titles: a title states its rule, per `design@agent-skills@title-states-the-rule`, and a
+head holds one decision, per `design@agent-skills@one-decision-per-head`; the owner reported that
+titles hold fairly good information to carry a choice of what to read, better since heads hold one
+decision each. The scripts of these counts are in the message of the commit "[agent-skills, query, model, check, testing, knowledge-architect, plans] The harvest of the scoped record search: the selection, the seed review, the principles and the `**Relies on:**` list recorded"; the counts
+are re-taken by classifying the recorded direction changes of a later corpus of searches, never by a
+replay of agents over past searches, per `design@agent-skills@synthetic-evidence-not-built`. The seed
+review's recall is judged in real use, by the label "left out by the search" in the review records
+and by the question of `design@agent-skills@retrospective-asks-about-missed-entries`. The listing's
+size is re-taken by `klarch worklist --titles <dir>` then `wc -w <dir>/titles.md`: a listing cut
+into several files reopens the seed review's load.
+
+The seed review and a pass over the titles left outside the selection hold the same input, the work,
+the seeds and the titles, and make the same judgement, whether an entry bears on the work, so one
+carrier takes both, per `primer@dispatching-work`. Reading every trigger, re-entry point and firing
+clause is the design of `rejected@agent-skills@one-agent-reads-every-standing-entry`: that entry's
+reason, one agent's load growing with the project, is answered by the cut of the listing by search
+unit above the bound, and it stays `live` for its own design, one agent reading every standing entry
+whole. The nearest rival, the session's seeds alone, is the selection that missed the 16 changes
+above; seeds computed from the planned files, `rejected@query@path-derived-seeds`, lost, and the
+planned files given to the seed review carry its aim.
+
+**Relies on:**
+
+- `design@agent-skills@title-states-the-rule`
+- `design@agent-skills@one-decision-per-head`
 
 ### Goal agents grade every goal, beside the session's own reading of the goals its grounding names `##searcher-grades-goals`
 
@@ -264,7 +345,7 @@ The verdicts a register admits:
 
 | register | verdicts |
 | --- | --- |
-| `goal`, `design`, a register the project declares | `constrains`, `conflicts`, `unrelated` |
+| `goal`, `principle`, `design`, a register the project declares | `constrains`, `conflicts`, `unrelated` |
 | `rejected` | `brings-back`, `constrains`, `unrelated` |
 | `issue` | `closes`, `touches`, `worsens`, `depends-on`, `trigger-met`, `constrains`, `unrelated` |
 | `tripwire` | `fires`, `constrains`, `unrelated` |
@@ -319,12 +400,13 @@ verdict enters none:
 
 It serves `goal@session-orchestrates-the-work`, under which the session acts on
 what a dispatched agent brings back, which it can do without doing the work again only where the
-report names what the agent considered. A seed is an entry the session named as one the work rests on or may change, per
-`design@agent-skills@seeds-name-decisions`, so an `unrelated` verdict on it would contradict the
-session's own naming with no line to show it: as `constrains`, action `none`, the line tells the
-session that the work meets nothing in the seed, and the session keeps the seed or drops it. An
-entry that cites a seed stands on that decision, so a judgement that the work meets nothing in it is
-a claim the occasion's record shows only as such a line. The nearest rival, a seed and its citers
+report names what the agent considered. A seed is an entry the session or the seed review named as
+one the work rests on or may change, per `design@agent-skills@seeds-name-decisions`, so an
+`unrelated` verdict on it would contradict that naming with no line to show it: as `constrains`,
+action `none`, the line tells the session that the work meets nothing in the seed, and the session
+keeps the seed or drops it. An entry that cites a seed claims a revisit when the seed changes, per
+`design@agent-skills@a-reference-claims-a-revisit`, so a judgement that the work meets nothing in it
+is a claim the occasion's record shows only as such a line. The nearest rival, a seed and its citers
 graded like any other entry, leaves that judgement in the verdict lines of the searcher's report
 alone, which the session does not read, since it reads the verdict files and the generated lines.
 Its cost is a line per citer of every seed: the design grounding and the design audit seed no goal,
@@ -455,7 +537,7 @@ quotations go stale as the record changes. The rival, committing the whole outpu
 Loop step 1 of the installed design skill grounds a discussion: the session re-reads
 `primer@verify-before-relying` whole, reads the homes the step names and greps the record, drafts
 the shapes, the owner's proposal if one was made and its own, and challenges each, before the first
-round. The search of the whole record runs once the shapes settle, a moment the session judges with
+round. The search runs once the shapes settle, a moment the session judges with
 no count of rounds, within the bound `design@agent-skills@no-thread-closes-before-the-search` sets,
 and the grounding is complete only once it has run; each round before it states the grounding it
 rests on and that the search has not run. The classification after the search still decides the
@@ -463,19 +545,21 @@ path, per `design@agent-skills@bounded-path-in-design`. The findings revise the 
 search's work, per `design@agent-skills@search-reads-the-draft`; the premortem and the convergence
 follow. No thread closes before the search, per `design@agent-skills@no-thread-closes-before-the-search`. A thread that opens after the search on a subject its work did not cover
 gets a search of its own, with the draft extended by that thread as the work and the thread as its
-subject, per `design@agent-skills@record-searched-before-the-work`. It stays the discussion's one
-search of the whole record, never a pass over what changed since the first rounds, per
-`rejected@agent-skills@delta-search-at-convergence`, a premise of the cost argument below: a change
-that splits it into several searches reads that argument again.
+subject, per `design@agent-skills@record-searched-before-the-work`: that search grades every entry
+of its own selection against the thread, those the first search read included, never a pass over
+what changed since the first rounds, per `rejected@agent-skills@delta-search-at-convergence`.
 
 The argument: the search's work is a draft of the shapes, per
 `design@agent-skills@search-reads-the-draft`, so it is most precise once the shapes stop moving. In the discussion
 that designed the development skill and the component skill, the owner reported that the scope
 shifted and expanded at least twice before the search; the search then graded the record against the
 seventeen shapes drafted by then, and a search at the first challenge would have needed one more
-search for each new subject. The owner argued, as a practice that may become the usual one, that a
+search for each new subject. A thread's own search costs its selection, a share of the record's
+words that `klarch worklist --out` prints, per `design@agent-skills@search-reads-a-selection`, so the search once
+the shapes settle reads the draft that holds most subjects, and a thread opened later pays for its
+own selection alone; a selection that grows near the whole record reads this argument again. A
 search after the first rounds allows a freer discussion of the design, which the record then
-confronts. The cost, proposals that reach the owner before the search, strains
+confronts, a practice that may become the usual one. The cost, proposals that reach the owner before the search, strains
 `goal@design-with-agents-as-counterparts`, under which the owner meets each
 proposal with its grounding established; each round's statement of its
 grounding, and the bound on closures, keep it to proposals no ruling rests on yet.
@@ -539,7 +623,9 @@ threads close, which carries that cost.
 
 ### The design grounding and the design audit seed the record search with the decisions the work rests on or may change, never a goal `##seeds-name-decisions`
 
-The design skill's grounding seeds the search with the decisions read so far that the problem and
+The seeds decide what the search reads: the selection is their neighbourhood, per
+`design@query@seeded-selection`, and the seed review adds to them, per
+`design@agent-skills@seed-review`. The design skill's grounding seeds the search with the decisions read so far that the problem and
 the drafted shapes rest on or may change. The design audit of a slice or a spec seeds it with
 `--seeds-from` its spec, `design@query@seeds-from-the-plan-s-decided-section`: the design entries
 and the declared-register entries the spec's section "What is already decided" cites, for a slice
@@ -558,7 +644,10 @@ whole list of decisions as seeds did the same at a slice's audit, since the slic
 decisions its own spec names, not on those another slice built:
 `rejected@agent-skills@slice-audit-seeded-by-the-milestone`. The intake's seeds, the design
 heads and goals its received findings name, are the findings' own citations, and stay, so `worklist`
-takes a goal as a seed. The design this decision did not keep: `rejected@agent-skills@goal-seeds`.
+takes a goal as a seed, and a principle too. Neither is expanded: no entry is selected because it
+cites a goal or a principle, per `design@query@seeded-selection`, since a goal is graded whole by the
+goal agents at every search and a principle in scope by the principle agents, and both are cited by
+many entries. The design this decision did not keep: `rejected@agent-skills@goal-seeds`.
 
 **Relies on:**
 
@@ -572,9 +661,12 @@ before any thread closes, as `design@agent-skills@search-runs-once-the-shapes-se
 `design@agent-skills@no-thread-closes-before-the-search` order it, with
 the draft as the work, the threads as its subjects and seeds as `design@agent-skills@seeds-name-decisions` says, for a design question and for bounded work alike,
 per `design@agent-skills@bounded-path-in-design`, and again for a thread that opens on a subject the
-first work did not cover, with the draft extended by that thread as the work: the first search read
-the whole record but judged it against the first draft, so an entry that bears only on the new
-subject may stand `unrelated`. The plan-document review of `design@agent-skills@plan-read-against-the-record` stays
+first work did not cover, with the draft extended by that thread as the work and the thread as its
+subject: that search grades every entry of its selection against the thread, those the first search
+read included, since the first search judged them against the first draft, so an entry that bears
+only on the new subject may stand `unrelated` there, the miss four instances of
+`issue@agent-skills@a-record-search-misses-what-is-added-after-it` record. No verdict of the first
+search stands for the second. The plan-document review of `design@agent-skills@plan-read-against-the-record` stays
 the backstop. The installed planning skill dispatches it at the design audit of a milestone slice,
 point 2 of `skill@knowledge-architect-planning@working-a-slice`, with the milestone's `README.md`
 and the slice's `README.md` as the work and no other file, never a `deliberation.md`, per
@@ -589,13 +681,15 @@ depends on. A cause of the milestone document's premortem whose firing condition
 meets is listed with them: it enters a tripwires home only at the harvest, if the standard admits
 it, so the search cannot return it, and the audit reads it in the milestone document. The slice's
 grounding, point 1 of `skill@knowledge-architect-planning@working-a-slice`, reads no issues and no
-tripwires, since the audit's search covers every anchor. The retrospective intake sends it at its
+tripwires, since the audit's seed review reads, in every anchor, each issue's trigger and re-entry
+point and each tripwire's firing clause, and pulls in each the work meets, per
+`design@agent-skills@seed-review`. The retrospective intake sends it at its
 grounding, with the received files as the work and each cluster of findings, or lone finding, as a
 subject, and again for a proposed fix on a subject the files
 did not raise, with the fix as the work, before its outcome is decided or put to the owner. Other work that
 does not go through the design skill sends no search: the standing-state review reads its deferred
 triggers, per `design@agent-skills@standing-state-review-before-every-merge`, which this search adds
-to and never replaces. A search of the whole record before every other piece of work stays parked: its one host would be
+to and never replaces. A search before every other piece of work stays parked: its one host would be
 the primer, which holds only what every session needs, per `design@agent-skills@primer-limit`, the
 evidence for it is one instance, and a line sending every session to search before any work is a
 conformance rule. In thaum, a move of the pinned checker met the trigger of a deferred issue that
@@ -647,7 +741,11 @@ rulings on criteria left the workflow,
 `issue@check@a-plain-hash-item-name-is-read-by-nothing`, the tripwire on a ruling lost at assembly that
 the commit "[plans] The spec of the graded entries' assembly and of `klarch id` leaves: its work has landed, and every default is ruled" removed, and the tripwire on attributions that the commit "[tripwires] Three
 tripwires leave, their horizons passed unfired" removed, and each was recorded days before its
-search ran, dated with `git log -S"##<slug>"` and `--diff-filter=A`. The work list and its check take
+search ran, dated with `git log -S"##<slug>"` and `--diff-filter=A`. Each of those searches read the
+whole record and still missed its entry, and in another a searcher graded `unrelated` the head that
+then decided a question of the work, so the misses lie in the judgement, which the selection of
+`design@agent-skills@search-reads-a-selection` leaves to the reviews that read the left-out list. The
+work list and its check take
 the grouping of the entries and the checks a report can be given from the agents, and `issue@agent-skills@a-record-search-misses-what-is-added-after-it` holds
 what judgement still misses. The designs this decision did not keep:
 `rejected@agent-skills@conformance-reader-at-the-checkpoint` and

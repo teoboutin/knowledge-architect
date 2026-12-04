@@ -373,7 +373,7 @@ Components nested under its directory share, as the root's design binds the Comp
 decisions concern; so a reading of a Component's design home, before a change or in a discussion,
 includes the design homes of the intermediate Components enclosing it.
 %% The reading of the principles home answers another question than the enclosing design homes,
-%% so it takes a head of its own, which the harvest of `spec@plans@scoped-record-search` writes.
+%% so it takes a head of its own, `design@agent-skills@principles-read-at-grounding`.
 **A reading of the design before a change also reads the whole principles home**, the root's, since
 a principle binds every Component its `**Constrains:**` list names, whatever Component holds the
 change.

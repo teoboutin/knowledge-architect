@@ -31,7 +31,7 @@ The instances:
 
 - slice 1 of that milestone added those two findings to `declarations`, and its design audit
   decided no split;
-- `spec@plans@scoped-record-search` makes `foreign_root_homes` name the skill of its repair per
+- the work that added the register `principle` makes `foreign_root_homes` name the skill of its repair per
   register, `goal` or `principle`, and its plan weighed the split and did not take it.
 
 ### Why it matters

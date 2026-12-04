@@ -90,9 +90,9 @@ part of the work added after the search ran, with no search of its own:
   review found them.
 - W1 and the standing answer of 2026-11-16-knowledge-architect-doc-gate-and-lints-klarch-workflow:
   the head auditor's findings added a conforming step that split a head, after the search had run
-  on the draft; the spec's steps then met the re-entry point of
-  `issue@agent-skills@a-touched-head-is-defined-by-the-harvest-and-not-by-the-plan-s-steps`, which
-  the standing-state reviewer found at the review before the merge, after the work was built. The
+  on the draft; the spec's steps then edited heads that its list, drawn then from the harvest alone,
+  did not count, which the standing-state reviewer found at the review before the merge, after the
+  work was built. The
   file proposes that a conforming step the auditor adds counts as a thread opened after the search,
   so that loop step 1's rule runs a search for it, adding one instruction.
 - The standing answer of 2026-11-16-knowledge-architect-record-search-workflow-klarch-workflow:

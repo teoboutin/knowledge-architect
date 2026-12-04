@@ -84,10 +84,12 @@ rival, counting it like a declared register's entry, would list a design not kep
 
 ## The record search
 
-### The record `klarch worklist` reads is every entry of every register but the plan registers, and its edges are the references written inside an entry `##record-is-every-register-entry`
+### The record `klarch worklist` selects from is every entry of every register but the plan registers, and its edges are the references written inside an entry `##record-is-every-register-entry`
 
-The record holds every entry of `goal`, `design`, `rejected`, `issue`, `tripwire` and of every
-register a project declares, in every anchor, a location's included. An edge is a reference written
+The record holds every entry of `goal`, `principle`, `design`, `rejected`, `issue`, `tripwire` and of
+every register a project declares, in every anchor, a location's included. A search reads the
+selection of it its seeds give, per `design@query@seeded-selection`; the groups and the notices are
+computed over the whole record. An edge is a reference written
 inside an entry's own text, the section of a heading entry or the file of a file entry, to another
 entry; a home's prose outside every entry yields none, and membership reads an edge either way. Plan
 documents and their items are no part of it, a harvested slice's frozen files included: they are
@@ -100,12 +102,70 @@ whole, and the installed text cites no entry, so in an adopting project it would
 edges. The command relies on the checker working as intended: the edges are the references the
 checker resolves. It serves `goal@records-reach-their-reader`, a listing computed from the tree.
 
+### A search reads its seeds, the entries that cite a seed and those a seed cites, one hop over every citation, with their standing entries, its pull-ins, every goal and the principles in its scope `##seeded-selection`
+
+`klarch worklist --out` computes, from the record and the search's inputs, the selection its agents
+grade, in `path@query@src/selection.rs`:
+
+- the seeds, every entry that cites a seed and every entry a seed cites, by any reference, one hop
+  in both directions, since reliance sometimes runs against the citation, a general head citing its
+  own refinement; a `**Relies on:**` list narrows nothing, since every item it holds is cited in the
+  body, so following the lists alone could only drop an edge;
+- the attached standing entries: the `rejected` entries a selected design head or declared-register
+  entry cites, and the issues and tripwires that cite one, whatever their search unit;
+- the pull-ins the seed review names, per `design@agent-skills@seed-review`, each selected alone,
+  with no hop from it and no entry attached through it;
+- for a declared register with a `search-whole-for` rule, per `design@model@registers-are-declared`,
+  every entry of the register where the work touches a Component the rule names, each selected
+  alone as a pull-in is, since a hop from every entry of a register would grow the selection with
+  the register's size;
+- every goal, graded whole by the goal agents, per `design@query@goal-context-once`; and every
+  principle in scope, one whose `**Constrains:**` list names `*` or a Component the work touches, a
+  principle seed or a principle pulled in, graded whole by principle agents, one group per
+  principles file, packed as the goal agents are. A goal seed or a principle seed is not expanded,
+  and no goal or principle is selected through a hop, per `rejected@agent-skills@goal-seeds` and
+  `rejected@query@goals-pull-their-citers`; a principle out of scope reaches a cluster agent by its
+  title line where an entry it grades cites it, and is not graded.
+
+The Components a work touches are, for each planned file, the deepest Component whose directory
+holds it and every Component enclosing that one, the root included, since a Component is bound by
+the design of every Component enclosing it, per `primer@checker-model`; at an intake, which plans no
+file, the Components the received findings name. The selection keeps the grouping of
+`design@query@cluster-rooted-at-a-subject`, each cluster restricted to its selected entries, and
+`--out` prints the selection's size against the whole record's, in entries and words, so a seed
+list that inflates it is seen at once: one search of this repository, seeded with 192 entries,
+selected 797 of the 979 entries of its record.
+
+It serves `goal@agents-work-without-drift`, which has what agents build stay within the recorded
+design, so the search reads what bears on the work, at a cost that follows the work's scope rather
+than the record's size: over the 45 searches the size measurement reports of the 49 searches this repository ran from 2026-11-10 to 2026-12-02 under the current verdict set,
+which sets three aside as abnormal and names no fourth, the selection of the session's seeds held 9.9% of the entries, and 12 to 17% of the
+record's words over those searches and over the 16 of thaum.
+A walk with no hop limit reaches a median 79% of all heads from a head here and 54% in thaum, so
+the selection stops after one hop. A selection by citation misses what no citation joins, which the
+seed review and the reviews answer, per `design@agent-skills@seed-review` and
+`design@agent-skills@search-reads-a-selection`. The rivals, each measured
+over the same searches: every head of the level-two subject of each selected head,
+`rejected@query@subject-expansion`; every head of each Component holding a seed,
+`rejected@query@component-selection`; and seeds computed from the files the work touches,
+`rejected@query@path-derived-seeds`. The selection with the citers of its citers, two hops back,
+held 15.5% of the entries and reached about 69% of the 34 independent direction changes the 49
+searches recorded outside one intake, against the selection's 56%, and the selection with the other
+heads of each seed's file 18.0% for about 63%. The scripts of these counts, each naming the corpus it reads, are in the message of the commit
+"[agent-skills, query, model, check, testing, knowledge-architect, plans] The harvest of the scoped record search: the selection, the seed review, the principles and the `**Relies on:**` list recorded".
+
+**Relies on:**
+
+- `design@query@cluster-rooted-at-a-subject`
+- `design@query@goal-context-once`
+
 ### Every Component and every declared location is a search unit, packed into an agent whole unless its load exceeds the bound `##packed-by-search-unit`
 
 The search units are the Components and the locations the manifest declares. An entry belongs to the
 search unit of its anchor, an anchor the tool constructs included, per
 `design@query@constructed-anchor-in-its-home-s-unit`. A search unit's clusters, per `design@query@cluster-rooted-at-a-subject`, and its remainder, per
-`design@query@residual-grouped-by-search-unit`, are built from its own entries alone. A search unit
+`design@query@residual-grouped-by-search-unit`, are built from its own entries alone, and a search
+reads of them the entries its selection holds, per `design@query@seeded-selection`. A search unit
 whose load fits the bound goes to one agent whole; one above it is split into its clusters and its
 remainder, packed per `design@query@clusters-packed-under-a-word-bound`, an entry its clusters share
 kept in one of them, per `design@query@shared-entry-in-its-most-tied-cluster`.
@@ -179,7 +239,11 @@ entries under its title; a heading register at level 2 by file; a file register 
 subdirectories, per `design@check@groups-are-subdirectories`, and the top of its home; a Directory
 register by the anchor that carries it. A cluster is a unit with the `rejected` entries of its search
 unit that its entries cite, and the issues and tripwires of its search unit that cite them; it holds
-no goal, per `design@query@goal-context-once`.
+no goal, per `design@query@goal-context-once`, and no principle, which is graded in a principle
+agent or given by its title line, per `design@query@seeded-selection`. The clusters are built over
+the whole record, and a search restricts each to the entries its selection holds, so a subject is
+read in part where the selection holds part of it: what the search reads follows the work's scope,
+not the subject's size, which is the point of the selection.
 
 It serves `goal@every-target-project-can-adopt-it`, by which what knowledge-architect provides
 holds nothing particular to one target project: every unit comes from what the manifest declares and the tree holds. A subject groups what the work reads together: the owner
@@ -198,8 +262,13 @@ the 677 entries, since 159 heads cite one another in one cycle. The counts were 
 ### An entry that an entry an agent grades cites, and that another agent grades, is given to that agent whole, read only `##context-entries-given-whole`
 
 Every head, entry of a declared register or `rejected` entry that an entry an agent grades cites,
-and that the agent does not grade, is that agent's context entry: given whole, read only, and given
-no verdict there. It carries the grouping of `design@query@cluster-rooted-at-a-subject` across search
+that the agent does not grade and that another agent grades, is that agent's context entry: given
+whole, read only, and given no verdict there. An entry a graded entry cites that no agent grades,
+outside the search's selection, is given by its title line, but a head that an attached issue or
+tripwire cites, which is given whole to every agent whose graded entries cite it, per
+`design@query@seeded-selection`: given whole, every entry the selection's entries cite would bring
+back much of the reading the selection leaves out, while a head an attached standing entry cites is
+the text that entry is judged beside. It carries the grouping of `design@query@cluster-rooted-at-a-subject` across search
 units and across the agents of a split one: an issue that cites a head another agent grades is
 judged beside the head's text, which serves `goal@agents-work-without-drift`. Its
 nearest rival, a context entry given by its title alone, packs fewer agents and judges such an issue
@@ -235,7 +304,10 @@ owner judged. Goals that bring in their citers: `rejected@query@goals-pull-their
 ### Every entry no cluster holds, goals apart, is in the remainder of its search unit `##residual-grouped-by-search-unit`
 
 One remainder per search unit that has any, packed with the unit's clusters, as one group where the
-unit is split, and named by a notice when its own entries exceed the bound. On the owner's argument,
+unit is split, and named by a notice when its own entries exceed the bound. In a search, a selected
+entry whose cluster keeps no selected design head or declared-register entry goes to its search
+unit's remainder, as does a standing entry of another search unit attached to a selected head, per
+`design@query@seeded-selection`. On the owner's argument,
 the standing entries were already cut into groups before, and the entries of one search unit share
 the Component or the location they apply to. A remainder per anchor would make the entry anchor of a
 Directory register a group of its own, read apart from its home, against
@@ -255,12 +327,19 @@ serves. The design this decision did not keep:
 `klarch worklist --out <dir>` writes `agents.txt`, one line per agent and entry with its role, its
 seed mark and its `changed-since` mark; `work.txt`, the files of the work, the subjects of the work,
 and the plan document and the commit where they are given; per agent `entries.md`, the entries it
-grades whole, then its context entries and its goal title lines, and `report.md`, one line per entry
+grades whole, then its context entries and its title lines, and `report.md`, one line per entry
 to give a verdict, per `design@query@skeleton-names-the-admitted-verdicts`; and `shown.md`, the
-snapshot of `design@query@verify-reads-the-snapshot-and-no-model`. It takes `--work <path>` for each file of the work, whose
+snapshot of `design@query@verify-reads-the-snapshot-and-no-model`, which also records the planned
+files, the Components named, the seeds, the pull-ins and the whole selection. It takes `--work <path>` for each file of the work, whose
 words leave the bound, `--subject <id>` for each subject of the work, `whole-work` where none is
-given, `--seed <ref>`, `--bound`, `--since`, per `design@query@since-marks-changed-entries`, and `--seeds-from`, per
-`design@query@seeds-from-the-plan-s-decided-section`.
+given, `--seed <ref>`, `--pull-in <ref>`, `--planned <path>`, `--component <name>`, `--bound`,
+`--since`, per `design@query@since-marks-changed-entries`, and `--seeds-from`, per
+`design@query@seeds-from-the-plan-s-decided-section`, and prints the selection's size, per
+`design@query@seeded-selection`. Two more modes read the same inputs: `--titles <dir>` writes the
+title listing the seed review reads, per `design@agent-skills@seed-review`, one file per search unit
+above the bound; `--left-out <dir>` prints, from the snapshot alone, the entries of the whole record
+the search's selection did not hold, per
+`design@agent-skills@verdicts-reach-the-conformance-review`.
 It is a writer, so it refuses over an incomplete model, per `design@check@phases-gate-the-report`,
 and it refuses a directory inside the project, whose files the walk would read, a directory that
 holds anything, a seed that names no entry, a file of the work it cannot read, and a path whose line
@@ -370,11 +449,13 @@ When every report passes, `--verify` writes, from the snapshot of
   `design@query@verdicts-split-by-action`;
 - outside an audit, `generated-lines.md`: one line per entry given a verdict other than `unrelated`,
   its reference, its verdict and its action, with no quotation and no reason, for the commit message
-  the occasion owes;
+  the occasion owes, the line of a seed marked `(seed)` and of a pull-in `(pull-in)` after its
+  reference, for a reader of the lines;
 - at an audit, a run whose `work.txt` names a plan document, `gaps.md`, every verdict other than
   `constrains` and `unrelated` with its entry's text, and `fit-lines.md`, the plan document cited
   whole, the commit named by its subject, and the line of each entry given a verdict other than
-  `unrelated`, in place of `generated-lines.md`;
+  `unrelated`, a seed and a pull-in marked as in `generated-lines.md`, in place of
+  `generated-lines.md`;
 - at every occasion, `closing-sections.md`, per `design@query@closing-sections-file`.
 
 A run removes these files of a previous run before it judges anything, and a write that fails
@@ -491,9 +572,12 @@ An item is a search unit packed whole or a group of a split one, per
 grades, of its context entries and of its title lines, a goals file's group counting its text above
 its first goal; a context entry or a title line that two groups of one agent share is counted in
 each, so an agent's true load is at most the sum. The bound left is the bound less the words of the
-work. An item above it goes to an agent alone, never split, and `worklist` prints a notice naming a
-group above it only where its own entries exceed it, since the context entries and the title lines
-are no part of the subject the notice asks to split. The others are packed first-fit-decreasing,
+work. An item above it goes to an agent alone, never split. `worklist` prints a notice naming each
+subject of the whole record that holds a head the selection holds and whose own entries exceed the
+bound, counted whole whatever the selection holds of it, since a search that reaches the subject
+whole packs it whole, per `design@agent-skills@subject-split-standard`; and a remainder, a goals file
+or a principles file above the bound as it is packed. The context entries and the title lines are no
+part of the subject the notice asks to split. The others are packed first-fit-decreasing,
 which fixes the number of agents, then dealt again over that many agents, each to the least-loaded
 agent it fits in; where one fits in none, the first-fit assignment stands. It serves
 `goal@agents-get-a-complete-workflow`: each agent's reading is bounded whatever

@@ -1,6 +1,7 @@
 //! `klarch worklist --out` over a selection of the record, and `--titles`, run as a caller runs
 //! them: what the selection holds, what its agents are given beside it, what the run prints of it,
-//! and the title listing the seed review reads, per `spec@plans@scoped-record-search`.
+//! and the title listing the seed review reads, per `design@query@seeded-selection` and
+//! `design@agent-skills@seed-review`.
 //!
 //! Each test runs in a copy of the worklist project, `support::worklist_project`. The tests of the
 //! grouping and the packing over the whole record are `path@testing@tests/worklist_out.rs`, and

@@ -5,7 +5,7 @@ kind: todo
 
 ## Summary
 
-The conformance pass of `spec@plans@scoped-record-search` marked, with a `**Relies on:**` list, only
+The conformance pass that gave this repository's design heads their lists marked, with a `**Relies on:**` list, only
 the reliances a head's body already cites, since a list item the body does not cite is a finding and
 writing the citation adds argument to the head. Its agents found thirteen reliances they were
 certain of that no body cites. Each stays unmarked until its head gains a sentence that cites the

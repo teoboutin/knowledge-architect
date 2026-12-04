@@ -123,7 +123,7 @@ pub(super) fn snapshot(
 /// What the snapshot records of a search beside the record's text: the planned files, the
 /// Components named at an intake, the seeds, the pull-ins and every entry an agent grades, so that
 /// a reviewer computes from the snapshot alone what the search left out, per
-/// #left-out-list-survives of `spec@plans@scoped-record-search`.
+/// `design@agent-skills@verdicts-reach-the-conformance-review`.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(super) struct Searched {
     /// Each planned file, project-relative, with slashes.
