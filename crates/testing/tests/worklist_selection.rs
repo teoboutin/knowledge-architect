@@ -132,7 +132,7 @@ const PRINCIPLES: &str = "# Principles — core-mock\n\nThe prose.\n\n\
 /// whole by a principle agent, numbered after the cluster and goal agents; one out of scope is
 /// graded by no agent, and reaches a cluster agent whose entry cites it by its title line. A
 /// planned file in `widget` touches the root too, which encloses it. Mutations checked, each
-/// caught: in `touched_components` of `path@query@src/worklist/write.rs`,
+/// caught: in `touched_components` of `path@query@src/worklist/inputs.rs`,
 /// `.filter(|c| deepest.path.starts_with(&c.path))` made `.filter(|c| c.path == deepest.path)`,
 /// which leaves `of-the-root` out of scope; and in `plan` of `path@query@src/graph.rs`, the goal
 /// and principle families swapped, which numbers the principle agent before the goal agents.
@@ -207,7 +207,7 @@ fn worklist_out_grades_the_principles_in_scope_in_a_principle_agent() {
 
 /// The claim: `--out` refuses a pull-in that names no entry, a Component named that is none, and
 /// a planned file outside the project, each before anything is written. Mutation checked: in
-/// `touched` of `path@query@src/worklist/write.rs`, the refusal of a name that is no Component
+/// `touched` of `path@query@src/worklist/inputs.rs`, the refusal of a name that is no Component
 /// made to pass, `if !components.all().iter().any(|c| &c.name == name) {` made `if false {`;
 /// caught.
 #[test]

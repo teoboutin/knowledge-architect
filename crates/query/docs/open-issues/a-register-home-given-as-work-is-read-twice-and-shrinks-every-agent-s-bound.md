@@ -17,7 +17,7 @@ search reaches its entries on its own.
 
 ### What
 
-`work_load` in `path@query@src/worklist/write.rs` counts the words of every `--work` file and subtracts
+`work_load` in `path@query@src/worklist/inputs.rs` counts the words of every `--work` file and subtracts
 them from the bound, per `design@query@clusters-packed-under-a-word-bound`, whatever the file holds.
 Nothing in `worklist` tells a file of the work from a home of a register the work list reads, and
 the record searcher's description, `agent@knowledge-architect-record-searcher`, gives the work as

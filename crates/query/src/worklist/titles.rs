@@ -9,7 +9,7 @@
 //! reads beside it: above it, the listing is cut by search unit, one file per unit, so that one
 //! seed reviewer per file reads it.
 
-use super::write::{output_dir, read_work, touched, work_load};
+use super::inputs::{output_dir, read_work, touched, work_load};
 use crate::graph::{self, Entry, Graph, Role};
 use crate::model::slashed;
 use crate::model::table::{Anchors, Entities};

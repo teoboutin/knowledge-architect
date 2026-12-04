@@ -387,7 +387,7 @@ fn worklist_gives_cluster_agents_title_lines_and_goal_agents_the_goals() {
 /// words packs as a bound of 100 does; `work.txt` lists the work's file and the subjects, and the
 /// one subject `whole-work` where none is named; a file of the work that cannot be read is refused
 /// with nothing written; and the line of the bound the work leaves is printed. Mutations checked,
-/// in `path@query@src/worklist/write.rs`: in `work_load`, `(paths, words, bound.saturating_sub(words))`
+/// in `path@query@src/worklist/inputs.rs`: in `work_load`, `(paths, words, bound.saturating_sub(words))`
 /// made `(paths, words, bound + 0 * words)`, which packs as 400; in `write`, the read of a file of
 /// the work made to yield an empty text on an error, `std::fs::read_to_string(path)` followed by
 /// `.or_else(|_| Ok::<String, std::io::Error>(String::new()))`, which writes a work list over a
@@ -711,7 +711,7 @@ fn worklist_entries_files_hold_no_inbound_list() {
 }
 
 /// The claim: a file of the work given twice, by a relative and by an absolute path, is counted
-/// and listed once. Mutation checked: in `work_load` of `path@query@src/worklist/write.rs`,
+/// and listed once. Mutation checked: in `work_load` of `path@query@src/worklist/inputs.rs`,
 /// `if paths.contains(real) {` made `if false {`, which counts 600 words and lists two lines;
 /// caught.
 #[test]
@@ -1165,8 +1165,9 @@ fn worklist_seeds_from_takes_the_decided_section_s_design_and_declared_entries()
 /// The claim: `--out` refuses, with exit 2 and nothing written, a file of the work and a plan
 /// document whose path holds a line break, which `work.txt`, one item per line, cannot list. The
 /// project is a copy whose own directory's name holds one. Mutations checked, in
-/// `path@query@src/worklist/write.rs`: in `write`, `refuse_a_line_break("the file of the work", &real)?;`
-/// removed, and `refuse_a_line_break("--seeds-from", &real)?;` removed; in `refuse_a_line_break`,
+/// `path@query@src/worklist/write.rs` and `path@query@src/worklist/inputs.rs`: in `write`,
+/// `refuse_a_line_break("the file of the work", &real)?;` removed, and
+/// `refuse_a_line_break("--seeds-from", &real)?;` removed; in `refuse_a_line_break`,
 /// `.contains(['\n', '\r'])` made `.contains(['\r'])`; each caught.
 ///
 /// Windows refuses the name, per `design@knowledge-architect@platform-skips`.
@@ -1191,7 +1192,7 @@ fn worklist_refuses_a_path_of_the_work_holding_a_line_break() {
 
 /// The claim: a directory given inside the project is refused where the project's manifest was
 /// found through a link to it, since the directory is compared by its real path with the
-/// project's real root. Mutation checked: in `output_dir` of `path@query@src/worklist/write.rs`,
+/// project's real root. Mutation checked: in `output_dir` of `path@query@src/worklist/inputs.rs`,
 /// `if dir.starts_with(&root) || dir.starts_with(manifest.root()) {` made
 /// `if false || dir.starts_with(manifest.root()) {`, which writes into the project; caught.
 #[test]
