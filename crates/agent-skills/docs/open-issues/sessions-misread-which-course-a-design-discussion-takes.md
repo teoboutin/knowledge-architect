@@ -25,8 +25,9 @@ path, chosen by the test on the scope of the change,
    building its work on the same branch. Not established: whether that work's first commit changed
    what the per-commit gate checks, in which case the planning skill's rule did require the spec to
    merge first.
-2. **A spec written after its work, on the owner's direction, in this repository.** After a session
-   took a short course for work nobody had started, the owner directed that the spec be written,
+2. **A spec written after its work, on the owner's direction, in this repository.** After the
+   session of the discussion that made a plan document keep one transcript per discussion took the
+   in-change path, since rejected, for work nobody had started, the owner directed that the spec be written,
    reviewed, and the implementation reviewed against it. The plan reviews then read a document whose
    work existed, and the cold implementer's completeness findings had nothing to change. No
    installed text covers a spec written after its work, per W3 of the retrospective file
@@ -38,7 +39,9 @@ path, chosen by the test on the scope of the change,
   whatever the time of its work", and must be merged before its work where that work's first commit
   changes what the per-commit gate checks. The default for a spec built at once, on its work's
   branch, is stated only in the section on the work of a spec, which does not say the spec stays on
-  the branch.
+  the branch. The rule would have applied to the branch of instance 2: its first commit changes what
+  the per-commit gate checks, since the checker then refuses a `transcript.txt` it accepted before,
+  so on the full path its spec would have had to merge alone, before its work.
 - `skill@knowledge-architect-planning@spec-or-milestone` defines a spec as "the plan document of
   work done in one branch and one PR", while a milestone document merges alone, so "merge the plan
   first" reads as the milestone's rule applied to a spec.

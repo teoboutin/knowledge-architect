@@ -51,7 +51,9 @@ bounded, though its migration needs no decision.
 The grounding gives bounded work the record search that no step gave it. The nearest rival on
 where the class is judged, a separate installed skill for bounded problems, would repeat the
 grounding to classify at all; a design skill split into a grounding skill and a discussion skill
-would put the discussion behind a second load, the failure of a skill not loaded. A bounded path names no skill outside the installed set, per
+would put the discussion behind a second load, the failure of a skill not loaded, and what it
+saves, the words of the discussion's sections in a session the bounded path ends, is small beside
+the record search the grounding runs anyway. A bounded path names no skill outside the installed set, per
 `design@agent-skills@no-external-handoff`.
 
 The design this decision did not keep: `rejected@agent-skills@bounded-by-three-conditions`.

@@ -998,15 +998,29 @@ change a plan document's layout, a format every project's checker reads.
 
 ### Bounded work classed by three conditions: no recorded decision reversed, no decision that earns a head, no second defensible shape `##bounded-by-three-conditions`
 
-`live`. The number of decisions does not measure the scope of a change. Of three counted uses of
-bounded work, two were classed on a false second condition: the rootpoint branch of commits 8bdeced
-and d20eac7 of another project, whose messages say the proposal was "put to the owner as bounded
-work"; the branch that moved three value checks into the command-line declaration; and the branch on
-the cleanup of what the tests leave in the temporary directory, whose review found three decisions
-that earned heads. A further branch was classed bounded and its reviewers found no head owed and
-none contradicted. Each project's count is re-taken on its main branch with
-`git log main --oneline -i --grep='as bounded work'` and
-`git log main --oneline -i --grep='in-change path'`.
+`live`. The number of decisions does not measure the scope of a change. A count over the commit
+messages of two main branches, taken on 2026-10-29, found two commits of rootpoint, 8bdeced and
+d20eac7, whose messages say the proposal was "put to the owner as bounded work", and none in this
+repository, by `git log main --oneline -i --grep='as bounded work'` in each; in the same state, 60
+commits here and 7 in rootpoint named the in-change path, by
+`git log main --oneline -i --grep='in-change path'`. A zero does not tell "bounded work never
+occurred" from "a session built bounded work without loading the design skill": the cloud sessions
+of this repository's pull requests 24 and 25 built the owner's requests without loading it, as
+`design@agent-skills@settled-means-recorded` records.
+
+Later uses were read at intakes. The branch that moved three value checks into the command-line
+declaration handled one issue "as bounded work", per its workflow file; its commit names no
+classification, and the file does not say whether the owner accepted it. The branch on the cleanup
+of what the tests leave in the temporary directory was classed bounded, and its review before the
+merge found three decisions that earned heads, per W1 of the retrospective file
+`2026-11-25-knowledge-architect-tmp-cleanup-klarch-workflow`: of the three bounded uses that file
+counts, the rootpoint branch, the value checks and that branch, two were classed on a false second
+condition, each found only at the review before the merge. The owner reported that everything that
+went wrong in that session, related to following the workflow, arose from the choice of the bounded
+path, that the path may have intrinsic defects, and that a reviewed spec before the work would have
+caught most of those issues. The branch that let the intake's items be divided among agents was
+classed bounded, and its reviewers found no head owed and none contradicted, per W3 of the
+retrospective file `2026-11-25-knowledge-architect-intake-items-divided-klarch-workflow`.
 
 ### A short path chosen by whether the work began before the discussion opened `##in-change-path-by-timing`
 
@@ -1017,4 +1031,6 @@ nobody had started owed the full path; and the discussion that settled the dev p
 and how CI runs built the first on the in-change path, on the branch `deps-at-opt-level-1`, pull
 request 96, before its second record search found both owed the full path. The owner reported a
 session taking the in-change path for an issue whose fix needed a full-path discussion, its
-examples, "an issue fix or a review repair already under way", read as kinds of work.
+examples, "an issue fix or a review repair already under way", read as kinds of work, and that
+whether an issue is being solved is close to uncorrelated with the path; the owner also reported
+having seen the in-change path chosen wrongly before, with dates and branches not established.
