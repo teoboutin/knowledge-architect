@@ -615,7 +615,11 @@ choices whose option space genuinely is closed and consequence-free.
    work does not write met where that work is implemented or reviewed;
    where that routing opens an issue on a split of code, the issue
    takes the same kind and re-entry point. The bounded path dispatches
-   no scout.
+   no scout. On it, a signal for a split met over code the bounded work only
+   touches opens an issue of kind `design`, with the re-entry point
+   above, since no audit reads code; an issue on a split that the
+   search grades `trigger-met`, because the bounded work changes its
+   code, stays open: the bounded path does not owe the split.
 
    Run the search, the saved workflow
    `knowledge-architect-record-search`, as the description of
