@@ -6956,18 +6956,24 @@ fn run_hands_worklist_the_checker_directories() {
     let manifest = knowledge_architect::Manifest::find(&sandbox.dir).expect("the manifest");
     let tool = sandbox.path("tool");
     let shown = |dir: &Path, checker: &[&Path]| {
-        let command =
-            knowledge_architect::cli::Command::Worklist(knowledge_architect::cli::WorklistArgs {
+        let command = knowledge_architect::cli::Command::Worklist(Box::new(
+            knowledge_architect::cli::WorklistArgs {
                 out: Some(dir.to_path_buf()),
                 verify: None,
                 check: None,
+                titles: None,
+                left_out: None,
                 bound: 40000,
                 seeds: Vec::new(),
+                pull_ins: Vec::new(),
+                planned: Vec::new(),
+                components: Vec::new(),
                 work: Vec::new(),
                 subjects: Vec::new(),
                 since: None,
                 seeds_from: None,
-            });
+            },
+        ));
         let code = knowledge_architect::cli::run(command, &manifest, checker, &mut [])
             .expect("the work list is written");
         assert_eq!(code, std::process::ExitCode::SUCCESS);

@@ -837,7 +837,14 @@ fn the_outputs_hold_each_subject_s_verdicts_and_the_generated_lines() {
             .to_vec(),
         ..Work::default()
     };
-    let out = outputs(&order, &agents, &given, &snapshot, &work);
+    let out = outputs(
+        &order,
+        &agents,
+        &given,
+        &snapshot,
+        &work,
+        &Searched::default(),
+    );
     let file = |name: &str| {
         out.files
             .iter()
@@ -1030,7 +1037,14 @@ fn a_verdict_file_holds_its_act_verdicts_whole_then_its_light_verdicts_as_lines(
         subjects: vec!["a-thread".to_string()],
         ..Work::default()
     };
-    let out = outputs(&order, &agents, &given, &snapshot, &work);
+    let out = outputs(
+        &order,
+        &agents,
+        &given,
+        &snapshot,
+        &work,
+        &Searched::default(),
+    );
     let text = &out
         .files
         .iter()
@@ -1144,7 +1158,14 @@ fn an_audit_s_outputs_hold_its_gaps_and_its_fit_lines() {
         spec: Some("spec@plans@a-spec".to_string()),
         since: Some("[query] The last change".to_string()),
     };
-    let out = outputs(&order, &agents, &given, &snapshot, &work);
+    let out = outputs(
+        &order,
+        &agents,
+        &given,
+        &snapshot,
+        &work,
+        &Searched::default(),
+    );
     let names: Vec<&str> = out.files.iter().map(|(n, _)| n.as_str()).collect();
     assert_eq!(
         names,
@@ -1172,7 +1193,14 @@ fn an_audit_s_outputs_hold_its_gaps_and_its_fit_lines() {
         since: None,
         ..work
     };
-    let out = outputs(&order, &agents, &given, &snapshot, &without_since);
+    let out = outputs(
+        &order,
+        &agents,
+        &given,
+        &snapshot,
+        &without_since,
+        &Searched::default(),
+    );
     let fit = &out
         .files
         .iter()
@@ -1216,4 +1244,230 @@ fn write_all_writes_every_file_or_leaves_none() {
         "{failed:?}"
     );
     assert!(!dir.join("first.md").exists());
+}
+
+/// The claim: the generated lines, and at an audit the fit lines, mark the line of each seed and
+/// each pull-in the snapshot lists, a seed that is also a pull-in as a seed, and no other line.
+/// Mutation checked: in `outputs`, `if searched.seeds.contains(reference) {` made `if false {`,
+/// which marks the seed that is also pulled in as a pull-in and the other seed as nothing; caught.
+#[test]
+fn the_lines_mark_each_seed_and_each_pull_in() {
+    let entries = ["d@x@one", "d@x@two", "d@x@three", "d@x@four"];
+    let order: Vec<(String, String)> = entries
+        .iter()
+        .map(|r| ("agent-1".to_string(), r.to_string()))
+        .collect();
+    let mut agents: BTreeMap<String, BTreeMap<String, Listed>> = BTreeMap::new();
+    let mut given = BTreeMap::new();
+    let mut snapshot = BTreeMap::new();
+    for reference in entries {
+        agents
+            .entry("agent-1".to_string())
+            .or_default()
+            .insert(reference.to_string(), plain(Role::Unit));
+        given.insert(
+            ("agent-1".to_string(), reference.to_string()),
+            line("constrains", "a-thread", "respect", QUOTE, "r"),
+        );
+        snapshot.insert(
+            reference.to_string(),
+            Shown {
+                own: format!("{reference}  docs/x.md:1\n\nx"),
+                inbound: String::new(),
+            },
+        );
+    }
+    let searched = Searched {
+        seeds: vec!["d@x@one".to_string(), "d@x@three".to_string()],
+        pull_ins: vec!["d@x@two".to_string(), "d@x@three".to_string()],
+        ..Searched::default()
+    };
+    let work = Work {
+        subjects: vec!["a-thread".to_string()],
+        ..Work::default()
+    };
+    let expected = "- `d@x@one` (seed): constrains, respect.\n\
+                    - `d@x@two` (pull-in): constrains, respect.\n\
+                    - `d@x@three` (seed): constrains, respect.\n\
+                    - `d@x@four`: constrains, respect.\n";
+    let out = outputs(&order, &agents, &given, &snapshot, &work, &searched);
+    let generated = out
+        .files
+        .iter()
+        .find(|(n, _)| n == GENERATED_LINES_FILE)
+        .expect("the generated lines");
+    assert_eq!(generated.1, expected);
+    let audit = Work {
+        spec: Some("spec@plans@a-spec".to_string()),
+        ..work
+    };
+    let out = outputs(&order, &agents, &given, &snapshot, &audit, &searched);
+    let fit = out
+        .files
+        .iter()
+        .find(|(n, _)| n == FIT_LINES_FILE)
+        .expect("the fit lines");
+    assert!(fit.1.ends_with(expected), "{}", fit.1);
+}
+
+/// The claim: the snapshot's account of the search reads back as written, the entries after it
+/// unread, and a line of another shape before the first entry is refused. Mutation checked: in
+/// `parse_searched`, `if line.starts_with("=== ") { break; }` made to `continue`, which reads a
+/// line of an entry's block as a line of the account and refuses it; caught.
+#[test]
+fn the_snapshot_s_account_of_the_search_reads_back_and_refuses_another_line() {
+    let searched = Searched {
+        planned: vec!["crates/a/src/lib.rs".to_string()],
+        components: vec!["a".to_string()],
+        seeds: vec!["design@a@one".to_string()],
+        pull_ins: vec!["issue@a@two".to_string()],
+        selected: vec!["design@a@one".to_string(), "issue@a@two".to_string()],
+    };
+    let text = format!(
+        "{}=== design@a@one\n\n```text\nseed x\n```\n\n```text\n```\n",
+        searched_text(&searched)
+    );
+    assert_eq!(parse_searched(&text), Ok(searched));
+    assert_eq!(
+        parse_searched("seeds design@a@one\n=== design@a@one\n"),
+        Err(
+            ":1: not a line `planned`, `component`, `seed`, `pull-in` or `selected` followed by \
+             its item"
+                .to_string()
+        )
+    );
+}
+
+/// The claim: a planned file touches the deepest Component holding it and every Component
+/// enclosing that one, the root included; a file under no other Component touches the root
+/// alone; a Component named touches itself alone. Mutation checked: in `touched_components`,
+/// `.filter(|c| deepest.path.starts_with(&c.path))` made `.filter(|c| c.path == deepest.path)`,
+/// which keeps the deepest alone; caught.
+#[test]
+fn a_planned_file_touches_its_deepest_component_and_every_one_enclosing_it() {
+    let manifest = Manifest::parse(
+        Path::new("/nowhere"),
+        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
+         components = [\"parts/outer\", \"parts/outer/inner\", \"other\"]\n\n\
+         [agents]\nharness = []\n\n[walk]\nskip-dirs = []\nskip-files = []\n",
+    )
+    .expect("a declaration");
+    let components = manifest.components();
+    let names = |planned: &[&str], named: &[&str]| -> Vec<String> {
+        let planned: Vec<PathBuf> = planned.iter().map(PathBuf::from).collect();
+        let named: Vec<String> = named.iter().map(|s| s.to_string()).collect();
+        touched_components(&components, &planned, &named)
+            .into_iter()
+            .collect()
+    };
+    assert_eq!(
+        names(&["parts/outer/inner/src/new.rs"], &[]),
+        ["a-project", "inner", "outer"]
+    );
+    assert_eq!(names(&["README.md"], &[]), ["a-project"]);
+    assert_eq!(names(&[], &["inner"]), ["inner"]);
+}
+
+/// An issue, a tripwire and a head, each with what the title listing reads of it, in a project
+/// of `table_of`'s manifest.
+fn titled_graph() -> Graph {
+    let (model, anchors, entities) = table_of(&[
+        (
+            "docs/design.md",
+            "# Design\n\n## A subject\n\n### A head `##a-head`\n\nIts argument.\n",
+        ),
+        (
+            "docs/tripwires.md",
+            "# Tripwires\n\n## Guarding the head `##a-wire`\n\n**Fires when:** a first line\n\
+             and a second.\n\n**Watches until:** x.\n",
+        ),
+        (
+            "docs/open-issues/by-subsection.md",
+            "---\nkind: deferred\n---\n# By subsection\n\n## Summary\n\n\
+             ```text\n### Re-entry point\nfenced\n```\n\n## Details\n\n\
+             ### Trigger\n\nThe trigger\nwhole.\n\n\
+             ### Re-entry point\n\nThe point.\n\n### Why it matters\n\nx\n",
+        ),
+        (
+            "docs/open-issues/by-short-subsection.md",
+            "---\nkind: todo\n---\n# By short subsection\n\n## Details\n\n### Re-entry\n\n\
+             The short one.\n",
+        ),
+        (
+            "docs/open-issues/by-paragraph.md",
+            "---\nkind: todo\n---\n# By paragraph\n\n## Details\n\nRe-entry point: the next\n\
+             change.\n\nAnother paragraph.\n",
+        ),
+        ("notes/rules.md", "# Rules\n\n## A rule `##a-rule`\n\nx\n"),
+    ]);
+    graph::graph(&model, &anchors, &entities)
+}
+
+/// The claim: the listing gives each entry's title, an issue's trigger and its re-entry point in
+/// each of its three forms, a heading in a fenced block read as none, and a tripwire's firing
+/// clause, each its lines joined; and no goal. Mutations checked, each caught: in `marked`,
+/// `(!fenced && l.starts_with('#'), l)` made `(l.starts_with('#'), l)`, which reads the fenced
+/// heading as the re-entry point; in `line`, `.or_else(|| paragraph(body, RE_ENTRY_PARAGRAPH))`
+/// removed; and `RE_ENTRY` made `["Re-entry point"]`, which misses the short subsection.
+#[test]
+fn the_title_listing_gives_each_issue_s_trigger_and_re_entry_point_and_each_firing_clause() {
+    let g = titled_graph();
+    let listed = |reference: &str| -> String {
+        let entry = g
+            .entries
+            .iter()
+            .find(|e| e.reference() == reference)
+            .expect("the entry");
+        super::titles::line(entry)
+    };
+    assert_eq!(
+        listed("issue@a-project@by-subsection"),
+        "- issue@a-project@by-subsection  By subsection\n  Trigger: The trigger whole.\n  \
+         Re-entry point: The point.\n"
+    );
+    assert_eq!(
+        listed("issue@a-project@by-short-subsection"),
+        "- issue@a-project@by-short-subsection  By short subsection\n  Re-entry point: The \
+         short one.\n"
+    );
+    assert_eq!(
+        listed("issue@a-project@by-paragraph"),
+        "- issue@a-project@by-paragraph  By paragraph\n  Re-entry point: the next change.\n"
+    );
+    assert_eq!(
+        listed("tripwire@a-project@a-wire"),
+        "- tripwire@a-project@a-wire  Guarding the head\n  Fires when: a first line and a \
+         second.\n"
+    );
+    assert_eq!(
+        listed("design@a-project@a-head"),
+        "- design@a-project@a-head  A head\n"
+    );
+}
+
+/// The claim: the listing is one file where it holds at most the bound's words, and one file per
+/// search unit above it, each under the planned files and the Components touched. Mutation
+/// checked: in `listings`, `if words(&whole) <= bound {` made `if true {`; caught.
+#[test]
+fn the_title_listing_is_cut_by_search_unit_above_the_bound() {
+    let g = titled_graph();
+    let planned = [PathBuf::from("docs/design.md")];
+    let touched: BTreeSet<String> = ["a-project".to_string()].into();
+    let one = super::titles::listings(&g, &planned, &touched, 10_000);
+    assert_eq!(one.len(), 1);
+    assert_eq!(one[0].0, "titles.md");
+    assert!(one[0].1.starts_with(
+        "# The titles of the record\n\nThe planned files:\n\n- docs/design.md\n\n\
+         The Components the work touches: a-project.\n\n## a-project\n\n"
+    ));
+    assert!(one[0]
+        .1
+        .contains("## notes\n\n- rule@notes@a-rule  A rule\n"));
+    let cut = super::titles::listings(&g, &planned, &touched, 20);
+    let names: Vec<&str> = cut.iter().map(|(n, _)| n.as_str()).collect();
+    assert_eq!(names, ["titles-a-project.md", "titles-notes.md"]);
+    assert!(cut[1]
+        .1
+        .starts_with("# The titles of notes\n\nThe planned files:\n\n- docs/design.md\n\n"));
+    assert!(!cut[0].1.contains("rule@notes@a-rule"));
 }

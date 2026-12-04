@@ -482,7 +482,7 @@ pub fn worklist_out(tag: &str, args: &[&str]) -> (Sandbox, PathBuf, String) {
     let out_text = out.to_string_lossy().into_owned();
     let mut all = vec!["worklist", "--out", out_text.as_str()];
     all.extend_from_slice(args);
-    let (stdout, stderr, code) = sandbox.run(&all);
+    let (stdout, stderr, code) = worklist_whole(&sandbox, &all);
     assert_eq!(code, 0, "{stdout}{stderr}");
     (sandbox, out, stdout)
 }
@@ -575,4 +575,30 @@ pub fn worklist_audit_project(tag: &str) -> (Sandbox, PathBuf) {
     assert_eq!(code, 0, "{stdout}{stderr}");
     sandbox.stage();
     (sandbox, out)
+}
+
+/// Runs `worklist` with `args`, a run of `--out`, with every entry of the record but the goals
+/// pulled in, so that the selection holds the whole record and the work list groups and packs
+/// every entry, as the tests of the grouping, the packing and the judge read it. The entries are
+/// the left-out list of a first run, whose selection holds the goals alone.
+pub fn worklist_whole(sandbox: &Sandbox, args: &[&str]) -> (String, String, i32) {
+    static PROBES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let n = PROBES.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    let probe = sandbox.outside(&format!("whole-record-probe-{n}"));
+    let probe_text = probe.to_string_lossy().into_owned();
+    let (stdout, stderr, code) = sandbox.run(&["worklist", "--out", &probe_text]);
+    assert_eq!(code, 0, "the probe of the record: {stdout}{stderr}");
+    let (left, stderr, code) = sandbox.run(&["worklist", "--left-out", &probe_text]);
+    assert_eq!(code, 0, "the probe's left-out list: {left}{stderr}");
+    let pulled: Vec<String> = left
+        .lines()
+        .filter(|l| !l.contains(' '))
+        .map(String::from)
+        .collect();
+    let mut all: Vec<&str> = args.to_vec();
+    for reference in &pulled {
+        all.push("--pull-in");
+        all.push(reference);
+    }
+    sandbox.run(&all)
 }

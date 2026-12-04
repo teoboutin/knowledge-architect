@@ -12,7 +12,7 @@ use links::link_dir;
 use std::path::{Path, PathBuf};
 use support::{
     worklist_audit_project, worklist_commit, worklist_issue, worklist_marks, worklist_out,
-    worklist_project, worklist_snapshot, WORKLIST_DESIGN, WORKLIST_TRIPWIRES,
+    worklist_project, worklist_snapshot, worklist_whole, WORKLIST_DESIGN, WORKLIST_TRIPWIRES,
 };
 
 /// Every report of a work list, as group name → the references listed under it, a cluster or a
@@ -57,7 +57,7 @@ fn worklist_clusters(out: &Path) -> std::collections::BTreeMap<String, Vec<Strin
 fn worklist_lists_every_entry_of_the_record_in_its_search_unit_s_groups() {
     let (sandbox, out) = worklist_project("worklist-every-entry");
     let out_text = out.to_string_lossy().into_owned();
-    let (stdout, stderr, code) = sandbox.run(&["worklist", "--out", &out_text]);
+    let (stdout, stderr, code) = worklist_whole(&sandbox, &["worklist", "--out", &out_text]);
     assert_eq!(code, 0, "{stdout}{stderr}");
     let listed: std::collections::BTreeSet<String> =
         std::fs::read_to_string(out.join("agents.txt"))
@@ -402,7 +402,7 @@ fn worklist_takes_the_work_s_words_out_of_the_bound() {
         let dir_text = dir.to_string_lossy().into_owned();
         let mut all = vec!["worklist", "--out", dir_text.as_str()];
         all.extend_from_slice(args);
-        let (stdout, stderr, code) = sandbox.run(&all);
+        let (stdout, stderr, code) = worklist_whole(&sandbox, &all);
         assert_eq!(code, 0, "{stdout}{stderr}");
         stdout
             .lines()
@@ -427,15 +427,18 @@ fn worklist_takes_the_work_s_words_out_of_the_bound() {
     let at_400 = lines(&out.join("at-400"), &["--bound", "400"]);
     assert_ne!(at_100, at_400, "the two bounds pack alike");
     assert_eq!(with_work, at_100);
-    let (stdout, _, _) = sandbox.run(&[
-        "worklist",
-        "--out",
-        &out.join("line").to_string_lossy(),
-        "--bound",
-        "400",
-        "--work",
-        &work_text,
-    ]);
+    let (stdout, _, _) = worklist_whole(
+        &sandbox,
+        &[
+            "worklist",
+            "--out",
+            &out.join("line").to_string_lossy(),
+            "--bound",
+            "400",
+            "--work",
+            &work_text,
+        ],
+    );
     assert!(
         stdout.contains("the work holds 300 words, which leaves 100 of the 400-word bound"),
         "{stdout}"
@@ -483,7 +486,7 @@ fn worklist_s_default_bound_is_40000_words() {
     );
     sandbox.stage();
     let out_text = out.to_string_lossy().into_owned();
-    let (stdout, stderr, code) = sandbox.run(&["worklist", "--out", &out_text]);
+    let (stdout, stderr, code) = worklist_whole(&sandbox, &["worklist", "--out", &out_text]);
     assert_eq!(code, 0, "{stdout}{stderr}");
     assert!(
         stdout.contains(
@@ -501,7 +504,8 @@ fn worklist_s_default_bound_is_40000_words() {
 fn worklist_sends_a_cluster_above_the_bound_alone_with_a_notice() {
     let (sandbox, out) = worklist_project("worklist-above");
     let out_text = out.to_string_lossy().into_owned();
-    let (stdout, stderr, code) = sandbox.run(&["worklist", "--out", &out_text, "--bound", "60"]);
+    let (stdout, stderr, code) =
+        worklist_whole(&sandbox, &["worklist", "--out", &out_text, "--bound", "60"]);
     assert_eq!(code, 0, "{stdout}{stderr}");
     assert!(
         stdout.contains("notice: the cluster \"core-mock :: Second subject\" holds"),
@@ -617,7 +621,7 @@ fn worklist_snapshot_holds_the_show_text_of_every_entry() {
     );
     sandbox.stage();
     let out_text = out.to_string_lossy().into_owned();
-    let (stdout, stderr, code) = sandbox.run(&["worklist", "--out", &out_text]);
+    let (stdout, stderr, code) = worklist_whole(&sandbox, &["worklist", "--out", &out_text]);
     assert_eq!(code, 0, "{stdout}{stderr}");
     let snapshot = worklist_snapshot(&out);
     let listed: std::collections::BTreeSet<String> =
@@ -719,9 +723,13 @@ fn worklist_counts_and_lists_a_file_of_the_work_once() {
     // directory of the run.
     let relative = format!("../{}", work.file_name().expect("a name").to_string_lossy());
     let out_text = out.to_string_lossy().into_owned();
-    let (stdout, stderr, code) = sandbox.run(&[
-        "worklist", "--out", &out_text, "--bound", "400", "--work", &absolute, "--work", &relative,
-    ]);
+    let (stdout, stderr, code) = worklist_whole(
+        &sandbox,
+        &[
+            "worklist", "--out", &out_text, "--bound", "400", "--work", &absolute, "--work",
+            &relative,
+        ],
+    );
     assert_eq!(code, 0, "{stdout}{stderr}");
     assert!(
         stdout.contains("the work holds 300 words, which leaves 100 of the 400-word bound"),
@@ -844,15 +852,18 @@ fn worklist_since_marks_exactly_the_entries_of_the_files_changed_since_the_commi
     .trim()
     .to_string();
     let out_text = out.to_string_lossy().into_owned();
-    let (stdout, stderr, code) = sandbox.run(&[
-        "worklist",
-        "--out",
-        &out_text,
-        "--since",
-        &base,
-        "--seed",
-        "design@widget@gears-turn",
-    ]);
+    let (stdout, stderr, code) = worklist_whole(
+        &sandbox,
+        &[
+            "worklist",
+            "--out",
+            &out_text,
+            "--since",
+            &base,
+            "--seed",
+            "design@widget@gears-turn",
+        ],
+    );
     assert_eq!(code, 0, "{stdout}{stderr}");
     assert_eq!(
         worklist_changed(&out),
@@ -889,7 +900,10 @@ fn worklist_since_marks_exactly_the_entries_of_the_files_changed_since_the_commi
     );
     let head = sandbox.outside("head");
     let head_text = head.to_string_lossy().into_owned();
-    let (stdout, stderr, code) = sandbox.run(&["worklist", "--out", &head_text, "--since", "HEAD"]);
+    let (stdout, stderr, code) = worklist_whole(
+        &sandbox,
+        &["worklist", "--out", &head_text, "--since", "HEAD"],
+    );
     assert_eq!(code, 0, "{stdout}{stderr}");
     assert_eq!(
         worklist_changed(&head),
@@ -905,7 +919,10 @@ fn worklist_since_marks_exactly_the_entries_of_the_files_changed_since_the_commi
     // every later question names the commit by its full object name, which git never reads as a
     // path.
     sandbox.git(&["branch", "docs", &base]);
-    let (stdout, stderr, code) = sandbox.run(&["worklist", "--out", &head_text, "--since", "docs"]);
+    let (stdout, stderr, code) = worklist_whole(
+        &sandbox,
+        &["worklist", "--out", &head_text, "--since", "docs"],
+    );
     assert_eq!(code, 0, "{stdout}{stderr}");
     assert_eq!(worklist_changed(&head), worklist_changed(&out));
     assert!(
@@ -919,7 +936,10 @@ fn worklist_since_marks_exactly_the_entries_of_the_files_changed_since_the_commi
         "docs/tripwires.md",
         &format!("{WORKLIST_TRIPWIRES}\nA later line.\nAnother line.\n"),
     );
-    let (stdout, stderr, code) = sandbox.run(&["worklist", "--out", &head_text, "--since", "HEAD"]);
+    let (stdout, stderr, code) = worklist_whole(
+        &sandbox,
+        &["worklist", "--out", &head_text, "--since", "HEAD"],
+    );
     assert_eq!(code, 0, "{stdout}{stderr}");
     assert_eq!(
         worklist_changed(&head),
@@ -932,7 +952,10 @@ fn worklist_since_marks_exactly_the_entries_of_the_files_changed_since_the_commi
     std::fs::remove_dir_all(&head).expect("cleared");
     // No entry changed: the count takes the plural.
     worklist_commit(&sandbox, "The last base");
-    let (stdout, stderr, code) = sandbox.run(&["worklist", "--out", &head_text, "--since", "HEAD"]);
+    let (stdout, stderr, code) = worklist_whole(
+        &sandbox,
+        &["worklist", "--out", &head_text, "--since", "HEAD"],
+    );
     assert_eq!(code, 0, "{stdout}{stderr}");
     assert!(worklist_changed(&head).is_empty(), "{stdout}");
     assert!(
@@ -1167,7 +1190,7 @@ fn worklist_refuses_a_path_of_the_work_holding_a_line_break() {
 
 /// The claim: a directory given inside the project is refused where the project's manifest was
 /// found through a link to it, since the directory is compared by its real path with the
-/// project's real root. Mutation checked: in `write` of `path@query@src/worklist/write.rs`,
+/// project's real root. Mutation checked: in `output_dir` of `path@query@src/worklist/write.rs`,
 /// `if dir.starts_with(&root) || dir.starts_with(manifest.root()) {` made
 /// `if false || dir.starts_with(manifest.root()) {`, which writes into the project; caught.
 #[test]
@@ -1176,18 +1199,24 @@ fn worklist_refuses_a_directory_inside_a_project_found_through_a_link() {
     let link = out.with_extension("root-link");
     link_dir(&sandbox.dir, &link);
     let manifest = knowledge_architect::Manifest::find(&link).expect("the manifest");
-    let command =
-        knowledge_architect::cli::Command::Worklist(knowledge_architect::cli::WorklistArgs {
+    let command = knowledge_architect::cli::Command::Worklist(Box::new(
+        knowledge_architect::cli::WorklistArgs {
             out: Some(link.join("new-list")),
             verify: None,
             check: None,
+            titles: None,
+            left_out: None,
             bound: 40000,
             seeds: Vec::new(),
+            pull_ins: Vec::new(),
+            planned: Vec::new(),
+            components: Vec::new(),
             work: Vec::new(),
             subjects: Vec::new(),
             since: None,
             seeds_from: None,
-        });
+        },
+    ));
     let refused = knowledge_architect::cli::run(command, &manifest, &[], &mut []);
     let refusal = refused.expect_err("a directory inside the project");
     assert!(refusal.contains("inside the project"), "{refusal}");
@@ -1195,8 +1224,9 @@ fn worklist_refuses_a_directory_inside_a_project_found_through_a_link() {
 }
 
 /// The claim: a seed is taken in backticks, as a reference is written in a document. Mutation
-/// checked: in `write` of `path@query@src/worklist/write.rs`, `let reference = seed.trim_matches('`');`
-/// made `let reference = seed.as_str();`, which refuses the seed as naming no entry; caught.
+/// checked: in `named_entries` of `path@query@src/worklist/write.rs`,
+/// `let reference = given.trim_matches('`');` made `let reference = given.as_str();`, which
+/// refuses the seed as naming no entry; caught.
 #[test]
 fn worklist_takes_a_seed_in_backticks() {
     let (sandbox, out) = worklist_project("worklist-seed-backticks");

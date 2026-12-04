@@ -249,7 +249,8 @@ label alone on its line, naming the design heads and principles it stands on, ea
 the entry's body above the label; the `lists` check reports an item that is not one reference to a
 design head or a principle, an item the body does not cite, an item naming the entry itself or named
 a second time, a list with no item, a list that is not the entry's last block, and a list on an
-entry of any other register. For both labels, it also reports a list outside every entry, and a
+entry of any other register; and it reports a `**Constrains:**` list on an entry of any register but
+`principle`. For both labels, it also reports a list outside every entry, and a
 line a reader takes for the label that is none, such as `**Relies on**:`, a label in a block quote or
 a label with text after it on its line; a label followed on its line by an HTML comment alone is the
 label. `rejected` holds the designs a Component did not keep,
@@ -341,8 +342,16 @@ included, each keeping its home at `<component>/docs/<dir>/`, per
 Component's `docs/` itself, at the root's plans directory, or at the directory of another register
 the Component carries.
 
+**`search-whole-for = [...]` names the Components whose touch by a piece of work selects the whole
+register for that work's record search**, each entry read whole with no hop from it, where
+`klarch worklist --out` is given a planned file inside one of them, a Component nested in it
+included, or the Component itself by `--component`. Without it,
+the register's entries are selected as design heads are, through the seeds. An empty list and a
+name that is no Component are each a finding.
+
 `[registers.issue]` accepts `kinds` and nothing else; the design, goal, principle, tripwire and
-rejected registers accept nothing, `level`, `carries` and `components` included, and a table for a plan register or an
+rejected registers accept nothing, `level`, `carries`, `components` and `search-whole-for`
+included, and a table for a plan register or an
 item register is refused whole. The
 arguments are `design@model@registers-are-declared` and
 `design@check@a-file-register-is-a-directory-of-entries`.
