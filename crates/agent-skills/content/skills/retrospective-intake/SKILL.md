@@ -63,12 +63,15 @@ A finding is cited by its id and its file's stem, in the form
    other file holds a section that points there. That a
    finding recurs across sessions is evidence: say how many times. Give each cluster, and each
    finding left alone, an id in the grammar of an entry id: the search's subjects.
-4. **Search the whole record with the received files as the work.** One search covers every file
+4. **Search the record with the received files as the work.** One search covers every file
    received together. Run it, the saved workflow
    `knowledge-architect-record-search`, as the description of
    `agent@knowledge-architect-record-searcher` says, with each received file in its `work`, each id
-   of point 3 in its `subjects`, and as its `seeds` the design heads and goals the findings name, or
-   none. A proposed fix on a subject the
+   of point 3 in its `subjects`, as its `seeds` the design heads and goals the findings name, or
+   none, and as its `components` the Components whose text the findings name, since an intake plans
+   no file: they decide the principles in scope and the declared registers read whole, and its seed
+   review reads every title, trigger, re-entry point and firing clause of the record against the
+   files. A proposed fix on a subject the
    files did not raise runs the search again, with the fix as its `work`, before its outcome is
    decided or put to the owner.
 %% The searcher is `design@agent-skills@one-record-searcher`, its clusters

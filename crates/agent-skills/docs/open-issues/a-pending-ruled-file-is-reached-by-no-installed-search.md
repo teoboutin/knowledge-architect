@@ -77,7 +77,7 @@ since an instruction about how an agent behaves is added on evidence from real u
 
 ### Why it matters
 
-`design@agent-skills@record-searched-before-the-work` searches the whole record before the work is
+`design@agent-skills@record-searched-before-the-work` searches the record before the work is
 designed, so that a standing entry the work bears on is ruled before
 the code is written. A pending file's ruled outcome is outstanding work of the same weight that
 the search does not reach. A design that duplicates or contradicts it costs the work twice. In this

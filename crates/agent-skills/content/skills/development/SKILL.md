@@ -19,7 +19,7 @@ first to `skill@knowledge-architect-design`, as the primer's list of installed s
 
 ## Ground before editing {{slug:ground-before-editing}}
 
-%% A fix runs no search of the whole record, per `design@agent-skills@code-change-reads-its-record`.
+%% A fix runs no record search, per `design@agent-skills@code-change-reads-its-record`.
 Before changing code, read what the project decided about it, as the primer's "Read the record of
 code before changing it" says: the entries its comments cite, every entry that cites its file, and
 the heads on its subject in the design home of the Component that holds it, with its `rejected`
@@ -28,7 +28,7 @@ entries.
 %% Components a project declares, so a change inside one Component reads them too.
 Read the root's design home too, since its heads bind every Component or several of them, and
 those of the intermediate Components enclosing this one, per `primer@checker-model`. A fix reads this record
-and dispatches no search of the whole record. A behaviour that looks like a new defect is checked
+and dispatches no record search. A behaviour that looks like a new defect is checked
 as the primer's "Check whether it is already known" says. How to read all of it is
 `primer@intent-and-claims` and `primer@verify-before-relying`, read whole: intent is authority, and
 a divergence between a design document and the code is a defect in one of them, never licence to

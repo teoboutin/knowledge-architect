@@ -8,9 +8,11 @@
 //! domain of validity: a syntax error, which node reports for that wrapped text. It runs no part of
 //! the script, and it checks nothing the harness checks of `meta` beyond its parse.
 //!
-//! The tests of the record search's workflow run two parts of its script: `worklistCommand`, the
-//! flag builder, with `quoted`, on fixed `args`, and `failingReports`, the merge of the failing
-//! reports, with `agentName`, on fixed returns of the check's agent. Each function is taken from the
+//! The tests of the record search's workflow run three parts of its script: `titlesCommand` and
+//! `worklistCommand`, the flag builders, with `quoted`, on fixed `args`; `reviewedEntries`, the merge
+//! of the seed reviewers' lists, with `bare`, on fixed returns of the reviewers; and
+//! `failingReports`, the merge of the failing reports, with `agentName`, on fixed returns of the
+//! check's agent. Each function is taken from the
 //! installed text, `{{command}}` replaced by a command of the test's, and run under `node`. The
 //! script's body, which calls the harness's `agent` and `phase`, never runs; the rest of its logic
 //! is judged by no test, per `issue@agent-skills@no-test-runs-the-record-search-workflow-s-body`.
@@ -207,41 +209,91 @@ fn record_search_run(functions: &[&str], run: &str) -> Option<String> {
     }
 }
 
-/// What `worklistCommand` of the installed record search returns for each of `cases`, a JavaScript
-/// array of `args` objects, `{{command}}` replaced by `klarch`; `None` where no `node` can be
-/// started and the run does not require it.
-fn worklist_commands(cases: &str) -> Option<Vec<String>> {
-    let run = format!("process.stdout.write({cases}.map(worklistCommand).join('\\n'))\n");
-    let stdout = record_search_run(&["quoted", "worklistCommand"], &run)?;
+/// What `node` prints for each of `cases`, a JavaScript array, mapped by `call`, a JavaScript
+/// function of one case whose value is printed as one line, with the top-level `functions` of the
+/// installed record search; `None` where no `node` can be started and the run does not require it.
+fn record_search_lines(functions: &[&str], cases: &str, call: &str) -> Option<Vec<String>> {
+    let run = format!("process.stdout.write({cases}.map({call}).join('\\n'))\n");
+    let stdout = record_search_run(functions, &run)?;
     Some(stdout.lines().map(str::to_string).collect())
 }
 
-/// The claim: `worklistCommand` maps every argument of the workflow in a fixed order, `--out`, then
-/// `--work`, `--subject`, `--seed`, `--since`, `--seeds-from` and `--bound`, each element once and
-/// single-quoted, each inner `'` written `'\''`, so a backticked seed runs no substitution; no
-/// `subjects` and no `seeds` add no flag; and an empty `since` is passed on, for `--out` to refuse.
-/// Mutation checked: in `worklistCommand`, `for (const s of a.seeds || [])` made
-/// `for (const s of (a.seeds || []).slice(0, -1))`, which drops the last seed; caught. And in
-/// `quoted`, `String(value).replace(/'/g, "'\\''")` made `String(value)`, and the same made
+/// The claim: `worklistCommand` maps every argument of the workflow, and the seeds and the pull-ins
+/// the seed review chose, in a fixed order, `--out` into the directory it is given, then `--work`,
+/// `--subject`, `--seed`, `--pull-in`, `--planned`, `--component`, `--since`, `--seeds-from` and
+/// `--bound`; and `titlesCommand` maps `--titles` into its directory, then `--planned`,
+/// `--component` and `--bound`, and nothing else. Each element once and single-quoted, each inner
+/// `'` written `'\''`, so a backticked seed runs no substitution; an absent list adds no flag; and
+/// an empty `since` is passed on, for `--out` to refuse.
+/// Mutation checked: in `worklistCommand`, `for (const s of chosen.seeds)` made
+/// `for (const s of chosen.seeds.slice(0, -1))`, which drops the last seed; caught. And
+/// `for (const p of chosen.pullIns)` made `for (const p of [])`; caught. And in `titlesCommand`,
+/// `for (const p of a.planned || [])` made `for (const p of [])`; caught. And in `quoted`,
+/// `String(value).replace(/'/g, "'\\''")` made `String(value)`, and the same made
 /// `String(value).replace(/'/, "'\\''")`, which escapes the first `'` alone; each caught. And
 /// `if (a.since !== undefined)` made `if (a.since)`, which drops an empty `since`; caught.
 #[test]
-fn the_record_search_s_flag_builder_maps_every_argument() {
+fn the_record_search_s_flag_builders_map_every_argument() {
     // Bound by a `const`, which the checker does not read: a seed here names no entry.
-    const EXPECTED: [&str; 2] = [
-        r#"klarch worklist --out '/s/a b' --work 'w.md' --work 'it'\''s o'\''k.md' --subject 't-one' --subject 't-two' --seed '`design@x@one`' --seed 'issue@x@two' --since 'abc123' --seeds-from 'docs/plans/specs/s/README.md' --bound '30000'"#,
-        "klarch worklist --out '/s/b' --work 'w.md' --since ''",
+    const EXPECTED: [&str; 4] = [
+        r#"klarch worklist --out '/s/a b/search' --work 'w.md' --work 'it'\''s o'\''k.md' --subject 't-one' --subject 't-two' --seed '`design@x@one`' --seed 'issue@x@two' --pull-in 'tripwire@x@three' --pull-in 'issue@y@four' --planned 'src/a b.rs' --component 'x' --since 'abc123' --seeds-from 'docs/plans/specs/s/README.md' --bound '30000'"#,
+        "klarch worklist --out '/s/b/search' --work 'w.md' --since ''",
+        "klarch worklist --titles '/s/a b/titles' --planned 'src/a b.rs' --component 'x' --bound '30000'",
+        "klarch worklist --titles '/s/b/titles'",
     ];
-    let cases = r#"[
-        { scratch: '/s/a b', work: ['w.md', "it's o'k.md"], subjects: ['t-one', 't-two'],
-          seeds: ['`design@x@one`', 'issue@x@two'], since: 'abc123',
-          seedsFrom: 'docs/plans/specs/s/README.md', bound: 30000, maxRounds: 2 },
-        { scratch: '/s/b', work: ['w.md'], since: '' },
-    ]"#;
-    let Some(got) = worklist_commands(cases) else {
+    let full = r#"{ scratch: '/s/a b', work: ['w.md', "it's o'k.md"], subjects: ['t-one', 't-two'],
+          seeds: ['`design@x@one`', 'issue@x@two'], planned: ['src/a b.rs'], components: ['x'],
+          since: 'abc123', seedsFrom: 'docs/plans/specs/s/README.md', bound: 30000, maxRounds: 2 }"#;
+    let bare = "{ scratch: '/s/b', work: ['w.md'], since: '' }";
+    let cases = format!(
+        "[[{full}, {{ seeds: ['`design@x@one`', 'issue@x@two'], pullIns: ['tripwire@x@three', 'issue@y@four'] }}],
+          [{bare}, {{ seeds: [], pullIns: [] }}]]"
+    );
+    let Some(mut got) = record_search_lines(
+        &["quoted", "worklistCommand"],
+        &cases,
+        "([a, chosen]) => worklistCommand(a, a.scratch + '/search', chosen)",
+    ) else {
         return eprintln!("{SKIPPED}");
     };
+    let Some(titles) = record_search_lines(
+        &["quoted", "titlesCommand"],
+        &format!("[{full}, {bare}]"),
+        "(a) => titlesCommand(a, a.scratch + '/titles')",
+    ) else {
+        return eprintln!("{SKIPPED}");
+    };
+    got.extend(titles);
     assert_eq!(got, EXPECTED);
+}
+
+/// The claim: `reviewedEntries` gives the session's seeds as given, then each seed a reviewer adds,
+/// then each pull-in, each entry once whether or not it is written in backticks, in the order of the
+/// reviewers, and never an entry as a pull-in that is a seed of the session or of any reviewer.
+/// Mutation checked: in `reviewedEntries`, `if (key && !seen.has(key))` made `if (key)`, which
+/// repeats an entry; caught. And the loop over the reviewers' seeds made to run after the loop over
+/// their pull-ins, which makes a seed a later reviewer adds a pull-in of an earlier one; caught. And
+/// in `bare`, the alternative of its pattern that matches the closing backticks removed, which
+/// keeps them; caught.
+#[test]
+fn the_seed_review_s_lists_are_merged_once_each() {
+    // Bound by a `const`, which the checker does not read: a reference here names no entry.
+    const EXPECTED: &str = r#"{"seeds":["`design@x@one`","design@x@two","design@y@three"],"pullIns":["issue@x@four","tripwire@y@five"]}"#;
+    let cases = r#"[[['`design@x@one`'], [
+        { seeds: [{ reference: 'design@x@two', reason: 'r' }],
+          pullIns: [{ reference: '`design@y@three`', reason: 'r' }, { reference: 'issue@x@four', reason: 'r' }] },
+        { seeds: [{ reference: 'design@x@one', reason: 'r' }, { reference: ' design@y@three ', reason: 'r' }],
+          pullIns: [{ reference: '`issue@x@four`', reason: 'r' }, { reference: 'tripwire@y@five', reason: 'r' },
+                    { reference: 'design@x@two', reason: 'r' }] },
+    ]]]"#;
+    let Some(got) = record_search_lines(
+        &["bare", "reviewedEntries"],
+        cases,
+        "([given, reviews]) => JSON.stringify(reviewedEntries(given, reviews))",
+    ) else {
+        return eprintln!("{SKIPPED}");
+    };
+    assert_eq!(got, [EXPECTED]);
 }
 
 /// What `failingReports` of the installed record search returns for each of `cases`, a JavaScript

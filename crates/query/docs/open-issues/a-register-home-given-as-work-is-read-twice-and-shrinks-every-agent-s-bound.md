@@ -6,11 +6,12 @@ kind: defect
 ## Summary
 
 `worklist --out` accepts, as a `--work` file, a design home, a `rejected` home or any other file
-that holds entries of a register the search reads. Those entries already reach the agents through
-the work list, and every agent reads the work whole, so the file is read again by every agent, and
-its words come out of every agent's bound. Over this repository, adding two register homes to a
+that holds entries of a register the search reads. Those the selection holds already reach the
+agents through the work list, the seed review reads the titles of the others, and every agent reads
+the work whole, so the file is read again by every agent, and its words come out of every agent's
+bound. Over this repository, adding two register homes to a
 270-word work took the search from 26 agents to 47. Such a file never belongs in the work: the
-search reads its entries on its own.
+search reaches its entries on its own.
 
 ## Details
 
