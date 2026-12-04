@@ -289,7 +289,7 @@ pub(crate) struct CommitsDecl {
 /// One component: a directory carrying its own documents, every component register, and each
 /// `opt-in` register attached to it.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct Component {
+pub struct Component {
     /// The one word a reference names it by: the basename of its path, or the project's
     /// name for the component at the root.
     pub name: String,
@@ -311,17 +311,24 @@ impl Component {
 /// Built rather than stored, because the root component is not declared anywhere and the name
 /// of a declared one is derived from its path.
 #[derive(Debug, Clone)]
-pub(crate) struct Components(Vec<Component>);
+pub struct Components(Vec<Component>);
 
 impl Components {
-    pub(crate) fn all(&self) -> &[Component] {
+    /// Every component, the one at the root first, then the declared ones in declaration order.
+    pub fn all(&self) -> &[Component] {
         &self.0
     }
 
-    /// The component a document belongs to: the deepest declared path that holds it, and the
-    /// component at the root where none does.
-    #[cfg(test)]
-    pub(crate) fn owning(&self, rel: &Path) -> &Component {
+    /// The component a project-relative path belongs to, whether or not the tree holds it: the
+    /// deepest declared path that holds it, and the component at the root where none does. The
+    /// components enclosing that one are those of [`Components::all`] whose path holds the
+    /// returned component's path.
+    ///
+    /// # Panics
+    ///
+    /// Never on a value [`Manifest::components`] returns: it holds the component at the root,
+    /// whose empty path every path starts with.
+    pub fn owning(&self, rel: &Path) -> &Component {
         self.0
             .iter()
             .filter(|c| rel.starts_with(&c.path))
@@ -499,6 +506,7 @@ impl Manifest {
         resolve_registers(&mut registers, &mut complaints);
         normalise_paths(&mut declared, &mut complaints)?;
         resolve_components(&declared, &mut registers, &mut complaints);
+        resolve_search_whole_for(&declared, &mut registers, &mut complaints);
         let plans = resolve_anchors(&mut declared, &registers, &mut complaints);
         resolve_agents(&mut declared, &mut complaints);
         resolve_command(&mut declared, &mut complaints);
@@ -676,8 +684,9 @@ impl Manifest {
         &self.declared.locations
     }
 
-    /// Every component, the one at the root first.
-    pub(crate) fn components(&self) -> Components {
+    /// Every component, the one at the root first, then the declared ones in declaration order,
+    /// each named as a reference names it.
+    pub fn components(&self) -> Components {
         let mut all = vec![Component {
             name: self.declared.project.name.clone(),
             path: PathBuf::new(),
@@ -765,6 +774,38 @@ fn component_names(declared: &Declared) -> Vec<String> {
                 .unwrap_or_default()
         }))
         .collect()
+}
+
+/// Each name a register's `search-whole-for` rule holds names a Component: a name that is none
+/// would select the register for no work, a miss no later step reports, so it is a finding and
+/// leaves the rule.
+fn resolve_search_whole_for(
+    declared: &Declared,
+    registers: &mut Registers,
+    complaints: &mut Vec<Finding>,
+) {
+    let root = declared.project.name.clone();
+    let names = component_names(declared);
+    for register in registers.0.iter_mut() {
+        let name = register.name.clone();
+        register.search_whole_for.retain(|component| {
+            if names.contains(component) {
+                return true;
+            }
+            complaints.push(Finding::in_file(
+                MANIFEST_NAME,
+                format!(
+                    "[registers.{name}] search-whole-for names `{component}`, which is no \
+                     component of this project"
+                ),
+                format!(
+                    "name a component as a reference does, `{root}` or the last segment of a row \
+                     of [project] components, or remove the name"
+                ),
+            ));
+            false
+        });
+    }
 }
 
 /// The Components an `opt-in` register names carry it, each under its own `docs/`, per

@@ -86,6 +86,11 @@ pub struct Register {
     /// An `opt-in` register: the Components, by name, that carry it under their `docs/`, per
     /// `design@model@a-component-carries-what-a-project-attaches`.
     pub components: Vec<String>,
+    /// A declared register's search rule, `search-whole-for`: the Components, by name, whose
+    /// touch by a piece of work selects every entry of the register for the record search of that
+    /// work, each read whole with no hop from it. Empty where the declaration sets no rule, and
+    /// for every built-in register, which takes none.
+    pub search_whole_for: Vec<String>,
     /// Whether this register is one of those the tool compiles in.
     pub built_in: bool,
 }
@@ -185,6 +190,7 @@ impl Registers {
             section: None,
             carries: Vec::new(),
             components: Vec::new(),
+            search_whole_for: Vec::new(),
             built_in: true,
         };
         let mut out = vec![
@@ -214,6 +220,7 @@ impl Registers {
                 section: None,
                 carries: Vec::new(),
                 components: Vec::new(),
+                search_whole_for: Vec::new(),
                 built_in: true,
             },
         ];
@@ -275,6 +282,7 @@ pub(super) fn plan(name: &str, shape: Shape, dir: &str, section: Option<&str>) -
         section: section.map(str::to_string),
         carries: Vec::new(),
         components: Vec::new(),
+        search_whole_for: Vec::new(),
         built_in: true,
     }
 }
@@ -294,6 +302,7 @@ pub(crate) struct RegisterDecl {
     pub kinds: Option<Vec<String>>,
     pub carries: Option<Vec<String>>,
     pub components: Option<Vec<String>>,
+    pub search_whole_for: Option<Vec<String>>,
 }
 
 /// One frontmatter key an entry must carry, and the values it accepts.
@@ -527,6 +536,9 @@ pub(super) fn build_registers(
             if decl.components.is_some() {
                 wrong.push("components");
             }
+            if decl.search_whole_for.is_some() {
+                wrong.push("search-whole-for");
+            }
             if !wrong.is_empty() {
                 complaints.push(
                     format!(
@@ -667,6 +679,25 @@ pub(super) fn build_registers(
             (_, Some(named)) => named.clone(),
             (_, None) => Vec::new(),
         };
+        // A rule naming no Component would select the register for no work, which a declaration
+        // without the key already does; which names are Components is
+        // `resolve_search_whole_for`' question.
+        let search_whole_for = match &decl.search_whole_for {
+            Some(named) if named.is_empty() => {
+                complaints.push(
+                    format!(
+                        "[registers.{name}] declares search-whole-for with no Component; the rule \
+                         names the Components whose touch selects the whole register"
+                    ),
+                    "name one Component or more, or remove search-whole-for to have the \
+                     register's entries selected as design heads are"
+                        .to_string(),
+                );
+                Vec::new()
+            }
+            Some(named) => named.clone(),
+            None => Vec::new(),
+        };
         let level = match (shape, decl.level) {
             // Level one is the document's title, so no register's entries sit there.
             (Shape::Heading, Some(level @ 2..=6)) => Some(level as u8),
@@ -730,6 +761,7 @@ pub(super) fn build_registers(
             section: None,
             carries,
             components,
+            search_whole_for,
             built_in: false,
         });
     }

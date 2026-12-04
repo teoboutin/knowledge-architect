@@ -86,10 +86,10 @@ pub mod declared {
     pub use crate::changelogs::ChangelogTable;
     pub use crate::citation_free::{CitationFree, Glob, Level};
     pub use crate::manifest::{
-        normalise_list, normalise_one, owned_path, LocationDecl, Pin, PlanKind, Register,
-        Registers, Scope, Shape, Walk, AGENT_DOCUMENT, DELIBERATION_FILE, DELIBERATION_SECTIONS,
-        GOAL_REGISTER, ISSUE_REGISTER, MILESTONE_REGISTER, OWNED_PREFIX, PRINCIPLE_REGISTER,
-        REJECTED_REGISTER, SPEC_REGISTER, TRIPWIRE_REGISTER,
+        normalise_list, normalise_one, owned_path, Component, Components, LocationDecl, Pin,
+        PlanKind, Register, Registers, Scope, Shape, Walk, AGENT_DOCUMENT, DELIBERATION_FILE,
+        DELIBERATION_SECTIONS, GOAL_REGISTER, ISSUE_REGISTER, MILESTONE_REGISTER, OWNED_PREFIX,
+        PRINCIPLE_REGISTER, REJECTED_REGISTER, SPEC_REGISTER, TRIPWIRE_REGISTER,
     };
 }
 
