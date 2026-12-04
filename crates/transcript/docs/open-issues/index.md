@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-11 entries
+12 entries
 
 | kind | title |
 | --- | --- |
@@ -14,4 +14,5 @@
 | design | [A filtered `transcript list` names in its header the cuts of sessions the filter left out](the-header-names-the-cuts-of-sessions-a-filter-left-out.md) |
 | observation | [`transcript show` reads the session's file twice and expects to find the session again](show-reads-the-session-s-file-twice-and-expects-the-session-again.md) |
 | todo | [A tool result the harness persisted is shown as its preview, and no header names it](a-persisted-tool-result-is-named-in-no-header.md) |
+| todo | [The transcript line type `api-request-route` is not classed](the-type-api-request-route-is-unclassified.md) |
 | todo | [The transcript line type `data-flow-incomplete` is not classed](the-type-data-flow-incomplete-is-unclassified.md) |
