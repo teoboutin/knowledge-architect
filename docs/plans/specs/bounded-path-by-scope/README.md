@@ -247,7 +247,7 @@ What exists today at each site the work touches:
     `design@agent-skills@expectation-set-bounds-scope`;
   - the heads `design@agent-skills@expectation-set-bounds-scope`, which holds the decision;
     `design@agent-skills@shared-text-fragment`, whose sentence "The expectation sets stay behind a
-    pointer, since the reader needs one skill's set, which varies per finding" the fragment reverses;
+    pointer, since the reader needs one skill's set, which varies per finding" the fragment rewrites;
     `design@agent-skills@intake-skill-home`, whose intake "points to the retrospective's expectation
     sets"; `design@agent-skills@outcome-over-display`, `design@agent-skills@workflow-axis-finding-standard`
     and `design@agent-skills@intent-through-goals-not-overrule`, which name the sets;
@@ -305,6 +305,13 @@ stands: its sentence "The rival, a principle reversed only on the owner's word, 
 name" is answered by the umbrella principle changing the set by argument alone, per
 `thread@bounded-path-by-scope@expectations-as-principles`. `principle@ask-by-reliance` stands: the
 umbrella principle states how an expectation differs from an ask.
+`design@agent-skills@shared-text-fragment` is rewritten where it says "The expectation sets stay
+behind a pointer, since the reader needs one skill's set, which varies per finding", the session's
+decision: the argument does not tell a pointer from a fragment, since the section a pointer reaches
+holds every skill's set too, so the reader loads them all either way; the fragment removes the
+pointer, whose cost is the one `primer@where-knowledge-goes` names, at the design moment
+`thread@bounded-path-by-scope@agent-config-loaded-when-designing-instructions` adds
+(`argument@bounded-path-by-scope@arg-46`).
 
 Respected besides, each read against the design:
 
@@ -758,7 +765,7 @@ proposed (`argument@bounded-path-by-scope@arg-32`).
 
 ### Each expectation a principle (#expectations-as-principles, #expectation-conversion-scope)
 
-- Each expectation of the design skill's and the setup skill's sets becomes a principle of its own
+- Each expectation of the design skill's, the setup skill's and the review skill's sets becomes a principle of its own
   in the root's principles home, with its `**Constrains:**` list naming the Components it bounds and
   its argument stating what degrades where it does not hold. Where it rests on how the owner works,
   that is recorded as the owner's report, a premise a measurement can overturn, per
@@ -777,7 +784,10 @@ the whole set, defeated by `design@agent-skills@one-decision-per-head`, since ea
 its own question and loses to its own rival. The conversion in this branch: a half-converted set would
 grade designs against part of it and read as complete (`argument@bounded-path-by-scope@arg-37`); this
 branch over a separate branch, the session ranking the cost of a half-converted record above this
-branch's size, which no goal ranks, a default the owner approved in round 11.
+branch's size, which no goal ranks, a default the owner approved in round 11. The review skill's
+set, of one expectation, is converted with the two others, the session's decision: the thread's
+argument, that the searchers must read the whole set, covers it
+(`argument@bounded-path-by-scope@arg-47`).
 
 ### The agent-configuration skill at design time (#agent-config-loaded-when-designing-instructions)
 
@@ -798,7 +808,10 @@ reaches no adopting project's design session through the installed text.
 
 The expectation sets, the workflow-wide expectation included, are one fragment,
 `planned@agent-skills@fragments/expectation-sets.md`, with a row of `FRAGMENT_HOSTS`, hosted by the
-retrospective skill, which applies it, the retrospective intake and the agent-configuration skill. It
+retrospective skill, which applies it, the retrospective intake, the agent-configuration skill and
+`agent@knowledge-architect-agent-text-reviewer`, which apply it through
+`path@agent-skills@fragments/admission-evidence.md`, the session's decision for the reviewer
+(`argument@bounded-path-by-scope@arg-48`). It
 is not hosted by the design skill: a set inside the skill it bounds would be read on every use of the
 skill, and an agent reading it would check the owner against a list, per
 `design@agent-skills@expectation-set-bounds-scope`; here the design skill's sessions meet the
@@ -809,7 +822,12 @@ Argument: the owner's proposal of round 12 (`argument@bounded-path-by-scope@arg-
 `rejected@agent-skills@separate-expectation-sets-file`, a file that "adds one pointer and removes
 none", does not reach it; a pointer read at design time is the one most likely skipped; each host
 applies the set, so it pays nothing for loading it, per `primer@where-knowledge-goes`. Nearest rival:
-the pointer to the retrospective's section, as today.
+the pointer to the retrospective's section, as today. The pointer's own argument in
+`design@agent-skills@shared-text-fragment`, that the reader needs one skill's set, does not rank it:
+the section it reaches holds every skill's set too, so the reader loads them all either way, and the
+fragment removes the pointer's cost, the one `primer@where-knowledge-goes` names, at the design
+moment of `thread@bounded-path-by-scope@agent-config-loaded-when-designing-instructions`
+(`argument@bounded-path-by-scope@arg-46`), the session's decision.
 
 ### Names (#path-names)
 
@@ -1104,9 +1122,9 @@ comparison here, as "The verdicts whose outcome changed something" says.
   before the step's commit; `cargo klarch check` passes.
 - **Fails alone on**: a principle the auditor finds is a goal, a head or a list of members.
 
-### Step 7: one principle per expectation of the design and setup sets
+### Step 7: one principle per expectation of the design, setup and review sets
 
-- **Builds**: one principle per bullet of the design skill's and the setup skill's sets of
+- **Builds**: one principle per bullet of the design skill's, the setup skill's and the review skill's sets of
   `skill@knowledge-architect-retrospective@expectation-sets`, in the root's principles home, each
   with its `**Constrains:**` list naming the Components it bounds, its argument stating what
   degrades where it does not hold, a fact about how the owner works attributed as the owner's report,
@@ -1115,7 +1133,7 @@ comparison here, as "The verdicts whose outcome changed something" says.
   installed text already states and adds none.
 - **Claims**: each principle passes the principle standard, checked by
   `agent@knowledge-architect-design-record-auditor` briefed to check, on each principle's text,
-  before the step's commit (Q3); each bullet of the two sets has its principle, checked by a reading
+  before the step's commit (Q3); each bullet of the three sets has its principle, checked by a reading
   of the section against the principles home; `cargo klarch check` passes.
 - **Fails alone on**: an expectation whose argument names nothing that degrades.
 
@@ -1126,8 +1144,9 @@ comparison here, as "The verdicts whose outcome changed something" says.
   "Sessions end between pieces of work", each argued from the side of an installing project, which
   holds none of this repository's principles; a placeholder line `{{fragment:expectation-sets.md}}`
   in the retrospective skill's section, in kind d of the intake's check, in place of its pointer and
-  its instruction to read the section whole, and in the agent-configuration skill's admission
-  standard; a row of `FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs` naming the three installed
+  its instruction to read the section whole, in the agent-configuration skill's admission
+  standard, and in `agent@knowledge-architect-agent-text-reviewer` beside its
+  `{{fragment:admission-evidence.md}}`; a row of `FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs` naming the four installed
   copies; `path@agent-skills@fragments/admission-evidence.md`, lines 30 to 33, and the sections "What
   it expects of you" and "What the setup skill expects of you" of `path@agent-skills@README.md`,
   brought to the fragment and to the principles; the `%%` comments that cite
@@ -1135,9 +1154,9 @@ comparison here, as "The verdicts whose outcome changed something" says.
   `cargo klarch install-agent-skills`.
 - **Claims**: `cargo test -p knowledge-architect-agent-skills` passes, its tests holding the
   fragment's hosts; `grep -rl "The owner does not end a session in the middle of its work" .claude`
-  returns the three hosts' installed copies and no other; the design skill's installed copy holds no
+  returns the four hosts' installed copies and no other; the design skill's installed copy holds no
   expectation, checked by a reading.
-- **Fails alone on**: a host that still reaches the sets by a pointer, or a fourth host.
+- **Fails alone on**: a host that still reaches the sets by a pointer, or a fifth host.
 
 ### Step 9: the agent-configuration skill at design time
 
