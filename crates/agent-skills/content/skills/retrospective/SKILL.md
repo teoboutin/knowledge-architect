@@ -179,10 +179,8 @@ built, or reached the main branch, is one.
 
 **A finding about how the owner works is judged against the expectations**, those of every
 installed text and the skill's own, in `skill@knowledge-architect-retrospective@expectation-sets`. A
-finding that describes a situation an expectation rules out is reported as outside that skill's
-scope, with the expectation quoted, rather than as a defect of it.
-A finding that two installed instructions leave no move satisfying both is always in scope,
-whatever the owner did.
+finding outside a skill's scope is reported with the expectation quoted, rather than as a defect of
+it.
 
 End with **proposals**: for each finding that has one, what to change, and where, shaped as
 `skill@knowledge-architect-retrospective@proposal-shape` says.
