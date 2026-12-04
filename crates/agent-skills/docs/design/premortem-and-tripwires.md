@@ -95,8 +95,10 @@ silence, asks in advance the question asked of past firings: whether the facts t
 fire would have been found without it. Read in hindsight over the 12 firings of this repository and
 the 37 of thaum, 25 were found and acted on anyway, through a test, a gate, a review doing its own
 job, a request or the plan itself, and 8 needed the tripwire, each a failure every procedure counted
-as success, by a subagent's hindsight judgement per firing with its commit; the spec this decision
-landed from keeps the counts and names the 8, and the judgements per firing were not kept. Condition 2
+as success, by a subagent's hindsight judgement per firing with its commit; the spec of the
+tripwire standard, deleted by the commit "[plans] The spec of the tripwire standard leaves: its work
+has landed", keeps the counts and names the 8, and the judgements per firing were not kept.
+Condition 2
 is the cost of watching: a tripwire whose evidence no reading occasion holds is read at every
 merge for nothing; a received retrospective file counts, since the intake reads every tripwire
 against it. Condition 3 removes the clause that counts what the decision instructs, which can fire

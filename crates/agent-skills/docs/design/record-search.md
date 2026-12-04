@@ -248,8 +248,10 @@ what the agent considered and carries the evidence each conclusion rests on: the
 its conclusions as the session checks its own claims, and the command checks the quotation, the
 sets and the coverage, so that a verdict carries its evidence and the session need not read the
 entry to act on it. A verdict exists only where it routes an act, the action it
-admits: standing-entry searchers graded a doubt anyway, unasked, in 12 of the
-41 entries they returned, each wording it differently, and a numeric scale would route no act. Every
+admits: in the design discussion of the spec on the `rejected` register, which left with the
+commit "[harvest] The rejected register's harvest and the repairs of its review; the spec leaves",
+the standing-entry searchers graded a doubt anyway, unasked, in 12 of the 41 entries they
+returned, each wording it differently, and a numeric scale would route no act. Every
 entry an agent is given takes a line, `unrelated` included, so that the coverage check tells an entry
 left without a verdict, the form that names what the agent considered. The nearest
 rival, grades of how closely an entry bears whose entries the session reads whole, is

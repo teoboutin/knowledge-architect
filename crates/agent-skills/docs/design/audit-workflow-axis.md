@@ -309,16 +309,25 @@ head is a decision, recorded under `skill@knowledge-architect-decision-recording
 `skill@knowledge-architect-agent-configuration@admission-standard` states it, for every actor that
 writes or judges agent-facing text, per `design@agent-skills@admission-rules-home`. In the agentic-workflow axis's run the check of
 `design@agent-skills@repair-proposals-audited` makes it, reading those homes beside the corpus,
-which they stay outside, and every repair prompt names the nearest rival to its repair and the fact
-that decides between them.
+which they stay outside.
 
 The corpus excludes the registers, so without the check no step of the run reads a design head, a
-goal or a rejected alternative, and a repair can bring back an alternative that already lost. This
-repository's intake of received findings read the same record for its fixes, and the owner asked
-whether the audit could learn from what the intake did more thoroughly. The nearest rival, the check
-left to the session at the application, when the edit is written, comes after the owner's ruling, so the owner would rule on a repair without knowing that it reverses
+goal or a rejected alternative, and a repair can bring back an alternative that already lost. The
+nearest rival, the check left to the session at the application, when the edit is written, comes after the owner's ruling, so the owner would rule on a repair without knowing that it reverses
 a head, against `goal@the-owner-decides`. The search by behaviour is a
 judgement, and a head it misses is found at the review of the audit's branch, which reads each
 repair against the design heads.
 
 The design this decision did not keep: `rejected@agent-skills@repair-check-left-to-session`.
+
+### A repair of agent-facing text names the nearest rival to itself and the fact that decides between them `##repair-names-its-nearest-rival`
+
+The fragment `path@agent-skills@fragments/admission-repair-shape.md` states it for every repair of
+agent-facing text, in each text that delivers the fragment,
+`skill@knowledge-architect-project-audit@repair-shape` among them, and every repair prompt of the
+agentic-workflow axis's run asks for it. The nearest rival, a proposal that argues only its
+addition, why none of the forms of repair closes the cause, names no rival and no deciding fact:
+the owner, who rules on the proposal, is shown one shape, and cannot tell whether the argument
+settled it or left a choice between shapes. It serves `goal@the-owner-decides`: the owner decides
+a choice between shapes that all survive the argument, and sees what the agents decided, which a
+proposal shows only where it names the rival and the fact that decides between them.

@@ -60,7 +60,8 @@ bracket is a placeholder, and is silent. The finding names its repair, the token
 where the token names nothing of this project, a rewrite of the sentence; in a file a glob of
 `[walk.citation-free]` matches, it names the rewrite in words alone at the level `all`, and at the
 level `entries` where the level refuses the token's span, while a token whose span the level
-admits keeps the token in backticks, per `design@check@citation-free-paths`; `check --fix` writes
+admits keeps the token in backticks, per
+`design@check@citation-free-repairs-name-admitted-forms`; `check --fix` writes
 nothing for it, as for the other lints on ids, per `design@check@id-lints-write-no-fix`.
 
 **Beside a backticked reference to an issue entry, in the same paragraph, the token is silent.** It
@@ -96,7 +97,7 @@ root CLAUDE.md, and an item's id inside its own plan, the only place an item may
 `design@model@plan-item-scope`. An id a harvested slice's frozen files define is defined like any
 other, per `design@model@a-harvested-slice-is-frozen`. Its repair is the entry's reference, or, in a file a
 glob of `[walk.citation-free]` matches, at either level, a rewrite in words, per
-`design@check@citation-free-paths`. A section slug is in scope as a
+`design@check@citation-free-repairs-name-admitted-forms`. A section slug is in scope as a
 register's id is: the census of the design discussion, kept in its spec,
 `path@elsewhere@docs/plans/specs/defined-ids-outside-references.md`, found 34 plain hits on 10
 section slugs in this repository, most of them pointers written in words. Under `harness = []` the table defines no harness
@@ -146,7 +147,8 @@ goal-setting, since a goal changes only through the owner, per `goal@the-owner-d
 no reason to be used as an ordinary word, and that is the only way the lint reports a wrong use
 reliably. In a file a glob of `[walk.citation-free]` matches, at either level, the repair names a
 rewrite in words in place of the reference, and adds the same rename, per
-`design@check@citation-free-paths`. The rule covers the slugs of the installed text too, which a consuming project cannot
+`design@check@citation-free-repairs-name-admitted-forms`. The rule covers the slugs of the installed text too, which a
+consuming project cannot
 rename: such a slug met there as an ordinary word is reported upstream, by the project's
 retrospective, since an exemption would leave a wrong use of such a slug unreported, which is the
 reliability the rule rests on.
@@ -243,23 +245,34 @@ findings alone, per `design@check@installed-copies-read-at-the-level-entries`.
 **At both levels a placeholder passes**: a span holding an angle bracket is an illustration, which
 the scanner does not read as a reference. A commit message is matched by no glob.
 
-**The lints on ids and the unanchored-path lint keep reading a citation-free file, and no repair a
-finding names there is a form the file's level refuses**, since following it would raise the
-level's own finding in place of the old one. In a file at the level `all`, every finding a span or
-a link raises names a rewrite in words, or a placeholder where the sentence illustrates a form,
-since that level refuses every reference. In a file at the level `entries`, so does every finding
-of a lint, of a malformed span, of an anchor in the kind's position and of a link, and that of an
-admitted `path` or `register` reference that resolves to nothing, each of whose repairs elsewhere
-names a form of the project's entries or anchors; the repair may also name a form the level
-admits. Three findings keep their repair there, since it names only admitted forms: a harness
-reference's that resolves to nothing, and a wrapped span's and a reference's outside backticks
-whose span the level admits. The cost accepted:
-a file at the level `all` cannot print an existing path of the tree in backticks, and one at the
-level `entries` only in a form the level admits. No repair is the span with its backticks removed,
-which `design@agent-skills@plain-text-is-no-repair` refuses and
-`design@check@reference-shape-outside-span` would report.
+The cost accepted: a file at the level `all` cannot print an existing path of the tree in
+backticks, and one at the level `entries` only in a form the level admits. How the findings of
+other checks name their repair in such a file is
+`design@check@citation-free-repairs-name-admitted-forms`.
 
 **The declaration adds obligations and removes none**, so it is a member of
 `design@check@the-regime-has-no-opt-out`: a matched file that passes would pass unmatched. This serves `goal@documentation-stays-consistent`: a file a project
 holds free of citations is held so by the check, not by a reading. The nearest rival, one level that
 refuses every reference, is `rejected@check@one-citation-free-level`.
+
+### A finding raised in a citation-free file names no repair that the file's level refuses `##citation-free-repairs-name-admitted-forms`
+
+The lints on ids and the unanchored-path lint keep reading a citation-free file, and no repair a
+finding names there is a form the file's level, per `design@check@citation-free-paths`, refuses,
+since following it would raise the level's own finding in place of the old one. In a file at the
+level `all`, every finding a span or a link raises names a rewrite in words, or a placeholder
+where the sentence illustrates a form, since that level refuses every reference. In a file at the
+level `entries`, so does every finding of a lint, of a malformed span, of an anchor in the kind's
+position and of a link, and that of an admitted `path` or `register` reference that resolves to
+nothing, each of whose repairs elsewhere names a form of the project's entries or anchors; the
+repair may also name a form the level admits. Three findings keep their repair there, since it
+names only admitted forms: a harness reference's that resolves to nothing, and a wrapped span's
+and a reference's outside backticks whose span the level admits. No repair is the span with its
+backticks removed, which `design@agent-skills@plain-text-is-no-repair` refuses and
+`design@check@reference-shape-outside-span` would report.
+
+The nearest rival, each finding naming in a citation-free file the repair it names elsewhere,
+sends the reader to a form the level reports, so its repair trades the old finding for the level's
+own. It serves `goal@documentation-stays-consistent`: conformance is established by running the
+checker and following its findings, not by a reader who knows the level's rules, so each repair a
+finding names clears that finding rather than raising another.
