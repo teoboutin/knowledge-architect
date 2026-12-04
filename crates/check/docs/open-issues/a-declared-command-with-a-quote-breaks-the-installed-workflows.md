@@ -6,7 +6,8 @@ kind: defect
 ## Summary
 
 The install renders `{{command}}` into each installed file by a plain replace, and every placeholder
-of the three saved audit workflows sits inside a single-quoted JavaScript string literal. A
+of the four saved workflows, the three audits' and the record search's, sits inside a single-quoted
+JavaScript string literal. A
 `[project] command` holding `'` or `\` therefore installs workflows whose script does not parse, and
 the parse test of this repository, which parses the copies installed for its own command, does not
 see it.
@@ -18,8 +19,9 @@ see it.
 - The render: `render` in `path@check@src/agents.rs` is
   `lf(&template.replace(PLACEHOLDER, command))`, with no escaping for the file it writes.
 - The sites: `grep -n "{{command}}" crates/agent-skills/content/workflows/*.js` lists each
-  placeholder inside a `'…'` string, as in design-record-audit.js,
-  `'- run {{command}} issues and save its output to '`.
+  placeholder inside a `'…'` string, in each of the four files, as in design-record-audit.js,
+  `'- run {{command}} issues and save its output to '`, and in record-search.js,
+  `'{{command}} worklist --out'`.
 - The admission: `design@check@declared-command` refuses a command that is empty, holds a line break
   or holds a backtick; a `'` or a `\` passes.
 - The test: `path@agent-skills@src/workflow_parse.rs` parses `crate::FILES`, the copies rendered for
@@ -33,8 +35,8 @@ markdown texts are affected the same way; a quote in a markdown code span parses
 
 ### Why it matters
 
-A project whose command holds a quote meets a failing audit run at its first use, after every gate
-passed, against `goal@every-target-project-can-adopt-it`.
+A project whose command holds a quote meets a failing audit run, or a failing record search, at its
+first use, after every gate passed, against `goal@every-target-project-can-adopt-it`.
 
 ### What would close it
 
