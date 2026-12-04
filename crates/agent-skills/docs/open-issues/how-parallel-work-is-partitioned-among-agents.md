@@ -1,5 +1,5 @@
 ---
-kind: deferred
+kind: todo
 ---
 # How parallel work is partitioned among agents, who commits and how the parts are merged, is not designed
 
@@ -74,8 +74,10 @@ A session that partitions work among parallel agents with no design either seria
 the time the owner's report shows saved, or lets agents edit one tree and risks the content loss
 above, against `goal@session-orchestrates-the-work`.
 
-### Trigger
+### What would close it
 
-A plan document whose work wants agents dispatched in parallel: its design discussion designs the
-partition, who commits and how the parts are merged, from the facts this entry gives, and records it
-as a design head of agent-skills, which closes this entry.
+A design discussion, under `skill@knowledge-architect-design`, that designs the partition, who
+commits and how the parts are merged, from the facts this entry gives, and records it as a design
+head of agent-skills. No event gates it: the workflow carries parallel work by each brief's
+judgement meanwhile, so the work adds a capability on a new subject rather than repairing one the
+workflow needs.
