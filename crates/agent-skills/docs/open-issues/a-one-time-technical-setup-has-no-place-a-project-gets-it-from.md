@@ -46,7 +46,7 @@ problem appears, since neither is read then.
   for what a project must change.
 
 What is missing: the place where an agent meets a practice when the problem it answers appears.
-Which practices are asked is `design@knowledge-architect@ask-by-reliance`'s: a practice that the
+Which practices are asked is `principle@ask-by-reliance`'s: a practice that the
 installed text or a tool relies on, every other one offered. A lead:
 `design@agent-skills@the-workflow-teaches-no-rust-idiom` keeps instructions on idiom out of the
 installed text, and admits a mechanical gate on it once knowledge-architect's owner takes it in.

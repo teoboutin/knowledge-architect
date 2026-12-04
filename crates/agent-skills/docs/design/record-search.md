@@ -614,7 +614,7 @@ settled into, which a reviewer dispatched at the checkpoint would read again,
   owner approved a proposal contradicting a head the session had not read, caught only at the
   plan-document review; and an intake of thirteen received files analysed a finding about naming a
   skill not yet created and missed the exception of
-  `design@agent-skills@plain-text-is-no-repair` for an entry or a skill a record of a deliberation
+  `design@agent-skills@plain-text-exceptions` for an entry or a skill a record of a deliberation
   is still to create, which decides that case, and the owner recalled the
   head while ruling;
 - for the standing entries, in thaum the standing-state reviewer found, after the work, issues the

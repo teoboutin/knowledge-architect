@@ -9,7 +9,7 @@
 //! function's type refuses is refused here, before any work, so a value clap never saw is refused.
 //!
 //! Arguments are declared, never parsed by hand, per `design@cli@arguments-parse-through-clap`, and
-//! the exit codes are `design@cli@exit-code-ladder`: 0 ran-and-clean, 1 ran-and-negative, 2
+//! the exit codes are `principle@exit-code-ladder`: 0 ran-and-clean, 1 ran-and-negative, 2
 //! could-not-run.
 
 use std::path::Path;
@@ -490,7 +490,7 @@ pub struct TripwiresArgs {
 ///
 /// `checker` is every directory of the running binary's own source, compiled into it, per
 /// `design@check@checker-source-literals-are-data`. The exit code is
-/// `design@cli@exit-code-ladder`. `extensions` is every extension the binary registers, per
+/// `principle@exit-code-ladder`. `extensions` is every extension the binary registers, per
 /// `design@check@an-extension-plugs-in-through-phased-hooks`; `klarch` passes none. The command
 /// prints, so a closed stdout ends the process with exit 2, and `index` and `check --fix` can return
 /// exit 2 themselves, having printed why.

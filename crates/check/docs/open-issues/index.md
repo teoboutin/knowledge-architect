@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-40 entries
+41 entries
 
 | kind | title |
 | --- | --- |
@@ -28,6 +28,7 @@
 | design | [No checked form cites a level-three subsection or a numbered point inside a section of a skill, an agent or the primer](no-checked-form-cites-a-point-inside-a-section.md) |
 | design | [No command applies the repair a finding on a commit message names](no-command-applies-the-repair-a-message-finding-names.md) |
 | design | [No head argues that a project can run the checker from its git pre-commit hook](no-head-argues-that-the-checker-runs-from-a-pre-commit-hook.md) |
+| design | [The head on the regime's opt-out reads the consistency goal more narrowly than the goal's words and the model's head](no-opt-out-reads-the-consistency-goal-more-narrowly-than-its-words.md) |
 | design | [`references.rs` is past one read](references-rs-is-past-one-read.md) |
 | design | [`registers.rs` is past one read](registers-rs-is-past-one-read.md) |
 | design | [No head argues that a relocation of a project's documents must cost mechanical edits alone, nor defines a relocation](the-cost-of-a-relocation-is-bounded-by-no-argued-head.md) |

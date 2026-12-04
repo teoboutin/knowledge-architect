@@ -83,7 +83,7 @@ pub enum Observation {
         token: String,
         /// Whether its paragraph also holds a backticked reference to an issue entry: the one
         /// place a pointer no checked form expresses may be written in plain text, per
-        /// `design@agent-skills@plain-text-is-no-repair`.
+        /// `design@agent-skills@plain-text-exceptions`.
         beside_issue: bool,
     },
     /// A word outside every backtick span and every quotation, in the id grammar with two or more

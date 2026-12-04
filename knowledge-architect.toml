@@ -3,7 +3,7 @@
 # This file is the manifest the checker reads, and its presence is what makes a directory a
 # project root: the checker walks up from the working directory looking for this name and refuses
 # to run without it. Nothing about this repository is compiled into the checker, per
-# `design@check@nothing-of-a-project-is-compiled-in`.
+# `principle@nothing-of-a-project-is-compiled-in`.
 #
 # The walk parses `.md` and `.rs` and nothing else, so no reference in this file is checked. A
 # comment here names a decision in the reference grammar, `<kind>@<anchor>@<id>`, and writes a

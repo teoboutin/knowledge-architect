@@ -113,7 +113,7 @@ string fails the parse. Each binary that dispatches a command of the checker cal
 `cli::refuse_another_version` in its `main`, right after the build-origin refusal of
 `design@check@a-foreign-build-is-refused`, before it dispatches any command but `init`, an
 extension's own included: a version is accepted when it equals the `check` library's, and any refusal, the key's own
-complaint included, is exit 2, per `design@cli@exit-code-ladder`, naming the two versions and
+complaint included, is exit 2, per `principle@exit-code-ladder`, naming the two versions and
 which side is older. `init`, which every binary hands to `cli::init` before it locates a project,
 calls no version refusal: no manifest exists to read a pin from, and the one it writes pins the
 `check` library's version, per `design@create@init-command`. `cli::run` does not refuse, so a command
@@ -160,7 +160,7 @@ tree the checker is built from:
 
 Both read the paths canonicalised, as `design@check@a-foreign-build-is-refused` does, and decide
 from where the running binary was built, which names no project, per
-`design@check@nothing-of-a-project-is-compiled-in`. Anywhere else each is refused, so no value of
+`principle@nothing-of-a-project-is-compiled-in`. Anywhere else each is refused, so no value of
 the key switches a real project's pin off, the stance `design@check@the-regime-has-no-opt-out`
 takes for rules over documents. A copy of a mock project outside its library carries the version.
 The same values accepted wherever they are written are

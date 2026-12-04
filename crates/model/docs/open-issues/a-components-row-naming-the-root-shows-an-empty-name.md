@@ -23,7 +23,7 @@ code: the statement is built from the normalised candidate, after `normalise_one
 
 ### Why it matters
 
-`design@check@finding-names-the-repair` asks the finding to name the repair; a repair that says to
+`principle@finding-names-the-repair` asks the finding to name the repair; a repair that says to
 delete a row, beside a statement that does not show the row, leaves the reader to find it among the
 rows of the table.
 

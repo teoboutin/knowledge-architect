@@ -44,7 +44,7 @@ records. That a `[walk]` row can keep the manifest itself out of the walk is
 `issue@model@the-walk-may-exclude-a-file-the-model-requires`.
 
 Ruled out: the refusal's text is not the defect. It names the one repair that makes the snapshot
-readers accept the tree, per `design@check@finding-names-the-repair`. The defect is that the
+readers accept the tree, per `principle@finding-names-the-repair`. The defect is that the
 readers disagree, and that the third skips its guard.
 
 **The owner's inclination**, given while this entry was written and to be confirmed by the owner
@@ -70,7 +70,7 @@ project is asked to do.
 - The owner's reason that the owner's projects build on Windows needs no goal of its own: it is read
   from `goal@every-target-project-can-adopt-it` and `goal@serves-one-kind-of-project`, neither of
   which excludes a platform. That reading, with its rival, is argued in
-  `design@knowledge-architect@platforms-served`.
+  `principle@no-system-a-target-project-uses-is-excluded`.
 
 ### Why it matters
 

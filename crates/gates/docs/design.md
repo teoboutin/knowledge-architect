@@ -16,7 +16,7 @@ beyond its list and the call that runs it: the rest is the library's, per
 `design@knowledge-architect@gates-crate`. A project adds, removes or reorders gates in the list it
 receives, so a Rust project's list is the recommended one, `design@gates@recommended-gate-list`,
 with its own edits. It removes no gate that an ask of
-`design@knowledge-architect@ask-by-reliance` needs: the clippy gate with warnings denied, which the
+`principle@ask-by-reliance` needs: the clippy gate with warnings denied, which the
 documentation lints of `design@agent-skills@documentation-presence-is-linted` need, and
 `clippy::undocumented_unsafe_blocks` in a crate that denies `unsafe` code rather than forbidding it,
 per `design@agent-skills@no-security-axis`. The nearest rival, a list the library fixes, would leave no place for what is
@@ -27,7 +27,7 @@ owner takes it in.
 **Relies on:**
 
 - `design@knowledge-architect@gates-crate`
-- `design@knowledge-architect@ask-by-reliance`
+- `principle@ask-by-reliance`
 
 ### The library offers a recommended gate list to a Rust project that uses the checker `##recommended-gate-list`
 
@@ -315,7 +315,7 @@ The run exits 1 when a gate ran and failed or could not be started, and 2 when t
 start: a refusal before any gate ran, such as a pipe on stdout or a log directory it cannot create,
 and, in a caller that finds the project first, as a maintenance crate does, no project. A parse
 failure clap refuses already exits 2. So a caller tells "the gates never ran" from "a gate
-failed", as the checker's commands let it, per `design@cli@exit-code-ladder`, and as the hand
+failed", as the checker's commands let it, per `principle@exit-code-ladder`, and as the hand
 mutation exits for a run that never started, per `design@mutate@report-not-gate`. The nearest rival, one failure code for both, would
 keep 1 for a refusal and 2 for a mistyped flag of the same run, a split no argument supports.
 

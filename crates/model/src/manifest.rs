@@ -1,7 +1,7 @@
 //! `knowledge-architect.toml` — what a project declares must stay conformant, and what is exempt.
 //!
 //! Nothing about any particular repository is compiled into this tool, per
-//! `design@check@nothing-of-a-project-is-compiled-in`. Every list a check reads comes from here,
+//! `principle@nothing-of-a-project-is-compiled-in`. Every list a check reads comes from here,
 //! or, for the changelog crates, from the `Cargo.toml` of each Component declared here, so the
 //! same binary checks this repository and a copy of a mock project with no special case anywhere,
 //! and a path that should not be checked has to say so in one file with a reason beside it.

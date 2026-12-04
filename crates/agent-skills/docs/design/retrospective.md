@@ -110,14 +110,14 @@ the recurrence out in the consuming project, against that goal.
 
 Every retrospective asks whether the session needed to write a reference or a path without
 backticks because no checked form expresses it. The question watches
-`design@agent-skills@plain-text-is-no-repair`, whose failure would be seen in real sessions before
+`principle@plain-text-is-no-repair`, whose failure would be seen in real sessions before
 any check could see it, per `design@agent-skills@premortem-as-watch-points`. It is the one channel
 by which a checked form missing from the checker, met in a consumer project, reaches this
 repository, since the consumer's own entry for it is not citable here.
 
 **Relies on:**
 
-- `design@agent-skills@plain-text-is-no-repair`
+- `principle@plain-text-is-no-repair`
 - `design@agent-skills@premortem-as-watch-points`
 
 ### A retrospective asks whether an installed rule about code or about a split proved too hard or too strict, or was followed against the work's interest `##retrospective-asks-about-rules-on-code-and-splits`

@@ -178,14 +178,14 @@ change would go stale on each one and fail the gate. It is answered by a command
 ### A last-change date in a file register's index `##index-last-change-date`
 
 `live`. It would let a reader take in what an instance holds without opening a file, which is the
-whole point of a listing. The date loses outright to `design@check@generated-files-are-pure`: the
+whole point of a listing. The date loses outright to `principle@generated-files-are-pure`: the
 last change is git's, not the walked tree's, so a generator reading it would rewrite the file on a
 rebase and report a file stale that nobody had touched. It is answered by a command instead,
 `issues` for the dates.
 
 ### Refusing to load a manifest whose register declaration is wrong `##refusing-a-wrong-declaration`
 
-`live`. A declaration the tool cannot act on is a could-not-run by `design@cli@exit-code-ladder`,
+`live`. A declaration the tool cannot act on is a could-not-run by `principle@exit-code-ladder`,
 and exiting 2 is what a manifest the grammar cannot parse does, a key of `[project]` it does not
 know included. It loses for the case where the tool CAN act: a bad `dir` on a built-in has a
 compiled default to fall back on, so refusing the whole run would report nothing at all about the
@@ -346,7 +346,7 @@ would sit in the anchor position, where two milestones' slices of one name colli
 
 `live`. It would hold the spelling once, where `git` keeps a private function of its own beside
 `model`'s. It lost because the functions of `git` are operations on a repository, per
-`design@git@an-operation-in-git-s-terms-is-the-library-s`, and printing a path is none. It is recorded
+`principle@an-operation-in-git-s-terms-is-the-library-s`, and printing a path is none. It is recorded
 because it would change an interface others consume, the public functions of two libraries.
 
 ### A bare root-relative path form, with a targeted check on the collision cases `##bare-root-relative-path`

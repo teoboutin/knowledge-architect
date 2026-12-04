@@ -14,10 +14,12 @@ an error for an output of another shape or another format version. These items o
 named in prose, since no checked form names a Rust item, per
 `issue@model@a-rust-item-named-in-prose-has-no-checked-form`. A caller that judges a project on
 these facts would otherwise read a manifest it could not read as one stating nothing, and a failed
-`cargo metadata` as a graph with no dependency, a verdict on a project Cargo itself refuses: the
-same reason that `design@git@failed-git-is-an-error` gives for git, against
-`goal@documentation-stays-consistent`, which needs a verdict to be about the project's own tree.
+`cargo metadata` as a graph with no dependency, against `principle@failed-git-or-cargo-is-an-error`.
 That is why `rejected@cargo-reader@an-empty-answer-on-failure` lost.
+
+**Relies on:**
+
+- `principle@failed-git-or-cargo-is-an-error`
 
 ### A field of a manifest is refused by the type of its value alone, never by a combination of fields or of values `##a-field-is-refused-by-its-type`
 

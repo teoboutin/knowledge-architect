@@ -50,9 +50,9 @@ owner's.
 
 ## What knowledge-architect asks of a project {{slug:asks-of-a-project}}
 
-%% The rule of what becomes an ask is `design@knowledge-architect@ask-by-reliance`, this list is
+%% The rule of what becomes an ask is `principle@ask-by-reliance`, this list is
 %% `design@agent-skills@asks-stated-in-installed-text`, and its verification by reading is
-%% `design@knowledge-architect@ask-checked-where-cheaper` and
+%% `principle@ask-checked-where-cheaper` and
 %% `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`.
 Each of these is either a condition knowledge-architect sets on the projects it serves, or a
 property an installed instruction or a tool of knowledge-architect relies on with no other mode

@@ -26,7 +26,7 @@ comparison.
 
 ### Why it matters
 
-`design@check@finding-names-the-repair` asks a finding to name the repair its cause needs, and
+`principle@finding-names-the-repair` asks a finding to name the repair its cause needs, and
 `design@check@staged-check-semantics` asks `check --staged` to judge as a clean checkout would.
 
 ### What would close it

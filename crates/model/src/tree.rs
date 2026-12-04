@@ -1213,7 +1213,7 @@ fn declarations(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inpu
                     "this file is outside the walk and could not be read, so no check judged \
                      what it says: {why}"
                 ),
-                // Two causes, two repairs, per `design@check@finding-names-the-repair`: the
+                // Two causes, two repairs, per `principle@finding-names-the-repair`: the
                 // working tree refuses the file, as a permission does, or, in a snapshot, git's
                 // object store lacks its blob, which only git can restore. The reason says which.
                 "where the working tree refuses the file, make it readable to the user running \
@@ -1246,10 +1246,10 @@ fn declarations(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inpu
 ///
 /// It is this phase's, since such a file is no register home, so a slugged heading in it would
 /// otherwise be reported only as a misplaced definition, a finding that hides the repair. The
-/// repair has two cases, per `design@check@finding-names-the-repair`: a home that holds no
+/// repair has two cases, per `principle@finding-names-the-repair`: a home that holds no
 /// slugged heading, at any level, is deleted; one that holds one has each entry moved, since a
 /// repair the checker names loses nothing the project wrote, per
-/// `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`, which for `goal` is the
+/// `principle@a-tool-s-writes-lose-nothing-the-project-wrote`, which for `goal` is the
 /// goal-setting skill's and for `principle` the decision-recording skill's, or turned into a
 /// design head. Read over the walked set, so a commit's own listing decides under `commits`.
 fn foreign_root_homes(

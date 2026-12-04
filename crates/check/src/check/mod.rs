@@ -179,7 +179,7 @@ pub struct Inputs<'a> {
 /// The tree a run judges.
 ///
 /// Within one run it fixes the repair of a generated file, so a finding names that one repair,
-/// per `design@check@finding-names-the-repair`: the working tree's file is written by `index`,
+/// per `principle@finding-names-the-repair`: the working tree's file is written by `index`,
 /// the index's by `index --staged`, and a commit's by a history edit that runs `index`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Judged {

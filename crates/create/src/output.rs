@@ -1,5 +1,5 @@
 //! `outln!` over the checker's writer, so a stdout closed early ends this crate's commands as it ends
-//! every other, per `design@cli@exit-code-ladder`. This crate depends on `check`, so it holds no copy
+//! every other, per `principle@exit-code-ladder`. This crate depends on `check`, so it holds no copy
 //! of the writer, per `design@knowledge-architect@a-copy-of-the-writer-per-crate`.
 
 macro_rules! outln {

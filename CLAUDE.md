@@ -372,4 +372,4 @@ git checkout main && git pull --ff-only
   cost.** This is a restatement; its home is
   `design@knowledge-architect@capability-cost-before-migration`.
 - **Do not argue a decision on the grounds that changing it later would be breaking.** This is a
-  restatement; its home is `design@knowledge-architect@no-future-breaking-cost-argument`.
+  restatement; its home is `principle@no-future-breaking-cost-argument`.

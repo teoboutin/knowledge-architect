@@ -235,7 +235,7 @@ pub struct Parsed {
 /// Why a parse cannot be trusted, and the repair of that cause.
 ///
 /// The repair travels with the statement because only the code that met the cause knows which
-/// cause it is, and each needs its own repair, per `design@check@finding-names-the-repair`: the
+/// cause it is, and each needs its own repair, per `principle@finding-names-the-repair`: the
 /// phase that reports it reads both and decides neither.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Trouble {

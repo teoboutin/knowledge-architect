@@ -13,7 +13,7 @@
 - **The logic pure, the side effects in a thin layer** that decides nothing a test of the logic
   should cover: input and output, the file system, the clock, the network, a process.
 - **The logic tested without the side effects**, where the change adds or changes logic.
-%% The integrated test's property is `design@agent-skills@integrated-test-through-public-api`.
+%% The integrated test's property is `principle@integrated-test-through-public-api`.
 - **An integrated test drives the project through its public API, as a consumer would**, in a mock
   environment or not. Where what it needs has an effect a consumer could see and it cannot observe
   it in what that API returns, the API hides it from consumers too, and the API is what is fixed;

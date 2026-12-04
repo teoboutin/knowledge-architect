@@ -220,7 +220,7 @@ for the checker's tools, pays because the environment it sets reaches every ques
 verdict depends on, per `design@knowledge-architect@checker-asks-git-through-the-crate`. Its
 interface changes with git, as a floor on git's version, `design@git@git-floor-for-commit-trees`,
 or an operation in git's terms a tool needs, per
-`design@git@an-operation-in-git-s-terms-is-the-library-s`, and stays as it is when a check or the
+`principle@an-operation-in-git-s-terms-is-the-library-s`, and stays as it is when a check or the
 model changes. Its own tests sit beside its one module, `path@git@src/git.rs`, and the checker's
 tests over scratch repositories exercise it too, which pays because a change of git's behaviour, or
 of the floor on its version, is caught in the one crate that asks git. It takes the decisions of one
@@ -523,12 +523,12 @@ The nearest rival, `cli` depending on `testing` to offer the harness under its o
 ### This repository's mock projects and the tests over them sit in one crate, not in the crates they test `##mock-projects-in-one-crate`
 
 `testing`'s `tests/` holds the mock projects and the tests of `klarch`'s crates that need the shared means of running over a project, the mock projects themselves among those means, and no crate's test loads a project kept in another crate. A crate's own test may keep a small project of its own. The owner's argument, stated with a hedge, is that integrated tests moved out of
-the unit tests, and sometimes out of the crates, test the public API, per `design@agent-skills@integrated-test-through-public-api`, and that one crate might keep others from duplicating fixtures or reaching into another's, the shape of `design@agent-skills@shared-test-component`. No package ships them, per
+the unit tests, and sometimes out of the crates, test the public API, per `principle@integrated-test-through-public-api`, and that one crate might keep others from duplicating fixtures or reaching into another's, the shape of `design@agent-skills@shared-test-component`. No package ships them, per
 `design@knowledge-architect@package-include-whitelist`. The nearest rival, the mock tests kept as a unit-test module of each crate, reads internals a consumer cannot, and needs either a copy of each mock or a path into another crate.
 
 **Relies on:**
 
-- `design@agent-skills@integrated-test-through-public-api`
+- `principle@integrated-test-through-public-api`
 - `design@agent-skills@shared-test-component`
 
 ### A typed command prints as it works and returns its exit code, rather than data for its caller to print `##a-typed-command-prints-and-returns-its-code`
@@ -544,8 +544,8 @@ owner's word.
 ### A crate of commands that may not depend on the checks holds a copy of the writer to stdout, rather than a crate of its own holding it `##a-copy-of-the-writer-per-crate`
 
 A typed command prints, per `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`, so each crate of commands needs what
-ends a run with exit 2 on a closed stdout, per `design@cli@exit-code-ladder`. `query` and `transcript` may depend on nothing of the checks, per `design@query@query-depends-on-no-check` and `design@knowledge-architect@transcript-crate`, and the one crate
-below both is `git`, which `design@git@an-operation-in-git-s-terms-is-the-library-s` keeps to operations stated in git's own terms. So `check`, `query` and `transcript` each hold the writer, and `create`, which
+ends a run with exit 2 on a closed stdout, per `principle@exit-code-ladder`. `query` and `transcript` may depend on nothing of the checks, per `design@query@query-depends-on-no-check` and `design@knowledge-architect@transcript-crate`, and the one crate
+below both is `git`, which `principle@an-operation-in-git-s-terms-is-the-library-s` keeps to operations stated in git's own terms. So `check`, `query` and `transcript` each hold the writer, and `create`, which
 depends on `check`, a macro over `check`'s. The session chose this over a crate of its own for that one function, which no goal ranks; the owner approved it. The
 rival holds one home at the fixed cost of a published crate, for a name no plan proposed; the component-creation skill's default, printing in the
 Component that defines the data, leans against it by a default, not a rule. The cost of the choice is one reason at three sites, which a test per copy holds. The copies leave with the last command that returns data, per
@@ -554,10 +554,10 @@ Component that defines the data, leans against it by a default, not a rule. The 
 **Relies on:**
 
 - `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`
-- `design@cli@exit-code-ladder`
+- `principle@exit-code-ladder`
 - `design@query@query-depends-on-no-check`
 - `design@knowledge-architect@transcript-crate`
-- `design@git@an-operation-in-git-s-terms-is-the-library-s`
+- `principle@an-operation-in-git-s-terms-is-the-library-s`
 
 ### The gates runner is a published library, and a project keeps a small binary of its own `##gates-crate`
 

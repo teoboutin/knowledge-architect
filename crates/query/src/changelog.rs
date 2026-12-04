@@ -113,7 +113,7 @@ pub struct ChangelogRequest {
 /// The output is for a reader, not a contract, per
 /// `issue@knowledge-architect@command-output-is-not-declared-a-contract`. Exit 0 when it reports
 /// nothing after the layout, 1 when it reports a line it cannot hold, per
-/// `design@cli@exit-code-ladder`.
+/// `principle@exit-code-ladder`.
 ///
 /// # Errors
 ///

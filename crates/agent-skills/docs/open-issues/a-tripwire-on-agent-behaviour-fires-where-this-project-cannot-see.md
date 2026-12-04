@@ -26,7 +26,7 @@ The instances, in `register@agent-skills@tripwire`:
 - The tripwire on a ruling lost at assembly had the same defect, repaired after that
   retrospective; it left its home when its horizon passed, in the commit "[plans] The spec of the graded entries' assembly and of `klarch id` leaves: its work has landed, and every default is ruled".
 - The premortem of the plain-text escape for text in the checker's syntax, an exception of
-  `design@agent-skills@plain-text-is-no-repair`, named a
+  `design@agent-skills@plain-text-exceptions`, named a
   cause it could not guard: a consumer's own entry for a gap of the checker stays open, with its
   plain-text sites, after a release ships the checked form, because nothing tells the consumer.
   The evidence is in the consumer's sessions, so the owner ruled that it gets no tripwire and is

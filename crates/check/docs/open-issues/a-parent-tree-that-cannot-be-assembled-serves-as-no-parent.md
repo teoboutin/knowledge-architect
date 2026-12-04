@@ -58,7 +58,7 @@ It strains `design@git@failed-git-is-an-error`, whose rule is that every git inv
 depends on fails as an error carrying git's reason: here a failed read of the parent moves the
 verdict and is never reported. It strains `design@check@message-references-resolve-in-either-tree`,
 since the reference is judged in one tree while the head says either, and
-`design@check@finding-names-the-repair`, since the repair the finding names undoes a correct
+`principle@finding-names-the-repair`, since the repair the finding names undoes a correct
 deletion.
 
 ### What would close it

@@ -24,7 +24,7 @@ The instances, from this repository's retrospective workflow files:
   design-conformance, self-consistency, code-claims and adversarial reviewers found it before the
   merge. The file does not name the head; the message of the commit "[review] A cause's text is
   compared whole for a claim of absence, and four issue entries the review found stale or missing
-  are repaired", on main, names `design@agent-skills@plain-text-is-no-repair` as the reason of those
+  are repaired", on main, names `principle@plain-text-is-no-repair` as the reason of those
   tests, and the test `an_unanchored_path_shape_s_repair_offers_no_unchecked_form` in
   `path@check@src/check/references.rs` cites it beside a whole comparison today; that this is the
   head the searcher graded is an assumption, since an `unrelated` verdict writes no generated line;

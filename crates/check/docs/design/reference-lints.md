@@ -65,7 +65,7 @@ admits keeps the token in backticks, per
 nothing for it, as for the other lints on ids, per `design@check@id-lints-write-no-fix`.
 
 **Beside a backticked reference to an issue entry, in the same paragraph, the token is silent.** It
-is then the first exception of `design@agent-skills@plain-text-is-no-repair`: text in the checker's
+is then the first exception of `design@agent-skills@plain-text-exceptions`: text in the checker's
 syntax that no checked form expresses, written beside the issue that records the missing form. The
 check reads the exception mechanically rather than leaving it to review, so the escape stays
 available and nothing else clears the finding. **A quotation is read by none of the lints on ids**,
@@ -83,12 +83,12 @@ found such tokens in this repository, every one a pointer, and none in thaum. Re
 its upgrade, counting this lint's findings: a finding on a token that is not meant as a pointer
 reopens the regions the lint reads. The lint reports a token a writer stripped of its backticks,
 which is the evasion
-`design@agent-skills@plain-text-is-no-repair` refuses, and serves
+`principle@plain-text-is-no-repair` refuses, and serves
 `goal@documentation-stays-consistent`.
 
 **Relies on:**
 
-- `design@agent-skills@plain-text-is-no-repair`
+- `principle@plain-text-is-no-repair`
 - `design@model@a-reference-is-live-in-every-prose`
 
 ### A backticked span that is exactly a defined id is a finding, whose repair names every reference the id can take `##backticked-bare-id`
@@ -187,20 +187,20 @@ writer may make. A quotation left open ends at its paragraph, which ends at a bl
 a fence's edge, a list item or a table row, the blocks a renderer shows apart, so it cannot silence
 the rest of a file. A pointer someone writes inside a quotation goes unchecked, which is what the
 exemption costs. The nearest rival, no exemption, would report words the writer may not change. It
-is the exception for a quotation of `design@agent-skills@plain-text-is-no-repair`.
+is the exception for a quotation of `design@agent-skills@plain-text-exceptions`.
 
 ### `check --fix` writes nothing for the lints on ids `##id-lints-write-no-fix`
 
 The three lints on ids, `design@check@reference-shape-outside-span`,
 `design@check@backticked-bare-id` and `design@check@plain-word-lint`, report, and none has a fix:
 no respelling of a hand-written file is among the fixes `design@check@fix-scope` admits, per
-`design@check@safe-fix-definition`. Respelling a span into its reference is the subject of
+`principle@safe-fix-definition`. Respelling a span into its reference is the subject of
 `spec@plans@path-quickfixes`.
 
 **Relies on:**
 
 - `design@check@fix-scope`
-- `design@check@safe-fix-definition`
+- `principle@safe-fix-definition`
 
 ### The lints on ids make a check over this repository no more than 10% slower than one without them `##id-lints-cost-bound`
 
@@ -286,7 +286,7 @@ nothing, each of whose repairs elsewhere names a form of the project's entries o
 repair may also name a form the level admits. Three findings keep their repair there, since it
 names only admitted forms: a harness reference's that resolves to nothing, and a wrapped span's
 and a reference's outside backticks whose span the level admits. No repair is the span with its
-backticks removed, which `design@agent-skills@plain-text-is-no-repair` refuses and
+backticks removed, which `principle@plain-text-is-no-repair` refuses and
 `design@check@reference-shape-outside-span` would report.
 
 The nearest rival, each finding naming in a citation-free file the repair it names elsewhere,
@@ -298,4 +298,4 @@ finding names clears that finding rather than raising another.
 **Relies on:**
 
 - `design@check@citation-free-paths`
-- `design@agent-skills@plain-text-is-no-repair`
+- `principle@plain-text-is-no-repair`

@@ -142,7 +142,7 @@ keeps the directory in git, which an empty directory cannot be. The index is man
 README already holding the directory open, the churn argument against generating one has no weight
 left, and a listing nobody generates is one that silently stops listing. This head owns that the
 index exists; what it holds is `design@model@a-file-register-index-is-rows`, and that it is generated
-rather than written by hand is `design@check@generated-files-are-pure`.
+rather than written by hand is `principle@generated-files-are-pure`.
 
 The designs this decision did not keep: `rejected@check@index-introduction-in-manifest` and
 `rejected@check@optional-index`.

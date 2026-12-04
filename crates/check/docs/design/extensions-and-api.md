@@ -122,7 +122,7 @@ the refusal in its own suite. Its facade is shaped as `design@knowledge-architec
   methods and no public constructor; `Outside`'s is `model`'s, whose variants a reader matches. A value a consumer starts from, such
   as a `Manifest`, a `Model` or a `Finding`, keeps its public constructors.
 - **Nothing becomes public for `check`'s own tests.** An item becomes public because a consumer needs it, which
-  an integrated test can show, per `design@agent-skills@integrated-test-through-public-api`: where what the test needs
+  an integrated test can show, per `principle@integrated-test-through-public-api`: where what the test needs
   has an effect a consumer could see, the facade is what is fixed, and where it has none, the claim is a unit test's.
   For the same reason an item stays public while a consumer may need it, which no search of the
   workspace shows, so a documentation lint that warns on it is never answered by narrowing it,
@@ -136,7 +136,7 @@ The designs this decision did not keep: `rejected@check@doc-hidden-test-items` a
 
 **Relies on:**
 
-- `design@agent-skills@integrated-test-through-public-api`
+- `principle@integrated-test-through-public-api`
 
 ### What a run fetches before any check is gathered once, and no caller outside the crate assembles `Inputs` `##inputs-are-gathered`
 

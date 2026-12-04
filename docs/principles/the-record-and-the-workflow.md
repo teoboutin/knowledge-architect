@@ -1,0 +1,286 @@
+# knowledge-architect principles: The record and the workflow
+
+The principles on where the record lives and how a finding is repaired, on what the installed text needs of the project that installs it, and on what knowledge-architect asks of a project and how a cost is argued.
+
+## The record
+
+### A project's record lives in its repository, as files and commit messages, never in an external tracker `##the-record-lives-in-the-repository`
+
+Every home the workflow gives a kind of recorded item, and every home a project gives a kind of its
+own, is a file or a directory of the project's repository, and a reason recorded beside code or
+agent-facing text sits in that text and in the message of its commit. An agent reads and edits the
+record as it reads and edits any other file, and each commit holds the record as it stood with the
+code of that commit. A discussion kept on a hosting service, such as a pull request's, is admitted:
+the decisions it reached are recorded in the repository.
+
+Three goals each give a constraint:
+
+- `goal@records-reach-their-reader`: a recorded item is cited where it bears,
+  by a reference the checker checks, so the item sits where such a reference can name it;
+- `goal@documentation-stays-consistent`: in a tree that passes the checker,
+  nothing cited in the texts the checker reads is missing, so what is cited is in that tree;
+- `goal@agents-work-without-drift`: what agents build stays within the design
+  the project has recorded, so the recorded design is readable in the checkout an agent works in,
+  as it stood at the commit the agent works on.
+
+The nearest rival keeps entries, such as what is outstanding, in an external tracker that an agent
+reaches through a separate tool. The checker reads the files git lists in one tree, per
+`design@model@git-supplies-the-walk`, and resolves a reference against a tree it reads so, and nothing outside one: an entry
+in a tracker can be the target of no checked reference, it is not versioned with the code, and no
+commit's check reads it.
+
+**Constrains:**
+
+- `knowledge-architect`
+- `agent-skills`
+- `model`
+- `check`
+- `create`
+- `query`
+
+**Relies on:**
+
+- `design@model@git-supplies-the-walk`
+
+### Plain text is never the repair of a finding, outside a closed set of exceptions, and no instruction offers an unchecked form as the way to clear one `##plain-text-is-no-repair`
+
+A form a writer can use is either one the checker judges, and the workflow recommends it, or one
+the checker does not read, and the workflow never directs a pointer into it to clear a finding. So
+no finding's repair, and no installed or project instruction, offers an unchecked form as the way
+to clear a finding. A repair names a checked form: the right anchor, `path@elsewhere@<path>` for a path this
+tree does not hold, `planned@<anchor>@<path>` in a plan document for a path its work will create,
+per `design@model@planned-path-form`, an angle-bracket placeholder for an illustration, or a
+rewrite of the sentence.
+The exceptions are `design@agent-skills@plain-text-exceptions`. Prose that mentions a
+directory without asking the reader to follow it is not a repair and is outside this principle. The
+text of a frozen file, under a milestone's `harvested/`, raises no finding, per
+`design@model@a-harvested-slice-is-frozen`, so nothing in it is repaired, in plain text or
+otherwise.
+
+The set of exceptions is closed: each lets a finding clear without a checked form,
+so another one weakens the check, and is argued as a change of this principle.
+
+The argument: an unchecked form that clears a finding clears it for good, so a habit of writing one
+empties the check while every run still passes, against
+`goal@documentation-stays-consistent`. Two narrower stances of the checker
+make the same argument: `design@check@the-regime-has-no-opt-out`, where no declaration exempts a
+document from a rule, and `design@model@escape-anchor-elsewhere`, where the escape anchor is refused on a
+path this tree holds, since it would otherwise silence the finding on a real path.
+
+A name beside a checked pointer is not such a form. A plan item named outside its plan as #<id>
+stands beside a citation of the whole plan, because an item reference is refused there, per
+`design@model@plan-item-scope`.
+
+**Constrains:**
+
+- `agent-skills`
+- `check`
+- `model`
+- `knowledge-architect`
+
+## The installed text
+
+### Each installed instruction can be followed, and gives the result it intends, with what the project that installs it holds `##installed-text-works-with-what-an-installing-project-holds`
+
+A target project other than this repository that installs the workflow holds none of this
+repository's goals and record: none of the reasons recorded beside its code and its agent-facing
+text, the `%%` comments of the installed text's source included, and none of its commit messages.
+Each installed instruction can be followed, and gives the result it intends, with what such a
+project holds: the installed text, the project's own instructions, goals and record, its code and
+its measurements, the sources it follows, knowledge-architect's published documentation among them,
+and its owner. That holds where the project's own goals and record say nothing on the instruction's
+subject, and as far as the project follows what knowledge-architect asks. An edit of the installed
+text is argued from the side of such a project, as `path@agent-skills@CLAUDE.md` says.
+
+`goal@every-target-project-can-adopt-it` has the workflow hold nothing
+particular to one target project, and this repository is one target project, so an instruction that
+needs this repository's record holds something particular to it. The nearest rival is an
+instruction that reads rightly only beside a reason this repository records, in a design head or in
+a `%%` comment of its source: the session that edits the source holds that reason in its context,
+and the instruction reads complete to it. An installing project holds neither: the build removes
+the `%%` lines, per `design@agent-skills@shipped-text-line-comments`, and no tree but this one holds
+this repository's entries, per `design@agent-skills@shipped-text-cites-no-entry`, which states what
+the shipped text may name and cite.
+
+**Constrains:**
+
+- `agent-skills`
+
+**Relies on:**
+
+- `design@agent-skills@shipped-text-line-comments`
+- `design@agent-skills@shipped-text-cites-no-entry`
+
+### A review or an audit judges a text by the criteria that bind its writer at the time of the review, and by no other `##reviews-judge-by-the-writer-s-criteria`
+
+A review or an audit the installed text owes or offers judges a text by the criteria that bind its
+writer at the time of the review. Today those are the installed text; the project's root
+`CLAUDE.md`, its skills, and the scoped `CLAUDE.md` beside what is edited; the goals and the record;
+the external specifications that any of these make binding; and the plans the work answers, with
+the owner's statements and rulings it carries out, as far as each binds the writer. A text written
+outside any skill is judged by the same criteria. Every review and every audit takes its criteria
+from the writer's, so the criteria of the reviews and of the audits agree with each other; for
+agent-facing text they are one standard, per `design@agent-skills@admission-rules-home`.
+
+`goal@agents-get-a-complete-workflow` has an agent carry each activity out with
+the workflow and what its project adds, needing no instruction from outside what knowledge-architect
+provides and what its project adds, so a criterion a reviewer brings from outside them is one the
+writer could not have met. A writer bound by one
+criterion and a reviewer that applies another are also two instructions that meet on one text with
+no move that obeys both, which `design@agent-skills@no-two-installed-instructions-contradict`
+excludes. The nearest rival is a reviewer with a standard of its own, stricter than the writer's or
+the reviewer's preference, such as a style no criterion states. A finding it raises has no repair
+that the writer's instructions give, so the next round raises it again. One was observed: a check
+of scope that reported a clause added within the owner's ruling made a stricter acceptance
+criterion a major finding, per `design@agent-skills@ruling-read-by-its-direction`. Divergent verdicts
+that a review standard and an audit standard give over one text are a defect provable by reading,
+per `design@agent-skills@behaviour-additions-need-real-use`.
+
+**Constrains:**
+
+- `agent-skills`
+
+**Relies on:**
+
+- `design@agent-skills@no-two-installed-instructions-contradict`
+
+## What is asked of a target project, and how a cost is argued
+
+### An ask of a target project is one the scope goal names, or a property an installed instruction or a tool of knowledge-architect relies on with no other mode shipped `##ask-by-reliance`
+
+An ask of knowledge-architect has one of two sources:
+
+- **the asks `goal@serves-one-kind-of-project` names**, which knowledge-architect's owner sets and
+  changes, per `goal@the-owner-decides`;
+- **every other ask**, a property of a target project that an instruction of the installed text, or
+  a tool of knowledge-architect, needs, where knowledge-architect ships no other mode that serves
+  its absence: in a project that lacks it, the instruction fails or the tool gives a wrong result.
+  Whether to ship such a mode or to ask the property is decided by the head that creates the
+  reliance, and that head states the ask and holds it on its argument.
+
+Which asks wait on the owner's word is `goal@the-owner-decides`: an ask
+`goal@serves-one-kind-of-project` names does, and neither the means a recorded decision gives that
+ask nor an ask of the second source does. Those are added, changed or removed on their head's
+argument, and the change reaches the owner as every decision of the agents does. Taking a tool in
+ships it, offered or recommended, and asks
+nothing by itself. How an ask is met in every target project, the part relied on, is
+knowledge-architect's decision; how one project meets the rest is its own.
+
+What the rule admits today:
+
+- the asks the scope goal names: the project is a git repository, which the checker also runs; it
+  uses both the workflow and the checker, the empty harness list keeping the checker's use without
+  the workflow possible, per `design@check@agents-table`; and its agents run under the `claude`
+  harness, which the installed text is written for. Their means are recorded decisions, not parts
+  of the named asks: the repository found by git from the project's directory, per
+  `design@git@repository-variables-dropped`, and git 2.36 or newer, per
+  `design@git@git-floor-for-commit-trees`, are means of the git ask, and each rule of the checker
+  is a means of using the checker;
+- the maintenance crate, whose commands the installed text names, per
+  `design@agent-skills@maintenance-crate-ask`, the hand mutation among them, per
+  `design@agent-skills@hand-mutation-ask`;
+- one gates command whose exit code says whether every gate the project owes passes, which
+  `skill@knowledge-architect-development` runs before each commit, per
+  `design@agent-skills@one-gates-command-ask`;
+- the documentation lints of a published crate, turned into failures by that command's clippy gate
+  with warnings denied, on which the code-claims axis relies, per
+  `design@agent-skills@documentation-presence-is-linted`;
+- the lint on `unsafe` code, and in a crate that denies it rather than forbidding it,
+  `clippy::undocumented_unsafe_blocks`, turned into a failure by the same clippy gate, on which the
+  review's lack of a security axis relies, per `design@agent-skills@no-security-axis`.
+
+What it leaves unasked: the shape of the gates command, the library and `cargo x gates`,
+recommended, per `design@agent-skills@gates-convention`; the `doc` gate, recommended, and `cross_clippy`, offered, per
+`design@gates@recommended-gate-list` and `design@gates@cross-clippy-gate`; and the diff mutation
+sweep, per `design@agent-skills@diff-mutation-sweep`, since nothing relies on them; and a state
+that a head serves by a mode it ships, such as the by-hand line of
+`design@agent-skills@standing-authorization-is-a-workflow-opt-in` and the report returned as text of
+`design@agent-skills@refused-report-returned-as-text`. The setup skill lists every ask, per
+`design@agent-skills@asks-stated-in-installed-text`. Whether the checker checks an ask is
+`principle@ask-checked-where-cheaper`, and when an ask it does not check is read is
+`design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`.
+
+The constraint derives from `goal@serves-one-kind-of-project`: knowledge-architect guarantees its
+working only as far as a project follows what knowledge-architect asks, and builds nothing only to
+serve a state that does not follow an ask, other than what helps a project follow what
+knowledge-architect asks, so an ask bounds both the guarantee and what is built. For a property
+nothing relies on, both bounds are empty: a project that lacks it loses nothing of
+knowledge-architect's working, and nothing would be built only for its absence. Whether a property
+is relied on is read in the shipped text and the tools.
+
+The nearest rival makes a tool taken in that judges a project's quality, a gate or a check, an ask.
+It makes every gate of the recommended list an ask, while a project edits its own list, removing a
+gate that no ask needs included, per `design@gates@a-project-holds-its-gate-list`; and it makes
+asks that no behaviour of knowledge-architect depends on, since nothing fails in a project without
+them. `goal@the-workflow-leads-to-better-code` is served by the recommendation, which
+`klarch init --rust` writes, per `design@create@rust-scaffold`: an ask would add only that a project
+which removes a gate does not follow it. The rival also needed a definition of a tool that judges
+quality, and that definition left the hand mutation and cargo-mutants to argument.
+
+**Constrains:**
+
+- `*`
+
+**Relies on:**
+
+- `design@gates@a-project-holds-its-gate-list`
+
+### An ask is a rule of the checker where a mechanical check of it costs less than an agent's reading and cannot be escaped `##ask-checked-where-cheaper`
+
+An ask of `principle@ask-by-reliance` becomes a rule of the checker where checking
+it mechanically is easier than an agent's reading, and no shape a project can give the property
+passes the check without meeting the ask. An ask the checker does not check is verified by reading,
+on the occasions of `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`. A check
+that costs more than a reading and gives a better result is neither required nor excluded here.
+
+The constraint derives from `goal@tasks-a-tool-does-better-are-the-tool-s`: a recurring task goes
+to a tool where the tool does it at a lower cost to the agent than the agent's own means, so a
+complete check that costs less than a reading is the checker's.
+
+The nearest rival makes every ask a rule of the checker. The hand mutation,
+`design@agent-skills@hand-mutation-ask`, defeats it: a project can wire `cargo x mutate` in many
+shapes, and a check of one shape is passed by another that does not run the mutation, so no
+mechanical check of it is complete, while an agent verifies it by reading the maintenance crate's
+main, one file.
+
+**Constrains:**
+
+- `check`
+- `model`
+- `agent-skills`
+
+**Relies on:**
+
+- `principle@ask-by-reliance`
+- `design@agent-skills@hand-mutation-ask`
+
+### No design excludes a system that a target project is developed or delivered on `##no-system-a-target-project-uses-is-excluded`
+
+Two goals are read so. `goal@every-target-project-can-adopt-it` has every target project able to adopt
+what knowledge-architect provides, and `goal@serves-one-kind-of-project` lists the conditions of a
+target project: neither excludes a platform, so a target project developed or delivered on any is
+served. The rival reading, that a platform is one more thing knowledge-architect may ask of a project,
+finds no such ask in their text. The reading admits every system. Which systems the workspace builds
+and runs its gates on is `design@knowledge-architect@platforms-served`.
+
+**Constrains:**
+
+- `*`
+
+### A decision is never argued on the grounds that changing it later would be breaking `##no-future-breaking-cost-argument`
+
+While the project stays at 0.x, breaking changes are allowed, per
+`design@knowledge-architect@stays-at-zero-x`, so a cost that exists only in a future where
+changes are refused argues against nothing; accepted, it would freeze the design before it has
+converged. A consumer that pins a version pays a migration only when it moves its pin, and that
+migration is a present cost, which `design@knowledge-architect@capability-cost-before-migration`
+ranks as the lowest.
+
+**Constrains:**
+
+- `*`
+
+**Relies on:**
+
+- `design@knowledge-architect@stays-at-zero-x`
+- `design@knowledge-architect@capability-cost-before-migration`

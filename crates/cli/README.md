@@ -83,7 +83,7 @@ cargo klarch --version                 the version of the checker that runs
 
 ## Exit codes
 
-Three, per `design@cli@exit-code-ladder`, and the third is what makes the other two mean anything.
+Three, per `principle@exit-code-ladder`, and the third is what makes the other two mean anything.
 
 | code | meaning | where it comes from |
 | ---- | ------- | ------------------- |
@@ -130,7 +130,7 @@ anchor name is written with the anchor before it.
 
 **The last-change column is git's**, taken in one `git log` for every issue instance at once. An
 entry with no commit shows `uncommitted`; where git cannot answer the column shows `-`.
-A date never enters a generated file, per `design@check@generated-files-are-pure` — it is printed
+A date never enters a generated file, per `principle@generated-files-are-pure` — it is printed
 here and nowhere else.
 
 ## `index`
@@ -179,7 +179,7 @@ Running it to look therefore costs nothing, not even an mtime. **Whether a gener
 current is not this command's question** — that is `cargo klarch check`, whose `generated` check
 is a gate and names the first line at which the committed file and the regenerated one disagree; a
 file that differs by its line endings alone is current there, and `index` rewrites it.
-The two halves are `design@check@index-takes-no-dry-run` and `design@check@one-question-one-command`.
+The two halves are `design@check@index-takes-no-dry-run` and `design@check@a-generated-file-s-currency-is-the-check-s-question`.
 
 **`index --staged` writes into git's index instead, for a commit of part of the working tree**,
 per `design@check@index-staged-write`.

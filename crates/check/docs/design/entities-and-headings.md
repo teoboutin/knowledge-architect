@@ -12,7 +12,7 @@ alone, since its own repairs name forms refused here: a register's home of anoth
 every other kind, `design`, `issue`, `rejected`, `tripwire` and `path` among them, and every
 harness reference, which names a skill, an agent or a section. The finding names the repair: a goal
 or a register's home of the root, or the sentence rewritten so it names no entry,
-never the span with its backticks removed, per `design@agent-skills@plain-text-is-no-repair`. Every
+never the span with its backticks removed, per `principle@plain-text-is-no-repair`. Every
 other finding of the reference check that would name a reference form refused in a goals home
 names this repair instead: an unanchored path, an anchor in the kind position
 and a link from a file that is no navigation home name it always; a malformed span names it unless

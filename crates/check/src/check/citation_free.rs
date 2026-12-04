@@ -10,7 +10,7 @@
 //! arm of `judge_part` names a level.
 //!
 //! **No repair here is the span with its backticks removed**, per
-//! `design@agent-skills@plain-text-is-no-repair`: each names a rewrite in words, or a placeholder
+//! `principle@plain-text-is-no-repair`: each names a rewrite in words, or a placeholder
 //! in angle brackets for a sentence that illustrates a form, which no level refuses.
 
 use std::path::Path;

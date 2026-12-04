@@ -15,7 +15,7 @@ check's output, or an extension's hook, is no command of this crate: the command
 `worklist --left-out` run no phase, the last three reading the work list `--out` wrote, and `changelog` builds no model.
 
 **`path@query@src/output.rs` is a copy of the writer**, per `design@knowledge-architect@a-copy-of-the-writer-per-crate`: every write to stdout goes through it, and a closed stdout ends the command
-with exit 2, per `design@cli@exit-code-ladder`. 
+with exit 2, per `principle@exit-code-ladder`. 
 
 The tests of the commands' output are the binary's, in `path@testing@tests/binary.rs`; `worklist`'s in
 `path@testing@tests/worklist_out.rs`, `path@testing@tests/worklist_selection.rs` and `path@testing@tests/worklist_verify.rs`;

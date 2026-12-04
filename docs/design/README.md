@@ -20,4 +20,4 @@ carries no decision; each decision is one level-three head below it.
 - [How work reaches main](reaching-main.md): the branch, the ruleset, the merge, CI, and the Git rules that keep content and history
 - [How the workspace builds and is tested](build-and-tests.md): the systems, the toolchain, the lints, the line endings, and the tests' scratch directories
 - [This repository's agent configuration](agent-configuration.md): where the findings on the workflow that this repository's own use produces go
-- [What the tools and the workflow hold to together](tools-and-workflow.md): the record kept in the repository, what a tool that writes may not lose, the printed paths, and the history a check reads
+- [What the tools and the workflow hold to together](tools-and-workflow.md): where a printed path is spelled, and when an ask the checker does not check is read

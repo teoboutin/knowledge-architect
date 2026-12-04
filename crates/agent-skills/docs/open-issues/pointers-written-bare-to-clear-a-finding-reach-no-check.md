@@ -5,7 +5,7 @@ kind: design
 
 ## Summary
 
-`design@agent-skills@plain-text-is-no-repair` refuses plain text as the repair of a finding. Its
+`principle@plain-text-is-no-repair` refuses plain text as the repair of a finding. Its
 tripwire fired at its second instance, so the decision is reopened, with a mechanical check for
 plain-text pointers among the candidates. Nine instances are known, and the re-entry point has
 been met six times with no discussion. Of the first three, the finding on a reference-shaped token outside backticks, `design@check@reference-shape-outside-span`, reports the
@@ -54,14 +54,14 @@ anchored at this repository's root names this repository's directory only. The i
 the same directory and docs/audit-reports/ in plain text too, in the primer's knowledge table and
 closing paragraph, the intake skill and the design-record auditor's definition; it cannot cite this
 entry, per `design@agent-skills@shipped-text-cites-no-entry`, and a mention of a directory the reader
-is not asked to follow is outside `design@agent-skills@plain-text-is-no-repair`. Two more sites:
+is not asked to follow is outside `principle@plain-text-is-no-repair`. Two more sites:
 `design@agent-skills@committed-audit-report` writes the audit directory as a span with a
 placeholder, which the checker reads as no reference, and this repository's own intake skill,
 `skill@klarch-retrospective-intake`, names the analyses' directory bare in its description, and
 `issue@agent-skills@a-pending-ruled-file-is-reached-by-no-installed-search` writes the installing
 project's paths bare at five sites. A
 candidate for the discussion: a reserved anchor for every installing project's root, which changes
-`design@model@reserved-anchors` and `design@check@nothing-of-a-project-is-compiled-in`. Reported by the
+`design@model@reserved-anchors` and `principle@nothing-of-a-project-is-compiled-in`. Reported by the
 retrospective of the intake of 2026-10-19, analysed at the intake of 2026-10-24.
 
 Three further instances, each meeting the re-entry point again, in the retrospective files of the
@@ -80,7 +80,7 @@ one:
 - thaum's tripwire audit, 2026-11-01: about 60 horizons naming a file whose deletion an occasion
   counts from were written with bare paths in the application commit, beside no issue entry; the
   routing reviewer caught it, and after the review 17 plain paths stand beside an issue entry that
-  project opened, which the exception of `design@agent-skills@plain-text-is-no-repair` admits. A
+  project opened, which the exception of `design@agent-skills@plain-text-exceptions` admits. A
   bare path is read by no check;
 - the slice that moved the consumers out, 2026-11-06: a goal drafted and not committed was named
   as a hash sign and its slug, in plain text, beside no issue entry, after both checked forms
@@ -124,6 +124,6 @@ of twenty files, whose checked form already existed, while the fourth met a form
 ### What would close it
 
 A design discussion under `skill@knowledge-architect-design` that keeps
-`design@agent-skills@plain-text-is-no-repair` with its reasons, or changes it: at least, whether a
+`principle@plain-text-is-no-repair` with its reasons, or changes it: at least, whether a
 check reports a path-shaped or a skill-name-shaped token outside backticks, beside class A, with a
 census of its false positives over this tree and thaum's.

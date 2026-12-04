@@ -1135,7 +1135,7 @@ fn a_register_at_its_carrier_s_path_is_opt_in_and_alone_at_its_location() {
 }
 
 /// The claim: a declared register's complaint names the repair its own cause needs, never
-/// one shared by every complaint, per `design@check@finding-names-the-repair`. Mutation
+/// one shared by every complaint, per `principle@finding-names-the-repair`. Mutation
 /// checked: `Complaints::push` giving every complaint the one action it gave before.
 #[test]
 fn each_register_complaint_names_its_own_repair() {

@@ -1,7 +1,7 @@
 # Knowledge checker
 
 **Nothing about a project is compiled into the tool**, per
-`design@check@nothing-of-a-project-is-compiled-in`. Every list a check reads comes from the
+`principle@nothing-of-a-project-is-compiled-in`. Every list a check reads comes from the
 project's `knowledge-architect.toml`, or, for the changelog crates, from the `Cargo.toml` of each
 Component it declares; the manifest is both the manifest and the marker that makes a
 directory a project root. So one binary checks any project and a copy of a mock project with no special case anywhere. A path that should not be checked

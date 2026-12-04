@@ -686,7 +686,7 @@ discussion, never a reclassification during an audit."
 
 The reply to round 8, the session. Thread: `thread@scoped-record-search@principle-relies-on`. Key
 words: "That confused stating no built shape with standing on none. A principle can state a rule and
-still rely on a built fact. The record shows it: `design@knowledge-architect@no-history-beyond-the-branch`,
+still rely on a built fact. The record shows it: `principle@no-history-beyond-the-branch`,
 which passes the principle test, argues from `design@check@check-reads-no-range-of-history` and
 `design@gates@rebase-checks-behind-a-flag`."
 

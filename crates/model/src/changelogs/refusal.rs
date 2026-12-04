@@ -2,7 +2,7 @@
 //! assembled changelog over the tree each writes.
 //!
 //! A module of its own, not `super::render`: its reference is what a writer may lose,
-//! `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` and
+//! `principle@a-tool-s-writes-lose-nothing-the-project-wrote` and
 //! `design@check@fix-before-the-checks`, where the layout's is the assembled file's heads. What
 //! the assembled file omits is `super::render`'s rule, read here through `omitted`, so the
 //! refusal and the layout cannot disagree on it.
@@ -67,7 +67,7 @@ pub fn hand_written(text: &str) -> bool {
 
 /// Whether a writer of the generated files, `index`, `index --staged` or `check --fix`, may write
 /// the assembled file of the tree it writes, or why not, per
-/// `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`,
+/// `principle@a-tool-s-writes-lose-nothing-the-project-wrote`,
 /// `design@check@fix-before-the-checks` and `design@model@assembled-file-not-overwritten`: one
 /// function, so the three refuse alike.
 ///

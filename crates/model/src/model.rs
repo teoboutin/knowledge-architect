@@ -580,7 +580,7 @@ impl Model {
 
 /// Why a walked file could not be read off the working tree, and the repair of that cause.
 ///
-/// Each cause needs its own repair, per `design@check@finding-names-the-repair`. A path git lists
+/// Each cause needs its own repair, per `principle@finding-names-the-repair`. A path git lists
 /// and the working tree does not hold is a tracked file deleted and not yet staged; one the working
 /// tree holds as a directory is a tracked file replaced by one, which is moved aside; bytes that
 /// are not UTF-8 are re-encoded or kept out of the walk; any other refusal, such as a permission,

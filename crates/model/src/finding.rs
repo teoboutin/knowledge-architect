@@ -113,7 +113,7 @@ impl fmt::Display for Finding {
 ///
 /// Give it a project-relative path alone. On Windows it rewrites every `\` of the text it is given, so a
 /// caller prints an absolute path, or one the user gave, as the system writes it, per
-/// `design@knowledge-architect@printed-paths-with-slashes`; and so a name that holds `\` as a character,
+/// `principle@printed-paths-with-slashes`; and so a name that holds `\` as a character,
 /// which git can list there from a commit or an index written on another system, is spelled as another
 /// file's. A name that is not UTF-8 is decoded with replacement characters. Why it is here is
 /// `design@model@path-spelling-home`.

@@ -521,7 +521,7 @@ literal that a `let`, a `const` or a `static` does not bind to a name, a functio
 being never bound and a macro's body bound like the rest of the value; it reads each commit's
 message and tree through `{{command}} commits`. A reference anywhere else is found by grep.
 
-%% The exceptions and the plan item's label: `design@agent-skills@plain-text-is-no-repair`.
+%% The exceptions: `design@agent-skills@plain-text-exceptions`; the plan item's label: `principle@plain-text-is-no-repair`.
 **A finding is repaired in a form the checker judges, never by moving the pointer into plain
 text**: the right anchor, `path@elsewhere@<path>` for a path the tree does not hold, such as, in a
 commit message, a path later work will create, a placeholder,
