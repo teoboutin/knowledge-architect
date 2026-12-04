@@ -27,8 +27,12 @@ is weighed again at the design or the planning of the next work that changes the
   slice 1 adds, a glob of `[walk.citation-free]` that matches no file and a path matched at both
   levels, are changes that process applies.
 
-The instance: slice 1 of that milestone added those two findings to `declarations`, and its
-design audit decided no split.
+The instances:
+
+- slice 1 of that milestone added those two findings to `declarations`, and its design audit
+  decided no split;
+- `spec@plans@scoped-record-search` makes `foreign_root_homes` name the skill of its repair per
+  register, `goal` or `principle`, and its plan weighed the split and did not take it.
 
 ### Why it matters
 
