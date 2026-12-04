@@ -25,9 +25,9 @@ Versions with no category and no class: 0.1.0.
 - Migration, patch: a goals home in a Component other than the root that holds a slugged heading at
   another level than two is told to have each entry moved, where it was told to be deleted as
   holding no entry. A consumer whose tests pin that repair text changes them.
-- New features, minor: a principle is cited `principle@<id>`, and the principles home
-  `register@<register>` with the register `principle`, each with no anchor; the same reference
-  written with an anchor is malformed.
+- New features, minor: a principle is cited `principle@<id>`, and the principles home by a
+  `register` reference that names the register `principle` and no anchor; either reference written
+  with an anchor is malformed.
   The check `lists` reports a principle whose body carries no `**Constrains:**` list or two, a
   list with no item, and an item that is not one Component's name or `*`, in backticks.
 

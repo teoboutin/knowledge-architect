@@ -357,7 +357,8 @@ change.
   entry is a heading at the register's level, its statement first and its slug last: level 3 for
   `design`, `principle` and `rejected`, level 2 for `goal` and `tripwire`. A principle's body
   carries a `**Constrains:**` line, alone, followed by a bullet list: one or more Component names
-  in backticks, or `*`, in backticks, for every Component;
+  in backticks, or `*`, in backticks, for every Component, as
+  `skill@knowledge-architect-decision-recording@principle-standard` says;
 - a **file register**, such as `issue`, keeps its home in a directory: one file per entry, whose
   basename is the entry's id, beside a hand-written `README.md` and a generated `index.md`;
 - a **directory register**, which a project declares, keeps its home in a directory: one directory per

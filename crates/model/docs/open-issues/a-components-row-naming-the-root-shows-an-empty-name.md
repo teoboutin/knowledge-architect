@@ -16,7 +16,7 @@ as empty backticked spans, so the reader is not shown which row to delete.
 
 The statement reads "[project] components row `` gives the anchor the name ``": both spans print
 the normalised empty path, not the row's text, `.` or `""`. The unit test that covers the refusal,
-in the tests of `path@model@src/manifest.rs`, pins that exact text. Reported by the implementer of
+in the tests of `path@model@src/manifest/tests.rs`, pins that exact text. Reported by the implementer of
 the manifest's repair texts on the branch that repairs the finding texts, from its reading of the
 code: the statement is built from the normalised candidate, after `normalise_one` has dropped the
 `.`. Not reproduced by a run.

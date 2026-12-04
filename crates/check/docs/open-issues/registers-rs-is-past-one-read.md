@@ -22,9 +22,10 @@ next work that changes the file's code, per `design@agent-skills@split-issue-ree
 - **The signals against.** None counted: no work has counted the parts of the file that change
   apart, nor what every change reads together.
 
-The instance: `spec@plans@scoped-record-search` writes no code of the file but the `present` lists
-of its test fixtures, which gained the principles home; its plan weighed the split and did not take
-it, and opened this entry, per `design@agent-skills@split-not-needed-is-an-issue`.
+The instance: `spec@plans@scoped-record-search` writes no code of the file but two places of its
+tests: the `present` list of the fixture `all_of`, which gained the principles home, and the message
+one test asserts, which names the principles home among those a location holds. Its plan weighed
+the split and did not take it, and opened this entry, per `design@agent-skills@split-not-needed-is-an-issue`.
 
 ### Why it matters
 

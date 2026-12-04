@@ -408,7 +408,7 @@ their outcome; the other verdicts are in [the discussion's search](search/discus
   `design@agent-skills@scoped-auditor-on-touched-heads` and closes the issue in its commit.
 - `worklist-rs-holds-a-writer-and-a-judge-past-one-read` of `query` (closes): closed in the commit
   that adds this spec, its split planned whole by `thread@scoped-record-search@worklist-split`.
-- `issue@model@manifest-rs-is-past-one-read`, `issue@testing@binary-rs-is-past-one-read` (closes or
+- `manifest-rs-is-past-one-read` of `model`, `issue@testing@binary-rs-is-past-one-read` (closes or
   trigger-met): answered by `thread@scoped-record-search@worklist-split` and
   `thread@scoped-record-search@manifest-split`.
 - `issue@check@references-rs-is-past-one-read`, `issue@model@tree-rs-is-past-one-read`
@@ -846,7 +846,7 @@ From `thread@scoped-record-search@worklist-split`, `thread@scoped-record-search@
   into a module of its own. The `#[cfg(test)]` items inside the code part, at lines 579, 600, 610
   and 647 to 660, stay with the types they belong to, but `Components::owning` at line 600, which
   step 3 builds for every caller. The scout measures each result.
-  `issue@model@manifest-rs-is-past-one-read` closes if each reads whole.
+  `manifest-rs-is-past-one-read` of `model` closes if each reads whole.
 - The selection goes into a new module of `query` beside `path@query@src/graph.rs`, reading the
   `cites` field of `Graph` and the `cited_by` map that step 3 keeps on it; `graph.rs` keeps the
   grouping and the packing.
@@ -1049,11 +1049,11 @@ The 27 entries the trial named among the 38: `design@agent-skills@a-head-is-owed
 `issue@agent-skills@a-touched-head-is-defined-by-the-harvest-and-not-by-the-plan-s-steps`,
 `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`,
 `issue@agent-skills@the-review-does-not-ask-whether-items-are-cited-where-they-bear`,
-`issue@model@manifest-rs-is-past-one-read`,
+`manifest-rs-is-past-one-read` of `model`,
 `worklist-rs-holds-a-writer-and-a-judge-past-one-read` of `query`,
 `rejected@agent-skills@entry-test-for-unbuilt-work`,
 `rejected@agent-skills@one-agent-reads-every-standing-entry`. Two of them are dropped from both
-counts once closed: `issue@model@manifest-rs-is-past-one-read`, which step 1's moves may close, and
+counts once closed: `manifest-rs-is-past-one-read` of `model`, which step 1's moves may close, and
 `worklist-rs-holds-a-writer-and-a-judge-past-one-read` of `query`, which the commit that adds this
 spec closes.
 
@@ -1283,7 +1283,7 @@ round 16: the owner took the default. The work then answers the issue's closing 
 
 | what | threads | home |
 | --- | --- | --- |
-| the register `principle`, its reference form, its home and its `**Constrains:**` list | `thread@scoped-record-search@design-principles` | new heads in `register@model@design` and `register@check@design`; the principle's binding in `design@agent-skills@goals-bind`, rewritten in `path@agent-skills@docs/design/project-configuration.md`; a new head of `agent-skills` on reading the whole principles home at the grounding before a change |
+| the register `principle`, its reference form, its home and its `**Constrains:**` list | `thread@scoped-record-search@design-principles` | new heads in `register@model@design` and `register@check@design`, the head of the list's checks stating the grammar the doc of `table::labelled_lists` in `path@model@src/records.rs` and the checks of `path@check@src/check/lists.rs` build: the label alone on its line, outside a fenced block and an HTML comment; the bullets `-`, `*` or `+` after it, blank lines allowed; a line opening with two spaces continuing an item; the list ending at a paragraph, a heading, a fence, a comment or a thematic break; one list per principle; the principle's binding in `design@agent-skills@goals-bind`, rewritten in `path@agent-skills@docs/design/project-configuration.md`; a new head of `agent-skills` on reading the whole principles home at the grounding before a change |
 | the principle standard and the deletion test | `thread@scoped-record-search@principle-standard` | a head of `agent-skills`, citing `rejected@agent-skills@entry-test-for-unbuilt-work` as covered |
 | the `**Relies on:**` list and its checks | `thread@scoped-record-search@citation-means-reliance`, `thread@scoped-record-search@principle-relies-on` | heads in the design homes of `model` and `check`; `design@agent-skills@existing-heads-on-touch` gains its sentence |
 | the conformance partition | `thread@scoped-record-search@conformance-partition` | no head: it decides step 2's one-time pass alone, which no site states after the pass; `issue@agent-skills@how-parallel-work-is-partitioned-among-agents` stays open |
