@@ -11,8 +11,9 @@ mod support;
 use links::link_dir;
 use std::path::{Path, PathBuf};
 use support::{
-    worklist_audit_project, worklist_commit, worklist_issue, worklist_marks, worklist_out,
-    worklist_project, worklist_snapshot, worklist_whole, WORKLIST_DESIGN, WORKLIST_TRIPWIRES,
+    a_tool_citing, refused_with_an_untouched_tree, worklist_audit_project, worklist_commit,
+    worklist_issue, worklist_marks, worklist_out, worklist_project, worklist_snapshot,
+    worklist_whole, Sandbox, WORKLIST_DESIGN, WORKLIST_TRIPWIRES,
 };
 
 /// Every report of a work list, as group name → the references listed under it, a cluster or a
@@ -1241,4 +1242,118 @@ fn worklist_takes_a_seed_in_backticks() {
     assert_eq!(code, 0, "{stdout}{stderr}");
     let agents = std::fs::read_to_string(out.join("agents.txt")).expect("agents.txt");
     assert!(agents.contains("design@core-mock@first-head"), "{agents}");
+}
+
+/// A sandbox, a work list `worklist --out` wrote outside it, which `--verify` would otherwise
+/// answer about with exit 1, and a directory outside it that holds nothing, which `--out` would
+/// otherwise write. So the refusal is the only thing that can make these runs exit 2.
+fn with_a_work_list(tag: &str) -> (Sandbox, String, PathBuf) {
+    let sandbox = Sandbox::new(tag, "dirhome");
+    let written = sandbox.outside("written");
+    let (out, stderr, code) = sandbox.run(&["worklist", "--out", written.to_str().unwrap()]);
+    assert_eq!(code, 0, "{out}{stderr}");
+    let fresh = sandbox.outside("fresh");
+    (sandbox, written.to_str().unwrap().to_string(), fresh)
+}
+
+#[test]
+fn worklist_out_with_verify_is_refused() {
+    let (sandbox, written, fresh) = with_a_work_list("refused-out-verify");
+    let args = [
+        "worklist",
+        "--out",
+        fresh.to_str().unwrap(),
+        "--verify",
+        &written,
+    ];
+    refused_with_an_untouched_tree(&sandbox, &args);
+    assert!(!fresh.exists(), "the refused run wrote the work list");
+}
+
+#[test]
+fn worklist_with_neither_out_nor_verify_is_refused() {
+    let sandbox = Sandbox::new("refused-worklist-neither", "minimal");
+    refused_with_an_untouched_tree(&sandbox, &["worklist"]);
+}
+
+#[test]
+fn worklist_verify_with_a_bound_is_refused() {
+    let (sandbox, written, _) = with_a_work_list("refused-verify-bound");
+    refused_with_an_untouched_tree(
+        &sandbox,
+        &["worklist", "--verify", &written, "--bound", "5"],
+    );
+}
+
+#[test]
+fn worklist_verify_with_a_seed_is_refused() {
+    let (sandbox, written, _) = with_a_work_list("refused-verify-seed");
+    let args = ["worklist", "--verify", &written, "--seed", "design@a-b@c-d"];
+    refused_with_an_untouched_tree(&sandbox, &args);
+}
+
+/// The directory holds nothing and lies outside the project, so `--out` would write it were the
+/// bound accepted.
+#[test]
+fn a_value_the_argument_cannot_read_is_refused() {
+    let (sandbox, _, fresh) = with_a_work_list("refused-unreadable");
+    let args = [
+        "worklist",
+        "--out",
+        fresh.to_str().unwrap(),
+        "--bound",
+        "many",
+    ];
+    refused_with_an_untouched_tree(&sandbox, &args);
+    assert!(!fresh.exists(), "the refused run wrote the work list");
+}
+
+/// The claim: `cli::run` hands `worklist --out` the checker directories it is given, so the
+/// snapshot's inbound list of an entry holds no site in an unbound string literal under one of
+/// them; with none, it does. Mutation checked: in `run` of `path@cli@src/cli/mod.rs`,
+/// `query::worklist(manifest, &worklist_mode(&args)?, checker)` made
+/// `query::worklist(manifest, &worklist_mode(&args)?, &[])`; caught.
+#[test]
+fn run_hands_worklist_the_checker_directories() {
+    let (sandbox, out) = worklist_project("run-checker-worklist");
+    sandbox.write(
+        "tool/src/lib.rs",
+        &a_tool_citing("design@core-mock@first-head"),
+    );
+    sandbox.stage();
+    let manifest = knowledge_architect::Manifest::find(&sandbox.dir).expect("the manifest");
+    let tool = sandbox.path("tool");
+    let shown = |dir: &Path, checker: &[&Path]| {
+        let command = knowledge_architect::cli::Command::Worklist(Box::new(
+            knowledge_architect::cli::WorklistArgs {
+                out: Some(dir.to_path_buf()),
+                verify: None,
+                check: None,
+                titles: None,
+                left_out: None,
+                bound: 40000,
+                seeds: Vec::new(),
+                pull_ins: Vec::new(),
+                planned: Vec::new(),
+                components: Vec::new(),
+                work: Vec::new(),
+                subjects: Vec::new(),
+                since: None,
+                seeds_from: None,
+            },
+        ));
+        let code = knowledge_architect::cli::run(command, &manifest, checker, &mut [])
+            .expect("the work list is written");
+        assert_eq!(code, std::process::ExitCode::SUCCESS);
+        std::fs::read_to_string(dir.join("shown.md")).expect("shown.md")
+    };
+    let covered = shown(&out, &[&tool]);
+    assert!(
+        covered.contains("=== design@core-mock@first-head"),
+        "{covered}"
+    );
+    assert!(!covered.contains("tool/src/lib.rs"), "{covered}");
+    let live_dir = out.with_extension("live");
+    let live = shown(&live_dir, &[]);
+    assert!(live.contains("tool/src/lib.rs:2"), "{live}");
 }
