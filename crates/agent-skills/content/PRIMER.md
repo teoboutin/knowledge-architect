@@ -616,7 +616,8 @@ never takes their place.
 - `skill@knowledge-architect-review`: before merging to the main branch, or when an
   activity's skill says its work is ready.
 - `skill@knowledge-architect-agent-configuration`: before editing a `CLAUDE.md`, a skill or an
-  agent; after an install that changes the installed files.
+  agent; when a design discussion decides what an agent-facing text will instruct; after an
+  install that changes the installed files.
 - `skill@knowledge-architect-setup`: the project adopts the workflow, or moves its pin of the
   checker to another version.
 - `skill@knowledge-architect-goal-setting`: before writing or editing any goals home; the owner
