@@ -17,7 +17,8 @@ some sessions never meet moved to the text loaded at those moments. It adds an i
 where none of these closes the cause. **An instruction** is a sentence that tells an agent to do, or
 not to do, an act at a moment; a rewording that makes an existing instruction's intent clearer adds
 none, whatever its length.
-%% The weighing is `design@agent-skills@one-session-cost-weighed-before-removal`'s.
+%% The weighing is `design@agent-skills@one-session-cost-weighed-before-removal`'s, and the
+%% nearest rival each repair names is `design@agent-skills@repair-names-its-nearest-rival`'s.
 **A cost one session met in one task is weighed against every other occasion the instruction
 serves**, its stated reason and the moments it applies to, before the instruction is removed or
 narrowed, and the move above is preferred to a removal where it closes the cause. Each repair
