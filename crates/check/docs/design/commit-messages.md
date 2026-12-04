@@ -84,10 +84,10 @@ so moving the pin fails no earlier commit, per `design@check@installed-binary-ve
 
 ### An extension leaves out, over a commit's tree, a check whose subject is not the tree `##extension-leaves-out-checks-not-about-the-tree`
 
-A check of filesystem state has no subject there, and one that would read every archived input at
-every step of the range decides nothing about whether a message's references resolve, which is
-the question the per-commit model exists to answer; `check` is what judges a checkout against
-it.
+The per-commit model judges each commit's tree and its message, per
+`design@check@every-commit-judged-by-the-tip-checker`. A check of filesystem state has no subject
+in either, and one that would read every archived input at every step of the range decides nothing
+about them; `check` is what judges a checkout against such a check.
 
 ### A message's references resolve against its commit's tree or its first parent's, and its lints stand where either tree holds what they name `##message-references-resolve-in-either-tree`
 
