@@ -26,7 +26,8 @@ Proposed by the owner in round 1. Final state: approved. Arguments:
 `argument@bounded-path-by-scope@arg-13`, `argument@bounded-path-by-scope@arg-19`,
 `argument@bounded-path-by-scope@arg-21`. Shape: the README's Decided design, "One bounded path".
 The owner agreed in round 2. F2, in the reply to round 3, reopened it: the bounded path commits no
-transcript; the owner agreed to F2 in round 4, the cost it weighs being one no goal ranks. The
+transcript; F2 was the session's default, which the owner approved in round 4, the session having
+ranked its cost, which no goal ranks. The
 completions of the reply to round 3 (one branch, the exclusion of the move of an adopting project's
 documents, the scout's timing) were confirmed with the checkpoint table in round 5. Harvest: row 1,
 the rewrites of `design@agent-skills@in-change-path`, `design@agent-skills@bounded-path-in-design`
@@ -50,13 +51,17 @@ touched-head issue. Final state: approved, in round 5. Arguments:
 `argument@bounded-path-by-scope@arg-4`, `argument@bounded-path-by-scope@arg-12`,
 `argument@bounded-path-by-scope@arg-18`, `argument@bounded-path-by-scope@arg-22`,
 `argument@bounded-path-by-scope@arg-23`, `argument@bounded-path-by-scope@arg-25`. Shape: the README's
-Decided design, "Older debts on the bounded path". The owner agreed in round 2. F1, in the reply to
+Decided design, "Older debts on the bounded path". The owner agreed in round 2. The repair of the
+plan reviews widened the rule to every change no plan document plans, on the owner's argument of
+round 1 that a debt older than the change is outside its scope, which holds whatever path the change
+took; the removal clause of `design@agent-skills@existing-heads-on-touch` is D2 of the README. F1, in the reply to
 round 3, proposed opening no issue and leaving the debts to the next audit, since a project audit
-takes no action on a recorded finding; the owner argued in round 4 that the audit's outcome was the
-wrong instruction, and the thread returned to an issue per debt, its re-entry point the next pass of
-the design-record axis, resting on `thread@bounded-path-by-scope@audit-acts-on-recorded-findings`.
-The rule for a split issue the search grades `trigger-met` was added at assembly from
-`design@agent-skills@splits-planned-before-work`, answering a searcher's item. Harvest: row 1, the
+takes no action on a recorded finding; the owner argued in round 4 that the audit's outcome instruction
+might be the wrong one, and the agent then returned the thread to an issue per debt, of kind
+`deferred`, its trigger the next pass of the design-record axis, resting on `thread@bounded-path-by-scope@audit-acts-on-recorded-findings`.
+A rule for a split issue the search grades `trigger-met`, added at assembly from
+`design@agent-skills@splits-planned-before-work` to answer a searcher's item, was put to the owner
+after the plan reviews as D1 of the README, and dropped at its default, which the owner approved. Harvest: row 1, the
 rewrite of `design@agent-skills@existing-heads-on-touch`; row 3, P3; row 5, the touched-head issue.
 
 ### The paths are named the bounded path and the full path `##path-names`
@@ -112,11 +117,11 @@ consumer. The owner proposed instead the overall function a Component achieves i
 the criterion, with a change of surface-level behaviour as a flag that the work may not be bounded,
 and a short record search still warranted to verify the property.
 
-### A bounded path made to split touched code or records loses its bounded scope at review `##arg-4`
+### A bounded path made to split touched code or records may lose its bounded scope at review `##arg-4`
 
 Round 1, the owner. Bears on `thread@bounded-path-by-scope@bounded-path-leaves-older-debts`. The
 owner argued that the bounded path should not be made to split the code it touches or various
-documentation records, or it would lose its bounded scope at review time.
+documentation records, or it might end up losing its bounded scope at review time.
 
 ### No record describes a Component's overall function, and surface-level behaviour read literally covers every change `##arg-5`
 
@@ -202,9 +207,10 @@ migrate mechanically rather than adapt to changed behaviour.
 
 Round 2, the owner. Bears on `thread@bounded-path-by-scope@decision-met-in-planned-work`. The owner
 argued that a decision met in unplanned work that fails the test cannot land in a separate branch
-when the current work needs it; the owner doubted the case arises in practice, as a decision found
-late while implementing a slice is planned work, and judged that, if it does, the clause as written
-causes a significant problem.
+when the current work needs it. The owner doubted the case arises in practice, describing it as a
+decision found late while implementing a slice, which the work needs in order to land, and judged
+that, if it does, the clause as written causes a significant problem. The reading that such a
+decision is planned work is the agent's, in `argument@bounded-path-by-scope@arg-17`.
 
 ### Adapt is a change of behaviour or of a choice; a mechanical migration leaves the dependent no choice `##arg-16`
 
