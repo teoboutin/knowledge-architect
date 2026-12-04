@@ -31,8 +31,14 @@ work that changes the file's code, per `design@agent-skills@split-issue-reenters
   review of either rule reads that arm; and `judge_part` and `judge_ids` are also called by
   `path@check@src/commands/history.rs` over commit messages.
 
-The instance: slice 1 of that milestone changed the arms and put the citation-free rule's own
-logic in a module of its own, and its design audit decided no split.
+The instances:
+
+- slice 1 of that milestone changed the arms and put the citation-free rule's own logic in a
+  module of its own, and its design audit decided no split;
+- `spec@plans@scoped-record-search` narrows the first branch of `names_a_goal_form` to `goal` and
+  counts a principle's citations in `orphans`, threading no new rule through `judge_part`,
+  `id_lint` or `link`, and put the checks of a principle's lists in a module of their own,
+  `path@check@src/check/lists.rs`; its plan weighed the split and did not take it.
 
 ### Why it matters
 
