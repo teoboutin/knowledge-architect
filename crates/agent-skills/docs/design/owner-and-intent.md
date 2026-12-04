@@ -57,7 +57,8 @@ are in the design homes since its harvest, and a design home wins over it where 
 The rival, a design home holding intent built or not, needs a marker on every entry to tell the two apart, and checking the code against an unbuilt entry reports
 a defect in code nobody has written. Unbuilt intent has a checked home because plan documents are a
 structure the checker reads, per `design@model@plan-register`. This serves
-`goal@documentation-stays-consistent`.
+`goal@documentation-stays-consistent`: reviews and audits judge whether the code departs from what
+the documents state, which a design home lets them judge only where every entry it holds is built.
 
 ### A head prevails over diverging code until the divergence closes, never by following the code `##head-prevails-over-diverging-code`
 

@@ -184,7 +184,9 @@ fix that would contradict a head, or bring back a design the `rejected` home rec
 decision, sent to the design skill by the backstop of `primer@design-heads`, per
 `design@agent-skills@new-or-reshaped-head-needs-design`.
 
-It serves `goal@agents-work-without-drift`. The evidence of real use that
+It serves `goal@agents-work-without-drift`: what agents build stays within the design the project
+has recorded, which a session proposing a change to code keeps to only once it has read what the
+record decided about that code. The evidence of real use that
 `design@agent-skills@behaviour-additions-need-real-use` asks is the owner's, given from memory: in
 thaum and in rootpoint, where the owner met the problem mostly during bug investigations, a session
 investigating a bug was not really informed of where to look for known design, and looked for the
@@ -201,8 +203,8 @@ for the work that goes through the design skill, a plan or an intake.
 
 The nearest rival, the same sentence in the issue-tracking skill's section on diagnosing, loads at
 the diagnosis of a new problem and reaches no change that is not a bug. Sending every fix through
-the design skill's grounding dispatches the record search, beyond the minimal fix the owner said
-would do for now. A fix runs no search of the whole record: `skill@knowledge-architect-development`
+the design skill's grounding dispatches the record search. A fix runs no search of the whole
+record: `skill@knowledge-architect-development`
 grounds it in this reading alone. The owner stated that grounding in the design record concerns
 additions and new features, not fixes, with an exception the owner was not sure occurs, a bug found
 to make the design fail or to be inherent to it, and the search costs a dispatch of many agents; a change the

@@ -75,7 +75,8 @@ Three classes of finding differ, and only the first is a respelling:
 In a file a glob of `[walk.citation-free]` matches, each of the three lints names a rewrite in
 words in place of a reference the file's level refuses, at either level, while a reference outside
 backticks whose span the level `entries` admits keeps its repair, the span in backticks, per
-`design@check@citation-free-paths`. The file refuses the reference to an entry a respelling would
+`design@check@citation-free-repairs-name-admitted-forms`. The file refuses the reference to an entry a
+respelling would
 write, so a respelling of the first class must not reach such a file.
 
 The same repairs on a commit message are outside the spec, which says no `--fix` reaches a commit

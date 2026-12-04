@@ -8,7 +8,7 @@ A backticked span with no `@` that is path-shaped, per `design@model@path-shaped
 finding naming the grammar of `design@model@every-path-names-its-anchor` when its first segment
 names a file or a directory this tree's listing holds. In a file a glob of `[walk.citation-free]`
 matches, at either level, the finding's repair is a rewrite in words, per
-`design@check@citation-free-paths`.
+`design@check@citation-free-repairs-name-admitted-forms`.
 
 **A span whose first segment names nothing here is another tool's notation, and is silent**: a
 media type `application/json`, a unit `km/h`, a git ref `origin/main`, the fixture path of a test,

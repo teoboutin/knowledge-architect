@@ -23,7 +23,8 @@ in `judge_part` of that file now also offers `register@<anchor>@<register>` for 
 and `path@elsewhere@<project>/<path>` for a file of another project, so the quotation and its line
 numbers no longer match the code; the two tests it names still pin the whole line. In a file a
 glob of `[walk.citation-free]` matches, at either level, that finding names a rewrite in words
-instead, per `design@check@citation-free-paths`, since the file refuses the `path` form under an
+instead, per `design@check@citation-free-repairs-name-admitted-forms`, since the file refuses the
+`path` form under an
 anchor of the project that a respelling of the raw path would write; at the level `all`, so does
 every finding a span or a link raises. The spec's rows that say the grammar head gains the refusal of a `path` citation of a
 skill or an agent were written before that head's paragraph on a plan document became a head of

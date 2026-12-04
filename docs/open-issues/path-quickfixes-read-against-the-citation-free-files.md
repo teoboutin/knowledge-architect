@@ -27,7 +27,8 @@ its span already names. The milestone built `[walk.citation-free]`, with the lev
   `design@check@citation-free-paths` and `design@check@installed-copies-read-at-the-level-entries`;
   the source of the shipped text under `path@agent-skills@content/` is not read at that level;
 - at either level, a finding names a repair in words, never a form the file refuses, per
-  `design@check@citation-free-paths`, and this repository's changelogs are at the level `all`, per
+  `design@check@citation-free-repairs-name-admitted-forms`, and this repository's changelogs are at the level
+  `all`, per
   `design@knowledge-architect@changelogs-hold-no-citation`.
 
 The spec's rows on what `--fix` respells, on the repair text it prints, and the criterion were
