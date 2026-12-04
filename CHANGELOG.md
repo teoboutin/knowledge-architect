@@ -44,9 +44,9 @@
 
 #### knowledge-architect-check
 
-- minor: a principle is cited `principle@<id>`, and the principles home
-  `register@<register>` with the register `principle`, each with no anchor; the same reference
-  written with an anchor is malformed.
+- minor: a principle is cited `principle@<id>`, and the principles home by a
+  `register` reference that names the register `principle` and no anchor; either reference written
+  with an anchor is malformed.
   The check `lists` reports a principle whose body carries no `**Constrains:**` list or two, a
   list with no item, and an item that is not one Component's name or `*`, in backticks.
 

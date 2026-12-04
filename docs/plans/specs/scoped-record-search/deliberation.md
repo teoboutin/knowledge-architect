@@ -148,7 +148,7 @@ Opened by the session in the reply to round 8 (F4), replacing
 `thread@scoped-record-search@manifest-tests-split`; the owner agreed on its default in round 10.
 Approved. Arguments: `argument@scoped-record-search@arg-42`,
 `argument@scoped-record-search@arg-48`. Shape: Decided design, "The code moves
-and the new modules". Harvest: none; `issue@model@manifest-rs-is-past-one-read` closes if each part
+and the new modules". Harvest: none; `manifest-rs-is-past-one-read` of `model` closes if each part
 reads whole.
 
 ### A declared register may carry an optional manifest rule naming the Components whose touch selects it whole `##declared-register-inclusion`
