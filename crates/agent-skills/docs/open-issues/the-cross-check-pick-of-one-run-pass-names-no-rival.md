@@ -18,9 +18,12 @@ opened as an older debt, in the shape `design@agent-skills@existing-heads-on-tou
 The weak form of a fork's choice, per `primer@design-heads`, names the rivals, the costs weighed and
 whose ranking it was. The sentence names whose ranking it was alone. The commit that attributed the
 pick, 290779a3, records no rival, and a conversion writes no cost the record does not hold, so no
-rival can be written without inventing one. The repair reads the head's history and the plan document that carried the
-fork, as `primer@design-heads` says of a conversion, and writes the rival it finds, or puts the fork
-to the owner where none is recorded.
+rival can be written without inventing one. The reading a conversion owes, per `primer@design-heads`,
+was done and found none: `git log -L` over the head's sentence leads to the commit that first wrote
+it, 5615e96e, the agentic-workflow axis spec's rounds 12 to 15, where the plan item on the report's
+contents records the count as "the owner's detail", closing on the agent's proposal with no rival
+count named, while the neighbouring item on the session's samples names its rival. The repair puts
+the fork to the owner, or finds the pick no fork, with the reason.
 
 ### Why it matters
 

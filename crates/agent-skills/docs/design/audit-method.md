@@ -162,8 +162,8 @@ one, which the minimum of `design@agent-skills@at-least-one-independent-verifica
 as plausible or as bearing on a ruling of the owner or on a tripwire, against its draft, and a
 sample of the refuted drafts, with what the axis adds: every repair proposal in full for the
 agentic-workflow axis; the calibration's readings, every check and a sample of the conforming drafts
-for the design-record axis. The size of each sample is the session's judgement, over a size the skill
-fixes, which no goal ranks: the owner's ranking. The owner list, the owner's word and the application follow.
+for the design-record axis. Each sample is the session's to choose by judgement, over a sample
+chosen by a rule the skill states, which no goal ranks: the owner's ranking. The owner list, the owner's word and the application follow.
 
 The rival that has the session read every draft again after
 the run lost on the measurement of `design@agent-skills@one-run-pass`, since the verifier makes the
@@ -393,8 +393,8 @@ standing, against that head. Its cost stands: each repair writes new text, which
 `design@agent-skills@repair-proposals-audited` reads before the repair lands.
 
 Most findings of the design-record axis are text edits, so they are applied at once: the owner
-reported expecting most such findings to need no delay, unless an entry's defect bears on the
-project's goals.
+reported expecting most such findings to need no delay, since they are mostly text edits, unless
+some entries have major issues that bear on the project's goals, for example.
 
 **Relies on:**
 
