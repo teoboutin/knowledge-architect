@@ -1,0 +1,93 @@
+- `design@query@seeded-selection`: constrains, respect.
+- `issue@agent-config@a-rust-edit-inside-another-task-is-made-without-the-development-skills`: touches, respect.
+- `design@check@orphan-rejected-entry`: constrains, respect.
+- `issue@check@core-heads-bundle-decisions-with-many-citing-sites`: constrains, none.
+- `issue@check@tooling-for-project-skills`: constrains, none.
+- `design@model@design-principles`: constrains, respect.
+- `design@agent-skills@primer-limit` (seed): constrains, respect.
+- `design@agent-skills@verification-in-primer`: constrains, none.
+- `design@agent-skills@code-change-reads-its-record`: constrains, none.
+- `design@agent-skills@goals-bind`: conflicts, check-reversal.
+- `design@agent-skills@owner-word-holds-as-far-as-its-premise`: constrains, none.
+- `design@agent-skills@a-goal-reading-is-reported`: constrains, none.
+- `design@agent-skills@one-home-for-head-rules`: constrains, none.
+- `design@agent-skills@restatement-size-test` (pull-in): constrains, respect.
+- `design@agent-skills@context-cost-of-agent-text`: constrains, respect.
+- `design@agent-skills@no-routing-table` (seed): constrains, respect.
+- `design@agent-skills@installed-skill-takes-precedence`: constrains, none.
+- `design@agent-skills@staged-check-before-each-commit`: constrains, none.
+- `design@agent-skills@staged-forms-for-a-partial-commit`: constrains, none.
+- `rejected@agent-skills@directive-restated-everywhere`: constrains, none.
+- `rejected@agent-skills@root-routing-table` (pull-in): constrains, respect.
+- `issue@agent-skills@a-head-s-measurement-says-nothing-of-its-magnitude`: constrains, none.
+- `design@agent-skills@design-home-is-built-intent`: constrains, respect.
+- `rejected@agent-skills@owner-intent-entry-test`: constrains, respect.
+- `design@agent-skills@behaviour-additions-need-real-use` (seed): constrains, respect.
+- `design@agent-skills@capabilities-not-structure`: constrains, respect.
+- `design@agent-skills@expectation-set-bounds-scope` (seed): conflicts, check-reversal.
+- `design@agent-skills@no-two-installed-instructions-contradict`: constrains, respect.
+- `design@agent-skills@statement-names-an-act` (pull-in): constrains, respect.
+- `design@agent-skills@admission-rules-home` (seed): conflicts, check-reversal.
+- `rejected@agent-skills@admission-standard-in-primer` (pull-in): constrains, respect.
+- `rejected@agent-skills@separate-expectation-sets-file` (pull-in): constrains, respect.
+- `issue@agent-skills@a-dispatched-agent-can-hand-back-while-its-own-agents-run`: constrains, none.
+- `issue@agent-skills@a-pending-ruled-file-is-reached-by-no-installed-search`: constrains, none.
+- `issue@agent-skills@expectation-sets-for-the-installed-skills` (pull-in): touches, respect.
+- `issue@agent-skills@no-head-argues-an-outside-instruction-s-precedence-or-the-reliance-on-the-harness` (pull-in): constrains, none.
+- `issue@agent-skills@no-head-argues-that-a-target-project-records-little-about-its-agent-facing-text` (pull-in): touches, none.
+- `issue@agent-skills@no-head-argues-where-the-rule-against-unneeded-structure-applies`: constrains, none.
+- `issue@agent-skills@no-review-compares-the-readings-heads-take-of-one-goal`: constrains, none.
+- `issue@agent-skills@patching-an-installed-skill`: constrains, none.
+- `design@agent-skills@a-head-is-owed-by-an-entry-test`: constrains, respect.
+- `design@agent-skills@principle-standard` (seed): constrains, respect.
+- `design@agent-skills@settled-means-recorded`: constrains, none.
+- `design@agent-skills@new-or-reshaped-head-needs-design`: constrains, respect.
+- `design@agent-skills@one-decision-per-head` (seed): constrains, respect.
+- `design@agent-skills@outcome-over-display`: constrains, respect.
+- `rejected@agent-skills@trigger-judges-settled-design`: constrains, respect.
+- `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`: touches, respect.
+- `tripwire@agent-skills@split-rule-from-exception`: constrains, none.
+- `design@agent-skills@shared-text-fragment`: constrains, respect.
+- `design@agent-skills@shipped-text-cites-no-entry` (pull-in): constrains, respect.
+- `design@agent-skills@one-skill-per-activity` (pull-in): constrains, respect.
+- `design@agent-skills@module-split-guidelines`: constrains, none.
+- `design@agent-skills@intake-shares-the-admission-standard`: constrains, respect.
+- `design@agent-skills@audit-is-an-activity`: constrains, none.
+- `design@agent-skills@audit-outcomes`: constrains, none.
+- `design@agent-skills@audit-triggers`: constrains, none.
+- `design@agent-skills@workflow-axis-lenses`: constrains, none.
+- `design@agent-skills@workflow-axis-finding-standard`: constrains, respect.
+- `design@agent-skills@root-cause-repair`: constrains, none.
+- `design@agent-skills@one-session-cost-weighed-before-removal`: constrains, none.
+- `design@agent-skills@audit-net-growth`: constrains, none.
+- `design@agent-skills@repairs-read-against-the-record`: constrains, none.
+- `issue@agent-skills@the-agentic-workflow-audit-s-repair-agents-read-the-admission-standard-by-a-pointer` (pull-in): constrains, none.
+- `design@agent-skills@shared-code-decisions-go-to-the-lowest-enclosing-component`: constrains, respect.
+- `design@agent-skills@no-installed-rule-on-when-an-intermediate-component-exists`: constrains, none.
+- `design@agent-skills@enclosing-design-read-at-grounding`: constrains, none.
+- `design@agent-skills@principles-read-at-grounding` (seed): constrains, respect.
+- `design@agent-skills@dependency-decision-home`: constrains, none.
+- `design@agent-skills@design-record-axis`: constrains, none.
+- `design@agent-skills@work-divided-by-judgement`: constrains, none.
+- `design@agent-skills@dispatch-fixed-only-on-a-step-property`: constrains, none.
+- `rejected@agent-skills@head-rules-whole-in-primer`: constrains, respect.
+- `issue@agent-skills@dispatched-agents-write-their-report-as-they-work`: constrains, none.
+- `design@agent-skills@session-edits-nothing-while-the-search-runs`: constrains, none.
+- `design@agent-skills@seed-review`: constrains, none.
+- `design@agent-skills@record-searched-before-the-work`: constrains, none.
+- `rejected@agent-skills@ledger-written-during-discussion` (pull-in): constrains, respect.
+- `issue@agent-skills@the-workflow-assumes-one-unnamed-owner` (pull-in): touches, respect.
+- `design@agent-skills@review-judges-additions`: constrains, respect.
+- `design@agent-skills@additions-review-agent`: constrains, none.
+- `goal@serves-one-kind-of-project`: constrains, respect.
+- `goal@design-is-recorded-with-its-arguments`: constrains, respect.
+- `goal@records-reach-their-reader`: constrains, respect.
+- `goal@the-owner-decides`: constrains, respect.
+- `goal@agents-work-without-drift`: constrains, respect.
+- `goal@agents-get-a-complete-workflow`: constrains, respect.
+- `goal@only-needed-instructions`: constrains, respect.
+- `goal@the-workflow-improves-through-real-use`: constrains, respect.
+- `principle@nothing-of-a-project-is-compiled-in`: constrains, none.
+- `principle@installed-text-works-with-what-an-installing-project-holds` (pull-in): constrains, respect.
+- `principle@reviews-judge-by-the-writer-s-criteria`: constrains, respect.
+- `principle@ask-by-reliance` (pull-in): conflicts, check-reversal.

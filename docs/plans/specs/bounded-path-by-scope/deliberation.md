@@ -27,7 +27,10 @@ Proposed by the owner in round 1. Final state: approved. Arguments:
 `argument@bounded-path-by-scope@arg-21`. Shape: the README's Decided design, "One bounded path".
 The owner agreed in round 2. F2, in the reply to round 3, reopened it: the bounded path commits no
 transcript; F2 was the session's default, which the owner approved in round 4, the session having
-ranked its cost, which no goal ranks. The
+ranked its cost, which no goal ranks. The clause on a session ended early, which F2's default
+had withdrawn, rests since the second discussion on
+`thread@bounded-path-by-scope@sessions-end-between-pieces-of-work`, on the owner's argument of round
+6 that the full path has the same gap (`argument@bounded-path-by-scope@arg-27`). The
 completions of the reply to round 3 (one branch, the exclusion of the move of an adopting project's
 documents, the scout's timing) were confirmed with the checkpoint table in round 5. Harvest: row 1,
 the rewrites of `design@agent-skills@in-change-path`, `design@agent-skills@bounded-path-in-design`
@@ -86,6 +89,83 @@ Decided design, "A project audit acts on a finding an issue records". The second
 reason to wait of a re-entry point naming another occasion. Harvest: row 1, the rewrites of
 `design@agent-skills@audit-outcomes`, `design@agent-skills@audit-passes-repeat-while-the-count-falls`
 and `design@agent-skills@verifier-in-the-run`.
+
+### The owner does not end a session in the middle of its work, and a session ended anyway is the owner's to recover `##sessions-end-between-pieces-of-work`
+
+Opened in the second discussion, on the owner's arguments of rounds 6 and 7, and proposed by the
+agent in the reply to round 7 as a bullet of the design skill's expectation set. Final state:
+approved. Arguments: `argument@bounded-path-by-scope@arg-27`,
+`argument@bounded-path-by-scope@arg-28`, `argument@bounded-path-by-scope@arg-29`,
+`argument@bounded-path-by-scope@arg-30`, `argument@bounded-path-by-scope@arg-45`. Shape: the
+README's Decided design, "Sessions end between pieces of work". The owner agreed in round 8; the
+agent held it presumed-settled until the third search had run; under
+`thread@bounded-path-by-scope@expectations-as-principles` it moved from the design skill's set to a
+workflow-wide expectation, recorded as a principle. The owner confirmed it with the checkpoint table
+in round 15. It is the ground on which F2's clause on a session ended early was withdrawn, per
+`thread@bounded-path-by-scope@one-bounded-path`. Harvest: row 7.
+
+### The workflow is designed for the situations its expectations state, and a design that adds an instruction or a check names the situation it serves inside them `##workflow-designed-within-expectations`
+
+Opened on the owner's question of round 9, proposed by the agent in the reply to round 9 as a
+principle. Final state: approved, in round 15. Arguments: `argument@bounded-path-by-scope@arg-31`,
+`argument@bounded-path-by-scope@arg-32`, `argument@bounded-path-by-scope@arg-33`,
+`argument@bounded-path-by-scope@arg-43`, `argument@bounded-path-by-scope@arg-44`,
+`argument@bounded-path-by-scope@arg-45`. Shape: the README's Decided design, "The umbrella
+principle". The owner's argument of round 10, that without it the workflow and the checker can grow
+without bound, replaced the agent's draft argument. The draft's clause that the set gains a
+situation "on the owner's word" left after the third search, on the owner's ruling of round 14 that
+the expectations are principles. The distinction from `principle@ask-by-reliance` was added from the
+third search. Premortem Q1 added the clause that a rejection names the expectation. The owner
+confirmed the checkpoint table in round 15. Harvest: row 7.
+
+### Each expectation is a principle of its own, and the installed text delivers the set `##expectations-as-principles`
+
+Proposed by the agent in the reply to round 10, as shape A, answering the owner's point of round 10
+that the searchers do not read the set. Final state: approved. Arguments:
+`argument@bounded-path-by-scope@arg-34`, `argument@bounded-path-by-scope@arg-35`,
+`argument@bounded-path-by-scope@arg-43`, `argument@bounded-path-by-scope@arg-44`. Shape: the
+README's Decided design, "Each expectation a principle". The owner agreed to shape A in round 11.
+The third search put to the owner whether the expectations are principles or goals; the owner ruled
+in round 14 that they are principles, the set's argument being the argument for its existence and no
+scope on target projects. The owner confirmed the checkpoint table in round 15. Harvest: row 7.
+
+### The conversion of the existing expectation sets is done in this branch `##expectation-conversion-scope`
+
+Proposed by the agent in the reply to round 10, as its default against a separate branch. Final
+state: approved, in round 11. Arguments: `argument@bounded-path-by-scope@arg-37`. Shape: the
+README's Decided design, "Each expectation a principle", and step 7. A fork: this branch over a
+separate branch, the session ranking the cost of a record half-converted until a later branch lands
+above the size of this branch, which no goal ranks; the owner approved that default in round 11.
+Harvest: none beyond row 7.
+
+### The agent-configuration skill is loaded when a design discussion decides what an agent-facing text will instruct `##agent-config-loaded-when-designing-instructions`
+
+Proposed by the owner in round 11, shaped by the agent in the reply to round 11. Final state:
+approved. Arguments: `argument@bounded-path-by-scope@arg-38`,
+`argument@bounded-path-by-scope@arg-39`, `argument@bounded-path-by-scope@arg-43`. Shape: the
+README's Decided design, "The agent-configuration skill at design time". The third search graded
+`design@agent-skills@admission-rules-home` `conflicts`, `check-reversal`; the agent answered that
+the head gains the member, the thread's own decision. The owner confirmed the checkpoint table in
+round 15. Harvest: row 7.
+
+### The expectation sets are one fragment hosted by the texts that apply them `##expectation-set-as-fragment`
+
+Proposed by the owner in round 12, shaped by the agent in the reply to round 12. Final state:
+approved. Arguments: `argument@bounded-path-by-scope@arg-40`,
+`argument@bounded-path-by-scope@arg-41`, `argument@bounded-path-by-scope@arg-42`. Shape: the README's
+Decided design, "The expectations as one fragment". The owner ruled in round 13 that it needs no
+search of its own; the agent noted that the third search, then running, read both entries it
+touches, `design@agent-skills@expectation-set-bounds-scope` as a seed and
+`rejected@agent-skills@separate-expectation-sets-file` as a pull-in, and neither verdict bore
+against it. The owner confirmed the checkpoint table in round 15. Harvest: row 7.
+
+### No root CLAUDE.md line asks sessions to confront their additions with the expectations `##no-root-line-for-expectations`
+
+Proposed by the agent in the reply to round 10, answering the owner's suggestion of round 10 of a
+root CLAUDE.md line. Final state: superseded by
+`thread@bounded-path-by-scope@agent-config-loaded-when-designing-instructions`, in the reply to
+round 11. Arguments: `argument@bounded-path-by-scope@arg-36`, `argument@bounded-path-by-scope@arg-38`,
+`argument@bounded-path-by-scope@arg-39`. Shape: the README's Losing alternatives.
 
 ## Arguments
 
@@ -325,3 +405,178 @@ Premortem. Verbatim: "No acceptance criteria. Each decision here would show itse
 later sessions' use, which is a tripwire's ground, not a check the built text can apply." and "This
 is a **spec**: one branch, with no design session needed between steps." The owner confirmed the
 table, the presumed-settled threads included, in round 5.
+
+### The gap F2's clause answered exists on the full path too `##arg-27`
+
+Round 6, the owner. Bears on `thread@bounded-path-by-scope@sessions-end-between-pieces-of-work` and
+`thread@bounded-path-by-scope@one-bounded-path`. In the same message the owner approved D1 and D2 at
+their defaults. On F2, the owner argued that the same would apply if a session on the full path ended,
+for whatever reason, before the spec is written.
+
+### A rule only on the bounded path protects against a risk the full path accepts `##arg-28`
+
+The reply to round 6, the agent. Bears on `thread@bounded-path-by-scope@one-bounded-path`. Verbatim:
+"The full path has the same gap between convergence and the commit of the spec, and no rule covers it
+there either. A rule only on the bounded path would protect against a risk the full path already
+accepts."
+
+### No rule can make a session write what it has not written; recovery is the owner's `##arg-29`
+
+Round 7, the owner. Bears on `thread@bounded-path-by-scope@sessions-end-between-pieces-of-work`. The
+owner argued that the gap is not a lack of rule: no rule can make a session write the plan document,
+or a decision it has taken, before it has written it. The owner proposed making it an expectation of
+the workflow that sessions are not ended in the middle of their work, recovery, where one is, being
+ensured by the human owners driving the agents, by resuming the session or recovering what they can;
+nothing inside the workflow or the checker can cover such cases.
+
+### The expectation sets are the record's home for such an assumption `##arg-30`
+
+The reply to round 7, the agent. Bears on
+`thread@bounded-path-by-scope@sessions-end-between-pieces-of-work`. Verbatim: "The record has a home
+for exactly this kind of statement: `skill@knowledge-architect-retrospective@expectation-sets`", "Its
+entries are not rules for the owner. They bound what counts as a defect of a skill", the proposed
+bullet, "**The owner does not end a session in the middle of its work.** Where one ends anyway,
+before the work or its decisions are written, the owner recovers it: by resuming the session, or from
+its transcript. No text of the workflow and no check can cover a decision that was never written.",
+and "The withdrawn clause from F2 gets its ground here: it's not that the bounded path needs no
+rule, but that no rule can do this on any path." The owner agreed in round 8, approving D3 in the
+same message.
+
+### The workflow may need a principle that it is designed under the expectation set `##arg-31`
+
+Round 9, the owner. Bears on `thread@bounded-path-by-scope@workflow-designed-within-expectations`.
+The owner asked which head exists on the expectation set, and judged that a design principle might be
+needed stating that the workflow is designed under that set, which narrows the situations it is
+expected to work in.
+
+### The existing head is narrower: one skill, and only after the fact `##arg-32`
+
+The reply to round 9, the agent. Bears on
+`thread@bounded-path-by-scope@workflow-designed-within-expectations`. Verbatim:
+"`design@agent-skills@expectation-set-bounds-scope` ... "An installed skill's scope is bounded by a
+stated expectation set, which the retrospective carries."", "**It is not about one skill.** It holds
+on the bounded path, the full path, a review or an audit alike." and "**It must bind every design
+decision, not only retrospective findings.** It would have rebutted the F2 clause *before* it was
+proposed". The agent's draft argument, that a rule for an outside situation cannot be followed or
+grows the text for every session, was replaced by `argument@bounded-path-by-scope@arg-33`.
+
+### Without the principle, instructions and checks grow without bound `##arg-33`
+
+Round 10, the owner. Bears on `thread@bounded-path-by-scope@workflow-designed-within-expectations`.
+The owner argued that the principle matters because without it the workflow or the checker can grow
+indefinitely in instructions or checks, to cover an unbounded number of adversarial situations,
+environments and owner behaviours.
+
+### The set must reach the searchers, and a design is confronted with it `##arg-34`
+
+Round 10, the owner. Bears on `thread@bounded-path-by-scope@expectations-as-principles` and
+`thread@bounded-path-by-scope@no-root-line-for-expectations`. The owner proposed that the principle
+be the main home of the set itself, since otherwise the searchers do not get the set in their work
+list and cannot judge a design against it; the owner was unsure of the shape, each expectation being
+probably its own decision. The owner suggested that the act a reader takes on the principle is to
+confront the design with the set, and that the root CLAUDE.md might also instruct sessions to
+confront their additions with it.
+
+### Shape A, one principle per expectation, against one principle for the set and the umbrella alone `##arg-35`
+
+The reply to round 10, the agent. Bears on `thread@bounded-path-by-scope@expectations-as-principles`
+and `thread@bounded-path-by-scope@workflow-designed-within-expectations`. Verbatim: "A record search
+reads every principle in the scope of the Components the planned files touch. Each expectation then
+reaches every searcher whose work touches those Components", "The installed retrospective section
+keeps delivering the sets to installing projects, since a project holds the installed text and not
+this repository's principles.", of shape B "It bundles about ten decisions, each with its own
+argument, which `design@agent-skills@one-decision-per-head` rules out.", of shape C "The searchers
+would still not read the set, so your second point would stay unmet.", and of the umbrella's text "A
+design decision that adds an instruction or a check names the situation it serves, and that situation
+is inside the expectation set."
+
+### A root line would restate what the search and the admission standard deliver `##arg-36`
+
+The reply to round 10, the agent. Bears on
+`thread@bounded-path-by-scope@no-root-line-for-expectations`. Verbatim: "A session already meets the
+expectations at both points where it adds something", a design decision through the design skill's
+search, and "An instruction is judged by the admission standard of the agent-configuration skill,
+which already reads the expectation sets". `argument@bounded-path-by-scope@arg-38` found the second
+point late.
+
+### A half-converted set would grade designs against part of it `##arg-37`
+
+The reply to round 10, the agent. Bears on `thread@bounded-path-by-scope@expectation-conversion-scope`.
+Verbatim: "Your second point only holds once the set is whole in the record. A half-converted set
+would grade designs against part of it, and read as if it were complete.", "The conversion relocates
+decisions that already exist and adds none." and "That weighs scope against a period of incomplete
+record, which no goal ranks, so it is yours to rule." The owner agreed to shape A with the default in
+round 11.
+
+### The admission standard is read when an instruction is written, after the design chose it `##arg-38`
+
+Round 11, the owner. Bears on
+`thread@bounded-path-by-scope@agent-config-loaded-when-designing-instructions` and
+`thread@bounded-path-by-scope@no-root-line-for-expectations`. The owner argued that a gap remains:
+the agent-configuration skill is read when an instruction is written, not when deciding which
+instructions will be written, so the design step may not have the admission standard before it; the
+owner proposed that the skill gain an activation clause for designing agent instructions.
+
+### Shape A covers this repository, not an adopting project, so the trigger is needed there `##arg-39`
+
+The reply to round 11, the agent. Bears on
+`thread@bounded-path-by-scope@agent-config-loaded-when-designing-instructions`. Verbatim: "Loop step
+1 of the design skill reads the principles home whole before the first round.", "It does not cover
+an adopting project. Its design sessions read its own principles. The installed expectation sets stay
+in the retrospective skill, which no design session loads." and "**Cost:** a design discussion about
+workflow text also loads that skill. That is the case where its standard decides the outcome, so the
+load is spent where it applies."
+
+### The agent-configuration skill reaches the set by a pointer `##arg-40`
+
+Round 12, the owner. Bears on `thread@bounded-path-by-scope@expectation-set-as-fragment`. The owner
+observed that the agent-configuration skill points to the retrospective skill for the set, and
+proposed that the set be a fragment.
+
+### A fragment adds no pointer, and inlining serves the design-time read `##arg-41`
+
+The reply to round 12, the agent. Bears on `thread@bounded-path-by-scope@expectation-set-as-fragment`.
+Verbatim: "`rejected@agent-skills@separate-expectation-sets-file` rejected a file of its own
+*reached by pointers*, because "the file adds one pointer and removes none". A fragment adds no
+pointer: the build inlines the set into each host.", "A pointer read at design time is the one most
+likely to be skipped.", "**Hosts:** the retrospective, the intake and the agent-configuration skill,
+the three texts that apply the set. It is not inlined into the design skill." and "each host applies
+the set, so by the primer's rule a host that applies a statement pays nothing for loading it."
+
+### The fragment changes and reverses nothing, so it needs no search of its own `##arg-42`
+
+Round 13, the owner. Bears on `thread@bounded-path-by-scope@expectation-set-as-fragment`. The owner
+ruled that no further search was needed, judging that the thread changes and reverses nothing. The
+reply to round 13 grounds it on the third search's selection, which held both entries the thread
+touches.
+
+### The third search: goals or principles, the asks, and the admission standard's readers `##arg-43`
+
+The reply to round 13, the agent, from the third search. Bears on
+`thread@bounded-path-by-scope@expectations-as-principles`,
+`thread@bounded-path-by-scope@workflow-designed-within-expectations` and
+`thread@bounded-path-by-scope@agent-config-loaded-when-designing-instructions`. On
+`design@agent-skills@goals-bind`, graded `conflicts`: "My draft of the umbrella said the set "gains a
+situation on the owner's word". By that head, this makes the expectations goals in disguise.", with
+two shapes, P, principles argued, the default, and G, goals of whom the workflow serves. On
+`principle@ask-by-reliance`: "an ask is of what a *project holds*, its files and its declarations,
+and the setup skill lists and checks each one. An expectation is of how the *owner drives sessions*,
+which no check can verify." On `design@agent-skills@admission-rules-home`: "#agent-config-loaded-when-designing-instructions
+adds a design discussion to that list, so the head is rewritten with that member."
+
+### The expectations are argued: implausible situations that only excessive text could cover, outside the goals `##arg-44`
+
+Round 14, the owner. Bears on `thread@bounded-path-by-scope@expectations-as-principles` and
+`thread@bounded-path-by-scope@workflow-designed-within-expectations`. The owner ruled that the
+expectations are principles, and argued why the set exists: an expectation enters where an
+adversarial situation is noticed that the workflow could not handle without excessive instructions,
+that is not plausible, and that can be argued to lie outside the nominal situations the workflow must
+work in, since a person who put themselves in it on purpose would probably not pursue the goals the
+project serves; covering it would make the project less efficient at its goals. The owner stated
+that this is the argument for the set's existence, not a scope on target projects.
+
+### The premortem of the second discussion, and no acceptance criteria `##arg-45`
+
+The reply to round 14, the agent. Bears on every thread of the second discussion. The causes Q1 to Q3
+are the README's Premortem. Verbatim: "No acceptance criteria, for the same reason as before." The
+owner confirmed the checkpoint table, the presumed-settled thread included, in round 15.
