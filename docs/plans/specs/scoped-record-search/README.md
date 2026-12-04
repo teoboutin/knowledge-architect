@@ -544,6 +544,11 @@ From `thread@scoped-record-search@design-principles`.
   backticks, or `*`, in backticks, for every Component. The checker refuses a principle without the
   list, an empty list, and an item that names no Component. The selection reads only the items that
   name a Component or `*`, since `worklist` runs no phase-4 check; the check reports the others.
+- A `**Constrains:**` list on an entry of any register but `principle` is a finding, as a
+  `**Relies on:**` list on an entry that is neither a head nor a principle is: the session's
+  decision at step 3. The selection reads the list of a principle alone, so a list elsewhere names
+  Components no reader acts on, which is the ground step 2's review gave for reporting a label no
+  check reads.
 - **Binding.** (ii) Every search whose work touches a Component the list names, or every search
   where the list is `*`, reads the principle whole. (iii) A head that conflicts with a principle is
   presumed the defect, unless the head's body argues the departure, citing the principle: the
@@ -701,9 +706,12 @@ and `thread@scoped-record-search@subject-notice`. Computed by `worklist --out` i
 - **A goal seed and a principle seed are not expanded**: no entry is selected because it cites a goal
   or a principle, per `rejected@agent-skills@goal-seeds` and `rejected@query@goals-pull-their-citers`.
 - **Principles reach a search as goals do**, per `design@query@goal-context-once`: a principle in
-  scope, or a principle seed, is graded whole, once, by a principle agent, a group of the kind
-  `GroupKind::Principles` that `worklist --out` packs as it packs the goal agents; every other
-  principle is given to a cluster agent by its title line, as goals are, and is not graded. No
+  scope, a principle seed, or a principle pulled in, is graded whole, once, by a principle agent, a
+  group of the kind `GroupKind::Principles` that `worklist --out` packs as it packs the goal agents;
+  every other principle is given to a cluster agent by its title line, as goals are, and is not
+  graded. A principle pulled in is graded, the session's decision at step 3, since a pull-in exists
+  to be read whole and a principle agent is the one reader of a principle whole: given by its title
+  line, the seed review's pick would change nothing. No
   principle is selected through V1, and none starts a hop. In scope: a principle whose list names
   `*` or a Component the work touches.
 - **Goal agents** keep grading every goal whole.
@@ -746,21 +754,30 @@ From `thread@scoped-record-search@seed-review` and `thread@scoped-record-search@
   intake; and the title listing that `worklist --titles` writes: the title of every head, principle,
   `rejected` entry and entry of a declared register; every issue's title with its `### Trigger`
   subsection and its re-entry point, read from a `### Re-entry` or `### Re-entry point` subsection,
-  or from a paragraph that opens "Re-entry point:", the three forms the issues of this repository
-  use, the issue entry's shape unchanged; and every tripwire's title and `**Fires when:**` line. It
+  in any case, or else from the first paragraph that names a re-entry point, in any case, since the
+  issue entry prescribes no form and the issues of this repository use five (`Re-entry point:`,
+  `The re-entry point:`, `**The re-entry point**:` and `Its re-entry point is` within a paragraph,
+  beside the subsections), the issue entry's shape unchanged; and every tripwire's title and its
+  `**Fires when:**` clause, up to the next bold label of the entry. It
   reads a planned file's comments, and opens an entry whole, only where a title leaves a doubt.
 - **Its output**, two lists: seeds to add, the heads the work changes or stands on, whose one-hop
   neighbourhood is then selected; and pull-ins, the entries that may bear, read whole without their
   neighbours. It pulls in each issue whose trigger or re-entry point the work meets, and each
   tripwire whose firing condition it meets.
-- **When**: at all three occasions of the search, in the order code-split scout, seed review,
-  `worklist --out`, so the scout's threads are in the draft the seed review reads.
-- **Its load**: the listing counts against the bound. Above it, `worklist --titles` writes one
-  listing per search unit, and the saved workflow dispatches one seed reviewer per listing, each
-  given the draft; the agents start as the harness admits them, 20 at once as the closed issue
-  measured. Measured roughly here at `3e0f52ab` with `grep` and `wc -w`, by a script that was not
-  committed: about 27,000 words, under the 40,000-word bound; step 3 re-takes it with `wc -w` over
-  the listing `--titles` writes.
+- **When**: at all three occasions of the search. At the grounding, in the order code-split scout,
+  seed review, `worklist --out`, so the scout's threads are in the draft the seed review reads; at a
+  design audit, which extends no draft, the scout may run beside the search or after it.
+- **Its load**: the listing counts against the bound less the words of the work, since each seed
+  reviewer reads the work beside its listing, as `--out` takes the work's words out of every agent's
+  bound; this subtraction is the session's decision at step 3's review, on the point an adversarial
+  reviewer raised that a work above about 10,600 words gave one reviewer more than the bound. Above
+  it, `worklist --titles` writes one listing per search unit, and the saved workflow dispatches one
+  seed reviewer per listing, each given the draft; the agents start as the harness admits them, 20
+  at once as the closed issue measured. Measured roughly here at `3e0f52ab` with `grep` and
+  `wc -w`, by a script that was not committed: about 27,000 words. Re-taken at step 3 with
+  `cargo klarch worklist --titles <dir>` then `wc -w <dir>/titles.md`: 29,373 words at the tip of
+  step 3 before its review, and 29,143 once that review made the listing read every re-entry point a paragraph names and cut
+  each firing clause at the entry's next bold label, under the 40,000-word bound.
 - **Its ground.** Titles state their rule, per `design@agent-skills@title-states-the-rule` and
   `design@agent-skills@one-decision-per-head`; the verification of past searches read each direction
   change one by one, and the coverage figures count entries a reading confirmed; the owner ranked
@@ -895,6 +912,7 @@ for an entry applies, so each entry has one outcome.
 | --- | --- |
 | a goal | always, whole, by the goal agents |
 | a principle that is a seed, or whose list names `*` or a touched Component | always, whole, by the principle agents |
+| a principle pulled in | whole, by the principle agents |
 | any other principle | by its title line, where a cluster agent's entries cite it; not graded, whatever cites it or it cites |
 | a seed | selected |
 | an entry that cites a seed, or that a seed cites | selected |
@@ -1284,7 +1302,7 @@ round 16: the owner took the default. The work then answers the issue's closing 
 
 | what | threads | home |
 | --- | --- | --- |
-| the register `principle`, its reference form, its home and its `**Constrains:**` list | `thread@scoped-record-search@design-principles` | new heads in `register@model@design` and `register@check@design`, the head of the list's checks stating the grammar the doc of `table::labelled_lists` in `path@model@src/records.rs` and the checks of `path@check@src/check/lists.rs` build: the label alone on its line, outside a fenced block and an HTML comment; the bullets `-`, `*` or `+` after it, blank lines allowed; a line opening with two spaces continuing an item; the list ending at a paragraph, a heading, a fence, a comment or a thematic break; one list per principle; the principle's binding in `design@agent-skills@goals-bind`, rewritten in `path@agent-skills@docs/design/project-configuration.md`; a new head of `agent-skills` on reading the whole principles home at the grounding before a change |
+| the register `principle`, its reference form, its home and its `**Constrains:**` list | `thread@scoped-record-search@design-principles` | new heads in `register@model@design` and `register@check@design`, the head of the list's checks stating the grammar the doc of `table::labelled_lists` in `path@model@src/records.rs` and the checks of `path@check@src/check/lists.rs` build: the label alone on its line, outside a fenced block and an HTML comment; the bullets `-`, `*` or `+` after it, blank lines allowed; a line opening with two spaces continuing an item; the list ending at a paragraph, a heading, a fence, a comment or a thematic break; one list per principle; a `**Constrains:**` list on an entry of any other register a finding; the principle's binding in `design@agent-skills@goals-bind`, rewritten in `path@agent-skills@docs/design/project-configuration.md`; a new head of `agent-skills` on reading the whole principles home at the grounding before a change |
 | the principle standard and the deletion test | `thread@scoped-record-search@principle-standard` | a head of `agent-skills`, citing `rejected@agent-skills@entry-test-for-unbuilt-work` as covered |
 | the `**Relies on:**` list and its checks | `thread@scoped-record-search@citation-means-reliance`, `thread@scoped-record-search@principle-relies-on` | heads in the design homes of `model` and `check`; `design@agent-skills@existing-heads-on-touch` gains its sentence |
 | the conformance partition | `thread@scoped-record-search@conformance-partition` | no head: it decides step 2's one-time pass alone, which no site states after the pass; `issue@agent-skills@how-parallel-work-is-partitioned-among-agents` stays open |
@@ -1301,7 +1319,8 @@ round 16: the owner took the default. The work then answers the issue's closing 
 | the definition of a touched head, D1 | `thread@scoped-record-search@work-split` | `design@agent-skills@pre-harvest-conformance` and `design@agent-skills@scoped-auditor-on-touched-heads`, rewritten; `issue@agent-skills@a-touched-head-is-defined-by-the-harvest-and-not-by-the-plan-s-steps` closed in the harvest's commit |
 | the losing designs with no thread of their own: a `principle` register carried by every Component, or a mark on heads in place; a principle's list holding principles only; the left-out list committed as a file | `thread@scoped-record-search@design-principles`, `thread@scoped-record-search@principle-relies-on`, `thread@scoped-record-search@left-out-list-survives` | judged by the tests of `skill@knowledge-architect-decision-recording@losing-alternatives`: each would change a document grammar or a file format, test 1, so each is written as a `rejected` entry, the first in `register@model@rejected`, cited by the register's head, with K16's evidence; the second in `register@check@rejected`, cited by the head of the list checks, with F1's fact; the third in `register@agent-skills@rejected`, cited by `design@agent-skills@verdicts-reach-the-conformance-review` |
 | the issue the work answers in part | | `issue@agent-skills@the-review-does-not-ask-whether-items-are-cited-where-they-bear` rewritten to what remains: the citation of heads in code, on the owner's ruling Q8 of round 12, and the review table's other questions, on the session's decision |
-| the `%%` comments of the shipped text that name this spec as the writer of a head | | each re-pointed to the head the harvest writes, in the harvest's commit, since the citation of this spec dangles once it leaves: `path@agent-skills@content/PRIMER.md` (the reading of the principles home at the grounding), `path@agent-skills@fragments/principle-standard.md` (the standard's head), `path@agent-skills@fragments/owning-component.md` (the two heads the exception rewrites) and `path@agent-skills@fragments/head-shape.md` (the heads of the `**Relies on:**` list and its checks) |
+| every citation of this spec in the tree | | each re-pointed to the head the harvest writes, in the harvest's commit, since the citation of this spec dangles once it leaves: the `%%` comments of the shipped text and the comments of the code that name it, `git grep -n 'spec@plans@scoped-record-search'` listing them; the checker reports any left once the spec leaves |
+| the sites in `rejected` homes that the table "Reversed or rewritten" gives step 3 | | rewritten by the harvest with the heads whose reversal they follow, not at step 3, since each entry's reason cites a head the harvest rewrites, and rewriting the entries alone would set the record against itself until then: `register@agent-skills@rejected` lines 489, 491, 508, 555 and 557 and `register@query@rejected` line 86, at main `3e0f52ab`, in the rows of `design@agent-skills@search-runs-once-the-shapes-settle`, `design@agent-skills@plan-read-against-the-record`, the five `query` heads and `design@query@worklist-writes-and-verifies-the-reports` |
 | the figures the heads rest on | | each head the harvest writes on a figure of this spec carries the command that re-takes it, or names by its subject the commit whose message keeps the script that took it, per `primer@design-heads`; the scripts of the discussion's measurements, in the session's scratch space, were not committed |
 | premortem P2 and P5 | | judged as tripwires by `skill@knowledge-architect-decision-recording@ruled-tripwires` |
 | the acceptance criterion | | reported at step 3, and judged again when the spec leaves |

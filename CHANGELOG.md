@@ -186,8 +186,9 @@
 - patch: the record search, at a design grounding, a design audit and a retrospective
   intake, reads a selection of the record rather than the whole of it: its saved workflow writes
   the title listing with `worklist --titles`, dispatches a new agent, the seed reviewer, once per
-  listing, which reads every title, trigger, re-entry
-  point and firing clause against the work and returns seeds to add and entries to pull in, then
+  listing, which reads every title but the goals', every trigger and firing clause, and each
+  re-entry point an issue states under a `### Re-entry` or `### Re-entry point` subsection or in a
+  paragraph that names it, against the work, and returns seeds to add and entries to pull in, then
   runs `worklist --out` with them. Its `args` gain `planned`, the files the work will change or
   create, and, at an intake, `components`, the Components the received findings name; it writes
   under `scratch` into `titles/`, `seed-review-<n>/` and `search/`, and returns `search`, the

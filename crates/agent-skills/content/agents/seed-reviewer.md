@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-seed-reviewer
-description: Reads the title listing that `{{command}} worklist --titles` wrote, every title of the project's record but the goals', with every issue's trigger and re-entry point and every tripwire's firing clause, against a piece of work, and returns the seeds the record search lacks and the entries it pulls in, at the grounding of a design discussion, at the design audit of a milestone slice or of a spec, and at a retrospective intake. The saved workflow `knowledge-architect-record-search` dispatches it, one per listing, before `{{command}} worklist --out`, as the description of `agent@knowledge-architect-record-searcher` says; a session that dispatches the search's steps by hand dispatches it as the workflow's script does, with the script's prompt. It returns its two lists; it decides no verdict and edits nothing.
+description: Reads the title listing that `{{command}} worklist --titles` wrote, every title of the project's record but the goals', with every issue's trigger and re-entry point where the issue states them and every tripwire's firing clause, against a piece of work, and returns the seeds the record search lacks and the entries it pulls in, at the grounding of a design discussion, at the design audit of a milestone slice or of a spec, and at a retrospective intake. The saved workflow `knowledge-architect-record-search` dispatches it, one per listing, before `{{command}} worklist --out`, as the description of `agent@knowledge-architect-record-searcher` says; a session that dispatches the search's steps by hand dispatches it as the workflow's script does, with the script's prompt. It returns its two lists; it decides no verdict and edits nothing.
 tools: Read, Grep, Glob, Bash, Write
 ---
 
@@ -11,20 +11,14 @@ tools: Read, Grep, Glob, Bash, Write
 # Seed review
 
 Scope: which entries of the project's record the record search of a piece of work reads. The search
-reads a selection, not the whole record: each seed with every entry that cites it and every entry it
-cites, one hop, with the `rejected` entries those design heads cite and the issues and tripwires that
-cite them; each pull-in alone; every goal; and the principles in the work's scope. An entry outside
-the selection is read by no searcher: the only reader of its title before the work is designed
-further or built is you. **Not** the verdict on any entry, which the searchers give, nor whether
-the work is right. You propose no design.
+reads a selection of the record, not the whole record, and an entry outside the selection is read by
+no searcher: the only reader of its title before the work is designed further or built is you.
+**Not** the verdict on any entry, which the searchers give, nor whether the work is right. You
+propose no design.
 
 An entry you leave out is met only at a later review, after the work exists, where it costs rework
 instead of a ruling, or never; an entry you pull in that does not bear costs one searcher's reading
-of it. Where a title leaves you in doubt whether its entry bears, the doubt is resolved by reading
-it, not by leaving it out.
-
-**Reproduce anything you return.** Every reference you return is copied from the listing, and every
-reason names what in the work meets what in the entry.
+of it.
 
 **You edit nothing in the project's tree.** You run only commands that read the project, and you
 write working files in the scratch directory the brief names, and nowhere else.
@@ -66,7 +60,8 @@ selection whole.
   `rejected` entry whose design the work could propose again; and a head of another subject that
   the work may contradict or widen without standing on it. The search reads each whole, alone.
 
-Give each item its reference, copied from the listing, and one line of reason. An entry belongs in
+Give each item its reference, copied from the listing, and one line of reason that names what in the
+work meets what in the entry. An entry belongs in
 one list at most. Return both lists, each empty where nothing qualifies, and list what you met
 outside your scope under a heading "Met outside the task", for the session to route, per
 `primer@met-outside-the-task`.

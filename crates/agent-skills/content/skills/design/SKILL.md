@@ -499,9 +499,12 @@ choices whose option space genuinely is closed and consequence-free.
    search runs, with the draft as its work.** It reads a selection of
    the record: every goal; the principles in the scope of the
    Components the planned files touch; each seed, those you give and
-   those its seed review adds after reading the title of every entry,
-   with the entries that cite it and those it cites; and each entry
-   the seed review pulls in. The draft is
+   those its seed review adds after reading the titles of the record,
+   with the entries that cite it and those it cites, and the
+   `rejected` entries, issues and tripwires attached to the design
+   heads among them; each entry the seed review pulls in; and every
+   entry of a declared register whose `search-whole-for` names a
+   Component the planned files touch. The draft is
    the draft of the document that will carry the deliberation, in the
    form of the path you expect: on the full path, the draft of the
    spec, which `skill@knowledge-architect-planning`, loaded then,
