@@ -372,7 +372,10 @@ their outcome; the other verdicts are in [the discussion's search](search/discus
   `thread@scoped-record-search@left-out-list-survives`.
 - `issue@agent-skills@how-parallel-work-is-partitioned-among-agents` (trigger-met): answered in
   part by `thread@scoped-record-search@conformance-partition`, which decides only how step 2's
-  one-time pass is partitioned and earns no head; the issue stays open, its question intact.
+  one-time pass is partitioned and earns no head. The issue stays open, its question intact, and
+  becomes a `todo` with no trigger, in the review's repairs, on the owner's word (round "Q10
+  default, leave for later"): the workflow needs no decision on it to work today, since a brief
+  judges each partition, so its work adds a capability on a new subject.
 - `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`
   (depends-on): answered by F2, the list is no touch.
 - `issue@agent-skills@a-touched-head-is-defined-by-the-harvest-and-not-by-the-plan-s-steps`
