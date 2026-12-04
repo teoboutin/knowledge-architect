@@ -43,7 +43,7 @@ holds Rust code is a crate of its own. A decision that shapes how the code of se
 written belongs in the design home of the lowest intermediate Component enclosing them all, or in
 the root's where none encloses them all, unless the principle standard admits it as a principle,
 as `skill@knowledge-architect-decision-recording@owning-component` says; a
-principle stated for every Component of a kind, such as every crate the project publishes, and a
+rule stated for every Component of a kind, such as every crate the project publishes, and a
 decision about their shape, packaging or layout, are the root's.
 
 Which Components exist, and a decision about how they depend on each other that constrains more than

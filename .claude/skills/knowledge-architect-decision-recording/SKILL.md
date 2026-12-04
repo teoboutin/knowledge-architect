@@ -165,12 +165,12 @@ Component too.
    each other, constraining more than one of them, or how several of them are shaped or packaged? One Component depending on another constrains
    both: the second gains a consumer of its interface and cannot depend on the first. Then it
    belongs in the root Component's design home.
-2. Does it shape how every Component is implemented, or every Component of a kind: a design
-   principle each of them follows? Then it belongs in the root Component's design home. A kind is a
+2. Does it shape how every Component is implemented, or every Component of a kind: a rule each of
+   them follows? Then it belongs in the root Component's design home. A kind is a
    property a Component has whatever part of the project it belongs to, and can gain or lose
    without moving, such as being published or holding a binary.
-3. Does it shape how the code of each of several Components is written, and not every one: a design
-   principle they follow, neither stated for a kind nor about their shape, packaging or layout? Then
+3. Does it shape how the code of each of several Components is written, and not every one: a rule
+   they follow, neither stated for a kind nor about their shape, packaging or layout? Then
    it belongs in the design home of the lowest intermediate Component enclosing them all, a
    Component whose own files hold no Rust code, or in the root Component's where none encloses them
    all.
@@ -194,8 +194,7 @@ If none of these fits, **ask the owner before writing it anywhere.**
 
 **A principle** is a design decision whose argument states why every future design decision on its
 subject must follow it, for a goal of the project or another criterion the argument names. It binds
-those decisions as a presumption stronger than a head's, as `primer@goals-bind` says, and lists the
-Components whose design it constrains. It is an entry of the principles home of the project's root,
+those decisions as a presumption stronger than a head's, as `primer@goals-bind` says. It is an entry of the principles home of the project's root,
 a level-three heading like a head, and stands on its argument like a head: the designs it did not
 keep go to the root's `rejected` home, each cited from the principle.
 
@@ -226,7 +225,7 @@ principle. Where a principle and the shape that applies it are written as one he
   may be one, where its argument holds.
 
 **Scope.** A principle may constrain one Component. A rule that recurs in the heads of several
-Components is a hint that a principle may exist, never a requirement; the test stays the argument.
+Components is a hint that a principle may exist, never a requirement.
 The standard is no entry test: it places a decision the entry tests of `primer@design-heads`
 already admit, and a decision already built may be a principle.
 
@@ -553,7 +552,8 @@ Each entry carries: what the design was, a **validity marker** opening its body,
 It names no winner as such, and its reason may name a head where the reason needs one: **each
 design head whose argument covers the design cites the entry**, inside the sentence where
 its argument meets that design, or in a closing sentence of its body. Writing the entry and its
-citation is one act: `cargo klarch check` reports an entry that no design entry cites.
+citation is one act: `cargo klarch check` reports an entry that no design head and no principle
+cites.
 
 - `live`: the reason still holds.
 - `void`: the reason no longer holds. **Mark it; never delete it.** The design may still be wrong,
@@ -579,7 +579,8 @@ somewhere and does not say where.
 must not describe as rejected a design the project now has.
 
 **An entry also leaves when the owner rules that it fails every recording test**, as an audit may
-propose, **or when no design head cites it any longer and no head of absence is written for it**,
+propose, **or when no design head or principle cites it any longer and no head of absence is
+written for it**,
 as when the heads that cited it leave the design home for a line beside the instruction they state,
 or when what it lost to is an instruction that no head states: the line beside that instruction then
 names the design and the reason it was not kept, so a session that reopens the instruction still

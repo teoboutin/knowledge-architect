@@ -90,8 +90,7 @@ to judge is never room to act against an instruction.
 
 ## Intent and claims `##intent-and-claims`
 
-- **A design home is built intent**, the root's principles home among them: the design as built
-  and its reasons, and the decisions that
+- **A design home is built intent**: the design as built and its reasons, and the decisions that
   no work implements and that are not part of any spec, recorded when made. Design that is decided and not built is in a plan
   document until it lands. Check the code against a design home, never the other way. A divergence
   is a defect in one of them: say which. Where the head stands, its argument undefeated, the code is
@@ -104,6 +103,10 @@ to judge is never room to act against an instruction.
   the code changes to meet the head, or when the head is reversed under
   `skill@knowledge-architect-decision-recording`; it never closes by following the code. Work on
   that point that does not rest on the answer goes on meanwhile, and builds on the head.
+- **The root's principles home is intent as well**: each principle is a decided rule that every
+  future design decision on its subject follows, which no single built shape carries, so it records
+  no design as built; the code and the heads on its subject are checked against it as against a
+  design home, and a divergence is read as the bullet above says.
 - **A reason recorded at the code** (an inline comment saying why the code is shaped so, or the
   message of the commit that argued it) is intent at the scale of that code. It binds as a
   presumption, below the design home: a change that defeats it argues against that reason in its
@@ -446,7 +449,7 @@ whose act does not apply it whole.
 | what a Component is for | the root's design home, in the head that argues the Component's existence | the design changes: the entry is rewritten in place |
 | how the project or a Component is built, and why | that Component's design home, `register@*@design` | the design changes: the entry is rewritten in place |
 | a rule every future design decision on its subject must follow, and why | the principles home of the project's root, `register@principle` | the rule changes: the entry is rewritten in place |
-| a design not kept, and why | that Component's `register@*@rejected`, each entry cited by the design heads whose argument covers it | it is reopened, chosen and built; the owner rules it fails every recording test; or no design head cites it any longer and no head of absence is written for it; a reversal moves the reversed decision into it if it meets a recording test of `skill@knowledge-architect-decision-recording` |
+| a design not kept, and why | that Component's `register@*@rejected`, each entry cited by the design heads or the principles whose argument covers it | it is reopened, chosen and built; the owner rules it fails every recording test; or no design head or principle cites it any longer and no head of absence is written for it; a reversal moves the reversed decision into it if it meets a recording test of `skill@knowledge-architect-decision-recording` |
 | what is outstanding: a defect, an unexplained observation, an open question, missing work | one file in the owning anchor's issue directory, `register@*@issue` in a Component | the issue closes |
 | evidence that would flip a recorded decision whose work exists, or that no work implements | the owning Component's tripwires home, `register@*@tripwire` | it fires, its horizon passes, its decision is gone, another entry or a check takes it over, or a condition of the tripwire standard of `skill@knowledge-architect-decision-recording@ruled-tripwires` excludes it |
 | a contract or a trap that only a developer needs, true of the code as it stands | the scoped `CLAUDE.md` nearest the code | the contract changes or the trap is removed |

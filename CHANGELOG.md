@@ -96,8 +96,9 @@
 - patch: a design discussion's grounding, a reading of the design before a change and
   the record check of an edit to agent-facing text read the root's principles home whole; the
   decision-record review and the design-record audit judge each principle as a head and against
-  the principle standard, and each head against it; and a decision the standard admits goes to the
-  principles home, with its `**Constrains:**` list, rather than to a Component's design home.
+  the principle standard, and each head against it; a decision the standard admits goes to the
+  principles home, with its `**Constrains:**` list, rather than to a Component's design home; and a
+  `rejected` entry a principle cites stays in its home, as one a design head cites does.
 - patch: at every pin move of a Rust project, the session re-takes that development
   iteration with the workspace's own crates at opt-level 0 and at 1, and keeps under
   `[profile.dev]` the level whose iteration is shorter, as the setup skill's section "Moving the

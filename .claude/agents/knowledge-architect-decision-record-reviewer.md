@@ -332,8 +332,7 @@ or while the work is built, is a fix in a commit of its own, as `primer@met-outs
 
 **A principle** is a design decision whose argument states why every future design decision on its
 subject must follow it, for a goal of the project or another criterion the argument names. It binds
-those decisions as a presumption stronger than a head's, as `primer@goals-bind` says, and lists the
-Components whose design it constrains. It is an entry of the principles home of the project's root,
+those decisions as a presumption stronger than a head's, as `primer@goals-bind` says. It is an entry of the principles home of the project's root,
 a level-three heading like a head, and stands on its argument like a head: the designs it did not
 keep go to the root's `rejected` home, each cited from the principle.
 
@@ -364,7 +363,7 @@ principle. Where a principle and the shape that applies it are written as one he
   may be one, where its argument holds.
 
 **Scope.** A principle may constrain one Component. A rule that recurs in the heads of several
-Components is a hint that a principle may exist, never a requirement; the test stays the argument.
+Components is a hint that a principle may exist, never a requirement.
 The standard is no entry test: it places a decision the entry tests of `primer@design-heads`
 already admit, and a decision already built may be a principle.
 
@@ -438,7 +437,8 @@ Each entry carries: what the design was, a **validity marker** opening its body,
 It names no winner as such, and its reason may name a head where the reason needs one: **each
 design head whose argument covers the design cites the entry**, inside the sentence where
 its argument meets that design, or in a closing sentence of its body. Writing the entry and its
-citation is one act: `cargo klarch check` reports an entry that no design entry cites.
+citation is one act: `cargo klarch check` reports an entry that no design head and no principle
+cites.
 
 - `live`: the reason still holds.
 - `void`: the reason no longer holds. **Mark it; never delete it.** The design may still be wrong,
@@ -464,7 +464,8 @@ somewhere and does not say where.
 must not describe as rejected a design the project now has.
 
 **An entry also leaves when the owner rules that it fails every recording test**, as an audit may
-propose, **or when no design head cites it any longer and no head of absence is written for it**,
+propose, **or when no design head or principle cites it any longer and no head of absence is
+written for it**,
 as when the heads that cited it leave the design home for a line beside the instruction they state,
 or when what it lost to is an instruction that no head states: the line beside that instruction then
 names the design and the reason it was not kept, so a session that reopens the instruction still
@@ -576,9 +577,7 @@ answered: an answer to another question is not the owner's ground for this one.
 
 **Does each principle the diff writes meet every rule of
 `agent@knowledge-architect-decision-record-reviewer@design-head-rules`?** Judge it as a head, and
-against the principle standard there: the deletion test, read on its argument; a built shape it
-describes, which is split into a head of its own; and its `**Constrains:**` list, which names the
-Components whose design its argument constrains. A head the diff writes that the standard admits
+against the principle standard there. A head the diff writes that the standard admits
 is a principle recorded as a head, and a principle it writes that the standard refuses is a head
 recorded as a principle. A head the diff writes that conflicts with a principle without arguing
 the departure in its body, citing the principle, is a finding, per `primer@goals-bind`.

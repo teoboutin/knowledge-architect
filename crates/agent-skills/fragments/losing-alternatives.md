@@ -56,7 +56,8 @@ Each entry carries: what the design was, a **validity marker** opening its body,
 It names no winner as such, and its reason may name a head where the reason needs one: **each
 design head whose argument covers the design cites the entry**, inside the sentence where
 its argument meets that design, or in a closing sentence of its body. Writing the entry and its
-citation is one act: `{{command}} check` reports an entry that no design entry cites.
+citation is one act: `{{command}} check` reports an entry that no design head and no principle
+cites.
 
 - `live`: the reason still holds.
 - `void`: the reason no longer holds. **Mark it; never delete it.** The design may still be wrong,
@@ -82,7 +83,8 @@ somewhere and does not say where.
 must not describe as rejected a design the project now has.
 
 **An entry also leaves when the owner rules that it fails every recording test**, as an audit may
-propose, **or when no design head cites it any longer and no head of absence is written for it**,
+propose, **or when no design head or principle cites it any longer and no head of absence is
+written for it**,
 as when the heads that cited it leave the design home for a line beside the instruction they state,
 or when what it lost to is an instruction that no head states: the line beside that instruction then
 names the design and the reason it was not kept, so a session that reopens the instruction still

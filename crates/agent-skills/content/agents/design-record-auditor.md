@@ -129,9 +129,7 @@ level-three heading that ends with a slug in file order. `{{command}} model` pri
 
 **For a principle:** run `{{command}} show principle@<slug>`, and judge it as a design head, by
 every point above, and against the principle standard of
-`agent@knowledge-architect-design-record-auditor@design-head-rules`: the deletion test, read on its
-argument; a built shape it describes, to split into a head of its own; and its `**Constrains:**`
-list, which names the Components whose design its argument constrains. For a design head, judge
+`agent@knowledge-architect-design-record-auditor@design-head-rules`. For a design head, judge
 it against the same standard too: a head the standard admits is a principle recorded as a head,
 and a head that conflicts with a principle without arguing the departure in its body, citing the
 principle, fails the presumption of `primer@goals-bind`.

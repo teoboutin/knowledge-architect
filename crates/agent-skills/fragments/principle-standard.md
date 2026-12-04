@@ -3,8 +3,7 @@
 %% `rejected@agent-skills@entry-test-for-unbuilt-work`, the test of reach this standard refuses.
 **A principle** is a design decision whose argument states why every future design decision on its
 subject must follow it, for a goal of the project or another criterion the argument names. It binds
-those decisions as a presumption stronger than a head's, as `primer@goals-bind` says, and lists the
-Components whose design it constrains. It is an entry of the principles home of the project's root,
+those decisions as a presumption stronger than a head's, as `primer@goals-bind` says. It is an entry of the principles home of the project's root,
 a level-three heading like a head, and stands on its argument like a head: the designs it did not
 keep go to the root's `rejected` home, each cited from the principle.
 
@@ -35,7 +34,7 @@ principle. Where a principle and the shape that applies it are written as one he
   may be one, where its argument holds.
 
 **Scope.** A principle may constrain one Component. A rule that recurs in the heads of several
-Components is a hint that a principle may exist, never a requirement; the test stays the argument.
+Components is a hint that a principle may exist, never a requirement.
 The standard is no entry test: it places a decision the entry tests of `primer@design-heads`
 already admit, and a decision already built may be a principle.
 
