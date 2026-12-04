@@ -623,7 +623,7 @@ alternative is a candidate if it does.
 discussion is needed, so the split puts the discussion behind a second load, the failure of a skill
 not loaded; and what it saves, the words of the discussion's sections in a session the bounded path
 ends, is small beside the record search the grounding runs anyway. It is kept because a doubt
-remains, `issue@agent-skills@the-open-space-test-may-admit-every-problem`: sessions that load the
+remains, which the harvest of `spec@plans@bounded-path-by-scope` judges: sessions that load the
 skill and run the discussion on work the owner judges bounded would make it a candidate.
 
 ### The design skill's record search given the question alone as its work `##search-work-is-the-question`

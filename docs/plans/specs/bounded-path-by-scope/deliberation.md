@@ -1,0 +1,321 @@
+# The threads and arguments of the spec on one bounded path, chosen by the scope of the change
+
+## Threads
+
+### The work is bounded when each Component it writes into keeps its function and no dependent adapts, within one branch `##bounded-work-test`
+
+Proposed by the agent in the reply to round 1, as its draft of the criterion the owner proposed in
+round 1. Final state: approved, in round 5. Arguments: `argument@bounded-path-by-scope@arg-1`,
+`argument@bounded-path-by-scope@arg-3`, `argument@bounded-path-by-scope@arg-5`,
+`argument@bounded-path-by-scope@arg-6`, `argument@bounded-path-by-scope@arg-7`,
+`argument@bounded-path-by-scope@arg-8`, `argument@bounded-path-by-scope@arg-9`,
+`argument@bounded-path-by-scope@arg-14`, `argument@bounded-path-by-scope@arg-16`,
+`argument@bounded-path-by-scope@arg-21`, `argument@bounded-path-by-scope@arg-24`,
+`argument@bounded-path-by-scope@arg-26`. Shape: the README's Decided design, "The test". In round 2
+the owner agreed with the shape, except that "adapt" had to be defined so that it is not the same as
+a change of the public API; the reply to round 2 gave the definition. In round 4 the owner said there
+was nothing to contest in the reply to round 3, which the agent read as covering the definition and
+the one-branch condition, and held the thread presumed-settled to the checkpoint; the owner confirmed
+the whole checkpoint table in round 5. The P2 clause was added at the premortem. Harvest: row 1, the
+rewrite of `design@agent-skills@bounded-path-in-design`; row 3, P1.
+
+### One bounded path replaces bounded work and the in-change path, chosen by the test `##one-bounded-path`
+
+Proposed by the owner in round 1. Final state: approved. Arguments:
+`argument@bounded-path-by-scope@arg-2`, `argument@bounded-path-by-scope@arg-10`,
+`argument@bounded-path-by-scope@arg-13`, `argument@bounded-path-by-scope@arg-19`,
+`argument@bounded-path-by-scope@arg-21`. Shape: the README's Decided design, "One bounded path".
+The owner agreed in round 2. F2, in the reply to round 3, reopened it: the bounded path commits no
+transcript; the owner agreed to F2 in round 4, the cost it weighs being one no goal ranks. The
+completions of the reply to round 3 (one branch, the exclusion of the move of an adopting project's
+documents, the scout's timing) were confirmed with the checkpoint table in round 5. Harvest: row 1,
+the rewrites of `design@agent-skills@in-change-path`, `design@agent-skills@bounded-path-in-design`
+and the heads they reach; row 2.
+
+### A decision met during work lands in planned work as today, and moves bounded work to the full path on the same branch when it fails the test `##decision-met-in-planned-work`
+
+Proposed by the agent in the reply to round 1. Final state: approved. Arguments:
+`argument@bounded-path-by-scope@arg-11`, `argument@bounded-path-by-scope@arg-15`,
+`argument@bounded-path-by-scope@arg-17`, `argument@bounded-path-by-scope@arg-20`. Shape: the README's
+Decided design, "Where a decision met during work lands". The owner's argument of round 2 defeated
+the clause that moved such a decision to a branch of its own; the agent withdrew it in the reply to
+round 2, and the owner agreed to the revised shape in round 3. F3, in the reply to round 3, removed
+the owner's per-case choice and added the decision's own record search; the owner agreed in round 4.
+Harvest: row 1; row 3, P5.
+
+### On the bounded path a touched head owes only what the change writes, moves or makes false, and each older debt opens an issue `##bounded-path-leaves-older-debts`
+
+Proposed by the owner in round 1, shaped by the agent in the reply to round 1 as shape 2 of the
+touched-head issue. Final state: approved, in round 5. Arguments:
+`argument@bounded-path-by-scope@arg-4`, `argument@bounded-path-by-scope@arg-12`,
+`argument@bounded-path-by-scope@arg-18`, `argument@bounded-path-by-scope@arg-22`,
+`argument@bounded-path-by-scope@arg-23`, `argument@bounded-path-by-scope@arg-25`. Shape: the README's
+Decided design, "Older debts on the bounded path". The owner agreed in round 2. F1, in the reply to
+round 3, proposed opening no issue and leaving the debts to the next audit, since a project audit
+takes no action on a recorded finding; the owner argued in round 4 that the audit's outcome was the
+wrong instruction, and the thread returned to an issue per debt, its re-entry point the next pass of
+the design-record axis, resting on `thread@bounded-path-by-scope@audit-acts-on-recorded-findings`.
+The rule for a split issue the search grades `trigger-met` was added at assembly from
+`design@agent-skills@splits-planned-before-work`, answering a searcher's item. Harvest: row 1, the
+rewrite of `design@agent-skills@existing-heads-on-touch`; row 3, P3; row 5, the touched-head issue.
+
+### The paths are named the bounded path and the full path `##path-names`
+
+Proposed by the agent in the reply to round 1. Final state: approved, the owner having agreed in
+round 2 and the first search having found nothing against it. Arguments:
+`argument@bounded-path-by-scope@arg-10`. Shape: the README's Decided design, "Names". Harvest: row 1.
+
+### The merge of a spec apart from its work stays out of scope `##spec-merge-timing`
+
+Proposed by the agent in the reply to round 1. Final state: approved, the owner having agreed in
+round 2 and the first search having found nothing against it. Arguments: none beyond its proposal,
+that the owner's proposal does not cover it. Shape: the README's Decided design, "The merge of a spec
+apart from its work". Harvest: row 5, the misread issue narrowed to it.
+
+### A project audit acts on a finding an issue records, unless the issue holds a reason to wait `##audit-acts-on-recorded-findings`
+
+Opened on the owner's argument of round 4, shaped by the agent in the draft and in the reply to
+round 4 after the second search. Final state: approved, in round 5. Arguments:
+`argument@bounded-path-by-scope@arg-23`, `argument@bounded-path-by-scope@arg-25`. Shape: the README's
+Decided design, "A project audit acts on a finding an issue records". The second search added the
+reason to wait of a re-entry point naming another occasion. Harvest: row 1, the rewrites of
+`design@agent-skills@audit-outcomes`, `design@agent-skills@audit-passes-repeat-while-the-count-falls`
+and `design@agent-skills@verifier-in-the-run`.
+
+## Arguments
+
+### Bounded work is work that changes no advertised function, which correlates with little design `##arg-1`
+
+Round 1, the owner. Bears on `thread@bounded-path-by-scope@bounded-work-test`. The owner proposed
+defining bounded work as work that changes no advertised functionality, in the sense of the effects
+the project achieves rather than of API compatibility, unrelated to how many decisions are taken
+though correlated with it: where no such function changes, little design is likely decided, and what
+is decided is local, so a reviewed plan can be skipped. The owner's examples: a bug fix, with the
+reserve that a design defect can have a wide scope; a dependency update; a fix of documentation or
+of another record; a test case; a port to another platform; a small user option of low impact; a
+visual adjustment of an interface.
+
+### The two short paths may be one, keeping the record search, since the change and its effect are contained `##arg-2`
+
+Round 1, the owner. Bears on `thread@bounded-path-by-scope@one-bounded-path`. The owner proposed
+that the in-change path and bounded work may be the same, triggered on the same conditions; that
+the record search stays in both, being smaller since the previous work; and that a plan can be
+skipped because the change is small and its effect contained, the reviews before the merge covering
+the rest.
+
+### A maintenance Component can bear on the whole design while facing no consumer, so the criterion is the overall function `##arg-3`
+
+Round 1, the owner. Bears on `thread@bounded-path-by-scope@bounded-work-test`. The owner judged the
+criterion of consumer-facing functionality flawed: a maintenance Component, such as the test harness
+of another project of the owner, can bear on the project's design as a whole without facing any
+consumer. The owner proposed instead the overall function a Component achieves in the project as
+the criterion, with a change of surface-level behaviour as a flag that the work may not be bounded,
+and a short record search still warranted to verify the property.
+
+### A bounded path made to split touched code or records loses its bounded scope at review `##arg-4`
+
+Round 1, the owner. Bears on `thread@bounded-path-by-scope@bounded-path-leaves-older-debts`. The
+owner argued that the bounded path should not be made to split the code it touches or various
+documentation records, or it would lose its bounded scope at review time.
+
+### No record describes a Component's overall function, and surface-level behaviour read literally covers every change `##arg-5`
+
+Round 1, the owner. Bears on `thread@bounded-path-by-scope@bounded-work-test`. The owner was unsure
+how to apply the criterion: no kind of record was meant to describe a Component's overall function,
+and surface-level behaviour read literally would include almost every change, since a change that
+changes no behaviour at all is hardly a change. The owner's message ends mid-sentence, on an example
+case; the agent assumed the end was the test-harness case and said so.
+
+### The record already shows the diagnosis: the head-count test misclassified two of three uses, and the timing test is misread `##arg-6`
+
+The reply to round 1, the agent. Bears on `thread@bounded-path-by-scope@bounded-work-test` and
+`thread@bounded-path-by-scope@one-bounded-path`. Verbatim: "The current bounded test is "no decision
+earns a head". In the 3 bounded uses that W1 of the tmp-cleanup retrospective counted, it was wrong
+twice. Each time only the review before the merge caught it. The in-change path is chosen by *when
+the work began*. Sessions misread that test (instances 1, 3 and 7). Instance 7 already records the
+view that the choice is "more about the size and the scope of the change"."
+
+### A record of a Component's function exists: the root head that argues its existence `##arg-7`
+
+The reply to round 1, the agent. Bears on `thread@bounded-path-by-scope@bounded-work-test`. Verbatim:
+"The primer's knowledge table gives "what a Component is for" a home: the root design head that
+argues the Component exists. This repository has one per crate". The README holds each Component's
+contract.
+
+### The purpose head alone is too coarse: a whole new command leaves it true `##arg-8`
+
+The reply to round 1, the agent. Bears on `thread@bounded-path-by-scope@bounded-work-test`. Verbatim:
+"A whole new `klarch` query command leaves `query-crate` true, yet you would probably not call it
+bounded. The test needs a second part." The second part is the contract.
+
+### The rivals: the head-count test, and the criterion with no record anchor `##arg-9`
+
+The reply to round 1, the agent. Bears on `thread@bounded-path-by-scope@bounded-work-test`. Verbatim:
+"Nearest rival: keep the current "no head earned" test. Your argument and the 2-in-3 count defeat
+it." and "Second rival: your criterion with no record anchor, judged by the session alone. It fails
+the checkability criterion."
+
+### One path removes the misreadings, the third condition and the tripwire's premise, at the cost of heads checked only before the merge `##arg-10`
+
+The reply to round 1, the agent. Bears on `thread@bounded-path-by-scope@one-bounded-path` and
+`thread@bounded-path-by-scope@path-names`. Verbatim: "A reply with an argument no longer throws the
+work off the path. That removes the two readings of instance 5.", "The third condition (no second
+shape) goes. This answers `the-open-space-test-may-admit-every-problem`.", "The tripwire
+`a-shortcut-decision-earns-a-head` loses its premise." and "The bounded path may now write and
+reverse heads, and only the review before the merge checks them." The agent proposed the names
+"bounded path" and "full path", the term "in-change path" leaving the primer's coined terms.
+
+### A decision met in planned work lands there; a record-only decision takes the bounded path, since a plan carries work `##arg-11`
+
+The reply to round 1, the agent. Bears on `thread@bounded-path-by-scope@decision-met-in-planned-work`.
+Verbatim: "A decision met inside work that a plan document plans: my default is that it lands in that
+work, as it does today." and "A record-only decision, which no work implements: my default is that it
+takes the bounded path whatever the test says, since a plan document carries work, per
+`design-home-is-built-intent`." The same reply also proposed moving a decision met in unplanned work
+that fails the test to a spec and a branch of its own, which `argument@bounded-path-by-scope@arg-15`
+defeated.
+
+### Older debts: shape 2 of the touched-head issue, applied where its cascade happens `##arg-12`
+
+The reply to round 1, the agent. Bears on `thread@bounded-path-by-scope@bounded-path-leaves-older-debts`.
+Verbatim: "A touched head owes only the statements the change writes, moves or makes false. Each
+older defect gets an issue entry. This is shape 2 of the touched-head issue, applied to the case
+where that issue says the cascade happens.", "A module-split signal over code the work only touches
+opens an issue." and "A change that gives a Component a second reason to change already fails
+#bounded-work-test, so that case is consistent."
+
+### This change is itself not bounded, and takes the full path `##arg-13`
+
+The reply to round 1, the agent. Bears on `thread@bounded-path-by-scope@one-bounded-path`. Verbatim:
+"This change is not bounded under either the old test or the new one, because it changes what the
+design skill does for every project. It takes the full path: a spec, then its build."
+
+### "Adapt" is not a change of the public API: a mechanical migration keeps the work bounded `##arg-14`
+
+Round 2, the owner. Bears on `thread@bounded-path-by-scope@bounded-work-test`. The owner agreed
+with the shape of the test, but asked that what "adapt" means in the contract part be defined so
+that it is not the same as the public API: the public API can change in some ways in bounded work,
+such as a function changing location or name or an enum gaining a variant, which make a consumer
+migrate mechanically rather than adapt to changed behaviour.
+
+### A decision the current work needs cannot land on a separate branch `##arg-15`
+
+Round 2, the owner. Bears on `thread@bounded-path-by-scope@decision-met-in-planned-work`. The owner
+argued that a decision met in unplanned work that fails the test cannot land in a separate branch
+when the current work needs it; the owner doubted the case arises in practice, as a decision found
+late while implementing a slice is planned work, and judged that, if it does, the clause as written
+causes a significant problem.
+
+### Adapt is a change of behaviour or of a choice; a mechanical migration leaves the dependent no choice `##arg-16`
+
+The reply to round 2, the agent. Bears on `thread@bounded-path-by-scope@bounded-work-test`. Verbatim:
+"A dependent **adapts** when it must change what it does: its behaviour, or a choice of its own. A
+**mechanical migration** is a change in which every edit a dependent must make follows from the
+change alone and leaves the dependent no choice. A migration that is mechanical keeps the work
+bounded, even if it breaks the build." On the enum: "The test is whether the new arm's body can be
+written from the change's own description." On checkability: "For each break a dependent meets, the
+commit message states the migration as an instruction, such as "rename X to Y". If that instruction
+can't be written without "decide how to…", the work was not bounded."
+
+### Planned work keeps its decisions; bounded work found unbounded moves to the full path on the same branch `##arg-17`
+
+The reply to round 2, the agent. Bears on `thread@bounded-path-by-scope@decision-met-in-planned-work`.
+Verbatim: "Moving the decision to "a branch of its own" works only for a decision the current work
+can land without. Splitting it out is the wrong default." Inside planned work, "The test is not
+applied there, because the plan's review already covered that work's scope." Inside unplanned bounded
+work: the session stops and reports a material finding, "the work moves to the full path **on the
+same branch**", a spec is written for the whole work and reviewed before the rest is built, and the
+code already written stays. "The default is the spec, because the guard was skipped on a
+classification that has just proven false." The cost: "the spec is written after part of its work
+exists. Instance 6 of the misread issue showed a spec written after its work has little left for the
+cold-implementer review to change. Here only part of the work exists, so the review still judges the
+rest."
+
+### F1: an audit takes no action on a recorded finding, so issues for older debts would be skipped `##arg-18`
+
+The reply to round 3, the agent, from the first search. Bears on
+`thread@bounded-path-by-scope@bounded-path-leaves-older-debts`. Verbatim:
+"`design@agent-skills@audit-outcomes` says that when an issue entry already records a finding, the
+project audit takes no action on it. So if each bounded change opened an issue per older defect, the
+design-record audit would skip exactly those defects" and "`design@agent-skills@audit-repairs-the-whole-record`
+already makes the audit the repair of the whole record, and the audit reads every head anyway." Its
+default, no issue and the debts left to the next audit, lost to `argument@bounded-path-by-scope@arg-23`;
+its other clause, that a split signal over code the work only touches still opens a `design` issue
+"because no audit reads code", stands.
+
+### F2: the bounded path commits no transcript, and the commit message carries the rulings attributed `##arg-19`
+
+The reply to round 3, the agent, from the first search. Bears on
+`thread@bounded-path-by-scope@one-bounded-path`. Verbatim: "The bounded path commits no transcript of
+its discussion." and "There is no home for a transcript without a plan document. Default: accept it.
+The commit message carries the owner's rulings, attributed, as
+`design@agent-skills@plan-records-the-exchange` requires of the in-change path. The argument is that
+the test keeps the effect inside one Component's function, so a lost verbatim word costs little.
+This weighs a cost no goal ranks, so it is yours to rule on." The owner agreed in round 4.
+
+### F3: the per-case choice fails the work's own test, so it is no fork; the decision gets its own search `##arg-20`
+
+The reply to round 3, the agent, from the first search. Bears on
+`thread@bounded-path-by-scope@decision-met-in-planned-work`. Verbatim: "That rival fails the test the
+work itself decides, so it is not a defensible shape and not a fork (`goal@the-owner-decides`, via
+`issue@agent-skills@texts-send-the-owner-more-than-the-closed-list`)." and "the decision met mid-work
+gets a record search of its own before the spec's plan reviews, as
+`design@agent-skills@record-searched-before-the-work` requires". The owner agreed in round 4.
+
+### More than one branch takes the full path; the move of an adopting project's documents stays planned; the scout follows the test `##arg-21`
+
+The reply to round 3, the agent, from the first search. Bears on
+`thread@bounded-path-by-scope@one-bounded-path` and `thread@bounded-path-by-scope@bounded-work-test`.
+Verbatim: "across branches, decided design that is not yet built needs a home, and
+`design@agent-skills@design-home-is-built-intent` names the plan document as that home. So a large
+port, for example, is a milestone even if it changes no Component's function.", "`design@agent-skills@adopting-existing-docs`
+argues the move decides which recorded decisions still hold. That head stands, and the bounded-path
+text names it as an exception." and "When the test sends work to the full path, the scout is
+dispatched then. Each signal it reports opens a thread with its own search, under the existing
+rule."
+
+### The two triggered issues are decided without changing the work `##arg-22`
+
+The reply to round 3, the agent. Bears on
+`thread@bounded-path-by-scope@bounded-path-leaves-older-debts` and
+`thread@bounded-path-by-scope@one-bounded-path`. Verbatim: "Our decisions are argued from scope, not
+from counts of review rounds. An older debt is outside the change's scope however many rounds it
+would cost, and the plan review is dropped because the effect is contained. So no comparison is owed,
+and the commit records why." and, of the issue on whether items are cited where they bear, "Its
+questions don't bear on the class check we add, so it is left open". The owner said in round 4 that
+there was nothing to contest.
+
+### The audit's outcome may be the wrong instruction: an audit should act on such a finding `##arg-23`
+
+Round 4, the owner. Bears on `thread@bounded-path-by-scope@audit-acts-on-recorded-findings` and
+`thread@bounded-path-by-scope@bounded-path-leaves-older-debts`. Answering F1, the owner judged that
+the audit's outcome instruction might be the wrong one, finding it odd for an audit not to take the
+opportunity to act on such a finding. In the same message the owner agreed to F2 and F3.
+
+### "Nothing to contest" read as covering the definition of adapt and the one-branch condition `##arg-24`
+
+The reply to round 4, the agent. Bears on `thread@bounded-path-by-scope@bounded-work-test`. Verbatim:
+"I read it as also accepting #bounded-work-test, with "adapt" defined as a change of behaviour or a
+choice the dependent must make, and the one-branch condition. That reading leaves the thread
+presumed-settled until the convergence checkpoint, where you confirm it or correct it." The owner
+confirmed the checkpoint in round 5.
+
+### The audit acts on a recorded finding unless its entry holds a reason to wait, a re-entry point naming another occasion included `##arg-25`
+
+The reply to round 4, the agent, from the second search. Bears on
+`thread@bounded-path-by-scope@audit-acts-on-recorded-findings`. The search found three heads to
+rewrite: `design@agent-skills@audit-outcomes`, `design@agent-skills@audit-passes-repeat-while-the-count-falls`
+and `design@agent-skills@verifier-in-the-run`, the last because "That listing cannot show a reason to
+wait, so the verifier now reads the issue entry itself." The gap: "my list of reasons to wait missed
+a `design` issue whose re-entry point is a later discussion. An audit that repaired it would pre-empt
+that discussion." And: "An older-debt issue from the bounded path names "the next pass of the
+design-record axis" as its re-entry point, so the audit acts on it." The sites the draft missed:
+"the three saved audit workflows, which count drafts marked known."
+
+### The premortem's causes, no acceptance criteria, and a spec rather than a milestone `##arg-26`
+
+The reply to round 4, the agent. Bears on every thread. The causes P1 to P6 are the README's
+Premortem. Verbatim: "No acceptance criteria. Each decision here would show itself wrong only in
+later sessions' use, which is a tripwire's ground, not a check the built text can apply." and "This
+is a **spec**: one branch, with no design session needed between steps." The owner confirmed the
+table, the presumed-settled threads included, in round 5.
