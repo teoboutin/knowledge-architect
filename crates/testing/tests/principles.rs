@@ -31,7 +31,7 @@ const ROOT_PRINCIPLES: &str = "# Principles — core-mock\n\n\
 /// a principles home in another Component is refused in phase 2, with the repair that moves each
 /// principle through the decision-recording skill; an anchored `principle` span is malformed, its
 /// repair the form with no anchor. Mutation checked: in `Registers::built_in` of
-/// `path@model@src/manifest.rs`, the principle's `scope: Scope::Root,` made
+/// `path@model@src/manifest/registers.rs`, the principle's `scope: Scope::Root,` made
 /// `scope: Scope::Component,`, a register declared with a Component scope; caught.
 #[test]
 fn the_principle_register_is_the_root_s_alone_and_cited_with_no_anchor() {
@@ -92,7 +92,7 @@ fn the_principle_register_is_the_root_s_alone_and_cited_with_no_anchor() {
 
 /// The claim: a location that declares the register `principle` is refused, as one declaring
 /// `goal` is, and the run stops at phase 1. Mutation checked: the principle's
-/// `scope: Scope::Root,` in `Registers::built_in` of `path@model@src/manifest.rs` made
+/// `scope: Scope::Root,` in `Registers::built_in` of `path@model@src/manifest/registers.rs` made
 /// `scope: Scope::Component,`; caught.
 #[test]
 fn a_location_that_declares_the_principle_register_is_refused() {
