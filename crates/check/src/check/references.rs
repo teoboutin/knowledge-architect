@@ -3800,6 +3800,80 @@ mod tests {
         assert!(action("register@a-project@goal").contains("with no anchor"));
     }
 
+    /// The claim: in a goals home, a malformed `principle` span, whose own repair is
+    /// `principle@<id>`, a form the goals home refuses, gets the goals home's repair; a malformed
+    /// span of the principles home, whose repair is `register@principle`, a register's home of
+    /// the root, keeps its own. Mutations checked, each caught: in `names_a_goal_form`,
+    /// `head == GOAL_REGISTER` made `root_register(head)`, which keeps the principle span's repair;
+    /// and `.is_some_and(|(_, id)| root_register(id)))` made
+    /// `.is_some_and(|(_, id)| id == GOAL_REGISTER))`, which gives the home's span the goals home's
+    /// repair.
+    #[test]
+    fn a_malformed_principle_span_in_a_goals_home_gets_the_goals_home_s_repair() {
+        let mut all: Vec<(&str, String)> = defined()
+            .into_iter()
+            .filter(|(p, _)| *p != "docs/goals.md")
+            .collect();
+        all.push((
+            "docs/goals.md",
+            "# Goals\n\n## The root goal `##root-goal`\n\nIt follows `principle@a-project@a-rule`, \
+             in `register@a-project@principle`.\n"
+                .to_string(),
+        ));
+        let borrowed: Vec<(&str, &str)> = all.iter().map(|(p, t)| (*p, t.as_str())).collect();
+        let (found, _) = checked_docs(&root_and_part_manifest(), borrowed, &[]);
+        let action = |span: &str| {
+            found
+                .iter()
+                .find(|f| {
+                    f.starts_with("docs/goals.md") && f.contains(&format!("`{span}` is malformed"))
+                })
+                .unwrap_or_else(|| panic!("{span}: {found:#?}"))
+                .to_string()
+        };
+        assert!(
+            action("principle@a-project@a-rule").ends_with(GOALS_HOME_REPAIR),
+            "{found:#?}"
+        );
+        assert!(
+            action("register@a-project@principle")
+                .contains("write `register@<register>` with no anchor"),
+            "{found:#?}"
+        );
+    }
+
+    /// The claim: a `rejected` entry that a principle alone cites is no orphan, as one a design
+    /// entry cites is not, and one cited from neither is reported with the finding that names
+    /// both. Mutation checked: in `orphans`, `&Kind::new(PRINCIPLE_REGISTER),` made
+    /// `&Kind::new("design"),`, which reports the entry the principle cites; caught.
+    #[test]
+    fn a_rejected_entry_a_principle_cites_is_no_orphan() {
+        let (found, _) = checked_docs(
+            &manifest(),
+            vec![
+                (
+                    "docs/rejected.md",
+                    "# Rejected\n\n### A design not kept `##not-kept`\n\n`live`. The reason.\n\n\
+                     ### Another not kept `##also-not-kept`\n\n`live`. The reason.\n",
+                ),
+                (
+                    "docs/principles.md",
+                    "# Principles\n\n### A rule `##a-rule`\n\nIt did not keep \
+                     `rejected@a-project@not-kept`.\n\n**Constrains:**\n\n- `*`\n",
+                ),
+            ],
+            &[],
+        );
+        assert_eq!(found.len(), 1, "{found:#?}");
+        assert!(
+            found[0].starts_with(
+                "docs/rejected.md:7  the `rejected` entry `also-not-kept` of `a-project` is cited by \
+                 no design entry and no principle"
+            ),
+            "{found:#?}"
+        );
+    }
+
     /// The claim: in a goals home, a suffixed reference the citation check admits keeps the
     /// resolver's repair, as it does anywhere else: where the form without the suffix resolves,
     /// the repair drops the suffix; where that form is an undefined goal or an unknown register,

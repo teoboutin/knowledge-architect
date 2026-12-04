@@ -1246,8 +1246,10 @@ fn declarations(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inpu
 ///
 /// It is this phase's, since such a file is no register home, so a slugged heading in it would
 /// otherwise be reported only as a misplaced definition, a finding that hides the repair. The
-/// repair has two cases, per `design@check@finding-names-the-repair`: a home that holds no entry
-/// heading is deleted; one that holds entries has each moved, which for `goal` is the
+/// repair has two cases, per `design@check@finding-names-the-repair`: a home that holds no
+/// slugged heading, at any level, is deleted; one that holds one has each entry moved, since a
+/// repair the checker names loses nothing the project wrote, per
+/// `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`, which for `goal` is the
 /// goal-setting skill's and for `principle` the decision-recording skill's, or turned into a
 /// design head. Read over the walked set, so a commit's own listing decides under `commits`.
 fn foreign_root_homes(
@@ -1269,18 +1271,24 @@ fn foreign_root_homes(
             if !inputs.present.contains(&home) {
                 continue;
             }
-            // An entry is a slug at a heading of the register's level; a heading with no slug
-            // defines nothing, so a home holding only such headings is deleted like an empty one.
-            let level = register.level.unwrap_or(2);
+            // A slugged heading at any level counts as an entry the project wrote: one at another
+            // level than the register's is an entry written at the wrong level, which deleting the
+            // home would lose, so it takes the repair that moves each entry. A heading with no
+            // slug defines nothing, so a home holding only such headings is deleted like an empty
+            // one.
             let holds_entries = model
                 .documents()
                 .iter()
                 .filter(|d| d.rel == home || d.rel.starts_with(&home))
                 .any(|d| {
                     d.observations.iter().any(|o| {
-                        matches!(&o.what, crate::scan::Observation::SlugDef {
-                            site: crate::scan::SlugSite::Heading(l), ..
-                        } if *l == level)
+                        matches!(
+                            &o.what,
+                            crate::scan::Observation::SlugDef {
+                                site: crate::scan::SlugSite::Heading(_),
+                                ..
+                            }
+                        )
                     })
                 });
             let what = format!(
@@ -2439,6 +2447,107 @@ mod plans_tests {
               it as a line that opens with `#` marks and holds text, with no list or block-quote \
               marker before them; where a line of `-` or `=` under it is meant as no heading, put \
               a blank line above that line"]
+        );
+    }
+
+    /// The phase-2 findings over a project whose Component `part` holds, beside every home it
+    /// owes, `home` with `text`.
+    fn foreign_home_findings(home: &str, text: &str) -> Vec<String> {
+        let manifest = declaring("\"part\"");
+        let mut present = all_of("");
+        for name in [
+            "part",
+            "part/README.md",
+            "part/CLAUDE.md",
+            "part/docs",
+            "part/docs/design.md",
+            "part/docs/tripwires.md",
+            "part/docs/rejected.md",
+            "part/docs/open-issues",
+            "part/docs/open-issues/README.md",
+            "part/docs/open-issues/index.md",
+        ] {
+            present.push(name.to_string());
+        }
+        present.push(home.to_string());
+        let present: HashSet<PathBuf> = present.iter().map(PathBuf::from).collect();
+        let directories = crate::phases::testing::implied_directories(&present);
+        let inputs = TreeInputs {
+            present: &present,
+            directories: &directories,
+            outside: &[],
+            ignored: &HashSet::new(),
+            tracked_and_ignored: &[],
+            refused: &[],
+            links: &[],
+        };
+        let model = Model::from_documents(vec![(PathBuf::from(home), text.to_string())]);
+        check(&model, &manifest, &inputs)
+            .iter()
+            .map(|f| format!("{}  {}  → {}", f.location(), f.what, f.action))
+            .collect()
+    }
+
+    /// The claim: a home, in a Component other than the root, of a register the root alone
+    /// carries is refused with the repair of its case: one holding a slugged heading, at the
+    /// register's level or at another, has each entry moved, a goal through the goal-setting skill
+    /// and a principle through the decision-recording skill; one holding none is deleted.
+    /// Mutations checked, each caught: in `foreign_root_homes`, `let through = if register.name ==
+    /// crate::manifest::PRINCIPLE_REGISTER {` made `let through = if true {`, which sends a goal
+    /// through decision-recording, and made `let through = if false {`, which sends a principle
+    /// through goal-setting; and `crate::scan::SlugSite::Heading(_),` made
+    /// `crate::scan::SlugSite::Heading(3),`, which tells the home holding a level-2 principle, or a
+    /// level-3 goal, to be deleted.
+    #[test]
+    fn a_foreign_root_home_holding_a_slugged_heading_at_any_level_has_its_entries_moved() {
+        let moved =
+            |register: &str, through: &str| {
+                format!(
+                "`part/docs/{register}.md` is a home of the {} register in the component `part`, \
+                 which the project's root alone carries  → move each entry to the root's home of \
+                 the register, {through}, or turn it into a design head of `part`; then delete the \
+                 home",
+                if register == "goals" { "goal" } else { "principle" }
+            )
+            };
+        let goal = "a goal through the project's goal-setting";
+        let principle = "a principle through the project's decision-recording";
+        for (register, text, through) in [
+            ("goals", "# Goals\n\n## A goal `##part-goal`\n\nIt.\n", goal),
+            (
+                "goals",
+                "# Goals\n\n### A goal too deep `##part-goal`\n\nIt.\n",
+                goal,
+            ),
+            (
+                "principles",
+                "# Principles\n\n### A rule `##part-rule`\n\nIt.\n",
+                principle,
+            ),
+            (
+                "principles",
+                "# Principles\n\n## A rule too high `##part-rule`\n\nIt.\n",
+                principle,
+            ),
+        ] {
+            let home = format!("part/docs/{register}.md");
+            let found = foreign_home_findings(&home, text);
+            assert_eq!(
+                found,
+                [format!("{home}  {}", moved(register, through))],
+                "{text}"
+            );
+        }
+        let found = foreign_home_findings(
+            "part/docs/principles.md",
+            "# Principles\n\n## No slug here\n\nIt.\n",
+        );
+        assert_eq!(found.len(), 1, "{found:#?}");
+        assert!(
+            found[0].ends_with(
+                "→ delete it; it holds no entry, and the root's home is the register's one home"
+            ),
+            "{found:#?}"
         );
     }
 }
