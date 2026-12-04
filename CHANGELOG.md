@@ -35,6 +35,11 @@
   section "The design-record axis", run after the pin move as the setup skill's section "Moving
   the pin" says.
 
+#### knowledge-architect-model
+
+- major: `declared::Register` gains the public field `search_whole_for`; a program that
+  builds a `Register` names it.
+
 #### knowledge-architect-testing
 
 - major: `CHECKS`, re-exported from the module `run` of `knowledge-architect-check`,
@@ -75,6 +80,14 @@
 
 #### knowledge-architect-model
 
+- minor: a declared register takes the manifest key `search-whole-for`, a list of
+  Component names, read into `Register::search_whole_for`: the record search selects every entry of
+  the register where the work touches a Component it names. An empty list, a name that is no
+  Component, and the key on a built-in register are each a finding on the manifest.
+- minor: `declared::Components` and `declared::Component`, which
+  `Manifest::components` returns, every Component, the root first, each with its name and its path;
+  `Components::owning` gives the deepest Component holding a project-relative path, whether or not
+  the tree holds it.
 - minor: the built-in register `principle`, carried by the project's root alone, as
   `goal` is: `declared::PRINCIPLE_REGISTER` names it, `Registers::all` lists it after `goal`, and
   `Registers::is_root_register_name` answers true for it. `table::labelled_lists`, with

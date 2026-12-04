@@ -1529,3 +1529,54 @@ fn an_unknown_key_is_rejected_rather_than_ignored() {
     let e = Manifest::load(dir).expect_err("unknown key");
     assert!(e.contains("suffix"), "{e}");
 }
+
+/// The claim: a declared register's `search-whole-for` keeps each name of a Component, the root's
+/// included, and refuses an empty list, a name that is no Component, and the key on a built-in
+/// register, each a complaint on the manifest. Mutations checked, each caught: in
+/// `build_registers`, `Some(named) if named.is_empty() => {` made
+/// `Some(named) if named.is_empty() && false => {`; `if decl.search_whole_for.is_some() {` made
+/// `if false {`; and in `resolve_search_whole_for`, `if names.contains(component) {` made
+/// `if true {`.
+#[test]
+fn search_whole_for_names_components_of_a_declared_register() {
+    let declared =
+        "[registers.rules]\nscope = \"component\"\nshape = \"heading\"\ndir = \"rules\"\n\
+                    level = 2\nsearch-whole-for = [\"widget\", \"a-project\", \"nowhere\"]\n";
+    let m = with_widget(declared);
+    assert_eq!(
+        whats(&m),
+        [
+            "[registers.rules] search-whole-for names `nowhere`, which is no component of this \
+          project"
+        ]
+    );
+    assert_eq!(
+        m.registers()
+            .by_name("rules")
+            .expect("rules")
+            .search_whole_for,
+        ["widget", "a-project"]
+    );
+    let m = with_widget(
+        "[registers.rules]\nscope = \"component\"\nshape = \"heading\"\ndir = \"rules\"\n\
+         level = 2\nsearch-whole-for = []\n",
+    );
+    assert_eq!(
+        whats(&m),
+        [
+            "[registers.rules] declares search-whole-for with no Component; the rule names the \
+          Components whose touch selects the whole register"
+        ]
+    );
+    let m = with_widget("[registers.design]\nsearch-whole-for = [\"widget\"]\n");
+    assert_eq!(
+        whats(&m),
+        ["[registers.design] sets search-whole-for on a built-in register"]
+    );
+    assert!(m
+        .registers()
+        .by_name("design")
+        .expect("design")
+        .search_whole_for
+        .is_empty());
+}
