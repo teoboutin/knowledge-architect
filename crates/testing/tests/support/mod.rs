@@ -475,3 +475,104 @@ pub fn worklist_project(tag: &str) -> (Sandbox, PathBuf) {
     let out = sandbox.outside("out");
     (sandbox, out)
 }
+
+/// A work list written by `--out` with `args`, its stdout, and its directory; `tag` names it.
+pub fn worklist_out(tag: &str, args: &[&str]) -> (Sandbox, PathBuf, String) {
+    let (sandbox, out) = worklist_project(tag);
+    let out_text = out.to_string_lossy().into_owned();
+    let mut all = vec!["worklist", "--out", out_text.as_str()];
+    all.extend_from_slice(args);
+    let (stdout, stderr, code) = sandbox.run(&all);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    (sandbox, out, stdout)
+}
+
+/// The snapshot of a work list, as each reference with its own text and its inbound list, in the
+/// file's order.
+pub fn worklist_snapshot(out: &Path) -> Vec<(String, String, String)> {
+    let text = std::fs::read_to_string(out.join("shown.md")).expect("shown.md");
+    let mut entries = Vec::new();
+    let mut lines = text.lines();
+    while let Some(line) = lines.next() {
+        let Some(reference) = line.strip_prefix("=== ") else {
+            continue;
+        };
+        let mut blocks = Vec::new();
+        for _ in 0..2 {
+            assert_eq!(
+                lines.next(),
+                Some(""),
+                "{reference}: a blank line before each block"
+            );
+            let open = lines.next().expect("a fence");
+            let fence = open.strip_suffix("text").expect("a fence opening `text`");
+            let mut block = Vec::new();
+            for line in lines.by_ref() {
+                if line == fence {
+                    break;
+                }
+                block.push(line);
+            }
+            blocks.push(block.join("\n"));
+        }
+        let inbound = blocks.pop().expect("an inbound list");
+        let own = blocks.pop().expect("an own text");
+        entries.push((reference.to_string(), own, inbound));
+    }
+    entries
+}
+
+/// Stage everything the worklist project's copy holds and commit it as `subject`, with the
+/// sandbox's identity.
+pub fn worklist_commit(sandbox: &Sandbox, subject: &str) {
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", subject]);
+}
+
+/// The marks of each line of `agents.txt`, by reference: the words after the reference.
+pub fn worklist_marks(out: &Path) -> std::collections::BTreeMap<String, Vec<String>> {
+    std::fs::read_to_string(out.join("agents.txt"))
+        .expect("agents.txt")
+        .lines()
+        .map(|line| {
+            let mut parts = line.split(' ').skip(2);
+            let reference = parts.next().expect("a reference").to_string();
+            (reference, parts.map(String::from).collect())
+        })
+        .collect()
+}
+
+/// The text of a spec of the worklist project, whose section "What is already decided" cites a
+/// head, a rule of a declared register, a goal, an issue and a `rejected` entry, and whose other
+/// sections cite a head too.
+pub const WORKLIST_SPEC: &str = "# An audited spec\n\n## Status and audience\n\nIt names \
+    `design@core-mock@long-head`.\n\n## What is already decided\n\n\
+    - `design@core-mock@first-head`\n- `goal@top-goal`\n\
+    - `issue@core-mock@on-the-head`\n- `rejected@core-mock@other-way`\n\n\
+    ### Of the notes\n\n- `rule@alpha-topic@alpha-rule`\n\n\
+    ## Criteria\n\nIt names `design@widget@springs-coil`.\n";
+
+/// The worklist project with the specs `an-audit` and `no-section`, the second holding no section
+/// "What is already decided", its plans index regenerated and staged.
+pub fn worklist_audit_project(tag: &str) -> (Sandbox, PathBuf) {
+    let (sandbox, out) = worklist_project(tag);
+    sandbox.write("docs/plans/specs/an-audit/README.md", WORKLIST_SPEC);
+    sandbox.write(
+        "docs/plans/specs/no-section/README.md",
+        "# A spec with no decided section\n\n## Status and audience\n\nIt names \
+         `design@core-mock@first-head`.\n",
+    );
+    sandbox.write(
+        "docs/plans/milestones/a-milestone/README.md",
+        "# A milestone\n\nIts slice is [the slice](a-slice/README.md).\n",
+    );
+    sandbox.write(
+        "docs/plans/milestones/a-milestone/a-slice/README.md",
+        "# An audited slice\n\n## Builds\n\nIt names `design@core-mock@long-head`.\n\n\
+         ## What is already decided\n\n- `design@widget@springs-coil`\n",
+    );
+    let (stdout, stderr, code) = sandbox.run(&["index"]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    sandbox.stage();
+    (sandbox, out)
+}

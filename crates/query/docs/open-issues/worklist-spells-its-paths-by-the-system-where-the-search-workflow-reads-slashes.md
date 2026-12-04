@@ -13,7 +13,8 @@ with `/`, so it sends no failing report back there.
 
 ### What
 
-Observed on a GitHub Windows runner, in the tests of `path@testing@tests/worklist.rs`:
+Observed on a GitHub Windows runner, in the tests of `path@testing@tests/worklist_out.rs` and
+`path@testing@tests/worklist_verify.rs`:
 
 - `judge_reports` of `path@query@src/worklist/judge.rs` joins the agent's name and the report's, and prints the
   join: "agent-1\report.md  design@widget@gears-turn is given to agent-1 and has no verdict";
