@@ -13,6 +13,7 @@ the reply to round 2: one hop in both directions, every citation. Approved: the 
 shape in round 3 and agreed on the checkpoint table in round 11. Arguments:
 `argument@scoped-record-search@arg-1`, `argument@scoped-record-search@arg-2`,
 `argument@scoped-record-search@arg-6`, `argument@scoped-record-search@arg-8`,
+`argument@scoped-record-search@arg-10`,
 `argument@scoped-record-search@arg-11`, `argument@scoped-record-search@arg-12`,
 `argument@scoped-record-search@arg-13`, `argument@scoped-record-search@arg-15`,
 `argument@scoped-record-search@arg-18`, `argument@scoped-record-search@arg-14`,
@@ -29,10 +30,13 @@ owner agreed in round 4; its occasions, its order and its input were argued in t
 and agreed on the checkpoint table in round 11. Arguments: `argument@scoped-record-search@arg-5`,
 `argument@scoped-record-search@arg-9`, `argument@scoped-record-search@arg-19`,
 `argument@scoped-record-search@arg-22`, `argument@scoped-record-search@arg-25`,
-`argument@scoped-record-search@arg-39`, `argument@scoped-record-search@arg-50`,
-`argument@scoped-record-search@arg-53`. It absorbs
+`argument@scoped-record-search@arg-39`, `argument@scoped-record-search@arg-41`,
+`argument@scoped-record-search@arg-50`,
+`argument@scoped-record-search@arg-53`, `argument@scoped-record-search@arg-57`. It absorbs
 `thread@scoped-record-search@remainder-pass` and `thread@scoped-record-search@seed-definition`.
-Shape: Decided design, "The seed review". Harvest: a new head in the record-search design home.
+Shape: Decided design, "The seed review". Harvest: a new head in the record-search design home,
+citing `rejected@agent-skills@one-agent-reads-every-standing-entry` where its argument meets that
+design.
 
 ### Design principles are a root-only register, read whole by every search in their scope, presumed over a conflicting head unless its departure is argued `##design-principles`
 
@@ -49,7 +53,8 @@ round 4; the owner proposed the plural home in round 5, which the reply to round
 `argument@scoped-record-search@arg-28`, `argument@scoped-record-search@arg-32`,
 `argument@scoped-record-search@arg-35`, `argument@scoped-record-search@arg-36`,
 `argument@scoped-record-search@arg-33`. Shape: Decided design, "The register `principle`". Harvest:
-heads in `model`, `check` and `agent-skills`.
+heads in `model`, `check` and `agent-skills`, among them a head of its own on reading the whole
+principles home at the grounding before a change.
 
 ### A decision is a principle when its argument states why every future decision on its subject must follow it, judged by the deletion test `##principle-standard`
 
@@ -67,8 +72,10 @@ table, round 11. Arguments: `argument@scoped-record-search@arg-29`,
 `argument@scoped-record-search@arg-41`, `argument@scoped-record-search@arg-43`,
 `argument@scoped-record-search@arg-44`, `argument@scoped-record-search@arg-49`,
 `argument@scoped-record-search@arg-51`,
-`argument@scoped-record-search@arg-52`. Shape: Decided design, "The principle standard". Harvest: a
-head of `agent-skills`.
+`argument@scoped-record-search@arg-52`, `argument@scoped-record-search@arg-56`. The owner ruled in
+round 13 (Q9) that the session judges step 4's candidates against the standard, and lists every
+verdict under "Decided" for the owner to contest. Shape: Decided design, "The principle standard";
+step 4. Harvest: a head of `agent-skills`.
 
 ### A principle's `**Relies on:**` list may hold heads and principles `##principle-relies-on`
 
@@ -76,7 +83,8 @@ Opened by the owner's question of round 5, whether a principle holds a list, wit
 to none. The session proposed in the reply to round 5 a list of principles only, the checker
 refusing a head, on the premise that a principle stands on no built shape; the owner agreed in round
 6. The session found the premise false in the reply to round 8 (F1) and proposed heads and
-principles; the owner agreed in round 10. Approved. Arguments: `argument@scoped-record-search@arg-36`,
+principles; the owner agreed in round 10. Approved. Arguments: `argument@scoped-record-search@arg-35`,
+`argument@scoped-record-search@arg-36`,
 `argument@scoped-record-search@arg-37`, `argument@scoped-record-search@arg-45`,
 `argument@scoped-record-search@arg-52`. Shape: Decided design, "The `**Relies on:**` list". Harvest:
 the heads of the list.
@@ -93,10 +101,12 @@ that each mark would touch its head, and proposed marking only already-cited rel
 counted as no touch; the owner agreed in round 10, the pass adding the list only when certain,
 accepted as a temporary weakness of the record's shape. Approved. Arguments:
 `argument@scoped-record-search@arg-3`, `argument@scoped-record-search@arg-7`,
-`argument@scoped-record-search@arg-10`, `argument@scoped-record-search@arg-13`,
+`argument@scoped-record-search@arg-10`, `argument@scoped-record-search@arg-11`,
+`argument@scoped-record-search@arg-13`,
 `argument@scoped-record-search@arg-17`, `argument@scoped-record-search@arg-21`,
 `argument@scoped-record-search@arg-26`, `argument@scoped-record-search@arg-46`,
-`argument@scoped-record-search@arg-52`, `argument@scoped-record-search@arg-31`. Shape: Decided
+`argument@scoped-record-search@arg-52`, `argument@scoped-record-search@arg-31`,
+`argument@scoped-record-search@arg-55`. Shape: Decided
 design, "The `**Relies on:**` list". Harvest: heads of `model` and `check`, and
 `design@agent-skills@existing-heads-on-touch`.
 
@@ -151,7 +161,8 @@ Arguments: `argument@scoped-record-search@arg-4`, `argument@scoped-record-search
 Proposed by the owner in round 1, reviewers instructed to look closer at what the search did not
 include. The label was added by premortem P2 in the reply to round 10. Approved on the checkpoint
 table, round 11. Arguments: `argument@scoped-record-search@arg-5`, `argument@scoped-record-search@arg-50`,
-`argument@scoped-record-search@arg-54`. Shape: Decided design, "What the reviewers get". Harvest:
+`argument@scoped-record-search@arg-54`, `argument@scoped-record-search@arg-55`. Shape: Decided
+design, "What the reviewers get". Harvest:
 `design@agent-skills@verdicts-reach-the-conformance-review` and its neighbours.
 
 ### Goal agents keep grading every goal whole `##goals-graded-whole`
@@ -179,7 +190,8 @@ Proposed by the session from the scout's signal, in the reply to round 6. Closed
 
 Proposed by the session from the scout's signal, in the reply to round 6; `names_a_goal_form`
 narrowed, reply to round 8. Closed `argued`. Arguments: `argument@scoped-record-search@arg-38`,
-`argument@scoped-record-search@arg-42`. Shape: Decided design, "The code moves and the new modules".
+`argument@scoped-record-search@arg-42`, `argument@scoped-record-search@arg-48`. Shape: Decided
+design, "The code moves and the new modules".
 
 ### The planning skill's source is not split `##planning-skill-source`
 
@@ -187,12 +199,17 @@ Proposed by the session from the scout's signal, in the reply to round 6. Closed
 one activity, its installed copy reads whole, and the work edits two passages. Arguments:
 `argument@scoped-record-search@arg-38`. Shape: Decided design, "The code moves and the new modules".
 
-### The left-out list is computed at the review from marked lines, not committed `##left-out-list-survives`
+### The left-out list is computed at the review from the search's snapshot, and nothing of it is committed `##left-out-list-survives`
 
 Proposed by the session in the reply to round 8, on the verdicts on
 `design@agent-skills@search-record-kept-per-occasion` and
-`design@agent-skills@plan-commits-the-generated-lines`. Closed `argued`. Arguments:
-`argument@scoped-record-search@arg-50`. Shape: Decided design, "What the reviewers get".
+`design@agent-skills@plan-commits-the-generated-lines`, as a list computed from the seed and
+pull-in marks of the lines. Closed `argued`. The first review of this spec found that the lines
+cannot give it: a pull-in graded `unrelated` has no line, and the planned files are in no lines
+file; so the session, on the record, computes it from the snapshot of `worklist --out`, which holds
+the planned files, the seeds, the pull-ins and the whole selection, and keeps the marks in the
+lines for their reader. Arguments: `argument@scoped-record-search@arg-50`,
+`argument@scoped-record-search@arg-57`. Shape: Decided design, "What the reviewers get".
 
 ### The subject notice of `worklist --out` stays computed over whole subjects `##subject-notice`
 
@@ -201,12 +218,17 @@ Proposed by the session in the reply to round 8, on the verdict on
 reply to round 6. Closed `argued`. Arguments: `argument@scoped-record-search@arg-39`,
 `argument@scoped-record-search@arg-50`. Shape: Decided design, "The selection".
 
-### The conformance pass is partitioned by design-home file, one agent each, and the session commits `##conformance-partition`
+### Step 2's one-time conformance pass is partitioned by design-home file, one agent each, and the session commits `##conformance-partition`
 
 Proposed by the session in the reply to round 8, on the verdict on
-`issue@agent-skills@how-parallel-work-is-partitioned-among-agents`. Closed `argued`. Arguments:
+`issue@agent-skills@how-parallel-work-is-partitioned-among-agents`. Closed `argued` on the facts
+that issue gives: agents sharing one tree are safe only while their parts touch disjoint files, and a
+part per design-home file is disjoint by construction; the session verifies and commits each part, so
+no agent's commit can lose another's uncommitted content. It decides this one pass alone: the first
+review of this spec found that the discussion argued no general partition, so the thread earns no
+head, and the issue stays open with its question intact. Arguments:
 `argument@scoped-record-search@arg-50`. Shape: Decided design, "The `**Relies on:**` list". Harvest:
-a head of `agent-skills`, which closes the issue.
+none.
 
 ### An entry a graded entry cites outside the selection is given by its title line, but a head an attached entry cites is given whole `##context-outside-the-selection`
 
@@ -224,7 +246,8 @@ Arguments: `argument@scoped-record-search@arg-50`. Shape: Decided design, "The s
 
 Proposed by the session's answer to the verdict on `design@agent-skills@subject-split-standard`,
 shown on the checkpoint table of the reply to round 10. Closed `argued`. Arguments:
-`argument@scoped-record-search@arg-50`. Harvest: `design@agent-skills@subject-split-standard`.
+`argument@scoped-record-search@arg-50`. Shape: Decided design, "The subject-split ground". Harvest:
+`design@agent-skills@subject-split-standard`.
 
 ### Every head of the level-two section around each selected head is selected too `##subject-expansion`
 
@@ -236,7 +259,8 @@ measurement. Arguments: `argument@scoped-record-search@arg-2`, `argument@scoped-
 ### Every head of each Component holding a seed is selected `##component-selection`
 
 Proposed by the session in the reply to round 2. Ruled out on the checkpoint table, round 11.
-Arguments: `argument@scoped-record-search@arg-13`, `argument@scoped-record-search@arg-16`. Lost to
+Arguments: `argument@scoped-record-search@arg-1`, `argument@scoped-record-search@arg-13`,
+`argument@scoped-record-search@arg-16`. Lost to
 `thread@scoped-record-search@seeded-selection` with the seed review. Shape: Losing alternatives.
 
 ### Seeds computed from the files the work touches `##path-derived-seeds`
@@ -252,7 +276,8 @@ against a random baseline; the withdrawal was shown on the checkpoint table, rou
 Proposed by the owner in round 1; shaped by the session in the reply to round 1 as a title pass
 with the firing clauses and the triggers; the owner accepted the shape in round 2. Superseded by
 `thread@scoped-record-search@seed-review`. Arguments: `argument@scoped-record-search@arg-5`,
-`argument@scoped-record-search@arg-9`, `argument@scoped-record-search@arg-22`.
+`argument@scoped-record-search@arg-9`, `argument@scoped-record-search@arg-15`,
+`argument@scoped-record-search@arg-22`.
 
 ### Seeds are the heads the work changes or stands on, never a goal `##seed-definition`
 
@@ -269,7 +294,8 @@ attaches them. Arguments: `argument@scoped-record-search@arg-2`.
 
 Proposed by the session from the scout's report, reply to round 6. Superseded by
 `thread@scoped-record-search@manifest-split` on F4: the file holds one test module, from line 2112,
-and its code alone is past one read. Arguments: `argument@scoped-record-search@arg-48`.
+and its code alone is past one read. Arguments: `argument@scoped-record-search@arg-38`,
+`argument@scoped-record-search@arg-48`.
 
 ## Arguments
 
@@ -373,7 +399,8 @@ refinement. Following citations in both directions (V1, not V1a) covers that."
 ### Grouping by section costs three times V1, and the seeds decide the cost `##arg-12`
 
 The reply to round 2, the session. Threads: `thread@scoped-record-search@subject-expansion`,
-`thread@scoped-record-search@seed-definition`. Over K01 to K49 but three abnormal searches: V1a 7.6%
+`thread@scoped-record-search@seed-definition`, `thread@scoped-record-search@seeded-selection`. Over
+the 45 searches of K01 to K49 the size measurement reports, three abnormal ones set aside: V1a 7.6%
 of the entries, V1 9.9%, V3 15.5%, VF 18.0%, V2a and V2 26.5% and 32.6%, VC 51.8%. Key words:
 "Grouping by section is expensive. V2 costs three times what V1 costs." and "K03, seeded with the
 whole milestone document, selects 797 of 979 entries under V1. Who chooses the seeds, and how many,
@@ -405,7 +432,9 @@ below." Threads: `thread@scoped-record-search@seeded-selection`,
 `thread@scoped-record-search@remainder-pass`, `thread@scoped-record-search@subject-expansion`,
 `thread@scoped-record-search@seed-definition`, `thread@scoped-record-search@rerun-per-thread`. Over 34
 independent changes, the intake K32 apart: V1a about 49%, V1 56%, VF about 63%, V3 about 69%, V2
-about 75%, VC about 87%. The 16 changes outside V1: 5 contradict a general rule, 5 were seed misses,
+about 75%, VC about 87%. The 16 changes outside V1, the union of the two classifications, 15
+under the first reading and K02-c1 under the second, as the session counted it again at the first
+review of this spec: 5 contradict a general rule, 5 were seed misses,
 3 were uncited firm reliances, 3 a shared mechanism or a premise held in no head; the title shows the
 collision's subject in 8, perhaps in 6, not in 2. A title pass costs about 25,000 words here, about 7%
 of the whole-record load. Key words: "Reading the whole record still misses. In K23 a searcher graded
@@ -591,7 +620,8 @@ skill is one activity and its installed copy reads whole.
 ### The rejected test of reach did not discriminate, and the subject notice needs the whole record `##arg-39`
 
 The reply to round 6, the session, from the title-pass trial. Threads:
-`thread@scoped-record-search@principle-standard`, `thread@scoped-record-search@subject-notice`. Key
+`thread@scoped-record-search@principle-standard`, `thread@scoped-record-search@subject-notice`,
+`thread@scoped-record-search@seed-review`: two picks of the trial that a reading confirmed. Key
 words: "A test worded 'constrains work not yet built' was measured against 178 heads and did not
 discriminate ... My draft of #principle-standard uses nearly the same words." and "A search that packs
 only a selection would lose that signal, so the work must keep the whole-record computation of that
@@ -644,7 +674,7 @@ discussion, never a reclassification during an audit."
 The reply to round 8, the session. Thread: `thread@scoped-record-search@principle-relies-on`. Key
 words: "That confused stating no built shape with standing on none. A principle can state a rule and
 still rely on a built fact. The record shows it: `design@knowledge-architect@no-history-beyond-the-branch`,
-which passes the principle test (F5), argues from `design@check@check-reads-no-range-of-history` and
+which passes the principle test, argues from `design@check@check-reads-no-range-of-history` and
 `design@gates@rebase-checks-behind-a-flag`."
 
 ### F2: an argument written for an uncited reliance is a decision, and each mark would touch its head `##arg-46`
@@ -684,6 +714,8 @@ principle. A fork's choice is never a principle." Ground: "every head names its 
 head whose rule exists only because that rival lost fails the deletion; the rejected test of reach had
 no such discriminant". And: "The discrimination of the deletion test is not measured by agents'
 agreement. Candidates go to you as one list in step 4", on `design@agent-skills@synthetic-evidence-not-built`.
+Its last part is superseded by `argument@scoped-record-search@arg-56`: the session judges the
+candidates, and the list goes to the owner under "Decided".
 
 ### The record decides the seed review's occasions, the left-out list, the subject notice, the conformance partition and the declared rule `##arg-50`
 
@@ -703,7 +735,8 @@ search's lines", on `goal@agents-work-without-drift`, the reading that the goal 
 dispatch whenever the search left entries unread; "A declared register's manifest rule is optional;
 without one, the register is selected like design heads. The Components touched are computed from the
 planned files". The checkpoint table of the reply to round 10 adds the one-line grounds of
-#context-outside-the-selection, #seed-review-load and #subject-split-ground.
+#context-outside-the-selection, #seed-review-load and #subject-split-ground, and the shape of
+#conformance-partition: "one agent per design-home file, the session commits".
 
 ### More than one Component is a hint, not a requirement `##arg-51`
 
@@ -739,3 +772,34 @@ out by the search'. The evidence then lands in the review records, which are cou
 "`worklist --out` prints the selection's size against the whole record's, so the session sees it at
 once". Also: "No second search is owed. Every thread opened after the search answers one of its
 verdicts, on a subject it already covered".
+
+### Q8 ruled: the standard on citing what a head relies on answers part of the review's question; citation at code sites is separate work `##arg-55`
+
+Round 12, the owner, answering Q8 during the first review of this spec. Threads:
+`thread@scoped-record-search@citation-means-reliance`,
+`thread@scoped-record-search@unselected-to-reviewers`. The owner judged that the work plans to add to
+the design standard that a head cites what it relies on, and that this already answers part of
+`issue@agent-skills@the-review-does-not-ask-whether-items-are-cited-where-they-bear`, and kept the
+other case, the citation of heads in code, for separate work.
+
+### Q9 ruled: the session judges the principle candidates, and the list goes to the owner as decided `##arg-56`
+
+Round 13, the owner, answering Q9 during the first review of this spec. Thread:
+`thread@scoped-record-search@principle-standard`. The owner took the session's default: the session
+judges each candidate of step 4 against the standard and writes the principles, and the list goes to
+the owner as decided, so the owner can contest it. The session's default rested on
+`goal@the-owner-decides` and `design@agent-skills@questions-go-to-their-authority`: a question the
+record answers is the agents' to decide.
+
+### The title-pass trial's count is a lead, and the seed review stands on titles, the verified past changes and the reviews `##arg-57`
+
+The session, at the first review of this spec, on the finding of the design-conformance review.
+Threads: `thread@scoped-record-search@seed-review`,
+`thread@scoped-record-search@left-out-list-survives`. Key words: "the spec reports '27 of 38' as a
+lead, not as a ground", since the trial ran beside a whole-record search that had already done the
+reading the work needed, to compare its picks, which `design@agent-skills@synthetic-evidence-not-built`
+refuses as evidence; #seed-review stands on titles that state their rule, the verification that read
+each past direction change, the owner's ranking of a review's catch below the search's cost, and the
+left-out list given to the reviewers. Whether the seed review misses too much is judged by its first
+real uses, through the label "left out by the search". The same review found that the lines file
+cannot give the left-out list, which the snapshot gives.

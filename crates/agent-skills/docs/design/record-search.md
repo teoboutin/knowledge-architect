@@ -200,10 +200,8 @@ to touch it. The owner believed the whole record the safer reading, judged a cho
 title bad practice here, and believed the bearing is found only from the search's results. The rival, clusters chosen
 by the work, needs the judgement the work list removes, and rests on every pointer being a
 reference, which `issue@agent-skills@pointers-written-bare-to-clear-a-finding-reach-no-check` shows
-it is not. A selection computed from seeds, with a review of the seeds over every title, is planned
-by `spec@plans@scoped-record-search`, which reverses this head. Its cost is the packing of
-`design@query@clusters-packed-under-a-word-bound`, re-taken with `klarch worklist --out` over the
-tree.
+it is not. Its cost is the packing of `design@query@clusters-packed-under-a-word-bound`, re-taken
+with `klarch worklist --out` over the tree.
 
 ### Goal agents grade every goal, beside the session's own reading of the goals its grounding names `##searcher-grades-goals`
 
