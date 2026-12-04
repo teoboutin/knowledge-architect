@@ -82,9 +82,9 @@ malformed one at the first invocation that reaches it, not at build time.
 
 Tests in `path@testing@tests/binary.rs` show the rule of `principle@a-refusal-by-arguments-writes-nothing`
 on the commands they give it to, an argument a command does not declare over every command the
-declaration holds. No test is built to detect every breach: the owner does not think a mechanical
-test that detects any breach is worth trying everything for, and asked that the effort on it stay
-reasonable.
+declaration holds. No test is built to detect every breach: one undeclared argument per command over a
+mechanical test that detects any breach, the owner ranking the effort such a test costs above what it
+would detect, which no goal ranks.
 
 **Relies on:**
 
