@@ -121,9 +121,7 @@ answered: an answer to another question is not the owner's ground for this one.
 
 **Does each principle the diff writes meet every rule of
 `agent@knowledge-architect-decision-record-reviewer@design-head-rules`?** Judge it as a head, and
-against the principle standard there: the deletion test, read on its argument; a built shape it
-describes, which is split into a head of its own; and its `**Constrains:**` list, which names the
-Components whose design its argument constrains. A head the diff writes that the standard admits
+against the principle standard there. A head the diff writes that the standard admits
 is a principle recorded as a head, and a principle it writes that the standard refuses is a head
 recorded as a principle. A head the diff writes that conflicts with a principle without arguing
 the departure in its body, citing the principle, is a finding, per `primer@goals-bind`.

@@ -19,8 +19,9 @@ Versions with no category and no class: 0.1.0.
 - Workflow, patch: a design discussion's grounding, a reading of the design before a change and
   the record check of an edit to agent-facing text read the root's principles home whole; the
   decision-record review and the design-record audit judge each principle as a head and against
-  the principle standard, and each head against it; and a decision the standard admits goes to the
-  principles home, with its `**Constrains:**` list, rather than to a Component's design home.
+  the principle standard, and each head against it; a decision the standard admits goes to the
+  principles home, with its `**Constrains:**` list, rather than to a Component's design home; and a
+  `rejected` entry a principle cites stays in its home, as one a design head cites does.
 - New features, patch: the workspace's Cargo.toml that the setup skill shows and `init --rust`
   writes builds the dependencies at opt-level 1 in the dev profile, `opt-level = 1` under
   `[profile.dev.package."*"]`, the workspace's own crates staying at 0 and debug assertions on: an

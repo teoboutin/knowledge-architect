@@ -137,12 +137,12 @@ Component too.
    each other, constraining more than one of them, or how several of them are shaped or packaged? One Component depending on another constrains
    both: the second gains a consumer of its interface and cannot depend on the first. Then it
    belongs in the root Component's design home.
-2. Does it shape how every Component is implemented, or every Component of a kind: a design
-   principle each of them follows? Then it belongs in the root Component's design home. A kind is a
+2. Does it shape how every Component is implemented, or every Component of a kind: a rule each of
+   them follows? Then it belongs in the root Component's design home. A kind is a
    property a Component has whatever part of the project it belongs to, and can gain or lose
    without moving, such as being published or holding a binary.
-3. Does it shape how the code of each of several Components is written, and not every one: a design
-   principle they follow, neither stated for a kind nor about their shape, packaging or layout? Then
+3. Does it shape how the code of each of several Components is written, and not every one: a rule
+   they follow, neither stated for a kind nor about their shape, packaging or layout? Then
    it belongs in the design home of the lowest intermediate Component enclosing them all, a
    Component whose own files hold no Rust code, or in the root Component's where none encloses them
    all.

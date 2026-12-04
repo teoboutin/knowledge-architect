@@ -204,7 +204,7 @@ Every Component carries the documents below, except the goals home, which the ro
 | `CLAUDE.md` | the contracts and traps a developer needs, true of the code as it stands |
 | `register@goal`, one file, or a directory with a `README.md` | what the project is for, at the root alone: the checker refuses a goals home in any other Component |
 | `register@*@design`, one file, or a directory with a `README.md` | how it is built and why; it may hold no entry yet |
-| `register@*@rejected`, one file, or a directory with a `README.md` | the designs not kept, and why, each cited by a design head; it may hold no entry yet |
+| `register@*@rejected`, one file, or a directory with a `README.md` | the designs not kept, and why, each cited by a design head or a principle; it may hold no entry yet |
 | `register@*@tripwire`, one file, or a directory with a `README.md` | evidence that would flip a decision; it may hold no entry yet |
 | `register@*@issue` | one file per outstanding item, a hand-written `README.md` and an `index.md` that `cargo klarch index` generates |
 
