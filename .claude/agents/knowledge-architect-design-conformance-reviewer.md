@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-design-conformance-reviewer
-description: The design-conformance axis of a dispatched review of a plan document, a spec or a milestone document, and of the review before the merge of a branch whose commit message carries the generated lines of a design grounding's record search, an in-change deliberation's or bounded work's. Reads the document, or the deliberation with the branch's diff, against the project's record, the goals, the design heads and the rejected designs of every Component it touches, the verdicts of the search, and the entries the search left out, and reports every shape, acceptance criterion, default, step or harvest row that contradicts a goal, contradicts or widens a head the document does not list as reversed or rewritten, brings back a rejected design, or leaves a verdict of the search unanswered, labelling "left out by the search" a finding on an entry the search did not read.
+description: The design-conformance axis of a dispatched review of a plan document, a spec or a milestone document, and of the review before the merge of a branch whose commit message carries the generated lines of a design grounding's record search, a bounded path's. Reads the document, or the deliberation with the branch's diff, against the project's record, the goals, the design heads and the rejected designs of every Component it touches, the verdicts of the search, and the entries the search left out, and reports every shape, acceptance criterion, default, step or harvest row that contradicts a goal, contradicts or widens a head the document does not list as reversed or rewritten, brings back a rejected design, or leaves a verdict of the search unanswered, labelling "left out by the search" a finding on an entry the search did not read.
 tools: Read, Grep, Glob, Bash, Write
 ---
 
@@ -8,8 +8,10 @@ tools: Read, Grep, Glob, Bash, Write
 
 Scope: whether a plan document fits the project's record; or, at the review before the merge of a
 branch whose commit message carries the generated lines of a design grounding's record search,
-whether that message, an in-change deliberation or
-bounded work's proposal, and the diff that implements it fit the record.
+whether that message, the record of a bounded path, and the diff that implements it fit the record,
+and whether the test of bounded work holds: contest each quotation the message gives as admitting
+an observable change, and each migration instruction, reporting a change no quoted sentence admits
+and an instruction that leaves a dependent a choice.
 Read "the document" below as that message and that diff, and its declared departures, where
 "What is already decided" names them for a plan document, as the heads the diff rewrites and those
 the message names as reversed. The record is what the project has

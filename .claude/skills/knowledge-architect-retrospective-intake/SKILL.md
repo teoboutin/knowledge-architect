@@ -378,7 +378,7 @@ lands in the record as written; a ruling given in the conversation is copied in 
 outcomes**:
 
 - **handle now**: the finding's work lands in the branch of the intake, its design settled, or
-  settled there on the in-change path of `skill@knowledge-architect-design`; it is handled once
+  settled there on the bounded path of `skill@knowledge-architect-design`; it is handled once
   decided, on that branch, under the skill its route names. It needs no issue
   entry, and the proposal does not suggest one;
 - **open an issue**: the work needs a branch of its own; name its anchor and its kind;

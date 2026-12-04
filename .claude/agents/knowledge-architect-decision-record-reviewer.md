@@ -186,8 +186,9 @@ conversion of an older attribution writes "X over Y, which no goal ranks: the ow
 "the session's", after reading the head's history, `git log -L`, and the plan document that carried
 the fork, and never costs it has to invent. A plan document's items and a commit message attribute
 the owner's rulings and arguments.
-None of these texts quotes the owner: the verbatim words of a design discussion stay in its plan
-document's committed transcripts, and in a committed file that leaves once its outcomes are carried
+None of these texts quotes the owner: the verbatim words of a full-path design discussion stay in
+its plan document's committed transcripts, those of a bounded-path discussion survive only as its
+commit message's attributions, and in a committed file that leaves once its outcomes are carried
 out. An attribution keeps the scope and the hedges of the owner's words, and is checked, like a
 quotation, against the question it answered.
 
@@ -233,7 +234,7 @@ discussion minted it in the same grammar and checked it for a collision with the
 entries before using it, for that reason. When the name misleads about the decision, the entry takes
 a slug that names the decision, by the rule below on a slug that misleads, and the text that keeps the
 deliberation states the pair, `#<thread> → <entry slug>`: the plan document's harvest row, or the
-commit message on the in-change path. `git log --grep` on either name then finds a commit message
+commit message on the bounded path. `git log --grep` on either name then finds a commit message
 that states the pair, and `git log -G` a plan document's diff that does.
 
 **A list item is not a definition site either**, so a decision written as one bullet among several
@@ -288,7 +289,7 @@ later session that weighs a split or a merge of the Component then meets the arg
 defeat.
 
 **A head is read against the position the owner was shown before it is written.** The title and
-the body state the position as the owner saw it, in a plan document's thread or in the discussion of the in-change path. The position is read by its direction: a clause
+the body state the position as the owner saw it, in a plan document's thread or in the discussion of the bounded path. The position is read by its direction: a clause
 that relaxes it, drops part of it or turns it can still meet every title test, and is still
 not the position the owner was shown: it goes to the owner, as a change of the decision. A refinement within its
 direction, stricter, more detailed or reworded, is the head's to state.
@@ -567,7 +568,7 @@ git show <commit>^:<path of the file>                      # a file as it stood 
 **`-G` matches any commit whose diff touches the slug. `-S` matches only a change in how many times
 it occurs, so it misses every revision.**
 
-When a decision was taken with no spec, on the in-change path of `skill@knowledge-architect-design`,
+When a decision was taken with no spec, on the bounded path of `skill@knowledge-architect-design`,
 the deliberation is where that path puts it.
 
 ## The predicates `##record-predicates`
@@ -631,7 +632,7 @@ premortem cause with its outcome?** Judge each tripwire the diff adds by the sta
 `skill@knowledge-architect-decision-recording@ruled-tripwires`: whether it is written with the
 decision it guards. A premortem cause of the work whose outcome, recorded or dropped with the
 condition it fails, no commit message of the range states is a finding: the record is the harvest's
-or the in-change commit message, since a plan document leaves when its work lands, and a slice's
+or the bounded path's commit message, since a plan document leaves when its work lands, and a slice's
 spec is frozen then.
 
 A tripwire watches one premise of a recorded decision: a failure that would show the decision

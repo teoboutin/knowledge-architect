@@ -41,7 +41,9 @@ purpose, a scope or a ranking is a goal to draft.
 
 %% Only an underivable premise attributed in a durable record, plan items attributing:
 %% `design@agent-skills@only-underivable-premise-attributed`; the verbatim words in a committed
-%% transcript: `design@agent-skills@attribution-replaces-quotation`.
+%% transcript on the full path, the commit message's attributions alone on the bounded path:
+%% `design@agent-skills@attribution-replaces-quotation` and
+%% `design@agent-skills@transcript-of-a-design-discussion-alone`.
 %% Provenance routes a defeated premise, per `primer@owner-word-premise`, and a new member, per
 %% `design@agent-skills@extension-follows-the-ground`; a choice and an argument need none.
 **A design head, a `rejected` entry, a tripwire and an issue entry name no one as the source of an
@@ -63,8 +65,9 @@ conversion of an older attribution writes "X over Y, which no goal ranks: the ow
 "the session's", after reading the head's history, `git log -L`, and the plan document that carried
 the fork, and never costs it has to invent. A plan document's items and a commit message attribute
 the owner's rulings and arguments.
-None of these texts quotes the owner: the verbatim words of a design discussion stay in its plan
-document's committed transcripts, and in a committed file that leaves once its outcomes are carried
+None of these texts quotes the owner: the verbatim words of a full-path design discussion stay in
+its plan document's committed transcripts, those of a bounded-path discussion survive only as its
+commit message's attributions, and in a committed file that leaves once its outcomes are carried
 out. An attribution keeps the scope and the hedges of the owner's words, and is checked, like a
 quotation, against the question it answered.
 
