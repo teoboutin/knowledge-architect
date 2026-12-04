@@ -91,7 +91,3 @@ section in an upgrade and repairs its citations passes `commits` on every commit
   as a build placeholder, per `design@agent-skills@content-mirrors-the-install-layout`, so the
   definitions are the installed copies', which this repository installs with each change to
   content/.
-
-**Relies on:**
-
-- `design@check@installed-binary-version-check`

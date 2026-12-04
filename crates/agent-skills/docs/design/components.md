@@ -214,10 +214,6 @@ The rivals lost:
   crate, the fact `rejected@knowledge-architect@git-module-made-public` lost on. The owner chose to
   keep an intermediate Component without Rust code.
 
-**Relies on:**
-
-- `design@agent-skills@dependency-decision-home`
-
 ### The installed text states no occasion on which an intermediate Component is created `##no-installed-rule-on-when-an-intermediate-component-exists`
 
 The installed text says what an intermediate Component is and which decisions it holds, per

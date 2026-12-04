@@ -188,7 +188,6 @@ beyond its files, its purpose and the record a split moves into it, is no comman
 **Relies on:**
 
 - `design@check@phases-gate-the-report`
-- `design@model@goal-register-carried-by-the-root-alone`
 
 ### The manifest is edited with a format-preserving editor, and parsed before it is written `##component-manifest-edit`
 
