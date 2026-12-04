@@ -698,7 +698,6 @@ impl Manifest {
     }
 }
 
-/// Fold the declarations into the compiled-in registers, and say what each one got wrong.
 /// Every path the manifest declares, spelled the way git lists it.
 ///
 /// **A declared path is compared against git's listing, and git spells a path with no `.`

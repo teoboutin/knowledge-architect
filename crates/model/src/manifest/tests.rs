@@ -707,7 +707,6 @@ fn the_built_in_registers_exist_before_anything_is_declared() {
     assert!(whats(&m).is_empty());
 }
 
-/// A register declaration, folded into the built-in registers.
 /// A declaration with one Component, `widget`, and `body` beside it.
 fn with_widget(body: &str) -> Manifest {
     let text = format!(
@@ -761,6 +760,7 @@ fn the_root_alone_carries_goal_and_its_directory_is_taken_in_every_component() {
     }
 }
 
+/// A register declaration, folded into the built-in registers.
 fn with_registers(body: &str) -> Manifest {
     let text = format!(
         "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
