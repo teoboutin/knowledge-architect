@@ -123,8 +123,9 @@ confirmed the checkpoint table in round 15. Harvest: row 7.
 Proposed by the agent in the reply to round 10, as shape A, answering the owner's point of round 10
 that the searchers do not read the set. Final state: approved. Arguments:
 `argument@bounded-path-by-scope@arg-34`, `argument@bounded-path-by-scope@arg-35`,
-`argument@bounded-path-by-scope@arg-43`, `argument@bounded-path-by-scope@arg-44`. Shape: the
-README's Decided design, "Each expectation a principle". The owner agreed to shape A in round 11.
+`argument@bounded-path-by-scope@arg-43`, `argument@bounded-path-by-scope@arg-44`,
+`argument@bounded-path-by-scope@arg-47`. Shape: the README's Decided design, "Each expectation a
+principle". The owner agreed to shape A in round 11.
 The third search put to the owner whether the expectations are principles or goals; the owner ruled
 in round 14 that they are principles, the set's argument being the argument for its existence and no
 scope on target projects. The owner confirmed the checkpoint table in round 15. Harvest: row 7.
@@ -152,7 +153,8 @@ round 15. Harvest: row 7.
 
 Proposed by the owner in round 12, shaped by the agent in the reply to round 12. Final state:
 approved. Arguments: `argument@bounded-path-by-scope@arg-40`,
-`argument@bounded-path-by-scope@arg-41`, `argument@bounded-path-by-scope@arg-42`. Shape: the README's
+`argument@bounded-path-by-scope@arg-41`, `argument@bounded-path-by-scope@arg-42`,
+`argument@bounded-path-by-scope@arg-46`, `argument@bounded-path-by-scope@arg-48`. Shape: the README's
 Decided design, "The expectations as one fragment". The owner ruled in round 13 that it needs no
 search of its own; the agent noted that the third search, then running, read both entries it
 touches, `design@agent-skills@expectation-set-bounds-scope` as a seed and
@@ -580,3 +582,35 @@ that this is the argument for the set's existence, not a scope on target project
 The reply to round 14, the agent. Bears on every thread of the second discussion. The causes Q1 to Q3
 are the README's Premortem. Verbatim: "No acceptance criteria, for the same reason as before." The
 owner confirmed the checkpoint table, the presumed-settled thread included, in round 15.
+
+### The pointer's argument in the fragment head does not tell a pointer from a fragment `##arg-46`
+
+The amendment after the second discussion, the session's decision. Bears on
+`thread@bounded-path-by-scope@expectation-set-as-fragment`. `design@agent-skills@shared-text-fragment`
+says "The expectation sets stay behind a pointer, since the reader needs one skill's set, which
+varies per finding". The section a pointer reaches holds every skill's set too, so the reader loads
+them all either way, and the argument ranks neither. The fragment removes the pointer, whose cost is
+the one `primer@where-knowledge-goes` names: the reference resolved, the location found and the
+target read, and the risk that the session acts from memory instead, paid at the design moment
+`thread@bounded-path-by-scope@agent-config-loaded-when-designing-instructions` adds. The head's
+sentence is rewritten at harvest row 7.
+
+### The review skill's set is converted with the design and setup sets `##arg-47`
+
+The amendment after the second discussion, the session's decision. Bears on
+`thread@bounded-path-by-scope@expectations-as-principles`. The section
+`skill@knowledge-architect-retrospective@expectation-sets` holds a third set, the review skill's, of
+one expectation: "A branch spans one session, or a few within a day or two." The thread's argument,
+that the searchers must read the whole set, covers it: a set converted without it would grade
+designs against part of it, as `argument@bounded-path-by-scope@arg-37` says. It is a member the
+argument covers, so it is recorded directly.
+
+### The agent-text reviewer applies the sets, so it hosts the fragment `##arg-48`
+
+The amendment after the second discussion, the session's decision. Bears on
+`thread@bounded-path-by-scope@expectation-set-as-fragment`. `agent@knowledge-architect-agent-text-reviewer`
+hosts `path@agent-skills@fragments/admission-evidence.md`, per `FRAGMENT_HOSTS` in
+`path@agent-skills@src/lib.rs`, whose lines 30 to 33 say a finding outside a skill's expectation set
+is no gap: the reviewer applies the sets, as the agent-configuration skill and the intake do, the two
+other hosts of that fragment. By the thread's own rule, a fragment hosted by the texts that apply it,
+the reviewer is a fourth host. No other installed text hosts that fragment.
