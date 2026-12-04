@@ -74,7 +74,7 @@ pub fn expected_preamble(
 ///
 /// It omits every crate's preamble, a line the parse could not read, an entry with no tag in a
 /// classed version, and an entry whose category the manifest does not admit for its crate: a caller that must lose
-/// nothing, as a writer must, asks [`refusal`](super::refusal) first, which refuses over each.
+/// nothing, as a writer must, asks [`refusal`](fn@super::refusal) first, which refuses over each.
 pub fn assembled_text(
     table: &ChangelogTable,
     crates: &[(&str, &str, &Changelog)],
