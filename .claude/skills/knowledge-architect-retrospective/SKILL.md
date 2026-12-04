@@ -146,9 +146,10 @@ what the owner has not ruled out knowingly is a finding. The
 transcript reviewer exists to catch that expected rate. A misstated ruling that changed what was
 built, or reached the main branch, is one.
 
-**A finding about how the owner works is judged against the skill's expectation set** (`skill@knowledge-architect-retrospective@expectation-sets`). A
-finding that describes the owner's behaviour where `skill@knowledge-architect-retrospective@expectation-sets` states the skill assumes otherwise is
-reported as outside that skill's scope, with the assumption quoted, rather than as a defect of it.
+**A finding about how the owner works is judged against the expectations**, those of every
+installed text and the skill's own, in `skill@knowledge-architect-retrospective@expectation-sets`. A
+finding that describes a situation an expectation rules out is reported as outside that skill's
+scope, with the expectation quoted, rather than as a defect of it.
 A finding that two installed instructions leave no move satisfying both is always in scope,
 whatever the owner did.
 
@@ -238,11 +239,24 @@ Nothing leaves the machine without the owner having read it.
 
 ## What the installed skills expect of the owner `##expectation-sets`
 
-An installed skill is built on assumptions about how the owner works. Each names what degrades when
-it does not hold. They are not rules the owner is asked to follow; they bound what counts as a
-defect of the skill (`skill@knowledge-architect-retrospective@what-it-examines`). A skill not listed here states none yet.
+The installed workflow is designed for the situations below: its expectations of how the owner
+drives the sessions and of the project's shape. Each names what degrades when it does not hold.
+They are not rules the owner is asked to follow: they bound what counts as a defect of an
+installed text. A finding that describes a situation an expectation rules out is outside the scope
+of the text the expectation bounds, and no instruction is written for it; a finding that two
+installed instructions leave no move satisfying both is always in scope, whatever the owner did.
+An installed skill not listed below states no expectation of its own yet, and the expectations
+of every installed text bound it as they bound the others.
 
-### `skill@knowledge-architect-design`
+**Every installed text:**
+
+- **The owner does not end a session in the middle of its work.** Where a session ends before its
+  work or its decisions are written, the owner recovers them, by resuming the session or from the
+  harness's transcript of it. No instruction and no check covers a decision that was never
+  written, on any path of `skill@knowledge-architect-design`: no rule can make a session write what
+  it has not written yet.
+
+**`skill@knowledge-architect-design`:**
 
 - **The owner brings a design question, or a requested change for the skill to ground, not a task
   order to execute unexamined.** The mode assumes the answer is not yet
@@ -299,7 +313,7 @@ defect of the skill (`skill@knowledge-architect-retrospective@what-it-examines`)
   those in the code and its history. Intent that exists only in someone's memory is not reachable,
   and proposals will contradict decisions already made without either party noticing.
 
-### `skill@knowledge-architect-setup`
+**`skill@knowledge-architect-setup`:**
 
 - **The owner is present to rule.** The setup proposes and the owner rules: the Components, the
   goals, the place of each existing document that no row of the knowledge table settles, and each
@@ -307,7 +321,7 @@ defect of the skill (`skill@knowledge-architect-retrospective@what-it-examines`)
   goals excepted, as `skill@knowledge-architect-setup` says, and a gap it reports in a choice it
   had to make alone is not a defect of the skill.
 
-### `skill@knowledge-architect-review`
+**`skill@knowledge-architect-review`:**
 
 - **A branch spans one session, or a few within a day or two.** The transcript review before a
   merge reads the transcripts of every session that worked on the branch, and the harness deletes a

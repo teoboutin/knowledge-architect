@@ -32,6 +32,8 @@ that moves text into agent-facing text.
 
 {{fragment:admission-evidence.md}}
 
+{{fragment:expectation-sets.md}}
+
 ### The shape of a repair
 
 {{fragment:admission-repair-shape.md}}

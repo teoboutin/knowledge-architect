@@ -322,6 +322,15 @@ mod tests {
             ],
         ),
         (
+            "expectation-sets.md",
+            &[
+                ".claude/agents/knowledge-architect-agent-text-reviewer.md",
+                ".claude/skills/knowledge-architect-agent-configuration/SKILL.md",
+                ".claude/skills/knowledge-architect-retrospective-intake/SKILL.md",
+                ".claude/skills/knowledge-architect-retrospective/SKILL.md",
+            ],
+        ),
+        (
             "admission-evidence.md",
             &[
                 ".claude/agents/knowledge-architect-agent-text-reviewer.md",
