@@ -10,9 +10,9 @@ systems: on each pull request, where Linux alone blocks its merge, per
 `design@knowledge-architect@release-platform-check`. Which tests a system leaves out is
 `design@knowledge-architect@platform-skips`.
 
-`principle@no-system-a-target-project-uses-is-excluded` admits every system. The list holds the two
-that the owner asked a job for, beside Linux: Windows, where the owner reported a
-consumer project that the owner wants to start building soon, and macOS. Another system is added by a
+`principle@no-system-a-target-project-uses-is-excluded` admits every system. Beside Linux, the list holds
+Windows, where the owner reported a consumer project that the owner wants to start building soon,
+and macOS, a job for it over none, which no goal ranks: the owner's ranking. Another system is added by a
 decision, when a project served needs it.
 
 The nearest rival, the gates on Linux alone, would publish to a project developed or delivered on

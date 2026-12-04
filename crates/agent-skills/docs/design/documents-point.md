@@ -103,9 +103,8 @@ when the form ships. A generic checked opt-out marker lost too: one marker fits 
 it becomes the cheap silence `design@model@escape-anchor-elsewhere` refuses, while a gap concrete enough to
 name is closed by shipping its own form.
 
-The scope is the checker's syntax, the owner's proposal: the rule was meant for plain text that
-copies the checker's syntax but omits the backticks to avoid the check, which the owner thought a
-better scope. It lets a writer tell from each span alone whether the exception
+The scope is the checker's syntax: the rule is meant for plain text that copies the checker's
+syntax but omits the backticks to avoid the check. It lets a writer tell from each span alone whether the exception
 applies, per `goal@agents-get-a-complete-workflow`: every sentence names
 something, and a scope of "any pointer" would ask for an issue entry beside every mention of a
 thing outside the project. The evasion the exception exists to stop is a reference or a path with its
@@ -122,24 +121,21 @@ citation of a commit the checker judges is a branch commit's SHA, which
 The second exception is an entry that the tree of a record of a deliberation does not hold, nor, for
 a commit message, its first parent's, removed or renamed by the work the record carries, or still to
 be created by it, named there by its bare slug in backticks. A skill or an agent the work removes
-or is still to create is in the same case, on the owner's word, named by its bare name in
+or is still to create is in the same case, named by its bare name in
 backticks, which `design@check@backticked-bare-id` leaves silent while the tree does not hold
 it. A record of a deliberation is where the deliberation is kept: a plan document
 or a commit message, per `skill@knowledge-architect-decision-recording@three-homes`, and a committed
 file that leaves once its outcomes are carried out, per `primer@design-heads`. The exception
-for an entry the work removes or is still to create is the owner's proposal: for such an entry the
+for an entry the work removes or is still to create rests on this: for such an entry the
 checker has nothing left to check, and what the principle refuses is avoiding the check on a live
 entry, which leaves dangling references and makes grounding less efficient. A renamed entry's old
 slug is in the same case, since nothing resolves it once the rename lands. It evades nothing: no entry remains,
 or none exists yet, that a checked form could cite, and a bare slug no entry defines is silent, per
-`design@check@backticked-bare-id`. The owner chose the form among three, the bare slug
-in backticks, the bare slug in plain text and the full reference with its backticks removed, and the
-scope:
-records of a deliberation only, since every other document states current reality, where a
+`design@check@backticked-bare-id`. The form is the bare slug in backticks over the bare slug in plain text, which no goal ranks: the
+owner's ranking. The scope is records of a deliberation only, since every other document states current reality, where a
 sentence naming an absent entry is rewritten, per `design@agent-skills@a-past-sentence-is-rewritten`.
-The full reference with its backticks removed is the evasion the principle refuses. The bare slug in
-plain text, the owner's first proposal, gave way to the owner's choice of the backticked slug. A
-description in words, the form the audit report's issue proposed, the owner judged confusing to
+The full reference with its backticks removed is the evasion the principle refuses. A
+description in words, the form the audit report's issue proposed, the owner reported confusing to
 every reader. A
 checked form for an entry still to be created, as `design@model@planned-path-form` is for a path,
 lost too: a plan document and a committed file leave with or before the branch that creates the

@@ -126,8 +126,8 @@ What the rule admits today:
 supervision, so a command an agent runs writes with no person reading first what it would replace.
 `goal@every-target-project-can-adopt-it` has an existing project adopt
 knowledge-architect by bringing the documents it holds into conformance, so `init` runs over a tree
-that holds what the project wrote. The owner argued, with a hedge, that such a loss
-makes a tool poor to use.
+that holds what the project wrote. The owner reported that such a loss would arguably make a tool
+poor to use.
 
 The nearest rival overwrites or removes, lists what it did, and leaves the recovery to git. No
 commit holds a project's uncommitted content: `init --vcs none` runs where no repository exists,
@@ -243,12 +243,11 @@ guideline as that head argues, and the
 component-creation skill defines the integrated test in the same words, for the tests a shared test
 Component holds.
 
-The owner argued that testing through the public API drives the improvement of that API, shows where
-it lacks, benefits its consumers, such as those who write extensions, and shows code that is
-unreachable or has effects a consumer cannot observe, which a unit test inside the crate cannot test
-either, probably a sign of a defect in the design or of dead code. The owner scoped it to the
-integrated test, and to no mock environment in particular, since not every project uses mocks or
-serves other projects. Its nearest rival, every test through the public API, is
+Testing through the public API drives the improvement of that API, shows where it lacks, benefits
+its consumers, such as those who write extensions, and shows code that is unreachable or has effects
+a consumer cannot observe, which a unit test inside the crate cannot test either, probably a sign of
+a defect in the design or of dead code. The rule is scoped to the integrated test, and to no mock
+environment in particular, since not every project uses mocks or serves other projects. Its nearest rival, every test through the public API, is
 `rejected@check@unit-tests-moved-under-tests`: as its measurement shows, a unit test often runs over
 private functions, which such a move makes public or whose tests it drops, so the guideline leaves a
 unit test where it is.
