@@ -617,8 +617,7 @@ design the gap defeats or on the ruling the documents reserve to the owner.
    milestone's `README.md` entire, then the slice's `README.md`, and the items of a
    `deliberation.md` that either cites where a shape's argument is needed. The issues and the
    tripwires, of every anchor, reach the audit through its search, whose seed review reads every
-   trigger and every firing clause, and each re-entry point an issue states under a `### Re-entry`
-   or `### Re-entry point` subsection or in a paragraph that names it.
+   trigger and every firing clause.
 2. **The design audit.** Read the slice's entry and every decided shape it depends on against the
    code as it stands and against the design homes. List every gap: a shape the code refutes, a
    passage of a specification the entry did not read, a name the entry uses that the code does not

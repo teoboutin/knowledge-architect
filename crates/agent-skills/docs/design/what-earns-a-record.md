@@ -118,12 +118,13 @@ head of absence, per `design@agent-skills@losing-shape-test`, and the checker re
 no design entry and no principle cites, per `design@check@orphan-rejected-entry`.
 
 It serves `goal@design-is-recorded-with-its-arguments` and
-`goal@records-reach-their-reader`: the owner observed that rejected alternatives are missed in
-design sessions and come back at the review of a plan document or after the work, and a design
-session reads heads. The hand-written direction sits in the head, the text that session reads, and
+`goal@records-reach-their-reader`: the owner reported that rejected alternatives are often missed
+in design sessions and come back later, often at the review of a plan document and sometimes after
+the work, and a design session reads heads. The hand-written direction sits in the head, the text that session reads, and
 the link back is `show`'s to compute, since an entry never lists what references it, per
-`design@agent-skills@a-reference-claims-a-revisit`. The owner judged the framing of a winner and a
-loser wrong, and an entry that names no winner drops it. The designs this decision did not keep:
+`design@agent-skills@a-reference-claims-a-revisit`. A framing of a winner and a loser rests on there
+always being a winning and a losing side, a wrong way to put a design not kept, and an entry that
+names no winner drops it. The designs this decision did not keep:
 `rejected@agent-skills@entry-names-the-decision-it-lost-to`,
 `rejected@agent-skills@both-directions-written-by-hand` and
 `rejected@agent-skills@both-directions-checked-for-symmetry`.
@@ -192,12 +193,13 @@ two judges of a head, `agent@knowledge-architect-decision-record-reviewer` and
 `agent@knowledge-architect-design-record-auditor`, per `design@agent-skills@shared-text-fragment`;
 each judge reports a subject the standard says to split.
 
-The direction is the owner's: a standard of how to split, and a strong incentive to split early;
-the owner chose the notice and the split as a fix of its own for the incentive, and asked that the
-decision-recording skill, its reviewer and the design-record axis of the audit look for subjects to
-split. A search reads a selection, per `design@query@seeded-selection`, and its worst case, a
+A standard of how to split gives a strong incentive to split early: the notice, and a split as a
+fix of its own, over a finding of the check that enforces the split, which no goal ranks: the
+session's ranking; and the decision-recording skill, its reviewer and the design-record axis of the
+audit look for subjects to split, so that splits happen early. A search reads a selection, per `design@query@seeded-selection`, and its worst case, a
 selection that reaches a whole subject, as a seed list of 192 entries selected 797 of the 979
-entries of this repository's record in one search, packs the subject whole, as a search of the whole
+entries of this repository's record in one search, counted by the scripts the message of the commit
+"[agent-skills, query, model, check, testing, knowledge-architect, plans] The harvest of the scoped record search: the selection, the seed review, the principles and the `**Relies on:**` list recorded" holds, packs the subject whole, as a search of the whole
 record did; so the notice stays computed over each whole subject that holds a selected head,
 whatever the selection holds of it. A cluster above the bound is then read whole, by one agent
 alone, at a peak of context the bound of `design@query@worklist-bound-is-40000-words` exists to keep
@@ -209,9 +211,9 @@ one. The second test is a guideline the writer weighs, since
 rule of splitting. The citations between heads give no split point, since most subjects are one
 connected group of heads beside a few that cite nothing of theirs, measured over this repository at
 ed9dd60 and over thaum by the scripts the message of the commit "[review] Repairs of the transcript review of one search of the whole record, with the scripts of its measurements" holds, so the second test
-stays a judgement. On `goal@only-needed-instructions`, the owner's reading is
-that the goal covers a choice where either shape leaves the workflow working, and the split is what
-keeps it working. The delivery to a judge by a pointer loses to the fragment by
+stays a judgement. `goal@only-needed-instructions` is read as covering a choice where either shape
+leaves the workflow working, against the reading that it covers every instruction a workflow could
+run without; the split is what keeps the workflow working, so the goal does not refuse it. The delivery to a judge by a pointer loses to the fragment by
 `design@agent-skills@shared-text-fragment`. The design this decision did not keep:
 `rejected@check@split-enforced-by-a-check`.
 

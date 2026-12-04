@@ -119,6 +119,13 @@ line per branch merged, 12 lines, as each file gives them:
 - 2026-11-25-knowledge-architect-tmp-cleanup-klarch-workflow: 5 rounds (nine axes; decision recording and routing; decision recording; transcript; fidelity); 12 repair commits; 0 owner corrections of drift, the owner correcting the session's reading of the owner's own words three times.
 - 2026-11-25-knowledge-architect-windows-and-macos-gates-klarch-workflow: 5 rounds (the spec's seven axes; the adversarial axis, three reviewers; the review before the merge, ten; the second on the repairs, two; the transcript axis); 12 repair commits, one of them a note met outside the task; 0 owner corrections of drift, the owner correcting five things of the session's own.
 
+An occasion met and judged none: the work that made the record search read a selection, with the
+seed review as new workflow text, met the trigger's wording, since it adds workflow text and its
+decision weighs the rework of a miss a review catches. It was judged no occasion on the owner's
+word: `design@agent-skills@search-reads-a-selection` turns on the owner's ranking of that rework
+below the cost of reading the whole record at every search, a cost the owner knew, and not on a
+measured review cost, so the comparison was not run.
+
 ### Why it matters
 
 Until the counts are compared across branches, whether the workflow lowers the review rounds, the

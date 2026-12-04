@@ -26,9 +26,11 @@ trigger met by work that does not go through the design skill has no reader at a
 At every moment the installed planning skill sends a plan document's reviewers, it sends the
 design-conformance reviewer beside the cold implementer, the code-claims reviewer, which also reads
 a branch's diff before its merge, per `design@agent-skills@code-claims-scope`, and the transcript
-reviewer. It reads the document against the goals, which the root's goals home holds, and against
-the design homes and the rejected alternatives of the project's root and of every Component the
-document touches. It reports a contradiction of a goal always, for the owner; a contradiction or a
+reviewer. It reads the document against the goals, which the root's goals home holds, against the
+principles, which the root's principles home holds, and against the design homes and the rejected
+alternatives of the project's root and of every Component the document touches. It reports a contradiction of a goal always, for the owner; a contradiction of a principle the
+document neither argues nor lists as reversed or rewritten, since a principle binds above a head,
+per `design@agent-skills@goals-bind`; a contradiction or a
 widening of a head that the document's "What is already decided" does not list as reversed or
 rewritten; a rejected alternative brought back without a recorded reopening; and an acceptance
 criterion whose observable the record rules out. The second rule keeps it from reporting each
@@ -40,8 +42,7 @@ project.
 `goal@agents-work-without-drift` has what agents build stay within the design
 the project has recorded, a design not kept coming back only by a change that reopens it on
 purpose. A plan document states what its work will build, so a reading of it against the record
-before that work starts is where a departure is caught at the lowest cost. The owner reported the
-lack: no review read a plan document against the recorded goals and design. The other reviewers
+before that work starts is where a departure is caught at the lowest cost. The other reviewers
 read the document against itself, against the code, or against the discussion. The design audit
 reads design homes, but not goals, and it is run by the session that implements the work, which
 may be the document's author, and skipped for a spec worked in the session that converged. Two
@@ -52,11 +53,12 @@ synthetic-evidence-and-plan-reviews holds both, as its instances 1 and 2, and
 decision-record reviewer extended to plan documents, judges the record a diff writes and holds a
 plan's items as not decisions yet, so it would carry two questions with two yardsticks. The cold
 implementer, the other rival, asks whether the document can be acted on, and a document that
-contradicts a goal can. The reviewer depends on a record worded wide enough. The owner reported where
-a miss then belongs: every part of the workflow depends on a project keeping its goals and design
-records with diligence, an owner still watches what the agents do and interrupts them where they
-act against the owner's intent, and whether a miss is a defect of the published workflow or of the
-project's own documentation is the retrospective's to judge. Its cost is one more dispatch at each
+contradicts a goal can. The reviewer depends on a record worded wide enough, and a miss then
+belongs where the workflow puts it: every part of the workflow depends on a project keeping its
+goals and design records with diligence, and whether a miss is a defect of the published workflow
+or of the project's own documentation is the retrospective's to judge. The owner reported that an
+owner still watches what the agents do and interrupts them where they act against the owner's
+intent. Its cost is one more dispatch at each
 of those moments; what it buys is a reader of the record that neither the author nor the
 implementing session is, which the two acceptance criteria above show the other reviews lacked.
 

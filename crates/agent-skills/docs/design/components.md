@@ -272,7 +272,7 @@ whatever Component holds the change, per `design@agent-skills@goals-bind`, so a 
 enclosing design homes alone misses a principle that binds the change from the root's home: the
 root is where design crossing Components lives, per `design@model@design-principles`. The reading
 keeps true the premise of `design@agent-skills@a-head-is-owed-by-an-entry-test` that every grounding
-reads the design homes whole, now that a design decision can sit in the principles home. It is no
+reads the design homes whole, since a design decision can sit in the principles home. It is no
 member of `design@agent-skills@enclosing-design-read-at-grounding`, whose argument covers the design
 of the Components enclosing the one touched, a tree the principles home is not part of. The record
 search reads only the principles in its scope, per `design@query@seeded-selection`; the session's

@@ -12,10 +12,9 @@ string, and a field it refuses, per `design@cargo-reader@a-field-is-refused-by-i
 `run_metadata` returns Cargo's exit status and standard error when Cargo fails, and `read_metadata`
 an error for an output of another shape or another format version. These items of the library are
 named in prose, since no checked form names a Rust item, per
-`issue@model@a-rust-item-named-in-prose-has-no-checked-form`. A caller that judges a project on
-these facts would otherwise read a manifest it could not read as one stating nothing, and a failed
-`cargo metadata` as a graph with no dependency, against `principle@failed-git-or-cargo-is-an-error`.
-That is why `rejected@cargo-reader@an-empty-answer-on-failure` lost.
+`issue@model@a-rust-item-named-in-prose-has-no-checked-form`. Each carries the reason, per
+`principle@failed-git-or-cargo-is-an-error`, whose argument defeats the rival of these functions,
+an empty answer on a failure, `rejected@cargo-reader@an-empty-answer-on-failure`.
 
 **Relies on:**
 

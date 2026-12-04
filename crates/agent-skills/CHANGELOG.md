@@ -20,8 +20,11 @@ Versions with no category and no class: 0.1.0.
   the record check of an edit to agent-facing text read the root's principles home whole; the
   decision-record review and the design-record audit judge each principle as a head and against
   the principle standard, and each head against it; a decision the standard admits goes to the
-  principles home, with its `**Constrains:**` list, rather than to a Component's design home; and a
-  `rejected` entry a principle cites stays in its home, as one a design head cites does.
+  principles home, with its `**Constrains:**` list, rather than to a Component's design home; a
+  `rejected` entry a principle cites goes to the root's `rejected` home, unless a head of a
+  Component cites it as its own rival too, which keeps it in that Component's home; and the
+  design-conformance reviewer reads the principles home and reports a contradiction of a principle
+  the document does not argue.
 - Workflow, patch: a design head or a principle may end with a `**Relies on:**` list of the design
   heads and principles it stands on, each also cited in its body, as the decision-recording skill's
   section "What a head holds and how it is shaped" says; adding such a list of references the body

@@ -10,7 +10,7 @@ methods are "safe under the recorded condition for admitting quickfixes". Approv
 `argument@path-quickfixes@arg-17`, `argument@path-quickfixes@arg-18`, `argument@path-quickfixes@arg-19`,
 `argument@path-quickfixes@arg-20`, `argument@path-quickfixes@arg-21`. Shape: Decided design, "What a fix
 may write". Harvest: `principle@safe-fix-definition` rewritten in place, and
-`tripwire@check@fix-makes-a-choice` deleted, per D4. The owner's words, round 2: "fix-admission: agreed."
+`tripwire@knowledge-architect@fix-makes-a-choice` deleted, per D4. The owner's words, round 2: "fix-admission: agreed."
 After the agent's correction of the census, reply to round 2, the owner's words, round 3: "We'll go
 with the current design."
 
@@ -101,7 +101,7 @@ exists." / "I think those methods are safe under the recorded condition for admi
 The reply to round 1. Bears on `thread@path-quickfixes@fix-admission`. `principle@safe-fix-definition` admits only
 "files of the installer's namespace or of the generated list", on the argument "A fix that makes a
 choice, or touches git or a hand-written file, would rewrite what a writer meant."
-`tripwire@check@fix-makes-a-choice` fires on "a fix … that writes or removes a file outside the
+`tripwire@knowledge-architect@fix-makes-a-choice` fires on "a fix … that writes or removes a file outside the
 installer's namespace and the generated list", with the response "reopen
 `principle@safe-fix-definition` before the fix is added". "All three of your methods edit
 hand-written documents, so the second clause excludes every one of them."
@@ -314,7 +314,7 @@ design audit."
 The decision-record and design-conformance reviews of this spec. Bears on `thread@path-quickfixes@respelling-fixes`. The
 trailing-slash row rewrites a span's kind claim to match the tree. `design@model@trailing-slash-claims-directory`
 places the claim "in the span itself … rather than inferred from what happens to exist". The spec
-that created `tripwire@check@fix-makes-a-choice`, the pre-release spec, deleted at its harvest and
+that created `tripwire@knowledge-architect@fix-makes-a-choice`, the pre-release spec, deleted at its harvest and
 read with `git show b75d4c4:docs/plans/specs/pre-release-fixes.md`, put cause P3 to the owner, and
 the tripwire was recorded from it on the owner's word: "a later fix is added that makes a choice, such as adding a trailing slash, because the
 option invites growth, and it rewrites what a writer meant". A span whose claim disagrees with the

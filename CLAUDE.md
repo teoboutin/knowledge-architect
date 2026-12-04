@@ -193,8 +193,10 @@ an audit's finding on the installed text, its proposal and its check included, i
 `path@agent-skills@CLAUDE.md`, "Editing an installed skill or agent", says, read whole, per that
 head. The
 audit's checker-rules auditors, L7, also read the checker's design home, `register@check@design`,
-beside its README: the installed lens names the README alone, since an adopting project holds no
-design home of the checker, and here the checker's rules are decided in that home.
+and the principles of the root's principles home, `register@principle`, whose `**Constrains:**`
+list names `check`, beside its README: the installed lens names the README alone, since an
+adopting project holds no design home of the checker, and here the checker's rules are decided in
+those two homes.
 
 ## Git `##git-workflow`
 

@@ -5,8 +5,9 @@ level-three heading carrying a slug, in a subdocument this README links, cited a
 `principle@<slug>` with no anchor, since the project's root alone carries the register. Each body
 states the argument for the rule's future obligation and carries a `**Constrains:**` list naming
 the Components whose design it constrains, or `*` for every Component. The goals they serve are
-`register@goal`; the designs they did not keep are `register@knowledge-architect@rejected`, or the `rejected`
-home of the Component whose built design an entry names.
+`register@goal`; each design a principle did not keep is a `rejected` entry it cites, in
+`register@knowledge-architect@rejected`, or, where a head of a Component cites it as its own rival
+too, in that Component's `rejected` home, cited by both.
 
 The principles are grouped by subject, one subdocument per subject, listed below. A subject heading
 carries no principle; each principle is one level-three heading below it.

@@ -88,8 +88,10 @@ rival, counting it like a declared register's entry, would list a design not kep
 
 The record holds every entry of `goal`, `principle`, `design`, `rejected`, `issue`, `tripwire` and of
 every register a project declares, in every anchor, a location's included. A search reads the
-selection of it its seeds give, per `design@query@seeded-selection`; the groups and the notices are
-computed over the whole record. An edge is a reference written
+selection of it its seeds give, per `design@query@seeded-selection`; the groups are built over the
+whole record, and a subject's notice is weighed over the whole record, while a remainder's, a goals
+file's and a principles file's are weighed over the groups as packed, per
+`design@query@clusters-packed-under-a-word-bound`. An edge is a reference written
 inside an entry's own text, the section of a heading entry or the file of a file entry, to another
 entry; a home's prose outside every entry yields none, and membership reads an edge either way. Plan
 documents and their items are no part of it, a harvested slice's frozen files included: they are
@@ -307,9 +309,8 @@ One remainder per search unit that has any, packed with the unit's clusters, as 
 unit is split, and named by a notice when its own entries exceed the bound. In a search, a selected
 entry whose cluster keeps no selected design head or declared-register entry goes to its search
 unit's remainder, as does a standing entry of another search unit attached to a selected head, per
-`design@query@seeded-selection`. On the owner's argument,
-the standing entries were already cut into groups before, and the entries of one search unit share
-the Component or the location they apply to. A remainder per anchor would make the entry anchor of a
+`design@query@seeded-selection`. The standing entries were already cut into groups before, and the
+entries of one search unit share the Component or the location they apply to. A remainder per anchor would make the entry anchor of a
 Directory register a group of its own, read apart from its home, against
 `design@query@constructed-anchor-in-its-home-s-unit`. A single remainder for the project grows with every entry no
 head reaches: issues about code with no head, issues citing only goals, and tripwires guarding a
@@ -335,15 +336,17 @@ words leave the bound, `--subject <id>` for each subject of the work, `whole-wor
 given, `--seed <ref>`, `--pull-in <ref>`, `--planned <path>`, `--component <name>`, `--bound`,
 `--since`, per `design@query@since-marks-changed-entries`, and `--seeds-from`, per
 `design@query@seeds-from-the-plan-s-decided-section`, and prints the selection's size, per
-`design@query@seeded-selection`. Two more modes read the same inputs: `--titles <dir>` writes the
-title listing the seed review reads, per `design@agent-skills@seed-review`, one file per search unit
-above the bound; `--left-out <dir>` prints, from the snapshot alone, the entries of the whole record
+`design@query@seeded-selection`. Two more modes: `--titles <dir>` writes the title listing the
+seed review reads, per `design@agent-skills@seed-review`, one file, or, where the whole listing
+exceeds the bound less the work's words, one per search unit that holds an entry; `--left-out <dir>` prints, from the snapshot alone, the entries of the whole record
 the search's selection did not hold, per
 `design@agent-skills@verdicts-reach-the-conformance-review`.
 It is a writer, so it refuses over an incomplete model, per `design@check@phases-gate-the-report`,
 and it refuses a directory inside the project, whose files the walk would read, a directory that
-holds anything, a seed that names no entry, a file of the work it cannot read, and a path whose line
-break would split a line of `work.txt`, writing nothing. `klarch worklist --verify <dir>` reads no
+holds anything, a seed or a pull-in that names no entry, a Component named that is none, a planned
+file outside the project, a `--seeds-from` that is no plan document or is a harvested slice, a
+`--since` that git refuses, a file of the work it cannot read, and a path of the work or a planned
+file whose line break would split a line of `work.txt` or of the snapshot, writing nothing. `klarch worklist --verify <dir>` reads no
 model: it judges each report against `agents.txt`, `work.txt` and the snapshot, and reports an entry
 given a verdict nowhere or twice, a reference the report's own agent was not given, a verdict outside its register's
 set, an action outside its verdict's, an `against` naming no subject of `work.txt`, a quotation it

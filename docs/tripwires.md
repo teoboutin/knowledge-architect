@@ -20,3 +20,16 @@ the standing-state review.
 **Watches until:** three commits on the main branch that add a row to
 `issue@agent-skills@caught-slips-are-tallied-by-instruction`, counted from the commit that writes
 this line.
+
+## Guarding `principle@safe-fix-definition`: a fix that makes a choice `##fix-makes-a-choice`
+
+**Fires when:** a fix is added to `check --fix` whose bytes are not fully
+determined by the tree and the pinned version, or that writes or removes a file outside the
+installer's namespace and the generated list, other than by the respellings
+`spec@plans@path-quickfixes` defines, the respelling of a register's home among them, which reverse
+this principle at that spec's harvest. That harvest deletes this entry.
+**Response:** reopen `principle@safe-fix-definition`, rather than widen what `--fix` does under
+its present argument.
+**Re-entry:** the standing-state review before every merge, and any change that adds a fix.
+**Watches until:** the commit on the main branch that deletes `spec@plans@path-quickfixes` at its
+landing, which deletes this entry.

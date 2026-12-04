@@ -241,8 +241,9 @@ of a new member, with this alternative among the candidates.
 `live`. The design-record review cannot judge fairly a head the harvest changed without conforming
 it, and conforming it in the harvest brings into the harvest work nobody planned, often hard to do
 properly there, on the owner's report. It is kept here because a doubt remains: a plan's list may
-miss heads its work or its harvest touches, which the harvest then conforms as this alternative
-does, as `design@agent-skills@pre-harvest-conformance` admits.
+miss heads its work or its harvest touches, each of which is then conformed in the change that
+touches it, a step's or the harvest's, as this alternative does, as
+`design@agent-skills@pre-harvest-conformance` admits.
 
 ### A head's title stating the instance built, the members or the mechanism that exist `##title-states-built-instance`
 
@@ -992,8 +993,8 @@ candidate.
 ### A record search that reads the whole record, every search unit, whatever the work `##whole-record-search`
 
 `live`. It gave no cluster, remainder or goals file a lighter reading because the work seemed not to
-touch it. The owner believed the whole record the safer reading, and believed the bearing is found
-only from the search's results; a choice by the work needs the judgement the work list removes, and
+touch it. The owner reported the whole record the safer reading, and that the bearing is found only
+from the search's results; a choice by the work needs the judgement the work list removes, and
 rests on every pointer being a reference, which
 `issue@agent-skills@pointers-written-bare-to-clear-a-finding-reach-no-check` shows it is not. It cost
 the same whatever the work: over the 45 searches the size measurement reports of the 49 searches this repository ran from 2026-11-10 to 2026-12-02 under the current verdict set, which sets three aside as abnormal and names no fourth, 1,127 entries and about 298,000 words on average, and 26

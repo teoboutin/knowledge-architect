@@ -612,8 +612,7 @@ design the gap defeats or on the ruling the documents reserve to the owner.
    milestone's `README.md` entire, then the slice's `README.md`, and the items of a
    `deliberation.md` that either cites where a shape's argument is needed. The issues and the
    tripwires, of every anchor, reach the audit through its search, whose seed review reads every
-   trigger and every firing clause, and each re-entry point an issue states under a `### Re-entry`
-   or `### Re-entry point` subsection or in a paragraph that names it.
+   trigger and every firing clause.
 %% The fit lines, one per entry given a verdict other than `unrelated`: a judgement that an entry
 %% bears on nothing is the claim a later reader cannot check without it, and an entry that did bear
 %% and was dismissed is the failure the search exists to prevent. The rival, no record of such an
