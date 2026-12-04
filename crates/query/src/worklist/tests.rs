@@ -1,0 +1,1219 @@
+//! The tests of `worklist`'s writer, judge and format, each over a project stated in memory.
+
+use crate::graph::{self, Graph, Role};
+use crate::model::table::{Anchors, Entities};
+use crate::Manifest;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+
+use super::format::*;
+use super::judge::*;
+use super::write::*;
+use crate::Model;
+
+fn group(kind: graph::GroupKind) -> graph::Group {
+    graph::Group {
+        name: "a-unit :: A subject".to_string(),
+        key: (String::new(), String::new(), String::new()),
+        unit: "a-unit".to_string(),
+        kind,
+        entries: Vec::new(),
+        prose: String::new(),
+    }
+}
+
+/// The claim: a group is named only where its own words exceed the bound, each kind by its own
+/// notice. Mutation checked: `if own <= bound {` made `if false {`, which names a group at the
+/// bound; caught.
+#[test]
+fn a_notice_names_a_group_whose_own_words_exceed_the_bound() {
+    assert_eq!(notice(&group(graph::GroupKind::Cluster), 10, 10), None);
+    assert_eq!(
+        notice(&group(graph::GroupKind::Cluster), 11, 10).as_deref(),
+        Some(
+            "notice: the cluster \"a-unit :: A subject\" holds 11 words, above the 10-word \
+             bound: split its subject into subjects read apart"
+        )
+    );
+    assert!(notice(&group(graph::GroupKind::Remainder), 11, 10)
+        .is_some_and(|n| n.starts_with("notice: the remainder of a-unit holds 11 words")));
+    assert!(notice(&group(graph::GroupKind::Goals), 11, 10).is_some_and(
+        |n| n.starts_with("notice: the goals of \"a-unit :: A subject\" hold 11 words")
+    ));
+}
+
+/// The claim: a file of the work given twice is listed and counted once, the files listed in
+/// the order first given, its words those of every file kept; and the bound left is the bound
+/// less those words, none where the work holds more. Mutations checked, in `work_load`:
+/// `if paths.contains(real) {` made `if false {`, which lists `a.md` twice and counts 8 words;
+/// `paths.push(real.clone());` made `paths.insert(0, real.clone());`, which lists `b.md` first;
+/// `words += text.split_whitespace().count();` made
+/// `words = text.split_whitespace().count();`, which counts 2 words; and
+/// `(paths, words, bound.saturating_sub(words))` made `(paths, words, bound + 0 * words)`,
+/// which leaves the whole bound; each caught.
+#[test]
+fn the_work_counts_each_file_once_and_comes_out_of_the_bound() {
+    let a = PathBuf::from("/w/a.md");
+    let b = PathBuf::from("/w/b.md");
+    let files = [
+        (a.clone(), "one two three".to_string()),
+        (b.clone(), "four five".to_string()),
+        (a.clone(), "one two three".to_string()),
+    ];
+    assert_eq!(work_load(&files, 10), (vec![a.clone(), b.clone()], 5, 5));
+    assert_eq!(work_load(&files, 4), (vec![a, b], 5, 0));
+    assert_eq!(work_load(&[], 10), (Vec::new(), 0, 10));
+}
+
+/// The claim: `work.txt` lists each file of the work, then each subject once, in the order
+/// given, and `whole-work` where no subject is given. Mutations checked: in `work_subjects`, the
+/// filter `.filter(|s| seen.insert(s))` made `.filter(|_| true)`, which lists a subject twice;
+/// and `if named.is_empty() {` made `if false {`, which lists no subject; each caught.
+#[test]
+fn the_work_file_lists_the_work_then_each_subject_once() {
+    let work = [PathBuf::from("/a/draft.md")];
+    let subjects = ["second-thread", "first-thread", "second-thread"].map(String::from);
+    assert_eq!(
+        work_text(&work, &subjects, None, None),
+        "work /a/draft.md\nsubject second-thread\nsubject first-thread\n"
+    );
+    assert_eq!(work_text(&[], &[], None, None), "subject whole-work\n");
+}
+
+/// The claim: at a design audit, `work.txt` gives the plan document's citation and its path,
+/// then the `--since` commit's subject, after the subjects, and `parse_work` reads them back,
+/// the path and the subject holding spaces. Mutations checked: in `work_text`,
+/// `if let Some((citation, path)) = plan {` made `... = plan.filter(|_| false) {`, which
+/// writes no `spec` line, and `if let Some(subject) = since {` made
+/// `... = since.filter(|_| false) {`, which writes no `since` line; in `parse_work`,
+/// `work.spec = Some(citation.to_string());` made `work.spec = None;`, and
+/// `work.since = Some(subject.to_string());` made `work.since = None;`; each caught.
+#[test]
+fn the_work_file_names_the_audit_s_plan_document_and_commit() {
+    let text = work_text(
+        &[PathBuf::from("/a/x.md")],
+        &["spec-audit".to_string()],
+        Some((
+            "spec@plans@x",
+            Path::new("/a b/docs/plans/specs/x/README.md"),
+        )),
+        Some("[query] A subject | with a bar"),
+    );
+    assert_eq!(
+        text,
+        "work /a/x.md\nsubject spec-audit\nspec spec@plans@x /a b/docs/plans/specs/x/README.md\n\
+         since [query] A subject | with a bar\n"
+    );
+    assert_eq!(
+        parse_work(&text),
+        Ok(Work {
+            subjects: vec!["spec-audit".to_string()],
+            spec: Some("spec@plans@x".to_string()),
+            since: Some("[query] A subject | with a bar".to_string()),
+        })
+    );
+}
+
+/// The claim: a commit's subject is its message's first paragraph, its lines joined by one
+/// space, as git's `%s` gives it. Mutation checked: in `subject_of`,
+/// `.take_while(|l| !l.is_empty())` made `.take(1)`; caught.
+#[test]
+fn a_commit_s_subject_is_its_first_paragraph() {
+    assert_eq!(subject_of("One line\n\nA body.\n"), "One line");
+    assert_eq!(subject_of("Two\nlines\n\nA body."), "Two lines");
+    assert_eq!(subject_of(""), "");
+}
+
+/// A model of `docs`, by path and text, with the anchors and entities of the manifest of one
+/// Component, `a-project`, which declares a heading register `rule` in a location `notes`.
+fn table_of(docs: &[(&str, &str)]) -> (Model, Anchors, Entities) {
+    let text =
+        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+         [locations.notes]\npath = \"notes\"\nregisters = [\"rule\"]\n\n\
+         [registers.rule]\nscope = \"opt-in\"\nshape = \"heading\"\ndir = \"rules\"\nlevel = 2\n\n\
+         [agents]\nharness = []\n\n[walk]\nskip-dirs = []\nskip-files = []\n";
+    let manifest = Manifest::parse(Path::new("/nowhere"), text).expect("a declaration");
+    let model = Model::from_documents(
+        docs.iter()
+            .map(|(p, t)| (PathBuf::from(p), t.to_string()))
+            .collect(),
+    );
+    let paths: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
+    let anchors = Anchors::of(&manifest, &paths);
+    let entities = Entities::build(&model, &anchors);
+    (model, anchors, entities)
+}
+
+/// The record of `table_of`'s manifest used by the tests of the seeds, the marks and the
+/// rendering: two heads under two subjects, the second citing the first, a goal and a rule.
+fn small_graph() -> (Graph, BTreeMap<String, usize>) {
+    let (model, anchors, entities) = table_of(&[
+        (
+            "docs/design.md",
+            "# Design\n\n## First\n\n### One head `##h-one`\n\nOne.\n\n## Second\n\n\
+             ### Two head `##h-two`\n\nIt cites `design@a-project@h-one`.\n",
+        ),
+        (
+            "docs/goals.md",
+            "# Goals\n\n## A goal `##a-goal`\n\nThe goal.\n",
+        ),
+        (
+            "notes/rules.md",
+            "# Rules\n\n## A rule `##a-rule`\n\nThe rule.\n",
+        ),
+    ]);
+    let graph = graph::graph(&model, &anchors, &entities);
+    let index = graph
+        .entries
+        .iter()
+        .enumerate()
+        .map(|(i, e)| (e.reference(), i))
+        .collect();
+    (graph, index)
+}
+
+/// The references of `set`, sorted.
+fn references_of(graph: &Graph, set: &BTreeSet<usize>) -> Vec<String> {
+    let mut out: Vec<String> = set.iter().map(|&i| graph.entries[i].reference()).collect();
+    out.sort();
+    out
+}
+
+/// The claim: the seeds of a decided section are the design entries and the declared-register
+/// entries it names, never a goal, and nothing for a reference to no entry. Mutation checked,
+/// in `decided_seeds`: `.filter(|&i| graph.entries[i].role == Role::Unit)` made
+/// `.filter(|_| true)`, which takes the goal; caught.
+#[test]
+fn a_decided_section_seeds_its_design_and_declared_entries_alone() {
+    let (graph, index) = small_graph();
+    let named = [
+        "design@a-project@h-two",
+        "goal@a-goal",
+        "rule@notes@a-rule",
+        "design@a-project@nowhere",
+    ]
+    .map(String::from);
+    assert_eq!(
+        references_of(&graph, &decided_seeds(&graph, &index, &named)),
+        ["design@a-project@h-two", "rule@notes@a-rule"]
+    );
+}
+
+/// The claim: the changed entries are exactly those whose own file is a changed path. Mutation
+/// checked, in `changed_entries`: `paths.contains(&e.record.site.file)` made
+/// `!paths.contains(&e.record.site.file)`; caught.
+#[test]
+fn the_changed_entries_are_those_of_the_changed_files() {
+    let (graph, _) = small_graph();
+    let changed = |paths: &[&str]| {
+        let paths: Vec<PathBuf> = paths.iter().map(PathBuf::from).collect();
+        references_of(&graph, &changed_entries(&graph, &paths))
+    };
+    assert_eq!(
+        changed(&["docs/design.md", "src/lib.rs"]),
+        ["design@a-project@h-one", "design@a-project@h-two"]
+    );
+    assert_eq!(changed(&["notes/rules.md"]), ["rule@notes@a-rule"]);
+    assert!(changed(&[]).is_empty());
+}
+
+/// The claim: a changed entry is marked `changed-since` after its seed mark in `agents.txt`,
+/// on its `===` line where its agent grades it, and on its `===` line where another agent is
+/// given it as a context entry; an entry that did not change is marked nowhere. Mutations
+/// checked: in `render`, the push of the mark in `agents.txt` made `let _ = &mut mark;`, and
+/// the context entries' `changed.contains(&i)` made `false`; in `entry_block`, `if changed {`
+/// made `if false {`; each caught.
+#[test]
+fn a_changed_entry_is_marked_wherever_an_entries_file_gives_it() {
+    let (graph, index) = small_graph();
+    let holding = |reference: &str| {
+        graph
+            .groups
+            .iter()
+            .position(|g| g.entries.contains(&index[reference]))
+            .expect("a group")
+    };
+    let agents = vec![
+        vec![holding("design@a-project@h-one")],
+        vec![holding("design@a-project@h-two")],
+    ];
+    let seeds: BTreeSet<usize> = [index["design@a-project@h-one"]].into();
+    let changed: BTreeSet<usize> = [index["design@a-project@h-one"]].into();
+    let files = render(&graph, &agents, &seeds, &changed, &["whole-work"]);
+    let file = |name: &str| {
+        &files
+            .iter()
+            .find(|(p, _)| p == Path::new(name))
+            .expect(name)
+            .1
+    };
+    let list = file("agents.txt");
+    assert!(
+        list.contains("agent-1 unit design@a-project@h-one seed changed-since\n"),
+        "{list}"
+    );
+    assert!(
+        list.contains("agent-2 unit design@a-project@h-two cites-seed\n"),
+        "{list}"
+    );
+    let marked = |text: &str| -> Vec<String> {
+        text.lines()
+            .filter(|l| l.starts_with("=== ") && l.ends_with("  changed-since"))
+            .map(|l| l.split("  ").next().expect("a reference").to_string())
+            .collect()
+    };
+    assert_eq!(
+        marked(file("agent-1/entries.md")),
+        ["=== design@a-project@h-one"]
+    );
+    let second = file("agent-2/entries.md");
+    assert!(second.contains("## Context entries"), "{second}");
+    assert_eq!(marked(second), ["=== design@a-project@h-one"], "{second}");
+}
+
+/// The claim: a plan document is found by its file, a spec of the plans directory, a slice's
+/// spec and a milestone's `README.md`, each cited by its kind, and no other file is one.
+/// Mutation checked: in `plan_citation`, `[SPEC_REGISTER, MILESTONE_REGISTER]` made
+/// `[SPEC_REGISTER]`; caught.
+#[test]
+fn a_plan_document_is_cited_by_its_kind_from_its_file() {
+    let (_, _, entities) = table_of(&[
+        ("docs/plans/README.md", "# Plans\n"),
+        ("docs/plans/specs/README.md", "# Specs\n"),
+        ("docs/plans/specs/a-spec/README.md", "# A spec\n"),
+        ("docs/plans/milestones/README.md", "# Milestones\n"),
+        ("docs/plans/milestones/a-mile/README.md", "# A milestone\n"),
+        (
+            "docs/plans/milestones/a-mile/a-slice/README.md",
+            "# A slice\n",
+        ),
+        ("docs/design.md", "# Design\n"),
+    ]);
+    let cited = |rel: &str| plan_citation(&entities, Path::new(rel));
+    assert_eq!(
+        cited("docs/plans/specs/a-spec/README.md").as_deref(),
+        Some("spec@plans@a-spec")
+    );
+    assert_eq!(
+        cited("docs/plans/milestones/a-mile/README.md").as_deref(),
+        Some("milestone@plans@a-mile")
+    );
+    assert_eq!(
+        cited("docs/plans/milestones/a-mile/a-slice/README.md").as_deref(),
+        Some("spec@a-mile@a-slice")
+    );
+    assert_eq!(cited("docs/design.md"), None);
+    assert_eq!(cited("docs/plans/specs/README.md"), None);
+}
+
+/// The claim: the references of the section "What is already decided" are those between its
+/// level-two heading and the next heading of level two or one, its subsections included, and
+/// none where no such section is at level two. Mutations checked, in `decided_references`:
+/// `level <= 2` made `level <= 3`, which stops at the subsection; `l.line < end` made
+/// `l.line <= u32::MAX + 0 * end`, which runs past the next section; and `Some((2, DECIDED_SECTION))`
+/// made `Some((3, DECIDED_SECTION))`; each caught.
+#[test]
+fn the_decided_section_runs_to_the_next_section_of_its_level() {
+    let spec = "# A spec\n\n## Names\n\n`design@a-project@before`.\n\n\
+                ## What is already decided\n\n`design@a-project@first` and \
+                `goal@a-goal`.\n\n### A subsection\n\n`rule@notes@a-rule`.\n\n\
+                ## Criteria\n\n`design@a-project@after`.\n";
+    let (model, anchors, _) = table_of(&[("docs/plans/specs/a-spec/README.md", spec)]);
+    assert_eq!(
+        decided_references(&model.documents()[0], &anchors),
+        Some(
+            ["design@a-project@first", "goal@a-goal", "rule@notes@a-rule"]
+                .map(String::from)
+                .to_vec()
+        )
+    );
+    let deeper = "# A spec\n\n### What is already decided\n\n`design@a-project@first`.\n";
+    let (model, anchors, _) = table_of(&[("docs/plans/specs/a-spec/README.md", deeper)]);
+    assert_eq!(decided_references(&model.documents()[0], &anchors), None);
+}
+/// An entry of `role` that is no seed, cites none, and did not change.
+fn plain(role: Role) -> Listed {
+    Listed {
+        role,
+        seed: false,
+        cites_seed: false,
+        changed: false,
+    }
+}
+
+/// A body of eleven words, and a quotation of its second to ninth.
+const BODY: &str = "### A head `##a-head`\n\nIt serves the work\nof the project.";
+const QUOTE: &str = "A head `##a-head` It serves the work of";
+
+fn line(verdict: &str, against: &str, action: &str, quote: &str, reason: &str) -> Verdict {
+    parse_fields(&format!(
+        "verdict: {verdict} | against: {against} | action: {action} | owner-question: | \
+         quote: {quote} | reason: {reason}"
+    ))
+    .expect("a verdict line")
+}
+
+fn findings(role: Role, fields: &Verdict) -> Vec<String> {
+    judge(
+        "r:1",
+        "x@a@b",
+        &plain(role),
+        fields,
+        &["one-thread".to_string()],
+        BODY,
+    )
+}
+
+/// The claim: a verdict line parses its six fields in their order, after an optional seed
+/// field, with a quotation and a reason that hold ` | `, and `-` as no subject; a line with a
+/// field missing or out of order, ` | quote:` or ` | reason:` twice, or a reason holding
+/// ` | quote:`, does not parse. Mutations checked: in `parse_fields`, the test of the
+/// owner-question and the quotation, `owner_question.contains(" | quote:")
+/// || quote.contains(" | reason:")`, made `false`; `rest.rsplit_once(" | reason:")?` made `rest.split_once(" | reason:")?`;
+/// `"-" => None,` made `"-!" => None,`; the clause `|| reason.contains(" | quote:")` removed;
+/// each caught.
+#[test]
+fn a_verdict_line_parses_its_fields_in_order_and_refuses_an_ambiguous_one() {
+    let full = "is a seed | verdict: constrains | against: one-thread, two-thread | action: \
+                respect | owner-question: which one? | quote: | a | b | table row | reason: it \
+                limits a | b";
+    assert_eq!(
+        parse_fields(full),
+        Some(Verdict {
+            verdict: "constrains".into(),
+            against: Some(vec!["one-thread".into(), "two-thread".into()]),
+            action: "respect".into(),
+            owner_question: "which one?".into(),
+            quote: "| a | b | table row".into(),
+            reason: "it limits a | b".into(),
+        })
+    );
+    let empty = parse_fields(
+        "verdict: unrelated | against: - | action: none | owner-question: | quote: q | reason:",
+    )
+    .expect("a line with empty fields");
+    assert_eq!((empty.against, empty.owner_question.as_str()), (None, ""));
+    for refused in [
+        // The reason missing.
+        "verdict: unrelated | against: - | action: none | owner-question: | quote: q",
+        // The quotation before the owner-question.
+        "verdict: unrelated | against: - | action: none | quote: q | owner-question: | reason: r",
+        // The action before `against`.
+        "verdict: unrelated | action: none | against: - | owner-question: | quote: q | reason: r",
+        "verdict: unrelated | against: - | action: none | owner-question: a | quote: b | \
+         quote: c | reason: r",
+        "verdict: unrelated | against: - | action: none | owner-question: | quote: a | \
+         reason: b | reason: r",
+        // A reason holding the quotation's mark.
+        "verdict: unrelated | against: - | action: none | owner-question: | quote: a | \
+         reason: r | quote: b",
+    ] {
+        assert_eq!(parse_fields(refused), None, "{refused}");
+    }
+}
+
+/// The claim: `judge` refuses an empty verdict, a verdict outside its register's set and an
+/// action outside its verdict's, `conflicts` taking `goal-setting` on a goal and
+/// `check-reversal` elsewhere. Mutations checked: in `verdicts`, `Role::Rejected => &["brings-back", ...`
+/// made to admit `conflicts` too; in `actions`, `"conflicts" if role == Role::Goal` made
+/// `"conflicts" if false`; in `judge`, `if !admitted.contains(&fields.action.as_str()) {` made
+/// `if false {`, and `if verdict.is_empty() {` made `if false {`, which names the empty verdict
+/// as no verdict of the role; each caught.
+#[test]
+fn judge_refuses_a_verdict_outside_its_register_and_an_action_outside_its_verdict() {
+    let ok = |role, verdict, action| {
+        findings(role, &line(verdict, "one-thread", action, QUOTE, "r")).is_empty()
+    };
+    assert!(ok(Role::Unit, "conflicts", "check-reversal"));
+    assert!(ok(Role::Goal, "conflicts", "goal-setting"));
+    assert!(!ok(Role::Goal, "conflicts", "check-reversal"));
+    assert!(!ok(Role::Unit, "conflicts", "goal-setting"));
+    assert!(ok(Role::Rejected, "brings-back", "new-argument-needed"));
+    assert!(!ok(Role::Rejected, "conflicts", "check-reversal"));
+    assert!(!ok(Role::Unit, "fires", "rule-before-work"));
+    assert!(ok(Role::Tripwire, "fires", "rule-before-work"));
+    assert!(!ok(Role::Tripwire, "fires", "respect"));
+    assert!(ok(Role::Issue, "trigger-met", "rule-before-work"));
+    assert!(ok(Role::Issue, "touches", "none"));
+    assert!(!ok(Role::Issue, "closes", "respect"));
+    let refused = findings(Role::Unit, &line("fires", "one-thread", "none", QUOTE, "r"));
+    assert!(
+        refused[0].contains("`fires` is no verdict for the role `unit`"),
+        "{refused:?}"
+    );
+    let refused = findings(
+        Role::Issue,
+        &line("closes", "one-thread", "none", QUOTE, "r"),
+    );
+    assert!(
+        refused[0].contains("`none` is no action for the verdict `closes`"),
+        "{refused:?}"
+    );
+    let refused = findings(Role::Unit, &line("", "one-thread", "none", QUOTE, "r"));
+    assert_eq!(
+        refused,
+        ["r:1  x@a@b has no verdict: give one of constrains, conflicts, unrelated"]
+    );
+}
+
+/// The claim: `against` names subjects of the work, or is `-` on `unrelated` and on
+/// `constrains` with `none` alone. Mutations checked: in `judge`, the subject test
+/// `.filter(|s| !subjects.contains(s))` made `.filter(|_| false)`; in the test of `-`,
+/// `(verdict == "constrains" && fields.action == "none")` made `(verdict == "constrains")`,
+/// which admits `-` on `constrains` with `respect`; and the guard of the empty arm,
+/// `Some(named) if named.is_empty()`, made `Some(named) if false`; each caught.
+#[test]
+fn judge_holds_against_to_the_subjects_of_the_work() {
+    let at = |verdict, against, action| {
+        findings(Role::Unit, &line(verdict, against, action, QUOTE, "r"))
+    };
+    assert!(at("constrains", "one-thread", "respect").is_empty());
+    assert!(at("constrains", "-", "none").is_empty());
+    assert!(at("unrelated", "-", "none").is_empty());
+    assert!(at("constrains", "-", "respect")[0].contains("`against: -` goes with"));
+    assert!(at("conflicts", "-", "check-reversal")[0].contains("`against: -` goes with"));
+    assert!(at("constrains", "two-thread", "respect")[0]
+        .contains("`two-thread` is no subject of the work: give one of one-thread"));
+    assert!(at("constrains", "", "respect")[0].contains("names no subject"));
+}
+
+/// The claim: the quotation is owed on every line, `unrelated` included; its words are a run
+/// of the body's whole words, whatever whitespace separates them, so a quotation that starts or
+/// ends inside a word is not found; it holds at least eight words, or all of a shorter body's;
+/// and the reason is owed on every line. Mutations checked: in `judge`,
+/// `} else if !body.windows(words).any(|run| run == quote.as_slice()) {` made
+/// `} else if false {`; `if words == 0 {` made `if false {`, which names the empty quotation
+/// by the count of its words instead; `words < owed` made `words < 1`; `QUOTE_WORDS.min(` made
+/// `QUOTE_WORDS.max(`, which refuses all of a short body; the whole-word match made the
+/// substring match of before, `body.join(" ").contains(&quote.join(" "))`, which finds the
+/// fragments; and `if fields.reason.is_empty() {` made `if false {`; each caught. In
+/// `quotation_miss`: `!body.contains(w)` made `body.contains(w)`, and the arm naming the body
+/// word holding a cut word made the arm of a word not in the text, and the search for the
+/// missing word made to start from the end, each caught.
+#[test]
+fn judge_owes_a_quotation_of_the_body_and_a_reason_on_every_line() {
+    let with = |quote, reason| findings(Role::Unit, &line("unrelated", "-", "none", quote, reason));
+    assert!(with(QUOTE, "r").is_empty());
+    // Across the body's line break, whatever whitespace the quotation puts between words.
+    assert!(with("`##a-head` It serves the work of the   project.", "r").is_empty());
+    assert!(with("", "r")[0].contains("has no quotation"));
+    let not_in = "the quotation is not in the entry's own text";
+    assert!(with("A head `##a-head` It serves the work of the world", "r")[0].contains(not_in));
+    // Eight words that start inside `head` and end inside `project.`.
+    assert!(with("ead `##a-head` It serves the work of the proj", "r")[0].contains(not_in));
+    assert!(with("A head `##a-head` It serves the work", "r")[0]
+        .contains("the quotation holds 7 words"));
+    assert!(with(QUOTE, "")[0].contains("has no reason"));
+    // The refusal says what keeps the words from being found, and from which line not to copy.
+    let cut = &with("A head `##a-head` It serves the work of the project", "r")[0];
+    assert!(
+        cut.contains("its word `project` is part of the word `project.` there"),
+        "{cut}"
+    );
+    assert!(cut.contains("its heading included, never from the line naming the entry"));
+    assert!(
+        with("A head `##a-head` It serves the work of the world", "r")[0]
+            .contains("its word `world` is not in the text")
+    );
+    // Two words missing: the first is named.
+    assert!(
+        with("A head `##a-head` It serves the earth of the world", "r")[0]
+            .contains("its word `earth` is not in the text")
+    );
+    assert!(with("head A `##a-head` It serves the work of the", "r")[0]
+        .contains("each of its words is in the text, but not in this order"));
+    let short = |quote| {
+        judge(
+            "r:1",
+            "x@a@b",
+            &plain(Role::Unit),
+            &line("unrelated", "-", "none", quote, "r"),
+            &["one-thread".to_string()],
+            "### A head `##a-head`\n",
+        )
+    };
+    assert!(short("### A head `##a-head`").is_empty());
+    // As many words as the short body, the first a fragment of its first word.
+    assert!(short("# A head `##a-head`")[0].contains(not_in));
+    assert!(short("A head `##a-head`")[0].contains("the quotation holds 3 words"));
+}
+
+/// The claim: a seed, and an entry citing one, are never `unrelated`. Mutation checked: in
+/// `judge`, `if verdict == "unrelated" && (entry.seed || entry.cites_seed) {` made
+/// `if verdict == "unrelated" && entry.seed {`, which passes the citer; caught.
+#[test]
+fn judge_refuses_a_seed_or_its_citer_given_unrelated() {
+    for (seed, cites_seed, what) in [(true, false, "is a seed"), (false, true, "cites a seed")] {
+        let entry = Listed {
+            role: Role::Issue,
+            seed,
+            cites_seed,
+            changed: false,
+        };
+        let at = |verdict, action| {
+            judge(
+                "r:1",
+                "x@a@b",
+                &entry,
+                &line(verdict, "-", action, QUOTE, "r"),
+                &["one-thread".to_string()],
+                BODY,
+            )
+        };
+        assert!(at("unrelated", "none")[0].contains(&format!("x@a@b {what}, so it is never")));
+        assert!(at("constrains", "none").is_empty());
+    }
+}
+
+/// The claim: a line of `agents.txt` takes a seed mark, then a changed-since mark, each where it
+/// applies, and no other word. Mutation checked: in `listed`, the arm
+/// `[mark, CHANGED_MARK] => (Some(*mark), true),` removed, which refuses a seed that changed;
+/// caught.
+#[test]
+fn a_listed_entry_takes_a_seed_mark_then_a_changed_since_mark() {
+    let marked = |seed, cites_seed, changed| {
+        Some(Listed {
+            role: Role::Unit,
+            seed,
+            cites_seed,
+            changed,
+        })
+    };
+    assert_eq!(listed(Role::Unit, &[]), marked(false, false, false));
+    assert_eq!(listed(Role::Unit, &["seed"]), marked(true, false, false));
+    assert_eq!(
+        listed(Role::Unit, &["cites-seed", "changed-since"]),
+        marked(false, true, true)
+    );
+    assert_eq!(
+        listed(Role::Unit, &["changed-since"]),
+        marked(false, false, true)
+    );
+    assert_eq!(listed(Role::Unit, &["changed-since", "seed"]), None);
+    assert_eq!(listed(Role::Unit, &["seed", "cites-seed"]), None);
+    assert_eq!(listed(Role::Unit, &["other"]), None);
+}
+
+/// The claim: `work.txt` gives its subjects in its order, its `work` lines skipped, and refuses
+/// any other line, a subject that is no id, a subject listed twice, a second `spec` line, a
+/// second `since` line, and a `spec` line that is not a citation of three non-empty parts then
+/// a path. Mutations checked, in `parse_work`: `if work.spec.is_some() {` made `if false {`;
+/// `if work.since.is_some() {` made `if false {`; `c.split('@').count() == 3` made `true`;
+/// `c.split('@').all(|part| !part.is_empty())` made `true`; `!path.is_empty()` made `true`;
+/// each caught. Mutations checked earlier, in
+/// `parse_work`: the arm `Some(s) if work.subjects.iter().any(|t| t == s) => {` made
+/// `Some(s) if false => {`, which lists the subject twice; `Some(s) if
+/// crate::model::table::is_entry_id(s) =>` made `Some(s) if true =>`; and
+/// `if line.starts_with("work ") {` made `if line.starts_with("work") {`, which skips a line
+/// `workers`; each caught.
+#[test]
+fn the_work_file_gives_each_subject_once_and_refuses_any_other_line() {
+    assert_eq!(
+        parse_work("work /a/draft.md\nsubject one-thread\nsubject two-thread\n")
+            .map(|w| w.subjects),
+        Ok(vec!["one-thread".to_string(), "two-thread".to_string()])
+    );
+    assert_eq!(
+        parse_work("spec spec@plans@x /a.md\nspec spec@plans@y /b.md\n").err(),
+        Some(":2: a second `spec` line".to_string())
+    );
+    assert_eq!(
+        parse_work("since one\nsince two\n").err(),
+        Some(":2: a second `since` line".to_string())
+    );
+    for malformed in [
+        "spec x.md\n",
+        "spec \n",
+        "spec a@b /p.md\n",
+        "spec a@@c /p.md\n",
+        "spec a@b@c \n",
+    ] {
+        assert_eq!(
+            parse_work(malformed).err(),
+            Some(":1: not a line `spec <citation> <path>`".to_string()),
+            "{malformed}"
+        );
+    }
+    assert_eq!(
+        parse_work("subject one-thread\nsubject one-thread\n").err(),
+        Some(":2: the subject one-thread is listed twice".to_string())
+    );
+    for refused in [
+        "subject Not_an_id\n",
+        "subject one\n",
+        "workers\n",
+        "specs x.md\n",
+    ] {
+        assert_eq!(
+            parse_work(refused).err(),
+            Some(
+                ":1: not a line `work <path>`, `subject <id>`, `spec <citation> <path>` or \
+                 `since <subject>`"
+                    .to_string()
+            ),
+            "{refused}"
+        );
+    }
+}
+
+/// The claim: the snapshot gives each entry its own text and its inbound list, read up to a
+/// closing fence of the length that opened it, three backticks included, and refuses an entry
+/// with one block or one cut short. Mutations checked, in `parse_snapshot`: `f.len() >= 3` made
+/// `f.len() >= 4`, which refuses a fence of three; and `for _ in 0..2 {` made `for _ in 0..1 {`;
+/// each caught.
+#[test]
+fn the_snapshot_gives_each_entry_its_two_blocks() {
+    let text = "=== x@a@b\n\n```text\nx@a@b  docs/x.md:1\n\n````\nbody\n```\n\n```text\n\
+                referenced by nothing\n```\n\n";
+    let shown = parse_snapshot(text).expect("a snapshot");
+    assert_eq!(
+        (shown["x@a@b"].own.as_str(), shown["x@a@b"].inbound.as_str()),
+        ("x@a@b  docs/x.md:1\n\n````\nbody", "referenced by nothing")
+    );
+    let one_block = "=== x@a@b\n\n```text\nown\n```\n\n=== y@a@b\n\n```text\nown\n```\n";
+    assert!(parse_snapshot(one_block)
+        .is_err_and(|e| e.contains("x@a@b does not open its two fenced blocks")));
+    assert!(parse_snapshot("=== x@a@b\n\n```text\nown\n")
+        .is_err_and(|e| e.contains("x@a@b is cut short")));
+}
+
+/// A report of `lines`, closed by `closing`.
+fn report(lines: &str, closing: &str) -> String {
+    format!("# The report of agent-1\n\nIntro.\n\n{lines}\n{closing}")
+}
+
+/// The snapshot of the entries `a@x@one` and `a@x@two`, each with `BODY`.
+fn shown_ab() -> BTreeMap<String, Shown> {
+    ["a@x@one", "a@x@two"]
+        .map(|r| {
+            (
+                r.to_string(),
+                Shown {
+                    own: format!("{r}  docs/x.md:1\n\n{BODY}"),
+                    inbound: "referenced by nothing".to_string(),
+                },
+            )
+        })
+        .into_iter()
+        .collect()
+}
+
+/// A verdict line of `reference` that passes `judge`.
+fn passing(reference: &str) -> String {
+    format!(
+        "- {reference} | verdict: unrelated | against: - | action: none | owner-question: | \
+         quote: {QUOTE} | reason: r\n"
+    )
+}
+
+/// The claim: a report's verdict lines end at the first of its two closing sections, in either
+/// order, a list item under `## Met outside the task` ahead of `## Decided` read as no verdict;
+/// both sections are owed; each entry given owes one verdict; a `graded above` line names an
+/// entry given; and the first line that cannot be parsed is the `Err`, by its line. Mutations
+/// checked: in `closing_heading`, which `judge_report` asks, `[DECIDED, MET_OUTSIDE]` made
+/// `[DECIDED]`, which parses the list item and stops; in `judge_report`,
+/// `for section in [DECIDED, MET_OUTSIDE] {` made `for section in [MET_OUTSIDE] {`, and
+/// `closing_heading(l) == Some(section)` made `closing_heading(l).is_some()`, which takes either
+/// section for the one owed; each caught.
+#[test]
+fn a_report_s_verdict_lines_end_at_either_closing_section_and_owe_both() {
+    let listed: BTreeMap<String, Listed> = ["a@x@one", "a@x@two"]
+        .map(|r| (r.to_string(), plain(Role::Unit)))
+        .into_iter()
+        .collect();
+    let subjects = ["one-thread".to_string()];
+    let judged = |text: &str| {
+        judge_report(
+            "agent-1/report.md",
+            "agent-1",
+            text,
+            &listed,
+            &subjects,
+            &shown_ab(),
+        )
+    };
+    let both = format!("{}{}", passing("a@x@one"), passing("a@x@two"));
+    for closing in [
+        "## Decided\n\n- a decision\n\n## Met outside the task\n\n- a thing met\n",
+        "## Met outside the task\n\n- a thing met\n\n## Decided\n\n- a decision\n",
+    ] {
+        let (found, verdicts) = judged(&report(&both, closing)).expect("a report");
+        assert!(found.is_empty(), "{found:?}");
+        assert_eq!(verdicts.len(), 2);
+    }
+    let (found, _) = judged(&report(&both, "## Met outside the task\n")).expect("a report");
+    assert_eq!(
+        found,
+        [
+            "agent-1/report.md  no section `## Decided`: close the report with `## Decided` then \
+          `## Met outside the task`, each empty where there is nothing"
+        ]
+    );
+    let lines = format!(
+        "{}{}- a@x@two | graded above\n- a@x@three | graded above\n",
+        passing("a@x@one"),
+        passing("a@x@one")
+    );
+    let closing = "## Decided\n\n## Met outside the task\n";
+    let (found, _) = judged(&report(&lines, closing)).expect("a report");
+    assert_eq!(
+        found,
+        [
+            "agent-1/report.md:8  a@x@three is not an entry of agent-1",
+            "agent-1/report.md  a@x@one is given 2 verdicts",
+            "agent-1/report.md  a@x@two is given to agent-1 and has no verdict",
+        ]
+    );
+    let broken = format!("{}- a@x@two | nonsense\n", passing("a@x@one"));
+    assert_eq!(
+        judged(&report(&broken, closing)).err(),
+        Some("agent-1/report.md:6".to_string())
+    );
+}
+
+/// The claim: each subject's verdict file holds exactly the verdicts but `unrelated` whose
+/// `against` names it, once where it names it twice, the act verdicts first, each with its
+/// `===` line, carrying the changed-since mark, its agent's verdict line, and, for an act
+/// verdict, its entry's own text and its inbound list fenced; a subject no verdict names gets
+/// its heading and its two part headings alone; `generated-lines.md` holds exactly the entries
+/// given a verdict other than `unrelated`, `-` included, in the order of `agents.txt`; and the
+/// counts, of verdicts and of act verdicts, are those of the files. Mutations checked, in
+/// `outputs`: `if verdict.verdict == "unrelated" {` made `if false {`;
+/// `files.iter_mut().find(|f| &f.subject == subject)` made `files.iter_mut().find(|_| true)`;
+/// `for (agent, reference) in order {` made `for (agent, reference) in given.keys() {`, which
+/// sorts `agent-10` before `agent-2`; `if changed {` made `if false {`;
+/// `if named.contains(&subject.as_str()) {` made `if false {`; `file.count += 1;` made
+/// `file.count += 0;`; and `file.acts += 1;` made `file.acts += 0;`; each caught.
+#[test]
+fn the_outputs_hold_each_subject_s_verdicts_and_the_generated_lines() {
+    let entries = [
+        ("agent-2", "d@x@one", "constrains", "a-thread", "respect"),
+        (
+            "agent-2",
+            "d@x@two",
+            "conflicts",
+            "a-thread, b-thread",
+            "check-reversal",
+        ),
+        ("agent-2", "t@x@wire", "constrains", "-", "none"),
+        ("agent-10", "d@x@three", "unrelated", "a-thread", "none"),
+        (
+            "agent-10",
+            "i@x@issue",
+            "closes",
+            "b-thread, b-thread",
+            "close-with-the-work",
+        ),
+    ];
+    let order: Vec<(String, String)> = entries
+        .iter()
+        .map(|(a, r, ..)| (a.to_string(), r.to_string()))
+        .collect();
+    let mut agents: BTreeMap<String, BTreeMap<String, Listed>> = BTreeMap::new();
+    let mut given = BTreeMap::new();
+    let mut snapshot = BTreeMap::new();
+    for (agent, reference, verdict, against, action) in entries {
+        let mut entry = plain(Role::Unit);
+        entry.changed = reference == "i@x@issue";
+        agents
+            .entry(agent.to_string())
+            .or_default()
+            .insert(reference.to_string(), entry);
+        given.insert(
+            (agent.to_string(), reference.to_string()),
+            line(verdict, against, action, QUOTE, "r"),
+        );
+        snapshot.insert(
+            reference.to_string(),
+            Shown {
+                own: format!("{reference}  docs/x.md:1\n\n## A HEADING OF {reference}"),
+                inbound: format!("referenced at:\n  docs/{reference}.md:3"),
+            },
+        );
+    }
+    let work = Work {
+        subjects: ["a-thread", "b-thread", "c-thread"]
+            .map(String::from)
+            .to_vec(),
+        ..Work::default()
+    };
+    let out = outputs(&order, &agents, &given, &snapshot, &work);
+    let file = |name: &str| {
+        out.files
+            .iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, t)| t.as_str())
+            .unwrap_or_else(|| panic!("no {name}"))
+    };
+    let headed = |text: &str| -> Vec<String> {
+        text.lines()
+            .filter_map(|l| l.strip_prefix("=== "))
+            .map(String::from)
+            .collect()
+    };
+    let a = file("verdicts-a-thread.md");
+    // The act verdict `d@x@two` first, then the light `d@x@one`.
+    assert_eq!(headed(a), ["d@x@two", "d@x@one"], "{a}");
+    let b = file("verdicts-b-thread.md");
+    assert_eq!(headed(b), ["d@x@two", "i@x@issue  changed-since"], "{b}");
+    assert_eq!(
+        file("verdicts-c-thread.md"),
+        "# The verdicts against `c-thread`\n\n## Act verdicts\n\n## Light verdicts\n"
+    );
+    assert!(
+        b.contains(&format!(
+            "agent-2: verdict: conflicts | against: a-thread, b-thread | action: \
+             check-reversal | owner-question: | quote: {QUOTE} | reason: r\n\n```text\n\
+             d@x@two  docs/x.md:1\n\n## A HEADING OF d@x@two\n```\n\n```text\n\
+             referenced at:\n  docs/d@x@two.md:3\n```\n"
+        )),
+        "{b}"
+    );
+    assert_eq!(
+        file("generated-lines.md"),
+        "- `d@x@one`: constrains, respect.\n- `d@x@two`: conflicts, check-reversal.\n\
+         - `t@x@wire`: constrains, none.\n- `i@x@issue`: closes, close-with-the-work.\n"
+    );
+    assert_eq!(
+        out.counts,
+        [
+            ("a-thread".to_string(), 2, 1),
+            ("b-thread".to_string(), 2, 2),
+            ("c-thread".to_string(), 0, 0)
+        ]
+    );
+    assert_eq!((out.lines, out.files.len(), out.gaps), (4, 4, None));
+}
+
+/// The claim: a report's closing text starts at the first line that is a closing heading once
+/// its trailing whitespace is trimmed, `## Decided  ` and a CRLF line end included, and never
+/// at an indented one, which is no heading; it runs to the report's end, its trailing
+/// whitespace trimmed; and a report with no closing heading has none. Mutations checked, in
+/// `closing_heading`: `line.trim_end()` made `line.trim_end_matches('\n')`, which misses
+/// both the trailing spaces and the CRLF, and made `line.trim()`, which takes the indented
+/// line; each caught.
+#[test]
+fn the_closing_text_starts_at_the_first_closing_heading_its_trailing_spaces_trimmed() {
+    assert_eq!(
+        closing_text("- a | b\n   ## Decided\n## Decided  \n\n- d\n## Met outside the task\n\n"),
+        "## Decided  \n\n- d\n## Met outside the task"
+    );
+    assert_eq!(
+        closing_text("- a | b\r\n## Met outside the task\r\n\r\n- m\r\n## Decided\r\n"),
+        "## Met outside the task\r\n\r\n- m\r\n## Decided"
+    );
+    assert_eq!(closing_text("- a | b\n## Decided later\n"), "");
+}
+
+/// The claim: `closing-sections.md` holds, under its title, every agent of `agents.txt` once,
+/// in its order, `agent-2` before `agent-10`, each at its first line there, its lines apart, with its report's
+/// text from its first closing section, whichever comes first, to its end, fenced longer than
+/// any fence it holds; and an agent whose sections are empty is listed with them empty.
+/// Mutations checked, in `closing_sections`:
+/// `for (agent, _) in order {` made `for (agent, _) in &order[..order.len() - 1] {`, which
+/// skips the last agent; and made `for (agent, _) in closing.iter() {`, which sorts `agent-10`
+/// before `agent-2`; and `if reports.contains(&agent.as_str()) {` made
+/// `if reports.last() == Some(&agent.as_str()) {`, which lists an agent twice where its lines
+/// are apart; each caught.
+#[test]
+fn the_closing_sections_hold_every_report_s_sections_in_the_order_of_the_list() {
+    let names: Vec<String> = (1..=11).map(|n| format!("agent-{n}")).collect();
+    // agent-2 grades two entries, so it has two lines in `agents.txt`, apart.
+    let mut order: Vec<(String, String)> = names
+        .iter()
+        .map(|a| (a.clone(), format!("d@x@{a}")))
+        .collect();
+    // Its second line after agent-3's, so its two lines are not adjacent.
+    order.insert(3, ("agent-2".to_string(), "d@x@second".to_string()));
+    let empty = "## Decided\n\n## Met outside the task\n";
+    let closing: BTreeMap<String, String> = names
+        .iter()
+        .map(|a| {
+            let sections = match a.as_str() {
+                "agent-3" => empty.to_string(),
+                "agent-5" => format!(
+                    "## Met outside the task\n\n- met, run as\n\n```sh\nklarch check\n```\n\n\
+                     ## Decided\n\n- decided by {a}\n"
+                ),
+                _ => format!(
+                    "## Decided\n\n- decided by {a}\n\n## Met outside the task\n\n- met by {a}\n"
+                ),
+            };
+            let text = report(&passing(&format!("d@x@{a}")), &sections);
+            (a.clone(), closing_text(&text).to_string())
+        })
+        .collect();
+    let (text, reports) = closing_sections(&order, &closing);
+    assert_eq!(reports, 11);
+    let headed: Vec<&str> = text
+        .lines()
+        .filter_map(|l| l.strip_prefix("=== "))
+        .collect();
+    assert_eq!(headed, names, "{text}");
+    assert!(
+        text.starts_with(
+            "# The closing sections of the searchers' reports\n\n=== agent-1\n\n```text\n\
+             ## Decided\n\n- decided by agent-1\n\n## Met outside the task\n\n\
+             - met by agent-1\n```\n\n=== agent-2\n"
+        ),
+        "{text}"
+    );
+    assert!(
+        text.contains("\n=== agent-3\n\n```text\n## Decided\n\n## Met outside the task\n```\n"),
+        "{text}"
+    );
+    assert!(
+        text.contains(
+            "\n=== agent-5\n\n````text\n## Met outside the task\n\n- met, run as\n\n\
+             ```sh\nklarch check\n```\n\n## Decided\n\n- decided by agent-5\n````\n"
+        ),
+        "{text}"
+    );
+    assert!(text.ends_with("- met by agent-11\n```\n"), "{text}");
+}
+
+/// The claim: a verdict file holds, under `## Act verdicts`, every act verdict, in the order of
+/// `agents.txt`, each with its fenced text and inbound list, then, under `## Light verdicts`,
+/// every light verdict as its `===` line, its changed-since mark included, and its verdict line
+/// with its quotation and its reason, with no fence; one verdict of each row of the spec's
+/// mapping table, `constrains` and `touches` with `respect` and `none` light where they hold no
+/// owner-question and act where they hold one. Mutations checked, in `is_act`:
+/// `matches!(verdict.verdict.as_str(), "constrains" | "touches")` made
+/// `matches!(verdict.verdict.as_str(), "constrains" | "touches" | "worsens")`, which classes
+/// `worsens` as light; and `&& verdict.owner_question.is_empty())` made `)`, which ignores the
+/// owner-question; each caught.
+#[test]
+fn a_verdict_file_holds_its_act_verdicts_whole_then_its_light_verdicts_as_lines() {
+    // (reference, verdict, action, owner-question, act)
+    let entries = [
+        ("x@x@light-c", "constrains", "respect", "", false),
+        ("x@x@act-w", "worsens", "none", "", true),
+        ("x@x@light-t", "touches", "none", "", false),
+        ("x@x@act-c", "conflicts", "check-reversal", "", true),
+        ("x@x@act-q", "constrains", "none", "Which reading?", true),
+        ("x@x@act-b", "brings-back", "new-argument-needed", "", true),
+        ("x@x@light-n", "constrains", "none", "", false),
+        ("x@x@act-x", "closes", "close-with-the-work", "", true),
+        ("x@x@act-d", "depends-on", "rule-before-work", "", true),
+        ("x@x@light-r", "touches", "respect", "", false),
+        ("x@x@act-f", "fires", "rule-before-work", "", true),
+        ("x@x@act-t", "trigger-met", "rule-before-work", "", true),
+        ("x@x@act-g", "conflicts", "goal-setting", "", true),
+        ("x@x@none", "unrelated", "none", "", false),
+    ];
+    let order: Vec<(String, String)> = entries
+        .iter()
+        .map(|(r, ..)| ("agent-1".to_string(), r.to_string()))
+        .collect();
+    let mut agents: BTreeMap<String, BTreeMap<String, Listed>> = BTreeMap::new();
+    let mut given = BTreeMap::new();
+    let mut snapshot = BTreeMap::new();
+    for (reference, verdict, action, question, _) in entries {
+        let mut entry = plain(Role::Unit);
+        entry.changed = reference == "x@x@light-t";
+        agents
+            .entry("agent-1".to_string())
+            .or_default()
+            .insert(reference.to_string(), entry);
+        let mut fields = line(verdict, "a-thread", action, QUOTE, "the reason");
+        fields.owner_question = question.to_string();
+        given.insert(("agent-1".to_string(), reference.to_string()), fields);
+        snapshot.insert(
+            reference.to_string(),
+            Shown {
+                own: format!("{reference}  docs/x.md:1\n\nThe text of {reference}"),
+                inbound: "referenced by nothing".to_string(),
+            },
+        );
+    }
+    let work = Work {
+        subjects: vec!["a-thread".to_string()],
+        ..Work::default()
+    };
+    let out = outputs(&order, &agents, &given, &snapshot, &work);
+    let text = &out
+        .files
+        .iter()
+        .find(|(n, _)| n == "verdicts-a-thread.md")
+        .expect("the verdict file")
+        .1;
+    let (act, light) = text
+        .split_once("\n## Light verdicts\n")
+        .unwrap_or_else(|| panic!("no light part: {text}"));
+    let (title, act) = act
+        .split_once("\n## Act verdicts\n")
+        .unwrap_or_else(|| panic!("no act part: {text}"));
+    assert_eq!(title, "# The verdicts against `a-thread`\n");
+    let headed = |part: &str| -> Vec<String> {
+        part.lines()
+            .filter_map(|l| l.strip_prefix("=== "))
+            .map(String::from)
+            .collect()
+    };
+    let want = |is_act: bool| -> Vec<String> {
+        entries
+            .iter()
+            .filter(|e| e.4 == is_act && e.1 != "unrelated")
+            .map(|e| match e.0 {
+                "x@x@light-t" => format!("{}  {CHANGED_MARK}", e.0),
+                r => r.to_string(),
+            })
+            .collect()
+    };
+    assert_eq!(headed(act), want(true), "{text}");
+    assert_eq!(headed(light), want(false), "{text}");
+    for (reference, ..) in entries.iter().filter(|e| e.4) {
+        assert!(
+            act.contains(&format!(
+                "```text\n{reference}  docs/x.md:1\n\nThe text of {reference}\n```\n\n\
+                 ```text\nreferenced by nothing\n```\n"
+            )),
+            "{reference}: {act}"
+        );
+    }
+    assert!(
+        !light.contains("```") && !light.contains("The text of"),
+        "{light}"
+    );
+    assert!(
+        light.contains(&format!(
+            "\n=== x@x@light-t  {CHANGED_MARK}\nagent-1: verdict: touches | against: a-thread | \
+             action: none | owner-question: | quote: {QUOTE} | reason: the reason\n"
+        )),
+        "{light}"
+    );
+    assert_eq!(out.counts, [("a-thread".to_string(), 13, 9)]);
+}
+
+/// The claim: at a design audit, `gaps.md` holds exactly the verdicts but `constrains` and
+/// `unrelated`, whatever their `against`, `-` and a subject named twice included, each once,
+/// in the order of `agents.txt`; `fit-lines.md` holds the generated lines under one line
+/// citing the plan document whole and naming the commit by its subject; no
+/// `generated-lines.md` is written; and the verdict files are as outside an audit. Mutations
+/// checked, in `outputs`: `if verdict.verdict != "constrains" {` made `if true {`, and made
+/// `if verdict.verdict == "conflicts" {`; `match &work.spec {` made to take the arm of a run
+/// outside an audit; the fit lines' heading made to leave out `{since}`; and
+/// `gap_count += 1;` made `gap_count += 0;`; each caught.
+#[test]
+fn an_audit_s_outputs_hold_its_gaps_and_its_fit_lines() {
+    let entries = [
+        ("agent-1", "d@x@one", "constrains", "spec-audit", "respect"),
+        (
+            "agent-1",
+            "d@x@two",
+            "conflicts",
+            "spec-audit",
+            "check-reversal",
+        ),
+        (
+            "agent-1",
+            "t@x@wire",
+            "fires",
+            "spec-audit, spec-audit",
+            "rule-before-work",
+        ),
+        ("agent-2", "d@x@three", "unrelated", "-", "none"),
+        ("agent-2", "i@x@issue", "touches", "spec-audit", "none"),
+    ];
+    let order: Vec<(String, String)> = entries
+        .iter()
+        .map(|(a, r, ..)| (a.to_string(), r.to_string()))
+        .collect();
+    let mut agents: BTreeMap<String, BTreeMap<String, Listed>> = BTreeMap::new();
+    let mut given = BTreeMap::new();
+    let mut snapshot = BTreeMap::new();
+    for (agent, reference, verdict, against, action) in entries {
+        agents
+            .entry(agent.to_string())
+            .or_default()
+            .insert(reference.to_string(), plain(Role::Unit));
+        given.insert(
+            (agent.to_string(), reference.to_string()),
+            line(verdict, against, action, QUOTE, "r"),
+        );
+        snapshot.insert(
+            reference.to_string(),
+            Shown {
+                own: format!("{reference}  docs/x.md:1\n\nThe text of {reference}"),
+                inbound: "referenced by nothing".to_string(),
+            },
+        );
+    }
+    let work = Work {
+        subjects: vec!["spec-audit".to_string()],
+        spec: Some("spec@plans@a-spec".to_string()),
+        since: Some("[query] The last change".to_string()),
+    };
+    let out = outputs(&order, &agents, &given, &snapshot, &work);
+    let names: Vec<&str> = out.files.iter().map(|(n, _)| n.as_str()).collect();
+    assert_eq!(
+        names,
+        ["verdicts-spec-audit.md", "gaps.md", "fit-lines.md"],
+        "no generated-lines.md at an audit"
+    );
+    let file = |name: &str| &out.files.iter().find(|(n, _)| n == name).expect(name).1;
+    let gaps: Vec<&str> = file("gaps.md")
+        .lines()
+        .filter_map(|l| l.strip_prefix("=== "))
+        .collect();
+    assert_eq!(gaps, ["d@x@two", "t@x@wire", "i@x@issue"]);
+    assert!(file("gaps.md").contains("The text of t@x@wire"));
+    // `i@x@issue`, `touches, none`, is a light verdict, whole in `gaps.md` all the same.
+    assert!(file("gaps.md").contains("The text of i@x@issue"));
+    assert_eq!(
+        file("fit-lines.md"),
+        "The fit of `spec@plans@a-spec` to the record, since the commit \
+         \"[query] The last change\":\n\n\
+         - `d@x@one`: constrains, respect.\n- `d@x@two`: conflicts, check-reversal.\n\
+         - `t@x@wire`: fires, rule-before-work.\n- `i@x@issue`: touches, none.\n"
+    );
+    assert_eq!((out.lines, out.gaps), (4, Some(3)));
+    let without_since = Work {
+        since: None,
+        ..work
+    };
+    let out = outputs(&order, &agents, &given, &snapshot, &without_since);
+    let fit = &out
+        .files
+        .iter()
+        .find(|(n, _)| n == "fit-lines.md")
+        .expect("fit lines")
+        .1;
+    assert!(
+        fit.starts_with("The fit of `spec@plans@a-spec` to the record:\n\n"),
+        "{fit}"
+    );
+}
+
+/// The claim: `write_all` writes every file, or, where a write fails, leaves none of those it
+/// wrote. The write is made to fail by a name under a directory that does not exist. Mutation
+/// checked: in `write_all`, `for (written, _) in &files[..=n] {` made
+/// `for (written, _) in &files[..0] {`, which leaves the first file; caught.
+#[test]
+fn write_all_writes_every_file_or_leaves_none() {
+    let scratch =
+        tempfile::TempDir::with_prefix("klarch-worklist-write-all-").expect("a scratch directory");
+    let dir = scratch.path();
+    let files = |second: &str| {
+        vec![
+            ("first.md".to_string(), "one".to_string()),
+            (second.to_string(), "two".to_string()),
+        ]
+    };
+    assert_eq!(write_all(dir, &files("second.md")), Ok(()));
+    assert_eq!(
+        std::fs::read_to_string(dir.join("second.md"))
+            .as_deref()
+            .ok(),
+        Some("two")
+    );
+    std::fs::remove_file(dir.join("first.md")).expect("the first file removed");
+    let failed = write_all(dir, &files("missing/second.md"));
+    assert!(
+        failed
+            .as_ref()
+            .is_err_and(|e| e.contains("missing/second.md")),
+        "{failed:?}"
+    );
+    assert!(!dir.join("first.md").exists());
+}

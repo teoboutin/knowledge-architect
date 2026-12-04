@@ -95,7 +95,7 @@ choice of flags it makes to fill `args`, and saves nothing.
 The worklist step returns, beside the directories, every line `--out` printed on stdout, and the
 workflow returns them as `notices` on a passing check, so that a design audit reads them as
 `design@agent-skills@design-audit-checks-fit` asks. `--out` prints them on stdout alone, by `outln!`
-in `write` of `path@query@src/worklist.rs`, and writes them into no file of its directory, so the
+in `write` of `path@query@src/worklist/write.rs`, and writes them into no file of its directory, so the
 nearest rival, a step that returns the directories alone, loses them. No agent is added for the
 notices, which the step returns from the run it makes for the command's sake, per
 `design@agent-skills@record-split-found-by-a-command`.
@@ -304,7 +304,7 @@ main session's one advantage being that it can ask the owner, which `owner-quest
 ### Every verdict line quotes the entry's own text, an `unrelated` line included `##every-verdict-quotes-its-entry`
 
 Every line, `unrelated` included, quotes the entry's own text verbatim, at least the number of words
-`QUOTE_WORDS` sets in `path@query@src/worklist.rs` or the whole of a shorter text: for an `unrelated`
+`QUOTE_WORDS` sets in `path@query@src/worklist/format.rs` or the whole of a shorter text: for an `unrelated`
 entry, the sentence that shows its subject, which the reason contrasts with the work.
 `klarch worklist --verify` checks the quotation, per `design@query@worklist-writes-and-verifies-the-reports`.
 

@@ -15,7 +15,7 @@ but not in this order", which names a cause that does not hold and no repair a s
 
 ### What
 
-The refusal is written by `judge` in `path@query@src/worklist.rs`: it splits the quotation and the
+The refusal is written by `judge` in `path@query@src/worklist/judge.rs`: it splits the quotation and the
 entry's own body on whitespace, and refuses the quotation when no window of the body's words equals
 it. `quotation_miss` then names why, in two steps:
 
