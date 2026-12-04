@@ -990,16 +990,16 @@ site written in other words escapes it.
     review cannot judge fairly ...", the judgement "often hard to do properly there" kept as the
     owner's report. Kind: an argument attributed as a report, the report kept.
   - `design@agent-skills@record-searched-before-the-work`, split, its sentences moved unchanged:
-    `standing-entries-read-at-the-slice-audit`, what a slice's design audit lists of the standing
-    entries and why its grounding reads none, and `no-search-before-other-work`, the absence of a
+    `design@agent-skills@standing-entries-read-at-the-slice-audit`, what a slice's design audit lists of the standing
+    entries and why its grounding reads none, and `design@agent-skills@no-search-before-other-work`, the absence of a
     search before other work; the head keeps one sentence pointing at each, and the sites that cite
     the absence, `path@agent-skills@docs/design/project-configuration.md` and
-    `path@agent-skills@docs/design/reviews.md`, are re-pointed to `no-search-before-other-work`.
+    `path@agent-skills@docs/design/reviews.md`, are re-pointed to `design@agent-skills@no-search-before-other-work`.
     Its sentence "The occasions are the owner's: ..." loses the attribution and keeps the "at least"
     floor, grounded on the goal the head cites (D3). Kind: a split that touches no word of the
     owner, and an intent cited as a ground.
   - `design@agent-skills@one-run-pass`, split: the session's verification of the report moves under
-    `session-verifies-the-report`, with `rejected@agent-skills@session-rereads-every-draft`, and the
+    `design@agent-skills@session-verifies-the-report`, with `rejected@agent-skills@session-rereads-every-draft`, and the
     head's title drops its clause on the reading after the run; the sites that cite the
     verification, audit-method.md and dispatching.md, are re-pointed. The two picks at forks cited
     "on the owner's word" are converted to the weak form, "which no goal ranks: the owner's ranking",

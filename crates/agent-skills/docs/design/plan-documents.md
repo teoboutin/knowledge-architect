@@ -498,8 +498,8 @@ decision did not keep: `rejected@agent-skills@criteria-as-they-stand`, and remov
 A cause that only the built result can check, and whose firing would show the work unfinished
 rather than the decision wrong, is written as a claim of the step that builds it, with its test,
 which the spec-conformity review judges; on the in-change path, the change applies the test. It
-keeps the check the owner did not want lost, and leaves `design@agent-skills@criteria-test-silent-premises`
-its criteria, whose firing reopens a decision. The rival, dropping such checks with the criteria
+keeps the completeness check, and leaves `design@agent-skills@criteria-test-silent-premises` its
+criteria, whose firing reopens a decision. The rival, dropping such checks with the criteria
 that held them, loses a completeness check no review was told to look for, against
 `goal@agents-work-without-drift`, under which what agents build stays within
 the recorded design: a departure that no check and no review is told to look for merges unseen. Step 7 of the design

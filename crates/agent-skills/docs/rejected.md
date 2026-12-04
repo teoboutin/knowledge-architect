@@ -146,10 +146,7 @@ beside every other, where a group sees only its own.
 ### A separate installed skill for bounded problems `##separate-bounded-problem-skill`
 
 `live`. Whether work is bounded is known only after the design skill's grounding, so a separate
-skill would repeat that grounding to classify at all. The owner had planned one, then proposed the
-path inside the design skill instead, on the argument above: "IMO, there is no way to determine
-whether a task is "bounded work that does not change the project's design" without going through the
-grounding steps of the design skill." It is kept here because a doubt remains:
+skill would repeat that grounding to classify at all. It is kept here because a doubt remains:
 `tripwire@agent-skills@a-shortcut-decision-earns-a-head` watches whether the path lets a decision
 that earns a head skip its discussion, and this alternative is a candidate if it fires.
 
@@ -619,7 +616,7 @@ alternative is a candidate if it does.
 
 ### The design skill split into a grounding skill and a discussion skill `##grounding-split-from-discussion`
 
-`live`. The owner raised it as a view to consider, uncertain, and withdrew it on the argument. The grounding decides whether a
+`live`. The grounding decides whether a
 discussion is needed, so the split puts the discussion behind a second load, the failure of a skill
 not loaded; and what it saves, the words of the discussion's sections in a session the bounded path
 ends, is small beside the record search the grounding runs anyway. It is kept because a doubt

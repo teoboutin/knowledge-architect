@@ -677,28 +677,14 @@ and the slice's `README.md` as the work and no other file, never a `deliberation
 `README.md`, and `--since` the commit that last changed the slice's `README.md`, and at the design
 audit of a spec where one runs, with the spec's `README.md` as the work and the seeds, and
 `spec-audit` as its subject, and acts on its verdicts as
-`design@agent-skills@design-audit-checks-fit` says. The audit lists as a gap every standing
-entry the slice's code bears on: a tripwire whose firing condition, or a deferred trigger, the
-planned code meets, and an issue of any kind the slice's code touches, closes, makes worse or
-depends on. A cause of the milestone document's premortem whose firing condition the planned code
-meets is listed with them: it enters a tripwires home only at the harvest, if the standard admits
-it, so the search cannot return it, and the audit reads it in the milestone document. The slice's
-grounding, point 1 of `skill@knowledge-architect-planning@working-a-slice`, reads no issues and no
-tripwires, since the audit's seed review reads, in every anchor, each issue's trigger and re-entry
-point and each tripwire's firing clause, and pulls in each the work meets, per
-`design@agent-skills@seed-review`. The retrospective intake sends it at its
+`design@agent-skills@design-audit-checks-fit` says. The standing entries the slice's audit
+lists, and why the slice's grounding reads none, are
+`design@agent-skills@standing-entries-read-at-the-slice-audit`. The retrospective intake sends it at its
 grounding, with the received files as the work and each cluster of findings, or lone finding, as a
 subject, and again for a proposed fix on a subject the files
 did not raise, with the fix as the work, before its outcome is decided or put to the owner. Other work that
-does not go through the design skill sends no search: the standing-state review reads its deferred
-triggers, per `design@agent-skills@standing-state-review-before-every-merge`, which this search adds
-to and never replaces. A search before every other piece of work stays parked: its one host would be
-the primer, which holds only what every session needs, per `design@agent-skills@primer-limit`, the
-evidence for it is one instance, and a line sending every session to search before any work is a
-conformance rule. In thaum, a move of the pinned checker met the trigger of a deferred issue that
-named that move, and the session read it at no step. A session about to change code reads the record of that code instead, a
-reading narrower than the search, which the owner's instances in thaum and rootpoint admitted, per
-`design@agent-skills@code-change-reads-its-record`.
+does not go through the design skill sends no search, per
+`design@agent-skills@no-search-before-other-work`.
 
 The occasions are those where design is discussed, so that an entry the work bears on costs a
 ruling before the work rather than rework after it, per
@@ -713,24 +699,12 @@ settled into, which a reviewer dispatched at the checkpoint would read again,
   skill not yet created and missed the exception of
   `design@agent-skills@plain-text-exceptions` for an entry or a skill a record of a deliberation
   is still to create, which decides that case, and the owner recalled the
-  head while ruling;
-- for the standing entries, in thaum the standing-state reviewer found, after the work, issues the
-  changes bore on and tripwires that had fired, especially in the slices of large milestones, and
-  the repairs and decisions this forced could have been taken before the design and the
-  implementation. The owner's account is that the reviewer too often finds, after the work, issues
-  the changes bear on or tripwires that fired and bear on the design, especially on large work
-  within big milestones in thaum. The audit reads every issue kind because those late findings
-  included issues the changes touched, not only fired tripwires. The slices of thaum whose reviews
-  found such entries had their audits before the installed planning skill told an audit to read the
-  tripwires and the deferred issues, and the reviews of the two slices audited after it found no
-  entry missed. The owner judged the work before 0.2.0 not that different from the work just before
-  the change, so the evidence stands; a stream of audits that read the standing entries and miss
-  none would weaken it.
+  head while ruling.
 
 The nearest rival, the session's own reading of the record, is the reading those sessions had, and
 the searcher is its capability form, per `design@agent-skills@capabilities-not-structure`. The
-occasions are the owner's: the search runs at least at a design discussion's grounding and at the
-audits of a plan's steps, the main moments design is discussed. It reads a selection, per
+search runs at least at a design discussion's grounding and at the
+audits of a plan's steps, the main moments design is discussed, per `goal@agents-work-without-drift`. It reads a selection, per
 `design@agent-skills@search-reads-a-selection`, whose misses are left to the reviews that read the
 left-out list, and are counted by their label.
 
@@ -759,6 +733,60 @@ what judgement still misses. The designs this decision did not keep:
 **Relies on:**
 
 - `design@agent-skills@behaviour-additions-need-real-use`
+
+### A slice's design audit lists every standing entry its code bears on, and the slice's grounding reads none `##standing-entries-read-at-the-slice-audit`
+
+The audit lists as a gap every standing entry the slice's code bears on: a tripwire whose firing condition, or a deferred trigger, the
+planned code meets, and an issue of any kind the slice's code touches, closes, makes worse or
+depends on. A cause of the milestone document's premortem whose firing condition the planned code
+meets is listed with them: it enters a tripwires home only at the harvest, if the standard admits
+it, so the search cannot return it, and the audit reads it in the milestone document. The slice's
+grounding, point 1 of `skill@knowledge-architect-planning@working-a-slice`, reads no issues and no
+tripwires, since the audit's seed review reads, in every anchor, each issue's trigger and re-entry
+point and each tripwire's firing clause, and pulls in each the work meets, per
+`design@agent-skills@seed-review`.
+
+It serves `goal@agents-work-without-drift`: a standing entry the slice's code meets costs a
+ruling before the work rather than rework after it, as the search before the work does for
+the design entries, per `design@agent-skills@record-searched-before-the-work`. The evidence is real
+use, per `design@agent-skills@behaviour-additions-need-real-use`:
+
+- in thaum the standing-state reviewer found, after the work, issues the
+  changes bore on and tripwires that had fired, especially in the slices of large milestones, and
+  the repairs and decisions this forced could have been taken before the design and the
+  implementation. The owner's account is that the reviewer too often finds, after the work, issues
+  the changes bear on or tripwires that fired and bear on the design, especially on large work
+  within big milestones in thaum. The audit reads every issue kind because those late findings
+  included issues the changes touched, not only fired tripwires. The slices of thaum whose reviews
+  found such entries had their audits before the installed planning skill told an audit to read the
+  tripwires and the deferred issues, and the reviews of the two slices audited after it found no
+  entry missed. The owner judged the work before 0.2.0 not that different from the work just before
+  the change, so the evidence stands; a stream of audits that read the standing entries and miss
+  none would weaken it.
+
+**Relies on:**
+
+- `design@agent-skills@record-searched-before-the-work`
+- `design@agent-skills@seed-review`
+
+### Work other than a design discussion, a plan's design audit and a retrospective intake sends no record search `##no-search-before-other-work`
+
+Work other than the occasions of `design@agent-skills@record-searched-before-the-work` sends no
+search: the standing-state review reads its deferred triggers, per
+`design@agent-skills@standing-state-review-before-every-merge`, which that search adds to and never
+replaces. A search before every other piece of work stays parked: its one host would be
+the primer, which holds only what every session needs, per `design@agent-skills@primer-limit`, the
+evidence for it is one instance, and a line sending every session to search before any work is a
+conformance rule. In thaum, a move of the pinned checker met the trigger of a deferred issue that
+named that move, and the session read it at no step. A session about to change code reads the record of that code instead, a
+reading narrower than the search, which the owner's instances in thaum and rootpoint admitted, per
+`design@agent-skills@code-change-reads-its-record`.
+
+**Relies on:**
+
+- `design@agent-skills@record-searched-before-the-work`
+- `design@agent-skills@primer-limit`
+- `design@agent-skills@standing-state-review-before-every-merge`
 
 ### A design audit checks that its spec still fits the record and the code, a `constrains` verdict a fit and every other verdict but `unrelated` a gap `##design-audit-checks-fit`
 
