@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-15 entries
+14 entries
 
 | kind | title |
 | --- | --- |
@@ -8,7 +8,6 @@
 | defect | [A register's home given as a file of the work is read twice, and its words leave every agent's bound](a-register-home-given-as-work-is-read-twice-and-shrinks-every-agent-s-bound.md) |
 | defect | [`show` answers otherwise than the check on some references, and `issues` calls a new file's date unknown](show-answers-otherwise-than-the-check-on-some-references.md) |
 | defect | [On Windows `worklist` names its reports with a backslash and its files with a verbatim prefix, which the record search's workflow does not read](worklist-spells-its-paths-by-the-system-where-the-search-workflow-reads-slashes.md) |
-| design | [`worklist.rs` is past one read and holds the work list's writer and its judge, which change apart](worklist-rs-holds-a-writer-and-a-judge-past-one-read.md) |
 | question | [Whether two heads of the query design home each bundle a second decision](two-query-heads-may-each-bundle-a-second-decision.md) |
 | todo | [A record searcher fills its report by a script or a whole rewrite of its own](a-searcher-fills-its-report-by-a-script-of-its-own.md) |
 | todo | [No command counts a tripwire's horizon](no-command-counts-a-tripwire-s-horizon.md) |
