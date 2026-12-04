@@ -357,3 +357,286 @@ gap with no such rule.
 **Relies on:**
 
 - `principle@workflow-designed-within-expectations`
+
+### The owner brings a design question, or a requested change to ground, not a task order to execute unexamined `##owner-brings-a-design-question`
+
+The design skill is designed for an owner who brings a question whose answer neither party knows
+yet, or a requested change for the skill to ground, per
+`principle@workflow-designed-within-expectations`. Given a decision already made, the skill argues
+against it, since testing a proposal is what it is for. Given bounded work, it takes the bounded
+path: where no thread keeps a surviving rival, it sends one proposal and builds its default; the
+owner stops it, or redirects it with a goal, a fact or an argument, and an argument keeps the work
+on the bounded path unless it shows the test of bounded work fails.
+
+What degrades where it does not hold: an owner who brings an order to execute meets an agent that
+argues against it, and an owner who neither answers nor argues leaves the default built. Covering
+the order would need a second mode of the skill that executes without grounding, which is the drift
+`goal@agents-work-without-drift` rules out.
+
+**Constrains:**
+
+- `agent-skills`
+
+**Relies on:**
+
+- `principle@workflow-designed-within-expectations`
+
+### The owner gives the word that closes a fork `##owner-closes-forks`
+
+The design skill is designed for an owner who rules on each fork put to the owner, per
+`principle@workflow-designed-within-expectations`. The agent closes a thread on its argument where
+one shape stands, and in the other cases the skill declares, and shows each closure for the owner to contest; a thread at a fork stays open
+until the owner's word, and no thread closes before the record search has run, a word given before
+it leaving the thread `presumed-settled`.
+
+What degrades where it does not hold: a fork the owner neither rules on nor contests stays open,
+and the discussion cannot converge. A fork cannot be handed to the agent: "your judgement" is an
+approval like any other, and a finding that defeats its premise returns to the owner, since a fork
+is what `goal@the-owner-decides` reserves to the owner.
+
+**Constrains:**
+
+- `agent-skills`
+
+**Relies on:**
+
+- `principle@workflow-designed-within-expectations`
+
+### A closed thread is reopened by the owner's word alone, and a new pick at the same fork needs a goal, a fact or an argument `##closed-thread-not-frozen`
+
+The design skill is designed for an owner who may reopen a closed thread at any time, with no new
+argument, per `principle@workflow-designed-within-expectations`. The agent needs a new argument to
+reopen one. The reopening decides nothing: a new pick at the same fork needs a goal, a fact or an
+argument.
+
+What degrades where it does not hold: an owner who expects a reopening to decide finds the thread
+open again with its previous outcome standing until an argument ranks the shapes, as the weak form
+of a fork's choice in `primer@design-heads` reopens.
+
+**Constrains:**
+
+- `agent-skills`
+
+**Relies on:**
+
+- `principle@workflow-designed-within-expectations`
+
+### The owner changes a decision through a goal, a fact or an argument, and gives no word that decides against an argument without one `##owner-decides-with-reasons`
+
+The design skill is designed for an owner whose word against an argument carries a goal, a fact or
+an argument, per `principle@workflow-designed-within-expectations`. A ruled-out thread carries its
+reason into the record, and the reopening rule reads that reason to decide whether a later proposal
+is new.
+
+What degrades where it does not hold: a word that decides against an argument with no reason gives
+the reopening rule nothing to read, so the same argument comes back, and the decision enters the
+record standing on nothing, against `goal@design-is-recorded-with-its-arguments`.
+
+**Constrains:**
+
+- `agent-skills`
+
+**Relies on:**
+
+- `principle@workflow-designed-within-expectations`
+
+### The owner reads the summary tables and contests what is wrong in them `##owner-reads-the-summary-tables`
+
+The design skill is designed for an owner who reads the table put at a checkpoint before confirming
+it, per `principle@workflow-designed-within-expectations`. The batch confirmation at a checkpoint
+closes everything in the table at once, once the record search has run.
+
+What degrades where it does not hold: a confirmation given without reading records decisions the
+owner did not make. Covering it would need the owner's word on each row apart, which multiplies the
+owner's messages for every owner who reads.
+
+**Constrains:**
+
+- `agent-skills`
+
+**Relies on:**
+
+- `principle@workflow-designed-within-expectations`
+
+### The owner corrects a stated misreading `##owner-corrects-misreadings`
+
+The design skill is designed for an owner who corrects a reading of the owner's message that the
+agent states and that is wrong, per `principle@workflow-designed-within-expectations`. A message
+that could close a thread but does not clearly leaves it `presumed-settled`, with the agent's
+reading stated.
+
+What degrades where it does not hold: an uncorrected wrong reading hardens into the record as
+though the owner had ruled.
+
+**Constrains:**
+
+- `agent-skills`
+
+**Relies on:**
+
+- `principle@workflow-designed-within-expectations`
+
+### The owner ends a discussion rather than dropping it `##owner-ends-discussions`
+
+The design skill is designed for an owner who ends a discussion by a word, per
+`principle@workflow-designed-within-expectations`. "Stop" ends the discussion; "Build X" decides
+only at a fork, or with a reason that survives the challenge.
+
+What degrades where it does not hold: a discussion abandoned in silence leaves its criteria and its
+losing arguments unrecorded.
+
+**Constrains:**
+
+- `agent-skills`
+
+**Relies on:**
+
+- `principle@workflow-designed-within-expectations`
+
+### The owner states the project's long-term intent as goals, early `##owner-states-intent-as-goals`
+
+The design skill is designed for an owner who writes the project's intent as goals before the
+decisions that rest on it, per `principle@workflow-designed-within-expectations`.
+
+What degrades where it does not hold: a decision that rests on an intent no goal states has no
+ground the agent can weigh, and a later session cannot tell it from an approval, which
+`primer@design-heads` reads as no ground.
+
+**Constrains:**
+
+- `agent-skills`
+
+**Relies on:**
+
+- `principle@workflow-designed-within-expectations`
+
+### The owner in the conversation is the person who can decide what is the owner's `##owner-holds-the-authority`
+
+The design skill is designed for a conversation in which the person who answers can decide what
+`primer@question-authority` routes to the owner, per
+`principle@workflow-designed-within-expectations`: a fork, a goal, a contradiction no argument
+resolves, a fact only the owner holds and an action that cannot be undone.
+
+What degrades where it does not hold: where the real authority is not in the conversation, the
+discussion converges on a verdict nobody present can act on.
+
+**Constrains:**
+
+- `agent-skills`
+
+**Relies on:**
+
+- `principle@workflow-designed-within-expectations`
+
+### A design discussion runs in one session, and its memory does not outlive it `##discussion-in-one-session`
+
+The design skill is designed for a discussion held in one session, per
+`principle@workflow-designed-within-expectations`. The ledger lives in the conversation and in the
+harness's transcript of it; what survives is what the planning skill assembled from it into the
+plan document, and then the records harvested from it. A previous discussion is not resumed in a
+new session: a new session starts a new discussion, grounded on the record. A resumed session with its
+full transcript restored is the same session.
+
+What degrades where it does not hold: a discussion spread over sessions loses the threads, the
+states and the owner's words that no record holds, and the later session argues from the record
+alone, so a ruling the record does not hold is argued again.
+
+**Constrains:**
+
+- `agent-skills`
+
+**Relies on:**
+
+- `principle@workflow-designed-within-expectations`
+
+### The owner is trying to converge, by arguing, ruling or saying stop `##owner-tries-to-converge`
+
+The design skill is designed for an owner who moves a discussion toward its end, per
+`principle@workflow-designed-within-expectations`. Several rules are released only by the owner's
+word.
+
+What degrades where it does not hold: an owner who withholds that word leaves the discussion parked
+rather than producing a wrong result, so the cost is the time of a discussion that does not end.
+
+**Constrains:**
+
+- `agent-skills`
+
+**Relies on:**
+
+- `principle@workflow-designed-within-expectations`
+
+### The owner accepts a methodology, not a script for every exchange `##owner-accepts-a-methodology`
+
+The design skill is designed for an owner who accepts that it states a method and leaves each
+exchange to the agent's judgement, per `principle@workflow-designed-within-expectations`.
+
+What degrades where it does not hold: an owner who expects a script for every exchange finds
+exchanges the skill does not script. A script for every exchange is the unbounded text
+`goal@only-needed-instructions` rules out.
+
+**Constrains:**
+
+- `agent-skills`
+
+**Relies on:**
+
+- `principle@workflow-designed-within-expectations`
+
+### The project's design intent is discoverable, or the project is new `##design-intent-discoverable`
+
+The design skill is designed for a project whose design intent can be read, per
+`principle@workflow-designed-within-expectations`. The skill grounds itself in the goals, the
+design homes, the rejected designs, the README files, the open issues and the tripwires, or failing
+those in the code and its history.
+
+What degrades where it does not hold: intent that exists only in someone's memory is not
+reachable, and proposals contradict decisions already made without either party noticing.
+
+**Constrains:**
+
+- `agent-skills`
+
+**Relies on:**
+
+- `principle@workflow-designed-within-expectations`
+
+### The owner is present to rule during a setup `##owner-present-at-setup`
+
+The setup skill is designed for an owner present to rule, per
+`principle@workflow-designed-within-expectations`. The setup proposes and the owner rules: the
+Components, the goals, the place of each existing document that no row of the knowledge table
+settles, and each choice that changes the project's build or a file it already has. A run without an
+owner, such as a trial, makes those choices itself, the goals excepted, as the setup skill says.
+
+What degrades where it does not hold: a run without an owner makes alone the choices the owner
+would rule, so a gap it reports in such a choice is not a defect of the skill.
+
+**Constrains:**
+
+- `agent-skills`
+
+**Relies on:**
+
+- `principle@workflow-designed-within-expectations`
+
+### A branch spans one session, or a few within a day or two `##branch-spans-one-session`
+
+The review before a merge is designed for a branch worked in one session, or a few within a day or
+two, per `principle@workflow-designed-within-expectations`. That the owner's branches nearly always
+span one session, and rarely more than a day or two, is the owner's report.
+
+What degrades where it does not hold: the transcript review before a merge reads the transcripts of
+every session that worked on the branch, which the transcript library reads as the harness leaves
+them, and the harness deletes a transcript after its retention
+period, 30 days by default in Claude Code. A branch kept open longer can lose its early sessions
+before that review, which then cannot read them.
+
+**Constrains:**
+
+- `agent-skills`
+- `transcript`
+
+**Relies on:**
+
+- `principle@workflow-designed-within-expectations`
