@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-85 entries
+84 entries
 
 | kind | title |
 | --- | --- |
@@ -57,7 +57,6 @@
 | question | [The application judge's reading of tripwires names no fact against the standing-state review as the catch](the-application-judge-s-tripwire-reading-names-no-fact-against-the-standing-state-review.md) |
 | question | [The audit that ends the move of an adopting project's documents is stated where the move's sessions do not read](the-closing-audit-of-a-move-reaches-no-planning-text.md) |
 | question | [The retrospective intake's searches of the history assume a full clone](the-intake-s-history-searches-assume-a-full-clone.md) |
-| question | [Does the design skill's open-space test leave bounded work almost unreachable?](the-open-space-test-may-admit-every-problem.md) |
 | question | [The quick-fixes spec quotes the owner in its items, which the attribution rule refuses](the-quick-fixes-spec-quotes-the-owner-in-its-items.md) |
 | question | [The set of what a finding sends upstream names the installed text and the checker, and no published library](the-upstream-set-omits-the-published-libraries.md) |
 | question | [Whether the texts that include one fragment count as separate sites for entry test 2](whether-a-fragment-s-hosts-are-separate-sites-for-entry-test-2.md) |
