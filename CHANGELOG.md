@@ -40,6 +40,31 @@
 - major: `declared::Register` gains the public field `search_whole_for`; a program that
   builds a `Register` names it.
 
+#### knowledge-architect
+
+- major: `worklist --out` reads the selection of the record its seeds give, not the
+  whole record: the seeds, every entry that cites a seed and every entry a seed cites, the
+  `rejected` entries their heads cite and the issues and tripwires citing those heads, each
+  `--pull-in` alone, every entry of a declared register whose `search-whole-for` names a Component
+  the work touches, every goal, and every principle whose `**Constrains:**` list names `*` or a
+  Component the work touches, or that is a seed. A run with no seed and no pull-in grades the goals
+  and those principles alone.
+- major: `WorklistArgs` gains the fields `titles`, `left_out`, `pull_ins`, `planned` and
+  `components`, and `Command::Worklist` holds it boxed, `Command::Worklist(Box<WorklistArgs>)`; a
+  program that builds the value names the fields and boxes it.
+
+#### knowledge-architect-query
+
+- major: `worklist` under `WorklistMode::Write` packs the selection of the record its
+  seeds give, not the whole record: the seeds, every entry that cites a seed and every entry a seed
+  cites, the `rejected` entries their heads cite and the issues and tripwires citing those heads,
+  each pull-in alone, every entry of a declared register whose `search-whole-for` names a Component
+  the work touches, every goal, and the principles in scope. A caller that has every entry graded
+  gives each as a pull-in.
+- major: `WorklistMode::Write` gains the fields `pull_ins`, `planned` and `components`,
+  and `WorklistMode` the variants `Titles` and `LeftOut`; a program that builds or matches the value
+  names them.
+
 #### knowledge-architect-testing
 
 - major: `CHECKS`, re-exported from the module `run` of `knowledge-architect-check`,
@@ -102,11 +127,29 @@
 
 #### knowledge-architect
 
+- minor: `worklist --out` takes `--pull-in <ref>`, an entry selected alone,
+  `--planned <path>`, a file the work will change or create, which touches its Component and every
+  Component enclosing it, and `--component <name>`, a Component the work touches at an intake; it
+  prints the selection's size against the whole record's, and its snapshot lists the planned files,
+  the Components named, the seeds, the pull-ins and the selection. `worklist --titles <dir>` writes
+  the title listing a seed review reads, and `worklist --left-out <dir>` prints the entries a
+  search's selection did not hold. `worklist --verify` marks the line of a seed `(seed)` and that of
+  a pull-in `(pull-in)` in `generated-lines.md` and `fit-lines.md`.
 - minor: `init` writes the principles home of the root, docs/principles.md, with a
   title and no entry.
 - patch: the workspace's Cargo.toml that `init --rust` writes builds the dependencies
   at opt-level 1 in the dev profile, `opt-level = 1` under `[profile.dev.package."*"]`, the
   workspace's own crates staying at 0, as the setup skill's section "In a Rust project" says.
+
+#### knowledge-architect-query
+
+- minor: `WorklistMode::Titles` writes the title listing a seed review reads, cut by
+  search unit above the bound, and `WorklistMode::LeftOut` prints the entries a search's selection
+  did not hold, from its snapshot. Under `WorklistMode::Write`, the principles in scope are graded
+  by principle agents, an entry cited outside the selection is given by its title line, the run
+  prints the selection's size against the whole record's, and the snapshot lists the planned files,
+  the Components named, the seeds, the pull-ins and the selection; under `WorklistMode::Verify`,
+  the generated lines and the fit lines mark a seed `(seed)` and a pull-in `(pull-in)`.
 
 #### knowledge-architect-create
 

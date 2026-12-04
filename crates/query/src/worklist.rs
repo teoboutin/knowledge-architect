@@ -1,28 +1,34 @@
-//! `worklist`: the work list of a search of the whole record, written as one directory per
-//! agent, and the check of the reports the agents fill there.
+//! `worklist`: the work list of a record search, the selection of the record computed from the
+//! search's seeds, written as one directory per agent; the title listing the seed review reads
+//! before it; the left-out list of a search; and the check of the reports the agents fill.
 //!
-//! The clusters and the packing are `path@query@src/graph.rs`'s; this module writes them out and
-//! reads them back. The files are for the searcher and for `--verify`, not a contract with any
+//! The selection is `path@query@src/selection.rs`'s, the clusters and the packing are
+//! `path@query@src/graph.rs`'s; this module writes them out and reads them back. The files are for the searcher and for `--verify`, not a contract with any
 //! other reader, per `issue@knowledge-architect@command-output-is-not-declared-a-contract`.
 //!
-//! **Three modules, one per part that changes apart.** `write` is the `--out` writer, `judge` the
-//! `--verify` and `--check` judge, and `format` what both read. The writer and the judge change
+//! **Three modules, one per part that changes apart, and the two smaller modes beside them.**
+//! `write` is the `--out` writer, `judge` the `--verify` and `--check` judge, and `format` what
+//! both read; `titles` writes the title listing, and `left_out` reads the snapshot back. The writer and the judge change
 //! apart, and the file that held both was past one read, its code alone; the formats are in a
 //! module of their own because both halves read them, so a change of a format edits one file.
 
 mod format;
 mod judge;
+mod left_out;
+mod titles;
 mod write;
 
 use self::judge::{check, verify};
+use self::left_out::left_out;
+use self::titles::titles;
 use self::write::write;
 use crate::Manifest;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-/// What `worklist` does. One value, so that writing a work list and checking the reports cannot be
-/// asked together, and neither can a bound, a seed, a file of the work, a subject, a `since` or a
-/// `seeds_from` be given to the check.
+/// What `worklist` does. One value, so that two modes cannot be asked together, and no mode can be
+/// given an argument it takes none of: a check, a listing or the left-out list takes no seed, no
+/// file of the work, no subject, no `since` and no `seeds_from`.
 #[derive(Clone, Debug)]
 pub enum WorklistMode {
     /// Write the work list into `dir`, a new or empty directory outside the project.
@@ -33,8 +39,24 @@ pub enum WorklistMode {
         /// the work leaves goes to an agent alone. A work longer than the bound leaves 0, and every
         /// group then goes to an agent alone.
         bound: usize,
-        /// The references the work names.
+        /// The references the work names, each with or without its backticks: each seed is
+        /// selected with every entry that cites it and every entry it cites, one hop, and the
+        /// standing entries those attach; a goal or a principle seed is selected alone. A seed
+        /// that names no entry of the record refuses the run.
         seeds: Vec<String>,
+        /// The entries the seed review pulled in, each selected alone, with no hop from it and no
+        /// entry attached through it; a principle pulled in is graded whole by a principle agent.
+        /// A pull-in that names no entry of the record refuses the run.
+        pull_ins: Vec<String>,
+        /// The files the work will change or create, a relative path read from the working
+        /// directory: each touches the deepest Component that holds it and every Component
+        /// enclosing that one, the root included, which decide the principles in scope and the
+        /// declared registers whose `search-whole-for` rule selects them whole. A path outside the
+        /// project, or holding a line break, refuses the run.
+        planned: Vec<PathBuf>,
+        /// The Components the work touches, by name, given at an intake, which plans no file: each
+        /// touches that Component alone. A name that is no Component refuses the run.
+        components: Vec<String>,
         /// The files of the work, which `work.txt` lists for the agents to read beside their
         /// entries; no agent's directory holds them. A relative path is read from the working
         /// directory. Each file is counted and listed once, by its real path, however many times
@@ -65,13 +87,39 @@ pub enum WorklistMode {
         /// the run, nothing written.
         seeds_from: Option<PathBuf>,
     },
+    /// Write the title listing the seed review reads into `dir`, a new or empty directory outside
+    /// the project: `titles.md`, the title of every design head, principle, `rejected` entry and
+    /// entry of a declared register, every issue's title with its trigger and its re-entry point,
+    /// and every tripwire's title with its firing clause, by search unit, under the planned files
+    /// and the Components they touch; or, where `titles.md` would hold more words than `bound`,
+    /// one `titles-<search unit>.md` per search unit in its place, each under the same lines.
+    Titles {
+        /// Where the listing goes.
+        dir: std::path::PathBuf,
+        /// The words one listing holds at most before the listing is cut by search unit.
+        bound: usize,
+        /// The files the work will change or create, as `Write` takes them.
+        planned: Vec<PathBuf>,
+        /// The Components named at an intake, as `Write` takes them.
+        components: Vec<String>,
+    },
+    /// Print the left-out list of the search whose work list is in `dir`, a directory `Write`
+    /// wrote: every entry of the record its snapshot holds that no agent of the search graded, one
+    /// reference per line, in the snapshot's order, then the count. It reads the snapshot alone,
+    /// and writes nothing. A pull-in was graded, whatever its verdict, so it is never left out.
+    LeftOut {
+        /// The directory the work list was written into.
+        dir: std::path::PathBuf,
+    },
     /// Check the reports the agents filled in `dir`, a directory `Write` wrote, against its
     /// `agents.txt`, `work.txt` and `shown.md`. It first removes every `verdicts-*.md`, the
     /// `generated-lines.md`, the `gaps.md`, the `fit-lines.md` and the `closing-sections.md` of
     /// `dir`; when every report passes, it writes `verdicts-<subject>.md` for each subject
     /// `work.txt` lists, and `generated-lines.md`, or, where `work.txt` names a plan document,
     /// which `Write` writes for `seeds_from`, `gaps.md` and `fit-lines.md`; and, in both cases,
-    /// `closing-sections.md`.
+    /// `closing-sections.md`. A line of the generated lines or of the fit lines names a seed of the
+    /// search `` - `<reference>` (seed): ``, and a pull-in that is no seed
+    /// `` - `<reference>` (pull-in): ``, as the snapshot lists them.
     Verify {
         /// The directory the work list was written into.
         dir: std::path::PathBuf,
@@ -88,8 +136,9 @@ pub enum WorklistMode {
     },
 }
 
-/// Write the work list of a search of the whole record, or check the reports its agents filled, per
-/// `design@query@worklist-writes-and-verifies-the-reports`.
+/// Write the work list of a record search over the selection its seeds give, or the title listing
+/// its seed review reads, print the left-out list of a search, or check the reports its agents
+/// filled, per `design@query@worklist-writes-and-verifies-the-reports`.
 ///
 /// Exit 1 is a finding on a report. Under `Write`, it checks neither the form of a subject nor
 /// that a file of the work holds anything: a subject is listed as given, each once, and an empty
@@ -100,16 +149,24 @@ pub enum WorklistMode {
 /// `Err` is a refusal or a failure:
 ///
 /// - under `WorklistMode::Write`, an incomplete model, a directory inside the project or not
-///   empty, a seed naming no entry, a file of the work it cannot read, a `since` git cannot
+///   empty, a seed or a pull-in naming no entry, a Component named that is none, a planned file
+///   outside the project or whose path holds a line break, a file of the work it cannot read, a `since` git cannot
 ///   resolve to one commit or a failure of git asked what changed since it or for its message, a
 ///   `seeds_from` that is no plan document or is a harvested slice, or a file of the work or a
 ///   plan document whose path holds a line break, nothing written, and a write that failed, the files before it left in
 ///   place;
+/// - under `WorklistMode::Titles`, an incomplete model, a directory inside the project or not
+///   empty, a Component named that is none, and a planned file outside the project or whose path
+///   holds a line break, nothing written; and a write that failed, the files before it left in
+///   place;
+/// - under `WorklistMode::LeftOut`, a snapshot it cannot read, or whose account of the search or
+///   whose entries it cannot parse;
 /// - under `WorklistMode::Verify`, a file of the work list it cannot read or parse: `agents.txt`;
 ///   `work.txt`, with a line other than `work`, `subject`, `spec` and `since` lines, a subject that
 ///   is no id or one listed twice, a `spec` line that is not a citation then a path, or a `spec`
 ///   or `since` line given twice; `shown.md`, cut short, an entry lacking one of its two blocks,
-///   or lacking an entry `agents.txt` lists; a report, or a report line it cannot parse; and a removal or a
+///   a line of its account of the search of another shape than `--out` writes, or lacking an
+///   entry `agents.txt` lists; a report, or a report line it cannot parse; and a removal or a
 ///   write that failed. Nothing is judged where one of the first three stops it, and none of the
 ///   outputs, the verdict files, the generated lines, the gaps, the fit lines and the closing
 ///   sections, is left, unless a removal fails: removing the outputs of a
@@ -128,6 +185,9 @@ pub fn worklist(
             dir,
             bound,
             seeds,
+            pull_ins,
+            planned,
+            components,
             work,
             subjects,
             since,
@@ -138,6 +198,9 @@ pub fn worklist(
                 dir,
                 bound: *bound,
                 named: seeds,
+                pull_ins,
+                planned,
+                components,
                 work,
                 subjects,
                 since: since.as_deref(),
@@ -145,6 +208,13 @@ pub fn worklist(
             },
             checker,
         ),
+        WorklistMode::Titles {
+            dir,
+            bound,
+            planned,
+            components,
+        } => titles(manifest, dir, *bound, planned, components, checker),
+        WorklistMode::LeftOut { dir } => left_out(dir),
         WorklistMode::Verify { dir } => verify(dir),
         WorklistMode::Check { agent_dir } => check(agent_dir),
     }
@@ -156,6 +226,9 @@ struct Asked<'a> {
     dir: &'a Path,
     bound: usize,
     named: &'a [String],
+    pull_ins: &'a [String],
+    planned: &'a [PathBuf],
+    components: &'a [String],
     work: &'a [PathBuf],
     subjects: &'a [String],
     since: Option<&'a str>,

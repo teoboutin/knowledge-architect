@@ -8,6 +8,24 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: `worklist --out` reads the selection of the record its seeds give, not the
+  whole record: the seeds, every entry that cites a seed and every entry a seed cites, the
+  `rejected` entries their heads cite and the issues and tripwires citing those heads, each
+  `--pull-in` alone, every entry of a declared register whose `search-whole-for` names a Component
+  the work touches, every goal, and every principle whose `**Constrains:**` list names `*` or a
+  Component the work touches, or that is a seed. A run with no seed and no pull-in grades the goals
+  and those principles alone.
+- Migration, major: `WorklistArgs` gains the fields `titles`, `left_out`, `pull_ins`, `planned` and
+  `components`, and `Command::Worklist` holds it boxed, `Command::Worklist(Box<WorklistArgs>)`; a
+  program that builds the value names the fields and boxes it.
+- New features, minor: `worklist --out` takes `--pull-in <ref>`, an entry selected alone,
+  `--planned <path>`, a file the work will change or create, which touches its Component and every
+  Component enclosing it, and `--component <name>`, a Component the work touches at an intake; it
+  prints the selection's size against the whole record's, and its snapshot lists the planned files,
+  the Components named, the seeds, the pull-ins and the selection. `worklist --titles <dir>` writes
+  the title listing a seed review reads, and `worklist --left-out <dir>` prints the entries a
+  search's selection did not hold. `worklist --verify` marks the line of a seed `(seed)` and that of
+  a pull-in `(pull-in)` in `generated-lines.md` and `fit-lines.md`.
 - New features, minor: `init` writes the principles home of the root, docs/principles.md, with a
   title and no entry.
 - New features, patch: the workspace's Cargo.toml that `init --rust` writes builds the dependencies

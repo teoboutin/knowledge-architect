@@ -8,6 +8,23 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: `worklist` under `WorklistMode::Write` packs the selection of the record its
+  seeds give, not the whole record: the seeds, every entry that cites a seed and every entry a seed
+  cites, the `rejected` entries their heads cite and the issues and tripwires citing those heads,
+  each pull-in alone, every entry of a declared register whose `search-whole-for` names a Component
+  the work touches, every goal, and the principles in scope. A caller that has every entry graded
+  gives each as a pull-in.
+- Migration, major: `WorklistMode::Write` gains the fields `pull_ins`, `planned` and `components`,
+  and `WorklistMode` the variants `Titles` and `LeftOut`; a program that builds or matches the value
+  names them.
+- New features, minor: `WorklistMode::Titles` writes the title listing a seed review reads, cut by
+  search unit above the bound, and `WorklistMode::LeftOut` prints the entries a search's selection
+  did not hold, from its snapshot. Under `WorklistMode::Write`, the principles in scope are graded
+  by principle agents, an entry cited outside the selection is given by its title line, the run
+  prints the selection's size against the whole record's, and the snapshot lists the planned files,
+  the Components named, the seeds, the pull-ins and the selection; under `WorklistMode::Verify`,
+  the generated lines and the fit lines mark a seed `(seed)` and a pull-in `(pull-in)`.
+
 ## 0.11.0
 
 - Migration, patch: `id` refuses an argument holding `@`, a whole reference given for the id, with the

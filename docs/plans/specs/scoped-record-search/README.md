@@ -688,7 +688,7 @@ From `thread@scoped-record-search@citation-means-reliance` and
 From `thread@scoped-record-search@seeded-selection`, `thread@scoped-record-search@declared-register-inclusion`,
 `thread@scoped-record-search@goals-graded-whole`, `thread@scoped-record-search@context-outside-the-selection`
 and `thread@scoped-record-search@subject-notice`. Computed by `worklist --out` in the new module
-`planned@query@src/selection.rs`.
+`path@query@src/selection.rs`.
 
 - **V1.** The seeds, every entry that cites a seed by any reference, every entry a seed cites by any
   reference: one hop, in both directions, since reliance sometimes runs against the citation. A

@@ -11,7 +11,7 @@ mod support;
 use std::path::{Path, PathBuf};
 use support::{
     worklist_audit_project, worklist_commit, worklist_issue, worklist_marks, worklist_out,
-    worklist_project, worklist_snapshot, WORKLIST_DESIGN,
+    worklist_project, worklist_snapshot, worklist_whole, WORKLIST_DESIGN,
 };
 
 /// The first eight words of `text`, its whitespace collapsed, or all of them where it has fewer.
@@ -109,7 +109,7 @@ fn report_line(text: &str, reference: &str) -> String {
 fn worklist_verify_names_each_gap_of_a_report() {
     let (sandbox, out) = worklist_project("worklist-verify");
     let out_text = out.to_string_lossy().into_owned();
-    let (_, _, code) = sandbox.run(&["worklist", "--out", &out_text]);
+    let (_, _, code) = worklist_whole(&sandbox, &["worklist", "--out", &out_text]);
     assert_eq!(code, 0);
     let target = "design@core-mock@first-head";
     let (_, skeleton) = report_with(&out, target);
@@ -215,15 +215,18 @@ fn worklist_verify_names_each_gap_of_a_report() {
 fn worklist_verify_judges_every_case_of_a_verdict_line() {
     let (sandbox, out) = worklist_project("worklist-cases");
     let out_text = out.to_string_lossy().into_owned();
-    let (_, _, code) = sandbox.run(&[
-        "worklist",
-        "--out",
-        &out_text,
-        "--subject",
-        "one-thread",
-        "--subject",
-        "two-thread",
-    ]);
+    let (_, _, code) = worklist_whole(
+        &sandbox,
+        &[
+            "worklist",
+            "--out",
+            &out_text,
+            "--subject",
+            "one-thread",
+            "--subject",
+            "two-thread",
+        ],
+    );
     assert_eq!(code, 0);
     let target = "design@core-mock@first-head";
     let (_, skeleton) = report_with(&out, target);
@@ -356,13 +359,16 @@ fn worklist_verify_judges_every_case_of_a_verdict_line() {
 fn worklist_verify_holds_seeds_and_their_citers() {
     let (sandbox, out) = worklist_project("worklist-seeds");
     let out_text = out.to_string_lossy().into_owned();
-    let (stdout, stderr, code) = sandbox.run(&[
-        "worklist",
-        "--out",
-        &out_text,
-        "--seed",
-        "design@core-mock@first-head",
-    ]);
+    let (stdout, stderr, code) = worklist_whole(
+        &sandbox,
+        &[
+            "worklist",
+            "--out",
+            &out_text,
+            "--seed",
+            "design@core-mock@first-head",
+        ],
+    );
     assert_eq!(code, 0, "{stdout}{stderr}");
     let (_, text) = report_with(&out, "issue@core-mock@on-the-head");
     assert!(
@@ -405,7 +411,7 @@ fn worklist_fences_each_body_and_judges_a_graded_above_line() {
     sandbox.write("docs/open-issues/on-the-goal.md", &forged);
     sandbox.stage();
     let out_text = out.to_string_lossy().into_owned();
-    let (stdout, stderr, code) = sandbox.run(&["worklist", "--out", &out_text]);
+    let (stdout, stderr, code) = worklist_whole(&sandbox, &["worklist", "--out", &out_text]);
     assert_eq!(code, 0, "{stdout}{stderr}");
     let (report, _) = report_with(&out, "issue@core-mock@on-the-goal");
     let entries = std::fs::read_to_string(report.with_file_name("entries.md")).expect("entries");
@@ -446,7 +452,7 @@ fn worklist_fences_each_body_and_judges_a_graded_above_line() {
 fn worklist_verify_leaves_no_output_of_a_previous_run_when_it_fails() {
     let (sandbox, out) = worklist_project("worklist-verify-removes");
     let out_text = out.to_string_lossy().into_owned();
-    let (stdout, stderr, code) = sandbox.run(&["worklist", "--out", &out_text]);
+    let (stdout, stderr, code) = worklist_whole(&sandbox, &["worklist", "--out", &out_text]);
     assert_eq!(code, 0, "{stdout}{stderr}");
     fill_unrelated(&out);
     let head = "design@core-mock@first-head";
@@ -680,7 +686,7 @@ fn worklist_check_judges_one_report_and_writes_nothing() {
 fn worklist_verify_writes_from_the_snapshot_and_refuses_one_that_lacks_an_entry() {
     let (sandbox, out) = worklist_project("worklist-snapshot-gap");
     let out_text = out.to_string_lossy().into_owned();
-    let (stdout, stderr, code) = sandbox.run(&["worklist", "--out", &out_text]);
+    let (stdout, stderr, code) = worklist_whole(&sandbox, &["worklist", "--out", &out_text]);
     assert_eq!(code, 0, "{stdout}{stderr}");
     fill_unrelated(&out);
     let head = "design@core-mock@first-head";
@@ -794,19 +800,22 @@ fn worklist_verify_at_an_audit_writes_the_gaps_and_the_fit_lines() {
     let (sandbox, out) = worklist_audit_project("worklist-audit");
     worklist_commit(&sandbox, "[plans] The spec of the audit");
     let out_text = out.to_string_lossy().into_owned();
-    let (stdout, stderr, code) = sandbox.run(&[
-        "worklist",
-        "--out",
-        &out_text,
-        "--work",
-        "docs/plans/specs/an-audit/README.md",
-        "--subject",
-        "spec-audit",
-        "--seeds-from",
-        "docs/plans/specs/an-audit/README.md",
-        "--since",
-        "HEAD",
-    ]);
+    let (stdout, stderr, code) = worklist_whole(
+        &sandbox,
+        &[
+            "worklist",
+            "--out",
+            &out_text,
+            "--work",
+            "docs/plans/specs/an-audit/README.md",
+            "--subject",
+            "spec-audit",
+            "--seeds-from",
+            "docs/plans/specs/an-audit/README.md",
+            "--since",
+            "HEAD",
+        ],
+    );
     assert_eq!(code, 0, "{stdout}{stderr}");
     let marks = worklist_marks(&out);
     fill_reports(&out, |reference, quote| {
@@ -846,11 +855,11 @@ fn worklist_verify_at_an_audit_writes_the_gaps_and_the_fit_lines() {
         "{fit}"
     );
     assert!(
-        fit.contains("- `design@core-mock@first-head`: constrains, respect.\n"),
+        fit.contains("- `design@core-mock@first-head` (seed): constrains, respect.\n"),
         "{fit}"
     );
     assert!(
-        fit.contains("- `design@core-mock@long-head`: conflicts, check-reversal.\n"),
+        fit.contains("- `design@core-mock@long-head` (pull-in): conflicts, check-reversal.\n"),
         "{fit}"
     );
     assert!(stdout.contains("2 gaps in "), "{stdout}");
@@ -864,4 +873,65 @@ fn worklist_verify_at_an_audit_writes_the_gaps_and_the_fit_lines() {
     let (stdout, stderr, code) = sandbox.run(&["worklist", "--verify", &out_text]);
     assert_eq!(code, 1, "{stdout}{stderr}");
     assert!(!out.join("gaps.md").exists() && !out.join("fit-lines.md").exists());
+}
+
+/// The claim: `--left-out` prints exactly the entries of the snapshot's record that the
+/// selection did not hold, in the snapshot's order, then their count, and never a pull-in, even
+/// one graded `unrelated`; it reads the snapshot alone, so it answers after the reports are
+/// judged. Mutation checked: in `left_out_of` of `path@query@src/worklist/left_out.rs`,
+/// `.filter(|r| !searched.selected.contains(*r))` made `.filter(|_| true)`, which lists every
+/// entry; caught.
+#[test]
+fn worklist_left_out_lists_what_the_selection_did_not_hold_and_no_pull_in() {
+    let (sandbox, out) = worklist_project("worklist-left-out");
+    let out_text = out.to_string_lossy().into_owned();
+    let (stdout, stderr, code) = sandbox.run(&[
+        "worklist",
+        "--out",
+        &out_text,
+        "--seed",
+        "design@core-mock@one-decision",
+        "--pull-in",
+        "design@widget@gears-turn",
+    ]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    let marks = worklist_marks(&out);
+    fill_reports(&out, |reference, quote| {
+        let (verdict, against) = if marks[reference].is_empty() {
+            ("unrelated", "-")
+        } else {
+            ("constrains", "-")
+        };
+        format!(
+            "verdict: {verdict} | against: {against} | action: none | owner-question: | quote: \
+             {quote} | reason: none"
+        )
+    });
+    let (stdout, stderr, code) = sandbox.run(&["worklist", "--verify", &out_text]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    let (stdout, stderr, code) = sandbox.run(&["worklist", "--left-out", &out_text]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    let record: Vec<String> = worklist_snapshot(&out)
+        .into_iter()
+        .map(|(r, ..)| r)
+        .collect();
+    let graded: std::collections::BTreeSet<String> = marks.keys().cloned().collect();
+    let expected: Vec<String> = record
+        .iter()
+        .filter(|r| !graded.contains(*r))
+        .cloned()
+        .collect();
+    let mut lines: Vec<&str> = stdout.lines().collect();
+    let count = lines.pop().expect("the count");
+    assert_eq!(lines, expected);
+    assert!(!lines.contains(&"design@widget@gears-turn"));
+    assert!(graded.contains("design@widget@gears-turn"));
+    assert_eq!(
+        count,
+        format!(
+            "{} of the record's {} entries left out of the selection",
+            expected.len(),
+            record.len()
+        )
+    );
 }

@@ -1,0 +1,319 @@
+//! The tests of the selection, each over a project stated in memory.
+
+use super::*;
+use crate::graph::graph;
+use crate::model::table::{Anchors, Entities};
+use crate::model::{Manifest, Model};
+use std::path::{Path, PathBuf};
+
+// Every fixture is inline: the checker reads no string literal of its own source, per
+// `design@check@checker-source-literals-are-data`.
+
+/// The root `a-project`, a Component `outer` holding a Component `inner`, a Component `other`,
+/// and a location `notes` carrying a declared heading register `rule`, whose rule selects it whole
+/// where the work touches `inner`.
+const MANIFEST: &str = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
+    components = [\"parts/outer\", \"parts/outer/inner\", \"other\"]\n\n\
+    [locations.notes]\npath = \"notes\"\nregisters = [\"rule\"]\n\n\
+    [registers.rule]\nscope = \"opt-in\"\nshape = \"heading\"\ndir = \"rules\"\nlevel = 2\n\
+    search-whole-for = [\"inner\"]\n\n\
+    [agents]\nharness = []\n\n\
+    [walk]\nskip-dirs = []\nskip-files = []\n\n";
+
+/// A chain of three heads, `head-a` citing `head-b` citing `head-c`, `head-c` serving the goal; a
+/// head apart, `head-d`; three principles, of which `head-b` cites the one constraining `other`.
+const DESIGN: &str = "# Design\n\n## Chain\n\n\
+    ### Head a `##head-a`\n\nIt stands on `design@a-project@head-b`.\n\n\
+    ### Head b `##head-b`\n\nIt stands on `design@a-project@head-c`, covers \
+    `rejected@a-project@lost-shape` and follows `principle@of-other` and \
+    `principle@every-component`.\n\n\
+    ### Head c `##head-c`\n\nIt serves `goal@a-goal`.\n\n\
+    ## Apart\n\n### Head d `##head-d`\n\nAlone.\n";
+
+const PRINCIPLES: &str = "# Principles\n\nThe prose.\n\n\
+    ### Everywhere `##every-component`\n\nx\n\n**Constrains:**\n\n- `*`\n\n\
+    ### Of inner `##of-inner`\n\nx\n\n**Constrains:**\n\n- `inner`\n\n\
+    ### Of other `##of-other`\n\nx\n\n**Constrains:**\n\n- `other`\n";
+
+fn issue(cites: &str) -> String {
+    format!("---\nkind: todo\n---\n# An issue\n\n## Summary\n\nIt names {cites}.\n")
+}
+
+fn project() -> Graph {
+    let on_b = issue("`design@a-project@head-b` and `design@a-project@head-d`");
+    let on_d = issue("`design@a-project@head-d`");
+    let docs: Vec<(&str, String)> = vec![
+        ("docs/design.md", DESIGN.to_string()),
+        (
+            "docs/goals.md",
+            "# Goals\n\n## A goal `##a-goal`\n\nx\n".to_string(),
+        ),
+        (
+            "docs/rejected.md",
+            "# Rejected\n\n### A lost shape `##lost-shape`\n\n`live`. x\n".to_string(),
+        ),
+        ("docs/principles.md", PRINCIPLES.to_string()),
+        (
+            "docs/tripwires.md",
+            "# Tripwires\n\n## Guarding `design@a-project@head-a` `##on-a`\n\n\
+             **Fires when:** x.\n"
+                .to_string(),
+        ),
+        ("docs/open-issues/on-d.md", on_d),
+        ("parts/outer/docs/open-issues/on-b.md", on_b),
+        (
+            "notes/rules.md",
+            "# Rules\n\n## A rule `##a-rule`\n\nIt reads `design@a-project@head-d`.\n\n\
+             ## Another rule `##another-rule`\n\nx\n"
+                .to_string(),
+        ),
+    ];
+    let manifest = Manifest::parse(Path::new("/nowhere"), MANIFEST).expect("a declaration");
+    let model = Model::from_documents(
+        docs.iter()
+            .map(|(p, t)| (PathBuf::from(p), t.clone()))
+            .collect(),
+    );
+    let paths: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
+    let anchors = Anchors::of(&manifest, &paths);
+    let entities = Entities::build(&model, &anchors);
+    graph(&model, &anchors, &entities)
+}
+
+fn at(g: &Graph, reference: &str) -> usize {
+    g.entries
+        .iter()
+        .position(|e| e.reference() == reference)
+        .unwrap_or_else(|| panic!("no entry {reference}"))
+}
+
+fn set(g: &Graph, references: &[&str]) -> BTreeSet<usize> {
+    references.iter().map(|r| at(g, r)).collect()
+}
+
+fn names(g: &Graph, set: &BTreeSet<usize>) -> Vec<String> {
+    let mut out: Vec<String> = set.iter().map(|&i| g.entries[i].reference()).collect();
+    out.sort();
+    out
+}
+
+/// The selection of the project for these seeds, pull-ins and touched Components, with the rule
+/// of the register `rule`.
+fn selected(g: &Graph, seeds: &[&str], pull_ins: &[&str], touched: &[&str]) -> Selection {
+    let whole_for: BTreeMap<String, Vec<String>> =
+        [("rule".to_string(), vec!["inner".to_string()])].into();
+    select(
+        g,
+        &Asked {
+            seeds: &set(g, seeds),
+            pull_ins: &set(g, pull_ins),
+            touched: &touched.iter().map(|s| s.to_string()).collect(),
+            whole_for: &whole_for,
+        },
+    )
+}
+
+/// The entries selected beside the goals and the principle `everywhere`, which every selection
+/// holds.
+fn beyond_the_constant(g: &Graph, selection: &Selection) -> Vec<String> {
+    names(g, &selection.graded)
+        .into_iter()
+        .filter(|r| r != "goal@a-goal" && r != "principle@every-component")
+        .collect()
+}
+
+/// The claim: V1 selects the seeds, the entries that cite them and the entries they cite, one
+/// hop, with the standing entries attached to its heads, and nothing through a goal seed.
+/// Mutations checked, each caught: in `select`, a two-hop walk, `for &seed in asked.seeds {` made
+/// to iterate over each seed and its neighbours, which selects `head-c` from `head-a`; and `if matches!(role(seed),
+/// Role::Goal | Role::Principle) {` made `if false {`, which expands the goal seed to `head-c`.
+#[test]
+fn v1_takes_one_hop_both_ways_with_the_attached_entries_and_no_goal_neighbour() {
+    let g = project();
+    let from_a = selected(&g, &["design@a-project@head-a"], &[], &[]);
+    assert_eq!(
+        beyond_the_constant(&g, &from_a),
+        [
+            "design@a-project@head-a",
+            "design@a-project@head-b",
+            "issue@outer@on-b",
+            "rejected@a-project@lost-shape",
+            "tripwire@a-project@on-a",
+        ]
+    );
+    let from_goal = selected(&g, &["goal@a-goal"], &[], &[]);
+    assert_eq!(beyond_the_constant(&g, &from_goal), Vec::<String>::new());
+}
+
+/// The claim: a pull-in is selected alone: neither what it cites nor what cites it, and no entry
+/// attached through it. Mutation checked: in `select`, the pull-ins expanded as the seeds are,
+/// `for &seed in asked.seeds {` made `for &seed in asked.seeds.union(asked.pull_ins) {`; caught.
+#[test]
+fn a_pull_in_is_selected_without_its_neighbours() {
+    let g = project();
+    let pulled = selected(&g, &[], &["design@a-project@head-a"], &[]);
+    assert_eq!(
+        beyond_the_constant(&g, &pulled),
+        ["design@a-project@head-a"]
+    );
+}
+
+/// The claim: a principle is graded where its list names `*` or a Component the work touches, or
+/// where it is a seed; one out of scope is not, even where a seed cites it, and reaches the agent
+/// of its citer by its title line, as one a principle agent grades does. Mutations checked, each
+/// caught: in `select`, the hop's filter `if !matches!(role(n), Role::Goal | Role::Principle) {`
+/// made `if true {`, which grades `of-other` through `head-b`; and in `cited_titles` of
+/// `path@query@src/graph.rs`, `Role::Principle => true,` made
+/// `Role::Principle => !self.held.contains(&c),`, which drops the title of the graded one.
+#[test]
+fn a_principle_is_graded_in_scope_or_as_a_seed_and_given_by_its_title_otherwise() {
+    let g = project();
+    let principles = |s: &Selection| -> Vec<String> {
+        names(&g, &s.graded)
+            .into_iter()
+            .filter(|r| r.starts_with("principle@"))
+            .collect()
+    };
+    let in_inner = selected(&g, &["design@a-project@head-b"], &[], &["inner"]);
+    assert_eq!(
+        principles(&in_inner),
+        ["principle@every-component", "principle@of-inner"]
+    );
+    let seeded = selected(&g, &["principle@of-other"], &[], &[]);
+    assert_eq!(
+        principles(&seeded),
+        ["principle@every-component", "principle@of-other"]
+    );
+    let restricted = restrict(&g, &in_inner);
+    let cluster = restricted
+        .groups
+        .iter()
+        .position(|grp| grp.entries.contains(&at(&g, "design@a-project@head-b")))
+        .expect("the chain's cluster");
+    let titles: Vec<String> = restricted
+        .cited_titles(&[cluster])
+        .iter()
+        .map(|&i| g.entries[i].reference())
+        .collect();
+    assert_eq!(
+        titles,
+        ["principle@every-component", "principle@of-other"],
+        "{titles:?}"
+    );
+}
+
+/// The claim: an attached entry of another search unit is selected, and graded in its own unit's
+/// remainder, since no cluster of its unit holds a selected head; a head it cites that no agent
+/// grades is given whole beside it, and another entry cited outside the selection by its title.
+/// Mutations checked, each caught: in `select`, the attached issues filtered to the seed's own
+/// search unit, `.filter(|&c| matches!(role(c), Role::Issue | Role::Tripwire))` made
+/// `.filter(|&c| matches!(role(c), Role::Issue | Role::Tripwire) && graph.entries[c].unit ==
+/// graph.entries[i].unit)`; `given_whole` made empty, `.filter(|&c| role(c) == Role::Unit &&
+/// !graded.contains(&c))` made `.filter(|&c| false && role(c) == Role::Unit &&
+/// !graded.contains(&c))`; and in `context` of `path@query@src/graph.rs`,
+/// `|| self.given_whole.contains(&c)` removed.
+#[test]
+fn an_attached_entry_of_another_unit_is_graded_in_its_remainder_beside_the_head_it_cites() {
+    let g = project();
+    let selection = selected(&g, &["design@a-project@head-b"], &[], &[]);
+    assert_eq!(
+        names(&g, &selection.given_whole),
+        ["design@a-project@head-d"]
+    );
+    let r = restrict(&g, &selection);
+    let remainder = r
+        .groups
+        .iter()
+        .position(|grp| grp.name == "outer :: (remainder)")
+        .expect("outer's remainder");
+    assert_eq!(r.groups[remainder].entries, [at(&g, "issue@outer@on-b")]);
+    let context: Vec<String> = r
+        .context(&[remainder])
+        .iter()
+        .map(|&i| g.entries[i].reference())
+        .collect();
+    assert_eq!(
+        context,
+        ["design@a-project@head-b", "design@a-project@head-d"]
+    );
+}
+
+/// The claim: a declared register with a `search-whole-for` rule is selected whole where the work
+/// touches a Component the rule names, with no hop from its entries, and not at all otherwise.
+/// Mutation checked: in `select`, `named.iter().any(|c| asked.touched.contains(c))` made
+/// `named.iter().any(|c| asked.touched.contains(c) || true)`; caught.
+#[test]
+fn a_register_s_rule_selects_it_whole_where_the_work_touches_a_named_component() {
+    let g = project();
+    let touched = selected(&g, &[], &[], &["inner"]);
+    assert_eq!(
+        beyond_the_constant(&g, &touched),
+        [
+            "principle@of-inner",
+            "rule@notes@a-rule",
+            "rule@notes@another-rule"
+        ]
+    );
+    let untouched = selected(&g, &[], &[], &["other"]);
+    assert_eq!(beyond_the_constant(&g, &untouched), ["principle@of-other"]);
+}
+
+/// The claim: the restriction keeps a cluster that holds a selected head, its entries filtered to
+/// the selection, moves the selected entries of one that holds none into its search unit's
+/// remainder, and drops the groups left with no entry. Mutation checked: in `restrict`, the
+/// guard of a kept cluster made `if !entries.is_empty()`, which keeps the cluster `Apart` with
+/// the pulled-in issue and no head; caught.
+#[test]
+fn the_restriction_keeps_a_cluster_with_a_selected_head_and_moves_the_rest_to_its_remainder() {
+    let g = project();
+    let selection = selected(
+        &g,
+        &["design@a-project@head-a"],
+        &["issue@a-project@on-d"],
+        &[],
+    );
+    let r = restrict(&g, &selection);
+    let groups: Vec<(String, Vec<String>)> = r
+        .groups
+        .iter()
+        .map(|grp| {
+            (
+                grp.name.clone(),
+                grp.entries
+                    .iter()
+                    .map(|&i| g.entries[i].reference())
+                    .collect(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        groups,
+        [
+            (
+                "a-project :: Chain".to_string(),
+                vec![
+                    "design@a-project@head-a".to_string(),
+                    "design@a-project@head-b".to_string(),
+                    "rejected@a-project@lost-shape".to_string(),
+                    "tripwire@a-project@on-a".to_string(),
+                ]
+            ),
+            (
+                "a-project :: (remainder)".to_string(),
+                vec!["issue@a-project@on-d".to_string()]
+            ),
+            (
+                "outer :: (remainder)".to_string(),
+                vec!["issue@outer@on-b".to_string()]
+            ),
+            (
+                "a-project :: docs/goals.md".to_string(),
+                vec!["goal@a-goal".to_string()]
+            ),
+            (
+                "a-project :: docs/principles.md".to_string(),
+                vec!["principle@every-component".to_string()]
+            ),
+        ]
+    );
+}

@@ -60,8 +60,12 @@ klarch init [PATH] [--name n] [--component DIR]… [--rust] [--vcs git|none] [--
                                        create a project, overwriting no hand-written file
 cargo klarch new-component <DIR>       add a Component: its manifest line, its documents and homes
 cargo klarch worklist --out <dir> [--work <path>]… [--subject <id>]… [--seed <ref>]…
+                         [--pull-in <ref>]… [--planned <path>]… [--component <name>]…
                          [--since <commit>] [--seeds-from <spec>] [--bound <words>]
-                                       the work list of a search of the whole record, one directory per agent
+                                       the work list of a search of the selection its seeds give, one directory per agent
+cargo klarch worklist --titles <dir> [--planned <path>]… [--component <name>]… [--bound <words>]
+                                       the title listing the seed review reads
+cargo klarch worklist --left-out <dir> the entries a search's selection did not hold
 cargo klarch worklist --verify <dir>   check the reports, and write the verdicts per subject and the commit lines
 cargo klarch worklist --check <dir>/agent-<n>
                                        check one agent's report alone, writing nothing
@@ -373,7 +377,22 @@ The output is for a reader, not for a script.
 
 ## `worklist`
 
-The work list of a search of the whole record, for the record searcher the workflow installs.
+The work list of a record search, for the record searcher the workflow installs, over the
+**selection** of the record that the search's seeds give:
+
+- the seeds, every entry that cites a seed and every entry a seed cites, one hop in both
+  directions; a goal or a principle seed is selected alone;
+- the `rejected` entries a head of those cites, and the issues and tripwires that cite one, of any
+  search unit;
+- each pull-in, alone: nothing it cites or that cites it, and nothing attached through it;
+- every entry of a declared register whose `search-whole-for` names a Component the work touches,
+  each alone, as a pull-in is;
+- every goal, and every principle whose `**Constrains:**` list names `*` or a Component the work
+  touches, or that is a seed or a pull-in.
+
+A planned file touches the deepest Component holding it and every Component enclosing that one, the
+root included; a Component named by `--component` touches itself alone.
+
 Every Component and every location the manifest declares is a **search unit**, and every entry of
 every register but the plan registers belongs to the search unit that holds it, or, for an anchor
 the tool constructs, the search unit that holds its home. Inside a search unit, the entries are
@@ -382,20 +401,25 @@ the headings or the groups of its home, as a design home is cut at its level-two
 holds the `rejected` entries its entries cite and the issues and tripwires that cite them, each of
 the same search unit. The rule for each shape of register is the design head
 `design@query@cluster-rooted-at-a-subject`. The entries no cluster holds, goals apart, are the
-search unit's **remainder**; its goals are grouped by goals file.
+search unit's **remainder**; its goals are grouped by goals file, and its principles by principles
+file. The selection keeps these groups: a cluster keeps its selected entries where one of them is a
+head or an entry of a declared register, and the selected entries of a cluster that keeps none go
+to its search unit's remainder.
 
 An agent that grades a cluster's entries is also given, read only, its **context entries**, each
 head, `rejected` entry or entry of a declared register that an entry it grades cites and another
-agent grades, and the **title lines**
-of the goals, which the root alone carries.
-Goal agents grade the goals, each goals file after its text above its first goal. A search unit
+agent grades, or, for a head no agent grades, that an issue or a tripwire the selection attached
+cites; the **title lines** of the other entries its graded entries cite, a principle or an entry
+no agent grades; and the title lines of the goals, which the root alone carries.
+Goal agents grade the goals, each goals file after its text above its first goal, and principle
+agents the principles selected, packed as the goals are. A search unit
 whose load, its entries, context entries and title lines in words, exceeds half the bound left gets
 agents of its own, its groups spread under the bound where it does not fit one; the others are
 packed together whole, into the fewest agents, the load spread evenly.
 
-**`worklist --out <dir> [--bound <words>] [--seed <ref>]… [--work <path>]… [--subject <id>]…
-[--since <commit>] [--seeds-from <spec>]`** writes into `<dir>`, a new or empty directory outside
-the project:
+**`worklist --out <dir> [--bound <words>] [--seed <ref>]… [--pull-in <ref>]… [--planned <path>]…
+[--component <name>]… [--work <path>]… [--subject <id>]… [--since <commit>] [--seeds-from <spec>]`**
+writes into `<dir>`, a new or empty directory outside the project:
 
 - `agents.txt`: one line per agent and entry, `<agent> <role> <reference>`, with `seed` or
   `cites-seed` after an entry that is or cites a seed, then `changed-since` after an entry whose
@@ -406,15 +430,21 @@ the project:
 - per agent, `agent-<n>/entries.md`, every entry it grades, whole, cluster by cluster, then its
   context entries and its title lines, and `agent-<n>/report.md`, the skeleton it fills, one line per
   entry it grades, listing the verdicts the entry's register admits;
-- `shown.md`, the **snapshot**: every entry of the record as `show` prints it, its own text and its
-  inbound list as two fenced blocks after a line `=== <reference>`; no agent is given it.
+- `shown.md`, the **snapshot**: a line `planned <path>` per planned file, `component <name>` per
+  Component named, `seed <reference>` per seed, `pull-in <reference>` per pull-in and
+  `selected <reference>` per entry an agent grades, then every entry of the record as `show` prints
+  it, its own text and its inbound list as two fenced blocks after a line `=== <reference>`; no
+  agent is given it.
 
 The options:
 
 - `--bound`: the words one agent is given at most, 40,000 by default; the words of the work come
   out of it;
-- `--seed <ref>`: an entry the work names; the report line of an entry that is or cites it names
-  it, and such an entry is never given `unrelated`;
+- `--seed <ref>`: an entry the work names, selected with its neighbours; the report line of an
+  entry that is or cites it names it, and such an entry is never given `unrelated`;
+- `--pull-in <ref>`: an entry the seed review pulled in, selected alone;
+- `--planned <path>`: a file the work will change or create, existing or not, inside the project;
+- `--component <name>`: a Component the work touches, given at an intake, which plans no file;
 - `--work <path>`: a file of the work, listed in `work.txt` for the agents; a file given twice, in
   any spelling, counts once;
 - `--subject <id>`: a subject of the work, an id in the grammar `[a-z0-9]+(-[a-z0-9]+)+`; with
@@ -428,16 +458,35 @@ The options:
   it was live.
 
 It prints one line per agent with its load and the items it was packed as, each with its own
-load; the bound the work leaves, wherever a work is given; the number of seeds `--seeds-from`
-took, and of entries changed since the `--since` commit; and a **notice** for each group of a
-split search unit whose own entries exceed the bound the work leaves, which goes to an agent alone: a subject named
-so is split into subjects read apart. It refuses, writing nothing, with exit 2: a tree that stops
-before the last phase of `check`, a directory inside the project or not empty, a seed that names no
-entry, a file of the work it cannot read, a `--since` revision git cannot resolve to one commit or a
+load; the bound the work leaves, wherever a work is given; the selection's size against the whole
+record's, in entries and in words; the Components the work touches; the number of seeds
+`--seeds-from` took, and of entries changed since the `--since` commit; and a **notice** for each
+subject whose own entries exceed the bound the work leaves, weighed over the whole subject wherever
+the selection holds one of its heads, and for each other group above that bound, which goes to an
+agent alone: a subject named so is split into subjects read apart. It refuses, writing nothing,
+with exit 2: a tree that stops before the last phase of `check`, a directory inside the project or
+not empty, a seed or a pull-in that names no entry, a Component named that is none, a planned file
+outside the project, a file of the work it cannot read, a `--since` revision git cannot resolve to one commit or a
 failure of git asked what changed since it or for its message, with git's reason, a `--seeds-from`
-path that is no plan document, and a path of a file of the work or of the plan document holding a
-line break. A write that fails stops it with exit 2, naming the path, the files written before it
-left in place.
+path that is no plan document, and a path of a planned file, of a file of the work or of the plan
+document holding a line break. A write that fails stops it with exit 2, naming the path, the files
+written before it left in place.
+
+**`worklist --titles <dir> [--planned <path>]… [--component <name>]… [--bound <words>]`** writes
+into `<dir>`, a new or empty directory outside the project, the title listing the seed review
+reads: `titles.md`, under the planned files and the Components they touch, by search unit, a line
+`- <reference>  <title>` for every entry but the goals, with, indented below it, an issue's
+`Trigger:`, from its `### Trigger` subsection, and its `Re-entry point:`, from a `### Re-entry` or
+`### Re-entry point` subsection or a paragraph that opens `Re-entry point:`, and a tripwire's
+`Fires when:`. Where `titles.md` would hold more words than the bound, 40,000 by default, it writes
+one `titles-<search unit>.md` per search unit in its place. It prints each file with its words, and
+refuses as `--out` does.
+
+**`worklist --left-out <dir>`** prints, from the snapshot of the work list `--out` wrote into
+`<dir>`, every entry of the record the selection did not hold, one reference per line in the
+snapshot's order, then their count against the record's. A pull-in was graded, whatever its
+verdict, so it is never left out. It reads the snapshot alone and writes nothing; a snapshot it
+cannot read or parse stops it with exit 2.
 
 **`worklist --verify <dir>`** first removes every `verdicts-*.md`, `generated-lines.md`, `gaps.md`,
 `fit-lines.md` and `closing-sections.md` of `<dir>`, then reads `work.txt`, `agents.txt`, the
@@ -467,7 +516,8 @@ When every report passes, it writes from the snapshot:
   `## Light verdicts`, every other verdict, as its verdict line alone, its quotation and its reason
   included;
 - `generated-lines.md`: one line per entry given a verdict other than `unrelated`,
-  ``- `<reference>`: <verdict>, <action>.``, for a commit message;
+  ``- `<reference>`: <verdict>, <action>.``, for a commit message, the reference of a seed followed
+  by ` (seed)` and that of a pull-in by ` (pull-in)`, as the snapshot lists them;
 - at a design audit, a work list `--out` wrote with `--seeds-from`, in place of
   `generated-lines.md`: `gaps.md`, every verdict other than `constrains` and `unrelated` with its
   entry's text, and `fit-lines.md`, the same lines as `generated-lines.md` under the plan document's
@@ -481,7 +531,8 @@ is judged where they are in `agents.txt`, `work.txt` or the snapshot: a file of 
 cannot read or parse, `agents.txt`; `work.txt`, with a line other than `work`, `subject`, `spec` and
 `since` lines, a subject that is no id or one listed twice, a `spec` line that is not a citation then
 a path, or a `spec` or `since` line given twice; the snapshot, cut short, an entry lacking one of its
-two blocks, or lacking an entry `agents.txt` lists; a report, or a report line it cannot parse; and a
+two blocks, a line of its account of the search of another shape, or lacking an entry `agents.txt`
+lists; a report, or a report line it cannot parse; and a
 removal or a write that failed.
 
 **`worklist --check <dir>/agent-<n>`** judges the report of that one agent, by the rules and with

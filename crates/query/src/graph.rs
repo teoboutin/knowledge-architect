@@ -1,5 +1,6 @@
-//! The work list of a search of the whole record: which entries are read together, and which
-//! agent reads them.
+//! The grouping of the record a search reads: which entries are read together, and which agent
+//! reads them. The groups are built over the whole record, and a search's selection,
+//! `path@query@src/selection.rs`, restricts them to the entries it holds.
 //!
 //! The record is every entry of every register but the plan registers. Every Component and every
 //! location the manifest declares is a **search unit**, and an entry belongs to the search unit of
@@ -9,15 +10,17 @@
 //! project declares: a unit holds the entries a piece of work reads together, a level-two subject
 //! of a design home, or a group of a file register. A cluster adds to its unit the `rejected`
 //! entries of its search unit that the unit's entries cite, and the issues and tripwires of its
-//! search unit that cite them. What no cluster holds, its goals apart, is the search unit's
-//! remainder, one group. The goals are grouped apart, one group per goals file of a search unit,
-//! with the file's prose above its first goal, and read by goal agents.
+//! search unit that cite them. What no cluster holds, its goals and its principles apart, is the
+//! search unit's remainder, one group. The goals are grouped apart, one group per goals file of a
+//! search unit, with the file's prose above its first goal, and read by goal agents; the
+//! principles likewise, one group per principles file, read by principle agents.
 //!
-//! A cluster agent is given, beside the entries it grades, two things it reads and does not grade:
-//! the **context entries**, every head, entry of a declared register or `rejected` entry an entry
-//! it grades cites and it does not grade itself, whole, per
-//! `design@query@context-entries-given-whole`; and the **title lines** of the goals, which the
-//! project's root alone carries.
+//! A cluster agent is given, beside the entries it grades, what it reads and does not grade: the
+//! **context entries**, every head, entry of a declared register or `rejected` entry an entry it
+//! grades cites, that it does not grade itself and that another agent grades or the selection
+//! gives whole, per `design@query@context-entries-given-whole`; the **title lines** of the other
+//! entries its graded entries cite, a principle or an entry no agent grades; and the title lines
+//! of the goals, which the project's root alone carries.
 //!
 //! The groups are then packed into agents under a bound in words, by search unit, as [`plan`]
 //! says. Everything here is a pure function of the model and the entity table, so a test states its
@@ -27,19 +30,21 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use crate::model::declared::{
-    Registers, Shape, GOAL_REGISTER, ISSUE_REGISTER, REJECTED_REGISTER, TRIPWIRE_REGISTER,
+    Registers, Shape, GOAL_REGISTER, ISSUE_REGISTER, PRINCIPLE_REGISTER, REJECTED_REGISTER,
+    TRIPWIRE_REGISTER,
 };
 use crate::model::document::Observation;
 use crate::model::table::{self, EntryKey, Record};
 use crate::model::table::{Anchors, Entities, Kind};
 use crate::model::{slashed, Document, Model};
 
-/// What an entry is in a search: a member of a unit, or one of the four kinds a cluster gathers
-/// around its unit.
+/// What an entry is in a search: a member of a unit, one of the three kinds a cluster gathers
+/// around its unit, or a goal or a principle, which a cluster never holds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Role {
     Unit,
     Goal,
+    Principle,
     Rejected,
     Issue,
     Tripwire,
@@ -51,6 +56,7 @@ impl Role {
         match self {
             Role::Unit => "unit",
             Role::Goal => "goal",
+            Role::Principle => "principle",
             Role::Rejected => "rejected",
             Role::Issue => "issue",
             Role::Tripwire => "tripwire",
@@ -60,6 +66,7 @@ impl Role {
     fn of(kind: &Kind) -> Role {
         match kind.name() {
             GOAL_REGISTER => Role::Goal,
+            PRINCIPLE_REGISTER => Role::Principle,
             REJECTED_REGISTER => Role::Rejected,
             ISSUE_REGISTER => Role::Issue,
             TRIPWIRE_REGISTER => Role::Tripwire,
@@ -68,7 +75,8 @@ impl Role {
     }
 
     /// Whether an entry of this role is given whole as a context entry where an entry an agent
-    /// grades cites it: a head, an entry of a declared register, or a `rejected` entry.
+    /// grades cites it and another agent grades it: a head, an entry of a declared register, or a
+    /// `rejected` entry. A principle is given by its title line, as a goal is.
     fn is_context(self) -> bool {
         matches!(self, Role::Unit | Role::Rejected)
     }
@@ -84,6 +92,9 @@ pub(crate) struct Entry {
     pub words: usize,
     /// The search unit the entry belongs to, by its anchor's name.
     pub unit: String,
+    /// A principle's `**Constrains:**` list, each item's text inside its backticks, `*` for every
+    /// Component, as the model's parse reads it; empty for every other entry.
+    pub constrains: Vec<String>,
 }
 
 impl Entry {
@@ -94,7 +105,7 @@ impl Entry {
     }
 
     /// The words of the entry's title line, the heading's statement without its slug.
-    fn title_words(&self) -> usize {
+    pub(crate) fn title_words(&self) -> usize {
         self.record.title.split_whitespace().count()
     }
 }
@@ -108,6 +119,9 @@ pub(crate) enum GroupKind {
     Remainder,
     /// The goals of one goals file of a search unit.
     Goals,
+    /// The principles of one principles file, the root's, graded whole by a principle agent and
+    /// packed as the goals are.
+    Principles,
 }
 
 /// A cluster, the remainder of a search unit, or a file of its goals.
@@ -126,20 +140,32 @@ pub(crate) struct Group {
     pub kind: GroupKind,
     /// The entries the group's agent grades, indices into [`Graph::entries`]: a cluster's unit
     /// entries in the order they are written, then its `rejected` entries, its issues and its
-    /// tripwires, each by reference; a remainder's by role, then by reference; a goals file's in
-    /// the order they are written.
+    /// tripwires, each by reference; a remainder's by role, then by reference; a goals or a
+    /// principles file's in the order they are written.
     pub entries: Vec<usize>,
-    /// For a goals file, its text above its first goal; empty for the other kinds.
+    /// For a goals or a principles file, its text above its first entry; empty for the other
+    /// kinds.
     pub prose: String,
 }
 
-/// Every entry of the record and every group it is read in.
+/// Every entry of the record and every group it is read in: the whole record as [`graph`]
+/// builds it, or a selection of it as `path@query@src/selection.rs` restricts it, whose groups
+/// hold the selected entries alone and whose `entries`, `cites` and `cited_by` stay the whole
+/// record's, so an index names one entry in both.
 #[derive(Clone, Debug)]
 pub(crate) struct Graph {
     pub entries: Vec<Entry>,
     pub groups: Vec<Group>,
     /// For each entry, by index, the entries of the record it cites.
     pub cites: BTreeMap<usize, BTreeSet<usize>>,
+    /// For each entry, by index, the entries of the record that cite it.
+    pub cited_by: BTreeMap<usize, BTreeSet<usize>>,
+    /// The entries no group grades that an agent is given whole where an entry it grades cites
+    /// them, as a context entry is: the heads cited by an issue or a tripwire a selection attached.
+    /// Empty for the whole record, where every entry is graded.
+    pub given_whole: BTreeSet<usize>,
+    /// Every entry some group grades, as the groups hold them.
+    pub held: BTreeSet<usize>,
     /// For each search unit, by name, the goals whose title lines an agent holding it is given:
     /// the root's, since the root alone carries the register `goal`, in the order they are
     /// written. Every unit holds the same list, kept per unit so `title_lines` reads it by unit.
@@ -156,31 +182,61 @@ impl Graph {
     }
 
     /// The context entries of an agent given `groups`: every head, entry of a declared register or
-    /// `rejected` entry an entry they grade cites, that none of them grades, by reference.
+    /// `rejected` entry an entry they grade cites, that none of them grades, and that another
+    /// group grades or the graph gives whole, by reference.
     pub(crate) fn context(&self, groups: &[usize]) -> Vec<usize> {
         let graded = self.graded(groups);
-        let mut out: BTreeSet<usize> = BTreeSet::new();
-        for &i in &graded {
-            out.extend(
-                self.cites
-                    .get(&i)
-                    .into_iter()
-                    .flatten()
-                    .filter(|&&c| self.entries[c].role.is_context() && !graded.contains(&c)),
-            );
-        }
+        let out: BTreeSet<usize> = self
+            .cited_outside(&graded)
+            .filter(|&c| {
+                self.entries[c].role.is_context()
+                    && (self.held.contains(&c) || self.given_whole.contains(&c))
+            })
+            .collect();
         sorted_by_reference(out, &self.entries)
+    }
+
+    /// The entries an agent given `groups` holds by their title line alone, per
+    /// #context-outside-the-selection of `spec@plans@scoped-record-search`: every entry but a goal that an
+    /// entry they grade cites, that none of them grades, and that is no context entry: a
+    /// principle, whatever grades it, and an entry no group grades and the graph does not give
+    /// whole. An issue or a tripwire another group grades is given nothing, as a context entry
+    /// never is one. Empty over the whole record but for the principles, since every entry is
+    /// graded there.
+    pub(crate) fn cited_titles(&self, groups: &[usize]) -> Vec<usize> {
+        let graded = self.graded(groups);
+        let out: BTreeSet<usize> = self
+            .cited_outside(&graded)
+            .filter(|&c| match self.entries[c].role {
+                Role::Goal => false,
+                Role::Principle => true,
+                _ => !self.held.contains(&c) && !self.given_whole.contains(&c),
+            })
+            .collect();
+        sorted_by_reference(out, &self.entries)
+    }
+
+    /// Every entry an entry of `graded` cites that `graded` does not hold.
+    fn cited_outside<'a>(
+        &'a self,
+        graded: &'a BTreeSet<usize>,
+    ) -> impl Iterator<Item = usize> + 'a {
+        graded
+            .iter()
+            .flat_map(|i| self.cites.get(i).into_iter().flatten().copied())
+            .filter(|c| !graded.contains(c))
     }
 
     /// The goals whose title lines an agent given `groups` holds: those of the search unit of
     /// each cluster and remainder among them, each once, in the order of the groups. A goal
-    /// agent holds none, since it reads its goals whole.
+    /// agent holds none, since it reads its goals whole, and neither does a principle agent,
+    /// packed as a goal agent is.
     pub(crate) fn title_lines(&self, groups: &[usize]) -> Vec<usize> {
         let mut seen: BTreeSet<usize> = BTreeSet::new();
         let mut out = Vec::new();
         for &g in groups {
             let group = &self.groups[g];
-            if group.kind == GroupKind::Goals {
+            if matches!(group.kind, GroupKind::Goals | GroupKind::Principles) {
                 continue;
             }
             for &goal in self.titles.get(&group.unit).into_iter().flatten() {
@@ -193,8 +249,8 @@ impl Graph {
     }
 
     /// The load of one agent given `groups`, as if they were one group: the words of the entries
-    /// it grades, of its context entries and of its title lines, each once, and the prose of each
-    /// goals file among them.
+    /// it grades, of its context entries, of its goals' title lines and of the title lines of the
+    /// entries it cites, each once, and the prose of each goals or principles file among them.
     pub(crate) fn load(&self, groups: &[usize]) -> usize {
         let graded: usize = self
             .graded(groups)
@@ -209,6 +265,7 @@ impl Graph {
         let titles: usize = self
             .title_lines(groups)
             .iter()
+            .chain(self.cited_titles(groups).iter())
             .map(|&i| self.entries[i].title_words())
             .sum();
         let distinct: BTreeSet<usize> = groups.iter().copied().collect();
@@ -249,12 +306,25 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities) -> Gr
         for record in table::records(model, anchors, entities, kind) {
             let words = record.body.split_whitespace().count();
             let unit = search_unit(anchors, &record.anchor);
+            let role = Role::of(kind);
+            // The model's parse of the list, so the selection reads the Components the check of
+            // the list judges; a malformed item is that check's finding, and names nothing here.
+            let constrains = if role == Role::Principle {
+                table::labelled_lists(model, &record.site, table::CONSTRAINS_LABEL)
+                    .iter()
+                    .flat_map(|list| list.items.iter())
+                    .filter_map(|item| item.backticked().map(str::to_string))
+                    .collect()
+            } else {
+                Vec::new()
+            };
             entries.push(Entry {
                 key: (kind.clone(), record.anchor.clone(), record.id.clone()),
-                role: Role::of(kind),
+                role,
                 record,
                 words,
                 unit,
+                constrains,
             });
         }
     }
@@ -337,33 +407,26 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities) -> Gr
     }
 
     let mut remainder: BTreeMap<String, Vec<usize>> = BTreeMap::new();
-    let mut goals: BTreeMap<(String, String), Vec<usize>> = BTreeMap::new();
+    let mut files: BTreeMap<(Role, String, String), Vec<usize>> = BTreeMap::new();
     for (i, entry) in entries.iter().enumerate() {
-        if entry.role == Role::Goal {
-            goals
-                .entry((entry.unit.clone(), slashed(&entry.record.site.file)))
+        if matches!(entry.role, Role::Goal | Role::Principle) {
+            files
+                .entry((
+                    entry.role,
+                    entry.unit.clone(),
+                    slashed(&entry.record.site.file),
+                ))
                 .or_default()
                 .push(i);
         } else if !held.contains(&i) {
             remainder.entry(entry.unit.clone()).or_default().push(i);
         }
     }
-    for (unit, mut members) in remainder {
-        members.sort_by(|&a, &b| {
-            (entries[a].role, entries[a].reference())
-                .cmp(&(entries[b].role, entries[b].reference()))
-        });
-        groups.push(Group {
-            name: format!("{unit} :: (remainder)"),
-            key: (unit.clone(), String::new(), "(remainder)".to_string()),
-            unit,
-            kind: GroupKind::Remainder,
-            entries: members,
-            prose: String::new(),
-        });
+    for (unit, members) in remainder {
+        groups.push(remainder_group(unit, members, &entries));
     }
     let mut titles: BTreeMap<String, Vec<usize>> = BTreeMap::new();
-    for ((unit, file), mut members) in goals {
+    for ((role, unit, file), mut members) in files {
         members.sort_by_key(|&i| entries[i].record.site.line);
         let first = entries[members[0]].record.site.line;
         let prose = by_path
@@ -374,7 +437,11 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities) -> Gr
             name: format!("{unit} :: {file}"),
             key: (unit.clone(), file, String::new()),
             unit,
-            kind: GroupKind::Goals,
+            kind: if role == Role::Goal {
+                GroupKind::Goals
+            } else {
+                GroupKind::Principles
+            },
             entries: members,
             prose,
         });
@@ -392,11 +459,33 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities) -> Gr
     for anchor in anchors.all().iter().filter(|a| a.constructed.is_none()) {
         titles.insert(anchor.name.clone(), root_goals.clone());
     }
+    let held = groups
+        .iter()
+        .flat_map(|g| g.entries.iter().copied())
+        .collect();
     Graph {
         entries,
         groups,
         cites,
+        cited_by,
+        given_whole: BTreeSet::new(),
+        held,
         titles,
+    }
+}
+
+/// The remainder of the search unit `unit`, holding `members`, ordered by role, then by reference.
+pub(crate) fn remainder_group(unit: String, mut members: Vec<usize>, entries: &[Entry]) -> Group {
+    members.sort_by(|&a, &b| {
+        (entries[a].role, entries[a].reference()).cmp(&(entries[b].role, entries[b].reference()))
+    });
+    Group {
+        name: format!("{unit} :: (remainder)"),
+        key: (unit.clone(), String::new(), "(remainder)".to_string()),
+        unit,
+        kind: GroupKind::Remainder,
+        entries: members,
+        prose: String::new(),
     }
 }
 
@@ -526,14 +615,16 @@ pub(crate) struct Agent {
 /// Which agent reads which groups.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Plan {
-    /// The cluster agents, then the goal agents, numbered from 1 in this order.
+    /// The cluster agents, then the goal agents, then the principle agents, numbered from 1 in
+    /// this order.
     pub agents: Vec<Agent>,
     /// The groups of a split search unit whose load is above the bound, each on an agent alone.
     pub above: Vec<usize>,
 }
 
 /// Packs the groups into agents under `bound`, the bound left once the work's words are counted,
-/// clusters and remainders into cluster agents and goals files into goal agents, by search unit.
+/// clusters and remainders into cluster agents, goals files into goal agents and principles files
+/// into principle agents, by search unit.
 ///
 /// A search unit's load is [`Graph::load`] of all its groups of one family. A search unit whose
 /// load exceeds half the bound gets agents of its own: one where its load fits the bound, else its
@@ -541,15 +632,22 @@ pub(crate) struct Plan {
 /// of its entries in one cluster. The search units whose load is at most half the bound are packed
 /// together whole by [`pack`], each as one item of its load. Half the bound is the one point where
 /// the rule only keeps a small search unit out of a large one's agent: two search units above it
-/// can never share an agent anyway. The agents of the shared packing come first, then those of each
-/// search unit with agents of its own, in the order of the search units' names.
+/// can never share an agent anyway. In each family, the agents of the shared packing come first,
+/// then those of each search unit with agents of its own, in the order of the search units' names.
 pub(crate) fn plan(graph: &mut Graph, bound: usize) -> Plan {
     let mut agents: Vec<Agent> = Vec::new();
     let mut above: Vec<usize> = Vec::new();
-    for goals in [false, true] {
+    // The three families of agents, each packed apart: the cluster agents, then the goal agents,
+    // then the principle agents.
+    let families: [fn(GroupKind) -> bool; 3] = [
+        |k| matches!(k, GroupKind::Cluster | GroupKind::Remainder),
+        |k| k == GroupKind::Goals,
+        |k| k == GroupKind::Principles,
+    ];
+    for family in families {
         let mut by_unit: BTreeMap<String, Vec<usize>> = BTreeMap::new();
         for (g, group) in graph.groups.iter().enumerate() {
-            if (group.kind == GroupKind::Goals) == goals {
+            if family(group.kind) {
                 by_unit.entry(group.unit.clone()).or_default().push(g);
             }
         }

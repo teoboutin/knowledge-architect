@@ -53,6 +53,7 @@ mod graph;
 mod id;
 mod output;
 mod rows;
+mod selection;
 mod show;
 mod worklist;
 

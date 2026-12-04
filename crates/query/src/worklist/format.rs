@@ -85,9 +85,10 @@ pub(super) fn work_subjects(subjects: &[String]) -> Vec<&str> {
     }
 }
 
-/// The snapshot: every entry of the record, in the graph's order, as a line `=== <reference>`, a
-/// blank line, the entry's own text in a fence, a blank line, and its inbound list in a fence,
-/// each fence longer than any run of backticks its block holds.
+/// The snapshot: what the search was given and what it selected, as [`searched_text`] writes it,
+/// then every entry of the record, in the graph's order, as a line `=== <reference>`, a blank
+/// line, the entry's own text in a fence, a blank line, and its inbound list in a fence, each fence
+/// longer than any run of backticks its block holds.
 ///
 /// The two blocks are `show`'s own text, from [`crate::show::record_text`], and its inbound list,
 /// from [`crate::show::cited_at`] and [`crate::show::inbound_text`], over one
@@ -96,9 +97,14 @@ pub(super) fn work_subjects(subjects: &[String]) -> Vec<&str> {
 /// entry's own body alone, never against the sites that cite it. `--verify` finds an entry by the
 /// reference on its `===` line, and reads each block up to the line that is its fence alone,
 /// which no line of the block can be.
-pub(super) fn snapshot(graph: &Graph, anchors: &Anchors, model: &crate::Model) -> String {
+pub(super) fn snapshot(
+    graph: &Graph,
+    anchors: &Anchors,
+    model: &crate::Model,
+    searched: &Searched,
+) -> String {
     let index = crate::model::table::Inbound::build(model, anchors);
-    let mut out = String::new();
+    let mut out = searched_text(searched);
     for entry in &graph.entries {
         let reference = entry.reference();
         let (kind, anchor, id) = &entry.key;
@@ -112,6 +118,88 @@ pub(super) fn snapshot(graph: &Graph, anchors: &Anchors, model: &crate::Model) -
         ));
     }
     out
+}
+
+/// What the snapshot records of a search beside the record's text: the planned files, the
+/// Components named at an intake, the seeds, the pull-ins and every entry an agent grades, so that
+/// a reviewer computes from the snapshot alone what the search left out, per
+/// #left-out-list-survives of `spec@plans@scoped-record-search`.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(super) struct Searched {
+    /// Each planned file, project-relative, with slashes.
+    pub(super) planned: Vec<String>,
+    /// Each Component named by `--component`.
+    pub(super) components: Vec<String>,
+    /// Each seed, by reference.
+    pub(super) seeds: Vec<String>,
+    /// Each pull-in, by reference.
+    pub(super) pull_ins: Vec<String>,
+    /// Every entry an agent grades, by reference, in the graph's order.
+    pub(super) selected: Vec<String>,
+}
+
+/// The words that open each line of the snapshot's account of the search, in the order
+/// [`searched_text`] writes them.
+const PLANNED_LINE: &str = "planned";
+const COMPONENT_LINE: &str = "component";
+const SEED_LINE: &str = "seed";
+const PULL_IN_LINE: &str = "pull-in";
+const SELECTED_LINE: &str = "selected";
+
+/// The snapshot's account of the search: a line `planned <path>` per planned file, `component
+/// <name>` per Component named, `seed <reference>` per seed, `pull-in <reference>` per pull-in and
+/// `selected <reference>` per entry an agent grades, then a blank line. No line opens with `=== `,
+/// so a reader of the entries passes over them.
+pub(super) fn searched_text(searched: &Searched) -> String {
+    let mut out = String::new();
+    for (word, items) in [
+        (PLANNED_LINE, &searched.planned),
+        (COMPONENT_LINE, &searched.components),
+        (SEED_LINE, &searched.seeds),
+        (PULL_IN_LINE, &searched.pull_ins),
+        (SELECTED_LINE, &searched.selected),
+    ] {
+        for item in items {
+            out.push_str(&format!("{word} {item}\n"));
+        }
+    }
+    out.push('\n');
+    out
+}
+
+/// The account of the search a snapshot of text `text` opens with, as [`searched_text`] writes
+/// it: every line before the first `=== ` line, or `Err` naming the first line of another shape,
+/// which `--out` never writes there.
+pub(super) fn parse_searched(text: &str) -> Result<Searched, String> {
+    let mut searched = Searched::default();
+    for (n, line) in text.lines().enumerate() {
+        if line.starts_with("=== ") {
+            break;
+        }
+        if line.is_empty() {
+            continue;
+        }
+        let (word, item) = line.split_once(' ').unwrap_or((line, ""));
+        let list = match word {
+            PLANNED_LINE => &mut searched.planned,
+            COMPONENT_LINE => &mut searched.components,
+            SEED_LINE => &mut searched.seeds,
+            PULL_IN_LINE => &mut searched.pull_ins,
+            SELECTED_LINE => &mut searched.selected,
+            _ => {
+                return Err(format!(
+                    ":{}: not a line `{PLANNED_LINE}`, `{COMPONENT_LINE}`, `{SEED_LINE}`, \
+                     `{PULL_IN_LINE}` or `{SELECTED_LINE}` followed by its item",
+                    n + 1
+                ))
+            }
+        };
+        if item.is_empty() {
+            return Err(format!(":{}: the line `{word}` names nothing", n + 1));
+        }
+        list.push(item.to_string());
+    }
+    Ok(searched)
 }
 
 /// `text` in a fence of three backticks or more, longer than any run of backticks `text` holds,
@@ -141,11 +229,12 @@ pub(super) struct Listed {
 }
 
 /// The verdicts an entry of a role admits, which are those of its register, a head and an entry
-/// of a register the project declares sharing the role `unit`. The skeleton lists them on each
+/// of a register the project declares sharing the role `unit`, and a principle taking the row of
+/// a head. The skeleton lists them on each
 /// line, and `judge` refuses any other.
 pub(super) fn verdicts(role: Role) -> &'static [&'static str] {
     match role {
-        Role::Unit | Role::Goal => &["constrains", "conflicts", "unrelated"],
+        Role::Unit | Role::Goal | Role::Principle => &["constrains", "conflicts", "unrelated"],
         Role::Rejected => &["brings-back", "constrains", "unrelated"],
         Role::Issue => &[
             "closes",
@@ -380,6 +469,7 @@ pub(super) fn role_of(word: &str) -> Option<Role> {
     [
         Role::Unit,
         Role::Goal,
+        Role::Principle,
         Role::Rejected,
         Role::Issue,
         Role::Tripwire,

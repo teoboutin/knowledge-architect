@@ -1,8 +1,9 @@
 # knowledge-architect-query
 
 Tools over a project's record, or the changelogs of its dependencies: one entry whole and what cites it, the issues and the
-tripwires one row each, the anchors and each register's home, whether an id is free, the work list of a search of the
-whole record with the check of its reports, and the changelogs of the project's dependencies over a range of versions,
+tripwires one row each, the anchors and each register's home, whether an id is free, the work list of a record search
+over the selection its seeds give, with the title listing its seed review reads, its left-out list and the check of its
+reports, and the changelogs of the project's dependencies over a range of versions,
 from the sources cargo fetched. They run no check, and this crate depends on nothing of the checks.
 
 A project that uses knowledge-architect names the package `knowledge-architect` alone, whose binary `klarch` offers these

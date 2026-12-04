@@ -3,9 +3,9 @@
 //! written. It reads no model, per `design@query@verify-reads-the-snapshot-and-no-model`.
 
 use super::format::{
-    actions, fenced, parse_agents, parse_snapshot, parse_work, verdicts, Agents, Listed, Shown,
-    Work, AGENTS_FILE, CHANGED_MARK, DECIDED, GRADED_ABOVE, MET_OUTSIDE, QUOTE_WORDS, REPORT_FILE,
-    SHOWN_FILE, WORK_FILE,
+    actions, fenced, parse_agents, parse_searched, parse_snapshot, parse_work, verdicts, Agents,
+    Listed, Searched, Shown, Work, AGENTS_FILE, CHANGED_MARK, DECIDED, GRADED_ABOVE, MET_OUTSIDE,
+    QUOTE_WORDS, REPORT_FILE, SHOWN_FILE, WORK_FILE,
 };
 use crate::output::outln;
 use std::collections::BTreeMap;
@@ -33,6 +33,9 @@ pub(super) const FIT_LINES_FILE: &str = "fit-lines.md";
 /// every report, `## Decided` and `## Met outside the task`, one agent after another in the order
 /// of `agents.txt`, for the session that dispatched the search to carry into its own.
 pub(super) const CLOSING_SECTIONS_FILE: &str = "closing-sections.md";
+/// The marks of a seed's and of a pull-in's line in `generated-lines.md` and `fit-lines.md`.
+pub(super) const SEED_LINE_MARK: &str = "seed";
+pub(super) const PULL_IN_LINE_MARK: &str = "pull-in";
 /// Check every report of the directory against `agents.txt`, `work.txt` and the snapshot, and,
 /// when every report passes, write the verdict files, the generated lines, or at an audit the gaps
 /// and the fit lines, and the closing sections of the reports.
@@ -59,8 +62,9 @@ pub(super) fn verify(dir: &Path) -> Result<ExitCode, String> {
             order,
             work,
             snapshot,
+            searched,
         } = &list;
-        let out = outputs(order, agents, &given, snapshot, work);
+        let out = outputs(order, agents, &given, snapshot, work, searched);
         let (sections, reports) = closing_sections(order, &closing);
         let mut files = out.files;
         files.push((CLOSING_SECTIONS_FILE.to_string(), sections));
@@ -142,6 +146,8 @@ pub(super) struct List {
     pub(super) order: Vec<(String, String)>,
     pub(super) work: Work,
     pub(super) snapshot: BTreeMap<String, Shown>,
+    /// What the snapshot records of the search: its seeds and its pull-ins, which the lines mark.
+    pub(super) searched: Searched,
 }
 
 /// Read `agents.txt`, `work.txt` and `shown.md` of `dir`, or `Err` naming the first file it cannot
@@ -161,14 +167,20 @@ pub(super) fn read_list(dir: &Path) -> Result<List, String> {
     )
     .map_err(|e| format!("{}{e}", work_path.display()))?;
     let shown_path = dir.join(SHOWN_FILE);
-    let snapshot = parse_snapshot(&std::fs::read_to_string(&shown_path).map_err(|e| {
+    let shown = std::fs::read_to_string(&shown_path).map_err(|e| {
         format!(
             "{}: {e}: the snapshot `--out` writes cannot be read: run `--out` again into a new \
              directory. Nothing was judged.",
             shown_path.display()
         )
-    })?)
-    .map_err(|e| {
+    })?;
+    let searched = parse_searched(&shown).map_err(|e| {
+        format!(
+            "{}{e}: run `--out` again into a new directory. Nothing was judged.",
+            shown_path.display()
+        )
+    })?;
+    let snapshot = parse_snapshot(&shown).map_err(|e| {
         format!(
             "{}: {e}: run `--out` again into a new directory. Nothing was judged.",
             shown_path.display()
@@ -193,6 +205,7 @@ pub(super) fn read_list(dir: &Path) -> Result<List, String> {
         order,
         work,
         snapshot,
+        searched,
     })
 }
 
@@ -445,9 +458,12 @@ pub(super) fn is_act(verdict: &Verdict) -> bool {
 /// `design@query@verdicts-split-by-action`'s.
 ///
 /// `generated-lines.md` holds one line per entry given a verdict other than `unrelated`, in the
-/// same order, `` - `<reference>`: <verdict>, <action>. ``. Its reference
-/// is backticked so that `cargo klarch commits` judges it in the message it is pasted into; it
-/// carries no quotation and no reason, per `design@query@occasion-shaped-output`.
+/// same order, `` - `<reference>`: <verdict>, <action>. ``, or, for a seed or a pull-in that
+/// `searched` lists, `` - `<reference>` (seed): <verdict>, <action>. `` or
+/// `` - `<reference>` (pull-in): <verdict>, <action>. ``, a seed that is also a pull-in marked as a
+/// seed, so that a reader of the lines tells what the search was given from what it reached. Its
+/// reference is backticked so that `cargo klarch commits` judges it in the message it is pasted
+/// into; it carries no quotation and no reason, per `design@query@occasion-shaped-output`.
 ///
 /// At a design audit, where `work` names a plan document, `gaps.md` and `fit-lines.md` take the
 /// place of `generated-lines.md`. `gaps.md` holds every verdict but `constrains` and `unrelated`,
@@ -465,6 +481,7 @@ pub(super) fn outputs(
     given: &BTreeMap<(String, String), Verdict>,
     snapshot: &BTreeMap<String, Shown>,
     work: &Work,
+    searched: &Searched,
 ) -> Outputs {
     let mut gaps = String::from("# The gaps: every verdict but `constrains` and `unrelated`\n");
     let mut gap_count = 0;
@@ -487,7 +504,17 @@ pub(super) fn outputs(
         if verdict.verdict == "unrelated" {
             continue;
         }
-        let line = format!("- `{reference}`: {}, {}.", verdict.verdict, verdict.action);
+        let mark = if searched.seeds.contains(reference) {
+            format!(" ({SEED_LINE_MARK})")
+        } else if searched.pull_ins.contains(reference) {
+            format!(" ({PULL_IN_LINE_MARK})")
+        } else {
+            String::new()
+        };
+        let line = format!(
+            "- `{reference}`{mark}: {}, {}.",
+            verdict.verdict, verdict.action
+        );
         lines.push(line);
         let changed = agents
             .get(agent)

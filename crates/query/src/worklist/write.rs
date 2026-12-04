@@ -2,17 +2,19 @@
 //! snapshot and `work.txt`, from the clusters and the packing of `path@query@src/graph.rs`.
 
 use super::format::{
-    agents_line, fenced, snapshot, verdicts, work_subjects, work_text, Listed, AGENTS_FILE,
-    CHANGED_MARK, DECIDED, GRADED_ABOVE, MET_OUTSIDE, QUOTE_WORDS, REPORT_FILE, SHOWN_FILE,
-    WORK_FILE,
+    agents_line, fenced, snapshot, verdicts, work_subjects, work_text, Listed, Searched,
+    AGENTS_FILE, CHANGED_MARK, DECIDED, GRADED_ABOVE, MET_OUTSIDE, QUOTE_WORDS, REPORT_FILE,
+    SHOWN_FILE, WORK_FILE,
 };
 use super::Asked;
 use crate::graph::{self, Graph, Role};
-use crate::model::declared::{MILESTONE_REGISTER, SPEC_REGISTER};
+use crate::model::declared::{Components, MILESTONE_REGISTER, SPEC_REGISTER};
 use crate::model::document::Observation;
+use crate::model::slashed;
 use crate::model::table::{Anchors, Candidate, Entities, Kind};
 use crate::model::Document;
 use crate::output::outln;
+use crate::selection;
 use crate::Manifest;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path, PathBuf};
@@ -38,6 +40,9 @@ pub(super) fn write(
         dir,
         bound,
         named,
+        pull_ins: pulled,
+        planned,
+        components: named_components,
         work,
         subjects,
         since,
@@ -45,62 +50,20 @@ pub(super) fn write(
     } = *asked;
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
     crate::model::foundation::complete_working_tree(manifest, &model)?;
-    let dir = absolute(dir)?;
-    let root = manifest
-        .root()
-        .canonicalize()
-        .unwrap_or_else(|_| manifest.root().to_path_buf());
-    if dir.starts_with(&root) || dir.starts_with(manifest.root()) {
-        return Err(format!(
-            "{} is inside the project, whose walk would read the files written there: give a \
-             directory outside {}. Nothing was written.",
-            dir.display(),
-            root.display()
-        ));
-    }
-    if dir.exists() {
-        let empty = std::fs::read_dir(&dir)
-            .map_err(|e| format!("{}: {e}. Nothing was written.", dir.display()))?
-            .next()
-            .is_none();
-        if !empty {
-            return Err(format!(
-                "{} exists and is not empty: give a new or empty directory. Nothing was written.",
-                dir.display()
-            ));
-        }
-    }
+    let (dir, root) = output_dir(manifest, dir)?;
 
     let anchors = Anchors::of(manifest, model.listing());
     let entities = Entities::build(&model, &anchors);
-    let mut graph = graph::graph(&model, &anchors, &entities);
-    let index: BTreeMap<String, usize> = graph
+    let whole = graph::graph(&model, &anchors, &entities);
+    let index: BTreeMap<String, usize> = whole
         .entries
         .iter()
         .enumerate()
         .map(|(i, e)| (e.reference(), i))
         .collect();
-    let mut seeds: BTreeSet<usize> = BTreeSet::new();
-    for seed in named {
-        let reference = seed.trim_matches('`');
-        let found = match crate::model::table::candidate(reference, &anchors) {
-            Candidate::Reference { .. } => index.get(reference),
-            _ => None,
-        };
-        match found {
-            Some(&i) => {
-                seeds.insert(i);
-            }
-            None => {
-                return Err(format!(
-                    "the seed {reference} names no entry of the record: give the reference of a \
-                     design entry or of another entry `{} show` prints, a goal at an intake. \
-                     Nothing was written.",
-                    manifest.command()
-                ))
-            }
-        }
-    }
+    let mut seeds = named_entries(named, "seed", &index, &anchors, manifest)?;
+    let pull_ins = named_entries(pulled, "pull-in", &index, &anchors, manifest)?;
+    let (planned_files, touched) = touched(manifest, &root, planned, named_components, SHOWN_FILE)?;
 
     // The plan document of a design audit: its citation, its real path for `work.txt`, and the
     // seeds its section "What is already decided" gives, a design entry or an entry of a declared
@@ -110,7 +73,7 @@ pub(super) fn write(
         None => None,
         Some(path) => {
             let mut real = absolute(path)?;
-            refuse_a_line_break("--seeds-from", &real)?;
+            refuse_a_line_break("--seeds-from", &real, WORK_FILE)?;
             // A plan document is its directory and its `README.md` alike: the directory names
             // the `README.md`, which holds the section the seeds come from.
             if real.is_dir() {
@@ -145,7 +108,7 @@ pub(super) fn write(
                 .iter()
                 .find(|d| d.rel == rel)
                 .and_then(|d| decided_references(d, &anchors));
-            let taken = decided_seeds(&graph, &index, decided.as_deref().unwrap_or_default());
+            let taken = decided_seeds(&whole, &index, decided.as_deref().unwrap_or_default());
             seeds.extend(&taken);
             Some((citation, real, decided.is_some(), taken.len()))
         }
@@ -154,6 +117,23 @@ pub(super) fn write(
     // The entries whose file changed since the commit `--since` names, and that commit's subject,
     // which `work.txt` keeps for the fit lines. Only an entry's own file is compared, never code,
     // per `design@query@record-is-every-register-entry`.
+    let whole_for: BTreeMap<String, Vec<String>> = anchors
+        .registers()
+        .all()
+        .iter()
+        .map(|r| (r.name.clone(), r.search_whole_for.clone()))
+        .collect();
+    let selected = selection::select(
+        &whole,
+        &selection::Asked {
+            seeds: &seeds,
+            pull_ins: &pull_ins,
+            touched: &touched,
+            whole_for: &whole_for,
+        },
+    );
+    let mut graph = selection::restrict(&whole, &selected);
+
     let mut changed: BTreeSet<usize> = BTreeSet::new();
     let mut since_subject: Option<String> = None;
     if let Some(commit) = since {
@@ -179,7 +159,7 @@ pub(super) fn write(
             )
         })?;
         let real = absolute(path)?;
-        refuse_a_line_break("the file of the work", &real)?;
+        refuse_a_line_break("the file of the work", &real, WORK_FILE)?;
         work_files.push((real, text));
     }
     let (work_paths, work_words, bound_left) = work_load(&work_files, bound);
@@ -193,9 +173,19 @@ pub(super) fn write(
         &changed,
         &work_subjects(subjects),
     );
+    let by_index = |set: &BTreeSet<usize>| -> Vec<String> {
+        set.iter().map(|&i| graph.entries[i].reference()).collect()
+    };
+    let searched = Searched {
+        planned: planned_files.iter().map(|p| slashed(p)).collect(),
+        components: named_components.to_vec(),
+        seeds: by_index(&seeds),
+        pull_ins: by_index(&pull_ins),
+        selected: by_index(&graph.held),
+    };
     files.push((
         PathBuf::from(SHOWN_FILE),
-        snapshot(&graph, &anchors, &model),
+        snapshot(&graph, &anchors, &model, &searched),
     ));
     files.push((
         PathBuf::from(WORK_FILE),
@@ -219,6 +209,24 @@ pub(super) fn write(
 
     if !work_paths.is_empty() {
         outln!("the work holds {work_words} words, which leaves {bound_left} of the {bound}-word bound");
+    }
+    // The selection's size against the whole record's, so a seed list that inflates it is seen
+    // at once, per premortem P4 of `spec@plans@scoped-record-search`.
+    let words = |set: &mut dyn Iterator<Item = usize>| -> usize {
+        set.map(|i| graph.entries[i].words).sum()
+    };
+    outln!(
+        "the selection holds {} of the record's {} entries, {} of its {} words",
+        graph.held.len(),
+        graph.entries.len(),
+        words(&mut graph.held.iter().copied()),
+        words(&mut (0..graph.entries.len()))
+    );
+    if !touched.is_empty() {
+        outln!(
+            "the work touches the Components {}",
+            touched.iter().cloned().collect::<Vec<_>>().join(", ")
+        );
     }
     if let Some((citation, _, has_section, taken)) = &audit {
         if *has_section {
@@ -256,7 +264,26 @@ pub(super) fn write(
             names.join("; ")
         );
     }
+    // A subject's notice weighs the whole subject wherever the selection holds one of its heads,
+    // per #subject-notice of `spec@plans@scoped-record-search`: a split of the subject answers the bound
+    // of a search that reaches it whole, whatever this one reached. The other groups are weighed
+    // as they are packed.
+    for (g, group) in whole.groups.iter().enumerate() {
+        let reached = group.kind == graph::GroupKind::Cluster
+            && group
+                .entries
+                .iter()
+                .any(|&i| whole.entries[i].role == Role::Unit && graph.held.contains(&i));
+        if reached {
+            if let Some(line) = notice(group, whole.own_words(g), bound_left) {
+                outln!("{line}");
+            }
+        }
+    }
     for &g in &plan.above {
+        if graph.groups[g].kind == graph::GroupKind::Cluster {
+            continue;
+        }
         if let Some(line) = notice(&graph.groups[g], graph.own_words(g), bound_left) {
             outln!("{line}");
         }
@@ -269,6 +296,143 @@ pub(super) fn write(
         dir.display()
     );
     Ok(ExitCode::SUCCESS)
+}
+
+/// The directory a work list or a title listing is written into, as an absolute path, and the
+/// project's root, by its real path; or `Err` refusing a directory inside the project, whose files
+/// the walk would read, and one that exists and holds anything.
+pub(super) fn output_dir(manifest: &Manifest, dir: &Path) -> Result<(PathBuf, PathBuf), String> {
+    let dir = absolute(dir)?;
+    let root = manifest
+        .root()
+        .canonicalize()
+        .unwrap_or_else(|_| manifest.root().to_path_buf());
+    if dir.starts_with(&root) || dir.starts_with(manifest.root()) {
+        return Err(format!(
+            "{} is inside the project, whose walk would read the files written there: give a \
+             directory outside {}. Nothing was written.",
+            dir.display(),
+            root.display()
+        ));
+    }
+    if dir.exists() {
+        let empty = std::fs::read_dir(&dir)
+            .map_err(|e| format!("{}: {e}. Nothing was written.", dir.display()))?
+            .next()
+            .is_none();
+        if !empty {
+            return Err(format!(
+                "{} exists and is not empty: give a new or empty directory. Nothing was written.",
+                dir.display()
+            ));
+        }
+    }
+    Ok((dir, root))
+}
+
+/// The planned files, project-relative, each once in the order first given, and the Components
+/// the work touches by name, per [`touched_components`]; or `Err` refusing a Component named that
+/// is none, and a planned file outside the project, whose real root is `root`, or whose path holds
+/// a line break, which `listing`, the file that lists each planned file on a line, cannot hold.
+pub(super) fn touched(
+    manifest: &Manifest,
+    root: &Path,
+    planned: &[PathBuf],
+    named: &[String],
+    listing: &str,
+) -> Result<(Vec<PathBuf>, BTreeSet<String>), String> {
+    let components = manifest.components();
+    for name in named {
+        if !components.all().iter().any(|c| &c.name == name) {
+            return Err(format!(
+                "--component {name}: no Component of the project has that name: give a \
+                 Component's name as a reference names it, one of {}. Nothing was written.",
+                components
+                    .all()
+                    .iter()
+                    .map(|c| c.name.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ));
+        }
+    }
+    let mut files: Vec<PathBuf> = Vec::new();
+    for path in planned {
+        let real = absolute(path)?;
+        refuse_a_line_break("the planned file", &real, listing)?;
+        let Some(rel) = real
+            .strip_prefix(root)
+            .ok()
+            .or_else(|| real.strip_prefix(manifest.root()).ok())
+        else {
+            return Err(format!(
+                "the planned file {}: it is outside the project, so no Component holds it: give \
+                 a file of the project, existing or to be created. Nothing was written.",
+                path.display()
+            ));
+        };
+        if !files.iter().any(|p| p == rel) {
+            files.push(rel.to_path_buf());
+        }
+    }
+    let touched = touched_components(&components, &files, named);
+    Ok((files, touched))
+}
+
+/// The entries `named` names, by index, each a reference of the record, written with or without
+/// backticks, or `Err` refusing the first that names none, as `what`.
+fn named_entries(
+    named: &[String],
+    what: &str,
+    index: &BTreeMap<String, usize>,
+    anchors: &Anchors,
+    manifest: &Manifest,
+) -> Result<BTreeSet<usize>, String> {
+    let mut out = BTreeSet::new();
+    for given in named {
+        let reference = given.trim_matches('`');
+        let found = match crate::model::table::candidate(reference, anchors) {
+            Candidate::Reference { .. } => index.get(reference),
+            _ => None,
+        };
+        match found {
+            Some(&i) => {
+                out.insert(i);
+            }
+            None => {
+                return Err(format!(
+                    "the {what} {reference} names no entry of the record: give the reference of a \
+                     design entry or of another entry `{} show` prints, a goal at an intake. \
+                     Nothing was written.",
+                    manifest.command()
+                ))
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// The Components a work touches, by name: for each planned file, project-relative, the deepest
+/// Component whose directory holds it and every Component enclosing that one, the root included;
+/// and each Component `named`, alone, per the table "A planned file and the Components it
+/// touches" of `spec@plans@scoped-record-search`.
+pub(super) fn touched_components(
+    components: &Components,
+    planned: &[PathBuf],
+    named: &[String],
+) -> BTreeSet<String> {
+    let mut out: BTreeSet<String> = named.iter().cloned().collect();
+    for file in planned {
+        let deepest = components.owning(file);
+        out.extend(
+            components
+                .all()
+                .iter()
+                .filter(|c| deepest.path.starts_with(&c.path))
+                .map(|c| c.name.clone()),
+        );
+    }
+    out
 }
 
 /// The notice for a group alone on its agent above the bound, whose own entries hold `own` words,
@@ -295,6 +459,11 @@ pub(super) fn notice(group: &graph::Group, own: usize, bound: usize) -> Option<S
         graph::GroupKind::Goals => format!(
             "notice: the goals of \"{}\" hold {own} words, above the {bound}-word bound: split the \
              goals home into subdocuments",
+            group.name,
+        ),
+        graph::GroupKind::Principles => format!(
+            "notice: the principles of \"{}\" hold {own} words, above the {bound}-word bound: \
+             split the principles home into subdocuments",
             group.name,
         ),
     })
@@ -375,18 +544,19 @@ pub(super) fn subject_of(message: &str) -> String {
         .join(" ")
 }
 
-/// Refuse a path `work.txt` would write that holds a line break, named as `what`.
+/// Refuse a path `work.txt` or the snapshot would write that holds a line break, named as `what`,
+/// the file that would list it being `file`.
 ///
-/// `work.txt` is one line per item, a path being the rest of its line, and is read as it is by the
-/// searchers and the session as well as by `--verify`: a line break in a path would end its line
-/// early, and an escaped form would give an agent a path that names no file unless it undoes the
-/// escape. So such a path is refused before anything is written, where an escape would be owed by
-/// every reader.
-pub(super) fn refuse_a_line_break(what: &str, path: &Path) -> Result<(), String> {
+/// Both files are one line per item, a path being the rest of its line, and are read as they are
+/// by the searchers, the reviewers and the session as well as by `--verify` and `--left-out`: a
+/// line break in a path would end its line early, and an escaped form would give a reader a path
+/// that names no file unless it undoes the escape. So such a path is refused before anything is
+/// written, where an escape would be owed by every reader.
+pub(super) fn refuse_a_line_break(what: &str, path: &Path, file: &str) -> Result<(), String> {
     if path.as_os_str().to_string_lossy().contains(['\n', '\r']) {
         return Err(format!(
-            "{what} {}: its path holds a line break, which `{WORK_FILE}` cannot list, one item \
-             per line. Nothing was written.",
+            "{what} {}: its path holds a line break, which `{file}` cannot list, one item per \
+             line. Nothing was written.",
             path.display()
         ));
     }
@@ -504,10 +674,12 @@ pub(super) fn entry_block(entry: &graph::Entry, changed: bool) -> String {
 
 /// Every file of the work list, by path under its directory.
 ///
-/// Each agent's `entries.md` holds, group by group, the entries it grades; a goals file's group
-/// opens with the file's prose above its first goal. A cluster agent's file then holds its context
-/// entries whole, under `## Context entries`, and its title lines, under `## Goal titles`, each the
-/// goal's reference and its title: both are read only, and its report names neither.
+/// Each agent's `entries.md` holds, group by group, the entries it grades; a goals or a principles
+/// file's group opens with the file's prose above its first entry. An agent's file then holds its
+/// context entries whole, under `## Context entries`, the title lines of the other entries its
+/// graded entries cite, under `## Cited titles`, and, for a cluster agent, the goals' title lines,
+/// under `## Goal titles`, each title line the entry's reference and its title: all are read only,
+/// and its report names none of them.
 ///
 /// An entry of `changed` is marked `changed-since`: in `agents.txt`, after its seed mark, and on its
 /// `===` line wherever an entries file gives it whole, as an entry graded or as a context entry.
@@ -546,16 +718,19 @@ pub(super) fn render(
             let group = &graph.groups[g];
             let heading = match group.kind {
                 graph::GroupKind::Goals => "Goals",
+                graph::GroupKind::Principles => "Principles",
                 _ => "Cluster",
             };
             entries.push_str(&format!("\n## {heading}: {}\n", group.name));
             report.push_str(&format!("\n## {heading}: {}\n\n", group.name));
             let prose = group.prose.trim();
             if !prose.is_empty() {
-                entries.push_str(&format!(
-                    "\nThe goals file above its first goal:\n\n{}",
-                    fenced("markdown", prose)
-                ));
+                let file = if group.kind == graph::GroupKind::Principles {
+                    "The principles file above its first principle"
+                } else {
+                    "The goals file above its first goal"
+                };
+                entries.push_str(&format!("\n{file}:\n\n{}", fenced("markdown", prose)));
             }
             for &i in &group.entries {
                 let entry = &graph.entries[i];
@@ -606,6 +781,22 @@ pub(super) fn render(
             );
             for &i in &context {
                 entries.push_str(&entry_block(&graph.entries[i], changed.contains(&i)));
+            }
+        }
+        let cited = graph.cited_titles(groups);
+        if !cited.is_empty() {
+            entries.push_str(
+                "\n## Cited titles\n\nCited by an entry above, and given by its title alone: a \
+                 principle, or an entry no agent of this search grades. Read only, and named in no \
+                 line of the report.\n\n",
+            );
+            for &i in &cited {
+                let entry = &graph.entries[i];
+                entries.push_str(&format!(
+                    "- {}  {}\n",
+                    entry.reference(),
+                    entry.record.title
+                ));
             }
         }
         let titles = graph.title_lines(groups);
