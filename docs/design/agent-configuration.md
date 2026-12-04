@@ -10,7 +10,7 @@ becomes an issue on knowledge-architect's repository where the owner directs it 
 directs the findings of both files to this repository: each is handled, opened as an entry in its
 own issue registers, or closed with no change and the reason. An issue on GitHub would be an entry
 in an external tracker beside the registers, against
-`design@knowledge-architect@the-record-lives-in-the-repository`, and a second home for what is outstanding,
+`principle@the-record-lives-in-the-repository`, and a second home for what is outstanding,
 against `goal@records-reach-their-reader`, under which each recorded item has one home.
 
 A project audit sends its findings on the installed text upstream, in a file of the shape of the
@@ -37,7 +37,7 @@ are what it admits today.
 **Relies on:**
 
 - `design@agent-skills@retrospective-destination`
-- `design@knowledge-architect@the-record-lives-in-the-repository`
+- `principle@the-record-lives-in-the-repository`
 - `design@agent-skills@audit-outcomes`
 - `design@agent-skills@installed-fix-goes-upstream`
 

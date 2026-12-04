@@ -26,14 +26,14 @@ Read: `path@agent-skills@content/workflows/record-search.js` reads the output wi
 matches a `\`. Not run on Windows.
 
 The paths are outside the project, so they are printed as the system writes them, per
-`design@knowledge-architect@printed-paths-with-slashes`; the two tests compare them so.
+`principle@printed-paths-with-slashes`; the two tests compare them so.
 
 ### Why it matters
 
 A record search on Windows whose reports fail would return with no agent to send back, or would stop at the
 worklist step, against `goal@agents-get-a-complete-workflow`.
 The owner left development on Windows for later, while a project developed there is one that
-`design@knowledge-architect@platforms-served` serves.
+`principle@no-system-a-target-project-uses-is-excluded` serves.
 
 ### What would close it
 

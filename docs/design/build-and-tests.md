@@ -10,19 +10,19 @@ systems: on each pull request, where Linux alone blocks its merge, per
 `design@knowledge-architect@release-platform-check`. Which tests a system leaves out is
 `design@knowledge-architect@platform-skips`.
 
-Two goals are read so. `goal@every-target-project-can-adopt-it` has every target project able to adopt
-what knowledge-architect provides, and `goal@serves-one-kind-of-project` lists the conditions of a
-target project: neither excludes a platform, so a target project developed or delivered on any is
-served. The rival reading, that a platform is one more thing knowledge-architect may ask of a project,
-finds no such ask in their text. The reading admits every system. The list holds the two that the owner
-asked a job for, beside Linux: Windows, where the owner reported a
+`principle@no-system-a-target-project-uses-is-excluded` admits every system. The list holds the two
+that the owner asked a job for, beside Linux: Windows, where the owner reported a
 consumer project that the owner wants to start building soon, and macOS. Another system is added by a
 decision, when a project served needs it.
 
-The nearest rival, the gates on Linux alone, would publish to such a project a crate that does not
-compile for another system: where it takes the shape that `skill@knowledge-architect-setup@rust-project`
+The nearest rival, the gates on Linux alone, would publish to a project developed or delivered on
+another system a crate that does not compile for that system: where it takes the shape that `skill@knowledge-architect-setup@rust-project`
 offers, its workspace links the checker, the gates library and the hand mutation, through its
 maintenance crate. The release's run of the gates on the three systems refuses such a version.
+
+**Relies on:**
+
+- `principle@no-system-a-target-project-uses-is-excluded`
 
 ### A test is left out on a system only where it covers development workflow on Windows, or a behaviour the system lacks by nature `##platform-skips`
 
@@ -78,7 +78,7 @@ as that of `path@xtask@tests/gates_bin.rs`, which copies its program elsewhere, 
 one copy, in a crate that the six depend on for their tests. It has no place to be: no crate depends on
 `testing`, per `design@knowledge-architect@no-crate-depends-on-testing`; making a link is no operation
 on a repository, so it is none of `git`'s, per
-`design@git@an-operation-in-git-s-terms-is-the-library-s`; and a crate of its own takes no decision, and
+`principle@an-operation-in-git-s-terms-is-the-library-s`; and a crate of its own takes no decision, and
 owes a Component's documents, for two short functions, against
 `skill@knowledge-architect-component-creation@component-criteria`. The cost is a copy in six packages,
 which a change of one leaves behind in the others.
@@ -86,7 +86,7 @@ which a change of one leaves behind in the others.
 **Relies on:**
 
 - `design@knowledge-architect@no-crate-depends-on-testing`
-- `design@git@an-operation-in-git-s-terms-is-the-library-s`
+- `principle@an-operation-in-git-s-terms-is-the-library-s`
 
 ### Every text file of this repository is checked out with LF, and one added with CRLF is committed with LF `##line-endings-of-this-repository`
 

@@ -98,4 +98,4 @@ These are leads for this work's own design session:
   `design@knowledge-architect@one-program-for-the-tools`, so this design session weighs the placement against that head. The owner would not
   want it to run a project's gates, and holds that such a feature would be a tool of its own; running a command its caller names on the
   invocation is admitted, per `design@knowledge-architect@build-or-test-tools-outside-klarch`. That needs a place in the design, since an operation of the `git` library is stated in git's own
-  terms, per `design@git@an-operation-in-git-s-terms-is-the-library-s`, and a spawn of a caller's command is none.
+  terms, per `principle@an-operation-in-git-s-terms-is-the-library-s`, and a spawn of a caller's command is none.

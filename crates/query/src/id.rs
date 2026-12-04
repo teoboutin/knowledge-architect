@@ -16,7 +16,7 @@ use crate::Manifest;
 /// where an entity an unread file defines would make the answer false. `show` needs no such gate,
 /// since what it prints exists whatever else the model misses.
 ///
-/// **The exit codes**, per `design@cli@exit-code-ladder`: 0 when every argument is an id nothing
+/// **The exit codes**, per `principle@exit-code-ladder`: 0 when every argument is an id nothing
 /// defines; 1 otherwise, an argument outside the grammar included, since that is a negative
 /// answer about the candidate, and the run still answers every other one; 2 when the command
 /// cannot run, an incomplete model included.

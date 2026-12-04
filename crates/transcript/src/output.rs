@@ -1,5 +1,5 @@
 //! Every write to stdout goes through `outln!`, so a reader that closes the pipe early ends the run
-//! quietly instead of with a panic, per `design@cli@exit-code-ladder`.
+//! quietly instead of with a panic, per `principle@exit-code-ladder`.
 //!
 //! A copy of the writer of `check`, per `design@knowledge-architect@a-copy-of-the-writer-per-crate`.
 //!

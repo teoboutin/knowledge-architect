@@ -48,7 +48,7 @@ The shapes:
    commit the working copy rightly differs from the staged file. It names the file and leaves it stale: the second instance above is dated after the
    commit that holds the line, "[review] Repairs of the review before the merge of the pre-release
    branch". The line stands in an open divergence from
-   `design@check@one-question-one-command`, under which whether a generated file is current is
+   `design@check@a-generated-file-s-currency-is-the-check-s-question`, under which whether a generated file is current is
    `check`'s question: which of the two is the defect no head argues, and
    `design@check@index-staged-write` does not state the line.
    `design@check@generated-text-compared-without-line-endings` names the line among the places that ask,
@@ -63,7 +63,7 @@ The shapes:
    file generated from the working tree passes plain `check` by construction, but it reverses the
    head's title, "and no working-tree file";
 4. no change: the next `check` names `index`, at the cost of one run, per
-   `design@check@finding-names-the-repair`.
+   `principle@finding-names-the-repair`.
 
 Any change keeps `design@check@fix-refusal-mixed-state`, both repairs the refusal names staying
 correct, and takes the generated files from the one list of

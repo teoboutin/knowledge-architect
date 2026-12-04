@@ -129,7 +129,7 @@ What exists today at each site the work touches:
   disk; the generated list is computed; the refusal of a partial commit's mismatch compares it with
   the staged tree's, per `design@check@fix-refusal-mixed-state`; the generated files are written,
   `fixed: wrote <path> (regenerated)`; the full check runs. No hand-written file is written: the
-  head `design@check@safe-fix-definition` admits only "files of the installer's namespace or of the
+  principle `principle@safe-fix-definition` admits only "files of the installer's namespace or of the
   generated list".
 - **The resolution of a `path` reference** is `path` and `anchored_target` in
   `path@check@src/check/references.rs`, lines 477 and 610. In order, `anchored_target` refuses: an
@@ -212,22 +212,22 @@ The design rests on these decisions, and does not argue them again:
   the recorded meaning the bare-name respelling relies on. The same head records that a match may be
   a span not meant as a pointer, and that its repair is then to rename the skill; that sentence is
   rewritten, in the table below.
-- `design@agent-skills@plain-text-is-no-repair`: a repair names checked forms only.
-- `design@check@finding-names-the-repair`: the new repair text of a raw path follows it.
+- `principle@plain-text-is-no-repair`: a repair names checked forms only.
+- `principle@finding-names-the-repair`: the new repair text of a raw path follows it.
 
 The work reverses or rewrites these decisions. Every text that `cargo klarch show` lists as
 referencing each, on the main branch before this spec:
 
 | decision | texts referencing it | judged or updated at |
 | --- | --- | --- |
-| `design@check@safe-fix-definition`: reversed in its second clause, "it writes or removes only files of the installer's namespace or of the generated list"; restated as the principle with the respelling as its test | `path@check@README.md`, its section `check`; `design@check@finding-names-the-repair`, `design@check@index-staged-write` and `design@check@fix-scope`; `register@check@tripwire`, the entry `tripwire@check@fix-makes-a-choice`; `path@check@src/commands/mod.rs` line 445 | step 1 for the README and the source; the harvest for the design home and the tripwires |
-| `design@check@fix-scope`: gains the respellings; its title states the test that `design@check@safe-fix-definition` defines, so whether the two stay two heads or merge into one is put to the owner at this harvest | `path@check@src/agents.rs` line 181 | the harvest; the comment stays true where it names the installed files only |
+| `principle@safe-fix-definition`: reversed in its second clause, "it writes or removes only files of the installer's namespace or of the generated list"; restated as the principle with the respelling as its test | `path@check@README.md`, its section `check`; `principle@finding-names-the-repair`, `design@check@index-staged-write` and `design@check@fix-scope`; `register@check@tripwire`, the entry `tripwire@check@fix-makes-a-choice`; `path@check@src/commands/mod.rs` line 445 | step 1 for the README and the source; the harvest for the design home and the tripwires |
+| `design@check@fix-scope`: gains the respellings; its title states the test that `principle@safe-fix-definition` defines, so whether the two stay two heads or merge into one is put to the owner at this harvest | `path@check@src/agents.rs` line 181 | the harvest; the comment stays true where it names the installed files only |
 | `design@check@fix-refusal-mixed-state`: its sentence "`--fix` cannot lose unstaged content, since it writes only generated and installed files" is rewritten, and, per D1, its clause "The refusal is exit 2, or 1 where agent files were installed before it" becomes "exit 2, or 1 where any file was written before it" | `path@check@README.md`, its section `check`; `design@check@index-staged-write`, `design@check@check-fix-flag` and `design@check@fix-before-the-checks`; `register@check@tripwire`, the entry `fix-refusal-routed-around`, since deleted when it fired | step 1 for the README; the harvest for the design home and the tripwires |
 | `design@check@fix-before-the-checks`, and the sentence of `design@check@phases-gate-the-report`, "having repaired before that gate only the installed files": the respellings join the order, per D1; the same sentence's "exits 1" stays, per D7. The other texts referencing `design@check@phases-gate-the-report` cite it for the gate itself, which the work keeps: `primer@checker-model`, `path@check@CLAUDE.md` line 90, `design@check@model-then-checks`, `design@check@an-extension-plugs-in-through-phased-hooks`, `design@model@tracked-and-ignored-is-a-finding`, `design@model@a-wrong-declaration-is-a-finding`, `design@check@index-staged-write`, `design@check@fix-before-the-checks`, `design@model@headings-open-with-hash-marks` and `design@check@owned-namespace-check`, four entries of `register@check@rejected`, at lines 74, 84, 90 and 96 of the document it replaced when this spec was written, the issue `installed-file-findings-belong-in-phase-four` line 20, since closed, its move of the installed-file findings, since landed, per `design@check@phases-gate-the-report`, and the tripwire on a way around the phase gate, since removed; `path@check@README.md`, its section `check`, restates the sentence and is updated | `path@check@README.md`, its section `check`; `design@check@model-then-checks` and `design@check@phases-gate-the-report`; the issue `installed-file-findings-belong-in-phase-four` line 27, since closed, its sentence on the order now in `design@check@fix-before-the-checks`; `path@check@src/commands/mod.rs` lines 445 and 542; `path@testing@tests/binary.rs` line 3746 | step 1 for the README, the source and the test; the harvest for the design home, reading `design@check@fix-before-the-checks` for the closed issue's sentence |
-| `tripwire@check@fix-makes-a-choice`: it fired on the proposal this spec plans, per D4 | `design@check@safe-fix-definition` | per D4: its firing clause narrowed in this spec's branch, on the owner's word; deleted at the harvest |
+| `tripwire@check@fix-makes-a-choice`: it fired on the proposal this spec plans, per D4 | `principle@safe-fix-definition` | per D4: its firing clause narrowed in this spec's branch, on the owner's word; deleted at the harvest |
 | `design@model@every-path-names-its-anchor`: gains the refusal of a `path` citation of a skill or an agent; `design@check@unanchored-path-first-segment-here`: gains the question form of a raw path's repair | `primer@where-knowledge-goes`; `path@check@README.md`, its section `check`; `design@model@anchors-are-components-and-locations`, `design@model@plan-document-kinds`, `design@model@at-span-candidate-rule` and `design@check@message-references-resolve-in-either-tree`; six entries of `register@check@rejected`, at lines 117, 146, 180, 186, 362 and 371 of the document it replaced when this spec was written; `path@check@src/check/references.rs` line 14; `path@model@src/manifest.rs` line 971 | steps 3 and 5 for the source; step 6 for the README and the primer; the harvest for the design home and the rejected alternatives |
 | `design@model@harness-kinds-cited-without-anchor`: a skill or an agent has no `path` spelling | `primer@checker-model`; `design@model@an-entity-belongs-to-its-anchor` and `design@model@at-span-candidate-rule`; three entries of `register@check@rejected`, at lines 156, 161 and 167 of the document it replaced when this spec was written | step 6 for the primer; the harvest for the design home and the rejected alternatives |
-| `design@check@backticked-bare-id`: its repair is applied by `--fix`, against `design@check@id-lints-write-no-fix`, and its sentence "A project skill named by an ordinary word makes every backticked use of that word a finding, and the repair is to rename the skill with the project's prefix" is rewritten: `--fix` respells such a span before a session reads the finding, which T1 watches | `primer@where-knowledge-goes`; `design@agent-skills@plain-text-is-no-repair`; `path@check@README.md`, its section `check`; `design@model@at-span-candidate-rule` and `design@check@unanchored-path-first-segment-here`; the issue `a-bare-mention-of-a-deleted-entry-is-never-reported`, since closed; `issue@check@tooling-for-project-skills`, line 42; `design@knowledge-architect@changelog-section-fixed-at-release` | step 4 for the source; step 6 for the README and the primer; the harvest for the design home; `issue@check@tooling-for-project-skills` read again at the harvest |
+| `design@check@backticked-bare-id`: its repair is applied by `--fix`, against `design@check@id-lints-write-no-fix`, and its sentence "A project skill named by an ordinary word makes every backticked use of that word a finding, and the repair is to rename the skill with the project's prefix" is rewritten: `--fix` respells such a span before a session reads the finding, which T1 watches | `primer@where-knowledge-goes`; `principle@plain-text-is-no-repair`; `path@check@README.md`, its section `check`; `design@model@at-span-candidate-rule` and `design@check@unanchored-path-first-segment-here`; the issue `a-bare-mention-of-a-deleted-entry-is-never-reported`, since closed; `issue@check@tooling-for-project-skills`, line 42; `design@knowledge-architect@changelog-section-fixed-at-release` | step 4 for the source; step 6 for the README and the primer; the harvest for the design home; `issue@check@tooling-for-project-skills` read again at the harvest |
 
 Open entries that bear on the work, read again at the audit:
 
@@ -237,7 +237,7 @@ Open entries that bear on the work, read again at the audit:
   respelling, and a widened rule widens what `--fix` rewrites. Judged: a widening is a change to
   `design@model@at-span-candidate-rule`, which reopens this work's mapping table.
 - `issue@agent-skills@pointers-written-bare-to-clear-a-finding-reach-no-check`: it reopens
-  `design@agent-skills@plain-text-is-no-repair`, with a mechanical check for plain-text pointers
+  `principle@plain-text-is-no-repair`, with a mechanical check for plain-text pointers
   among the candidates. Judged: the respellings and the question form are a
   checked way out of the findings that sessions have cleared by writing plain text, which the
   reopening reads.
@@ -261,7 +261,7 @@ Binding. Derived by the agent in the reply to round 1 from
 
 ### A fix's bytes are determined by the tree and the pinned version `##determined-bytes`
 
-Binding as a presumption. Derived from the first clause of `design@check@safe-fix-definition`,
+Binding as a presumption. Derived from the first clause of `principle@safe-fix-definition`,
 which the work keeps. Met by every thread.
 
 ### No unstaged content is lost `##no-content-loss`
@@ -272,7 +272,7 @@ given `acceptance@path-quickfixes@a-changed-file-is-not-written`.
 
 ### No fix writes an unchecked form `##no-unchecked-form`
 
-Binding as a presumption. Derived from `design@agent-skills@plain-text-is-no-repair`. Met by every
+Binding as a presumption. Derived from `principle@plain-text-is-no-repair`. Met by every
 thread; the question form offers checked forms only.
 
 ### The share of raw-path findings repaired with no hand edit `##covers-the-common-finding`
@@ -339,7 +339,7 @@ The new module is `planned@check@src/fix.rs`.
 ### What a fix may write
 
 **A fix never rewrites what a writer meant.** That is the principle, and the head
-`design@check@safe-fix-definition` states it at the harvest. Its tests:
+`principle@safe-fix-definition` states it at the harvest. Its tests:
 
 - **the bytes are determined by the tree and the pinned version**, the clause kept;
 - **a hand-written document is edited only by a respelling**: the span already names exactly one
@@ -668,7 +668,7 @@ harness, as `Sandbox::serve_claude` does; `check --fix` is never run inside `pla
    returning none, and `apply` with its baseline; `Located::origin`; the order and the exit codes
    of "The order of a run" in `fix_then_check`; the `fixed: respelled` and `not fixed:` lines. The README, the doc
    comment of `CheckArgs::fix`, and the source comments that cite
-   `design@check@safe-fix-definition`, `design@check@fix-before-the-checks` and
+   `principle@safe-fix-definition`, `design@check@fix-before-the-checks` and
    `design@check@fix-refusal-mixed-state` updated. Claims: AC1; AC3; `check --fix` over `dirhome`
    writes no document and prints what it prints today; every existing test of `--fix` passes.
    Fails alone on: a byte written outside a span, or a write over a changed file.
@@ -738,7 +738,7 @@ approved in a sixth message, called round 6: "Agreed, those are small details."
 
 - **D7**, on `thread@path-quickfixes@fix-run-order`, from the design-conformance and code-claims
   reviews, `argument@path-quickfixes@arg-29`. D1, as the owner approved it in round 5, made a stop at
-  either gate exit 2 when nothing was written. That contradicts `design@cli@exit-code-ladder` and
+  either gate exit 2 when nothing was written. That contradicts `principle@exit-code-ladder` and
   the sentence of `design@check@phases-gate-the-report` that says the stop "exits 1", and the
   existing test `check_fix_writes_no_generated_file_over_an_incomplete_model` of
   `path@testing@tests/binary.rs` asserts exit 1. The default: a stop exits 1 whatever was written, as
@@ -763,7 +763,7 @@ approved in a sixth message, called round 6: "Agreed, those are small details."
   round 4, "Keep all tripwires and AC", stands after a premortem that labelled T1 and T2, while the
   parked thread's tripwire stood in the checkpoint table with no label. The default: if the thread
   is still parked at the harvest, its tripwire is recorded in `register@check@tripwire`,
-  guarding `design@check@safe-fix-definition`, as rewritten. The
+  guarding `principle@safe-fix-definition`, as rewritten. The
   alternative: it leaves with this spec.
 - **D3**, on `thread@path-quickfixes@respelling-fixes`, a material finding of the decision-record and design-conformance
   reviews, `argument@path-quickfixes@arg-27`. The owner approved the trailing-slash row without the
@@ -790,7 +790,7 @@ approved in a sixth message, called round 6: "Agreed, those are small details."
 - **D6**, from the decision-record, transcript and cold-implementer reviews. The census scripts
   were in the session's scratch directory, which no table of the knowledge homes covers. The
   default: the scripts are not kept; the census method is described under Names; the head
-  `design@check@safe-fix-definition` rests on `argument@path-quickfixes@arg-20`, a mechanism, and the
+  `principle@safe-fix-definition` rests on `argument@path-quickfixes@arg-20`, a mechanism, and the
   census figures go in the harvest's commit message, where a measurement that serves no head is
   routed. The alternative: the owner names a home for the scripts.
 
@@ -803,7 +803,7 @@ commit, with the test it fails.
 
 | item | home |
 | --- | --- |
-| `thread@path-quickfixes@fix-admission` | `design@check@safe-fix-definition` rewritten in place: the principle in its title, its tests, the respelling and the inference; `argument@path-quickfixes@arg-20` as its argument, and the census figures in the harvest's commit message, per D6 |
+| `thread@path-quickfixes@fix-admission` | `principle@safe-fix-definition` rewritten in place: the principle in its title, its tests, the respelling and the inference; `argument@path-quickfixes@arg-20` as its argument, and the census figures in the harvest's commit message, per D6 |
 | `thread@path-quickfixes@respelling-fixes` | `design@check@fix-scope` rewritten: the three kinds of fix, the respellings listed as the table of "The respellings", the shapes not respelled; `design@check@backticked-bare-id` rewritten, its title and its sentence that name renaming the skill as the repair of an ordinary-word match, and its census clause, per `argument@path-quickfixes@arg-30` |
 | `thread@path-quickfixes@fix-run-order` | `design@check@fix-before-the-checks` rewritten with the order of "The order of a run"; the sentence and the exit clause of `design@check@fix-refusal-mixed-state` named in "What is already decided" rewritten; the sentence of `design@check@phases-gate-the-report` named there rewritten; `design@check@fix-before-the-checks` read again for the order of a `--fix` run |
 | `thread@path-quickfixes@skill-cited-by-path` | a head whose title states that a skill or an agent has no `path` spelling: a new head, or `design@model@harness-kinds-cited-without-anchor` with its title rewritten to state it, as `primer@design-heads` and `skill@knowledge-architect-decision-recording@head-shape` decide; with `argument@path-quickfixes@arg-15` |

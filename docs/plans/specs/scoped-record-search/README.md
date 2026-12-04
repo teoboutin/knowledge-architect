@@ -152,9 +152,9 @@ work after each of the four steps, per `thread@scoped-record-search@work-split`.
 - No register holds design principles. Rules that constrain later design decisions are design
   heads, some stated piecewise in several Components: in K16, 13 heads across `check`, `model` and
   `agent-skills`, among them `design@check@the-regime-has-no-opt-out`,
-  `design@model@a-reference-is-live-in-every-prose` and `design@agent-skills@plain-text-is-no-repair`,
+  `design@model@a-reference-is-live-in-every-prose` and `principle@plain-text-is-no-repair`,
   together state that every reference in every prose is judged, with no opt-out, and no head states
-  that rule as one: `design@agent-skills@plain-text-is-no-repair` cites
+  that rule as one: `principle@plain-text-is-no-repair` cites
   `design@check@the-regime-has-no-opt-out` as a narrower stance
   making the same argument, and the other two cite neither of the others.
 - No syntax marks which citations of a head are premises of its argument. Of the citations between
@@ -326,7 +326,7 @@ by the harvest; every other site is judged and updated at the step named.
 | `design@check@tripwire-horizon-unchecked` | decision kept, ground rewritten: its clause that no syntax exists for a field of a heading entry is dropped, since this work builds one; `rejected@check@validity-marker-checked` loses the same premise and keeps its other reason, that a marker would protect none | `issue@query@no-command-counts-a-tripwire-s-horizon` (lines 48 and 60), `path@check@docs/design/registers.md` lines 31 and 39; harvest |
 
 **Members recorded directly**, each covered by its head's argument, per `primer@design-heads`:
-`design@check@nothing-of-a-project-is-compiled-in` (a second built-in root register; step 1),
+`principle@nothing-of-a-project-is-compiled-in` (a second built-in root register; step 1),
 `design@check@citation-free-paths` (`register@goal`'s row gains the principles home, with the code
 of `path@check@src/check/citation_free.rs`; step 1), `design@agent-skills@one-home-for-head-rules`
 (the rules of the `**Relies on:**` list go to the head-rules fragment; step 2). The reading of the
@@ -613,8 +613,8 @@ the decision-record review axis and the design-record audit axis, which apply it
   any fork's choice. If what remains, the goal or named criterion and the constraint drawn from it,
   still entails the rule for every future decision on the subject, the decision is a principle;
   otherwise a head. A fork's choice is never a principle. Admitted:
-  `design@knowledge-architect@no-history-beyond-the-branch`,
-  `design@knowledge-architect@ask-checked-where-cheaper`. Refused:
+  `principle@no-history-beyond-the-branch`,
+  `principle@ask-checked-where-cheaper`. Refused:
   `design@model@root-register-reference-has-no-anchor`, which rests on a choice of the owner at a
   fork, and `design@check@orphan-rejected-entry`, which rests on a judgement of the owner.
 - **A principle describes no single built shape.** A head of its own states that shape and cites the
@@ -1063,7 +1063,7 @@ The 27 entries the trial named among the 38: `design@agent-skills@a-head-is-owed
 `design@agent-skills@shared-code-decisions-go-to-the-lowest-enclosing-component`,
 `design@agent-skills@split-issue-reenters-at-planning`, `design@agent-skills@subject-split-standard`,
 `design@agent-skills@workflow-runs-the-worklist`, `design@check@no-citation-direction-rule`,
-`design@check@nothing-of-a-project-is-compiled-in`, `design@check@orphan-rejected-entry`,
+`principle@nothing-of-a-project-is-compiled-in`, `design@check@orphan-rejected-entry`,
 `design@model@registers-are-declared`, `design@query@context-entries-given-whole`,
 `issue@agent-skills@a-touched-head-is-defined-by-the-harvest-and-not-by-the-plan-s-steps`,
 `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`,
@@ -1225,13 +1225,13 @@ Builds: each candidate judged by the session, by the deletion test against the s
 owner's ruling Q9 of round 13. The candidates: the heads the owner named in round 3 (the heads
 derived from the goals refactor, as "Names" finds them; the subagent-trust heads such as
 `design@agent-skills@at-least-one-independent-verification`; the general-rule heads such as
-`design@agent-skills@plain-text-is-no-repair`); the heads the standard's examples admit; and the
+`principle@plain-text-is-no-repair`); the heads the standard's examples admit; and the
 candidates of the title-pass trial, leads only:
 
-- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`;
-- `design@knowledge-architect@printed-paths-with-slashes`, with `design@model@path-spelling-home`;
-- `design@knowledge-architect@no-history-beyond-the-branch`;
-- `design@knowledge-architect@the-record-lives-in-the-repository`;
+- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`;
+- `principle@printed-paths-with-slashes`, with `design@model@path-spelling-home`;
+- `principle@no-history-beyond-the-branch`;
+- `principle@the-record-lives-in-the-repository`;
 - `design@knowledge-architect@one-program-for-the-tools`, with
   `design@knowledge-architect@build-or-test-tools-outside-klarch`;
 - `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`;
@@ -1241,21 +1241,21 @@ candidates of the title-pass trial, leads only:
 - `design@knowledge-architect@platforms-served`, with `design@knowledge-architect@platform-skips`;
 - `design@knowledge-architect@scratch-removed-by-a-guard`;
 - `design@knowledge-architect@capability-cost-before-migration`, with
-  `design@knowledge-architect@no-future-breaking-cost-argument`;
-- `design@knowledge-architect@ask-by-reliance`, with `design@knowledge-architect@ask-checked-where-cheaper`;
+  `principle@no-future-breaking-cost-argument`;
+- `principle@ask-by-reliance`, with `principle@ask-checked-where-cheaper`;
 - `design@git@failed-git-is-an-error`, with `design@cargo-reader@failed-cargo-is-an-error`;
-- `design@cli@exit-code-ladder`, with `design@gates@verdict-from-exit-codes`,
+- `principle@exit-code-ladder`, with `design@gates@verdict-from-exit-codes`,
   `design@gates@a-refusal-exits-two` and `design@mutate@report-not-gate`;
-- `design@cli@a-refusal-by-arguments-writes-nothing`, with `design@create@init-asks-no-confirmation`;
-- `design@check@one-question-one-command`;
-- `design@check@finding-names-the-repair`;
-- `design@check@nothing-of-a-project-is-compiled-in`;
-- `design@check@generated-files-are-pure`, with `design@check@safe-fix-definition`;
+- `principle@a-refusal-by-arguments-writes-nothing`, with `design@create@init-asks-no-confirmation`;
+- `principle@one-question-one-command`;
+- `principle@finding-names-the-repair`;
+- `principle@nothing-of-a-project-is-compiled-in`;
+- `principle@generated-files-are-pure`, with `principle@safe-fix-definition`;
 - `design@query@query-depends-on-no-check`, `design@model@no-check-below-the-model` and
   `design@git@the-library-brings-no-parse-of-the-model-into-a-tool-s-build`;
 - `design@agent-skills@dependency-decision-home` and
   `design@agent-skills@shared-code-decisions-go-to-the-lowest-enclosing-component`;
-- `design@agent-skills@default-code-shape`, `design@agent-skills@integrated-test-through-public-api`
+- `design@agent-skills@default-code-shape`, `principle@integrated-test-through-public-api`
   and `design@agent-skills@test-economy`.
 
 Each candidate that passes is moved into the principles home, split where its body states a built

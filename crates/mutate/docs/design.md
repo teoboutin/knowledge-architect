@@ -96,7 +96,7 @@ target was written). The table's home is the crate-level documentation of `path@
 
 A survivor is information the session records in its commit, and a run whose mutation survives has
 done its work; a nonzero code for it would read as the tool failing. The line between 2 and the
-rest keeps the reason of `design@cli@exit-code-ladder`, which binds the commands of `cli::Command` alone: a
+rest keeps the reason of `principle@exit-code-ladder`, which binds the commands of `cli::Command` alone: a
 caller told "never ran" from "ran". 1 means something else than the ladder's negative answer,
 because no answer about a subject is the tool's to give.
 
@@ -140,7 +140,7 @@ the pre-image only on equality. When the file differs it writes nothing at all a
 mutation's patch, which reverses the hunk and leaves a concurrent edit standing. The restore can
 never remove content the run did not itself put there, which is what lets a mutation run over
 uncommitted work, per `design@knowledge-architect@no-operation-loses-content`, and what
-`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` asks of the crate's own
+`principle@a-tool-s-writes-lose-nothing-the-project-wrote` asks of the crate's own
 writes. Holding the mutation
 in a worktree instead is `rejected@mutate@worktree-holds-the-mutation`.
 
@@ -154,7 +154,7 @@ bound. Every failure of either is a refusal that writes nothing.
 **Relies on:**
 
 - `design@knowledge-architect@no-operation-loses-content`
-- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
 
 ### Nothing discharges a recovery record but the caller's `--discard` `##discard-is-the-callers-word`
 
@@ -171,11 +171,11 @@ kill at any later instant leaves the original recoverable by `restore`, and a re
 itself present always carries its pre-image. A write of the mutant that fails after the file was
 opened has truncated it, so the record stays unless the file still holds its pre-image. The record
 is where the content is kept when the crate cannot put it back, so that the crate's own writes lose
-none of it, per `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
+none of it, per `principle@a-tool-s-writes-lose-nothing-the-project-wrote`.
 
 **Relies on:**
 
-- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
 
 ### A hard kill of a run does not reach the command it started `##hard-kill-leaves-the-command`
 

@@ -5,7 +5,7 @@
 ### What every component carries at least is compiled in, and the manifest removes from it only the agent document `##components-carry-the-same-documents`
 
 The components are the manifest's `[project]` list, per
-`design@check@nothing-of-a-project-is-compiled-in`: the project root, named by `project.name`, and
+`principle@nothing-of-a-project-is-compiled-in`: the project root, named by `project.name`, and
 every other project-relative directory, named by the basename of its path. Nothing is discovered by filename, so a document in a
 directory that is not a component is not that kind of document: nothing counts it and nothing
 reports it. A component carries `README.md`, `CLAUDE.md` while the project serves the `claude`
@@ -18,7 +18,7 @@ carries besides the goals home, of the register the root alone carries, per
 `path@model@src/tree.rs`.
 
 **Which components exist is declared, and what every component carries at least is compiled in.**
-That is not an exception to `design@check@nothing-of-a-project-is-compiled-in`: the document list and
+That is not an exception to `principle@nothing-of-a-project-is-compiled-in`: the document list and
 the four built-in component registers and the root's register `goal` in `manifest.rs` belong to
 no project, they are what the word
 _component_ means here. A project adds to that set, per

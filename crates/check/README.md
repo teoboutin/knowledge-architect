@@ -197,7 +197,7 @@ with exit 2; `check --fix` prints the stopped report and exits 1, having install
 before that gate when they needed it, since their bytes do not depend on the model: an index generated over an incomplete model lists rows nobody asked for.
 
 **`check --fix` applies the safe fixes `design@check@fix-scope` admits, then runs the check**, per
-`design@check@check-fix-flag`. A fix is safe, per `design@check@safe-fix-definition`, when its
+`design@check@check-fix-flag`. A fix is safe, per `principle@safe-fix-definition`, when its
 bytes are determined by the tree and the pinned version, and it writes or removes only files of
 the installer's namespace or of the generated list. Two pass: the agent files the check reports missing,
 differing or no longer shipped, judged from git's listing as the check judges them, so a file git
@@ -540,6 +540,6 @@ directory a project root. So one binary checks any project, a copy of a mock pro
 there, in one place, with a reason beside it. What is compiled in describes the tool, not a tree:
 the directory of each Component a binary's libraries belong to, so that the string literals of
 the tool's own source are read as data. The decision is
-`design@check@nothing-of-a-project-is-compiled-in`.
+`principle@nothing-of-a-project-is-compiled-in`.
 
 Read `register@check@design` before changing how it works.

@@ -966,7 +966,7 @@ fn anchors_prints_both_shapes_of_a_heading_home() {
 }
 
 /// A home the tree does not hold is printed `missing`, and the run is a negative answer, exit
-/// 1, per `design@cli@exit-code-ladder`. `unsound` plants a location whose issue directory is
+/// 1, per `principle@exit-code-ladder`. `unsound` plants a location whose issue directory is
 /// not there.
 #[test]
 fn anchors_marks_a_missing_home_and_exits_one() {
@@ -1760,7 +1760,7 @@ fn the_fixture_project_is_one_the_checks_find_nothing_wrong_with() {
 /// The claim: where two or more commits of the range fail on one generated file, `commits` prints
 /// one line naming the file and the repair that reaches every one of them, regenerating it at
 /// each and folding each regeneration into its commit, since `index` at the tip repairs the last
-/// alone; a file one commit fails on gets no such line. Per `design@check@finding-names-the-repair`,
+/// alone; a file one commit fails on gets no such line. Per `principle@finding-names-the-repair`,
 /// the line names no cause.
 #[test]
 fn commits_names_the_repair_of_a_generated_file_several_commits_fail_on() {
@@ -3364,7 +3364,7 @@ fn a_closed_stdout_ends_the_run_quietly_with_exit_2() {
 }
 
 /// The claim: a command of `query`, which holds a copy of the writer, ends the same way, per
-/// `design@cli@exit-code-ladder`. Mutation checked: exit 0 in that copy.
+/// `principle@exit-code-ladder`. Mutation checked: exit 0 in that copy.
 #[test]
 fn a_closed_stdout_ends_a_command_over_the_record_with_exit_2() {
     let project = project("planted");
@@ -3616,7 +3616,7 @@ fn stale_index(tag: &str) -> Sandbox {
 /// leaves the index stale, and the run exits 1.
 ///
 /// The claim: the stale index's finding names the repair and no cause, per
-/// `design@check@finding-names-the-repair`. The action line is asserted whole, its line
+/// `principle@finding-names-the-repair`. The action line is asserted whole, its line
 /// break included, so a cause appended to it fails the test.
 #[test]
 fn check_fix_rewrites_a_stale_index_and_the_run_passes() {
@@ -5292,7 +5292,7 @@ fn index_repairs(out: &str) -> Vec<&str> {
         .collect()
 }
 
-/// The claim, per `design@check@finding-names-the-repair`: the two findings on a missing
+/// The claim, per `principle@finding-names-the-repair`: the two findings on a missing
 /// generated index, the `generated` family's and the `registers` family's, name the one command
 /// that writes it into the tree the run judges: `index --staged` under `check --staged`, which
 /// then passes, and `index` under `check` and under `commits`, whose repair is a history edit
@@ -6439,7 +6439,7 @@ fn leaves(command: &clap::Command, path: Vec<String>, out: &mut Vec<Vec<String>>
     }
 }
 
-/// The claim of `design@cli@a-refusal-by-arguments-writes-nothing`, over every command the declaration
+/// The claim of `principle@a-refusal-by-arguments-writes-nothing`, over every command the declaration
 /// holds, a future one included: an argument the command does not declare is exit 2, and the
 /// project is left as it was.
 #[test]

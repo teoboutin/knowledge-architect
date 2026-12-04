@@ -44,7 +44,7 @@ Bounds on a fix:
   replayed commit will hold is in place when git runs a driver, which is given the three versions of
   one file, is not established;
 - a regeneration is sound because a generated file is a function of the tree, per
-  `design@check@generated-files-are-pure`, and any list of the files a command touches is the one
+  `principle@generated-files-are-pure`, and any list of the files a command touches is the one
   list of `design@model@one-list-of-generated-files`.
 
 The nearer shapes: a command that resolves a stopped replay whose only conflicts are in generated

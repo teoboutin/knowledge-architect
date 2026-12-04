@@ -597,7 +597,7 @@ fn id_lint(rel: &Path, line: u32, what: &Observation, tables: &[IdTable]) -> Opt
         Observation::BareName(id) => in_goals_home(id, IdForm::Bare),
         Observation::PlainWord(id) => in_goals_home(id, IdForm::Plain),
         // Beside a backticked reference to an issue entry, a token is the pointer no checked form
-        // expresses, which `design@agent-skills@plain-text-is-no-repair` lets a writer put in
+        // expresses, which `design@agent-skills@plain-text-exceptions` lets a writer put in
         // plain text beside the issue that records the gap.
         Observation::UnquotedReference {
             token,
@@ -1549,7 +1549,7 @@ mod tests {
 
     /// The claim: a reference-shaped token outside backticks is reported where its kind and its
     /// segments make a reference, and is silent beside a backticked reference to an issue entry
-    /// in its paragraph, per `design@agent-skills@plain-text-is-no-repair`; a token of the wrong
+    /// in its paragraph, per `design@agent-skills@plain-text-exceptions`; a token of the wrong
     /// arity, one whose id is no id, as an address is not, one whose id has one segment, and a
     /// placeholder are silent.
     /// Mutations checked: ignoring `beside_issue` reports line 3; dropping the id grammar from
@@ -2285,7 +2285,7 @@ mod tests {
 
     #[test]
     fn an_unanchored_path_shape_s_repair_offers_no_unchecked_form() {
-        // The claim, per `design@agent-skills@plain-text-is-no-repair`: the repair names
+        // The claim, per `principle@plain-text-is-no-repair`: the repair names
         // checked forms only, so no reading of it clears the finding by unbackticking the path.
         // The whole repair line is pinned, so an unchecked form offered in any words fails,
         // on the plain span and on both located ones, as `design@model@cause-text-by-fragment-unless-absence`

@@ -123,11 +123,11 @@ A message is not a file of the tree, and a check whose verdict moved with the br
 range, per `design@check@staged-tree-source`. The range is always explicit, and the gates pass the range from the
 remote `main` to `HEAD`, so what is judged is the branch's own commits and never `main`'s. No
 check and no gate reads the history before that base, per
-`design@knowledge-architect@no-history-beyond-the-branch`, which this head serves for `check`.
+`principle@no-history-beyond-the-branch`, which this head serves for `check`.
 
 **Relies on:**
 
-- `design@knowledge-architect@no-history-beyond-the-branch`
+- `principle@no-history-beyond-the-branch`
 
 ### No check judges a change of a frozen file: the review before a merge does `##a-frozen-file-is-guarded-by-the-review`
 

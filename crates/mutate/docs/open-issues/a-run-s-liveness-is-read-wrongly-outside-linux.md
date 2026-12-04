@@ -51,7 +51,7 @@ the three systems if the lock behaves as it does on Linux, which is not establis
 another user's pid is cleared the same way. It strains `design@mutate@discard-is-the-callers-word`
 and `design@mutate@restore-by-comparison` only in that the refusal guarding a live run cannot tell one.
 The owner left development on Windows for later, while a project developed there is one that
-`design@knowledge-architect@platforms-served` serves; on macOS the hand
+`principle@no-system-a-target-project-uses-is-excluded` serves; on macOS the hand
 mutation is to work, its tests included.
 
 ### What would close it

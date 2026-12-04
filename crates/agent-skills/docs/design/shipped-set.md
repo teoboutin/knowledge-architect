@@ -248,33 +248,6 @@ every `path@*@<path>`, so whether such a path is one every conforming project ho
 reviews' and the release's to judge, and so does every reference of the saved workflows, which no
 walk reads.
 
-### Each installed instruction can be followed, and gives the result it intends, with what the project that installs it holds `##installed-text-works-with-what-an-installing-project-holds`
-
-A target project other than this repository that installs the workflow holds none of this
-repository's goals and record: none of the reasons recorded beside its code and its agent-facing
-text, the `%%` comments of the installed text's source included, and none of its commit messages.
-Each installed instruction can be followed, and gives the result it intends, with what such a
-project holds: the installed text, the project's own instructions, goals and record, its code and
-its measurements, the sources it follows, knowledge-architect's published documentation among them,
-and its owner. That holds where the project's own goals and record say nothing on the instruction's
-subject, and as far as the project follows what knowledge-architect asks. An edit of the installed
-text is argued from the side of such a project, as `path@agent-skills@CLAUDE.md` says.
-
-`goal@every-target-project-can-adopt-it` has the workflow hold nothing
-particular to one target project, and this repository is one target project, so an instruction that
-needs this repository's record holds something particular to it. The nearest rival is an
-instruction that reads rightly only beside a reason this repository records, in a design head or in
-a `%%` comment of its source: the session that edits the source holds that reason in its context,
-and the instruction reads complete to it. An installing project holds neither: the build removes
-the `%%` lines, per `design@agent-skills@shipped-text-line-comments`, and no tree but this one holds
-this repository's entries, per `design@agent-skills@shipped-text-cites-no-entry`, which states what
-the shipped text may name and cite.
-
-**Relies on:**
-
-- `design@agent-skills@shipped-text-line-comments`
-- `design@agent-skills@shipped-text-cites-no-entry`
-
 ### An installed skill or agent names only the installed set's skills and agents, and the project's own `##no-external-handoff`
 
 An installed skill or agent hands off only to another skill or agent of the set its version ships,

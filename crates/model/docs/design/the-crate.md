@@ -13,11 +13,11 @@ facade does not list it. The entity table and the anchors are public here, since
 documents and the checks each need them across a crate boundary, on the session's choice over a second set
 of types no less nameable, which the owner approved; the narrow view an extension is to get is `check`'s,
 per `issue@check@an-extension-cannot-see-which-register-a-document-belongs-to`. Nothing is public for this crate's own tests: an item becomes public because a consumer needs it, which an integrated test can show, and a claim no consumer could observe is a unit test's, per
-`design@agent-skills@integrated-test-through-public-api`.
+`principle@integrated-test-through-public-api`.
 
 **Relies on:**
 
-- `design@agent-skills@integrated-test-through-public-api`
+- `principle@integrated-test-through-public-api`
 
 ### The resolver says what a reference names or why it names nothing, with no finding attached `##resolver-outcome`
 
@@ -29,7 +29,7 @@ candidate of an anchored kind to the function of its kind, and `harness` takes o
 
 ### The words of a cause are the resolver's, so a tool that links no check prints them `##cause-words-in-the-resolver`
 
-A cause's two texts, what is wrong and what repairs it, per `design@check@finding-names-the-repair`, are
+A cause's two texts, what is wrong and what repairs it, per `principle@finding-names-the-repair`, are
 `Cause::texts`. `show` prints them, and a tool over the documents needs them and no check, per
 `design@knowledge-architect@model-crate`. The nearest rival is
 `rejected@model@cause-words-in-the-lints`.
@@ -50,8 +50,8 @@ an arm returns is told by the `Cause` value, not by its text.
 
 A test whose claim is that a text holds nothing of a kind, in any words, compares the text whole,
 and its comment names the head that constrains the text, such as a repair that names no cause, per
-`design@check@finding-names-the-repair`, one that offers no unchecked form, per
-`design@agent-skills@plain-text-is-no-repair`, or one that names the path form and nothing else, per
+`principle@finding-names-the-repair`, one that offers no unchecked form, per
+`principle@plain-text-is-no-repair`, or one that names the path form and nothing else, per
 `design@model@planned-path-form`. A fragment test passes on a text that keeps its
 fragment and adds what the claim excludes, and only a whole comparison fails on every such wording.
 
@@ -79,19 +79,19 @@ holds what it reads. The nearest rival is `rejected@model@ignore-batch-in-the-ch
 ### The function that spells a printed project-relative path is `model`'s `##path-spelling-home`
 
 `slashed`, public beside `escaped`, spells a path as
-`design@knowledge-architect@printed-paths-with-slashes` has it, and `check`, `query`, `create` and
+`principle@printed-paths-with-slashes` has it, and `check`, `query`, `create` and
 `xtask` call it. `check`'s module `extension` publishes it beside `rel_from`, so the findings and the
 generated files of an extension spell a path as the checker's do, per
 `goal@projects-add-their-own-checks`, under which a project's checks report with the checker's own.
 
 The nearest rival is one public function of `git`, which `check`, `query` and `create` depend on and
 `xtask` reaches through them, `rejected@model@path-spelling-in-git`. It loses to
-`design@git@an-operation-in-git-s-terms-is-the-library-s`: who calls a function is no ground for a place
+`principle@an-operation-in-git-s-terms-is-the-library-s`: who calls a function is no ground for a place
 there, and printing a path is no operation on a repository.
 
 **Relies on:**
 
-- `design@git@an-operation-in-git-s-terms-is-the-library-s`
+- `principle@an-operation-in-git-s-terms-is-the-library-s`
 
 ### An extension's phase-1 contribution reaches the model as data `##contribution-is-data`
 

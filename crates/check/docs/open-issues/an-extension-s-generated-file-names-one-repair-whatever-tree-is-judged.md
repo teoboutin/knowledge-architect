@@ -39,7 +39,7 @@ Established by reading the code above; not reproduced by a run.
 
 ### Why it matters
 
-`design@check@finding-names-the-repair` asks a finding's action to name the repair, and under
+`principle@finding-names-the-repair` asks a finding's action to name the repair, and under
 `check --staged` the action an extension can give names a repair that does not clear the finding,
 or none. The two findings a reader meets on one run, an index's and an extension file's, then name
 different repairs for files that one command, `index --staged`, writes.

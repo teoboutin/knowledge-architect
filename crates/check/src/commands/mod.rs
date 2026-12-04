@@ -3,7 +3,7 @@
 //!
 //! This module owns what is printed, and which exit code a run ends with, which the checks
 //! deliberately do not: a check returns its findings, touches no file and spawns no process, which
-//! is the property the whole shape rests on. The exit codes are `design@cli@exit-code-ladder`: 0
+//! is the property the whole shape rests on. The exit codes are `principle@exit-code-ladder`: 0
 //! ran-and-clean, 1 ran-and-negative, 2 could-not-run. `Err` is could-not-run, which the caller prints
 //! before it exits 2, and `index` and `check --fix` also return exit 2 themselves, having printed why.
 //! **Each function prints as it works**, per `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`,
@@ -228,7 +228,7 @@ pub fn complete_working_tree(
 /// directory lies inside, or is, the project, and the project's git tracks its `Cargo.toml`, a
 /// tree the checker is built from rather than one a registry sits in. While the key's
 /// own complaint stands, that complaint is the refusal, so no command runs without a key. Every
-/// refusal is could-not-run, exit 2, per `design@cli@exit-code-ladder`.
+/// refusal is could-not-run, exit 2, per `principle@exit-code-ladder`.
 ///
 /// # Errors
 ///
@@ -480,7 +480,7 @@ fn check_working(
 }
 
 /// Apply the safe fixes `design@check@fix-scope` admits, then run the full check: `check --fix`, per
-/// `design@check@check-fix-flag`, `design@check@safe-fix-definition` and
+/// `design@check@check-fix-flag`, `principle@safe-fix-definition` and
 /// `design@check@fix-before-the-checks`.
 ///
 /// **A fix is safe when its bytes are determined by the tree and the pinned version, and it
@@ -876,7 +876,7 @@ fn differing_paths(
 /// calls this.
 ///
 /// Every destination is checked before any is written, so a run that wrote one index cannot then
-/// fail on the next and exit 2 having changed the tree, per `design@cli@exit-code-ladder`.
+/// fail on the next and exit 2 having changed the tree, per `principle@exit-code-ladder`.
 ///
 /// **The missing-directory arm is reached only by an extension's generated file** whose
 /// directory the tree does not hold: the extension names the path before the walk, and nothing

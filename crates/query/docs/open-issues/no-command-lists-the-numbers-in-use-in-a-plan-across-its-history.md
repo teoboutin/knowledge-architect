@@ -42,7 +42,7 @@ sees, against `goal@tasks-a-tool-does-better-are-the-tool-s`: finding the number
 
 ### What would close it
 
-A command, shaped under `design@check@one-question-one-command`, that prints per prefix the highest
+A command, shaped under `principle@one-question-one-command`, that prints per prefix the highest
 number in use in a plan, tested over a mock milestone whose harvested slice holds the highest
 number; or `check` reporting a label number reused in a plan,
 a rival that reports a reused number where the command lets a session avoid it; or the owner's

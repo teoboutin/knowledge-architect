@@ -61,37 +61,28 @@ Why this repository's changelogs are at that level is
 When an entry is deleted or renamed, a sentence that recorded its past, such as what an earlier
 step wrote, is rewritten to state the present, or removed, and its history stays in the commit
 messages. Retargeting it to the new name would make it false, and plain text would take it out of
-the check, per `design@agent-skills@plain-text-is-no-repair`. A verbatim quotation of the
+the check, per `principle@plain-text-is-no-repair`. A verbatim quotation of the
 owner that names a renamed entry is left as it is, with a reference to the current entry beside
 it, since rewriting it at a rename, with no change to what it decides, risks misstating the owner,
 the risk `design@agent-skills@attribution-replaces-quotation` names.
 In a record of a deliberation,
 an entry its tree does not hold is named by its bare slug instead, and a skill or an agent by its
-bare name, per the same head. A frozen file, under a milestone's `harvested/`, is never rewritten:
+bare name, per
+`design@agent-skills@plain-text-exceptions`. A frozen file, under a milestone's `harvested/`, is never rewritten:
 it is out of the walk, so none of its references is reported as dangling, per
 `design@model@a-harvested-slice-is-frozen`.
 
 **Relies on:**
 
-- `design@agent-skills@plain-text-is-no-repair`
+- `principle@plain-text-is-no-repair`
 
-### Plain text is never the repair of a finding, except text in the checker's syntax beside the issue that records its missing form, an absent entry's, skill's or agent's bare name in a record of a deliberation, and a quotation, and no instruction offers an unchecked form as the way to clear one `##plain-text-is-no-repair`
+### Plain text stands where a checked form would clear a finding only as text in the checker's syntax beside the issue that records its missing form, an absent entry's, skill's or agent's bare name in a record of a deliberation, or a quotation of words other than the writer's `##plain-text-exceptions`
 
-A form a writer can use is either one the checker judges, and the workflow recommends it, or one
-the checker does not read, and the workflow never directs a pointer into it to clear a finding. So
-no finding's repair, and no installed or project instruction, offers an unchecked form as the way
-to clear a finding. A repair names a checked form: the right anchor, `path@elsewhere@<path>` for a path this
-tree does not hold, `planned@<anchor>@<path>` in a plan document for a path its work will create,
-per `design@model@planned-path-form`, an angle-bracket placeholder for an illustration, or a
-rewrite of the sentence.
-One exception is text in the checker's syntax that no checked form expresses, written without
+These are the exceptions of `principle@plain-text-is-no-repair`, whose argument closes the set.
+The first exception is text in the checker's syntax that no checked form expresses, written without
 backticks beside a reference to the issue entry that records the missing form. The check reads it:
 a reference-shaped token outside backticks is reported, and is silent where its paragraph holds a
-backticked reference to an issue entry, per `design@check@reference-shape-outside-span`. Prose that mentions a
-directory without asking the reader to follow it is not a repair and is outside this head. The
-text of a frozen file, under a milestone's `harvested/`, raises no finding, per
-`design@model@a-harvested-slice-is-frozen`, so nothing in it is repaired, in plain text or
-otherwise.
+backticked reference to an issue entry, per `design@check@reference-shape-outside-span`.
 
 The checker cannot express every reference a project needs. The first exception covers text in the checker's
 syntax, which would be read as a candidate if it were backticked: a reference,
@@ -137,7 +128,7 @@ it. A record of a deliberation is where the deliberation is kept: a plan documen
 or a commit message, per `skill@knowledge-architect-decision-recording@three-homes`, and a committed
 file that leaves once its outcomes are carried out, per `primer@design-heads`. The exception
 for an entry the work removes or is still to create is the owner's proposal: for such an entry the
-checker has nothing left to check, and what this head refuses is avoiding the check on a live
+checker has nothing left to check, and what the principle refuses is avoiding the check on a live
 entry, which leaves dangling references and makes grounding less efficient. A renamed entry's old
 slug is in the same case, since nothing resolves it once the rename lands. It evades nothing: no entry remains,
 or none exists yet, that a checked form could cite, and a bare slug no entry defines is silent, per
@@ -146,7 +137,7 @@ in backticks, the bare slug in plain text and the full reference with its backti
 scope:
 records of a deliberation only, since every other document states current reality, where a
 sentence naming an absent entry is rewritten, per `design@agent-skills@a-past-sentence-is-rewritten`.
-The full reference with its backticks removed is the evasion this head refuses. The bare slug in
+The full reference with its backticks removed is the evasion the principle refuses. The bare slug in
 plain text, the owner's first proposal, gave way to the owner's choice of the backticked slug. A
 description in words, the form the audit report's issue proposed, the owner judged confusing to
 every reader. A
@@ -162,24 +153,11 @@ checked way to the entry it names.
 
 The third exception is a quotation, which none of the lints on ids reads, per
 `design@check@quotation-read-by-no-id-lint`, where its definition and its argument are. A quotation
-of the writer's own words, made to clear a finding, is the evasion this head refuses.
-
-The set of exceptions is closed: each lets a finding clear without a checked form,
-so another one weakens the check, and is argued as a change of this decision.
-
-The argument: an unchecked form that clears a finding clears it for good, so a habit of writing one
-empties the check while every run still passes, against
-`goal@documentation-stays-consistent`. Two narrower stances of the checker
-make the same argument: `design@check@the-regime-has-no-opt-out`, where no declaration exempts a
-document from a rule, and `design@model@escape-anchor-elsewhere`, where the escape anchor is refused on a
-path this tree holds, since it would otherwise silence the finding on a real path.
-
-A name beside a checked pointer is not such a form. A plan item named outside its plan as #<id>
-stands beside a citation of the whole plan, because an item reference is refused there, per
-`design@model@plan-item-scope`.
+of the writer's own words, made to clear a finding, is the evasion the principle refuses.
 
 The design this decision did not keep: `rejected@agent-skills@checked-commit-form-by-subject`.
 
 **Relies on:**
 
+- `principle@plain-text-is-no-repair`
 - `design@agent-skills@a-past-sentence-is-rewritten`

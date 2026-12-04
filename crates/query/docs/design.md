@@ -37,7 +37,7 @@ A milestone and a spec list no register: a plan
 anchor's registers keep their homes inside the plan itself, the sections of its `README.md` and its
 `deliberation.md`, or a milestone's own directory for its slices. A home is judged held by the rule phase 2 of a run judges it by, over the
 same listing, so the two agree on what a project carries. It exits 1 when a home is missing, a negative answer
-about the project, per `design@cli@exit-code-ladder`. Its output is for a reader and is not a
+about the project, per `principle@exit-code-ladder`. Its output is for a reader and is not a
 contract, per `issue@knowledge-architect@command-output-is-not-declared-a-contract`.
 
 It answers a question no other command answers: `model` prints observations, and `show` one
@@ -53,11 +53,11 @@ nothing under it, every entity it defines under it, as the reference `show` take
 argument is outside the grammar of `design@model@two-segment-ids`. It reads the table through
 `Entities::by_id`, unfiltered, the set the lints on ids filter per citing document. It exits 0 when
 every argument is free and 1 otherwise, a malformed argument being a negative answer about the
-candidate, per `design@cli@exit-code-ladder`, since the run answers every other argument; and 2
+candidate, per `principle@exit-code-ladder`, since the run answers every other argument; and 2
 over an incomplete model, since a `free` there is the finding computed over an incomplete model that
 `design@check@phases-gate-the-report` refuses.
 
-It answers a question no other command answers, per `design@check@one-question-one-command`: `show`
+It answers a question no other command answers, per `principle@one-question-one-command`: `show`
 takes a whole reference, and the lints compute the set only to report a span. A design thread's slug
 is checked against the design and `rejected` entries of the Component that will own its decision,
 per `design@agent-skills@thread-slug-is-entry-id`, and without `id` a session checks it by a loop
@@ -72,7 +72,7 @@ can name it: `rejected@query@slug-test-of-one-anchor`.
 **Relies on:**
 
 - `design@check@phases-gate-the-report`
-- `design@check@one-question-one-command`
+- `principle@one-question-one-command`
 
 ### A tripwire guards no `rejected` entry `##tripwire-guards-no-rejected-entry`
 
@@ -379,7 +379,7 @@ When every report passes, `--verify` writes, from the snapshot of
 
 A run removes these files of a previous run before it judges anything, and a write that fails
 removes those written before it, so a run that fails, or stops on a file it cannot read, leaves none
-of them, per `design@cli@exit-code-ladder`, but where a removal itself fails, as the comments at
+of them, per `principle@exit-code-ladder`, but where a removal itself fails, as the comments at
 `remove_outputs` and `write_all` in `path@query@src/worklist/judge.rs` say.
 
 It serves `goal@session-orchestrates-the-work`, under which the main session orchestrates agents
@@ -586,7 +586,7 @@ together, whose preambles differ.
 ### `changelog` reports after its output whatever of the selected files it cannot print, and then exits 1 `##changelog-reports-what-it-cannot-print`
 
 What the output cannot hold is listed after it, by file, and by line where it has one, and the
-exit is 1, the ladder's negative answer, per `design@cli@exit-code-ladder`: a selected file missing,
+exit is 1, the ladder's negative answer, per `principle@exit-code-ladder`: a selected file missing,
 or holding a carriage return with no line feed after it; a preamble line of no shape the read takes;
 every unread line of a selected file, whatever its section; and an entry with no place in a
 section of the range. A pin move reads the output as the whole list of what it must act on, so a
@@ -612,7 +612,7 @@ lock before the command runs, so the command's own run passes.
 ### `changelog` reads the graph of the `Cargo.toml` at the project's root, and refuses a root with none `##changelog-reads-the-root-s-graph`
 
 The run names the root's `Cargo.toml` by `--manifest-path`, and a root with no `Cargo.toml` is a
-could-not-run, per `design@cli@exit-code-ladder`. Measured, as
+could-not-run, per `principle@exit-code-ladder`. Measured, as
 `path@cargo-reader@docs/grounding/cargo-metadata.md` records: run in a directory with no
 `Cargo.toml` inside a package, `cargo metadata` reads the enclosing package's graph, which would
 print the changelogs of another project's dependencies with exit 0.

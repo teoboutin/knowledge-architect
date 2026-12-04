@@ -129,7 +129,7 @@ plans directory finds it. Two lessons on method:
   rewritten head, so its weekly counts carry that uncertainty.
 
 **A third worked instance.** The branch that repaired the checker's finding texts, widened on the
-owner's word to an audit of every finding text against `design@check@finding-names-the-repair`, ran
+owner's word to an audit of every finding text against `principle@finding-names-the-repair`, ran
 one inventory agent per group of files, each giving every finding its causes and a verdict, and
 used the implementers of the repairs as the independent verification. Its session judged the
 generic part, auditing every text of one kind against one rule, shipped in part, since the audit

@@ -14,7 +14,7 @@ use crate::Manifest;
 ///
 /// The output is for a reader, not a contract, per
 /// `issue@knowledge-architect@command-output-is-not-declared-a-contract`. Exit 1 when a printed
-/// home is missing, a negative answer about the project, per `design@cli@exit-code-ladder`;
+/// home is missing, a negative answer about the project, per `principle@exit-code-ladder`;
 /// `check` names the repair.
 ///
 /// # Errors

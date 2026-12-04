@@ -9,7 +9,7 @@ methods are "safe under the recorded condition for admitting quickfixes". Approv
 `argument@path-quickfixes@arg-2`, `argument@path-quickfixes@arg-3`, `argument@path-quickfixes@arg-5`,
 `argument@path-quickfixes@arg-17`, `argument@path-quickfixes@arg-18`, `argument@path-quickfixes@arg-19`,
 `argument@path-quickfixes@arg-20`, `argument@path-quickfixes@arg-21`. Shape: Decided design, "What a fix
-may write". Harvest: `design@check@safe-fix-definition` rewritten in place, and
+may write". Harvest: `principle@safe-fix-definition` rewritten in place, and
 `tripwire@check@fix-makes-a-choice` deleted, per D4. The owner's words, round 2: "fix-admission: agreed."
 After the agent's correction of the census, reply to round 2, the owner's words, round 3: "We'll go
 with the current design."
@@ -98,12 +98,12 @@ exists." / "I think those methods are safe under the recorded condition for admi
 
 ### The recorded condition excludes every method proposed, and its tripwire fires `##arg-2`
 
-The reply to round 1. Bears on `thread@path-quickfixes@fix-admission`. `design@check@safe-fix-definition` admits only
+The reply to round 1. Bears on `thread@path-quickfixes@fix-admission`. `principle@safe-fix-definition` admits only
 "files of the installer's namespace or of the generated list", on the argument "A fix that makes a
 choice, or touches git or a hand-written file, would rewrite what a writer meant."
 `tripwire@check@fix-makes-a-choice` fires on "a fix … that writes or removes a file outside the
 installer's namespace and the generated list", with the response "reopen
-`design@check@safe-fix-definition` before the fix is added". "All three of your methods edit
+`principle@safe-fix-definition` before the fix is added". "All three of your methods edit
 hand-written documents, so the second clause excludes every one of them."
 
 ### A respelling keeps the writer's meaning; an inference chooses one `##arg-3`
@@ -193,7 +193,7 @@ changes, which touches `finding-texts-are-not-audited-for-a-needless-cause` and
 `issue@knowledge-architect@command-output-is-not-declared-a-contract`." / "I would class it as a
 patch with a changelog entry, as the `commits` summary change was classed." The first entry the
 reply names has closed; the rule it read the finding texts against is
-`design@check@finding-names-the-repair`.
+`principle@finding-names-the-repair`.
 
 ### A question asserts no meaning `##arg-14`
 
@@ -245,7 +245,7 @@ configuration named in `path@model@src/entity.rs` and in the core design home, w
 wrote the placeholder `.claude/skills/<dir>/SKILL.md`, "a checked form for a pattern … not checker
 avoidance", and the plans directory in the agent-skills design home, "a path a project chooses".
 "thaum: 0 silent misbindings in its 42 one-candidate findings in files." Its backtick removals
-"look like checker avoidance, but they predate `design@agent-skills@plain-text-is-no-repair`".
+"look like checker avoidance, but they predate `principle@plain-text-is-no-repair`".
 
 ### This repository's own needs weigh less `##arg-19`
 
@@ -337,7 +337,7 @@ the respellings before the second gate and the refusal, a refusal may come after
 were written. Exit 2 promises an untouched tree, so the refusal exits 1 once any file was written,
 and the sentence of `design@check@phases-gate-the-report` that names "only the installed files" as
 written before the gate is rewritten. A stop at a gate is not a failure to run: it reports
-findings, and exits 1 whatever was written, per `design@cli@exit-code-ladder`, "1 | the command
+findings, and exits 1 whatever was written, per `principle@exit-code-ladder`, "1 | the command
 ran, and reports a negative answer about its subject", and per the same sentence of
 `design@check@phases-gate-the-report`, "it prints the stopped report and exits 1". The first
 revision of this spec made a stop exit 2 when nothing was written, which contradicted both heads;

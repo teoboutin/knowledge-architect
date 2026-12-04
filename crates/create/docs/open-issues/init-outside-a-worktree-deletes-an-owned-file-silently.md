@@ -6,7 +6,7 @@ kind: todo
 ## Summary
 
 `init` in a directory that holds an agent file of the installer's namespace, under the name knowledge-architect-mine.md, removes it and
-lists it as `fixed: removed`. `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` has the run refuse before it writes. The code is built as it stands only so as not to widen a slice that moved this code.
+lists it as `fixed: removed`. `principle@a-tool-s-writes-lose-nothing-the-project-wrote` has the run refuse before it writes. The code is built as it stands only so as not to widen a slice that moved this code.
 
 ## Details
 
@@ -20,7 +20,7 @@ The reading this entry takes of what the project wrote: a file at a path this ve
 
 ### Why it matters
 
-`design@create@init-asks-no-confirmation` argues from "overwrites no hand-written file outside the installer's namespace", and `design@create@init-keeps-existing-files` says "the install writes and deletes there". Each conflicts with `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` until this work rewrites it, and no goal ranks the three heads, with `design@check@owned-namespace-check` read for what an install does outside these two commands.
+`design@create@init-asks-no-confirmation` argues from "overwrites no hand-written file outside the installer's namespace", and `design@create@init-keeps-existing-files` says "the install writes and deletes there". Each conflicts with `principle@a-tool-s-writes-lose-nothing-the-project-wrote` until this work rewrites it, and no goal ranks the three heads, with `design@check@owned-namespace-check` read for what an install does outside these two commands.
 
 ### What would close it
 

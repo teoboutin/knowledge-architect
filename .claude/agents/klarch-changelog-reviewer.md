@@ -61,7 +61,7 @@ Any change to a statement of a released section is a finding: the checks read a 
 section's shape and classes, never its content, so a passing check excuses none.
 
 **Is a decision argued on the grounds that changing it later would be breaking?** The rule is
-`design@knowledge-architect@no-future-breaking-cost-argument`. Read every design head, `rejected`
+`principle@no-future-breaking-cost-argument`. Read every design head, `rejected`
 entry and commit message the range adds or rewrites. One that defends a choice by a future
 cost to consumers, with no present cost named, is a finding; a migration is a present cost, which
 `design@knowledge-architect@capability-cost-before-migration` ranks after what a consumer could no

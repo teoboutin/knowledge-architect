@@ -11,7 +11,7 @@ use crate::Manifest;
 
 /// One recorded entry, whole, and every reference to it.
 ///
-/// **The two failure codes are different questions**, per `design@cli@exit-code-ladder`: an argument
+/// **The two failure codes are different questions**, per `principle@exit-code-ladder`: an argument
 /// that is not reference-shaped could not be run and exits 2, and a reference the grammar accepts
 /// that names nothing is a negative answer and exits 1. A reader who mistyped the grammar and a
 /// reader who named a deleted entry need different things.
@@ -207,7 +207,7 @@ pub fn show(manifest: &Manifest, reference: &str, checker: &[&Path]) -> Result<E
 ///
 /// `show` prints it, a blank line and [`inbound_text`]; `worklist --out` writes the same three
 /// into its snapshot, so the snapshot holds what `show` prints rather than a second rendering of
-/// it, per `design@check@one-question-one-command`.
+/// it, per `principle@one-question-one-command`.
 pub(crate) fn record_text(reference: &str, record: &crate::model::table::Record) -> String {
     format!("{reference}  {}\n\n{}", record.site, record.body.trim_end())
 }

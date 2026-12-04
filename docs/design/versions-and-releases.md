@@ -253,7 +253,7 @@ changelog model that `[changelog]` declares in knowledge-architect.toml, and a c
 finding whether or not it resolves, and no span resolves, per `design@check@citation-free-paths`. A
 span that names something of the project is written in words, or as a placeholder in angle brackets
 where it illustrates the grammar, never with its backticks removed, per
-`design@agent-skills@plain-text-is-no-repair`. The assembled file at the root is a generated file,
+`principle@plain-text-is-no-repair`. The assembled file at the root is a generated file,
 outside the walk, per `design@model@git-supplies-the-walk`, so its spans, the crates' own, are
 judged once, in the crates' files.
 
@@ -357,20 +357,6 @@ An argument that a change is expensive names its costs in this order:
 The ranking is the owner's: the owner set the test, what a future consumer would no longer be able
 to do and why they would want to, weighed a migration as one of the lowest arguments to take into
 account, and ruled that it ranks as the lowest cost.
-
-### A decision is never argued on the grounds that changing it later would be breaking `##no-future-breaking-cost-argument`
-
-While the project stays at 0.x, breaking changes are allowed, per
-`design@knowledge-architect@stays-at-zero-x`, so a cost that exists only in a future where
-changes are refused argues against nothing; accepted, it would freeze the design before it has
-converged. A consumer that pins a version pays a migration only when it moves its pin, and that
-migration is a present cost, which `design@knowledge-architect@capability-cost-before-migration`
-ranks as the lowest.
-
-**Relies on:**
-
-- `design@knowledge-architect@stays-at-zero-x`
-- `design@knowledge-architect@capability-cost-before-migration`
 
 ### A version of the project's code is published from main, after its merge, on the owner's word `##publish-after-merge`
 

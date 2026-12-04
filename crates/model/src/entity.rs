@@ -1848,7 +1848,7 @@ impl Entities {
     }
 
     /// Add to the repair of each misplaced slug the reference form of every entity its id names,
-    /// since its writer may have meant a pointer, per `design@check@finding-names-the-repair`.
+    /// since its writer may have meant a pointer, per `principle@finding-names-the-repair`.
     ///
     /// Every kind the table holds counts, a harness kind's included, but an item of a plan, which
     /// is cited only from inside its own plan, counts only for a slug written in that plan. A
@@ -3824,7 +3824,7 @@ mod tests {
 
     /// The claim: a `##<slug>` in a plan document's prose naming a section of the root CLAUDE.md
     /// is told the section's reference form beside the move, per
-    /// `design@check@finding-names-the-repair`. Mutation checked, and caught: in
+    /// `principle@finding-names-the-repair`. Mutation checked, and caught: in
     /// `Entities::build`, `out.name_pointer_forms(anchors);` removed.
     #[test]
     fn a_slug_in_a_plan_naming_a_section_of_the_root_instructions_names_its_reference() {

@@ -58,7 +58,7 @@ A file with no `## Next release` is a finding of the grammar, which gives every 
 section an entry of the next release is written in, at one place, empty while no entry is written.
 
 The classes are patch, minor and major, and the grammar and the classes are compiled in, per
-`design@check@nothing-of-a-project-is-compiled-in`. The categories are the project's,
+`principle@nothing-of-a-project-is-compiled-in`. The categories are the project's,
 `[changelog] categories`, in the order the assembled changelog gives them. A category holds no `,`
 and no `:`, which the manifest's resolve refuses, since the tag of an entry of that category would
 read back as another category or another class. `[changelog.category-components]` restricts a
@@ -122,14 +122,14 @@ The path `[changelog] assembled` names, its default included, per
   is resolved or where the model lists the generated paths;
 - an assembled path that is a changelog crate's own `CHANGELOG.md` is a finding, since the
   generated file would take the place of the crate's hand-written one, against
-  `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
+  `principle@a-tool-s-writes-lose-nothing-the-project-wrote`.
 
 The nearest rival, a path accepted as declared, leaves a declaration that no writer can carry out:
 a run that loops, a write into the install's files, or a hand-written changelog overwritten.
 
 **Relies on:**
 
-- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
 
 ### Only a project with two changelog crates or more has an assembled changelog `##assembled-changelog-from-two-crates`
 
@@ -188,7 +188,7 @@ the assembled changelog, and write no byte of any generated file, where:
 
 - a file at its path, in the tree the writer writes, does not open with the generated header, since
   that file is what the project wrote, per
-  `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`; `index --staged`
+  `principle@a-tool-s-writes-lose-nothing-the-project-wrote`; `index --staged`
   reads it from the staged blob;
 - a changelog holds a line the parse could not read, or an entry whose category the manifest does
   not declare for its crate, an entry with no tag in a classed version among them, since the
@@ -211,11 +211,11 @@ leave out, so it stops no writer, and its own finding stands, per `design@check@
 
 Each refusal names its repair. The generated-files check's finding over a file at the path that
 lacks the header names the repair the writers accept, moving that file away, and never `index`,
-which would refuse, per `design@check@finding-names-the-repair`. The three writers refuse by one
+which would refuse, per `principle@finding-names-the-repair`. The three writers refuse by one
 function of `model`, over the parsed changelogs and the texts the gathering already reads of each
 generated path, so no writer refuses what another would write over.
 
 **Relies on:**
 
-- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
 - `design@check@phases-gate-the-report`

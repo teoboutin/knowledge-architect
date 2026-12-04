@@ -24,12 +24,12 @@ A component gets its register homes at paths the tool fixes, and a built-in regi
 `dir` key, so a declared plans directory would be the only declared path in that family. The tool
 fixing it costs a project whose plans sit elsewhere one move, and a skill written against the fixed
 path can be followed in every project that installs it, as
-`design@agent-skills@installed-text-works-with-what-an-installing-project-holds` has an installed text be. A fixed path is the tool's convention, not a project compiled in, per
-`design@check@nothing-of-a-project-is-compiled-in`.
+`principle@installed-text-works-with-what-an-installing-project-holds` has an installed text be. A fixed path is the tool's convention, not a project compiled in, per
+`principle@nothing-of-a-project-is-compiled-in`.
 
 **Relies on:**
 
-- `design@agent-skills@installed-text-works-with-what-an-installing-project-holds`
+- `principle@installed-text-works-with-what-an-installing-project-holds`
 
 ### A project has one plans directory, in its root component `##plans-at-root`
 

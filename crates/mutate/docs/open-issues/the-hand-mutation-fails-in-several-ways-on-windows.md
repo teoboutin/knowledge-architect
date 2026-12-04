@@ -56,7 +56,7 @@ false `SURVIVED`, per `design@mutate@git-converts-no-line-ending`. The liveness 
 A mutant that is not the one the caller named gives a verdict over another mutation, against what
 `design@mutate@mutation-command` is for, and a refusal with no right reason stops a claim's check.
 The owner left development on Windows for later, while a project developed there is one that
-`design@knowledge-architect@platforms-served` serves.
+`principle@no-system-a-target-project-uses-is-excluded` serves.
 
 ### What would close it
 

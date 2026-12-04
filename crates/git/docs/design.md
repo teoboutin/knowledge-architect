@@ -138,41 +138,20 @@ with git's own reason.
 
 ### A git invocation a verdict depends on that fails is an error carrying git's reason, never an empty answer `##failed-git-is-an-error`
 
-**No `git`, or no worktree, is an error carrying the reason.** Never an empty walk: a project
-reported as holding no document is a run that checked nothing and said so as a clean verdict,
-against `goal@documentation-stays-consistent`: a tree that passes the checker conforms, in the
-texts the checker reads, to every rule it holds. **Every invocation a verdict depends on fails that
-way**: the listing, the tracked-and-ignored listing and the `check-ignore` batch, each carrying
-git's own stderr, whatever the reason. The checker's commands give that error the code 2, a
-command that could not run, per `design@cli@exit-code-ladder`. The two invocations that degrade
-instead are `last_changed`, which fills a listing's convenience column and moves no verdict: where
-git answers nothing the column shows `-`; and `main_worktree_path`, which adds a root to what `transcript` lists.
-
-## What the library offers
-
-### An operation stated in git's own terms is a function of the library, however many git commands it takes, and a step that decides for a tool's matter is the tool's, however many tools share it `##an-operation-in-git-s-terms-is-the-library-s`
-
-The library models operations on a repository, each stated in git's own terms: the paths, objects,
-commits, refs and index it reads or writes. Such an operation is one function of the library
-however many git commands it takes, as `snapshot_entries` reads the tree git's index would commit
-through several git commands; rewording a commit's message, or folding a fixup commit into the commit it
-fixes, would be one too. A step that decides for the matter a tool works on, such as which
-commits to fold or what a check of the result must find, is the tool's, composed from those
-operations, however many tools share it: the library holds no function that chooses which commits
-a tool folds.
-
-The crate's interface changes for reasons of its own, a git question that another tool needs and the
-checker does not among them, per `design@knowledge-architect@git-crate`; so what admits a function
-is what it says of a repository, never which tool calls it. So a function stays public whether or
-not a crate of the workspace calls it, `rejected@knowledge-architect@narrowing-instead-of-documenting`.
-The nearest rival, an operation that
-enters the library once a second tool needs it, loses to this: under a count of tools the same
-operation changes its home when a tool is added, with no change to the operation, so the design and
-the code move after the fact.
+**No `git`, or no worktree, is an error carrying the reason**, per
+`principle@failed-git-or-cargo-is-an-error`: never an empty walk. **Every invocation a verdict
+depends on fails that way**: the listing, the tracked-and-ignored listing and the `check-ignore`
+batch, each carrying git's own stderr, whatever the reason. The checker's commands give that error
+the code 2, a command that could not run, per `principle@exit-code-ladder`. The two invocations that
+degrade instead are `last_changed`, which fills a listing's convenience column and moves no verdict:
+where git answers nothing the column shows `-`; and `main_worktree_path`, which adds a root to what
+`transcript` lists.
 
 **Relies on:**
 
-- `design@knowledge-architect@git-crate`
+- `principle@failed-git-or-cargo-is-an-error`
+
+## What the library offers
 
 ### The library depends on no crate that brings the model's parse into a tool's build, and reads no project document through that parse `##the-library-brings-no-parse-of-the-model-into-a-tool-s-build`
 

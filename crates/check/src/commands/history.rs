@@ -316,7 +316,7 @@ fn relabelled(findings: Vec<Finding>, label: &str) -> Vec<Finding> {
 /// Distinct from a tree that assembled and failed its checks: the first is reported as
 /// `its tree does not load`, which is what a commit whose manifest the tip checker refuses
 /// produces, and the second names its finding count. **The repair is chosen where the cause is
-/// known**, since the causes need different ones, per `design@check@finding-names-the-repair`: a
+/// known**, since the causes need different ones, per `principle@finding-names-the-repair`: a
 /// manifest the index lacks is staged, one a commit lacks is a history edit, and a git read
 /// that fails is repaired as git's reason says.
 struct Unloadable {
@@ -769,7 +769,7 @@ fn commit_tree(
             .filter_map(|rel| blobs.get(rel).map(|text| (rel.clone(), text.clone())))
             .collect(),
     );
-    // The two causes need two repairs, per `design@check@finding-names-the-repair`: bytes that
+    // The two causes need two repairs, per `principle@finding-names-the-repair`: bytes that
     // are not UTF-8 are a file to re-encode or to keep out of the walk, and an absent object is
     // the repository's to restore.
     for rel in missing {
@@ -1403,7 +1403,7 @@ pub fn commits(
     }
     // **A generated file several commits fail on is one repair**, which a finding per commit does
     // not show: `index` at the tip rewrites the last commit's file alone. The line names the repair
-    // and no cause, per `design@check@finding-names-the-repair`: a branch that changes the
+    // and no cause, per `principle@finding-names-the-repair`: a branch that changes the
     // generator and an early commit that left the file stale need the same one.
     for (path, count) in generated.iter().filter(|(_, n)| **n > 1) {
         outln!(

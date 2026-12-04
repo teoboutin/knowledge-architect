@@ -27,7 +27,7 @@ The installed text states one default shape of code: one responsibility per unit
 reason to change; no fragmentation; the logic pure and its side effects in a thin layer that decides
 nothing a test of the logic should cover; the logic tested without the side effects; and an
 integrated test that drives the project through its public API, per
-`design@agent-skills@integrated-test-through-public-api`. It is a
+`principle@integrated-test-through-public-api`. It is a
 fragment, `path@agent-skills@fragments/default-code-shape.md`, hosted by the development skill and
 the code-shape reviewer, so the reviewer applies the standard it reads. A departure the review
 reports in code a change writes is restructured or argued in a comment at the code; in a unit the
@@ -95,33 +95,6 @@ test, owes its mutation all the same. The rule and its table are in
 places, and the code-shape reviewer judges them, per `design@agent-skills@code-shape-axis`: a
 separate axis would read the same diff again.
 
-### An integrated test drives the project through its public API, as a consumer would, and what it cannot observe there is fixed in the API or belongs to a unit test `##integrated-test-through-public-api`
-
-An integrated test, in a mock environment or not, uses only what a consumer of the project could
-use. Where what it needs has an effect a consumer could see and it cannot observe it in what the
-public API returns, the API hides it from consumers too, and the API is what is fixed; where what it
-would observe has no effect a consumer could see, the claim is a unit test's. Code that no
-integrated test can reach and no consumer can observe is suspect, and its comment and the commit
-that added it are read before any of it is removed, per `design@agent-skills@local-intent-binds`.
-The statement is a property of the default shape of `design@agent-skills@default-code-shape`, a
-guideline as that head argues, and the
-component-creation skill defines the integrated test in the same words, for the tests a shared test
-Component holds.
-
-The owner argued that testing through the public API drives the improvement of that API, shows where
-it lacks, benefits its consumers, such as those who write extensions, and shows code that is
-unreachable or has effects a consumer cannot observe, which a unit test inside the crate cannot test
-either, probably a sign of a defect in the design or of dead code. The owner scoped it to the
-integrated test, and to no mock environment in particular, since not every project uses mocks or
-serves other projects. Its nearest rival, every test through the public API, is
-`rejected@check@unit-tests-moved-under-tests`: as its measurement shows, a unit test often runs over
-private functions, which such a move makes public or whose tests it drops, so the guideline leaves a
-unit test where it is.
-
-**Relies on:**
-
-- `design@agent-skills@default-code-shape`
-
 ### A change to a code path a project declares performance-critical measures before and after, and no review judges speed by reading `##performance-opt-in`
 
 A target project may declare a performance-critical path in one of its design heads, with the paths
@@ -143,7 +116,7 @@ A project may run `cargo mutants --in-diff` over a branch's changed code before 
 review, and gives its survivors to the adversarial reviewers as leads. It costs one build and one
 test run per mutant, so it is optional. cargo-mutants is no gate of the list the setup recommends, per
 `design@gates@recommended-gate-list`, and no ask, per
-`design@knowledge-architect@ask-by-reliance`: no instruction of the installed text and no tool
+`principle@ask-by-reliance`: no instruction of the installed text and no tool
 relies on it. cargo-mutants' book states the two caveats the skill carries: a diff that touches
 only test code yields no mutant ("Testing code changed in a diff"), and rust flags set in a cargo
 configuration file are ignored ("Limitations"). It replaces no recorded mutation check: it chooses
@@ -170,7 +143,7 @@ warnings, turns into failures. A lint answers whether an item is documented with
 what its documentation says is the code-claims axis's, per `design@agent-skills@code-claims-scope`;
 a documentation axis of its own would duplicate that method. The code-claims axis does not judge
 whether an item is documented, so the review relies on the lints turned into failures, which makes
-them an ask of every target project, per `design@knowledge-architect@ask-by-reliance`, held on this
+them an ask of every target project, per `principle@ask-by-reliance`, held on this
 head's argument: the three lints at `"warn"`, and the clippy gate of the project's gates command,
 `design@agent-skills@one-gates-command-ask`, run with warnings denied. A project therefore removes no
 such gate from its list, the one exception of `design@gates@a-project-holds-its-gate-list`. The
@@ -181,7 +154,7 @@ denying warnings asks nothing more.
 **Relies on:**
 
 - `design@agent-skills@code-claims-scope`
-- `design@knowledge-architect@ask-by-reliance`
+- `principle@ask-by-reliance`
 
 ## Splitting code and the design record
 

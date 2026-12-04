@@ -9,7 +9,7 @@ A reference names an entry of the project that holds it, and nothing else. A pro
 this checker, or builds an extension on it, cannot point at one of the checker's own decisions:
 the reference grammar has no form for another project's entry. Such a pointer is written as prose,
 beside a reference to an entry of the writing project that records this gap, per
-`design@agent-skills@plain-text-is-no-repair`, and nothing checks the
+`design@agent-skills@plain-text-exceptions`, and nothing checks the
 pointer itself.
 
 ## Details

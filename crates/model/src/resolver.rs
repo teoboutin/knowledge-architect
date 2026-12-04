@@ -53,7 +53,7 @@ pub enum Target {
 
 /// The repair of a reference to a skill or an agent no file defines. A name of the installer's
 /// namespace has a second cause, an installed file that is missing, whose repair is the install, so
-/// the text names each case, per `design@check@finding-names-the-repair`.
+/// the text names each case, per `principle@finding-names-the-repair`.
 fn missing_owner_repair(kind: impl std::fmt::Display, name: &str) -> String {
     if name.starts_with(crate::manifest::OWNED_PREFIX) {
         format!(
@@ -68,7 +68,7 @@ fn missing_owner_repair(kind: impl std::fmt::Display, name: &str) -> String {
 /// Why a reference resolves to nothing.
 ///
 /// Each variant holds what its two texts need beyond the span, so the words are the same wherever
-/// a consumer prints them, per `design@check@finding-names-the-repair`. A variant is named for the arm
+/// a consumer prints them, per `principle@finding-names-the-repair`. A variant is named for the arm
 /// that refuses, and a `String` field such as `listed` or `carriers` holds text ready to print.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Cause {
@@ -2528,7 +2528,7 @@ mod tests {
     /// The claim: the repair of a missing target names the repair and no cause, and a suffixed
     /// cause's repair ends with the sentence on the suffix. That the repair names no cause is a
     /// claim that the text holds nothing of a kind, in any words, per
-    /// `design@check@finding-names-the-repair`, so the repair is compared whole, as
+    /// `principle@finding-names-the-repair`, so the repair is compared whole, as
     /// `design@model@cause-text-by-fragment-unless-absence` says of such a claim: a fragment test passes on a
     /// repair that keeps its fragment and adds a cause. The statement is told by the values it
     /// carries, the span and the target. A suffixed cause keeps the statement of the cause it

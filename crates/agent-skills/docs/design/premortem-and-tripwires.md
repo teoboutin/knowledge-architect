@@ -247,7 +247,7 @@ the tripwire auditor report each horizon they could not count, with the command 
 countable in the dispatcher's checkout, `git fetch --unshallow` or `git fetch --tags`, and run no
 fetch themselves. The text is the fragment `path@agent-skills@fragments/shallow-history.md`,
 delivered in both agents. An installed instruction gives its result with what an installing project
-holds, per `design@agent-skills@installed-text-works-with-what-an-installing-project-holds`,
+holds, per `principle@installed-text-works-with-what-an-installing-project-holds`,
 and a target project's session can run in a shallow clone.
 
 The argument turns on git's behaviour. In a clone of depth 3, `git log -S` on a `Watches until`
@@ -265,4 +265,4 @@ count needs in the local history, so it shows that a tag is missing and the disp
 
 **Relies on:**
 
-- `design@agent-skills@installed-text-works-with-what-an-installing-project-holds`
+- `principle@installed-text-works-with-what-an-installing-project-holds`

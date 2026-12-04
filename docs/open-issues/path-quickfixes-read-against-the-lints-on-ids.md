@@ -67,7 +67,7 @@ Three classes of finding differ, and only the first is a respelling:
   already names its target, the respelling #arg-3 of the spec defines;
 - a plain word naming an entry: `design@check@plain-word-lint` names two repairs, the reference or
   a rename where the word is meant as an ordinary term, so a fix would choose, which
-  `design@check@safe-fix-definition` refuses;
+  `principle@safe-fix-definition` refuses;
 - a reference to an item of a plan document deleted in the same change: the session chooses between
   the bare name and a harvested head, and the fix would also need the staged tree, which `--fix`
   refuses.

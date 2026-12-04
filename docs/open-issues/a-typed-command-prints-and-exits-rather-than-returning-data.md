@@ -21,7 +21,7 @@ print through `out!` or `outln!`, 30 in `check`, 42 in `query`, 19 in `transcrip
 - some of those lines sit inside a write loop, as `index_working` and `fix_then_check` print each file as they write it;
 - each function chooses between exit 1 and exit 2 itself, as `fix_then_check` does from how many files it wrote;
 - `write` of `path@check@src/commands/output.rs`, and each copy of it, calls `std::process::exit(2)` on a closed stdout, per
-  `design@cli@exit-code-ladder`.
+  `principle@exit-code-ladder`.
 
 Ruled out at the design audit of the slice that moved the binary to the top: moving `output` to `cli` alone, since
 `cli` sits above this crate, which could not then print.

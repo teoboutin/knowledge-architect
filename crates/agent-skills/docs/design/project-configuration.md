@@ -140,7 +140,7 @@ writes anything, per `design@agent-skills@checker-model-in-primer`. The nearest 
 stating the rarer rules too, saves such a session one run of the checker, and costs every session
 that loads the primer a statement its act does not apply, which is the size cost
 `design@agent-skills@context-cost-of-agent-text` counts. The decision stands on the premise that
-a rule a lint reads has a finding that names its repair, per `design@check@finding-names-the-repair`:
+a rule a lint reads has a finding that names its repair, per `principle@finding-names-the-repair`:
 such a rule whose finding does not name it reopens the decision for that rule.
 
 The deliberation is in the plan document that the commit "[harvest] The primer's new sections and
@@ -154,7 +154,7 @@ Pass 6 of the agentic-workflow axis applied by cause; the audit stops" removed.
 
 **Relies on:**
 
-- `design@check@finding-names-the-repair`
+- `principle@finding-names-the-repair`
 
 ### The primer states the rules for verifying a claim before relying on it or writing it, and a skill keeps only the narrower rule its own moment needs `##verification-in-primer`
 
@@ -668,7 +668,7 @@ keeps, and writes its own version as the pin, per `design@create@init-command`.
 
 One command runs every check a project owes before a merge, runs them all when one fails, and exits
 non-zero when any fails, so a verdict is one exit code and nothing is read through a pipe. That
-command is an ask, per `design@knowledge-architect@ask-by-reliance`, held on this head's argument:
+command is an ask, per `principle@ask-by-reliance`, held on this head's argument:
 `skill@knowledge-architect-development` runs the project's one gates command before each commit
 and reads its exit code as whether every gate passes. Its implementation is the project's; its
 recommended shape is `design@agent-skills@gates-convention`.
@@ -684,7 +684,7 @@ ask.
 
 **Relies on:**
 
-- `design@knowledge-architect@ask-by-reliance`
+- `principle@ask-by-reliance`
 
 ### The setup skill recommends the shape of the gates command, a command of the maintenance crate run by the published gates library `##gates-convention`
 
@@ -884,7 +884,7 @@ knowledge-architect asks every target project to carry the maintenance crate of
 `design@agent-skills@xtask-pins-checker`, so that a command of the installed text, such as
 `cargo x mutate`, names one invocation in every project; every target project is a Rust project
 built by Cargo, per `goal@serves-one-kind-of-project`. It is an ask per
-`design@knowledge-architect@ask-by-reliance`, held on this head's argument: the installed text
+`principle@ask-by-reliance`, held on this head's argument: the installed text
 names `cargo x mutate`, per `design@agent-skills@hand-mutation-ask`, and a Rust project runs its
 pinned checker through the crate, per `design@agent-skills@pinned-binary-runs-inside-the-project`.
 The setup skill states it, and offers a Rust project no local install of the checker, which would
@@ -899,7 +899,7 @@ refuses one, per `design@create@rust-scaffold`.
 **Relies on:**
 
 - `design@agent-skills@xtask-pins-checker`
-- `design@knowledge-architect@ask-by-reliance`
+- `principle@ask-by-reliance`
 - `design@agent-skills@hand-mutation-ask`
 - `design@agent-skills@pinned-binary-runs-inside-the-project`
 
@@ -908,7 +908,7 @@ refuses one, per `design@create@rust-scaffold`.
 Every target project's maintenance crate, which `design@agent-skills@maintenance-crate-ask` asks,
 runs the hand mutation of `design@knowledge-architect@mutation-command-host` as `cargo x mutate`,
 and the setup skill states it as part of that crate. It is an ask by
-`design@knowledge-architect@ask-by-reliance`: `skill@knowledge-architect-development` runs the
+`principle@ask-by-reliance`: `skill@knowledge-architect-development` runs the
 mutation with `cargo x mutate run`, never by hand, and
 `agent@knowledge-architect-adversarial-reviewer` runs its mutations with it, and no other mode is
 shipped; this head holds it on its argument, as that rule says of an ask the scope goal does not
@@ -918,17 +918,17 @@ removes: a task that recurs, done by each session's own means where a tool does 
 project is one command of a crate it already carries: the crate the setup skill shows depends on the
 mutation library, and its main dispatches `mutate`, as `klarch init --rust` writes it, per
 `design@create@rust-scaffold`. It is verified by reading, per
-`design@knowledge-architect@ask-checked-where-cheaper`.
+`principle@ask-checked-where-cheaper`.
 
 **Relies on:**
 
 - `design@agent-skills@maintenance-crate-ask`
-- `design@knowledge-architect@ask-by-reliance`
+- `principle@ask-by-reliance`
 
 ### The setup skill lists every ask of a target project, the checker's rules counted as one ask `##asks-stated-in-installed-text`
 
 `skill@knowledge-architect-setup@asks-of-a-project` lists each ask of
-`design@knowledge-architect@ask-by-reliance`, and a change that adds, changes or removes an ask
+`principle@ask-by-reliance`, and a change that adds, changes or removes an ask
 changes the list. The checker's rules are one ask, that the project's tree passes the checker at
 its pin: the list does not enumerate them, since the checker reports each one it judges with its
 repair, and a list of them in the skill would be a second home that drifts from the checker's.
@@ -940,11 +940,11 @@ text read at adoption, where each ask the checker does not check is verified, pe
 `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`. The nearest rival leaves each ask stated in
 the head that creates it alone: an adopting project holds none of this repository's record, so the
 session that sets it up could not verify an ask it cannot read, against
-`design@agent-skills@installed-text-works-with-what-an-installing-project-holds`.
+`principle@installed-text-works-with-what-an-installing-project-holds`.
 
 **Relies on:**
 
-- `design@knowledge-architect@ask-by-reliance`
+- `principle@ask-by-reliance`
 - `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`
 
 ### The installed text requires neither continuous integration nor pull requests, and assumes either only inside an offered shape a project takes or leaves whole `##installed-text-requires-no-ci-and-no-pull-request`

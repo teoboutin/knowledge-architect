@@ -2,21 +2,6 @@
 
 ## Generated files and fixes
 
-### A generated file's content is a function of the walked tree `##generated-files-are-pure`
-
-No generated file holds hand-written bytes: not a file-register `index.md`, and not a file an
-extension generates. Each is what its generator returns over the model, which is what lets
-`path@check@src/check/generated.rs` verify one by regenerating into a `String` and
-comparing, line endings apart, per
-`design@check@generated-text-compared-without-line-endings`, rather than by writing the file and
-reading it back.
-
-**The purity is a property to preserve, not one to observe.** A generator that embedded a
-timestamp, a hostname, or anything the walk does not see would break both consequences at once: the
-check would report a file stale that nobody had changed, and `index` would rewrite on every run.
-
-The design this decision did not keep: `rejected@model@index-last-change-date`.
-
 ### A generated or an installed file that differs from its text by line endings alone is current `##generated-text-compared-without-line-endings`
 
 One function, `current` of `path@check@src/currency.rs`, answers at each place that asks whether a file
@@ -37,7 +22,7 @@ comparison is `rejected@check@generated-file-compared-by-exact-bytes`.
 The nearest rival asks that each project declare its line endings: it adds an ask, and the check fails
 on such a clone until the ask is followed. Two other scopes lose to heads that stand. Under the check
 `generated` alone, `check --fix` writes, and refuses over, a file that `check` calls current, and
-`index --staged` calls it out of date, against `design@check@one-question-one-command`, beside which the
+`index --staged` calls it out of date, against `principle@one-question-one-command`, beside which the
 line itself is an open divergence, in
 `issue@check@index-staged-leaves-the-working-tree-s-generated-file-stale`. With `index`
 and the install leaving such a file too, `design@check@index-takes-no-dry-run`,
@@ -46,7 +31,7 @@ avoid a harmless rewrite.
 
 **Relies on:**
 
-- `design@check@one-question-one-command`
+- `principle@one-question-one-command`
 - `design@check@index-takes-no-dry-run`
 - `design@check@index-staged-write`
 - `design@agent-skills@overlay-by-separate-skills`
@@ -54,7 +39,7 @@ avoid a harmless rewrite.
 ### `index` takes no dry-run flag, since writing a generated file destroys nothing `##index-takes-no-dry-run`
 
 **Writing a generated file destroys nothing**, since its content is a function of the walked tree,
-per `design@check@generated-files-are-pure`, so `cargo klarch index` takes no dry-run flag. Its one
+per `principle@generated-files-are-pure`, so `cargo klarch index` takes no dry-run flag. Its one
 flag, `--staged`, chooses the tree and the destination, per `design@check@index-staged-write`. The
 dry run a write command normally owes exists because a write can lose something, and here it
 cannot: the worst a run can do is replace a file with what the tree says that file is. It writes
@@ -76,16 +61,19 @@ was written before it, and 1 once something was, naming what it wrote.
 
 **Relies on:**
 
-- `design@check@generated-files-are-pure`
+- `principle@generated-files-are-pure`
 
-### One question has one command that answers it `##one-question-one-command`
+### Whether a generated file is current is answered by the check `generated`, not by `index` `##a-generated-file-s-currency-is-the-check-s-question`
 
 Verifying is not `index`'s question. The `generated` check of `cargo klarch check` is the gate,
-and it names the first line at which the committed file and the regenerated one disagree. A second
-command answering the same question in its own format is what drifts, and there would be nothing to
-say which of the two was right.
+and it names the first line at which the committed file and the regenerated one disagree, per
+`principle@one-question-one-command`.
 
 The design this decision did not keep: `rejected@check@index-diff-with-write-flag`.
+
+**Relies on:**
+
+- `principle@one-question-one-command`
 
 ### `index --staged` writes the staged tree's generated files into git's index, and no working-tree file `##index-staged-write`
 
@@ -105,7 +93,7 @@ hand edit of a generated file or moving the unstaged file away.
   held lock is exit 2 with the index as it was. How, and what a refused run can leave in the object
   store, is the doc comment of `stage_generated` in `path@git@src/git.rs`.
 
-It writes into git, where `design@check@safe-fix-definition` refuses a fix that touches git. That
+It writes into git, where `principle@safe-fix-definition` refuses a fix that touches git. That
 test is the one `--fix` applies before a fix, and `--fix` never applies this one, per
 `design@check@fix-refusal-mixed-state`. What it writes is the staged entry of a generated file,
 whose bytes the staged tree determines, so no bytes a writer meant are lost. The rival, writing
@@ -164,25 +152,22 @@ per `design@cli@command-parsing-home`. `--fix` repairs the working tree. Combini
 into git's index. The owner advised against the combination when ruling on `index --staged`, since more kinds of quick fix
 may come that it might not suit, and said this was not definitive.
 
-### A fix is safe when its bytes are determined by the tree and the pinned version, and it writes or removes only files of the installer's namespace or of the generated list `##safe-fix-definition`
+### A fix removes every unshipped file the check reports in the installer's namespace, whoever put it there `##a-fix-counts-the-installer-s-namespace-whole`
 
-This is the test every fix must pass before `--fix` applies it. The installer's namespace counts
-whole, per `design@check@owned-namespace-check`: an unshipped file the check reports there is
-removed, as the install removes it, whoever put it there. The rival, removing only the files the
-install itself wrote, has nothing to tell them by: ownership is decided by a name, with no record
-and no history, per that head. A fix that makes a choice, or touches
-git or a hand-written file, would rewrite what a writer meant, so its repair stays the reader's.
-The test is what keeps `--fix` safe to run after every edit, which serves
-`goal@agents-work-without-drift`. `tripwire@check@fix-makes-a-choice` watches
-it.
+The installer's namespace counts whole for a fix under `principle@safe-fix-definition`, per
+`design@check@owned-namespace-check`: an unshipped file the check reports there is removed, as the
+install removes it, whoever put it there. The rival, removing only the files the install itself
+wrote, has nothing to tell them by: ownership is decided by a name, with no record and no history,
+per that head.
 
 **Relies on:**
 
+- `principle@safe-fix-definition`
 - `design@check@owned-namespace-check`
 
 ### `--fix` applies only the kinds of repair added to it on purpose, each passing the safe-fix test `##fix-scope`
 
-`--fix` applies a repair only when it passes `design@check@safe-fix-definition`. Passing the test
+`--fix` applies a repair only when it passes `principle@safe-fix-definition`. Passing the test
 makes a repair admissible, not owed: each kind of repair `--fix` applies is a member added on
 purpose. The direction of the rule is the owner's, given against a title stating that `--fix`
 repairs every finding whose repair passes the test: the owner put the rule the other way round,
@@ -201,7 +186,7 @@ The design this decision did not keep: `rejected@check@fix-converting-old-entrie
 
 **Relies on:**
 
-- `design@check@safe-fix-definition`
+- `principle@safe-fix-definition`
 
 ### A fix run over a manifest it accepts writes before the model's gate only what does not depend on the model, and the generated files only after the gate and every refusal, then runs the full check `##fix-before-the-checks`
 
@@ -230,7 +215,7 @@ own format, `rejected@check@index-diff-with-write-flag`, is not reopened.
 
 An upgrade that removes a shipped file leaves one thing to do: the deletion is unstaged, the last
 phase reports it after the generated files are written, and staging it touches git, which no fix
-does, per `design@check@safe-fix-definition`. The rival, `--fix` treating the deletions its own
+does, per `principle@safe-fix-definition`. The rival, `--fix` treating the deletions its own
 install just made as done, adds a special case to the family `agents` of the last phase. One
 `git add` and one more run over that rival: the session ranked the cost of that special case above
 the cost of the extra run, which no goal ranks, on the owner's report that deleting or renaming a
@@ -238,14 +223,14 @@ skill is rare, and that more than one run to handle one is not much of a problem
 
 **Relies on:**
 
-- `design@check@safe-fix-definition`
+- `principle@safe-fix-definition`
 
 ### A fix run whose write fails exits 2 only while it has written nothing, and 1 once it has written `##fix-exit-code-after-a-write`
 
 A failed write exits 2 with nothing written, and 1 after any write, the install's writes and
-deletions counting as writes, since code 2 of `design@cli@exit-code-ladder`, the command could not
+deletions counting as writes, since code 2 of `principle@exit-code-ladder`, the command could not
 run, promises an untouched tree.
 
 **Relies on:**
 
-- `design@cli@exit-code-ladder`
+- `principle@exit-code-ladder`

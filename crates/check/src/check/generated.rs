@@ -52,7 +52,7 @@ pub(crate) fn check(
     // The assembled changelog, where one is assembled, is missing or out of date as an index is,
     // and its repair is the one the register indexes name for the tree judged; but over a file
     // the writers refuse to replace, one with no generated header or not text, the repair moves
-    // it away first, since `index` refuses until then, per `design@check@finding-names-the-repair`.
+    // it away first, since `index` refuses until then, per `principle@finding-names-the-repair`.
     if let Some((rel, expected)) = crate::model::changelog::assembled_file(manifest, model) {
         let index = index_action(manifest, inputs.judged);
         let hand_written = inputs.generated_unreadable.contains(&rel)
@@ -76,7 +76,7 @@ pub(crate) fn check(
 /// The repair of a file-register index that is missing or out of date, which the registers'
 /// finding on a missing index names too, so the two findings on one file name one repair.
 ///
-/// It names the repair and no cause, per `design@check@finding-names-the-repair`: a hand edit,
+/// It names the repair and no cause, per `principle@finding-names-the-repair`: a hand edit,
 /// an upgrade of the checker and a branch that changes the generator all leave an index out of
 /// date, and the repair is the same for each. The tree the run judges decides the command:
 /// `index` writes the working tree and leaves the index as it was, so under `check --staged` it

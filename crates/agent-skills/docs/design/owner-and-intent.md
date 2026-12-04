@@ -329,7 +329,7 @@ correct, and, as a hedged view, out of place in design heads. A verbatim quotati
 the checker, one by writing spans of reference kinds still to come as placeholders, in the
 agent-configuration-entities milestone, and one by writing the owner's words naming a skill's
 reference form bare, in the session that wrote `spec@plans@path-quickfixes`, which
-`design@agent-skills@plain-text-is-no-repair` does not admit. The nearest rival, keeping the
+`principle@plain-text-is-no-repair` does not admit. The nearest rival, keeping the
 quotation in a head whose ground is the owner's words, keeps that cost where the ground is most
 read. The risk is that an attribution loses a scope or a hedge the words showed: in this
 repository, a paraphrase of the owner in `design@agent-skills@transcript-reviewer-agent` once
@@ -346,7 +346,7 @@ The design this decision did not keep: `rejected@agent-skills@owner-words-quoted
 
 - `design@agent-skills@only-underivable-premise-attributed`
 - `design@agent-skills@committed-transcript`
-- `design@agent-skills@plain-text-is-no-repair`
+- `principle@plain-text-is-no-repair`
 
 ### An issue entry keeps the owner's words verbatim where the owner asks it to, and only there, marked as quoted and never as the ground of a ruling `##owner-words-kept-in-an-issue-on-request`
 

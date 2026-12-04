@@ -21,16 +21,16 @@ file `klarch init` lists as `wrote` but the installed ones and the manifest is w
 before the first check passes.
 
 The rival, `check --fix` creating the missing documents, is out on
-`design@check@safe-fix-definition`: a README is neither an installed file nor a generated one. The
+`principle@safe-fix-definition`: a README is neither an installed file nor a generated one. The
 list of what is written is not a second list: it is `Manifest::required_documents`, the register
 homes `Anchors::of` gives, and the plans directory's README by the rule the check uses for it, so a
 change of what a Component carries reaches `init` with no edit to it, per
-`design@check@one-question-one-command`. What each document starts with is
-`design@check@nothing-of-a-project-is-compiled-in`'s.
+`principle@one-question-one-command`. What each document starts with is
+`principle@nothing-of-a-project-is-compiled-in`'s.
 
 **Relies on:**
 
-- `design@check@safe-fix-definition`
+- `principle@safe-fix-definition`
 
 ### `init` follows `cargo init` wherever no argument departs from it `##init-follows-cargo-init`
 
@@ -107,7 +107,7 @@ which `design@create@init-follows-cargo-init` makes a ground:
 `cargo init </dev/null` in cargo 1.98.0 prints no question and exits 0. Once files are written a
 failure exits 1, not 2, which promises a run that touched nothing, as
 `design@check@fix-refusal-mixed-state` keeps it for `check --fix`. The one exception is a stdout
-closed early, which ends every command with 2, per `design@cli@exit-code-ladder`; `check --fix`
+closed early, which ends every command with 2, per `principle@exit-code-ladder`; `check --fix`
 completes such a run.
 
 The design this decision did not keep: `rejected@create@init-asks-for-confirmation`.

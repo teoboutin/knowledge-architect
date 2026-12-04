@@ -233,7 +233,7 @@ enough: a title that does not mislead is such a case for the reader's safety, an
 should still push a title to be false of its rival is the fork below, which the goal does not
 settle.
 
-Binding the writer alone loses on `design@agent-skills@reviews-judge-by-the-writer-s-criteria`: a
+Binding the writer alone loses on `principle@reviews-judge-by-the-writer-s-criteria`: a
 review judges by the writer's criteria, so a criterion that binds the writer binds the review. The
 nearest rival keeps the test a binding criterion of the writer and of the review, reported only
 where the title reads as the rival's decision. Advice over that criterion: the session ranked one
@@ -244,7 +244,7 @@ which no goal ranks. That push is the pressure toward restating the body that
 **Relies on:**
 
 - `design@agent-skills@title-misleads-bar`
-- `design@agent-skills@reviews-judge-by-the-writer-s-criteria`
+- `principle@reviews-judge-by-the-writer-s-criteria`
 
 ### No word bound limits a head's title `##no-title-word-bound`
 

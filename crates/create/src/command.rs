@@ -276,7 +276,7 @@ pub fn init(
     // The writes. Once the first is made, a failure exits 1: exit 2 promises an untouched tree,
     // per `design@create@init-asks-no-confirmation`. Their lines are printed once every document
     // is written, since a stdout closed early ends the process with 2, as in every command, per
-    // `design@cli@exit-code-ladder`: a run stopped between two documents would leave a project
+    // `principle@exit-code-ladder`: a run stopped between two documents would leave a project
     // that `init` refuses, holding a manifest, and that `check --fix` cannot complete, since it
     // writes no document. Stopped after them, it can.
     let mut log = vec![format!(
@@ -573,7 +573,7 @@ fn write_documents(
 }
 
 /// The starting text of a Component's README.md or CLAUDE.md, per
-/// `design@check@nothing-of-a-project-is-compiled-in`. The root's CLAUDE.md is the primer's
+/// `principle@nothing-of-a-project-is-compiled-in`. The root's CLAUDE.md is the primer's
 /// import line, on its first line per `design@check@import-on-first-line`, then its title, and
 /// nothing else, since what every root would say alike is the primer's, per
 /// `design@agent-skills@primer-limit`.
@@ -588,7 +588,7 @@ fn component_document(document: &str, name: &str, root: bool) -> String {
 }
 
 /// The starting text of a register's home under `anchor`, per
-/// `design@check@nothing-of-a-project-is-compiled-in`: a title and a line on what it holds, with no heading at a register's level, no reference and no link, so it passes every
+/// `principle@nothing-of-a-project-is-compiled-in`: a title and a line on what it holds, with no heading at a register's level, no reference and no link, so it passes every
 /// check in any project. No goal is written: the goals are the owner's to state.
 fn home_text(register: &str, anchor: &str) -> String {
     let (title, holds) = match register {

@@ -34,7 +34,7 @@ The refusal protects a person or an agent who filters the report from taking the
 gates' verdict. On Windows that protection is missing, so `design@gates@gates-refuse-a-pipe` does not hold
 there.
 The owner left development on Windows for later, while a project developed there is one that
-`design@knowledge-architect@platforms-served` serves.
+`principle@no-system-a-target-project-uses-is-excluded` serves.
 
 ### What would close it
 

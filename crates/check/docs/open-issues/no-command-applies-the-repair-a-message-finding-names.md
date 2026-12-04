@@ -38,7 +38,7 @@ Three classes of finding differ, and only the first follows from the finding:
   already names its target, the respelling `spec@plans@path-quickfixes` defines;
 - a plain word naming an entry: `design@check@plain-word-lint` names two repairs, the reference or
   a rename where the word is meant as an ordinary term, so a fix would choose, which
-  `design@check@safe-fix-definition` refuses;
+  `principle@safe-fix-definition` refuses;
 - a reference to an item of a deleted plan document: the session chooses between the bare name and
   a harvested head, so a fix would choose too.
 

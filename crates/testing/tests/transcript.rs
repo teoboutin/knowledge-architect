@@ -1271,7 +1271,7 @@ fn transcript_an_empty_config_dir_or_home_reads_as_unset() {
 }
 
 /// The claim: `transcript`, whose crate holds a copy of the writer, ends the same way, per
-/// `design@cli@exit-code-ladder`. Mutation checked: exit 0 in that copy.
+/// `principle@exit-code-ladder`. Mutation checked: exit 0 in that copy.
 #[test]
 fn a_closed_stdout_ends_transcript_with_exit_2() {
     let (project, config) = transcript_case("kinds", "closed-stdout");

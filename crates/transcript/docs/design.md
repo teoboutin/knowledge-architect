@@ -51,7 +51,7 @@ does. Each prints a header first, a refusal of `show` included, per
 `design@transcript@transcript-format-tolerated-and-reported`, and `--json` prints one object per row
 or line instead. The output, text and JSON alike, is for a reader and no contract, per
 `issue@knowledge-architect@command-output-is-not-declared-a-contract`. The exit codes are
-`design@cli@exit-code-ladder`'s: 1 when a verb finds nothing to print, or `show`'s argument names
+`principle@exit-code-ladder`'s: 1 when a verb finds nothing to print, or `show`'s argument names
 no session or more than one, or `--from`, `--from-line`, `--to` or `--to-line` reaches no line; 2 when the transcript
 directory, a file, a regular expression or a date cannot be read, or `--redact` refuses: no home
 directory, on Windows no `APPDATA`, or a `redact.toml` it cannot read or refuses, per
