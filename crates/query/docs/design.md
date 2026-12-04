@@ -339,7 +339,7 @@ When every report passes, `--verify` writes, from the snapshot of
 A run removes these files of a previous run before it judges anything, and a write that fails
 removes those written before it, so a run that fails, or stops on a file it cannot read, leaves none
 of them, per `design@cli@exit-code-ladder`, but where a removal itself fails, as the comments at
-`remove_outputs` and `write_all` in `path@query@src/worklist.rs` say.
+`remove_outputs` and `write_all` in `path@query@src/worklist/judge.rs` say.
 
 It serves `goal@session-orchestrates-the-work`, under which the main session orchestrates agents
 that carry the work and keeps its focus on the design and the decisions: a session that hands one

@@ -15,10 +15,10 @@ with `/`, so it sends no failing report back there.
 
 Observed on a GitHub Windows runner, in the tests of `path@testing@tests/binary.rs`:
 
-- `judge_reports` of `path@query@src/worklist.rs` joins the agent's name and the report's, and prints the
+- `judge_reports` of `path@query@src/worklist/judge.rs` joins the agent's name and the report's, and prints the
   join: "agent-1\report.md  design@widget@gears-turn is given to agent-1 and has no verdict";
 - `work.txt` holds `spec spec@plans@an-audit \\?\C:\Users\…\docs\plans\specs\an-audit\README.md`, since
-  `absolute` of the same file makes the path canonical.
+  `absolute` of `path@query@src/worklist/write.rs` makes the path canonical.
 
 Read: `path@agent-skills@content/workflows/record-search.js` reads the output with
 `/(agent-[0-9]+)\/report\.md/` and a directory with `/(?:^|\/)(agent-[0-9]+)(?=\/|$)/`, neither of which

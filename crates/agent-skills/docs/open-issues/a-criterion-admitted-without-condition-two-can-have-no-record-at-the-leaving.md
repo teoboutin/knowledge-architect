@@ -22,7 +22,7 @@ reverses a head.
   landing's own work reports on a criterion".
 - A design audit's record is its fit lines, per `design@agent-skills@design-audit-checks-fit` and
   `design@query@occasion-shaped-output`; `worklist --verify` skips every `work` line of `work.txt`
-  when it writes `fit-lines.md`, in `path@query@src/worklist.rs`, so the fit lines name the plan
+  when it writes `fit-lines.md`, in `path@query@src/worklist/judge.rs`, so the fit lines name the plan
   document and not its work.
 - Point 2 of working a slice fixes the audit's `--work`, "the milestone's `README.md` and the
   slice's `README.md`, and no other file", so a correct audit's work follows from the instruction,

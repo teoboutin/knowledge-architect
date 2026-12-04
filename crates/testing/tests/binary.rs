@@ -6789,7 +6789,7 @@ fn worklist_gives_cluster_agents_title_lines_and_goal_agents_the_goals() {
 /// words packs as a bound of 100 does; `work.txt` lists the work's file and the subjects, and the
 /// one subject `whole-work` where none is named; a file of the work that cannot be read is refused
 /// with nothing written; and the line of the bound the work leaves is printed. Mutations checked,
-/// in `path@query@src/worklist.rs`: in `work_load`, `(paths, words, bound.saturating_sub(words))`
+/// in `path@query@src/worklist/write.rs`: in `work_load`, `(paths, words, bound.saturating_sub(words))`
 /// made `(paths, words, bound + 0 * words)`, which packs as 400; in `write`, the read of a file of
 /// the work made to yield an empty text on an error, `std::fs::read_to_string(path)` followed by
 /// `.or_else(|_| Ok::<String, std::io::Error>(String::new()))`, which writes a work list over a
@@ -7107,7 +7107,7 @@ fn report_line(text: &str, reference: &str) -> String {
 /// list, and 1 for a report missing `## Decided` or `## Met outside the task`; and 2 on a line it
 /// cannot parse, its fields out of order among them. The skeleton closes each report with both
 /// sections, in that order, and lists on each line the verdicts its register admits. Mutations
-/// checked, in `path@query@src/worklist.rs`: in `judge_report`,
+/// checked, in `path@query@src/worklist/`: in `judge_report`,
 /// `for section in [DECIDED, MET_OUTSIDE] {`
 /// made `for section in [MET_OUTSIDE] {`, which passes a report missing `## Decided`; the line
 /// `let Some(parsed) = parse_fields(fields) else {` made
@@ -7210,7 +7210,7 @@ fn worklist_verify_names_each_gap_of_a_report() {
 /// action outside its verdict's; an `against` that `work.txt` does not list; and a missing
 /// reason, each refused, and a line that meets every rule passed. Then the refusals of a
 /// `work.txt` listing a subject twice and of a list it cannot read. Mutations checked, in
-/// `path@query@src/worklist.rs`: `own_body` made to return the whole own text, `own` for
+/// `path@query@src/worklist/`: `own_body` made to return the whole own text, `own` for
 /// `own.split_once('\n').map(|(_, body)| body).unwrap_or("")`, which finds the quotation of the
 /// first line; in `parse_snapshot`, the own text read with the inbound list after it,
 /// `Shown { own, inbound }` made `Shown { own: format!("{own}\n\n{inbound}"), inbound }`, which
@@ -7464,7 +7464,7 @@ fn worklist_fences_each_body_and_judges_a_graded_above_line() {
 
 /// The snapshot holds, for every entry of the record, the text `show` prints for it, its own text
 /// and its inbound list as two fenced blocks, over the same tree. Mutation checked: in `snapshot`
-/// of `path@query@src/worklist.rs`, the inbound list written as the own text,
+/// of `path@query@src/worklist/format.rs`, the inbound list written as the own text,
 /// `fenced("text", &inbound)` made `fenced("text", &own)`; caught.
 #[test]
 fn worklist_snapshot_holds_the_show_text_of_every_entry() {
@@ -7516,7 +7516,7 @@ fn worklist_snapshot_holds_the_show_text_of_every_entry() {
 /// A failing run, and a run stopped on a line it cannot parse, leave none of the outputs of a
 /// previous run: no verdict file, a subject's that this run's `work.txt` no longer lists included,
 /// no generated lines and no closing sections. Mutations checked, in
-/// `path@query@src/worklist.rs`: the call `remove_outputs(dir)?;` deleted from `verify`; in
+/// `path@query@src/worklist/judge.rs`: the call `remove_outputs(dir)?;` deleted from `verify`; in
 /// `remove_outputs`, `(name.starts_with(VERDICTS_PREFIX) && name.ends_with(VERDICTS_SUFFIX))` made
 /// `false`; `GENERATED_LINES_FILE,` removed from the names it removes; and
 /// `CLOSING_SECTIONS_FILE,` removed from them; each caught.
@@ -7571,7 +7571,7 @@ fn worklist_verify_leaves_no_output_of_a_previous_run_when_it_fails() {
 /// The claim: a passing `--verify` writes `closing-sections.md`, every agent of `agents.txt` once,
 /// in its order, with the closing sections of its report, both sections and their items, and an
 /// agent whose sections are empty listed with them empty; and prints the count of the reports it
-/// holds. Mutations checked, in `path@query@src/worklist.rs`: in `judge_reports`, the closing text
+/// holds. Mutations checked, in `path@query@src/worklist/judge.rs`: in `judge_reports`, the closing text
 /// inserted as `closing_text("")`, which writes every agent's sections empty; and in `verify`, the
 /// printed count `reports` made `0`, and the push of `closing-sections.md` into the files written
 /// deleted; each caught.
@@ -7656,7 +7656,7 @@ fn tree_of(dir: &Path) -> std::collections::BTreeMap<PathBuf, Vec<u8>> {
 /// `--verify` prints for that report and none of another agent's, though that one fails too. In
 /// both cases it writes and removes no file of the work list, the outputs of an earlier `--verify`
 /// included. An agent `agents.txt` does not name is refused, exit 2. Mutations checked, in
-/// `path@query@src/worklist.rs`: in `judge_reports`, `if only.is_some_and(|o| o != agent) {` made
+/// `path@query@src/worklist/judge.rs`: in `judge_reports`, `if only.is_some_and(|o| o != agent) {` made
 /// `if false {`, which prints the other agent's findings; and in `check`,
 /// `if !list.agents.contains_key(&agent) {` made `if false {`, which passes an unknown agent; each
 /// caught.
@@ -7750,7 +7750,7 @@ fn worklist_check_judges_one_report_and_writes_nothing() {
 /// lists, as one an older `--out` wrote, stops the run before any report is judged, with exit 2,
 /// no `PASSED` line, and none of the outputs of the passing run before it; one cut short, or one
 /// whose entry lacks its second block, as an older `--out` wrote it, is refused the same way.
-/// Mutations checked, in `verify` of `path@query@src/worklist.rs`: `if !missing.is_empty() {` made
+/// Mutations checked, in `verify` of `path@query@src/worklist/judge.rs`: `if !missing.is_empty() {` made
 /// `if false {`, which reaches the lookup of the missing entry; and, in the count line of each
 /// subject, `{count}` made `0`, `{acts}` made `0`, `{acts}` made `{count}`, and `{count}` made
 /// `{acts}`; each caught.
@@ -7985,7 +7985,7 @@ fn worklist_entries_files(out: &Path) -> String {
 
 /// The claim, a regression guard: the files the searchers read hold no part of the snapshot, the
 /// inbound lists `show` prints, so the snapshot adds nothing to an agent's load. Mutation checked:
-/// in `entry_block` of `path@query@src/worklist.rs`, the line `referenced by nothing` appended
+/// in `entry_block` of `path@query@src/worklist/write.rs`, the line `referenced by nothing` appended
 /// after each entry's closing fence; caught.
 #[test]
 fn worklist_entries_files_hold_no_inbound_list() {
@@ -8004,7 +8004,7 @@ fn worklist_entries_files_hold_no_inbound_list() {
 }
 
 /// The claim: a file of the work given twice, by a relative and by an absolute path, is counted
-/// and listed once. Mutation checked: in `work_load` of `path@query@src/worklist.rs`,
+/// and listed once. Mutation checked: in `work_load` of `path@query@src/worklist/write.rs`,
 /// `if paths.contains(real) {` made `if false {`, which counts 600 words and lists two lines;
 /// caught.
 #[test]
@@ -8037,7 +8037,7 @@ fn worklist_counts_and_lists_a_file_of_the_work_once() {
 /// exceed the bound, a cluster, a remainder and a goals file each by its own notice. At 120 the
 /// root's first subject is above the bound by its context entry and title lines alone, and gets
 /// no notice; at 20 the root's remainder and its goals file hold more words of their own than the
-/// bound. Mutation checked: in `notice` of `path@query@src/worklist.rs`, `if own <= bound {` made
+/// bound. Mutation checked: in `notice` of `path@query@src/worklist/write.rs`, `if own <= bound {` made
 /// `if false {`, which names the first subject at 120; caught.
 #[test]
 fn worklist_names_a_group_above_the_bound_only_by_its_own_entries() {
@@ -8060,7 +8060,7 @@ fn worklist_names_a_group_above_the_bound_only_by_its_own_entries() {
 }
 
 /// The claim: a goal agent's entries file gives each goals file's prose above its first goal,
-/// before the goals. Mutation checked: in `render` of `path@query@src/worklist.rs`,
+/// before the goals. Mutation checked: in `render` of `path@query@src/worklist/write.rs`,
 /// `if !prose.is_empty() {` made `if false {`, which leaves the prose out; caught.
 #[test]
 fn worklist_gives_a_goal_agent_the_goals_file_s_prose() {
@@ -8112,12 +8112,12 @@ fn worklist_changed(out: &Path) -> Vec<String> {
 /// and on the entry's `===` line in its entries file, and the run names the commit by its subject.
 /// Over `HEAD`, only the changes of the work tree are marked. A branch named `docs`, like a
 /// directory at the project's root, gives the marks and the subject of the commit it names.
-/// Mutation checked for the last: in `write` of `path@query@src/worklist.rs`,
+/// Mutation checked for the last: in `write` of `path@query@src/worklist/write.rs`,
 /// `commit_message(manifest.root(), &sha)` made `commit_message(manifest.root(), commit)`, which
 /// git refuses as ambiguous; caught. Mutations checked earlier: in
 /// `paths_changed_since` of `path@git@src/git.rs`, the `ls-files --others` extension removed,
 /// which misses the untracked file; `.args([sha.as_str(), "--"])` made `.args(["HEAD", "--"])`,
-/// which misses the later commit's change; in `write` of `path@query@src/worklist.rs`,
+/// which misses the later commit's change; in `write` of `path@query@src/worklist/write.rs`,
 /// `paths.contains(&e.record.site.file)` made `!paths.contains(&e.record.site.file)`; and in
 /// `render`, the push of the changed-since mark in `agents.txt` removed; each caught. The count of
 /// changed entries takes the singular for one and the plural for zero and five; mutations checked,
@@ -8329,7 +8329,7 @@ fn worklist_audit_project(tag: &str) -> (Sandbox, PathBuf) {
 /// the selection out of `write`, which no mutation of the present code brings back. A plan
 /// document with no such section gives no seed, and the run says so. A plan document is named by
 /// its directory or by its README.md, a slice's included. Mutations checked, in
-/// `write` of `path@query@src/worklist.rs`: `seeds.extend(&taken);` made `let _ = &taken;`, which
+/// `write` of `path@query@src/worklist/write.rs`: `seeds.extend(&taken);` made `let _ = &taken;`, which
 /// takes no seed; the refusal `let Some((citation, rel)) = found else {` given the citation
 /// `spec@plans@x` for any path; and `if *has_section {` made `if true {`; each caught. A harvested
 /// slice is refused, given by its directory or its README.md; mutation checked: the refusal's
@@ -8494,7 +8494,7 @@ fn worklist_seeds_from_takes_the_decided_section_s_design_and_declared_entries()
 /// The claim: `--out` refuses, with exit 2 and nothing written, a file of the work and a plan
 /// document whose path holds a line break, which `work.txt`, one item per line, cannot list. The
 /// project is a copy whose own directory's name holds one. Mutations checked, in
-/// `path@query@src/worklist.rs`: in `write`, `refuse_a_line_break("the file of the work", &real)?;`
+/// `path@query@src/worklist/write.rs`: in `write`, `refuse_a_line_break("the file of the work", &real)?;`
 /// removed, and `refuse_a_line_break("--seeds-from", &real)?;` removed; in `refuse_a_line_break`,
 /// `.contains(['\n', '\r'])` made `.contains(['\r'])`; each caught.
 ///
@@ -8522,7 +8522,7 @@ fn worklist_refuses_a_path_of_the_work_holding_a_line_break() {
 /// `unrelated` with its entry's text, and `fit-lines.md`, the line of each entry given a verdict
 /// other than `unrelated` under the spec cited whole and the `--since` commit named by its
 /// subject, in place of `generated-lines.md`, and prints the count of each; and a later run that
-/// fails leaves neither. Mutations checked, in `path@query@src/worklist.rs`: in `outputs`,
+/// fails leaves neither. Mutations checked, in `path@query@src/worklist/`: in `outputs`,
 /// `match &work.spec {` made to take the arm of a run outside an audit; in `parse_work`,
 /// `work.spec = Some(citation.to_string());` made `work.spec = None;`; in `remove_outputs`,
 /// `[GENERATED_LINES_FILE, GAPS_FILE, FIT_LINES_FILE]` made `[GENERATED_LINES_FILE]`; and in
@@ -9202,7 +9202,7 @@ fn run_hands_worklist_the_checker_directories() {
 
 /// The claim: a directory given inside the project is refused where the project's manifest was
 /// found through a link to it, since the directory is compared by its real path with the
-/// project's real root. Mutation checked: in `write` of `path@query@src/worklist.rs`,
+/// project's real root. Mutation checked: in `write` of `path@query@src/worklist/write.rs`,
 /// `if dir.starts_with(&root) || dir.starts_with(manifest.root()) {` made
 /// `if false || dir.starts_with(manifest.root()) {`, which writes into the project; caught.
 #[test]
@@ -9230,7 +9230,7 @@ fn worklist_refuses_a_directory_inside_a_project_found_through_a_link() {
 }
 
 /// The claim: a seed is taken in backticks, as a reference is written in a document. Mutation
-/// checked: in `write` of `path@query@src/worklist.rs`, `let reference = seed.trim_matches('`');`
+/// checked: in `write` of `path@query@src/worklist/write.rs`, `let reference = seed.trim_matches('`');`
 /// made `let reference = seed.as_str();`, which refuses the seed as naming no entry; caught.
 #[test]
 fn worklist_takes_a_seed_in_backticks() {

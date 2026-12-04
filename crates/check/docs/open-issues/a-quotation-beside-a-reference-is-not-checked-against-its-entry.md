@@ -26,7 +26,7 @@ The mechanism, in one sentence: a rewording keeps the slug, so every reference s
 no lint of `check` reads a quotation against the entry its paragraph cites; by
 `design@check@quotation-read-by-no-id-lint`, the lints on ids do not read a quotation at all.
 
-A check of the same kind exists outside `check`: `judge` in `path@query@src/worklist.rs`, run by
+A check of the same kind exists outside `check`: `judge` in `path@query@src/worklist/judge.rs`, run by
 `cargo klarch worklist --verify`, refuses a searcher's quotation that is no run of whole words of
 the entry's own text. No recorded decision says whether `check` may depend on `query` to reach that
 matching; the design discussion of such a lint decides it.
