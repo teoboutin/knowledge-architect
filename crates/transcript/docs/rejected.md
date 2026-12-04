@@ -37,5 +37,4 @@ here.
 
 `live`. A list names the shapes it knows, and a token of any other shape passes it unchanged, so
 its output reads as a coverage it does not give, and a session that trusts it reads less than the
-whole file: kept on a doubt, since the session's read is the one guard left for what the option
-does not replace, and `tripwire@agent-skills@token-found-in-a-committed-transcript` watches it.
+whole file, where the session's read is the one guard left for what the option does not replace.
