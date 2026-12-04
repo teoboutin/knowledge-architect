@@ -79,8 +79,8 @@ alike. A commit is therefore judged against the installed set it holds, so a bra
 section in an upgrade and repairs its citations passes `commits` on every commit.
 
 - **Not the binary's shipped set.** `commits` judges every commit of a range with the tip's binary,
-  per `design@check@installed-binary-version-check`, so definitions from the shipped set would fail
-  every earlier commit citing a section the tip renamed. That is why
+  per `design@check@every-commit-judged-by-the-tip-checker`, so definitions from the shipped set
+  would fail every earlier commit citing a section the tip renamed. That is why
   `design@check@only-check-compares-installed-files` compares no installed copy under `commits`.
 - **An installed copy raises no finding of the entity table**, per
   `design@model@section-homes-carry-slugs`. Its references are read only at the level `entries`
@@ -91,3 +91,7 @@ section in an upgrade and repairs its citations passes `commits` on every commit
   as a build placeholder, per `design@agent-skills@content-mirrors-the-install-layout`, so the
   definitions are the installed copies', which this repository installs with each change to
   content/.
+
+**Relies on:**
+
+- `design@check@every-commit-judged-by-the-tip-checker`
