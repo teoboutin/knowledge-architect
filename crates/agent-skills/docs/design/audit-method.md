@@ -101,7 +101,7 @@ The design this decision did not keep: `rejected@agent-skills@plain-confirmed-fi
 
 - `design@agent-skills@audit-passes-repeat-while-the-count-falls`
 
-### A pass of an axis is one run of its saved workflow, from its preflight to its report, with one more run to judge its application where the axis has one, and the session reads each report after its run, never between its steps `##one-run-pass`
+### A pass of an axis is one run of its saved workflow, from its preflight to its report, with one more run to judge its application where the axis has one `##one-run-pass`
 
 One run dispatches every agent of the pass and delivers one report, and the session reads nothing
 between its steps. The saved workflow is their one home, per
@@ -120,30 +120,23 @@ in its worktree, as a verifier works in its auditor's. The preflight creates the
 names the agents from its own table; where the agents follow from what the preflight lists, as the
 design-record axis's groups do, a setup agent creates their worktrees once the script has cut them.
 
-The cross-check and the report are one agent each, two in all, on the owner's word. The cross-check
-maps the findings that edit one
-paragraph or one slug, and proposes each finding's outcome for the session to decide; in the
+The cross-check and the report are one agent each, two in all, which no goal ranks: the owner's
+ranking. The cross-check maps the findings that edit one paragraph or one slug, and proposes each finding's outcome for the session to decide; in the
 design-record axis it also lists each tripwire and issue an edit would leave false, read whole. The
 report quotes what the session needs to discuss each finding with the owner and act: the refuted
 drafts with their reasons, the run's counts, each finding or cause with its quoted evidence and
 verdicts, its edit before and after, its check and a proposed outcome, the overlap map, a draft of
 the owner list, and what the run did not decide.
 
-After the run the session verifies the report, as the axis's section of the audit skill says, since
-the owner list goes out under its responsibility, a verification beyond the verifiers' independent
-one, which the minimum of `design@agent-skills@at-least-one-independent-verification` admits: the report whole, every finding the report marks
-as plausible or as bearing on a ruling of the owner or on a tripwire, against its draft, and a
-sample of the refuted drafts, with what the axis adds: every repair proposal in full for the
-agentic-workflow axis; the calibration's readings, every check and a sample of the conforming drafts
-for the design-record axis. The samples are the session's to choose, on the owner's word that leaves
-the sample to judgement. The owner list, the owner's word and the application follow. The run ends
+After the run the session verifies the report, per
+`design@agent-skills@session-verifies-the-report`. The run ends
 at its report, and the application is the session's, per
 `design@agent-skills@apply-stays-with-the-session`. The design-record axis then runs its workflow
 once more on the application, in the mode `application`, per
 `design@agent-skills@application-judge-in-workflow`: the owner's ruling and the session's
 application sit between the two runs, so no single run can hold both.
 
-The shape is the owner's: the main power of a saved workflow is to organize several complex steps
+A pass is one run because the main power of a saved workflow is to organize several complex steps
 into one complete result, such as a report, as ready as possible for the main session to discuss
 with the owner and then act on, with the least burden on the main session; and verification by the
 session is necessary, but not in the middle of the workflow's steps.
@@ -151,17 +144,36 @@ The nearest rival, the steps run as separate runs with a reading by the session 
 on the pass of the agentic-workflow axis that ran so: the session's sort refuted 3 drafts, each a
 refutation a verifier given the audit's earlier commit messages can make, its reading of 23 repair
 proposals sent none back, by the session's own account, which no file records, and the readings
-cost the session most of its context. The rival that has the session read every draft again after
-the run lost on the same measurement, since the verifier makes the refutations that sort made. The
+cost the session most of its context. The
 plan document of that work holds the measurement, and
 `git log --diff-filter=D --name-only -- docs/plans/` finds it.
 
-The designs this decision did not keep: `rejected@agent-skills@three-runs-per-pass` and
-`rejected@agent-skills@session-rereads-every-draft`.
+The design this decision did not keep: `rejected@agent-skills@three-runs-per-pass`.
 
 **Relies on:**
 
 - `design@agent-skills@audit-axis-runs-a-workflow`
+
+### After each run, the session verifies the report before the owner list goes out `##session-verifies-the-report`
+
+After the run the session verifies the report, as the axis's section of the audit skill says, since
+the owner list goes out under its responsibility, a verification beyond the verifiers' independent
+one, which the minimum of `design@agent-skills@at-least-one-independent-verification` admits: the report whole, every finding the report marks
+as plausible or as bearing on a ruling of the owner or on a tripwire, against its draft, and a
+sample of the refuted drafts, with what the axis adds: every repair proposal in full for the
+agentic-workflow axis; the calibration's readings, every check and a sample of the conforming drafts
+for the design-record axis. The size of each sample is the session's judgement, over a size the skill
+fixes, which no goal ranks: the owner's ranking. The owner list, the owner's word and the application follow.
+
+The rival that has the session read every draft again after
+the run lost on the measurement of `design@agent-skills@one-run-pass`, since the verifier makes the
+refutations that the session's sort made. The design this decision did not keep:
+`rejected@agent-skills@session-rereads-every-draft`.
+
+**Relies on:**
+
+- `design@agent-skills@one-run-pass`
+- `design@agent-skills@at-least-one-independent-verification`
 
 ### A report step of an audit workflow writes its report through the shell, and returns it as text only where the harness refuses that write `##refused-report-returned-as-text`
 
@@ -412,7 +424,7 @@ auditors. The plan document of that work holds the measurement, and
 `git log --diff-filter=D --name-only -- docs/plans/` finds it.
 A verifier's verdict is the independent verification of each draft, per
 `design@agent-skills@at-least-one-independent-verification`, and nothing a verifier passes is
-applied before the session's verification, per `design@agent-skills@one-run-pass`.
+applied before the session's verification, per `design@agent-skills@session-verifies-the-report`.
 
 ### An audit runs on an occasion whose own work needs the record read under the rules, never on a period `##audit-triggers`
 

@@ -210,7 +210,7 @@ listings and no design home as a place to read, while the design skill's groundi
 them, reaches only work that goes through it. Every session that changes code meets the moment,
 code changed outside the development skill included, such as a plan's harvest or an issue's
 closure, so `design@agent-skills@primer-limit` admits it, and the development skill points to it. It is no
-record search: `design@agent-skills@record-searched-before-the-work` keeps that search
+record search: `design@agent-skills@no-search-before-other-work` keeps that search
 for the work that goes through the design skill, a plan or an intake.
 
 The nearest rival, the same sentence in the issue-tracking skill's section on diagnosing, loads at

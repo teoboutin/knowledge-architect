@@ -9,7 +9,7 @@ whatever the change. That reviewer is the standing re-entry point of every tripw
 every deferred trigger, and asks of each tripwire whether it fired and whether its horizon passed,
 per `design@agent-skills@tripwire-horizon`, as the installed issue-tracking skill states: it runs
 for every change, where the search before the work runs only for work that goes through the design
-skill, a plan or a retrospective intake, per `design@agent-skills@record-searched-before-the-work`.
+skill, a plan or a retrospective intake, per `design@agent-skills@no-search-before-other-work`.
 A re-entry point that depends on whether a change looked related to a tripwire is one that a change
 touching the guarded decision indirectly skips: the reviewer reads every entry of every home, not
 the subset the diff seems to concern. This serves

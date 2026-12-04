@@ -105,8 +105,7 @@ this entry.
 
 No bound is set on how much is proposed either: on the number of threads, of proposals, or of
 rounds. A bound fixed before the discussion decides its size before its content, which depends only
-on what grounding, investigation and experiment bring, and nobody knows in advance; the owner argued
-it, as the owner's opinion, answering a proposed path that would bound a discussion to one decision met during a task. Too
+on what grounding, investigation and experiment bring, and nobody knows in advance. Too
 much structure hinders the agent's freedom to carry investigations of various shapes and to
 challenge and refine proposals, against `goal@design-with-agents-as-counterparts`,
 whose exchange is open and argued, and `design@agent-skills@capabilities-not-structure`, under which
@@ -373,9 +372,9 @@ missed by the list.
 
 It serves `goal@design-is-recorded-with-its-arguments`: a head the work or the harvest edits states its decision
 and the argument for it when the review before the merge reads it. The step comes
-before the harvest on the owner's report: the design-record review cannot judge fairly a head the
-harvest changed without conforming it, and conforming it in the harvest brings into the harvest
-work nobody planned, often hard to do properly there. The record shows such work sitting undone:
+before the harvest: the design-record review cannot judge fairly a head the harvest changed without
+conforming it, and conforming it in the harvest brings into the harvest work nobody planned, which
+the owner reported is often hard to do properly there. The record shows such work sitting undone:
 `issue@check@core-heads-bundle-decisions-with-many-citing-sites` holds two heads that bundle
 decisions, each with many citing sites to read before a split, left to whoever next touches them.
 Listed, their conformance is a step the plan sizes and the review reads apart from the harvest. A

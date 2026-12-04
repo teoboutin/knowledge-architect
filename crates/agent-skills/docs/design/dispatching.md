@@ -128,14 +128,14 @@ states it in `primer@dispatching-work`, per `design@agent-skills@verification-in
 
 **One is a minimum, not a ceiling.** It forbids no further verification a skill asks for, with its
 reason: the audit's session verifies findings its verifiers already verified, and samples their
-refutations, per `design@agent-skills@one-run-pass`. So each instance below keeps its chain:
+refutations, per `design@agent-skills@session-verifies-the-report`. So each instance below keeps its chain:
 
 - the record search's verdicts, which the session acts on, per
   `design@agent-skills@session-acts-on-the-verdicts`, and which the design-conformance reviewer
   reads again, per `design@agent-skills@verdicts-reach-the-conformance-review`;
 - an audit's drafts, verified inside the run by a verifier, per
   `design@agent-skills@verifier-in-the-run`, then by the session, per
-  `design@agent-skills@one-run-pass`, the agentic-workflow axis's findings read again by its
+  `design@agent-skills@session-verifies-the-report`, the agentic-workflow axis's findings read again by its
   re-check, per `design@agent-skills@workflow-axis-lenses`;
 - an audit's repair proposals, read by a check step before the session verifies them, per
   `design@agent-skills@repair-proposals-audited`;
