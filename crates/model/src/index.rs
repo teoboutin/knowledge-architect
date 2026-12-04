@@ -18,7 +18,7 @@ use crate::model::{Document, Model};
 use crate::scan::Observation;
 
 /// How a document is named in an index: its project-relative path, whatever holds it, as
-/// [`slashed`](crate::slashed) spells it.
+/// [`slashed`] spells it.
 ///
 /// One naming for every document. The shortened form thaum's interpretation register had was a
 /// second one, and it named a file the reader could not grep for.
@@ -30,7 +30,7 @@ pub fn label(doc: &Document) -> String {
 /// inside `dir`.
 ///
 /// The path is joined with the system's separator, so a caller that prints it, or writes it into a
-/// generated file, spells it with [`slashed`](crate::slashed).
+/// generated file, spells it with [`slashed`].
 ///
 /// The upward segments this produces are legal here and nowhere else: both generated
 /// indexes sit outside the walk, and generated text cannot go stale, which is what the
