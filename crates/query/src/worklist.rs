@@ -6,13 +6,15 @@
 //! `path@query@src/graph.rs`'s; this module writes them out and reads them back. The files are for the searcher and for `--verify`, not a contract with any
 //! other reader, per `issue@knowledge-architect@command-output-is-not-declared-a-contract`.
 //!
-//! **Three modules, one per part that changes apart, and the two smaller modes beside them.**
-//! `write` is the `--out` writer, `judge` the `--verify` and `--check` judge, and `format` what
-//! both read; `titles` writes the title listing, and `left_out` reads the snapshot back. The writer and the judge change
+//! **Four modules, one per part that changes apart, and the two smaller modes beside them.**
+//! `write` is the `--out` writer, `judge` the `--verify` and `--check` judge, `format` what
+//! both read, and `inputs` the inputs and the refusals `--out` and `--titles` share; `titles`
+//! writes the title listing, and `left_out` reads the snapshot back. The writer and the judge change
 //! apart, and the file that held both was past one read, its code alone; the formats are in a
 //! module of their own because both halves read them, so a change of a format edits one file.
 
 mod format;
+mod inputs;
 mod judge;
 mod left_out;
 mod titles;

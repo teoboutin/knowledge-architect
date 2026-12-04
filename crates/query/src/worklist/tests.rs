@@ -7,6 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use super::format::*;
+use super::inputs::*;
 use super::judge::*;
 use super::write::*;
 use crate::Model;
