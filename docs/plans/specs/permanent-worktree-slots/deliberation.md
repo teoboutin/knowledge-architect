@@ -12,8 +12,8 @@ Proposed by the owner in round 1. Approved. Arguments: `argument@permanent-workt
 `argument@permanent-worktree-slots@arg-2`, `argument@permanent-worktree-slots@arg-5`,
 `argument@permanent-worktree-slots@arg-6`. Shape: Decided design, "Slots persist between takes".
 The owner agreed in round 2, arguing that the disk persistence holds is needed in any case, even if
-only for the duration of a review, so persistence adds no cost and gains build time, more for
-larger projects. Closed approved in the reply to round 5, once the search had run and found nothing
+only for the duration of a review, so persistence adds no cost and gains build time, probably more
+for larger projects. Closed approved in the reply to round 5, once the search had run and found nothing
 that defeats it; guarded by `acceptance@permanent-worktree-slots@reused-slot-builds-incrementally`.
 
 ### The pool sits under git's common directory `##pool-location`
@@ -251,7 +251,7 @@ already turned on exactly that cost. Persistence costs disk, which #slot-pruning
 
 Round 2, the owner. Threads: `thread@permanent-worktree-slots@slot-persistence`. The owner argued
 that the disk persistence holds is needed in any case, even if only temporarily, so persistence
-adds no cost, gains build time, and gains more in larger projects.
+adds no cost, gains build time, and probably gains more in larger projects.
 
 ### Four locations for the pool, and the one under `.git/` `##arg-7`
 
