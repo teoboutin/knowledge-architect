@@ -192,14 +192,15 @@ of the workflow is argued by no head, which
 
 - `design@knowledge-architect@git-crate`
 
-### Locking a worktree is a function of the library, though it runs no git command `##lease-file-owner`
+### Locking a worktree is a function of the library, though no git command writes its lock `##lease-file-owner`
 
 `lock_worktree`, `worktree_lock_holder` and `unlock_worktree` of `path@git@src/worktree.rs` lock a
 linked worktree by an exclusive create of its `locked` file, read the text it holds, and remove it,
 in the directory `git rev-parse --git-dir` names in that worktree, so the library never derives the
 id git gave the worktree's record. git reads that file as the worktree's lock, as
-`git worktree lock --reason` writes it, so `git worktree remove` and `git worktree prune` refuse
-the worktree without `--force`. "Lock this worktree" is an operation stated in git's terms, so it
+`git worktree lock --reason` writes it, so `git worktree remove` refuses the worktree unless
+`--force` is given twice, and `git worktree prune` keeps its record even where its directory is
+gone. "Lock this worktree" is an operation stated in git's terms, so it
 is one function of the library however many git commands it takes, zero included, per
 `principle@an-operation-in-git-s-terms-is-the-library-s`. The create is exclusive, since
 `git worktree lock` checks and then writes, so two callers can both pass its check: a second

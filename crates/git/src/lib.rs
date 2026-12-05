@@ -18,8 +18,8 @@
 //! pointed at the null device and without the variables that would point git at another
 //! repository, and keeps `GIT_INDEX_FILE`, so a pre-commit hook reads the index its commit
 //! records. The worktree operations refuse to run while `GIT_INDEX_FILE` is set, since they belong
-//! to no commit; [`lock_worktree`] creates a file rather than running a git command, in the
-//! directory git names.
+//! to no commit; [`lock_worktree`] creates the lock file itself, in the directory git names, rather
+//! than running `git worktree lock`.
 //!
 //! A failure of an invocation whose answer a verdict depends on, such as a listing, is an `Err`
 //! carrying what was run and git's own reason, never an empty answer: a listing that came back
