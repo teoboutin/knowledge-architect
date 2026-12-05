@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-93 entries
+94 entries
 
 | kind | title |
 | --- | --- |
@@ -33,6 +33,7 @@
 | design | [A thread that rewrites an existing head under that head's slug meets no rule for its own slug](a-thread-that-rewrites-a-head-under-its-slug-has-no-rule-for-its-own-slug.md) |
 | design | [A head planned work touches owes its whole conformance, older debts included, at any edit](a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it.md) |
 | design | [A tripwire on agent behaviour under the workflow fires in sessions this project does not see](a-tripwire-on-agent-behaviour-fires-where-this-project-cannot-see.md) |
+| design | [An entry added to the record after a search ran is neither graded by it nor listed as left out](an-entry-added-to-the-record-after-a-search-is-neither-graded-nor-left-out.md) |
 | design | [An intake's analysis can leave before the owner's ruling in it is committed](an-intake-analysis-can-leave-before-the-owner-s-ruling-is-committed.md) |
 | design | [An intake's lines per section go in the conversation at any count](an-intake-s-lines-per-section-go-in-the-conversation-at-any-count.md) |
 | design | [Decisions argued from a second agent harness, which the scope goal now asks against](heads-argued-from-another-harness.md) |

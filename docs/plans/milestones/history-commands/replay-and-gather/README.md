@@ -2,7 +2,9 @@
 
 The spec of the second slice of `milestone@plans@history-commands`. Read the milestone's
 `README.md` first: its names, its rules of "How the work is done" and its decided design bind this
-slice. The threads only this slice uses are in [deliberation](deliberation.md).
+slice. Its threads and their arguments are in the milestone's
+`deliberation.md`, since the milestone document cites them, per
+`skill@knowledge-architect-planning@spec-contents`.
 
 ## Builds
 
@@ -34,21 +36,27 @@ In this order, each step a commit or more of its own:
      further split of either file does not pay, weighing the size signal and the parts that change
      apart against the signals against a split.
 2. **`merge_tree`, `replay`, `fold` and `update_worktree` in `git`**, in
-   `planned@git@src/rewrite.rs`, the module of the rewrites slice 1 creates, with `version`
-   beside `merge_tree`, its one caller, per `design@git@operations-in-modules-by-domain`, and per
+   `planned@git@src/rewrite.rs`, the module of the rewrites slice 1 creates, and `version` and
+   `worktree_clean` in `path@git@src/repository.rs`, the module of the questions about a
+   repository, each by its domain, per `design@git@operations-in-modules-by-domain`
+   (`argument@history-commands@arg-80`), and per
    `thread@history-commands@git-write-side` and `thread@history-commands@replay-mechanism`:
    `git merge-tree --write-tree --merge-base`, answering a tree or the conflicted paths; the replay
    of a list of commits onto a parent, one `merge_tree` per commit, and the fold of fixup commits
-   into their targets, each one function; and `read-tree -u -m <old> <new>`, which brings the index
+   into their targets, each one function answering the same step API
+   (`argument@history-commands@arg-75`); `worktree_clean`, `git status --porcelain -z` with
+   `--no-optional-locks`, untracked files included, keeping `GIT_INDEX_FILE`; and `read-tree -u -m <old> <new>`, which brings the index
    and the working tree to the new tip once the branch has moved, and refuses to run while
    `GIT_INDEX_FILE` is set, before it runs anything, as each worktree operation of `git` does, per
    `design@git@index-file-variable-kept`. The replay is the step API of the
-   milestone's New names: it returns, per commit, the merged tree or the conflicted paths, and
-   writes the commit with the tree its caller gives; `git` defines no callback type, per the
+   milestone's New names, and the fold answers it too: it returns, per commit, the merged tree or
+   the conflicted paths, and writes the commit with the tree its caller gives; `git` defines no
+   callback type, per the
    milestone's decided design for the hook. `version` reads git's version, and `merge_tree`
    refuses below 2.40 with a typed error.
 3. **The merge replay** in the history crate: the choice of the commits and their order, the
-   refusal of a dirty tree, untracked files included, and of `GIT_INDEX_FILE` set, exit 2, the
+   refusal of a dirty tree, untracked files included, read by `worktree_clean`, and of
+   `GIT_INDEX_FILE` set, exit 2, the
    decision of which conflicts the hook resolves, the verification, the report of `merge_tree`'s
    refusal below 2.40, exit 2, and the working tree brought to the new tip after the move, the loop
    of the milestone's decided design.
@@ -60,11 +68,20 @@ In this order, each step a commit or more of its own:
    and `thread@history-commands@tree-fixer-home`. `regenerate` takes a tree id, while `Source`
    names `Index` or `Commit` and no bare tree, and the fields `mode` and `oid` of `SnapshotEntry`
    are `pub(crate)`: the design audit picks whether `Source` gains a tree variant or the hook runs
-   on the tree written as a commit first, and names it in the slice's commit.
+   on the tree written as a commit first, and names it in the slice's commit. At `git`'s layer a
+   tree id given as `Source::Commit` is read already, since `snapshot_entries` passes it to
+   `git ls-tree -r -z <rev>` and `object_name` builds `<rev>:./<path>`, both of which git takes for
+   any tree-ish, as a run on git 2.53.0 in a scratch repository showed; whether `check`'s layer
+   assumes a commit beyond that, as `Revision` of `path@check@src/extension.rs` does, is the audit's
+   to read.
 5. **`move-commits`**, with its mode that moves the whole range onto a new base, and
    **`squash-scattered`**, with `--fixups`, per `thread@history-commands@fold-shape`. Their
    arguments follow tcfd's commands of the same names, adapted at the design audit and argued in the
-   inventory.
+   inventory. tcfd's `squash-scattered` already has a `--fixup` flag with another meaning, "Keep
+   only the anchor's message, discarding the others"
+   (`path@elsewhere@triocfd/tools/triocfd-cli/src/triocfd_cli/gather/squash/command.py` at the
+   reference): the inventory judges that flag, and the audit judges whether `--fixups`, one letter
+   away, keeps its name.
 6. **The installed text for the fold and the rebase**, per
    `thread@history-commands@installed-text-names-history`: `primer@branch-commits` in
    `path@agent-skills@content/PRIMER.md`, and this root's `instructions@git-workflow` point 2, its
@@ -76,7 +93,10 @@ In this order, each step a commit or more of its own:
    entry in the changelog of `knowledge-architect-agent-skills`, per
    `design@agent-skills@asks-stated-in-installed-text` and
    `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`, and the list of
-   `principle@ask-by-reliance` that names git 2.36 brought to it. Each is written under
+   `principle@ask-by-reliance` that names git 2.36 brought to it. The opening of
+   `path@cli@README.md`, which states "what the tool needs of git, 2.36 or newer", and the crate
+   documentation of `path@git@src/lib.rs`, which states the floor of each function that needs more
+   than git itself, gain the 2.40 of the merge replay in the same step. Each is written under
    `skill@knowledge-architect-agent-configuration`, the installed source edited as
    `path@agent-skills@CLAUDE.md` says under "Editing an installed skill or agent"; then
    `cargo klarch install-agent-skills`.
@@ -205,8 +225,10 @@ From `thread@history-commands@fold-shape`. Conditions:
   cleanup deletes the `#` lines of an `amend!` message; each is measured again at this slice, per
   rule 5 of "How the work is done", before a decision leans on it.
 - The fold is `git`'s `fold`, one function, per
-  `principle@an-operation-in-git-s-terms-is-the-library-s`; the selection of the commits by their
-  subjects is the history crate's.
+  `principle@an-operation-in-git-s-terms-is-the-library-s`, answering the replay's step API, so the
+  history crate decides each conflict and calls the hook before each write, as for every replay
+  (`argument@history-commands@arg-75`); the selection of the commits by their subjects is the
+  history crate's.
 - A mode, over a separate `fold` command: a separate command duplicates `squash-scattered`.
 
 ### The merge replay and the hook, as the slice builds them
