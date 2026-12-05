@@ -47,9 +47,12 @@ commit's check reads it.
 A form a writer can use is either one the checker judges, and the workflow recommends it, or one
 the checker does not read, and the workflow never directs a pointer into it to clear a finding. So
 no finding's repair, and no installed or project instruction, offers an unchecked form as the way
-to clear a finding. A repair names a checked form: the right anchor, the anchored form for a path the
-ignore rules cover, which resolves whether or not it exists, `path@elsewhere@<path>` for any other
-path this tree does not hold, `planned@<anchor>@<path>` in a plan document for a path its work will create,
+to clear a finding. A repair names a checked form: the right anchor, the anchored form for a path of
+this project that its ignore rules cover, which resolves whether or not it exists, per
+`design@model@ignored-targets-are-not-asserted`, a directory spelled with its trailing slash, as
+`issue@model@an-ignored-path-with-no-slash-passes-by-build-state` records,
+`path@elsewhere@<path>` for any other path this tree does not hold, a file of another project
+included as `path@elsewhere@<project>/<path>`, `planned@<anchor>@<path>` in a plan document for a path its work will create,
 per `design@model@planned-path-form`, an angle-bracket placeholder for an illustration, or a
 rewrite of the sentence.
 The exceptions are `design@agent-skills@plain-text-exceptions`. Prose that mentions a

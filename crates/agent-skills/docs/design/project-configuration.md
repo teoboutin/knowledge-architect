@@ -48,50 +48,56 @@ whole would leave a project no place for its own rows, against
 the project's own, such as a README that is also its package's page; it never contradicts one, and a row
 that only repeats one is removed.
 
-### The machine-local instruction file holds the facts of one machine that no commit of the project can make false, and committed text names it, never its content `##local-file-machine-facts`
+### The machine-local instruction file, whose content no commit holds, is the place of the facts of one machine that no commit of the project can make false, and holds no decision of the project `##local-file-machine-facts`
 
 `CLAUDE.local.md` at a project's root, which the `claude` harness loads beside the root `CLAUDE.md`,
 is agent-facing text of the project, local to one machine: git ignores it, as the check requires
-under `claude`, per `design@check@agents-table`, so no commit holds it. The primer's coined term
-"agent-facing text" names it, its knowledge table gives it a row, and
-`skill@knowledge-architect-agent-configuration@where-text-goes` gives it a place. What enters is a
-fact of that machine that the project's sessions there need and that no commit of the project can
-make false: a tool installed or missing, a limit, a defect of the harness to work around, the
-approximate duration of an expensive task, another checkout on the machine the project relates to.
-Such a fact is never the ground of a decision: a measurement that supports one goes to that
-decision's head, as the primer routes a measurement. A measurement enters only when it is expensive
-to retake, the project has no home for it, and later sessions on that machine need it, with the
-command that retakes it and when it was taken, and an approximate or aged one stays until it is
-retaken: such a measurement kept over one each session retakes, which no goal ranks: the owner's
-ranking.
-Committed text names the file, never its content: a project's own text cites it at its root's
-anchor, which resolves whether or not the file exists, per
-`design@model@ignored-targets-are-not-asserted`, and installed text names it in words, since it
-cites no entry of the project.
-
-One file serves a checkout, at the main checkout's root, and a session in a worktree edits that
-one. Measured with Claude Code 2.1.337: a `claude -p` session started in a worktree at
-.claude/worktrees/probe-local of this repository held the main checkout's `CLAUDE.local.md` in its
-context. The harness's documentation agrees: Claude Code "loads CLAUDE.md and CLAUDE.local.md from
-your current working directory and every directory above it". A worktree outside the checkout's
-directory loads none, unless the project's `.worktreeinclude` lists it. That a slot of
-`klarch worktree`, under the main checkout's `.git`, loads it too is assumed, and
-`issue@agent-skills@the-local-instruction-file-in-a-worktree-slot-is-not-measured` holds the
-measurement.
+under `claude`, per `design@check@claude-local-ignored`, so no commit holds it, and committed text
+names it, never its content. The primer's coined term "agent-facing text" names it, its knowledge
+table gives it a row, and `skill@knowledge-architect-agent-configuration@where-text-goes` gives it a
+place. What enters is a fact of that machine that the project's sessions there need and that no
+commit of the project can make false: a tool installed or missing, a limit, a defect of the harness
+to work around, the approximate duration of an expensive task, another checkout on the machine the
+project relates to. Such a fact is never the ground of a decision: a measurement that supports one
+goes to that decision's head, as the primer routes a measurement.
 
 A fact of one machine that no commit can make false is no recorded item of the project, so
 `principle@the-record-lives-in-the-repository` is not departed from: no reference names it as an
 entry, no commit's check could read it, and versioning it with the code would deliver one machine's
 state to every clone. The file adds a home for facts that had none and takes nothing from the
-record. The nearest rival, no place, the case left to judgement, loses to the case met in real use,
-per `design@agent-skills@behaviour-additions-need-real-use`: the owner reported a session on the
-owner's machine that followed a block of the harness's system prompt written for cloud sessions,
-and asked for a counter-instruction local to that machine; with no row of the knowledge table, the
-primer's last row sends a session to ask the owner each time, or the session commits such a fact
-into the root `CLAUDE.md`, where it reaches every other machine. The place ships in the installed
-text rather than in one project's own: maintaining the agent configuration is among the activities
-`goal@agents-get-a-complete-workflow` takes in, for which an agent needs no instruction from outside
-what the workflow and its project provide.
+record. The file holds no decision of the project either, since its test of admission, that no
+commit of the project can make a statement false, excludes one: it holds facts of the machine and
+the acts that follow from a fact alone. So the reason that
+`goal@design-is-recorded-with-its-arguments` and `goal@agents-work-without-drift` require beside
+agent-facing text and in the message of its commit, and the second clause of the principle, bind no
+statement of the file: they bind the reason of a decision. The rival reading, that every reason
+beside an instruction of the file is a decision's reason, loses because such a reason is itself a
+fact of the machine, a defect of the harness seen there, which changes with the machine and never by
+a decision. The nearest rival of the place, no place, the case left to judgement, loses to the case
+met in real use, per `design@agent-skills@behaviour-additions-need-real-use`: the owner reported a
+session on the owner's machine that followed a block of the harness's system prompt written for
+cloud sessions, and asked for a counter-instruction local to that machine; with no row of the
+knowledge table, the primer's last row sends a session to ask the owner each time, or the session
+commits such a fact into the root `CLAUDE.md`, where it reaches every other machine. The place ships
+in the installed text rather than in one project's own: maintaining the agent configuration is among
+the activities `goal@agents-get-a-complete-workflow` takes in, for which an agent needs no
+instruction from outside what the workflow and its project provide.
+
+### One machine-local instruction file serves a checkout, at the main worktree's root, and every worktree inside that directory reads that one `##local-file-one-per-main-checkout`
+
+A session in a worktree nested in the main worktree's directory loads the main worktree's
+`CLAUDE.local.md`, and an edit or an audit reads that one: the agent-configuration skill, the
+workflow auditor's corpus and `design@agent-skills@workflow-axis-corpus` say so. The harness loads
+the file from the session's working directory and every directory above it, and a session in such a
+worktree held the main worktree's file in its context, as
+`path@agent-skills@docs/grounding/claude-code-memory.md` quotes and measures with the command that
+takes the measurement again. The nearest rival, a copy per worktree, which the harness's
+`.worktreeinclude` makes in a worktree it creates, loses: no worktree nested in the directory needs
+the copy, and a copy edited apart from the main worktree's file diverges from it on the same
+machine. A worktree outside that directory loads no file unless `.worktreeinclude` copies one, and
+the copy is read as a copy: the main worktree's file is the one read and edited. That a slot of
+`klarch worktree`, under the main checkout's `.git`, loads it too is assumed, and
+`spec@plans@permanent-worktree-slots` measures it.
 
 ### The primer is the part of every adopting project's root CLAUDE.md that is the same in every project: what every session needs and no installed skill delivers `##primer-limit`
 
@@ -173,15 +179,15 @@ slug outside a definition site. Each reaches a session through its finding, whic
 but one retired form, the slug written with a hash sign, which no lint reads, per
 `design@check@hash-slug-span-read-by-no-lint`, and which the primer leaves unstated too: the form
 is no pointer of the grammar, no project on a released checker wrote it as one, and a statement of
-it would teach every session a form none needs. One rule stands in the section: `check --fix`'s
-refusal and the two repairs it names. Sessions of an adopting project routed around that finding in
-real use, so the premise below failed for it, and the owner asked for a short explanation in the
-primer; its placement in this section was the session's proposal, which the owner approved. A rule
-a writer of every `path` reference needs stays in `primer@where-knowledge-goes`. The rule on an
-ignored target is stated too, in one clause at each of the primer's two definitions of the escape:
-no finding refuses the escape on a path the ignore rules cover, per
-`design@model@escape-anchor-elsewhere`, so no finding names the anchored form, and the premise below
-fails for it.
+it would teach every session a form none needs. Two rules stand in the section, each where the
+premise below fails for it. The first is `check --fix`'s refusal and the two repairs it names:
+sessions of an adopting project routed around that finding in real use, and the owner asked for a
+short explanation in the primer; its placement in this section was the session's proposal, which the
+owner approved. The second is the rule on an ignored target, in one clause at the escape's
+definition, as at the primer's other definition of the escape in `primer@where-knowledge-goes`: no
+finding fires on an escape written for a path of this project that its ignore rules cover, per
+`design@model@escape-anchor-elsewhere`, so no finding reaches the writer of one. A rule a writer of
+every `path` reference needs stays in `primer@where-knowledge-goes`.
 
 A rarer rule is needed only by a session that writes a reference of an uncommon shape, and the
 checker's finding then names the repair, while the model is needed by every session before it
@@ -406,7 +412,7 @@ The design this decision did not keep: `rejected@agent-skills@owner-reading-answ
 
 - `design@agent-skills@primer-limit`
 
-### Something met outside the task takes the first outcome of the primer's table that applies, routed by its authority, unless its fix lies in the installed text or in the checker, and the turn lists every item `##met-outside-the-task-outcomes`
+### Something met outside the task takes the first outcome of the primer's table that applies, routed by its authority, unless its fix lies in the installed text or in the checker, or in the machine-local instruction file, and the turn lists every item `##met-outside-the-task-outcomes`
 
 `primer@met-outside-the-task` gives four outcomes, the first that applies. An item that bears on
 the work is routed by `primer@question-authority`, per

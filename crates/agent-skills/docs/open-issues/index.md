@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-91 entries
+90 entries
 
 | kind | title |
 | --- | --- |
@@ -17,7 +17,6 @@
 | deferred | [No mechanical check reads that a change to a declared performance path records its figures](no-mechanical-check-reads-a-declared-path-s-figures.md) |
 | deferred | [The head on the committed audit report quotes the owner's words](the-committed-audit-report-head-quotes-the-owner.md) |
 | deferred | [The cross-check pick of the head on one run per audit pass names no rival](the-cross-check-pick-of-one-run-pass-names-no-rival.md) |
-| deferred | [Whether a session in a slot of `klarch worktree` loads the main checkout's local instruction file is not measured](the-local-instruction-file-in-a-worktree-slot-is-not-measured.md) |
 | deferred | [The head on one decision per head holds an account of its change and a measurement no reader can run](the-one-decision-per-head-head-holds-an-account-and-an-unrunnable-measurement.md) |
 | deferred | [The review-cost counts that retrospectives report are not compared across branches yet](the-review-cost-counts-are-not-compared-yet.md) |
 | deferred | [The head on a title that states the rule rests on a measurement no reader can run](the-title-states-the-rule-head-holds-an-unrunnable-measurement.md) |

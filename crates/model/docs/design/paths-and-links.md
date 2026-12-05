@@ -4,8 +4,8 @@
 
 ### `elsewhere` and `*` are reserved anchor words, each naming something only under the kinds it serves: the escape under `path`, and every component's own copy under `path` and `register` `##reserved-anchors`
 
-The word elsewhere in anchor position is the escape for a path this tree does not hold and its
-ignore rules do not cover, per `design@model@escape-anchor-elsewhere`, and serves `path` alone. The word `*` names every
+The word elsewhere in anchor position is the escape for a path this tree does not hold, but a path
+of this project that its ignore rules cover, per `design@model@escape-anchor-elsewhere`, and serves `path` alone. The word `*` names every
 component's own copy, per `design@model@generic-anchor-names-every-component-copy`, and serves
 `path` and `register`.
 
@@ -18,7 +18,7 @@ would read as the reserved meaning.
 
 The design this decision did not keep: `rejected@model@at-prefix-escape`.
 
-### A path this tree does not hold and its ignore rules do not cover is written at the escape anchor, `path@elsewhere@<path>`, a registered pointer exempt from the existence, kind and shape assertions and refused where its target resolves here `##escape-anchor-elsewhere`
+### A path this tree does not hold, but a path of this project that its ignore rules cover, is written at the escape anchor, `path@elsewhere@<path>`, a registered pointer exempt from the existence, kind and shape assertions and refused where its target resolves here `##escape-anchor-elsewhere`
 
 **The escape anchor** — the word elsewhere in anchor position, `path@elsewhere@<path>` — marks a
 path deliberately not resolvable here: a surveyed engine's layout, a deleted file a tracker
@@ -31,20 +31,16 @@ root, an anchor's directory or the document's own, is a finding — without it, 
 cheap way to silence the unanchored finding on a real path. The finding names the form at the
 deepest anchor that holds the target, per `design@check@deepest-anchor-wins`.
 
-**A path the ignore rules cover takes its anchored form**, which resolves whether or not the path
-exists, per `design@model@ignored-targets-are-not-asserted`, and every text that defines the escape
-says so beside its definition: a writer told that the escape is for "a path the tree does not hold"
-takes an ignored path, absent from a fresh clone, for one, and writes the escape, which no finding
-refuses. The escape on an ignored target is not refused. An ignore pattern with no slash but a
-trailing one matches at any depth below its file, as gitignore(5) says, so the rules cover foreign
-spellings too: in this repository, whose `.gitignore` holds `target/` on its first line,
-`git check-ignore -v --no-index ventus/target/x` answers `.gitignore:1:target/`. A refusal would
-then refuse a correct `path@elsewhere@<project>/<path>`, the form
-`design@model@foreign-file-names-its-project` gives a file of another project; a filter that told
-the two apart would read the disk, against the reason of
-`design@model@ignored-targets-are-not-asserted`; and each foreign spelling would go to
-`git check-ignore`, which `issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`
-shows can stop a run or misread a path. That the clause at the definition suffices is the premise
+**A path of this project that its ignore rules cover takes its anchored form**, which resolves
+whether or not the path exists, per `design@model@ignored-targets-are-not-asserted`, a directory
+spelled with its trailing slash, since git reads a spelling with no slash by what is on disk, as
+`issue@model@an-ignored-path-with-no-slash-passes-by-build-state` records; a file of another
+project keeps `path@elsewhere@<project>/<path>`, per `design@model@foreign-file-names-its-project`,
+whatever the rules here cover. Every text that defines the escape says so beside its definition: a
+writer told that the escape is for "a path the tree does not hold" takes an ignored path, absent
+from a fresh clone, for one, and writes the escape, which no finding refuses. The escape on an
+ignored target is not refused, `rejected@model@escape-refused-on-an-ignored-target`, since the
+ignore rules cover foreign spellings too. That the clause at the definition suffices is the premise
 `tripwire@model@an-ignored-escape-passes-review` watches.
 
 ### A file of another project is written at the escape anchor with that project's name as its first segment, `path@elsewhere@<project>/<path>` `##foreign-file-names-its-project`

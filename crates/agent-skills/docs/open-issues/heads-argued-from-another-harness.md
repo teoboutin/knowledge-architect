@@ -22,8 +22,6 @@ The instances, found by the review before the merge of the branch that narrowed 
   workflows are "their one home for any harness";
 - `design@agent-skills@shared-text-fragment`: the rival of a harness hook delivering pointed
   sections lost on another harness lacking the hook;
-- `design@agent-skills@workflow-axis-corpus`: its definition "holds for a second harness", one of
-  its reasons;
 - `rejected@agent-skills@head-rules-in-decision-recording`, kept because "another agent provider
   may not load the primer"; `rejected@check@session-start-hook-primer`, kept because "another
   context or harness might not follow it", whose other reason, that a hook needs the installer to

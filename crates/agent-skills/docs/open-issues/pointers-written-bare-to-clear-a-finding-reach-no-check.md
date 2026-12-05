@@ -27,7 +27,7 @@ The instances:
   create; backticked, `commits` reported it as a path naming no anchor, and the session wrote it
   bare, with no issue beside it. The checked form existed, `path@elsewhere@<path>`, which the
   finding's repair named "for a path outside this tree"; the repair line now names it for any
-  other path this tree does not hold than one its ignore rules cover, as
+  other path this tree does not hold than one of this project that its ignore rules cover, as
   `primer@where-knowledge-goes` does. Standing answer and C1 of that
   session's retrospective workflow file.
 - This repository's session that shipped the retrospective intake: a spec and several commit

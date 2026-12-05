@@ -14,6 +14,26 @@ tool does not know is refused in phase 1, and leaves the list.
 Under `claude`, the four harness kinds exist, per `design@model@harness-kinds`; under an empty
 list, they do not.
 
+Under `claude`, the machine-local instruction file is kept out of every commit, per
+`design@check@claude-local-ignored`.
+
+Under an empty list, the files of the installer's namespace are walked as the project's own
+documents, like any others. A harness for another provider would be a value added to the list,
+requiring its own file and its own layout, which
+`issue@check@configuration-for-several-agent-providers` records;
+`goal@serves-one-kind-of-project` asks every target project to run its agents
+under `claude`, and excludes a mode of the checker for another harness.
+
+The empty list serves the checker's mock projects, every one of which but `unsound` declares it,
+per `path@testing@CLAUDE.md`, so that none changes with the shipped set; and a project that uses
+the checker without the workflow, a use `goal@serves-one-kind-of-project` keeps possible at the
+project's own risk, with nothing else built for it but what helps the project come to use the
+workflow.
+
+The design this decision did not keep: `rejected@check@claude-md-in-every-component`.
+
+### Under `claude`, the check keeps the machine-local instruction file out of every commit: the `.gitignore` files cover it, and no judged commit holds it `##claude-local-ignored`
+
 Under `claude`, the `.gitignore` files cover `CLAUDE.local.md` at the project's root, the
 machine-local instruction file the harness loads beside the root CLAUDE.md, whose facts of one
 machine no commit holds, per `design@agent-skills@local-file-machine-facts`; where they do not, the
@@ -32,20 +52,11 @@ verdict; a commit holds no index, so a judged commit whose tree holds the file i
 commit, whatever the rules say. `check --fix` does not write the line: `.gitignore` is neither in the installer's namespace nor a generated file, per
 `principle@safe-fix-definition`; `klarch init` writes it, per `design@create@init-command`.
 
-Under an empty list, the files of the installer's namespace are walked as the project's own
-documents, like any others. A harness for another provider would be a value added to the list,
-requiring its own file and its own layout, which
-`issue@check@configuration-for-several-agent-providers` records;
-`goal@serves-one-kind-of-project` asks every target project to run its agents
-under `claude`, and excludes a mode of the checker for another harness.
-
-The empty list serves the checker's mock projects, every one of which but `unsound` declares it,
-per `path@testing@CLAUDE.md`, so that none changes with the shipped set; and a project that uses
-the checker without the workflow, a use `goal@serves-one-kind-of-project` keeps possible at the
-project's own risk, with nothing else built for it but what helps the project come to use the
-workflow.
-
-The design this decision did not keep: `rejected@check@claude-md-in-every-component`.
+The nearest rival, no finding, the installed text telling a session to add the line, loses to
+`principle@ask-checked-where-cheaper`: whether the `.gitignore` files cover one path is one question
+to git, cheaper than a session's reading, and no shape of a project passes it without the line. The
+file holds one machine's facts, per `design@agent-skills@local-file-machine-facts`, and a commit
+that holds it delivers them to every clone.
 
 ### A project declares the command it runs the checker by `##declared-command`
 

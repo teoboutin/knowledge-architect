@@ -56,14 +56,16 @@ reverse is a family of pointers about to dangle.
 | `is a reference written without backticks`; `is written in backticks without its kind`; `is written as a plain word` | a pointer to a live entry written outside its reference form, which no check resolves: when the entry moves or leaves, it goes stale unseen. A plain word meant as an ordinary term shows a slug wrongly chosen: the entry, of any kind, is renamed so that its slug is not an ordinary word, a goal by the owner, through `skill@knowledge-architect-goal-setting`. |
 | `is an id of one segment` | a slug of one word. Every id has two segments or more, so that no ordinary word is a defined id. |
 
-%% The paragraph below restates `design@model@at-span-candidate-rule`, `design@check@hash-slug-span-read-by-no-lint`, `design@check@unanchored-path-first-segment-here`, `design@model@path-shaped-span` and `design@model@ignored-targets-are-not-asserted`.
+%% The paragraph below restates `design@model@at-span-candidate-rule`, `design@check@hash-slug-span-read-by-no-lint`, `design@check@unanchored-path-first-segment-here`, `design@model@path-shaped-span`, `design@model@ignored-targets-are-not-asserted` and `design@model@escape-anchor-elsewhere`.
 **What the checks cannot see.** Some backticked spans are silent: a bare filename named in
 prose, a heading or a section title quoted from another document, a misspelt kind. A path-shaped
 span whose first
 segment the tree does not hold is silent too: a typo in that segment, a pointer into an ignored
 directory, a pointer written after its directory left. So is every `#<id>` or `<word>#<id>` span,
-whatever it names. So is an escape, `path@elsewhere@<path>`, on a path the ignore rules cover: the
-form for it is the reference at its deepest anchor, which resolves whether or not the path exists. A reference in a file or a part of a file the checker does not read, per
+whatever it names. So is an escape, `path@elsewhere@<path>`, on a path of this project that its
+ignore rules cover: the form for it is the reference at its deepest anchor, which resolves whether
+or not the path exists, a directory spelled with its trailing slash; a file of another project keeps
+`path@elsewhere@<project>/<path>`. A reference in a file or a part of a file the checker does not read, per
 `primer@where-knowledge-goes`, is read by nobody but you. Those are yours to resolve by reading.
 
 ## The predicates {{slug:routing-predicates}}

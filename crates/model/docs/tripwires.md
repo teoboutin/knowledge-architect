@@ -38,14 +38,18 @@ reports the per-clone exclude file, and which narrows this entry to two git vers
 
 ## Guarding `design@model@escape-anchor-elsewhere`: the clause at the escape's definition keeps sessions from writing the escape on an ignored path `##an-ignored-escape-passes-review`
 
-No finding refuses `path@elsewhere@<path>` on a path the ignore rules cover, and the decision rests
+No finding refuses `path@elsewhere@<path>` on a path of this project that its ignore rules cover,
+and the decision rests
 on every definition of the escape stating that such a path takes its anchored form. A slip a
 branch's own review catches does not fire this.
 
 **Fires when:** an audit report, or the review of a later branch, reports an escape, `path@elsewhere@<path>`,
-on a path the project's ignore rules cover that passed the review of the branch that wrote it.
+on a path of the project that its ignore rules cover that passed the review of the branch that
+wrote it.
 **Response:** reopen `design@model@escape-anchor-elsewhere` on a refusal of the escape on an
-ignored target, in a shape that does not refuse `path@elsewhere@<project>/<path>`.
-**Re-entry:** each audit report of the agentic-workflow axis, and the review of each branch.
-**Watches until:** the second audit report of the agentic-workflow axis written after the commit
-that wrote this entry.
+ignored target, `rejected@model@escape-refused-on-an-ignored-target`, in a shape that does not
+refuse `path@elsewhere@<project>/<path>`.
+**Re-entry:** the review of each branch, and each audit report.
+**Watches until:** the second release tag created after the commit that wrote this line, since the
+reviews of the branches merged between two releases read the design homes, the plan documents and
+the commit messages where the escape was written.

@@ -21,6 +21,11 @@ two are the owner's argument that a split multiplying dependencies or creating a
 wrongly." The transcript review of the branch that named the grounds for a Component met it; that
 branch rewrote only the derivation after that sentence.
 
+A head that names the owner as the source of an approval is the same defect, which that grep does
+not reach: `design@agent-skills@rarer-checker-rules-by-findings` says its placement "was the
+session's proposal, which the owner approved". The review before the merge of the branch that gave
+the machine-local instruction file its place met it, as an older debt of a head that branch touched.
+
 Some of the 34 lines may be a ranking or a report the owner gave, which the attribution table
 admits in another form; each is read against that table.
 

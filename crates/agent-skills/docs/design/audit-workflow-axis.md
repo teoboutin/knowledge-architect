@@ -4,18 +4,21 @@
 
 ### The agentic-workflow axis reads every text the harness delivers to a session as an instruction, and neither the scoped CLAUDE.md files nor the registers are in its corpus `##workflow-axis-corpus`
 
-The corpus is the project's root `CLAUDE.md` and the primer it imports, and every other text the
+The corpus is the project's root `CLAUDE.md` and the primer it imports, every other text the
 harness delivers to a session as an instruction from the project's agent configuration directory,
-installed or the project's own. `agent@knowledge-architect-workflow-auditor@the-corpus` defines it,
-and the axis's section and the saved workflow point there. The definition names no provider's
-directory, so it holds for a second harness, per
-`issue@check@configuration-for-several-agent-providers`. The registers are records, not
+installed or the project's own, and the machine-local instruction file where the main worktree's
+root holds it. `agent@knowledge-architect-workflow-auditor@the-corpus` defines it, and the axis's
+section and the saved workflow point there. The definition names the `claude` harness's own
+machine-local file, and the agent configuration directory by the harness's role rather than by a
+path: `goal@serves-one-kind-of-project` asks every target project's agents to run under the
+`claude` harness, so the corpus is what that harness delivers, and no second harness is argued for.
+The registers are records, not
 instructions: an auditor reads the issues listing so that a finding already recorded is marked with
 its reference rather than reported again. An auditor may run read-only commands to check what the
 corpus claims about the checker or the harness.
 
-The corpus is the owner's: the root `CLAUDE.md` and the content of the agent configuration
-directory. So is the exclusion of the scoped `CLAUDE.md` files next to the code, which the owner judged more like developer documentation than instructions to follow. `issue@check@a-home-for-developer-contracts-outside-agent-configuration`
+The corpus is the owner's choice, the root `CLAUDE.md` and the content of the agent configuration
+directory, which the machine-local instruction file joins on the argument below. So is the exclusion of the scoped `CLAUDE.md` files next to the code, which the owner judged more like developer documentation than instructions to follow. `issue@check@a-home-for-developer-contracts-outside-agent-configuration`
 points the same way. The cost is that no audit reads a scoped `CLAUDE.md`: the need test of
 `design@agent-skills@statement-names-an-act` reaches one through its writer and the review axis on agent-facing
 text only. Every auditor
@@ -24,14 +27,12 @@ being able to read it whole: `git ls-files CLAUDE.md .claude | grep -v open-issu
 measures it, and an auditor's return that says it did not read every file whole reopens how the
 corpus is shared out.
 
-The machine-local instruction file is in the corpus where the main checkout's root holds it, per
-`design@agent-skills@local-file-machine-facts`, read there, since no worktree holds it: an edit of
-it is made outside any branch, so no review of a branch reads it unless its own session edited it,
-and the audit is its reader. A finding on it is repaired in the file, in place, during the audit,
-and reported to the owner in the conversation; the report file of the pass says only that the file
-was read and how many of its statements were repaired, since a committed file reaches every clone,
-and each machine's file differs. The rival, no audit reading it, loses: an edit made outside any
-branch would then have no reader. The measurement above counts it in a checkout that holds it:
+The machine-local instruction file is in the corpus where the main worktree's root holds it, per
+`design@agent-skills@local-file-machine-facts`, and the main worktree's file is the one read, per
+`design@agent-skills@local-file-one-per-main-checkout`: an edit of it is made outside any branch, so
+no review of a branch reads it unless its own session edited it, and the audit is its reader. How a
+finding on it is recorded is `design@agent-skills@committed-audit-report`. The rival, no audit
+reading it, loses: an edit made outside any branch would then have no reader. The measurement above counts it in a checkout that holds it:
 `{ git ls-files CLAUDE.md .claude; ls CLAUDE.local.md; } | grep -v open-issues | xargs wc -w`.
 
 ### Every auditor of the agentic-workflow axis reads the whole corpus through one lens, each lens dispatched at least once, with no calibration sample `##workflow-axis-lenses`
