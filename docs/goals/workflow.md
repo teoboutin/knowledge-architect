@@ -61,3 +61,10 @@ The main session is the session that the person supervising the work exchanges w
 orchestrates agents it dispatches to carry the work, and acts on what comes back, so that it can
 focus on deciding the design with that person, and on reporting each decision taken. This goal does not say when a dispatch
 happens, nor for which kind or size of work.
+
+## The workflow leads agents to shape the work of a branch in a target project so that a person finds it easier to review and to follow `##branch-work-shaped-for-review`
+
+In a target project, agents make changes faster than a person reads them. The workflow leads the
+agents to shape the whole work of a branch, and the way the project's history records it, so that a
+person who reads that work finds it easier to review and to follow: the project's owner, a
+contributor, a reviewer, or a consumer of what the project ships.
