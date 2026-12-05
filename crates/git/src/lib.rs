@@ -9,8 +9,8 @@
 //! covers, a path named in its git directory, locked and unlocked by its `locked` file, removed,
 //! and the worktree records pruned. Its write side reads and writes commit objects raw and trees
 //! with no index, moves, creates and deletes refs by compare-and-swap, and rewords the messages of
-//! a range, [`reword`]; beside it, the reads a rewrite needs: the refs under a prefix, the branch
-//! HEAD is on, when a ref last moved, the merge base of two commits, the blobs a range adds, the
+//! a range, [`reword`]; beside it, the reads a rewrite needs: the refs under a prefix, the full name of the ref a
+//! revision names, the objects a notes ref annotates, the branch HEAD is on, when a ref last moved, the merge base of two commits, the blobs a range adds, the
 //! commits of a range with their parents, the commits only one tip reaches, the top of a work
 //! tree, and whether the clone is shallow. Every invocation that writes an object or a ref runs with `gc.auto=0`.
 //!
@@ -77,7 +77,8 @@ pub use objects::{
     CommitObject, ObjectId, ObjectKind, TreeChange, TreeEntry,
 };
 pub use refs::{
-    create_ref, create_unique_ref, current_branch, delete_ref, list_refs, move_ref, ref_last_moved,
+    create_ref, create_unique_ref, current_branch, delete_ref, full_ref_name, list_refs, move_ref,
+    noted_objects, ref_last_moved,
 };
 pub use repository::{
     commit_of, init_repository, inside_work_tree, is_shallow, main_worktree_path, rev_parse,
