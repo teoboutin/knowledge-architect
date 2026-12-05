@@ -30,8 +30,10 @@ else.
 Your checks are `references` and `registers`; a run that stops before its last phase ran
 neither, and says so. Three rows of the table below are findings of phase 3, which builds the
 definitions: `is written` … `and defines nothing`, `heading` … `home carries no slug`, and
-`is also defined at`. When any of them appears, references and registers were not judged. **Run the checker in a worktree of your own,
-never in the live tree**, as the dispatcher's brief says, with any build output inside it.
+`is also defined at`. When any of them appears, references and registers were not judged. **Run the checker in the slot the
+brief names, the worktree leased to you, never in the live tree**, with any build output inside it:
+export `CARGO_TARGET_DIR` and `CARGO_BUILD_JOBS`, set to the target directory and the job count the brief
+names.
 
 The command prints `checked:` naming what it ran, a `references:` line counting the entities
 defined, the references and the navigation links, and a `registers:` line counting the components,

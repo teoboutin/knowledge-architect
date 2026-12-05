@@ -23,8 +23,10 @@ from a command you list.
 
 ## Your brief {{slug:your-brief}}
 
-- **The commit audited, and your worktree, detached at the commit your brief names.** Read the
-  tree, and run every command, in your worktree, with any build output inside it.
+- **The commit audited, and your worktree, the slot your brief names, detached at the commit it
+  names.** Read the tree, and run every command, in your worktree, with any build output inside
+  it: export `CARGO_TARGET_DIR` and `CARGO_BUILD_JOBS`, set to the target directory and the job count
+  the brief names.
 - **Your group**: its entries, listed one by one, each a tripwire's reference,
   `tripwire@<anchor>@<id>`.
 - **The calibration sample**: a few entries, listed the same way, that every auditor of the pass

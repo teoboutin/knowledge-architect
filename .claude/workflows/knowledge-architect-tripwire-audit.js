@@ -9,7 +9,6 @@ export const meta = {
 // args: {
 //   commit      the commit audited
 //   scratch     the run's scratch directory; each step and each agent writes under it
-//   worktrees   the directory under which the run creates the worktrees
 //   history     a git range whose commit messages record this audit's earlier passes
 //   previous    optional: for a re-check, the commit the previous pass audited
 //   kept        optional: the path of the kept list, for a re-check
@@ -35,9 +34,10 @@ const at = (...parts) => parts.join('/')
 const lines = (xs) => xs.filter(Boolean).join('\n')
 const AUDITOR = 'knowledge-architect-tripwire-auditor'
 const SECTION = 'the section tripwire-axis of the skill knowledge-architect-project-audit'
-const reading = at(args.worktrees, 'reading')
 const preflightDir = at(args.scratch, 'preflight')
 const groupsFile = at(args.scratch, 'setup', 'groups.json')
+const preflightTakeFile = at(preflightDir, 'take.json')
+const setupTakeFile = at(args.scratch, 'setup', 'take.json')
 const calibrationFile = at(args.scratch, 'calibration', 'calibration.md')
 // The home of this line is the bullet of review-invariants, in the skill knowledge-architect-review,
 // that names the files a subagent's copy may predate: the definition, the root CLAUDE.md and the
@@ -45,6 +45,34 @@ const calibrationFile = at(args.scratch, 'calibration', 'calibration.md')
 const FROM_DISK = 'Your copies of your definition, of the root CLAUDE.md and of the primer it ' +
   'imports may predate this session: read each in the worktree this brief names, and follow the ' +
   'worktree where your copy differs.'
+// The slots: each agent that sets up worktrees runs one take of the project's pool, whose JSON, as
+// `cargo klarch worktree take --json` prints it, the script builds every later prompt from. A
+// slot's agent name is the script's own, of ASCII letters, digits and `-`, which take requires and
+// a group label need not meet.
+const SLOT = {
+  type: 'object',
+  properties: { agent: { type: 'string' }, path: { type: 'string' }, target: { type: 'string' }, jobs: { type: 'number' } },
+  required: ['agent', 'path', 'target', 'jobs'],
+}
+const TAKE = {
+  type: 'object',
+  properties: { take: { type: 'string' }, commit: { type: 'string' }, slots: { type: 'array', items: SLOT } },
+  required: ['take', 'commit', 'slots'],
+}
+const takeStep = (commit, names, file) => 'run cargo klarch worktree take --at ' + commit + ' ' +
+  names.map((n) => '--agent ' + n).join(' ') + ' --json from the project root, its stdout ' +
+  'redirected to ' + file + ', and return the JSON that file holds, exactly, as take'
+const slotOf = (t, name) => {
+  const s = t.slots.find((x) => x.agent === name)
+  if (!s) throw new Error('the take ' + t.take + ' holds no slot for ' + name)
+  return s
+}
+const worktreeLine = (s, of) => 'Your worktree, detached at ' + of + ': ' + s.path + '; before a ' +
+  'command that builds, run: export CARGO_TARGET_DIR=' + s.target + ' CARGO_BUILD_JOBS=' + s.jobs
+// Every take this run leased or read back, which the session releases once the pass's findings
+// have their outcomes; a step that fails names them, since the run then writes no report.
+const takes = []
+const leased = () => (takes.length ? '; takes leased: ' + takes.join(', ') : '')
 // The outcomes of the axis, in the order a draft proposes the first that applies.
 const OUTCOMES = ['fired', 'decision-gone', 'horizon-passed', 'removed', 'converted', 'absorbed', 'reworded', 'kept']
 
@@ -65,6 +93,7 @@ const ENTRIES = {
     },
     sample: { type: 'array', items: ENTRY },
     listed: { type: 'number' },
+    take: TAKE,
   },
   required: ['components', 'sample', 'listed'],
 }
@@ -82,6 +111,11 @@ const GROUPS = {
     sample: { type: 'array', items: ENTRY },
   },
   required: ['groups', 'sample'],
+}
+const RESTORED = {
+  type: 'object',
+  properties: Object.assign({ preflightTake: TAKE, setupTake: TAKE }, GROUPS.properties),
+  required: ['groups', 'sample', 'preflightTake', 'setupTake'],
 }
 const DRAFTED = {
   type: 'object',
@@ -128,7 +162,7 @@ const REFUSED = 'Write it with a shell redirect, `cat > <path> <<\'EOF\'`, since
   'whole in text, and path empty.'
 const DONE = {
   type: 'object',
-  properties: { done: { type: 'boolean' }, notes: { type: 'string' } },
+  properties: { done: { type: 'boolean' }, notes: { type: 'string' }, take: TAKE },
   required: ['done', 'notes'],
 }
 
@@ -177,13 +211,12 @@ const total = (components) => components.reduce((t, c) => t + c.entries.length, 
 // deleted, judged after the session applies the pass, as a run of its own; it ends at its report.
 if (args.from === 'application') {
   const dir = at(args.scratch, 'application')
-  const judging = at(args.worktrees, 'application')
   phase('preflight')
   const pre = await agent(lines([
     'You set up the judgement of the application of one pass of the tripwire axis of a project ' +
       'audit. From the project root:',
-    '- run git worktree add --detach ' + judging + ' ' + args.applied + ', and work in that ' +
-      'worktree for every step below;',
+    '- create ' + at(dir, 'preflight') + ', then ' + takeStep(args.applied, ['application'], at(dir, 'preflight', 'take.json')) + ';',
+    '- work in the worktree of its one slot, the path its JSON names, for every step below;',
     '- list every tripwire whose text differs between ' + args.commit + ' and ' + args.applied +
       ', an entry the application deleted included, marked removed true, with its file and line at ' +
       args.commit + ', and an entry whose only change is the target of a reference left out, its ' +
@@ -196,34 +229,36 @@ if (args.from === 'application') {
     '- run cargo klarch issues and save its output to ' + at(dir, 'issues.txt') + ', and ' +
       'cargo klarch tripwires to ' + at(dir, 'tripwires.txt') + '.',
     'Edit nothing else. Return the anchors as components with their entries, the sample as an ' +
-      'empty array, and listed as the count of entries you listed.',
+      'empty array, listed as the count of entries you listed, and the take; where the take ' +
+      'fails, do nothing more, and return no take.',
   ]), { schema: ENTRIES, phase: 'preflight', label: 'preflight' })
-  if (!pre) throw new Error('preflight returned nothing')
+  if (!pre || !pre.take) throw new Error('preflight returned ' + (pre ? 'no take' : 'nothing'))
+  takes.push(pre.take.take)
   if (total(pre.components) !== pre.listed) {
     throw new Error('preflight: ' + pre.listed + ' entries listed, ' + total(pre.components) + ' returned')
   }
   const jgroups = cut(pre.components)
   if (!jgroups.length) {
     log('the application changed no tripwire')
-    return { report: null, groups: [], failing: 0, gaps: [] }
+    return { report: null, groups: [], failing: 0, gaps: [], takes }
   }
   phase('setup')
   const setup = await agent(lines([
     'You set up the groups of the judgement of an application. From the project root:',
     '- write this JSON, exactly, to ' + at(dir, 'groups.json') + ':',
     JSON.stringify({ groups: jgroups, sample: [] }),
-    '- for each of these paths, run git worktree add --detach <path> ' + args.applied + ': ' +
-      jgroups.map((g) => at(args.worktrees, 'application-' + g.label)).join(', ') + '.',
-    'Edit nothing else. Return done true only if every command succeeded.',
+    '- ' + takeStep(args.applied, jgroups.map((g, i) => 'group-' + (i + 1)), at(dir, 'take.json')) + '.',
+    'Edit nothing else. Return done true only if every command succeeded, with the take.',
   ]), { schema: DONE, phase: 'setup', label: 'setup' })
-  if (!setup || !setup.done) throw new Error('setup failed: ' + (setup ? setup.notes : 'no return'))
+  if (!setup || !setup.done || !setup.take) throw new Error('setup failed: ' + (setup ? setup.notes : 'no return') + leased())
+  takes.push(setup.take.take)
   phase('judge')
   const jfailures = []
-  const judged = await parallel(jgroups.map((g) => () => agent(lines([
+  const judged = await parallel(jgroups.map((g, i) => () => agent(lines([
     'Application brief.',
     'Commit audited: ' + args.commit,
     'Commit of the application: ' + args.applied,
-    'Your worktree, detached at the application: ' + at(args.worktrees, 'application-' + g.label),
+    worktreeLine(slotOf(setup.take, 'group-' + (i + 1)), 'the application'),
     'Your entries, ' + g.entries.length + ', each changed or deleted by the application:',
     g.entries.map((e, i) => (i + 1) + '. ' + show(e)).join('\n'),
     'Issues listing: ' + at(dir, 'issues.txt'),
@@ -268,7 +303,8 @@ if (args.from === 'application') {
       'counts, copied as given: ' + pre.listed + ' entries listed, ' + judgedCount + ' verdicts ' +
       'returned, ' + failing + ' failing; each entry missing from a return, which nobody judged' +
       (jgaps.length ? ': ' + jgaps.join('; ') : '') + ', and every step that returned nothing' +
-      (jfailures.length ? ', among them: ' + jfailures.join('; ') : '') + '.',
+      (jfailures.length ? ', among them: ' + jfailures.join('; ') : '') + '; and the takes of ' +
+      'the pool this run leased, which the session releases: ' + takes.join(', ') + '.',
     'Return its path. ' + REFUSED,
   ]), { schema: REPORT, phase: 'report', label: 'report' })
   return {
@@ -277,19 +313,24 @@ if (args.from === 'application') {
     groups: jgroups.map((g) => g.label),
     failing,
     gaps: jgaps,
+    takes,
   }
 }
 
 let groups = []
 let sample = []
+let readingSlot = null
+let groupTake = null
+// A group's slot, shared by its drafter and then its verifier.
+const groupName = (g) => 'group-' + (groups.indexOf(g) + 1)
 // Every step that fails or returns nothing, for the report's part 6.
 const failures = []
 if (!args.from) {
   phase('preflight')
   const pre = await agent(lines([
     'You set up one pass of the tripwire axis of a project audit. From the project root:',
-    '- run git worktree add --detach ' + reading + ' ' + args.commit + ', and work in that worktree ' +
-      'for every step below;',
+    '- create ' + preflightDir + ', then ' + takeStep(args.commit, ['reading'], preflightTakeFile) + ';',
+    '- work in the worktree of its one slot, the path its JSON names, for every step below;',
     '- run the checker command cargo klarch tripwires and save its output to ' +
       at(preflightDir, 'tripwires.txt') + ', creating the directory;',
     '- list every entry of that output, in its order, which the section take-your-group of the ' +
@@ -308,9 +349,12 @@ if (!args.from) {
       '"docs/audit-reports/*-tripwire-axis-pass-*.md", to ' + at(preflightDir, 'reports.txt') + '.',
     'Edit nothing else. Return the anchors as components with their entries, the sample' +
       (args.sample ? ' as an empty array' : '') + ', and listed as the count of rows of the ' +
-      'tripwires listing, the header row excluded.',
+      'tripwires listing, the header row excluded, and the take; where the take fails, do ' +
+      'nothing more, and return no take.',
   ]), { schema: ENTRIES, phase: 'preflight', label: 'preflight' })
-  if (!pre) throw new Error('preflight returned nothing')
+  if (!pre || !pre.take) throw new Error('preflight returned ' + (pre ? 'no take' : 'nothing'))
+  takes.push(pre.take.take)
+  readingSlot = slotOf(pre.take, 'reading')
   // A listing row the preflight left out of its entries is audited by nobody.
   if (total(pre.components) !== pre.listed) {
     throw new Error('preflight: ' + pre.listed + ' rows listed, ' + total(pre.components) + ' entries returned')
@@ -325,20 +369,26 @@ if (!args.from) {
       'root:',
     '- write this JSON, exactly, to ' + groupsFile + ', creating the directory:',
     JSON.stringify({ groups, sample }),
-    '- for each of these paths, run git worktree add --detach <path> ' + args.commit + ': ' +
-      groups.map((g) => at(args.worktrees, g.label)).join(', ') + ';',
+    '- ' + takeStep(args.commit, groups.map(groupName), setupTakeFile) + ';',
     args.kept ? '- copy the kept list ' + args.kept + ' to kept.md in each of these directories, ' +
       'creating it: ' + groups.map((g) => at(args.scratch, g.label)).join(', ') + '.' : '',
-    'Edit nothing else. Return done true only if every command succeeded.',
+    'Edit nothing else. Return done true only if every command succeeded, with the take.',
   ]), { schema: DONE, phase: 'setup', label: 'setup' })
-  if (!setup || !setup.done) throw new Error('setup failed: ' + (setup ? setup.notes : 'no return'))
+  if (!setup || !setup.done || !setup.take) throw new Error('setup failed: ' + (setup ? setup.notes : 'no return') + leased())
+  takes.push(setup.take.take)
+  groupTake = setup.take
 } else {
   phase('setup')
   const back = await agent('Read ' + groupsFile + ' and return its groups and its sample exactly as ' +
-    'written.', { schema: GROUPS, phase: 'setup', label: 'groups' })
-  if (!back) throw new Error('could not read ' + groupsFile)
+    'written. Read ' + preflightTakeFile + ' and ' + setupTakeFile + ', each the JSON of a take of the ' +
+    'project\'s pool of worktrees, and return each exactly as written, as preflightTake and ' +
+    'setupTake.', { schema: RESTORED, phase: 'setup', label: 'groups' })
+  if (!back) throw new Error('could not read ' + groupsFile + ', ' + preflightTakeFile + ' or ' + setupTakeFile)
   groups = back.groups
   sample = back.sample
+  takes.push(back.preflightTake.take, back.setupTake.take)
+  readingSlot = slotOf(back.preflightTake, 'reading')
+  groupTake = back.setupTake
 }
 log('groups: ' + groups.map((g) => g.label + ' (' + g.entries.length + ')').join(', ') + '; sample: ' + sample.length)
 
@@ -358,7 +408,7 @@ if (!args.from) {
   const draftBrief = (g) => lines([
     'Drafting brief.',
     'Commit audited: ' + args.commit,
-    'Your worktree, detached at that commit: ' + at(args.worktrees, g.label),
+    worktreeLine(slotOf(groupTake, groupName(g)), 'that commit'),
     'Your group: ' + g.label + ', ' + g.entries.length + ' entries, in this order:',
     g.entries.map((e, i) => (i + 1) + '. ' + show(e)).join('\n'),
     'The calibration sample, which you judge exactly as your own:',
@@ -399,7 +449,7 @@ if (!args.from || args.from === 'calibration') {
   const cal = await agent(lines([
     'Calibration brief.',
     'Commit audited: ' + args.commit,
-    'Your worktree, detached at that commit: ' + reading,
+    worktreeLine(readingSlot, 'that commit'),
     'The drafters\' scratch directories: ' + groups.map((g) => at(args.scratch, g.label)).join(', '),
     'The sample:',
     sampleLines.join('\n'),
@@ -417,7 +467,7 @@ phase('verify')
 const verifyBrief = (g) => lines([
   'Verify brief.',
   'Commit audited: ' + args.commit,
-  'Your worktree, detached at that commit: ' + at(args.worktrees, g.label),
+  worktreeLine(slotOf(groupTake, groupName(g)), 'that commit'),
   'The drafts to verify: the group ' + g.label + ', in ' + at(args.scratch, g.label) + ', its ' +
     'entries ' + show(g.entries[0]) + ' to ' + show(g.entries[g.entries.length - 1]) + '.',
   'The sample, each entry with the group whose draft is of record:',
@@ -470,7 +520,7 @@ phase('cross-check')
 const cross = at(args.scratch, 'cross-check', 'cross-check.md')
 await agent(lines([
   'You cross-check the verified findings of one pass of the tripwire axis of a project audit, at ' +
-    'commit ' + args.commit + ', in the worktree ' + reading + '. You edit nothing in the project, ' +
+    'commit ' + args.commit + ', in the worktree ' + readingSlot.path + '. You edit nothing in the project, ' +
     'and write only ' + cross + '.',
   'Read every verdicts.md under ' + at(args.scratch, 'verify') + ' and the drafts they name, the ' +
     'calibration file ' + calibrationFile + ', and the outcome table of ' + SECTION + '. A sample ' +
@@ -514,7 +564,8 @@ const report = await agent(lines([
   'The run\'s counts, which the script computed:',
   countLines.map((l) => '- ' + l).join('\n'),
   'Write ' + at(args.scratch, 'report', 'report.md') + ' in six parts:',
-  '1. the header: the commit audited, ' + args.commit + '; the agents of each step; each group ' +
+  '1. the header: the commit audited, ' + args.commit + '; the takes of the pool of worktrees ' +
+    'this run leased or read back, which the session releases, ' + takes.join(', ') + '; the agents of each step; each group ' +
     'with its first and last entry; the run\'s counts above, copied as given; for a re-check, the ' +
     'counts the section record-of-an-audit of the skill ' +
     'knowledge-architect-project-audit asks of a pass, the owner-list one as the cross-check ' +
@@ -547,4 +598,5 @@ return {
   groups: groups.map((g) => g.label),
   groupsVerified: verdicts.length,
   gaps,
+  takes,
 }

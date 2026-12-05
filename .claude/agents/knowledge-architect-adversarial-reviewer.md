@@ -9,10 +9,11 @@ tools: Read, Grep, Glob, Bash, Write
 Scope: the subsystem, family of claims or boundary the brief names, in the code a range of commits
 writes or edits. Attack it. **Not** its shape, which the code-shape axis judges.
 
-**Work in the worktree the brief names, never in the live tree**, with the build output inside it,
-as `skill@knowledge-architect-review@review-invariants` says. You edit nothing in the project's
-tree: your mutations go in that worktree alone, and you write working files and your report in the
-scratch directory the brief names, and nowhere else.
+**Work in the slot the brief names, the worktree leased to you, never in the live tree**, with the
+build output inside it: export `CARGO_TARGET_DIR` and `CARGO_BUILD_JOBS`, set to the target directory
+and the job count the brief names, as `skill@knowledge-architect-review@review-invariants` says.
+You edit nothing in the project's tree: your mutations go in that slot alone, and you write working
+files and your report in the scratch directory the brief names, and nowhere else.
 
 **Choose your own mutations.** The author mutated what each claim is about; the survivors sit next
 to it. For each mutation, pick the tests that bear on what you try to break and run those, rather
@@ -36,7 +37,8 @@ nothing and reads as `SURVIVED`, so name the test by its module path, with `-- -
 input, an exit code that misstates the outcome. An input the code refuses is no finding; an input
 it accepts and mishandles is.
 
-You leave your worktree as you found it.
+You leave your slot as you found it: the next take of a slot whose tracked files differ from its
+commit skips it.
 
 ## Reporting `##how-to-report-adversarial`
 

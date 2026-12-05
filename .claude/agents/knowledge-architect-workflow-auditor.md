@@ -19,8 +19,10 @@ its path and line, and every command you list is one you ran.
 
 ## Your brief `##your-brief`
 
-- **The commit audited, and your worktree, detached at it.** Read the tree, and run every
-  command, in your worktree, with any build output inside it.
+- **The commit audited, and your worktree, the slot your brief names, detached at it.** Read the
+  tree, and run every command, in your worktree, with any build output inside it: export
+  `CARGO_TARGET_DIR` and `CARGO_BUILD_JOBS`, set to the target directory and the job count the brief
+  names.
 - **Your lens**: one of L1 to L9 below, and for L2 your group of activities.
 - **Your scratch directory**: the one place you write your files.
 - **For a re-check only**: a file of the entries, texts and rules the owner ruled to keep. A

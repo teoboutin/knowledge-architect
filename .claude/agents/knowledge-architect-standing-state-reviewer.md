@@ -40,8 +40,9 @@ cargo klarch issues
 cargo klarch tripwires
 ```
 
-**Run them in a worktree of your own, never in the live tree**, as the dispatcher's brief says, with
-any build output inside it.
+**Run them in the slot the brief names, the worktree leased to you, never in the live tree**, with
+any build output inside it: export `CARGO_TARGET_DIR` and `CARGO_BUILD_JOBS`, set to the target directory
+and the job count the brief names.
 
 The first asserts what every anchor the manifest declares carries: each Component its required
 documents and the home of every register it owes, each location the homes of the registers it

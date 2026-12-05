@@ -8,6 +8,26 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, patch: knowledge-architect asks every target project that its ignore files, or the
+  clone's `.git/info/exclude`, ignore the target directory, `target/`: the review skill and the audit
+  workflows take each agent's worktree as a slot of the pool of `worktree take`, which deletes a
+  slot's untracked files that no such rule covers, a rule of the per-user ignore file not counting,
+  and refuses to run, naming the rule to add, where none ignores `target/`. A project with no such
+  rule adds `/target/` to its `.gitignore`, or to `.git/info/exclude` in each clone, as the setup
+  skill's section "What knowledge-architect asks of a project" lists.
+- Workflow, patch: every agent that works in a worktree works in a slot of the pool of
+  `worktree`, in place of a worktree the dispatcher adds with `git worktree add` and removes with
+  `git worktree remove`: the dispatcher of a review, of a development checkpoint's adversarial
+  reviewers and of the design-record auditor of a plan document runs one
+  `worktree take --at <commit>` per batch, copies each agent's slot, target directory, scratch directory and build job
+  count into its brief, and runs `worktree release <take id>` once every finding has its outcome;
+  each agent exports `CARGO_TARGET_DIR` and `CARGO_BUILD_JOBS` as its brief names them; the
+  dispatcher never enters a slot, by `cd` or by an edit; and `worktree prune` and
+  `worktree release --force` are the owner's, never run on an instruction of the installed text. The saved
+  workflows of the design-record, tripwire and agentic-workflow axes of a project audit take their
+  slots themselves, their preflight, setup or check-step agent running one `worktree take`, drop the
+  argument `worktrees`, and name each take id in their report and their result, which the session
+  releases once the pass's findings have their outcomes.
 - Workflow, patch: a second reason to change is no longer a ground for a Component. The
   component-creation skill's section "What a Component is by default" replaces its second criterion
   with three grounds for cutting code out of the Component that would hold it, each for code that

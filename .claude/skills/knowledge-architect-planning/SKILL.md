@@ -428,9 +428,10 @@ a `**Relies on:**` list of references the head's body already cites, as
 - **The judgement.** Once the list exists, dispatch `agent@knowledge-architect-design-record-auditor`
   as a drafter, never the design-record axis's saved workflow, which audits the whole record, since
   the auditor reads the heads from a point of view apart from yours. Its brief names the commit it is
-  dispatched at and a worktree of its own detached at it, its group, the listed heads one
-  by one, a group label and a draft file named by each head's slug, and a scratch directory of its
-  own; a list of more than 60 heads is cut into groups of consecutive heads whose sizes differ by at
+  dispatched at and its slot, taken at that commit with `cargo klarch worktree take` and released
+  once the drafts have their outcomes, as `skill@knowledge-architect-review@review-invariants` says,
+  its group, the listed heads one by one, a group label and a draft file named by each head's slug,
+  and the scratch directory `take` printed for it; a list of more than 60 heads is cut into groups of consecutive heads whose sizes differ by at
   most one, none above 60, one auditor each, and a shared sample of about five listed heads, from
   different Components where the list spans several, is added to every group; once every group has returned, one auditor briefed to
   calibrate compares the sample's verdicts and proposes each reading, which you confirm before
