@@ -27,7 +27,7 @@ you read, and every command you list is one you ran.
 - **The commit audited, and your worktree, the slot your brief names, detached at the commit it
   names.** Read the tree, and run every command, in your worktree, with any build output inside
   it: export `CARGO_TARGET_DIR` and `CARGO_BUILD_JOBS`, set to the target directory and the job count
-  the brief names.
+  the brief names, as `skill@knowledge-architect-review@review-invariants` says.
 - **Your group**: its entries, listed one by one, each a head's, a principle's or a `rejected`
   entry's reference.
 - **The calibration sample**: a few entries, listed the same way, that every auditor of the pass

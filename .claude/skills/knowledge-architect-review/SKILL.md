@@ -126,19 +126,24 @@ message of the owner the brief names.
   its build job count, each slot and each scratch directory distinct, so subagents dispatched
   together never build inside one another's worktree. A slot outlives its lease and keeps its
   build, so its next take builds incrementally; the next take also deletes the slot's untracked
-  files that no ignore rule covers, so nothing is kept in a slot. **The dispatcher copies each
+  files that no ignore rule covers, so a slot holds no work between takes: no commit is made and no
+  file is kept in a slot outside its ignored build output, and working files go in the scratch
+  directory. **The dispatcher copies each
   subagent's slot, target directory, scratch directory and job count into its brief**, and runs
   `cargo klarch worktree release <take id>` once every subagent's findings have their outcomes,
   which leaves the slots and the scratch directories in place. **The dispatcher never enters a
-  slot**, by `cd` or by an edit there: once a session's shell enters a directory that holds the
-  project's skills, the harness lists every skill a second time for the rest of the session.
-  Reading a report in a scratch directory, which lies outside every slot, enters none.
+  slot**, by `cd` or by an edit there: its shell's working directory carries to its later commands,
+  so an edit or a commit it makes for the branch would land in a detached checkout that the next
+  take resets, and in the worktree of the agent that holds the lease. Reading a report in a scratch
+  directory, which lies outside every slot, enters none.
   **`cargo klarch worktree prune` and `cargo klarch worktree release --force` are the owner's**,
   run by the owner or on the owner's word, never on an instruction of the installed text: `prune`
   deletes take directories that can hold a report's only copy, and `release --force` ends a lease
   whose holder may still run, under which the next take resets the slot.
 - **Every subagent dispatched together gets a scratch directory distinct from every other's**, the
-  one `take` printed for a subagent that holds a slot, and a subagent that writes working files
+  one `take` printed for a subagent the session dispatches into a slot, or, for an agent of a saved
+  workflow's run, the directory under the run's own `scratch` argument that the run names, and a
+  subagent that writes working files
   writes them there only: subagents sharing one scratch directory overwrite one another's files.
 - **The subagent's build output stays inside its worktree.** Unless every target is tied to its
   checkout, as the setup skill shows, a build directory two checkouts share lets the live checkout

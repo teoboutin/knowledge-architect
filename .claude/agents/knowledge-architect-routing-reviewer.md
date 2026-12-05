@@ -33,7 +33,7 @@ definitions: `is written` … `and defines nothing`, `heading` … `home carries
 `is also defined at`. When any of them appears, references and registers were not judged. **Run the checker in the slot the
 brief names, the worktree leased to you, never in the live tree**, with any build output inside it:
 export `CARGO_TARGET_DIR` and `CARGO_BUILD_JOBS`, set to the target directory and the job count the brief
-names.
+names, as `skill@knowledge-architect-review@review-invariants` says.
 
 The command prints `checked:` naming what it ran, a `references:` line counting the entities
 defined, the references and the navigation links, and a `registers:` line counting the components,

@@ -42,7 +42,7 @@ for the dispatcher to make.
 
 **Run them in the slot the brief names, the worktree leased to you, never in the live tree**, with
 any build output inside it: export `CARGO_TARGET_DIR` and `CARGO_BUILD_JOBS`, set to the target directory
-and the job count the brief names.
+and the job count the brief names, as `skill@knowledge-architect-review@review-invariants` says.
 
 The first asserts what every anchor the manifest declares carries: each Component its required
 documents and the home of every register it owes, each location the homes of the registers it
