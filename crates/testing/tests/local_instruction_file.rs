@@ -55,7 +55,7 @@ fn an_unignored_local_instruction_file_fails_the_check() {
 /// lacks it. The precondition shows the user-level file works for git run without the pin. Both
 /// runs name that file's configuration as git's global one, through `GIT_CONFIG_GLOBAL`, so the
 /// configuration of the machine that runs the test decides nothing. Two guards of
-/// `path@git@src/git.rs` keep the file out, so the wrong implementation drops both: the pin
+/// `path@git@src/` keep the file out, so the wrong implementation drops both: the pin
 /// `-c core.excludesFile=/dev/null` in `run` made `-c core.klarchProbe=unset`, and
 /// `name == b".gitignore"` in `covered_by_a_gitignore_file` made `!name.is_empty()`; caught, with
 /// `GIT_CONFIG_GLOBAL=/dev/null` set for the test run and without it. Either mutation alone
@@ -112,7 +112,7 @@ fn a_forced_local_instruction_file_is_tracked_and_ignored() {
 /// those rules as not covering it. Mutations checked: the condition
 /// `matches!(source, Source::Commit(_))` of `local_document_committed` in `commit_tree` of
 /// `path@check@src/commands/history.rs` made `false`, caught; `--no-index` dropped from
-/// `gitignore_files_cover` of `path@git@src/git.rs`, caught.
+/// `gitignore_files_cover` of `path@git@src/listing.rs`, caught.
 #[test]
 fn commits_reports_a_commit_that_holds_the_local_instruction_file() {
     let sandbox = harnessed("local-held");

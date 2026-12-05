@@ -41,7 +41,6 @@
 // cargo configuration, such as one from crates.io, sees it unset, and nothing changes.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
-mod git;
 mod history;
 mod invocation;
 mod listing;

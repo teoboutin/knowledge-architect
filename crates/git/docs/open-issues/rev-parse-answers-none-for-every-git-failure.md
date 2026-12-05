@@ -5,7 +5,7 @@ kind: defect
 
 ## Summary
 
-`rev_parse` in `path@git@src/git.rs` returns `None` when git fails for any reason, while its
+`rev_parse` in `path@git@src/repository.rs` returns `None` when git fails for any reason, while its
 contract intends `None` for a missing revision alone; its doc comment says so, "Every other git
 failure answers `None` too, which its contract does not intend", and cites this issue. The `commits`
 command reads that `None` as "this commit has no first parent", and the index's snapshot as "no
@@ -25,7 +25,7 @@ Callers outside the tests, found with `git grep -n 'rev_parse(' crates/`:
 - `commits` in `path@check@src/commands/history.rs` asks `rev_parse(root, "<sha>^")` for each commit of
   the range, and a `None` means a root commit: no parent model is built, and the commit's message
   references resolve against its own tree alone;
-- `snapshot_entries` in `path@git@src/git.rs` asks `rev_parse(root, "HEAD")` for the index's
+- `snapshot_entries` in `path@git@src/snapshot.rs` asks `rev_parse(root, "HEAD")` for the index's
   snapshot, and a `None` means no commit yet: it skips the listing of HEAD's tree, while
   `git diff --cached` still compares the index with HEAD, so the snapshot holds only the paths
   the index changes;
@@ -57,5 +57,5 @@ missing every file the index does not change; each run reports a verdict where i
 
 `rev_parse` returns `io::Result<Option<String>>`: `Ok(None)` for exit 1 alone, `Err` with git's
 reason otherwise, and each caller routes the error, `commits` to exit 2. A unit test in
-`path@git@src/git.rs` runs it on a directory outside every repository and asserts an `Err`, shown to
+`path@git@src/repository.rs` runs it on a directory outside every repository and asserts an `Err`, shown to
 fail against the current body.

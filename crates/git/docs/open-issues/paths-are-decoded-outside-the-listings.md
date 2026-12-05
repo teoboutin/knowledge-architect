@@ -5,8 +5,9 @@ kind: defect
 
 ## Summary
 
-On Unix the listings carry a path as git's bytes, per `design@git@a-path-is-bytes`, but `object_name`,
-`ignore_query` and `last_changed` in `path@git@src/git.rs` decode one, and the path they answer
+On Unix the listings carry a path as git's bytes, per `design@git@a-path-is-bytes`, but `object_name` in
+`path@git@src/snapshot.rs`, `ignore_query` in `path@git@src/listing.rs` and `last_changed` in
+`path@git@src/history.rs` decode one, and the path they answer
 for no longer matches the path the listing gave. On the other systems the listings decode one too,
 and a listed name that is not UTF-8, or that holds `\` on Windows, is lost.
 

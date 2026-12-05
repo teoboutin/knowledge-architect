@@ -58,7 +58,7 @@ Per `skill@knowledge-architect-planning@working-a-slice`, the work of a spec.
 | slot state | `<common>/klarch/slots/<n>`, the pool's own file per slot: its last take id, last kind, and the times of its last take and its last release (D3) |
 | the closed issue | `the-review-s-worktrees-and-scratch-directories-are-made-by-hand`, which the commit that adds this spec deletes; it reads in the history as `path@elsewhere@docs/open-issues/the-review-s-worktrees-and-scratch-directories-are-made-by-hand.md` at that commit's parent, which `git log --diff-filter=D -- <that path>` finds |
 | scratch directory | `<common>/klarch/scratch/<take id>/<agent>/`, one per agent of a take |
-| the pin | `-c core.excludesFile=/dev/null`, which `Invocation::run` in `path@git@src/git.rs` gives every git invocation of the library, per `design@git@per-user-ignore-file-pinned` |
+| the pin | `-c core.excludesFile=/dev/null`, which `Invocation::run` in `path@git@src/invocation.rs` gives every git invocation of the library, per `design@git@per-user-ignore-file-pinned` |
 | the review invariant | the bullet of `skill@knowledge-architect-review@review-invariants` that gives a subagent its own worktree, in `path@agent-skills@content/skills/review/SKILL.md` |
 | the writer | the code that writes to stdout and ends a run with exit 2 on a closed stdout: `path@check@src/commands/output.rs`, its copies `path@query@src/output.rs` and `path@transcript@src/output.rs`, and the macro over `check`'s in `path@create@src/output.rs`, per `design@knowledge-architect@a-copy-of-the-writer-per-crate` |
 | the scout | `agent@knowledge-architect-code-split-scout`, dispatched in the reply to round 3 |
@@ -96,7 +96,7 @@ Per `skill@knowledge-architect-planning@working-a-slice`, the work of a spec.
   state of the project, create a worktree in a place where it pollutes nothing, such as the
   worktrees directory under .claude, which is ignored. Remove the worktree and its branch once
   done."
-- **The `git` library**: `path@git@src/git.rs` is the crate's one module, 2300 lines (`wc -l`),
+- **The `git` library**: `path@elsewhere@crates/git/src/git.rs` is the crate's one module, 2300 lines (`wc -l`),
   past one read: a Read of it is refused by the Read tool's cap on tokens, the size signal for a split of
   `design@agent-skills@module-split-guidelines`. The issue that recorded it,
   `git-rs-is-past-one-read`, of kind `design`, closes on this spec's branch, since the spec decides
@@ -249,7 +249,7 @@ docs/plans/. A referencing text the table does not name was read and stays true 
 
 | decision | change | texts repaired, and where |
 | --- | --- | --- |
-| `design@git@git-is-asked-through-one-module` | rewritten, its slug renamed: every git invocation goes through `Invocation`, the one owner of the process, in a module of its own; the operations sit in modules by domain (`thread@permanent-worktree-slots@git-rs-split`) | step 1: the module comment of `path@git@src/git.rs`, "Every git invocation of the library, in one module", moved with `Invocation`; the sentence of `path@git@CLAUDE.md` that names `Invocation` in that file; `register@create@design`, "is asked through `path@git@src/git.rs`", re-pointed with the other spellings of the file's name; `issue@git@the-git-library-s-failure-contracts-on-one-branch`, "how one module of the `git` crate builds an invocation or reads its answer", re-pointed to the modules that do each. Harvest: the head itself; `design@knowledge-architect@checker-asks-git-through-the-crate` (its body and its `**Relies on:**` item, argued again against the successor); `design@agent-skills@module-split-guidelines` in `path@agent-skills@docs/design/development.md` and the `%%` comment of `path@agent-skills@fragments/module-split.md`, which cite it as the shape of one module owning one external effect, true of the successor, re-pointed |
+| `design@git@git-is-asked-through-one-module` | rewritten, its slug renamed: every git invocation goes through `Invocation`, the one owner of the process, in a module of its own; the operations sit in modules by domain (`thread@permanent-worktree-slots@git-rs-split`) | step 1: the module comment of `path@elsewhere@crates/git/src/git.rs`, "Every git invocation of the library, in one module", moved with `Invocation`; the sentence of `path@git@CLAUDE.md` that names `Invocation` in that file; `register@create@design`, "is asked through `path@elsewhere@crates/git/src/git.rs`", re-pointed with the other spellings of the file's name; `issue@git@the-git-library-s-failure-contracts-on-one-branch`, "how one module of the `git` crate builds an invocation or reads its answer", re-pointed to the modules that do each. Harvest: the head itself; `design@knowledge-architect@checker-asks-git-through-the-crate` (its body and its `**Relies on:**` item, argued again against the successor); `design@agent-skills@module-split-guidelines` in `path@agent-skills@docs/design/development.md` and the `%%` comment of `path@agent-skills@fragments/module-split.md`, which cite it as the shape of one module owning one external effect, true of the successor, re-pointed |
 | `design@knowledge-architect@git-crate` | rewritten: the crate serves the checker's tools and `worktree-pool`; its own tests sit beside its modules, not "its one module" | step 2: `path@git@README.md`, "the checker of a project's documents asks git through it today", and its section on what the library asks, `path@git@CRATES-IO.md` and the `description` of `path@git@Cargo.toml`, each naming the worktree operations and `worktree-pool`. Harvest: the head; `principle@an-operation-in-git-s-terms-is-the-library-s` (cites it as its premise; read again, its argument unchanged); `issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head`, whose count of the crates that ask git through it, its quotation "for the checker's tools" and its statements on `transcript` are brought to the new list; `issue@git@arguments-reach-git-unchecked`, read again, true; the rows of the git crate in the root `README.md` and `CLAUDE.md` say "for the tools of knowledge-architect", true after the change |
 | `design@knowledge-architect@checker-asks-git-through-the-crate` | a member added, which its argument covers as it covers `transcript`'s question that moves no verdict: `worktree-pool` asks git through the crate alone | harvest: the head; `issue@git@tools-run-git-past-the-wrapper`, "binds the library code of the checker's tools alone", brought to the new member, and told that `git_path` offers the `rev-parse --git-path` that `path@mutate@src/harness.rs` runs itself; `path@git@CLAUDE.md` names the head and stays true |
 | `design@knowledge-architect@scratch-worktree-outside-git-rules` | restated (`thread@permanent-worktree-slots@slot-as-scratch-worktree`): a scratch worktree is "removed, or reset by the next `take`, once the test is done", so a slot is one; the scope stays the owner's, and the owner ruled the slot into it in round 6 | step 5, in one commit: the head itself, and the root `CLAUDE.md` sentence of `instructions@git-workflow` that restates it, and its point 2 sentence on testing a previous state, so the restatement never says more than its home. Harvest: `path@knowledge-architect@docs/design/reaching-main.md`, the two heads that cite it (a scratch worktree holds no work), read again and true; `issue@agent-skills@how-parallel-work-is-partitioned-among-agents` (a worktree holding durable work is no scratch worktree), read again and true |
@@ -442,7 +442,7 @@ src/worktree.rs     the worktree operations (new), each refusing GIT_INDEX_FILE:
   remove_worktree(root, path), prune_worktrees(root)
 
 # Existing names the work uses
-Invocation::code, main_worktree_path, index_differs_from_head, init_repository   crates/git/src/git.rs
+Invocation::code, main_worktree_path, index_differs_from_head, init_repository   crates/git/src/{invocation,repository,snapshot}.rs
 ignores(root, path)    whether one path is ignored, under the pin: the question of the refusal
 commit_of(root, revision)   resolves `--at` to one commit, failing with git's reason
 ```
@@ -858,11 +858,11 @@ it cannot depend on `check`, and holds its own copy of the writer, with its own 
 
 ### The items of git.rs and their modules
 
-An illustration of the split by domain, total over the items of `path@git@src/git.rs`; the
+An illustration of the split by domain, total over the items of `path@elsewhere@crates/git/src/git.rs`; the
 implementer may cut the domains otherwise, keeping `Invocation` alone with what the modules share,
 each test with the function it tests, and the public set of `path@git@src/lib.rs` unchanged.
 
-| items of `path@git@src/git.rs` | module |
+| items of `path@elsewhere@crates/git/src/git.rs` | module |
 | --- | --- |
 | `Invocation` and its methods (`args`, `stdin`, `env`, `accept`, `output`, `code`, `run`, `paths`, `shown`), `git`, `REPOSITORY_VARIABLES`, and the helpers several modules share: `nul_separated`, `nul_paths`, `as_path`, `nul_strings`, `path_bytes`, `named`, `named_to_git`, with their tests | `invocation` |
 | `inside_work_tree`, `init_repository`, `main_worktree_path`, `rev_parse`, `commit_of`, with their tests | `repository` |
@@ -970,10 +970,10 @@ then `cargo klarch install-agent-skills`. Each step writes its changelog entries
 
 1. **The split of `git.rs`, moves alone.** Builds: `path@git@src/invocation.rs` and the
    modules by domain of the mapping table "The items of git.rs and their modules", such as
-   `path@git@src/listing.rs`, from `path@git@src/git.rs`, each function with its tests, and
+   `path@git@src/listing.rs`, from `path@elsewhere@crates/git/src/git.rs`, each function with its tests, and
    `path@git@src/lib.rs` re-exporting the same items; each moving commit builds and passes the
    gates before it is pushed, per `design@agent-skills@move-lands-in-move-only-commits`. Then the
-   prose of the tree searched for `git.rs` and `path@git@src/git.rs`
+   prose of the tree searched for `git.rs` and `path@elsewhere@crates/git/src/git.rs`
    (`grep -rn "path@git@src/git.rs"` returns 27 lines at the commit this spec is written on,
    besides the other spellings of the file's name), matching across a line break, and each
    re-pointed in a commit of its own, `register@create@design` and

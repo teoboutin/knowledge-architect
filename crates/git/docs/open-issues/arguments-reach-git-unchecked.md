@@ -5,8 +5,8 @@ kind: observation
 
 ## Summary
 
-Some functions of `path@git@src/git.rs` pass a caller's path or revision to git with no `--`
-before it, and `blob_bytes` answers a directory with the tree object's bytes.
+Some functions of `path@git@src/listing.rs`, `path@git@src/history.rs` and
+`path@git@src/snapshot.rs` pass a caller's path or revision to git with no `--` before it, and `blob_bytes` answers a directory with the tree object's bytes.
 
 ## Details
 

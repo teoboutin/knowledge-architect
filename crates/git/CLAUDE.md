@@ -4,7 +4,7 @@ The library that wraps git for the tools of knowledge-architect. What it is for 
 `design@knowledge-architect@git-crate`; what it does for a user is `path@git@README.md`; why it is shaped this way is
 `register@git@design`.
 
-**A new question to git is one more method chain on `Invocation` in `path@git@src/git.rs`**,
+**A new question to git is one more method chain on `Invocation`, of `path@git@src/invocation.rs`**,
 never a `Command::new("git")` anywhere else in this crate or in the library code of a tool of knowledge-architect that names it. `run`
 is where the environment of every invocation is set, the per-user ignore file pinned and the
 repository variables dropped; a child spawned past it reads another environment, per

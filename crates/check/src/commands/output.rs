@@ -12,7 +12,7 @@
 //! for it. Nothing is printed to stderr for it either: the reader closed the pipe on purpose.
 //!
 //! The `SIGPIPE` default disposition is not restored instead, because that would also kill the
-//! process on a write to a git child that exited early, where `git.rs` reads the error and
+//! process on a write to a git child that exited early, where `path@git@src/invocation.rs` reads the error and
 //! reports git's own message.
 
 use std::io::{ErrorKind, Write};

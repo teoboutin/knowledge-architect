@@ -14,7 +14,7 @@ commits beyond the boundary without saying so. The commits it never judged can c
 ### What
 
 `commits` in `path@check@src/commands/history.rs` takes its commits from `rev_list` in
-`path@git@src/git.rs`, which runs `git rev-list --reverse --topo-order <range>` and reads its
+`path@git@src/history.rs`, which runs `git rev-list --reverse --topo-order <range>` and reads its
 output. A shallow clone has no parents beyond its boundary, so git lists the commits it holds
 between the boundary and HEAD, exits 0, and prints nothing on stderr. `rev_list` returns that list
 as the range.

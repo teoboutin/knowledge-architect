@@ -221,7 +221,7 @@ verdict depends on, per `design@knowledge-architect@checker-asks-git-through-the
 interface changes with git, as a floor on git's version, `design@git@git-floor-for-commit-trees`,
 or an operation in git's terms a tool needs, per
 `principle@an-operation-in-git-s-terms-is-the-library-s`, and stays as it is when a check or the
-model changes. Its own tests sit beside its one module, `path@git@src/git.rs`, and the checker's
+model changes. Its own tests sit beside its one module, `path@git@src/`, and the checker's
 tests over scratch repositories exercise it too, which pays because a change of git's behaviour, or
 of the floor on its version, is caught in the one crate that asks git. It takes the decisions of one
 domain, how git is asked, in `register@git@design`, which pays because the environment and the
