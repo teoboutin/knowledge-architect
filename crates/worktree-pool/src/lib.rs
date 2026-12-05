@@ -76,7 +76,8 @@ pub use take::{take, TakeArgs};
 /// and `git worktree remove` deletes it with the worktree, so `take` and `prune` skip a slot that
 /// holds one. It must stay equal to the literal `record_dir` of `path@mutate@src/harness.rs` asks
 /// git for: a rename at one site alone would blind the skip. This crate does not depend on
-/// `mutate`, which the maintenance tool alone links, so the name is spelled at both sites.
+/// `mutate`, which the maintenance tool alone links, so the name is spelled at both sites, and a
+/// test reads the other site's source.
 const MUTATE_RECORD: &str = "knowledge-architect-mutate";
 
 /// The directory of the Component this library belongs to: its own crate directory, evaluated at
@@ -96,3 +97,26 @@ pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
 
 /// This crate's package name, as its `Cargo.toml` declares it.
 pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
+
+#[cfg(test)]
+mod tests {
+    /// The claim: `MUTATE_RECORD` is the name `record_dir` of `path@mutate@src/harness.rs` asks git
+    /// for, read in that file's source, `"--git-path", "<name>"`. The file is outside this crate's
+    /// package, so a test of the published crate, which lacks it, judges nothing; in this
+    /// repository it is always there. Mutation checked, in `MUTATE_RECORD`:
+    /// `"knowledge-architect-mutate"` made `"knowledge-architect-mutant"`; caught.
+    #[test]
+    fn the_mutation_record_is_the_name_the_mutation_harness_asks_for() {
+        let harness =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../mutate/src/harness.rs");
+        let Ok(source) = std::fs::read_to_string(&harness) else {
+            return;
+        };
+        let asked = format!("\"--git-path\", \"{}\"", super::MUTATE_RECORD);
+        assert!(
+            source.contains(&asked),
+            "{} asks no `{asked}`",
+            harness.display()
+        );
+    }
+}

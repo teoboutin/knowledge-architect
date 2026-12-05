@@ -206,6 +206,20 @@ mod tests {
         assert!(live.slots[0].scratch.join("report.md").is_file());
     }
 
+    /// The claim: a take directory's age counts from the end of its take's last lease, not from the
+    /// take's start: a take released a day ago keeps its directory under a 7-day age, however long
+    /// ago it began. Mutation checked, in `prune_pool`: `if record.last_use() > cutoff` made
+    /// `if record.time > cutoff`; caught.
+    #[test]
+    fn a_take_directory_is_aged_from_the_end_of_its_last_lease() {
+        let repo = Repo::new("prune-long-take");
+        let long = repo.take(&["a"], NOW).expect("a take");
+        release(&repo, &long.take, NOW + 20 * DAY);
+        let pruned = prune_pool(&repo.root(), 7, NOW + 21 * DAY).expect("pruned");
+        assert!(pruned.takes.is_empty(), "{:?}", pruned.takes);
+        assert!(long.slots[0].scratch.is_dir());
+    }
+
     /// The claim: `prune` skips, and reports, a free slot that holds no slot state, whose last use
     /// is unknown, such as one whose state was deleted by hand, and keeps it. Mutation checked, in
     /// `prune_pool`: the `pruned.skipped.push(...)` of the slot with no state removed, which passes

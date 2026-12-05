@@ -181,7 +181,10 @@ mod tests {
     use crate::test_support::*;
 
     /// The claim: `list` shows each slot with its lease's holder and age, its last take and kind,
-    /// and the size of its `target/`, and each take with whether it holds a lease.
+    /// and the size of its `target/`, and each take with whether it holds a lease, and, once
+    /// released, its age from the end of its last lease. Mutation checked, in `listing`:
+    /// `.map(|r| now.saturating_sub(r.last_use()))` made `.map(|r| now.saturating_sub(r.time))`;
+    /// caught.
     #[test]
     fn list_shows_each_slot_and_each_take() {
         let repo = Repo::new("list");
@@ -196,5 +199,18 @@ mod tests {
         assert_eq!(slots[0].target_bytes, 5);
         assert_eq!(takes.len(), 1);
         assert!(takes[0].leased);
+        repo.release_all(&first);
+        let mut record = crate::pool::Pool::open(&repo.root())
+            .expect("the pool")
+            .take_record(&first.take)
+            .expect("the record");
+        record.released = Some(NOW + 3600);
+        crate::pool::Pool::open(&repo.root())
+            .expect("the pool")
+            .write_take_record(&first.take, &record)
+            .expect("written");
+        let (_, _, takes) = listing(&repo.root(), NOW + 7200).expect("a listing");
+        assert_eq!(takes[0].age, Some(3600));
+        assert!(!takes[0].leased);
     }
 }
