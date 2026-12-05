@@ -171,8 +171,9 @@
 
 - patch: a retrospective reports no finding in the project's file on an item that an
   issue entry of the project already records, or whose fix the session already made, as the
-  retrospective skill's section "What it examines" says; the answers to its standing questions are
-  unchanged, and the workflow's file is unchanged.
+  retrospective skill's section "What it examines" says; a new occurrence of a recorded defect is
+  still a finding, the answers to its standing questions are unchanged, and the workflow's file is
+  unchanged.
 - patch: a design discussion's grounding, a reading of the design before a change and
   the record check of an edit to agent-facing text read the root's principles home whole; the
   decision-record review and the design-record audit judge each principle as a head and against

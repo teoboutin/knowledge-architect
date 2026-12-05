@@ -72,9 +72,12 @@ else. A slip that reached the main branch is a finding. A misstated ruling of th
 paragraph on such a ruling below makes a finding, and a case that a standing question below names
 also a finding, stay findings, each named as that finding alone.
 
-**An item already recorded or fixed is no finding of the project's file**: one that an issue
-entry of the project records, or whose fix, the change its proposal would make, the session
-already made. The answers to the standing questions stay as they are.
+**An item already recorded or fixed is no finding of the project's file**: an occurrence that an
+issue entry of the project already records, such as one the session added to it, or one whose fix,
+the change its proposal would make, the session already made. A new occurrence of a defect an issue
+entry records is still a finding, and cites the entry. An interaction finding whose side in the
+project's file this drops keeps its side in the workflow's file, which cites the entry or the fix
+in place of the other id. The answers to the standing questions stay as they are.
 
 **Each finding is named by a letter and a number**, so that a fix, an issue or a commit can cite it
 by its id and the stem of its file (`skill@knowledge-architect-retrospective@two-files`), as "W3 of <date>-<project>-<subject>-klarch-workflow":
