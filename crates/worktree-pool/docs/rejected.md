@@ -26,3 +26,11 @@ and whose scratch directory, it is. It was not kept because two sessions that ru
 compete for one name, and every name ever used keeps a warm `target/` of its own, so the pool grows
 with the names used rather than with the peak number of agents leased at once; naming the scratch
 directory by the agent, within a take, tells whose it is with slots that stay anonymous.
+
+### A scratch root the caller names to `take` `##scratch-root-named-by-the-caller`
+
+`live`. `take --scratch <root>` would make each agent's scratch directory under a root its caller
+names, so a session keeps a batch's reports where it chooses. It was not kept because each
+dispatch then chooses and passes a path, and the reports of the takes spread over as many places
+as callers chose, where a take that makes them under `<common>/klarch/scratch/` keeps every take's
+reports in one place, found later by its take id.
