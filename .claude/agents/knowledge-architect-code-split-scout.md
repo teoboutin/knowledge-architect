@@ -61,6 +61,14 @@ number of lines is a signal by itself.
 
 **A split is a move before the work**, planned and committed as
 `skill@knowledge-architect-planning@cutting-steps-and-slices` says.
+**A split keeps each item's reach, the code that can name it, and the path of each item named
+outside the module.** Its parts as child modules of the module's file meet both, since a child sees
+its parent's private items and every restriction that reaches the parent; parts made siblings of
+that file see neither, so each such item they share would be widened to the enclosing module. A move
+changes a marker only to keep an item's reach, such as `pub(super)` on an item moved from the parent
+into a part; a marker it widens, such as a `pub(crate)` added so that the move builds, is stated with
+its reason in the move's commit message. An item moved into a part and named outside the module is
+re-exported from the parent, so its path holds.
 
 ## When a Component may need splitting `##component-signals`
 
