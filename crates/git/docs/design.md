@@ -7,7 +7,7 @@ decision with its standing argument.
 
 ### Every git invocation of the library goes through one module `##git-is-asked-through-one-module`
 
-`path@git@src/git.rs`, the one module of the `git` crate, owns the listing, the
+`path@git@src/`, the one module of the `git` crate, owns the listing, the
 tracked-and-ignored listing, the one `check-ignore` batch, the last-change dates, the paths a commit
 and the work tree differ by, and every read of history: `rev-list`, `rev-parse`, the commit a
 revision names, a commit's file list, its blobs and its message. Every one of them
@@ -103,14 +103,14 @@ reports the failed read the run stays green, against `goal@documentation-stays-c
 that passes the checker conforms, in the texts the checker reads, to every rule it holds. That is
 the failure `design@model@git-supplies-the-walk` exists against.
 
-Outside Unix the code diverges: `as_path` of `path@git@src/git.rs` decodes a listed name, and
+Outside Unix the code diverges: `as_path` of `path@git@src/invocation.rs` decodes a listed name, and
 `issue@git@paths-are-decoded-outside-the-listings` holds the defect.
 
 ### On Windows a path is named to git with `/` `##paths-to-git-with-slashes`
 
-`named_to_git` of `path@git@src/git.rs`, private to the crate, spells a path with `/` on Windows, and
+`named_to_git` of `path@git@src/invocation.rs`, private to the crate, spells a path with `/` on Windows, and
 gives its text as it is elsewhere. Each function that names a path to git by its text calls it,
-`path_bytes`, `object_name` and `ignore_query`, and so do the messages of that file that print a
+`path_bytes`, `object_name` and `ignore_query`, and so do the messages of the crate that print a
 project-relative path. On Unix `path_bytes` gives the path's bytes, as
 `design@git@a-path-is-bytes` reads them.
 

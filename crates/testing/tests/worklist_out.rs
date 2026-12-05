@@ -806,7 +806,7 @@ fn worklist_changed(out: &Path) -> Vec<String> {
 /// Mutation checked for the last: in `write` of `path@query@src/worklist/write.rs`,
 /// `commit_message(manifest.root(), &sha)` made `commit_message(manifest.root(), commit)`, which
 /// git refuses as ambiguous; caught. Mutations checked earlier: in
-/// `paths_changed_since` of `path@git@src/git.rs`, the `ls-files --others` extension removed,
+/// `paths_changed_since` of `path@git@src/history.rs`, the `ls-files --others` extension removed,
 /// which misses the untracked file; `.args([sha.as_str(), "--"])` made `.args(["HEAD", "--"])`,
 /// which misses the later commit's change; in `write` of `path@query@src/worklist/write.rs`,
 /// `paths.contains(&e.record.site.file)` made `!paths.contains(&e.record.site.file)`; and in
@@ -967,7 +967,7 @@ fn worklist_since_marks_exactly_the_entries_of_the_files_changed_since_the_commi
 
 /// The claim: a `--since` git cannot resolve to one commit, a name of none or a range, stops the
 /// run with exit 2, naming the git command that failed and git's own reason, and writes nothing.
-/// Mutation checked, in `commit_of` of `path@git@src/git.rs`: `let object = ask(revision)?;` made
+/// Mutation checked, in `commit_of` of `path@git@src/repository.rs`: `let object = ask(revision)?;` made
 /// `let object = ask(revision).unwrap_or_else(|_| "HEAD".to_string());`, which resolves every
 /// revision; caught.
 #[test]

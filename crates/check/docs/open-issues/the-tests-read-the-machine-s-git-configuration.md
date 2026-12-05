@@ -33,7 +33,7 @@ configuration untouched: each probe set `GIT_CONFIG_GLOBAL` to a file of its own
   `History::commit` and the helper of `path@testing@tests/extension_api.rs`. One `git add -A` call of
   `path@testing@tests/binary.rs`, through `History::git`, does not. Found by reading by the self-consistency reviewer of the same review; no test was shown failing.
 - Not established: which other settings a test reads, and how the library's unit-test repositories
-  in `path@git@src/git.rs` and `path@check@src/commands/history.rs` are configured. The failure counts
+  in `path@git@src/` and `path@check@src/commands/history.rs` are configured. The failure counts
   above were not re-run by the session that opened this entry.
 
 A failure in real use, the first: the test file of `init`, `path@cli@tests/init.rs`, runs git and
@@ -78,5 +78,5 @@ configuration a test does not mean to read: the identity as `Sandbox::git_comman
 least `commit.gpgsign=false`, `core.hooksPath=/dev/null` and `core.excludesFile=/dev/null`, or a
 `GIT_CONFIG_GLOBAL` pointing at an empty file with `GIT_CONFIG_NOSYSTEM=1`. The two probes above
 then pass, run as a test or by hand, and `path@testing@CLAUDE.md` states the contract for
-every helper. The unit tests of `path@git@src/git.rs`, which build repositories of their own, are
+every helper. The unit tests of `path@git@src/`, which build repositories of their own, are
 held to the same function or to one of the git crate's, and `path@git@CLAUDE.md` states it.

@@ -21,7 +21,7 @@ where the working tree passes and what is committed does not.
   meets repository-relative paths and its siblings' changes; under `--raw` only `--no-abbrev`
   gives whole blob ids; and `diff.ignoreSubmodules` or a `.gitmodules` entry's `ignore` key drops a
   staged gitlink unless `--ignore-submodules=none` overrides it. The full invocation is at
-  `snapshot_entries` in `path@git@src/git.rs`.
+  `snapshot_entries` in `path@git@src/snapshot.rs`.
 - **An unmerged index is refused**, exit 2 naming each path once: a conflicted merge or rebase has
   no tree to commit. `git write-tree` is not used, since it writes objects into the repository and
   fails there too.

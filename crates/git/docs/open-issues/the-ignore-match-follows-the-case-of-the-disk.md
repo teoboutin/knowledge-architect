@@ -19,7 +19,7 @@ Run on Linux, with git 2.53.0, over a project of `klarch init`: a
 `git config core.ignorecase true` the same run passes, with no finding. The case where the disk itself
 ignores case, on Windows and macOS, is not run.
 
-The question is `ignored` of `path@git@src/git.rs`, which asks `git check-ignore -z --stdin` under the
+The question is `ignored` of `path@git@src/listing.rs`, which asks `git check-ignore -z --stdin` under the
 repository's own configuration. The model asks it for each path a reference names, per
 `path@model@CLAUDE.md`.
 

@@ -14,7 +14,7 @@ themselves.
 
 ### What
 
-What the public interface lacks, in `path@git@src/git.rs`: `Invocation::env`, `Invocation::stdin`
+What the public interface lacks, in `path@git@src/invocation.rs`: `Invocation::env`, `Invocation::stdin`
 and `Invocation::code` are `pub(crate)`, and so is `Invocation::paths`. A test that commits needs
 an identity in the environment; a gate reads the exit code as its answer.
 

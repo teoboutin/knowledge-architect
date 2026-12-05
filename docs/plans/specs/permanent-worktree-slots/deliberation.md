@@ -461,7 +461,7 @@ The reply to round 3, the session, relaying and checking the scout's report. Thr
 Key words: "No existing Component's purpose covers the slot pool's logic"; "`git` is excluded by
 `principle@an-operation-in-git-s-terms-is-the-library-s`: 'the library holds no function that
 chooses…'"; "A tool outside that crate can't even read git's exit code today, because
-`Invocation::code` is `pub(crate)`"; that `path@git@src/git.rs` "is 2148 lines, too long for one read";
+`Invocation::code` is `pub(crate)`"; that `path@elsewhere@crates/git/src/git.rs` "is 2148 lines, too long for one read";
 "The draft's list of texts was incomplete. The routing, standing-state and spec-first agents and the
 project-audit skill also tell a session to use a worktree."
 
