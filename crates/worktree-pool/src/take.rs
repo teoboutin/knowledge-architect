@@ -5,7 +5,8 @@
 //! the first write: the arguments, `GIT_INDEX_FILE`, the commit, and whether `target/` is ignored
 //! in the worktree the take runs in. Then, for each agent, a slot is leased before anything is
 //! read or written in it, so two takes never reset one slot; a slot whose tracked files differ
-//! from its HEAD, that holds a mutation record, or whose HEAD no ref reaches, is released and
+//! from its HEAD, that holds a mutation record, or that holds a commit no ref reaches past the
+//! commit its last take detached it at, is released and
 //! skipped, since its reset could lose work the project records nowhere else, as
 //! `path@worktree-pool@src/unrecorded.rs` judges it; the detach comes before the second ignore question, since the rules
 //! that count are those of the commit taken; and the clean comes last, so a refusal at the second
@@ -74,10 +75,13 @@ pub(crate) struct Taken {
 /// A warning goes to stderr, in both modes, so the JSON on stdout stays one value: each lease older
 /// than 24 hours, with its holder, and each slot skipped, with why. A slot is skipped where its
 /// tracked files differ from its HEAD, where its git directory holds a mutation record of
-/// `cargo x mutate`, where its HEAD is a commit no ref reaches, such as one an agent made in it,
-/// which a detach would leave to the slot's reflog alone, or where git cannot detach or clean it;
-/// another free slot is taken, or a new one made. A slot taken at a commit no ref reaches is so
-/// skipped by the next take too, until a ref reaches that commit. Every slot taken is detached at the commit and cleaned of its untracked files that no
+/// `cargo x mutate`, where its HEAD reaches a commit that no ref reaches and that the commit its
+/// last take detached it at does not reach, such as one an agent made in it, which a detach would
+/// leave to the slot's reflog alone, or where git cannot detach or clean it; another free slot is
+/// taken, or a new one made. A slot at its last take's commit is never skipped on that ground,
+/// whether a ref reaches that commit or not, so a reword or a rebase of the branch it was taken at
+/// skips no slot; a slot whose state or take record is missing has no such commit, and is skipped
+/// where its HEAD itself is a commit no ref reaches. Every slot taken is detached at the commit and cleaned of its untracked files that no
 /// ignore rule covers, under the project's ignore files and the clone's `.git/info/exclude`; every
 /// ignored file stays, unless the commit tracks its path: the detach then writes the commit's file
 /// over it, as `git checkout` treats an ignored file as one it may overwrite. No scratch directory of
@@ -527,7 +531,7 @@ fn reset_slot(
         warnings.push(format!("slot {n} is skipped: {why}"));
         Ok(Reset::Skipped)
     };
-    if let Some(why) = unrecorded_work(&path) {
+    if let Some(why) = unrecorded_work(pool, n) {
         return skip(why);
     }
     if let Err(e) = detach_at(&path, commit) {
@@ -557,6 +561,7 @@ fn reset_slot(
 mod tests {
     use super::*;
     use crate::test_support::*;
+    use knowledge_architect_git::git;
 
     /// The claim: a take of N agents leases N distinct slots and N distinct scratch directories,
     /// each slot detached at the commit with its lease held by the take, and a second take while
@@ -668,11 +673,12 @@ mod tests {
         );
     }
 
-    /// The claim: a free slot whose HEAD is a commit made in it, which no ref reaches, is skipped
-    /// and reported, its HEAD kept; another slot is taken. Mutation checked, in `unrecorded_work`:
-    /// `Ok(true) => None,` made `Ok(_) => None,`; caught.
+    /// The claim: a free slot holding a commit made in it past its last take's commit, which no
+    /// ref reaches, is skipped and reported, its HEAD kept; another slot is taken. Mutation
+    /// checked, in `unrecorded_work` of `path@worktree-pool@src/unrecorded.rs`:
+    /// `Ok(None) => None,` made `Ok(_) => None,`; caught.
     #[test]
-    fn a_slot_whose_head_no_ref_reaches_is_skipped_and_reported() {
+    fn a_slot_holding_a_commit_no_ref_reaches_is_skipped_and_reported() {
         let repo = Repo::new("unreached");
         let first = repo.take(&["a"], NOW).expect("a take");
         repo.release_all(&first);
@@ -689,11 +695,108 @@ mod tests {
             "its HEAD is kept"
         );
         assert!(holder(slot).is_none(), "the skipped slot is left unleased");
+        let expected = format!(
+            "slot 1 is skipped: it holds {made}, a commit no ref reaches, such as one made in the \
+             slot, past {}",
+            first.commit
+        );
+        assert!(
+            warnings.iter().any(|w| w.starts_with(&expected)),
+            "{warnings:?}"
+        );
+    }
+
+    /// The claim: a free slot detached at its last take's commit is taken where no ref reaches
+    /// that commit any longer, the branch that held it rewritten as a reword or a rebase rewrites
+    /// it. Mutation checked, in `unrecorded_work`:
+    /// `.map(|record| record.commit);` made `.map(|record| record.commit).filter(|_| false);`,
+    /// which judges every slot as one with no record of its last take; caught.
+    #[test]
+    fn a_slot_at_its_last_take_s_commit_that_no_ref_reaches_is_taken() {
+        let repo = Repo::new("rewritten");
+        let first = repo.take(&["a"], NOW).expect("a take");
+        repo.release_all(&first);
+        git(&repo.root())
+            .args([
+                "commit",
+                "-q",
+                "--amend",
+                "-m",
+                "the first commit, reworded",
+            ])
+            .output()
+            .expect("the branch rewritten");
+        assert_ne!(
+            repo.head(),
+            first.commit,
+            "no ref reaches the first take's commit"
+        );
+        let mut warnings = Vec::new();
+        let second = repo
+            .take_warned(&["a"], NOW + 10, &mut warnings)
+            .expect("a take");
+        assert_eq!(slot_numbers(&second), vec![1], "{warnings:?}");
+        assert_eq!(
+            commit_of(&second.slots[0].path, "HEAD").expect("HEAD"),
+            repo.head()
+        );
+    }
+
+    /// The claim: a free slot holding a commit made in it that a ref reaches, a branch made at it,
+    /// is taken. Mutation checked, in `unreached_commit_since` of `path@git@src/worktree.rs`:
+    /// `"--glob=refs/*"` made `"--glob=refs/tags/*"`, which counts no branch as a ref; caught.
+    #[test]
+    fn a_slot_holding_a_commit_a_ref_reaches_is_taken() {
+        let repo = Repo::new("reached");
+        let first = repo.take(&["a"], NOW).expect("a take");
+        repo.release_all(&first);
+        let slot = &first.slots[0].path;
+        commit_in(slot, "an agent's commit");
+        git(slot)
+            .args(["branch", "kept"])
+            .output()
+            .expect("a branch at the agent's commit");
+        let mut warnings = Vec::new();
+        let second = repo
+            .take_warned(&["a"], NOW + 10, &mut warnings)
+            .expect("a take");
+        assert_eq!(slot_numbers(&second), vec![1], "{warnings:?}");
+    }
+
+    /// The claim: a free slot whose last take has no record, at a commit no ref reaches any
+    /// longer, is skipped and reported, since the pool cannot tell that commit from one made in
+    /// the slot. Mutation checked, in `unrecorded_work`:
+    /// `unreached_commit_since(path, since.as_deref())` made
+    /// `unreached_commit_since(path, Some(since.as_deref().unwrap_or("HEAD")))`, which reads a
+    /// missing record as the slot's HEAD; caught.
+    #[test]
+    fn a_slot_with_no_record_of_its_last_take_at_a_commit_no_ref_reaches_is_skipped() {
+        let repo = Repo::new("no-record");
+        let first = repo.take(&["a"], NOW).expect("a take");
+        repo.release_all(&first);
+        let pool = Pool::open(&repo.root()).expect("the pool");
+        pool.remove_take_record(&first.take)
+            .expect("the record removed");
+        git(&repo.root())
+            .args([
+                "commit",
+                "-q",
+                "--amend",
+                "-m",
+                "the first commit, reworded",
+            ])
+            .output()
+            .expect("the branch rewritten");
+        let mut warnings = Vec::new();
+        let second = repo
+            .take_warned(&["a"], NOW + 10, &mut warnings)
+            .expect("a take");
+        assert_eq!(slot_numbers(&second), vec![2]);
         assert!(
             warnings
                 .iter()
-                .any(|w| w.starts_with("slot 1 is skipped: its HEAD")
-                    && w.contains("no ref reaches")),
+                .any(|w| w.starts_with("slot 1 is skipped: it holds")
+                    && w.contains("the pool holds no record")),
             "{warnings:?}"
         );
     }

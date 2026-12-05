@@ -169,30 +169,43 @@ pub fn tracked_differs_from_head(worktree: &Path) -> io::Result<bool> {
     Ok(!out.is_empty())
 }
 
-/// Whether a ref of the repository reaches the HEAD of the worktree `worktree` lies in:
-/// `git for-each-ref --contains HEAD`, any ref under `refs/`, a branch, a tag, a remote-tracking
-/// branch or a stash among them. The HEAD of a worktree, this one's or another's, is no ref here,
-/// nor is a reflog, so a commit made on a detached HEAD and held by no ref answers `false`: a
-/// checkout that moves that HEAD leaves the commit to the worktree's reflog alone, and the removal
-/// of the worktree drops that reflog, after which `git gc` can delete the commit.
+/// A commit the HEAD of the worktree `worktree` lies in reaches that neither `since` nor any ref of
+/// the repository reaches, or `None` where there is none, asked with
+/// `git rev-list -n 1 HEAD ^<since> --not --glob=refs/*`, without `^<since>` where `since` is
+/// `None`. A ref is any ref under `refs/`, a branch, a tag, a remote-tracking branch or a stash
+/// among them. The HEAD of a worktree, this one's or another's, is no ref here, nor is a reflog,
+/// so a commit made on a detached HEAD past `since` and held by no ref is given: a checkout that
+/// moves that HEAD leaves the commit to the worktree's reflog alone, and the removal of the
+/// worktree drops that reflog, after which `git gc` can delete it. `since` itself and its
+/// ancestors are never given, whether a ref reaches them or not, so a worktree detached at `since`
+/// and holding nothing more answers `None` even where every ref that reached `since` has been
+/// rewritten.
+///
+/// `since` is a revision git resolves, such as a commit's full object name.
 ///
 /// # Errors
 ///
 /// - `GIT_INDEX_FILE` is set, before anything runs;
-/// - `git for-each-ref` fails, as for a worktree with no commit: an `Err` carrying git's reason, as
-///   [`Invocation::output`] says.
-pub fn head_is_reached_by_a_ref(worktree: &Path) -> io::Result<bool> {
-    refuse_index_file("asking whether a ref reaches HEAD")?;
+/// - `git rev-list` fails, as for a worktree with no commit or a `since` that names no commit of
+///   the repository: an `Err` carrying git's reason, as [`Invocation::output`] says.
+pub fn unreached_commit_since(worktree: &Path, since: Option<&str>) -> io::Result<Option<String>> {
+    refuse_index_file("asking for a commit of HEAD that no ref reaches")?;
+    // `^` before the revision, so a `since` that begins with `-` is never read as an option.
+    let since = since.map(|since| format!("^{since}"));
     let out = git(worktree)
-        .args([
-            "for-each-ref",
-            "--count=1",
-            "--format=%(refname)",
-            "--contains",
-            "HEAD",
-        ])
+        .args(["rev-list", "-n", "1", "HEAD"])
+        .args(since.as_deref())
+        // `--glob=refs/*` rather than `--all`: `--all` adds the HEAD of every worktree, this
+        // one's included, so `--not --all` excludes HEAD itself and the answer is always `None`.
+        // The glob matches across `/`, so a ref nested at any depth under `refs/` counts.
+        .args(["--not", "--glob=refs/*"])
         .output()?;
-    Ok(!out.is_empty())
+    Ok(String::from_utf8_lossy(&out)
+        .lines()
+        .next()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .map(str::to_string))
 }
 
 /// Delete the untracked files and directories of the worktree `worktree` lies in that no ignore
@@ -733,24 +746,32 @@ mod tests {
         assert_eq!(path.file_name().and_then(|n| n.to_str()), Some("foo\r"));
     }
 
-    /// The claim: a ref reaches a slot detached at a commit a branch holds, its tip or an ancestor
-    /// of it, and none reaches the slot once a commit is made on its detached HEAD; a branch made
-    /// there reaches it again.
-    /// Mutations checked, in `head_is_reached_by_a_ref`: `Ok(!out.is_empty())` made
-    /// `Ok(out.is_empty())`; and `"--contains",` made `"--points-at",`, which answers whether a ref
-    /// points at HEAD itself; each caught.
+    /// The claim: with no `since`, a slot detached at a commit a branch holds, its tip or an
+    /// ancestor of it, holds no commit that no ref reaches, and a commit made on its detached HEAD
+    /// is given; a branch made there reaches it again. Mutation checked, in
+    /// `unreached_commit_since`: `"--glob=refs/*"` made `"--all"`, which counts the slot's own
+    /// HEAD as a ref; caught.
     #[test]
     fn a_commit_made_on_a_detached_head_is_reached_by_no_ref() {
         let (_scratch, slot) = repository_with_slot("worktree-reached", &[("a.md", "# A\n")]);
-        assert!(head_is_reached_by_a_ref(&slot).expect("the slot's HEAD"));
+        assert_eq!(
+            unreached_commit_since(&slot, None).expect("the slot's HEAD"),
+            None
+        );
         write(&slot, "a.md", "# A, an agent's work\n");
-        commit_all(&slot, "an agent's commit");
-        assert!(!head_is_reached_by_a_ref(&slot).expect("a commit no ref holds"));
+        let work = commit_all(&slot, "an agent's commit");
+        assert_eq!(
+            unreached_commit_since(&slot, None).expect("a commit no ref holds"),
+            Some(work)
+        );
         git(&slot)
             .args(["branch", "kept"])
             .output()
             .expect("a branch");
-        assert!(head_is_reached_by_a_ref(&slot).expect("a branch holds it"));
+        assert_eq!(
+            unreached_commit_since(&slot, None).expect("a branch holds it"),
+            None
+        );
         write(&slot, "a.md", "# A, more work\n");
         commit_all(&slot, "a second commit");
         git(&slot)
@@ -761,7 +782,46 @@ mod tests {
             .args(["checkout", "-q", "--detach", "HEAD~1"])
             .output()
             .expect("detached at the commit before");
-        assert!(head_is_reached_by_a_ref(&slot).expect("a commit the branch holds, not its tip"));
+        assert_eq!(
+            unreached_commit_since(&slot, None).expect("a commit the branch holds, not its tip"),
+            None
+        );
+    }
+
+    /// The claim: `since` and its ancestors are never given, so a slot detached at a commit that
+    /// no ref reaches any longer, the branch that held it rewritten, holds nothing past `since`;
+    /// a commit made on that HEAD is given; and a `since` that names no commit is an `Err`.
+    /// Mutation checked, in `unreached_commit_since`: `.args(since.as_deref())` made
+    /// `.args(None::<&str>)`, which asks past no commit; caught.
+    #[test]
+    fn a_commit_no_ref_reaches_is_given_only_past_since() {
+        let (scratch, slot) = repository_with_slot("worktree-since", &[("a.md", "# A\n")]);
+        let repo = scratch.path();
+        write(repo, "a.md", "# A, second\n");
+        let taken = commit_all(repo, "the commit a take detaches at");
+        detach_at(&slot, &taken).expect("detached");
+        // The branch rewritten, as a reword or a rebase rewrites it: its tip is a new commit with
+        // the same tree, and no ref reaches `taken` any longer.
+        git(repo)
+            .args(["commit", "-q", "--amend", "-m", "the commit reworded"])
+            .output()
+            .expect("the branch rewritten");
+        assert_ne!(commit_of(repo, "HEAD").expect("the new tip"), taken);
+        assert_eq!(
+            unreached_commit_since(&slot, None).expect("no ref reaches the slot's HEAD"),
+            Some(taken.clone())
+        );
+        assert_eq!(
+            unreached_commit_since(&slot, Some(&taken)).expect("HEAD is `since`"),
+            None
+        );
+        write(&slot, "a.md", "# A, an agent's work\n");
+        let work = commit_all(&slot, "an agent's commit");
+        assert_eq!(
+            unreached_commit_since(&slot, Some(&taken)).expect("a commit past `since`"),
+            Some(work)
+        );
+        assert!(unreached_commit_since(&slot, Some("no-such-revision")).is_err());
     }
 
     /// The claim: `git_path` names a path in the slot's own git directory, not in the common

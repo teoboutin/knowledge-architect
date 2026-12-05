@@ -3,7 +3,8 @@
 //! A slot is removed through `git worktree remove` without `--force`, so git itself refuses a slot
 //! that holds a change, an untracked file no ignore rule covers, or a lock taken between the
 //! judgement and the removal. Before it, a slot whose tracked files differ from its HEAD, whose
-//! git directory holds a mutation record, or whose HEAD no ref reaches, is skipped, as `take` skips
+//! git directory holds a mutation record, or that holds a commit no ref reaches past its last
+//! take's commit, is skipped, as `take` skips
 //! it, so no only copy of a pre-image or of a commit is deleted. A take directory can hold a report's only copy, so the take's record, not
 //! the directory's modification time, gives its age, and a take that holds a lease keeps it, per
 //! `design@worktree-pool@slot-pruning`.
@@ -39,7 +40,8 @@ pub(crate) struct Pruned {
 ///
 /// It never removes a leased slot, nor a take directory whose take holds a lease. It skips, and
 /// prints, a free slot whose tracked files differ from its HEAD, whose git directory holds a
-/// mutation record of `cargo x mutate`, whose HEAD is a commit no ref reaches, that git refuses to remove without `--force`, such as one
+/// mutation record of `cargo x mutate`, that holds a commit no ref reaches past the commit its
+/// last take detached it at, that git refuses to remove without `--force`, such as one
 /// holding an untracked file no ignore rule covers, or that holds no slot state; it keeps a take
 /// directory with no record. Deleting a take directory cannot be undone, and it can hold a report's
 /// only copy.
@@ -108,7 +110,7 @@ pub(crate) fn prune_pool(root: &std::path::Path, days: u64, now: u64) -> Result<
             continue;
         }
         let path = pool.slot_path(n);
-        if let Some(why) = unrecorded_work(&path) {
+        if let Some(why) = unrecorded_work(&pool, n) {
             pruned.skipped.push((n, why));
             continue;
         }
@@ -249,14 +251,14 @@ mod tests {
     }
 
     /// The claim: `prune` skips, and reports, a free slot past its age whose tracked files differ
-    /// from its HEAD, whose git directory holds a mutation record, or whose HEAD is a commit no
-    /// ref reaches, and keeps all three. The judgement is `unrecorded_work` of
+    /// from its HEAD, whose git directory holds a mutation record, or that holds a commit no ref
+    /// reaches past its last take's commit, and keeps all three. The judgement is `unrecorded_work` of
     /// `path@worktree-pool@src/unrecorded.rs`, which `take` calls too. Mutations checked, in
-    /// `prune_pool`: `if let Some(why) = unrecorded_work(&path) {` made
-    /// `if let Some(why) = None::<String> {`; caught. In `unrecorded_work`: `Ok(true) => None,`
+    /// `prune_pool`: `if let Some(why) = unrecorded_work(&pool, n) {` made
+    /// `if let Some(why) = None::<String> {`; caught. In `unrecorded_work`: `Ok(None) => None,`
     /// made `Ok(_) => None,`; caught, `git worktree remove` deleting the slot of the commit.
     #[test]
-    fn prune_skips_a_slot_with_tracked_changes_a_mutation_record_or_an_unreached_head() {
+    fn prune_skips_a_slot_with_tracked_changes_a_mutation_record_or_an_unreached_commit() {
         let repo = Repo::new("prune-skips");
         let taken = repo.take(&["a", "b", "c"], NOW).expect("a take");
         release(&repo, &taken.take, NOW);
@@ -275,7 +277,7 @@ mod tests {
             reasons[1].starts_with("its git directory holds the record"),
             "{reasons:?}"
         );
-        assert!(reasons[2].starts_with("its HEAD"), "{reasons:?}");
+        assert!(reasons[2].starts_with("it holds"), "{reasons:?}");
         assert!(record.join("pre-image").is_file());
         assert!(taken.slots[0].path.join("README.md").is_file());
         assert_eq!(

@@ -145,13 +145,14 @@ show.
 
 ## Taking a slot
 
-### A take skips a slot with tracked changes, a mutation record or a HEAD no ref reaches, detaches the others at its commit, and deletes their untracked files no ignore rule covers `##take-resets-slot`
+### A take skips a slot with tracked changes, a mutation record or a commit no ref reaches past its last take's commit, detaches the others at its commit, and deletes their untracked files no ignore rule covers `##take-resets-slot`
 
 A take checks its arguments and `GIT_INDEX_FILE`, resolves `--at` to one commit with `commit_of`,
 and asks the ignore question of `design@worktree-pool@clean-under-the-pin` in the worktree it runs
 in, each before any write. Then, for each slot it leases, in this order: where the slot's tracked
-files differ from its HEAD, its git directory holds a mutation record, or no ref of the repository
-reaches its HEAD, the take removes its lease, skips the slot, reports it on stderr, and takes or
+files differ from its HEAD, its git directory holds a mutation record, or its HEAD reaches a commit
+that no ref of the repository reaches and that the commit its last take detached it at does not
+reach, the take removes its lease, skips the slot, reports it on stderr, and takes or
 makes another; otherwise it detaches the slot at the commit, asks the ignore question again in the
 slot, and runs `git clean -fd` there, through the `git` library, under the per-user ignore file
 pinned away. The clean deletes no ignored path, `target/` among them, so the clean never needs the
@@ -163,10 +164,19 @@ A mutation record is the path `git rev-parse --git-path knowledge-architect-muta
 slot, `MUTATE_RECORD` of `path@worktree-pool@src/lib.rs`: a run killed between its mutation and
 its restore leaves there the only copy of the pre-image, per
 `design@mutate@record-lives-in-the-git-directory`, and the reset would run over the mutant. A
-tracked change is work no commit holds. A HEAD no ref reaches, asked with
-`head_is_reached_by_a_ref` of the `git` library, is a commit made in the slot, which the detach
-leaves to the slot's reflog alone and the removal of the slot drops, after which `git gc` can
-delete it; a slot taken at a commit no ref reaches is skipped so too, until a ref reaches it. None
+tracked change is work no commit holds. A commit the slot's HEAD reaches that no ref reaches and
+that its last take's commit does not reach, asked with `unreached_commit_since` of the `git`
+library, is a commit made in the slot, which the detach leaves to the slot's reflog alone and the
+removal of the slot drops, after which `git gc` can delete it. The last take's commit is the
+`commit` of the take record the slot's state names. That commit and its ancestors are never such a
+commit, whether a ref reaches them or not: a reword, a rebase or a rebase merge gives a branch's
+commits new object names, after which no ref reaches the commit of a take made before it, so the
+rival that skips every slot whose HEAD no ref reaches skips every slot of the pool after each such
+rewrite, for good. A slot whose state or take record is missing or unreadable has no last take's
+commit, and every commit its HEAD reaches that no ref reaches, its HEAD included, is then a reason
+to skip it: the pool cannot tell the commit a take detached it at from a commit made in it, and a
+reset or a removal that drops the only copy of a commit cannot be undone, where a skip costs one
+slot, which a branch made at its HEAD frees. None
 is a byte of the kind the clean may delete, the bytes an earlier lease left in the slot outside the
 commit taken, which `principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte
 the project wrote, a slot being a directory the pool keeps for its own reuse across takes, apart
@@ -322,7 +332,8 @@ is older, by `git worktree remove` without `--force`, then `git worktree prune`;
 directory with its record whose take ended its last lease that long ago, aged by the take's record,
 not the directory's modification time. It never removes a leased slot, nor a take directory whose
 take still holds a lease. It skips a free slot whose tracked files differ from its HEAD, whose git
-directory holds a mutation record, or whose HEAD no ref reaches, as a take does, per
+directory holds a mutation record, or that holds a commit no ref reaches past its last take's
+commit, as a take does, per
 `design@worktree-pool@take-resets-slot`, and reports it, exiting 1, so `git worktree remove`
 deletes no only copy of a pre-image or of a commit; git itself
 refuses a slot that holds an untracked file no ignore rule covers.

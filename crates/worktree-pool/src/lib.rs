@@ -10,7 +10,8 @@
 //! - [`take`] leases one slot per agent named, at one commit, and prints for each its slot, its
 //!   target directory, its scratch directory and a build job count. A slot whose tracked files
 //!   differ from its HEAD, whose git directory holds a mutation record of `cargo x mutate`, or
-//!   whose HEAD is a commit no ref reaches, is skipped and reported; every other slot is detached at the commit, and its untracked files that
+//!   that holds a commit no ref reaches past the commit its last take detached it at, is skipped
+//!   and reported; every other slot is detached at the commit, and its untracked files that
 //!   no ignore rule covers are deleted, while every ignored file stays, its `target/` among them,
 //!   unless the commit taken tracks its path, which the detach then writes.
 //! - [`release`] ends the leases of one take, or of named slots, and leaves the slots and the

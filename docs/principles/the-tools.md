@@ -129,8 +129,8 @@ What the rule admits today:
 - a slot of the pool `worktree-pool` keeps, a linked worktree under git's common directory, is such
   a directory: `take` deletes, in a slot it leases, only the untracked files no ignore rule covers,
   bytes of the fourth kind, after it detaches the slot at the commit taken; it skips a slot whose
-  tracked files differ from its HEAD, whose git directory holds a mutation record or whose HEAD no
-  ref reaches, and deletes no scratch directory, per `design@worktree-pool@take-resets-slot` and
+  tracked files differ from its HEAD, whose git directory holds a mutation record or that holds a commit
+  no ref reaches past the commit its last take detached it at, and deletes no scratch directory, per `design@worktree-pool@take-resets-slot` and
   `design@worktree-pool@take-deletes-no-scratch`; `prune`, run by the owner or on the owner's word,
   removes a free slot with its ignored files and skips the same slots, per
   `design@worktree-pool@slot-pruning`.
