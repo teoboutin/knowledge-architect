@@ -5,7 +5,8 @@
 //! `design@worktree-pool@slot-lease`.
 
 use crate::output::outln;
-use crate::pool::{now, parse_take_id, Lease, Pool};
+use crate::pool::{Lease, Pool};
+use crate::time::{now, parse_take_id};
 use knowledge_architect_git::unlock_worktree;
 use std::process::ExitCode;
 

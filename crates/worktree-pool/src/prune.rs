@@ -9,7 +9,8 @@
 //! `design@worktree-pool@slot-pruning`.
 
 use crate::output::outln;
-use crate::pool::{now, Pool};
+use crate::pool::Pool;
+use crate::time::now;
 use crate::unrecorded::unrecorded_work;
 use knowledge_architect_git::{prune_worktrees, remove_worktree};
 use std::process::ExitCode;
