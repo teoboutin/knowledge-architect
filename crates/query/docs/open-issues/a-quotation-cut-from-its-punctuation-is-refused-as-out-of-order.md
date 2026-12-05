@@ -77,6 +77,10 @@ has `event,`, both cut words standing whole elsewhere in their entry; it took th
 anchored at an earlier occurrence of the quotation's first words. Rerun with `--check` on a copy of
 its report, each quotation is refused with that message, and passes once its last word carries the
 punctuation of the text.
+Another, 2026-12-05, the search at the design discussion on how a module split keeps visibility: one
+searcher reported that 7 of the 12 findings of its first `--check` said "each of its words is in the
+text, but not in this order", each a quotation cut before the punctuation of its last word, and that
+adding the punctuation repaired each; the other 5 named the word and its punctuated form.
 The files propose three shapes: the finding prints the whole-word run it would accept, punctuation
 included, which keeps every head; `--check --fix` writes that run, against
 `design@query@worklist-check-judges-one-report`; or the check accepts a quotation that differs only
