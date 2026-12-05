@@ -466,7 +466,7 @@ struct Declared {
 pub enum FindError {
     /// No directory at or above `start` holds the manifest file.
     NotFound {
-        /// The directory the walk started from.
+        /// The path the walk started from, in its absolute form.
         start: PathBuf,
     },
     /// A manifest may lie at or above the start, and cannot be read: a stat that failed other than
@@ -491,6 +491,19 @@ impl std::fmt::Display for FindError {
 }
 
 impl std::error::Error for FindError {}
+
+/// Whether `path`, whose stat failed with `error`, holds no manifest, so the walk of
+/// [`Manifest::find_typed`] goes past it: a path that does not exist; one under a file, which
+/// `start` itself may be; and a symbolic link that cannot be followed, dangling or in a loop,
+/// whose error kind for a loop the standard library does not name on stable Rust, unless
+/// following it is denied, since a manifest may lie behind the denial.
+fn holds_no_manifest(path: &Path, error: &std::io::Error) -> bool {
+    match error.kind() {
+        std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory => true,
+        std::io::ErrorKind::PermissionDenied => false,
+        _ => std::fs::symlink_metadata(path).is_ok_and(|meta| meta.file_type().is_symlink()),
+    }
+}
 
 /// A project: where its root is, and what it declares.
 #[derive(Debug, Clone)]
@@ -533,8 +546,9 @@ impl Manifest {
     /// # Errors
     ///
     /// Returns the text of [`Manifest::find_typed`]'s error: no directory at or above `start`
-    /// holds the manifest file, a directory's entry for it cannot be read, or the one found cannot
-    /// be loaded, as [`Manifest::load`] says.
+    /// holds the manifest file, a relative `start` cannot be made absolute, a directory's entry
+    /// for it cannot be read for a reason other than those that walk past it, or the one found
+    /// cannot be loaded, as [`Manifest::load`] says.
     pub fn find(start: &Path) -> Result<Self, String> {
         Self::find_typed(start).map_err(|e| e.to_string())
     }
@@ -543,35 +557,43 @@ impl Manifest {
     /// found" from "a manifest found that cannot be read", which a caller that runs where no
     /// manifest exists, as `history` does, needs apart.
     ///
-    /// Each directory is asked by a stat of the manifest's path: a path that does not exist, or
-    /// that names no regular file, is no manifest there, and the walk goes up; any other failure
-    /// of the stat, such as a directory that cannot be searched, stops it, since a manifest may lie
-    /// behind it.
+    /// A relative `start` is taken from the working directory, and the walk goes up from its
+    /// absolute form, symbolic links unresolved, so `.` reaches every directory above the working
+    /// directory. `start` may be a file, or lie under one: the walk goes up from it.
+    ///
+    /// Each directory is asked by a stat of the manifest's path: a path that names no regular file
+    /// is no manifest there, and the walk goes up. So is a path that does not exist, one under a
+    /// file, and a symbolic link that cannot be followed, dangling or in a loop, unless following
+    /// it is denied. Any other failure of the stat, such as a directory that cannot be searched,
+    /// stops the walk, since a manifest may lie behind it.
     ///
     /// # Errors
     ///
-    /// [`FindError::NotFound`] where no directory at or above `start` holds the manifest file;
-    /// [`FindError::Unreadable`] where a stat fails for another reason, or where the manifest
-    /// found cannot be loaded, as [`Manifest::load`] says.
+    /// [`FindError::NotFound`] where no directory at or above `start` holds the manifest file,
+    /// `start` given in its absolute form; [`FindError::Unreadable`] where a relative `start`
+    /// cannot be made absolute, as when the working directory cannot be read, where a stat fails
+    /// for another reason, or where the manifest found cannot be loaded, as [`Manifest::load`]
+    /// says.
     pub fn find_typed(start: &Path) -> Result<Self, FindError> {
+        // A relative path's own ancestors end at its first component: from `.` the walk would
+        // ask `.` and the empty path alone, and miss a manifest above the working directory.
+        let start = std::path::absolute(start).map_err(|e| {
+            FindError::Unreadable(format!("cannot make {} absolute: {e}", start.display()))
+        })?;
         for dir in start.ancestors() {
-            match std::fs::metadata(dir.join(MANIFEST_NAME)) {
+            let path = dir.join(MANIFEST_NAME);
+            match std::fs::metadata(&path) {
                 Ok(meta) if meta.is_file() => {
                     return Self::load(dir).map_err(FindError::Unreadable);
                 }
                 Ok(_) => {}
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) if holds_no_manifest(&path, &e) => {}
                 Err(e) => {
-                    return Err(FindError::Unreadable(format!(
-                        "{}: {e}",
-                        dir.join(MANIFEST_NAME).display()
-                    )))
+                    return Err(FindError::Unreadable(format!("{}: {e}", path.display())));
                 }
             }
         }
-        Err(FindError::NotFound {
-            start: start.to_path_buf(),
-        })
+        Err(FindError::NotFound { start })
     }
 
     /// Read a manifest from a known root.

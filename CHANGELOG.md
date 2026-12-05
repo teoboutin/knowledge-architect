@@ -167,7 +167,10 @@
   none, such as `**Relies on**:`, a label in a block quote, or a label with text after it on its
   line.
 - minor: `FindError`, the typed error of `Manifest::find_typed`, re-exported beside
-  `Manifest`.
+  `Manifest`. `Manifest::find` now stops at a directory's entry for the manifest that cannot be
+  read for a reason other than its absence, such as a directory that cannot be searched, where it
+  walked past it, and walks up from the absolute form of a relative start, where it stopped at the
+  start's first component.
 
 #### knowledge-architect-agent-skills
 
@@ -238,8 +241,10 @@
 - minor: `FindError` and `Manifest::find_typed`, the walk up to the nearest
   manifest with its error typed: `FindError::NotFound` where no directory at or above the start
   holds one, `FindError::Unreadable` where one found cannot be loaded or a directory's entry for it
-  cannot be read; its text is the text `Manifest::find` gives. `Manifest::find` now stops at such an
-  entry with that error, where it walked past it.
+  cannot be read for a reason other than its absence, such as a directory that cannot be searched;
+  its text is the text `Manifest::find` gives. `Manifest::find` now stops at such an entry with
+  that error, where it walked past it, and walks up from the absolute form of a relative start,
+  where it stopped at the start's first component.
 - minor: the manifest's table `[history]` and its key `base`, a revision, which
   `Manifest::history_base` returns; the table refuses every other key.
 
@@ -285,7 +290,10 @@
   hands it to `cli::history` where `cli::locate_typed` answers `FindError::NotFound`, as the setup
   skill's snippet shows; `Command::History`, `HistoryArgs`, `HistoryVerb`,
   `HistoryListLargePathsArgs`, `cli::history`, `cli::locate_typed`, and `FindError` re-exported at
-  the crate's root.
+  the crate's root. `Manifest::find`, re-exported at the crate's root, now stops at a directory's
+  entry for the manifest that cannot be read for a reason other than its absence, such as a
+  directory that cannot be searched, where it walked past it, and walks up from the absolute form
+  of a relative start, where it stopped at the start's first component.
 
 #### knowledge-architect-worktree-pool
 

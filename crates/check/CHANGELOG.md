@@ -72,7 +72,10 @@ Versions with no category and no class: 0.1.0.
   none, such as `**Relies on**:`, a label in a block quote, or a label with text after it on its
   line.
 - New features, minor: `FindError`, the typed error of `Manifest::find_typed`, re-exported beside
-  `Manifest`.
+  `Manifest`. `Manifest::find` now stops at a directory's entry for the manifest that cannot be
+  read for a reason other than its absence, such as a directory that cannot be searched, where it
+  walked past it, and walks up from the absolute form of a relative start, where it stopped at the
+  start's first component.
 - Migration, major: `[history]` is a built-in table of the manifest, which
   `knowledge-architect-model` parses, so an extension that registers a top-level table `history`
   no longer receives it: every run reports "[history] is missing, and an extension this binary
