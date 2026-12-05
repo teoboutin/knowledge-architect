@@ -46,11 +46,8 @@ mod history;
 mod invocation;
 mod listing;
 mod repository;
+mod snapshot;
 
-pub use git::{
-    blob_bytes, blobs, index_differs_from_head, object_name, snapshot_entries, stage_generated,
-    unmerged, SnapshotEntry, Source,
-};
 pub use history::{commit_message, last_changed, paths_changed_since, rev_list};
 pub use invocation::{git, Invocation};
 pub use listing::{
@@ -58,6 +55,10 @@ pub use listing::{
     EntryKind,
 };
 pub use repository::{commit_of, init_repository, inside_work_tree, main_worktree_path, rev_parse};
+pub use snapshot::{
+    blob_bytes, blobs, index_differs_from_head, object_name, snapshot_entries, stage_generated,
+    unmerged, SnapshotEntry, Source,
+};
 
 /// The directory of the Component this library belongs to: its own crate directory, evaluated at
 /// build time.
