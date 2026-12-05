@@ -1639,11 +1639,16 @@ fn a_directory_outside_any_project_is_an_error_and_says_what_is_missing() {
 
 /// The claim: the typed walk tells no manifest from a manifest that cannot be read. With no
 /// manifest at or above the start, a directory named like the manifest included, it answers
-/// `NotFound`, whose text is the text `find` gives; a manifest that does not parse, and a directory
-/// whose entries cannot be read, answer `Unreadable`, and `find` gives the same text. Mutations
-/// checked, in `find_typed`: the arm `Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}`
-/// made `Err(_) => {}`, which walks past the unreadable directory; `Ok(meta) if meta.is_file()`
-/// made `Ok(_)`, which loads the directory; each caught.
+/// `NotFound`, whose text is the text `find` gives; a manifest that does not parse, a directory
+/// whose entries cannot be read, and a link at the manifest's path whose target lies behind such a
+/// directory answer `Unreadable`, whose text names the path asked and the reason, and `find` gives
+/// the same text. Mutations checked, in `find_typed`: the arm
+/// `Err(e) if holds_no_manifest(&path, &e) => {}` made `Err(_) => {}`, which walks past
+/// the unreadable directory; `Ok(meta) if meta.is_file()` made `Ok(_)`, which loads the directory;
+/// `return Err(FindError::Unreadable(format!("{}: {e}", path.display())));` made
+/// `return Err(FindError::Unreadable(format!("{e}")));`, which drops the path; and in
+/// `holds_no_manifest`, its arm `std::io::ErrorKind::PermissionDenied => false,` removed, which
+/// walks past the link; each caught.
 #[test]
 fn the_typed_walk_tells_no_manifest_from_one_that_cannot_be_read() {
     let scratch =
@@ -1680,17 +1685,91 @@ fn the_typed_walk_tells_no_manifest_from_one_that_cannot_be_read() {
         let shut = dir.join("shut");
         let below = shut.join("below");
         std::fs::create_dir_all(&below).expect("a directory");
+        // A link at the manifest's path whose target lies behind the shut directory.
+        let linked = dir.join("linked");
+        std::fs::create_dir_all(&linked).expect("a directory");
+        std::os::unix::fs::symlink(below.join(MANIFEST_NAME), linked.join(MANIFEST_NAME))
+            .expect("a link");
         std::fs::set_permissions(&shut, std::fs::Permissions::from_mode(0o000))
             .expect("the directory shut");
         let found = Manifest::find_typed(&below);
+        let through_link = Manifest::find_typed(&linked);
         // A user that every permission admits, as root, reads through the shut directory.
         let denied = std::fs::metadata(shut.join(MANIFEST_NAME))
             .is_err_and(|e| e.kind() == std::io::ErrorKind::PermissionDenied);
         std::fs::set_permissions(&shut, std::fs::Permissions::from_mode(0o755))
             .expect("the directory opened again");
         if denied {
-            assert!(matches!(found, Err(FindError::Unreadable(_))), "{found:?}");
+            let Err(FindError::Unreadable(why)) = found else {
+                panic!("{found:?}");
+            };
+            let path = below.join(MANIFEST_NAME).display().to_string();
+            assert!(why.starts_with(&format!("{path}: ")), "{why}");
+            assert!(
+                matches!(through_link, Err(FindError::Unreadable(_))),
+                "{through_link:?}"
+            );
         }
+    }
+}
+
+/// The claim: the walk goes past every path that holds no manifest to the manifest above it: a
+/// directory named like the manifest, a start that is a file or lies under one, and, where the
+/// system has symbolic links, a link at the manifest's path that is dangling or loops on itself;
+/// and a relative start walks up from its absolute form, past its own first component. Mutations
+/// checked, in `find_typed`: `Ok(_) => {}` made
+/// `Ok(_) => return Err(FindError::NotFound { start: start.clone() }),`, which stops at the
+/// directory named like the manifest; the arm of `std::io::ErrorKind::NotADirectory` removed from
+/// `holds_no_manifest`, which stops at the file; its last arm made `_ => { let _ = path; false }`,
+/// which stops at the loop; and `std::path::absolute(start)` made `Ok::<_, std::io::Error>(start.to_path_buf())`,
+/// which stops at the relative start's first component; each caught.
+#[test]
+fn the_walk_goes_past_what_holds_no_manifest_to_the_one_above() {
+    let scratch =
+        tempfile::TempDir::with_prefix("klarch-manifest-walk-past-").expect("a scratch directory");
+    let proj = scratch.path().join("proj");
+    std::fs::create_dir_all(&proj).expect("a directory");
+    let text = std::fs::read_to_string(
+        this_project()
+            .join("crates/testing/tests/projects/minimal")
+            .join(MANIFEST_NAME),
+    )
+    .expect("the mock's manifest");
+    std::fs::write(proj.join(MANIFEST_NAME), text).expect("a manifest");
+    std::fs::write(proj.join("README.md"), "# proj\n").expect("a file");
+    std::fs::create_dir_all(proj.join("named").join(MANIFEST_NAME))
+        .expect("a directory named like it");
+    // Extended below where the system has symbolic links alone.
+    #[cfg_attr(not(unix), allow(unused_mut))]
+    let mut starts = vec![
+        proj.join("named"),
+        proj.join("README.md"),
+        proj.join("README.md").join("below"),
+    ];
+    #[cfg(unix)]
+    {
+        for (dir, target) in [("loop", MANIFEST_NAME), ("dangling", "nowhere")] {
+            std::fs::create_dir_all(proj.join(dir).join("deeper")).expect("a directory");
+            std::os::unix::fs::symlink(target, proj.join(dir).join(MANIFEST_NAME)).expect("a link");
+            starts.push(proj.join(dir).join("deeper"));
+        }
+    }
+    for start in starts {
+        match Manifest::find_typed(&start) {
+            Ok(found) => assert_eq!(found.root(), proj, "from {}", start.display()),
+            Err(e) => panic!("from {}: {e:?}", start.display()),
+        }
+    }
+
+    // Unit tests run in the crate's directory, two levels below this project's root.
+    let canonical = |p: &Path| p.canonicalize().expect("a directory that exists");
+    for relative in [".", "src"] {
+        let found = Manifest::find_typed(Path::new(relative)).expect("this project");
+        assert_eq!(
+            canonical(found.root()),
+            canonical(&this_project()),
+            "{relative}"
+        );
     }
 }
 

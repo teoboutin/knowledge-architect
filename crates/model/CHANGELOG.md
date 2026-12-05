@@ -41,8 +41,10 @@ Versions with no category and no class: 0.1.0.
 - New features, minor: `FindError` and `Manifest::find_typed`, the walk up to the nearest
   manifest with its error typed: `FindError::NotFound` where no directory at or above the start
   holds one, `FindError::Unreadable` where one found cannot be loaded or a directory's entry for it
-  cannot be read; its text is the text `Manifest::find` gives. `Manifest::find` now stops at such an
-  entry with that error, where it walked past it.
+  cannot be read for a reason other than its absence, such as a directory that cannot be searched;
+  its text is the text `Manifest::find` gives. `Manifest::find` now stops at such an entry with
+  that error, where it walked past it, and walks up from the absolute form of a relative start,
+  where it stopped at the start's first component.
 - Migration, major: `[history]` is a built-in table of the manifest, which
   `knowledge-architect-model` parses, so an extension that registers a top-level table `history`
   no longer receives it: every run reports "[history] is missing, and an extension this binary

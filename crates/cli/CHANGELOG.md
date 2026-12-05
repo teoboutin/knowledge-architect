@@ -72,7 +72,10 @@ Versions with no category and no class: 0.1.0.
   hands it to `cli::history` where `cli::locate_typed` answers `FindError::NotFound`, as the setup
   skill's snippet shows; `Command::History`, `HistoryArgs`, `HistoryVerb`,
   `HistoryListLargePathsArgs`, `cli::history`, `cli::locate_typed`, and `FindError` re-exported at
-  the crate's root.
+  the crate's root. `Manifest::find`, re-exported at the crate's root, now stops at a directory's
+  entry for the manifest that cannot be read for a reason other than its absence, such as a
+  directory that cannot be searched, where it walked past it, and walks up from the absolute form
+  of a relative start, where it stopped at the start's first component.
 - Migration, major: `[history]` is a built-in table of the manifest, which
   `knowledge-architect-model` parses, so an extension that registers a top-level table `history`
   no longer receives it: every run reports "[history] is missing, and an extension this binary
