@@ -469,6 +469,36 @@ mod tests {
         assert_eq!(all.all()[0].package, "pa");
     }
 
+    /// The claim: a package that sets its own `version` and inherits `publish` alone takes the
+    /// workspace's `publish`: under a `[workspace.package]` with `publish = false` it is no
+    /// changelog crate, and with `publish = true` it is one. The second case is the one that
+    /// discriminates: an unresolved `publish` is read as unpublished, so the first case passes
+    /// whether the inheritance is resolved or not. Mutation checked: in `inherited`, in the array
+    /// `inherits`, `package.publish == Field::Workspace,` made `false,`; caught, and survived by
+    /// the first case alone.
+    #[test]
+    fn a_package_inheriting_only_publish_takes_the_workspace_s() {
+        let crates = |publish: &str| {
+            crates_of(
+                "",
+                &[
+                    (
+                        "Cargo.toml",
+                        &format!(
+                            "[workspace]\nmembers = [\"b\"]\n\n[workspace.package]\npublish = {publish}\n"
+                        ),
+                    ),
+                    (
+                        "b/Cargo.toml",
+                        "[package]\nname = \"pb\"\nversion = \"1.0.0\"\npublish.workspace = true\n",
+                    ),
+                ],
+            )
+        };
+        assert!(names(&crates("false")).is_empty());
+        assert_eq!(names(&crates("true")), ["b"]);
+    }
+
     /// The claim: with `components` listed, exactly those are read,
     /// whatever `publish` says, and a listed one with no `Cargo.toml` or no package is trouble.
     /// Mutation checked: `if !listed && !published(&resolved)` made `if !published(&resolved)`;
