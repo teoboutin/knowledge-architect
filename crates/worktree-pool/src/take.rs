@@ -79,7 +79,9 @@ pub(crate) struct Taken {
 /// another free slot is taken, or a new one made. A slot taken at a commit no ref reaches is so
 /// skipped by the next take too, until a ref reaches that commit. Every slot taken is detached at the commit and cleaned of its untracked files that no
 /// ignore rule covers, under the project's ignore files and the clone's `.git/info/exclude`; every
-/// ignored file stays. No scratch directory of any take is deleted.
+/// ignored file stays, unless the commit tracks its path: the detach then writes the commit's file
+/// over it, as `git checkout` treats an ignored file as one it may overwrite. No scratch directory of
+/// any take is deleted.
 ///
 /// Exit 0 once every agent holds its slot.
 ///

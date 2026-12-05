@@ -32,8 +32,8 @@ assembling a complete working tree, are public in the same module for the same r
 `init` creates the project the other commands locate, so every binary hands it to `cli::init` before it locates one,
 as `klarch`'s main, the setup skill's maintenance crate and the crate documentation's example of an extension binary
 do. The rival, `cli::run` dispatching `init` like any other command, cannot run it where it is needed: `cli::run` takes
-the `Manifest` of a located project, and `init` runs where no project exists yet, so `cli::init` is called before
-`locate`, in `path@cli@src/cli/mod.rs`. `cli::run` refuses `init` inside a project, naming `cli::init`, so a binary
+the `Manifest` of a located project, and `init` runs where no project exists yet, so a binary calls `cli::init`
+before `locate`, as `klarch`'s does in `path@cli@src/main.rs`; both are defined in `path@cli@src/cli/mod.rs`. `cli::run` refuses `init` inside a project, naming `cli::init`, so a binary
 that skips the step says why instead of acting.
 
 ### A command of klarch is parsed in this crate, and its logic takes a domain's types `##command-parsing-home`

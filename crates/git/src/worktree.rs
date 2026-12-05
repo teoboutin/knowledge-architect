@@ -110,7 +110,9 @@ pub fn add_detached_worktree(root: &Path, path: &Path, commit: &str) -> io::Resu
 }
 
 /// Detach the worktree `worktree` lies in at `commit`: `git checkout --detach`, which updates its
-/// tracked files and its index to the commit's tree and leaves its untracked files.
+/// tracked files and its index to the commit's tree and leaves its untracked files, but for one
+/// whose path the commit tracks: an ignored file there is written over, and an untracked file no
+/// ignore rule covers makes git refuse.
 ///
 /// git carries over a change to a tracked file that the checkout leaves untouched, and refuses one
 /// the checkout would overwrite: a caller that wants the commit's tree exactly asks

@@ -280,7 +280,7 @@ pub(crate) struct Holder {
 
 impl Holder {
     /// The text of the lock file: three lines a person reads as they are, beside git's own
-    /// `git worktree list`, which prints it as the lock's reason.
+    /// `git worktree list -v` and `--porcelain`, which print it as the lock's reason.
     pub(crate) fn text(&self) -> String {
         format!(
             "klarch worktree take {}\nagent {}\ntime {}\n",
