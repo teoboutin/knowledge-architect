@@ -1,6 +1,7 @@
 //! Refs read, created, moved and deleted: the compare-and-swap move, the create that never
-//! overwrites, the delete of a ref still at an expected value, the refs under a prefix, the branch
-//! HEAD is on, and when a ref last moved.
+//! overwrites, the delete of a ref still at an expected value, the refs under a prefix, the full
+//! name of the ref a revision names, the objects a notes ref annotates, the branch HEAD is on, and
+//! when a ref last moved.
 //!
 //! Why the operations sit in modules by domain, each asking git through `Invocation`:
 //! `design@git@operations-in-modules-by-domain`.
@@ -216,6 +217,62 @@ pub fn ref_last_moved(root: &Path, name: &str) -> io::Result<Option<SystemTime>>
     reflog_time(&String::from_utf8_lossy(&out))
 }
 
+/// The full name of the ref `revision` names, such as `refs/remotes/origin/main` for
+/// `origin/main` and the branch HEAD is on for `HEAD`, a symbolic ref followed to the ref it
+/// names; `None` where `revision` names an object and no ref, such as a hex object name, `HEAD~1`
+/// or a detached HEAD, and where it names more than one ref, which git reports on stderr. A
+/// revision that starts with `-` is read as a revision, never as an option. Needs `git` 2.30 or
+/// newer, which reads `--end-of-options` in `rev-parse`.
+///
+/// # Errors
+///
+/// A revision that names nothing, or any other failure of git, with git's reason, as
+/// [`Invocation::output`] says: never read as a revision that names no ref.
+pub fn full_ref_name(root: &Path, revision: &str) -> io::Result<Option<String>> {
+    // `--verify`: without it, git 2.53.0 prints `--end-of-options` itself as a line of the
+    // answer, as it echoes every argument that is no revision; with it, the answer is the ref's
+    // name alone, or no line where the revision names no ref.
+    let out = git(root)
+        .args([
+            "rev-parse",
+            "--verify",
+            "--symbolic-full-name",
+            "--end-of-options",
+            revision,
+        ])
+        .output()?;
+    let name = String::from_utf8_lossy(&out).trim().to_string();
+    Ok((!name.is_empty()).then_some(name))
+}
+
+/// Every object the notes ref `notes_ref` annotates, such as `refs/notes/commits`: the second
+/// field of each line of `git notes --ref=<notes_ref> list`, in git's order. A note is bound to an
+/// object's id, so a rewritten commit leaves the note on its old id.
+///
+/// # Errors
+///
+/// - `notes_ref` does not open with `refs/notes/`, before git runs;
+/// - git fails, with git's reason, as [`Invocation::output`] says, or prints a line this cannot
+///   read; never an empty list, which would read as no commit carrying a note.
+pub fn noted_objects(root: &Path, notes_ref: &str) -> io::Result<Vec<ObjectId>> {
+    if !notes_ref.starts_with("refs/notes/") {
+        return Err(io::Error::other(format!(
+            "`{notes_ref}` is no notes ref: a notes ref is named from `refs/notes/`"
+        )));
+    }
+    let out = git(root)
+        .args(["notes", &format!("--ref={notes_ref}"), "list"])
+        .output()?;
+    String::from_utf8_lossy(&out)
+        .lines()
+        .filter(|l| !l.is_empty())
+        .map(|line| {
+            let annotated = line.split_once(' ').map_or("", |(_, object)| object);
+            printed_id(annotated.as_bytes(), "`git notes list`")
+        })
+        .collect()
+}
+
 /// The time `<name>@{<seconds>}` names, or `None` for no line.
 fn reflog_time(printed: &str) -> io::Result<Option<SystemTime>> {
     let line = printed.trim();
@@ -399,5 +456,69 @@ mod tests {
             None
         );
         assert!(ref_last_moved(root, "refs/remotes/origin/none").is_err());
+    }
+
+    /// The claim: a revision that names a ref answers its full name, a symbolic ref followed; one
+    /// that names an object and no ref answers `None`; one that names nothing is an `Err`, never
+    /// `None`; and no line of git's own echo of `--end-of-options` is read as a name. Mutation
+    /// checked, in `full_ref_name`: `"--verify",` removed, which reads the echoed
+    /// `--end-of-options` as the name of `HEAD~1`; caught.
+    #[test]
+    fn a_revision_names_its_ref_in_full_or_none() {
+        let scratch = isolated_repository("full-ref-name");
+        let root = scratch.path();
+        let first = commit_all(root, "first");
+        commit_all(root, "second");
+        create_ref(root, "refs/remotes/origin/main", &first).expect("created");
+        let name = |rev: &str| full_ref_name(root, rev).expect(rev);
+        assert_eq!(
+            name("origin/main").as_deref(),
+            Some("refs/remotes/origin/main")
+        );
+        assert_eq!(name("HEAD").as_deref(), Some("refs/heads/main"));
+        assert_eq!(name("main").as_deref(), Some("refs/heads/main"));
+        assert_eq!(name("HEAD~1"), None);
+        assert_eq!(name(first.as_str()), None);
+        assert!(full_ref_name(root, "nothing-here").is_err());
+        assert!(full_ref_name(root, "-x").is_err());
+    }
+
+    /// The claim: the objects a notes ref annotates are read from every line of its listing, a
+    /// notes ref with no note answers none, a name outside `refs/notes/` is refused before git
+    /// runs, and a failure of git is an `Err`. Mutation checked, in `noted_objects`:
+    /// `map_or("", |(_, object)| object)` made `map_or("", |(note, _)| note)`, which reads the
+    /// note's own blob; caught.
+    #[test]
+    fn the_objects_a_notes_ref_annotates() {
+        let scratch = isolated_repository("notes");
+        let root = scratch.path();
+        let first = commit_all(root, "first");
+        let second = commit_all(root, "second");
+        for (commit, text) in [(&first, "one"), (&second, "two")] {
+            git(root)
+                .args([
+                    "notes",
+                    "--ref=refs/notes/review",
+                    "add",
+                    "-m",
+                    text,
+                    commit.as_str(),
+                ])
+                .output()
+                .expect("a note");
+        }
+        let mut noted = noted_objects(root, "refs/notes/review").expect("a listing");
+        noted.sort();
+        let mut expected = vec![first.clone(), second.clone()];
+        expected.sort();
+        assert_eq!(noted, expected);
+        assert_eq!(
+            noted_objects(root, "refs/notes/none").expect("empty"),
+            vec![]
+        );
+        assert!(noted_objects(root, "refs/heads/main").is_err());
+        let outside =
+            tempfile::TempDir::with_prefix("klarch-git-notes-nonrepo-").expect("a directory");
+        assert!(noted_objects(outside.path(), "refs/notes/commits").is_err());
     }
 }
