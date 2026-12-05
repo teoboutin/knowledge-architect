@@ -1,0 +1,509 @@
+# The history commands: deliberation
+
+The threads and the arguments of the discussion that more than one slice uses, or that the
+milestone document cites. The threads and arguments only one slice uses are in that slice's
+`deliberation.md`. Rounds are numbered as "Status and audience" of the milestone document numbers
+them.
+
+## Threads
+
+### Every command of the port is taken in, the fold and the rebase onto a moved main among them `##taken-in-history-tasks`
+
+Proposed by the session in the reply to round 4, which showed the table of tcfd's commands and the
+three tasks already taken in for the owner's explicit ruling. The owner ruled in round 5, "yes, take
+the whole table in here". `presumed-settled` until the search; closed approved in the reply to
+round 8, the search finding nothing against it. Arguments: `argument@history-commands@arg-1`,
+`argument@history-commands@arg-2`, `argument@history-commands@arg-5`,
+`argument@history-commands@arg-40`. Shape: Decided design, "Every command of the port ships". The
+place of the fold and the rebase is `thread@history-commands@fold-shape`.
+
+### The crate is `knowledge-architect-history` and the command `klarch history` `##history-names`
+
+Proposed by the owner in round 1, the name `history` over the planned `rewrite`; argued by the
+session in the reply to round 4. No word of the owner on it after round 1; closed argued in the
+reply to round 8, no entry of the search against it. Arguments: `argument@history-commands@arg-1`,
+`argument@history-commands@arg-6`. Shape: Decided design, "The crate is
+`knowledge-architect-history`".
+
+### The commands are subcommands of `klarch`; `history` runs where no manifest is found and is refused like any command where one is `##history-in-klarch`
+
+Proposed by the session in the reply to round 4, with the consequence that `klarch` refuses to run
+with no manifest. The owner proposed in round 5 that `history` run in a repository that has not
+adopted knowledge-architect. The session put the conflict with `goal@serves-one-kind-of-project` in
+the reply to round 5, with three ways out; the owner chose in round 6 to reword the goal, which is
+the owner's act, and approved its text in round 8. The owner ruled in round 7 that
+`design@agent-skills@pinned-binary-runs-inside-the-project` gains a second exception, and that the
+tool is not built for merge commits. Closed approved in the reply to round 8. Arguments:
+`argument@history-commands@arg-7`, `argument@history-commands@arg-16`,
+`argument@history-commands@arg-23`, `argument@history-commands@arg-30`,
+`argument@history-commands@arg-35`, `argument@history-commands@arg-36`,
+`argument@history-commands@arg-37`. Shape: Decided design, "The commands are subcommands of
+`klarch`".
+
+### `git` gains a raw commit-object writer, trees by `cat-file --batch` and `mktree`, a compare-and-swap ref move, a must-not-exist ref create and `gc.auto=0` on writes `##git-write-side`
+
+Proposed by the session in the reply to round 4, with two shapes for building a tree, (a) a private
+index and (b) no index, its default (b). The owner argued in round 5 that whether `GIT_INDEX_FILE`
+is kept should be the caller's choice, "If (b) is easier, then no need". The session made the
+owner's shape the named fallback (a′) in the reply to round 5. Closed argued on (b) in the reply to
+round 8. Arguments: `argument@history-commands@arg-2`, `argument@history-commands@arg-3`,
+`argument@history-commands@arg-8`, `argument@history-commands@arg-17`,
+`argument@history-commands@arg-25`, `argument@history-commands@arg-38`. Shape: Decided design, "`git`
+gains a raw commit-object reader and writer".
+
+### A commit moved onto another parent is replayed by `git merge-tree`, once per commit, floor git 2.40 `##replay-mechanism`
+
+Proposed by the session in the reply to round 4. The owner agreed in round 5. The floor verified in
+the reply to round 5. `presumed-settled` until the search; closed approved in the reply to round 8.
+Arguments: `argument@history-commands@arg-3`, `argument@history-commands@arg-9`,
+`argument@history-commands@arg-22`, `argument@history-commands@arg-24`. Shape: Decided design, "A
+commit moved onto another parent is replayed". Guarded by
+`acceptance@history-commands@loop-matches-rebase`.
+
+### Every rewrite keeps the old head in a backup ref, which `backups` lists and drops `##old-head-kept`
+
+Proposed by the session in the reply to round 4, with `backups` as its default for the refs that
+accumulate. The owner agreed in round 5. Closed approved in the reply to round 8. Arguments:
+`argument@history-commands@arg-2`, `argument@history-commands@arg-4`,
+`argument@history-commands@arg-10`. Shape: Decided design, "Every rewrite keeps the old head".
+
+### Every command reports its plan by default and rewrites only with `--apply`, in concise text with no colour `##report-before-apply`
+
+Proposed by the session in the reply to round 4. The owner argued in round 5 for reading the plan
+in any case, to avoid mistakes, for a concise format, and for no colour. The session showed the
+shape in the reply to round 5 and merged `thread@history-commands@history-output-shape` into it.
+Closed approved in the reply to round 8. Arguments: `argument@history-commands@arg-11`,
+`argument@history-commands@arg-18`, `argument@history-commands@arg-29`. Shape: Decided design,
+"Every command reports its plan by default".
+
+### Text reports, no JSON `##history-output-shape`
+
+Proposed by the session in the reply to round 4. The owner agreed in round 5 that only a text
+output seems needed, a concise one holding the minimal information an agent needs to judge its
+operation. Superseded in the reply to round 5, absorbed by
+`thread@history-commands@report-before-apply`. Arguments: `argument@history-commands@arg-15`,
+`argument@history-commands@arg-18`.
+
+### The base is an argument or the manifest's key, and with neither the run is refused `##range-and-base`
+
+Proposed by the session in the reply to round 4, its default an always-required base. The owner
+proposed in round 5 that the manifest declare the default base. The session argued the owner's
+shape in the reply to round 5; closed argued in the reply to round 8. Arguments:
+`argument@history-commands@arg-12`, `argument@history-commands@arg-19`,
+`argument@history-commands@arg-26`. Shape: Decided design, "The base is the command's argument, or
+the manifest's `[history] base`".
+
+### Each tree-changing rewrite regenerates the generated files through a hook, within the history commands alone `##generated-files-at-replay`
+
+Proposed by the session in the reply to round 4, its default to leave it out. The owner argued in
+round 5 that in an adopted project it is always required, with two shapes. The session reshaped it
+as a hook in the reply to round 5; the owner agreed in round 6. The session asked in the reply to
+round 8 whether it also takes in a stopped `git rebase`; the owner answered no in round 9. Closed
+approved, within the history commands alone. Arguments: `argument@history-commands@arg-14`,
+`argument@history-commands@arg-21`, `argument@history-commands@arg-22`,
+`argument@history-commands@arg-28`, `argument@history-commands@arg-43`,
+`argument@history-commands@arg-44`. Shape: Decided design, "Each tree-changing rewrite regenerates".
+
+### `check` publishes the generated files of a tree read from git objects, and `cli` holds the adapter that implements the hook `##tree-fixer-home`
+
+Proposed by the session from the scout's report, relayed in the reply to round 6, and named in the
+reply to round 7. Closed argued in the reply to round 8, with the split of `check`'s two files first.
+Arguments: `argument@history-commands@arg-28`, `argument@history-commands@arg-33`,
+`argument@history-commands@arg-39`. Shape: Decided design, "Each tree-changing rewrite regenerates".
+Guarded by `acceptance@history-commands@reorder-passes-commits`.
+
+### `reword` admits a dirty tree `##reword-with-dirty-tree`
+
+Proposed by the session in the reply to round 8, from
+`issue@check@a-failing-message-waits-for-a-history-edit-while-work-is-uncommitted`. A fork, shown in
+the replies to rounds 9 and 10 with the session's default. Closed approved on the owner's word in
+round 11, "agreed on this. This command has no reason to lose a dirty tree if done right."
+Arguments: `argument@history-commands@arg-41`, `argument@history-commands@arg-46`,
+`argument@history-commands@arg-49`. Shape: Decided design, "`reword` admits uncommitted changes".
+
+### The installed text and this root name the commands where they ask for a history edit today `##installed-text-names-history`
+
+Proposed by the session in the reply to round 8, from the search's verdict on the history issue's
+last close condition. Shown `argued` at the checkpoint of the reply to round 9, not contested; closed
+argued at convergence. Arguments: `argument@history-commands@arg-40`,
+`argument@history-commands@arg-42`. Shape: Decided design, "The installed text, and this
+repository's root, name the commands".
+
+### The triocfd version is the reference each slice ports from `##port-reference`
+
+Proposed by the owner in round 9. Argued by the session in the reply to round 9, with three
+additions. The owner added three conditions in round 10, argued by the session in the reply to
+round 10. The owner ruled in round 11 that the rules bind this milestone alone. Closed argued.
+Arguments: `argument@history-commands@arg-44`, `argument@history-commands@arg-45`,
+`argument@history-commands@arg-47`, `argument@history-commands@arg-48`,
+`argument@history-commands@arg-49`. Shape: Decided design, "The triocfd version is the reference",
+and "How the work is done".
+
+## Arguments
+
+### The owner's proposal: port `tcfd history`, named `history` `##arg-1`
+
+Round 1, the owner. Threads: `thread@history-commands@taken-in-history-tasks`,
+`thread@history-commands@history-names`. Key words, attributed: the owner proposed reimplementing in
+Rust the `tcfd history` subcommand, "with potentially a few changes, and maybe later additions if
+useful", its scope "to provide advanced history manipulations in a way convenient and safe to
+agents, and also useful analysis/queries to do over git history (such as listing large files)", and
+for that scope the name `history` for the crate and the command over `rewrite`. Reasons the owner
+gave: agents have a hard time manipulating git history because many of the methods are interactive
+tools for humans, with less material on their non-interactive use; and the goal the owner planned,
+on review and following of work, would have branch histories rewritten and reordered, so that these
+commands become needed.
+
+### Where the record bears on the proposal `##arg-2`
+
+The reply to round 1, the session. Threads: `thread@history-commands@taken-in-history-tasks`,
+`thread@history-commands@git-write-side`, `thread@history-commands@old-head-kept`. Key words:
+"`goal@tasks-a-tool-does-better-are-the-tool-s` says a task becomes a tool's only when you take it
+in. Three tasks are taken in already"; "the port needs `git` to gain object writes and ref moves.
+That meets `design@git@index-file-variable-kept`, which a temporary index for building commits would
+strain"; "a history edit that drops a commit no other ref holds loses content. Every rewriting
+command therefore has to keep the old head somewhere."
+
+### The survey's central claims, checked in tcfd's source `##arg-3`
+
+The reply to round 1, the session, on the survey agent's report. Threads:
+`thread@history-commands@replay-mechanism`, `thread@history-commands@git-write-side`. Key words:
+"A rewrite that applies each change to the tree it was written against is a replay over git
+plumbing. A rewrite that moves a change onto another tree goes through `git rebase` with a scripted
+todo, because 'a reorder *must* merge'"; "It rewrites the raw commit object. Only `tree`, `parent`
+and the signature headers change, so an unchanged commit keeps its SHA. `commit-tree` was rejected
+because it drops headers"; "`gc.auto=0` is set on every git command that writes an object or moves
+a ref"; "No command folds `--fixup` commits automatically, and no command has machine-readable
+output."
+
+### Why history edits were avoided `##arg-4`
+
+Round 3, the owner, a fact only the owner holds, on the head
+`design@agent-skills@review-repair-appended-or-folded`. Threads:
+`thread@history-commands@old-head-kept`. Attributed: avoiding history edits was done because agents
+kept failing them, often losing commits in the process, then having to recover from the reflog,
+which is painful to use; once worked methods and tools to do it ship, it will no longer be an issue.
+The goal round recorded the head's reopening in
+`issue@agent-skills@the-workflow-shapes-no-branch-s-work-for-review`.
+
+### The commands are generic tools the goal does not constrain `##arg-5`
+
+Round 4, the owner, answering Q9 of the goal draft. Threads:
+`thread@history-commands@taken-in-history-tasks`. Attributed: the commands of the history crate are
+flexible and generic tools that an agent applies to obtain the shapes some installed text would ask
+for; their function is not directly constrained by the goal; they cannot be enough to bring the
+history to a good shape, because that needs judgement and mechanical tools have none.
+
+### The name, against `rewrite`, `query` and `git` `##arg-6`
+
+The reply to round 4, the session. Threads: `thread@history-commands@history-names`. Key words:
+"Against `rewrite`, the planned lead: the scope includes read-only queries such as
+`list-large-paths`, which rewrite nothing"; "Against hosting the queries in `query`: `query`'s
+purpose head covers 'a project's record, or the changelogs of its dependencies'. Large blobs in a
+branch are neither"; "Against `git`: that name is taken by the library."
+
+### The commands are subcommands of `klarch`, which refuses to run without a manifest `##arg-7`
+
+The reply to round 4, the session. Threads: `thread@history-commands@history-in-klarch`. Key words:
+"The record already places them there: `design@knowledge-architect@one-program-for-the-tools`";
+"The rival is a separate program ... It loses to `rejected@knowledge-architect@one-program-per-tool`:
+a command of `klarch` reaches every project by its pin move alone"; "Your doubt, that this is off the
+subject of a documentation binary, is a cost of `--help` readability. No goal ranks it against
+reach"; "`klarch history list-large-paths` does not run in a repository that has not adopted
+knowledge-architect, triocfd included."
+
+### What `git` gains, and two shapes for a tree `##arg-8`
+
+The reply to round 4, the session. Threads: `thread@history-commands@git-write-side`. Key words:
+"read a raw commit object, and write one with only `tree` and `parent` changed, keeping every other
+header and the message byte for byte"; "tcfd uses a temporary index ... That strains
+`design@git@index-file-variable-kept`"; "(b) No index at all: read trees with `cat-file --batch`, and
+write each changed level with `git mktree`. It touches no index, so the head stays as it is. It
+costs more code for nested paths"; "I have not measured it yet."
+
+### The merge-tree loop over a scripted rebase `##arg-9`
+
+The reply to round 4, the session. Threads: `thread@history-commands@replay-mechanism`. Key words:
+"No stopped rebase is left to clean up. tcfd's guarded commands do not resume after a stop either";
+"No working-tree checkout"; "No hooks run"; "No `sh` or `cp` as sequence editor. That matters for
+Windows"; "A conflict cannot be resolved inside the tool. The agent falls back to a hand rebase";
+"The rival is `git replay`. It needs 2.44 and is marked 'EXPERIMENTAL!' in its own usage line on
+2.53.0."
+
+### The backup ref, against origin `##arg-10`
+
+The reply to round 4, the session. Threads: `thread@history-commands@old-head-kept`. Key words:
+"without it, the old head is held only by the reflog, which the head counts as a loss, and which you
+report as painful to recover from"; "Rival: rely on origin holding a pushed branch, as tcfd's
+upstream warning does. It loses for a branch not pushed yet"; "My default is a
+`klarch history backups` subcommand that lists them and drops those older than a given age."
+
+### Report by default, `--apply` to rewrite `##arg-11`
+
+The reply to round 4, the session. Threads: `thread@history-commands@report-before-apply`. Key
+words: "This is tcfd's rule, and `check --fix` has the same shape"; "an agent that wanted the
+rewrite spends one extra call, and loses nothing"; "apply by default, with `--dry-run`. It saves that
+call, and loses the moment where the agent reads the plan before acting"; "the report run exits 1
+when `--apply` would refuse".
+
+### The base, required or guessed `##arg-12`
+
+The reply to round 4, the session. Threads: `thread@history-commands@range-and-base`. Key words:
+"tcfd defaults `<base>` to `origin/next`, a name of its project. Here the default must not compile in
+a project's branch name, per `principle@nothing-of-a-project-is-compiled-in`"; "(a) Required"; "(b)
+Defaulted to the remote's `origin/HEAD` symbolic ref".
+
+### Regeneration at replay: three shapes `##arg-14`
+
+The reply to round 4, the session. Threads: `thread@history-commands@generated-files-at-replay`. Key
+words: "Moving a commit earlier can leave a later commit's `index.md` stale"; "(a) `--exec <command>`
+per replayed commit"; "(b) Call `klarch index` in-process. That makes `history` depend on `check`";
+"(c) Leave it out. My default is (c) until you take the task in."
+
+### Text, not JSON `##arg-15`
+
+The reply to round 4, the session. Threads: `thread@history-commands@history-output-shape`. Key
+words: "A JSON format would add an interface others consume, with no reader asking for it yet."
+
+### Running outside an adopted project `##arg-16`
+
+Round 5, the owner. Threads: `thread@history-commands@history-in-klarch`. Attributed: the owner
+would keep `history` a subcommand of `klarch`, and allow it to run in a repository that has not
+adopted knowledge-architect, since there is little reason to require that for this command; it can
+be required for the others.
+
+### The index option is the caller's `##arg-17`
+
+Round 5, the owner. Threads: `thread@history-commands@git-write-side`. Attributed: the index might
+be an option of the `git` crate that an external caller controls, since there seem to be two kinds
+of callers with separate needs, "If (b) is easier, then no need"; the `git` crate has no reason to
+assume that a command must always work during a pre-commit execution: that is for callers to
+determine and control.
+
+### Read the plan; concise; no colour `##arg-18`
+
+Round 5, the owner. Threads: `thread@history-commands@report-before-apply`,
+`thread@history-commands@history-output-shape`. Attributed: the owner is not sure what is more
+convenient to an agent, and would argue for a reading of the plan in any case, to avoid mistakes;
+the output must be concise, tcfd's outputs being a bit too verbose; colour is not needed, it served
+human users; only a text output seems needed, holding the minimal information an agent needs to
+judge the correctness of its operation.
+
+### The manifest declares the default base `##arg-19`
+
+Round 5, the owner. Threads: `thread@history-commands@range-and-base`. Attributed: the owner would
+make the default base something the manifest can declare, maybe meaningful for other options too.
+
+### In an adopted project, regeneration is always required `##arg-21`
+
+Round 5, the owner. Threads: `thread@history-commands@generated-files-at-replay`. Attributed: in a
+project adopting klarch it would always be required, else the changed history would not pass the
+gates, and none of the commands could help fix that; either call `klarch index` (if on PATH, at a
+matching version, in an adopted project), or a separate command applying the quick fixes of
+`klarch check` to the whole branch; the index call can repair conflicts met in a reorder, while the
+other would need history to ignore conflicts in pure generated files, since they can be regenerated
+by one command.
+
+### Conflicts were rare in triocfd `##arg-22`
+
+Round 5, the owner, a report. Threads: `thread@history-commands@replay-mechanism`,
+`thread@history-commands@generated-files-at-replay`. Attributed: a rebase stopping on a conflict did
+not happen often in triocfd; here it may be more likely, because of the generated indexes.
+
+### A contradiction with the scope goal `##arg-23`
+
+The reply to round 5, the session. Threads: `thread@history-commands@history-in-klarch`. Key words:
+"The goal names using the checker as an ask. A repository with no manifest does not follow it. An
+exemption from the manifest refusal serves only that state"; "(a) Keep the refusal for `history`
+too. This is my default"; "(b) Change the scope goal, which is your act alone"; "(c) A fact that
+makes the exemption serve a target project".
+
+### The floor is git 2.40 `##arg-24`
+
+The reply to round 5, the session. Threads: `thread@history-commands@replay-mechanism`. Key words:
+"`git merge-tree --merge-base` appears in git 2.40. Its release notes say:
+`* "merge-tree" learns a new --merge-base option.` (`/usr/share/doc/git/RelNotes/2.40.0.adoc:6`). The replay loop passes three
+commits, so 2.40 is enough. Git 2.45 lets the three be bare trees, which the loop does not need."
+
+### The owner's shape as the fallback `##arg-25`
+
+The reply to round 5, the session. Threads: `thread@history-commands@git-write-side`. Key words: "it
+argues against the universality of `design@git@index-file-variable-kept`"; "Under (b) the head stays
+untouched, since `mktree` builds trees with no index, and `merge-tree --write-tree` reads no index
+either"; "(a′) ... only if the implementation shows that (b) costs more than one function. At that
+point it goes through `skill@knowledge-architect-decision-recording@reversal-check` on that head."
+
+### The manifest key, argued `##arg-26`
+
+The reply to round 5, the session. Threads: `thread@history-commands@range-and-base`. Key words:
+"`principle@nothing-of-a-project-is-compiled-in` has a project's own files declare what a tool
+reads"; "an always-required base, my earlier default, is beaten on convenience by your shape, at no
+cost to any criterion"; "`origin/HEAD` is a guess the project cannot correct"; "the key is a new
+member of the manifest grammar, an interface others consume, so it earns a head"; "`cli` reads the
+key and passes it to the history crate's typed API".
+
+### The hook `##arg-28`
+
+The reply to round 5, the session. Threads: `thread@history-commands@generated-files-at-replay`,
+`thread@history-commands@tree-fixer-home`. Key words: "calling `klarch index` from PATH is not
+needed, since `history` is itself a command of `klarch`"; "a separate command that applies the fixes
+across the branch cannot resolve a conflict met during a reorder"; "`principle@generated-files-are-pure`
+says a generated file's content is a function of the walked tree. So taking either side of a
+conflict in such a file, then regenerating, loses nothing"; "The history crate depends on `git`
+alone"; "Computing the generated files from a tree object, rather than from a work tree, is the part
+I have not checked"; "Reword needs no fixer".
+
+### The output's shape `##arg-29`
+
+The reply to round 5, the session. Threads: `thread@history-commands@report-before-apply`. Key
+words: "The output carries what an agent needs to judge the result: what moved, the checks that
+passed, and how to undo. It carries no styling and no prose."
+
+### The owner's case for use outside a target project `##arg-30`
+
+Round 6, the owner. Threads: `thread@history-commands@history-in-klarch`. Attributed: the owner asked
+to reword the scope goal to admit a tool serving more than a target project, a target project staying
+the main target; the owner already installs klarch at user scope, since that is the only way that
+makes sense to use `klarch init` to start a new project, and would also use the history part
+elsewhere through the same command.
+
+### The scout: the hook's work belongs to `check` `##arg-33`
+
+The scout's report, relayed in the reply to round 6. Threads:
+`thread@history-commands@tree-fixer-home`. Key words: "The model alone does not compute the
+generated files of a tree. The one list is `generated_list` in crates/check/src/commands/mod.rs:804.
+It is private"; "A tree read from git objects is assembled by `commit_tree` / `read_tree` in
+crates/check/src/commands/history.rs (lines 617 and 445), both private"; "`git::Source` ... has two
+variants, `Index` and `Commit(&str)`. No variant names a bare tree"; "a TreeFixer in cli is
+admissible only as an adapter over a typed function that `check` publishes"; "check implementing the
+trait: check→history, a new edge".
+
+### Merge commits, other commands, and a second exception `##arg-35`
+
+Round 7, the owner, on the three cases of the goal's reviewer. Threads:
+`thread@history-commands@history-in-klarch`. Attributed: the tool is not built to serve merge
+commits; extending `transcript` to other projects would be fairly convenient too;
+`design@agent-skills@pinned-binary-runs-inside-the-project` can gain another exception.
+
+### The heads the work rewrites `##arg-36`
+
+The reply to round 8, the session, from the search. Threads:
+`thread@history-commands@history-in-klarch`. Key words: "None of these is a fork any more: each
+follows from a thread you ruled, or from the reworded goal"; "`design@check@a-foreign-build-is-refused`:
+with no manifest there is no tree to compare against, so `history` runs unrefused there";
+"`design@knowledge-architect@build-or-test-tools-outside-klarch`: ... The argument still holds: the
+gates must run where a manifest is broken, while `history` skips the refusal only where none
+exists".
+
+### The version lockstep stands `##arg-37`
+
+The reply to round 8, the session. Threads: `thread@history-commands@history-in-klarch`. Key words:
+"The new consumer is someone who installs the `klarch` binary at user scope. That is a user you
+already are, for `init`"; "A release with no change to `history` costs that user nothing: they skip
+it"; "No consumer depends on the `history` crate as a library without the binary"; "So per-crate
+versions gain nothing here. The harvest adds one sentence to the head on why the reopening leaves it
+standing."
+
+### The write side closes on (b) `##arg-38`
+
+The reply to round 8, the session. Threads: `thread@history-commands@git-write-side`. Key words:
+"`design@git@index-file-variable-kept`, and the issue that no head argues the pre-commit-hook use:
+both bear only on the fallback (a′). With (b), `mktree` and `merge-tree`, neither is touched."
+
+### The splits the work owes before it writes `##arg-39`
+
+The reply to round 8, the session. Threads: `thread@history-commands@tree-fixer-home`,
+`thread@history-commands@git-module-split`. Key words: "`issue@check@history-rs-is-past-one-read`
+and `issue@check@commands-mod-rs-holds-two-parts-that-change-apart`: #tree-fixer-home publishes
+`generated_list` and the tree assembly, which live in those two files. The part it writes into is
+split first, in move-only commits"; "`issue@testing@binary-rs-is-past-one-read`: the dispatch tests
+go to a file of their own, as `transcript`'s did"; "`git.rs`: #git-module-split."
+
+### The issues the work closes or narrows `##arg-40`
+
+The reply to round 8, the session. Threads: `thread@history-commands@taken-in-history-tasks`,
+`thread@history-commands@installed-text-names-history`. Key words: "closes only if 'the installed
+branch-work skill names them'"; "is narrowed, not closed: the merge predicate stays outside the work.
+My draft wrongly said it closes"; on the four leads, "It decides no principle ... So both leads stay
+open".
+
+### `reword` with a dirty tree `##arg-41`
+
+The reply to round 8, the session. Threads: `thread@history-commands@reword-with-dirty-tree`. Key
+words: "`reword` changes no tree. Every new commit keeps its tree, and only the branch ref moves, so
+the index and the working tree stay exactly as valid as before"; "What it reverses: the statement of
+`design@knowledge-architect@no-operation-loses-content` that 'the branch's own history is edited only
+with a clean tree'. The head's own reason is verifying that nothing is lost, and for a rewrite that
+changes no tree, nothing held by the working tree is at risk"; "The rival: the clean-tree rule for
+every command. It costs each failing message a wait for the clean tree."
+
+### The sentences that ask for a history edit `##arg-42`
+
+The reply to round 8, the session. Threads: `thread@history-commands@installed-text-names-history`.
+Key words: "the branch-work skill does not exist"; "this work changes the sentences that ask for a
+history edit today, and writes no new skill: the review skill's 'by a history edit of the branch';
+the fold in `primer@branch-commits`; this repository's root `CLAUDE.md`, `## Git` point 2".
+
+### Does the hook take in a stopped rebase? `##arg-43`
+
+The reply to round 8, the session, Q1. Threads:
+`thread@history-commands@generated-files-at-replay`. Key words: "Does your argument at
+#generated-files-at-replay also take in a stopped `git rebase` or cherry-pick ...? My default is no:
+the history commands replace those rebases".
+
+### No end of cases; a milestone; the port's reference `##arg-44`
+
+Round 9, the owner. Threads: `thread@history-commands@generated-files-at-replay`,
+`thread@history-commands@port-reference`. Attributed: there is no need to cover a use of a git
+command outside those history provides, "otherwise there would be no end to the amount of cases
+we'd need to handle"; a milestone, since this is fairly large work; the owner proposed that slice
+implementers port from the triocfd version, which holds a significant test suite worked over by
+adversarial reviewers, since a port is usually easier than a blind reimplementation: point to the
+checkout in `CLAUDE.local.md`, and have implementers take inspiration from triocfd at each slice,
+before and after, with an argued inventory of what was kept or not in both code and tests.
+
+### The port, argued, with three additions `##arg-45`
+
+The reply to round 9, the session. Threads: `thread@history-commands@port-reference`. Key words: "A
+port starts from settled answers that a blind reimplementation would have to find again"; "Many of
+those answers are measured traps. Two examples: the rebase that exits 0 and changes the tree, and
+`filter-repo` repacking and clobbering the backup ref"; "A measurement taken in triocfd is taken
+again here before a decision leans on it"; "A finding of triocfd that a decision here leans on goes
+to" the grounding directory "in the history crate"; "No copy of the Python code enters this repository. It
+would be a second text of the design that drifts, read by no gate"; "The rival: a blind
+reimplementation from the decided design alone."
+
+### The fork on `reword` `##arg-46`
+
+The reply to round 9, the session. Threads: `thread@history-commands@reword-with-dirty-tree`. Key
+words: "Both shapes meet every binding criterion"; "Reword with a dirty tree: a message that fails
+`commits` is repaired at once. It costs one more case in
+`design@knowledge-architect@no-operation-loses-content`"; "The clean-tree rule kept for every
+command: one rule, no exception. The failing message waits for a clean tree."
+
+### Three conditions on the grounding in triocfd `##arg-47`
+
+Round 10, the owner. Threads: `thread@history-commands@port-reference`. Attributed: a measurement of
+what commits another project's history, or this one's, holds, and of what features of git it uses,
+is no fact a design decision here can rely on, since none would indicate what a target project will
+use in the future; the `git filter-repo` facts are not tied to triocfd, even if triocfd took them,
+and are grounding on `git filter-repo` itself, which may need verifying too; a performance
+measurement, if any, is taken under plausible, non-adversarial circumstances, since a branch will
+never be 1000 commits over main.
+
+### The three conditions, argued `##arg-48`
+
+The reply to round 10, the session. Threads: `thread@history-commands@port-reference`. Key words:
+"`goal@serves-one-kind-of-project` says 'The kind is these conditions, not the projects that exist
+today', so a property of today's projects ranks nothing"; "Where triocfd leaves a case unsupported
+on the ground of such a count, the slice states the case and its handling on its own merits";
+"every finding about git or another tool that triocfd recorded: the subject is the tool, and
+triocfd is only where it was first read"; "It meets `principle@branch-spans-one-session`"; "Nothing
+outside this milestone takes them as a rule."
+
+### The rules bind this milestone; `reword` with a dirty tree `##arg-49`
+
+Round 11, the owner. Threads: `thread@history-commands@port-reference`,
+`thread@history-commands@reword-with-dirty-tree`. Attributed: the owner agreed that the rules bind
+this milestone alone, and agreed on `reword` with a dirty tree: the command has no reason to lose a
+dirty tree if done right.

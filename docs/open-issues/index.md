@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-28 entries
+26 entries
 
 | kind | title |
 | --- | --- |
@@ -10,7 +10,6 @@
 | design | [Four leads for new decisions, named by the judges of the principle candidates, are not decided](four-leads-for-new-decisions-from-the-principle-judges.md) |
 | observation | [On Windows a working directory spelled another way may rebuild the crates tied to their checkout, and on macOS `cargo run` copies a binary while another runs](a-cargo-run-rebuilds-or-replaces-a-binary-by-the-system.md) |
 | observation | [Whether a test's scratch directory is removed on Windows is not established](a-directory-a-test-holds-may-stay-on-windows.md) |
-| question | [A conflict in a generated file, met when commits are replayed, is resolved by hand](a-conflict-in-a-generated-file-is-resolved-by-hand.md) |
 | question | [A minor change under 0.x may take the patch number, as the Cargo book admits, where this project and its bump check take the second number](a-minor-change-under-zero-x-may-take-the-patch-number.md) |
 | question | [Does a command find each test's recorded mutation whose quoted code has left the source?](no-command-finds-a-recorded-mutation-whose-code-left-the-source.md) |
 | question | [No head states which public items of the published crates a consumer may rely on](no-head-states-which-public-items-a-consumer-may-rely-on.md) |
@@ -21,7 +20,6 @@
 | todo | [A typed command trusts its caller to have configured the manifest, and answers wrongly when it has not](a-typed-command-trusts-its-caller-to-have-configured-the-manifest.md) |
 | todo | [Design heads stand on heads they do not cite, so no list names the reliance](heads-stand-on-heads-they-do-not-cite.md) |
 | todo | [No command renames an entry or a Component, or moves entries between Components](no-command-renames-or-moves-an-entry-or-a-component.md) |
-| todo | [No published crate offers the history tasks the workflow asks of a session](no-published-command-rewrites-a-branch-s-history.md) |
 | todo | [No release procedure is shipped to a consuming project](no-release-procedure-is-shipped-to-a-consuming-project.md) |
 | todo | [Two questions on how a saved workflow runs under the harness, answered on one branch](saved-workflows-under-the-harness-on-one-branch.md) |
 | todo | [The documents do not yet render as one linked site](the-documents-do-not-render-as-a-site.md) |

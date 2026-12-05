@@ -210,7 +210,7 @@ for the crate's directory and package name, which it compiles in. The crate's in
 own: a git question or a git version that another tool needs and the checker does not, as the
 worktree operations `worktree-pool` composes, and as a tool that rewrites a
 branch's history would, which
-`issue@knowledge-architect@no-published-command-rewrites-a-branch-s-history` holds as unbuilt. It
+`milestone@plans@history-commands` plans. It
 takes decisions of its own, `register@git@design`. It is one unit with one purpose, the
 direction `goal@projects-are-split-into-modular-units` gives the parts of a
 project. Whom the crate serves beyond these crates, and that no tool needs a wrapper of git of its
@@ -417,7 +417,7 @@ checks rebuilds the pool's tests, to save one function and its test.
 same ground, a program that pays for none of the checks.
 
 The nearest rivals lose. One Component shared with the history tasks a session runs, such as the rewrite of a branch's
-history that `issue@knowledge-architect@no-published-command-rewrites-a-branch-s-history` holds as unbuilt, groups a list
+history that `milestone@plans@history-commands` plans, groups a list
 of tasks, not one purpose, `rejected@knowledge-architect@pool-shared-with-the-history-tasks`. The pool's logic in `check`,
 `query`, `create` or `git` puts its decisions in a crate whose purpose head covers another domain,
 `rejected@knowledge-architect@pool-in-an-existing-crate`.
