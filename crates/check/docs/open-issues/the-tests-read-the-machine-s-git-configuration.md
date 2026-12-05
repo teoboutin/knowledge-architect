@@ -78,6 +78,15 @@ leaves that index as it was. `path@testing@tests/extension_api.rs` fails 10 of i
 for the same reason, and leaves the index as it was. `git` of `path@cli@tests/init.rs`, and `Sandbox` and `linked_worktree` of
 `path@mutate@tests/modes.rs`, drop none; read, not run.
 
+A further setting, met on GitHub's Windows runners, which set `core.autocrlf` to `true` in their
+global configuration: a checkout then writes CRLF, and a test comparing a checked-out file with
+the LF its commit holds fails. Two tests of the `git` crate failed so on the pull request that added
+the permanent worktree slots; the fixtures of the `git` and `worktree-pool` crates,
+`scratch_repository` in `path@git@src/invocation.rs` and `Repo::with_files` in
+`path@worktree-pool@src/test_support.rs`, now pin `core.autocrlf` to `false`. The helpers of
+`check`, `cli` and `testing` this entry names do not; whether a test of theirs compares a
+checked-out file's bytes is not checked.
+
 ### Why it matters
 
 A contributor or a CI runner with commit signing or a hooks directory set globally sees `check`'s
