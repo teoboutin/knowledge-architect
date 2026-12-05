@@ -177,6 +177,26 @@ trigger leaves out still goes to the owner, per
 `skill@knowledge-architect-decision-recording@head-shape`, and the last transcript review checks it
 against the owner's rulings.
 
+### A reviewer or an auditor that judges a head to hold more than one decision reports every statement of the head with its nearest rival and its group `##reviewer-reports-the-partition`
+
+The installed decision-record reviewer, for a head it judges to hold more than one decision,
+reports every statement the head holds, each with its nearest rival and its group, not only the
+bundle it noticed first; the design-record auditor's draft for such a head holds the same. The
+writer gives each statement of a head its nearest rival before the head is judged one decision, per
+`design@agent-skills@one-decision-per-head`, so a reviewer that applies the same test holds the
+whole grouping once it has judged one bundle. A report of the first bundle noticed is repaired for
+that bundle alone, and the split re-reviewed, per
+`design@agent-skills@only-a-head-changing-repair-is-reviewed-again`, finds the next: the owner
+reported, from retrospectives of other projects, that the review led to chains of splitting and
+re-review, and the retrospective of this repository's changelog-command slice reported three
+decision-record re-reviews in sequence, each over the previous round's repairs. That rival costs a
+round per decision a head bundles, where the whole grouping costs one.
+
+**Relies on:**
+
+- `design@agent-skills@one-decision-per-head`
+- `design@agent-skills@only-a-head-changing-repair-is-reviewed-again`
+
 ### The review before the merge does not wait for the owner's rulings, the merge alone waiting for them `##review-timing`
 
 The review before the merge runs once the work and its harvest are done, whether or not the owner

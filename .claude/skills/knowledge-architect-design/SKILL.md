@@ -440,10 +440,10 @@ threads, new arguments, and proposals that supersede settled points
 enter freely at any time.
 
 **Naming.** A thread gets a short content-named slug in the grammar of an
-entry id, `[a-z0-9]+(-[a-z0-9]+)+`, since a decided thread whose
-decision earns a design entry gives that entry its slug, or a slug and a
-stated pair, per `skill@knowledge-architect-decision-recording@head-shape`. Name the thread by the decision it
-would record if decided, not by the change it proposes: #retention-window,
+entry id, `[a-z0-9]+(-[a-z0-9]+)+`, since a decided thread gives its slug
+to the entry of one of its decisions, or a slug and a stated mapping, per
+`skill@knowledge-architect-decision-recording@head-shape`. Name the thread by what it
+would decide, not by the change it proposes: #retention-window,
 not #shorten-retention. A slug is never changed during the discussion, since
 every earlier delta carries it. Before using a slug, check that no entry of
 the Component that will own the decision already holds it: a thread that
@@ -457,8 +457,8 @@ would look checked while nothing resolves it.
 In the plan document the
 thread becomes an item, which the plan document cites by its checked form,
 from inside its own plan only, per `skill@knowledge-architect-planning`;
-the plain form stays there only in the harvest row's pair of a thread and
-its entry slug, which `skill@knowledge-architect-decision-recording@head-shape` states. When the natural name is a
+the plain form stays there only in the harvest row's mapping of a thread to
+its entries' slugs, which `skill@knowledge-architect-decision-recording@head-shape` states. When the natural name is a
 common prose word, choose a two-word slug so references stay unambiguous.
 
 **Granularity.** Every proposal either party made is a thread. A
@@ -474,6 +474,18 @@ round.
 re-entry point), `superseded` (absorbed by a named other thread),
 `withdrawn` (retracted by its own proposer). The set is
 closed on purpose: convergence is computed from it.
+
+**A thread is a shape, and it can carry several decisions**, when the rivals it beat lost on
+different axes. When a thread closes `approved` or `argued`, give each statement of its decided
+shape its nearest rival, a rival argued in the discussion where there was one, otherwise one you
+name then, and group the statements by the test of one decision per head of
+`skill@knowledge-architect-decision-recording@head-shape`, read whole: each group is one decision,
+which earns an entry or not by the entry tests of `primer@design-heads`. State the groups with the
+closure, since the record is assembled from what the discussion states. The thread stays one thread
+in the ledger. Its slug goes to the entry of one of its decisions, and each other decision takes a
+slug of its own, checked with `cargo klarch id` as a thread's slug is. Each decision is recorded in
+one line, its statements, its nearest rival and the fact that defeated it: in the plan document's
+decided design on the full path, in the commit message on the bounded path.
 
 **Summaries and checkpoints.** When a round changed any state or any
 note, end the turn with a delta: thread / state / one-line position /
@@ -1036,8 +1048,8 @@ discussions in its committed transcripts, the losing alternatives with their rea
 causes the premortem named, each with its outcome once the work has judged it.
 The decision record is the durable harvest of that account, written when
 the work that implements each decision lands, under
-`skill@knowledge-architect-decision-recording`: a decided thread becomes a
-design entry when it earns one, and a shape that lost
+`skill@knowledge-architect-decision-recording`: each decision a decided
+thread carries becomes a design entry when it earns one, and a shape that lost
 to an argument earns a `rejected` entry only when that skill's
 tests say so. Open state goes to the issue register and the tripwires
 homes, under `skill@knowledge-architect-issue-tracking`. A decision that no

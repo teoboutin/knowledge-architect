@@ -306,7 +306,12 @@ admits is no decision, so a member missing from a title is no finding. Each stat
 given its nearest rival before the head is written or judged one decision: a writer or a reviewer
 who tests the head against one rival at a time finds the decisions a head bundles over several
 passes, not in one, as the retrospectives of two sessions of thaum reported, each splitting one head
-over several decision-record passes.
+over several decision-record passes. A split gives every statement of every head it leaves its
+nearest rival, what stays in the original head included, before the repair goes back to review, and
+its commit message records each decision in one line, per
+`design@agent-skills@decision-recorded-in-one-line`: a split that tests only the part it moves out
+can leave two decisions in a head it leaves, as the retrospective of slice 4 of a backend-protocol
+milestone of ventus reported of four heads, each holding two decisions after a split.
 
 The owner raised the question, doubting that the decision-recording skill gave any criterion for
 splitting a design head. A rule that only asks a head carrying several decisions

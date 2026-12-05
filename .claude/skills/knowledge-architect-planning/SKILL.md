@@ -42,9 +42,9 @@ reads, and it re-enters at each slice's audit and at each landing.
 | **transcript** | the harness's log of a session, on disk. It keeps the records from before a compaction. A plan document's committed copy of a design discussion's sessions is a file of its `transcripts/` |
 | **assembly** | writing a plan document from the discussion's transcript (`skill@knowledge-architect-planning@spec-contents`) |
 | **converged** | convergence holds, as loop step 6 of `skill@knowledge-architect-design@discussion-loop` defines it |
-| **thread** | one open question or proposal of a design discussion, the unit that carries a state, as `skill@knowledge-architect-design@discussion-overview` defines it; a thread closed `approved` or `argued` is a decision |
+| **thread** | one open question or proposal of a design discussion, the unit that carries a state, as `skill@knowledge-architect-design@discussion-overview` defines it; a thread closed `approved` or `argued` carries one decision or more, as `skill@knowledge-architect-design@threads-and-states` says |
 | **criterion** | what proposals were judged against: **binding** rules a proposal out, **weighed** makes failing it a cost the owner rules on |
-| **acceptance criterion** | a check on a decision of the plan document, a thread closed `approved` or `argued`, that only the work's built code can apply, and whose firing would show the decision wrong |
+| **acceptance criterion** | a check on a decision of the plan document, one a thread closed `approved` or `argued` carries, that only the work's built code can apply, and whose firing would show the decision wrong |
 | **material** | a finding made after a thread closed that defeats a reason the closure gave, a premise it rested on, or a criterion it claimed to meet, as `skill@knowledge-architect-design@decision-authority` defines it, which says how one is answered |
 | **audit** | the reading of a slice's entry, or of a spec, against the tree and the design homes before its work is implemented |
 | **harvest** | the recording of what a landing established into the project's durable homes |
@@ -221,7 +221,7 @@ so in one line rather than being omitted, so a reader can tell an empty section 
 | Threads | in `deliberation.md`: one item per thread, ``### <resolution> `##<id>` ``: who proposed it and in which round, its final state, the arguments that moved it, the section that carries its shape, and the owner's ruling that closed it, attributed, with its round, or, for a thread closed `argued`, the argument that closed it |
 | Arguments | in `deliberation.md`: one item per argument of the discussion, ``### <argument> `##arg-<n>` ``: its round, who gave it, the threads it bears on, and its key words, the session's verbatim and the owner's attributed |
 | New names, in one place | every new name the design uses (a type, a function, a field, an event, a bound, a counter) in one fenced block with the file it goes in; a name that exists in the code is listed as existing |
-| Decided design | one subsection per thread closed `approved` or `argued`: the shape and every condition its closure set, the argument, the nearest rival and the fact that defeated it |
+| Decided design | one subsection per thread closed `approved` or `argued`: the shape and every condition its closure set, the argument, and each decision it carries in one line: its statements, its nearest rival and the fact that defeated it |
 | Mapping tables | one table per total function the code will need, over its whole domain: which existing thing becomes which new thing. Empty when the work needs none |
 | Losing alternatives | every ruled-out thread, every thread withdrawn with its defeating reason, and every superseded thread under the thread that absorbed it, each with the thread it lost to and the fact that decided it |
 | Readings | where the work reads an external specification the project implements: each reading it makes, and where it is recorded. Empty for work that reads none |
@@ -230,7 +230,7 @@ so in one line rather than being omitted, so a reader can tell an empty section 
 | Implementation sequence | in a spec, its steps; in a milestone document, its slices, each linked to its spec, whose own steps it holds (`skill@knowledge-architect-planning@cutting-steps-and-slices`). Concise: what each builds and what it fails alone on, and, in a spec, each step's Claims, as a slice's entry states them |
 | Order rationale | one sentence per pair of adjacent steps or slices |
 | Defaults awaiting the owner | each default a reviewer's finding or the author's judgement produced that `primer@question-authority` gives the owner, labelled `D<n>`, with the thread it bears on, marked as ruled once the owner rules |
-| Harvest | what lands where and when: each row names what it harvests, each thread among it, and the durable home each lands in. In a spec, its rows; in a milestone, each slice's row in that slice's spec, and the row of the milestone document itself in it |
+| Harvest | what lands where and when: each row names what it harvests, each thread among it, the durable home each of its decisions lands in, and the mapping of the thread to its entries' slugs that `skill@knowledge-architect-decision-recording@head-shape` asks for. In a spec, its rows; in a milestone, each slice's row in that slice's spec, and the row of the milestone document itself in it |
 | Later consequences | what each later piece of work adds or replaces, so a later reader knows what was deliberately left |
 
 **A milestone's design is split across its documents from the start, by lifetime.** The milestone
@@ -723,7 +723,7 @@ design the gap defeats or on the ruling the documents reserve to the owner.
    written as `skill@knowledge-architect-decision-recording@ruled-tripwires` says, and the issues under
    `skill@knowledge-architect-issue-tracking`. `skill@knowledge-architect-decision-recording`, which
    the harvest loads, delivers what earns a head and how it is shaped, the thread's slug and its
-   pair included. The row names what is judged; the entry tests and the tests for a losing
+   mapping included. The row names what is judged; the entry tests and the tests for a losing
    alternative decide whether each decision and each alternative earns an entry, the rules on a head's shape
    decide how the decisions are cut into heads, and they govern where the two disagree: an item of the row the tests exclude is named in the harvest's commit,
    with the test it fails. Where a design home is a directory, a new subdocument is

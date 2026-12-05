@@ -233,14 +233,16 @@ Outside a fenced block, `cargo klarch check` reports it as a misplaced definitio
 resolves to nothing.
 The slug is an id, unique in the design home.
 
-**When the decision was a thread of a design discussion, its slug is the thread's name**, unless
-that name misleads about the decision as approved, as a name for the change it proposed does. The
-discussion minted it in the same grammar and checked it for a collision with the Component's
-entries before using it, for that reason. When the name misleads about the decision, the entry takes
-a slug that names the decision, by the rule below on a slug that misleads, and the text that keeps the
-deliberation states the pair, `#<thread> → <entry slug>`: the plan document's harvest row, or the
-commit message on the bounded path. `git log --grep` on either name then finds a commit message
-that states the pair, and `git log -G` a plan document's diff that does.
+**When the decision comes from a thread of a design discussion, the thread's name is the slug of
+the entry of one of its decisions**, unless that name misleads about the decision as approved, as a
+name for the change it proposed does. The discussion minted it in the same grammar and checked it
+for a collision with the Component's entries before using it, for that reason. Each other decision
+the thread carries takes a slug that names it, checked for a collision with `cargo klarch id` as the
+thread's was; so does a decision the thread's name misleads about, by the rule below on a slug that
+misleads. The text that keeps the deliberation then states the mapping,
+`#<thread> → <slug-1>, <slug-2>`: the plan document's harvest row, or the commit message on the
+bounded path. `git log --grep` on any of the names then finds a commit message that states the
+mapping, and `git log -G` a plan document's diff that does.
 
 **A list item is not a definition site either**, so a decision written as one bullet among several
 carries no anchor and cannot be cited or found by `git log -G`. This is a constraint on the
@@ -274,7 +276,12 @@ conditions that do not narrow it are in the body.
 **A head holds one decision.** Two statements are one decision when they answer one question and
 lose to the same nearest rival. Before a head is written, or judged to hold one decision, each of
 its statements is given its nearest rival, so that one reading finds every decision the head
-bundles, not one per review. A rule's exception, its parameter and its delivery belong to its
+bundles, not one per review; for a decision that comes from a thread, the thread's closure did
+this, as `skill@knowledge-architect-design@threads-and-states` says. A split gives every statement
+of every head it leaves its nearest rival, what stays in the original head included, before the
+repair goes back to review. For a decision that comes from no thread, such as one met during work,
+a split answering a review or an audit's conversion, the message of the commit that writes its head records each
+decision in one line: its statements, its nearest rival and the fact that defeated it. A rule's exception, its parameter and its delivery belong to its
 head, since none means anything without the rule, unless one loses to a nearest rival of its own. Two statements that lose to different nearest
 rivals, or whose arguments share no premise, are two decisions. Each takes a head of its own when
 it passes an entry test, and a comment at its code when it passes none. A title joined by "and"
@@ -624,6 +631,8 @@ One file per entry in your scratch directory, named as your brief says, holding:
   the verdict rests on a ruling;
 - **the proposed edit**: the text before and after, for each failure; a split, a merge, a rename
   or a move names each head it creates, with its full text, and a retitle the head's new title;
+- **for a head judged to hold more than one decision**: every statement it holds, each with its
+  nearest rival and its group, not only the bundle you noticed first;
 - **the proposed outcome**: one of those `agent@knowledge-architect-design-record-auditor@outcome-table` and
   `skill@knowledge-architect-project-audit@design-record-axis` give, with its reason.
 
