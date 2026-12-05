@@ -158,7 +158,8 @@ slot, and runs `git clean -fd` there, through the `git` library, under the per-u
 pinned away. The clean deletes no ignored path, `target/` among them, so the clean never needs the
 target directory's name, which `build.target-dir` can change; an ignored file whose path the commit
 taken tracks is written over by the detach, since `git checkout` treats an ignored file as one it
-may overwrite.
+may overwrite. A slot the take makes, detached at the take's commit, holds nothing of an earlier
+lease, so the take resets it without judging what it holds.
 
 A mutation record is the path `git rev-parse --git-path knowledge-architect-mutate` names in the
 slot, `MUTATE_RECORD` of `path@worktree-pool@src/lib.rs`: a run killed between its mutation and

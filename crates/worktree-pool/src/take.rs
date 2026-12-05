@@ -8,7 +8,8 @@
 //! from its HEAD, that holds a mutation record, or that holds a commit no ref reaches past the
 //! commit its last take detached it at, is released and
 //! skipped, since its reset could lose work the project records nowhere else, as
-//! `path@worktree-pool@src/unrecorded.rs` judges it; the detach comes before the second ignore question, since the rules
+//! `path@worktree-pool@src/unrecorded.rs` judges it, a slot the take itself makes, which holds
+//! nothing of an earlier lease, excepted; the detach comes before the second ignore question, since the rules
 //! that count are those of the commit taken; and the clean comes last, so a refusal at the second
 //! question deletes nothing.
 //!
@@ -302,8 +303,9 @@ pub(crate) fn take_slots(
 /// End a take that failed after its first write, at `now`: remove the lease of each slot of
 /// `leased`, and write the take's record with its release time, so that `prune` ages its scratch
 /// directory, which a take directory with no record would keep for ever. Every path that ends a
-/// take after its first write calls it, so they leave one state. Nothing is deleted. A lease or a
-/// record that cannot be written stays as it is, which `list` shows and `release` ends.
+/// take after its first write calls it, so they leave one state. Nothing is deleted. A lease that
+/// cannot be removed stays, which `list` shows and `release` ends; a record that cannot be written
+/// stays absent.
 fn abandon(pool: &Pool, take: &str, commit: &str, leased: &[(AgentEntry, u32)], now: u64) {
     for (_, n) in leased {
         let _ = unlock_worktree(&pool.slot_path(*n));
@@ -420,13 +422,13 @@ fn lease_one(
         .map(|n| (n, pool.state(n).and_then(|s| s.kind)))
         .collect();
     for n in slot_order(&existing, entry.kind.as_deref()) {
-        if reset_slot(pool, n, holder, to, warnings)? == Reset::Taken {
+        if reset_slot(pool, n, holder, to, Made::Earlier, warnings)? == Reset::Taken {
             return Ok(n);
         }
     }
     loop {
         let n = new_slot(pool, to.commit, &holder.take, holder.time)?;
-        match reset_slot(pool, n, holder, to, warnings)? {
+        match reset_slot(pool, n, holder, to, Made::ByThisTake, warnings)? {
             Reset::Taken => return Ok(n),
             // Another take leased the new slot before this one did: the next number is made.
             Reset::Held => {}
@@ -449,6 +451,19 @@ fn lease_one(
 struct ResetTo<'a> {
     commit: &'a str,
     prefix: &'a str,
+}
+
+/// Who made the slot [`reset_slot`] is given.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Made {
+    /// An earlier take: the slot may hold what an earlier lease left, and is judged by
+    /// [`unrecorded_work`] before it is reset.
+    Earlier,
+    /// This take, by [`new_slot`], detached at the take's own commit: the slot holds nothing of an
+    /// earlier lease, and is never judged against an earlier take. Its state names this take,
+    /// whose record is written only once every slot is leased, so the judgement would find no
+    /// last take's commit, and would skip it wherever no ref reaches the commit `--at` names.
+    ByThisTake,
 }
 
 /// What [`reset_slot`] did with a slot.
@@ -508,12 +523,14 @@ fn new_slot(pool: &Pool, commit: &str, take: &str, now: u64) -> Result<u32, Stri
 }
 
 /// Lease slot `n` for `holder` and reset it to `to`'s commit, as [`Reset`] says; `Err`, the slot
-/// unleased and nothing deleted, where the project's `target/` is not ignored at that commit.
+/// unleased and nothing deleted, where the project's `target/` is not ignored at that commit. A
+/// slot `made` by an earlier take is first judged by [`unrecorded_work`], as [`Made`] says.
 fn reset_slot(
     pool: &Pool,
     n: u32,
     holder: &Holder,
     to: &ResetTo<'_>,
+    made: Made,
     warnings: &mut Vec<String>,
 ) -> Result<Reset, String> {
     let ResetTo { commit, prefix } = *to;
@@ -531,8 +548,10 @@ fn reset_slot(
         warnings.push(format!("slot {n} is skipped: {why}"));
         Ok(Reset::Skipped)
     };
-    if let Some(why) = unrecorded_work(pool, n) {
-        return skip(why);
+    if made == Made::Earlier {
+        if let Some(why) = unrecorded_work(pool, n) {
+            return skip(why);
+        }
     }
     if let Err(e) = detach_at(&path, commit) {
         return skip(format!("git cannot detach it at {commit}: {e}"));
@@ -799,6 +818,34 @@ mod tests {
                     && w.contains("the pool holds no record")),
             "{warnings:?}"
         );
+    }
+
+    /// The claim: a take whose `--at` names a commit no ref reaches takes the new slots it makes,
+    /// each detached at that commit, since a slot the take itself made is never judged against an
+    /// earlier take. Mutation checked, in `reset_slot`: `if made == Made::Earlier {` made
+    /// `if true {`, which judges a new slot whose state names a take with no record yet; caught.
+    #[test]
+    fn a_take_at_a_commit_no_ref_reaches_takes_the_slots_it_makes() {
+        let repo = Repo::new("unreached-at");
+        let unreached = repo.head();
+        git(&repo.root())
+            .args([
+                "commit",
+                "-q",
+                "--amend",
+                "-m",
+                "the first commit, reworded",
+            ])
+            .output()
+            .expect("the branch rewritten");
+        assert_ne!(repo.head(), unreached, "no ref reaches the commit taken");
+        let taken = repo
+            .take_at(&["a", "b"], &unreached, NOW)
+            .expect("a take at a commit no ref reaches");
+        assert_eq!(slot_numbers(&taken), vec![1, 2]);
+        for s in &taken.slots {
+            assert_eq!(commit_of(&s.path, "HEAD").expect("HEAD"), unreached);
+        }
     }
 
     /// The claim: where the rules that count do not ignore `target/` in the worktree the take runs
