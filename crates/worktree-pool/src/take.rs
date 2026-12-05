@@ -17,9 +17,9 @@
 
 use crate::output::{exit_on, try_write};
 use crate::pool::{
-    check_entry, now, take_id_base, AgentEntry, Holder, Lease, Pool, SlotState, TakeRecord,
-    STALE_LEASE_SECONDS,
+    check_entry, AgentEntry, Holder, Lease, Pool, SlotState, TakeRecord, STALE_LEASE_SECONDS,
 };
+use crate::time::{now, take_id_base};
 use crate::unrecorded::unrecorded_work;
 use knowledge_architect_git::{
     add_detached_worktree, clean_untracked, commit_of, detach_at, ignores, lock_worktree,

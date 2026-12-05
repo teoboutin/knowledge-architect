@@ -62,13 +62,15 @@ mod release;
 mod take;
 #[cfg(test)]
 mod test_support;
+mod time;
 mod unrecorded;
 
 pub use list::{list, ListArgs};
-pub use pool::{parse_agent, parse_take_id, AgentEntry};
+pub use pool::{parse_agent, AgentEntry};
 pub use prune::{prune, PruneArgs};
 pub use release::{release, ReleaseArgs};
 pub use take::{take, TakeArgs};
+pub use time::parse_take_id;
 
 /// The name of the recovery record of `cargo x mutate` in a worktree's git directory, which
 /// `git rev-parse --git-path` resolves there, per `design@mutate@record-lives-in-the-git-directory`:

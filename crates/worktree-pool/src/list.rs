@@ -2,7 +2,8 @@
 //! each take directory with its age. It writes nothing.
 
 use crate::output::outln;
-use crate::pool::{age, now, utc_time, Lease, Pool};
+use crate::pool::{Lease, Pool};
+use crate::time::{age, now, utc_time};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
