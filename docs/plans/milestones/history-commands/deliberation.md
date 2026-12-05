@@ -4,7 +4,7 @@ The threads and the arguments of the discussion that more than one slice uses, o
 milestone document cites but for three slice threads it names in "Status and audience". The threads
 and arguments only one slice uses are in that slice's `deliberation.md`. Rounds are numbered as
 "Status and audience" of the milestone document numbers them; "the plan review" is the plan's first
-review round, after the discussion.
+review round, after the discussion, and "the plan re-review" its second.
 
 ## Threads
 
@@ -16,15 +16,18 @@ the whole table in here". `presumed-settled` until the search; closed approved i
 round 8, the search finding nothing against it. Reopened by the plan review on the commits a
 rewrite would empty, and closed again argued. Arguments: `argument@history-commands@arg-1`,
 `argument@history-commands@arg-2`, `argument@history-commands@arg-5`,
-`argument@history-commands@arg-40`, `argument@history-commands@arg-55`. Shape: Decided design, "Every command of the port ships". The
+`argument@history-commands@arg-40`, `argument@history-commands@arg-55`. The plan re-review added
+the fold to the rewrites that can empty a commit, argued: `argument@history-commands@arg-69`.
+Shape: Decided design, "Every command of the port ships". The
 place of the fold and the rebase is `thread@history-commands@fold-shape`.
 
 ### The crate is `knowledge-architect-history` and the command `klarch history` `##history-names`
 
 Proposed by the owner in round 1, the name `history` over the planned `rewrite`; argued by the
 session in the reply to round 4. No word of the owner on it after round 1; closed argued in the
-reply to round 8, no entry of the search against it. Arguments: `argument@history-commands@arg-1`,
-`argument@history-commands@arg-6`. Shape: Decided design, "The crate is
+reply to round 8, no entry of the search against it. The plan re-review added why the crate holds a
+copy of the writer, argued: `argument@history-commands@arg-63`. Arguments:
+`argument@history-commands@arg-1`, `argument@history-commands@arg-6`. Shape: Decided design, "The crate is
 `knowledge-architect-history`".
 
 ### The commands are subcommands of `klarch`; `history` runs where no manifest is found, refused there as `init` is, and is refused like any command where one is `##history-in-klarch`
@@ -40,7 +43,10 @@ review on the dispatch where no manifest is found, and closed again argued. Argu
 `argument@history-commands@arg-7`, `argument@history-commands@arg-16`,
 `argument@history-commands@arg-23`, `argument@history-commands@arg-30`,
 `argument@history-commands@arg-35`, `argument@history-commands@arg-36`,
-`argument@history-commands@arg-37`, `argument@history-commands@arg-54`. Shape: Decided design, "The commands are subcommands of
+`argument@history-commands@arg-37`, `argument@history-commands@arg-54`. Reopened by the plan
+re-review on the tree the build-origin refusal compares over and on the locate step's error type,
+and closed again argued: `argument@history-commands@arg-65`, `argument@history-commands@arg-66`.
+Shape: Decided design, "The commands are subcommands of
 `klarch`".
 
 ### `git` gains a raw commit-object writer, trees by `cat-file --batch` and `mktree`, ref moves by compare-and-swap, the reword, the fold and the replay, and `gc.auto=0` on writes `##git-write-side`
@@ -54,7 +60,10 @@ the signature headers, and closed again argued. Arguments: `argument@history-com
 `argument@history-commands@arg-3`, `argument@history-commands@arg-8`,
 `argument@history-commands@arg-17`, `argument@history-commands@arg-25`,
 `argument@history-commands@arg-38`, `argument@history-commands@arg-50`,
-`argument@history-commands@arg-51`. Shape: Decided design, "`git`
+`argument@history-commands@arg-51`. Reopened by the plan re-review on the hook's shape, which the
+plan had left to slice 2's design audit, and on a message holding a NUL byte, and closed again
+argued: `argument@history-commands@arg-60`, `argument@history-commands@arg-70`. Shape: Decided
+design, "`git`
 gains a raw commit-object reader and writer".
 
 ### A commit moved onto another parent is replayed by `git merge-tree`, once per commit, floor git 2.40 `##replay-mechanism`
@@ -65,7 +74,10 @@ Reopened by the plan review on the working tree after the branch moves and on th
 closed again: the first argued, the second approved by the owner at the plan review. Arguments:
 `argument@history-commands@arg-3`, `argument@history-commands@arg-9`,
 `argument@history-commands@arg-22`, `argument@history-commands@arg-24`,
-`argument@history-commands@arg-52`, `argument@history-commands@arg-56`. Shape: Decided design, "A
+`argument@history-commands@arg-52`, `argument@history-commands@arg-56`. Reopened by the plan
+re-review on where git's version is checked and on `GIT_INDEX_FILE` at the working-tree update, and
+closed again argued: `argument@history-commands@arg-61`, `argument@history-commands@arg-68`.
+Shape: Decided design, "A
 commit moved onto another parent is replayed". Guarded by
 `acceptance@history-commands@loop-matches-rebase`.
 
@@ -76,7 +88,9 @@ accumulate. The owner agreed in round 5. Closed approved in the reply to round 8
 plan review on a drop that loses the commits no other ref holds, and closed again approved by the
 owner at the plan review. Arguments: `argument@history-commands@arg-2`,
 `argument@history-commands@arg-4`, `argument@history-commands@arg-10`,
-`argument@history-commands@arg-57`. Shape: Decided design, "Every rewrite keeps the old head".
+`argument@history-commands@arg-57`. The plan re-review gave `backups` its command line, argued
+within the approved default: `argument@history-commands@arg-67`. Shape: Decided design, "Every
+rewrite keeps the old head".
 
 ### Every command reports its plan by default and rewrites only with `--apply`, in concise text with no colour `##report-before-apply`
 
@@ -86,7 +100,8 @@ shape in the reply to round 5 and merged `thread@history-commands@history-output
 Closed approved in the reply to round 8. Reopened by the plan review on the objects a plan run
 writes, and closed again argued. Arguments: `argument@history-commands@arg-11`,
 `argument@history-commands@arg-18`, `argument@history-commands@arg-29`,
-`argument@history-commands@arg-53`. Shape: Decided design,
+`argument@history-commands@arg-53`. Reopened by the plan re-review on the exit code of a failure
+after a write, and closed again argued: `argument@history-commands@arg-64`. Shape: Decided design,
 "Every command reports its plan by default".
 
 ### Text reports, no JSON `##history-output-shape`
@@ -117,7 +132,9 @@ approved, within the history commands alone. Reopened by the plan review on shap
 `argument@history-commands@arg-14`, `argument@history-commands@arg-21`,
 `argument@history-commands@arg-22`, `argument@history-commands@arg-28`,
 `argument@history-commands@arg-43`, `argument@history-commands@arg-44`,
-`argument@history-commands@arg-58`. Shape: Decided design, "Each tree-changing rewrite regenerates".
+`argument@history-commands@arg-58`. Reopened by the plan re-review on where the hook is defined,
+and on the heads its writes meet, and closed again argued: `argument@history-commands@arg-60`,
+`argument@history-commands@arg-62`. Shape: Decided design, "Each tree-changing rewrite regenerates".
 
 ### `check` publishes the generated files of a tree read from git objects, and `cli` holds the adapter that implements the hook `##tree-fixer-home`
 
@@ -642,3 +659,140 @@ checks out trees writes over working-tree content no commit holds, and with a cl
 split into that head and `history-edited-only-with-a-clean-tree` at slice 1's harvest, the reword
 with a dirty tree landing in the latter. The owner approved the session's three defaults of the plan
 review.
+
+### The hook is the history crate's, and `git`'s replay returns each commit's tree `##arg-60`
+
+The plan re-review, the design-conformance axis, and the session's ruling. Threads:
+`thread@history-commands@git-write-side`, `thread@history-commands@generated-files-at-replay`,
+`thread@history-commands@tree-fixer-home`. The axis: the plan left to slice 2's design audit a
+shape where `git`'s replay calls the hook and decides that a conflict confined to generated files
+continues the run, while `principle@an-operation-in-git-s-terms-is-the-library-s` says "A step
+that decides for the matter a tool works on, such as which commits to fold or what a check of the
+result must find, is the tool's", and `argument@history-commands@arg-50` argues only that no edge
+runs from `git` to `check`. The cold-implementer axis found slice 2 naming the trait in the history
+crate while leaving the choice open. The session's ruling closes the choice by the principle:
+`git`'s replay returns, per commit, the merged tree or the conflicted paths to its caller, through
+a step API; the history crate decides which conflicts are acceptable and calls the hook; no
+callback type in `git`; `TreeFixer` is the history crate's trait, implemented in `cli` over
+`check`.
+
+### The floor of `merge_tree` is checked in `git` `##arg-61`
+
+The plan re-review, the design-conformance and code-claims axes, and the session's ruling.
+Threads: `thread@history-commands@replay-mechanism`. The design-conformance axis: the plan had the
+history crate check git's version, while `design@knowledge-architect@git-crate` argues that "the
+environment and the version floor every question needs are decided once, not by each tool that asks
+git", so a second caller of `merge_tree` would meet no refusal. The code-claims axis: no function of
+the workspace reads git's version, and rule 5 called 2.40 the floor of the whole work. The session's
+ruling: `git`'s `merge_tree` checks git's version itself and returns a typed refusal below 2.40;
+`git` gains a version read; the rewrite of that head declares it; rule 5 says that the commands that
+run the merge replay need git 2.40, the rest the checker's 2.36.
+
+### The hook meets the heads on the generated files' writers and on an extension's snapshot `##arg-62`
+
+The plan re-review, the design-conformance axis, on two entries the search left out, and the
+session's ruling. Threads: `thread@history-commands@generated-files-at-replay`,
+`thread@history-commands@tree-fixer-home`. The axis: the hook is a new writer of generated files,
+and `design@model@assembled-file-not-overwritten` has every writer refuse, writing nothing, while a
+crate's changelog holds a line the parse cannot read; and it is a new command that hands extensions
+a snapshot, while `design@check@an-extension-reads-a-snapshot` names the `Purpose` each such
+command prepares them with. The session's ruling: slice 2 lists both heads as touched, with harvest
+rows; the hook refuses where every writer refuses, an outcome row of the mapping table; it prepares
+extensions with `Purpose::Index`, as `index --staged` does, since it computes what the extensions
+generate.
+
+### The history crate holds a copy of the writer, since it must build and run without the model `##arg-63`
+
+The plan re-review, the design-conformance axis, and the session's ruling. Threads:
+`thread@history-commands@history-names`. The axis: `design@knowledge-architect@a-copy-of-the-writer-per-crate`
+admits a copy for a crate that a head forbids to depend on the checks, and no text argued that the
+history crate may not depend on `check`. The session's ruling: the history crate serves
+repositories with no manifest, and must build and run without the model; depending on `check`
+would bring the model into its build, which
+`design@git@the-library-brings-no-parse-of-the-model-into-a-tool-s-build` keeps out of a tool's
+build for the same reason. Slice 1's harvest adds the crate to the lists of that head and of
+`design@knowledge-architect@a-typed-command-prints-and-returns-its-code`.
+
+### A failure after the backup ref exits 1 `##arg-64`
+
+The plan re-review, the design-conformance axis, on an entry the search left out, and the session's
+ruling. Threads: `thread@history-commands@report-before-apply`. The axis: the mapping table gave
+code 2 to a failed ref move after the backup ref was created and to a failed working-tree update
+after the branch moved, while `design@check@fix-exit-code-after-a-write` reads
+`principle@exit-code-ladder` as "A failed write exits 2 with nothing written, and 1 after any write".
+The session's ruling: follow that reading; code 2 only where nothing was written.
+
+### `cli::history` makes the build-origin refusal over the repository's top level `##arg-65`
+
+The plan re-review, the cold-implementer, code-claims and design-conformance axes, and the
+session's ruling. Threads: `thread@history-commands@history-in-klarch`,
+`thread@history-commands@history-dispatch-without-manifest`. The axes: the plan gave `history` the
+build-origin refusal "over PATH", the argument of `init`, which `history` does not take, so no root
+was named for the comparison; the refusal `init` gets is made inside `init` of `create`; and the
+plan named no entry point for the dispatch with no manifest. The session's ruling: a new
+`cli::history`, as `cli::init` is, which each dispatch site calls where the locate step finds no
+manifest; it runs `refuse_a_foreign_build` over the top level of the repository the working
+directory is in, git's top level, and with no repository the history command refuses anyway; then
+it runs the history crate. The setup snippet needs no new dependency.
+
+### The typed forms of the locate step are added beside `Manifest::find` and `cli::locate` `##arg-66`
+
+The plan re-review, the cold-implementer and code-claims axes, and the session's ruling, which left
+the shape to the repairer. Threads: `thread@history-commands@history-in-klarch`,
+`thread@history-commands@history-dispatch-without-manifest`. The axes: `cli::locate` fails also
+when the working directory cannot be read, which `FindError` did not place; and changing the error
+type of `Manifest::find` and `cli::locate` changes the closure `cli::locate().and_then(...)` every
+extension binary writes, with no changelog entry planned. The ruling: an unreadable working
+directory is `Unreadable`, refused; changelog entries for `model` and `cli`; keep `Manifest::find`'s
+signature and add a typed form beside it if that avoids a break. Taken: `Manifest::find_typed` and
+`cli::locate_typed` added, `find` and `locate` kept and delegating, so no build breaks, and each
+crate that defines or re-exports the additions gets a New features entry, class minor, per
+`design@knowledge-architect@changelog-entries` and `design@knowledge-architect@entry-owning-component`.
+
+### The command line of `backups` `##arg-67`
+
+The plan re-review, the cold-implementer axis, and the session's ruling. Threads:
+`thread@history-commands@old-head-kept`. The axis: `backups` had no command line, the plan sent its
+arguments to a tcfd command of the same name that does not exist, and the row of the exit codes for
+every command refused it with no `--base`, which it does not take. The session's ruling: `klarch
+history backups [--older-than <n>d] [--drop <ref>...] [--apply]`; it lists by default;
+`--older-than` selects backups whose commits another ref holds; `--drop` names refs one by one, the
+only way to drop a backup holding unique commits; both drop only with `--apply`; no `--base`. This
+is within D1, which the owner approved.
+
+### The tree-changing rewrites refuse `GIT_INDEX_FILE` `##arg-68`
+
+The plan re-review, the code-claims axis, and the session's ruling. Threads:
+`thread@history-commands@replay-mechanism`. The axis: `update_worktree`, `read-tree -u -m`, writes
+the index `GIT_INDEX_FILE` names, since every invocation keeps the variable, per
+`design@git@index-file-variable-kept`, which records that `init` alone refuses it; the plan said "no
+index is touched". The session's ruling: the plan states that the working-tree update writes that
+index, and every tree-changing rewrite refuses while the variable is set, as `init` does, citing the
+head. The reason is the rewrite's own: set, the variable names an index other than the
+repository's, which the update would bring to the new tip while the repository's own index stays at
+the old one; `init`'s reason, a write that belongs to no commit, is another, so the head gains the
+member with its reason at slice 2's harvest.
+
+### A fold can empty a commit `##arg-69`
+
+The plan re-review, the design-conformance axis, and the session's ruling. Threads:
+`thread@history-commands@taken-in-history-tasks`, `thread@history-commands@fold-shape`. The axis:
+every rewrite refuses while it would leave a commit changing no file, and slice 2 claimed this for
+`move-commits` alone, while a `--fixups` fold whose fixup undoes its target's change leaves such a
+commit. The session's ruling: slice 2 claims the refusal for `squash-scattered --fixups` too.
+
+### The code claims of the plan re-review on git and on tcfd `##arg-70`
+
+The plan re-review, the code-claims axis, and the session's ruling. Threads:
+`thread@history-commands@git-write-side`, `thread@history-commands@report-before-apply`. The axis
+found, among others: that `named`, the path spelling of `git`, is private, while the plan had the
+history crate print through it; that tcfd's guards pass `--no-optional-locks` to `git status`,
+which otherwise rewrites `.git/index` when its cached stat data is stale, bearing on the claim that
+`reword` with a dirty tree leaves the index byte-identical; that since git 2.40 `hash-object`
+checks a commit with its fsck code, and tcfd measured on 2.43 that it refuses a message holding a
+NUL byte, so the writer behaves differently on either side of 2.40 while slice 1 runs on 2.36;
+that tcfd's merge refusal asks with `--no-replace-objects`; and that "a plan run writes objects and
+no ref" is tcfd's statement of `split-by-path` alone. The session's ruling: publish the spelling
+function; C8 runs status with `--no-optional-locks`; slice 1 claims the refusal of a message with a
+NUL byte on every git version; the merge refusal asks with `--no-replace-objects`, a claim of C15;
+the plan's rule on objects written by a plan run stays its own.
