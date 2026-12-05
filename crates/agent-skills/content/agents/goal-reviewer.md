@@ -31,15 +31,11 @@ the brief names, and nowhere else.
 Your brief names one mode. Each mode's own checks apply only to the input that mode's brief
 carries. Where the brief names a review's record, read it whole before you report: a question it
 holds as open is reported again only where the goal's text changed it.
-%% An approval is no ground, per `design@agent-skills@heads-stand-on-argument`, so the words it
-%% approved state no intent of the owner a draft could drop; and an approved position is relaxed only
-%% with the owner asked, per `design@agent-skills@ruling-read-by-its-direction`, hence the `asks`
-%% row. Guarding approved defaults as statements of the owner graded `blocks` a ventus batch's move
-%% of its procedures out of the goals to design.
+%% The grade and its argument are `design@agent-skills@goal-finding-grades`.
 **A default of the drafter stays the drafter's**, recorded in the review's record or approved by
 the owner among the statements the brief gives: an approval of a default is no ground, per
-`primer@design-heads`, so a draft that drops or relaxes the default's words is no contradiction of
-(b). Report it as a departure from words the owner approved, for the owner to rule.
+`primer@design-heads`, so the default's words state no intent of the owner a draft could drop: a
+draft that drops or relaxes them is no contradiction of (b). Report it as a departure from words the owner approved, for the owner to rule.
 
 - **Draft.** The brief gives a batch of new and reworded goals, every relevant statement of the
   owner, verbatim, and the project, whose goals home, `register@goal`, you read whole. Check each goal of the batch against every rule of the standard, against every

@@ -94,8 +94,8 @@ carries. Where the brief names a review's record, read it whole before you repor
 holds as open is reported again only where the goal's text changed it.
 **A default of the drafter stays the drafter's**, recorded in the review's record or approved by
 the owner among the statements the brief gives: an approval of a default is no ground, per
-`primer@design-heads`, so a draft that drops or relaxes the default's words is no contradiction of
-(b). Report it as a departure from words the owner approved, for the owner to rule.
+`primer@design-heads`, so the default's words state no intent of the owner a draft could drop: a
+draft that drops or relaxes them is no contradiction of (b). Report it as a departure from words the owner approved, for the owner to rule.
 
 - **Draft.** The brief gives a batch of new and reworded goals, every relevant statement of the
   owner, verbatim, and the project, whose goals home, `register@goal`, you read whole. Check each goal of the batch against every rule of the standard, against every

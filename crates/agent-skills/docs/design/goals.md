@@ -231,7 +231,8 @@ so the rival "no wider than the owner's statement" forbids what the skill exists
 
 Rule 6 of the goal standard: two purposes that compete, always or under a condition the project or
 its use makes possible under which no state of the project meets both, are ranked by a goal of the
-ranking kind. A condition under which some state meets both calls for no ranking: the design head
+ranking kind, which `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for` decides. A
+condition under which some state meets both calls for no ranking: the design head
 that reaches that state argues it against its rivals. A storage bound that a project's use reaches
 competes with keeping every record, since no state keeps more than the bound holds; a removal of
 part of a record does not compete with keeping the approvals given on it, since a state that keeps
@@ -244,8 +245,8 @@ domain makes them jointly inconsistent. The rival, a ranking for any condition a
 possible, writes a ranking where a design meets both purposes, and that ranking binds outright a
 question of by what means, which `design@agent-skills@goal-one-meaning-any-breadth` leaves to a
 design head. In a ventus goal review, findings graded under rule 6 asked a ranking for cases one
-design meets, such as a removal of part of a campaign against keeping its approvals, which that
-project's retrospective workflow file of 2026-12-04 reports.
+design meets, such as a removal of part of a campaign against keeping its approvals; the message of
+the commit "[agent-skills] A goal default answers a case by its layer alone, rule 6 asks a ranking only where no state meets both, and an approved default is no statement of the owner" keeps the case.
 
 **Relies on:**
 
@@ -484,7 +485,8 @@ approval of the session's default is no ground, per `design@agent-skills@heads-s
 so the default's words state no intent of the owner that a contradiction would guard; a departure
 that relaxes the approved position is still a question the owner rules, which `asks` is. The rival,
 a contradiction graded `blocks`, counted the move of procedures out of a ventus batch's goals to
-design, after its owner asked for that move, as a blocking finding against the owner.
+design, after its owner asked for that move, as a blocking finding against the owner; the message of
+the commit "[agent-skills] A goal default answers a case by its layer alone, rule 6 asks a ranking only where no state meets both, and an approved default is no statement of the owner" keeps the case.
 
 No finding on what a goal binds is `minor`, since a `minor` finding does not reach the owner as a
 question of intent. A draft-mode review of goals that held a measure, recorded in

@@ -24,8 +24,9 @@ nothing in the two decisions left. By the one-decision test of
 nearest rivals are two decisions. The head's title states the first decision alone, so a session
 reading the outline of `register@agent-skills@design` for the rule on a goal's reach does
 not meet it there. The repair splits rule 4 into a head of its own, whose title states it, and
-re-points each text that cites the head for rule 4: `design@agent-skills@goal-standard-rules` and the
-comment of `path@agent-skills@fragments/goal-standard.md` beside the layers.
+re-points each text that cites the head for rule 4, `design@agent-skills@goal-standard-rules`, whose
+list names it for "rules 4 and 6 and the layers", and gives rule 4's comment in
+`path@agent-skills@fragments/goal-standard.md`, which cites no head, a citation of the new head.
 
 ### Why it matters
 
