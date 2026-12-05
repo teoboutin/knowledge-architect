@@ -221,6 +221,11 @@ fn grammar(table: &ChangelogTable, crate_: &Crate, log: &Changelog, out: &mut Ve
         if unclassed {
             continue;
         }
+        // The three findings below on an entry the assembled file has no place for, its tag
+        // missing, its category undeclared or restricted to other Components, are stated again
+        // by the writers' refusal, fn `unplaced_entry` of
+        // `path@model@src/changelogs/refusal.rs`, for `index`, which runs no check: a change to
+        // one is made to both.
         for entry in &section.entries {
             let Some(tag) = &entry.tag else {
                 out.push(Finding::at(
