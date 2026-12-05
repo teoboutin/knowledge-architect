@@ -190,6 +190,13 @@ mod tests {
             ],
         ),
         (
+            "split-reach.md",
+            &[
+                ".claude/agents/knowledge-architect-code-shape-reviewer.md",
+                ".claude/skills/knowledge-architect-development/SKILL.md",
+            ],
+        ),
+        (
             "when-to-split.md",
             &[
                 ".claude/agents/knowledge-architect-code-split-scout.md",

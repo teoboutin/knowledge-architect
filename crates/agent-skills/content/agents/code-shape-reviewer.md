@@ -30,6 +30,8 @@ nowhere else.
 
 {{fragment:module-split.md}}
 
+{{fragment:split-reach.md}}
+
 ## What to read {{slug:what-the-reviewer-reads}}
 
 Read the diff of the range whole, and each unit it writes or edits whole. For each test the range

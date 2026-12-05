@@ -7,11 +7,12 @@ kind: design
 
 The admission standard admits an instruction about how an agent behaves only on evidence from real
 use, or on a defect provable by reading, per `design@agent-skills@behaviour-additions-need-real-use`.
-The owner argued that an instruction the workflow ships which asks a project to change its code owes
-the agents the failures of carrying it out without thought, even with no evidence of a defect. As a
-general rule this is a new class of admission. The owner judged it could be useful but needs a
-scope, since one instruction can cause many failures, and asked to keep it here for a later design
-discussion, so that the change where it arose stayed bounded.
+An instruction the workflow ships which asks a project to change its code may owe the agents the
+failures of carrying it out without thought, even with no evidence of a defect: the workflow
+causes the change, so the cost of a change made without those conditions is the workflow's. As a
+general rule this is a new class of admission. The owner reported that it could be useful, and that
+it needs a scope, since one instruction can cause many failures; on the owner's word it waits here
+for a later design discussion, so that the change where it arose stayed bounded.
 
 ## Details
 
@@ -29,16 +30,16 @@ no visibility marker, which may not build, and one that changes any marker it ne
 widening of an item's reach included. An instruction whose words allow two acts is a
 class `design@agent-skills@behaviour-additions-need-real-use` admits.
 
-**The general rule.** During that discussion, the owner argued that an instruction the workflow
-ships which asks a project to change its code owes the agents the pitfalls of carrying it out
-without thought, and that this is defensible even without evidence of a defect. Taken as a general
+**The general rule.** The argument met in that discussion: an instruction the workflow ships which
+asks a project to change its code owes the agents the pitfalls of carrying it out without thought,
+and that is defensible even without evidence of a defect. Taken as a general
 rule, it admits an instruction that `design@agent-skills@behaviour-additions-need-real-use` refuses
 today wherever no reading defect exists: a statement of a failure an instruction can cause, with no
 real session that met it, predicts how an agent would behave.
 
-**The owner's judgement on scope.** The owner judged that the rule could be useful, but that it
-needs a proper scope, since one instruction can cause many failures, and asked to keep it as an
-issue for a later design discussion, to keep the change on W1 bounded.
+**The scope.** The owner reported that the rule could be useful, and that it needs a proper scope,
+since one instruction can cause many failures; on the owner's word it is kept as an issue for a
+later design discussion, to keep the change on W1 bounded.
 
 **Suspected mechanism**, in one sentence: an instruction that causes a code change carries a cost
 in the project's code when an agent applies it without the conditions its author had in mind, and
@@ -60,7 +61,7 @@ no class that weighs that cost against the growth.
 
 It strains `design@agent-skills@behaviour-additions-need-real-use`: a session that meets an
 instruction asking for a code change, and a failure it can cause that no real use has shown, has
-no rule but that head, which refuses the addition, while the owner argued that such an addition is
+no rule but that head, which refuses the addition, while the argument above holds such an addition
 defensible. Admitted without a scope, the class could admit every failure a session can predict for
 every instruction that changes code, which `goal@only-needed-instructions` stands against.
 

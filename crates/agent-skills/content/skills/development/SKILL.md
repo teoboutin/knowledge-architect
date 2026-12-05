@@ -112,6 +112,8 @@ by a probe beforehand enters as a regression guard, and is recorded as such.
 
 {{fragment:module-split.md}}
 
+{{fragment:split-reach.md}}
+
 %% Who splits a module and when: a split planned before the work, per
 %% `design@agent-skills@splits-planned-before-work`, a signal the work does not need an issue of kind
 %% `design` per `design@agent-skills@split-not-needed-is-an-issue` and
