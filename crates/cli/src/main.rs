@@ -294,6 +294,41 @@ mod tests {
         assert!(Cli::try_parse_from(["klarch", "history"]).is_err());
     }
 
+    /// The claim: `history reword` takes `--message-for <commit> <file>`, repeated, or one commit
+    /// with `--message-file <file>`, and refuses while parsing no message, a commit with no file,
+    /// a file with no commit, the two forms mixed and a `--message-for` with one value; `backups`
+    /// takes an age of days and full names, and refuses another age. Mutations checked, in the
+    /// declaration of `HistoryRewordArgs` of `path@cli@src/cli/history.rs`: `.required(true)`
+    /// removed from its group; `requires = "commit"` removed from `message_file`; the group made
+    /// `.multiple(true)`, which admits the two forms together; and in
+    /// `HistoryBackupsArgs`, `value_parser = parse_days` removed; each caught.
+    #[test]
+    fn history_reword_and_backups_arguments_are_checked_while_parsing() {
+        let reword =
+            |args: &[&str]| Cli::try_parse_from([&["klarch", "history", "reword"], args].concat());
+        assert!(reword(&["--message-for", "a", "f", "--message-for", "b", "g"]).is_ok());
+        assert!(reword(&["a", "--message-file", "f", "--base", "main", "--apply"]).is_ok());
+        assert!(reword(&[]).is_err());
+        assert!(reword(&["a"]).is_err());
+        assert!(reword(&["--message-file", "f"]).is_err());
+        assert!(reword(&["a", "--message-file", "f", "--message-for", "b", "g"]).is_err());
+        assert!(reword(&["--message-for", "a"]).is_err());
+        let backups =
+            |args: &[&str]| Cli::try_parse_from([&["klarch", "history", "backups"], args].concat());
+        assert!(backups(&[]).is_ok());
+        assert!(backups(&[
+            "--older-than",
+            "30d",
+            "--drop",
+            "r",
+            "--drop",
+            "s",
+            "--apply"
+        ])
+        .is_ok());
+        assert!(backups(&["--older-than", "30"]).is_err());
+    }
+
     /// The claim: `--fix` and `--staged` are refused together while parsing, since `--fix`
     /// repairs the working tree and `--staged` judges the index.
     #[test]

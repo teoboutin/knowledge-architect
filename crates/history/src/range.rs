@@ -65,6 +65,48 @@ pub(crate) fn range(top: &Path, base: &str) -> Result<Range, String> {
     }
 }
 
+/// The line a plan prints for the base `base`: where it names a remote-tracking ref, that ref's
+/// full name and when it last moved, read from the newest entry of its reflog, or that its reflog
+/// holds no entry, so a stale base, which would put commits already on the main branch in the
+/// range, shows before the run writes anything (P5 of the milestone).
+///
+/// # Errors
+///
+/// git fails to name the ref or to read its reflog, with git's reason, exit 2.
+pub(crate) fn base_line(top: &Path, base: &str) -> Result<String, String> {
+    let full = git::full_ref_name(top, base)
+        .map_err(|e| format!("cannot read which ref `{base}` names: {e}"))?;
+    let remote = match full {
+        Some(name) if name.starts_with("refs/remotes/") => {
+            let moved = git::ref_last_moved(top, &name)
+                .map_err(|e| format!("cannot read when {name} last moved: {e}"))?;
+            Some((name, moved.map(crate::utc::seconds)))
+        }
+        _ => None,
+    };
+    Ok(printed_base(
+        base,
+        remote.as_ref().map(|(n, m)| (n.as_str(), *m)),
+    ))
+}
+
+/// The base's line: `base` alone, or with its remote-tracking ref and when it last moved, in
+/// seconds since the Unix epoch, `None` where its reflog holds no entry.
+fn printed_base(base: &str, remote: Option<(&str, Option<u64>)>) -> String {
+    match remote {
+        None => format!("base: {base}"),
+        Some((name, Some(secs))) => {
+            format!(
+                "base: {base}, {name} last moved {}",
+                crate::utc::printed(secs)
+            )
+        }
+        Some((name, None)) => format!(
+            "base: {base}, {name}, whose reflog holds no entry: when it last moved is unknown"
+        ),
+    }
+}
+
 /// The refusal where `base` and HEAD have no merge base: it names both causes, two histories that
 /// share no commit and a shallow clone cut above their common commit, and, in a shallow clone, the
 /// command that fetches the rest of the history. Read as an empty range instead, a command would
@@ -96,6 +138,26 @@ mod tests {
         let refused = base(None, None).expect_err("refused");
         assert!(refused.contains("`--base <rev>`"), "{refused}");
         assert!(refused.contains("`[history]`"), "{refused}");
+    }
+
+    /// The claim (C12, its wording): the base's line names a remote-tracking ref with when it last
+    /// moved, or that its reflog holds no entry, and a base that is no remote-tracking ref alone.
+    /// Mutation checked, in `printed_base`: the arm `Some((name, None)) => format!(` made
+    /// `Some((_, None)) => format!("base: {base}"), Some((name, None)) => format!(`, which omits the
+    /// line where the reflog holds no entry; caught.
+    #[test]
+    fn the_base_line_names_when_a_remote_tracking_base_last_moved() {
+        assert_eq!(printed_base("HEAD~2", None), "base: HEAD~2");
+        assert_eq!(
+            printed_base(
+                "origin/main",
+                Some(("refs/remotes/origin/main", Some(1_796_481_002)))
+            ),
+            "base: origin/main, refs/remotes/origin/main last moved 2026-12-05T14:30:02Z"
+        );
+        let unknown = printed_base("origin/main", Some(("refs/remotes/origin/main", None)));
+        assert!(unknown.contains("refs/remotes/origin/main"), "{unknown}");
+        assert!(unknown.contains("reflog holds no entry"), "{unknown}");
     }
 
     /// The claim (C21, its wording): the refusal names both causes, and, in a shallow clone
