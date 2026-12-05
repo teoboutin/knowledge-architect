@@ -248,16 +248,30 @@ rebase, and two questions to the owner".
 ### A scratch worktree made only for temporary testing is outside every Git rule `##scratch-worktree-outside-git-rules`
 
 A worktree made only for temporary testing, such as the one an adversarial reviewer runs its
-mutations in, is outside every rule that the root
-`CLAUDE.md` restates in `instructions@git-workflow`, whichever head is its home: it holds a copy of
-work committed or kept elsewhere, records nothing durable, and is removed once the test is done, so
-no operation in it can lose content and nothing in it reaches the main branch. The scope is the
-owner's: the owner ruled that the Git rules do not apply in a scratch worktree, which is meant for
+mutations in, or a slot of the pool of `klarch worktree` from its `take` to its `release`, is
+outside every rule that the root `CLAUDE.md` restates in `instructions@git-workflow`, whichever head
+is its home: it holds a copy of work committed or kept elsewhere, records nothing durable, and is
+removed, or reset by the next `take`, once the test is done, so nothing in it reaches the main
+branch, and what a test left in it is no work of the project. A slot's next `take` deletes the
+untracked files that no ignore rule covers, bytes that
+`principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project wrote.
+
+The scope is the owner's, on the owner's word: the Git rules do not apply in a worktree meant for
 temporary testing and not for durable work, over a second exception in the rule on losing content
 that admitted only the revert of a mutation by `git checkout -- <path>`. The case that the rule of
 `design@knowledge-architect@no-operation-loses-content` alone would refuse is several mutations
 reverted in one worktree, whose rival, one worktree per mutation, keeps the rule's letter at the
 cost of a full build per mutation.
+
+A slot is within that scope, on the owner's word. The pool serves every worktree an agent needs,
+throwaway work included, so a warm slot is reused after any test, which saves a cold build per agent
+and the dispatching session's actions of making and removing a worktree. The rival binds a
+persistent slot by the rule on losing content, so that `take` refuses a slot that holds untracked
+files no ignore rule covers: a slot an agent that stopped early left so stays out of use until a
+hand frees it, and each such slot makes the next `take` create a new one, which builds cold. The
+cost taken: a file an agent wrote into its slot by mistake, a write the review's invariants already
+forbid, since an agent writes its working files in its scratch directory alone, is deleted at the
+slot's next `take`.
 
 ### A commit is pushed only after the commits check passed on it `##push-after-the-commits-check`
 

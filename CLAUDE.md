@@ -212,8 +212,8 @@ Linear history, no merge commits, and no direct push to main, per `goal@serves-o
 the review before a merge is the installed workflow's, `skill@knowledge-architect-review`; the
 commands and procedures that carry those rules out are this file's own. **A scratch worktree made
 only for temporary testing is outside every rule of this section**, such as the one an
-adversarial reviewer runs mutations in, per
-`design@knowledge-architect@scratch-worktree-outside-git-rules`.
+adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` from its `take` to its
+`release`, per `design@knowledge-architect@scratch-worktree-outside-git-rules`.
 
 1. **All work happens on a branch.**
 
@@ -273,9 +273,11 @@ adversarial reviewer runs mutations in, per
   shared trunk. A pushed branch of your own may
   be rewritten and force-pushed, since origin holds the old head until then. A branch that a live
   worktree has checked out is rewritten only after that worktree is removed.
-- To test a previous state of the project, create a worktree in a place where it pollutes
-  nothing, such as the worktrees directory under .claude, which is ignored. Remove the worktree
-  and its branch once done.
+- To test a previous state of the project, take a slot of the pool at its commit,
+  `cargo klarch worktree take --at <commit> --agent <name>`, and run
+  `cargo klarch worktree release <take id>` once done. The session enters the slot by no `cd`, per
+  `skill@knowledge-architect-review@review-invariants`: it briefs an agent with the slot, or names
+  the slot's path in each command it runs.
 - **Confirm that what you committed is what you wrote** before moving on. A file reverted to an
   earlier state passes every check it passed then, so only this comparison finds it.
 
