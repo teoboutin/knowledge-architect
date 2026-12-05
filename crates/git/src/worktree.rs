@@ -3,9 +3,9 @@
 //! a path named in its git directory, locked and unlocked, removed, and the records of worktrees
 //! pruned. These are the operations a pool of worktrees needs.
 //!
-//! The operations sit in modules by domain, so that each module is read whole in one pass, and
-//! each asks git through `Invocation`, in `crate::invocation`, the one owner of the process. The
-//! lock is a file this module creates rather than a git command, in the directory git names, per
+//! Why the operations sit in modules by domain, each asking git through `Invocation`:
+//! `design@git@git-is-asked-through-invocation`. The lock is a file this module creates, in the
+//! directory git names, rather than a run of `git worktree lock`, per
 //! `principle@an-operation-in-git-s-terms-is-the-library-s`: "lock this worktree" is an operation
 //! in git's terms, however many git commands it takes, zero included.
 //!
