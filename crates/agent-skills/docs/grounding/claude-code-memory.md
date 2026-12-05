@@ -49,6 +49,8 @@ at the source it names.
   cargo klarch worktree take --agent probe
   cd .git/klarch/worktrees/<n>
   claude -p "<the prompt above>" --max-turns 1
+  cd ../../../..
+  cargo klarch worktree release <take id>
   ```
 
   The answer listed `CLAUDE.local.md` at the main checkout's root and `CLAUDE.md` at the slot's
