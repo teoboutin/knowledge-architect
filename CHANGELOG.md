@@ -144,8 +144,9 @@
   excludes file say, and the case folding the clone declares.
 - minor: the operations on linked worktrees that a worktree pool needs, each refusing
   to run while `GIT_INDEX_FILE` is set: `common_dir`, `add_detached_worktree`, `detach_at`,
-  `tracked_differs_from_head`, `clean_untracked`, `git_path`, `lock_worktree`,
-  `worktree_lock_holder`, `unlock_worktree`, `remove_worktree` and `prune_worktrees`.
+  `tracked_differs_from_head`, `head_is_reached_by_a_ref`, `clean_untracked`, `git_path`,
+  `lock_worktree`, `worktree_lock_holder`, `unlock_worktree`, `remove_worktree` and
+  `prune_worktrees`.
 
 #### knowledge-architect-model
 

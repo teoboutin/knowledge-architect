@@ -129,26 +129,29 @@ show.
 
 ## Taking a slot
 
-### A take skips a slot with tracked changes or a mutation record, detaches the others at its commit, and deletes their untracked files no ignore rule covers `##take-resets-slot`
+### A take skips a slot with tracked changes, a mutation record or a HEAD no ref reaches, detaches the others at its commit, and deletes their untracked files no ignore rule covers `##take-resets-slot`
 
 A take checks its arguments and `GIT_INDEX_FILE`, resolves `--at` to one commit with `commit_of`,
 and asks the ignore question of `design@worktree-pool@clean-under-the-pin` in the worktree it runs
 in, each before any write. Then, for each slot it leases, in this order: where the slot's tracked
-files differ from its HEAD, or its git directory holds a mutation record, the take removes its
-lease, skips the slot, reports it on stderr, and takes or makes another; otherwise it detaches the
-slot at the commit, asks the ignore question again in the slot, and runs `git clean -fd` there,
-through the `git` library, under the per-user ignore file pinned away. Every ignored path stays,
-`target/` among them, so a take never needs the target directory's name, which `build.target-dir`
-can change.
+files differ from its HEAD, its git directory holds a mutation record, or no ref of the repository
+reaches its HEAD, the take removes its lease, skips the slot, reports it on stderr, and takes or
+makes another; otherwise it detaches the slot at the commit, asks the ignore question again in the
+slot, and runs `git clean -fd` there, through the `git` library, under the per-user ignore file
+pinned away. Every ignored path stays, `target/` among them, so a take never needs the target
+directory's name, which `build.target-dir` can change.
 
 A mutation record is the path `git rev-parse --git-path knowledge-architect-mutate` names in the
 slot, `MUTATE_RECORD` of `path@worktree-pool@src/lib.rs`: a run killed between its mutation and
 its restore leaves there the only copy of the pre-image, per
 `design@mutate@record-lives-in-the-git-directory`, and the reset would run over the mutant. A
-tracked change is work no commit holds. Neither is a byte of the kind the clean may delete, the
-bytes of a slot outside the commit it was taken at, written under an earlier lease, which
-`principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project wrote; the
-clean deletes those alone.
+tracked change is work no commit holds. A HEAD no ref reaches, asked with
+`head_is_reached_by_a_ref` of the `git` library, is a commit made in the slot, which the detach
+leaves to the slot's reflog alone and the removal of the slot drops, after which `git gc` can
+delete it; a slot taken at a commit no ref reaches is skipped so too, until a ref reaches it. None
+is a byte of the kind the clean may delete, the bytes of a slot outside the commit it was taken at,
+written under an earlier lease, which `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+counts as no byte the project wrote; the clean deletes those alone.
 
 The nearest rival, `git clean -fdx -e target`, deletes ignored build inputs, and must read Cargo's
 configuration for the target directory's name.
@@ -256,9 +259,10 @@ through the `git` library, each free slot whose last use, the later of the two t
 is older, by `git worktree remove` without `--force`, then `git worktree prune`; and each take
 directory with its record whose take ended its last lease that long ago, aged by the take's record,
 not the directory's modification time. It never removes a leased slot, nor a take directory whose
-take still holds a lease. It skips a free slot whose tracked files differ from its HEAD, or whose git
-directory holds a mutation record, as a take does, per `design@worktree-pool@take-resets-slot`, and
-reports it, exiting 1, so `git worktree remove` deletes no only copy of a pre-image; git itself
+take still holds a lease. It skips a free slot whose tracked files differ from its HEAD, whose git
+directory holds a mutation record, or whose HEAD no ref reaches, as a take does, per
+`design@worktree-pool@take-resets-slot`, and reports it, exiting 1, so `git worktree remove`
+deletes no only copy of a pre-image or of a commit; git itself
 refuses a slot that holds an untracked file no ignore rule covers.
 
 Nothing runs automatically: a stale slot costs disk alone, which `list` shows, and a command needs

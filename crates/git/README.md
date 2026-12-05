@@ -24,8 +24,8 @@ can depend on it directly to run git with the same environment; its interface is
   stages generated files.
 - **The worktrees**: the repository's common directory, which fails with git's reason where git
   cannot say; a linked worktree added detached at a commit, detached at another, asked whether its
-  tracked files differ from HEAD in its work tree or its index, and cleaned of the untracked files
-  no ignore rule covers; a path in its git directory; its lock, an exclusive create of the
+  tracked files differ from HEAD in its work tree or its index, asked whether a ref reaches its
+  HEAD, and cleaned of the untracked files no ignore rule covers; a path in its git directory; its lock, an exclusive create of the
   `locked` file git reads, in the directory git names, its holder and its removal; a worktree
   removed without `--force`, and the records of removed worktrees pruned.
 

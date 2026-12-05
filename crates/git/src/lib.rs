@@ -5,8 +5,9 @@
 //! the work tree differ by, and the trees, blobs and messages of a commit or of the tree git's
 //! index would commit; and the operations a pool of linked worktrees needs: the repository's common
 //! directory, a detached worktree added, detached at a commit, asked whether its tracked files
-//! differ from HEAD, cleaned of the untracked files no ignore rule covers, a path named in its git
-//! directory, locked and unlocked by its `locked` file, removed, and the worktree records pruned.
+//! differ from HEAD, whether a ref reaches its HEAD, cleaned of the untracked files no ignore rule
+//! covers, a path named in its git directory, locked and unlocked by its `locked` file, removed,
+//! and the worktree records pruned.
 //!
 //! Every function that asks git runs it as a child process, with the directory it is given as its
 //! working directory; [`ignore_query`] and [`object_name`] only build an argument. Every question
@@ -66,9 +67,9 @@ pub use snapshot::{
     unmerged, SnapshotEntry, Source,
 };
 pub use worktree::{
-    add_detached_worktree, clean_untracked, common_dir, detach_at, git_path, lock_worktree,
-    prune_worktrees, remove_worktree, tracked_differs_from_head, unlock_worktree,
-    worktree_lock_holder,
+    add_detached_worktree, clean_untracked, common_dir, detach_at, git_path,
+    head_is_reached_by_a_ref, lock_worktree, prune_worktrees, remove_worktree,
+    tracked_differs_from_head, unlock_worktree, worktree_lock_holder,
 };
 
 /// The directory of the Component this library belongs to: its own crate directory, evaluated at
