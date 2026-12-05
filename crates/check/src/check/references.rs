@@ -324,8 +324,9 @@ pub(crate) fn judge_part(
                             l.line,
                             format!("`{span}` is shaped like a path and names no anchor"),
                             format!(
-                                "write `path@<anchor>@<path>`, a path the ignore rules cover \
-                             included, which resolves whether or not it exists, \
+                                "write `path@<anchor>@<path>`, a path of this project its ignore \
+                             rules cover included, a directory with its trailing slash, which \
+                             resolves whether or not it exists, \
                              `register@<anchor>@<register>` for a register's home, \
                              `path@elsewhere@<path>` for any other path this tree does not hold, \
                              with the project's name as its first segment for a file \
@@ -2295,8 +2296,9 @@ mod tests {
         // says of a claim that a text holds nothing of a kind. It names the form of a file of another
         // project, per `design@model@foreign-file-names-its-project`: a writer of a foreign path
         // meets this finding first.
-        let forms = "write `path@<anchor>@<path>`, a path the ignore rules cover included, which \
-                     resolves whether or not it exists, `register@<anchor>@<register>` for a \
+        let forms = "write `path@<anchor>@<path>`, a path of this project its ignore rules cover \
+                     included, a directory with its trailing slash, which resolves whether or not \
+                     it exists, `register@<anchor>@<register>` for a \
                      register's home, `path@elsewhere@<path>` for any other path this tree does \
                      not hold, with the project's name as its first segment for a file of another project, \
                      as `path@elsewhere@<project>/<path>`, or `path@*@<path>` for every \
@@ -2558,8 +2560,9 @@ mod tests {
         assert_eq!(
             action,
             Some(
-                "write `path@<anchor>@<path>`, a path the ignore rules cover included, which \
-                 resolves whether or not it exists, `register@<anchor>@<register>` for a \
+                "write `path@<anchor>@<path>`, a path of this project its ignore rules cover \
+                 included, a directory with its trailing slash, which resolves whether or not it \
+                 exists, `register@<anchor>@<register>` for a \
                  register's home, `path@elsewhere@<path>` for any other path this tree does not \
                  hold, with the \
                  project's name as its first segment for a file of another project, as \
