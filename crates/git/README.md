@@ -33,14 +33,17 @@ can depend on it directly to run git with the same environment; its interface is
   headers dropped once its bytes change; a tree's own entries; a tree written level by level over
   a base tree, with no index.
 - **Refs**: a ref moved by compare-and-swap, created only where it does not exist, under a free
-  `-<n>` suffix where asked, or deleted at an expected value; the refs under a prefix; the branch
-  HEAD is on, or none where it is detached; when a ref last moved, from its reflog.
+  `-<n>` suffix where asked, or deleted at an expected value, each writing the ref it names and
+  never a symbolic ref's target; the refs under a prefix, with each one's object type and the
+  target of a symbolic ref; the branch HEAD is on, or none where it is detached or a symbolic ref
+  to a ref outside `refs/heads/`; when a ref last moved, from its reflog.
 - **Rewrites**: the messages of a linear range of commits replaced, every tree kept, nothing written
   for a range holding a merge or a message holding a NUL byte, with the new head and each commit
   whose signature was dropped. No ref moves: the caller moves the branch.
 - **More history**: the merge base of two commits, or none; the blobs a range adds, with their
   sizes, each path and the commits that write them there; the commits of a range with their
-  parents; the commits only one tip reaches; the top of the work tree a directory lies in.
+  parents; the commits only one tip reaches, read from the stored parents whatever a replace ref or
+  a grafts file says; the top of the work tree a directory lies in.
 
 ## What it needs and guarantees
 

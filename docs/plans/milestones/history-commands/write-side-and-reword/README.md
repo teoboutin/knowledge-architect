@@ -245,7 +245,10 @@ by `cargo x mutate`, the mutation named in the commit.
   holds; `--drop` naming a backup ref that holds a commit no other ref holds is refused, exit 1,
   nothing dropped, naming the ref and the commit (D4); a name that is no backup ref is refused,
   exit 2, nothing dropped; another backup ref holds nothing for the test, so two backup refs of the
-  same commits, which no other ref holds, are both kept; no other command drops one.** Mutation:
+  same commits, which no other ref holds, are both kept; no other command drops one; a ref under
+  the prefix that is a symbolic ref or whose object is no commit is no backup ref, listed apart,
+  never selected and refused by `--drop`, exit 2, nothing dropped, and a commit a grafts line
+  alone makes reachable is held by no ref, per the adversarial review of step 5.** Mutation:
   drop by age with no check of the other refs; separately, `--drop` with no check of the other refs;
   separately, the backup refs counted among the holders.
 - **C14. `list-large-paths` reports each blob the range adds at or above the size, each path it is
@@ -255,7 +258,9 @@ by `cargo x mutate`, the mutation named in the commit.
   `big1` dead. Mutation: list the blobs of every commit HEAD reaches rather than the range's;
   separately, read alive as the blob itself in HEAD's tree; separately, read the blobs by
   `rev-list --objects`, which names `big2` alone.
-- **C15. Every rewrite refuses a range holding a merge commit, and refuses a detached HEAD**, each
+- **C15. Every rewrite refuses a range holding a merge commit, and refuses a detached HEAD and a
+  HEAD that is a symbolic ref to a ref outside `refs/heads/`, naming it, per the adversarial review
+  of step 5**, each
   exit 1 in the plan run, and `--apply` then writes nothing; the merge refusal holds where
   `git replace --graft` makes the merge look single-parent, since `read_commit_object` asks with
   `--no-replace-objects`, and where a `.git/info/grafts` line does, since the parents are read from

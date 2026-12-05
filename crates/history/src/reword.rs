@@ -51,10 +51,12 @@ struct Plan {
 const UTF8_NAMES: [&str; 2] = ["utf-8", "utf8"];
 
 /// The plan over `commits`, the range's commits oldest first with their raw objects, `parent` the
-/// range's merge base, `branch` the branch HEAD is on or `None` for a detached HEAD, and `named`
-/// each commit named with its new message, in the order given.
+/// range's merge base, `branch` the branch HEAD is on or `None` where HEAD is on no branch,
+/// `head_ref` then the ref outside `refs/heads/` HEAD points to, or `None` for a detached HEAD, and
+/// `named` each commit named with its new message, in the order given.
 ///
-/// Each check the replay makes is made here, so a plan run writes nothing: HEAD on a branch; each
+/// Each check the replay makes is made here, so a plan run writes nothing: HEAD on a branch, never
+/// on a tag or a remote-tracking ref, which a rewrite would move as it moves a branch; each
 /// commit's own object naming exactly one parent, the commit before it, a merge refused whatever a
 /// replace ref or a grafts file shows; each named commit in the range, its new message holding no
 /// NUL byte, not empty, which is no byte but ASCII whitespace, not its current message, and the
@@ -64,14 +66,20 @@ fn plan(
     commits: &[(ObjectId, CommitObject)],
     parent: &ObjectId,
     branch: Option<&str>,
+    head_ref: Option<&str>,
     named: &[(ObjectId, Vec<u8>)],
 ) -> Plan {
     let mut refusals = Vec::new();
-    if branch.is_none() {
-        refusals.push(
+    match (branch, head_ref) {
+        (Some(_), _) => {}
+        (None, Some(target)) => refusals.push(format!(
+            "HEAD is on {target}, which is no branch: a rewrite moves the branch HEAD is on, a ref \
+             under refs/heads/, and HEAD is on none"
+        )),
+        (None, None) => refusals.push(
             "HEAD is detached: a rewrite moves the branch HEAD is on, and HEAD is on none"
                 .to_string(),
-        );
+        ),
     }
     let mut previous = parent;
     for (id, object) in commits {
@@ -136,7 +144,7 @@ fn subject(message: &[u8]) -> String {
 fn plan_lines(
     range: &Range,
     base_line: &str,
-    branch: Option<&str>,
+    head: &str,
     commits: &[(ObjectId, CommitObject)],
     plan: &Plan,
     notes: &BTreeMap<ObjectId, Vec<String>>,
@@ -149,12 +157,7 @@ fn plan_lines(
             rewritten.len()
         ),
         base_line.to_string(),
-        format!(
-            "range: {}..{} on {}",
-            range.merge_base,
-            range.head,
-            branch.unwrap_or("a detached HEAD")
-        ),
+        format!("range: {}..{} on {head}", range.merge_base, range.head,),
     ];
     for (id, object) in commits {
         match plan.messages.get(id) {
@@ -243,7 +246,7 @@ fn notes(top: &Path) -> Result<BTreeMap<ObjectId, Vec<String>>, String> {
     let mut noted: BTreeMap<ObjectId, Vec<String>> = BTreeMap::new();
     let refs = git::list_refs(top, "refs/notes/")
         .map_err(|e| format!("cannot list the notes refs: {e}"))?;
-    for (name, _) in refs {
+    for git::ListedRef { name, .. } in refs {
         for object in git::noted_objects(top, &name)
             .map_err(|e| format!("cannot read the notes of {name}: {e}"))?
         {
@@ -285,10 +288,27 @@ pub(crate) fn reword(
     let base_line = range::base_line(top, base)?;
     let branch =
         git::current_branch(top).map_err(|e| format!("cannot read the branch HEAD is on: {e}"))?;
+    // HEAD on no branch: a detached HEAD names no ref, and a symbolic HEAD names the tag or the
+    // remote-tracking ref the refusal names.
+    let head_ref = match branch {
+        Some(_) => None,
+        None => git::full_ref_name(top, "HEAD")
+            .map_err(|e| format!("cannot read the ref HEAD points to: {e}"))?,
+    };
     let old = commits(top, &range.merge_base, &range.head)?;
     let noted = notes(top)?;
-    let plan = plan(&old, &range.merge_base, branch.as_deref(), &named);
-    for line in plan_lines(&range, &base_line, branch.as_deref(), &old, &plan, &noted) {
+    let plan = plan(
+        &old,
+        &range.merge_base,
+        branch.as_deref(),
+        head_ref.as_deref(),
+        &named,
+    );
+    let head = branch
+        .as_deref()
+        .or(head_ref.as_deref())
+        .unwrap_or("a detached HEAD");
+    for line in plan_lines(&range, &base_line, head, &old, &plan, &noted) {
         outln!("{line}");
     }
     if !plan.refusals.is_empty() {
@@ -310,7 +330,7 @@ pub(crate) fn reword(
         return Ok(ExitCode::SUCCESS);
     }
     let Some(branch) = branch else {
-        unreachable!("a detached HEAD is a refusal of the plan");
+        unreachable!("a HEAD on no branch is a refusal of the plan");
     };
     apply(top, &range, &branch, &old, &plan)
 }

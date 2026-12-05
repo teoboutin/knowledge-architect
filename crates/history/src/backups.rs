@@ -9,11 +9,18 @@
 //! both. A `--drop` that names a backup ref holding a commit no other ref holds refuses the whole
 //! run, nothing dropped, with or without `--apply` (D4): deleting such a ref is an operation by
 //! hand, which the owner reserves.
+//!
+//! **A ref under the prefix that is a symbolic ref, or whose object is no commit, is no backup
+//! ref**: listed apart, never selected, and refused by `--drop`, exit 2. A rewrite creates neither,
+//! and the holder test cannot judge them: a symbolic ref lists its target's commit, which that
+//! target holds, so a drop through it would delete the very holder it counted; a blob reaches no
+//! commit and an annotated tag is peeled, so either would read as held and be dropped, its object
+//! then reached by nothing.
 
 use crate::backup::{self, PREFIX};
 use crate::output::outln;
 use crate::utc;
-use knowledge_architect_git::{self as git, ObjectId};
+use knowledge_architect_git::{self as git, ListedRef, ObjectId};
 use std::path::Path;
 use std::process::ExitCode;
 
@@ -93,6 +100,16 @@ fn select(backups: &[Backup], now: u64, older_than: Option<u64>, named: &[String
     selection
 }
 
+/// Why `r`, a ref under the prefix, is no backup ref; `None` where it is one: a ref, not a symbolic
+/// one, that names a commit.
+fn not_a_backup(r: &ListedRef) -> Option<String> {
+    match (&r.symref, r.object_type.as_str()) {
+        (Some(target), _) => Some(format!("a symbolic ref to {target}")),
+        (None, "commit") => None,
+        (None, other) => Some(format!("names the {other} {}", r.id)),
+    }
+}
+
 /// The listing's line for one backup ref: its name, its commit, its age, and whether another ref
 /// holds its commits.
 fn listed(b: &Backup, now: u64) -> String {
@@ -112,8 +129,20 @@ fn listed(b: &Backup, now: u64) -> String {
 pub(crate) fn backups(top: &Path, args: &BackupsArgs) -> Result<ExitCode, String> {
     let refs =
         git::list_refs(top, PREFIX).map_err(|e| format!("cannot list the backup refs: {e}"))?;
+    let (others, refs): (Vec<ListedRef>, Vec<ListedRef>) =
+        refs.into_iter().partition(|r| not_a_backup(r).is_some());
     for name in &args.drop {
-        if !refs.iter().any(|(n, _)| n == name) {
+        if let Some(why) = others
+            .iter()
+            .find(|r| r.name == *name)
+            .and_then(not_a_backup)
+        {
+            return Err(format!(
+                "`{name}` is no backup ref: it is {why}, which no rewrite creates; `--drop` drops \
+                 no such ref; nothing dropped"
+            ));
+        }
+        if !refs.iter().any(|r| r.name == *name) {
             return Err(format!(
                 "`{name}` is no backup ref: `--drop` takes the full name of a ref under {PREFIX}, \
                  as `backups` lists them; nothing dropped"
@@ -121,7 +150,7 @@ pub(crate) fn backups(top: &Path, args: &BackupsArgs) -> Result<ExitCode, String
         }
     }
     let mut all = Vec::with_capacity(refs.len());
-    for (name, id) in refs {
+    for ListedRef { name, id, .. } in refs {
         let unheld = git::commits_only_reached_by(top, &id, PREFIX)
             .map_err(|e| format!("cannot read which commits of {name} another ref holds: {e}"))?;
         all.push(Backup {
@@ -136,6 +165,11 @@ pub(crate) fn backups(top: &Path, args: &BackupsArgs) -> Result<ExitCode, String
     outln!("backups: {}", all.len());
     for b in &all {
         outln!("{}", listed(b, now));
+    }
+    for r in &others {
+        if let Some(why) = not_a_backup(r) {
+            outln!("no backup ref: {}, {why}; never selected", r.name);
+        }
     }
     for &i in &selection.kept {
         outln!(
@@ -225,7 +259,11 @@ mod tests {
     /// and one with no stamp are left; by name, a held backup is dropped whatever its age, and a
     /// named one holding a commit no other ref holds refuses. Mutations checked, in `select`:
     /// `if b.unheld.is_empty() {` made `if true {`, which drops by age and by name with no check
-    /// of the other refs; `> days.saturating_mul(86_400)` made `>= 0`; each caught.
+    /// of the other refs; `> days.saturating_mul(86_400)` made `>= 0`; and, at the boundary second
+    /// (B7 of the adversarial review of `backups`), `now.saturating_sub(created) >
+    /// days.saturating_mul(86_400)` made `now.saturating_sub(created) >=
+    /// days.saturating_mul(86_400)`, which takes a backup exactly n days old for an older one; each
+    /// caught.
     #[test]
     fn the_age_and_the_names_select_only_backups_another_ref_holds() {
         let day = 86_400;
@@ -252,5 +290,11 @@ mod tests {
         assert_eq!(by_name.refused, vec![5]);
         assert!(by_name.kept.is_empty());
         assert_eq!(select(&backups, now, None, &[]), Selection::default());
+
+        let boundary = [
+            backup("exactly-30-days", Some(now - 30 * day), vec![]),
+            backup("one-second-more", Some(now - 30 * day - 1), vec![]),
+        ];
+        assert_eq!(select(&boundary, now, Some(30), &[]).drop, vec![1]);
     }
 }

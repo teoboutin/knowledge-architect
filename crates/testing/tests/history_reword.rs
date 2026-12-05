@@ -11,7 +11,7 @@ mod support;
 
 use std::path::PathBuf;
 use std::process::Command;
-use support::run_in;
+use support::{run_in, run_with_env};
 
 /// A git repository with no manifest, in a scratch directory removed when dropped, whose own
 /// configuration sets the identity, signing off, a hooks directory that holds no hook and no line
@@ -132,6 +132,20 @@ impl Repo {
     fn run(&self, args: &[&str]) -> (String, String, i32) {
         run_in(&self.dir, args)
     }
+
+    /// The git hook `name`, a shell script holding `body`, in a hooks directory of its own that
+    /// the repository's configuration then names.
+    #[cfg(unix)]
+    fn hook(&self, name: &str, body: &str) {
+        use std::os::unix::fs::PermissionsExt;
+        let hooks = self.dir.join(".git").join("test-hooks");
+        std::fs::create_dir_all(&hooks).expect("a hooks directory");
+        let file = hooks.join(name);
+        std::fs::write(&file, format!("#!/bin/sh\n{body}")).expect("a hook");
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o755))
+            .expect("executable");
+        self.git(&["config", "core.hooksPath", hooks.to_str().expect("UTF-8")]);
+    }
 }
 
 /// A repository with a commit tagged `base` and three commits above it, `one`, `two` and `three`,
@@ -157,14 +171,17 @@ fn line<'a>(out: &'a str, prefix: &str) -> &'a str {
 }
 
 /// The claim (C6): `reword` without `--apply` writes nothing, no ref moved and no object written,
-/// and exits 0 where `--apply` would succeed and 1 where it would refuse. Mutations checked, in
-/// `reword` of `path@history@src/reword.rs`: `let _ = git::reword(top, &old.iter().map(|(i, _)|
-/// i.clone()).collect::<Vec<_>>(), &plan.messages);` put before `if !args.apply {`, which writes
-/// the new commits in the plan run; and the refusal's `return Ok(ExitCode::from(1));` made
-/// `return Ok(ExitCode::SUCCESS);`; each caught.
+/// and exits 0 where `--apply` would succeed and 1 where it would refuse; the plan counts as
+/// rewritten the commits from the first one named, and names no note on a commit before it.
+/// Mutations checked, in `reword` of `path@history@src/reword.rs`: `let _ = git::reword(top,
+/// &old.iter().map(|(i, _)| i.clone()).collect::<Vec<_>>(), &plan.messages);` put before
+/// `if !args.apply {`, which writes the new commits in the plan run; and the refusal's
+/// `return Ok(ExitCode::from(1));` made `return Ok(ExitCode::SUCCESS);`; and in `plan` (R6 of the
+/// adversarial review of `reword`), `first = first.min(at);` made `first = 0;`, which counts every
+/// commit of the range; each caught.
 #[test]
 fn a_plan_run_writes_nothing_and_says_whether_apply_would_succeed() {
-    let (repo, [one, ..]) = three_commits("reword-plan");
+    let (repo, [one, two, _]) = three_commits("reword-plan");
     let file = repo.message_file("one.msg", b"one, reworded\n");
     let before = repo.state();
     let (out, err, code) = repo.run(&[
@@ -197,6 +214,24 @@ fn a_plan_run_writes_nothing_and_says_whether_apply_would_succeed() {
     );
     assert!(out.contains("--apply would refuse"), "{out}");
     assert_eq!(repo.state(), before, "the plan run wrote");
+
+    repo.git(&["notes", "add", "-m", "a note", &one]);
+    let file = repo.message_file("two.msg", b"two, reworded\n");
+    let (out, err, code) = repo.run(&[
+        "history",
+        "reword",
+        &two,
+        "--message-file",
+        &file,
+        "--base",
+        "base",
+    ]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(
+        out.contains("plan: reword 1 commit(s), rewrite 2\n"),
+        "{out}"
+    );
+    assert!(!out.contains(&format!("note: {one}")), "{out}");
 }
 
 /// The claim (C7): `reword --apply` replaces the messages it names, byte for byte, and nothing
@@ -531,11 +566,13 @@ fn a_message_holding_a_nul_byte_is_refused() {
 /// The claim (C19): a new message equal to the commit's own, an empty one, zero bytes or only
 /// whitespace, and a target whose `encoding` header is not UTF-8 are each refused, exit 1 in the
 /// plan run, naming the commit, and `--apply` then writes nothing; a target whose header says
-/// UTF-8 in another case is reworded. Mutations checked, in `plan` of
+/// UTF-8 in another case, or under the name `utf8`, is reworded. Mutations checked, in `plan` of
 /// `path@history@src/reword.rs`: `} else if message.iter().all(u8::is_ascii_whitespace) {` made
 /// `} else if false {`; `} else if message == object.message() {` made `} else if false {`; and
 /// `object.header("encoding").filter(|e| {` made
-/// `object.header("encoding").filter(|_| false).filter(|e| {`; each caught.
+/// `object.header("encoding").filter(|_| false).filter(|e| {`; and (R5 of the adversarial review of
+/// `reword`) `const UTF8_NAMES: [&str; 2] = ["utf-8", "utf8"];` made
+/// `const UTF8_NAMES: [&str; 2] = ["utf-8", "utf-8"];`; each caught.
 #[test]
 fn an_equal_message_an_empty_one_and_a_foreign_encoding_are_refused() {
     let (repo, [one, ..]) = three_commits("reword-messages");
@@ -560,19 +597,21 @@ fn an_equal_message_an_empty_one_and_a_foreign_encoding_are_refused() {
     let latin = header("ISO-8859-1");
     repo.git(&["update-ref", "refs/heads/main", &latin]);
     refused_message(&repo, &latin, b"cafe\n", "encoding header `ISO-8859-1`");
-    let utf8 = header("UTF-8");
-    repo.git(&["update-ref", "refs/heads/main", &utf8]);
     let file = repo.message_file("utf8.msg", b"cafe\n");
-    let (out, err, code) = repo.run(&[
-        "history",
-        "reword",
-        &utf8,
-        "--message-file",
-        &file,
-        "--base",
-        "base",
-    ]);
-    assert_eq!(code, 0, "{out}{err}");
+    for name in ["UTF-8", "utf8"] {
+        let utf8 = header(name);
+        repo.git(&["update-ref", "refs/heads/main", &utf8]);
+        let (out, err, code) = repo.run(&[
+            "history",
+            "reword",
+            &utf8,
+            "--message-file",
+            &file,
+            "--base",
+            "base",
+        ]);
+        assert_eq!(code, 0, "{name}: {out}{err}");
+    }
 }
 
 /// The backup refs of the fixture of `backups`, by their full names, a stamp of 2000 old and one
@@ -625,7 +664,9 @@ fn backup_refs(repo: &Repo) -> Vec<String> {
 /// other refs; `selection.refused.push(i);` made `selection.drop.push(i);`, a `--drop` with no
 /// check; and in `backups`, `commits_only_reached_by(top, &id, PREFIX)` made
 /// `commits_only_reached_by(top, &id, "refs/klarch-none/")`, the backup refs counted among the
-/// holders; each caught.
+/// holders; and (B4 of the adversarial review of `backups`) `if !selection.refused.is_empty() {`
+/// made `if args.apply && !selection.refused.is_empty() {`, which lets a plan run naming such a
+/// ref answer 0; each caught.
 #[test]
 fn backups_drop_only_what_another_ref_holds() {
     let (repo, gone) = with_backups("backups");
@@ -664,16 +705,23 @@ fn backups_drop_only_what_another_ref_holds() {
     );
 
     let before = repo.state();
-    let (out, err, code) = repo.run(&[
-        "history", "backups", "--drop", YOUNG_HELD, "--drop", OLD_UNHELD, "--apply",
-    ]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(
-        out.contains(&format!("refused: {OLD_UNHELD} holds")),
-        "{out}"
-    );
-    assert!(out.contains(&gone), "{out}");
-    assert_eq!(repo.state(), before, "dropped");
+    for apply in [false, true] {
+        let mut args = vec![
+            "history", "backups", "--drop", YOUNG_HELD, "--drop", OLD_UNHELD,
+        ];
+        if apply {
+            args.push("--apply");
+        }
+        let (out, err, code) = repo.run(&args);
+        assert_eq!(code, 1, "--apply {apply}: {out}{err}");
+        assert!(
+            out.contains(&format!("refused: {OLD_UNHELD} holds")),
+            "{out}"
+        );
+        assert!(out.contains(&gone), "{out}");
+        assert!(!out.contains("would drop"), "{out}");
+        assert_eq!(repo.state(), before, "dropped");
+    }
 
     let (out, err, code) = repo.run(&[
         "history",
@@ -724,4 +772,344 @@ fn a_rewrite_drops_no_backup_ref() {
     ]);
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(backup_refs(&repo).len(), 2);
+}
+
+/// The claim (B1 and B2 of the adversarial review of `backups`): a symbolic ref under
+/// `refs/klarch-history/`, and a ref there naming a blob or an annotated tag, are no backup ref:
+/// listed apart, never selected by `--older-than`, so the branch a symbolic ref points to and the
+/// object of the others stay, and refused by `--drop`, exit 2, nothing dropped. Mutations checked,
+/// in `backups` of `path@history@src/backups.rs`: `refs.into_iter().partition(|r|
+/// not_a_backup(r).is_some());` made `refs.into_iter().partition(|_| false);`, which drops the
+/// symbolic ref, the blob's ref and the tag's ref by age; and, in the refusal of a `--drop` that
+/// names one, `.find(|r| r.name == *name)` made `.find(|_| false)`, which refuses it with no word
+/// of why; each caught.
+#[test]
+fn backups_never_select_a_symbolic_ref_or_a_ref_naming_no_commit() {
+    let (repo, [one, ..]) = three_commits("backups-not-backups");
+    repo.git(&["checkout", "-q", "-b", "side"]);
+    let side = repo.commit("side");
+    repo.git(&["checkout", "-q", "main"]);
+    let link = "refs/klarch-history/reword/side/20000101T000000Z";
+    repo.git(&["symbolic-ref", link, "refs/heads/side"]);
+    let blob = repo.raw("blob", b"precious\n");
+    let blob_ref = "refs/klarch-history/hand/blob";
+    repo.git(&["update-ref", blob_ref, &blob, ""]);
+    repo.git(&["tag", "-a", "-m", "a note", "noted", &one]);
+    let tag = repo.id("refs/tags/noted");
+    let tag_ref = "refs/klarch-history/hand/tag";
+    repo.git(&["update-ref", tag_ref, &tag, ""]);
+    repo.git(&["tag", "-d", "noted"]);
+    repo.git(&["update-ref", OLD_HELD, &one, ""]);
+
+    let (out, err, code) = repo.run(&["history", "backups", "--older-than", "30d"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(out.contains("backups: 1\n"), "{out}");
+    assert!(
+        out.contains(&format!(
+            "no backup ref: {link}, a symbolic ref to refs/heads/side; never selected"
+        )),
+        "{out}"
+    );
+    assert!(
+        out.contains(&format!("no backup ref: {blob_ref}, names the blob {blob}")),
+        "{out}"
+    );
+    assert!(
+        out.contains(&format!("no backup ref: {tag_ref}, names the tag {tag}")),
+        "{out}"
+    );
+    assert!(!out.contains(&format!("would drop: {link}")), "{out}");
+
+    let (out, err, code) = repo.run(&["history", "backups", "--older-than", "30d", "--apply"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert_eq!(
+        repo.id("refs/heads/side"),
+        side,
+        "the branch the link points to"
+    );
+    assert_eq!(backup_refs(&repo), [blob_ref, tag_ref, link]);
+
+    let before = repo.state();
+    for (name, why) in [
+        (link, "a symbolic ref to refs/heads/side"),
+        (blob_ref, "names the blob"),
+        (tag_ref, "names the tag"),
+    ] {
+        let (out, err, code) = repo.run(&["history", "backups", "--drop", name, "--apply"]);
+        assert_eq!(code, 2, "{name}: {out}{err}");
+        assert!(
+            err.contains(&format!("`{name}` is no backup ref: it is {why}")),
+            "{err}"
+        );
+        assert_eq!(repo.state(), before, "{name}: dropped");
+    }
+}
+
+/// The claim (the rows "the first drop failed" and "a drop failed after another ref was dropped"
+/// of the milestone's table "Outcome to exit code", B5 and B6 of the adversarial review of
+/// `backups`): where git refuses the first drop, the run exits 2, nothing dropped; where it refuses
+/// a later one, the run exits 1, naming the ref, the earlier drop made. git's refusal is a
+/// `reference-transaction` hook that aborts the delete of one ref. Mutations checked, in `backups`
+/// of `path@history@src/backups.rs`: `Err(e) if dropped == 0 => {` made `Err(e) if false => {`;
+/// and the `return Ok(ExitCode::from(1));` after `not dropped` made
+/// `return Ok(ExitCode::SUCCESS);`; each caught.
+#[cfg(unix)]
+#[test]
+fn a_failed_drop_exits_2_where_it_is_the_first_and_1_after_another() {
+    let refuse = |name: &str| {
+        format!(
+            "[ \"$1\" = prepared ] || exit 0\n\
+             while read old new ref; do [ \"$ref\" = \"{name}\" ] && exit 1; done\n\
+             exit 0\n"
+        )
+    };
+    let args = [
+        "history", "backups", "--drop", OLD_HELD, "--drop", YOUNG_HELD, "--apply",
+    ];
+
+    let (repo, _) = with_backups("backups-first-drop-fails");
+    repo.hook("reference-transaction", &refuse(OLD_HELD));
+    let before = repo.state();
+    let (out, err, code) = repo.run(&args);
+    assert_eq!(code, 2, "{out}{err}");
+    assert!(err.contains(&format!("cannot drop {OLD_HELD}")), "{err}");
+    assert!(err.contains("nothing dropped"), "{err}");
+    assert_eq!(repo.state(), before, "dropped");
+
+    let (repo, _) = with_backups("backups-later-drop-fails");
+    repo.hook("reference-transaction", &refuse(YOUNG_HELD));
+    let (out, err, code) = repo.run(&args);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains(&format!("dropped: {OLD_HELD}\n")), "{out}");
+    assert!(
+        out.contains(&format!("not dropped: {YOUNG_HELD}:")),
+        "{out}"
+    );
+    assert_eq!(
+        backup_refs(&repo),
+        [OLD_UNHELD, OLD_UNHELD_TWIN, YOUNG_HELD]
+    );
+}
+
+/// The claim (C15, R1 of the adversarial review of `reword`): a HEAD that is a symbolic ref to a
+/// tag, or to a remote-tracking ref, is on no branch, and every rewrite refuses it as it refuses a
+/// detached HEAD, exit 1 in the plan run, naming the ref, and `--apply` then moves no ref.
+/// Mutations checked: in `current_branch` of `path@git@src/refs.rs`,
+/// `Ok(target.starts_with("refs/heads/").then_some(target))` made `Ok(Some(target))`, which moves
+/// the tag; and in `plan` of `path@history@src/reword.rs`, the arm `(None, Some(target)) =>
+/// refusals.push(format!(` made `(None, Some(_)) => {}` with its message removed, which plans the
+/// run as if HEAD were on a branch; each caught.
+#[test]
+fn a_head_on_a_tag_or_a_remote_tracking_ref_is_refused() {
+    for (tag, target) in [
+        ("reword-head-on-a-tag", "refs/tags/tip"),
+        ("reword-head-on-a-remote", "refs/remotes/origin/feature"),
+    ] {
+        let (repo, [one, ..]) = three_commits(tag);
+        repo.git(&["update-ref", target, "HEAD", ""]);
+        repo.git(&["symbolic-ref", "HEAD", target]);
+        let file = repo.message_file("one.msg", b"one, reworded\n");
+        let before = repo.state();
+        for apply in [false, true] {
+            let mut args = vec![
+                "history",
+                "reword",
+                &one,
+                "--message-file",
+                &file,
+                "--base",
+                "base",
+            ];
+            if apply {
+                args.push("--apply");
+            }
+            let (out, err, code) = repo.run(&args);
+            assert_eq!(code, 1, "{target}: {out}{err}");
+            assert!(
+                out.contains(&format!("refused: HEAD is on {target}, which is no branch")),
+                "{out}"
+            );
+            assert_eq!(
+                repo.state(),
+                before,
+                "{target}: a ref moved or an object was written"
+            );
+        }
+    }
+}
+
+/// The claim (the row "the compare-and-swap lost" of the milestone's table "Outcome to exit code",
+/// R2 and R3 of the adversarial review of `reword`): where the branch moves between the creation
+/// of the backup ref and the move, `reword --apply` exits 1, the branch as the other writer left
+/// it, the backup ref left at the old head and named. The other writer is a
+/// `reference-transaction` hook that moves `main` once a ref under `refs/klarch-history/` is
+/// committed. Mutations checked: in `keep_and_move` of `path@history@src/backup.rs`, the arm
+/// `Err(e) => Moved::NotMoved {` made to force the move, `Err(_) => { let _ =
+/// git::git(top).args(["update-ref", branch, new.as_str()]).output(); Moved::Done { backup } }`;
+/// and in `apply` of `path@history@src/reword.rs`, the `Ok(ExitCode::from(1))` of the arm
+/// `Moved::NotMoved` made `Ok(ExitCode::SUCCESS)`; each caught.
+#[cfg(unix)]
+#[test]
+fn a_lost_compare_and_swap_leaves_the_backup_ref_and_exits_1() {
+    let (repo, [one, two, three]) = three_commits("reword-lost-swap");
+    repo.hook(
+        "reference-transaction",
+        &format!(
+            "[ \"$1\" = committed ] || exit 0\n\
+             while read old new ref; do\n\
+             case \"$ref\" in refs/klarch-history/*) git update-ref refs/heads/main {two} ;; esac\n\
+             done\n\
+             exit 0\n"
+        ),
+    );
+    let file = repo.message_file("one.msg", b"one, reworded\n");
+    let (out, err, code) = repo.run(&[
+        "history",
+        "reword",
+        &one,
+        "--message-file",
+        &file,
+        "--base",
+        "base",
+        "--apply",
+    ]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains("not moved: refs/heads/main: "), "{out}");
+    assert_eq!(repo.id("refs/heads/main"), two, "the other writer's move");
+    let backup = line(&out, "backup: ");
+    let backup = backup.split(',').next().expect("a name");
+    assert!(
+        backup.starts_with("refs/klarch-history/reword/main/"),
+        "{backup}"
+    );
+    assert_eq!(repo.id(backup), three, "the backup ref holds the old head");
+}
+
+/// The claim (R4 of the adversarial review of `reword`): a commit named twice, under two
+/// revisions, is refused, exit 2, nothing written. Mutation checked, in `reword` of
+/// `path@history@src/reword.rs`: `if named.iter().any(|(n, _)| *n == id) {` made `if false {`;
+/// caught.
+#[test]
+fn a_commit_named_twice_is_refused() {
+    let (repo, [one, ..]) = three_commits("reword-twice");
+    let first = repo.message_file("first.msg", b"one, first\n");
+    let second = repo.message_file("second.msg", b"one, second\n");
+    let before = repo.state();
+    let (out, err, code) = repo.run(&[
+        "history",
+        "reword",
+        "--message-for",
+        &one,
+        &first,
+        "--message-for",
+        "HEAD~2",
+        &second,
+        "--base",
+        "base",
+        "--apply",
+    ]);
+    assert_eq!(code, 2, "{out}{err}");
+    assert!(
+        err.contains(&format!(
+            "commit {one} is named twice, the second time as `HEAD~2`"
+        )),
+        "{err}"
+    );
+    assert_eq!(repo.state(), before, "written");
+}
+
+/// The claim (R7 of the adversarial review of `reword`): a commit whose stored parent is not the
+/// commit before it in the range, as a grafts line makes the range read, is refused, exit 1 in the
+/// plan run. Mutation checked, in `plan` of `path@history@src/reword.rs`:
+/// `[one] if one == previous => {}` made `[_] => {}`; caught.
+#[test]
+fn a_parent_that_is_not_the_commit_before_it_is_refused() {
+    let (repo, [one, _, three]) = three_commits("reword-grafted");
+    std::fs::write(
+        repo.dir.join(".git/info/grafts"),
+        format!("{three} {one}\n"),
+    )
+    .expect("a grafts file");
+    let file = repo.message_file("one.msg", b"one, reworded\n");
+    let before = repo.state();
+    let (out, err, code) = repo.run(&[
+        "history",
+        "reword",
+        &one,
+        "--message-file",
+        &file,
+        "--base",
+        "base",
+    ]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        out.contains(&format!(
+            "commit {three}: its parent is not the commit before it in the range"
+        )),
+        "{out}"
+    );
+    assert_eq!(repo.state(), before, "written");
+}
+
+/// The claim (the row "a verification that fails before the move" of the milestone's table
+/// "Outcome to exit code", R8 of the adversarial review of `reword`): where a new commit is not
+/// what the plan wrote, `reword --apply` exits 1, no ref moved. The fault is a `git` first on
+/// `PATH` that rewrites the committer of each commit object `hash-object` writes. Mutation checked,
+/// in `apply` of `path@history@src/reword.rs`: the `return Ok(ExitCode::from(1));` after
+/// `no ref moved` made `return Ok(ExitCode::SUCCESS);`; caught.
+#[cfg(unix)]
+#[test]
+fn a_failed_verification_moves_no_ref_and_exits_1() {
+    use std::os::unix::fs::PermissionsExt;
+    let (repo, [one, ..]) = three_commits("reword-verification");
+    let real = Command::new("sh")
+        .args(["-c", "command -v git"])
+        .output()
+        .expect("sh runs");
+    let real = String::from_utf8_lossy(&real.stdout).trim().to_string();
+    assert!(!real.is_empty(), "git on PATH");
+    let bin = repo.dir.parent().expect("the scratch").join("bin");
+    std::fs::create_dir_all(&bin).expect("a directory");
+    let wrapper = bin.join("git");
+    std::fs::write(
+        &wrapper,
+        format!(
+            "#!/bin/sh\n\
+             for a in \"$@\"; do\n\
+             if [ \"$a\" = hash-object ]; then\n\
+             sed 's/^committer fixture/committer other/' | '{real}' \"$@\"; exit $?\n\
+             fi\n\
+             done\n\
+             exec '{real}' \"$@\"\n"
+        ),
+    )
+    .expect("the wrapper");
+    std::fs::set_permissions(&wrapper, std::fs::Permissions::from_mode(0o755)).expect("executable");
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    let mut paths = vec![bin];
+    paths.extend(std::env::split_paths(&path));
+    let path = std::env::join_paths(paths).expect("a PATH");
+
+    let file = repo.message_file("one.msg", b"one, reworded\n");
+    let refs = || repo.git(&["for-each-ref", "--format=%(objectname) %(refname)"]);
+    let before = refs();
+    let (out, err, code) = run_with_env(
+        &repo.dir,
+        &[
+            "history",
+            "reword",
+            &one,
+            "--message-file",
+            &file,
+            "--base",
+            "base",
+            "--apply",
+        ],
+        &[("PATH", std::path::Path::new(&path))],
+    );
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains("verification failed: "), "{out}");
+    assert!(out.contains("`committer` header changed"), "{out}");
+    assert!(out.contains("no ref moved"), "{out}");
+    assert_eq!(refs(), before, "a ref moved");
 }

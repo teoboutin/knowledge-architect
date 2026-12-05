@@ -415,12 +415,16 @@ pub fn commits_with_parents(
 }
 
 /// The commits `tip` reaches that no ref outside `excluded_prefix` reaches, nor any worktree's
-/// HEAD: `git rev-list <tip> --not --exclude=<excluded_prefix>* --all`.
+/// HEAD: `git rev-list <tip> --not --exclude=<excluded_prefix>* --all`, every commit's parents read
+/// from its stored object.
 ///
 /// `excluded_prefix` is a part of a full ref name, such as `refs/klarch-history/`; the `*` matches
 /// across `/`, measured with git 2.53.0, so every ref under it is excluded from the holders. A
-/// ref's reflog holds nothing here. An empty answer means another ref holds every commit `tip`
-/// reaches.
+/// ref's reflog holds nothing here, nor a grafts file, nor a replacement a replace ref names in
+/// place of an object; a replace ref is a ref, so the commits its own object reaches are held. An
+/// empty answer means another ref holds every commit `tip` reaches. `tip` is a commit: a blob
+/// reaches no commit, and an annotated tag is peeled, so a caller that must tell another holder
+/// from no commit at all reads the type first, as [`crate::list_refs`] gives it.
 ///
 /// # Errors
 ///
@@ -437,8 +441,13 @@ pub fn commits_only_reached_by(
             "`{excluded_prefix}` is no part of a full ref name: a ref is named from `refs/`"
         )));
     }
+    // `--no-replace-objects` reads each commit's stored parents, as `commits_with_parents` does;
+    // it leaves a grafts file honoured, measured with git 2.53.0, and `GIT_GRAFT_FILE` naming an
+    // empty file disables that file, measured with the same git: a commit only a grafts line
+    // makes reachable is then no other ref's.
     let out = git(root)
-        .args(["rev-list", tip.as_str(), "--not"])
+        .env("GIT_GRAFT_FILE", "/dev/null")
+        .args(["--no-replace-objects", "rev-list", tip.as_str(), "--not"])
         .args([format!("--exclude={excluded_prefix}*"), "--all".to_string()])
         .args(["--"])
         .output()?;
@@ -1003,10 +1012,15 @@ mod tests {
     }
 
     /// The claim: the commits only a tip reaches are those no ref outside the excluded prefix, and
-    /// no HEAD, reaches; a second ref under the prefix at the same commits holds nothing. Mutation
+    /// no HEAD, reaches; a second ref under the prefix at the same commits holds nothing; a tag, a
+    /// remote-tracking ref, the stash and a detached HEAD each hold, alone, what they reach (B8 of
+    /// the adversarial review of `backups`); a commit a grafts line alone makes reachable is held
+    /// by none (B3), and a commit replaced by another is read with its stored parents. Mutations
     /// checked, in `commits_only_reached_by`: `format!("--exclude={excluded_prefix}*")` made
     /// `format!("--exclude={excluded_prefix}none/*")`, which counts the refs under the prefix
-    /// among the holders; caught.
+    /// among the holders; `"--all".to_string()` made `"--branches".to_string()`;
+    /// `.env("GIT_GRAFT_FILE", "/dev/null")` removed; and `"--no-replace-objects", ` removed;
+    /// each caught.
     #[test]
     fn the_commits_only_a_tip_reaches_are_those_no_other_ref_holds() {
         let scratch = isolated_repository("only-reached");
@@ -1027,12 +1041,66 @@ mod tests {
         }
         assert_eq!(
             commits_only_reached_by(repo, &third, prefix).expect("the commits"),
-            [third.clone(), second]
+            [third.clone(), second.clone()]
         );
         assert!(commits_only_reached_by(repo, &first, prefix)
             .expect("held")
             .is_empty());
         assert!(commits_only_reached_by(repo, &third, "klarch-test/").is_err());
+
+        // Each holder alone: the commits `third` reaches are held while it is there, then the
+        // holder is removed.
+        let held_by = |make: &[&str], unmake: &[&str]| {
+            git(repo).args(make).output().expect("a holder");
+            let unheld = commits_only_reached_by(repo, &third, prefix).expect("the commits");
+            git(repo).args(unmake).output().expect("the holder removed");
+            unheld
+        };
+        for (make, unmake) in [
+            (
+                vec!["tag", "kept", third.as_str()],
+                vec!["tag", "-d", "kept"],
+            ),
+            (
+                vec!["update-ref", "refs/remotes/origin/main", third.as_str()],
+                vec!["update-ref", "-d", "refs/remotes/origin/main"],
+            ),
+            (
+                vec!["update-ref", "refs/stash", third.as_str()],
+                vec!["update-ref", "-d", "refs/stash"],
+            ),
+            (
+                vec!["checkout", "-q", "--detach", third.as_str()],
+                vec!["checkout", "-q", "main"],
+            ),
+        ] {
+            assert_eq!(held_by(&make, &unmake), [], "{make:?}");
+        }
+        assert_eq!(
+            commits_only_reached_by(repo, &third, prefix).expect("the commits"),
+            [third.clone(), second.clone()]
+        );
+
+        // A grafts line that gives `first`, which `main` holds, `third` as its parent.
+        let grafts = repo.join(".git/info/grafts");
+        std::fs::create_dir_all(grafts.parent().expect("a parent")).expect("info");
+        std::fs::write(&grafts, format!("{first} {third}\n")).expect("a grafts file");
+        let grafted = commits_only_reached_by(repo, &third, prefix);
+        std::fs::remove_file(&grafts).expect("the grafts file removed");
+        assert_eq!(
+            grafted.expect("the commits"),
+            [third.clone(), second.clone()]
+        );
+
+        // `third` replaced by `first`: its stored parent `second` is still read.
+        git(repo)
+            .args(["replace", third.as_str(), first.as_str()])
+            .output()
+            .expect("a replace ref");
+        assert_eq!(
+            commits_only_reached_by(repo, &third, prefix).expect("the commits"),
+            [third.clone(), second.clone()]
+        );
     }
 
     #[test]

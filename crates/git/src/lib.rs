@@ -78,7 +78,7 @@ pub use objects::{
 };
 pub use refs::{
     create_ref, create_unique_ref, current_branch, delete_ref, full_ref_name, list_refs, move_ref,
-    noted_objects, ref_last_moved,
+    noted_objects, ref_last_moved, ListedRef,
 };
 pub use repository::{
     commit_of, init_repository, inside_work_tree, is_shallow, main_worktree_path, rev_parse,

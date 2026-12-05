@@ -203,10 +203,11 @@
   entries and trees written with no index, `read_tree_entries`, `TreeEntry`, `ObjectKind`,
   `make_tree`, `write_tree` and `TreeChange`; the compare-and-swap ref move, the create that never
   overwrites, with or without a free `-<n>` suffix, and the delete, `move_ref`, `create_ref`,
-  `create_unique_ref` and `delete_ref`; and `reword`, the messages of a range replaced, every tree
+  `create_unique_ref` and `delete_ref`, each writing the ref it names and never a symbolic ref's
+  target; and `reword`, the messages of a range replaced, every tree
   kept, a merge refused, with `check_message`, `MessageError`, `RewordError` and `Rewritten`.
-- minor: reads of refs and history, each a failed git an error: `list_refs`,
-  `full_ref_name`, the full name of the ref a revision names, `noted_objects`, the objects a notes
+- minor: reads of refs and history, each a failed git an error: `list_refs` with
+  `ListedRef`, each ref with its object's type and the target of a symbolic ref, `full_ref_name`, the full name of the ref a revision names, `noted_objects`, the objects a notes
   ref annotates, `current_branch`, `ref_last_moved`, `merge_base`, `added_blobs` with `AddedBlob` and
   `AddedPath`, read from the stored objects whatever a replace ref says, `commits_with_parents`, `commits_only_reached_by`, `top_level`, the top of the
   work tree a directory lies in, and `is_shallow`, whether the clone is shallow.

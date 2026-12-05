@@ -41,7 +41,8 @@ none. It prints as it works and returns its exit code.
   byte, a relative path read from the process's working directory; the range and the base as for `list-large-paths`. It
   admits uncommitted changes in the index and the working tree, and writes neither. Without `apply` it prints its plan and
   exits 0 where `apply` would succeed, 1 where it would refuse, writing nothing, no object included: a merge commit in the
-  range, read from each commit's own object whatever a replace ref or a grafts file shows, a detached HEAD, a commit named
+  range, read from each commit's own object whatever a replace ref or a grafts file shows, a detached HEAD or a HEAD that
+  is a symbolic ref to a ref outside `refs/heads/`, such as a tag, a commit named
   that is not in the range, a new message that holds a NUL byte, that is empty, no byte but ASCII whitespace, or that is
   the commit's own, and a commit whose `encoding` header is not UTF-8. With `apply` it writes the new commits, verifies
   them, creates the backup ref `refs/klarch-history/reword/<branch>/<UTC YYYYMMDDTHHMMSSZ>`, with the suffix `-<n>` where
@@ -49,7 +50,9 @@ none. It prints as it works and returns its exit code.
   undoes the move; a failed verification exits 1 with no ref moved, and a move git refuses after the backup ref exists
   exits 1, the backup ref left and named.
 - `Command::Backups`, with `BackupsArgs`: every ref under `refs/klarch-history/` listed, each marked where it holds a commit
-  that no ref outside that prefix, nor HEAD, holds. `older_than_days`, which `parse_days` reads from `<n>d`, selects the
+  that no ref outside that prefix, nor HEAD, holds, each commit's stored parents read whatever a grafts file says; a ref
+  there that is a symbolic ref, or whose object is no commit, is no backup ref, listed apart and never selected.
+  `older_than_days`, which `parse_days` reads from `<n>d`, selects the
   backup refs older than n days by the time in their name, and `drop` the refs it names, each only where another ref holds
   its commits; a `drop` naming one that holds a commit no other ref holds refuses the run, exit 1, nothing dropped. With
   `apply` it drops what it selects, each only while it still names the commit listed; a failure after another drop exits
@@ -57,7 +60,7 @@ none. It prints as it works and returns its exit code.
 
 A run that could not answer is an `Err`, which the caller prints before it exits 2, no ref created or moved: a base given by
 neither, a revision that names no commit, a message file that cannot be read, a commit named twice, a `drop` that names no
-backup ref, no merge base of the base and HEAD, which names a shallow clone and `git fetch --unshallow`
+backup ref, a symbolic ref or a ref whose object is no commit among them, no merge base of the base and HEAD, which names a shallow clone and `git fetch --unshallow`
 beside two histories that share no commit, and any failure of git before a ref is created or moved, such as a failure to
 write a new commit, whose objects no ref reaches, or the first drop of `backups`. **The text a command prints is for a reader, and is no
 contract.**
