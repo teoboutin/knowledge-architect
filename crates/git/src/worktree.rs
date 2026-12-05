@@ -127,8 +127,10 @@ pub fn detach_at(worktree: &Path, commit: &str) -> io::Result<()> {
 }
 
 /// Whether the tracked files of the worktree `worktree` lies in differ from its HEAD, in its work
-/// tree or in its index, over the whole worktree, submodules included. An untracked file, ignored or
-/// not, is no difference.
+/// tree or in its index, over the whole worktree, submodules included: a submodule whose checked-out
+/// commit or tracked files differ counts, whatever the repository's configuration says of ignoring
+/// submodules. An untracked file, ignored or not, is no difference, inside a submodule too, as
+/// [`clean_untracked`] leaves such a file where it is.
 ///
 /// # Errors
 ///
@@ -142,19 +144,25 @@ pub fn tracked_differs_from_head(worktree: &Path) -> io::Result<bool> {
             "--porcelain",
             "-z",
             "--untracked-files=no",
-            "--ignore-submodules=none",
+            // Given on the command line, it overrides `diff.ignoreSubmodules` and a
+            // `submodule.<name>.ignore` of the configuration or of `.gitmodules`; `untracked`
+            // rather than `none`, so an untracked file inside a submodule, which the clean does
+            // not reach, does not read as a difference after every clean.
+            "--ignore-submodules=untracked",
         ])
         .output()?;
     Ok(!out.is_empty())
 }
 
 /// Delete the untracked files and directories of the worktree `worktree` lies in that no ignore
-/// rule covers, over the whole worktree: `git clean -fd`. Every ignored file stays.
+/// rule covers, over the whole worktree: `git clean -fd`. Every ignored file stays. The caller's
+/// environment does not change what the clean reaches: a variable that changes how git reads a
+/// pathspec, such as `GIT_LITERAL_PATHSPECS`, is removed for it.
 ///
 /// The ignore rules are the worktree's ignore files and the clone's `.git/info/exclude`: the
 /// per-user ignore file is pinned away, as for every invocation of the library, so a directory that
 /// only that file ignores is deleted. A nested repository stays, as `git clean` without a second
-/// `-f` leaves it.
+/// `-f` leaves it, and the clean does not reach inside a submodule: an untracked file there stays.
 ///
 /// # Errors
 ///
@@ -162,11 +170,30 @@ pub fn tracked_differs_from_head(worktree: &Path) -> io::Result<bool> {
 /// - `git clean` fails: an `Err` carrying git's reason, as [`Invocation::output`] says.
 pub fn clean_untracked(worktree: &Path) -> io::Result<()> {
     refuse_index_file("cleaning a worktree")?;
-    git(worktree)
+    let mut clean = git(worktree);
+    // The pathspec `:/` is this function's own, and means the whole worktree only under git's
+    // default pathspec magic: under `GIT_LITERAL_PATHSPECS` git reads it as a file named `:/`,
+    // matches nothing, deletes nothing and exits 0, so a caller reads a slot as cleaned that was
+    // not. The four variables that change how git reads a pathspec are removed here, for this
+    // invocation alone: it is the one invocation of the library that deletes on a pathspec, and
+    // the one whose pathspec is magic. The others pass a caller's path, whose matching under
+    // these variables is a question of their own, which this invocation does not settle.
+    for variable in PATHSPEC_VARIABLES {
+        clean = clean.env_remove(variable);
+    }
+    clean
         .args(["clean", "-f", "-d", "--quiet", "--", ":/"])
         .output()
         .map(|_| ())
 }
+
+/// The variables that change how git reads a pathspec, as `git help git` lists them.
+const PATHSPEC_VARIABLES: [&str; 4] = [
+    "GIT_LITERAL_PATHSPECS",
+    "GIT_GLOB_PATHSPECS",
+    "GIT_NOGLOB_PATHSPECS",
+    "GIT_ICASE_PATHSPECS",
+];
 
 /// The absolute path `name` has in the git directory of the worktree `worktree` lies in:
 /// `git rev-parse --git-path`, which names a file of the worktree's own git directory, or of the
@@ -538,6 +565,70 @@ mod tests {
         git(&slot).args(["add", "a.md"]).output().expect("staged");
         write(&slot, "a.md", "# A\n");
         assert!(tracked_differs_from_head(&slot).expect("a change in the index alone"));
+    }
+
+    /// The claim: a submodule whose tracked file is modified differs, even where the repository's
+    /// configuration sets `diff.ignoreSubmodules` to `all`, and an untracked file inside a
+    /// submodule does not differ, before or after the clean, which leaves it. Mutations checked,
+    /// in `tracked_differs_from_head`: `"--ignore-submodules=untracked",` removed, which honours
+    /// the configuration; and made `"--ignore-submodules=none",`, which counts the untracked file;
+    /// each caught.
+    #[test]
+    fn a_modified_submodule_differs_whatever_the_configuration_and_its_untracked_file_does_not() {
+        let sub = scratch_repository("worktree-submodule-source");
+        write(sub.path(), "a.md", "# A\n");
+        commit_all(sub.path(), "the submodule's commit");
+        let scratch = scratch_repository("worktree-submodule");
+        let repo = scratch.path();
+        write(repo, "r.md", "# R\n");
+        git(repo)
+            .args([
+                "-c",
+                "protocol.file.allow=always",
+                "submodule",
+                "add",
+                "-q",
+                "--",
+            ])
+            .args([sub.path().as_os_str()])
+            .args(["s"])
+            .output()
+            .expect("a submodule");
+        let commit = commit_all(repo, "the first commit");
+        let slot = common_dir(repo)
+            .expect("the common directory")
+            .join("klarch")
+            .join("worktrees")
+            .join("1");
+        add_detached_worktree(repo, &slot, &commit).expect("a slot");
+        git(&slot)
+            .args([
+                "-c",
+                "protocol.file.allow=always",
+                "submodule",
+                "update",
+                "--init",
+                "-q",
+            ])
+            .output()
+            .expect("the submodule checked out");
+        assert!(!tracked_differs_from_head(&slot).expect("a clean slot"));
+
+        write(&slot, "s/untracked.txt", "left in the submodule\n");
+        assert!(!tracked_differs_from_head(&slot).expect("an untracked file in the submodule"));
+        clean_untracked(&slot).expect("cleaned");
+        assert!(
+            slot.join("s/untracked.txt").is_file(),
+            "the clean leaves it"
+        );
+        assert!(!tracked_differs_from_head(&slot).expect("still no difference"));
+
+        git(repo)
+            .args(["config", "diff.ignoreSubmodules", "all"])
+            .output()
+            .expect("configured");
+        write(&slot, "s/a.md", "# A, modified\n");
+        assert!(tracked_differs_from_head(&slot).expect("a modified submodule"));
     }
 
     /// The claim: `git_path` names a path in the slot's own git directory, not in the common
