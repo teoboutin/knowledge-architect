@@ -11,7 +11,7 @@ mod support;
 
 use std::path::PathBuf;
 use std::process::Command;
-use support::{run_in, run_with_env};
+use support::run_in;
 
 /// A git repository with no manifest, in a scratch directory removed when dropped, whose own
 /// configuration sets the identity, signing off, a hooks directory that holds no hook and no line
@@ -1093,7 +1093,7 @@ fn a_failed_verification_moves_no_ref_and_exits_1() {
     let file = repo.message_file("one.msg", b"one, reworded\n");
     let refs = || repo.git(&["for-each-ref", "--format=%(objectname) %(refname)"]);
     let before = refs();
-    let (out, err, code) = run_with_env(
+    let (out, err, code) = support::run_with_env(
         &repo.dir,
         &[
             "history",
