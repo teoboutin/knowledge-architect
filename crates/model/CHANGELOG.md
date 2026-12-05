@@ -8,6 +8,12 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: `changelog::Refused::repair` is a `String`; a program that held it as
+  `&'static str` takes `&refused.repair`.
+- New features, minor: `changelog::no_place` gives why the assembled changelog has no place for an
+  entry of a crate's changelog, a `changelog::NoPlace`, or `None` where it writes the entry; and
+  `NoPlace::texts` gives that cause's statement and repair, as the `changelog` check and the
+  writers' refusal state them.
 - Migration, major: `declared::Register` gains the public field `search_whole_for`; a program that
   builds a `Register` names it.
 - New features, minor: a declared register takes the manifest key `search-whole-for`, a list of

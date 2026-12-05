@@ -47,6 +47,11 @@
   "the highest class of its entries, <class>" at a file that could hold a lower one. The finding
   sits where it sat, and its text outside the lockstep is unchanged. A consumer whose tests pin
   that finding's text changes them.
+- patch: the finding on an entry whose category's `[changelog.category-components]` row
+  names no Component reads "the category `<category>` is admitted for no Component by
+  [changelog.category-components]", with the repair "add this Component to the category's row",
+  where it named the Components as an empty list and offered to move the entry to the changelog of
+  a Component the category admits. A consumer whose tests pin that finding's text changes them.
 
 #### knowledge-architect-agent-skills
 
@@ -68,6 +73,8 @@
 
 #### knowledge-architect-model
 
+- major: `changelog::Refused::repair` is a `String`; a program that held it as
+  `&'static str` takes `&refused.repair`.
 - major: `declared::Register` gains the public field `search_whole_for`; a program that
   builds a `Register` names it.
 
@@ -90,11 +97,13 @@
   program that builds the value names the fields and boxes it.
 - patch: `index`, `index --staged` and `check --fix`, refusing over an entry of a
   crate's changelog that the assembled changelog would omit, state its case with the repair of
-  that case: an entry with no category and no class in a version `[changelog] unclassed` does not
-  list, a category `[changelog] categories` does not declare, with the declared categories, or a
-  category `[changelog.category-components]` restricts to other Components, naming them. The
-  refusal said the category was not declared for the crate in each case, and sent the reader to
-  the changelog check. A consumer whose tests pin that refusal's text changes them.
+  that case, in the words of the `changelog` check's finding on the entry: an entry with no
+  category and no class in a version `[changelog] unclassed` does not list; a category
+  `[changelog] categories` does not declare, the repair naming the declared categories; or a
+  category `[changelog.category-components]` does not admit for the crate, naming the Components
+  its row admits, or saying that the row admits none. The refusal said the category was not
+  declared for the crate in each case, and sent the reader to the changelog check. A consumer
+  whose tests pin that refusal's text changes them.
 
 #### knowledge-architect-query
 
@@ -168,6 +177,10 @@
 
 #### knowledge-architect-model
 
+- minor: `changelog::no_place` gives why the assembled changelog has no place for an
+  entry of a crate's changelog, a `changelog::NoPlace`, or `None` where it writes the entry; and
+  `NoPlace::texts` gives that cause's statement and repair, as the `changelog` check and the
+  writers' refusal state them.
 - minor: a declared register takes the manifest key `search-whole-for`, a list of
   Component names, read into `Register::search_whole_for`: the record search selects every entry of
   the register where the work touches a Component it names. An empty list, a name that is no

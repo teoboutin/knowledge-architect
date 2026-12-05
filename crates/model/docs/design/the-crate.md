@@ -27,12 +27,16 @@ texts need. A site renderer needs the resolution and no finding, per
 one from `Cause::texts`, and this crate writes none, per `goal@documentation-has-a-structure-and-a-model`. `reference` takes a
 candidate of an anchored kind to the function of its kind, and `harness` takes one of a harness kind.
 
-### The words of a cause are the resolver's, so a tool that links no check prints them `##cause-words-in-the-resolver`
+### The words of a cause are `model`'s, beside the rule that finds it, so a tool that links no check prints them `##cause-words-in-the-resolver`
 
 A cause's two texts, what is wrong and what repairs it, per `principle@finding-names-the-repair`, are
-`Cause::texts`. `show` prints them, and a tool over the documents needs them and no check, per
-`design@knowledge-architect@model-crate`. The nearest rival is
-`rejected@model@cause-words-in-the-lints`.
+given in `model` by the cause that the rule finding it returns: a reference's by the resolver,
+`Cause::texts`, which `show` prints; and why the assembled changelog has no place for an entry, as
+the rule of what it keeps decides it, by `NoPlace::texts`, which the writers' refusal of `index`,
+`index --staged` and `check --fix` states, and the `changelog` check states as its finding. A tool
+over the documents needs them and no check, per `design@knowledge-architect@model-crate`. These
+items are named in prose, per `issue@model@a-rust-item-named-in-prose-has-no-checked-form`. The
+nearest rival is `rejected@model@cause-words-in-the-lints`.
 
 **Relies on:**
 

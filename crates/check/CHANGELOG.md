@@ -49,6 +49,11 @@ Versions with no category and no class: 0.1.0.
   "the highest class of its entries, <class>" at a file that could hold a lower one. The finding
   sits where it sat, and its text outside the lockstep is unchanged. A consumer whose tests pin
   that finding's text changes them.
+- Migration, patch: the finding on an entry whose category's `[changelog.category-components]` row
+  names no Component reads "the category `<category>` is admitted for no Component by
+  [changelog.category-components]", with the repair "add this Component to the category's row",
+  where it named the Components as an empty list and offered to move the entry to the changelog of
+  a Component the category admits. A consumer whose tests pin that finding's text changes them.
 - New features, minor: a principle is cited `principle@<id>`, and the principles home by a
   `register` reference that names the register `principle` and no anchor; either reference written
   with an anchor is malformed.
