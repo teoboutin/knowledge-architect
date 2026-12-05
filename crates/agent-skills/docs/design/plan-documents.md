@@ -576,7 +576,9 @@ appended repair leaves the earlier commits failing, and the project's rule and t
 legal move; the repair is then folded into the earliest commit it repairs, with a clean tree,
 confirmed to have lost no content. The record of the review says what was folded, so the landing
 history still says what the review found. The rule exists to avoid history edits, not to keep a
-repair apart from what it repairs, which is the owner's reason for it.
+repair apart from what it repairs. Its premise is the owner's report: agents kept failing history
+edits, often losing commits, and recovering them from the reflog was itself painful; the owner
+reported that once worked methods and tools for history edits ship, this premise no longer holds.
 
 ### A plan document's landing is not tied to its work's, except before work that changes what the per-commit gate checks `##plan-landing-is-not-tied-to-its-work`
 
