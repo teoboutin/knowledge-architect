@@ -243,10 +243,12 @@ mod tests {
     /// The claim (C2): a commit before the first one reworded keeps its id and its signature; the
     /// one reworded differs from the old only in its message and its dropped signature headers;
     /// one after it differs only in its `parent` line and its dropped signature headers; and the
-    /// run names each commit whose signature it dropped. Mutations checked:
-    /// `SIGNATURE_HEADERS.contains(&name)` made `false` in `CommitObject::rewritten`, which keeps
-    /// the signature; `write_commit_object(root, &new)` replaced in `reword` by a
-    /// `git commit-tree` of the new tree and parent, which drops every other header; each caught.
+    /// run names each commit whose signature it dropped, and no unsigned commit it rewrote.
+    /// Mutations checked: `SIGNATURE_HEADERS.contains(&name)` made `false` in
+    /// `CommitObject::rewritten`, which keeps the signature; `write_commit_object(root, &new)`
+    /// replaced in `reword` by a `git commit-tree` of the new tree and parent, which drops every
+    /// other header; `if object.is_signed() {` made `if true {` in `reword`, which names the
+    /// unsigned commit; each caught.
     #[test]
     fn a_reword_changes_the_message_it_names_and_the_parents_after_it_and_nothing_else() {
         let scratch = isolated_repository("reword");
@@ -256,18 +258,36 @@ mod tests {
         let (one, raw_one) = signed(repo, &tree_of(repo, "one\n"), &base, 1);
         let (two, raw_two) = signed(repo, &tree_of(repo, "two\n"), &one, 2);
         let (three, raw_three) = signed(repo, &tree_of(repo, "three\n"), &two, 3);
+        let four = hash_raw(
+            repo,
+            "commit",
+            format!(
+                "tree {}\nparent {three}\nauthor A <a@x> 1000000004 +0100\n\
+                 committer C <c@x> 1000000104 +0100\n\nunsigned\n",
+                tree_of(repo, "four\n")
+            )
+            .as_bytes(),
+        );
         let message = b"reworded\n\n# kept as given\n\n".to_vec();
         let messages = BTreeMap::from([(two.clone(), message)]);
 
-        let done =
-            reword(repo, &[one.clone(), two.clone(), three.clone()], &messages).expect("reworded");
+        let done = reword(
+            repo,
+            &[one.clone(), two.clone(), three.clone(), four],
+            &messages,
+        )
+        .expect("reworded");
 
         assert_eq!(done.signatures_dropped, [two.clone(), three.clone()]);
         assert_eq!(raw_of(repo, &one), raw_one);
-        let new_two = crate::read_commit_object(repo, &done.head)
-            .expect("the head")
-            .parents()
-            .remove(0);
+        let parent_of = |id: &ObjectId| {
+            crate::read_commit_object(repo, id)
+                .expect("a commit")
+                .parents()
+                .remove(0)
+        };
+        let new_three = parent_of(&done.head);
+        let new_two = parent_of(&new_three);
         let unsigned_two = raw_two.replace(SIGNATURE, "");
         let expected_two = format!(
             "{}\nreworded\n\n# kept as given\n\n",
@@ -277,7 +297,7 @@ mod tests {
         let expected_three = raw_three
             .replace(SIGNATURE, "")
             .replace(&format!("parent {two}"), &format!("parent {new_two}"));
-        assert_eq!(raw_of(repo, &done.head), expected_three);
+        assert_eq!(raw_of(repo, &new_three), expected_three);
     }
 
     /// The claim (C18, `git`'s part): a message holding a NUL byte is refused by
