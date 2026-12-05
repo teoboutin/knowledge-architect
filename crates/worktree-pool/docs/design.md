@@ -186,7 +186,7 @@ a reset over it would lose a byte the project wrote.
 - `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
 - `design@mutate@record-lives-in-the-git-directory`
 
-### A take deletes, in each slot it detaches, the untracked files no ignore rule covers `##take-deletes-unignored-untracked-files`
+### A take deletes, in each slot it detaches, the untracked files no ignore rule that counts under the pin covers `##take-deletes-unignored-untracked-files`
 
 After it detaches a slot at the take's commit and asks the ignore question again there, a take
 runs the clean of `design@worktree-pool@clean-keeps-ignored-paths` in the slot, through the `git`
@@ -237,7 +237,7 @@ nothing the project holds is lost.
 ### The take's clean deletes no path the ignore rules that count under the pin cover, so it needs no target directory's name `##clean-keeps-ignored-paths`
 
 The clean of `design@worktree-pool@take-deletes-unignored-untracked-files` is `git clean -fd`, run
-under the per-user ignore file pinned away, so it reads only the ignore rules that count under the
+under the per-user ignore file pinned away, per `design@git@per-user-ignore-file-pinned`, so it reads only the ignore rules that count under the
 pin: the project's ignore files and the clone's `.git/info/exclude`. It deletes no path those rules
 ignore, `target/` among them, since a take refuses a slot whose `target/` they do not ignore, per
 `design@worktree-pool@clean-under-the-pin`, so it never needs the target directory's name, which
@@ -250,6 +250,7 @@ configuration for the target directory's name.
 **Relies on:**
 
 - `design@worktree-pool@clean-under-the-pin`
+- `design@git@per-user-ignore-file-pinned`
 
 ### A take refuses a slot whose `target/` the project's ignore rules, or the clone's exclude file, do not ignore `##clean-under-the-pin`
 
