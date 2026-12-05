@@ -2,7 +2,7 @@
 //! of a range, the paths a commit and the work tree differ by, and a commit's message.
 //!
 //! Why the operations sit in modules by domain, each asking git through `Invocation`:
-//! `design@git@git-is-asked-through-invocation`.
+//! `design@git@operations-in-modules-by-domain`.
 
 use crate::invocation::git;
 #[cfg(doc)]

@@ -5,14 +5,12 @@ decision with its standing argument.
 
 ## Asking git
 
-### Every git invocation of the library is an `Invocation`, run by `Invocation::run`, the one owner of the process, and the operations sit in modules by domain `##git-is-asked-through-invocation`
+### Every git invocation of the library is an `Invocation`, run by `Invocation::run`, the one owner of the process `##git-is-asked-through-invocation`
 
 `Invocation`, its `run`, `git` and `REPOSITORY_VARIABLES` sit in one module,
 `path@git@src/invocation.rs`, with the decoders and the path spellings the operations share. Every
-operation of the library, in the modules beside it by domain, the questions about a repository,
-the listings and the ignore questions, the reads of history, the snapshot of a tree and the
-worktree operations, builds an `Invocation` and reads its answer, so `Invocation::run` is the one
-place that spawns git and sets its environment, and the environment it sets reaches every
+operation of the library builds an `Invocation` and reads its answer, so `Invocation::run` is the
+one place that spawns git and sets its environment, and the environment it sets reaches every
 invocation: the pin of `design@git@per-user-ignore-file-pinned` and the removal of
 `design@git@repository-variables-dropped`. No module but `invocation` names `std::process`, which
 `grep -rnE 'Command::new|process::' crates/git/src/` shows: it matches that module alone. Why git
@@ -20,12 +18,28 @@ is wrapped by a crate of its own is `design@knowledge-architect@git-crate`. That
 library asks git through this crate alone is the checker's decision,
 `design@knowledge-architect@checker-asks-git-through-the-crate`.
 
+The nearest rival, an operation that spawns git itself, reads an environment `Invocation::run`
+does not set, so a pin or a removal that every invocation needs misses that operation.
+
+### The library's operations sit in modules by domain beside the module of `Invocation` `##operations-in-modules-by-domain`
+
+The questions about a repository, the listings and the ignore questions, the reads of history, the
+snapshot of a tree and the worktree operations each sit in a module of their own beside
+`path@git@src/invocation.rs`, and each asks git through `Invocation`, per
+`design@git@git-is-asked-through-invocation`.
+
 The nearest rival keeps every operation in the one module that owns `Invocation`, so that the set
 of things the library asks git is read in one file. It loses because no such read exists: one
 module holding the operations of four domains grew past what a session reads whole in one pass,
 the size signal of `design@agent-skills@module-split-guidelines`, while a module per domain is
 read whole, and the property the rival guards, one owner of the process and of its environment,
-holds of `Invocation::run` wherever the operations sit.
+holds of `Invocation::run` wherever the operations sit. The earlier works that kept one module
+replaced one call per site, where a move mixed with those edits hides them; this split moved the
+items alone, in commits that added no operation, before the worktree operations were written.
+
+**Relies on:**
+
+- `design@git@git-is-asked-through-invocation`
 
 ### Every git invocation runs with the per-user ignore file pointed at the null device `##per-user-ignore-file-pinned`
 
@@ -105,13 +119,13 @@ records. So does each worktree operation of `path@git@src/worktree.rs`: under a 
 variable names the index of the commit being made, against which a `checkout` and a `clean` in
 another worktree would run.
 
-For the worktree operations, refusing over two rivals, which no goal ranks: the session's ranking.
-Dropping the variable for them, as the repository variables are dropped: the session ranked a loud
-refusal of a run under a hook, or with the variable set on purpose, above a run that silently
-ignores a variable its caller set. An option of each operation that reads an index, set by its
-caller, with the library keeping the variable for the checker: the milestone of the history
-commands, planned on a branch of its own, names it as a fallback and has not taken it; once it is
-taken, the worktree operations move onto that option, in their one module.
+For the worktree operations, refusing over dropping the variable for them, as the repository
+variables are dropped, which no goal ranks: the session ranked a loud refusal of a run under a
+hook, or with the variable set on purpose, above a run that silently ignores a variable its caller
+set. The other rival is an option of each operation that reads an index, set by its caller, with
+the library keeping the variable for the checker: it would let a caller name an index for a
+worktree operation, which no caller needs: the one caller of the worktree operations,
+`worktree-pool`, runs each in a slot, which belongs to no commit.
 
 **Relies on:**
 

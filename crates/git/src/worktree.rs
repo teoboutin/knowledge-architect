@@ -4,7 +4,7 @@
 //! pruned. These are the operations a pool of worktrees needs.
 //!
 //! Why the operations sit in modules by domain, each asking git through `Invocation`:
-//! `design@git@git-is-asked-through-invocation`. The lock is a file this module creates, in the
+//! `design@git@operations-in-modules-by-domain`. The lock is a file this module creates, in the
 //! directory git names, rather than a run of `git worktree lock`, per
 //! `principle@an-operation-in-git-s-terms-is-the-library-s`: "lock this worktree" is an operation
 //! in git's terms, however many git commands it takes, zero included.
