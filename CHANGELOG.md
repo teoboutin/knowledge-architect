@@ -40,6 +40,13 @@
   such as `.` or an empty string, shows the row as the manifest writes it, `""` for the empty
   string, and says that the row gives the anchor no name, where it showed the row and the name as
   empty spans. A consumer whose tests pin that finding's text changes them.
+- patch: under the lockstep, where every changelog crate inherits its version from the
+  workspace, the finding on a version that does not follow the next lower one by its highest class
+  reads "the highest class of its entries over every changelog crate, <class>, in `<component>`",
+  naming the first crate in the manifest's order whose entry carries that class, where it read
+  "the highest class of its entries, <class>" at a file that could hold a lower one. The finding
+  sits where it sat, and its text outside the lockstep is unchanged. A consumer whose tests pin
+  that finding's text changes them.
 
 #### knowledge-architect-agent-skills
 

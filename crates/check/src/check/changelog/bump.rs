@@ -18,10 +18,12 @@ use crate::model::changelog::{Changelog, Class, Crate, Heading, Version};
 use crate::model::declared::ChangelogTable;
 use crate::model::Finding;
 
-/// One version over the files judged together: its highest class, and where its heading is
-/// first met, the first crate in the manifest's order that holds it.
+/// One version over the files judged together: its highest class, the first crate in the
+/// manifest's order whose entries there carry it, and where its heading is first met, the first
+/// crate in the manifest's order that holds it.
 struct Released {
     class: Option<Class>,
+    carrier: Option<String>,
     file: PathBuf,
     line: u32,
 }
@@ -53,10 +55,16 @@ pub(super) fn check(
                     .max();
                 let released = versions.entry(version).or_insert(Released {
                     class: None,
+                    carrier: None,
                     file: crate_.changelog(),
                     line: section.line,
                 });
-                released.class = released.class.max(highest);
+                // Strictly higher alone, so the crate named is the first in the manifest's order
+                // whose entries carry the highest class, whatever the crates after it hold.
+                if highest > released.class {
+                    released.class = highest;
+                    released.carrier = Some(crate_.component.clone());
+                }
             }
         }
         let ordered: Vec<(&Version, &Released)> = versions.iter().collect();
@@ -80,14 +88,21 @@ pub(super) fn check(
                         .collect::<Vec<_>>()
                         .join(" or ")
                 };
+                // Under the lockstep the class is the highest over every crate, and the finding
+                // sits in the first crate holding the version, which may hold a lower one, so the
+                // statement names the crate whose entry carries it.
+                let class_of = match (&released.carrier, lockstep) {
+                    (Some(carrier), true) => format!(
+                        "the highest class of its entries over every changelog crate, {}, in \
+                         `{carrier}`",
+                        class.word()
+                    ),
+                    _ => format!("the highest class of its entries, {}", class.word()),
+                };
                 out.push(Finding::at(
                     &released.file,
                     released.line,
-                    format!(
-                        "`{version}` follows `{previous}`, and the highest class of its entries, \
-                         {}, gives {gives}",
-                        class.word()
-                    ),
+                    format!("`{version}` follows `{previous}`, and {class_of}, gives {gives}"),
                     if lockstep {
                         "give the release the version its highest class over every changelog \
                          crate implies, or correct the class of the entry that is wrong"
@@ -162,8 +177,8 @@ mod tests {
         assert_eq!(
             found(&read),
             [
-                "a/CHANGELOG.md:3  `0.4.1` follows `0.3.0`, and the highest class of its entries, major, gives `0.4.0` or `1.0.0`",
-                "b/CHANGELOG.md:3  `0.5.0` follows `0.4.1`, and the highest class of its entries, patch, gives `0.4.2`",
+                "a/CHANGELOG.md:3  `0.4.1` follows `0.3.0`, and the highest class of its entries over every changelog crate, major, in `a`, gives `0.4.0` or `1.0.0`",
+                "b/CHANGELOG.md:3  `0.5.0` follows `0.4.1`, and the highest class of its entries over every changelog crate, patch, in `b`, gives `0.4.2`",
             ]
         );
     }
@@ -198,7 +213,7 @@ mod tests {
             parse("# a\n\n## 1.2.1\n\n- M, minor: an addition\n\n## 1.2.0\n\n- M, patch: a fix\n");
         assert_eq!(
             found(&[(&a, log)]),
-            ["a/CHANGELOG.md:3  `1.2.1` follows `1.2.0`, and the highest class of its entries, minor, gives `1.3.0`"]
+            ["a/CHANGELOG.md:3  `1.2.1` follows `1.2.0`, and the highest class of its entries over every changelog crate, minor, in `a`, gives `1.3.0`"]
         );
     }
 
@@ -247,9 +262,11 @@ mod tests {
     }
 
     /// The claim: under the lockstep, a finding on a version that two crates hold sits at its
-    /// heading in the first crate of the manifest's order. Mutation checked: in `check`,
-    /// `for (crate_, log) in group {` made `for (crate_, log) in group.into_iter().rev() {`;
-    /// caught.
+    /// heading in the first crate of the manifest's order, and where both carry the highest class
+    /// it names the first. Mutations checked, each caught: in `check`,
+    /// `for (crate_, log) in group {` made `for (crate_, log) in group.into_iter().rev() {`; and
+    /// `if highest > released.class {` made `if highest >= released.class {`, so the last crate
+    /// carrying the class is named.
     #[test]
     fn a_lockstep_finding_sits_in_the_first_crate_that_holds_the_version() {
         let (a, b) = (crate_("a", true), crate_("b", true));
@@ -257,7 +274,26 @@ mod tests {
             "# x\n\n## 0.2.1\n\n- M, minor: an addition\n\n## 0.2.0\n\n- M, minor: an addition\n";
         assert_eq!(
             found(&[(&a, parse(log)), (&b, parse(log))]),
-            ["a/CHANGELOG.md:3  `0.2.1` follows `0.2.0`, and the highest class of its entries, minor, gives `0.3.0`"]
+            ["a/CHANGELOG.md:3  `0.2.1` follows `0.2.0`, and the highest class of its entries over every changelog crate, minor, in `a`, gives `0.3.0`"]
+        );
+    }
+
+    /// The claim: under the lockstep, where the crates hold different classes under one version,
+    /// the finding, at the first crate that holds the version, names the highest class over every
+    /// crate and the crate whose entry carries it, not the class of the file it sits in. A holds
+    /// 0.2.1 by patch and B by minor: the finding sits in A and names minor in `b`. Mutation
+    /// checked: in `check`, `released.carrier = Some(crate_.component.clone());` made
+    /// `released.carrier = released.carrier.clone().or(Some(crate_.component.clone()));`, so the
+    /// first crate to carry any class is named; caught.
+    #[test]
+    fn a_lockstep_finding_names_the_crate_whose_entry_carries_the_class() {
+        let (a, b) = (crate_("a", true), crate_("b", true));
+        let a_log = "# a\n\n## 0.2.1\n\n- M, patch: a fix\n\n## 0.2.0\n\n- M, minor: an addition\n";
+        let b_log =
+            "# b\n\n## 0.2.1\n\n- M, minor: an addition\n\n## 0.2.0\n\n- M, minor: an addition\n";
+        assert_eq!(
+            found(&[(&a, parse(a_log)), (&b, parse(b_log))]),
+            ["a/CHANGELOG.md:3  `0.2.1` follows `0.2.0`, and the highest class of its entries over every changelog crate, minor, in `b`, gives `0.3.0`"]
         );
     }
 
@@ -273,7 +309,7 @@ mod tests {
         );
         assert_eq!(
             found(&[(&a, log)]),
-            ["a/CHANGELOG.md:3  `1.18446744073709551615.1` follows `1.18446744073709551615.0`, and the highest class of its entries, minor, gives no version, since the number it bumps is the largest a version holds"]
+            ["a/CHANGELOG.md:3  `1.18446744073709551615.1` follows `1.18446744073709551615.0`, and the highest class of its entries over every changelog crate, minor, in `a`, gives no version, since the number it bumps is the largest a version holds"]
         );
     }
 }
