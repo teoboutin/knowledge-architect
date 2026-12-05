@@ -171,7 +171,7 @@ Per `skill@knowledge-architect-planning@working-a-slice`, the work of a spec.
   it, and it will call `take`, or take its output as `args`, per
   `thread@permanent-worktree-slots@dispatch-shape`.
 - The harness's own `isolation: "worktree"`, which makes its worktrees itself under
-  `path@elsewhere@.claude/worktrees/`: the harness, not this project, chooses that path.
+  `path@agent-config@worktrees/`: the harness, not this project, chooses that path.
 - Durable branch work, where commits are made: a slot is detached and `take` resets it, per
   `thread@permanent-worktree-slots@slot-users`.
 - A project that is not a Rust project: `goal@serves-one-kind-of-project` serves Rust projects, so

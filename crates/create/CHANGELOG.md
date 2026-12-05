@@ -8,11 +8,18 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: `init` without `--rust` refuses, exit 2 and writing nothing, a `.gitignore` at
+  PATH that is a symbolic link, a directory or text that is not UTF-8, as `--rust` already did:
+  make it a regular file of UTF-8 text before running `init`.
 - New features, minor: `init` writes the principles home of the root, docs/principles.md, with a
   title and no entry.
 - New features, patch: the workspace's Cargo.toml that `init` writes when `InitOptions::rust` is set
   builds the dependencies at opt-level 1 in the dev profile, `opt-level = 1` under
   `[profile.dev.package."*"]`, the workspace's own crates staying at 0.
+- New features, minor: under the `claude` harness, which it declares by default, `init` makes
+  `.gitignore` ignore `CLAUDE.local.md`, appending the line under `# Added by klarch` to an existing
+  file, after `/target` under `--rust`, unless git already ignores the file there, so the project it
+  creates passes the check.
 
 ## 0.11.0
 

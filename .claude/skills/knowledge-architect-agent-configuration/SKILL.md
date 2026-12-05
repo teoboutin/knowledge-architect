@@ -269,6 +269,7 @@ reaches a session**.
 | root `CLAUDE.md` | every session, unconditionally | the knowledge every task needs |
 | a scoped `CLAUDE.md` | when a session reads, writes or edits a file in that directory, or opens it | the contracts and traps of one Component |
 | an issue directory | when a session searches for open issues: before recording a new one, or when asked to fix one | what is outstanding in that Component or location |
+| the machine-local instruction file, `CLAUDE.local.md` at the project's root | every session on that machine, unconditionally | the facts of that machine the project's sessions need, as "The machine-local instruction file" below says |
 
 ### Instructions
 
@@ -301,6 +302,35 @@ Decided in order; the first match wins.
 4. **Is it read only by a fresh subagent?** Then it is a subagent definition. A definition sets a
    **standard**, not a one-off task, because it must be reusable. A review axis whose content
    depends too much on the task to be standardized stays as a line in the activity's skill.
+
+### The machine-local instruction file
+
+The `claude` harness loads `CLAUDE.local.md` at the project's root beside the root `CLAUDE.md`, in
+every session on the machine that holds it. Git ignores it, as `cargo klarch check` requires, so no
+commit holds it and each machine's file is its own.
+
+- **What enters is a fact of that machine that the project's sessions there need, and that no
+  commit of the project can make false**: a tool installed or missing, a limit of the machine, a
+  defect of the harness to work around, the approximate duration of an expensive task, another
+  checkout on the machine that the project relates to. A statement a commit could make false, such
+  as a decision, a rule of the project or a fact of its code, takes its home from the knowledge
+  table of `primer@where-knowledge-goes`. A fact of this file is never the ground of a decision: a
+  measurement that supports one goes to that decision's head, as the primer routes a measurement.
+- **A measurement enters only when it is expensive to retake, the project has no home for it, and
+  later sessions on that machine need it.** It carries the command that retakes it and when it was
+  taken, and an approximate or aged one stays until it is retaken.
+- **Committed text names the file, never its content.** A reference at the root's anchor,
+  `path@<project>@CLAUDE.local.md`, resolves whether or not the file exists, since git ignores it.
+- **One file serves a checkout, at the main checkout's root.** A session in a worktree inside the
+  checkout's directory loads that file too, and edits it there: in any worktree,
+  `git rev-parse --path-format=absolute --git-common-dir` prints the main checkout's `.git`, beside
+  which the file sits. A worktree outside that directory loads none, unless the project's
+  `.worktreeinclude` lists the file, which the harness then copies into a worktree it creates.
+- **Before editing the file, copy it as it stands into your scratch directory.** No branch holds an
+  edit of it, so no diff shows one: the review's agent-facing-text axis gets the copy and the file,
+  and judges what the edit changed.
+- **A defect in it is repaired in the file, in place**, never opened as an issue entry, as
+  `primer@met-outside-the-task` says.
 
 ## Shaping a skill `##shaping-a-skill`
 

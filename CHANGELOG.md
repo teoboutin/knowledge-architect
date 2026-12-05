@@ -6,6 +6,16 @@
 
 #### knowledge-architect-check
 
+- minor: under the `claude` harness, `check` reports, in its last phase and on the path
+  `CLAUDE.local.md`, a project whose ignore rules, the per-user excludes file left out, do not cover
+  `CLAUDE.local.md` at its root, the machine-local instruction file the harness loads: add the line
+  `CLAUDE.local.md` to `.gitignore`, in the project and in every project serving `claude` that the
+  consumer's tests build. `commits` reports it on each commit it judges while the working tree's
+  rules do not cover the file.
+- patch: the repair of a path-shaped span that names no anchor names the anchored form
+  for a path the ignore rules cover too, which resolves whether or not the path exists, and the
+  escape for any other path this tree does not hold. A consumer whose tests pin that repair's text
+  changes them.
 - major: every project carries the home of the built-in register `principle` at its
   root, docs/principles.md or a docs/principles/ directory behind a `README.md` that links
   every subdocument, a heading register whose entries are level-three headings; a project creates
@@ -42,6 +52,9 @@
 
 #### knowledge-architect
 
+- major: `init` without `--rust` refuses, exit 2 and writing nothing, a `.gitignore` at
+  PATH that is a symbolic link, a directory or text that is not UTF-8, as `--rust` already did:
+  make it a regular file of UTF-8 text before running `init`.
 - major: `worklist --out` reads the selection of the record its seeds give, not the
   whole record: the seeds, every entry that cites a seed and every entry a seed cites but a goal
   or a principle, the `rejected` entries their heads cite and the issues and tripwires citing those heads, each
@@ -68,6 +81,12 @@
   and `WorklistMode` the variants `Titles`, with the files of the work whose words leave its bound,
   and `LeftOut`; a program that builds or matches the value
   names them.
+
+#### knowledge-architect-create
+
+- major: `init` without `--rust` refuses, exit 2 and writing nothing, a `.gitignore` at
+  PATH that is a symbolic link, a directory or text that is not UTF-8, as `--rust` already did:
+  make it a regular file of UTF-8 text before running `init`.
 
 #### knowledge-architect-testing
 
@@ -128,6 +147,10 @@
   continues it, as markdown's lazy continuation does, unless it opens a heading, a block quote or
   an ordered list item. `table::labelled_lists_in` reads them over a whole document, and
   `table::near_labels` gives the lines a reader takes for a label that the parse reads as none.
+- minor: `declared::LOCAL_AGENT_DOCUMENT`, the machine-local instruction file
+  `CLAUDE.local.md`; `foundation::local_document_ignored`, whether git's ignore rules cover it at
+  the project's root under the `claude` harness, and `foundation::Gathered::local_document_ignored`,
+  that answer as the gathering of the working tree took it.
 
 #### knowledge-architect
 
@@ -146,6 +169,10 @@
 - patch: the workspace's Cargo.toml that `init --rust` writes builds the dependencies
   at opt-level 1 in the dev profile, `opt-level = 1` under `[profile.dev.package."*"]`, the
   workspace's own crates staying at 0, as the setup skill's section "In a Rust project" says.
+- minor: under the `claude` harness, which it declares by default, `init` makes
+  `.gitignore` ignore `CLAUDE.local.md`, appending the line under `# Added by klarch` to an existing
+  file, after `/target` under `--rust`, unless git already ignores the file there, so the project it
+  creates passes the check.
 
 #### knowledge-architect-query
 
@@ -164,6 +191,10 @@
 - patch: the workspace's Cargo.toml that `init` writes when `InitOptions::rust` is set
   builds the dependencies at opt-level 1 in the dev profile, `opt-level = 1` under
   `[profile.dev.package."*"]`, the workspace's own crates staying at 0.
+- minor: under the `claude` harness, which it declares by default, `init` makes
+  `.gitignore` ignore `CLAUDE.local.md`, appending the line under `# Added by klarch` to an existing
+  file, after `/target` under `--rust`, unless git already ignores the file there, so the project it
+  creates passes the check.
 
 ### Workflow
 
@@ -267,6 +298,19 @@
   agent-text reviewer, and gain one for every installed text: the owner does not end a session in
   the middle of its work, and recovers a session that ended anyway. The agent-configuration skill
   is loaded when a design discussion decides what an agent-facing text will instruct.
+- patch: the machine-local instruction file, `CLAUDE.local.md` at the project's root, is
+  agent-facing text with a place: the primer's knowledge table routes to it a fact of the machine a
+  session runs on that the project's sessions there need and no commit of the project can make
+  false, and the agent-configuration skill's section "Where a piece of agent-facing text goes" says
+  what enters, when a measurement enters, which file a session in a worktree edits, that a session
+  copies the file into its scratch directory before editing it, and that a defect in it is repaired
+  in place, never opened as an issue entry, which the turn lists as fixed in the local file. The
+  agent-facing-text axis of a review judges an edit of it from that copy, and the agentic-workflow
+  axis of a project audit reads it, repairs a finding on it in place, and gives the committed report
+  only the count of those repairs.
+- patch: the primer's two definitions of the escape say that a path the ignore rules cover
+  takes its anchored form, which resolves whether or not the path exists, and the routing reviewer
+  reads an escape on such a path as a span the checks cannot see.
 
 ## 0.11.0
 

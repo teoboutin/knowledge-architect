@@ -48,6 +48,51 @@ whole would leave a project no place for its own rows, against
 the project's own, such as a README that is also its package's page; it never contradicts one, and a row
 that only repeats one is removed.
 
+### The machine-local instruction file holds the facts of one machine that no commit of the project can make false, and committed text names it, never its content `##local-file-machine-facts`
+
+`CLAUDE.local.md` at a project's root, which the `claude` harness loads beside the root `CLAUDE.md`,
+is agent-facing text of the project, local to one machine: git ignores it, as the check requires
+under `claude`, per `design@check@agents-table`, so no commit holds it. The primer's coined term
+"agent-facing text" names it, its knowledge table gives it a row, and
+`skill@knowledge-architect-agent-configuration@where-text-goes` gives it a place. What enters is a
+fact of that machine that the project's sessions there need and that no commit of the project can
+make false: a tool installed or missing, a limit, a defect of the harness to work around, the
+approximate duration of an expensive task, another checkout on the machine the project relates to.
+Such a fact is never the ground of a decision: a measurement that supports one goes to that
+decision's head, as the primer routes a measurement. A measurement enters only when it is expensive
+to retake, the project has no home for it, and later sessions on that machine need it, with the
+command that retakes it and when it was taken, and an approximate or aged one stays until it is
+retaken: such a measurement kept over one each session retakes, which no goal ranks: the owner's
+ranking.
+Committed text names the file, never its content: a project's own text cites it at its root's
+anchor, which resolves whether or not the file exists, per
+`design@model@ignored-targets-are-not-asserted`, and installed text names it in words, since it
+cites no entry of the project.
+
+One file serves a checkout, at the main checkout's root, and a session in a worktree edits that
+one. Measured with Claude Code 2.1.337: a `claude -p` session started in a worktree at
+.claude/worktrees/probe-local of this repository held the main checkout's `CLAUDE.local.md` in its
+context. The harness's documentation agrees: Claude Code "loads CLAUDE.md and CLAUDE.local.md from
+your current working directory and every directory above it". A worktree outside the checkout's
+directory loads none, unless the project's `.worktreeinclude` lists it. That a slot of
+`klarch worktree`, under the main checkout's `.git`, loads it too is assumed, and
+`issue@agent-skills@the-local-instruction-file-in-a-worktree-slot-is-not-measured` holds the
+measurement.
+
+A fact of one machine that no commit can make false is no recorded item of the project, so
+`principle@the-record-lives-in-the-repository` is not departed from: no reference names it as an
+entry, no commit's check could read it, and versioning it with the code would deliver one machine's
+state to every clone. The file adds a home for facts that had none and takes nothing from the
+record. The nearest rival, no place, the case left to judgement, loses to the case met in real use,
+per `design@agent-skills@behaviour-additions-need-real-use`: the owner reported a session on the
+owner's machine that followed a block of the harness's system prompt written for cloud sessions,
+and asked for a counter-instruction local to that machine; with no row of the knowledge table, the
+primer's last row sends a session to ask the owner each time, or the session commits such a fact
+into the root `CLAUDE.md`, where it reaches every other machine. The place ships in the installed
+text rather than in one project's own: maintaining the agent configuration is among the activities
+`goal@agents-get-a-complete-workflow` takes in, for which an agent needs no instruction from outside
+what the workflow and its project provide.
+
 ### The primer is the part of every adopting project's root CLAUDE.md that is the same in every project: what every session needs and no installed skill delivers `##primer-limit`
 
 The root `CLAUDE.md` imports the primer, which the checker requires of every project serving the
@@ -123,7 +168,7 @@ The design this decision did not keep: `rejected@agent-skills@checker-model-prin
 ### The rarer checker rules reach a session through their findings, not through the primer `##rarer-checker-rules-by-findings`
 
 The section `primer@checker-model` states no rarer rule: the candidate rule, the retired forms,
-ignored targets, the path to anchor, a register's home cited by its path, a plan item's scope, a
+the path to anchor, a register's home cited by its path, a plan item's scope, a
 slug outside a definition site. Each reaches a session through its finding, which names its repair,
 but one retired form, the slug written with a hash sign, which no lint reads, per
 `design@check@hash-slug-span-read-by-no-lint`, and which the primer leaves unstated too: the form
@@ -132,7 +177,11 @@ it would teach every session a form none needs. One rule stands in the section: 
 refusal and the two repairs it names. Sessions of an adopting project routed around that finding in
 real use, so the premise below failed for it, and the owner asked for a short explanation in the
 primer; its placement in this section was the session's proposal, which the owner approved. A rule
-a writer of every `path` reference needs stays in `primer@where-knowledge-goes`.
+a writer of every `path` reference needs stays in `primer@where-knowledge-goes`. The rule on an
+ignored target is stated too, in one clause at each of the primer's two definitions of the escape:
+no finding refuses the escape on a path the ignore rules cover, per
+`design@model@escape-anchor-elsewhere`, so no finding names the anchored form, and the premise below
+fails for it.
 
 A rarer rule is needed only by a session that writes a reference of an uncommon shape, and the
 checker's finding then names the repair, while the model is needed by every session before it
@@ -371,8 +420,12 @@ own; an item whose `Why it matters` and `What would close it` can be written is 
 issue; any other is named, with why it is dropped. An item whose fix lies in the installed text or
 in the checker goes to the retrospective's workflow file instead of a fix or an issue entry, but the
 entry beside a pointer no checked form expresses, per
-`design@agent-skills@installed-fix-goes-upstream`. A turn that met anything ends with a section
-listing every item and its outcome, and a subagent that edits nothing reports each item to the
+`design@agent-skills@installed-fix-goes-upstream`. An item whose fix lies in the machine-local
+instruction file, per `design@agent-skills@local-file-machine-facts`, is fixed in that file, in
+place, and never opened as an issue entry: an entry reaches every clone of the project, and each
+machine's file differs. The second outcome cannot hold it, since its fix lands in no commit, and an
+edit of an instruction changes behaviour. A turn that met anything ends with a section
+listing every item and its outcome, the local file's fix listed as fixed in the local file, and a subagent that edits nothing reports each item to the
 session that dispatched it, which routes it.
 
 A one-line mention inside a long report is easy to miss: the owner saw an agent find a small issue,

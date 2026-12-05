@@ -187,6 +187,7 @@ mod tests {
             links: &[],
             installed: &[],
             shipped: &[],
+            local_document_ignored: None,
             judged: crate::check::Judged::WorkingTree,
         };
         let found: Vec<String> = check(&model, &manifest, &inputs, &[])
@@ -230,6 +231,7 @@ mod tests {
             links: &[],
             installed: &[],
             shipped: &[],
+            local_document_ignored: None,
             judged: crate::check::Judged::WorkingTree,
         };
         check(&model, &manifest, &inputs, &[])
@@ -291,6 +293,7 @@ mod tests {
             links: &[],
             installed: &[],
             shipped: &[],
+            local_document_ignored: None,
             judged: crate::check::Judged::WorkingTree,
         };
         let mut out = Vec::new();

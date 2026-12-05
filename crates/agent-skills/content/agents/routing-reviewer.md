@@ -62,7 +62,8 @@ prose, a heading or a section title quoted from another document, a misspelt kin
 span whose first
 segment the tree does not hold is silent too: a typo in that segment, a pointer into an ignored
 directory, a pointer written after its directory left. So is every `#<id>` or `<word>#<id>` span,
-whatever it names. A reference in a file or a part of a file the checker does not read, per
+whatever it names. So is an escape, `path@elsewhere@<path>`, on a path the ignore rules cover: the
+form for it is the reference at its deepest anchor, which resolves whether or not the path exists. A reference in a file or a part of a file the checker does not read, per
 `primer@where-knowledge-goes`, is read by nobody but you. Those are yours to resolve by reading.
 
 ## The predicates {{slug:routing-predicates}}

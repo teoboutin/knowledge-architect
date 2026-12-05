@@ -22,7 +22,11 @@ shape is decided.
 Two consequences of the goal for that work. A resolving `path` reference to a source file must render as a link, where the site
 holds Markdown documents, so whether the site holds source files or links out of itself is that work's to decide. And the documents of a project
 take in its plan documents, its skills and its open issues, so as written those are rendered; a narrower set is a design decision that
-work argues against that rival, or a change of the goal that the owner rules.
+work argues against that rival, or a change of the goal that the owner rules. A `path` reference
+to a target the ignore rules cover resolves whether or not the target exists, per
+`design@model@ignored-targets-are-not-asserted`, as the reference to a project's machine-local
+instruction file at its root does, so the site may hold no page to link it to: how such a reference
+renders is that work's to decide too.
 
 ### Why it matters
 

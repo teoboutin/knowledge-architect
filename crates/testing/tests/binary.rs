@@ -3455,6 +3455,7 @@ fn commits_does_not_compare_installed_files_and_check_does() {
         "knowledge-architect.toml",
         &manifest.replace("harness = []", "harness = [\"claude\"]"),
     );
+    history.write(".gitignore", "CLAUDE.local.md\n");
     history.write(
         ".claude/agents/knowledge-architect-older.md",
         "an installed file of another version\n",
@@ -3916,7 +3917,7 @@ fn check_fix_on_a_clean_harnessed_tree_is_a_plain_check() {
 #[test]
 fn check_fix_never_deletes_an_ignored_file_in_the_namespace() {
     let sandbox = harnessed("fix-ignored");
-    sandbox.write(".gitignore", "*.swp\n");
+    sandbox.write(".gitignore", "*.swp\nCLAUDE.local.md\n");
     let swap = ".claude/skills/knowledge-architect-design/.SKILL.md.swp";
     sandbox.write(swap, "my unsaved edits\n");
     sandbox.stage();
@@ -4295,9 +4296,11 @@ fn a_foreign_build_is_refused_before_its_pin_is_read() {
 }
 
 /// `tiny_project` serving the `claude` harness: the manifest declares it, the root CLAUDE.md
-/// imports the primer, and the shipped set is installed.
+/// imports the primer, `.gitignore` ignores the machine-local instruction file, and the shipped
+/// set is installed.
 fn tiny_project_serving_claude(history: &History) {
     tiny_project(history, false);
+    history.write(".gitignore", "CLAUDE.local.md\n");
     history.write(
         "knowledge-architect.toml",
         "[project]\nname = \"tiny\"\ncomponents = []\n\n\

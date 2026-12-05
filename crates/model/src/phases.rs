@@ -138,16 +138,18 @@ pub struct Gathered {
     survey: Survey,
     ignored: HashSet<String>,
     tracked_and_ignored: Vec<PathBuf>,
+    local_document_ignored: Option<bool>,
 }
 
 impl Gathered {
-    /// Read the working tree under the manifest's root: one survey and the two git batches.
+    /// Read the working tree under the manifest's root: one survey, the two git batches, and,
+    /// under the `claude` harness, whether git ignores the machine-local instruction file.
     ///
     /// # Errors
     ///
-    /// Returns the reason as text when the run cannot go on: git refused one of its two batches,
-    /// the ignore question or the listing of the files it both tracks and ignores. The error is
-    /// could-not-run, never a finding.
+    /// Returns the reason as text when the run cannot go on: git refused one of its questions,
+    /// the ignore batch, the listing of the files it both tracks and ignores, or the ignore
+    /// question on the local instruction file. The error is could-not-run, never a finding.
     pub fn over(manifest: &Manifest, model: &Model) -> Result<Gathered, String> {
         // One listing answers every question a phase has about what is there.
         let survey = crate::survey::survey(manifest, model).map_err(|e| e.to_string())?;
@@ -159,10 +161,12 @@ impl Gathered {
         let ignored = crate::git::ignored(manifest.root(), &queries).map_err(|e| e.to_string())?;
         let tracked_and_ignored =
             crate::git::tracked_and_ignored(manifest.root()).map_err(|e| e.to_string())?;
+        let local_document_ignored = local_document_ignored(manifest)?;
         Ok(Gathered {
             survey,
             ignored,
             tracked_and_ignored,
+            local_document_ignored,
         })
     }
 
@@ -185,6 +189,37 @@ impl Gathered {
     pub fn installed(&self) -> &[(PathBuf, crate::survey::Outside)] {
         &self.survey.installed
     }
+
+    /// Whether git's ignore rules cover the machine-local instruction file at the root, as
+    /// [`local_document_ignored`] asks it: `None` when the project serves no `claude` harness,
+    /// which loads no such file. No phase reads this; the last phase does.
+    pub fn local_document_ignored(&self) -> Option<bool> {
+        self.local_document_ignored
+    }
+}
+
+/// Whether git's ignore rules cover the machine-local instruction file,
+/// [`LOCAL_AGENT_DOCUMENT`](crate::manifest::LOCAL_AGENT_DOCUMENT), at the project's root: asked
+/// only under the `claude` harness, `None` otherwise.
+///
+/// The rules are the tree's own `.gitignore` files and the clone's exclude file: the per-user
+/// excludes file is pinned away for every invocation of the `git` crate, per
+/// `design@git@per-user-ignore-file-pinned`, so a line in a developer's global file does not pass
+/// a project whose `.gitignore` lacks it. A file the index holds answers not ignored, since `git
+/// check-ignore` skips it; that state is the phase-2 finding of
+/// `design@model@tracked-and-ignored-is-a-finding` where the rules cover the file, so the last
+/// phase, which reads this answer, is not reached then.
+///
+/// # Errors
+///
+/// The reason as text, could-not-run, where git refuses the question.
+pub fn local_document_ignored(manifest: &Manifest) -> Result<Option<bool>, String> {
+    if !manifest.serves_claude() {
+        return Ok(None);
+    }
+    crate::git::ignores(manifest.root(), crate::manifest::LOCAL_AGENT_DOCUMENT)
+        .map(Some)
+        .map_err(|e| e.to_string())
 }
 
 /// Gather the working tree and refuse a model the foundation stops, or return what was gathered.

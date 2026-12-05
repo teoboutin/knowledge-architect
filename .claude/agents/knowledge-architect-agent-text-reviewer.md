@@ -260,6 +260,8 @@ not a decision.
 
 List the statements the diff adds or changes in agent-facing text, from `git diff` over the range
 the brief names. A sentence reworded is judged whole; a line moved and not changed is not judged.
+Where the brief names the machine-local instruction file with its copy from before the edit, which
+no branch holds, the statements that differ between the copy and the file are judged as a diff's.
 
 For each statement:
 

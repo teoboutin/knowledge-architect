@@ -324,18 +324,20 @@ pub(crate) fn judge_part(
                             l.line,
                             format!("`{span}` is shaped like a path and names no anchor"),
                             format!(
-                            "write `path@<anchor>@<path>`, `register@<anchor>@<register>` for a \
-                             register's home, `path@elsewhere@<path>` for a path this tree does \
-                             not hold, with the project's name as its first segment for a file \
+                                "write `path@<anchor>@<path>`, a path the ignore rules cover \
+                             included, which resolves whether or not it exists, \
+                             `register@<anchor>@<register>` for a register's home, \
+                             `path@elsewhere@<path>` for any other path this tree does not hold, \
+                             with the project's name as its first segment for a file \
                              of another project, as `path@elsewhere@<project>/<path>`, or \
                              `path@*@<path>` for every component's own copy{planned}{}",
-                            if located {
-                                ". A reference names a file: drop the line number or the \
+                                if located {
+                                    ". A reference names a file: drop the line number or the \
                                  fragment, and name the function or the heading in prose"
-                            } else {
-                                ""
-                            }
-                        ),
+                                } else {
+                                    ""
+                                }
+                            ),
                         ))
                     }
                 }
@@ -1001,6 +1003,7 @@ mod tests {
             links: &[],
             installed: &[],
             shipped: &[],
+            local_document_ignored: None,
             judged: crate::check::Judged::WorkingTree,
         };
         let (found, counts) = check_under(&model, &inputs, anchors, &CitationFree::default());
@@ -2292,9 +2295,10 @@ mod tests {
         // says of a claim that a text holds nothing of a kind. It names the form of a file of another
         // project, per `design@model@foreign-file-names-its-project`: a writer of a foreign path
         // meets this finding first.
-        let forms = "write `path@<anchor>@<path>`, `register@<anchor>@<register>` for a \
-                     register's home, `path@elsewhere@<path>` for a path this tree does not hold, \
-                     with the project's name as its first segment for a file of another project, \
+        let forms = "write `path@<anchor>@<path>`, a path the ignore rules cover included, which \
+                     resolves whether or not it exists, `register@<anchor>@<register>` for a \
+                     register's home, `path@elsewhere@<path>` for any other path this tree does \
+                     not hold, with the project's name as its first segment for a file of another project, \
                      as `path@elsewhere@<project>/<path>`, or `path@*@<path>` for every \
                      component's own copy";
         let located = ". A reference names a file: drop the line number or the fragment, and \
@@ -2554,8 +2558,10 @@ mod tests {
         assert_eq!(
             action,
             Some(
-                "write `path@<anchor>@<path>`, `register@<anchor>@<register>` for a register's \
-                 home, `path@elsewhere@<path>` for a path this tree does not hold, with the \
+                "write `path@<anchor>@<path>`, a path the ignore rules cover included, which \
+                 resolves whether or not it exists, `register@<anchor>@<register>` for a \
+                 register's home, `path@elsewhere@<path>` for any other path this tree does not \
+                 hold, with the \
                  project's name as its first segment for a file of another project, as \
                  `path@elsewhere@<project>/<path>`, or `path@*@<path>` for every component's \
                  own copy, or \
@@ -3005,6 +3011,7 @@ mod tests {
             links: &[],
             installed: &[],
             shipped: &[],
+            local_document_ignored: None,
             judged: crate::check::Judged::WorkingTree,
         };
         let (found, counts) = check_under(

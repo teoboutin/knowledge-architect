@@ -103,6 +103,7 @@ impl Gathered {
         Inputs {
             installed: self.tree.installed(),
             shipped: &self.shipped,
+            local_document_ignored: self.tree.local_document_ignored(),
             committed: &self.committed,
             configs: &self.configs,
             configs_not_text: &self.configs_not_text,

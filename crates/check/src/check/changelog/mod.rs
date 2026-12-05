@@ -350,6 +350,7 @@ mod tests {
             links: &[],
             installed: &[],
             shipped: &[],
+            local_document_ignored: None,
             judged: crate::check::Judged::WorkingTree,
         };
         let mut found: Vec<String> = check(&model, &manifest, &inputs)

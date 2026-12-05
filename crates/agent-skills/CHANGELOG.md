@@ -126,6 +126,19 @@ Versions with no category and no class: 0.1.0.
   agent-text reviewer, and gain one for every installed text: the owner does not end a session in
   the middle of its work, and recovers a session that ended anyway. The agent-configuration skill
   is loaded when a design discussion decides what an agent-facing text will instruct.
+- Workflow, patch: the machine-local instruction file, `CLAUDE.local.md` at the project's root, is
+  agent-facing text with a place: the primer's knowledge table routes to it a fact of the machine a
+  session runs on that the project's sessions there need and no commit of the project can make
+  false, and the agent-configuration skill's section "Where a piece of agent-facing text goes" says
+  what enters, when a measurement enters, which file a session in a worktree edits, that a session
+  copies the file into its scratch directory before editing it, and that a defect in it is repaired
+  in place, never opened as an issue entry, which the turn lists as fixed in the local file. The
+  agent-facing-text axis of a review judges an edit of it from that copy, and the agentic-workflow
+  axis of a project audit reads it, repairs a finding on it in place, and gives the committed report
+  only the count of those repairs.
+- Workflow, patch: the primer's two definitions of the escape say that a path the ignore rules cover
+  takes its anchored form, which resolves whether or not the path exists, and the routing reviewer
+  reads an escape on such a path as a span the checks cannot see.
 
 ## 0.11.0
 

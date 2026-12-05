@@ -24,6 +24,16 @@ being able to read it whole: `git ls-files CLAUDE.md .claude | grep -v open-issu
 measures it, and an auditor's return that says it did not read every file whole reopens how the
 corpus is shared out.
 
+The machine-local instruction file is in the corpus where the main checkout's root holds it, per
+`design@agent-skills@local-file-machine-facts`, read there, since no worktree holds it: an edit of
+it is made outside any branch, so no review of a branch reads it unless its own session edited it,
+and the audit is its reader. A finding on it is repaired in the file, in place, during the audit,
+and reported to the owner in the conversation; the report file of the pass says only that the file
+was read and how many of its statements were repaired, since a committed file reaches every clone,
+and each machine's file differs. The rival, no audit reading it, loses: an edit made outside any
+branch would then have no reader. The measurement above counts it in a checkout that holds it:
+`{ git ls-files CLAUDE.md .claude; ls CLAUDE.local.md; } | grep -v open-issues | xargs wc -w`.
+
 ### Every auditor of the agentic-workflow axis reads the whole corpus through one lens, each lens dispatched at least once, with no calibration sample `##workflow-axis-lenses`
 
 A lens is one task: what an auditor looks for. The lenses built are L1 contradiction, L2 activity

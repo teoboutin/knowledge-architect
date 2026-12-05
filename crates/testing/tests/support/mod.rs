@@ -237,8 +237,9 @@ impl Sandbox {
     }
 
     /// Make the copy serve the `claude` harness, as a project that adopted the workflow does: the
-    /// manifest declares the harness, and the root CLAUDE.md imports the shipped primer. Then
-    /// stage it. The mocks declare `harness = []`, because the shipped set changes with every
+    /// manifest declares the harness, the root CLAUDE.md imports the shipped primer, and
+    /// `.gitignore` ignores the machine-local instruction file, as the check requires. Then stage
+    /// it. The mocks declare `harness = []`, because the shipped set changes with every
     /// version of the skills; a test about the installed set declares the harness in its own copy.
     pub fn serve_claude(&self) {
         let path = self.path("knowledge-architect.toml");
@@ -254,6 +255,8 @@ impl Sandbox {
             "CLAUDE.md",
             &format!("@.claude/knowledge-architect/PRIMER.md\n\n{claude}"),
         );
+        let ignore = std::fs::read_to_string(self.path(".gitignore")).unwrap_or_default();
+        self.write(".gitignore", &format!("{ignore}CLAUDE.local.md\n"));
         self.stage();
     }
 }

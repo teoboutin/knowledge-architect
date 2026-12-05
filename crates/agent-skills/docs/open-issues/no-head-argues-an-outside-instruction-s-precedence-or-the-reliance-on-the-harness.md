@@ -34,10 +34,10 @@ The statements, each with what it bound:
   instruction from outside what knowledge-architect provides and what its project adds": a mechanism
   of the harness is no instruction.
 
-Instances seen: one, of an instruction of the configuration followed in place of a project's own.
-`issue@agent-skills@the-agent-configuration-skill-names-no-place-for-a-local-uncommitted-instruction`
-records a session that followed a block of the harness's system prompt, written for cloud sessions,
-and skipped the draft pull request this repository's root `CLAUDE.md` then asked for. The instruction it
+Instances seen: one, of an instruction of the configuration followed in place of a project's own: a
+session that followed a block of the harness's system prompt, written for cloud sessions, and
+skipped the draft pull request this repository's root `CLAUDE.md` then asked for. Its counter-instruction
+has a place, the machine-local instruction file of `design@agent-skills@local-file-machine-facts`. The instruction it
 displaced is the project's, not an installed one. No instance is recorded of an installed
 instruction displaced, nor of an installed instruction that defers to one of the configuration.
 
@@ -46,9 +46,7 @@ listing a plugin's skill beside an installed one, and the words on an instructio
 beside it with no rival named and no fact against one.
 
 Re-entry point: the next design discussion that changes
-`design@agent-skills@installed-skill-takes-precedence`, or the discussion that closes
-`issue@agent-skills@the-agent-configuration-skill-names-no-place-for-a-local-uncommitted-instruction`,
-which decides where an instruction of one machine's configuration goes.
+`design@agent-skills@installed-skill-takes-precedence`.
 
 ### Why it matters
 

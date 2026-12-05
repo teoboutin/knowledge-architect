@@ -14,6 +14,20 @@ tool does not know is refused in phase 1, and leaves the list.
 Under `claude`, the four harness kinds exist, per `design@model@harness-kinds`; under an empty
 list, they do not.
 
+Under `claude`, git's ignore rules cover `CLAUDE.local.md` at the project's root, the machine-local
+instruction file the harness loads beside the root CLAUDE.md, whose facts of one machine no commit
+holds, per `design@agent-skills@local-file-machine-facts`; where they do not, the check reports it
+and names the repair, the line `CLAUDE.local.md` in `.gitignore`. The rules are asked with the
+per-user excludes file pinned away, per `design@git@per-user-ignore-file-pinned`, so a line in one
+developer's global file passes no project. The finding is the last phase's: a missing ignore line
+leaves the model right, since a present file is walked like any untracked document, and phase 2
+reports what leaves the model unreliable, per `design@check@phases-gate-the-report`. A file the
+index holds under a rule that covers it is the phase-2 finding of
+`design@model@tracked-and-ignored-is-a-finding`. `commits` asks the working tree's rules, as it asks
+every ignore question, so each tree it judges gets the working tree's verdict. `check --fix` does
+not write the line: `.gitignore` is neither in the installer's namespace nor a generated file, per
+`principle@safe-fix-definition`; `klarch init` writes it, per `design@create@init-command`.
+
 Under an empty list, the files of the installer's namespace are walked as the project's own
 documents, like any others. A harness for another provider would be a value added to the list,
 requiring its own file and its own layout, which

@@ -308,7 +308,9 @@ its message names it by its path. Each pass's commit message keeps the counts an
 outcome. The primer's knowledge table carries its row for every project, per
 `design@agent-skills@knowledge-table-home`. A review of the audit's branch is told each report file
 the branch added and deleted, with the commit that holds it, since a reviewer of the branch's tip
-does not see a file the branch deleted.
+does not see a file the branch deleted. Of the machine-local instruction file, which the
+agentic-workflow axis reads, the file says only that it was read and how many of its statements
+were repaired, per `design@agent-skills@workflow-axis-corpus`.
 
 The proposal is the owner's: "I think it might be a good thing for the audit report to be kept in
 history, committed somewhere (maybe docs/audit-reports) and deleted once acted upon, just like retro
