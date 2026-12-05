@@ -64,9 +64,10 @@ The facts a design starts from:
   branch each worked from a spec whose work dispatched agents in parallel, which this entry's
   trigger names, and neither retrospective file reports a partition designed by its discussion.
 
-Two entries partition work among agents too:
+Two records partition work among agents too:
 `issue@agent-skills@the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session` and
-`issue@knowledge-architect@the-review-s-worktrees-and-scratch-directories-are-made-by-hand`.
+`spec@plans@permanent-worktree-slots`, which gives each agent of a batch a worktree and a scratch
+directory of its own.
 
 ### Why it matters
 
