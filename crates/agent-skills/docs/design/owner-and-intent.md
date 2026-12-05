@@ -336,7 +336,7 @@ The owner judged verbatim quotations of little value most of the time, as long a
 correct, and, as a hedged view, out of place in design heads. A verbatim quotation also costs the checker's syntax: two sessions bent one to get it past
 the checker, one by writing spans of reference kinds still to come as placeholders, in the
 agent-configuration-entities milestone, and one by writing the owner's words naming a skill's
-reference form bare, in the session that wrote `spec@plans@path-quickfixes`, which
+reference form bare, in the session that wrote the spec of the path quick fixes, which
 `principle@plain-text-is-no-repair` does not admit. The nearest rival, keeping the
 quotation in a head whose ground is the owner's words, keeps that cost where the ground is most
 read. The risk is that an attribution loses a scope or a hedge the words showed: in this

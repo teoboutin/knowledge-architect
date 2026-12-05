@@ -21,11 +21,12 @@ Instances seen, in four retrospectives of two projects:
   acceptance criterion's name in a harvest message passed every gate, and a reviewer caught it.
   Inside the milestone's documents, about 35 plain `#<id>` citations of a thread let
   `cargo klarch show` report the thread as referenced by nothing.
-- This repository, the session that wrote `spec@plans@path-quickfixes`: the assembly carried the
-  discussion's plain form into the spec, 68 plain pointers to the spec's own items. The routing
-  reviewer found them unchecked. They have since been rewritten as checked item references; two
-  plain names of the spec's own items remain inside quotations, and `cargo klarch check` passes
-  with them.
+- This repository, the session that wrote the spec of the path quick fixes: the assembly carried
+  the discussion's plain form into the spec, 68 plain pointers to the spec's own items. The routing
+  reviewer found them unchecked, and they were rewritten as checked item references. The spec left
+  unbuilt; the parent of the commit "[plans, knowledge-architect, agent-skills, check] The spec of
+  the path quick fixes leaves unbuilt, on the owner's word, with the issues on it", on main,
+  holds its last tree.
 - The thaum project, on knowledge-architect 0.5.0: a doc comment in source and a sibling plan
   document cited a milestone's thread as a plain `#<thread>`. When the harvest gave the decision its
   design head, nothing reported that those citations should now name the head. The routing reviewer
