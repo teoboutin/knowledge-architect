@@ -17,8 +17,9 @@ one version for all of it.
 
 **No project knowledge-architect builds for depends on a crate of this workspace without pinning
 the checker.** knowledge-architect asks every target project to use the checker, per
-`goal@serves-one-kind-of-project`, and builds nothing only to serve a state that does not follow an
-ask, nor another project; the owner reported no target project, known or planned, that depends on a
+`goal@serves-one-kind-of-project`, which admits making what knowledge-architect provides usable
+outside a target project or where a project does not follow an ask, and never owes it; the owner
+reported no target project, known or planned, that depends on a
 crate published today without the checker. One package of a project, such as a tool of its own, may
 still depend on one crate alone, as `design@knowledge-architect@changelog-per-published-crate` says.
 A target project's maintenance crate pins the checker, the gates library and the mutation library
@@ -28,7 +29,14 @@ beyond the edit of a number it makes anyway. **A change of the scope goal under 
 knowledge-architect serves consumers of a crate who need not pin the checker, as the planned agent
 bundler crate may, reopens this head**: the owner reported that crate as having consumers apart from
 the usual target project, often the same projects but not necessarily. For such consumers, a
-version with identical code is one they see with nothing in it for them.
+version with identical code is one they see with nothing in it for them. The scope goal's
+admission of a use outside a target project leaves this head standing: that use is of the `klarch`
+binary installed at user scope, which the owner reported running so, as `klarch init` needs; a
+release that changes nothing of that use costs its user nothing, since the user skips it; and that
+use reaches the crates of this workspace only inside the binary, the planned history crate among
+them, while the consumers that link crates of this workspace as libraries, target projects'
+maintenance crates, pin the checker, the gates library and the mutation library together, as
+above. So versions per crate would save no consumer a step.
 
 The costs accepted:
 

@@ -29,12 +29,15 @@ knowledge-architect keeps that use possible and builds nothing else for it, othe
 the project come to use the workflow. A project that does not yet follow an ask is still a target
 project. knowledge-architect guarantees its working only as far as a project follows what
 knowledge-architect asks, and builds nothing only to serve a state that does not follow an ask,
-other than what helps a project follow what knowledge-architect asks: not a mode of the checker for
-another harness.
+other than what helps a project follow what knowledge-architect asks, and what the next paragraph
+admits: not a mode of the checker for another harness.
 
-Nothing is built or repaired only to serve another project: not a mode for a project in another
-language, not support for merge commits, not instructions for a project whose development persons
-drive. A defect that shows only in such a project is no defect of knowledge-architect, and what
+What knowledge-architect provides for a target project may also be made usable outside a target
+project or where a project does not follow an ask, doing there what it does for a target project.
+That is admitted and never owed, and a use that follows what knowledge-architect asks comes first
+wherever the two compete. Beyond that, nothing is built or repaired only to serve another project:
+not a mode for a project in another language, not support for merge commits, not instructions for
+a project whose development persons drive. A defect that shows only in such a project is no defect of knowledge-architect, and what
 exists only for such a project may be removed. Anyone may use knowledge-architect in another
 project, with no guarantee that it works there.
 
