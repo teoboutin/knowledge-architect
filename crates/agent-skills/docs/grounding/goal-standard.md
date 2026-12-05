@@ -157,7 +157,9 @@ move what the project builds, never shaped so that the tree as it stands meets i
   subset stays consistent. Logical conflict is the special case. A divergence is two outcomes that
   compete under a condition, which rule 6's ranking sentence covers: "Where two purposes compete,
   including two that can both be met except under a condition the project or its use makes
-  possible, a ranking states which comes first". So a divergence is a question for the owner, with its condition.
+  possible, under which no state of the project meets both, a ranking states which comes first".
+  So a divergence is a question for the owner, with its condition; a condition under which some
+  state meets both goals makes no divergence, since they stay jointly consistent under it.
 - **Graded contributions.** The NFR framework grades how a design or a goal contributes to another:
   make, help, hurt, break (L. Chung, B. Nixon, E. Yu, J. Mylopoulos, *Non-Functional Requirements in
   Software Engineering*, 2000, secondary). A "hurt" is a trade-off that a design weighs, argued in its

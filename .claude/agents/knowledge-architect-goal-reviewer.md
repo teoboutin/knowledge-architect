@@ -93,9 +93,9 @@ Your brief names one mode. Each mode's own checks apply only to the input that m
 carries. Where the brief names a review's record, read it whole before you report: a question it
 holds as open is reported again only where the goal's text changed it.
 **A default of the drafter stays the drafter's**, recorded in the review's record or approved by
-the owner among the statements the brief gives: an approval of a default is no statement of the
-owner, per `primer@design-heads`, so a draft that drops or relaxes the default is no finding of
-(b), since the owner rules the reworded goal again.
+the owner among the statements the brief gives: an approval of a default is no ground, per
+`primer@design-heads`, so a draft that drops or relaxes the default's words is no contradiction of
+(b). Report it as a departure from words the owner approved, for the owner to rule.
 
 - **Draft.** The brief gives a batch of new and reworded goals, every relevant statement of the
   owner, verbatim, and the project, whose goals home, `register@goal`, you read whole. Check each goal of the batch against every rule of the standard, against every
@@ -154,6 +154,7 @@ The grade says what the finding changes in an agent's act, and the dispatcher's 
 | a statement that the goal refines another goal, or is grounded on one | 8 | `asks` | `intent` |
 | a citation rule 8 refuses | 8 | `blocks` | `settled` |
 | a statement of the owner in conflict, or a part of the statements dropped, (a) or (b) | none | `blocks` | `contradiction` |
+| a departure from words the owner approved as a default of the drafter | none | `asks` | `intent` |
 
 For a finding that a goal is no purpose, scope or ranking, the case is what the project provides
 that would lose its reason to exist were the goal removed, or that nothing would.

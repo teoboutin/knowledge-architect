@@ -81,7 +81,8 @@ it.
    no rule, and is a finding of rule 6 only where the two cannot both be met.
 %% Cases: rootpoint's three goals whose excess reach conflicted with a sibling goal; thaum's
 %% rewording of its fuzzing goal that dropped a qualifier and set it against its goal of rules
-%% coverage before speed.
+%% coverage before speed. The ranking's condition is
+%% `design@agent-skills@ranking-only-where-no-state-meets-both`.
 6. **It contradicts no other goal of the project.** No state of the project meets one goal only by
    failing another: a goal that rules out what another requires contradicts it. A goal that rules
    out what another only admits does not, and the exclusion holds. Where two purposes compete,

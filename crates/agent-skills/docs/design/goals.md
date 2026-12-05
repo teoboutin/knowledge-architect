@@ -85,7 +85,8 @@ layers and as a direction, and holds eight numbered rules, each argued in a head
 - rule 1, the three kinds, `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`;
 - rule 2, `design@agent-skills@goal-outcome-survives-empty-skeleton`;
 - rule 3, `design@agent-skills@goal-one-meaning-any-breadth`;
-- rules 4 and 6 and the layers, `design@agent-skills@requires-admits-rules-out`;
+- rules 4 and 6 and the layers, `design@agent-skills@requires-admits-rules-out`, with rule 6's
+  ranking, `design@agent-skills@ranking-only-where-no-state-meets-both`;
 - rule 5, `design@agent-skills@goal-holds-one-intent`;
 - rule 7, `design@agent-skills@what-shows-a-goal-met-is-design`;
 - rule 8, `design@agent-skills@no-goal-refines-another`, with the rule that the goals home cites
@@ -217,21 +218,39 @@ per `design@agent-skills@a-goal-reading-is-reported`.
 A goal is read as what it requires, what it admits and what it rules out. Rule 4: a goal requires
 nothing and rules out nothing the owner has not required or ruled out knowingly, and what it admits
 needs no ruling. Rule 6: a goal that rules out what another requires contradicts it; one that rules
-out what another only admits does not, and the exclusion holds; two purposes that compete, always
-or under a condition the project or its use makes possible under which no state of the project
-meets both, are ranked by a goal of the ranking kind. A condition under which a state meets both,
-one a design can avoid creating, calls for no ranking: the design head that reaches that state
-argues it against its rivals, and a ranking written for it binds outright a question of by what
-means, which `design@agent-skills@goal-one-meaning-any-breadth` leaves to design. A storage bound
-that a project's use reaches competes with keeping every record, since no state keeps more than the
-bound holds; a removal of part of a record does not compete with keeping the approvals given on it,
-since a state that keeps the approval of a removed part meets both. The owner argued that admitting is not requiring: a goal
+out what another only admits does not, and the exclusion holds; where two purposes compete, a
+ranking says which comes first, per `design@agent-skills@ranking-only-where-no-state-meets-both`. The owner argued that admitting is not requiring: a goal
 that rules out what another only admits leaves a state that meets both, which rule 6's sentence "No
 state of the project meets one goal only by failing another" already held. The rival, two layers,
 read an admitted case as a requirement, as an issue of the mutate Component read a goal that admits
 a mutation of several files as unmet. Rule 4 allows the distillation goal-setting is for, a goal
 wider than each statement it is drawn from: the defect it prevents is a reach the owner never saw,
 so the rival "no wider than the owner's statement" forbids what the skill exists to do.
+
+### Two purposes are ranked by a goal only where no state of the project meets both, always or under a condition `##ranking-only-where-no-state-meets-both`
+
+Rule 6 of the goal standard: two purposes that compete, always or under a condition the project or
+its use makes possible under which no state of the project meets both, are ranked by a goal of the
+ranking kind. A condition under which some state meets both calls for no ranking: the design head
+that reaches that state argues it against its rivals. A storage bound that a project's use reaches
+competes with keeping every record, since no state keeps more than the bound holds; a removal of
+part of a record does not compete with keeping the approvals given on it, since a state that keeps
+the approval of a removed part meets both.
+
+The test is the one `design@agent-skills@requires-admits-rules-out` applies to a contradiction,
+whether some state meets both goals, applied under the condition. It is the divergence read in
+`path@agent-skills@docs/grounding/goal-standard.md`: goals diverge when a condition possible in the
+domain makes them jointly inconsistent. The rival, a ranking for any condition a use makes
+possible, writes a ranking where a design meets both purposes, and that ranking binds outright a
+question of by what means, which `design@agent-skills@goal-one-meaning-any-breadth` leaves to a
+design head. In a ventus goal review, findings graded under rule 6 asked a ranking for cases one
+design meets, such as a removal of part of a campaign against keeping its approvals, which that
+project's retrospective workflow file of 2026-12-04 reports.
+
+**Relies on:**
+
+- `design@agent-skills@requires-admits-rules-out`
+- `design@agent-skills@goal-one-meaning-any-breadth`
 
 ### A goal holds one intent, and two goals may share an aspect `##goal-holds-one-intent`
 
@@ -457,6 +476,15 @@ two-sense term `blocks` only where the report names the act the other sense woul
 that evidence. The owner took in the generic part of that "Plausible misreading:" line, in the
 grading shape the session built, per `goal@generic-tools-and-procedures-are-shipped`, so that a
 term with no plausible misreading does not block the rounds.
+
+A departure from words the owner approved as a default of the drafter is `asks`, routed `intent`,
+never a contradiction of a part of the owner's statements dropped. An approval approves the idea and
+the direction, not the wording, per `design@agent-skills@ruling-read-by-its-direction`, and an
+approval of the session's default is no ground, per `design@agent-skills@heads-stand-on-argument`,
+so the default's words state no intent of the owner that a contradiction would guard; a departure
+that relaxes the approved position is still a question the owner rules, which `asks` is. The rival,
+a contradiction graded `blocks`, counted the move of procedures out of a ventus batch's goals to
+design, after its owner asked for that move, as a blocking finding against the owner.
 
 No finding on what a goal binds is `minor`, since a `minor` finding does not reach the owner as a
 question of intent. A draft-mode review of goals that held a measure, recorded in
