@@ -183,7 +183,8 @@
   `#<thread> → <slug-1>, <slug-2>`. A split of a head gives every statement of every head it leaves
   its nearest rival; the decision-record reviewer and the design-record auditor report every
   statement of a head that holds more than one decision with its nearest rival and its group, and
-  the reviewer judges the lines of a split's commit message row by row.
+  the reviewer judges row by row the lines of each commit message of its range that records
+  decisions one line each, a split's included.
 - patch: a retrospective reports no finding in the project's file on an item that an
   issue entry of the project already records, or whose fix the session already made, as the
   retrospective skill's section "What it examines" says; a new occurrence of a recorded defect is
