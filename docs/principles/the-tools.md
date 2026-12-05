@@ -103,11 +103,13 @@ current is `design@check@a-generated-file-s-currency-is-the-check-s-question`.
 
 A command of knowledge-architect that writes into a project neither overwrites nor removes content
 the project wrote. Where a write would do either, the command refuses before its first write, or
-keeps what stands and reports it. What the project wrote is every byte of its tree but three
+keeps what stands and reports it. What the project wrote is every byte of its tree but four
 kinds: a file at a path this version's installed text is installed to, even where it was edited by
 hand, and a file of the generated list, both knowledge-architect's by their path, per
-`design@check@owned-namespace-check` and `principle@safe-fix-definition`; and what the run
-itself wrote.
+`design@check@owned-namespace-check` and `principle@safe-fix-definition`; what the run
+itself wrote; and the bytes of a pool slot outside the commit it was taken at, written under an
+earlier lease of the pool, a slot being a linked worktree of the pool `worktree-pool` keeps under
+git's common directory.
 
 What the rule admits today:
 
@@ -120,7 +122,11 @@ What the rule admits today:
   `principle@safe-fix-definition`, `design@check@index-takes-no-dry-run` and
   `design@check@owned-namespace-check`;
 - the hand mutation writes a file's earlier content back only over the mutant the run wrote, per
-  `design@mutate@restore-by-comparison`.
+  `design@mutate@restore-by-comparison`;
+- `take` of `worktree-pool` deletes, in a slot it leases, only the untracked files no ignore rule
+  covers, bytes of the fourth kind, after it detaches the slot at the commit taken; it skips a slot
+  whose tracked files differ from its HEAD or whose git directory holds a mutation record, and
+  deletes no scratch directory, in `path@worktree-pool@src/take.rs`.
 
 `goal@agents-work-without-drift` has agents carry a project's work with less
 supervision, so a command an agent runs writes with no person reading first what it would replace.
@@ -133,6 +139,19 @@ The nearest rival overwrites or removes, lists what it did, and leaves the recov
 commit holds a project's uncommitted content: `init --vcs none` runs where no repository exists,
 and the hand mutation runs over uncommitted work, so a line printed after the write recovers
 nothing.
+
+The fourth kind holds because no one keeps work in a slot. The review's invariants send every
+agent's working files to its scratch directory, which sits outside every slot and which `take`
+never deletes, and durable branch work, where commits are made, takes no slot, so the untracked
+bytes of a slot outside its commit are what a throwaway run left. The pool serves every worktree an
+agent needs, throwaway work included, so that a slot with a warm build is reused after it too. The
+rival keeps three kinds, and has `take` skip a slot that holds an untracked file no ignore rule
+covers, and report it, such a slot removed only by `prune` on the owner's word: every throwaway run
+that leaves a file then takes its slot out of reuse, and where no other warm slot is free the next
+`take` makes a new one that builds cold. The cost of the fourth kind: the rule gains an exception,
+and a file an agent wrote into a slot by mistake, a write the invariants already forbid, is lost at
+the slot's next `take`. The fourth kind covers no tracked change and no mutation record, which
+`take` and `prune` skip.
 
 One case is not settled: a file of the installer's namespace that the version does not ship.
 `design@check@owned-namespace-check` gives it to the install, which removes it, whoever wrote it,

@@ -1,7 +1,7 @@
 ---
 kind: todo
 ---
-# The five conditions of a target project, and that nothing is guaranteed outside them, are stated to no adopter outside seven READMEs
+# The five conditions of a target project, and that nothing is guaranteed outside them, are stated to no adopter outside eight READMEs
 
 ## Summary
 
@@ -11,7 +11,8 @@ project follows what knowledge-architect asks. The setup skill lists the asks, p
 `design@agent-skills@asks-stated-in-installed-text`, and says that nothing is guaranteed where one
 is not followed; it states neither the five conditions nor that nothing is guaranteed outside them.
 Only the READMEs of `model`, `check`, `cli`, `query`, `transcript`, `create` and `testing` among
-the published crates state the five conditions, each as a copy of the goal's list. A text still offers
+the published crates state the five conditions, each as a copy of the goal's list. The README of `worktree-pool`
+states them in one sentence with its pointer to the goal. A text still offers
 what the asks rule out.
 
 ## Details
@@ -21,9 +22,12 @@ what the asks rule out.
 - The setup skill states the asks in `skill@knowledge-architect-setup@asks-of-a-project`, with
   the limit of the guarantee where an ask is not followed, and states neither the five conditions
   nor that nothing is guaranteed outside them.
+- The README of `worktree-pool` states the conditions in one sentence with its pointer to the
+  goal, the limit of the guarantee, and the ask its `take` relies on, that the project's ignore
+  files or the clone's `.git/info/exclude` ignore `target/`.
 - The READMEs of the published crates other than `model`, `check`, `cli`, `query`, `transcript`,
-  `create` and `testing` state neither the five conditions, nor the asks, nor the limit of the
-  guarantee.
+  `create`, `testing` and `worktree-pool` state neither the five conditions, nor the asks, nor the
+  limit of the guarantee.
 - A text still offers what the asks rule out: `init --vcs none`, per
   `design@create@init-runs-git-init`, writes a project that is no git repository, a state that does
   not follow the git ask and whose working the goal does not guarantee.
@@ -33,7 +37,7 @@ what the asks rule out.
 `goal@serves-one-kind-of-project` guarantees knowledge-architect's working only
 as far as a project follows what knowledge-architect asks, and `goal@adoption-is-easy` has an
 adopter find what to do in the documentation. While the five conditions, and the limit of the
-guarantee outside them, reach an adopter in seven READMEs alone, an adopter reading the setup skill or another crate's
+guarantee outside them, reach an adopter in eight READMEs alone, an adopter reading the setup skill or another crate's
 README cannot tell whether its project is served.
 
 ### What would close it

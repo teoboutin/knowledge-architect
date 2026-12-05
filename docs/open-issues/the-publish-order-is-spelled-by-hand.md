@@ -17,12 +17,12 @@ someone notices.
 The four sites:
 
 - `path@knowledge-architect@.github/workflows/release.yml`, the `publish` job's step `publish`: a
-  shell `for` loop over the package name of every published crate, twelve names, each crate before
+  shell `for` loop over the package name of every published crate, thirteen names, each crate before
   the crates that depend on it and `knowledge-architect` last, which publishes each crate and,
   inside the same loop, skips a version crates.io already holds;
 - the comment above that loop, which states which crates go first and which go before which;
 - the same file, the `verify` job's step "the tag is the version of every published crate": a
-  second `for` loop over the same twelve names, in the same order;
+  second `for` loop over the same thirteen names, in the same order;
 - `design@knowledge-architect@partial-publish-rerun`, whose body spells which crate goes before
   which.
 

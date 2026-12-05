@@ -344,6 +344,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "knowledge-architect-worktree-pool"
+version = "0.11.0"
+dependencies = [
+ "knowledge-architect-git",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"

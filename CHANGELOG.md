@@ -190,6 +190,13 @@
   at PATH: a rule they cover is not written, and a line of the clone's `.git/info/exclude` covers
   nothing. Outside one, a line spelling the rule in the existing file covers it.
 
+#### knowledge-architect-worktree-pool
+
+- minor: the package `knowledge-architect-worktree-pool` keeps a pool of permanent detached worktrees per clone,
+  under git's common directory, the logic of `worktree`: `take`, `release`, `list` and `prune`, each a typed function that
+  takes the project's root, prints and returns its exit code, with `parse_agent`, the rule on an agent's entry, for a
+  declaration to call while parsing.
+
 #### knowledge-architect-query
 
 - minor: `WorklistMode::Titles` writes the title listing a seed review reads, cut by

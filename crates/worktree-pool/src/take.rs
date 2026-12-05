@@ -1,0 +1,765 @@
+//! `take`: one slot leased per agent named, at one commit, each reset to that commit, with a
+//! scratch directory per agent and a build job count.
+//!
+//! The order is fixed by what each step may lose. Every refusal that needs no slot comes before
+//! the first write: the arguments, `GIT_INDEX_FILE`, the commit, and whether `target/` is ignored
+//! in the worktree the take runs in. Then, for each agent, a slot is leased before anything is
+//! read or written in it, so two takes never reset one slot; a slot whose tracked files differ
+//! from its HEAD, or that holds a mutation record, is released and skipped, since its reset could
+//! lose work no commit holds; the detach comes before the second ignore question, since the rules
+//! that count are those of the commit taken; and the clean comes last, so a refusal at the second
+//! question deletes nothing.
+
+use crate::output::outln;
+use crate::pool::{
+    check_entry, now, take_id_base, AgentEntry, Holder, Lease, Pool, SlotState, TakeRecord,
+    STALE_LEASE_SECONDS,
+};
+use knowledge_architect_git::{
+    add_detached_worktree, clean_untracked, commit_of, detach_at, git_path, ignores, lock_worktree,
+    tracked_differs_from_head, unlock_worktree,
+};
+use serde_json::{json, Value};
+use std::collections::HashSet;
+use std::io;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+/// What `worktree take` takes.
+#[derive(Clone, Debug, Default)]
+pub struct TakeArgs {
+    /// One entry per agent, each leased its own slot and given its own scratch directory; at least
+    /// one, and no name twice. Each entry is checked as [`crate::parse_agent`] checks it.
+    pub agents: Vec<AgentEntry>,
+    /// The commit every slot is detached at, as a revision `git rev-parse` reads, resolved once
+    /// before any write; HEAD of the worktree the take runs in where `None`.
+    pub at: Option<String>,
+    /// Print one JSON object rather than lines.
+    pub json: bool,
+}
+
+/// One agent's slot, as a take leased it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Leased {
+    pub(crate) entry: AgentEntry,
+    pub(crate) slot: u32,
+    pub(crate) path: PathBuf,
+    pub(crate) target: PathBuf,
+    pub(crate) scratch: PathBuf,
+    pub(crate) jobs: usize,
+}
+
+/// What a take did.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Taken {
+    pub(crate) take: String,
+    pub(crate) commit: String,
+    pub(crate) slots: Vec<Leased>,
+}
+
+/// Lease one slot per agent of `args`, at one commit, and print the take id, then each agent's
+/// slot number, the slot's path, its target directory for `CARGO_TARGET_DIR`, its scratch
+/// directory and its job count for `CARGO_BUILD_JOBS`; with `json`, one JSON object,
+/// `{"take", "commit", "slots": [{"agent", "kind", "slot", "path", "target", "scratch", "jobs"}]}`.
+/// Every path printed is absolute, under git's common directory, as the system writes it.
+///
+/// A warning goes to stderr, in both modes, so the JSON on stdout stays one value: each lease older
+/// than 24 hours, with its holder, and each slot skipped, with why. A slot is skipped where its
+/// tracked files differ from its HEAD, where its git directory holds a mutation record of
+/// `cargo x mutate`, or where git cannot detach or clean it; another free slot is taken, or a new
+/// one made. Every slot taken is detached at the commit and cleaned of its untracked files that no
+/// ignore rule covers, under the project's ignore files and the clone's `.git/info/exclude`; every
+/// ignored file stays. No scratch directory of any take is deleted.
+///
+/// Exit 0 once every agent holds its slot.
+///
+/// # Errors
+///
+/// An `Err`, the command could not run, where, writing nothing:
+///
+/// - `agents` is empty, holds an entry [`crate::parse_agent`] refuses, or names an agent twice;
+/// - `GIT_INDEX_FILE` is set;
+/// - `at` names no commit, with git's reason, or `root` lies in no repository;
+/// - `target/` is not ignored in `root` by the project's ignore files or the clone's
+///   `.git/info/exclude`: the message names the rule to add.
+///
+/// And where, after its first write, a slot it took at the commit leaves `target/` unignored, or a
+/// file of the pool cannot be written, or git cannot add a new slot: the take's leases are then
+/// removed, and nothing is deleted.
+pub fn take(root: &Path, args: &TakeArgs) -> Result<ExitCode, String> {
+    let parallelism = std::thread::available_parallelism().map_or(1, usize::from);
+    let mut warnings = Vec::new();
+    let taken = take_slots(root, args, now(), parallelism, &mut warnings);
+    for warning in &warnings {
+        eprintln!("warning: {warning}");
+    }
+    let taken = taken?;
+    if args.json {
+        outln!("{}", taken_json(&taken));
+    } else {
+        outln!("take {} at commit {}", taken.take, taken.commit);
+        for s in &taken.slots {
+            outln!(
+                "{}  slot {}  {}  target {}  scratch {}  jobs {}",
+                s.entry.name,
+                s.slot,
+                s.path.display(),
+                s.target.display(),
+                s.scratch.display(),
+                s.jobs
+            );
+        }
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+fn taken_json(taken: &Taken) -> Value {
+    let slots: Vec<Value> = taken
+        .slots
+        .iter()
+        .map(|s| {
+            json!({
+                "agent": s.entry.name,
+                "kind": s.entry.kind,
+                "slot": s.slot,
+                "path": s.path.to_string_lossy(),
+                "target": s.target.to_string_lossy(),
+                "scratch": s.scratch.to_string_lossy(),
+                "jobs": s.jobs,
+            })
+        })
+        .collect();
+    json!({"take": taken.take, "commit": taken.commit, "slots": slots})
+}
+
+/// The message of a `target/` that the rules that count do not ignore, in `where_`.
+fn target_refusal(where_: &str, after: &str) -> String {
+    format!(
+        "`target/` is not ignored {where_} by the project's ignore files or the clone's \
+         .git/info/exclude, so the clean of a slot would delete its build: add the rule `/target/` \
+         to the project's .gitignore, or to the clone's .git/info/exclude. {after}"
+    )
+}
+
+/// The take itself, at `now`, with `parallelism` the machine's: what [`take`] prints, and each
+/// warning pushed onto `warnings`, those before a refusal included.
+pub(crate) fn take_slots(
+    root: &Path,
+    args: &TakeArgs,
+    now: u64,
+    parallelism: usize,
+    warnings: &mut Vec<String>,
+) -> Result<Taken, String> {
+    // The refusals that write nothing.
+    if args.agents.is_empty() {
+        return Err("name at least one agent to take a slot for".to_string());
+    }
+    let mut names = HashSet::new();
+    for entry in &args.agents {
+        check_entry(entry)?;
+        if !names.insert(entry.name.as_str()) {
+            return Err(format!(
+                "the agent `{}` is named twice: each agent of a take gets a slot and a scratch \
+                 directory of its own, named by the agent",
+                entry.name
+            ));
+        }
+    }
+    if std::env::var_os("GIT_INDEX_FILE").is_some() {
+        return Err(
+            "GIT_INDEX_FILE is set, so the checkout and the clean of a slot would run against an \
+             index no commit of the slot records: run `take` without the variable. Nothing was \
+             written."
+                .to_string(),
+        );
+    }
+    let revision = args.at.as_deref().unwrap_or("HEAD");
+    let commit = commit_of(root, revision)
+        .map_err(|e| format!("cannot resolve `{revision}` to a commit: {e}"))?;
+    let pool = Pool::open(root)?;
+    let ignored = ignores(root, "target/")
+        .map_err(|e| format!("cannot ask git whether `target/` is ignored: {e}"))?;
+    if !ignored {
+        return Err(target_refusal(
+            &format!("in {}", root.display()),
+            "Nothing was written.",
+        ));
+    }
+    let jobs = (parallelism / args.agents.len()).max(1);
+    warn_stale_leases(&pool, now, warnings)?;
+
+    // The first write: the take's scratch directory, created exclusively, which gives it its id.
+    let take = new_take_id(&pool, now)?;
+    let mut leased: Vec<(AgentEntry, u32)> = Vec::new();
+    let result = lease_all(
+        &pool,
+        &take,
+        &commit,
+        &args.agents,
+        now,
+        &mut leased,
+        warnings,
+    );
+    if let Err(why) = result {
+        for (_, n) in &leased {
+            // A lease that cannot be removed stays, which `list` shows and `release` ends.
+            let _ = unlock_worktree(&pool.slot_path(*n));
+        }
+        let record = TakeRecord {
+            time: now,
+            commit: commit.clone(),
+            agents: Vec::new(),
+            released: Some(now),
+        };
+        let _ = pool.write_take_record(&take, &record);
+        return Err(why);
+    }
+
+    let finish = || -> Result<Vec<Leased>, String> {
+        let mut slots = Vec::new();
+        for (entry, n) in &leased {
+            let scratch = pool.scratch_of(&take).join(&entry.name);
+            std::fs::create_dir(&scratch)
+                .map_err(|e| format!("cannot create {}: {e}", scratch.display()))?;
+            pool.write_state(
+                *n,
+                &SlotState {
+                    take: take.clone(),
+                    kind: entry.kind.clone(),
+                    taken: now,
+                    released: None,
+                },
+            )?;
+            let path = pool.slot_path(*n);
+            slots.push(Leased {
+                entry: entry.clone(),
+                slot: *n,
+                target: path.join("target"),
+                path,
+                scratch,
+                jobs,
+            });
+        }
+        pool.write_take_record(
+            &take,
+            &TakeRecord {
+                time: now,
+                commit: commit.clone(),
+                agents: leased.clone(),
+                released: None,
+            },
+        )?;
+        Ok(slots)
+    };
+    match finish() {
+        Ok(slots) => Ok(Taken {
+            take,
+            commit,
+            slots,
+        }),
+        Err(why) => {
+            for (_, n) in &leased {
+                let _ = unlock_worktree(&pool.slot_path(*n));
+            }
+            Err(format!("{why}; the take's leases were removed"))
+        }
+    }
+}
+
+/// Push a warning for each lease of the pool older than [`STALE_LEASE_SECONDS`], with its holder.
+fn warn_stale_leases(pool: &Pool, now: u64, warnings: &mut Vec<String>) -> Result<(), String> {
+    for n in pool.slots()? {
+        if let Ok(Some(Lease::Pool(holder))) = pool.lease(n) {
+            if now.saturating_sub(holder.time) > STALE_LEASE_SECONDS {
+                warnings.push(format!(
+                    "slot {n} has been leased for more than 24 hours, by {}: a session that ended \
+                     without its `release` leaves such a lease, and `list` shows it",
+                    holder.shown()
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Create the take's scratch directory under an id made from `now`, `-2`, `-3` and so on added
+/// where a take of the same second holds it, and give the id.
+fn new_take_id(pool: &Pool, now: u64) -> Result<String, String> {
+    let root = pool.scratch_root();
+    std::fs::create_dir_all(&root).map_err(|e| format!("cannot create {}: {e}", root.display()))?;
+    let base = take_id_base(now);
+    for n in 1u32.. {
+        let id = if n == 1 {
+            base.clone()
+        } else {
+            format!("{base}-{n}")
+        };
+        match std::fs::create_dir(root.join(&id)) {
+            Ok(()) => return Ok(id),
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(format!("cannot create {}: {e}", root.join(&id).display())),
+        }
+    }
+    unreachable!("a u32 of suffixes runs out before the directory entries of one second")
+}
+
+/// Lease a slot for each agent, in order, pushing each onto `leased` as it is leased.
+fn lease_all(
+    pool: &Pool,
+    take: &str,
+    commit: &str,
+    agents: &[AgentEntry],
+    now: u64,
+    leased: &mut Vec<(AgentEntry, u32)>,
+    warnings: &mut Vec<String>,
+) -> Result<(), String> {
+    for entry in agents {
+        let holder = Holder {
+            take: take.to_string(),
+            agent: entry.name.clone(),
+            time: now,
+        };
+        let n = lease_one(pool, entry, &holder, commit, warnings)?;
+        leased.push((entry.clone(), n));
+    }
+    Ok(())
+}
+
+/// Lease one slot for `entry`: a free slot whose last kind is the entry's kind first, then any free
+/// slot, in ascending order, then a new slot.
+fn lease_one(
+    pool: &Pool,
+    entry: &AgentEntry,
+    holder: &Holder,
+    commit: &str,
+    warnings: &mut Vec<String>,
+) -> Result<u32, String> {
+    let mut existing = pool.slots()?;
+    // A stable sort keeps the ascending order within each group.
+    existing.sort_by_key(|n| {
+        let same_kind = entry.kind.is_some() && pool.state(*n).and_then(|s| s.kind) == entry.kind;
+        !same_kind
+    });
+    for n in existing {
+        if reset_slot(pool, n, holder, commit, warnings)? == Reset::Taken {
+            return Ok(n);
+        }
+    }
+    loop {
+        let n = new_slot(pool, commit)?;
+        match reset_slot(pool, n, holder, commit, warnings)? {
+            Reset::Taken => return Ok(n),
+            // Another take leased the new slot before this one did: the next number is made.
+            Reset::Held => {}
+            // A new slot holds nothing of an earlier lease, so what skips it would skip every
+            // new slot, and making the next would never end.
+            Reset::Skipped => {
+                return Err(format!(
+                    "the new slot {n} is skipped, as the warning above says, so no slot can be \
+                     taken for the agent `{}`",
+                    holder.agent
+                ))
+            }
+        }
+    }
+}
+
+/// What [`reset_slot`] did with a slot.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Reset {
+    /// Leased, detached and cleaned.
+    Taken,
+    /// Leased by another holder, and left as it was.
+    Held,
+    /// Skipped, with a warning, and left unleased.
+    Skipped,
+}
+
+/// Make a new slot, the lowest number whose directory does not exist, detached at `commit`. The
+/// directory is created exclusively before git adds the worktree into it, since git accepts an
+/// existing empty directory, so two takes that pick one number at once never add two worktrees at
+/// one path: the loser moves to the next number.
+fn new_slot(pool: &Pool, commit: &str) -> Result<u32, String> {
+    let worktrees = pool.worktrees();
+    std::fs::create_dir_all(&worktrees)
+        .map_err(|e| format!("cannot create {}: {e}", worktrees.display()))?;
+    for n in 1u32.. {
+        let path = pool.slot_path(n);
+        match std::fs::create_dir(&path) {
+            Ok(()) => {}
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(format!("cannot create {}: {e}", path.display())),
+        }
+        if let Err(e) = add_detached_worktree(&pool.root, &path, commit) {
+            // The empty directory this run created, and nothing else.
+            let _ = std::fs::remove_dir(&path);
+            return Err(format!("cannot add a slot at {}: {e}", path.display()));
+        }
+        return Ok(n);
+    }
+    unreachable!("a u32 of slot numbers runs out before the directory entries of one directory")
+}
+
+/// Lease slot `n` for `holder` and reset it to `commit`, as [`Reset`] says; `Err`, the slot unleased
+/// and nothing deleted, where `target/` is not ignored at `commit`.
+fn reset_slot(
+    pool: &Pool,
+    n: u32,
+    holder: &Holder,
+    commit: &str,
+    warnings: &mut Vec<String>,
+) -> Result<Reset, String> {
+    let path = pool.slot_path(n);
+    match lock_worktree(&path, &holder.text()) {
+        Ok(true) => {}
+        Ok(false) => return Ok(Reset::Held),
+        Err(e) => {
+            warnings.push(format!("slot {n} is skipped: {e}"));
+            return Ok(Reset::Skipped);
+        }
+    }
+    let mut skip = |why: String| {
+        let _ = unlock_worktree(&path);
+        warnings.push(format!("slot {n} is skipped: {why}"));
+        Ok(Reset::Skipped)
+    };
+    match tracked_differs_from_head(&path) {
+        Ok(false) => {}
+        Ok(true) => {
+            return skip(format!(
+                "its tracked files differ from its HEAD, a change no commit holds; {} holds it",
+                path.display()
+            ))
+        }
+        Err(e) => return skip(e.to_string()),
+    }
+    match git_path(&path, crate::MUTATE_RECORD) {
+        Ok(record) if record.exists() => {
+            return skip(format!(
+                "its git directory holds the record of a mutation run that was not restored, {}; \
+                 `cargo x mutate restore` run in {} restores it",
+                record.display(),
+                path.display()
+            ))
+        }
+        Ok(_) => {}
+        Err(e) => return skip(e.to_string()),
+    }
+    if let Err(e) = detach_at(&path, commit) {
+        return skip(format!("git cannot detach it at {commit}: {e}"));
+    }
+    match ignores(&path, "target/") {
+        Ok(true) => {}
+        Ok(false) => {
+            let _ = unlock_worktree(&path);
+            return Err(target_refusal(
+                &format!("in slot {n}, {}, at commit {commit},", path.display()),
+                "The take's leases were removed, and nothing was deleted.",
+            ));
+        }
+        Err(e) => return skip(e.to_string()),
+    }
+    if let Err(e) = clean_untracked(&path) {
+        return skip(format!("git cannot clean it: {e}"));
+    }
+    Ok(Reset::Taken)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::*;
+
+    /// The claim: a take of N agents leases N distinct slots and N distinct scratch directories,
+    /// each slot detached at the commit with its lease held by the take, and a second take while
+    /// they are leased makes N new slots. Mutation checked, in `reset_slot`: `Ok(false) => return
+    /// Ok(Reset::Held)` made `Ok(false) => {}`, so a leased slot is taken again; caught.
+    #[test]
+    fn n_agents_lease_n_distinct_slots_and_a_second_take_makes_new_ones() {
+        let repo = Repo::new("distinct");
+        let first = repo.take(&["a", "b", "c"], NOW).expect("the first take");
+        assert_eq!(slot_numbers(&first), vec![1, 2, 3]);
+        let scratches: HashSet<_> = first.slots.iter().map(|s| s.scratch.clone()).collect();
+        assert_eq!(scratches.len(), 3);
+        for s in &first.slots {
+            assert!(s.scratch.is_dir(), "{}", s.scratch.display());
+            assert!(is_empty_dir(&s.scratch));
+            assert_eq!(commit_of(&s.path, "HEAD").expect("HEAD"), repo.head());
+            assert_eq!(holder(&s.path).map(|h| h.take), Some(first.take.clone()));
+        }
+        let second = repo
+            .take(&["a", "b", "c"], NOW + 1)
+            .expect("the second take");
+        assert_eq!(slot_numbers(&second), vec![4, 5, 6]);
+        assert_ne!(first.take, second.take);
+    }
+
+    /// The claim: two takes that run at once never share a slot: each slot is leased by one take,
+    /// the loser of a slot number or of a lease moving to the next (P3), and two takes in one
+    /// second get distinct ids, the second with `-2`. Mutations checked: in `new_take_id`,
+    /// `format!("{base}-{n}")` made `format!("{base}.{n}")`; caught. In `new_slot`:
+    /// the `AlreadyExists` arm's `continue` made `{}`, so two takes add a worktree at one path;
+    /// caught.
+    #[test]
+    fn two_racing_takes_never_share_a_slot() {
+        let repo = Repo::new("race");
+        let agents = ["a", "b", "c", "d"];
+        let (left, right) = std::thread::scope(|s| {
+            let left = s.spawn(|| repo.take(&agents, NOW));
+            let right = s.spawn(|| repo.take(&agents, NOW));
+            (left.join().expect("joined"), right.join().expect("joined"))
+        });
+        let (left, right) = (left.expect("a take"), right.expect("a take"));
+        let mut ids = vec![left.take.clone(), right.take.clone()];
+        ids.sort();
+        assert_eq!(
+            ids,
+            vec![take_id_base(NOW), format!("{}-2", take_id_base(NOW))]
+        );
+        let mut all: Vec<u32> = slot_numbers(&left);
+        all.extend(slot_numbers(&right));
+        let distinct: HashSet<_> = all.iter().collect();
+        assert_eq!(distinct.len(), 8, "{all:?}");
+        for taken in [&left, &right] {
+            for s in &taken.slots {
+                assert_eq!(holder(&s.path).map(|h| h.take), Some(taken.take.clone()));
+                assert_eq!(commit_of(&s.path, "HEAD").expect("HEAD"), repo.head());
+            }
+        }
+    }
+
+    /// The claim: a free slot whose tracked file is modified is skipped, its change kept, and
+    /// reported; another slot is taken. Mutation checked, in `reset_slot`: the tracked-changes
+    /// match's `Ok(false) => {}` made `Ok(_) => {}`; caught.
+    #[test]
+    fn a_slot_with_a_modified_tracked_file_is_skipped_and_reported() {
+        let repo = Repo::new("dirty");
+        let first = repo.take(&["a"], NOW).expect("a take");
+        repo.release_all(&first);
+        let slot = &first.slots[0].path;
+        std::fs::write(slot.join("README.md"), "a change no commit holds\n").expect("a change");
+        let mut warnings = Vec::new();
+        let second = repo
+            .take_warned(&["a"], NOW + 10, &mut warnings)
+            .expect("a take");
+        assert_eq!(slot_numbers(&second), vec![2]);
+        assert_eq!(
+            std::fs::read_to_string(slot.join("README.md")).expect("the file"),
+            "a change no commit holds\n"
+        );
+        assert!(holder(slot).is_none(), "the skipped slot is left unleased");
+        assert!(
+            warnings
+                .iter()
+                .any(|w| w.starts_with("slot 1 is skipped: its tracked files differ")),
+            "{warnings:?}"
+        );
+    }
+
+    /// The claim: a free slot whose git directory holds a mutation record is skipped and reported,
+    /// the record kept. Mutation checked, in `reset_slot`: `Ok(record) if record.exists()` made
+    /// `Ok(record) if !record.exists()`; caught.
+    #[test]
+    fn a_slot_with_a_mutation_record_is_skipped_and_reported() {
+        let repo = Repo::new("record");
+        let first = repo.take(&["a"], NOW).expect("a take");
+        repo.release_all(&first);
+        let record = mutation_record(&first.slots[0].path);
+        let mut warnings = Vec::new();
+        let second = repo
+            .take_warned(&["a"], NOW + 10, &mut warnings)
+            .expect("a take");
+        assert_eq!(slot_numbers(&second), vec![2]);
+        assert!(record.join("pre-image").is_file(), "the record is kept");
+        assert!(
+            warnings
+                .iter()
+                .any(|w| w.starts_with("slot 1 is skipped: its git directory holds the record")),
+            "{warnings:?}"
+        );
+    }
+
+    /// The claim: where the rules that count do not ignore `target/` in the worktree the take runs
+    /// in, the take refuses, names the rule to add, and writes nothing: no pool directory, no
+    /// slot, no scratch. Mutation checked, in `take_slots`: `if !ignored {` made `if false {`;
+    /// caught.
+    #[test]
+    fn an_unignored_target_is_refused_naming_the_rule_and_nothing_is_written() {
+        let repo = Repo::with_files("unignored", &[("README.md", "# R\n")]);
+        let why = repo.take(&["a"], NOW).expect_err("refused");
+        assert!(why.contains("add the rule `/target/`"), "{why}");
+        assert!(why.contains(".git/info/exclude"), "{why}");
+        assert!(!repo.pool_dir().exists(), "nothing is written");
+    }
+
+    /// The claim: a take at a commit whose rules leave `target/` unignored, refused in the slot
+    /// after the detach, deletes nothing of the slot, its untracked file and its build included,
+    /// and leaves the slot unleased (P6). Mutations checked, in `reset_slot`: the refusal's
+    /// `let _ = unlock_worktree(&path);` made `let _ = clean_untracked(&path);`, which deletes and
+    /// keeps the lease; caught. The refusal comes in the first agent's slot, since every slot of
+    /// one take is detached at one commit, whose rules decide alike, so no test reaches the removal
+    /// of an earlier slot's lease in `take_slots`.
+    #[test]
+    fn a_refusal_in_a_slot_after_the_detach_deletes_nothing() {
+        let repo = Repo::new("late-refusal");
+        let first = repo.take(&["a", "b"], NOW).expect("a take");
+        repo.release_all(&first);
+        for s in &first.slots {
+            write(&s.path, "target/debug/build.txt", "a build\n");
+            write(&s.path, "notes.txt", "an untracked file\n");
+        }
+        // A commit whose .gitignore holds no rule, then HEAD with the rule again, so the question
+        // asked in the worktree the take runs in passes and the one asked in a slot does not.
+        let old = repo.commit_files(&[(".gitignore", "")], "the rule is dropped");
+        repo.commit_files(&[(".gitignore", "/target/\n")], "the rule is back");
+        let why = repo
+            .take_at(&["a", "b"], &old, NOW + 10)
+            .expect_err("refused in a slot");
+        assert!(why.contains("in slot 1"), "{why}");
+        assert!(why.contains("nothing was deleted"), "{why}");
+        for s in &first.slots {
+            assert!(s.path.join("target/debug/build.txt").is_file());
+            assert!(s.path.join("notes.txt").is_file());
+            assert!(holder(&s.path).is_none(), "the take's leases are removed");
+        }
+    }
+
+    /// The claim: a take into a new slot, which holds no `target/` yet, under a `/target/` rule
+    /// of `.gitignore`, does not refuse, since the question spells `target/` with its trailing
+    /// slash. Mutation checked, in `reset_slot`: `ignores(&path, "target/")` made
+    /// `ignores(&path, "target")`; caught.
+    #[test]
+    fn a_new_slot_without_a_target_under_a_directory_rule_is_not_refused() {
+        let repo = Repo::with_files(
+            "new-slot",
+            &[(".gitignore", "/target/\n"), ("README.md", "# R\n")],
+        );
+        let taken = repo.take(&["a"], NOW).expect("not refused");
+        assert!(!taken.slots[0].target.exists());
+        assert_eq!(taken.slots[0].target, taken.slots[0].path.join("target"));
+    }
+
+    /// The claim: an agent named twice, and a name outside the plain words, are refused before any
+    /// write. Mutation checked, in `take_slots`: `if !names.insert(entry.name.as_str())` made
+    /// `if false && !names.insert(entry.name.as_str())`; caught.
+    #[test]
+    fn a_repeated_or_malformed_agent_name_is_refused_writing_nothing() {
+        let repo = Repo::new("names");
+        let why = repo.take(&["a", "b", "a"], NOW).expect_err("refused");
+        assert!(why.contains("named twice"), "{why}");
+        let args = TakeArgs {
+            agents: vec![AgentEntry {
+                name: "../up".to_string(),
+                kind: None,
+            }],
+            at: None,
+            json: false,
+        };
+        let why = take_slots(&repo.root(), &args, NOW, 4, &mut Vec::new()).expect_err("refused");
+        assert!(why.contains("is refused"), "{why}");
+        assert!(!repo.pool_dir().exists(), "nothing is written");
+    }
+
+    /// The claim: a take deletes no scratch directory of an earlier take, and the clean of a slot
+    /// reaches no scratch directory, while it deletes a file left in the slot under the earlier
+    /// lease and keeps the slot's ignored `target/`. Mutations checked: in `reset_slot`,
+    /// `clean_untracked(&path)` made `Ok::<(), io::Error>(())`, so the left file stays; caught. In
+    /// `take_slots`, the scratch's `std::fs::create_dir(&scratch)` preceded by
+    /// `let _ = std::fs::remove_dir_all(pool.scratch_root());`, a take that empties the scratch of
+    /// earlier takes; caught.
+    #[test]
+    fn a_take_deletes_no_earlier_scratch_and_cleans_only_the_slot_s_unignored_files() {
+        let repo = Repo::new("scratch");
+        let first = repo.take(&["a"], NOW).expect("a take");
+        let report = first.slots[0].scratch.join("report.md");
+        std::fs::write(&report, "a report\n").expect("a report");
+        write(&first.slots[0].path, "left.txt", "throwaway\n");
+        write(&first.slots[0].path, "target/debug/build.txt", "a build\n");
+        repo.release_all(&first);
+        let second = repo.take(&["a"], NOW + 10).expect("a take");
+        assert_eq!(second.slots[0].slot, first.slots[0].slot);
+        assert!(report.is_file(), "the earlier take's report is kept");
+        assert!(!first.slots[0].path.join("left.txt").exists());
+        assert!(first.slots[0].path.join("target/debug/build.txt").is_file());
+    }
+
+    /// The claim: a kind picks the free slot whose last take had that kind where one exists, and
+    /// any free slot otherwise. Mutation checked, in `lease_one`: `!same_kind` made `same_kind`,
+    /// which puts the slots of that kind last; caught.
+    #[test]
+    fn a_kind_prefers_the_free_slot_of_that_last_kind() {
+        let repo = Repo::new("kind");
+        let first = repo
+            .take(&["a=partial", "b=full", "c"], NOW)
+            .expect("a take");
+        assert_eq!(slot_numbers(&first), vec![1, 2, 3]);
+        repo.release_all(&first);
+        let second = repo.take(&["x=full"], NOW + 10).expect("a take");
+        assert_eq!(slot_numbers(&second), vec![2]);
+        let third = repo.take(&["y=nightly"], NOW + 20).expect("a take");
+        assert_eq!(
+            slot_numbers(&third),
+            vec![1],
+            "any free slot, the lowest first"
+        );
+    }
+
+    /// The claim: a lease older than 24 hours is reported with its holder, and a younger one is
+    /// not (P2). The lease is made old by its holder's time, not by waiting. Mutation checked, in
+    /// `warn_stale_leases`: `> STALE_LEASE_SECONDS` made `> STALE_LEASE_SECONDS * 2`; caught.
+    #[test]
+    fn a_lease_older_than_a_day_is_reported_with_its_holder() {
+        let repo = Repo::new("stale");
+        let old = repo.take(&["sleeper"], NOW).expect("a take");
+        let young = repo.take(&["awake"], NOW + 20 * 3600).expect("a take");
+        let mut warnings = Vec::new();
+        repo.take_warned(&["late"], NOW + 25 * 3600, &mut warnings)
+            .expect("a take");
+        let stale: Vec<_> = warnings
+            .iter()
+            .filter(|w| w.contains("leased for more than 24 hours"))
+            .collect();
+        assert_eq!(stale.len(), 1, "{warnings:?}");
+        assert!(
+            stale[0].contains(&format!("take {}, agent sleeper", old.take)),
+            "{warnings:?}"
+        );
+        assert!(!stale[0].contains(&young.take), "{warnings:?}");
+    }
+
+    /// The claim: the job count is the machine's parallelism divided by the number of agents, at
+    /// least 1. Mutation checked, in `take_slots`: `.max(1)` removed; caught.
+    #[test]
+    fn the_job_count_divides_the_parallelism_and_is_at_least_one() {
+        let repo = Repo::new("jobs");
+        let names = |n: usize| -> Vec<String> { (0..n).map(|i| format!("a{i}")).collect() };
+        let run = |n: usize, now: u64| {
+            let agents = names(n);
+            let refs: Vec<&str> = agents.iter().map(String::as_str).collect();
+            let args = repo.args(&refs, None);
+            take_slots(&repo.root(), &args, now, 8, &mut Vec::new()).expect("a take")
+        };
+        assert!(run(3, NOW).slots.iter().all(|s| s.jobs == 2));
+        let taken = run(9, NOW + 1);
+        assert!(taken.slots.iter().all(|s| s.jobs == 1));
+    }
+
+    /// The claim: the JSON of a take is one object holding the take id, the commit, and per agent
+    /// its name, its kind, its slot, its paths and its job count.
+    #[test]
+    fn the_json_of_a_take_is_one_object_with_every_field() {
+        let repo = Repo::new("json");
+        let taken = repo.take(&["a=full"], NOW).expect("a take");
+        let value = taken_json(&taken);
+        assert_eq!(value["take"], taken.take);
+        assert_eq!(value["commit"], repo.head());
+        let slot = &value["slots"][0];
+        assert_eq!(slot["agent"], "a");
+        assert_eq!(slot["kind"], "full");
+        assert_eq!(slot["slot"], 1);
+        assert_eq!(slot["jobs"], 4);
+        for key in ["path", "target", "scratch"] {
+            assert!(Path::new(slot[key].as_str().expect(key)).is_absolute());
+        }
+    }
+}

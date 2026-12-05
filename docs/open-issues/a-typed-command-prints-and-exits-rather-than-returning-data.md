@@ -5,7 +5,7 @@ kind: todo
 
 ## Summary
 
-Each command's function, in `path@check@src/commands/mod.rs` and in `query`, `transcript` and `create`, takes the domain's types and names no clap type, and still
+Each command's function, in `path@check@src/commands/mod.rs` and in `query`, `transcript`, `worktree-pool` and `create`, takes the domain's types and names no clap type, and still
 prints as it works, returns `Result<ExitCode, String>`, and ends the process with exit 2 on a closed stdout. A
 frontend that is no command line can call it, and receives stdout text and a process exit. On the owner's word,
 refactoring the commands so that they return data is recorded here, to be done later.
@@ -14,9 +14,9 @@ refactoring the commands so that they return data is recorded here, to be done l
 
 ### What
 
-Measured with `grep -cE 'out(ln)?!\(' crates/{check/src/commands,query/src,transcript/src,create/src}/*.rs`: 98 lines
-print through `out!` or `outln!`, 30 in `check`, 42 in `query`, 19 in `transcript` and 7 in `create`. Each of `check`, `query` and
-`transcript` holds a writer, and `create` a macro over `check`'s. Three things stand in the way of returning data:
+Measured with `grep -cE 'out(ln)?!\(' crates/{check/src/commands,query/src,transcript/src,create/src,worktree-pool/src}/*.rs`: 96 lines
+print through `out!` or `outln!`, 30 in `check`, 35 in `query`, 11 in `transcript`, 13 in `worktree-pool` and 7 in `create`. Each of
+`check`, `query`, `transcript` and `worktree-pool` holds a writer, and `create` a macro over `check`'s. Three things stand in the way of returning data:
 
 - some of those lines sit inside a write loop, as `index_working` and `fix_then_check` print each file as they write it;
 - each function chooses between exit 1 and exit 2 itself, as `fix_then_check` does from how many files it wrote;
