@@ -26,7 +26,7 @@ Versions with no category and no class: 0.1.0.
   kept, a merge refused, with `check_message`, `MessageError`, `RewordError` and `Rewritten`.
 - New features, minor: reads of refs and history, each a failed git an error: `list_refs`,
   `current_branch`, `ref_last_moved`, `merge_base`, `added_blobs` with `AddedBlob` and
-  `AddedPath`, `commits_with_parents`, `commits_only_reached_by`, `top_level`, the top of the
+  `AddedPath`, read from the stored objects whatever a replace ref says, `commits_with_parents`, `commits_only_reached_by`, `top_level`, the top of the
   work tree a directory lies in, and `is_shallow`, whether the clone is shallow.
 
 ## 0.11.0
