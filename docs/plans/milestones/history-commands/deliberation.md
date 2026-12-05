@@ -231,9 +231,12 @@ Proposed by the session in the reply to round 4, its default the autosquash of e
 it, and would take it out if the tool provided nothing more. The session showed four points the
 one-liner lacks in the reply to round 5, and proposed the selection mode, with the rebase as a mode
 of `move-commits`. The owner ruled in round 6, "take it, you've shown there is added value on 4
-aspects". `presumed-settled` until the search; closed approved in the reply to round 8. Arguments:
-`argument@history-commands@arg-13`, `argument@history-commands@arg-20`,
-`argument@history-commands@arg-27`, `argument@history-commands@arg-31`. Shape: Decided design of
+aspects", which took the fold. `presumed-settled` until the search; closed approved in the reply to
+round 8. The transcript review asked whether that word also took the rebase onto a moved main as a
+mode of `move-commits`; the owner confirmed it, and reported expecting it to be rarely useful
+(`argument@history-commands@arg-81`). Arguments: `argument@history-commands@arg-13`,
+`argument@history-commands@arg-20`, `argument@history-commands@arg-27`,
+`argument@history-commands@arg-31`, `argument@history-commands@arg-81`. Shape: Decided design of
 slice 2, "The fold is `squash-scattered --fixups`".
 
 ## Arguments
@@ -976,7 +979,7 @@ it.
 
 ### `backups --drop` refuses a backup holding a commit no other ref holds, the session's default D4 `##arg-74`
 
-The third review, the design-conformance axis; the session's default, awaiting the owner. Threads:
+The third review, the design-conformance axis; the session's default. Threads:
 `thread@history-commands@old-head-kept`. The axis: `--drop` with `--apply` drops a backup ref
 whose commits no other ref holds, which the plan itself says leaves them to the reflog alone, a
 loss as `design@knowledge-architect@no-operation-loses-content` counts it; that head admits one
@@ -1068,3 +1071,14 @@ The axis: slice 2 placed `version` beside `merge_tree`, "its one caller", citing
 and `principle@an-operation-in-git-s-terms-is-the-library-s` says "what admits a function is what
 it says of a repository, never which tool calls it". The ruling: `version` answers which git serves
 a repository, so it sits in `path@git@src/repository.rs`, beside `top_level`.
+
+### The rebase onto a moved main is a mode of `move-commits`, which the owner expects to be rarely useful `##arg-81`
+
+The transcript review, the owner. Threads: `thread@history-commands@fold-shape`. Attributed: the
+owner's word of round 6 took the fold; asked whether it also took the rebase onto a moved main, the
+owner confirmed the rebase as a mode of `move-commits`, seeing little reason not to allow it. The
+owner reported expecting the mode to be rarely useful, since a rebase onto a moved main has high
+chances of running into real conflicts that cannot be solved mechanically: the owner's report of
+expected use, open to challenge. Such a conflict stops the run with no ref moved, the working tree
+untouched, as the milestone's decided design of the replay says
+(`thread@history-commands@replay-mechanism`) and slice 2's claim C3 tests.

@@ -1081,7 +1081,9 @@ From `thread@history-commands@generated-files-at-replay` and
   which conflicts are acceptable and calls the hook, per
   `principle@an-operation-in-git-s-terms-is-the-library-s`, which gives the tool "what a check of
   the result must find" (`argument@history-commands@arg-60`). The history crate depends on `git`
-  alone; it runs with no hook outside a project that has a manifest.
+  alone; it runs with no hook outside a project that has a manifest, on the owner's reading of
+  `goal@serves-one-kind-of-project`: outside a target project the behaviour is the same, with what
+  needs a target project left out, and a behaviour of its own stays excluded.
 - In the merge replay, where every conflicted path is one the hook regenerates, the run keeps the
   merged tree and regenerates; any other conflict stops the run.
 - The hook is a writer of generated files, so it refuses a commit's tree as every writer of the
@@ -1362,8 +1364,7 @@ each is written into the decided design, which cites it by its label:
   `argument@history-commands@arg-74`). The rival: the drop by name admitted as D1's command line
   had it, a declared exception to `design@knowledge-architect@no-operation-loses-content`, which is
   a reversal of that head's rule and goes through `skill@knowledge-architect-design` before the
-  plan states it. The plan proceeds on the default; slice 1 builds it, and the slice's branch merges
-  once the owner has ruled.
+  plan states it. Slice 1 builds it.
 
 ## Harvest
 
