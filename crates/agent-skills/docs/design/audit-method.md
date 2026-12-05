@@ -114,11 +114,12 @@ design-record axis they are the preflight, a setup agent, the auditors' drafts, 
 `design@agent-skills@created-heads-checked-in-the-run`, the cross-check, and the report. Every step
 writes its files in the run's scratch directory, so the session can open any draft, grouping or
 proposal the report cites. The run sets itself up inside it: the listings the agents read, and a
-worktree of its own for each agent dispatched alongside others, as
+worktree of its own for each agent dispatched alongside others, a slot of the project's pool, as
 `skill@knowledge-architect-review@review-invariants` asks; an agent that runs after another may work
-in its worktree, as a verifier works in its auditor's. The preflight creates them where the script
-names the agents from its own table; where the agents follow from what the preflight lists, as the
-design-record axis's groups do, a setup agent creates their worktrees once the script has cut them.
+in its worktree, as a verifier works in its auditor's. The preflight takes them, with one
+`klarch worktree take`, where the script names the agents from its own table; where the agents
+follow from what the preflight lists, as the design-record axis's groups do, a setup agent takes
+their slots once the script has cut them.
 
 The cross-check and the report are one agent each, two in all, which no goal ranks: the owner's
 ranking. The cross-check maps the findings that edit one paragraph or one slug, and proposes each finding's outcome for the session to decide; in the
