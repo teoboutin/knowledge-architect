@@ -96,8 +96,8 @@ Per `skill@knowledge-architect-planning@working-a-slice`, the work of a spec.
   state of the project, create a worktree in a place where it pollutes nothing, such as the
   worktrees directory under .claude, which is ignored. Remove the worktree and its branch once
   done."
-- **The `git` library**: `path@git@src/git.rs` is the crate's one module, 2148 lines (`wc -l`),
-  past one read: a Read of it with no range returns it cut short, the size signal for a split of
+- **The `git` library**: `path@git@src/git.rs` is the crate's one module, 2300 lines (`wc -l`),
+  past one read: a Read of it is refused by the Read tool's cap on tokens, the size signal for a split of
   `design@agent-skills@module-split-guidelines`. The issue that recorded it,
   `git-rs-is-past-one-read`, of kind `design`, closes on this spec's branch, since the spec decides
   and schedules the split. What it held: three earlier works changed the file's code and made no
@@ -117,7 +117,10 @@ Per `skill@knowledge-architect-planning@working-a-slice`, the work of a spec.
   code as an answer. `main_worktree_path` asks `--git-common-dir`, and answers `None` where git
   cannot say. `ignores` answers whether one path is ignored, by `git check-ignore -q` under the pin,
   so by the project's ignore files and the clone's `.git/info/exclude`, and returns git's reason as
-  an `Err` on a failure. No function adds, detaches, cleans, locks, unlocks, removes or prunes a
+  an `Err` on a failure. `gitignore_files_cover` answers whether the `.gitignore` files alone cover
+  a path, the same on every clone, so it counts no rule of `.git/info/exclude`: it is not the
+  question of the refusal of `thread@permanent-worktree-slots@clean-under-the-pin`, whose rules
+  include that file. No function adds, detaches, cleans, locks, unlocks, removes or prunes a
   worktree.
   `index_differs_from_head` answers for the index, with `diff --cached --quiet`, not for the work
   tree. The library keeps `GIT_INDEX_FILE` for every invocation, per
@@ -177,7 +180,7 @@ Per `skill@knowledge-architect-planning@working-a-slice`, the work of a spec.
 - A project that is not a Rust project: `goal@serves-one-kind-of-project` serves Rust projects, so
   `take` prints Cargo's variables, per `argument@permanent-worktree-slots@arg-38`.
 - A split of `path@testing@tests/binary.rs`: one line of it changes, and a move beside it would
-  hide that line; the weighing passes to the next work that changes the file, which step 4 records
+  hide that line, since step 4 puts its tests of `klarch worktree` in a file of their own; the weighing passes to the next work that changes the file, which step 4 records
   in `issue@testing@binary-rs-is-past-one-read`.
 - A split of `path@agent-skills@content/skills/planning/SKILL.md`, past one read: this work edits
   one clause of it, and a move beside the clause would hide it;
@@ -248,7 +251,7 @@ docs/plans/. A referencing text the table does not name was read and stays true 
 | --- | --- | --- |
 | `design@git@git-is-asked-through-one-module` | rewritten, its slug renamed: every git invocation goes through `Invocation`, the one owner of the process, in a module of its own; the operations sit in modules by domain (`thread@permanent-worktree-slots@git-rs-split`) | step 1: the module comment of `path@git@src/git.rs`, "Every git invocation of the library, in one module", moved with `Invocation`; the sentence of `path@git@CLAUDE.md` that names `Invocation` in that file; `register@create@design`, "is asked through `path@git@src/git.rs`", re-pointed with the other spellings of the file's name; `issue@git@the-git-library-s-failure-contracts-on-one-branch`, "how one module of the `git` crate builds an invocation or reads its answer", re-pointed to the modules that do each. Harvest: the head itself; `design@knowledge-architect@checker-asks-git-through-the-crate` (its body and its `**Relies on:**` item, argued again against the successor); `design@agent-skills@module-split-guidelines` in `path@agent-skills@docs/design/development.md` and the `%%` comment of `path@agent-skills@fragments/module-split.md`, which cite it as the shape of one module owning one external effect, true of the successor, re-pointed |
 | `design@knowledge-architect@git-crate` | rewritten: the crate serves the checker's tools and `worktree-pool`; its own tests sit beside its modules, not "its one module" | step 2: `path@git@README.md`, "the checker of a project's documents asks git through it today", and its section on what the library asks, `path@git@CRATES-IO.md` and the `description` of `path@git@Cargo.toml`, each naming the worktree operations and `worktree-pool`. Harvest: the head; `principle@an-operation-in-git-s-terms-is-the-library-s` (cites it as its premise; read again, its argument unchanged); `issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head`, whose count of the crates that ask git through it, its quotation "for the checker's tools" and its statements on `transcript` are brought to the new list; `issue@git@arguments-reach-git-unchecked`, read again, true; the rows of the git crate in the root `README.md` and `CLAUDE.md` say "for the tools of knowledge-architect", true after the change |
-| `design@knowledge-architect@checker-asks-git-through-the-crate` | a member added, which its argument covers as it covers `transcript`'s question that moves no verdict: `worktree-pool` asks git through the crate alone | harvest: the head; `issue@git@tools-run-git-past-the-wrapper`, "binds the library code of the checker's tools alone", brought to the new member; `path@git@CLAUDE.md` names the head and stays true |
+| `design@knowledge-architect@checker-asks-git-through-the-crate` | a member added, which its argument covers as it covers `transcript`'s question that moves no verdict: `worktree-pool` asks git through the crate alone | harvest: the head; `issue@git@tools-run-git-past-the-wrapper`, "binds the library code of the checker's tools alone", brought to the new member, and told that `git_path` offers the `rev-parse --git-path` that `path@mutate@src/harness.rs` runs itself; `path@git@CLAUDE.md` names the head and stays true |
 | `design@knowledge-architect@scratch-worktree-outside-git-rules` | restated (`thread@permanent-worktree-slots@slot-as-scratch-worktree`): a scratch worktree is "removed, or reset by the next `take`, once the test is done", so a slot is one; the scope stays the owner's, and the owner ruled the slot into it in round 6 | step 5, in one commit: the head itself, and the root `CLAUDE.md` sentence of `instructions@git-workflow` that restates it, and its point 2 sentence on testing a previous state, so the restatement never says more than its home. Harvest: `path@knowledge-architect@docs/design/reaching-main.md`, the two heads that cite it (a scratch worktree holds no work), read again and true; `issue@agent-skills@how-parallel-work-is-partitioned-among-agents` (a worktree holding durable work is no scratch worktree), read again and true |
 | `design@knowledge-architect@a-copy-of-the-writer-per-crate` | rewritten (`thread@permanent-worktree-slots@writer-copy-count`): `worktree-pool` holds a fourth copy, and the cost is one reason at four sites | step 3: the new copy's module comment cites the head, and the module comment of `path@check@src/commands/output.rs`, "`query` and `transcript` each hold a copy of this writer", names the fourth. Harvest: the head; the module comments of the copies of `query` and `transcript`, "A copy of the writer of `check`", and `path@query@CLAUDE.md` and `path@transcript@CLAUDE.md` stay true |
 | `principle@a-tool-s-writes-lose-nothing-the-project-wrote` | rewritten in place, its slug kept (`thread@permanent-worktree-slots@slot-as-scratch-worktree`, Q3): what the project wrote is every byte of its tree but four kinds, the fourth the bytes of a pool slot outside the commit it was taken at, written under an earlier lease of the pool; its list of what the rule admits gains `take`'s clean, and its argument gains the argument for the fourth kind | step 3, in the commit that builds `take`'s clean: the principle in `path@knowledge-architect@docs/principles/the-tools.md`, its sentence "every byte of its tree but three kinds", its list "What the rule admits today", and its argument. Read and true after the change, since each concerns a kind of byte the amendment leaves as it is: `issue@create@init-outside-a-worktree-deletes-an-owned-file-silently` (its reading of what the project wrote, a file of the installer's namespace), `rejected@create@init-refused-outside-a-repository-root`, the two heads of `path@model@docs/design/changelogs.md` that rely on it, a hand-written changelog and a file at the assembled path, with the comments of `path@model@src/changelogs/refusal.rs` and `foreign_root_homes` in `path@model@src/tree.rs`, the two heads of `register@mutate@design` that cite it, a restore and a recovery record, and `issue@mutate@a-repeated-text-cannot-be-replaced-at-one-of-its-occurrences`. Harvest: the incumbent's reading, a slot's untracked bytes counted as the project's, judged for `register@knowledge-architect@rejected` by the reversal check, as Q3 (B) |
@@ -330,7 +333,7 @@ of the 281 entries got a verdict other than `unrelated`, each a line of
 | `issue@agent-skills@the-installed-shell-commands-assume-a-posix-shell` | the `export` of `CARGO_TARGET_DIR` and `CARGO_BUILD_JOBS` a brief gives is one more site; step 5 names it in the issue |
 | `issue@git@arguments-reach-git-unchecked` | `take --at` hands a caller's revision to `commit_of`, which reads a revision that starts with `-` as a revision, never as an option; step 3 names the caller in the issue; the worktree functions receive the SHA `take` resolved and the pool's own paths |
 | `issue@git@rev-parse-answers-none-for-every-git-failure` | `take` resolves `--at` once, before any write, with `commit_of`, which fails with git's reason, never with `rev_parse` |
-| `issue@git@paths-are-decoded-outside-the-listings` | `common_dir` decodes git's answer from bytes, as a path, and adds no site |
+| `issue@git@paths-are-decoded-outside-the-listings` | `common_dir`, `git_path` and the directory `lock_worktree` asks of `git rev-parse --git-dir` decode git's answer from bytes, as a path, through the decoder the listings share, and add no site |
 | `issue@git@the-ignore-match-follows-the-case-of-the-disk` | the refusal asks through `ignores`, an existing site, and adds none |
 | `issue@knowledge-architect@command-output-is-not-declared-a-contract` | `take --json` is read by briefs and a workflow's `args`; step 3 names it in the issue as an output the installed text reads (D4) |
 | `issue@knowledge-architect@no-head-states-which-public-items-a-consumer-may-rely-on` | the new crate's items and the `git` library's new functions are public items of the issue's question; nothing in this work rests on its answer |
@@ -568,8 +571,10 @@ make `take` skip the slot.
 
 From `thread@permanent-worktree-slots@clean-under-the-pin`. Under the pin, a `target/` that only
 the user's global excludes file ignores counts as untracked and not ignored, so the clean would
-delete it at every `take`. `take` therefore asks, with the library's `ignores`, whether `target/`
-is ignored by the rules that count under the pin, the project's ignore files and the clone's
+delete it at every `take`. `take` therefore asks, with the library's `ignores`, whether `target/`, spelled with its trailing
+slash, since git matches a directory rule against a spelling with no slash only where the directory
+exists, `issue@model@an-ignored-path-with-no-slash-passes-by-build-state`, and a new slot holds no
+`target/` yet, is ignored by the rules that count under the pin, the project's ignore files and the clone's
 `.git/info/exclude`; where it is not, `take` refuses and names the rule to add: `/target/` in the
 project's `.gitignore`, the line `cargo new` writes, or in the clone's `.git/info/exclude`.
 
@@ -582,7 +587,13 @@ invariant already asks for a target directory "that the project's ignore rules c
 **This is an ask of a target project**, per `principle@ask-by-reliance`: `take` relies on it and
 knowledge-architect ships no other mode that serves its absence, so the head of this decision
 states the ask and holds it on this argument, and the setup skill lists it, per
-`design@agent-skills@asks-stated-in-installed-text`.
+`design@agent-skills@asks-stated-in-installed-text`. **The ask is held by `take`'s refusal, not by a
+rule of the checker**, a departure from `principle@ask-checked-where-cheaper` that the head argues:
+`take` asks the question mechanically, under the rules that count, at each use and before any
+write, and refuses naming the rule to add, so the one tool that relies on the ask checks it where
+it relies on it, and a project that never runs `take` meets no finding. The checker does not check
+it, so a Migration entry names it, per
+`design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`.
 
 - The clean under the pin, with the refusal. Rival: a clean past the library, which honours the
   global excludes file. Defeating fact: it is a new instance of
@@ -824,8 +835,8 @@ owner approved.
 ### `worktree-pool` holds a fourth copy of the writer
 
 From `thread@permanent-worktree-slots@writer-copy-count`, Q2. The crate `worktree-pool`,
-`planned@knowledge-architect@crates/worktree-pool/`, cannot depend on `check`, so it holds its own
-copy of the writer, with its own test, like the three others; the copies leave together when
+`planned@knowledge-architect@crates/worktree-pool/`, depends on `git` alone among the workspace's crates, per the decided design of the Component, so
+it cannot depend on `check`, and holds its own copy of the writer, with its own test, like the three others; the copies leave together when
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` is fixed.
 
 - A fourth copy. Rival: a crate of its own for the writer. A fork: the rival holds one home at the
@@ -855,7 +866,7 @@ each test with the function it tests, and the public set of `path@git@src/lib.rs
 | --- | --- |
 | `Invocation` and its methods (`args`, `stdin`, `env`, `accept`, `output`, `code`, `run`, `paths`, `shown`), `git`, `REPOSITORY_VARIABLES`, and the helpers several modules share: `nul_separated`, `nul_paths`, `as_path`, `nul_strings`, `path_bytes`, `named`, `named_to_git`, with their tests | `invocation` |
 | `inside_work_tree`, `init_repository`, `main_worktree_path`, `rev_parse`, `commit_of`, with their tests | `repository` |
-| `EntryKind`, `Entry`, `entries`, `mode_and_path`, `tracked_and_ignored`, `ignore_query`, `ignored`, `ignores`, with their tests | `listing` |
+| `EntryKind`, `Entry`, `entries`, `mode_and_path`, `tracked_and_ignored`, `ignore_query`, `ignored`, `ignores`, `gitignore_files_cover`, `covered_by_a_gitignore_file`, with their tests | `listing` |
 | `last_changed`, `parse_log`, `is_date`, `rev_list`, `paths_changed_since`, `commit_message`, with their tests | `history` |
 | `Source`, `SnapshotEntry`, `snapshot_entries`, `tree_line`, `overlay`, `kind_of`, `index_differs_from_head`, `unmerged`, `stage_generated`, `object_name`, `blobs`, `blob_bytes`, `read_batch`, the test module `object_naming` and their tests | `snapshot` |
 | the helpers of the tests (`scratch_repository`, `write`, `link_file`) | `invocation`'s test module, `pub(crate)` under `cfg(test)`, or a test helper module beside it |
@@ -994,9 +1005,13 @@ then `cargo klarch install-agent-skills`. Each step writes its changelog entries
    deleting the refusal fails. P5: the tests run in the gates on Linux, Windows and macOS. Fails
    alone on: a git behaviour the design measured that differs on a system.
 3. **The Component `worktree-pool`.** Builds: `planned@knowledge-architect@crates/worktree-pool/`
-   with its `Cargo.toml` (package `knowledge-architect-worktree-pool`, the lockstep version,
-   depending on `knowledge-architect-git` by path and exact version, the package's `include`
-   list), `README.md`, which states the ask the refusal of an unignored target relies on,
+   with its `Cargo.toml` (package `knowledge-architect-worktree-pool`, the fields every crate under crates/ takes from the
+   workspace, as `path@git@Cargo.toml` does, `repository` among them so that `klarch changelog`
+   reads the crate, per `issue@check@no-check-holds-that-the-changelog-crates-share-one-repository`,
+   the lockstep version, depending on `knowledge-architect-git` by path and exact version, the package's `include`
+   list), `README.md`, which states the ask the refusal of an unignored target relies on, as the other
+   Components' READMEs state theirs, and is counted among them in
+   `issue@knowledge-architect@the-target-project-and-its-asks-are-stated-to-no-adopter`,
    `CLAUDE.md`, `CRATES-IO.md`, `CHANGELOG.md`, the licence files, the homes of its four component
    registers, and `src/` with `take`, `release`, `list`, `prune` and the fourth copy of the writer;
    the module comment of `path@check@src/commands/output.rs` naming the fourth copy; the
@@ -1006,11 +1021,17 @@ then `cargo klarch install-agent-skills`. Each step writes its changelog entries
    `path@knowledge-architect@.github/workflows/release.yml` and the comment above its publish loop,
    with `git` before it, and the same lists in `path@xtask@tests/workflows.rs`; and, in the issue
    entries, `worktree-pool` among the sites of
-   `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`,
+   `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`, its
+   measurement's command extended to `planned@knowledge-architect@crates/worktree-pool/src/` and its counts taken again,
    `take --json` in `issue@knowledge-architect@command-output-is-not-declared-a-contract`, the caller of
    `commit_of` in `issue@git@arguments-reach-git-unchecked`, the pool's tests in
    `issue@check@the-tests-read-the-machine-s-git-configuration`, and the slot case in
-   `issue@mutate@the-target-directory-holds-the-last-mutant-s-build-after-a-run`; and, in the
+   `issue@mutate@the-target-directory-holds-the-last-mutant-s-build-after-a-run`; the count of
+   names in each loop of `issue@knowledge-architect@the-publish-order-is-spelled-by-hand`, brought
+   from twelve to thirteen; `MUTATE_RECORD` with a comment citing
+   `design@mutate@record-lives-in-the-git-directory` and naming the literal of
+   `path@mutate@src/harness.rs`, which gains a comment naming `MUTATE_RECORD`, since a rename at
+   one site alone would blind `take`'s and `prune`'s skip; and, in the
    commit that builds `take`'s clean, `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
    amended with its fourth kind, as the table of "What is already decided" says, under
    `skill@knowledge-architect-decision-recording`, so no commit holds a clean the principle
@@ -1024,7 +1045,8 @@ then `cargo klarch install-agent-skills`. Each step writes its changelog entries
    share a slot, and the loser of a slot number, or of a lease, moves to the next (P3); a slot with
    a modified tracked file, or with a mutation record, is skipped and reported; a take refuses
    when `target/` is not ignored, names the rule and writes nothing, and a take at a commit whose
-   rules leave the slot's `target/` unignored deletes nothing (P6); a take refuses a repeated agent
+   rules leave the slot's `target/` unignored deletes nothing (P6); a take into a new slot, which
+   holds no `target/` yet, under a `/target/` rule of `.gitignore`, does not refuse; a take refuses a repeated agent
    name and one outside D1's characters; a take deletes no scratch directory of an earlier take; a
    kind preference picks the free slot of that last kind when one exists and any free slot
    otherwise; a lease older than D5's bound is printed with its holder on stderr (P2); `release`
@@ -1041,7 +1063,11 @@ then `cargo klarch install-agent-skills`. Each step writes its changelog entries
    of `path@cli@src/lib.rs` and the opening of `path@cli@README.md` naming `worktree-pool` among the
    crates that hold a command's logic, the README's usage of `klarch worktree` and its rows in the
    table of exit codes, per `principle@exit-code-ladder`, the new public paths in
-   `path@cli@tests/public_paths.rs`, the expected `cargo clean -p …` line of
+   `path@cli@tests/public_paths.rs`, the tests through the binary in a file of their own, never
+   `path@testing@tests/binary.rs`: under `path@cli@tests/` where a test runs
+   `CARGO_BIN_EXE_klarch` over a scratch project it writes, as `path@cli@tests/init.rs` does, or
+   under `path@testing@tests/` where it needs the shared build or a mock, per
+   `design@testing@binary-tests-in-testing`, the expected `cargo clean -p …` line of
    `a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused` in
    `path@testing@tests/binary.rs`, and the instance of this work in
    `issue@testing@binary-rs-is-past-one-read`. Claims: `klarch worktree --help` lists the four
@@ -1057,13 +1083,22 @@ then `cargo klarch install-agent-skills`. Each step writes its changelog entries
    verb its library accepts.
 5. **The installed text and this repository's instructions.** Builds: every row of the mapping
    table "The installed texts and what each names", in their sources under
-   `path@agent-skills@content/`, the setup skill's list of asks among them, then
+   `path@agent-skills@content/`, the setup skill's list of asks among them, a Migration entry in the `Next release` section of the
+   changelog of the crate that owns the ask, per `design@knowledge-architect@entry-owning-component`,
+   naming the ask that the project's ignore rules, or the clone's `.git/info/exclude`, cover the
+   target directory, then
    `cargo klarch install-agent-skills` and the installed copies; in one commit,
    `design@knowledge-architect@scratch-worktree-outside-git-rules` restated and the root
    `CLAUDE.md`, `instructions@git-workflow`: the scratch-worktree sentence and point 2's sentence on
    testing a previous state; and, in the issue entries, the new sites of
    `issue@check@a-declared-command-with-a-quote-breaks-the-installed-workflows` and of
-   `issue@agent-skills@the-installed-shell-commands-assume-a-posix-shell`. The installed text names
+   `issue@agent-skills@the-installed-shell-commands-assume-a-posix-shell`; the Summary of
+   `issue@agent-skills@a-saved-workflow-runs-the-review-before-a-merge`, whose "makes each
+   reviewer's worktree and scratch directory by hand" turns false, brought to one `take` per
+   review; and the logic D6 adds to the three audit workflows, the prompts built from `take`'s JSON
+   and its read-back on a restart, among the untested logic of
+   `issue@agent-skills@no-test-runs-a-saved-workflow-s-logic`, and that read-back named in the
+   trace of `issue@agent-skills@the-agentic-workflow-audit-takes-an-unknown-from-as-a-restart`. The installed text names
    no path of this repository and cites no entry, per
    `design@agent-skills@shipped-text-cites-no-entry`, spells the command `{{command}}`, and never
    instructs a session to run `prune` or `release --force`. Claims, each by reading the corpus,
@@ -1077,10 +1112,10 @@ then `cargo klarch install-agent-skills`. Each step writes its changelog entries
    still makes a worktree by hand.
 6. **The touched heads brought to the rules.** The design-record auditor judged the list of "What
    is already decided" at the commit this spec is written on, one draft per head; the session that
-   assembled this spec verified each draft that proposes a change against the head's text. First,
-   the auditor judges as a drafter the five entries the review of this spec added to the list, as
-   `skill@knowledge-architect-planning@cutting-steps-and-slices` says, and each draft that proposes
-   a change is verified and brought to the rules in this step, as the five below. Builds,
+   assembled this spec verified each draft that proposes a change against the head's text. At the design audit of this
+   spec, the auditor judged the whole list again at the audit's commit, as a drafter, the five
+   entries the review of this spec added among them: it found those five conformant, and confirmed
+   the five drafts below, with the additions each bullet names. Builds,
    by the rules of `primer@design-heads` and
    `skill@knowledge-architect-decision-recording@head-shape`, read whole, before the harvest writes
    into each head:
@@ -1093,26 +1128,52 @@ then `cargo klarch install-agent-skills`. Each step writes its changelog entries
      `design@check@the-facade-publishes-what-a-consumer-needs`. The second half states no fact
      that defeats its rival: the step takes it from the plan document that first wrote the head,
      in the history (`git log -G'##api-facade'`); where none is found there, the edit writes a new
-     argument and goes to `skill@knowledge-architect-design` first.
+     argument and goes to `skill@knowledge-architect-design` first. The design audit found none:
+     the head was first written from the extraction plan document of version 0.1, whose record names
+     only the module tree as a losing shape, so the new head goes to
+     `skill@knowledge-architect-design` before its text is written.
    - `design@check@checker-source-literals-are-data` holds two decisions: which literals are data,
      and that the directories are compiled in, never declared (rival
      `rejected@check@exempt-directory-manifest-row`, defeated by its one `**Relies on:**` item,
      `design@check@the-regime-has-no-opt-out`). Split, the second into a head of its own (proposed
-     slug `checker-directories-are-compiled-in`, free), taking that item.
+     slug `checker-directories-are-compiled-in`, free), taking that item, the rejected entry and the
+     paragraph on the failure that remains; the citation of the directories in
+     `principle@nothing-of-a-project-is-compiled-in` is re-pointed to it.
    - `design@cli@the-commands-are-a-library-module` holds a second decision: `init` is handed to
      `cli::init` before a project is located, and `cli::run` refuses it inside a project (rival:
      `cli::run` dispatching `init` like any other command). Split (proposed slug
-     `init-is-handed-over-before-a-project-is-located`, free).
+     `init-is-handed-over-before-a-project-is-located`, free), on the fact that `cli::run` takes a
+     located project's `Manifest` while `cli::init` runs before `locate`, in
+     `path@cli@src/cli/mod.rs`, whose comment on that order is re-pointed to the new head.
    - `design@knowledge-architect@a-typed-command-prints-and-returns-its-code` cites an approval as
      a ground, "the owner approved it": rewritten in the weak form, as the session's ranking of the
      costs its record weighed, after reading its history with `git log -L`, as
-     `primer@design-heads` says of a conversion of an older attribution.
+     `primer@design-heads` says of a conversion of an older attribution; the rewrite also drops
+     "records on the owner's word", which attributes to the owner an instruction to open an issue.
    - `design@git@index-file-variable-kept`: its title, "the index every command reads", is narrowed
      by its body's exception, "`init` alone refuses it", so it misleads. Retitled to state the
-     exception, its slug kept; the harvest then adds the worktree functions to the exception.
+     exception, its slug kept, as "`GIT_INDEX_FILE` is the index every command reads but `init`,
+     which belongs to no commit, so a pre-commit hook judges the tree its commit records", since its
+     argument covers `init` alone; the harvest then adds the worktree functions to the exception,
+     and moves the title to the rule's form once its argument covers them.
+
+   Each split reads every site `cargo klarch show` lists for its head, and re-points each site
+   that cites the part moved to the new head, the citation of the compiled lists in
+   `issue@model@string-literals-in-code-may-not-need-reading-at-all` among them. The step meets
+   the re-entry point of
+   `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`: the
+   design audit kept the rule, the issue's first shape, so the step stands, and adds its instance
+   to the issue, three splits of heads older than the branch and one conversion of an attribution.
+   It also adds to `issue@knowledge-architect@design-heads-name-the-owner-as-the-source-of-an-argument`
+   the reason "the owner's ruling is that a rule cited in another crate's unit test stays checked"
+   of `rejected@check@literals-as-data-in-every-crate`, met by the auditor, to be read against the
+   attribution table.
 
    Judged conformant, nothing to build: `design@knowledge-architect@partial-publish-rerun`,
-   `principle@exit-code-ladder`, `principle@an-operation-in-git-s-terms-is-the-library-s`. Not
+   `principle@exit-code-ladder`, `principle@an-operation-in-git-s-terms-is-the-library-s`,
+   `design@knowledge-architect@a-printed-path-is-spelled-where-it-is-printed`,
+   `design@agent-skills@component-cut-grounds`, `principle@a-refusal-by-arguments-writes-nothing`,
+   `principle@one-question-one-command`, `principle@nothing-of-a-project-is-compiled-in`. Not
    taken: the auditor's draft that drops `design@check@model-then-checks` from the `**Relies on:**`
    list of `design@knowledge-architect@checker-asks-git-through-the-crate`, since its clause "never
    by a check" turns false if that head is reversed, so it reads as a premise; the harvest, which
@@ -1206,7 +1267,10 @@ owner approved; Q3, a contradiction the review raised, is ruled in
   that sets up the agentic-workflow run's check worktrees, it runs one `take` instead, at the
   commit it adds them at today, so an application run, at `args.applied`, takes its own; its
   return schema carries `take`'s JSON, from which the script builds every later prompt, and it
-  writes that JSON beside `groups.json`, where a restart with `from` reads it back with the groups.
+  writes that JSON beside `groups.json`, where a restart with `from` reads it back with the groups;
+  in the agentic-workflow run, which holds no `groups.json`, the preflight writes its take's JSON
+  under `<scratch>/preflight/` and the agent that sets up the check worktrees under
+  `<scratch>/repairs/`, and the run's report names both take ids.
   Agents that share a worktree today share the one slot of a single `--agent` entry: a drafter
   and then its verifier, and the agents that read the `reading` worktree. The workflows keep
   `args.scratch` as the run's scratch root, since the script names every file under it in its
@@ -1232,26 +1296,26 @@ into the `%%` comment or the inline comment that states the decision, with its r
 
 | item | home, and the mapping to slugs |
 | --- | --- |
-| `thread@permanent-worktree-slots@pool-component` | a new head in `register@knowledge-architect@design`, `path@knowledge-architect@docs/design/components.md`, arguing the Component's existence over each default criterion and the signals against a split, beside `design@knowledge-architect@transcript-crate`; the rival shared with the `rewrite` lead and the pool's logic in `check`, `query`, `create` or `git` to `register@knowledge-architect@rejected`; the names, a decision of their own, in the weak form as the owner's choice. `#pool-component → worktree-pool-crate, worktree-pool-and-klarch-worktree-names`; the thread's name names the question, whether the pool is a Component, not the decision, and `-crate` matches the heads of the other crates |
+| `thread@permanent-worktree-slots@pool-component` | a new head in `register@knowledge-architect@design`, `path@knowledge-architect@docs/design/components.md`, arguing the Component's existence over each default criterion and the signals against a split, beside `design@knowledge-architect@transcript-crate`; the rival shared with the `rewrite` lead and the pool's logic in `check`, `query`, `create` or `git` to `register@knowledge-architect@rejected`; the names, a decision of their own, in the weak form as the owner's choice. `#pool-component → pool-component, worktree-pool-and-klarch-worktree-names`, the thread's slug kept for the decision that the pool is a Component of its own, per `design@agent-skills@thread-slug-is-entry-id`, since it names neither the rival nor a decision the head does not take |
 | `thread@permanent-worktree-slots@slot-persistence` | the worktree-pool design home; the per-review worktrees and one target directory shared by every worktree to its rejected home. `#slot-persistence → slot-persistence` |
 | `thread@permanent-worktree-slots@pool-location` | the worktree-pool design home; the three locations to its rejected home. `#pool-location → pool-location` |
 | `thread@permanent-worktree-slots@slot-naming` | the worktree-pool design home; slots named by axis and fixed classes to its rejected home. `#slot-naming → slot-naming, kind-is-a-preference` |
 | `thread@permanent-worktree-slots@slot-lease` | the worktree-pool design home, the exclusive create and the release by take id in one head, the crash recovery, P2's clause and `release --force` in another; `git worktree lock` and the timeout to its rejected home. `#slot-lease → slot-lease, no-timeout-frees-a-lease` |
 | `thread@permanent-worktree-slots@take-resets-slot` | the worktree-pool design home, the skip of a slot with tracked changes or a mutation record in it; `git clean -fdx -e target` to its rejected home. `#take-resets-slot → take-resets-slot` |
-| `thread@permanent-worktree-slots@clean-under-the-pin` | the worktree-pool design home, the refusal of an unignored target, the rules that count, the two questions and the ask it states, per `principle@ask-by-reliance`; the clean past the library to its rejected home. `#clean-under-the-pin → clean-under-the-pin` |
-| `thread@permanent-worktree-slots@scratch-in-command` | the worktree-pool design home, three decisions; slots named per reviewer, the scratch emptied at the next take and `--scratch <root>` to its rejected home. `#scratch-in-command → scratch-per-agent-of-a-take, take-deletes-no-scratch, scratch-made-by-take`; the thread's name names the question, not a decision |
+| `thread@permanent-worktree-slots@clean-under-the-pin` | the worktree-pool design home, the refusal of an unignored target, the rules that count, the two questions and the ask it states, per `principle@ask-by-reliance`, and why no rule of the checker holds the ask, per `principle@ask-checked-where-cheaper`; the clean past the library to its rejected home. `#clean-under-the-pin → clean-under-the-pin` |
+| `thread@permanent-worktree-slots@scratch-in-command` | the worktree-pool design home, three decisions; slots named per reviewer, the scratch emptied at the next take and `--scratch <root>` to its rejected home. `#scratch-in-command → scratch-per-agent-of-a-take, take-deletes-no-scratch, scratch-in-command`, the last the decision that `take` makes the scratch |
 | `thread@permanent-worktree-slots@slot-pruning` | the worktree-pool design home, with the skips and the take directories `prune` spares. `#slot-pruning → slot-pruning` |
 | `thread@permanent-worktree-slots@build-jobs-bound` | the worktree-pool design home, its defeating fact with the restart's confounder. `#build-jobs-bound → build-jobs-bound` |
-| `thread@permanent-worktree-slots@target-dir-sentence` | the reason at its one text, a `%%` comment beside the sentence in the source of the review skill, naming the rival, dropping the sentence, and why it lost, unless a second text states it; where a second text does, a head in `register@agent-skills@design`, and the rival to `register@agent-skills@rejected` beside it if a recording test admits it. `#target-dir-sentence → target-dir-sentence` where a head is written |
+| `thread@permanent-worktree-slots@target-dir-sentence` | the reason at its one text, a `%%` comment of one sentence beside the sentence in the source of the review skill, naming the rival, dropping the sentence, and why it lost, so that it passes both readings of `issue@agent-skills@a-maintainer-only-comment-of-the-source-gets-two-verdicts`, unless a second text states it; where a second text does, a head in `register@agent-skills@design`, and the rival to `register@agent-skills@rejected` beside it if a recording test admits it. `#target-dir-sentence → target-dir-sentence` where a head is written |
 | `thread@permanent-worktree-slots@slot-users` | `register@agent-skills@design`, `path@agent-skills@docs/design/reviews.md`: every text that tells an agent to use a worktree names the pool, durable branch work excluded, stated by several texts; slots for the invariant's subagents alone to `register@agent-skills@rejected`. A second head beside it: the installed text never instructs a session to run `prune` or `release --force`, per `goal@the-owner-decides`. `#slot-users → slot-users, pool-deletions-are-the-owner-s` |
 | `thread@permanent-worktree-slots@dispatch-shape` | `register@agent-skills@design`, beside the head of `#slot-users`: one `take`, the briefs or `args`, the setup agent in an audit run, as D6 is ruled; and, a decision of its own, the session never in a slot, argued on the harness's measured behaviour, entry test 3. `#dispatch-shape → dispatch-shape, dispatcher-never-enters-a-slot` |
 | `thread@permanent-worktree-slots@git-rs-split` | `design@git@git-is-asked-through-one-module` rewritten, its slug renamed and every reference of the table in "What is already decided" repaired; the incumbent, no split, judged for `register@git@rejected` by the reversal check. `#git-rs-split → git-is-asked-through-invocation`; the thread's name names the change, a split, which misleads about the decision, the one owner |
-| `thread@permanent-worktree-slots@lease-file-owner` | a new head in `register@git@design`, with the refusal of `GIT_INDEX_FILE` in `design@git@index-file-variable-kept`'s sentence "`init` alone refuses it"; the pool writing the lock file to `register@git@rejected` beside it if a recording test admits it. `#lease-file-owner → worktree-lock-is-the-library-s`; the thread's name names the question, who owns the lease file, not the decision |
+| `thread@permanent-worktree-slots@lease-file-owner` | a new head in `register@git@design`, with the refusal of `GIT_INDEX_FILE` in `design@git@index-file-variable-kept`'s sentence "`init` alone refuses it"; the pool writing the lock file to `register@git@rejected` beside it if a recording test admits it. `#lease-file-owner → lease-file-owner` |
 | `thread@permanent-worktree-slots@slot-as-scratch-worktree` | two decisions. `design@knowledge-architect@scratch-worktree-outside-git-rules` restated in place at step 5, its slug kept, the slot within the owner's scope on the owner's word and on `argument@permanent-worktree-slots@arg-24`; Q1 (b) to `register@knowledge-architect@rejected` beside it if a recording test admits it. And Q3 (A): `principle@a-tool-s-writes-lose-nothing-the-project-wrote` rewritten in place in the principles home, `register@principle`, `path@knowledge-architect@docs/principles/the-tools.md`, at step 3, its slug kept, on its argument, `argument@permanent-worktree-slots@arg-44` with `argument@permanent-worktree-slots@arg-24`, and its cost, naming no one; Q3 (B) to `register@knowledge-architect@rejected`, cited by the principle, if a recording test admits it. `#slot-as-scratch-worktree → scratch-worktree-outside-git-rules, a-tool-s-writes-lose-nothing-the-project-wrote` |
-| `thread@permanent-worktree-slots@writer-copy-count` | `design@knowledge-architect@a-copy-of-the-writer-per-crate` rewritten in place, its slug kept: a fork no goal ranks, the session's ranking, which the owner approved, in the weak form; its "the owner approved it" for the earlier ranking is brought to the same form. `#writer-copy-count → a-copy-of-the-writer-per-crate` |
+| `thread@permanent-worktree-slots@writer-copy-count` | `design@knowledge-architect@a-copy-of-the-writer-per-crate` rewritten in place, its slug kept: a fork no goal ranks, in the weak form as the session's ranking, naming no approval; its "the owner approved it" for the earlier ranking is brought to the same form. `#writer-copy-count → a-copy-of-the-writer-per-crate` |
 | `design@knowledge-architect@git-crate`, `design@knowledge-architect@checker-asks-git-through-the-crate`, `rejected@mutate@worktree-holds-the-mutation` | rewritten, a member added, and an exclusion rewritten, per "What is already decided" |
 | the touched heads and principles of "What is already decided" | each gains `worktree-pool` or `worktree` as its member, after step 6 |
-| D1 to D6 | ruled: each lands with the head of its thread, as the session's choice, which the owner approved |
+| D1 to D6 | ruled: each lands with the head of its thread as the session's choice; the head names no one as the source of the approval, per `primer@design-heads` |
 | P1 to P8 | P1 is AC1; P2 and P7 are clauses of the design; P3, P5 and P6 are claims; P4 is dropped by condition 1; P8 is resolved. None is written as a tripwire unless the harvest finds one admitted by the four conditions of `skill@knowledge-architect-decision-recording@ruled-tripwires` |
 | AC1 | reported on at the landing; spent, or, if it recurs, judged as a cause by `skill@knowledge-architect-decision-recording@ruled-tripwires` |
 | this spec | deleted in a commit of its own after the review before the merge, cited as `spec@plans@permanent-worktree-slots` |
