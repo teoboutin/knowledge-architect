@@ -10,8 +10,9 @@ Versions with no category and no class: 0.1.0.
 
 - Workflow, patch: a retrospective reports no finding in the project's file on an item that an
   issue entry of the project already records, or whose fix the session already made, as the
-  retrospective skill's section "What it examines" says; the answers to its standing questions are
-  unchanged, and the workflow's file is unchanged.
+  retrospective skill's section "What it examines" says; a new occurrence of a recorded defect is
+  still a finding, the answers to its standing questions are unchanged, and the workflow's file is
+  unchanged.
 - Migration, patch: the rules on a project's design record gain the principle standard of the
   decision-recording skill's section "A principle, and the standard it meets": a decision whose
   argument states why every future design decision on its subject must follow it is a principle, in

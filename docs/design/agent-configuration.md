@@ -31,7 +31,15 @@ goes, in a project that installs the workflow, to the retrospective's workflow f
 workflow file would only carry it back to this repository. The root
 `CLAUDE.md` states this case beside the other, in `instructions@repository-skills`.
 
-The rule is the owner's: the owner chose the rule over the list of the three members above, which
+A retrospective reports no finding in the project's file on an occurrence an issue entry already
+records or whose fix the session already made, per
+`skill@knowledge-architect-retrospective@what-it-examines`. Here the workflow file's findings are
+handled as the project's, so the same rule holds for the workflow file: an
+issue entry or a fix here is the workflow's own, and a finding on it would only carry back to this
+repository what it already holds. The root `CLAUDE.md` states this case beside the others, in
+`instructions@repository-skills`.
+
+The rule is the owner's: the owner chose the rule over the list of the four members above, which
 are what it admits today.
 
 **Relies on:**

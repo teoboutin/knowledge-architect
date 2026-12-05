@@ -191,7 +191,8 @@ this project's own, so it takes the rows of `primer@met-outside-the-task`, never
 file, per that head. **The retrospective's rule that an item already recorded or fixed is no finding
 of the project's file, in `skill@knowledge-architect-retrospective@what-it-examines`, holds here
 for the workflow's file too**, per that head, since an issue entry or a fix here is the workflow's
-own. Each repair of
+own; here it prevails over a standing question that makes such an item also a finding on the
+checker. Each repair of
 an audit's finding on the installed text, its proposal and its check included, is written as
 `path@agent-skills@CLAUDE.md`, "Editing an installed skill or agent", says, read whole, per that
 head. The
