@@ -36,6 +36,7 @@ knowledge-architect-model = { path = "../model", version = "=0.11.0" }
 knowledge-architect-create = { path = "../create", version = "=0.11.0" }
 knowledge-architect-query = { path = "../query", version = "=0.11.0" }
 knowledge-architect-transcript = { path = "../transcript", version = "=0.11.0" }
+knowledge-architect-worktree-pool = { path = "../worktree-pool", version = "=0.11.0" }
 
 [dev-dependencies]
 # The manifest `init` writes, which its tests parse.

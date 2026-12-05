@@ -30,6 +30,11 @@ mod transcript;
 pub use transcript::{
     TranscriptArgs, TranscriptListArgs, TranscriptSearchArgs, TranscriptShowArgs, TranscriptVerb,
 };
+mod worktree;
+pub use worktree::{
+    WorktreeArgs, WorktreeListArgs, WorktreePruneArgs, WorktreeReleaseArgs, WorktreeTakeArgs,
+    WorktreeVerb,
+};
 
 pub use crate::check::commands::{
     complete_working_tree, output, refuse_a_foreign_build, refuse_another_version, Gathered,
@@ -107,6 +112,10 @@ pub enum Command {
     /// The sessions of Claude Code's transcripts that ran in this project: listed, one shown, or
     /// searched, each line labelled by its fields, and every line not recognised reported.
     Transcript(TranscriptArgs),
+    /// A pool of permanent detached worktrees under git's common directory: one slot leased per
+    /// agent of a batch, at one commit, with a scratch directory, a target directory and a build
+    /// job count; the leases released, the slots listed, the unused ones pruned.
+    Worktree(WorktreeArgs),
 }
 
 /// The arguments of `changelog`.
@@ -503,8 +512,9 @@ pub struct TripwiresArgs {
 /// extension runs: a value holding a combination the command refuses, such as `check` with both
 /// `fix` and `staged`, `worklist` with not exactly one of `out`, `verify`, `check`, `titles` and
 /// `left_out` or with an argument its mode takes none of, `changelog` with a `to` not above its `from`, or
-/// `transcript show` with both `from` and `from_line`, or with both `to` and `to_line`; and a
-/// `worklist` subject that is no id in the grammar of an entry id, which clap refuses while
+/// `transcript show` with both `from` and `from_line`, or with both `to` and `to_line`,
+/// `worktree take` with an agent outside the pool's words, or `worktree release` with both a take
+/// id and `force` or with neither; and a `worklist` subject that is no id in the grammar of an entry id, which clap refuses while
 /// parsing. Then `Command::Init`, which goes to [`init`], and every could-not-run of the
 /// command's own function.
 pub fn run(
@@ -519,6 +529,7 @@ pub fn run(
         Command::Check(args) => drop(check_mode(args)?),
         Command::Worklist(args) => drop(worklist_mode(args)?),
         Command::Changelog(args) => drop(changelog_request(args)?),
+        Command::Worktree(args) => drop(args.verb.typed()?),
         Command::Transcript(TranscriptArgs {
             verb: TranscriptVerb::Show(args),
         }) if args.from.is_some() && args.from_line.is_some() => {
@@ -577,6 +588,7 @@ pub fn run(
         Command::Transcript(args) => {
             knowledge_architect_transcript::transcript(manifest.root(), &args.verb.into())
         }
+        Command::Worktree(args) => worktree::run(manifest.root(), &args.verb.typed()?),
         // A binary hands `init` to [`init`] before it locates a project, since `init` is what
         // makes one, per `design@cli@the-commands-are-a-library-module`; reaching here means the
         // binary skipped that step, inside a project.

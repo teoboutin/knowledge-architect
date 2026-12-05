@@ -1056,7 +1056,7 @@ then `cargo klarch install-agent-skills`. Each step writes its changelog entries
    stdout ends a command with exit 2, the writer's test. P5: the tests run in the gates on Linux,
    Windows and macOS. Each test is shown to fail against a mutation of the clause it names, with
    `cargo x mutate`. Fails alone on: a slot or a scratch directory shared by two agents.
-4. **The command in `cli`.** Builds: `planned@cli@src/cli/worktree.rs` with the declarations of
+4. **The command in `cli`.** Builds: `path@cli@src/cli/worktree.rs` with the declarations of
    `klarch worktree` and its verbs, with D1's arguments, the variant of `Command` and its dispatch
    in `path@cli@src/cli/mod.rs` with the located project, like every command but `init`, the
    dependency in `path@cli@Cargo.toml`, the three lists of `path@cli@src/main.rs`, the crate comment

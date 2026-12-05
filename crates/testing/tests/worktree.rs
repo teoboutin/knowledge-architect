@@ -1,0 +1,172 @@
+//! `klarch worktree`, run as a caller runs it, over a copy of a mock project that is a repository
+//! with one commit, per `design@testing@binary-tests-in-testing`. The pool's own behaviour is tested
+//! in `knowledge-architect-worktree-pool`; these tests hold what the binary adds: the declaration,
+//! the dispatch with the located project's root, and the output as a caller reads it.
+
+mod support;
+
+use std::path::{Path, PathBuf};
+use support::{run_in, Sandbox};
+
+/// A copy of the mock `minimal`, its `.gitignore` ignoring `target/`, as `take` asks, committed so
+/// that HEAD names a commit.
+fn committed(tag: &str) -> Sandbox {
+    let sandbox = Sandbox::seeded(tag, "minimal", &[(".gitignore", "/target/\n")]);
+    sandbox.git(&["commit", "-q", "-m", "fixture"]);
+    sandbox
+}
+
+/// The pool's directory under the copy's git directory, which no `git status` shows.
+fn pool(sandbox: &Sandbox) -> PathBuf {
+    sandbox.path(".git/klarch")
+}
+
+/// The commit HEAD names in the copy.
+fn head(sandbox: &Sandbox) -> String {
+    let out = sandbox
+        .git_command(&["rev-parse", "HEAD"])
+        .output()
+        .expect("git runs");
+    String::from_utf8_lossy(&out.stdout).trim().to_string()
+}
+
+/// The claim: `klarch worktree --help` lists the four verbs, from any directory.
+#[test]
+fn worktree_help_lists_the_four_verbs() {
+    let dir = tempfile::TempDir::with_prefix("klarch-worktree-help-").expect("a scratch directory");
+    let (out, err, code) = run_in(dir.path(), &["worktree", "--help"]);
+    assert_eq!(code, 0, "{out}{err}");
+    let verbs: Vec<&str> = out
+        .lines()
+        .filter_map(|l| l.strip_prefix("  "))
+        .filter_map(|l| l.split_whitespace().next())
+        .collect();
+    for verb in ["take", "release", "list", "prune"] {
+        assert!(verbs.contains(&verb), "{verb} missing: {out}");
+    }
+}
+
+/// The claim of `principle@a-refusal-by-arguments-writes-nothing` on each verb: an argument the verb
+/// does not declare, beside every argument it requires, is exit 2, and nothing is written, the
+/// pool under the git directory included, which the tree's status does not show. The same `take`
+/// without that argument does write the pool, so the absence is the refusal's.
+#[test]
+fn each_verb_refuses_an_undeclared_argument_and_writes_nothing() {
+    let sandbox = committed("worktree-refused");
+    let status = || {
+        let out = sandbox
+            .git_command(&["status", "--porcelain", "--ignored"])
+            .output()
+            .expect("git status");
+        String::from_utf8_lossy(&out.stdout).into_owned()
+    };
+    let before = status();
+    for args in [
+        &["worktree", "take", "--agent", "a", "--no-such-argument"][..],
+        &["worktree", "release", "a-take", "--no-such-argument"],
+        &["worktree", "list", "--no-such-argument"],
+        &[
+            "worktree",
+            "prune",
+            "--unused-for",
+            "1",
+            "--no-such-argument",
+        ],
+    ] {
+        let (out, err, code) = sandbox.run(args);
+        assert_eq!(code, 2, "{args:?}: {out}{err}");
+        assert!(err.contains("--no-such-argument"), "{args:?}: {err}");
+        assert_eq!(status(), before, "{args:?} touched the tree");
+        assert!(!pool(&sandbox).exists(), "{args:?} wrote the pool");
+    }
+    let (out, err, code) = sandbox.run(&["worktree", "take", "--agent", "a"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(pool(&sandbox).exists(), "{out}{err}");
+}
+
+/// The claim: a take through the binary, in the located project, prints the take id and the commit,
+/// then for each agent its slot, the slot's path, its target, its scratch directory and its job
+/// count, each path existing where the pool makes it; a release of that take ends each lease, exit
+/// 0, and a second release ends none, exit 1.
+#[test]
+fn a_take_prints_each_agent_s_slot_and_a_release_ends_its_leases() {
+    let sandbox = committed("worktree-take");
+    let (out, err, code) = sandbox.run(&["worktree", "take", "--agent", "a", "--agent", "b=full"]);
+    assert_eq!(code, 0, "{out}{err}");
+    let lines: Vec<&str> = out.lines().collect();
+    assert_eq!(lines.len(), 3, "{out}");
+    let first: Vec<&str> = lines[0].split_whitespace().collect();
+    assert_eq!(
+        (first[0], first.get(2), first.get(3)),
+        ("take", Some(&"at"), Some(&"commit")),
+        "{out}"
+    );
+    let take = first[1];
+    assert_eq!(first[4], head(&sandbox), "{out}");
+    let pool = pool(&sandbox).canonicalize().expect("the pool exists");
+    for (line, agent) in lines[1..].iter().zip(["a", "b"]) {
+        let fields: Vec<&str> = line.split("  ").collect();
+        assert_eq!(fields.len(), 6, "{line}");
+        assert_eq!(fields[0], agent, "{line}");
+        let slot = fields[1].strip_prefix("slot ").expect("a slot");
+        let path = Path::new(fields[2]);
+        assert!(path.starts_with(&pool), "{line}");
+        assert!(path.join("README.md").is_file(), "{line}");
+        let target = fields[3].strip_prefix("target ").expect("a target");
+        assert_eq!(Path::new(target), path.join("target"), "{line}");
+        let scratch = fields[4].strip_prefix("scratch ").expect("a scratch");
+        assert_eq!(
+            Path::new(scratch),
+            pool.join("scratch").join(take).join(agent),
+            "{line}"
+        );
+        assert!(Path::new(scratch).is_dir(), "{line}");
+        let jobs: usize = fields[5]
+            .strip_prefix("jobs ")
+            .and_then(|j| j.parse().ok())
+            .expect("a job count");
+        assert!(jobs >= 1, "{line}");
+        assert!(slot.parse::<u32>().is_ok(), "{line}");
+    }
+
+    let (out, err, code) = sandbox.run(&["worktree", "release", take]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert_eq!(out.matches("released slot").count(), 2, "{out}");
+    let (out, err, code) = sandbox.run(&["worktree", "release", take]);
+    assert_eq!(code, 1, "{out}{err}");
+}
+
+/// The claim: `take --json` prints one JSON object on stdout, `{"take", "commit", "slots": [{"agent",
+/// "kind", "slot", "path", "target", "scratch", "jobs"}]}`, at the commit `--at` names, behind HEAD.
+#[test]
+fn a_take_with_json_prints_one_object() {
+    let sandbox = committed("worktree-json");
+    // `--at` names the first commit, behind HEAD, so the commit printed is the one asked for.
+    let commit = head(&sandbox);
+    sandbox.git(&["commit", "-q", "--allow-empty", "-m", "a second commit"]);
+    let (out, err, code) = sandbox.run(&[
+        "worktree", "take", "--agent", "a=full", "--at", &commit, "--json",
+    ]);
+    assert_eq!(code, 0, "{out}{err}");
+    let value: serde_json::Value = serde_json::from_str(&out).expect("one JSON value");
+    let object = value.as_object().expect("an object");
+    let mut keys: Vec<&str> = object.keys().map(String::as_str).collect();
+    keys.sort_unstable();
+    assert_eq!(keys, ["commit", "slots", "take"], "{out}");
+    assert_eq!(object["commit"], commit.as_str(), "{out}");
+    let slots = object["slots"].as_array().expect("an array");
+    assert_eq!(slots.len(), 1, "{out}");
+    let slot = slots[0].as_object().expect("an object");
+    let mut keys: Vec<&str> = slot.keys().map(String::as_str).collect();
+    keys.sort_unstable();
+    assert_eq!(
+        keys,
+        ["agent", "jobs", "kind", "path", "scratch", "slot", "target"],
+        "{out}"
+    );
+    assert_eq!(slot["agent"], "a", "{out}");
+    assert_eq!(slot["kind"], "full", "{out}");
+    let take = object["take"].as_str().expect("a take id");
+    let (out, err, code) = sandbox.run(&["worktree", "release", take]);
+    assert_eq!(code, 0, "{out}{err}");
+}
