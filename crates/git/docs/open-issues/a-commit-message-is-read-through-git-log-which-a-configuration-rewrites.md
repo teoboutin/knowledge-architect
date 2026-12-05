@@ -1,14 +1,14 @@
 ---
 kind: defect
 ---
-# A commit's message is read through `git log --format=%B`, which `log.showSignature` replaces with gpg's lines and which adds a newline and transcodes
+# A commit's message is read through `git log --format=%B`, before which `log.showSignature` prints gpg's lines, and which adds a newline and transcodes
 
 ## Summary
 
 `commit_message` of `path@git@src/history.rs` reads a message with `git log -1 --format=%B <sha>`.
-Where the user's configuration sets `log.showSignature=true`, git prints gpg's verification lines in
-place of the message of a commit that carries a `gpgsig` header, so `klarch commits` judges gpg's
-text as the message and `worklist` records it. Its doc comment, "exactly as it was written", is also
+Where the user's configuration sets `log.showSignature=true`, git prints gpg's verification lines on
+stdout before the message of a commit that carries a `gpgsig` header, so `klarch commits` judges
+gpg's text as part of the message and `worklist` records it. Its doc comment, "exactly as it was written", is also
 false where no configuration is set: `%B` appends a newline and transcodes from the commit's
 `encoding` header.
 
@@ -26,9 +26,9 @@ false where no configuration is set: `%B` appends a newline and transcodes from 
   `git -c log.showSignature=true log -1 --format=%B <commit>`. The first prints the message; the
   second prints "gpg: no valid OpenPGP data found." and the lines after it, with gpg installed. A
   commit with no `gpgsig` header is not affected.
-- The newline and the transcoding: measured by the reading of tcfd at the design audit of slice 1
-  of `milestone@plans@history-commands`, its traps T6 and T7, on git 2.53.0; not taken again here
-  (assumption).
+- The newline and the transcoding, and gpg's lines coming before the message rather than in its
+  place: measured again with git 2.53.0 and gpg 2.4.8, by the commands of
+  `path@git@docs/grounding/git.md`.
 - Not affected: `rev-list` and `cat-file`, which print no signature; every other read of the crate.
 
 ### Why it matters

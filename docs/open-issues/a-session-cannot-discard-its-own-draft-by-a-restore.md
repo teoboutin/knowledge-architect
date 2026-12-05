@@ -17,8 +17,10 @@ that the path holds nothing else.
 `design@knowledge-architect@no-operation-loses-content` defines lost content as an operation after
 which uncommitted content is held by neither the working tree, git's index nor a commit, and the
 root `CLAUDE.md`, `## Git` point 2, lists `checkout -- <path>` and `restore` among the operations
-barred while uncommitted changes exist in the tree. Its one exception is the finish of a stopped
-rebase. Its procedure for a mutation that will need reverting stages the file first, so that the
+barred while uncommitted changes exist in the tree. The exceptions that point admits, the finish of
+a stopped rebase and `klarch history reword`, per
+`design@knowledge-architect@history-edited-only-with-a-clean-tree`, are history edits, and neither
+restores a path. Its procedure for a mutation that will need reverting stages the file first, so that the
 revert does not depend on a restore; it holds only where the revert is planned before the edit.
 
 The instance: on the branch that built `klarch transcript show --redact`, the agent repairing the

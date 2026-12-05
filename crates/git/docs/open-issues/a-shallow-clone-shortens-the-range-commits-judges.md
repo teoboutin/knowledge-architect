@@ -47,6 +47,12 @@ Ruled out:
   `git merge-base --is-ancestor`, which exits 1 in the shallow clone above, so that gate fails
   there. A run without `--require-rebased`, and `cargo klarch commits` run alone, are not guarded.
 
+`history` takes its range as `merge-base(<base>, HEAD)..HEAD` and refuses where no merge base
+exists, naming a shallow clone and `git fetch --unshallow`, per
+`design@history@a-shallow-clone-runs-where-the-merge-base-exists`: on a linear range the merge base
+is absent or the range whole, as `path@history@docs/grounding/git.md` measures, so the history
+commands do not meet this defect. A check of `commits` could take the same read.
+
 ### Why it matters
 
 The range check before the merge is where the guarantee of

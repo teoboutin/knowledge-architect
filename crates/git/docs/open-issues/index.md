@@ -4,7 +4,7 @@
 
 | kind | title |
 | --- | --- |
-| defect | [A commit's message is read through `git log --format=%B`, which `log.showSignature` replaces with gpg's lines and which adds a newline and transcodes](a-commit-message-is-read-through-git-log-which-a-configuration-rewrites.md) |
+| defect | [A commit's message is read through `git log --format=%B`, before which `log.showSignature` prints gpg's lines, and which adds a newline and transcodes](a-commit-message-is-read-through-git-log-which-a-configuration-rewrites.md) |
 | defect | [A pathspec variable of the caller's environment reaches every git invocation but the clean, so the checker exits 2](a-pathspec-variable-of-the-caller-reaches-every-invocation-but-the-clean.md) |
 | defect | [A shallow clone that holds the base shortens the range `commits` judges, with no error](a-shallow-clone-shortens-the-range-commits-judges.md) |
 | defect | [Public functions of the git library decode a path, so a path that is not plain UTF-8 or ASCII, or that holds a backslash on Windows, loses its answer](paths-are-decoded-outside-the-listings.md) |

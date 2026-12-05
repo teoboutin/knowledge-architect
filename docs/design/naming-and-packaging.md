@@ -38,7 +38,7 @@ to gain a name, and an installed setup snippet would change with them; a migrati
 Each crate root, with the role modules beside it where
 `design@knowledge-architect@facade-role-modules-per-kind-of-use` gives the crate any, publishes what
 its consumers meet, and every other module is private: in `check`, `cli`, `query`, `transcript`,
-`create`, `worktree-pool`, `git`, `cargo-reader`, and `testing`, which holds what an extension's tests are written
+`create`, `worktree-pool`, `history`, `git`, `cargo-reader`, and `testing`, which holds what an extension's tests are written
 against, its crate root re-exporting `check`'s module `run`. `model` has a facade of its own, per
 `design@model@model-facade`.
 
@@ -56,7 +56,7 @@ The design this decision did not keep: `rejected@knowledge-architect@module-tree
 `check` and `cli` hold what an extension is written against. Each crate root re-exports the nouns every consumer meets,
 and role modules hold the rest, one per kind of use: `check`'s are `commands`, `extension`, `document` and `run`, for
 the kinds of consumer `design@check@the-facade-publishes-what-a-consumer-needs` lists, and `cli` re-exports `extension`
-and `document` beside its module `cli`. `query`, `transcript`, `create`, `worktree-pool`, `git` and `cargo-reader` hold what no extension
+and `document` beside its module `cli`. `query`, `transcript`, `create`, `worktree-pool`, `history`, `git` and `cargo-reader` hold what no extension
 is written against, each crate root re-exporting its typed functions, with no role module: the gain ranked below is a
 consumer of one kind finding its contract apart from those of the other kinds, and the kinds are those of a crate an
 extension is written against, as `design@check@the-facade-publishes-what-a-consumer-needs` lists them for `check`; no

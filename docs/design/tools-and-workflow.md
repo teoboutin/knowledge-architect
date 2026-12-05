@@ -7,12 +7,17 @@
 A project-relative path that `model`, `check`, `query`, `create` or `xtask` prints, or writes in a
 repair it suggests, is spelled as `principle@printed-paths-with-slashes` has it through the function
 of `design@model@path-spelling-home`. `git` spells the paths it prints by a function of its own, per
-`design@git@paths-to-git-with-slashes`. Three other crates print a path. Those of `transcript` are no
+`design@git@paths-to-git-with-slashes`. Four other crates print a path. Those of `transcript` are no
 project's: they are absolute, or relative to the transcript directory, as `Corpus::name` of
 `path@transcript@src/reader.rs` gives them, and under `show --redact` their private part is written
 as a placeholder, per `design@transcript@home-paths-from-tilde`. Those of `worktree-pool` are no
 project's either: they are absolute, under git's common directory, and printed as the system writes
-them, as `principle@printed-paths-with-slashes` has an absolute path printed. What `mutate` prints on Windows is outstanding, in
+them, as `principle@printed-paths-with-slashes` has an absolute path printed. Those of `history` are
+relative to the top level of the repository whose history it reads, and printed as git names them,
+from git's own output, which spells them with `/` on every system, so `history` needs no spelling
+function, and `git` publishes none: a public function of `git` that spells a path for what is
+printed is `rejected@model@path-spelling-in-git`, lost to
+`principle@an-operation-in-git-s-terms-is-the-library-s`. What `mutate` prints on Windows is outstanding, in
 `issue@mutate@the-hand-mutation-fails-in-several-ways-on-windows`.
 
 The nearest rival builds every `PathBuf` with `/`: its sites are each `join` and each `push`, more than

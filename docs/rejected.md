@@ -92,7 +92,8 @@ than read in one file.
 
 `live`. It would have changed the manifest's format and the checker's command line, and needed no
 code in a project. It would make `klarch` run cargo, the linter and the tests, and `klarch` runs no
-command but `init` in a checkout whose manifest is no TOML or whose pin the binary does not meet,
+command in a checkout whose manifest is no TOML or whose pin the binary does not meet, `init` and
+`history` running only where no manifest is found,
 where the gates are what report it.
 
 ### A published gates binary configured by a file `##gates-binary-configured-by-file`
@@ -292,6 +293,20 @@ command that rewrites a branch's history. It was not kept because that is a list
 purpose: a history edit and a pool of worktrees share no type, no invariant and no failure mode, so
 neither's decisions would be read with the other's, and the published crate a consumer depends on
 for one would carry the other.
+
+### The history commands' queries hosted in `query` `##history-queries-hosted-in-query`
+
+`live`. The read-only commands over a branch's history, such as `list-large-paths`, would be commands of `query`. It
+was not kept because `query`'s purpose head covers a project's record and the changelogs of its dependencies, and the
+blobs and commits of a branch are neither; and because the commands run in a repository no manifest governs, where
+`query`, which reads a project's record through the model, has nothing to read. It would change an interface others
+consume, the packages a consumer depends on for the commands.
+
+### The history crate named `rewrite` `##history-crate-named-rewrite`
+
+`live`. The crate and its command would be named after the rewrites, as the work's first lead had it. It was not kept
+because the crate also holds queries that rewrite nothing, such as `list-large-paths`, which the name would misdescribe.
+It would change an interface others consume, a package name and a command name.
 
 ### The pool's logic in `check`, `query`, `create` or `git` `##pool-in-an-existing-crate`
 

@@ -15,3 +15,16 @@ the name is questioned.
 interface, the decisions about the whole interface would be restated in each, and a frontend that is no command line
 would meet a clap struct. It would change an interface others consume. It stays the shape of `gates` and `mutate`, whose
 commands no shared crate sits above.
+
+### `Manifest::find` and `cli::locate` changed to answer the typed error `##locate-answers-the-typed-error`
+
+`live`. Every extension binary writes `cli::locate().and_then(...)` with a closure that answers a `String` error, so
+changing the two functions' error type breaks its build, while typed forms added beside them cost two functions and
+break nothing. It would change an interface others consume.
+
+### Each binary calling the history crate where no manifest is found `##each-binary-calls-the-history-crate`
+
+`live`. Each binary, the setup skill's maintenance crate among them, would depend on the history crate and repeat the
+build-origin refusal before calling it, so a project's maintenance crate would gain a dependency and the refusal three
+copies. It would change an interface others consume: the dependencies of the snippet the setup skill ships.
+

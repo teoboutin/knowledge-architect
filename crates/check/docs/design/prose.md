@@ -43,7 +43,7 @@ The designs this decision did not keep: `rejected@check@fixture-marker-macro`,
 The walk reads every string literal under these directories as data, per
 `design@check@checker-source-literals-are-data`, so only these directories can be exempt from reading
 literals as prose. A binary's source spans several Components: `cli`'s, `check`'s, the `git` crate's, the `cargo-reader` crate's, the `model` crate's, the crates of its commands, `create`, `query`,
-`transcript` and `worktree-pool`, and the Component of each extension the binary registers. Each library exports
+`transcript`, `worktree-pool` and `history`, and the Component of each extension the binary registers. Each library exports
 the directory of the Component it belongs to, evaluated at build time, and the binary hands the
 list of its libraries' directories to the walk. Each is one crate whose directory is its
 Component, so each library exports its own `CARGO_MANIFEST_DIR`, and `klarch` sits inside `cli`'s. An extension whose library crate sits below its Component's directory exports
@@ -81,7 +81,9 @@ other checkout, whose own package is still fresh; observed on thaum's repository
 checkout then runs that binary, its code and not only its compiled paths; the reproduction is in
 the message of the commit "[knowledge] A binary built from another checkout of the tool is refused
 before any command runs". Before any command,
-the binary compares, over the project it locates or, for `init`, over PATH where PATH exists, where its own crate and each library it links were compiled with the tree it
+the binary compares, over the project it locates, for `init` over PATH where PATH exists, and for
+`history` where no manifest of the repository is found over the top level of the git repository
+the working directory is in, where its own crate and each library it links were compiled with the tree it
 is run over: a tree that holds the same package, by the name its `Cargo.toml` declares, at a
 trailing run of the compiled directory but not at the compiled directory itself is a second
 checkout, and the run exits 2 naming both directories and the `cargo clean` of every workspace
@@ -109,7 +111,12 @@ built from a checkout older than the refusal, or from one that changed it, runs 
 
 **The refusal, not a correction of the paths.** Finding the directories at run time would exempt
 the right files and leave the other checkout's code judging this tree. Every command is refused,
-not only those that read literals, because every command runs that code. Each library a binary
+not only those that read literals, because every command runs that code. `history` is refused
+where no manifest is found too, by `cli::history`, per
+`design@cli@init-is-handed-over-before-a-project-is-located`: no tree of a project exists to compare
+over there, and a build from another checkout runs that checkout's code wherever it runs, so it
+compares over the repository whose history it reads, as `init` compares over PATH where no
+manifest exists either. Each library a binary
 links exports its crate directory and its package name, and the binary hands the list over, so an
 extension's library is covered by listing it; this constrains every extension binary. The values
 it reads are each crate's own directory and package name, beside the Component directories that
@@ -132,12 +139,21 @@ of `design@check@checked-sentinel-values`. `Manifest::parse` reads it; an absent
 of none of the three forms, is a complaint opening with the key's name, and a value that is not a
 string fails the parse. Each binary that dispatches a command of the checker calls
 `cli::refuse_another_version` in its `main`, right after the build-origin refusal of
-`design@check@a-foreign-build-is-refused`, before it dispatches any command but `init`, an
-extension's own included: a version is accepted when it equals the `check` library's, and any refusal, the key's own
+`design@check@a-foreign-build-is-refused`, before it dispatches any command but `init` and, where
+no manifest of the repository is found, `history`, an extension's own included: a version is accepted when it equals the `check` library's, and any refusal, the key's own
 complaint included, is exit 2, per `principle@exit-code-ladder`, naming the two versions and
 which side is older. `init`, which every binary hands to `cli::init` before it locates a project,
 calls no version refusal: no manifest exists to read a pin from, and the one it writes pins the
-`check` library's version, per `design@create@init-command`. `cli::run` does not refuse, so a command
+`check` library's version, per `design@create@init-command`. `history` meets the refusal like
+every command where a manifest at or below the top level of the git work tree the working directory
+is in is found, and calls none where no manifest is found or where the one found lies above that
+top level, another repository's, as a project's manifest is over a repository of its own nested in
+its directory, per `design@cli@init-is-handed-over-before-a-project-is-located`: no pin governs
+that repository, `[history] base` would name a ref of the outer repository, and the outer pin
+guards records the inner repository does not hold. So a run inside a project that pins another
+version is still refused, and no install at user scope overrides a pin; outside every project,
+`goal@serves-one-kind-of-project` admits making what knowledge-architect provides usable, doing
+there what it does for a target project. `cli::run` does not refuse, so a command
 driven in-process needs a key but no confirmed one. A binary that links the library and dispatches no command of the checker, such as a
 maintenance crate that uses it only to find the project's root through `MANIFEST_NAME`, does not
 call it: nothing it runs reads the documents by the checker's rules, and where it runs the checker,

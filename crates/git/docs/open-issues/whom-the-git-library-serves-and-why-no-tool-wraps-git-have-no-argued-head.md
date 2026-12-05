@@ -52,7 +52,7 @@ which has to say which sites move onto the library, and so whom it serves.
 ### Why it matters
 
 `design@knowledge-architect@checker-asks-git-through-the-crate` leans on statement 2 for
-`transcript` and `worktree-pool`, on a rule a reader cannot find argued. A session that proposes a wrapper of git in
+`transcript`, `worktree-pool` and `history`, on a rule a reader cannot find argued. A session that proposes a wrapper of git in
 another crate meets no argument to defeat.
 
 ### What would close it
