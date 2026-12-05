@@ -65,13 +65,9 @@ number of lines is a signal by itself.
 ## When a Component may need splitting `##component-signals`
 
 **A Component may need creating or splitting** when work belongs to no existing Component, or when
-code of a Component, added or standing, takes decisions of its own and meets a ground for a
-Component of its own: those decisions are about a domain its Component's purpose does not cover; a
-Component other than its own uses it and needs nothing else of the Component that holds it; or it
-must not depend on something its Component depends on, which only a crate boundary enforces. A
-second reason to change alone, as a new dependency, a new function or a call to an outside
-interface brings, is no ground for a Component: where it splits anything, it is a module, weighed
-by the module guidelines of `skill@knowledge-architect-development@discriminating-tests`.
+code added to a Component meets a ground for a Component of its own, as
+`skill@knowledge-architect-component-creation@component-criteria` states them, a second reason to
+change alone being none.
 
 To judge each Component the work writes into, read whole
 `skill@knowledge-architect-component-creation@component-criteria` and

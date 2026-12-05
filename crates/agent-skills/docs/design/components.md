@@ -61,16 +61,13 @@ leaves a session whose project the rule fits badly no move but to break it.
 
 ### A second reason to change alone is no ground for a Component; code that takes decisions of its own is cut out on a domain its holder's purpose does not cover, on a use by another Component that needs nothing else of the holder, or on a dependency it must not have `##component-cut-grounds`
 
-The default criteria of `skill@knowledge-architect-component-creation@component-criteria` and the
-fragment `path@agent-skills@fragments/when-to-split.md` state three grounds for cutting code out of
-the Component that would otherwise hold it. Each holds only for code that takes decisions of its
-own, the criterion of one main domain, so that the Component it becomes has a design of its own:
+The default criteria of `skill@knowledge-architect-component-creation@component-criteria` state
+three grounds for cutting code out of the Component that would otherwise hold it. Each holds only
+for code that takes decisions of its own, the criterion of one main domain, so that the Component
+it becomes has a design of its own:
 
 - **a domain**: its decisions are about a domain the holder's purpose does not cover;
-- **a use**: a Component other than the holder uses the code and needs nothing else of the holder,
-  counting the users the goals already predict and, in a project that publishes, the consumers
-  outside it that the project's record names. Code that one Component alone uses argues no
-  Component by reuse, and sits where its domain is;
+- **a use**: a Component other than the holder uses the code and needs nothing else of the holder;
 - **a dependency**: the code must not depend on something the holder depends on, which only a crate
   boundary enforces, since a module reaches any item its crate makes visible to it.
 
@@ -79,25 +76,22 @@ the code independently, is no ground: it is the test of a function, a type or a 
 `design@agent-skills@default-code-shape` and `design@agent-skills@module-split-guidelines`. Read at
 the scale of a Component, it admits nearly any code: a new dependency brings one, since a bump of it
 that carries a fix is a change someone could ask for; so does a reliance on an outside fact or
-interface, and so does any new function.
+interface, and so does any new function. The owner reported that, in this repository and in thaum,
+sessions read it so: the code-split scout often reported a crate on that ground, and the sessions
+usually kept the code in a module, judging a crate disproportionate.
 
-Three rivals lost:
+Three rivals lose:
 
-- **One reason to change, read at the scale of a Component as at a function's**, the criterion this
-  head replaces: it lost on the breadth above, since a criterion every added dependency meets
-  separates nothing.
+- **One reason to change, read for a Component as for a function**: a criterion that every added
+  dependency meets separates no Component from its holder, which the report above shows in use.
 - **A use alone**, code used by several Components whose users need nothing else of the crate that
-  holds it: it lost to the record of the Components of knowledge-architect, read in its root's design
-  home. `knowledge-architect-cargo-reader` and `knowledge-architect-transcript` are crates that meet
-  no use of that kind: every user of the first, `check`, `query` and `cli`, depends on
-  `knowledge-architect-model` as well, and the second has one user, `cli`. Each is argued by the
-  domain it takes decisions on, and the owner judges both crates right. The writer to stdout meets
-  the use and is held as a copy in each crate of commands, since it takes no decision, which is why
-  each ground holds only for code that takes decisions.
-- **Code one Component alone uses moves into that Component**, a count of users that decides a
-  home: under it, code changes its home when a user is added, with no change to the code, the shape
-  that `principle@an-operation-in-git-s-terms-is-the-library-s` refuses for the operations of the
-  git library, whose home is decided by the terms they are stated in.
+  holds it: `design@knowledge-architect@cargo-reader-crate` argues a crate that meets no such use,
+  since every user other than `model`, the holder its rival names, depends on `model` as well; the
+  crate stands on the domain it takes decisions on.
+- **A use with no condition on decisions**: it would argue a crate of its own for the writer to
+  stdout, which `design@knowledge-architect@a-copy-of-the-writer-per-crate` holds as a copy in
+  `check`, `query` and `transcript`, and which takes no decision; a crate with no decision has no design to record, which
+  the domain criterion reads as the sign it is a part of another Component.
 
 The grounds stay guidelines, per `design@agent-skills@component-criteria-are-guidelines`: a
 Component cut out on none of them argues why at its head, under
@@ -108,6 +102,7 @@ Component cut out on none of them argues why at its head, under
 
 - `design@agent-skills@component-criteria-are-guidelines`
 - `design@agent-skills@component-crate-mapping`
+- `design@knowledge-architect@cargo-reader-crate`
 
 ### The head that argues a Component's existence reasons over each default criterion and over the signals against a split, whether it follows or departs from each `##component-head-reasons-over-each-criterion`
 

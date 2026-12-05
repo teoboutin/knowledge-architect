@@ -452,6 +452,18 @@ occasion is one whose own work needs the record read under the rules. The rival,
 has no evidence for a period, and `design@agent-skills@behaviour-additions-need-real-use` asks for
 one.
 
+A change to the default criteria of a Component names no section, since no project's work needs its
+record read under them at the pin move. A head's reasoning over the criteria, per
+`design@agent-skills@component-head-reasons-over-each-criterion`, is read when a split or a merge of
+its Component is weighed, and that work applies the criteria as they stand, so a pass of the
+design-record axis, which reads every entry of the record, brings nothing that occasion does not. A
+head left reasoning over criteria that changed is the cost the repair on touch of
+`rejected@agent-skills@head-repaired-only-when-touched` names, a record left under the old rules,
+taken here because the one occasion that reads that reasoning brings it to the criteria. The rival,
+a Migration entry naming the design-record axis, costs every adopting project a pass over its whole
+record for the few paragraphs it would change, and has a project re-argue each Component's existence
+when no split or merge is weighed.
+
 The entry cites no section, since no changelog holds a reference, per
 `design@knowledge-architect@changelogs-hold-no-citation`. The title is verbatim because the session
 that moves the pin matches the entry to a section by its words alone, and an entry worded otherwise
