@@ -8,8 +8,8 @@
 signals against a split, the mapping to crates, the shapes, the naming and the procedure of a
 creation or a split. Its description names the moments a Component is created or split, and the
 primer's list of installed skills names them too. Today they are five: new work that may belong to
-no existing Component, met in a design discussion; a second reason to change found while adding
-code, met in development; a signal for a Component's split that
+no existing Component, met in a design discussion; code added that meets a ground for a Component of
+its own, met in development; a signal for a Component's split that
 `agent@knowledge-architect-code-split-scout` reports, at the grounding of a design discussion that
 expects its full path or at a design audit, per `design@agent-skills@code-split-scout`; an adopting
 project's crates mapped to Components, at setup; and a Component found holding two purposes at an
@@ -58,6 +58,56 @@ per `design@agent-skills@retrospective-asks-about-rules-on-code-and-splits`, and
 per `goal@the-workflow-improves-through-real-use`. The nearest rival, a rule of
 splitting each Component must meet, fixes before any use what the goal leaves to a direction, and
 leaves a session whose project the rule fits badly no move but to break it.
+
+### A second reason to change alone is no ground for a Component; code that takes decisions of its own is cut out on a domain its holder's purpose does not cover, on a use by another Component that needs nothing else of the holder, or on a dependency it must not have `##component-cut-grounds`
+
+The default criteria of `skill@knowledge-architect-component-creation@component-criteria` and the
+fragment `path@agent-skills@fragments/when-to-split.md` state three grounds for cutting code out of
+the Component that would otherwise hold it. Each holds only for code that takes decisions of its
+own, the criterion of one main domain, so that the Component it becomes has a design of its own:
+
+- **a domain**: its decisions are about a domain the holder's purpose does not cover;
+- **a use**: a Component other than the holder uses the code and needs nothing else of the holder,
+  counting the users the goals already predict and, in a project that publishes, the consumers
+  outside it that the project's record names. Code that one Component alone uses argues no
+  Component by reuse, and sits where its domain is;
+- **a dependency**: the code must not depend on something the holder depends on, which only a crate
+  boundary enforces, since a module reaches any item its crate makes visible to it.
+
+A second reason to change alone, two concrete changes someone could plausibly ask for each touching
+the code independently, is no ground: it is the test of a function, a type or a module, per
+`design@agent-skills@default-code-shape` and `design@agent-skills@module-split-guidelines`. Read at
+the scale of a Component, it admits nearly any code: a new dependency brings one, since a bump of it
+that carries a fix is a change someone could ask for; so does a reliance on an outside fact or
+interface, and so does any new function.
+
+Three rivals lost:
+
+- **One reason to change, read at the scale of a Component as at a function's**, the criterion this
+  head replaces: it lost on the breadth above, since a criterion every added dependency meets
+  separates nothing.
+- **A use alone**, code used by several Components whose users need nothing else of the crate that
+  holds it: it lost to the record of the Components of knowledge-architect, read in its root's design
+  home. `knowledge-architect-cargo-reader` and `knowledge-architect-transcript` are crates that meet
+  no use of that kind: every user of the first, `check`, `query` and `cli`, depends on
+  `knowledge-architect-model` as well, and the second has one user, `cli`. Each is argued by the
+  domain it takes decisions on, and the owner judges both crates right. The writer to stdout meets
+  the use and is held as a copy in each crate of commands, since it takes no decision, which is why
+  each ground holds only for code that takes decisions.
+- **Code one Component alone uses moves into that Component**, a count of users that decides a
+  home: under it, code changes its home when a user is added, with no change to the code, the shape
+  that `principle@an-operation-in-git-s-terms-is-the-library-s` refuses for the operations of the
+  git library, whose home is decided by the terms they are stated in.
+
+The grounds stay guidelines, per `design@agent-skills@component-criteria-are-guidelines`: a
+Component cut out on none of them argues why at its head, under
+`design@agent-skills@component-head-reasons-over-each-criterion`. The third rests on the shape of
+`design@agent-skills@component-crate-mapping`, a Component being a crate.
+
+**Relies on:**
+
+- `design@agent-skills@component-criteria-are-guidelines`
+- `design@agent-skills@component-crate-mapping`
 
 ### The head that argues a Component's existence reasons over each default criterion and over the signals against a split, whether it follows or departs from each `##component-head-reasons-over-each-criterion`
 
@@ -115,9 +165,10 @@ refuses a dependency cycle outside dev-dependencies, and neither rule argues it:
 
 Every Component that holds Rust code has one shape, a crate, which the owner argued leaves a session
 one shape fewer to weigh in a split and to search for in a project, against no measured gain of the
-module shape. "One reason to change" is the test for a Component as for a function, so the criteria
-of `design@agent-skills@component-criteria-are-guidelines` and the default code shape of
-`design@agent-skills@default-code-shape` read the same way at two scales.
+module shape. What argues cutting code out as that crate is
+`design@agent-skills@component-cut-grounds`; a second reason to change alone argues a module, as the
+default code shape of `design@agent-skills@default-code-shape` and the module guidelines of
+`design@agent-skills@module-split-guidelines` read it.
 
 **Relies on:**
 
@@ -143,11 +194,10 @@ new dependencies between its parts, creates a dependency cycle, or has every exp
 its boundary is probably cut in the wrong place. The expected changes count those the goals already
 predict, not only those of the history. The first two are the owner's argument that a split
 multiplying dependencies or creating a cycle is cut wrongly. The third is the session's, derived from
-the test of one reason to change of the default criteria, per
-`design@agent-skills@component-criteria-are-guidelines`: a
-boundary every change crosses separates no reason to change. The rival the session weighed splits on
-the default criteria alone, which reads two reasons to change in a unit and cuts it with no regard to
-what the cut costs between the parts; no rival was offered in the discussion. The cost of the signals
+the grounds for a Component of `design@agent-skills@component-cut-grounds`: a boundary every change
+crosses separates no domain, and leaves no user that needs one side alone. The rival the session
+weighed splits on the default criteria alone, which reads a ground for a Component in a unit and
+cuts it with no regard to what the cut costs between the parts; no rival was offered in the discussion. The cost of the signals
 is that they are judged, never computed, so two sessions can weigh one split differently. The rival
 reading of the third signal, against the changes of the history alone, lost on its first use in real
 use: the session that applied it counted past commits only, and kept in one Component two parts that

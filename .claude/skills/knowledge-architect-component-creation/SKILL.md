@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-component-creation
-description: MUST use when new work may belong to no existing Component, when code being added gives a Component a second reason to change, when the code-split scout reports a signal for a Component's split, when an adopting project's crates are mapped to Components at setup, when an audit finds a Component holding two purposes or a head sitting in a Component that does not own its subject — creating a Component or splitting one. Covers the default criteria of a Component, the intermediate Component, the signals against a split, how Components map to crates, the shapes a Component can take, how a Component is named, and the procedure of a creation or a split. Not for the design discussion that decides it, the declaration in the manifest, or the goals, which their own skills cover.
+description: MUST use when new work may belong to no existing Component, when code being added meets a ground for a Component of its own, beyond a second reason to change, when the code-split scout reports a signal for a Component's split, when an adopting project's crates are mapped to Components at setup, when an audit finds a Component holding two purposes or a head sitting in a Component that does not own its subject — creating a Component or splitting one. Covers the default criteria of a Component, the intermediate Component, the signals against a split, how Components map to crates, the shapes a Component can take, how a Component is named, and the procedure of a creation or a split. Not for the design discussion that decides it, the declaration in the manifest, or the goals, which their own skills cover.
 ---
 
 # Creating or splitting a Component
@@ -20,9 +20,17 @@ These criteria are guidelines: a Component that departs from one does not fail o
 Component that holds Rust code in its own files, by default:
 
 - **serves one purpose**, which the design head that argues its existence states;
-- **has an interface with a reason to change on its own**: one reason to change is the test for a
-  Component as for a function, read the same way, as two concrete changes someone could plausibly
-  ask for, each touching it independently;
+- **is cut out of the Component that would otherwise hold it on a ground of its own**, its
+  decisions being of the kind the last criterion asks: they are about a domain the holder's purpose
+  does not cover; a Component other than the holder uses the code and needs nothing else of the
+  holder, counting the users the goals already predict and, in a project that publishes, the
+  consumers outside it that the project's record names, while code one Component alone uses argues
+  no Component by reuse and sits where its domain is; or the code must not depend on something the
+  holder depends on, which only a crate boundary enforces, since a module can reach any item its
+  crate makes visible to it. A second reason to change alone, two concrete changes someone could
+  plausibly ask for each touching the code independently, is no such ground: a new dependency, a
+  new function or a call to an outside interface brings one, and it is weighed by the module
+  guidelines of `skill@knowledge-architect-development@discriminating-tests`;
 - **has its own tests**;
 - **takes decisions of its own about one main domain**, what its decisions are about, such as the
   layout of a rendered site or the command line, with small side domains allowed, so it has a

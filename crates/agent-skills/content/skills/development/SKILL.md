@@ -131,7 +131,7 @@ is not acted on inside that work: a split is a design decision, so it is no fix 
 issue, it is of kind `design`, whose re-entry point is the design or the planning of the next work
 that changes that code, as loop step 1 of `skill@knowledge-architect-design@discussion-loop` says.
 
-### A Component with a second reason to change
+### Code that may need a Component of its own
 
 {{fragment:when-to-split.md}}
 

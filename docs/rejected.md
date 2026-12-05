@@ -59,9 +59,10 @@ module's interface would change with every release of the checker.
 
 ### Cargo read by a module of the model `##cargo-read-in-model`
 
-`live`. The model's interface would change with Cargo's formats as well as with the forms of a
-project's documents, two reasons to change in one crate, so a change of Cargo's manifest format
-would ship as a change of the library that reads a project's record.
+`live`. The model would take the decisions of a domain its purpose does not cover, what the tools
+read of Cargo and how `cargo metadata` is run, beside those on the forms of a project's documents,
+so a change of Cargo's manifest format would ship as a change of the library that reads a project's
+record.
 
 ### The model left inside the checker `##model-inside-the-checker`
 
