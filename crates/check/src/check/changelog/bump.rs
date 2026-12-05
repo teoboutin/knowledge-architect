@@ -18,12 +18,12 @@ use crate::model::changelog::{Changelog, Class, Crate, Heading, Version};
 use crate::model::declared::ChangelogTable;
 use crate::model::Finding;
 
-/// One version over the files judged together: its highest class, the first crate in the
-/// manifest's order whose entries there carry it, and where its heading is first met, the first
-/// crate in the manifest's order that holds it.
+/// One version over the files judged together: its highest class with the first crate in the
+/// manifest's order whose entries there carry it, the Component's name, or `None` where no entry
+/// carries a class; and where its heading is first met, the first crate in the manifest's order
+/// that holds it.
 struct Released {
-    class: Option<Class>,
-    carrier: Option<String>,
+    class: Option<(Class, String)>,
     file: PathBuf,
     line: u32,
 }
@@ -55,15 +55,19 @@ pub(super) fn check(
                     .max();
                 let released = versions.entry(version).or_insert(Released {
                     class: None,
-                    carrier: None,
                     file: crate_.changelog(),
                     line: section.line,
                 });
                 // Strictly higher alone, so the crate named is the first in the manifest's order
                 // whose entries carry the highest class, whatever the crates after it hold.
-                if highest > released.class {
-                    released.class = highest;
-                    released.carrier = Some(crate_.component.clone());
+                if let Some(highest) = highest {
+                    if released
+                        .class
+                        .as_ref()
+                        .is_none_or(|(class, _)| highest > *class)
+                    {
+                        released.class = Some((highest, crate_.component.clone()));
+                    }
                 }
             }
         }
@@ -73,9 +77,10 @@ pub(super) fn check(
             if table.unclassed().contains(version) {
                 continue;
             }
-            let Some(class) = released.class else {
+            let Some((class, carrier)) = &released.class else {
                 continue;
             };
+            let class = *class;
             let admitted = previous.successors(class);
             if !admitted.contains(version) {
                 let gives = if admitted.is_empty() {
@@ -91,13 +96,14 @@ pub(super) fn check(
                 // Under the lockstep the class is the highest over every crate, and the finding
                 // sits in the first crate holding the version, which may hold a lower one, so the
                 // statement names the crate whose entry carries it.
-                let class_of = match (&released.carrier, lockstep) {
-                    (Some(carrier), true) => format!(
+                let class_of = if lockstep {
+                    format!(
                         "the highest class of its entries over every changelog crate, {}, in \
                          `{carrier}`",
                         class.word()
-                    ),
-                    _ => format!("the highest class of its entries, {}", class.word()),
+                    )
+                } else {
+                    format!("the highest class of its entries, {}", class.word())
                 };
                 out.push(Finding::at(
                     &released.file,
@@ -167,7 +173,8 @@ mod tests {
     /// less or by more is a finding, one that follows exactly is none, and a crate's file may skip
     /// a version. Over A and B: 0.2.0 by minor from 0.1.0, 0.2.1 by patch, 0.3.0 by minor; 0.4.1
     /// by major gives 0.4.0, less; 0.5.0 by patch gives 0.4.2, more. Mutations checked, each
-    /// caught: `released.class = released.class.max(highest);` made `released.class = highest;`,
+    /// caught: in `check`,
+    /// `if released.class.as_ref().is_none_or(|(class, _)| highest > *class) {` made `if true {`,
     /// so the last crate's class wins, which 0.3.0, minor in A and patch in B, shows; and
     /// `let lockstep = !read.is_empty() && ...` made `let lockstep = false;`.
     #[test]
@@ -265,8 +272,7 @@ mod tests {
     /// heading in the first crate of the manifest's order, and where both carry the highest class
     /// it names the first. Mutations checked, each caught: in `check`,
     /// `for (crate_, log) in group {` made `for (crate_, log) in group.into_iter().rev() {`; and
-    /// `if highest > released.class {` made `if highest >= released.class {`, so the last crate
-    /// carrying the class is named.
+    /// `highest > *class` made `highest >= *class`, so the last crate carrying the class is named.
     #[test]
     fn a_lockstep_finding_sits_in_the_first_crate_that_holds_the_version() {
         let (a, b) = (crate_("a", true), crate_("b", true));
@@ -280,14 +286,20 @@ mod tests {
 
     /// The claim: under the lockstep, where the crates hold different classes under one version,
     /// the finding, at the first crate that holds the version, names the highest class over every
-    /// crate and the crate whose entry carries it, not the class of the file it sits in. A holds
-    /// 0.2.1 by patch and B by minor: the finding sits in A and names minor in `b`. Mutation
-    /// checked: in `check`, `released.carrier = Some(crate_.component.clone());` made
-    /// `released.carrier = released.carrier.clone().or(Some(crate_.component.clone()));`, so the
-    /// first crate to carry any class is named; caught.
+    /// crate and the crate whose entry carries it, by its Component's name, not the class of the
+    /// file it sits in, nor the crate's directory. A holds 0.2.1 by patch and B, in the directory
+    /// crates/b, by minor: the finding sits in A and names minor in `b`. Mutations checked, each
+    /// caught: in `check`, `released.class = Some((highest, crate_.component.clone()));` made
+    /// `released.class = Some((highest, released.class.as_ref().map_or(crate_.component.clone(), |(_, c)| c.clone())));`,
+    /// so the first crate to carry any class is named; and `crate_.component.clone()` there made
+    /// `crate_.dir.display().to_string()`, so the directory is named.
     #[test]
     fn a_lockstep_finding_names_the_crate_whose_entry_carries_the_class() {
-        let (a, b) = (crate_("a", true), crate_("b", true));
+        let a = crate_("a", true);
+        let b = Crate {
+            dir: PathBuf::from("crates/b"),
+            ..crate_("b", true)
+        };
         let a_log = "# a\n\n## 0.2.1\n\n- M, patch: a fix\n\n## 0.2.0\n\n- M, minor: an addition\n";
         let b_log =
             "# b\n\n## 0.2.1\n\n- M, minor: an addition\n\n## 0.2.0\n\n- M, minor: an addition\n";
