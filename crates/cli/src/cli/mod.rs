@@ -27,7 +27,9 @@ use crate::extension::Extension;
 use crate::{FindError, Manifest};
 
 mod history;
-pub use history::{HistoryArgs, HistoryListLargePathsArgs, HistoryVerb};
+pub use history::{
+    HistoryArgs, HistoryBackupsArgs, HistoryListLargePathsArgs, HistoryRewordArgs, HistoryVerb,
+};
 mod transcript;
 pub use transcript::{
     TranscriptArgs, TranscriptListArgs, TranscriptSearchArgs, TranscriptShowArgs, TranscriptVerb,
@@ -119,7 +121,8 @@ pub enum Command {
     /// job count; the leases released, the slots listed, the unused ones pruned.
     Worktree(WorktreeArgs),
     /// The commands over a branch's git history, which also run in a repository with no
-    /// manifest: the blobs the branch adds at or above a size, each path alive or dead at HEAD.
+    /// manifest: the blobs the branch adds at or above a size, each path alive or dead at HEAD;
+    /// the messages of commits replaced, every tree kept; and the backup refs a rewrite leaves.
     History(HistoryArgs),
 }
 

@@ -2,7 +2,7 @@
 
 The commands that rewrite a branch's git history and answer queries over it, behind a typed API with no argument parser:
 today the blobs a branch adds at or above a size, each with its paths, the commits that add it, and whether HEAD still holds a
-file at each path.
+file at each path; the messages of named commits replaced, every tree kept; and the backup refs a rewrite leaves.
 
 A project names the package [knowledge-architect](https://crates.io/crates/knowledge-architect) alone, whose binary offers
 the command `history` and whose page says how to install and run it.

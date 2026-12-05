@@ -366,7 +366,7 @@ fn with_no_base_the_run_names_both_repairs() {
 }
 
 /// The claim (C20): `history` refuses while `GIT_INDEX_FILE` is set, exit 2, before any git runs,
-/// nothing written: in a repository with no manifest, outside every work tree, and in a project
+/// nothing written, for each command, `list-large-paths`, `reword --apply` and `backups --apply`: in a repository with no manifest, outside every work tree, and in a project
 /// whose manifest is found; no file at the index the variable names, and, where the system runs a
 /// shell script, a `git` first on `PATH` that logs each call is never called. Mutation checked,
 /// in `history` of `path@cli@src/cli/mod.rs`: `knowledge_architect_history::refuse_index_file()?;`
@@ -374,7 +374,10 @@ fn with_no_base_the_run_names_both_repairs() {
 /// instead; and in `history_without_manifest` of the same file, its arm
 /// `Ok(_) if knowledge_architect_history::refuse_index_file().is_err() => true,` removed, which
 /// asks git for the top level in the project; each caught. The order within each of `cli`'s two
-/// entries is also the test of `path@testing@tests/history_index_file.rs`, in process.
+/// entries is also the test of `path@testing@tests/history_index_file.rs`, in process; for
+/// `reword` and `backups` the runs here are a regression guard, since `cli` refuses before the
+/// history crate does, and the discriminating test of the history crate's own refusal for each
+/// command is that of `path@history@tests/index_file.rs`.
 #[test]
 fn history_refuses_while_git_index_file_is_set() {
     let repo = Repo::new("index-file");
@@ -402,13 +405,30 @@ fn history_refuses_while_git_index_file_is_set() {
         paths.extend(std::env::split_paths(&path));
         path = std::env::join_paths(paths).expect("a PATH");
     }
-    for dir in [
+    let commands: [&[&str]; 3] = [
+        &["history", "list-large-paths", "--base", "HEAD"],
+        &[
+            "history",
+            "reword",
+            "HEAD",
+            "--message-file",
+            "m",
+            "--base",
+            "HEAD~1",
+            "--apply",
+        ],
+        &["history", "backups", "--older-than", "0d", "--apply"],
+    ];
+    for (dir, args) in [
         repo.dir.as_path(),
         outside.path(),
         project.path("").as_path(),
-    ] {
+    ]
+    .into_iter()
+    .flat_map(|dir| commands.iter().map(move |args| (dir, *args)))
+    {
         let out = Command::new(klarch())
-            .args(["history", "list-large-paths", "--base", "HEAD"])
+            .args(args)
             .current_dir(dir)
             .env("GIT_INDEX_FILE", &index)
             .env("PATH", &path)
@@ -431,7 +451,8 @@ fn history_refuses_while_git_index_file_is_set() {
     );
 }
 
-/// The claim (C21): with no merge base of the base and HEAD, the run exits 2 naming both causes,
+/// The claim (C21): with no merge base of the base and HEAD, the run of `list-large-paths`, and
+/// in the shallow clone of `reword` too, exits 2 naming both causes,
 /// and, in a clone `--depth 2` of a branch of three commits, `git fetch --unshallow`; in a full
 /// repository whose base shares no commit with HEAD, no such repair. Mutation checked, in `range`
 /// of `path@history@src/range.rs`: `Err(no_merge_base(base, shallow))` made
@@ -463,16 +484,27 @@ fn with_no_merge_base_the_run_names_both_causes_and_the_unshallow() {
         ],
     );
     let clone = into.path().join("clone");
-    let (out, err, code) = run_in(
-        &clone,
-        &["history", "list-large-paths", "--base", "origin/side"],
-    );
-    assert_eq!(code, 2, "{out}{err}");
-    assert!(
-        err.contains("share no commit") && err.contains("shallow"),
-        "{err}"
-    );
-    assert!(err.contains("git fetch --unshallow"), "{err}");
+    std::fs::write(clone.join("m"), "a message\n").expect("a message file");
+    for args in [
+        &["history", "list-large-paths", "--base", "origin/side"][..],
+        &[
+            "history",
+            "reword",
+            "HEAD",
+            "--message-file",
+            "m",
+            "--base",
+            "origin/side",
+        ],
+    ] {
+        let (out, err, code) = run_in(&clone, args);
+        assert_eq!(code, 2, "{out}{err}");
+        assert!(
+            err.contains("share no commit") && err.contains("shallow"),
+            "{err}"
+        );
+        assert!(err.contains("git fetch --unshallow"), "{err}");
+    }
 
     source.git(&["checkout", "-q", "--orphan", "alone"]);
     source.commit("alone");

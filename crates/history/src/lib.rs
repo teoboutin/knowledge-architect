@@ -5,6 +5,22 @@
 //!   path a commit of the range writes it at, the commits that do, and whether HEAD's tree holds a
 //!   file at that path, alive, or not, dead. It writes nothing. It exits 0 where it lists at least
 //!   one blob and 1 where it lists none.
+//! - [`Command::Reword`] replaces the messages of named commits of the range, each read byte for
+//!   byte from a file, every tree kept; it admits uncommitted changes in the index and the working
+//!   tree, and touches neither.
+//! - [`Command::Backups`] lists every backup ref, each marked where it holds a commit no other ref
+//!   holds, and selects by age, `older_than_days`, or by name, `drop`, only those whose commits
+//!   another ref holds; a name of one holding a commit no other ref holds refuses the run, exit 1,
+//!   nothing dropped.
+//!
+//! **A rewriting command, and `backups`, prints its plan and writes nothing without `apply`**: it
+//! exits 0 where `apply` would succeed and 1 where it would refuse. With `apply`, a rewrite
+//! verifies its result, keeps the old head in a backup ref,
+//! `refs/klarch-history/<command>/<branch>/<UTC YYYYMMDDTHHMMSSZ>`, a name that exists taking the
+//! suffix `-<n>`, n from 2, then moves the branch by compare-and-swap from the old head, and prints
+//! the backup ref and the command that undoes the move. A failure after the backup ref is created
+//! exits 1, the backup ref left and named; `backups` exits 1 where a drop fails after another was
+//! made.
 //!
 //! The range is `merge-base(<base>, HEAD)..HEAD`. The base is the command's own argument, over the
 //! base its caller read from the project's manifest, `[history] base`; with neither, the run is
@@ -51,11 +67,17 @@
 // cargo configuration, such as one from crates.io, sees it unset, and nothing changes.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
+mod backup;
+mod backups;
 mod large_paths;
 mod output;
 mod range;
+mod reword;
+mod utc;
 
+pub use backups::{parse_days, BackupsArgs};
 pub use large_paths::{parse_size, ListLargePathsArgs, DEFAULT_MIN_BYTES};
+pub use reword::RewordArgs;
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -65,6 +87,10 @@ use std::process::ExitCode;
 pub enum Command {
     /// The blobs the range adds at or above a size, each path alive or dead at HEAD.
     ListLargePaths(ListLargePathsArgs),
+    /// The messages of named commits of the range replaced, every tree kept.
+    Reword(RewordArgs),
+    /// The backup refs listed, and those another ref holds dropped.
+    Backups(BackupsArgs),
 }
 
 /// Run `command` in the git work tree whose top level is `top`, `configured_base` the base the
@@ -73,9 +99,13 @@ pub enum Command {
 ///
 /// # Errors
 ///
-/// A could-not-run message, which the caller prints before it exits 2, nothing written:
-/// `GIT_INDEX_FILE` set, refused before git runs; no base given by either; a revision that names
-/// no commit; no merge base of the base and HEAD; any failure of git, with git's reason.
+/// A could-not-run message, which the caller prints before it exits 2, no ref created or moved:
+/// `GIT_INDEX_FILE` set, refused before git runs; for every command but `backups`, no base given
+/// by either and no merge base of the base and HEAD; a revision that names no commit; for
+/// `reword`, a message file that cannot be read and a commit named twice; for `backups`, a
+/// `--drop` that names no backup ref; any failure of git, with git's reason, before any ref is
+/// created or moved, such as a failure to write a new commit, whose objects no ref reaches, or to
+/// create the backup ref, or the first drop of `backups`.
 pub fn run(
     top: &Path,
     command: &Command,
@@ -84,6 +114,8 @@ pub fn run(
     refuse_index_file()?;
     match command {
         Command::ListLargePaths(args) => large_paths::list_large_paths(top, args, configured_base),
+        Command::Reword(args) => reword::reword(top, args, configured_base),
+        Command::Backups(args) => backups::backups(top, args),
     }
 }
 

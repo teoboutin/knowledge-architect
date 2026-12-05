@@ -285,12 +285,19 @@
 - minor: the command `history list-large-paths [--min-bytes <size>] [--base <rev>]`,
   the blobs the branch adds at or above a size, 512 KiB by default, each with its paths, the commits
   that add it and whether HEAD holds a file at each path, the base `--base` or else the manifest's
-  `[history] base`; `history` also runs in a git repository
+  `[history] base`; the command `history reword --message-for <commit> <file>...` or
+  `history reword <commit> --message-file <file>`, each with `[--base <rev>] [--apply]`, the
+  messages of commits of the branch replaced, every tree kept, uncommitted changes admitted, the plan
+  alone without `--apply`, and with it the old head kept in a backup ref under
+  `refs/klarch-history/` and the branch moved by compare-and-swap; the command
+  `history backups [--older-than <n>d] [--drop <ref>...] [--apply]`, the backup refs listed and
+  dropped only where another ref holds their commits; `history` also runs in a git repository
   where no manifest of the repository is found, none at or above the working directory or one above
   the top level of its work tree, where it refuses a binary built from another checkout and meets no
   version refusal. A binary hands it to `cli::history` where `cli::history_without_manifest` answers
   `true` for what `cli::locate_typed` found, as the setup skill's snippet shows; `Command::History`,
-  `HistoryArgs`, `HistoryVerb`, `HistoryListLargePathsArgs`, `cli::history`,
+  `HistoryArgs`, `HistoryVerb`, `HistoryListLargePathsArgs`, `HistoryRewordArgs`,
+  `HistoryBackupsArgs`, `cli::history`,
   `cli::history_without_manifest`, `cli::locate_typed`, and `FindError` re-exported at the crate's
   root. `Manifest::find`, re-exported at the crate's root, now stops at a directory's
   entry for the manifest that cannot be read for a reason other than its absence, such as a
@@ -335,7 +342,11 @@
   shares, which refuses to run while `GIT_INDEX_FILE` is set, that refusal alone, `refuse_index_file`, for a caller that
   asks git something first, and `Command::ListLargePaths`, the blobs a range adds at or
   above a size, each with its paths, the commits that add it there and whether HEAD holds a file at each path, with
-  `ListLargePathsArgs`, `parse_size` and `DEFAULT_MIN_BYTES`.
+  `ListLargePathsArgs`, `parse_size` and `DEFAULT_MIN_BYTES`; `Command::Reword`, the messages of named commits of the
+  range replaced, each read byte for byte from a file, every tree kept and uncommitted changes admitted, with `RewordArgs`;
+  and `Command::Backups`, the backup refs a rewrite leaves listed, and dropped only where another ref holds their commits,
+  with `BackupsArgs` and `parse_days`. A rewrite prints its plan and writes only with `apply`, keeping the old head in a
+  backup ref under `refs/klarch-history/` before it moves the branch by compare-and-swap.
 
 ### Workflow
 

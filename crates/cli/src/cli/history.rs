@@ -3,7 +3,11 @@
 
 use clap::{Args, Subcommand};
 
-use knowledge_architect_history::{parse_size, Command, ListLargePathsArgs, DEFAULT_MIN_BYTES};
+use std::path::PathBuf;
+
+use knowledge_architect_history::{
+    parse_days, parse_size, BackupsArgs, Command, ListLargePathsArgs, RewordArgs, DEFAULT_MIN_BYTES,
+};
 
 /// The arguments of `history`.
 #[derive(Args)]
@@ -19,6 +23,13 @@ pub enum HistoryVerb {
     /// The blobs the branch adds at or above a size, each with every path it is added under, the
     /// commits that add it there, and whether HEAD holds a file at that path; writes nothing.
     ListLargePaths(HistoryListLargePathsArgs),
+    /// Replace the message of named commits of the branch, each read byte for byte from a file,
+    /// every tree kept, uncommitted changes admitted and untouched; the plan alone without
+    /// `--apply`.
+    Reword(HistoryRewordArgs),
+    /// List every backup ref a rewrite left, each marked where it holds a commit no other ref
+    /// holds, and drop, with `--apply`, only those whose commits another ref holds.
+    Backups(HistoryBackupsArgs),
 }
 
 /// The arguments of `history list-large-paths`.
@@ -34,6 +45,53 @@ pub struct HistoryListLargePathsArgs {
     pub base: Option<String>,
 }
 
+/// The arguments of `history reword`: either `--message-for <commit> <file>`, repeated, or one
+/// `<commit>` with `--message-file <file>`. The group `messages` takes one of its two arguments,
+/// so the two forms refuse each other, and `<commit>` and `--message-file` require each other.
+#[derive(Args)]
+#[command(group(clap::ArgGroup::new("messages").required(true).args(["message_for", "message_file"])))]
+pub struct HistoryRewordArgs {
+    /// A commit of the branch and the file its new message is read from, byte for byte; repeat it
+    /// for each commit. Held flat, each commit followed by its file, as clap gives two values per
+    /// occurrence.
+    #[arg(
+        long = "message-for",
+        num_args = 2,
+        value_names = ["COMMIT", "FILE"],
+        action = clap::ArgAction::Append
+    )]
+    pub message_for: Vec<String>,
+    /// The one commit whose message `--message-file` replaces.
+    #[arg(value_name = "COMMIT", requires = "message_file")]
+    pub commit: Option<String>,
+    /// The file the new message of `<COMMIT>` is read from, byte for byte.
+    #[arg(long = "message-file", value_name = "FILE", requires = "commit")]
+    pub message_file: Option<PathBuf>,
+    /// The revision the branch was cut from: the range is `merge-base(<base>, HEAD)..HEAD`. It
+    /// overrides the manifest's `[history] base`, and is needed where no manifest declares one.
+    #[arg(long, value_name = "REV")]
+    pub base: Option<String>,
+    /// Write: replay, verify, keep the old head in a backup ref and move the branch; without it,
+    /// the plan alone.
+    #[arg(long)]
+    pub apply: bool,
+}
+
+/// The arguments of `history backups`.
+#[derive(Args)]
+pub struct HistoryBackupsArgs {
+    /// Select the backup refs older than this many days, as `30d`, whose commits another ref holds.
+    #[arg(long = "older-than", value_name = "AGE", value_parser = parse_days)]
+    pub older_than: Option<u64>,
+    /// Select a backup ref by its full name, whose commits another ref holds; one naming a backup
+    /// ref that holds a commit no other ref holds refuses the run. Repeat it for each ref.
+    #[arg(long, value_name = "REF")]
+    pub drop: Vec<String>,
+    /// Drop what is selected; without it, the listing alone.
+    #[arg(long)]
+    pub apply: bool,
+}
+
 impl HistoryVerb {
     /// The subcommand as the history crate's type holds it.
     pub(super) fn typed(&self) -> Command {
@@ -41,6 +99,29 @@ impl HistoryVerb {
             HistoryVerb::ListLargePaths(a) => Command::ListLargePaths(ListLargePathsArgs {
                 base: a.base.clone(),
                 min_bytes: a.min_bytes,
+            }),
+            HistoryVerb::Reword(a) => {
+                let mut messages: Vec<(String, PathBuf)> = a
+                    .message_for
+                    .chunks(2)
+                    .filter_map(|pair| match pair {
+                        [commit, file] => Some((commit.clone(), PathBuf::from(file))),
+                        _ => None,
+                    })
+                    .collect();
+                if let (Some(commit), Some(file)) = (&a.commit, &a.message_file) {
+                    messages.push((commit.clone(), file.clone()));
+                }
+                Command::Reword(RewordArgs {
+                    messages,
+                    base: a.base.clone(),
+                    apply: a.apply,
+                })
+            }
+            HistoryVerb::Backups(a) => Command::Backups(BackupsArgs {
+                older_than_days: a.older_than,
+                drop: a.drop.clone(),
+                apply: a.apply,
             }),
         }
     }
@@ -64,6 +145,61 @@ mod tests {
             Command::ListLargePaths(ListLargePathsArgs {
                 base: Some("origin/main".to_string()),
                 min_bytes: 7,
+            })
+        );
+    }
+
+    /// The claim: the conversion of `reword` carries each pair of `--message-for` in order, or
+    /// the commit with `--message-file`, the base and `--apply`; that of `backups` carries every
+    /// field. Mutations checked, in `typed`: `[commit, file] => Some((commit.clone(),
+    /// PathBuf::from(file))),` made `[commit, file] => Some((file.clone(), PathBuf::from(commit))),`;
+    /// `apply: a.apply,` made `apply: false,` in the arm of `reword`; each caught.
+    #[test]
+    fn reword_and_backups_convert_their_fields() {
+        let verb = HistoryVerb::Reword(HistoryRewordArgs {
+            message_for: ["a", "f", "b", "g"].map(String::from).to_vec(),
+            commit: None,
+            message_file: None,
+            base: Some("main".to_string()),
+            apply: true,
+        });
+        assert_eq!(
+            verb.typed(),
+            Command::Reword(RewordArgs {
+                messages: vec![
+                    ("a".to_string(), PathBuf::from("f")),
+                    ("b".to_string(), PathBuf::from("g"))
+                ],
+                base: Some("main".to_string()),
+                apply: true,
+            })
+        );
+        let verb = HistoryVerb::Reword(HistoryRewordArgs {
+            message_for: Vec::new(),
+            commit: Some("a".to_string()),
+            message_file: Some(PathBuf::from("f")),
+            base: None,
+            apply: false,
+        });
+        assert_eq!(
+            verb.typed(),
+            Command::Reword(RewordArgs {
+                messages: vec![("a".to_string(), PathBuf::from("f"))],
+                base: None,
+                apply: false,
+            })
+        );
+        let verb = HistoryVerb::Backups(HistoryBackupsArgs {
+            older_than: Some(30),
+            drop: vec!["r".to_string()],
+            apply: true,
+        });
+        assert_eq!(
+            verb.typed(),
+            Command::Backups(BackupsArgs {
+                older_than_days: Some(30),
+                drop: vec!["r".to_string()],
+                apply: true,
             })
         );
     }
