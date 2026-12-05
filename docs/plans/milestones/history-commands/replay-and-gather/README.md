@@ -55,8 +55,8 @@ In this order, each step a commit or more of its own:
    milestone's decided design for the hook. `version` reads git's version, and `merge_tree`
    refuses below 2.40 with a typed error.
 3. **The merge replay** in the history crate: the choice of the commits and their order, the
-   refusal of a dirty tree, untracked files included, read by `worktree_clean`, and of
-   `GIT_INDEX_FILE` set, exit 2, the
+   refusal of a dirty tree, untracked files included, read by `worktree_clean`, the refusal of
+   `GIT_INDEX_FILE` set being slice 1's, at the entry every command shares; the
    decision of which conflicts the hook resolves, the verification, the report of `merge_tree`'s
    refusal below 2.40, exit 2, and the working tree brought to the new tip after the move, the loop
    of the milestone's decided design.
@@ -197,12 +197,11 @@ beside it adds, drawn from `cargo klarch show` on `design@model@one-list-of-gene
   `check --fix`, gain the hook, which refuses where they refuse (`argument@history-commands@arg-62`).
 - `design@check@an-extension-reads-a-snapshot`: its list of the `Purpose` each command prepares
   an extension with gains the hook, with `Purpose::Index` (`argument@history-commands@arg-62`).
-- `design@git@index-file-variable-kept`: its rule, that an operation that belongs to no commit
-  refuses the variable, admits the tree-changing rewrites, and its members, `init` and the worktree
-  operations, gain them, with their sentence, the index the working-tree update writes being
-  another's; its ranking of refusing over dropping the variable, the session's, covers them as it
-  covers the worktree operations (`argument@history-commands@arg-68`,
-  `argument@history-commands@arg-72`).
+- `design@git@index-file-variable-kept`: its members, which name every history command from
+  slice 1's harvest, gain `update_worktree` among the operations of `git` that refuse the variable,
+  the index the working-tree update writes being another's; its ranking of refusing over dropping
+  the variable, the session's, covers it as it covers the worktree operations
+  (`argument@history-commands@arg-68`, `argument@history-commands@arg-72`).
 
 ## Decided design
 
@@ -281,7 +280,7 @@ At the slice's landing, under `skill@knowledge-architect-decision-recording`:
 | the fold and the rebase as modes, the fold a function of `git` | `thread@history-commands@fold-shape` | a head in the history crate's design home, and the fold's in `register@git@design`; a separate `fold` command judged for its rejected home | `#fold-shape → <slug>` |
 | the installed sentences on the fold and the rebase | `thread@history-commands@installed-text-names-history` | the installed text itself, by step 6 | none |
 | the hook among the writers that refuse, and its `Purpose` | `thread@history-commands@generated-files-at-replay` | `design@model@assembled-file-not-overwritten` and `design@check@an-extension-reads-a-snapshot`, each gaining the hook | unchanged slugs |
-| the tree-changing rewrites refusing `GIT_INDEX_FILE` | `thread@history-commands@replay-mechanism` | `design@git@index-file-variable-kept`, gaining them among the members of its rule, with their sentence; the crate documentation of `path@git@src/lib.rs` and "What it needs and guarantees" of `path@git@README.md`, which name the worktree operations as those that refuse it, gaining `update_worktree` | unchanged slug |
+| `update_worktree` refusing `GIT_INDEX_FILE` | `thread@history-commands@replay-mechanism` | `design@git@index-file-variable-kept`, gaining `update_worktree` among the members of its rule, the history commands being named there by slice 1's harvest; the crate documentation of `path@git@src/lib.rs` and "What it needs and guarantees" of `path@git@README.md`, which name the worktree operations as those that refuse it, gaining `update_worktree` | unchanged slug |
 | the floor of `merge_tree` decided in `git` | `thread@history-commands@replay-mechanism` | `design@knowledge-architect@git-crate`, per the milestone's table | unchanged slug |
 | P3 and P6 for this slice | | claims C4 and C9, reported in the harvest commit | none |
 | `acceptance@history-commands@loop-matches-rebase`, `acceptance@history-commands@reorder-passes-commits` | | reported in the harvest commit, fired or not, with the evidence | none |
