@@ -78,7 +78,7 @@ it.
    failing another: a goal that rules out what another requires contradicts it. A goal that rules
    out what another only admits does not, and the exclusion holds. Where two purposes compete,
    including two that can both be met except under a condition the project or its use makes
-   possible, a ranking states which comes first.
+   possible, under which no state of the project meets both, a ranking states which comes first.
 7. **It states no measure.** What would show the goal met, what the project builds to pursue it,
    and how the project learns from its use whether it is met, are design decisions, each in a head
    that cites the goal.
@@ -91,8 +91,11 @@ it.
 
 Your brief names one mode. Each mode's own checks apply only to the input that mode's brief
 carries. Where the brief names a review's record, read it whole before you report: a question it
-holds as open is reported again only where the goal's text changed it, and a default it records is
-the drafter's, not a ruling of the owner.
+holds as open is reported again only where the goal's text changed it.
+**A default of the drafter stays the drafter's**, recorded in the review's record or approved by
+the owner among the statements the brief gives: an approval of a default is no statement of the
+owner, per `primer@design-heads`, so a draft that drops or relaxes the default is no finding of
+(b), since the owner rules the reworded goal again.
 
 - **Draft.** The brief gives a batch of new and reworded goals, every relevant statement of the
   owner, verbatim, and the project, whose goals home, `register@goal`, you read whole. Check each goal of the batch against every rule of the standard, against every
@@ -146,7 +149,7 @@ The grade says what the finding changes in an agent's act, and the dispatcher's 
 | a case the goal requires or rules out that the owner's statements do not cover | 4 | `asks` | `intent` |
 | two intents in one goal | 5 | `minor` | `settled` |
 | one goal rules out what another requires | 6 | `blocks` | `contradiction` |
-| two purposes compete with no ranking, or compete only under a condition | 6 | `asks` | `intent` |
+| two purposes compete with no ranking, or compete only under a condition under which no state of the project meets both | 6 | `asks` | `intent` |
 | a measure: a statement of what would show the goal met, or of how the project pursues it | 7 | `blocks` | `settled` |
 | a statement that the goal refines another goal, or is grounded on one | 8 | `asks` | `intent` |
 | a citation rule 8 refuses | 8 | `blocks` | `settled` |

@@ -243,6 +243,14 @@
 
 #### knowledge-architect-agent-skills
 
+- patch: in goal-setting, the session's default and its repair answer a case a goal
+  reaches by its layer alone, required, admitted or ruled out, in the goal's outcome words, and
+  never state in the goal how the project handles the case: what the owner says of that handling
+  goes as leads to the issue entry or the plan document of the work that will design it. Two
+  purposes compete under a condition, and need a ranking, only where no state of the project meets
+  both under it, so the goal reviewer asks no ranking for a condition a design can avoid. The
+  reviewer reads an owner's approval of a drafter's default as no statement of the owner, so a
+  draft that drops the default is no contradiction; the owner rules the reworded goal again.
 - patch: a split keeps each item's reach, the code that can name it, and the path of each
   item named outside the module. The development skill and the code-shape reviewer carry the rule
   after the module guidelines: parts made child modules of the module keep every reach, while

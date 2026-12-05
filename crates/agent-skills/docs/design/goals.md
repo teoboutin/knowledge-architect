@@ -217,8 +217,15 @@ per `design@agent-skills@a-goal-reading-is-reported`.
 A goal is read as what it requires, what it admits and what it rules out. Rule 4: a goal requires
 nothing and rules out nothing the owner has not required or ruled out knowingly, and what it admits
 needs no ruling. Rule 6: a goal that rules out what another requires contradicts it; one that rules
-out what another only admits does not, and the exclusion holds; two purposes that compete, under a
-condition or always, are ranked by a goal of the ranking kind. The owner argued that admitting is not requiring: a goal
+out what another only admits does not, and the exclusion holds; two purposes that compete, always
+or under a condition the project or its use makes possible under which no state of the project
+meets both, are ranked by a goal of the ranking kind. A condition under which a state meets both,
+one a design can avoid creating, calls for no ranking: the design head that reaches that state
+argues it against its rivals, and a ranking written for it binds outright a question of by what
+means, which `design@agent-skills@goal-one-meaning-any-breadth` leaves to design. A storage bound
+that a project's use reaches competes with keeping every record, since no state keeps more than the
+bound holds; a removal of part of a record does not compete with keeping the approvals given on it,
+since a state that keeps the approval of a removed part meets both. The owner argued that admitting is not requiring: a goal
 that rules out what another only admits leaves a state that meets both, which rule 6's sentence "No
 state of the project meets one goal only by failing another" already held. The rival, two layers,
 read an admitted case as a requirement, as an issue of the mutate Component read a goal that admits
