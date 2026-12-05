@@ -19,7 +19,7 @@ schedules the design of one. One head of the record stands against the goal:
   when the shaping is done, and the installed text that asks for it. The owner left all three to
   that design, and gave none of them to the session that drafted the goal.
 - **The history commands are a means, not this work.** The owner reported that the commands of the
-  planned history crate, `issue@knowledge-architect@no-published-command-rewrites-a-branch-s-history`,
+  planned history crate, `milestone@plans@history-commands`,
   are generic tools an agent applies to reach the shapes an installed text asks for, that the goal
   does not constrain their function, and that they cannot shape a history well alone, since that
   needs judgement a mechanical tool does not have.
