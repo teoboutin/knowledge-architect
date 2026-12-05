@@ -4,4 +4,4 @@
 
 | kind | title |
 | --- | --- |
-| question | [A slot builds with the main checkout's Cargo configuration, which the installed text does not tell an adopting project](a-slot-builds-with-the-main-checkout-s-cargo-configuration.md) |
+| question | [A package created in a directory of the pool joins the main checkout's workspace, which the installed text does not tell an adopting project](a-package-created-in-a-directory-of-the-pool-joins-the-main-checkout-s-workspace.md) |

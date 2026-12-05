@@ -42,6 +42,12 @@ it accepts and mishandles is.
 You leave your slot as you found it: the next take of a slot whose tracked files differ from its
 commit skips it.
 
+**A mutation of a Cargo configuration file runs in no slot**: a slot lies inside the main checkout,
+whose configuration Cargo merges into every build below it, so the main checkout's file restores
+what the mutation removed. Report such a mutation as not run, with this reason, for the dispatcher
+to run in a worktree outside the main checkout, as
+`skill@knowledge-architect-review@review-invariants` says.
+
 ## Reporting {{slug:how-to-report-adversarial}}
 
 Return a numbered list. A survivor quotes the mutation's `-` and `+` lines, the file and the item,
