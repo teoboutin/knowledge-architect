@@ -79,7 +79,8 @@ Two checkouts sharing one
 target directory leave the last build's binary for both, and cargo does not rebuild it for the
 other checkout, whose own package is still fresh; observed on thaum's repository, the other
 checkout then runs that binary, its code and not only its compiled paths; the reproduction is in
-the message of 4ebd9a2. Before any command,
+the message of the commit "[knowledge] A binary built from another checkout of the tool is refused
+before any command runs". Before any command,
 the binary compares, over the project it locates or, for `init`, over PATH where PATH exists, where its own crate and each library it links were compiled with the tree it
 is run over: a tree that holds the same package, by the name its `Cargo.toml` declares, at a
 trailing run of the compiled directory but not at the compiled directory itself is a second
