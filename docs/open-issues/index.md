@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-31 entries
+28 entries
 
 | kind | title |
 | --- | --- |
@@ -15,9 +15,6 @@
 | question | [Does a command find each test's recorded mutation whose quoted code has left the source?](no-command-finds-a-recorded-mutation-whose-code-left-the-source.md) |
 | question | [No head states which public items of the published crates a consumer may rely on](no-head-states-which-public-items-a-consumer-may-rely-on.md) |
 | question | [Nothing compares a project's pins of the checker, the gates library and the mutation library, and whether a drift between them fails loudly is not established](nothing-compares-the-pins-of-the-checker-and-its-two-libraries.md) |
-| question | [Does the quick-fixes spec still hold now that files declared citation-free are checked?](path-quickfixes-read-against-the-citation-free-files.md) |
-| question | [Does the quick-fixes spec still hold now that the lints on ids are built?](path-quickfixes-read-against-the-lints-on-ids.md) |
-| question | [Does the quick-fixes spec still hold now that the installed-file findings are in the last phase?](path-quickfixes-read-against-the-renamed-checker.md) |
 | todo | [A pull request's first CI run starts with no build cache, since nothing runs on main to fill one](a-pull-request-s-first-ci-run-starts-with-no-cache.md) |
 | todo | [A session cannot discard its own uncommitted draft of a path by restoring the path](a-session-cannot-discard-its-own-draft-by-a-restore.md) |
 | todo | [A typed command prints and can end the process, rather than returning its data](a-typed-command-prints-and-exits-rather-than-returning-data.md) |

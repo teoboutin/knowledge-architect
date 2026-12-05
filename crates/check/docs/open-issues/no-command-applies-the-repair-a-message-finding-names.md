@@ -35,7 +35,7 @@ no fix reaches a message, since a message is history and `--fix` writes the work
 Three classes of finding differ, and only the first follows from the finding:
 
 - a reference written without backticks, and a backticked bare id with one candidate: the span
-  already names its target, the respelling `spec@plans@path-quickfixes` defines;
+  already names its target, so the respelling has one candidate;
 - a plain word naming an entry: `design@check@plain-word-lint` names two repairs, the reference or
   a rename where the word is meant as an ordinary term, so a fix would choose, which
   `principle@safe-fix-definition` refuses;
@@ -47,9 +47,9 @@ judged to a file, after the commit exists, for `git commit --amend -F`, "never a
 It edits no history, keeps the amend the session's, and does not judge a draft before the commit,
 which `rejected@check@commit-subcommand`, a subcommand judging the tree and the message at the
 moment of committing, records as lost. A `--fix` that rewrites a message file is the other shape a
-file proposed. The same respellings in documents are the work of
-`spec@plans@path-quickfixes`, on hold on the owner's word, whose instances
-`issue@knowledge-architect@path-quickfixes-read-against-the-lints-on-ids` holds.
+file proposed. The same respellings in documents are applied by no command either:
+`design@check@fix-scope` admits no respelling of a hand-written file, per
+`design@check@id-lints-write-no-fix`.
 
 ### Why it matters
 
@@ -62,7 +62,8 @@ of script, amend and run repeats per message. A repair mode for a message rewrit
 
 The re-entry point: a discussion under `skill@knowledge-architect-design` that admits or refuses a
 `commits` output of the repaired message of the newest commit it judged, the respellings alone,
-rewriting the sentence of `design@check@check-fix-flag`; held at the design audit of
-`spec@plans@path-quickfixes` when that spec restarts, or earlier on the owner's word. If admitted,
+rewriting the sentence of `design@check@check-fix-flag`; held at the next design discussion that
+weighs adding a kind of fix to `design@check@fix-scope`, whose question includes this one, or earlier on
+the owner's word. If admitted,
 with a test through the binary over a mock project whose commit message holds one finding of each
 class above, only the first repaired.

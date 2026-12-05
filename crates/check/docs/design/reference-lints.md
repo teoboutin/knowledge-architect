@@ -194,8 +194,8 @@ is the exception for a quotation of `design@agent-skills@plain-text-exceptions`.
 The three lints on ids, `design@check@reference-shape-outside-span`,
 `design@check@backticked-bare-id` and `design@check@plain-word-lint`, report, and none has a fix:
 no respelling of a hand-written file is among the fixes `design@check@fix-scope` admits, per
-`principle@safe-fix-definition`. Respelling a span into its reference is the subject of
-`spec@plans@path-quickfixes`.
+`principle@safe-fix-definition`. No recorded decision admits respelling a span into its
+reference.
 
 **Relies on:**
 

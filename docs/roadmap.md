@@ -40,6 +40,5 @@ document; the procedure that edits it is `skill@knowledge-architect-planning@spe
 - `issue@create@a-new-register-home-still-says-no-entry-yet-after-its-first-entry`
 - `issue@create@init-outside-a-worktree-deletes-an-owned-file-silently`
 - `issue@mutate@a-mutation-of-several-files`
-- `issue@knowledge-architect@path-quickfixes-read-against-the-renamed-checker`
 - `spec@plans@permanent-worktree-slots`
 - `issue@xtask@the-reword-the-fold-and-the-merge-predicate-have-no-command`
