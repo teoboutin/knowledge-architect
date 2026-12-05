@@ -28,6 +28,13 @@ The verifier also named `design@knowledge-architect@transcript-crate`, which sta
 decision into the design home of `worktree-pool`: possibly two decisions in one head,
 not verified.
 
+The auditor that checked that move found a third case: `design@knowledge-architect@pool-component`
+says "the dependency ground does not either, since no dependency of a would-be holder is one the
+pool must not have", while `design@worktree-pool@pool-depends-on-git-alone` argues that the pool
+must not take `check`'s dependencies, `check` and `create` being would-be holders; and
+`design@knowledge-architect@transcript-crate` argues the same fact as its dependency ground. The
+text was in the head before the move.
+
 ### Why it matters
 
 A head that argues a Component on a ground the criteria refuse misleads the next creation or split,

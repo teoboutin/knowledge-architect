@@ -773,7 +773,7 @@ From `thread@history-commands@history-names`. The owner's name, in round 1, over
   parse into its build, which `design@git@the-library-brings-no-parse-of-the-model-into-a-tool-s-build`
   keeps out of a tool's build for the same reason. The writer copy's argument, a copy for each crate
   that may depend on nothing of the checks, then covers the history crate, as it covers
-  `worktree-pool`, whose head `design@knowledge-architect@pool-component` argues the same ground;
+  `worktree-pool`, whose head `design@worktree-pool@pool-depends-on-git-alone` argues the same ground;
   slice 1's harvest adds the crate to that head's list of crates, its count of sites from four to
   five, beside the list of
   `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`.

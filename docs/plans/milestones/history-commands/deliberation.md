@@ -973,8 +973,8 @@ and the history crate is one (`argument@history-commands@arg-63`), so the copy i
 the choice, recorded directly, the choice attributed as before. The count weighed moves from four
 sites to five, and the rival's cost moves with it, one more copy to move into the crate of its own,
 so no fact ranks the shapes otherwise and the choice does not reopen. The head lists, for each
-crate, the head that keeps it off the checks, `design@knowledge-architect@pool-component` for the
-pool; slice 1's harvest gives the history crate's head that statement, and the writer's head cites
+crate, the head that keeps it off the checks, `design@worktree-pool@pool-depends-on-git-alone`
+for the pool; slice 1's harvest gives the history crate's head that statement, and the writer's head cites
 it.
 
 ### `backups --drop` refuses a backup holding a commit no other ref holds, the session's default D4 `##arg-74`

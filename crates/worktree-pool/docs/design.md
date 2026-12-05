@@ -3,6 +3,19 @@
 How worktree-pool is built, and why. Each level-three heading is one decision with its standing
 argument. What the Component is for is `design@knowledge-architect@pool-component`.
 
+## Dependencies
+
+### The pool depends on no crate of the workspace but `git` `##pool-depends-on-git-alone`
+
+The pool needs nothing of the workspace's crates but `git`: it takes no decision about a project's
+documents, so it reads no manifest, no model and no check, and of `check` it would use the writer to
+stdout alone, one function with its test. The rival, a dependency on `check` for that writer, builds
+the checker into every build and every test of the pool, `model`, `cargo-reader`, `agent-skills` and
+`toml` among its dependencies, so a race of two takes or a lease's age is no longer judged with none
+of the checker built, and every change of the checks rebuilds the pool's tests, to save one function
+and its test. `design@query@query-depends-on-no-check` keeps `query` off the checks on the same
+ground, a program that pays for none of the checks.
+
 ## The pool on disk
 
 ### A slot outlives its lease, with its build, so its next take builds incrementally `##slot-persistence`
