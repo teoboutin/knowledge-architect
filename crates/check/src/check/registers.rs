@@ -946,6 +946,7 @@ mod tests {
             installed: &[],
             shipped: &[],
             local_document_ignored: None,
+            local_document_committed: false,
             judged: crate::check::Judged::WorkingTree,
         };
         // What the first phase that finds anything reports, then the shapes: a test here asserts
@@ -1476,6 +1477,7 @@ mod tests {
             installed: &[],
             shipped: &[],
             local_document_ignored: None,
+            local_document_committed: false,
             judged,
         };
         let mut found = check(&model, &manifest, &inputs).0;
@@ -1614,6 +1616,7 @@ mod tests {
             installed: &[],
             shipped: &[],
             local_document_ignored: None,
+            local_document_committed: false,
             judged: crate::check::Judged::WorkingTree,
         };
         let found = check(&Model::from_documents(Vec::new()), &manifest, &inputs).0;
@@ -2272,6 +2275,7 @@ mod tests {
             installed: &[],
             shipped: &[],
             local_document_ignored: None,
+            local_document_committed: false,
             judged: crate::check::Judged::WorkingTree,
         };
         crate::check::foundation(&Model::from_documents(Vec::new()), manifest, &inputs).is_ok()

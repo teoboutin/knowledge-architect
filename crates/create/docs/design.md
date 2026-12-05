@@ -13,14 +13,17 @@ each Component it lists and the plans directory owe, then ends as
 to 3 find nothing, and runs the check, whose verdict is the run's. Outside every git worktree, under
 `--vcs none`, it installs the shipped set and stops there, saying what comes next: the indexes and
 the check read git's listing, per `design@git@failed-git-is-an-error`, and the install reads none.
-Under the `claude` harness, which it declares by default, it makes `.gitignore` ignore
-`CLAUDE.local.md` at the root, which the check requires there, per `design@check@agents-table`: an
-existing file keeps every line and gains the line under `# Added by klarch`, beside `/target` under
-`--rust`, per `principle@a-tool-s-writes-lose-nothing-the-project-wrote`, as
+Under the `claude` harness, which the manifest it writes always declares, it makes `.gitignore`
+ignore `CLAUDE.local.md` at the root, which the check requires there, per
+`design@check@agents-table`: an existing file keeps every line and gains the line under
+`# Added by klarch`, beside `/target` under `--rust`, per
+`principle@a-tool-s-writes-lose-nothing-the-project-wrote`, as
 `design@create@init-keeps-existing-files` keeps a hand-written document; a file whose rules already
 cover the path is kept, and one that is a symlink, a directory or text that is not UTF-8 refuses
-the run before its first write. In a repository git decides whether the rules cover it; outside
-one, under `--vcs none`, a line `CLAUDE.local.md` or `/CLAUDE.local.md` does.
+the run before its first write. In a repository, git decides whether the repository's `.gitignore`
+files cover each path, asked as the check asks it, so a rule they cover is not written whether or
+not a file stands at PATH, and a line of the clone's exclude file covers nothing; outside one,
+under `--vcs none`, a line `CLAUDE.local.md` or `/CLAUDE.local.md` does.
 No directory of audit reports or of retrospective analyses, and no roadmap, is written: each is
 created when first needed. A project created from nothing is the target
 `goal@every-target-project-can-adopt-it` puts first, and its creation is where a person
@@ -223,8 +226,9 @@ declares `cargo klarch` as the command unless `--command` gives one. It makes `.
 `/target`, keeping every line of an existing one and appending under `# Added by klarch`, as
 `design@create@init-follows-cargo-init` asks and `cargo init` appends `/target` under
 `# Added by cargo`, measured with cargo 1.98.0 over a `.gitignore` holding `mine`; or it leaves the file as it is where `target/` is already ignored. In a
-repository git decides, a negation or a leading space included; outside one, under `--vcs none`, a
-line `target`, `target/`, `/target` or `/target/` does. This is the
+repository git decides whether the repository's `.gitignore` files cover `target/`, a negation or a
+leading space included, as `design@create@init-command` asks it of the local instruction file;
+outside one, under `--vcs none`, a line `target`, `target/`, `/target` or `/target/` does. This is the
 shape of `design@agent-skills@xtask-pins-checker`, and it gives a new project the gates of the list
 `design@gates@recommended-gate-list` recommends, a gate being a tool whose generic part
 `goal@generic-tools-and-procedures-are-shipped` has shipped so that it serves each target project that carries out its activity.

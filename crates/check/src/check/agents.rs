@@ -9,7 +9,8 @@
 //! file's way holds and removing it, removing an ignore rule over a missing one, or renaming a
 //! project's own file out of the namespace. A deletion awaiting staging and an import line not on
 //! the first line each name their own. So does a machine-local instruction file at the root that
-//! git's ignore rules do not cover: its repair is the line in `.gitignore`.
+//! the `.gitignore` files do not cover, whose repair is the line in `.gitignore`, and one a judged
+//! commit holds, whose repair is an edit of the branch's history.
 //!
 //! **The last phase, since nothing else reads these findings and the model is complete without
 //! them.** The installed bytes are read from the survey and the model holds the copies for
@@ -140,16 +141,34 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
     }
     // **The machine-local instruction file stays out of every commit.** The harness loads it
     // beside the root CLAUDE.md on one machine alone, so a commit that held it would deliver one
-    // machine's facts to every clone. The rules asked are the tree's, the per-user excludes file
-    // pinned away, so the verdict does not turn on one developer's global file; the file need not
-    // exist, since what is judged is that the next one written is ignored. A file the index holds
-    // under a rule that covers it is the phase-2 finding on a tracked and ignored file, and the
-    // last phase is not reached then. The decision is `design@check@agents-table`.
+    // machine's facts to every clone. The rules asked are the `.gitignore` files, which a commit
+    // holds: neither the clone's exclude file nor one developer's global file passes a project,
+    // nor a rule that matches only on a disk that folds case, so the verdict is the same on every
+    // clone of the same files. The file need not exist, since what is judged is that the next one
+    // written is ignored, and a file the index holds is answered by the rules too: where they
+    // cover it, a run over the working tree or the index stops at the phase-2 finding on a tracked
+    // and ignored file. A commit holds no index, so a commit whose tree holds the file is a finding
+    // of its own, whatever the rules say. The decision is `design@check@agents-table`.
+    if inputs.local_document_committed {
+        out.push(Finding::in_file(
+            Path::new(LOCAL_AGENT_DOCUMENT),
+            format!(
+                "this commit holds {LOCAL_AGENT_DOCUMENT} at the project's root, the \
+                 machine-local instruction file the `claude` harness loads, which no commit may \
+                 hold"
+            ),
+            format!(
+                "remove {LOCAL_AGENT_DOCUMENT} from the commit that added it and from every later \
+                 commit of the branch, by an edit of the branch's history, and keep the line \
+                 `{LOCAL_AGENT_DOCUMENT}` in the .gitignore at the project's root"
+            ),
+        ));
+    }
     if inputs.local_document_ignored == Some(false) {
         out.push(Finding::in_file(
             Path::new(LOCAL_AGENT_DOCUMENT),
             format!(
-                "git's ignore rules do not cover {LOCAL_AGENT_DOCUMENT} at the project's root, \
+                "the .gitignore files do not cover {LOCAL_AGENT_DOCUMENT} at the project's root, \
                  the machine-local instruction file the `claude` harness loads, which no commit \
                  may hold"
             ),
@@ -181,7 +200,7 @@ mod tests {
         installed: &[(&str, Outside)],
         shipped: &[(&str, &str)],
     ) -> Vec<Finding> {
-        run_local(manifest, claude_md, installed, shipped, None)
+        run_local(manifest, claude_md, installed, shipped, None, false)
     }
 
     fn run_local(
@@ -190,6 +209,7 @@ mod tests {
         installed: &[(&str, Outside)],
         shipped: &[(&str, &str)],
         local_document_ignored: Option<bool>,
+        local_document_committed: bool,
     ) -> Vec<Finding> {
         let model =
             Model::from_documents(vec![(PathBuf::from("CLAUDE.md"), claude_md.to_string())]);
@@ -218,6 +238,7 @@ mod tests {
             installed: &installed,
             shipped: &shipped,
             local_document_ignored,
+            local_document_committed,
             judged: crate::check::Judged::WorkingTree,
         };
         check(&model, manifest, &inputs)
@@ -427,7 +448,7 @@ mod tests {
     #[test]
     fn an_unignored_local_instruction_file_is_one_finding() {
         let m = manifest("");
-        let found = run_local(&m, "# P\n", &[], &[], Some(false));
+        let found = run_local(&m, "# P\n", &[], &[], Some(false), false);
         assert_eq!(found.len(), 1, "{found:?}");
         assert_eq!(found[0].file, Path::new("CLAUDE.local.md"));
         assert!(
@@ -436,8 +457,21 @@ mod tests {
                 .starts_with("add the line `CLAUDE.local.md` to the .gitignore"),
             "{found:?}"
         );
-        assert!(run_local(&m, "# P\n", &[], &[], Some(true)).is_empty());
-        assert!(run_local(&m, "# P\n", &[], &[], None).is_empty());
+        assert!(run_local(&m, "# P\n", &[], &[], Some(true), false).is_empty());
+        assert!(run_local(&m, "# P\n", &[], &[], None, false).is_empty());
+    }
+
+    /// The claim: a judged commit that holds the local instruction file is one finding on its
+    /// path, naming the history edit, even where the ignore rules cover the file. Mutation: the
+    /// guard `if inputs.local_document_committed` made `if false`; caught.
+    #[test]
+    fn a_commit_that_holds_the_local_instruction_file_is_one_finding() {
+        let m = manifest("");
+        let found = run_local(&m, "# P\n", &[], &[], Some(true), true);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert_eq!(found[0].file, Path::new("CLAUDE.local.md"));
+        assert!(found[0].what.starts_with("this commit holds"), "{found:?}");
+        assert!(found[0].action.contains("history"), "{found:?}");
     }
 
     /// The claim: under `harness = []` nothing about the agent configuration is checked.

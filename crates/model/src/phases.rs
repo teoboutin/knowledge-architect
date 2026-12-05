@@ -190,7 +190,7 @@ impl Gathered {
         &self.survey.installed
     }
 
-    /// Whether git's ignore rules cover the machine-local instruction file at the root, as
+    /// Whether the `.gitignore` files cover the machine-local instruction file at the root, as
     /// [`local_document_ignored`] asks it: `None` when the project serves no `claude` harness,
     /// which loads no such file. No phase reads this; the last phase does.
     pub fn local_document_ignored(&self) -> Option<bool> {
@@ -198,17 +198,17 @@ impl Gathered {
     }
 }
 
-/// Whether git's ignore rules cover the machine-local instruction file,
+/// Whether the `.gitignore` files cover the machine-local instruction file,
 /// [`LOCAL_AGENT_DOCUMENT`](crate::manifest::LOCAL_AGENT_DOCUMENT), at the project's root: asked
 /// only under the `claude` harness, `None` otherwise.
 ///
-/// The rules are the tree's own `.gitignore` files and the clone's exclude file: the per-user
-/// excludes file is pinned away for every invocation of the `git` crate, per
-/// `design@git@per-user-ignore-file-pinned`, so a line in a developer's global file does not pass
-/// a project whose `.gitignore` lacks it. A file the index holds answers not ignored, since `git
-/// check-ignore` skips it; that state is the phase-2 finding of
-/// `design@model@tracked-and-ignored-is-a-finding` where the rules cover the file, so the last
-/// phase, which reads this answer, is not reached then.
+/// The rules are those a commit can hold, the `.gitignore` files of the repository the project
+/// lies in, as the `git` crate's `gitignore_files_cover` asks them: the clone's exclude file and
+/// the per-user excludes file cover nothing, and a rule matches in its own case whatever the clone
+/// declares of its disk, so the answer turns on the working tree's files alone, never on what one
+/// clone or one machine adds. A file the index holds is answered by the rules as one it does not
+/// hold is; where they cover it, that state is the phase-2 finding of `design@model@tracked-and-ignored-is-a-finding` in a run over the
+/// working tree or the index, so the last phase, which reads this answer, is not reached then.
 ///
 /// # Errors
 ///
@@ -217,7 +217,7 @@ pub fn local_document_ignored(manifest: &Manifest) -> Result<Option<bool>, Strin
     if !manifest.serves_claude() {
         return Ok(None);
     }
-    crate::git::ignores(manifest.root(), crate::manifest::LOCAL_AGENT_DOCUMENT)
+    crate::git::gitignore_files_cover(manifest.root(), crate::manifest::LOCAL_AGENT_DOCUMENT)
         .map(Some)
         .map_err(|e| e.to_string())
 }

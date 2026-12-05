@@ -78,8 +78,9 @@ declares `[changelog]`, `changelog`, each a module under
 `path@check@src/check/`, then each registered extension's, per
 `design@check@an-extension-plugs-in-through-phased-hooks`. `agents` judges, under the `claude`
 harness, each installed agent file missing, differing or unshipped, a deletion of one not staged,
-a root CLAUDE.md that does not import a shipped primer, and ignore rules that do not cover the
-machine-local instruction file, `CLAUDE.local.md` at the project's root. `references` judges
+a root CLAUDE.md that does not import a shipped primer, `.gitignore` files that do not cover the
+machine-local instruction file, `CLAUDE.local.md` at the project's root, and, in `commits`, a
+commit that holds it. `references` judges
 every `` `<kind>@<anchor>@<id>` `` reference against the entity table — a register kind against the
 entries its home defines, the `path` kind against the tree, the `planned` kind against its absence
 from the tree, the `register` kind against the anchors that carry the register, and, under the `claude` harness, a skill, an agent, the primer and the root

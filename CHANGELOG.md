@@ -7,11 +7,13 @@
 #### knowledge-architect-check
 
 - minor: under the `claude` harness, `check` reports, in its last phase and on the path
-  `CLAUDE.local.md`, a project whose ignore rules, the per-user excludes file left out, do not cover
-  `CLAUDE.local.md` at its root, the machine-local instruction file the harness loads: add the line
-  `CLAUDE.local.md` to `.gitignore`, in the project and in every project serving `claude` that the
-  consumer's tests build. `commits` reports it on each commit it judges while the working tree's
-  rules do not cover the file.
+  `CLAUDE.local.md`, a project whose `.gitignore` files do not cover `CLAUDE.local.md` at its root,
+  the machine-local instruction file the harness loads: add the line `CLAUDE.local.md` to
+  `.gitignore`, in the project and in every project serving `claude` that the consumer's tests
+  build. A line of the clone's `.git/info/exclude` or of the per-user excludes file covers
+  nothing, nor a line in another case than the name's, whatever case folding the clone declares.
+  `commits` reports it on each commit it judges while the working tree's `.gitignore` files do not
+  cover the file, and reports each judged commit whose tree holds the file.
 - patch: the repair of a path-shaped span that names no anchor names the anchored form
   for a path of this project its ignore rules cover too, a directory with its trailing slash, which
   resolves whether or not the path exists, and the escape for any other path this tree does not
@@ -128,6 +130,12 @@
   so a test that needs a tool fails where the tool is missing rather than skips; the command needs
   the gates library at 0.10.0 or later. A project may bring its own workflow to it.
 
+#### knowledge-architect-git
+
+- minor: `gitignore_files_cover`, whether the `.gitignore` files of a repository
+  cover a path, whatever the index holds, the clone's `.git/info/exclude` and the per-user
+  excludes file say, and the case folding the clone declares.
+
 #### knowledge-architect-model
 
 - minor: a declared register takes the manifest key `search-whole-for`, a list of
@@ -149,8 +157,8 @@
   an ordered list item. `table::labelled_lists_in` reads them over a whole document, and
   `table::near_labels` gives the lines a reader takes for a label that the parse reads as none.
 - minor: `declared::LOCAL_AGENT_DOCUMENT`, the machine-local instruction file
-  `CLAUDE.local.md`; `foundation::local_document_ignored`, whether git's ignore rules cover it at
-  the project's root under the `claude` harness, and `foundation::Gathered::local_document_ignored`,
+  `CLAUDE.local.md`; `foundation::local_document_ignored`, whether the `.gitignore` files cover it
+  at the project's root under the `claude` harness, and `foundation::Gathered::local_document_ignored`,
   that answer as the gathering of the working tree took it.
 
 #### knowledge-architect
@@ -170,10 +178,13 @@
 - patch: the workspace's Cargo.toml that `init --rust` writes builds the dependencies
   at opt-level 1 in the dev profile, `opt-level = 1` under `[profile.dev.package."*"]`, the
   workspace's own crates staying at 0, as the setup skill's section "In a Rust project" says.
-- minor: under the `claude` harness, which it declares by default, `init` makes
-  `.gitignore` ignore `CLAUDE.local.md`, appending the line under `# Added by klarch` to an existing
-  file, after `/target` under `--rust`, unless git already ignores the file there, so the project it
-  creates passes the check.
+- minor: under the `claude` harness, which the manifest it writes declares, `init`
+  makes `.gitignore` ignore `CLAUDE.local.md`, appending the line under `# Added by klarch` to an
+  existing file, after `/target` under `--rust`, so the project it creates passes the check. Inside
+  a repository, whether a rule, this one or `/target`, is already there is asked of the
+  repository's `.gitignore` files alone, as the check asks it, whether or not a `.gitignore` stands
+  at PATH: a rule they cover is not written, and a line of the clone's `.git/info/exclude` covers
+  nothing. Outside one, a line spelling the rule in the existing file covers it.
 
 #### knowledge-architect-query
 
@@ -192,10 +203,13 @@
 - patch: the workspace's Cargo.toml that `init` writes when `InitOptions::rust` is set
   builds the dependencies at opt-level 1 in the dev profile, `opt-level = 1` under
   `[profile.dev.package."*"]`, the workspace's own crates staying at 0.
-- minor: under the `claude` harness, which it declares by default, `init` makes
-  `.gitignore` ignore `CLAUDE.local.md`, appending the line under `# Added by klarch` to an existing
-  file, after `/target` under `--rust`, unless git already ignores the file there, so the project it
-  creates passes the check.
+- minor: under the `claude` harness, which the manifest it writes declares, `init`
+  makes `.gitignore` ignore `CLAUDE.local.md`, appending the line under `# Added by klarch` to an
+  existing file, after `/target` under `--rust`, so the project it creates passes the check. Inside
+  a repository, whether a rule, this one or `/target`, is already there is asked of the
+  repository's `.gitignore` files alone, as the check asks it, whether or not a `.gitignore` stands
+  at PATH: a rule they cover is not written, and a line of the clone's `.git/info/exclude` covers
+  nothing. Outside one, a line spelling the rule in the existing file covers it.
 
 ### Workflow
 

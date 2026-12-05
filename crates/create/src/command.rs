@@ -118,8 +118,7 @@ pub fn check_name(name: &str) -> Result<(), String> {
 /// - where no repository is created, git ignores the path or a Component's directory;
 /// - under `rust`, a `Cargo.toml` stands at or above the path, a Component lies at or under
 ///   `target`, or a file `rust` writes already exists or cannot be written;
-/// - under `rust` or the `claude` harness, which is the default, the `.gitignore` is a symlink, a
-///   directory or text that is not UTF-8;
+/// - the `.gitignore` is a symlink, a directory or text that is not UTF-8;
 /// - the tree holds another copy of a library the binary links;
 /// - `GIT_INDEX_FILE` is set;
 /// - the git rule refuses: outside every worktree, a directory that already holds files, unless
@@ -750,10 +749,11 @@ const LOCAL_DOCUMENT_RULE: IgnoreRule = IgnoreRule {
     line: LOCAL_AGENT_DOCUMENT,
 };
 
-/// Make `.gitignore` hold each of `rules`: an existing file keeps every line and gains the missing
-/// rules under a line saying who added them, as `cargo init` appends its own, per
-/// `principle@a-tool-s-writes-lose-nothing-the-project-wrote`; a file whose rules already ignore
-/// every path is left as it is.
+/// Make `.gitignore` hold each of `rules`, writing what [`ignore_file_text`] gives: an existing
+/// file keeps every line and gains the missing rules, and nothing is written where every rule is
+/// covered already. Where there is a repository, git is asked whether its `.gitignore` files
+/// cover each rule's path, the question the check asks of the local instruction file, so the
+/// project `init` writes passes it whether or not the file was there, and on every clone.
 fn write_ignore_rules(
     root: &Path,
     existing: Option<String>,
@@ -762,29 +762,60 @@ fn write_ignore_rules(
     log: &mut Vec<String>,
 ) -> Result<(), String> {
     let path = root.join(".gitignore");
-    // Git decides what it ignores, a negation or a leading space included, so it is asked where
-    // there is a repository; with none, one of the usual spellings on a line of its own is taken
-    // for the rule.
-    let ignored = |text: &str, rule: &IgnoreRule| -> Result<bool, String> {
-        if in_repository {
-            crate::git::ignores(root, rule.query).map_err(|e| e.to_string())
-        } else {
-            Ok(text.lines().any(|l| rule.spellings.contains(&l.trim_end())))
-        }
+    let covered = if in_repository {
+        let answers: Result<Vec<bool>, String> = rules
+            .iter()
+            .map(|rule| {
+                crate::git::gitignore_files_cover(root, rule.query).map_err(|e| e.to_string())
+            })
+            .collect();
+        Some(answers?)
+    } else {
+        None
     };
-    let text = existing.as_deref().unwrap_or("");
-    let mut missing = Vec::new();
-    for rule in rules {
-        if existing.is_none() || !ignored(text, rule)? {
-            missing.push(rule.line);
+    match ignore_file_text(existing.as_deref(), rules, covered.as_deref()) {
+        Some(text) => {
+            std::fs::write(&path, text)
+                .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+            log.push("wrote    .gitignore".to_string());
         }
+        None if existing.is_some() => log.push("kept     .gitignore".to_string()),
+        // No file, and the repository's own `.gitignore` files cover every rule: there is
+        // nothing to write and nothing kept.
+        None => {}
     }
+    Ok(())
+}
+
+/// The text `.gitignore` takes so that it holds each of `rules`, or `None` where nothing is
+/// missing. `existing` is the file as it stands, `None` where there is none. `covered` is git's
+/// answer for each rule, in order, where there is a repository to ask, whether the repository's
+/// `.gitignore` files cover its path; with none, a rule is covered by a line of `existing` that
+/// holds one of its usual spellings, trailing whitespace apart.
+///
+/// An existing file keeps every byte and gains the missing rules' lines under a line saying who
+/// added them, as `cargo init` appends its own, per
+/// `principle@a-tool-s-writes-lose-nothing-the-project-wrote`; a new one holds those lines alone.
+fn ignore_file_text(
+    existing: Option<&str>,
+    rules: &[&IgnoreRule],
+    covered: Option<&[bool]>,
+) -> Option<String> {
+    let missing: Vec<&str> = rules
+        .iter()
+        .enumerate()
+        .filter(|(i, rule)| match covered {
+            Some(answers) => !answers[*i],
+            None => !existing
+                .is_some_and(|text| text.lines().any(|l| rule.spellings.contains(&l.trim_end()))),
+        })
+        .map(|(_, rule)| rule.line)
+        .collect();
     if missing.is_empty() {
-        log.push("kept     .gitignore".to_string());
-        return Ok(());
+        return None;
     }
     let lines: String = missing.iter().map(|l| format!("{l}\n")).collect();
-    let text = match existing {
+    Some(match existing {
         Some(text) => {
             let sep = if text.is_empty() || text.ends_with('\n') {
                 ""
@@ -794,10 +825,7 @@ fn write_ignore_rules(
             format!("{text}{sep}\n# Added by klarch\n{lines}")
         }
         None => lines,
-    };
-    std::fs::write(&path, text).map_err(|e| format!("cannot write {}: {e}", path.display()))?;
-    log.push("wrote    .gitignore".to_string());
-    Ok(())
+    })
 }
 
 /// Add a Component to the project `manifest` describes, as `klarch new-component` does.
@@ -1166,6 +1194,67 @@ fn lexical(path: &Path) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The claims of the choice of the missing rules, where there is no repository to ask: each
+    /// usual spelling of a rule, on a line of its own, covers it, and a rule no line covers is
+    /// appended under the header, after the existing text and a newline it lacks; an absent file
+    /// gains every rule, alone. Mutations checked: `"/CLAUDE.local.md"` dropped from
+    /// `LOCAL_DOCUMENT_RULE`'s spellings; `"target/"` dropped from `TARGET_RULE`'s; the header
+    /// dropped from the appended text; the separator made `""`; each caught.
+    #[test]
+    fn without_a_repository_a_usual_spelling_covers_a_rule() {
+        let both = [&TARGET_RULE, &LOCAL_DOCUMENT_RULE];
+        for target in ["/target", "/target/", "target", "target/"] {
+            for local in ["CLAUDE.local.md", "/CLAUDE.local.md"] {
+                let text = format!("{target}\n{local}  \n");
+                assert_eq!(ignore_file_text(Some(&text), &both, None), None, "{text}");
+            }
+            assert_eq!(
+                ignore_file_text(Some(target), &both, None).as_deref(),
+                Some(format!("{target}\n\n# Added by klarch\nCLAUDE.local.md\n").as_str())
+            );
+        }
+        assert_eq!(
+            ignore_file_text(Some("/CLAUDE.local.md\n"), &both, None).as_deref(),
+            Some("/CLAUDE.local.md\n\n# Added by klarch\n/target\n")
+        );
+        assert_eq!(
+            ignore_file_text(Some("!target\n"), &both, None).as_deref(),
+            Some("!target\n\n# Added by klarch\n/target\nCLAUDE.local.md\n")
+        );
+        assert_eq!(
+            ignore_file_text(None, &both, None).as_deref(),
+            Some("/target\nCLAUDE.local.md\n")
+        );
+    }
+
+    /// The claims of the choice where there is a repository: git's answer alone decides, so an
+    /// absent file gets nothing where the repository's `.gitignore` files cover every rule, and
+    /// only the rules they miss otherwise, and an existing file is kept or gains what git says it
+    /// misses, whatever lines it holds. Mutation checked: an absent file taken as missing every
+    /// rule, `!answers[*i]` made `existing.is_none() || !answers[*i]`; caught.
+    #[test]
+    fn with_a_repository_git_s_answer_decides() {
+        let both = [&TARGET_RULE, &LOCAL_DOCUMENT_RULE];
+        assert_eq!(ignore_file_text(None, &both, Some(&[true, true])), None);
+        assert_eq!(
+            ignore_file_text(None, &both, Some(&[true, false])).as_deref(),
+            Some("CLAUDE.local.md\n")
+        );
+        assert_eq!(
+            ignore_file_text(Some("x\n"), &both, Some(&[true, true])),
+            None
+        );
+        assert_eq!(
+            ignore_file_text(
+                Some("/target\nCLAUDE.local.md\n"),
+                &both,
+                Some(&[false, true])
+            )
+            .as_deref(),
+            Some("/target\nCLAUDE.local.md\n\n# Added by klarch\n/target\n")
+        );
+    }
 
     /// The claim: a path is under `target` by its first segment alone. Mutation checked:
     /// `rel.starts_with("target")` accepts `targets`, and `rel == "target"` misses `target/sub`.

@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- New features, minor: `gitignore_files_cover`, whether the `.gitignore` files of a repository
+  cover a path, whatever the index holds, the clone's `.git/info/exclude` and the per-user
+  excludes file say, and the case folding the clone declares.
+
 ## 0.11.0
 
 - New features, minor: every published crate compiles for Windows, where `knowledge-architect-git`, and

@@ -279,7 +279,7 @@ fn init_then_check_passes_at_the_root() {
     );
 }
 
-/// The claims: `init` without `--rust`, under the `claude` harness it declares by default, makes
+/// The claims: `init` without `--rust`, under the `claude` harness its manifest declares, makes
 /// `.gitignore` ignore the machine-local instruction file, which the check requires: a new file
 /// holds that line alone, an existing one keeps every line and gains it under the line saying who
 /// added it, and one whose rules already cover it is kept; each project passes the check; a
@@ -970,6 +970,38 @@ fn rust_refuses_what_it_would_overwrite_or_nest_in() {
     assert_eq!(
         std::fs::read_to_string(scratch.path("elsewhere.txt")).unwrap(),
         "not this project's"
+    );
+}
+
+/// The claims: inside an existing repository, where no `.gitignore` stands at PATH, `init` asks
+/// the repository's `.gitignore` files as the check asks them, so it writes none where they cover
+/// the local instruction file, and logs no `.gitignore` it did not write or keep; and a line of
+/// the clone's exclude file alone covers nothing, so the file is written. Mutations checked, in
+/// `path@create@src/command.rs`: `gitignore_files_cover` in `write_ignore_rules` made `ignores`,
+/// caught by the second case; an absent file taken as missing every rule, `!answers[*i]` in
+/// `ignore_file_text` made `existing.is_none() || !answers[*i]`, caught by the first.
+#[test]
+fn an_absent_gitignore_follows_the_repository_s_gitignore_files() {
+    let scratch = Scratch::new("absent-ignore");
+    let host = scratch.path("host");
+    std::fs::create_dir_all(&host).unwrap();
+    git(&host, &["init", "-q"]);
+    scratch.write("host/.gitignore", "CLAUDE.local.md\n");
+    let (out, err, code) = klarch(&host, &["init", "covered"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(!out.contains(".gitignore"), "{out}");
+    assert!(!scratch.path("host/covered/.gitignore").exists());
+
+    let other = scratch.path("other");
+    std::fs::create_dir_all(&other).unwrap();
+    git(&other, &["init", "-q"]);
+    std::fs::write(other.join(".git/info/exclude"), "CLAUDE.local.md\n").unwrap();
+    let (out, err, code) = klarch(&other, &["init", "excluded"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(out.lines().any(|l| l == "wrote    .gitignore"), "{out}");
+    assert_eq!(
+        std::fs::read_to_string(scratch.path("other/excluded/.gitignore")).unwrap(),
+        "CLAUDE.local.md\n"
     );
 }
 

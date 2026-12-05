@@ -70,6 +70,67 @@ pub fn ignores(root: &Path, path: &str) -> io::Result<bool> {
         .map(|code| code == 0)
 }
 
+/// Whether the `.gitignore` files of the repository `root` lies in cover `path`, relative to
+/// `root`, a directory spelled with its trailing slash: the answer of the rules a commit can hold,
+/// the same on every clone and on every disk.
+///
+/// Unlike [`ignores`], the answer turns on nothing but those files and the path's spelling: a path
+/// the index holds is answered as one it does not; a rule of the clone's own exclude file,
+/// `.git/info/exclude`, covers nothing, and neither does the per-user excludes file, pinned away
+/// for every invocation; and a rule matches in the case it is written in, whatever case folding
+/// the clone's configuration declares for its disk. A negation that a `.gitignore` file ends
+/// on uncovers the path, as git reads it. The files are read from the disk, so a `.gitignore`
+/// git does not track counts too.
+///
+/// # Errors
+///
+/// An `Err` carrying git's reason where `git check-ignore` fails, as outside every repository, as
+/// [`Invocation::output`] says, and an `Err` of kind `InvalidData` where its answer is not the one
+/// record its documentation describes.
+pub fn gitignore_files_cover(root: &Path, path: &str) -> io::Result<bool> {
+    let mut input = path.as_bytes().to_vec();
+    input.push(0);
+    // `--verbose` names the source and the pattern of the rule that decides, which is the
+    // last match of the source git ranks first: a `.gitignore` file outranks the exclude file, so
+    // where that source is no `.gitignore`, no `.gitignore` matched. Its exit code is 0 for a
+    // negation that decides too, so the record is read, never the code; `--non-matching` gives
+    // a record with empty fields where no rule matches, and `-z` takes `--stdin`. `--no-index`
+    // asks the rules about a path the index holds, which `check-ignore` otherwise answers as not
+    // ignored, and `core.ignorecase=false` matches a rule in its own case, which a clone on a
+    // case-folding disk is configured otherwise to ignore.
+    let out = git(root)
+        .args(["-c", "core.ignorecase=false", "check-ignore"])
+        .args(["--no-index", "--stdin", "-z", "--verbose", "--non-matching"])
+        .stdin(input)
+        .accept(1)
+        .output()?;
+    covered_by_a_gitignore_file(&out)
+}
+
+/// Whether one record of `git check-ignore -z --verbose --non-matching`,
+/// `<source> NUL <linenum> NUL <pattern> NUL <pathname> NUL`, names a `.gitignore` file as the
+/// source of a pattern that is not a negation.
+fn covered_by_a_gitignore_file(record: &[u8]) -> io::Result<bool> {
+    let fields: Vec<&[u8]> = record.split(|b| *b == 0).collect();
+    let [source, _line, pattern, _path, []] = fields.as_slice() else {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!(
+                "`git check-ignore --verbose` gave {:?}, not one record of four fields",
+                String::from_utf8_lossy(record)
+            ),
+        ));
+    };
+    // git names the exclude file relative to the repository's root, or by an absolute path from a
+    // linked worktree, and a `.gitignore` file by its path from the root: the name after the last
+    // separator tells them apart.
+    let name = source
+        .rsplit(|b| *b == b'/' || *b == b'\\')
+        .next()
+        .unwrap_or(source);
+    Ok(name == b".gitignore" && !pattern.starts_with(b"!"))
+}
+
 /// Create a repository at `dir`, an existing directory, as `init` does where its git rule asks.
 ///
 /// # Errors
@@ -1671,6 +1732,97 @@ mod tests {
         let path = dir.join(rel);
         std::fs::create_dir_all(path.parent().expect("a parent")).expect("its directory");
         std::fs::write(path, text).expect("a file");
+    }
+
+    /// The claim: `gitignore_files_cover` answers by the `.gitignore` files alone. A line of one
+    /// covers the path, at the root or in the directory of a project nested in its repository; a
+    /// negation a `.gitignore` ends on uncovers it; and a line of the clone's exclude file covers
+    /// nothing, whether or not a `.gitignore` negation outranks it, so the answer is the same on a
+    /// clone whose exclude file holds the line. Mutations: the test of the source's name made
+    /// `!name.is_empty()`, and the test of the negation dropped; each caught here.
+    #[test]
+    fn the_gitignore_files_alone_cover_a_path() {
+        let scratch = scratch_repository("gitignore-files");
+        let repo = scratch.path();
+        let exclude = repo.join(".git/info/exclude");
+        let covers = |dir: &Path| gitignore_files_cover(dir, "CLAUDE.local.md").expect("an answer");
+        assert!(!covers(repo), "no rule");
+        write(repo, ".gitignore", "CLAUDE.local.md\n");
+        assert!(covers(repo), "a line of the root's .gitignore");
+        write(repo, ".gitignore", "CLAUDE.local.md\n!CLAUDE.local.md\n");
+        assert!(!covers(repo), "a negation the file ends on");
+        write(repo, ".gitignore", "");
+        std::fs::write(&exclude, "CLAUDE.local.md\n").expect("the exclude file");
+        assert!(ignores(repo, "CLAUDE.local.md").expect("an answer"));
+        assert!(!covers(repo), "a line of the exclude file alone");
+        write(repo, ".gitignore", "!CLAUDE.local.md\n");
+        assert!(!covers(repo), "a negation over the exclude file's line");
+        std::fs::write(&exclude, "").expect("the exclude file");
+        write(repo, ".gitignore", "");
+        write(repo, "inner/.gitignore", "CLAUDE.local.md\n");
+        assert!(
+            covers(&repo.join("inner")),
+            "the nested directory's .gitignore"
+        );
+        assert!(
+            !covers(repo),
+            "a deeper .gitignore covers nothing at the root"
+        );
+    }
+
+    /// The claim: a path the index holds is answered by the rules, as one it does not hold is,
+    /// where `ignores` answers not ignored. Mutation: `--no-index` dropped; caught here.
+    #[test]
+    fn a_tracked_path_is_answered_by_the_rules() {
+        let scratch = scratch_repository("gitignore-tracked");
+        let repo = scratch.path();
+        write(repo, ".gitignore", "CLAUDE.local.md\n");
+        write(repo, "CLAUDE.local.md", "# Local\n");
+        git(repo)
+            .args(["add", "-f", "CLAUDE.local.md"])
+            .output()
+            .expect("staged");
+        assert!(!ignores(repo, "CLAUDE.local.md").expect("an answer"));
+        assert!(gitignore_files_cover(repo, "CLAUDE.local.md").expect("an answer"));
+    }
+
+    /// The claim: a rule matches in the case it is written in, on a clone configured for a disk
+    /// that folds case as on any other, so a `.gitignore` that spells the name in another case
+    /// covers it nowhere. Mutation: `-c core.ignorecase=false` dropped; caught here.
+    #[test]
+    fn a_rule_matches_in_its_own_case_whatever_the_clone_declares() {
+        let scratch = scratch_repository("gitignore-case");
+        let repo = scratch.path();
+        git(repo)
+            .args(["config", "core.ignorecase", "true"])
+            .output()
+            .expect("configured");
+        write(repo, ".gitignore", "claude.local.md\n");
+        assert!(ignores(repo, "CLAUDE.local.md").expect("an answer"));
+        assert!(!gitignore_files_cover(repo, "CLAUDE.local.md").expect("an answer"));
+    }
+
+    /// The claim: the exclude file named by an absolute path, as git names it from a linked
+    /// worktree, is no `.gitignore`, and an answer that is not one record of four fields is an
+    /// error, never an answer. Mutation: the name read as the whole source; caught by the source
+    /// `sub/.gitignore`.
+    #[test]
+    fn a_record_is_read_by_the_name_of_its_source() {
+        let record = |source: &str, pattern: &str| {
+            format!("{source}\x001\x00{pattern}\x00CLAUDE.local.md\x00").into_bytes()
+        };
+        let read = |r: &[u8]| covered_by_a_gitignore_file(r).expect("a record");
+        assert!(!read(&record(
+            "/home/u/r/.git/info/exclude",
+            "CLAUDE.local.md"
+        )));
+        assert!(read(&record("sub/.gitignore", "CLAUDE.local.md")));
+        assert!(read(&record(r"C:\r\sub\.gitignore", "CLAUDE.local.md")));
+        assert!(!read(&record(".gitignore", "!CLAUDE.local.md")));
+        assert!(read(&record(".gitignore", r"\!CLAUDE.local.md")));
+        assert!(!read(b"\0\0\0CLAUDE.local.md\0"));
+        assert!(covered_by_a_gitignore_file(b"").is_err());
+        assert!(covered_by_a_gitignore_file(b".gitignore\x001\x00x\x00a\x00b\x00").is_err());
     }
 
     /// The claim of `design@check@staged-tree-source`: the index's snapshot is the tree `git write-tree`
