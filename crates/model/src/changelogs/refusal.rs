@@ -29,8 +29,22 @@ pub struct Refused {
 const HAND_WRITTEN_REPAIR: &str = "move the file away, or set `[changelog] assembled` to another \
      path, and run again; a file without the generated header is not this tool's to replace";
 
-/// The repair of a line the assembled file would omit.
+/// The repair of a line the parse could not read, which the assembled file would omit.
 const OMITTED_REPAIR: &str = "repair the line as the changelog check reports it, and run again";
+
+/// The repair of an entry with no tag in a version `[changelog] unclassed` does not list.
+const UNTAGGED_REPAIR: &str = "open it `- <category>, <class>: `, a declared category and one of \
+     patch, minor and major, and run again";
+
+/// The repair of an entry whose category `[changelog] categories` does not declare.
+const UNDECLARED_REPAIR: &str =
+    "tag the entry with a declared category, or declare it in [changelog] categories, and run \
+     again";
+
+/// The repair of an entry whose category `[changelog.category-components]` restricts to other
+/// Components.
+const RESTRICTED_REPAIR: &str = "move the entry to the changelog of a Component its category \
+     admits, or add this Component to the category's row, and run again";
 
 /// The repair of a line of a crate's preamble that the preamble the manifest determines lacks.
 const PREAMBLE_REPAIR: &str =
@@ -173,17 +187,89 @@ pub fn refusal(manifest: &Manifest, model: &Model, tree: WrittenTree) -> Option<
                     ),
                     OMITTED_REPAIR,
                 ),
-                Omitted::Entry(line) => (
-                    format!(
-                        "{rel}:{line}: the entry's category is none the manifest declares for \
-                         `{component}`, and the assembled changelog would omit it. Nothing was \
-                         written."
-                    ),
-                    OMITTED_REPAIR,
-                ),
+                Omitted::Entry(line) => {
+                    let (what, repair) = unplaced_entry(table, &component, &log, line);
+                    (
+                        format!(
+                            "{rel}:{line}: {what}, and the assembled changelog would omit it. \
+                             Nothing was written."
+                        ),
+                        repair,
+                    )
+                }
             };
             Some(Refused { why, repair })
         })
+}
+
+/// Why the entry at `line` of `component`'s changelog `log`, one the assembled file has no place
+/// for, has none, with its repair: it carries no tag, its category is not declared, or its
+/// category is restricted to other Components; these are the three cases `render::place` leaves
+/// out.
+///
+/// **The statements and the repairs are those of the `changelog` check's findings on the same
+/// entries**, fn `grammar` of `path@check@src/check/changelog/mod.rs`, so a reader of `index`,
+/// which runs no check, reads what the check would report: a change to one is made to both. Two
+/// departures, each forced by [`Refused::repair`] being a `&'static str`: the declared categories,
+/// which the check's repair lists, are in the statement here, and each repair ends with "and run
+/// again", as every repair of this module does.
+fn unplaced_entry(
+    table: &super::ChangelogTable,
+    component: &str,
+    log: &super::Changelog,
+    line: u32,
+) -> (String, &'static str) {
+    let found = log.sections.iter().find_map(|section| {
+        section
+            .entries
+            .iter()
+            .find(|e| e.line == line)
+            .map(|e| (section.heading, e))
+    });
+    // `omitted` names the first line of an entry of `log`, so the entry is found; the arm below
+    // keeps a statement true of every case should it not be.
+    let Some((heading, entry)) = found else {
+        return (
+            format!("the entry has no place for `{component}`"),
+            OMITTED_REPAIR,
+        );
+    };
+    let Some(tag) = &entry.tag else {
+        let name = match heading {
+            super::Heading::NextRelease => super::NEXT_RELEASE.to_string(),
+            super::Heading::Version(v) => v.to_string(),
+        };
+        return (
+            format!(
+                "the entry carries no category and no class, and `{name}` is no version \
+                 [changelog] unclassed lists"
+            ),
+            UNTAGGED_REPAIR,
+        );
+    };
+    if !table.categories().contains(&tag.category) {
+        return (
+            format!(
+                "`{}` is no category [changelog] categories declares, which declares {}",
+                tag.category,
+                table.categories().join(", ")
+            ),
+            UNDECLARED_REPAIR,
+        );
+    }
+    let to = table.restricted_to(&tag.category).unwrap_or_default();
+    (
+        format!(
+            "the category `{}` is restricted to {} by [changelog.category-components], and this \
+             is the changelog of `{component}`",
+            tag.category,
+            to.iter()
+                .map(|c| format!("`{c}`"))
+                .collect::<Vec<_>>()
+                .join(", "),
+        ),
+        RESTRICTED_REPAIR,
+    )
 }
 
 #[cfg(test)]
@@ -292,8 +378,9 @@ mod tests {
     }
 
     /// The claim: an entry of a declared category that `[changelog.category-components]` does not
-    /// admit for its crate is refused, naming its line, as one the assembled file would omit; in
-    /// the crate it admits, it is none. Mutation checked: in `render::place`,
+    /// admit for its crate is refused, naming its line, the Components the category's row admits
+    /// and the crate's Component, with the repair that moves the entry or widens the row; in the
+    /// crate it admits, it is none. Mutation checked: in `render::place`,
     /// `.filter(|tag| table.admits(&tag.category, component))` made
     /// `.filter(|tag| table.categories().contains(&tag.category))`; caught.
     #[test]
@@ -301,11 +388,48 @@ mod tests {
         let restricted = "## Next release\n\n- W, patch: a workflow change\n";
         assert_eq!(refused([CLEAN, restricted], &[]), None);
         let refused = refused([restricted, CLEAN], &[]).expect("a refusal");
-        assert_eq!(refused.repair, OMITTED_REPAIR);
-        assert!(
-            refused.why.starts_with("a/CHANGELOG.md:11:"),
-            "{}",
-            refused.why
+        assert_eq!(
+            refused,
+            Refused {
+                why: "a/CHANGELOG.md:11: the category `W` is restricted to `b` by \
+                      [changelog.category-components], and this is the changelog of `a`, and the \
+                      assembled changelog would omit it. Nothing was written."
+                    .to_string(),
+                repair: RESTRICTED_REPAIR,
+            }
+        );
+    }
+
+    /// The claim: an entry the assembled file would omit is refused with the statement and the
+    /// repair of its own case: one whose category `[changelog] categories` does not declare is
+    /// told so, with the declared categories, and one with no tag in a classed version is told
+    /// that, naming the version, each with its own repair, never the statement or the repair of a
+    /// restricted category. Mutations checked, each caught: in `unplaced_entry`,
+    /// `if !table.categories().contains(&tag.category) {` made `if false {`, and the untagged
+    /// case's repair `UNTAGGED_REPAIR,` made `OMITTED_REPAIR,`.
+    #[test]
+    fn an_omitted_entry_is_refused_with_the_statement_and_the_repair_of_its_case() {
+        let undeclared = "## Next release\n\n- X, patch: a change\n";
+        assert_eq!(
+            refused([undeclared, CLEAN], &[]),
+            Some(Refused {
+                why: "a/CHANGELOG.md:11: `X` is no category [changelog] categories declares, \
+                      which declares A, W, and the assembled changelog would omit it. Nothing was \
+                      written."
+                    .to_string(),
+                repair: UNDECLARED_REPAIR,
+            })
+        );
+        let untagged = "## Next release\n\n- A, patch: a fix\n\n## 0.2.0\n\n- a change\n";
+        assert_eq!(
+            refused([CLEAN, untagged], &[]),
+            Some(Refused {
+                why: "b/CHANGELOG.md:15: the entry carries no category and no class, and `0.2.0` \
+                      is no version [changelog] unclassed lists, and the assembled changelog \
+                      would omit it. Nothing was written."
+                    .to_string(),
+                repair: UNTAGGED_REPAIR,
+            })
         );
     }
 

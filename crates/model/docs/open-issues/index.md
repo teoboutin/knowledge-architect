@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-26 entries
+25 entries
 
 | kind | title |
 | --- | --- |
@@ -11,7 +11,6 @@
 | defect | [A backticked span with an empty head and a slash is reported as malformed, which the candidate rule says is silent](a-span-with-an-empty-head-is-malformed-against-its-head.md) |
 | defect | [A `\[changelog\] assembled-url` holding a line break is accepted, and writes a line of its own into every crate's preamble](an-assembled-url-with-a-line-break-injects-a-line-into-every-preamble.md) |
 | defect | [An ignored directory cited with no trailing slash gets a verdict that depends on what is on disk](an-ignored-path-with-no-slash-passes-by-build-state.md) |
-| defect | [The writers' refusal of an entry whose category is restricted to another crate says the category is not declared](the-index-refusal-of-a-restricted-category-names-it-undeclared.md) |
 | design | [A Rust item named in prose has no checked form](a-rust-item-named-in-prose-has-no-checked-form.md) |
 | design | [A slug in the definition form inside a quotation is reported as a misplaced definition](a-slug-in-a-quotation-is-reported-as-a-misplaced-definition.md) |
 | design | [`entity.rs` is past one read](entity-rs-is-past-one-read.md) |
