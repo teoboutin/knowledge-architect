@@ -22,7 +22,7 @@ for a later design discussion, so that the change where it arose stayed bounded.
 `2026-12-02-thaum-split-shape-klarch-workflow`, received from the project thaum at
 knowledge-architect 0.11.0, on how a module split keeps visibility. W1 reports that the development
 skill says when a module is split, and not how a split keeps visibility. The discussion added to the
-fragment `path@agent-skills@fragments/module-split.md` a rule that a split keeps each item's reach,
+fragment `path@agent-skills@fragments/split-reach.md` a rule that a split keeps each item's reach,
 the code that can name it, and the path of each item named outside the module. That rule was
 admitted on a defect provable by reading: "A move lands in commits that hold the move alone", in
 `skill@knowledge-architect-planning@cutting-steps-and-slices`, allows two acts: a move that changes

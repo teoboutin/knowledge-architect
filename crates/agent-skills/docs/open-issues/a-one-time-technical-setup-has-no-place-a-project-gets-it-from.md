@@ -48,8 +48,9 @@ problem appears, since neither is read then.
 What is missing: the place where an agent meets a practice when the problem it answers appears.
 Which practices are asked is `principle@ask-by-reliance`'s: a practice that the
 installed text or a tool relies on, every other one offered. A lead:
-`design@agent-skills@the-workflow-teaches-no-rust-idiom` keeps instructions on idiom out of the
-installed text, and admits a mechanical gate on it once knowledge-architect's owner takes it in.
+`design@agent-skills@the-workflow-teaches-no-rust-basics` keeps instructions on the language's
+basics out of the installed text, and admits a mechanical gate on idiom once knowledge-architect's
+owner takes it in.
 
 A later instance: the work that had the gates run on Windows and macOS carried two practices to a project, a gate that
 runs clippy for another system and the alias `cargo x` in the release profile. A project meets the gate in

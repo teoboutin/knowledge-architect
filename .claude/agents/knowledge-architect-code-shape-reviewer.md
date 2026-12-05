@@ -94,9 +94,9 @@ number of lines is a signal by itself.
 `skill@knowledge-architect-planning@cutting-steps-and-slices` says.
 
 **A split keeps each item's reach, the code that can name it, and the path of each item named
-outside the module.** Parts made child modules of the module's file keep every reach, since a child
-sees every item restricted to its parent, the parent's private items included; parts made siblings
-of that file see none of those items, so each one they share would be widened to the enclosing
+outside the module.** Parts made child modules of the module keep every reach, since a child sees
+every item restricted to its parent, the parent's private items included; parts made sibling modules
+of the module see none of those items, so each one they share would be widened to the enclosing
 module. A move changes a marker to keep an item's reach, such as `pub(super)` on an item moved from
 the parent into a part, and keeps the path of an item moved into a part and named outside the module
 by a re-export from the parent. Where a move widens a marker instead, as a `pub(crate)` added so

@@ -245,8 +245,8 @@
 
 - patch: a split keeps each item's reach, the code that can name it, and the path of each
   item named outside the module. The development skill and the code-shape reviewer carry the rule
-  after the module guidelines: parts made child modules of the module's file keep every reach, while
-  parts made siblings of it widen each item restricted to the module that they share; a move
+  after the module guidelines: parts made child modules of the module keep every reach, while
+  parts made its sibling modules widen each item restricted to the module that they share; a move
   changes a visibility marker to keep an item's reach, and keeps a path by a re-export from the
   parent; a marker widened instead, such as a `pub(crate)` added so that the move builds, carries a
   comment at the item stating why the wider reach is safe, which the code-shape reviewer reads as
