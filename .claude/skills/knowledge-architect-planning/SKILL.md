@@ -483,7 +483,8 @@ own. One of the bounded path, which has no plan document, is in its commit messa
 `skill@knowledge-architect-design@discussion-loop` step 7. Each acceptance criterion of a plan
 document names:
 
-- the decision it guards, as a reference to its thread;
+- the decision it guards, as a reference to the thread that carries it, with the decision named
+  where that thread carries more than one;
 - the step or the slice that judges it;
 - the observable that fires it.
 
@@ -829,7 +830,7 @@ This list is their one home; the reviewer reads it here.
   reviewer's to establish;
 - every acceptance criterion names the decision it guards, the step or slice judging it and the
   observable that fires it;
-- every thread maps to a section and to a harvest home;
+- every thread maps to a section, and each decision it carries to a harvest home;
 - every text referencing a decision the work reverses or rewrites is named, with the step, slice or
   harvest that judges or updates it;
 - every section the document owes by `skill@knowledge-architect-planning@spec-contents` is
@@ -841,7 +842,7 @@ This list is their one home; the reviewer reads it here.
 harvest is complete and the review before the merge has read the tip that holds it, and that
 commit's message cites it by its kind**, `spec@plans@<id>` or `milestone@plans@<id>`, which
 resolves against the commit's parent. The reviewers of that review, the transcript reviewer's
-search included, read the document in the tree they judge, and a pair a harvest row states is in a
+search included, read the document in the tree they judge, and a mapping a harvest row states is in a
 tree `git log -G` reads.
 
 **A slice's spec is harvested when its slice lands**: its directory is moved under its milestone's

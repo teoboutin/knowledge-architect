@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-85 entries
+86 entries
 
 | kind | title |
 | --- | --- |
@@ -15,6 +15,7 @@
 | deferred | [A dispatched agent writes its report once, at the end, where a file written as it works and annotated by its verifier could fill the gaps](dispatched-agents-write-their-report-as-they-work.md) |
 | deferred | [No mechanical check reads that a change to a declared performance path records its figures](no-mechanical-check-reads-a-declared-path-s-figures.md) |
 | deferred | [The cross-check pick of the head on one run per audit pass names no rival](the-cross-check-pick-of-one-run-pass-names-no-rival.md) |
+| deferred | [The head on one decision per head holds an account of its change and a measurement no reader can run](the-one-decision-per-head-head-holds-an-account-and-an-unrunnable-measurement.md) |
 | deferred | [The review-cost counts that retrospectives report are not compared across branches yet](the-review-cost-counts-are-not-compared-yet.md) |
 | design | [A commit or a push chained after a failing check recurs, in compound commands that run it whatever the check found](a-command-chained-after-a-failing-check-recurs.md) |
 | design | [An acceptance criterion admitted without condition 2 can have its evidence in no record at the leaving](a-criterion-admitted-without-condition-two-can-have-no-record-at-the-leaving.md) |

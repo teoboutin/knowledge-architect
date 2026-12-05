@@ -174,8 +174,11 @@
   the thread carries, as the design skill's section "Threads and states" says; the thread stays one
   thread. Each decision is recorded in one line, its statements, its nearest rival and the fact
   that defeated it: in the thread's subsection of a plan document's decided design, in the commit
-  message on the bounded path, and, for a decision from no thread, in the message of the commit
-  that writes its head. The thread's slug goes to one decision's entry, each other decision takes a
+  message on the bounded path, and, for a decision those records give no line of its own (one from
+  no thread, one a harvest cuts otherwise than the closure grouped it, or one of a plan document
+  whose decided design holds no line per decision), in the message of the commit that writes its
+  head. The bounded path's one message to the owner names the nearest rival of each decision the
+  proposal carries. The thread's slug goes to one decision's entry, each other decision takes a
   slug of its own, and the harvest row or the bounded path's commit message states the mapping
   `#<thread> → <slug-1>, <slug-2>`. A split of a head gives every statement of every head it leaves
   its nearest rival; the decision-record reviewer and the design-record auditor report every

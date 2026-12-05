@@ -274,11 +274,12 @@ every suite depends on that every suite must adapt to, are not.
 
 **The loop runs as long as it needs**, threads and rounds unbounded. Where after the search no
 thread has a surviving rival, send **one message**: what the grounding found, the class with the
-test's quotations and instructions, the proposal, its nearest rival and the fact that defeats it,
-the consequences the owner must know, and the default, which you then build: the work proceeds on
-it unless the owner stops it, or redirects it with a goal, a fact or an argument, a part that
-cannot be undone waiting for the owner's word, per `primer@question-authority`. A reply that brings
-an argument keeps the work on the bounded path, unless the argument shows the test fails.
+test's quotations and instructions, the proposal, the nearest rival of each decision it carries with
+the fact that defeats it, the consequences the owner must know, and the default, which you then
+build: the work proceeds on it unless the owner stops it, or redirects it with a goal, a fact or
+an argument, a part that cannot be undone waiting for the owner's word, per
+`primer@question-authority`. A reply that brings an argument keeps the work on the bounded path,
+unless the argument shows the test fails.
 
 Misclassifying costs in both directions: a bounded problem does not need a plan document, and work
 that changes a Component's function or contract needs one. Territory that looks technical is often
@@ -362,11 +363,15 @@ shape its nearest rival, a rival argued in the discussion where there was one, o
 name then, and group the statements by the test of one decision per head of
 `skill@knowledge-architect-decision-recording@head-shape`, read whole: each group is one decision,
 which earns an entry or not by the entry tests of `primer@design-heads`. State the groups with the
-closure, since the record is assembled from what the discussion states. The thread stays one thread
-in the ledger. Its slug goes to the entry of one of its decisions, and each other decision takes a
-slug of its own, checked with `{{command}} id` as a thread's slug is. Each decision is recorded in
-one line, its statements, its nearest rival and the fact that defeated it: in the plan document's
-decided design on the full path, in the commit message on the bounded path.
+closure, since the record is assembled from what the discussion states.
+%% The rival, one thread per decision once its rivals fall on different axes, lost: every earlier
+%% delta carries the thread's slug, and the assembly that reads the deltas from the transcript, per
+%% `design@agent-skills@ledger-from-transcript`, would read one thread as two.
+The thread stays one thread in the ledger. Its slug goes to the entry of one of its decisions, and
+each other decision takes a slug of its own, checked with `{{command}} id` as a thread's slug is.
+Each decision is recorded in one line, its statements, its nearest rival and the fact that defeated
+it: in the plan document's decided design on the full path, in the commit message on the bounded
+path.
 
 **Summaries and checkpoints.** When a round changed any state or any
 note, end the turn with a delta: thread / state / one-line position /

@@ -118,12 +118,8 @@ to the design skill.
 %% The rule and its rival: `design@agent-skills@reviewer-reports-the-partition`.
 A head you judge to hold more than one decision is reported with every statement it holds, each with
 its nearest rival and its group, not only the bundle you noticed first.
-%% A split's commit message records each decision in one line, per
-%% `design@agent-skills@decision-recorded-in-one-line`, and a finding tied to one of its lines names
-%% what the next repair changes. The rival, a reviewer that groups the statements afresh and ignores
-%% the lines, reports a grouping of its own, and the writer of the next repair rebuilds the rivals
-%% from memory again, the round that `design@agent-skills@one-decision-per-head` exists to end. The
-%% trigger of the re-review stays `design@agent-skills@only-a-head-changing-repair-is-reviewed-again`'s.
+%% The lines and their row-by-row judgement, with their rival:
+%% `design@agent-skills@decision-from-no-thread-lined-in-its-commit`.
 For a commit of the range that splits a head, judge the lines its message carries, one per
 decision of the heads it leaves, row by row: a statement in no line, a rival that is not the
 nearest, a statement in the wrong group.
