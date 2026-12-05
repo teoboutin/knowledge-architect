@@ -15,9 +15,10 @@ Versions with no category and no class: 0.1.0.
   consumer's tests build. `commits` reports it on each commit it judges while the working tree's
   rules do not cover the file.
 - Migration, patch: the repair of a path-shaped span that names no anchor names the anchored form
-  for a path the ignore rules cover too, which resolves whether or not the path exists, and the
-  escape for any other path this tree does not hold. A consumer whose tests pin that repair's text
-  changes them.
+  for a path of this project its ignore rules cover too, a directory with its trailing slash, which
+  resolves whether or not the path exists, and the escape for any other path this tree does not
+  hold, a file of another project included. A consumer whose tests pin that repair's text changes
+  them.
 - Migration, major: every project carries the home of the built-in register `principle` at its
   root, docs/principles.md or a docs/principles/ directory behind a `README.md` that links
   every subdocument, a heading register whose entries are level-three headings; a project creates
