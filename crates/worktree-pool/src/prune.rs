@@ -2,17 +2,16 @@
 //!
 //! A slot is removed through `git worktree remove` without `--force`, so git itself refuses a slot
 //! that holds a change, an untracked file no ignore rule covers, or a lock taken between the
-//! judgement and the removal. Before it, a slot whose tracked files differ from its HEAD or whose
-//! git directory holds a mutation record is skipped, as `take` skips it, so no only copy of a
-//! pre-image is deleted. A take directory can hold a report's only copy, so the take's record, not
+//! judgement and the removal. Before it, a slot whose tracked files differ from its HEAD, whose
+//! git directory holds a mutation record, or whose HEAD no ref reaches, is skipped, as `take` skips
+//! it, so no only copy of a pre-image or of a commit is deleted. A take directory can hold a report's only copy, so the take's record, not
 //! the directory's modification time, gives its age, and a take that holds a lease keeps it, per
 //! `design@worktree-pool@slot-pruning`.
 
 use crate::output::outln;
 use crate::pool::{now, Pool};
-use knowledge_architect_git::{
-    git_path, prune_worktrees, remove_worktree, tracked_differs_from_head,
-};
+use crate::unrecorded::unrecorded_work;
+use knowledge_architect_git::{prune_worktrees, remove_worktree};
 use std::process::ExitCode;
 
 /// What `worktree prune` removes.
@@ -39,7 +38,7 @@ pub(crate) struct Pruned {
 ///
 /// It never removes a leased slot, nor a take directory whose take holds a lease. It skips, and
 /// prints, a free slot whose tracked files differ from its HEAD, whose git directory holds a
-/// mutation record of `cargo x mutate`, that git refuses to remove without `--force`, such as one
+/// mutation record of `cargo x mutate`, whose HEAD is a commit no ref reaches, that git refuses to remove without `--force`, such as one
 /// holding an untracked file no ignore rule covers, or that holds no slot state; it keeps a take
 /// directory with no record. Deleting a take directory cannot be undone, and it can hold a report's
 /// only copy.
@@ -95,40 +94,9 @@ pub(crate) fn prune_pool(root: &std::path::Path, days: u64, now: u64) -> Result<
             continue;
         }
         let path = pool.slot_path(n);
-        match tracked_differs_from_head(&path) {
-            Ok(false) => {}
-            Ok(true) => {
-                pruned.skipped.push((
-                    n,
-                    format!(
-                        "its tracked files differ from its HEAD, a change no commit holds; {} holds it",
-                        path.display()
-                    ),
-                ));
-                continue;
-            }
-            Err(e) => {
-                pruned.skipped.push((n, e.to_string()));
-                continue;
-            }
-        }
-        match git_path(&path, crate::MUTATE_RECORD) {
-            Ok(record) if record.exists() => {
-                pruned.skipped.push((
-                    n,
-                    format!(
-                        "its git directory holds the record of a mutation run that was not \
-                         restored, {}",
-                        record.display()
-                    ),
-                ));
-                continue;
-            }
-            Ok(_) => {}
-            Err(e) => {
-                pruned.skipped.push((n, e.to_string()));
-                continue;
-            }
+        if let Some(why) = unrecorded_work(&path) {
+            pruned.skipped.push((n, why));
+            continue;
         }
         if let Err(e) = remove_worktree(&pool.root, &path) {
             pruned
@@ -230,21 +198,24 @@ mod tests {
     }
 
     /// The claim: `prune` skips, and reports, a free slot past its age whose tracked files differ
-    /// from its HEAD, or whose git directory holds a mutation record, and keeps both. Mutation
-    /// checked, in `prune_pool`: `Ok(record) if record.exists()` made
-    /// `Ok(record) if !record.exists()`; caught. And the tracked-changes match's `Ok(false) => {}` made
-    /// `Ok(_) => {}`; caught, git's own refusal reading as another reason.
+    /// from its HEAD, whose git directory holds a mutation record, or whose HEAD is a commit no
+    /// ref reaches, and keeps all three. The judgement is `unrecorded_work` of
+    /// `path@worktree-pool@src/unrecorded.rs`, which `take` calls too. Mutations checked, in
+    /// `prune_pool`: `if let Some(why) = unrecorded_work(&path) {` made
+    /// `if let Some(why) = None::<String> {`; caught. In `unrecorded_work`: `Ok(true) => None,`
+    /// made `Ok(_) => None,`; caught, `git worktree remove` deleting the slot of the commit.
     #[test]
-    fn prune_skips_a_slot_with_tracked_changes_or_a_mutation_record() {
+    fn prune_skips_a_slot_with_tracked_changes_a_mutation_record_or_an_unreached_head() {
         let repo = Repo::new("prune-skips");
-        let taken = repo.take(&["a", "b"], NOW).expect("a take");
+        let taken = repo.take(&["a", "b", "c"], NOW).expect("a take");
         release(&repo, &taken.take, NOW);
         std::fs::write(taken.slots[0].path.join("README.md"), "a change\n").expect("a change");
         let record = mutation_record(&taken.slots[1].path);
+        let made = commit_in(&taken.slots[2].path, "an agent's commit");
         let pruned = prune_pool(&repo.root(), 1, NOW + 10 * DAY).expect("pruned");
         assert!(pruned.slots.is_empty(), "{:?}", pruned.slots);
         let reasons: Vec<&str> = pruned.skipped.iter().map(|(_, w)| w.as_str()).collect();
-        assert_eq!(pruned.skipped.len(), 2, "{reasons:?}");
+        assert_eq!(pruned.skipped.len(), 3, "{reasons:?}");
         assert!(
             reasons[0].starts_with("its tracked files differ"),
             "{reasons:?}"
@@ -253,8 +224,13 @@ mod tests {
             reasons[1].starts_with("its git directory holds the record"),
             "{reasons:?}"
         );
+        assert!(reasons[2].starts_with("its HEAD"), "{reasons:?}");
         assert!(record.join("pre-image").is_file());
         assert!(taken.slots[0].path.join("README.md").is_file());
+        assert_eq!(
+            knowledge_architect_git::commit_of(&taken.slots[2].path, "HEAD").expect("HEAD"),
+            made
+        );
     }
 
     /// The claim: a free slot past its age that holds an untracked file no ignore rule covers is

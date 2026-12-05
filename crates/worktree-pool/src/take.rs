@@ -5,8 +5,9 @@
 //! the first write: the arguments, `GIT_INDEX_FILE`, the commit, and whether `target/` is ignored
 //! in the worktree the take runs in. Then, for each agent, a slot is leased before anything is
 //! read or written in it, so two takes never reset one slot; a slot whose tracked files differ
-//! from its HEAD, or that holds a mutation record, is released and skipped, since its reset could
-//! lose work no commit holds; the detach comes before the second ignore question, since the rules
+//! from its HEAD, that holds a mutation record, or whose HEAD no ref reaches, is released and
+//! skipped, since its reset could lose work the project records nowhere else, as
+//! `path@worktree-pool@src/unrecorded.rs` judges it; the detach comes before the second ignore question, since the rules
 //! that count are those of the commit taken; and the clean comes last, so a refusal at the second
 //! question deletes nothing.
 //!
@@ -19,9 +20,10 @@ use crate::pool::{
     check_entry, now, take_id_base, AgentEntry, Holder, Lease, Pool, SlotState, TakeRecord,
     STALE_LEASE_SECONDS,
 };
+use crate::unrecorded::unrecorded_work;
 use knowledge_architect_git::{
-    add_detached_worktree, clean_untracked, commit_of, detach_at, git_path, ignores, lock_worktree,
-    tracked_differs_from_head, unlock_worktree,
+    add_detached_worktree, clean_untracked, commit_of, detach_at, ignores, lock_worktree,
+    unlock_worktree,
 };
 use serde_json::{json, Value};
 use std::collections::HashSet;
@@ -70,8 +72,10 @@ pub(crate) struct Taken {
 /// A warning goes to stderr, in both modes, so the JSON on stdout stays one value: each lease older
 /// than 24 hours, with its holder, and each slot skipped, with why. A slot is skipped where its
 /// tracked files differ from its HEAD, where its git directory holds a mutation record of
-/// `cargo x mutate`, or where git cannot detach or clean it; another free slot is taken, or a new
-/// one made. Every slot taken is detached at the commit and cleaned of its untracked files that no
+/// `cargo x mutate`, where its HEAD is a commit no ref reaches, such as one an agent made in it,
+/// which a detach would leave to the slot's reflog alone, or where git cannot detach or clean it;
+/// another free slot is taken, or a new one made. A slot taken at a commit no ref reaches is so
+/// skipped by the next take too, until a ref reaches that commit. Every slot taken is detached at the commit and cleaned of its untracked files that no
 /// ignore rule covers, under the project's ignore files and the clone's `.git/info/exclude`; every
 /// ignored file stays. No scratch directory of any take is deleted.
 ///
@@ -427,27 +431,8 @@ fn reset_slot(
         warnings.push(format!("slot {n} is skipped: {why}"));
         Ok(Reset::Skipped)
     };
-    match tracked_differs_from_head(&path) {
-        Ok(false) => {}
-        Ok(true) => {
-            return skip(format!(
-                "its tracked files differ from its HEAD, a change no commit holds; {} holds it",
-                path.display()
-            ))
-        }
-        Err(e) => return skip(e.to_string()),
-    }
-    match git_path(&path, crate::MUTATE_RECORD) {
-        Ok(record) if record.exists() => {
-            return skip(format!(
-                "its git directory holds the record of a mutation run that was not restored, {}; \
-                 `cargo x mutate restore` run in {} restores it",
-                record.display(),
-                path.display()
-            ))
-        }
-        Ok(_) => {}
-        Err(e) => return skip(e.to_string()),
+    if let Some(why) = unrecorded_work(&path) {
+        return skip(why);
     }
     if let Err(e) = detach_at(&path, commit) {
         return skip(format!("git cannot detach it at {commit}: {e}"));
@@ -533,8 +518,9 @@ mod tests {
     }
 
     /// The claim: a free slot whose tracked file is modified is skipped, its change kept, and
-    /// reported; another slot is taken. Mutation checked, in `reset_slot`: the tracked-changes
-    /// match's `Ok(false) => {}` made `Ok(_) => {}`; caught.
+    /// reported; another slot is taken. Mutation checked, in `unrecorded_work` of
+    /// `path@worktree-pool@src/unrecorded.rs`: the tracked-changes match's `Ok(false) => {}` made
+    /// `Ok(_) => {}`; caught.
     #[test]
     fn a_slot_with_a_modified_tracked_file_is_skipped_and_reported() {
         let repo = Repo::new("dirty");
@@ -561,8 +547,8 @@ mod tests {
     }
 
     /// The claim: a free slot whose git directory holds a mutation record is skipped and reported,
-    /// the record kept. Mutation checked, in `reset_slot`: `Ok(record) if record.exists()` made
-    /// `Ok(record) if !record.exists()`; caught.
+    /// the record kept. Mutation checked, in `unrecorded_work`: `Ok(record) if record.exists()`
+    /// made `Ok(record) if !record.exists()`; caught.
     #[test]
     fn a_slot_with_a_mutation_record_is_skipped_and_reported() {
         let repo = Repo::new("record");
@@ -579,6 +565,36 @@ mod tests {
             warnings
                 .iter()
                 .any(|w| w.starts_with("slot 1 is skipped: its git directory holds the record")),
+            "{warnings:?}"
+        );
+    }
+
+    /// The claim: a free slot whose HEAD is a commit made in it, which no ref reaches, is skipped
+    /// and reported, its HEAD kept; another slot is taken. Mutation checked, in `unrecorded_work`:
+    /// `Ok(true) => None,` made `Ok(_) => None,`; caught.
+    #[test]
+    fn a_slot_whose_head_no_ref_reaches_is_skipped_and_reported() {
+        let repo = Repo::new("unreached");
+        let first = repo.take(&["a"], NOW).expect("a take");
+        repo.release_all(&first);
+        let slot = &first.slots[0].path;
+        let made = commit_in(slot, "an agent's commit");
+        let mut warnings = Vec::new();
+        let second = repo
+            .take_warned(&["a"], NOW + 10, &mut warnings)
+            .expect("a take");
+        assert_eq!(slot_numbers(&second), vec![2]);
+        assert_eq!(
+            commit_of(slot, "HEAD").expect("HEAD"),
+            made,
+            "its HEAD is kept"
+        );
+        assert!(holder(slot).is_none(), "the skipped slot is left unleased");
+        assert!(
+            warnings
+                .iter()
+                .any(|w| w.starts_with("slot 1 is skipped: its HEAD")
+                    && w.contains("no ref reaches")),
             "{warnings:?}"
         );
     }

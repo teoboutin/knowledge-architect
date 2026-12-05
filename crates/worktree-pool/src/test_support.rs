@@ -139,6 +139,17 @@ pub(crate) fn write(dir: &Path, rel: &str, text: &str) {
     std::fs::write(path, text).expect("a file");
 }
 
+/// Commit, on the detached HEAD of the slot at `path`, a change to its README, as an agent would,
+/// and give the commit's full object name: a commit no ref reaches.
+pub(crate) fn commit_in(path: &Path, message: &str) -> String {
+    write(path, "README.md", &format!("{message}\n"));
+    git(path)
+        .args(["commit", "-q", "-a", "-m", message])
+        .output()
+        .expect("a commit in the slot");
+    commit_of(path, "HEAD").expect("HEAD")
+}
+
 /// Leave in the git directory of the slot at `path` the record a killed mutation run leaves,
 /// holding a pre-image, and give the record's directory.
 pub(crate) fn mutation_record(path: &Path) -> PathBuf {

@@ -4,8 +4,8 @@
 
 use knowledge_architect_git::{
     add_detached_worktree, clean_untracked, commit_of, common_dir, detach_at, git, git_path,
-    init_repository, lock_worktree, prune_worktrees, remove_worktree, tracked_differs_from_head,
-    unlock_worktree, worktree_lock_holder,
+    head_is_reached_by_a_ref, init_repository, lock_worktree, prune_worktrees, remove_worktree,
+    tracked_differs_from_head, unlock_worktree, worktree_lock_holder,
 };
 
 /// The claim: every worktree operation refuses while `GIT_INDEX_FILE` is set, naming the variable,
@@ -55,6 +55,10 @@ fn every_worktree_operation_refuses_while_git_index_file_is_set_and_runs_nothing
     refused(
         "tracked_differs_from_head",
         tracked_differs_from_head(&slot).expect_err("differs"),
+    );
+    refused(
+        "head_is_reached_by_a_ref",
+        head_is_reached_by_a_ref(&slot).expect_err("reached"),
     );
     refused(
         "clean_untracked",

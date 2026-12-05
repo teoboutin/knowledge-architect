@@ -167,6 +167,32 @@ pub fn tracked_differs_from_head(worktree: &Path) -> io::Result<bool> {
     Ok(!out.is_empty())
 }
 
+/// Whether a ref of the repository reaches the HEAD of the worktree `worktree` lies in:
+/// `git for-each-ref --contains HEAD`, any ref under `refs/`, a branch, a tag, a remote-tracking
+/// branch or a stash among them. The HEAD of a worktree, this one's or another's, is no ref here,
+/// nor is a reflog, so a commit made on a detached HEAD and held by no ref answers `false`: a
+/// checkout that moves that HEAD leaves the commit to the worktree's reflog alone, and the removal
+/// of the worktree drops that reflog, after which `git gc` can delete the commit.
+///
+/// # Errors
+///
+/// - `GIT_INDEX_FILE` is set, before anything runs;
+/// - `git for-each-ref` fails, as for a worktree with no commit: an `Err` carrying git's reason, as
+///   [`Invocation::output`] says.
+pub fn head_is_reached_by_a_ref(worktree: &Path) -> io::Result<bool> {
+    refuse_index_file("asking whether a ref reaches HEAD")?;
+    let out = git(worktree)
+        .args([
+            "for-each-ref",
+            "--count=1",
+            "--format=%(refname)",
+            "--contains",
+            "HEAD",
+        ])
+        .output()?;
+    Ok(!out.is_empty())
+}
+
 /// Delete the untracked files and directories of the worktree `worktree` lies in that no ignore
 /// rule covers, over the whole worktree: `git clean -fd`. Every ignored file stays. The caller's
 /// environment does not change what the clean reaches: a variable that changes how git reads a
@@ -703,6 +729,37 @@ mod tests {
         let (_scratch, slot) = repository_with_slot("worktree-cr", &[("a.md", "# A\n")]);
         let path = git_path(&slot, "foo\r").expect("a git path");
         assert_eq!(path.file_name().and_then(|n| n.to_str()), Some("foo\r"));
+    }
+
+    /// The claim: a ref reaches a slot detached at a commit a branch holds, its tip or an ancestor
+    /// of it, and none reaches the slot once a commit is made on its detached HEAD; a branch made
+    /// there reaches it again.
+    /// Mutations checked, in `head_is_reached_by_a_ref`: `Ok(!out.is_empty())` made
+    /// `Ok(out.is_empty())`; and `"--contains",` made `"--points-at",`, which answers whether a ref
+    /// points at HEAD itself; each caught.
+    #[test]
+    fn a_commit_made_on_a_detached_head_is_reached_by_no_ref() {
+        let (_scratch, slot) = repository_with_slot("worktree-reached", &[("a.md", "# A\n")]);
+        assert!(head_is_reached_by_a_ref(&slot).expect("the slot's HEAD"));
+        write(&slot, "a.md", "# A, an agent's work\n");
+        commit_all(&slot, "an agent's commit");
+        assert!(!head_is_reached_by_a_ref(&slot).expect("a commit no ref holds"));
+        git(&slot)
+            .args(["branch", "kept"])
+            .output()
+            .expect("a branch");
+        assert!(head_is_reached_by_a_ref(&slot).expect("a branch holds it"));
+        write(&slot, "a.md", "# A, more work\n");
+        commit_all(&slot, "a second commit");
+        git(&slot)
+            .args(["branch", "-f", "kept"])
+            .output()
+            .expect("the branch moved on");
+        git(&slot)
+            .args(["checkout", "-q", "--detach", "HEAD~1"])
+            .output()
+            .expect("detached at the commit before");
+        assert!(head_is_reached_by_a_ref(&slot).expect("a commit the branch holds, not its tip"));
     }
 
     /// The claim: `git_path` names a path in the slot's own git directory, not in the common
