@@ -128,7 +128,12 @@ message of the owner the brief names.
   build, so its next take builds incrementally; the next take also deletes the slot's untracked
   files that no ignore rule covers, so a slot holds no work between takes: no commit is made and no
   file is kept in a slot outside its ignored build output, and working files go in the scratch
-  directory. **The dispatcher copies each
+  directory. **A test whose result depends on the Cargo configuration, such as a mutation of a
+  configuration file, runs in no slot**: the dispatcher adds a worktree for it outside the main
+  checkout, and removes it once the test is done. A slot lies inside the main checkout, and Cargo
+  merges the configuration files of every parent directory, so in a slot the main checkout's file
+  restores a key the test removed, and the test reports the main checkout's configuration as the
+  commit's. **The dispatcher copies each
   subagent's slot, target directory, scratch directory and job count into its brief**, and runs
   `cargo klarch worktree release <take id>` once every subagent's findings have their outcomes,
   which leaves the slots and the scratch directories in place. **The dispatcher never enters a

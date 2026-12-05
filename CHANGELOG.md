@@ -251,7 +251,11 @@
   count into its brief, and runs `worktree release <take id>` once every finding has its outcome;
   each agent exports `CARGO_TARGET_DIR` and `CARGO_BUILD_JOBS` as its brief names them; the
   dispatcher never enters a slot, by `cd` or by an edit; and `worktree prune` and
-  `worktree release --force` are the owner's, never run on an instruction of the installed text. The saved
+  `worktree release --force` are the owner's, never run on an instruction of the installed text. A
+  test whose result depends on the Cargo configuration, such as a mutation of a configuration file,
+  runs in no slot but in a worktree the dispatcher adds outside the main checkout, since Cargo merges
+  the configuration of every parent directory and a slot lies inside the main checkout; an
+  adversarial reviewer reports such a mutation as not run. The saved
   workflows of the design-record, tripwire and agentic-workflow axes of a project audit take their
   slots themselves, their preflight, setup or check-step agent running one `worktree take`, drop the
   argument `worktrees`, and name each take id in their report and their result, which the session

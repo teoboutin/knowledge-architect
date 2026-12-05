@@ -595,7 +595,7 @@ into a failure. The review relies on those lints, which makes them an ask, per
 
 ## The pool of worktrees
 
-### Every installed text that tells a session or an agent to make or use a worktree names the pool's take and release, and durable branch work takes no slot `##slot-users`
+### Every installed text that tells a session or an agent to make or use a worktree names the pool's take and release, and neither durable branch work nor a test of the Cargo configuration takes a slot `##slot-users`
 
 Each text of the installed workflow that gives an agent a worktree names `klarch worktree take`,
 spelled with the project's declared command, for it and `klarch worktree release` once its findings have their outcomes: the review's
@@ -606,8 +606,13 @@ and its three saved workflows; and the agents those texts dispatch, each told to
 its brief names. An agent that reads the live tree and runs nothing gets no slot. Durable branch
 work, where commits are made, takes no slot: a slot is detached, so a commit made there is on no
 branch, and every take skips the slot that holds it until a hand recovers the work, while a new
-file written there is deleted at the next take, per `design@worktree-pool@take-resets-slot`. It
-serves `goal@tasks-a-tool-does-better-are-the-tool-s`:
+file written there is deleted at the next take, per `design@worktree-pool@take-resets-slot`. A
+test whose result depends on the Cargo configuration, such as a mutation of a configuration file,
+takes no slot either: it runs in a worktree the dispatching session adds outside the main checkout
+and removes once the test is done. A slot lies inside the main checkout, per
+`design@worktree-pool@pool-location`, and Cargo merges the configuration files of every parent
+directory, so the main checkout's file restores a key the test removed and the test reports the
+main checkout's configuration as the commit's. It serves `goal@tasks-a-tool-does-better-are-the-tool-s`:
 a worktree made by hand costs the dispatching session the actions and the choices of making and
 removing it, which the take makes from a commit and a list of agents with no judgement.
 
@@ -615,12 +620,18 @@ The nearest rival gives slots to the subagents the review's invariants name alon
 other text make its worktree by hand. A worktree made by hand starts with no `target/`, so its first
 build is cold, as a reviewer's was before the pool, and the dispatching session still makes and
 removes it; a slot of the pool keeps its build between takes, per
-`design@worktree-pool@slot-persistence`, for any agent, a throwaway test included.
+`design@worktree-pool@slot-persistence`, for any agent, a throwaway test included. The rival that
+gives every mutation a slot, whatever it mutates, leaves a mutation of the Cargo configuration
+surviving a test that would catch it in a worktree outside the main checkout: in a directory under
+the pool with no `.cargo/` of its own, an alias defined only in the main checkout's configuration
+file resolves, where the same command in a directory outside the repository reports no such
+command.
 
 **Relies on:**
 
 - `design@worktree-pool@slot-persistence`
 - `design@worktree-pool@take-resets-slot`
+- `design@worktree-pool@pool-location`
 
 ### No installed text instructs a session to run `worktree prune` or `worktree release --force`: each is the owner's `##pool-deletions-are-the-owner-s`
 

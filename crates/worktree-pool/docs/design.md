@@ -52,8 +52,8 @@ The cost of the location: a slot lies inside the main checkout's directory, so a
 a slot also reads the Cargo configuration files of the main checkout's directories above it, per
 Cargo's documentation of its hierarchical configuration: a slot taken at a commit whose own Cargo
 configuration file lacks a key the main checkout's file holds builds with the main checkout's
-key. A test whose result depends on the cargo configuration, such as a mutation of that file, runs
-in a worktree outside the main checkout.
+key, and a test whose result depends on the Cargo configuration therefore runs in no slot, as
+`design@agent-skills@slot-users` says.
 
 The nearest rival, `.klarch/worktrees/` in the project's tree, needs an ignore rule and a rule of
 the checker requiring it: `rejected@worktree-pool@pool-in-a-project-directory-with-a-checker-rule`.
