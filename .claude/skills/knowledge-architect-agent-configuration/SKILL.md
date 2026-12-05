@@ -318,9 +318,10 @@ requires, so no commit holds it and each machine's file is its own.
   measurement that supports one goes to that decision's head, as the primer routes a measurement.
 - **A measurement enters only when it is expensive to retake, the project has no home for it, and
   later sessions on that machine need it.** It carries the command that retakes it and when it was
-  taken, and an approximate or aged one stays until it is retaken. The date stays, against the rule
-  of no dates of `skill@knowledge-architect-agent-configuration@admission-standard`, since the date
-  tells how stale the figure is.
+  taken, and an approximate or slightly outdated one stays until it is retaken. The date stays,
+  against the rule of no dates of
+  `skill@knowledge-architect-agent-configuration@admission-standard`, since the date tells how stale
+  the figure is.
 - **Committed text names the file, never its content.** A reference at the root's anchor,
   `path@<project>@CLAUDE.local.md`, resolves whether or not the file exists, since git ignores it.
 - **One file serves a checkout, at the main worktree's root**, the path of the first entry that

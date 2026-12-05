@@ -109,12 +109,13 @@ requires, so no commit holds it and each machine's file is its own.
   as a decision, a rule of the project or a fact of its code, takes its home from the knowledge
   table of `primer@where-knowledge-goes`. A fact of this file is never the ground of a decision: a
   measurement that supports one goes to that decision's head, as the primer routes a measurement.
-%% The measurement rule: the owner ranked the time each session spends retaking an expensive measurement above the error of an aged figure, which no goal ranks.
+%% The measurement rule: the owner ranked the time each session spends retaking an expensive measurement above the error of a slightly outdated figure, as long as the figure is never wrong enough to lead a session to a wrong act, which no goal ranks.
 - **A measurement enters only when it is expensive to retake, the project has no home for it, and
   later sessions on that machine need it.** It carries the command that retakes it and when it was
-  taken, and an approximate or aged one stays until it is retaken. The date stays, against the rule
-  of no dates of `skill@knowledge-architect-agent-configuration@admission-standard`, since the date
-  tells how stale the figure is.
+  taken, and an approximate or slightly outdated one stays until it is retaken. The date stays,
+  against the rule of no dates of
+  `skill@knowledge-architect-agent-configuration@admission-standard`, since the date tells how stale
+  the figure is.
 %% No content committed: `design@agent-skills@committed-text-names-the-local-file`.
 - **Committed text names the file, never its content.** A reference at the root's anchor,
   `path@<project>@CLAUDE.local.md`, resolves whether or not the file exists, since git ignores it.
