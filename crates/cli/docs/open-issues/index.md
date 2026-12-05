@@ -4,4 +4,4 @@
 
 | kind | title |
 | --- | --- |
-| todo | [The libraries `klarch` links are listed by hand three times in its `main`, and a fourth time in a test](the-linked-libraries-are-listed-by-hand.md) |
+| todo | [The libraries `klarch` links are listed by hand three times in its `main`, and twice more in tests](the-linked-libraries-are-listed-by-hand.md) |
