@@ -136,7 +136,7 @@ goal ranks. Closed approved in the reply to round 5.
 ### `git.rs` is split before the work, and `Invocation` stays the one owner of the process `##git-rs-split`
 
 Proposed by the session in the reply to round 3, from the scout's report and
-`issue@git@git-rs-is-past-one-read`. Approved. Arguments: `argument@permanent-worktree-slots@arg-32`,
+`git-rs-is-past-one-read`, an issue this spec's branch closes. Approved. Arguments: `argument@permanent-worktree-slots@arg-32`,
 `argument@permanent-worktree-slots@arg-35`. Shape: Decided design, "`git.rs` is split before the
 work". The owner agreed in round 4. Closed approved in the reply to round 5, the search grading
 `design@git@git-is-asked-through-one-module` and `design@knowledge-architect@git-crate` as
@@ -174,7 +174,8 @@ needs a worktree.
 Opened by the session in the reply to round 5, from the search's verdict on
 `design@knowledge-architect@a-copy-of-the-writer-per-crate`, as Q2, a fork, with a fourth copy its
 default. Approved. Arguments: `argument@permanent-worktree-slots@arg-40`. Shape: Decided design,
-"`worktree-pool` holds a fourth copy of the writer". The owner chose the default in round 6.
+"`worktree-pool` holds a fourth copy of the writer". The owner approved the session's default in
+round 6, which leaves the ranking the session's.
 
 ## Arguments
 
@@ -285,8 +286,8 @@ proposed a separation into whole and partial builds.
 ### A kind as a preference, not a partition `##arg-12`
 
 The reply to round 2, the session. Threads: `thread@permanent-worktree-slots@slot-naming`. Key
-words: "Cargo shares the dependencies' artifacts between a partial build and a full one"; "`take
---kind full` prefers a free slot whose last kind was `full`, and otherwise takes any free slot";
+words: "Cargo shares the dependencies' artifacts between a partial build and a full one";
+"`take --kind full` prefers a free slot whose last kind was `full`, and otherwise takes any free slot";
 the rival fixed classes "loses on two points. First, the kind words belong to each project
 ('engine' in thaum, 'checker' here) … Second, a partition creates a cold slot when every slot of
 one kind is leased while slots of the other kind are free"; "once one full build has run in a
@@ -489,8 +490,8 @@ writing into `.git/` itself, puts knowledge of git's file formats outside the li
 
 The reply to round 3, the session, from the scout's point outside its task. Threads:
 `thread@permanent-worktree-slots@clean-under-the-pin`, `thread@permanent-worktree-slots@take-resets-slot`.
-Key words: "Every git call the library makes runs with `core.excludesFile=/dev/null` … So a `git
-clean -fd` through the library deletes a `target/` that only your *global* excludes file ignores,
+Key words: "Every git call the library makes runs with `core.excludesFile=/dev/null` … So a
+`git clean -fd` through the library deletes a `target/` that only your *global* excludes file ignores,
 and wipes the warm build at every `take`"; "keep the pin. `take` refuses a slot whose target path
 the project's own ignore rules don't cover, and says which rule to add"; "the review invariant
 already requires a target directory 'that the project's ignore rules cover', and `cargo new` writes
