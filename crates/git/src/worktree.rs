@@ -1,0 +1,570 @@
+//! The linked worktrees of a repository: its common directory, a detached worktree added, detached
+//! at a commit, asked whether its tracked files differ from HEAD, cleaned of its untracked files,
+//! a path named in its git directory, locked and unlocked, removed, and the records of worktrees
+//! pruned. These are the operations a pool of worktrees needs.
+//!
+//! The operations sit in modules by domain, so that each module is read whole in one pass, and
+//! each asks git through `Invocation`, in `crate::invocation`, the one owner of the process. The
+//! lock is a file this module creates rather than a git command, in the directory git names, per
+//! `principle@an-operation-in-git-s-terms-is-the-library-s`: "lock this worktree" is an operation
+//! in git's terms, however many git commands it takes, zero included.
+//!
+//! **Every operation here refuses to run while `GIT_INDEX_FILE` is set**, before it runs
+//! anything. The library keeps that variable so that a pre-commit hook judges the tree its commit
+//! records, per `design@git@index-file-variable-kept`; a worktree operation belongs to no commit,
+//! and under a hook the variable names another index, against which `checkout` and `clean` in a
+//! worktree would run. `init` refuses it on the same argument, in `path@create@src/command.rs`.
+//!
+//! A path git prints is read as git's bytes, through the decoder the listings share, per
+//! `design@git@a-path-is-bytes`; outside Unix that decoder decodes, per
+//! `issue@git@paths-are-decoded-outside-the-listings`.
+
+#[cfg(doc)]
+use crate::invocation::Invocation;
+use crate::invocation::{as_path, git};
+use std::io::{self, Write};
+use std::path::{Path, PathBuf};
+
+/// The name of the file whose presence in a linked worktree's git directory git reads as the
+/// worktree's lock, the file `git worktree lock` writes its reason into.
+const LOCK_FILE: &str = "locked";
+
+/// Refuse a worktree operation while `GIT_INDEX_FILE` is set, naming the operation.
+fn refuse_index_file(operation: &str) -> io::Result<()> {
+    if std::env::var_os("GIT_INDEX_FILE").is_some() {
+        return Err(io::Error::other(format!(
+            "GIT_INDEX_FILE is set, so {operation} would run against an index no commit of the \
+             worktree records: run it without the variable. Nothing was run."
+        )));
+    }
+    Ok(())
+}
+
+/// The one absolute path `git rev-parse --path-format=absolute <asked...>` prints in `dir`, read as
+/// git's bytes, its line ending dropped.
+fn rev_parse_path(dir: &Path, asked: &[&str]) -> io::Result<PathBuf> {
+    let out = git(dir)
+        .args(["rev-parse", "--path-format=absolute"])
+        .args(asked)
+        .output()?;
+    let line = out.strip_suffix(b"\n").unwrap_or(&out);
+    let line = line.strip_suffix(b"\r").unwrap_or(line);
+    if line.is_empty() {
+        return Err(io::Error::other(format!(
+            "`git rev-parse {}` printed no path in {}",
+            asked.join(" "),
+            dir.display()
+        )));
+    }
+    Ok(as_path(line))
+}
+
+/// The common directory of the repository `dir` lies in, absolute: the `.git` directory of its
+/// main worktree, in a clone whose `.git` is a directory, from the main worktree or a linked one
+/// alike. Needs `git` 2.31 or newer, which reads `--path-format`.
+///
+/// Unlike [`crate::main_worktree_path`], which answers `None` where git cannot say, this fails
+/// with git's reason, since a caller writes under the directory it answers.
+///
+/// # Errors
+///
+/// - `GIT_INDEX_FILE` is set, before anything runs;
+/// - `dir` lies in no repository, or `git rev-parse` fails for another reason: an `Err` carrying
+///   git's reason, as [`Invocation::output`] says;
+/// - git prints no path.
+pub fn common_dir(dir: &Path) -> io::Result<PathBuf> {
+    refuse_index_file("reading the common directory")?;
+    rev_parse_path(dir, &["--git-common-dir"])
+}
+
+/// Add a linked worktree at `path`, detached at `commit`, from the repository `root` lies in:
+/// `git worktree add --detach`. git creates `path` and its missing parents, and refuses a `path`
+/// that already exists and is not an empty directory.
+///
+/// `commit` is read as a revision; a caller hands it a full object name it resolved, such as
+/// [`crate::commit_of`] gives, since a value that starts with `-` would reach git as an option, per
+/// `issue@git@arguments-reach-git-unchecked`. `path` is read as a path, never as an option.
+///
+/// # Errors
+///
+/// - `GIT_INDEX_FILE` is set, before anything runs;
+/// - git refuses: `root` in no repository, `path` already a worktree or a non-empty directory,
+///   `commit` naming no commit; an `Err` carrying git's reason, as [`Invocation::output`] says.
+pub fn add_detached_worktree(root: &Path, path: &Path, commit: &str) -> io::Result<()> {
+    refuse_index_file("adding a worktree")?;
+    git(root)
+        .args(["worktree", "add", "--quiet", "--detach", "--"])
+        .args([path.as_os_str()])
+        .args([commit])
+        .output()
+        .map(|_| ())
+}
+
+/// Detach the worktree `worktree` lies in at `commit`: `git checkout --detach`, which updates its
+/// tracked files and its index to the commit's tree and leaves its untracked files.
+///
+/// git carries over a change to a tracked file that the checkout leaves untouched, and refuses one
+/// the checkout would overwrite: a caller that wants the commit's tree exactly asks
+/// [`tracked_differs_from_head`] first. `commit` is read as a revision, never as an option.
+///
+/// # Errors
+///
+/// - `GIT_INDEX_FILE` is set, before anything runs;
+/// - git refuses: `commit` naming no commit, a local change the checkout would overwrite; an `Err`
+///   carrying git's reason, as [`Invocation::output`] says.
+pub fn detach_at(worktree: &Path, commit: &str) -> io::Result<()> {
+    refuse_index_file("detaching a worktree")?;
+    git(worktree)
+        .args([
+            "checkout",
+            "--quiet",
+            "--detach",
+            "--end-of-options",
+            commit,
+        ])
+        .output()
+        .map(|_| ())
+}
+
+/// Whether the tracked files of the worktree `worktree` lies in differ from its HEAD, in its work
+/// tree or in its index, over the whole worktree, submodules included. An untracked file, ignored or
+/// not, is no difference.
+///
+/// # Errors
+///
+/// - `GIT_INDEX_FILE` is set, before anything runs;
+/// - `git status` fails: an `Err` carrying git's reason, as [`Invocation::output`] says.
+pub fn tracked_differs_from_head(worktree: &Path) -> io::Result<bool> {
+    refuse_index_file("asking whether tracked files differ from HEAD")?;
+    let out = git(worktree)
+        .args([
+            "status",
+            "--porcelain",
+            "-z",
+            "--untracked-files=no",
+            "--ignore-submodules=none",
+        ])
+        .output()?;
+    Ok(!out.is_empty())
+}
+
+/// Delete the untracked files and directories of the worktree `worktree` lies in that no ignore
+/// rule covers, over the whole worktree: `git clean -fd`. Every ignored file stays.
+///
+/// The ignore rules are the worktree's ignore files and the clone's `.git/info/exclude`: the
+/// per-user ignore file is pinned away, as for every invocation of the library, so a directory that
+/// only that file ignores is deleted. A nested repository stays, as `git clean` without a second
+/// `-f` leaves it.
+///
+/// # Errors
+///
+/// - `GIT_INDEX_FILE` is set, before anything runs;
+/// - `git clean` fails: an `Err` carrying git's reason, as [`Invocation::output`] says.
+pub fn clean_untracked(worktree: &Path) -> io::Result<()> {
+    refuse_index_file("cleaning a worktree")?;
+    git(worktree)
+        .args(["clean", "-f", "-d", "--quiet", "--", ":/"])
+        .output()
+        .map(|_| ())
+}
+
+/// The absolute path `name` has in the git directory of the worktree `worktree` lies in:
+/// `git rev-parse --git-path`, which names a file of the worktree's own git directory, or of the
+/// common directory for a name git shares between worktrees, such as `config`. The file need not
+/// exist. Needs `git` 2.31 or newer, which reads `--path-format`.
+///
+/// # Errors
+///
+/// - `GIT_INDEX_FILE` is set, before anything runs;
+/// - `git rev-parse` fails, `worktree` in no repository among its reasons: an `Err` carrying git's
+///   reason, as [`Invocation::output`] says;
+/// - git prints no path.
+pub fn git_path(worktree: &Path, name: &str) -> io::Result<PathBuf> {
+    refuse_index_file("naming a path in a git directory")?;
+    rev_parse_path(worktree, &["--git-path", name])
+}
+
+/// The lock file of the linked worktree `worktree` lies in: `locked` in the directory
+/// `git rev-parse --git-dir` names there. A main worktree has no lock git reads, so it is refused.
+fn lock_file(worktree: &Path) -> io::Result<PathBuf> {
+    let git_dir = rev_parse_path(worktree, &["--git-dir"])?;
+    let common = rev_parse_path(worktree, &["--git-common-dir"])?;
+    if git_dir == common {
+        return Err(io::Error::other(format!(
+            "{} lies in a main worktree, which git locks never: only a linked worktree has a lock",
+            worktree.display()
+        )));
+    }
+    Ok(git_dir.join(LOCK_FILE))
+}
+
+/// Lock the linked worktree `worktree` lies in, by an exclusive create of its `locked` file in the
+/// directory `git rev-parse --git-dir` names there, holding `holder`; `false`, writing nothing,
+/// where the file already exists. Needs `git` 2.31 or newer, which reads `--path-format`.
+///
+/// git reads the file as the worktree's lock, as `git worktree lock --reason` writes it, so
+/// `git worktree remove` and `git worktree prune` refuse the worktree without `--force`. The create
+/// is exclusive, so of two callers that lock one worktree at once exactly one gets `true`, which
+/// `git worktree lock`, a check and then a write, does not ensure.
+///
+/// # Errors
+///
+/// - `GIT_INDEX_FILE` is set, before anything runs;
+/// - `worktree` lies in a main worktree, whose lock git does not read;
+/// - git cannot name the directory, as [`Invocation::output`] says;
+/// - the file cannot be created for another reason than its existence, or `holder` cannot be
+///   written into it, in which case the file is removed.
+pub fn lock_worktree(worktree: &Path, holder: &str) -> io::Result<bool> {
+    refuse_index_file("locking a worktree")?;
+    let path = lock_file(worktree)?;
+    let mut file = match std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&path)
+    {
+        Ok(file) => file,
+        Err(e) if e.kind() == io::ErrorKind::AlreadyExists => return Ok(false),
+        Err(e) => {
+            return Err(io::Error::other(format!(
+                "cannot create {}: {e}",
+                path.display()
+            )))
+        }
+    };
+    if let Err(e) = file.write_all(holder.as_bytes()) {
+        drop(file);
+        let _ = std::fs::remove_file(&path);
+        return Err(io::Error::other(format!(
+            "cannot write {}: {e}",
+            path.display()
+        )));
+    }
+    Ok(true)
+}
+
+/// The text the lock of the linked worktree `worktree` lies in holds, the `holder` that
+/// [`lock_worktree`] wrote or the reason of `git worktree lock`, decoded as UTF-8 with each
+/// invalid sequence replaced; `None` where the worktree is not locked.
+///
+/// # Errors
+///
+/// - `GIT_INDEX_FILE` is set, before anything runs;
+/// - `worktree` lies in a main worktree, whose lock git does not read;
+/// - git cannot name the directory, as [`Invocation::output`] says;
+/// - the file exists and cannot be read.
+pub fn worktree_lock_holder(worktree: &Path) -> io::Result<Option<String>> {
+    refuse_index_file("reading a worktree's lock")?;
+    let path = lock_file(worktree)?;
+    match std::fs::read(&path) {
+        Ok(bytes) => Ok(Some(String::from_utf8_lossy(&bytes).into_owned())),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(io::Error::other(format!(
+            "cannot read {}: {e}",
+            path.display()
+        ))),
+    }
+}
+
+/// Unlock the linked worktree `worktree` lies in, by removing its `locked` file, whoever wrote it;
+/// `false` where the worktree was not locked.
+///
+/// # Errors
+///
+/// - `GIT_INDEX_FILE` is set, before anything runs;
+/// - `worktree` lies in a main worktree, whose lock git does not read;
+/// - git cannot name the directory, as [`Invocation::output`] says;
+/// - the file exists and cannot be removed.
+pub fn unlock_worktree(worktree: &Path) -> io::Result<bool> {
+    refuse_index_file("unlocking a worktree")?;
+    let path = lock_file(worktree)?;
+    match std::fs::remove_file(&path) {
+        Ok(()) => Ok(true),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(e) => Err(io::Error::other(format!(
+            "cannot remove {}: {e}",
+            path.display()
+        ))),
+    }
+}
+
+/// Remove the linked worktree at `path`, and git's record of it, from the repository `root` lies
+/// in: `git worktree remove`, without `--force`.
+///
+/// git refuses a locked worktree, and one whose tracked files differ from its HEAD or that holds an
+/// untracked file no ignore rule covers, the per-user ignore file pinned away as for every
+/// invocation; an ignored file is deleted with the worktree.
+///
+/// # Errors
+///
+/// - `GIT_INDEX_FILE` is set, before anything runs;
+/// - git refuses: `path` no linked worktree of the repository, the worktree locked, or holding a
+///   change or an untracked file; an `Err` carrying git's reason, as [`Invocation::output`] says.
+pub fn remove_worktree(root: &Path, path: &Path) -> io::Result<()> {
+    refuse_index_file("removing a worktree")?;
+    git(root)
+        .args(["worktree", "remove", "--"])
+        .args([path.as_os_str()])
+        .output()
+        .map(|_| ())
+}
+
+/// Delete git's records of the linked worktrees of the repository `root` lies in whose directory
+/// no longer exists: `git worktree prune`. A locked worktree's record stays.
+///
+/// # Errors
+///
+/// - `GIT_INDEX_FILE` is set, before anything runs;
+/// - `git worktree prune` fails: an `Err` carrying git's reason, as [`Invocation::output`] says.
+pub fn prune_worktrees(root: &Path) -> io::Result<()> {
+    refuse_index_file("pruning worktree records")?;
+    git(root).args(["worktree", "prune"]).output().map(|_| ())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::invocation::tests::{scratch_repository, write};
+    use crate::repository::{commit_of, main_worktree_path};
+
+    /// Commit every change of `repo` with `message`, and give the commit's full object name.
+    fn commit_all(repo: &Path, message: &str) -> String {
+        git(repo).args(["add", "-A"]).output().expect("staged");
+        git(repo)
+            .args(["commit", "-q", "--allow-empty", "-m", message])
+            .output()
+            .expect("a commit");
+        commit_of(repo, "HEAD").expect("HEAD")
+    }
+
+    /// A repository with one commit holding `files`, and a slot added at that commit under
+    /// `<common>/klarch/worktrees/1`; the guard, the repository and the slot.
+    fn repository_with_slot(tag: &str, files: &[(&str, &str)]) -> (tempfile::TempDir, PathBuf) {
+        let scratch = scratch_repository(tag);
+        let repo = scratch.path();
+        for (rel, text) in files {
+            write(repo, rel, text);
+        }
+        let commit = commit_all(repo, "the first commit");
+        let slot = common_dir(repo)
+            .expect("the common directory")
+            .join("klarch")
+            .join("worktrees")
+            .join("1");
+        add_detached_worktree(repo, &slot, &commit).expect("a slot");
+        (scratch, slot)
+    }
+
+    /// The directory `git rev-parse --git-dir` names in `slot`, asked of git here rather than of
+    /// the code under test.
+    fn slot_git_dir(slot: &Path) -> PathBuf {
+        let out = git(slot)
+            .args(["rev-parse", "--path-format=absolute", "--git-dir"])
+            .output()
+            .expect("the slot's git directory");
+        as_path(String::from_utf8_lossy(&out).trim().as_bytes())
+    }
+
+    fn canonical(path: &Path) -> PathBuf {
+        path.canonicalize()
+            .unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+    }
+
+    /// The claim: a worktree added under `<common>/klarch/worktrees/` is detached at the commit
+    /// given, not at the main worktree's HEAD, and the main checkout's `git status` stays empty,
+    /// since git walks no file of its common directory. The second half is git's behaviour, run on
+    /// each system the gates run on. Mutation checked, in `add_detached_worktree`:
+    /// `.args([commit])` removed, which detaches at HEAD; caught.
+    #[test]
+    fn a_detached_worktree_under_the_common_directory_leaves_the_main_status_empty() {
+        let scratch = scratch_repository("worktree-add");
+        let repo = scratch.path();
+        write(repo, "a.md", "# A\n");
+        let first = commit_all(repo, "the first commit");
+        write(repo, "a.md", "# A, again\n");
+        let second = commit_all(repo, "the second commit");
+        assert_ne!(first, second);
+        let slot = common_dir(repo)
+            .expect("the common directory")
+            .join("klarch")
+            .join("worktrees")
+            .join("1");
+        add_detached_worktree(repo, &slot, &first).expect("a slot");
+        assert_eq!(commit_of(&slot, "HEAD").expect("the slot's HEAD"), first);
+        let branch = git(&slot)
+            .args(["symbolic-ref", "-q", "HEAD"])
+            .accept(1)
+            .code()
+            .expect("symbolic-ref");
+        assert_eq!(branch, 1, "the slot's HEAD is detached");
+        assert_eq!(
+            std::fs::read_to_string(slot.join("a.md")).expect("the slot's file"),
+            "# A\n"
+        );
+        let status = git(repo)
+            .args([
+                "status",
+                "--porcelain",
+                "--untracked-files=all",
+                "--ignored",
+            ])
+            .output()
+            .expect("status");
+        assert!(status.is_empty(), "{}", String::from_utf8_lossy(&status));
+    }
+
+    /// The claim: `common_dir` answers the main worktree's `.git` from the main worktree and from a
+    /// linked one, and fails with git's reason outside a repository, where `main_worktree_path`
+    /// answers `None`. Mutation checked, in `common_dir`: `"--git-common-dir"` made `"--git-dir"`,
+    /// which answers the slot's own git directory from the slot; caught.
+    #[test]
+    fn the_common_directory_is_the_main_git_directory_or_an_error_with_git_s_reason() {
+        let (scratch, slot) = repository_with_slot("worktree-common", &[("a.md", "# A\n")]);
+        let repo = scratch.path();
+        let main = canonical(&repo.join(".git"));
+        assert_eq!(canonical(&common_dir(repo).expect("from the main")), main);
+        assert_eq!(canonical(&common_dir(&slot).expect("from the slot")), main);
+
+        let outside =
+            tempfile::TempDir::with_prefix("klarch-git-nonrepo-").expect("a scratch directory");
+        let e = common_dir(outside.path())
+            .expect_err("no repository")
+            .to_string();
+        assert!(e.to_lowercase().contains("not a git repository"), "{e}");
+        assert_eq!(main_worktree_path(outside.path()), None);
+    }
+
+    /// The claim: the lock is an exclusive create of `locked` in the directory
+    /// `git rev-parse --git-dir` names in the slot, holding the holder's text: a second lock
+    /// answers `false` and leaves the first holder's text; `git worktree remove` without
+    /// `--force` refuses the locked slot; unlocking answers whether a lock was there, and the
+    /// unlocked slot is removed; a main worktree, whose lock git does not read, is refused.
+    /// Mutations checked, in `lock_worktree`: `.create_new(true)` made
+    /// `.create(true).truncate(true)`, which answers `true` twice; caught. In `lock_file`:
+    /// `git_dir.join(LOCK_FILE)` made `common.join(LOCK_FILE)`, which git reads as no lock;
+    /// caught.
+    #[test]
+    fn a_lock_is_created_once_in_the_slot_s_git_directory_and_git_reads_it() {
+        let (scratch, slot) = repository_with_slot("worktree-lock", &[("a.md", "# A\n")]);
+        let repo = scratch.path();
+        assert_eq!(worktree_lock_holder(&slot).expect("no lock yet"), None);
+        assert!(lock_worktree(&slot, "take 1, agent a").expect("the first lock"));
+        assert!(!lock_worktree(&slot, "take 2, agent b").expect("the second lock"));
+
+        let git_dir = slot_git_dir(&slot);
+        assert_eq!(
+            std::fs::read_to_string(git_dir.join("locked")).expect("the lock file"),
+            "take 1, agent a"
+        );
+        assert_eq!(
+            worktree_lock_holder(&slot).expect("the holder").as_deref(),
+            Some("take 1, agent a")
+        );
+
+        let e = remove_worktree(repo, &slot)
+            .expect_err("a locked worktree")
+            .to_string();
+        assert!(e.contains("locked"), "{e}");
+        assert!(slot.is_dir());
+
+        assert!(unlock_worktree(&slot).expect("unlocked"));
+        assert!(!unlock_worktree(&slot).expect("no lock left"));
+        remove_worktree(repo, &slot).expect("an unlocked worktree");
+        assert!(!slot.exists());
+        prune_worktrees(repo).expect("pruned");
+
+        let e = lock_worktree(repo, "main")
+            .expect_err("a main worktree")
+            .to_string();
+        assert!(e.contains("main worktree"), "{e}");
+        assert!(!repo.join(".git").join("locked").exists());
+    }
+
+    /// The claim: the clean deletes an untracked file no ignore rule covers, over the whole
+    /// worktree whatever directory of it is given, and keeps an ignored `target/`. Mutations
+    /// checked, in `clean_untracked`: `"-d"` made `"-dx"`, which deletes the ignored files too;
+    /// and `"--", ":/"` removed, which cleans the directory given alone; each caught.
+    #[test]
+    fn the_clean_keeps_an_ignored_target_and_deletes_an_untracked_file() {
+        let (_scratch, slot) = repository_with_slot(
+            "worktree-clean",
+            &[(".gitignore", "/target/\n"), ("a.md", "# A\n")],
+        );
+        write(&slot, "target/debug/build.txt", "a build\n");
+        write(&slot, "stray.txt", "left by an earlier lease\n");
+        write(&slot, "notes/stray.md", "left too\n");
+        clean_untracked(&slot.join("notes")).expect("cleaned");
+        assert!(slot.join("target/debug/build.txt").is_file());
+        assert!(!slot.join("stray.txt").exists());
+        // git deletes no directory it runs in, so `notes/` stays, emptied.
+        assert!(!slot.join("notes/stray.md").exists());
+        assert!(slot.join("a.md").is_file());
+    }
+
+    /// The claim: the clean runs under the pin, so a `target/` that only a `core.excludesFile`
+    /// ignores, set here in the repository's own configuration, counts as untracked and is
+    /// deleted. Mutation checked, in `Invocation::run` of `path@git@src/invocation.rs`: the pin
+    /// `.args(["-c", "core.excludesFile=/dev/null"])` removed, which keeps it; caught.
+    #[test]
+    fn the_clean_deletes_a_target_only_the_per_user_ignore_file_ignores() {
+        let (scratch, slot) = repository_with_slot("worktree-pin", &[("a.md", "# A\n")]);
+        let excludes = scratch.path().join(".git").join("klarch-excludes");
+        std::fs::write(&excludes, "target/\n").expect("an excludes file");
+        git(scratch.path())
+            .args(["config", "core.excludesFile"])
+            .args([excludes.as_os_str()])
+            .output()
+            .expect("configured");
+        write(&slot, "target/debug/build.txt", "a build\n");
+        clean_untracked(&slot).expect("cleaned");
+        assert!(!slot.join("target").exists());
+    }
+
+    /// The claim: tracked files differ from HEAD where a tracked file is modified in the work tree
+    /// or only in the index, and not for an untracked file, ignored or not. Mutation checked, in
+    /// `tracked_differs_from_head`: `"--untracked-files=no"` made `"--untracked-files=all"`, which
+    /// answers `true` for the untracked file; caught.
+    #[test]
+    fn tracked_files_differ_for_a_modified_file_and_not_for_an_untracked_one() {
+        let (_scratch, slot) = repository_with_slot(
+            "worktree-differs",
+            &[(".gitignore", "/target/\n"), ("a.md", "# A\n")],
+        );
+        assert!(!tracked_differs_from_head(&slot).expect("a clean slot"));
+        write(&slot, "untracked.md", "# U\n");
+        write(&slot, "target/out.txt", "a build\n");
+        assert!(!tracked_differs_from_head(&slot).expect("an untracked file"));
+        write(&slot, "a.md", "# A, modified\n");
+        assert!(tracked_differs_from_head(&slot).expect("a modified file"));
+        git(&slot).args(["add", "a.md"]).output().expect("staged");
+        write(&slot, "a.md", "# A\n");
+        assert!(tracked_differs_from_head(&slot).expect("a change in the index alone"));
+    }
+
+    /// The claim: `git_path` names a path in the slot's own git directory, not in the common
+    /// directory, the one `git rev-parse --git-dir` names there; and the slot detached at another
+    /// commit holds that commit's tree. Mutations checked: in `git_path`, `&["--git-path", name]`
+    /// made `&["--git-common-dir"]`, which names the common directory; in `detach_at`, the
+    /// argument `commit` removed, which detaches at the slot's HEAD; each caught.
+    #[test]
+    fn a_git_path_lies_in_the_slot_s_own_git_directory() {
+        let (scratch, slot) = repository_with_slot("worktree-git-path", &[("a.md", "# A\n")]);
+        let repo = scratch.path();
+        let record = git_path(&slot, "knowledge-architect-mutate").expect("a git path");
+        assert_eq!(
+            record.file_name().and_then(|n| n.to_str()),
+            Some("knowledge-architect-mutate")
+        );
+        let parent = canonical(record.parent().expect("a parent"));
+        assert_eq!(parent, canonical(&slot_git_dir(&slot)));
+        assert_ne!(parent, canonical(&repo.join(".git")));
+
+        write(repo, "a.md", "# A, second\n");
+        let second = commit_all(repo, "the second commit");
+        detach_at(&slot, &second).expect("detached");
+        assert_eq!(commit_of(&slot, "HEAD").expect("the slot's HEAD"), second);
+        assert_eq!(
+            std::fs::read_to_string(slot.join("a.md")).expect("the file"),
+            "# A, second\n"
+        );
+    }
+}

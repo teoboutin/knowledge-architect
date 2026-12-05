@@ -135,6 +135,10 @@
 - minor: `gitignore_files_cover`, whether the `.gitignore` files of a repository
   cover a path, whatever the index holds, the clone's `.git/info/exclude` and the per-user
   excludes file say, and the case folding the clone declares.
+- minor: the operations on linked worktrees that a worktree pool needs, each refusing
+  to run while `GIT_INDEX_FILE` is set: `common_dir`, `add_detached_worktree`, `detach_at`,
+  `tracked_differs_from_head`, `clean_untracked`, `git_path`, `lock_worktree`,
+  `worktree_lock_holder`, `unlock_worktree`, `remove_worktree` and `prune_worktrees`.
 
 #### knowledge-architect-model
 

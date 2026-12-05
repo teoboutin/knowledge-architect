@@ -1,7 +1,7 @@
 # knowledge-architect-git
 
 A library that wraps git for the tools of knowledge-architect: the checker of a project's documents
-asks git through it today. A project that uses knowledge-architect names the package
+asks git through it today, and it holds the operations a pool of linked worktrees needs. A project that uses knowledge-architect names the package
 `knowledge-architect` alone, which depends on this one, and never names this crate. A Rust program
 can depend on it directly to run git with the same environment; its interface is at
 <https://docs.rs/knowledge-architect-git>.
@@ -22,17 +22,27 @@ can depend on it directly to run git with the same environment; its interface is
   index would commit, read from git objects alone.
 - **The index**: whether it differs from HEAD, its unmerged paths, and the one locked write that
   stages generated files.
+- **The worktrees**: the repository's common directory, which fails with git's reason where git
+  cannot say; a linked worktree added detached at a commit, detached at another, asked whether its
+  tracked files differ from HEAD in its work tree or its index, and cleaned of the untracked files
+  no ignore rule covers; a path in its git directory; its lock, an exclusive create of the
+  `locked` file git reads, in the directory git names, its holder and its removal; a worktree
+  removed without `--force`, and the records of removed worktrees pruned.
 
 ## What it needs and guarantees
 
 - **`git` 2.36 or newer on the path** to read blobs: they are read with `cat-file --batch -z`.
 - **`git` 2.30 or newer** to resolve a revision to one commit and list the paths changed since it:
   `rev-parse` reads `--end-of-options` from 2.30.
+- **`git` 2.31 or newer** for the common directory, a path in a worktree's git directory and a
+  worktree's lock: `rev-parse` reads `--path-format` from 2.31.
 - **A project inside a git worktree**, whose `.git` sits at or above the directory it is given,
   for every question but whether a directory is inside one and the creation of a repository.
 - **Every invocation runs from the directory it is given**, with the per-user ignore file pointed at
   the null device, without the variables that point git at another repository, and with
-  `GIT_INDEX_FILE` kept, so a pre-commit hook reads the index its commit records.
+  `GIT_INDEX_FILE` kept, so a pre-commit hook reads the index its commit records. The worktree
+  operations refuse to run while `GIT_INDEX_FILE` is set, before running anything, since they
+  belong to no commit.
 - **A failure of an invocation a verdict depends on, such as a listing, is an `Err` carrying
   what was run and git's reason, never an empty answer.** The dates of a listing's last change
   and the main worktree's path answer nothing where git cannot say, since no verdict depends on
