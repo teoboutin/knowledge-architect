@@ -1,35 +1,11 @@
 #[cfg(doc)]
 use crate::invocation::Invocation;
 use crate::invocation::{as_path, git, named, nul_separated, nul_strings, path_bytes};
+use crate::repository::{commit_of, rev_parse};
 use std::collections::{BTreeMap, HashSet};
 use std::ffi::OsString;
 use std::io;
 use std::path::{Path, PathBuf};
-
-/// Whether `dir`, an existing directory, lies inside a git working tree.
-///
-/// Inside a repository's own `.git` directory git prints `false`, which is not a working tree
-/// either. Outside every repository it exits 128 saying "not a git repository", which is the one
-/// failure that answers the question: git exits 128 on every fatal error, a repository it refuses
-/// as owned by another user included, and that one is `Err`, since the directory may well lie
-/// inside a working tree. The message is read in the C locale, which git does not translate.
-///
-/// # Errors
-///
-/// An `Err` where git cannot start, and where it fails for any reason but `dir` lying outside
-/// every repository, a repository it refuses as owned by another user included, as
-/// [`Invocation::output`] says.
-pub fn inside_work_tree(dir: &Path) -> io::Result<bool> {
-    match git(dir)
-        .args(["rev-parse", "--is-inside-work-tree"])
-        .env("LC_ALL", "C")
-        .output()
-    {
-        Ok(out) => Ok(String::from_utf8_lossy(&out).trim() == "true"),
-        Err(e) if e.to_string().contains("not a git repository") => Ok(false),
-        Err(e) => Err(e),
-    }
-}
 
 /// Whether git ignores `path`, relative to `root`, by the rules of the repository `root` lies in.
 ///
@@ -104,16 +80,6 @@ fn covered_by_a_gitignore_file(record: &[u8]) -> io::Result<bool> {
         .next()
         .unwrap_or(source);
     Ok(name == b".gitignore" && !pattern.starts_with(b"!"))
-}
-
-/// Create a repository at `dir`, an existing directory, as `init` does where its git rule asks.
-///
-/// # Errors
-///
-/// An `Err` carrying git's reason where `git init` cannot start or fails, as
-/// [`Invocation::output`] says.
-pub fn init_repository(dir: &Path) -> io::Result<()> {
-    git(dir).args(["init", "-q"]).output().map(|_| ())
 }
 
 /// What an entry of a listing is, by the mode git records for it.
@@ -360,29 +326,6 @@ pub fn rev_list(root: &Path, range: &str) -> io::Result<Vec<String>> {
         .collect())
 }
 
-/// The full object name of the one commit `revision` names, any revision git reads as one object,
-/// `:/<text>` and a tag included. A revision that starts with `-` is read as a revision, never as
-/// an option. Needs `git` 2.30 or newer, which reads `--end-of-options` in `rev-parse`.
-///
-/// # Errors
-///
-/// A range, a revision naming no object, and one whose object is no commit, such as a tree, are
-/// an `Err` carrying git's reason, per `design@git@failed-git-is-an-error`; so is any other failure
-/// of `git rev-parse`, as [`Invocation::output`] says.
-pub fn commit_of(root: &Path, revision: &str) -> io::Result<String> {
-    // Resolved bare first, then peeled: a peel written after the caller's revision would join a
-    // `:/<text>` search, whose pattern runs to the end of the revision. `--verify` refuses a range
-    // and a name of nothing; the peel of the full object name refuses an object that is no commit.
-    let ask = |revision: &str| -> io::Result<String> {
-        let out = git(root)
-            .args(["rev-parse", "--verify", "--end-of-options", revision])
-            .output()?;
-        Ok(String::from_utf8_lossy(&out).trim().to_string())
-    };
-    let object = ask(revision)?;
-    ask(&format!("{object}^{{commit}}"))
-}
-
 /// The paths under `root` that one commit and the work tree differ by, relative to `root`, sorted,
 /// each once: every path whose content, mode or presence differs between the commit's tree and the
 /// work tree, a deleted path and a path staged and never committed included, and every untracked
@@ -417,48 +360,6 @@ pub fn paths_changed_since(root: &Path, commit: &str) -> io::Result<Vec<PathBuf>
     out.sort();
     out.dedup();
     Ok(out)
-}
-
-/// Where `root` sits in the repository's main working tree, when `root` lies in a linked worktree:
-/// the same path relative to the main working tree's top, or `None` in the main working tree, in a
-/// repository whose common directory is not a `.git` directory, or where git cannot say.
-pub fn main_worktree_path(root: &Path) -> Option<PathBuf> {
-    let ask = |what: &str| {
-        let out = git(root)
-            .args(["rev-parse", "--path-format=absolute", what])
-            .output()
-            .ok()?;
-        let text = String::from_utf8_lossy(&out).trim().to_string();
-        (!text.is_empty()).then(|| PathBuf::from(text))
-    };
-    let top = ask("--show-toplevel")?;
-    let common = ask("--git-common-dir")?;
-    if common.file_name()? != ".git" {
-        return None;
-    }
-    let main = common.parent()?;
-    if main == top {
-        return None;
-    }
-    let root = root.canonicalize().ok()?;
-    let top = top.canonicalize().ok()?;
-    Some(main.join(root.strip_prefix(&top).ok()?))
-}
-
-/// What one revision expression resolves to, or `None` when it names nothing.
-///
-/// A missing revision is an answer rather than a failure here: the caller asks whether HEAD is
-/// in a range and whether a commit has a first parent, and a root commit having none is
-/// ordinary. Every other git failure answers `None` too, which its contract does not intend, per
-/// `issue@git@rev-parse-answers-none-for-every-git-failure`.
-pub fn rev_parse(root: &Path, expression: &str) -> Option<String> {
-    let out = git(root)
-        .args(["rev-parse", "--verify", "--quiet", expression])
-        .accept(1)
-        .output()
-        .ok()?;
-    let text = String::from_utf8_lossy(&out).trim().to_string();
-    (!text.is_empty()).then_some(text)
 }
 
 /// Which snapshot a read names: one commit's tree, or the tree git's index would commit.
@@ -1004,7 +905,6 @@ pub fn commit_message(root: &Path, sha: &str) -> io::Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::invocation::git;
     use crate::invocation::tests::{scratch_repository, write};
 
     // A copy of the helper each package whose tests make a link holds, per
@@ -1035,19 +935,6 @@ mod tests {
         assert_eq!(ignore_query(Path::new("a/b.txt"), false), "a/b.txt");
         // Idempotent: a target that already carries the slash gains no second one.
         assert_eq!(ignore_query(Path::new("a/b/"), true), "a/b/");
-    }
-
-    /// The claim: in the main working tree there is no other checkout to point at, so the answer
-    /// is `None`, in its top and in a directory below it, and never the directory itself.
-    #[test]
-    fn the_main_working_tree_has_no_main_worktree_path() {
-        let scratch = tempfile::TempDir::with_prefix("klarch-git-main-worktree-")
-            .expect("a scratch directory");
-        let dir = scratch.path();
-        std::fs::create_dir_all(dir.join("sub")).expect("a temporary directory");
-        init_repository(dir).expect("git init");
-        assert_eq!(main_worktree_path(dir), None);
-        assert_eq!(main_worktree_path(&dir.join("sub")), None);
     }
 
     #[test]
@@ -1861,32 +1748,6 @@ mod tests {
             paths_changed_since(&project, &base).expect("a listing"),
             ["a.md", "b.md", "c.md", "gone.md", "new.md"].map(PathBuf::from)
         );
-    }
-
-    /// The claim: `commit_of` gives the commit a revision names, `:/<text>` included, and refuses
-    /// with git's reason a range, a name of nothing, a tree, and a revision that starts with `-`,
-    /// which it reads as a revision rather than as an option. Mutations checked, in `commit_of`:
-    /// `"--end-of-options"` removed, which reads `-q` as the option and refuses it with no reason
-    /// but its exit status; the peel `ask(&format!("{object}^{{commit}}"))` made `Ok(object)`,
-    /// which gives a tree; and the two asks made one, `ask(&format!("{revision}^{{commit}}"))`,
-    /// whose peel joins the `:/<text>` search; each caught.
-    #[test]
-    fn a_revision_resolves_to_its_one_commit_or_is_refused_with_git_s_reason() {
-        let scratch = scratch_repository("commit-of");
-        let repo = scratch.path();
-        write(repo, "a.md", "# A\n");
-        git(repo).args(["add", "-A"]).output().expect("staged");
-        git(repo)
-            .args(["commit", "-qm", "the first commit"])
-            .output()
-            .expect("a commit");
-        let head = commit_of(repo, "HEAD").expect("HEAD");
-        assert_eq!(head.len(), 40, "{head}");
-        assert_eq!(commit_of(repo, ":/the first").expect("a search"), head);
-        for refused in ["HEAD..HEAD", "nowhere-at-all", "HEAD^{tree}", "-q"] {
-            let e = commit_of(repo, refused).expect_err(refused).to_string();
-            assert!(e.contains("Needed a single revision"), "{refused}: {e}");
-        }
     }
 
     #[test]
