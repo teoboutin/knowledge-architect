@@ -220,6 +220,28 @@ pub struct LocationDecl {
     pub registers: Vec<String>,
 }
 
+/// A row of `[project] components`: the directory, project-relative, which [`normalise_paths`]
+/// spells as git lists it, and the row as the manifest writes it, the TOML string's content, which
+/// a complaint about the row shows, per `principle@printed-paths-with-slashes`. The two travel
+/// together, so no list of written rows has to stay aligned with the list of directories.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(from = "String")]
+pub(crate) struct ComponentRow {
+    /// The directory.
+    pub path: PathBuf,
+    /// The row as written.
+    pub written: String,
+}
+
+impl From<String> for ComponentRow {
+    fn from(written: String) -> Self {
+        ComponentRow {
+            path: PathBuf::from(&written),
+            written,
+        }
+    }
+}
+
 /// What the project is called, and which directories are its components.
 ///
 /// The project itself is a component — the one at the root — and it is not listed here: it
@@ -230,13 +252,8 @@ pub struct LocationDecl {
 pub(crate) struct Project {
     /// What a reference names the component at the root by.
     pub name: String,
-    /// One project-relative directory per component below the root, in declaration order.
-    pub components: Vec<PathBuf>,
-    /// Each row of `components` as the manifest writes it, the TOML string's content, at the
-    /// index of its normalised path: [`normalise_paths`] fills it, so a complaint can show a row
-    /// that normalising changed.
-    #[serde(skip)]
-    pub components_written: Vec<String>,
+    /// One row per component below the root, in declaration order.
+    pub components: Vec<ComponentRow>,
     /// The command this project runs the checker by, printed in messages, in generated index
     /// headers and in the installed skills. [`DEFAULT_COMMAND`] when absent.
     #[serde(default)]
@@ -704,7 +721,8 @@ impl Manifest {
             name: self.declared.project.name.clone(),
             path: PathBuf::new(),
         }];
-        all.extend(self.declared.project.components.iter().map(|path| {
+        all.extend(self.declared.project.components.iter().map(|row| {
+            let path = &row.path;
             Component {
                 // The basename, which is what a reference spells. A path with no basename — `.`,
                 // or an empty string — yields an empty name, which the check over the declaration
@@ -731,19 +749,10 @@ impl Manifest {
 /// manifest sits rather than on the tree. A refused row leaves its list and is reported, so it
 /// is acted on by nothing.
 fn normalise_paths(declared: &mut Declared, complaints: &mut Vec<Finding>) -> Result<(), String> {
-    let project = &mut declared.project;
-    // The rows kept keep their written text beside them, in the same order, for the refusal
-    // of a row that normalises to the root's empty path, in `resolve_anchors`.
-    let mut written = Vec::new();
-    project.components.retain_mut(|path| {
-        let raw = path.to_string_lossy().into_owned();
-        let kept = normalise_one("[project] components", path, complaints);
-        if kept {
-            written.push(raw);
-        }
-        kept
-    });
-    project.components_written = written;
+    declared
+        .project
+        .components
+        .retain_mut(|row| normalise_one("[project] components", &mut row.path, complaints));
     declared.locations.retain(|name, decl| {
         normalise_one(
             &format!("[locations.{name}] path"),
@@ -792,8 +801,9 @@ pub fn normalise_one(list: &str, path: &mut PathBuf, complaints: &mut Vec<Findin
 /// The name of every Component, the root's first, then the declared ones in declaration order.
 fn component_names(declared: &Declared) -> Vec<String> {
     std::iter::once(declared.project.name.clone())
-        .chain(declared.project.components.iter().map(|p| {
-            p.file_name()
+        .chain(declared.project.components.iter().map(|row| {
+            row.path
+                .file_name()
                 .map(|n| n.to_string_lossy().into_owned())
                 .unwrap_or_default()
         }))
@@ -1030,21 +1040,21 @@ fn resolve_anchors(
         tool_built: true,
         is_root: false,
     });
-    let project = &declared.project;
-    for (path, written) in project.components.iter().zip(&project.components_written) {
+    for row in &declared.project.components {
+        let path = &row.path;
         let name = path
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        // A row that normalises to the root's empty path is shown as written, since its
-        // normalised path is empty and would show as an empty span; an empty row is shown as
-        // the TOML string `""`. Every other row is shown normalised, as git lists it.
-        let declared_at = if path.as_os_str().is_empty() {
-            let shown = if written.is_empty() { "\"\"" } else { written };
-            format!("[project] components row `{shown}`")
+        // A refused row is shown as the manifest writes it, per
+        // `principle@printed-paths-with-slashes`, so the reader finds the row to edit; an empty
+        // row is shown as the TOML string `""`, since an empty span shows the reader nothing.
+        let shown = if row.written.is_empty() {
+            "\"\""
         } else {
-            format!("[project] components row `{}`", slashed(path))
+            &row.written
         };
+        let declared_at = format!("[project] components row `{shown}`");
         candidates.push(Candidate {
             homes: component_homes(&name, path),
             name,
@@ -1147,7 +1157,12 @@ fn resolve_anchors(
                 .filter_map(|r| registers.by_name(r))
                 .map(|r| (r.name.clone(), r.home_in(&decl.path)))
                 .collect(),
-            declared_at: format!("[locations.{name}]"),
+            // An empty key is shown as TOML writes it, since `[locations.]` names no table.
+            declared_at: if name.is_empty() {
+                "[locations.\"\"]".to_string()
+            } else {
+                format!("[locations.{name}]")
+            },
             tool_built: false,
             is_root: false,
         });
@@ -1177,12 +1192,20 @@ fn resolve_anchors(
             } else {
                 "rename the table, in letters, digits, `.`, `-` and `_`"
             };
-            // The empty name is stated in words, since an empty span shows the reader nothing.
-            let what = if candidate.is_component && !candidate.is_root && candidate.name.is_empty()
-            {
+            // The empty name is stated in words, since an empty span shows the reader nothing,
+            // with why the declaration gives none: the project's name is empty, a component row
+            // with no last segment spells the root's path, and a location's key is empty.
+            let what = if candidate.name.is_empty() {
+                let why = if candidate.is_root {
+                    "is empty"
+                } else if candidate.is_component {
+                    "spells the project's root"
+                } else {
+                    "is an empty key"
+                };
                 format!(
-                    "{} spells the project's root, so it gives the anchor no name, which \
-                     cannot be spelled in a reference",
+                    "{} {why}, so it gives the anchor no name, which cannot be spelled in a \
+                     reference",
                     candidate.declared_at
                 )
             } else {
@@ -1263,10 +1286,11 @@ fn resolve_anchors(
         accepted.push(candidate);
     }
 
-    declared
-        .project
-        .components
-        .retain(|path| accepted.iter().any(|a| a.is_component && a.path == *path));
+    declared.project.components.retain(|row| {
+        accepted
+            .iter()
+            .any(|a| a.is_component && a.path == row.path)
+    });
     declared.locations.retain(|name, _| {
         accepted
             .iter()

@@ -1294,6 +1294,90 @@ fn an_anchor_name_no_reference_can_spell_is_repaired_where_it_is_declared() {
     );
 }
 
+/// The claim: an empty anchor name is stated in words at each declaration site, with why that
+/// site gives none, and only a components row is told that it spells the project's root: the
+/// project's name `""` is empty, and a location's key `""`, shown as `[locations.""]`, is an empty
+/// key. Mutations checked, each caught: in `resolve_anchors`, the empty name's
+/// `let why = if candidate.is_root {` made `let why = if false {`, its
+/// `} else if candidate.is_component {` made `} else if true {`, and the location's
+/// `"[locations.\"\"]".to_string()` made `format!("[locations.{name}]")`.
+#[test]
+fn an_empty_anchor_name_is_stated_in_words_where_it_is_declared() {
+    let spelled = |name: &str, extra: &str| -> Vec<String> {
+        Manifest::parse(
+            Path::new("/nowhere"),
+            &format!(
+                "[project]\nchecker-version = \"fixture\"\nname = \"{name}\"\n\
+                 components = []\n\n{extra}[walk]\nskip-dirs = []\nskip-files = []\n"
+            ),
+        )
+        .expect("a declaration")
+        .complaints()
+        .iter()
+        .filter(|f| f.what.contains("which cannot be spelled in a reference"))
+        .map(|f| f.what.clone())
+        .collect()
+    };
+    assert_eq!(
+        spelled("", ""),
+        ["[project] name is empty, so it gives the anchor no name, which cannot be spelled in a \
+          reference"]
+    );
+    assert_eq!(
+        spelled(
+            "a-project",
+            "[locations.\"\"]\npath = \"notes\"\nregisters = [\"issue\"]\n\n"
+        ),
+        [
+            "[locations.\"\"] is an empty key, so it gives the anchor no name, which cannot be \
+          spelled in a reference"
+        ]
+    );
+}
+
+/// The claim: every refused `[project] components` row is shown as the manifest writes it, a
+/// row normalising changed included, `./issue` and `plans/`, and a row refused before the row
+/// that spells the root leaves that row shown as written, since each row carries its own text.
+/// Mutation checked: in `resolve_anchors`,
+/// `let declared_at = format!("[project] components row `{shown}`");` made
+/// `let declared_at = format!("[project] components row `{}`", slashed(path));`; caught. The row
+/// refused first, `../x`, is a regression guard of the shape: a list of written rows kept beside
+/// the directories, filled for the refused rows too, showed `../x` for `.`, a state
+/// `ComponentRow` leaves no list to reach.
+#[test]
+fn every_refused_components_row_is_shown_as_written() {
+    let whats = |components: &str| -> Vec<String> {
+        Manifest::parse(
+            Path::new("/nowhere"),
+            &format!(
+                "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
+                 components = [{components}]\n\n[walk]\nskip-dirs = []\nskip-files = []\n"
+            ),
+        )
+        .expect("a declaration")
+        .complaints()
+        .iter()
+        .map(|f| f.what.clone())
+        .collect()
+    };
+    assert_eq!(
+        whats("\"./issue\", \"plans/\""),
+        [
+            "[project] components row `./issue` gives the anchor the name `issue`, which is the \
+             name of a kind",
+            "[project] components row `plans/` gives the anchor the reserved name `plans`",
+        ]
+    );
+    assert_eq!(
+        whats("\"../x\", \".\""),
+        [
+            "`../x` in [project] components spells a `..` segment",
+            "[project] components row `.` spells the project's root, so it gives the anchor no \
+             name, which cannot be spelled in a reference",
+        ]
+    );
+}
+
 /// The claim: an anchor refused for a reserved word, a kind's name or a name another anchor
 /// already wears is renamed where its name is declared, the project's name, a Component's
 /// directory and its row, or a location's table, and a shared name names the rename of each

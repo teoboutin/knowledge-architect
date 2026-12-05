@@ -36,10 +36,13 @@
 - patch: a goals home in a Component other than the root that holds a slugged heading at
   another level than two is told to have each entry moved, where it was told to be deleted as
   holding no entry. A consumer whose tests pin that repair text changes them.
-- patch: the finding on a `[project] components` row that spells the project's root,
-  such as `.` or an empty string, shows the row as the manifest writes it, `""` for the empty
-  string, and says that the row gives the anchor no name, where it showed the row and the name as
-  empty spans. A consumer whose tests pin that finding's text changes them.
+- patch: each finding that names a `[project] components` row, as the declaration of
+  an anchor, shows the row as the manifest writes it, such as `./x` or `x/`, where it showed the
+  row as git lists the path, and `""` for the empty string. An anchor given no name is said to
+  have none, in words, where the name showed as an empty span: a row that spells the project's
+  root, such as `.`, "spells the project's root", an empty `[project] name` "is empty", and an
+  empty location key, shown as `[locations.""]`, "is an empty key". A consumer whose tests pin
+  those findings' texts changes them.
 - patch: under the lockstep, where every changelog crate inherits its version from the
   workspace, the finding on a version that does not follow the next lower one by its highest class
   reads "the highest class of its entries over every changelog crate, <class>, in `<component>`",
