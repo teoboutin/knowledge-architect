@@ -968,7 +968,7 @@ then `cargo klarch install-agent-skills`. Each step writes its changelog entries
 `Next release` section of each crate whose consumers meet its change, per
 `instructions@git-workflow` point 1.
 
-1. **The split of `git.rs`, moves alone.** Builds: `planned@git@src/invocation.rs` and the
+1. **The split of `git.rs`, moves alone.** Builds: `path@git@src/invocation.rs` and the
    modules by domain of the mapping table "The items of git.rs and their modules", such as
    `planned@git@src/listing.rs`, from `path@git@src/git.rs`, each function with its tests, and
    `path@git@src/lib.rs` re-exporting the same items; each moving commit builds and passes the
