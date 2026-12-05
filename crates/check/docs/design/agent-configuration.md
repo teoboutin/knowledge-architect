@@ -51,7 +51,10 @@ The nearest rival, no finding, the installed text telling a session to add the l
 `principle@ask-checked-where-cheaper`: whether the `.gitignore` files cover one path is one question
 to git, cheaper than a session's reading, and no shape of a project passes it without the line. The
 file holds one machine's facts, per `design@agent-skills@local-file-machine-facts`, and a commit
-that holds it delivers them to every clone.
+that holds it delivers them to every clone. The owner reported needing to create the file once with
+no branch in progress, so the line must be in place before the file exists, which a session told to
+add it when it creates the file does not ensure; and the owner reported that agents often commit
+every file without a second look, so a file the rules do not cover reaches a commit.
 
 ### Under `claude`, a judged commit whose tree holds the machine-local instruction file is a finding of that commit, whatever the rules say `##local-file-committed-is-a-finding`
 
