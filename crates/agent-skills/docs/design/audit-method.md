@@ -119,7 +119,8 @@ worktree of its own for each agent dispatched alongside others, a slot of the pr
 in its worktree, as a verifier works in its auditor's. The preflight takes them, with one
 `klarch worktree take`, where the script names the agents from its own table; where the agents
 follow from what the preflight lists, as the design-record axis's groups do, a setup agent takes
-their slots once the script has cut them.
+their slots once the script has cut them; and the agentic-workflow run's check step takes the slots
+of its checks through the agent that sets them up.
 
 The cross-check and the report are one agent each, two in all, which no goal ranks: the owner's
 ranking. The cross-check maps the findings that edit one paragraph or one slug, and proposes each finding's outcome for the session to decide; in the

@@ -16,10 +16,11 @@ It serves `goal@tasks-a-tool-does-better-are-the-tool-s`, by which a tool makes 
 worktrees of a batch of agents.
 
 The nearest rival, a worktree made at each review and removed at its end, builds cold for every
-agent of every review, 0.7 to 2.3 GB of build output each in the instances the issue that recorded
-the review's worktrees counted, in the sessions of 2026-10-31 to 2026-11-25, and spends the same
-disk at the peak of a review as a pool does, since every agent of a batch holds a worktree while it
-runs: `rejected@worktree-pool@worktree-made-and-removed-per-review`. One target directory shared by
+agent of every review: the issue that recorded the review's worktrees, `path@elsewhere@docs/open-issues/the-review-s-worktrees-and-scratch-directories-are-made-by-hand.md`, which the commit "[plans, knowledge-architect, agent-skills] The spec of permanent worktree slots: `klarch worktree` keeps a pool of detached worktrees per clone" deleted, on main, counted 0.7 to 2.3 GB of build output per reviewer, over ten
+sessions from 2026-10-31 to 2026-11-25, and 32 GB of builds left in one session's scratch
+directory. It spends the same disk at the peak of a review as a pool does, since every agent of a
+batch holds a worktree while it runs:
+`rejected@worktree-pool@worktree-made-and-removed-per-review`. One target directory shared by
 every worktree, in place of a slot's own, costs a rebuild at each switch between checkouts and a
 wait on the build lock, where every target is tied to its checkout.
 
@@ -35,13 +36,24 @@ directory `common_dir` of the `git` library answers, from the main worktree or a
 `common_dir` fails with git's reason where git cannot say, per `design@git@failed-git-is-an-error`,
 since a pool made elsewhere is a write in the wrong place. git walks no file of its common
 directory, so the checker's walk never meets a slot, no ignore rule and no rule of the checker are
-needed, and `cargo clean` does not reach the pool. Measured with git in a scratch repository and in
-this repository: a slot under `.git/klarch/` is an ordinary worktree, `rev-parse --show-toplevel`
-gives the slot and `--is-inside-git-dir` gives `false`; `git gc`, `git worktree prune` and
-`git fsck` leave the slot and its record; cargo builds inside it; the main checkout's `git status`
-stays empty, which the test `a_detached_worktree_under_the_common_directory_leaves_the_main_status_empty`
-of `path@git@src/worktree.rs` holds; and an agent the harness dispatches is allowed its Bash, Edit
-and Read tools there.
+needed, and `cargo clean` does not reach the pool. Measured on Linux, in a scratch repository and in
+this repository, by the session that wrote the pool's spec: a slot under `.git/klarch/` is an
+ordinary worktree, `rev-parse --show-toplevel` gives the slot and `--is-inside-git-dir` gives
+`false`; `git gc`, `git worktree prune` and `git fsck` leave the slot and its record; cargo builds
+inside it; the main checkout's `git status` stays empty; and an agent the `claude` harness
+dispatches is allowed its Bash, Edit and Read tools there. The measurement is taken again by those
+commands run in a slot, `git status` in the main checkout, `cargo build` in the slot, and one agent
+dispatched with the slot as its worktree. Windows and macOS were not measured, but for the main
+checkout's status, which the test
+`a_detached_worktree_under_the_common_directory_leaves_the_main_status_empty` of
+`path@git@src/worktree.rs` holds on the three systems the gates run on.
+
+The cost of the location: a slot lies inside the main checkout's directory, so a cargo started in
+a slot also reads the Cargo configuration files of the main checkout's directories above it, per
+Cargo's documentation of its hierarchical configuration: a slot taken at a commit whose own Cargo
+configuration file lacks a key the main checkout's file holds builds with the main checkout's
+key. A test whose result depends on the cargo configuration, such as a mutation of that file, runs
+in a worktree outside the main checkout.
 
 The nearest rival, `.klarch/worktrees/` in the project's tree, needs an ignore rule and a rule of
 the checker requiring it: `rejected@worktree-pool@pool-in-a-project-directory-with-a-checker-rule`.
@@ -100,11 +112,13 @@ given twice, and `git worktree prune` keeps its record.
 leases of the named slots, and refuses a named slot whose lease holds another take id, judging
 every named slot before it removes the first lease, so a refusal writes nothing. It reads a lease's
 take id through `worktree_lock_holder`, so the pool never names git's lock file. It exits 1 where it
-ended no lease, per `principle@exit-code-ladder`. A release named by slot alone could not tell its
-own take's lease from another's.
+ended no lease, per `principle@exit-code-ladder`. The rival of the command line, a release named by
+slot alone, could not tell its own take's lease from another's; the take id given as an option,
+`--take <take id>`, adds one word to the one argument every release names, which no goal ranks: the
+session's choice.
 
-The nearest rival, `git worktree lock`, checks and then writes, so two sessions can both pass its
-check and lease one slot, after which each take resets it under the other.
+The lease is exclusive, since the create is, per `design@git@lease-file-owner`, so two takes never
+lease one slot, after which each would reset it under the other.
 
 **Relies on:**
 
@@ -121,8 +135,8 @@ run and the next take resets the slot under it, which cannot be undone, and
 `design@agent-skills@pool-deletions-are-the-owner-s` keeps it out of every instruction of the
 installed text.
 
-24 hours is longer than any review or audit pass the issue that recorded the review's worktrees
-described, each held within one session, so a lease printed is one no running batch holds; a bound
+24 hours is longer than any review or audit pass the issue named in
+`design@worktree-pool@slot-persistence` described, each held within one session, so a lease printed is one no running batch holds; a bound
 of one working day, 8 hours, is passed by a long audit pass while its leases are live.
 
 The nearest rival, a lease stolen after a timeout, takes a slow agent's live lease, and the next
@@ -153,17 +167,40 @@ tracked change is work no commit holds. A HEAD no ref reaches, asked with
 `head_is_reached_by_a_ref` of the `git` library, is a commit made in the slot, which the detach
 leaves to the slot's reflog alone and the removal of the slot drops, after which `git gc` can
 delete it; a slot taken at a commit no ref reaches is skipped so too, until a ref reaches it. None
-is a byte of the kind the clean may delete, the bytes of a slot outside the commit it was taken at,
-written under an earlier lease, which `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
-counts as no byte the project wrote; the clean deletes those alone.
+is a byte of the kind the clean may delete, the bytes an earlier lease left in the slot outside the
+commit taken, which `principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte
+the project wrote, a slot being a directory the pool keeps for its own reuse across takes, apart
+from the project's working copy, which the next take resets; the clean deletes those alone.
 
-The nearest rival, `git clean -fdx -e target`, deletes ignored build inputs, and must read Cargo's
-configuration for the target directory's name.
+A slot is such a directory because no one keeps work in it. The review's invariants send every
+agent's working files to its scratch directory, which sits outside every slot and which `take`
+never deletes, and durable branch work, where commits are made, takes no slot, per
+`design@agent-skills@slot-users`, so the untracked bytes of a slot outside its commit are what a
+throwaway run left. The pool serves every worktree an agent needs, throwaway work included, so
+that a slot with a warm build is reused after it too.
+
+The clean runs with no word of the owner. Deleting what a tool's earlier run left in a directory
+the tool keeps for its own reuse is no action `goal@the-owner-decides` reserves to the owner, as a
+scratch directory emptied on a timer needs no such word: what it deletes was never work of the
+project, so nothing the project holds is lost. The rival reading, by which every deletion that
+cannot be undone is the owner's, would hold every take that finds such a file for a word of the
+owner.
+
+The rival of the clean keeps those files: `take` skips a slot that holds an untracked file no
+ignore rule covers, and reports it, such a slot removed only by `prune` on the owner's word. Every
+throwaway run that leaves a file then takes its slot out of reuse, and where no other warm slot is
+free the next `take` makes a new one that builds cold. The cost of the clean: a file an agent
+wrote into a slot by mistake, a write the review's invariants already forbid, is lost at the
+slot's next `take`.
+
+The nearest rival of `git clean -fd`, `git clean -fdx -e target`, deletes ignored build inputs, and
+must read Cargo's configuration for the target directory's name.
 
 **Relies on:**
 
 - `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
 - `design@mutate@record-lives-in-the-git-directory`
+- `design@agent-skills@slot-users`
 
 ### A take refuses a slot whose `target/` the project's ignore rules, or the clone's exclude file, do not ignore `##clean-under-the-pin`
 
@@ -177,6 +214,8 @@ spelling with no slash only where the directory exists, per
 `issue@model@an-ignored-path-with-no-slash-passes-by-build-state`, and a new slot holds no
 `target/` yet. Where it is not ignored, the take refuses and names the rule to add: `/target/` in
 the project's `.gitignore`, the line `cargo new` writes as `/target`, or in `.git/info/exclude`.
+The review's invariants already ask a reviewer for a target directory the project's ignore rules
+cover, so the ask adds nothing to what the installed text asked of a review's build.
 
 It asks twice: before any write, in the worktree it runs in, so the common refusal writes nothing;
 and in each slot after the detach and before the clean, since the rules that count are those of the
@@ -214,10 +253,25 @@ change to a crate every other crate depends on, rebuilds most of the project in 
 take at once.
 
 The nearest rival prints no count and leaves each build at Cargo's default. In the instance the
-issue that recorded the review's worktrees counted, eleven cold builds at Cargo's default job count
-ran a machine of 30 GB of memory and 32 cores out of memory, and finished after a restart with
-`CARGO_BUILD_JOBS=3` each; the owner's other processes ran during the first attempt and were stopped
-before the second, so the count alone is not shown to have prevented the failure.
+issue named in `design@worktree-pool@slot-persistence` counted, eleven cold builds at Cargo's default
+job count ran a machine of 30 GB of memory and 32 cores out of memory, and finished after a restart
+with `CARGO_BUILD_JOBS=3` each; the owner reported that other processes of the owner's ran during
+the first attempt and were stopped before the second, so the count alone is not shown to have
+prevented the failure.
+
+### `take` prints its take id and a line per agent, or one JSON object with `--json`, and every warning on stderr `##take-output`
+
+The take prints a line with the take id, then one line per agent with its slot number, the slot's
+path, the target, the scratch directory and the job count; with `--json`, one JSON object on stdout,
+`{"take", "commit", "slots": [{"agent", "kind", "slot", "path", "target", "scratch", "jobs"}]}`.
+Every warning, a stale lease or a skipped slot, goes to stderr in both modes, so stdout stays one
+value a saved workflow takes whole as its arguments and a brief copies with no warning in it.
+`list --json` is one object with a `slots` array and a `takes` array. The dispatch that reads the
+output is `design@agent-skills@dispatch-shape`.
+
+The rivals lose. One JSON object per slot, one per line, is no value a workflow's arguments take
+without an agent joining the lines. Warnings in the JSON, as a `warnings` field, would be carried
+to each agent by a brief that copies stdout.
 
 ## Scratch directories
 

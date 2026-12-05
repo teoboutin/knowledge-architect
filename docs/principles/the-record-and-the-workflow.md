@@ -191,7 +191,9 @@ What the rule admits today:
   `design@agent-skills@documentation-presence-is-linted`;
 - the lint on `unsafe` code, and in a crate that denies it rather than forbidding it,
   `clippy::undocumented_unsafe_blocks`, turned into a failure by the same clippy gate, on which the
-  review's lack of a security axis relies, per `design@agent-skills@no-security-axis`.
+  review's lack of a security axis relies, per `design@agent-skills@no-security-axis`;
+- the project's ignore files, or the clone's exclude file, ignoring `target/`, on which the clean of
+  a slot by `klarch worktree take` relies, per `design@worktree-pool@clean-under-the-pin`.
 
 What it leaves unasked: the shape of the gates command, the library and `cargo x gates`,
 recommended, per `design@agent-skills@gates-convention`; the `doc` gate, recommended, and `cross_clippy`, offered, per

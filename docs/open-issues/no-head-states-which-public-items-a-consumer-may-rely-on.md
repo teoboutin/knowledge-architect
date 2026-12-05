@@ -18,7 +18,7 @@ interface, when, or what entering it binds.
 
 - `design@knowledge-architect@facade-role-modules-per-kind-of-use` says which crates hold what an
   extension is written against (`check` and `cli`) and which hold what no extension is written
-  against (`query`, `transcript`, `create`, `git`, `cargo-reader`), and
+  against (`query`, `transcript`, `create`, `worktree-pool`, `git`, `cargo-reader`), and
   `design@knowledge-architect@api-facade` gives every crate a facade, `testing` holding what an
   extension's tests are written against; neither says that the second group is no interface a
   consumer may rely on.

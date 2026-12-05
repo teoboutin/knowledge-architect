@@ -2,7 +2,7 @@
 //! index differs from HEAD, its unmerged paths, and the staging of generated files into it.
 //!
 //! Why the operations sit in modules by domain, each asking git through `Invocation`:
-//! `design@git@git-is-asked-through-invocation`.
+//! `design@git@operations-in-modules-by-domain`.
 
 #[cfg(doc)]
 use crate::invocation::Invocation;

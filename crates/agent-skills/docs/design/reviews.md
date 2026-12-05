@@ -624,11 +624,20 @@ removes it; a slot of the pool keeps its build between takes, per
 
 The review's invariants name `klarch worktree prune` and `klarch worktree release --force`
 as the owner's, run by the owner or on the owner's word, and no other installed text names either as
-a step. `prune` deletes take directories that can hold a report's only copy, and
-`release --force` ends a lease whose holder may still run, under which the next take resets the
-slot; neither can be undone, so each is an action `goal@the-owner-decides` reserves to the owner.
-The verbs that free what a session itself took, `release <take id>` of its own take, are a
-session's step, since they delete nothing and end only the leases the session took.
+a step, since each is an action `goal@the-owner-decides` reserves to the owner: why `prune` cannot
+be undone is `design@worktree-pool@slot-pruning`, and why `release --force` cannot is
+`design@worktree-pool@no-timeout-frees-a-lease`. The verbs that free what a session itself took,
+`release <take id>` of its own take, are a session's step, since they delete nothing and end only
+the leases the session took.
+
+The nearest rival, an instruction that has a session run `prune` when the pool's disk grows or
+`release --force` on a lease the warning reports stale, puts an action the goal reserves to the
+owner on an instruction every adopting project's sessions follow.
+
+**Relies on:**
+
+- `design@worktree-pool@slot-pruning`
+- `design@worktree-pool@no-timeout-frees-a-lease`
 
 ### A dispatch runs one take for its batch, copies each agent's slot into its brief or a workflow's arguments, and releases the take once every finding has its outcome `##dispatch-shape`
 
@@ -636,14 +645,8 @@ A session that dispatches a batch of agents runs one
 `klarch worktree take --at <commit> --agent <name>[=<kind>] ...`, one `--agent` per agent,
 `--at` defaulting to HEAD of the worktree it runs in, copies each agent's slot, target directory,
 scratch directory and job count into its brief, and runs `klarch worktree release <take id>`
-once every agent's findings have their outcomes. The take prints a line with the take id, then one
-line per agent with its slot number, the slot's path, the target, the scratch directory and the job
-count; with `--json`, one JSON object on stdout,
-`{"take", "commit", "slots": [{"agent", "kind", "slot", "path", "target", "scratch", "jobs"}]}`,
-and every warning, a stale lease or a skipped slot, goes to stderr in both modes, so stdout stays
-one value a workflow takes whole as its arguments and a brief copies with no warning in it. One JSON
-object per slot, one per line, is no value a workflow's arguments take without an agent joining the
-lines.
+once every agent's findings have their outcomes. What the take prints, a line per agent or one JSON
+object with `--json`, every warning on stderr, is `design@worktree-pool@take-output`.
 
 A saved workflow runs no command and touches no file, per
 `design@agent-skills@workflow-runs-the-worklist`, so a workflow takes a take's `--json` output as
@@ -657,7 +660,11 @@ where a restart reads it back; agents that share a worktree, a drafter and then 
 the one slot of a single `--agent` entry; the run's report names every take id, and the session
 releases each once the pass's findings have their outcomes. A session that ran one take before the
 run and passed its JSON as arguments could not serve the design-record and tripwire runs, whose
-group count their preflight alone knows.
+group count their preflight alone knows. The workflows keep their `scratch` argument as the run's
+scratch root, since the script names every file under it in its prompts; the rival, the take's
+per-agent scratch directories in its place, renames every file the scripts name and the
+project-audit skill documents. The empty scratch directories a take makes for a run's agents leave
+with `prune`.
 
 The nearest rival, a workflow that makes the worktrees itself, cannot run: a workflow script has
 "No filesystem or Node.js API access", as `design@agent-skills@workflow-runs-the-worklist` quotes
@@ -667,20 +674,31 @@ the authoring reference.
 
 - `design@agent-skills@workflow-runs-the-worklist`
 - `design@agent-skills@one-run-pass`
+- `design@worktree-pool@take-output`
 
 ### The dispatching session never enters a slot `##dispatcher-never-enters-a-slot`
 
 The review's invariants tell the dispatching session never to enter a slot, by `cd` or by an edit
-there, and a brief hands each agent its slot to work in. Once a session's shell enters a directory
-that holds the project's skills, the harness lists every skill a second time, scoped to that
-directory, for the rest of the session, observed with the `claude` harness when a session's shell
-entered a probe slot under this repository's `.git/klarch/worktrees/`: the listing that followed
-offered a copy of every skill scoped to the slot, and still offered them once the slot was removed.
-A slot holds the project's skills, since it is a checkout of the project. Reading a report in a
+there, and a brief hands each agent its slot to work in. The dispatcher works in the project's
+working copy, and its shell's working directory carries from one command to the next: once it
+enters a slot, its later commands run there, so an edit or a commit it makes for the branch lands
+in a detached checkout that the next take resets, per `design@worktree-pool@take-resets-slot`, the
+durable branch work `design@agent-skills@slot-users` keeps out of every slot; and while the slot is
+leased, the dispatcher writes in the worktree of the agent that holds it. Reading a report in a
 scratch directory, which lies outside every slot, enters none.
 
-The nearest rival lets the dispatcher work in a slot as an agent does. Its cost is every later turn
-of the session carrying a second listing of every skill.
+The rule does not keep the harness from listing every skill a second time. With the `claude`
+harness, once a session's shell entered a probe slot under this repository's
+`.git/klarch/worktrees/`, the listing that followed offered a copy of every skill scoped to the
+slot, and still offered them once the slot was removed; and in a session of 2026-12-05, after
+reviewers dispatched into three slots worked there, the listing offered a copy of every skill
+scoped to each of the three, though the dispatching session's shell entered none. A slot holds the
+project's skills, since it is a checkout of the project; which act of the agents brings the listing
+is not established, and
+`issue@agent-skills@a-session-whose-agents-work-in-slots-lists-every-skill-again` holds that cost.
+
+The nearest rival lets the dispatcher work in a slot as an agent does. Its cost is the branch's
+edits and commits made where the next take resets them, and two writers in one leased slot.
 
 ### The installed text tells an agent that builds in a slot to set `CARGO_TARGET_DIR` to its slot's target, though the take prints it `##target-dir-sentence`
 
@@ -693,10 +711,13 @@ the instruction is one `export` with nothing to decide.
 The nearest rival drops the sentence, on the ground that a slot's own `target/` is where cargo
 builds by default. A user-level `CARGO_TARGET_DIR` or `build.target-dir`, a setting Cargo documents,
 then sends every slot's build to one directory. In a project whose targets are tied to their
-checkout, as the setup skill shows, that costs a rebuild at each switch between checkouts and a wait
-on the build lock, and gives up the reuse a slot exists for, `design@worktree-pool@slot-persistence`.
-In a project whose targets are not tied, the live checkout then runs a reviewer's build, a wrong
-verdict no check of an adopting project reports.
+checkout, as the setup skill shows and as this repository's are, per
+`design@knowledge-architect@a-build-is-tied-to-its-checkout`, that costs a rebuild at each switch
+between checkouts and a wait on the build lock, and gives up the reuse a slot exists for,
+`design@worktree-pool@slot-persistence`. In a project whose targets are not tied, the live checkout
+then runs a reviewer's build, a wrong verdict no check of an adopting project reports:
+`design@check@a-foreign-build-is-refused` refuses a binary of the checker built from another
+checkout, which guards the checker's own build, not a project's tests.
 
 **Relies on:**
 

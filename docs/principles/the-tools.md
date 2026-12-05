@@ -110,9 +110,9 @@ keeps what stands and reports it. What the project wrote is every byte of its tr
 kinds: a file at a path this version's installed text is installed to, even where it was edited by
 hand, and a file of the generated list, both knowledge-architect's by their path, per
 `design@check@owned-namespace-check` and `principle@safe-fix-definition`; what the run
-itself wrote; and the bytes of a pool slot outside the commit it was taken at, written under an
-earlier lease of the pool, a slot being a linked worktree of the pool `worktree-pool` keeps under
-git's common directory.
+itself wrote; and the bytes an earlier run of a tool left in a directory the tool keeps for its own
+reuse across runs, apart from the project's working copy, which the tool's next run resets,
+outside the copy of the project the tool put there.
 
 What the rule admits today:
 
@@ -126,10 +126,14 @@ What the rule admits today:
   `design@check@owned-namespace-check`;
 - the hand mutation writes a file's earlier content back only over the mutant the run wrote, per
   `design@mutate@restore-by-comparison`;
-- `take` of `worktree-pool` deletes, in a slot it leases, only the untracked files no ignore rule
-  covers, bytes of the fourth kind, after it detaches the slot at the commit taken; it skips a slot
-  whose tracked files differ from its HEAD or whose git directory holds a mutation record, and
-  deletes no scratch directory, in `path@worktree-pool@src/take.rs`.
+- a slot of the pool `worktree-pool` keeps, a linked worktree under git's common directory, is such
+  a directory: `take` deletes, in a slot it leases, only the untracked files no ignore rule covers,
+  bytes of the fourth kind, after it detaches the slot at the commit taken; it skips a slot whose
+  tracked files differ from its HEAD, whose git directory holds a mutation record or whose HEAD no
+  ref reaches, and deletes no scratch directory, per `design@worktree-pool@take-resets-slot` and
+  `design@worktree-pool@take-deletes-no-scratch`; `prune`, run by the owner or on the owner's word,
+  removes a free slot with its ignored files and skips the same slots, per
+  `design@worktree-pool@slot-pruning`.
 
 `goal@agents-work-without-drift` has agents carry a project's work with less
 supervision, so a command an agent runs writes with no person reading first what it would replace.
@@ -143,18 +147,13 @@ commit holds a project's uncommitted content: `init --vcs none` runs where no re
 and the hand mutation runs over uncommitted work, so a line printed after the write recovers
 nothing.
 
-The fourth kind holds because no one keeps work in a slot. The review's invariants send every
-agent's working files to its scratch directory, which sits outside every slot and which `take`
-never deletes, and durable branch work, where commits are made, takes no slot, so the untracked
-bytes of a slot outside its commit are what a throwaway run left. The pool serves every worktree an
-agent needs, throwaway work included, so that a slot with a warm build is reused after it too. The
-rival keeps three kinds, and has `take` skip a slot that holds an untracked file no ignore rule
-covers, and report it, such a slot removed only by `prune` on the owner's word: every throwaway run
-that leaves a file then takes its slot out of reuse, and where no other warm slot is free the next
-`take` makes a new one that builds cold. The cost of the fourth kind: the rule gains an exception,
-and a file an agent wrote into a slot by mistake, a write the invariants already forbid, is lost at
-the slot's next `take`. The fourth kind covers no tracked change and no mutation record, which
-`take` and `prune` skip.
+The fourth kind holds because such a directory holds no work of the project: what the tool put
+there is a copy of the project that a commit or the working copy holds, and what an earlier run
+left beside that copy is that run's own output, since the project's work is done in its working
+copy. The cost of the fourth kind: the rule gains an exception, and a file written into such a
+directory by mistake is lost at the tool's next run. A tool that keeps such a directory states, in
+a head of its own, what keeps the project's work out of it, its rival and its cost, as
+`design@worktree-pool@take-resets-slot` does for a slot.
 
 One case is not settled: a file of the installer's namespace that the version does not ship.
 `design@check@owned-namespace-check` gives it to the install, which removes it, whoever wrote it,

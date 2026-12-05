@@ -201,8 +201,8 @@ that crate depend on `model` for the manifest, while `model` dev-depends on it, 
 
 ### Git is wrapped by a crate of its own rather than by a module of the checker `##git-crate`
 
-`knowledge-architect-git`, in crates/git, wraps git for the checker's tools and for the pool of
-worktrees: `check`, `model`, `query`, `transcript`, `create` and `worktree-pool` depend on it by
+`knowledge-architect-git`, in crates/git, wraps git for the checker's tools, the pool of worktrees
+among them: `check`, `model`, `query`, `transcript`, `create` and `worktree-pool` depend on it by
 path and by exact version, per
 `design@knowledge-architect@version-lockstep`, and ask git through it alone, per
 `design@knowledge-architect@checker-asks-git-through-the-crate`; `cli` depends on it the same way,
@@ -220,7 +220,7 @@ module made public, puts the checker's own dependencies into the build of every 
 git: `rejected@knowledge-architect@git-module-made-public`.
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, asking git in git's own terms
-for the checker's tools and the pool of worktrees, pays because the environment it sets reaches every question the checker's
+for the checker's tools, pays because the environment it sets reaches every question the checker's
 verdict depends on, per `design@knowledge-architect@checker-asks-git-through-the-crate`. Its
 interface changes with git, as a floor on git's version, `design@git@git-floor-for-commit-trees`,
 or an operation in git's terms a tool needs, per
@@ -232,7 +232,7 @@ domain, how git is asked, in `register@git@design`, which pays because the envir
 version floor every question needs are decided once, not by each tool that asks git. Of the signals
 of `skill@knowledge-architect-component-creation@split-signals`: it depends on no crate of the
 workspace, per `design@git@the-library-brings-no-parse-of-the-model-into-a-tool-s-build`,
-and each crate of the checker's tools, and `worktree-pool`, depends on it, so no cycle forms; a new question crosses its
+and each crate of the checker's tools depends on it, so no cycle forms; a new question crosses its
 boundary as a function on one side and its call on the other, and a change of git itself changes
 this crate alone.
 
@@ -405,6 +405,16 @@ in one home. Of the signals of `skill@knowledge-architect-component-creation@spl
 `cli` on it, as `transcript` does, and depends on `git` alone, so no cycle forms; an option a verb gains crosses into `cli`'s
 declaration, the cost every command pays under `design@cli@command-parsing-home`, and a change of the pool's logic crosses
 nothing.
+
+**It depends on `git` alone among the workspace's crates**, since it needs nothing of the others:
+it takes no decision about a project's documents, so it reads no manifest, no model and no check,
+and of `check` it would use the writer to stdout alone, one function with its test. The rival, a
+dependency on `check` for that writer, builds the checker into every build and every test of the
+pool, `model`, `cargo-reader`, `agent-skills` and `toml` among its dependencies, so a race of two
+takes or a lease's age is no longer judged with none of the checker built, and every change of the
+checks rebuilds the pool's tests, to save one function and its test.
+`design@query@query-depends-on-no-check` keeps `query` off the checks on the
+same ground, a program that pays for none of the checks.
 
 The nearest rivals lose. One Component shared with the history tasks a session runs, such as the rewrite of a branch's
 history that `issue@knowledge-architect@no-published-command-rewrites-a-branch-s-history` holds as unbuilt, groups a list

@@ -8,10 +8,8 @@ its reason holds, and is marked `void` when it no longer does.
 
 `live`. Each agent of a review would get a worktree made for it and removed once its findings have
 their outcomes. It was not kept because each such worktree starts with no `target/`, so every agent
-of every review builds cold: the issue that recorded the review's worktrees counted 0.7 to 2.3 GB of
-build output per reviewer, over ten sessions from 2026-10-31 to 2026-11-25, and 32 GB of builds left
-in one session's scratch directory. The disk a pool's slots hold is spent at the peak of a review
-under this design too, since every agent holds its worktree while it runs.
+of every review builds cold, and it saves no disk at the peak of a review, as the measurement and
+the argument of `design@worktree-pool@slot-persistence` show.
 
 ### The pool in a directory of the project's tree, with a rule of the checker requiring its ignore rule `##pool-in-a-project-directory-with-a-checker-rule`
 

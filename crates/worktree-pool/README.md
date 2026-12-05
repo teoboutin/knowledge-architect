@@ -21,7 +21,7 @@ slot that no ignore rule covers, under the rules a commit can hold and the clone
 file is pinned away; a `target/` that no such rule ignores would lose its build at each take. So `take` asks git whether
 `target/` is ignored, in the worktree it runs in before it writes anything, and in each slot at the commit taken before it
 cleans it, and refuses otherwise, naming the rule to add: `/target/` in the project's `.gitignore`, as `cargo new` writes
-`/target` there, or in `.git/info/exclude`. A project that never takes a slot is asked nothing.
+`/target` there, or in `.git/info/exclude`. A project that never takes a slot meets no refusal.
 
 ## What it needs
 
