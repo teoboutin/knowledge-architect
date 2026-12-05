@@ -52,11 +52,15 @@ The owner proposed in round 1 that taking a slot checks it holds no change, deta
 removes untracked files other than its `target/`; the session proposed the clean of untracked
 files no ignore rule covers in the reply to round 1. Approved. Arguments:
 `argument@permanent-worktree-slots@arg-4`, `argument@permanent-worktree-slots@arg-14`,
-`argument@permanent-worktree-slots@arg-37`, `argument@permanent-worktree-slots@arg-39`. Shape:
-Decided design, "`take` resets a slot". The owner agreed in round 2; the session amended it by
+`argument@permanent-worktree-slots@arg-37`, `argument@permanent-worktree-slots@arg-39`,
+`argument@permanent-worktree-slots@arg-44`. Shape: Decided design, "`take` resets a slot". The
+owner agreed in round 2; the session amended it by
 `thread@permanent-worktree-slots@clean-under-the-pin` in the reply to round 3, which the owner
 agreed in round 4, and held it for Q1 in the reply to round 5; closed approved on the owner's word
-of round 7, after the owner ruled Q1 (a) in round 6.
+of round 7, after the owner ruled Q1 (a) in round 6. The bytes its clean deletes are the fourth
+kind of `principle@a-tool-s-writes-lose-nothing-the-project-wrote` as amended by
+`thread@permanent-worktree-slots@slot-as-scratch-worktree`, Q3, ruled after the review of this
+spec.
 
 ### The installed text keeps the `CARGO_TARGET_DIR` sentence, and `take` prints the path `##target-dir-sentence`
 
@@ -159,15 +163,27 @@ correction to `thread@permanent-worktree-slots@take-resets-slot`. Approved. Argu
 Decided design, "The clean runs under the pin". The owner agreed in round 4. Closed approved in the
 reply to round 5, its wording corrected there for the clone's `.git/info/exclude`.
 
-### A slot is a scratch worktree: removed, or reset by the next `take`, once the test is done `##slot-as-scratch-worktree`
+### A slot is a scratch worktree: removed, or reset by the next `take`, once the test is done, and what an earlier lease left in it is no byte the project wrote `##slot-as-scratch-worktree`
 
 Opened by the session in the reply to round 5, from the search's verdict on
 `design@knowledge-architect@scratch-worktree-outside-git-rules`, as Q1, with (a) its default.
 Approved. Arguments: `argument@permanent-worktree-slots@arg-39`,
-`argument@permanent-worktree-slots@arg-24`. Shape: Decided design, "A slot is a scratch worktree".
-The scope of the head is the owner's; the owner ruled (a) in round 6, preferring to reuse a
-permanent worktree for scratch and throwaway work too, so that the pool serves every time an agent
-needs a worktree.
+`argument@permanent-worktree-slots@arg-24`, `argument@permanent-worktree-slots@arg-44`. Shape:
+Decided design, "A slot is a scratch worktree". The scope of the head is the owner's; the owner
+ruled (a) in round 6, preferring to reuse a permanent worktree for scratch and throwaway work too,
+so that the pool serves every time an agent needs a worktree.
+
+The checkpoint of the reply to round 6 marked `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+as met by this thread, which was false as the principle stood: it exempts three kinds of byte
+(installed paths, the generated list, what the run itself wrote), and `take`'s `git clean -fd`
+deletes untracked files written in a slot under an earlier lease, which are none of the three. The
+review of this spec held it, and the session put it to the owner, after the review, as Q3, a
+contradiction with the premise of Q1 (a): (A), the session's recommendation, amends the principle
+with a fourth kind; (B) keeps the principle and has `take` skip a slot that holds untracked files
+no rule ignores, `argument@permanent-worktree-slots@arg-44`. The owner chose (A), the session's
+recommendation, after the review: the session's ranking of the costs, which the owner approved; the
+ground is the argument and the cost weighed. Q1 (a) stands with its premise corrected. Closed
+approved.
 
 ### `worktree-pool` holds a fourth copy of the writer `##writer-copy-count`
 
@@ -551,3 +567,28 @@ The reply to round 5, the session, from a searcher's point. Threads:
 project's own ignore rules count'. That is false as written: the clone's `.git/info/exclude` counts
 too, and git cannot pin it. Corrected to 'the project's ignore rules and the clone's
 `.git/info/exclude`'. The refusal of a target that isn't ignored is unchanged."
+
+### Q3: `take`'s clean deletes bytes the project wrote, as the principle stands `##arg-44`
+
+After the review of this spec, the session, from the design-conformance axis's finding 3 on
+`principle@a-tool-s-writes-lose-nothing-the-project-wrote`. Threads:
+`thread@permanent-worktree-slots@slot-as-scratch-worktree`, `thread@permanent-worktree-slots@take-resets-slot`.
+No transcript holds it, since it came after the last checkpoint; its points, as the session put
+them, not verbatim:
+
+- The checkpoint of the reply to round 6 marked the principle as met by
+  `thread@permanent-worktree-slots@slot-as-scratch-worktree`. That is false: the principle exempts
+  three kinds of byte, installed paths, the generated list and what the run itself wrote, and
+  `take`'s `git clean -fd` deletes untracked files written in a slot under an earlier lease, none of
+  the three. Q1 (a) was ruled on that premise.
+- (A), the session's recommendation: amend the principle with a fourth kind, "the bytes of a pool
+  slot outside the commit it was taken at, written under an earlier lease of the pool". No one
+  keeps work in a slot: the invariants send every agent's working files to its scratch directory,
+  which `take` never deletes, so a slot's untracked bytes are throwaway work. It is the only shape
+  that serves the owner's argument of round 6, `argument@permanent-worktree-slots@arg-24`, that a
+  warm slot be reused after throwaway work too. Cost: the principle gains an exception, and a file
+  an agent wrote into a slot by mistake is lost at the next `take`.
+- (B): keep the principle; `take` skips a slot holding untracked files that no rule ignores, and
+  reports it, such slots removed only by `prune` on the owner's word. Cost: every throwaway run that
+  leaves a file takes its slot out of reuse, against
+  `thread@permanent-worktree-slots@slot-persistence`.

@@ -16,8 +16,9 @@ review before the merge, cited as `spec@plans@permanent-worktree-slots`.
 - Every name it uses is defined in it, under Names or New names, in one place, or exists in the
   tree.
 - Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
-  waits. The defaults D1 to D6 of the section "Defaults awaiting the owner" await the owner's
-  word, written into the decided design as the work proceeds on them.
+  waits. The owner ruled the defaults D1 to D6 of the section "Defaults awaiting the owner", and
+  Q3 of `thread@permanent-worktree-slots@slot-as-scratch-worktree`, after the review of this spec;
+  no word of the owner is awaited.
 - It was assembled from the transcript of one session. The discussion begins at the owner's pasted
   message that opens "I've got a proposal to improve the workflow on the review aspect", and ends
   at the owner's word on the last checkpoint table, "agreed on this table". Find the session by that
@@ -213,8 +214,7 @@ Per `skill@knowledge-architect-planning@working-a-slice`, the work of a spec.
   touches no file; a step that runs one is an agent.
 - `design@agent-skills@one-run-pass`: an audit run creates the worktrees of its agents itself, by a
   setup agent where the agents follow from the preflight.
-- `principle@an-operation-in-git-s-terms-is-the-library-s`,
-  `principle@a-tool-s-writes-lose-nothing-the-project-wrote`, `principle@exit-code-ladder`,
+- `principle@an-operation-in-git-s-terms-is-the-library-s`, `principle@exit-code-ladder`,
   `principle@printed-paths-with-slashes`.
 - `design@git@per-user-ignore-file-pinned`, `design@git@repository-variables-dropped`,
   `design@git@failed-git-is-an-error`.
@@ -240,9 +240,9 @@ Per `skill@knowledge-architect-planning@working-a-slice`, the work of a spec.
 **The decisions this work reverses or rewrites, with every text the change repairs.** The texts
 are those `cargo klarch show` lists as referencing each decision, and those a grep of its wording
 returns (`one module`, `three sites`, `copy of the writer`, `removed once the test`,
-`temporary testing`, `scratch worktree`, `for the checker's tools`, `wraps git for`), run at the
-commit this spec is written on, outside docs/plans/. A referencing text the table does not name was
-read and stays true after the change.
+`temporary testing`, `scratch worktree`, `for the checker's tools`, `wraps git for`, `three kinds`,
+`the project wrote`, `loses nothing`), run at the commit this spec is written on, outside
+docs/plans/. A referencing text the table does not name was read and stays true after the change.
 
 | decision | change | texts repaired, and where |
 | --- | --- | --- |
@@ -251,6 +251,7 @@ read and stays true after the change.
 | `design@knowledge-architect@checker-asks-git-through-the-crate` | a member added, which its argument covers as it covers `transcript`'s question that moves no verdict: `worktree-pool` asks git through the crate alone | harvest: the head; `issue@git@tools-run-git-past-the-wrapper`, "binds the library code of the checker's tools alone", brought to the new member; `path@git@CLAUDE.md` names the head and stays true |
 | `design@knowledge-architect@scratch-worktree-outside-git-rules` | restated (`thread@permanent-worktree-slots@slot-as-scratch-worktree`): a scratch worktree is "removed, or reset by the next `take`, once the test is done", so a slot is one; the scope stays the owner's, and the owner ruled the slot into it in round 6 | step 5, in one commit: the head itself, and the root `CLAUDE.md` sentence of `instructions@git-workflow` that restates it, and its point 2 sentence on testing a previous state, so the restatement never says more than its home. Harvest: `path@knowledge-architect@docs/design/reaching-main.md`, the two heads that cite it (a scratch worktree holds no work), read again and true; `issue@agent-skills@how-parallel-work-is-partitioned-among-agents` (a worktree holding durable work is no scratch worktree), read again and true |
 | `design@knowledge-architect@a-copy-of-the-writer-per-crate` | rewritten (`thread@permanent-worktree-slots@writer-copy-count`): `worktree-pool` holds a fourth copy, and the cost is one reason at four sites | step 3: the new copy's module comment cites the head, and the module comment of `path@check@src/commands/output.rs`, "`query` and `transcript` each hold a copy of this writer", names the fourth. Harvest: the head; the module comments of the copies of `query` and `transcript`, "A copy of the writer of `check`", and `path@query@CLAUDE.md` and `path@transcript@CLAUDE.md` stay true |
+| `principle@a-tool-s-writes-lose-nothing-the-project-wrote` | rewritten in place, its slug kept (`thread@permanent-worktree-slots@slot-as-scratch-worktree`, Q3): what the project wrote is every byte of its tree but four kinds, the fourth the bytes of a pool slot outside the commit it was taken at, written under an earlier lease of the pool; its list of what the rule admits gains `take`'s clean, and its argument gains the argument for the fourth kind | step 3, in the commit that builds `take`'s clean: the principle in `path@knowledge-architect@docs/principles/the-tools.md`, its sentence "every byte of its tree but three kinds", its list "What the rule admits today", and its argument. Read and true after the change, since each concerns a kind of byte the amendment leaves as it is: `issue@create@init-outside-a-worktree-deletes-an-owned-file-silently` (its reading of what the project wrote, a file of the installer's namespace), `rejected@create@init-refused-outside-a-repository-root`, the two heads of `path@model@docs/design/changelogs.md` that rely on it, a hand-written changelog and a file at the assembled path, with the comments of `path@model@src/changelogs/refusal.rs` and `foreign_root_homes` in `path@model@src/tree.rs`, the two heads of `register@mutate@design` that cite it, a restore and a recovery record, and `issue@mutate@a-repeated-text-cannot-be-replaced-at-one-of-its-occurrences`. Harvest: the incumbent's reading, a slot's untracked bytes counted as the project's, judged for `register@knowledge-architect@rejected` by the reversal check, as Q3 (B) |
 | `rejected@mutate@worktree-holds-the-mutation` | its exclusion rewritten, the entry kept `live`: "The worktrees an isolated reviewer runs in ... discard their mutations with the worktree" is false of a slot, which persists | harvest: the sentence states that a slot holds committed work, and that `take` and `prune` skip a slot with tracked changes or a mutation record, so no mutation's only copy is lost (`thread@permanent-worktree-slots@take-resets-slot`); whether the pool removes the build cost the entry rests on, which "reopens the entry", is the later proposal's, per "Later consequences" |
 
 **The heads this work or its harvest touches without reversing or rewriting them**, drawn from the
@@ -306,6 +307,7 @@ of the 281 entries got a verdict other than `unrelated`, each a line of
 | `design@git@git-is-asked-through-one-module` | conflicts | rewritten at the harvest, above |
 | `design@knowledge-architect@git-crate` | conflicts | rewritten at the harvest, above |
 | `design@knowledge-architect@checker-asks-git-through-the-crate` | conflicts (widens) | a member its argument covers, recorded directly at the harvest |
+| `principle@a-tool-s-writes-lose-nothing-the-project-wrote` | constrains, respect | the checkpoint of the reply to round 6 marked it met by `thread@permanent-worktree-slots@slot-as-scratch-worktree`, which was false as the principle stood, since `take`'s clean deletes untracked files written in a slot under an earlier lease; the review of this spec held it, the session put it to the owner as Q3, and the owner chose (A), the session's recommendation: the principle gains a fourth kind, amended at step 3 |
 | `design@knowledge-architect@scratch-worktree-outside-git-rules` | conflicts | opened `thread@permanent-worktree-slots@slot-as-scratch-worktree`, Q1, put to the owner since the head's scope is the owner's; the owner ruled (a), the session's default, in round 6 |
 | `design@knowledge-architect@a-copy-of-the-writer-per-crate` | conflicts | opened `thread@permanent-worktree-slots@writer-copy-count`, Q2, a fork; the owner approved the session's default, a fourth copy, in round 6 |
 | `design@agent-skills@one-run-pass` | conflicts | `thread@permanent-worktree-slots@dispatch-shape` refined: in an audit workflow the run's own setup agent runs `take`, which keeps the head |
@@ -351,11 +353,13 @@ and `thread@permanent-worktree-slots@target-dir-sentence`.
 
 ### A tool's writes lose nothing the project wrote `##writes-lose-nothing`
 
-Binding. Source: `principle@a-tool-s-writes-lose-nothing-the-project-wrote`. Satisfied by
-`thread@permanent-worktree-slots@take-resets-slot`, which skips a slot with tracked changes;
-`thread@permanent-worktree-slots@slot-as-scratch-worktree`; and
-`thread@permanent-worktree-slots@scratch-in-command`, under which `take` deletes no scratch
-directory.
+Binding. Source: `principle@a-tool-s-writes-lose-nothing-the-project-wrote`, as this work amends
+it, per `thread@permanent-worktree-slots@slot-as-scratch-worktree`, Q3. Satisfied by the amended
+principle, whose fourth kind is the only kind of byte `take`'s clean deletes: the bytes of a slot
+outside the commit it was taken at, written under an earlier lease; by
+`thread@permanent-worktree-slots@take-resets-slot`, which skips a slot with tracked changes or a
+mutation record; and by `thread@permanent-worktree-slots@scratch-in-command`, under which `take`
+deletes no scratch directory.
 
 ### The build tie holds a constant value per slot `##build-tie-constant`
 
@@ -384,7 +388,7 @@ handled, per "What the work is". Satisfied by
 
 The names of functions and types below are illustrations of the shape, which the implementer may
 change; the paths on disk, the command's verbs and the package name are decided, and the flags,
-the take id and the output are the defaults D1, D2 and D4.
+the take id and the output are the ruled defaults D1, D2 and D4.
 
 ```text
 # The pool, on disk
@@ -442,8 +446,9 @@ commit_of(root, revision)   resolves `--at` to one commit, failing with git's re
 ## Decided design
 
 Every condition below is decided; the shapes in fenced blocks are illustrations, not interfaces.
-A condition marked with a label `D<n>` is a default awaiting the owner, listed in the section
-"Defaults awaiting the owner"; the work proceeds on it.
+A condition marked with a label `D<n>` is a default of the session, which the owner approved after
+the review of this spec: the session's choice, listed and marked as ruled in the section "Defaults
+awaiting the owner".
 
 ### Slots persist between takes
 
@@ -546,6 +551,13 @@ All of it runs through the `git` library, so under the pin. A mutation record is
 restore leaves the only copy of the pre-image there, and `git worktree remove` deletes it. Every
 ignored path stays, `target/` among them, so `take` never needs to know the target directory's
 name, which `build.target-dir` can change.
+
+The clean deletes the slot's untracked files that no ignore rule covers, and only those: bytes
+outside the commit the slot was taken at, written under an earlier lease of the pool. They are the
+fourth kind of byte that `principle@a-tool-s-writes-lose-nothing-the-project-wrote`, as this work
+amends it, counts as no byte the project wrote, on the argument of the decided design "A slot is a
+scratch worktree" below; tracked changes and a mutation record, which the amendment does not cover,
+make `take` skip the slot.
 
 - Clean untracked and keep every ignored file. Rival: `git clean -fdx -e target`. Defeating fact:
   it wipes ignored build inputs, and must read Cargo's configuration for the target directory's
@@ -759,9 +771,9 @@ and `clean` in a slot would run against it.
   fact: the variable is kept so that a hook judges the tree its commit records,
   `design@git@index-file-variable-kept`; a worktree operation belongs to no commit.
 
-### A slot is a scratch worktree: removed, or reset by the next `take`, once the test is done
+### A slot is a scratch worktree: removed, or reset by the next `take`, once the test is done, and what an earlier lease left in it is no byte the project wrote
 
-From `thread@permanent-worktree-slots@slot-as-scratch-worktree`, Q1 (a).
+From `thread@permanent-worktree-slots@slot-as-scratch-worktree`, Q1 (a) and Q3 (A).
 `design@knowledge-architect@scratch-worktree-outside-git-rules` is restated: a worktree made only
 for temporary testing holds a copy of work committed or kept elsewhere, records nothing durable,
 and is removed, or reset by the next `take`, once the test is done. Each take-to-release is one
@@ -781,6 +793,32 @@ and the dispatching session's actions.
   stays unusable until a hand frees it, and every such slot makes a new cold one, against the reuse
   of `argument@permanent-worktree-slots@arg-24`; under (a), the cost is a file an agent wrote into
   its slot by mistake, a write the invariants already forbid, deleted at the next `take`.
+
+**`principle@a-tool-s-writes-lose-nothing-the-project-wrote` is amended with a fourth kind** (Q3
+(A)): what the project wrote is every byte of its tree but four kinds, the fourth "the bytes of a
+pool slot outside the commit it was taken at, written under an earlier lease of the pool". As the
+principle stood, with three kinds (installed paths, the generated list, what the run itself wrote),
+`take`'s `git clean -fd` deletes bytes the project wrote: an untracked file written in the slot
+under an earlier lease is none of the three. Q1 (a) was ruled on the checkpoint's premise that the
+principle was met; with the premise corrected by the amendment, Q1 (a) stands.
+
+Argument: no one keeps work in a slot. The invariants send every agent's working files to its
+scratch directory, which `take` never deletes, and durable branch work takes no slot, so a slot's
+untracked bytes outside its commit are throwaway work. The amendment is the one shape that serves
+`argument@permanent-worktree-slots@arg-24`, that a warm slot be reused after throwaway work too.
+Cost: the principle gains an exception, and a file an agent wrote into a slot by mistake is lost at
+the next `take`. The amendment covers no tracked change and no mutation record: `take` and `prune`
+skip such a slot, per the decided design of `take`'s reset. The session recommended (A), and the
+owner approved it after the review of this spec: the session's ranking of the costs, which the
+owner approved.
+
+- The fourth kind. Rival: Q3 (B), the principle kept with three kinds, and `take` skipping a slot
+  that holds untracked files no rule ignores, and reporting it, such a slot removed only by `prune`
+  on the owner's word. Defeating fact: every throwaway run that leaves a file takes its slot out of
+  reuse, and where no other warm slot is free the next `take` makes a new one that builds cold,
+  against
+  `thread@permanent-worktree-slots@slot-persistence` and the reuse of
+  `argument@permanent-worktree-slots@arg-24`.
 
 ### `worktree-pool` holds a fourth copy of the writer
 
@@ -863,6 +901,7 @@ in a source.
 | no split of `git.rs` | `thread@permanent-worktree-slots@git-rs-split` | this work adds a group of write operations, no edit at many sites |
 | `worktree-pool` writing git's lock file itself | `thread@permanent-worktree-slots@lease-file-owner` | git's file layout outside the library |
 | a clean past the library, honouring the global excludes | `thread@permanent-worktree-slots@clean-under-the-pin` | a new instance of `issue@git@tools-run-git-past-the-wrapper` |
+| Q3 (B), the principle kept with three kinds, and `take` skipping a slot that holds untracked files no rule ignores, removed only by `prune` on the owner's word | `thread@permanent-worktree-slots@slot-as-scratch-worktree` | every throwaway run that leaves a file takes its slot out of reuse, and where no other warm slot is free the next `take` makes a cold one, against `thread@permanent-worktree-slots@slot-persistence` and `argument@permanent-worktree-slots@arg-24`; the session recommended (A), and the owner approved it |
 | Q1 (b), a slot bound by the rule on losing content | `thread@permanent-worktree-slots@slot-as-scratch-worktree` | a slot left dirty stays unusable until a hand frees it, and makes a new cold one, against `argument@permanent-worktree-slots@arg-24`; the head's scope is the owner's, ruled in round 6 |
 | a crate of its own for the writer | `thread@permanent-worktree-slots@writer-copy-count` | a fork no goal ranks: the session ranked the fourth copy first, and the owner approved that default in round 6 |
 
@@ -970,7 +1009,11 @@ then `cargo klarch install-agent-skills`. Each step writes its changelog entries
    `take --json` in `issue@knowledge-architect@command-output-is-not-declared-a-contract`, the caller of
    `commit_of` in `issue@git@arguments-reach-git-unchecked`, the pool's tests in
    `issue@check@the-tests-read-the-machine-s-git-configuration`, and the slot case in
-   `issue@mutate@the-target-directory-holds-the-last-mutant-s-build-after-a-run`. Where a string
+   `issue@mutate@the-target-directory-holds-the-last-mutant-s-build-after-a-run`; and, in the
+   commit that builds `take`'s clean, `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+   amended with its fourth kind, as the table of "What is already decided" says, under
+   `skill@knowledge-architect-decision-recording`, so no commit holds a clean the principle
+   forbids. Where a string
    literal of the new crate fails `cargo klarch check` built from this step's own tree, which does
    not yet read the crate's literals as data, the addition of step 4 to the lists of
    `path@cli@src/main.rs` lands in this step's commit, per
@@ -1099,11 +1142,13 @@ The owner ruled Q1 and Q2 in round 6, and the last two presumed-settled threads,
 `thread@permanent-worktree-slots@scratch-in-command` and `thread@permanent-worktree-slots@slot-users`,
 closed on the owner's word of round 7. The review of this spec found the choices below, which no
 decision of the discussion settles and which reach the installed text or the command line every
-adopting project meets. Each is written into the decided design and the steps; the work proceeds
-on it.
+adopting project meets. Each is written into the decided design and the steps. The owner approved
+the six defaults together after the review, so each is ruled as the session's choice, which the
+owner approved; Q3, a contradiction the review raised, is ruled in
+`thread@permanent-worktree-slots@slot-as-scratch-worktree`.
 
 - **D1, the command line** (`thread@permanent-worktree-slots@dispatch-shape`,
-  `thread@permanent-worktree-slots@slot-lease`). Default:
+  `thread@permanent-worktree-slots@slot-lease`). **Ruled**: the owner approved the default. Default:
   `take --agent <name>[=<kind>]... [--at <commit>] [--json]`, `--at` HEAD of the worktree it runs
   in by default; `release <take id> [<slot>...]`, which ends every lease of that take, or the named
   slots of it, and refuses a named
@@ -1115,7 +1160,7 @@ on it.
   own take's lease from another's, the refusal the decided design states, as
   `argument@permanent-worktree-slots@arg-30` sketched it; a take id passed as
   `--take`, one word longer for the one argument every release names.
-- **D2, the take id** (`thread@permanent-worktree-slots@scratch-in-command`). Default: `take` makes
+- **D2, the take id** (`thread@permanent-worktree-slots@scratch-in-command`). **Ruled**: the owner approved the default. Default: `take` makes
   it, the UTC time of the take as `YYYYMMDD-HHMMSS`, and creates
   `<common>/klarch/scratch/<take id>/` with an exclusive create; where it exists, as for two takes
   in one second, it adds `-2`, `-3` and so on. It reads in order in `list` and by eye, for the
@@ -1124,7 +1169,7 @@ on it.
   refusal on a collision, against the actions `argument@permanent-worktree-slots@arg-24` saves; a
   counter, unique but telling nothing.
 - **D3, the pool's own state and its ages** (`thread@permanent-worktree-slots@slot-naming`,
-  `thread@permanent-worktree-slots@slot-pruning`). Default: one file per slot,
+  `thread@permanent-worktree-slots@slot-pruning`). **Ruled**: the owner approved the default. Default: one file per slot,
   `<common>/klarch/slots/<n>`, that `take` writes with the take id, the kind and the time, and
   `release` updates with the time; a slot's last use is the later of its two times. One take
   record, `<common>/klarch/takes/<take id>`, with the take's time, its agents and slots, and the
@@ -1133,7 +1178,7 @@ on it.
   and which differ between systems; the fields of the lease file, which `release` removes; a file
   in git's administrative directory of the slot, which puts the pool's state in git's layout,
   against `thread@permanent-worktree-slots@lease-file-owner`.
-- **D4, the output** (`thread@permanent-worktree-slots@dispatch-shape`). Default: `take` prints a
+- **D4, the output** (`thread@permanent-worktree-slots@dispatch-shape`). **Ruled**: the owner approved the default. Default: `take` prints a
   line with the take id, then one line per agent with its slot number, the slot's path, the
   target, the scratch directory and the job count; with `--json`, one JSON object on stdout,
   `{"take", "commit", "slots": [{"agent", "kind", "slot", "path", "target", "scratch", "jobs"}]}`,
@@ -1143,13 +1188,13 @@ on it.
   workflow's `args` cannot take as one value without an agent joining the lines; warnings in the
   JSON, as a `warnings` field, which a brief copying stdout would carry to each agent.
 - **D5, the age bounds** (`thread@permanent-worktree-slots@slot-lease`,
-  `thread@permanent-worktree-slots@slot-pruning`). Default: `take` prints each lease older than 24
+  `thread@permanent-worktree-slots@slot-pruning`). **Ruled**: the owner approved the default. Default: `take` prints each lease older than 24
   hours, longer than any review or audit pass the closed issue's instances describe, all held
   within one session; `prune --unused-for` takes no default, since `prune` is run by the owner or
   on the owner's word, who then states the age. Weighed: a bound of one working day, 8 hours,
   which a long audit pass can pass while its leases are live; a default age for `prune`, such as
   14 days, which lets a run without an age delete reports no one chose to delete.
-- **D6, the audit workflows** (`thread@permanent-worktree-slots@dispatch-shape`). Default: the
+- **D6, the audit workflows** (`thread@permanent-worktree-slots@dispatch-shape`). **Ruled**: the owner approved the default. Default: the
   argument `worktrees` leaves the three workflows and the three argument tables of the
   project-audit skill. Where an agent adds worktrees today, the preflight or the setup agent of
   the design-record and tripwire runs, the preflight of the agentic-workflow run, and the agent
@@ -1197,11 +1242,11 @@ into the `%%` comment or the inline comment that states the decision, with its r
 | `thread@permanent-worktree-slots@dispatch-shape` | `register@agent-skills@design`, beside the head of `#slot-users`: one `take`, the briefs or `args`, the setup agent in an audit run, as D6 is ruled; and, a decision of its own, the session never in a slot, argued on the harness's measured behaviour, entry test 3. `#dispatch-shape → dispatch-shape, dispatcher-never-enters-a-slot` |
 | `thread@permanent-worktree-slots@git-rs-split` | `design@git@git-is-asked-through-one-module` rewritten, its slug renamed and every reference of the table in "What is already decided" repaired; the incumbent, no split, judged for `register@git@rejected` by the reversal check. `#git-rs-split → git-is-asked-through-invocation`; the thread's name names the change, a split, which misleads about the decision, the one owner |
 | `thread@permanent-worktree-slots@lease-file-owner` | a new head in `register@git@design`, with the refusal of `GIT_INDEX_FILE` in `design@git@index-file-variable-kept`'s sentence "`init` alone refuses it"; the pool writing the lock file to `register@git@rejected` beside it if a recording test admits it. `#lease-file-owner → worktree-lock-is-the-library-s`; the thread's name names the question, who owns the lease file, not the decision |
-| `thread@permanent-worktree-slots@slot-as-scratch-worktree` | `design@knowledge-architect@scratch-worktree-outside-git-rules` restated in place at step 5, its slug kept, the slot within the owner's scope on the owner's word and on `argument@permanent-worktree-slots@arg-24`; Q1 (b) to `register@knowledge-architect@rejected` beside it if a recording test admits it. `#slot-as-scratch-worktree → scratch-worktree-outside-git-rules` |
+| `thread@permanent-worktree-slots@slot-as-scratch-worktree` | two decisions. `design@knowledge-architect@scratch-worktree-outside-git-rules` restated in place at step 5, its slug kept, the slot within the owner's scope on the owner's word and on `argument@permanent-worktree-slots@arg-24`; Q1 (b) to `register@knowledge-architect@rejected` beside it if a recording test admits it. And Q3 (A): `principle@a-tool-s-writes-lose-nothing-the-project-wrote` rewritten in place in the principles home, `register@principle`, `path@knowledge-architect@docs/principles/the-tools.md`, at step 3, its slug kept, on its argument, `argument@permanent-worktree-slots@arg-44` with `argument@permanent-worktree-slots@arg-24`, and its cost, naming no one; Q3 (B) to `register@knowledge-architect@rejected`, cited by the principle, if a recording test admits it. `#slot-as-scratch-worktree → scratch-worktree-outside-git-rules, a-tool-s-writes-lose-nothing-the-project-wrote` |
 | `thread@permanent-worktree-slots@writer-copy-count` | `design@knowledge-architect@a-copy-of-the-writer-per-crate` rewritten in place, its slug kept: a fork no goal ranks, the session's ranking, which the owner approved, in the weak form; its "the owner approved it" for the earlier ranking is brought to the same form. `#writer-copy-count → a-copy-of-the-writer-per-crate` |
 | `design@knowledge-architect@git-crate`, `design@knowledge-architect@checker-asks-git-through-the-crate`, `rejected@mutate@worktree-holds-the-mutation` | rewritten, a member added, and an exclusion rewritten, per "What is already decided" |
 | the touched heads and principles of "What is already decided" | each gains `worktree-pool` or `worktree` as its member, after step 6 |
-| D1 to D6 | as the owner rules each: a ruled default lands with the head of its thread; a default the owner changes is applied in place before the harvest |
+| D1 to D6 | ruled: each lands with the head of its thread, as the session's choice, which the owner approved |
 | P1 to P8 | P1 is AC1; P2 and P7 are clauses of the design; P3, P5 and P6 are claims; P4 is dropped by condition 1; P8 is resolved. None is written as a tripwire unless the harvest finds one admitted by the four conditions of `skill@knowledge-architect-decision-recording@ruled-tripwires` |
 | AC1 | reported on at the landing; spent, or, if it recurs, judged as a cause by `skill@knowledge-architect-decision-recording@ruled-tripwires` |
 | this spec | deleted in a commit of its own after the review before the merge, cited as `spec@plans@permanent-worktree-slots` |
