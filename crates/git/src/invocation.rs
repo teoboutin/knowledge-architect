@@ -26,6 +26,8 @@ pub struct Invocation {
     stdin: Option<Vec<u8>>,
     /// Environment variables set for this invocation alone.
     env: Vec<(OsString, OsString)>,
+    /// Environment variables removed for this invocation alone.
+    removed: Vec<OsString>,
     /// Exit codes that are answers rather than failures. `git check-ignore` exits 1 to say
     /// "none of these", which is a result and not an error.
     accept: Vec<i32>,
@@ -50,6 +52,7 @@ pub fn git(root: &Path) -> Invocation {
         args: Vec::new(),
         stdin: None,
         env: Vec::new(),
+        removed: Vec::new(),
         accept: vec![0],
     }
 }
@@ -74,6 +77,12 @@ impl Invocation {
     /// Set an environment variable for this invocation alone.
     pub(crate) fn env(mut self, key: &str, value: &str) -> Self {
         self.env.push((key.into(), value.into()));
+        self
+    }
+
+    /// Remove an environment variable for this invocation alone.
+    pub(crate) fn env_remove(mut self, key: &str) -> Self {
+        self.removed.push(key.into());
         self
     }
 
@@ -137,6 +146,9 @@ impl Invocation {
         // `check --staged` in a hook judges the tree the commit records. The decisions are
         // `design@git@repository-variables-dropped` and `design@git@index-file-variable-kept`.
         for variable in REPOSITORY_VARIABLES {
+            command.env_remove(variable);
+        }
+        for variable in &self.removed {
             command.env_remove(variable);
         }
         command
