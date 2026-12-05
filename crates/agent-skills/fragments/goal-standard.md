@@ -86,7 +86,7 @@ it.
    failing another: a goal that rules out what another requires contradicts it. A goal that rules
    out what another only admits does not, and the exclusion holds. Where two purposes compete,
    including two that can both be met except under a condition the project or its use makes
-   possible, a ranking states which comes first.
+   possible, under which no state of the project meets both, a ranking states which comes first.
 %% `design@agent-skills@what-shows-a-goal-met-is-design`. Cases: a rootpoint measure naming the list
 %% of a milestone, which left when the milestone landed; knowledge-architect's goal on the quality
 %% of the code the workflow leads to, whose measure listed three properties and bound every unit a
