@@ -8,6 +8,18 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: when a thread of a design discussion closes `approved` or `argued`, the session
+  gives each statement of its shape its nearest rival and groups the statements into the decisions
+  the thread carries, as the design skill's section "Threads and states" says; the thread stays one
+  thread. Each decision is recorded in one line, its statements, its nearest rival and the fact
+  that defeated it: in the thread's subsection of a plan document's decided design, in the commit
+  message on the bounded path, and, for a decision from no thread, in the message of the commit
+  that writes its head. The thread's slug goes to one decision's entry, each other decision takes a
+  slug of its own, and the harvest row or the bounded path's commit message states the mapping
+  `#<thread> → <slug-1>, <slug-2>`. A split of a head gives every statement of every head it leaves
+  its nearest rival; the decision-record reviewer and the design-record auditor report every
+  statement of a head that holds more than one decision with its nearest rival and its group, and
+  the reviewer judges the lines of a split's commit message row by row.
 - Workflow, patch: a retrospective reports no finding in the project's file on an item that an
   issue entry of the project already records, or whose fix the session already made, as the
   retrospective skill's section "What it examines" says; a new occurrence of a recorded defect is

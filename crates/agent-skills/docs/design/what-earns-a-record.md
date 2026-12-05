@@ -223,24 +223,29 @@ run without; the split is what keeps the workflow working, so the goal does not 
 - `design@query@worklist-bound-is-40000-words`
 - `design@agent-skills@shared-text-fragment`
 
-### A design thread's slug becomes its entry's slug, unless it misleads about the decision as approved `##thread-slug-is-entry-id`
+### A design thread's slug becomes the slug of the entry of one of its decisions, unless it misleads about that decision as approved `##thread-slug-is-entry-id`
 
 A thread of a design discussion is named by a slug minted in the entry-id grammar and checked for
 a collision with the design entries and the `rejected` entries of the Component before it is used,
 since a thread that loses may become a `rejected` entry under its own name. When
-the thread is approved, or closed `argued`, and its decision earns an entry, the entry's heading ends with the same
-slug, except in the case below, so the spec, the commit messages and the design home name the decision with one identifier.
+the thread is approved, or closed `argued`, it carries one decision or more, per
+`design@agent-skills@thread-yields-its-decisions-at-closure`, and the entry of one of them ends with
+the same slug, except in the case below, so the spec, the commit messages and the design home name
+that decision with one identifier. Each other decision the thread carries takes a slug that names
+it, checked for a collision by `klarch id` as the thread's was, since two entries of one design
+home cannot share a slug, and the plan document's harvest row, or the commit message on the bounded
+path, states the mapping, `#<thread> → <slug-1>, <slug-2>`, so `git log --grep` and `git log -G`
+on the thread's name reach every entry it gave.
 In the plan document the thread is an item, a level-three heading ending with the same slug under
 the Threads section of its `deliberation.md`, per `design@model@plan-items-by-section`, cited from
 inside the plan's directory only, a milestone's slices included, live or harvested, per
 `design@model@plan-item-scope`.
 
-A thread is named by the decision it would record if approved, not by the change it proposes. A
+A thread is named by what it would decide if approved, not by the change it proposes. A
 thread's slug is minted in the round it opens, and the approved shape can drift from the proposal,
 so the rule has one exception: when the thread's slug misleads about the decision as approved, the
-entry takes a slug that names the decision, and the plan document's harvest row, or the commit
-message on the bounded path, states the pair. A slug that misleads about its decision misinforms
-every reader of every citation, and the rule of
+entry takes a slug that names the decision, and the mapping states it. A slug that misleads about
+its decision misinforms every reader of every citation, and the rule of
 `skill@knowledge-architect-decision-recording@head-shape` on a slug that misleads, per
 `design@agent-skills@title-misleads-bar`, orders a rename in that case; without the exception, the
 two rules would give opposite orders, a pair no session can both obey, per
@@ -254,3 +259,79 @@ would read one thread as two.
 - `design@agent-skills@title-misleads-bar`
 - `design@agent-skills@no-two-installed-instructions-contradict`
 - `design@agent-skills@ledger-from-transcript`
+- `design@agent-skills@thread-yields-its-decisions-at-closure`
+
+### A thread is a shape whose closure lists the decisions it carries, each statement of the shape given its nearest rival `##thread-yields-its-decisions-at-closure`
+
+When a thread of a design discussion closes `approved` or `argued`, each statement of its decided
+shape is given its nearest rival, a rival argued in the discussion where there was one, otherwise
+one named at the closure, and the statements are grouped by the test of one decision per head,
+applied whole, per `design@agent-skills@one-decision-per-head`. Each group is one decision, which
+earns an entry or not by the entry tests, per `design@agent-skills@a-head-is-owed-by-an-entry-test`.
+The thread stays one thread in the ledger. The installed design skill states the closure at its
+threads and their states, and the rules on a head's shape name the closure as the place where a
+thread's decisions were found.
+
+A thread is one proposal, a shape, one action to take, since every proposal either party made is a
+thread, and a shape whose rivals lost to it on different axes carries several decisions by the test
+of `design@agent-skills@one-decision-per-head`. Taken as one decision, it hands the harvest a
+bundle, and the writer of the head rebuilds the rivals from memory, after the discussion that argued
+them: the retrospective of slice 4 of a backend-protocol milestone of ventus reported four heads
+holding two decisions each after a split; that of this repository's changelog-command slice
+reported three decision-record re-reviews in sequence, each over the previous round's repairs and
+each finding a head its own repair had just bundled, misgrounded or left without a premise; and
+that of its session on the lockstep of versions, a head restating a delivery that was a second decision. At
+the closure the rivals are those the discussion argued, read where they were argued, so each
+decision is recorded with the argument that defeated its own rival, as
+`goal@design-is-recorded-with-its-arguments` asks. A statement with no argued rival is given one
+named at the closure, since the test groups statements by their nearest rival and by the premises
+of their arguments, and a statement left in another group for want of an argued rival is the bundle
+the harvest would receive.
+
+The nearest rival splits a thread into one thread per decision once its rivals fall on different
+axes, keeping a thread and an entry one to one. It lost on the fact that
+`design@agent-skills@thread-slug-is-entry-id` holds against renaming a thread during the
+discussion: every earlier delta carries the thread's slug, and the assembly that reads the deltas
+from the transcript, per `design@agent-skills@ledger-from-transcript`, would read one thread as two,
+which a split meets the same way; and on the owner's argument that threads fit how the discussion is
+carried, and that what needs making precise is how a thread becomes recorded decisions, not the
+thread's shape. The rival that maps one thread to one decision contradicts
+`design@agent-skills@one-decision-per-head` for every thread whose rivals lost on different axes.
+
+**Relies on:**
+
+- `design@agent-skills@one-decision-per-head`
+- `design@agent-skills@ledger-from-transcript`
+
+### A decision is recorded in one line, its statements, its nearest rival and the fact that defeated it, and no table of its statements is kept `##decision-recorded-in-one-line`
+
+The decisions a thread carries are recorded one line each: the decision's statements, its nearest
+rival and the fact that defeated it. On the full path the lines are in the thread's subsection of
+the decided design of the plan document's `README.md`, which holds every condition of a decided
+thread, per `design@agent-skills@discussion-record-apart`; on the bounded path, in the commit
+message, among the rivals that lost with their reasons, per
+`design@agent-skills@bounded-path-records-in-the-commit-message`; for a decision that comes from no
+thread, one met during work, a split answering a review or an audit's conversion, in the message of
+the commit that writes its head. The installed planning skill's table of a plan document's
+sections, the design skill's threads and their states, and the rules on a head's shape state it.
+
+The harvest writes each head's standing argument, which holds the fact that defeated the head's
+nearest rival, per `design@agent-skills@standing-argument-in-head`. A thread that carries several
+decisions needs one such rival per decision, and a record that keeps one nearest rival per thread
+leaves the others to be rebuilt from memory at the harvest. A split answering a review writes heads
+from no thread, and its commit message is the record the re-review of the split reads, per
+`design@agent-skills@only-a-head-changing-repair-is-reviewed-again`.
+
+The nearest rival keeps every condition of the decision in the `README.md` beside a full table of
+statements, rivals and groups in `deliberation.md`. It lost: the `README.md` already holds a nearest
+rival per thread, the harvest needs one per decision, and a statement is the head's own text once
+harvested, so the full table has no reader. The rival that carries the lines only in a reviewer's
+brief lost on the review's invariants, that a brief asserts nothing about what the tree contains
+and that at least one reviewer is briefed blind, as `skill@knowledge-architect-review@review-invariants`
+says: the lines would reach no blind reviewer and no later reader.
+
+**Relies on:**
+
+- `design@agent-skills@discussion-record-apart`
+- `design@agent-skills@bounded-path-records-in-the-commit-message`
+- `design@agent-skills@standing-argument-in-head`

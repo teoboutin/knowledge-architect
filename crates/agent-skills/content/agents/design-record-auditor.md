@@ -152,6 +152,9 @@ One file per entry in your scratch directory, named as your brief says, holding:
   the verdict rests on a ruling;
 - **the proposed edit**: the text before and after, for each failure; a split, a merge, a rename
   or a move names each head it creates, with its full text, and a retitle the head's new title;
+%% The rule and its rival: `design@agent-skills@reviewer-reports-the-partition`.
+- **for a head judged to hold more than one decision**: every statement it holds, each with its
+  nearest rival and its group, not only the bundle you noticed first;
 - **the proposed outcome**: one of those `agent@knowledge-architect-design-record-auditor@outcome-table` and
   `skill@knowledge-architect-project-audit@design-record-axis` give, with its reason.
 
