@@ -84,7 +84,7 @@ milestone alone, on the owner's word in round 11:
 5. **A finding about git or another tool that a decision here leans on goes to the grounding
    directory of the Component the decision belongs to**, `docs/grounding/<subject>.md` in that
    Component, per the knowledge table of `path@knowledge-architect@CLAUDE.md`:
-   `planned@knowledge-architect@crates/history/docs/grounding/` for a decision of the history
+   `planned@history@docs/grounding/` for a decision of the history
    crate, `planned@git@docs/grounding/` for a decision of `git`, such as the write side. It is
    measured again here before a decision leans on it. The subject of such a finding, and the name
    of its file, is the tool, and triocfd is only where it was first read: the findings on
@@ -115,7 +115,7 @@ the live tree.
 | --- | --- |
 | tcfd | the triocfd project's Python development tool, `path@elsewhere@triocfd/tools/triocfd-cli/` in the triocfd repository; `tcfd history` is its subcommand this work ports |
 | the reference | tcfd at revision 40a08434ea9a5ebc1af93627f734e6ff3dce1d34, per "How the work is done"; a file of it is written `path@elsewhere@triocfd/<path>`, `<path>` its path in the triocfd repository |
-| the history crate | the crate this work creates, package `knowledge-architect-history`, in `planned@knowledge-architect@crates/history/` |
+| the history crate | the crate this work creates, package `knowledge-architect-history`, in `path@knowledge-architect@crates/history/` |
 | a rewrite | a run of a history command with `--apply` that moves the current branch to new commits |
 | a tree-changing rewrite | a rewrite that gives at least one new commit a tree its old commit did not have: every rewrite but `reword` |
 | the range | the commits of the current branch that a command works on: `merge-base(<base>, HEAD)..HEAD` |
@@ -1437,7 +1437,7 @@ spec, which cites it by its label:
   runs a command the caller names, outside the work. The rival: the literal edits kept, for a tag
   fixed across a range in one call, at the cost of an order-preserving parse and about twenty
   tests. The dropped options are recorded for later triage in a `todo` issue,
-  `the-dropped-options-of-reword-wait-for-triage`: the owner holds that at least `--filter` and
+  `issue@history@the-dropped-options-of-reword-wait-for-triage`: the owner holds that at least `--filter` and
   `--replace` would be useful to agents, since tcfd's shape was designed for agents.
 - **D6**, ruled: approved, `--min-bytes` alone in slice 1, on
   `thread@history-commands@taken-in-history-tasks`. `list-large-paths` takes `--min-bytes <size>`,
@@ -1445,7 +1445,7 @@ spec, which cites it by its label:
   Git LFS pointers are dropped. The rival: either kept. The owner would keep the support of Git LFS
   pointers, and proposed that the default size be configurable in the project's manifest; the
   session judged both too much for slice 1, and both are recorded in a `todo` issue,
-  `list-large-paths-lacks-lfs-pointers-and-a-manifest-default`.
+  `issue@history@list-large-paths-lacks-lfs-pointers-and-a-manifest-default`.
 
 - **D1**, ruled: approved. `backups` drops by age only what another ref holds
   (`thread@history-commands@old-head-kept`). Its command line, given within it at the plan

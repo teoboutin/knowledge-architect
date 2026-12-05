@@ -1,0 +1,26 @@
+[package]
+name = "knowledge-architect-history"
+readme = "CRATES-IO.md"
+description = "Rewrites a branch's git history and answers queries over it, behind a typed API with no argument parser: the blobs a branch adds at or above a size, alive or dead at HEAD."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+# What the published package ships, as a whitelist: a new directory is shipped only once it is
+# listed here, so the tests and the design documents never reach the package.
+include = ["/src/**", "/Cargo.toml", "/README.md", "/CRATES-IO.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/CHANGELOG.md"]
+
+[dependencies]
+# Every question to git, per `principle@an-operation-in-git-s-terms-is-the-library-s`; pinned
+# exactly, as every crate of the workspace carries one version, per
+# `design@knowledge-architect@version-lockstep`. The crate depends on nothing else of the
+# workspace, so it builds and runs without the model.
+knowledge-architect-git = { path = "../git", version = "=0.11.0" }
+
+[dev-dependencies]
+# The guards its tests hold, per `design@knowledge-architect@scratch-removed-by-a-guard`.
+tempfile = "3"
+
+[lints]
+workspace = true

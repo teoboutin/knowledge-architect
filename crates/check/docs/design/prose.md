@@ -21,7 +21,7 @@ line of the tool's source outside its `#[cfg(test)]` items and modules that hold
 with a reference-shaped span, and prints none:
 
 ```sh
-find crates/{cli,check,git,cargo-reader,model,create,query,transcript,worktree-pool}/src -name '*.rs' | sort | perl -e '
+find crates/{cli,check,git,cargo-reader,model,create,query,transcript,worktree-pool,history}/src -name '*.rs' | sort | perl -e '
 my @files = map { chomp; $_ } <STDIN>; my %test;
 for my $f (@files) { open my $h, "<", $f; local $/; my $t = <$h>; (my $d = $f) =~ s{(?:/(?:mod|lib|main))?\.rs$}{};
   while ($t =~ /#\[cfg\(test\)\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;/g) { $test{"$d/$1.rs"} = 1 } }

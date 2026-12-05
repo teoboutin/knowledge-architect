@@ -11,8 +11,8 @@
 //! with no index, moves, creates and deletes refs by compare-and-swap, and rewords the messages of
 //! a range, [`reword`]; beside it, the reads a rewrite needs: the refs under a prefix, the branch
 //! HEAD is on, when a ref last moved, the merge base of two commits, the blobs a range adds, the
-//! commits of a range with their parents, the commits only one tip reaches, and the top of a work
-//! tree. Every invocation that writes an object or a ref runs with `gc.auto=0`.
+//! commits of a range with their parents, the commits only one tip reaches, the top of a work
+//! tree, and whether the clone is shallow. Every invocation that writes an object or a ref runs with `gc.auto=0`.
 //!
 //! Every function that asks git runs it as a child process, with the directory it is given as its
 //! working directory; [`ignore_query`] and [`object_name`] only build an argument. Every question
@@ -80,8 +80,8 @@ pub use refs::{
     create_ref, create_unique_ref, current_branch, delete_ref, list_refs, move_ref, ref_last_moved,
 };
 pub use repository::{
-    commit_of, init_repository, inside_work_tree, main_worktree_path, rev_parse, top_level,
-    worktree_prefix,
+    commit_of, init_repository, inside_work_tree, is_shallow, main_worktree_path, rev_parse,
+    top_level, worktree_prefix,
 };
 pub use rewrite::{check_message, reword, MessageError, RewordError, Rewritten};
 pub use snapshot::{

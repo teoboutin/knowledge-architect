@@ -1,6 +1,6 @@
 //! What git says of the repository a directory lies in: whether the directory is inside a work
 //! tree, the top of that work tree, the repository's creation, the directory's path from its worktree's top, the main
-//! worktree's path, and the commit a revision names.
+//! worktree's path, the commit a revision names, and whether the clone is shallow.
 //!
 //! Why the operations sit in modules by domain, each asking git through `Invocation`:
 //! `design@git@operations-in-modules-by-domain`.
@@ -56,6 +56,29 @@ pub fn top_level(dir: &Path) -> io::Result<Option<PathBuf>> {
     Ok(Some(PathBuf::from(
         text.strip_suffix('\n').unwrap_or(&text),
     )))
+}
+
+/// Whether the repository `root` lies in is a shallow clone, whose history stops at the commits a
+/// `--depth` or a `--shallow-since` cut it at, as `git rev-parse --is-shallow-repository` answers.
+/// A caller that finds no merge base of two commits tells by it a clone cut above their common
+/// commit, which `git fetch --unshallow` repairs, from two histories that share none.
+///
+/// # Errors
+///
+/// `root` in no repository, or any other failure of `git rev-parse`, or an answer that is neither
+/// `true` nor `false`: an `Err` carrying git's reason or the answer, as [`Invocation::output`]
+/// says; never read as a clone that is not shallow.
+pub fn is_shallow(root: &Path) -> io::Result<bool> {
+    let out = git(root)
+        .args(["rev-parse", "--is-shallow-repository"])
+        .output()?;
+    match String::from_utf8_lossy(&out).trim() {
+        "true" => Ok(true),
+        "false" => Ok(false),
+        other => Err(io::Error::other(format!(
+            "`git rev-parse --is-shallow-repository` printed `{other}`, neither `true` nor `false`"
+        ))),
+    }
 }
 
 /// Create a repository at `dir`, an existing directory, as `init` does where its git rule asks.
@@ -233,5 +256,31 @@ mod tests {
             .output()
             .expect("a bare repository");
         assert_eq!(top_level(bare.path()).expect("asked"), None);
+    }
+
+    /// The claim: a clone cut by `--depth` is shallow, and the repository it was cloned from is
+    /// not. Mutation checked, in `is_shallow`: `"true" => Ok(true)` made `"true" => Ok(false)`;
+    /// caught.
+    #[test]
+    fn a_clone_cut_by_a_depth_is_shallow() {
+        let scratch = scratch_repository("shallow-source");
+        let repo = scratch.path();
+        for n in ["1", "2"] {
+            write(repo, "a.md", n);
+            git(repo).args(["add", "-A"]).output().expect("staged");
+            git(repo)
+                .args(["commit", "-qm", n])
+                .output()
+                .expect("a commit");
+        }
+        assert!(!is_shallow(repo).expect("asked"));
+        let into = tempfile::TempDir::with_prefix("klarch-git-shallow-").expect("a directory");
+        let clone = into.path().join("clone");
+        let url = format!("file://{}", repo.display());
+        git(into.path())
+            .args(["clone", "-q", "--depth", "1", &url, "clone"])
+            .output()
+            .expect("a shallow clone");
+        assert!(is_shallow(&clone).expect("asked"));
     }
 }

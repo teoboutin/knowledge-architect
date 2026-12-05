@@ -222,6 +222,7 @@ dependencies = [
  "knowledge-architect-check",
  "knowledge-architect-create",
  "knowledge-architect-git",
+ "knowledge-architect-history",
  "knowledge-architect-model",
  "knowledge-architect-query",
  "knowledge-architect-transcript",
@@ -280,6 +281,14 @@ dependencies = [
 name = "knowledge-architect-git"
 version = "0.11.0"
 dependencies = [
+ "tempfile",
+]
+
+[[package]]
+name = "knowledge-architect-history"
+version = "0.11.0"
+dependencies = [
+ "knowledge-architect-git",
  "tempfile",
 ]
 

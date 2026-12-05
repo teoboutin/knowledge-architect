@@ -52,6 +52,7 @@ Windows, the documentation build and the tests, the list whose home is `design@x
 | crates/query | the library of the commands that read a project's record, or the changelogs of its dependencies, and run no check, `knowledge-architect-query` |
 | crates/transcript | the library that reads an agent harness's session transcripts, `knowledge-architect-transcript` |
 | crates/worktree-pool | the library that keeps a pool of permanent detached worktrees per clone and leases one to each agent of a batch, `knowledge-architect-worktree-pool` |
+| crates/history | the library of the commands that rewrite a branch's history and answer queries over it, `knowledge-architect-history` |
 | crates/create | the library that creates a project and adds a Component to one, `knowledge-architect-create` |
 | crates/testing | what an extension's tests need, and this repository's mock projects with the tests over them, `knowledge-architect-testing` |
 | crates/agent-skills | the text the checker installs into a project |

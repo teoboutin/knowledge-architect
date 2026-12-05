@@ -187,8 +187,8 @@
   kept, a merge refused, with `check_message`, `MessageError`, `RewordError` and `Rewritten`.
 - minor: reads of refs and history, each a failed git an error: `list_refs`,
   `current_branch`, `ref_last_moved`, `merge_base`, `added_blobs` with `AddedBlob` and
-  `AddedPath`, `commits_with_parents`, `commits_only_reached_by`, and `top_level`, the top of the
-  work tree a directory lies in.
+  `AddedPath`, `commits_with_parents`, `commits_only_reached_by`, `top_level`, the top of the
+  work tree a directory lies in, and `is_shallow`, whether the clone is shallow.
 
 #### knowledge-architect-model
 
@@ -284,6 +284,13 @@
   repository's `.gitignore` files alone, as the check asks it, whether or not a `.gitignore` stands
   at PATH: a rule they cover is not written, and a line of the clone's `.git/info/exclude` covers
   nothing. Outside one, a line spelling the rule in the existing file covers it.
+
+#### knowledge-architect-history
+
+- minor: the package `knowledge-architect-history`, the logic of `history`: `run`, the entry every command
+  shares, which refuses to run while `GIT_INDEX_FILE` is set, and `Command::ListLargePaths`, the blobs a range adds at or
+  above a size, each with its paths, the commits that add it there and whether HEAD holds a file at each path, with
+  `ListLargePathsArgs`, `parse_size` and `DEFAULT_MIN_BYTES`.
 
 ### Workflow
 

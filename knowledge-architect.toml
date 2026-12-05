@@ -36,6 +36,7 @@ components = [
     "crates/query",
     "crates/create",
     "crates/testing",
+    "crates/history",
 ]
 
 # This repository's own agent configuration carries an issue register, for defects of the
