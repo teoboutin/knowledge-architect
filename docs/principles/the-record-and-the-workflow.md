@@ -209,7 +209,9 @@ that a head serves by a mode it ships, such as the by-hand line of
 The constraint derives from `goal@serves-one-kind-of-project`: knowledge-architect guarantees its
 working only as far as a project follows what knowledge-architect asks, and builds nothing only to
 serve a state that does not follow an ask, other than what helps a project follow what
-knowledge-architect asks, so an ask bounds both the guarantee and what is built. For a property
+knowledge-architect asks and what that goal admits outside a target project or where a project does
+not follow an ask, a use that does there what it does for a target project, never owed; so an ask
+bounds the guarantee, and bounds what is built but for that admission. For a property
 nothing relies on, both bounds are empty: a project that lacks it loses nothing of
 knowledge-architect's working, and nothing would be built only for its absence. Whether a property
 is relied on is read in the shipped text and the tools.

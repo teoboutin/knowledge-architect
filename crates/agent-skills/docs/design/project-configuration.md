@@ -775,8 +775,10 @@ published gates library in the maintenance crate it already carries, per
 `design@agent-skills@maintenance-crate-ask`, and the setup skill shows it there. The mode would
 serve only a project that does not follow the ask, and `goal@serves-one-kind-of-project` builds
 nothing only to serve a state that does not follow an ask, other than what helps a project follow
-what knowledge-architect asks; a second mode of the development skill helps a project follow no
-ask.
+what knowledge-architect asks and a use outside a target project or where a project does not follow
+an ask, which does there what it does for a target project; a second mode of the development skill,
+run where a project does not follow the ask, helps it follow no ask and does what no target
+project's development skill does, so that admission does not reach it.
 
 **Relies on:**
 
@@ -986,8 +988,10 @@ pinned checker through the crate, per `design@agent-skills@pinned-binary-runs-in
 The setup skill states it, and offers a Rust project no local install of the checker, which would
 leave it with no maintenance crate and a gates command of its own:
 `rejected@agent-skills@rust-project-on-a-local-install`. The local install would serve only a
-project that does not follow the ask, which `goal@serves-one-kind-of-project` builds nothing only to
-serve. The cost the session accepted: a Rust project that is one package gains a workspace for the
+project that does not follow the ask. `goal@serves-one-kind-of-project` admits making what
+knowledge-architect provides usable where a project does not follow an ask, never owes it, and puts
+a use that follows the asks first wherever the two compete: a local install offered to a Rust
+project by the setup skill competes with the ask that skill states, so the skill offers none. The cost the session accepted: a Rust project that is one package gains a workspace for the
 crate. A project with a Cargo workspace or
 package of its own writes the crate by hand from the setup skill's blocks, since `klarch init --rust`
 refuses one, per `design@create@rust-scaffold`.
