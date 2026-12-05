@@ -38,8 +38,8 @@ Call one function per verb with the project's root and its arguments; each print
 - `take`, with `TakeArgs`: one slot per agent, at one commit, HEAD by default. It prints the take id, then per agent its slot
   number, the slot's path, the target directory to export as `CARGO_TARGET_DIR`, the scratch directory and the job count to
   export as `CARGO_BUILD_JOBS`, the machine's parallelism divided by the number of agents; with `json`, one JSON object. A
-  slot whose tracked files differ from its HEAD, whose git directory holds a record of `cargo x mutate`, or whose HEAD is a
-  commit no ref reaches, such as one made in it, is skipped, and a lease older than 24 hours is reported, each on stderr. An agent's entry is `<name>` or `<name>=<kind>`, read by
+  slot whose tracked files differ from its HEAD, whose git directory holds a record of `cargo x mutate`, or that holds a
+  commit no ref reaches past the commit its last take detached it at, such as one made in it, is skipped, and a lease older than 24 hours is reported, each on stderr. An agent's entry is `<name>` or `<name>=<kind>`, read by
   `parse_agent`; a kind prefers a free slot whose last take had it.
 - `release`, with `ReleaseArgs`: the leases of one take, or of named slots of it; `ReleaseArgs::Force` ends the leases of named
   slots whoever holds them, which the owner decides, since the holder may still run. A take id is read by `parse_take_id`,
