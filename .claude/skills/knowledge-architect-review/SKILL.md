@@ -227,16 +227,17 @@ the reviewer finds misstated is the owner's, and is put to the owner.
 - **A repair of the branch's tree is a new commit, appended**, which edits no history, except one
   that `primer@branch-commits` folds into an earlier commit. Either way, the paragraph recording
   the review says what was repaired, and what was folded.
-- **A commit message carrying a mistake is repaired by amending** while it is the newest commit, and
-  by a history edit of the branch after that. Either only with no uncommitted work in the tree, and
-  each confirmed afterwards to have lost no content: for an amend, that it changed no file. A
+- **A commit message carrying a mistake is repaired by amending** while it is the newest commit and
+  the tree holds no uncommitted work, confirmed afterwards to have changed no file, and otherwise by
+  `cargo klarch history reword`, which replaces only the messages it names, keeps every tree, and
+  leaves uncommitted work in the index and the working tree untouched. A
   correction written into a later commit's message is not a repair: the mistaken message still
   reads as it did. A message is judged against its own commit: a plan it states that a later commit
   of the branch changes is no mistake when the later commit's message names the change.
 - **A paragraph in the commit message** records each round of the review, the axes dispatched
   together and the repairs of their findings: the message of that round's last repair commit, or,
-  where the round leaves no repair commit, the message of the branch's last commit, reworded with
-  no uncommitted work in the tree. A record stays in the commit that holds it: a later round's
+  where the round leaves no repair commit, the message of the branch's last commit, reworded as the
+  bullet above repairs a message. A record stays in the commit that holds it: a later round's
   record names, by subject, each commit that holds an earlier round's record. A record carried by a message rides on a commit that
   changes a file: a commit of its own changes none, and the rebase merge drops it. Where no
   commit of the branch changes a file, the record is the report to the owner.

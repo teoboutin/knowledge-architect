@@ -245,24 +245,24 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
 - **While uncommitted changes exist in the tree, run no operation that touches history, restores
   files, or removes a file that holds uncommitted content.** Examples (non-exhaustive):
   `reset --hard`, `checkout -- <path>`, `restore`, `clean`, `stash`, `commit --amend`, `rebase`,
-  `rm -f`. The exception the head admits is the finish of a stopped rebase, as point 3 does it.
+  `rm -f`. The exceptions are the finish of a stopped rebase, as point 3 does it, which the head
+  admits, and `cargo klarch history reword`, which changes no tree, as the reword bullet below says.
 - **Before applying a mutation that will need reverting, stage the file**, so the revert does not
   depend on a restore: the revert undoes the edit, and `git diff -- <path>` showing no difference
   with the staged copy confirms it.
-- **Before the old head of a history edit of the branch is dropped**, a reword, an amend, a
-  squash or a rebase, check that the tree was clean when it began, and that no content was lost:
+- **Before the old head of a history edit of the branch is dropped**, an amend, a squash or a
+  rebase, check that the tree was clean when it began, and that no content was lost:
   for a rewrite that keeps the base, `git diff <old-head> HEAD` is empty. For a rebase onto a
   moved base, compare the branch's own delta instead:
   `git range-diff <old-base>..<old-head> <new-base>..HEAD` reports every commit carried over.
-- **To reword the message of a commit that is not the newest**, without a rebase that opens an
-  editor, which the harness refuses: write a script that reads a message on stdin and writes the reworded
-  one, then run `git filter-branch -f --msg-filter '<script>' origin/main..HEAD` with a clean tree.
-  Check that `git diff <old-head> HEAD` is empty, which shows no content was lost, and that
-  `git range-diff origin/main..<old-head> origin/main..HEAD` marks with `!` each commit the reword
-  meant to change and no other, which shows the reword applied: a script whose pattern misses, on a
-  wrapped line or a quote, leaves the message as it was and the diff empty all the same. Run both
-  checks before any push, then delete the backup refs, in any checkout:
-  `git for-each-ref --format='%(refname)' refs/original/ | xargs -r -n1 git update-ref -d`.
+- **To reword the message of a commit of the branch**, other than by an amend of the newest commit
+  with a clean tree: write each new message to a file, run
+  `cargo klarch history reword --base origin/main --message-for <commit> <file>`, the option
+  repeated for each commit, which prints its plan and writes nothing, then the same command with
+  `--apply`. It replaces only the messages it names, keeps every tree, checks that the tree at HEAD
+  is unchanged, and keeps the old head in a backup ref, which it prints with the command that undoes
+  the move. It leaves the index and the working tree untouched, so it runs while uncommitted changes
+  exist.
 - **To fold a repair into an earlier commit**: commit the repair as `git commit --fixup=<commit>`,
   then, with a clean tree, run
   `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash --keep-base origin/main`, which needs no

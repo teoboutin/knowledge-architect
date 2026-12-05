@@ -191,6 +191,11 @@ Versions with no category and no class: 0.1.0.
   directory spelled with its trailing slash, while a file of another project keeps
   `path@elsewhere@<project>/<path>`, and the routing reviewer reads an escape on such a path of the
   project as a span the checks cannot see.
+- Workflow, patch: the review skill has a commit message carrying a mistake repaired by amending
+  only while it is the newest commit and the tree holds no uncommitted work, and otherwise by
+  `history reword`, which keeps every tree and leaves uncommitted work untouched, in place of a
+  history edit of the branch with a clean tree; the record of a review round that leaves no repair
+  commit rewords the branch's last commit the same way.
 
 ## 0.11.0
 
