@@ -3,6 +3,7 @@
 
 use clap::{Args, Subcommand};
 
+use std::ffi::OsString;
 use std::path::PathBuf;
 
 use knowledge_architect_history::{
@@ -53,14 +54,16 @@ pub struct HistoryListLargePathsArgs {
 pub struct HistoryRewordArgs {
     /// A commit of the branch and the file its new message is read from, byte for byte; repeat it
     /// for each commit. Held flat, each commit followed by its file, as clap gives two values per
-    /// occurrence.
+    /// occurrence, each read as the operating system gives it, so a file whose name is not UTF-8
+    /// is taken here as `--message-file` takes it; a commit that is not UTF-8 is refused by
+    /// the conversion to the history crate's command, as clap refuses such a `<COMMIT>`.
     #[arg(
         long = "message-for",
         num_args = 2,
         value_names = ["COMMIT", "FILE"],
         action = clap::ArgAction::Append
     )]
-    pub message_for: Vec<String>,
+    pub message_for: Vec<OsString>,
     /// The one commit whose message `--message-file` replaces.
     #[arg(value_name = "COMMIT", requires = "message_file")]
     pub commit: Option<String>,
@@ -94,21 +97,30 @@ pub struct HistoryBackupsArgs {
 
 impl HistoryVerb {
     /// The subcommand as the history crate's type holds it.
-    pub(super) fn typed(&self) -> Command {
-        match self {
+    ///
+    /// # Errors
+    ///
+    /// A commit of `--message-for` that is not UTF-8, which the caller prints before it exits 2,
+    /// nothing written.
+    pub(super) fn typed(&self) -> Result<Command, String> {
+        Ok(match self {
             HistoryVerb::ListLargePaths(a) => Command::ListLargePaths(ListLargePathsArgs {
                 base: a.base.clone(),
                 min_bytes: a.min_bytes,
             }),
             HistoryVerb::Reword(a) => {
-                let mut messages: Vec<(String, PathBuf)> = a
-                    .message_for
-                    .chunks(2)
-                    .filter_map(|pair| match pair {
-                        [commit, file] => Some((commit.clone(), PathBuf::from(file))),
-                        _ => None,
-                    })
-                    .collect();
+                let mut messages: Vec<(String, PathBuf)> = Vec::new();
+                for pair in a.message_for.chunks(2) {
+                    if let [commit, file] = pair {
+                        let commit = commit.to_str().ok_or_else(|| {
+                            format!(
+                                "`--message-for {}` names no commit: a revision is UTF-8",
+                                commit.to_string_lossy()
+                            )
+                        })?;
+                        messages.push((commit.to_string(), PathBuf::from(file)));
+                    }
+                }
                 if let (Some(commit), Some(file)) = (&a.commit, &a.message_file) {
                     messages.push((commit.clone(), file.clone()));
                 }
@@ -123,7 +135,7 @@ impl HistoryVerb {
                 drop: a.drop.clone(),
                 apply: a.apply,
             }),
-        }
+        })
     }
 }
 
@@ -141,7 +153,7 @@ mod tests {
             base: Some("origin/main".to_string()),
         });
         assert_eq!(
-            verb.typed(),
+            verb.typed().expect("a command"),
             Command::ListLargePaths(ListLargePathsArgs {
                 base: Some("origin/main".to_string()),
                 min_bytes: 7,
@@ -151,20 +163,21 @@ mod tests {
 
     /// The claim: the conversion of `reword` carries each pair of `--message-for` in order, or
     /// the commit with `--message-file`, the base and `--apply`; that of `backups` carries every
-    /// field. Mutations checked, in `typed`: `[commit, file] => Some((commit.clone(),
-    /// PathBuf::from(file))),` made `[commit, file] => Some((file.clone(), PathBuf::from(commit))),`;
-    /// `apply: a.apply,` made `apply: false,` in the arm of `reword`; each caught.
+    /// field. Mutations checked, in `typed`: `messages.push((commit.to_string(),
+    /// PathBuf::from(file)));` made `messages.push((file.to_string_lossy().into_owned(),
+    /// PathBuf::from(commit)));`; `apply: a.apply,` made `apply: false,` in the arm of `reword`;
+    /// each caught.
     #[test]
     fn reword_and_backups_convert_their_fields() {
         let verb = HistoryVerb::Reword(HistoryRewordArgs {
-            message_for: ["a", "f", "b", "g"].map(String::from).to_vec(),
+            message_for: ["a", "f", "b", "g"].map(OsString::from).to_vec(),
             commit: None,
             message_file: None,
             base: Some("main".to_string()),
             apply: true,
         });
         assert_eq!(
-            verb.typed(),
+            verb.typed().expect("a command"),
             Command::Reword(RewordArgs {
                 messages: vec![
                     ("a".to_string(), PathBuf::from("f")),
@@ -182,7 +195,7 @@ mod tests {
             apply: false,
         });
         assert_eq!(
-            verb.typed(),
+            verb.typed().expect("a command"),
             Command::Reword(RewordArgs {
                 messages: vec![("a".to_string(), PathBuf::from("f"))],
                 base: None,
@@ -195,12 +208,43 @@ mod tests {
             apply: true,
         });
         assert_eq!(
-            verb.typed(),
+            verb.typed().expect("a command"),
             Command::Backups(BackupsArgs {
                 older_than_days: Some(30),
                 drop: vec!["r".to_string()],
                 apply: true,
             })
         );
+    }
+
+    /// The claim (met at the adversarial review of `reword`): a file of `--message-for` whose name
+    /// is not UTF-8 is carried as it is, as `--message-file` carries it, and a commit of
+    /// `--message-for` that is not UTF-8 is refused, as clap refuses such a `<COMMIT>`. Mutation
+    /// checked, in `typed`: `messages.push((commit.to_string(), PathBuf::from(file)));` made
+    /// `messages.push((commit.to_string(), PathBuf::from(file.to_string_lossy().into_owned())));`,
+    /// which reads another file; caught.
+    #[cfg(unix)]
+    #[test]
+    fn a_message_file_whose_name_is_not_utf8_is_carried_as_it_is() {
+        use std::os::unix::ffi::OsStringExt;
+        let file = OsString::from_vec(b"msg-\xff".to_vec());
+        let verb = |commit: OsString| {
+            HistoryVerb::Reword(HistoryRewordArgs {
+                message_for: vec![commit, file.clone()],
+                commit: None,
+                message_file: None,
+                base: None,
+                apply: false,
+            })
+        };
+        assert_eq!(
+            verb(OsString::from("a")).typed(),
+            Ok(Command::Reword(RewordArgs {
+                messages: vec![("a".to_string(), PathBuf::from(file.clone()))],
+                base: None,
+                apply: false,
+            }))
+        );
+        assert!(verb(OsString::from_vec(b"\xff".to_vec())).typed().is_err());
     }
 }
