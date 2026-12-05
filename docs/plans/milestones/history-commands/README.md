@@ -31,7 +31,10 @@ own once its last slice has landed and every default it lists is ruled, cited as
   owner's approval of its three defaults are attributed in the deliberation and in the message of
   the commit that repairs that round. Its second review round is "the plan re-review"; the
   arguments it added are attributed in the deliberation, and its record is in the message of the
-  last commit that repairs it.
+  last commit that repairs it. After that round the branch was rebased onto the main branch, which
+  had landed the worktree spec, the split of `git`'s source into modules among it; "the rebase
+  revision" brought the plan to the record as it landed, its arguments attributed in the
+  deliberations and its record in the message of the commit that made it.
 
 | round | the owner's message opens with |
 | --- | --- |
@@ -98,6 +101,12 @@ milestone alone, on the owner's word in round 11:
    within a day or two. A triocfd timing is taken again on such a branch before a decision leans on
    it.
 
+A subagent a slice dispatches to judge a commit, a reviewer, an auditor or the scout, works in a
+slot of the project's pool, per the slot invariant. A slot holds no commit and its HEAD is
+detached, which every rewrite refuses, so a run of a history command that a test or a reviewer
+makes by hand is made in a scratch repository under its scratch directory, never in a slot or in
+the live tree.
+
 ## Names
 
 | name | what it is |
@@ -113,11 +122,12 @@ milestone alone, on the owner's word in round 11:
 | the merge replay | a rewrite that moves commits onto another parent, one `git merge-tree` per commit, by `git`'s replay function, per `thread@history-commands@replay-mechanism`: `move-commits`, `squash-scattered` |
 | the backup ref | the ref a rewrite creates for the old head before it moves the branch, per `thread@history-commands@old-head-kept` |
 | the hook | the trait that regenerates the generated files of a replayed tree, `TreeFixer`, a trait of the history crate, per `thread@history-commands@generated-files-at-replay`: `git`'s replay returns each commit's merged tree or its conflicted paths to the history crate, which decides which conflicts the hook resolves and calls it; `cli` implements it over `check` |
-| the dispatch sites | the three places that hand `init` to `cli::init` before `cli::locate` today, and that will call `cli::locate_typed` and hand `history` to `cli::history` where it finds no manifest: `path@cli@src/main.rs`, `path@agent-skills@snippets/xtask-main.rs` and the crate documentation's example in `path@cli@src/lib.rs`, per `design@cli@the-commands-are-a-library-module` |
+| the dispatch sites | the three places that hand `init` to `cli::init` before `cli::locate` today, and that will call `cli::locate_typed` and hand `history` to `cli::history` where it finds no manifest: `path@cli@src/main.rs`, `path@agent-skills@snippets/xtask-main.rs` and the crate documentation's example in `path@cli@src/lib.rs`, per `design@cli@init-is-handed-over-before-a-project-is-located` |
 | the harvest commit | the commit of a slice that writes its harvest rows into the design homes |
 | the scout | `agent@knowledge-architect-code-split-scout`, dispatched on the draft in the reply to round 6 |
 | the search | the record search of the discussion, the saved workflow `knowledge-architect-record-search`, run on the draft in the reply to round 6, its verdicts answered in the reply to round 8 |
-| the worktree spec | the spec of the permanent worktree slots, a plan document that also splits `git.rs` |
+| the worktree spec | the spec of the permanent worktree slots, which landed on the main branch, its work, its harvest and its deletion, before this branch was rebased onto it, and split `git`'s source into modules by domain; it reads in the history as `path@elsewhere@docs/plans/specs/permanent-worktree-slots/` at the parent of the commit "[plans, agent-skills, testing, knowledge-architect] The spec of the permanent worktree slots leaves, its work landed", and its harvest is the commit "[worktree-pool, knowledge-architect, git, agent-skills, check, cli, mutate, plans] The harvest of the permanent worktree slots: the pool's heads, its Component and names, the git library's owner and its lock, the writer's fourth copy, and every touched head's new member" |
+| the slot invariant | the rule of `skill@knowledge-architect-review@review-invariants` that every subagent that works in a worktree works in a slot of `cargo klarch worktree take`, in which no commit is made |
 | the closed history issue | `no-published-command-rewrites-a-branch-s-history`, which the commit that adds this plan deletes, since the plan schedules its work; it reads in the history as `path@elsewhere@docs/open-issues/no-published-command-rewrites-a-branch-s-history.md` at that commit's parent, which `git log --diff-filter=D -- <that path>` finds |
 | the closed conflict issue | `a-conflict-in-a-generated-file-is-resolved-by-hand`, a question the same commit deletes on the owner's answer in round 9; it reads in the history as `path@elsewhere@docs/open-issues/a-conflict-in-a-generated-file-is-resolved-by-hand.md` at that commit's parent |
 | the narrowed xtask issue | `issue@xtask@the-merge-predicate-has-no-command`, which the commit that adds this plan narrows to the merge predicate and renames from `the-reword-the-fold-and-the-merge-predicate-have-no-command` |
@@ -128,25 +138,31 @@ milestone alone, on the owner's word in round 11:
 
 **What exists today, at each site the work touches:**
 
-- **The `git` library**, `git.rs`, the crate's one module, 2300 lines (`wc -l`), past
-  one read: a Read of it with no range returns only its first 1277 lines, at 38262 tokens over the
-  cap of 25000, the size signal of `design@agent-skills@module-split-guidelines`. It reads:
-  listings, ignore rules, last-change dates, `rev-list`, `rev-parse`, a commit's files, blobs and
-  message, and the snapshot of a tree read from git objects, whose `Source` names `Index` or
-  `Commit` and no bare tree. It writes in two functions: `stage_generated` writes blobs with
-  `hash-object -w` and the index with `update-index -z --index-info`, then marks paths with
-  `update-index --skip-worktree -z --stdin`; `init_repository` runs `git init`. No function moves a
-  ref, writes a commit object or a tree, or runs `merge-tree`, `mktree`, `commit-tree`,
-  `merge-base`, `for-each-ref`, `update-ref`, `reflog`, `symbolic-ref` or `cat-file --batch-check`;
-  no invocation sets `gc.auto`. Every invocation is an `Invocation` run by its private `run`, which
-  sets the environment, per `git-is-asked-through-one-module`, and keeps the caller's
-  `GIT_INDEX_FILE`, per `design@git@index-file-variable-kept`. The floor is git 2.36, per
+- **The `git` library**, split by the worktree spec into a module of `Invocation` and modules by
+  domain, per `design@git@git-is-asked-through-invocation` and
+  `design@git@operations-in-modules-by-domain`: `path@git@src/invocation.rs` holds `Invocation`,
+  `git`, `REPOSITORY_VARIABLES`, `run` and the decoders and path spellings the operations share;
+  `path@git@src/repository.rs` the questions about a repository, `init_repository` among them;
+  `path@git@src/listing.rs` the listings and the ignore questions; `path@git@src/history.rs` the
+  reads of history, `rev_list`, `commit_message`, `last_changed` and `paths_changed_since`;
+  `path@git@src/snapshot.rs` the snapshot of a tree read from git objects, whose `Source` names
+  `Index` or `Commit` and no bare tree, read with `cat-file --batch -z`, and `stage_generated`;
+  `path@git@src/worktree.rs` the worktree operations the pool composes. It writes: `stage_generated`
+  writes blobs with `hash-object -w` and the index with `update-index -z --index-info`, then marks
+  paths with `update-index --skip-worktree -z --stdin`; `init_repository` runs `git init`; and the
+  worktree operations add, detach, clean, lock, remove and prune linked worktrees. No function
+  moves a branch's ref, writes a commit object or a tree, or runs `merge-tree`, `mktree`,
+  `commit-tree`, `merge-base`, `for-each-ref`, `update-ref`, `reflog`, `symbolic-ref` or
+  `cat-file --batch-check`; no invocation sets `gc.auto`. Every invocation is an `Invocation` run
+  by `Invocation::run`, which sets the environment, and no module but `invocation` names
+  `std::process`, the search `design@git@git-is-asked-through-invocation` gives; every invocation
+  keeps the caller's `GIT_INDEX_FILE`, and the worktree operations refuse to run while it is set,
+  per `design@git@index-file-variable-kept`. The floor is git 2.36, per
   `design@git@git-floor-for-commit-trees`. No function reads git's version. No public function
-  gives a repository's top level; `main_worktree_path` asks `--show-toplevel` for its own answer.
-  `named`, which spells a path as git does, is private, per `design@git@paths-to-git-with-slashes`.
-  No test lists the public items of `git`: its re-exports
-  are the `pub use` lines of `path@git@src/lib.rs`. The worktree spec plans the split of the file,
-  in its step 1.
+  gives a repository's top level; `main_worktree_path` of `path@git@src/repository.rs` asks
+  `--show-toplevel` for its own answer. `named` of `path@git@src/invocation.rs`, which spells a
+  path as git does, is `pub(crate)`, per `design@git@paths-to-git-with-slashes`. No test lists the
+  public items of `git`: its re-exports are the `pub use` lines of `path@git@src/lib.rs`.
 - **The binary**: `path@cli@src/main.rs` matches `Command::Init` and hands it to `cli::init`; every
   other command goes through `cli::locate`, then `cli::refuse_a_foreign_build`, then
   `cli::refuse_another_version`, then `cli::run`. The same match is at the two other dispatch sites;
@@ -157,9 +173,10 @@ milestone alone, on the owner's word in round 11:
   every extension binary writes `cli::locate().and_then(|manifest| ...)`. The build-origin refusal
   `init` gets is made inside `init` of `path@create@src/command.rs`, over `init`'s PATH argument,
   where that directory exists. `cli::run` matches every variant of `Command` in its dispatch; a
-  pre-check before it names `Check`, `Worklist`, `Changelog` and `Transcript`, and ends with
-  `_ => {}`. `path@cli@src/cli/mod.rs`, 1157 lines (`wc -l`), declares the
-  commands; `transcript`'s arguments are in `path@cli@src/cli/transcript.rs`, a submodule.
+  pre-check before it names `Check`, `Worklist`, `Changelog`, `Worktree` and `Transcript`, and ends
+  with `_ => {}`. `path@cli@src/cli/mod.rs`, 1208 lines (`wc -l`), declares the commands;
+  `transcript`'s arguments are in `path@cli@src/cli/transcript.rs`, a submodule, and `worktree`'s
+  in `path@cli@src/cli/worktree.rs`.
   `path@cli@src/main.rs` lists by hand every library the binary links, per
   `issue@cli@the-linked-libraries-are-listed-by-hand`. `path@cli@README.md` lists, in its table
   "Exit codes", which outcome of each command maps to which code, per `principle@exit-code-ladder`.
@@ -176,8 +193,10 @@ milestone alone, on the owner's word in round 11:
   at the plan re-review, the file being as on the main branch; slice 2 splits the part of them
   the hook writes into, as its step 1 says, which holds the measurements of the two issues of
   `check` that the commit repairing the plan review closed into it.
-- **The tests of the binary**: `path@testing@tests/binary.rs`, 7057 lines (`wc -l`), past one read,
-  per `issue@testing@binary-rs-is-past-one-read`.
+- **The tests of the binary**: `path@testing@tests/binary.rs`, 7058 lines (`wc -l`), past one read,
+  per `issue@testing@binary-rs-is-past-one-read`; the dispatch tests of `transcript` and of
+  `worktree` are in files of their own, `path@testing@tests/transcript.rs` and
+  `path@testing@tests/worktree.rs`.
 - **The history tasks today**: this repository's root `CLAUDE.md`, `instructions@git-workflow`
   point 2, runs the reword by `git filter-branch --msg-filter` and the fold by
   `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash --keep-base origin/main`, each with hand
@@ -331,7 +350,8 @@ moved here:
   `design@knowledge-architect@a-typed-command-prints-and-returns-its-code` and
   `design@knowledge-architect@a-copy-of-the-writer-per-crate`, whose lists of crates gain the
   history crate at slice 1's harvest, the second on an argument its spec lists
-  (`argument@history-commands@arg-63`);
+  (`argument@history-commands@arg-63`), its copy the fifth, a member of the head's rule
+  (`argument@history-commands@arg-73`);
   `design@knowledge-architect@new-crate-placeholder`;
   `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`;
   `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`;
@@ -341,8 +361,15 @@ moved here:
   (`argument@history-commands@arg-37`).
 - `design@git@index-file-variable-kept`, which the shape of `thread@history-commands@git-write-side`
   leaves as it stands for building trees; the working-tree update of slice 2 writes the index the
-  variable names, so slice 2 adds the tree-changing rewrites to `init` as the commands that refuse
-  the variable, a member listed in its spec (`argument@history-commands@arg-68`);
+  variable names, so every tree-changing rewrite refuses the variable, a member the head's rule
+  already admits, an operation that belongs to no commit, beside `init` and the worktree
+  operations, which slice 2's harvest names in the head with its reason
+  (`argument@history-commands@arg-68`, `argument@history-commands@arg-72`);
+  `design@git@git-is-asked-through-invocation` and `design@git@operations-in-modules-by-domain`,
+  which the worktree spec landed with the split of `git`'s source: every function of the write
+  side is an `Invocation` run by `Invocation::run`, and sits in a module by domain, the domains it
+  adds named by slice 1 (`thread@history-commands@git-module-split`,
+  `argument@history-commands@arg-71`);
   `design@git@repository-variables-dropped`,
   `design@git@a-path-is-bytes`, `design@git@failed-git-is-an-error`,
   `design@git@git-floor-for-commit-trees`, `design@git@paths-to-git-with-slashes`,
@@ -351,34 +378,28 @@ moved here:
 - `design@model@one-list-of-generated-files`, `design@model@an-extension-claims-its-manifest-tables`.
 - `design@cli@command-parsing-home`, `design@agent-skills@move-lands-in-move-only-commits`,
   `design@agent-skills@module-split-guidelines`, `design@agent-skills@asks-stated-in-installed-text`.
-- The worktree spec's `git.rs` split, #git-rs-split of the spec of the permanent worktree slots: this
-  work adopts it, per `spec@history-commands@write-side-and-reword`. The owner merges the worktree
-  spec before this milestone, and this branch is rebased onto it; slice 1's step 1, and the rows on
-  `git-is-asked-through-one-module` of this document and of slice 1, are rewritten after
-  that rebase, against the worktree spec as it landed.
+- `design@knowledge-architect@scratch-worktree-outside-git-rules`, under which a slot is outside
+  every rule of `instructions@git-workflow`, and the slot invariant.
 
 **The decisions the work rewrites**, each with the texts its rewrite repairs. Each is a rewrite
 that follows from a thread the discussion closed or from the reworded goal, none a reversal of a
 decision's ground. The texts are those `cargo klarch show <head>` lists as referencing it whose
 wording the rewrite makes partial or false, and those a grep of its changed wording returns
-(`grep -rn "but \`init\`"`, `"the one exception"`, `"one module of the"`, `"auditable in one read"`,
-`"only with a clean tree"`, `"Two other crates print"`, `"Its one exception"`, `"2.36 or newer"`,
-over the tree but the plans directory); every other site `show` lists cites the head for what the
+(`grep -rn "but \`init\`"`, `"the one exception"`, `"only with a clean tree"`,
+`"Three other crates print"`, `"Its one exception"`, `"2.36 or newer"`, over the tree but the
+plans directory); every other site `show` lists cites the head for what the
 rewrite leaves true, and the harvest that rewrites the head reads each again.
 
 | decision | what changes, and from which thread | the texts repaired, and where |
 | --- | --- | --- |
 | `design@check@installed-binary-version-check` | "before it dispatches any command but `init`" gains `history` where no manifest is found; where one is found, the refusal applies to `history` like any command (`thread@history-commands@history-in-klarch`) | slice 1's dispatch step: the doc comment of `refuse_another_version` in `path@check@src/commands/mod.rs`, the crate documentation of `path@cli@src/lib.rs` ("before dispatching any command but `init`"), the comments of the match in `path@cli@src/main.rs`, and the setup skill's two sentences in `path@agent-skills@content/skills/setup/SKILL.md` ("Every command but `init`", "before it dispatches any command but `init`"), installed again. Slice 1's harvest: the head itself |
 | `design@check@a-foreign-build-is-refused` | where no manifest is found, `history` is refused as `init` is, by `cli::history`, the build-origin comparison made over the top level of the git repository the working directory is in; "Every command is refused" holds where a manifest is found (`thread@history-commands@history-in-klarch`, `argument@history-commands@arg-54`, `argument@history-commands@arg-65`) | slice 1's harvest: the head itself |
-| `design@cli@the-commands-are-a-library-module` | the command list gains `history`; the dispatch sites call `cli::locate_typed`, and hand `history` to `cli::history` where it finds no manifest, which makes the build-origin refusal and calls the history crate (`thread@history-commands@history-dispatch-without-manifest`, from slice 1). The harvest splits the head: how `init` is handed over before a project is located goes to a head of its own, `init-handed-over-before-a-project-is-located`, which gains `history`, as the design-record auditor drafted at the plan review | slice 1's dispatch step: `path@cli@README.md` ("Every such binary hands `init` to `cli::init` before it locates a project") and its table of exit codes; the snippet and the example. Slice 1's harvest: the head itself, split |
+| `design@cli@init-is-handed-over-before-a-project-is-located`, split on the main branch from `design@cli@the-commands-are-a-library-module` | the dispatch sites call `cli::locate_typed`, and hand `history` to `cli::history` where it finds no manifest, which makes the build-origin refusal and calls the history crate (`thread@history-commands@history-dispatch-without-manifest`, from slice 1): the head, which states how `init` is handed over before a project is located, gains `history`, on that thread's argument, since its own argument, that `init` creates the project, does not cover it; `design@cli@the-commands-are-a-library-module`, whose command list gains `history`, is a head slice 1 touches | slice 1's dispatch step: `path@cli@README.md` ("Every such binary hands `init` to `cli::init` before it locates a project") and its table of exit codes; the snippet and the example, with the comments of the match in `path@cli@src/main.rs` that cite the head. Slice 1's harvest: the head itself |
 | `design@knowledge-architect@build-or-test-tools-outside-klarch` | the fact in its argument, "before it dispatches any command but `init`", is reworded; the argument still holds, since the gates must run where a manifest is broken, while `history` skips the version refusal only where no manifest exists | slice 1's harvest: the head itself, and `rejected@knowledge-architect@gates-command-of-the-checker` in `register@knowledge-architect@rejected`, whose reason restates the same fact |
 | `design@agent-skills@pinned-binary-runs-inside-the-project` | a second exception, `klarch history` run from a user-scope install, covered by the head's argument: inside a project with a manifest, `history` still meets the version refusal, so no user-scope install overrides a pin. Recorded directly, with the owner's approval in round 7 in the harvest commit (`thread@history-commands@history-in-klarch`) | slice 1's harvest: the head itself ("`klarch init` is the one exception") |
-| `git-is-asked-through-one-module` | "the one module" and "auditable in one read" give way to `Invocation` as the one owner of the process, the operations in modules by domain, the write side among them (`thread@history-commands@git-module-split`). The harvest splits the head: that every git process is an `Invocation` run by `Invocation::run` goes to a head of its own, `every-git-process-is-an-invocation`, and the head keeps where the operations sit, as the design-record auditor drafted at the plan review | as the worktree spec's table plans it for the same head, by whichever of the two works lands the split first: the module comment of `git.rs`, `path@git@CLAUDE.md` ("one more method chain on `Invocation` in `git.rs`"), `issue@git@the-git-library-s-failure-contracts-on-one-branch` ("one module of the `git` crate"), and every spelling of the file's path, in slice 1's split step; the head itself at slice 1's harvest, unless the worktree spec's harvest has rewritten it, in which case slice 1's harvest adds the write side to the rewritten head and splits it as above |
-| `design@knowledge-architect@git-crate` | `history` joins the dependents; the write side and the split; the history rewriter is no longer unbuilt, so its pointer to `milestone@plans@history-commands`, which replaced the closed history issue's, goes; "its one module" goes; and its weighing of the signals against a split gains why its dependents are not "many new dependencies": the split adds one dependency per crate that asks git, where the rival, the checker's module made public, would give each such crate a dependency on `check` with the checker's own dependencies, as the design-record auditor drafted at the plan review; and its argument that "the environment and the version floor every question needs are decided once, not by each tool that asks git" gains the floor of `merge_tree`: `git` reads git's version and its `merge_tree` refuses below 2.40 with a typed error, while every other question keeps the floor of 2.36 (`argument@history-commands@arg-61`, slice 2) | slice 1's harvest, whether or not the worktree spec's harvest rewrote the head first: the head itself; `path@git@README.md`, whose "What it asks" names one write, the locked staging of generated files, and the crate documentation of `path@git@src/lib.rs`, which names `init_repository`: each gains the write side. Slice 2's harvest: the floor of `merge_tree` in the head |
-| `design@knowledge-architect@checker-asks-git-through-the-crate` | its premise "auditable in one read per `git-is-asked-through-one-module`" is argued again against the rewritten head | slice 1's harvest: the head itself |
-| `design@agent-skills@module-split-guidelines` | its example of one owner per external effect names `git-is-asked-through-one-module`; re-pointed to `every-git-process-is-an-invocation` once the split creates it | slice 1's harvest, or the worktree spec's: the head and the `%%` comment of `path@agent-skills@fragments/module-split.md` |
-| `design@knowledge-architect@a-printed-path-is-spelled-where-it-is-printed` | "Two other crates print a path" gains the history crate, which prints project-relative paths through `git::spelled`, the spelling function `git` publishes at slice 1, per `design@git@paths-to-git-with-slashes`, which slice 1 lists as touched | slice 1's harvest: the head itself |
-| `design@knowledge-architect@no-operation-loses-content` | the harvest splits the head: the rule that no operation loses content keeps the slug, and the rule that the branch's own history is edited only with a clean tree goes to a head of its own, `history-edited-only-with-a-clean-tree`, which gains its argument and the case of a rewrite that changes no tree (`thread@history-commands@reword-with-dirty-tree`, `argument@history-commands@arg-59`) | slice 1's harvest: the head itself, and the new head; this root's `instructions@git-workflow` point 2, its reword procedure rewritten by slice 1's step 8 under `thread@history-commands@installed-text-names-history`, and its citation re-pointed to both heads by slice 1's harvest commit, which creates the new one; `issue@knowledge-architect@a-session-cannot-discard-its-own-draft-by-a-restore`, whose "Its one exception is the finish of a stopped rebase" the new case makes false |
+| `design@knowledge-architect@git-crate` | `history` joins the dependents; the write side joins the operations a tool needs that the checker does not, beside the worktree operations; the history rewriter is no longer unbuilt, so its pointer to `milestone@plans@history-commands`, which replaced the closed history issue's, goes; its weighing of the signals against a split gains why its dependents are not "many new dependencies": a crate that asks git adds one dependency, where the rival, the checker's module made public, would give each such crate a dependency on `check` with the checker's own dependencies, as the design-record auditor drafted at the plan review; and its argument that "the environment and the version floor every question needs are decided once, not by each tool that asks git" gains the floor of `merge_tree`: `git` reads git's version and its `merge_tree` refuses below 2.40 with a typed error, while every other question keeps the floor of 2.36 (`argument@history-commands@arg-61`, slice 2) | slice 1's harvest: the head itself; `path@git@README.md`, whose "What it asks" names the writes of the index and of the worktrees, and the crate documentation of `path@git@src/lib.rs`, which names `init_repository` and the worktree operations: each gains the write side. Slice 2's harvest: the floor of `merge_tree` in the head, and the floor of 2.40 in "What it needs and guarantees" of `path@git@README.md` |
+| `design@knowledge-architect@a-printed-path-is-spelled-where-it-is-printed` | "Three other crates print a path" gains the history crate, a fourth, which prints project-relative paths through `git::spelled`, the spelling function `git` publishes at slice 1, per `design@git@paths-to-git-with-slashes`, which slice 1 lists as touched | slice 1's harvest: the head itself |
+| `design@knowledge-architect@no-operation-loses-content` | the harvest splits the head: the rule that no operation loses content keeps the slug, and the rule that the branch's own history is edited only with a clean tree goes to a head of its own, `history-edited-only-with-a-clean-tree`, which gains its argument and the case of a rewrite that changes no tree (`thread@history-commands@reword-with-dirty-tree`, `argument@history-commands@arg-59`); the head's last sentence, that the rule binds a checkout that holds work and a scratch worktree is outside it, per `design@knowledge-architect@scratch-worktree-outside-git-rules`, bounds both rules, so both heads keep it | slice 1's harvest: the head itself, and the new head; this root's `instructions@git-workflow` point 2, its reword procedure rewritten by slice 1's step 7 under `thread@history-commands@installed-text-names-history`, and its citation re-pointed to both heads by slice 1's harvest commit, which creates the new one; `issue@knowledge-architect@a-session-cannot-discard-its-own-draft-by-a-restore`, whose "Its one exception is the finish of a stopped rebase" the new case makes false |
 
 The heads the work or its harvest touches without reversing or rewriting them, such as
 `design@knowledge-architect@one-program-for-the-tools` and `design@knowledge-architect@cli-crate`,
@@ -391,8 +412,8 @@ and the verdicts the plan review found unanswered:
 | --- | --- | --- |
 | `goal@serves-one-kind-of-project` | conflicts | reworded on the owner's word, in its own commit on this branch |
 | `principle@ask-by-reliance` | conflicts | its restatement of the scope sentence brought to the reworded goal in the same commit, with that of `design@agent-skills@one-gates-command-ask`, which the search did not grade, and those of `design@agent-skills@maintenance-crate-ask`, `design@knowledge-architect@blocking-jobs` and `design@knowledge-architect@version-lockstep`, which the plan review found |
-| `design@check@installed-binary-version-check`, `design@check@a-foreign-build-is-refused`, `design@cli@the-commands-are-a-library-module`, `design@knowledge-architect@build-or-test-tools-outside-klarch` | conflicts | rewritten, per the table above |
-| `git-is-asked-through-one-module`, `design@knowledge-architect@git-crate`, `design@knowledge-architect@checker-asks-git-through-the-crate`, `design@agent-skills@module-split-guidelines` | conflicts | rewritten under `thread@history-commands@git-module-split` |
+| `design@check@installed-binary-version-check`, `design@check@a-foreign-build-is-refused`, `design@cli@the-commands-are-a-library-module`, `design@knowledge-architect@build-or-test-tools-outside-klarch` | conflicts | rewritten, per the table above; the third's part on how `init` is handed over now `design@cli@init-is-handed-over-before-a-project-is-located`, split from it on the main branch |
+| `git-is-asked-through-one-module`, `design@knowledge-architect@git-crate`, `design@knowledge-architect@checker-asks-git-through-the-crate`, `design@agent-skills@module-split-guidelines` | conflicts | the first rewritten on the main branch by the worktree spec's harvest as `design@git@git-is-asked-through-invocation`, beside `design@git@operations-in-modules-by-domain`, and the third and the fourth argued again or re-pointed there; `design@knowledge-architect@git-crate` rewritten, per the table above; the third gains the history crate at slice 1's harvest, a head slice 1 touches |
 | `design@knowledge-architect@a-printed-path-is-spelled-where-it-is-printed` | conflicts | gains the history crate |
 | `design@knowledge-architect@version-lockstep` | conflicts, with an owner question | the session argued that it stands (`argument@history-commands@arg-37`), so the owner question became none; its restatement of the goal and that reason are written in the commit that rewords the goal |
 | `design@git@index-file-variable-kept`, `issue@check@no-head-argues-that-the-checker-runs-from-a-pre-commit-hook` | conflicts; depends-on | bear only on the fallback (a′) of `thread@history-commands@git-write-side`; the shape taken, (b), leaves both as they are |
@@ -526,8 +547,8 @@ cli::history(args, libraries, packages) -> Result<ExitCode, String>
                                                  level of the repository the working directory is
                                                  in, then runs the history crate; with no
                                                  repository, refused, exit 2
-git::top_level(dir) -> io::Result<Option<PathBuf>>   rev-parse --show-toplevel; None outside a
-                                                     repository
+git::top_level(dir) -> io::Result<Option<PathBuf>>   crates/git/src/repository.rs; rev-parse
+                                                     --show-toplevel; None outside a repository
 
 # The manifest (slice 1)
 [history]                            a built-in table of Declared in crates/model/src/manifest.rs;
@@ -541,42 +562,52 @@ Manifest::history_base(&self) -> Option<&str>    its accessor
 refs/klarch-history/<command>/<branch>/<UTC time, YYYYMMDDTHHMMSSZ>
 refs/klarch-history/<command>/<branch>/<UTC time>-<n>     where the name exists, n from 2
 
-# The git write side (slice 1 unless marked), in crates/git, each an Invocation run by
-# Invocation::run, every writing one with -c gc.auto=0
-ObjectId                                         a hex object id; TreeId below is this type
-TreeEntry { mode, kind, id: ObjectId, name }     one entry of a tree; the slice audit judges whether
+# The git write side (slice 1 unless marked), each an Invocation run by Invocation::run, every
+# writing one with -c gc.auto=0, in modules by domain per `design@git@operations-in-modules-by-domain`:
+# three new modules, and the reads in the existing module of their domain
+crates/git/src/objects.rs                        new: git objects read and written raw
+  ObjectId                                       a hex object id; TreeId below is this type
+  TreeEntry { mode, kind, id: ObjectId, name }   one entry of a tree; the slice audit judges whether
                                                  the existing Entry or SnapshotEntry serves instead
-read_commit_object(root, id) -> raw bytes, headers and message kept
-write_commit_object(root, raw) -> id             hash-object -w -t commit
-read_tree_entries(root, tree) -> Vec<TreeEntry>  cat-file --batch
-make_tree(root, entries) -> id                   mktree, one level
-write_tree(root, paths and blobs) -> id          every changed level, by make_tree, deepest first
-move_ref(root, name, new, old)                   update-ref <name> <new> <old>, compare-and-swap
-create_ref(root, name, id)                       update-ref <name> <id> "", must not exist
-delete_ref(root, name, old)                      update-ref -d <name> <old>
-list_refs(root, prefix) -> names and ids         for-each-ref
-merge_base(root, a, b) -> id                     merge-base
-current_branch(root) -> Option<name>             symbolic-ref -q HEAD; None when detached
-ref_last_moved(root, name) -> Option<time>       the date of its newest reflog entry
-added_blobs(root, range) -> path, id, size       rev-list --objects with cat-file --batch-check
-reword(root, range, messages) -> new head        the same-tree replay of a message change; a
+  read_commit_object(root, id) -> raw bytes, headers and message kept
+  write_commit_object(root, raw) -> id           hash-object -w -t commit
+  read_tree_entries(root, tree) -> Vec<TreeEntry>   cat-file --batch
+  make_tree(root, entries) -> id                 mktree, one level
+  write_tree(root, paths and blobs) -> id        every changed level, by make_tree, deepest first
+crates/git/src/refs.rs                           new: refs read, created, moved and deleted
+  move_ref(root, name, new, old)                 update-ref <name> <new> <old>, compare-and-swap
+  create_ref(root, name, id)                     update-ref <name> <id> "", must not exist
+  delete_ref(root, name, old)                    update-ref -d <name> <old>
+  list_refs(root, prefix) -> names and ids       for-each-ref
+  current_branch(root) -> Option<name>           symbolic-ref -q HEAD; None when detached
+  ref_last_moved(root, name) -> Option<time>     the date of its newest reflog entry
+crates/git/src/rewrite.rs                        new: the rewrites composed of objects and refs
+  reword(root, range, messages) -> new head      the same-tree replay of a message change; a
                                                  message holding a NUL byte refused before any
                                                  write, on every git version
-spelled(path) -> String                          a project-relative path as git spells it: the
-                                                 private `named`, published
-version(root) -> io::Result<GitVersion>     (2)  git --version, parsed
-fold(root, range, folds) -> new head        (2)  each fixup into its target
-replay(root, commits, onto) -> Replay       (2)  a step API, one merge_tree per commit:
-  Replay::step(&mut self) -> Option<io::Result<Step>>
-  Step::Merged { commit, tree } | Step::Conflicted { commit, tree, paths }
-  Replay::write(&mut self, tree) -> io::Result<ObjectId>   the new commit, the caller's tree
+  version(root) -> io::Result<GitVersion>   (2)  git --version, parsed, beside its one caller
+  fold(root, range, folds) -> new head      (2)  each fixup into its target
+  replay(root, commits, onto) -> Replay     (2)  a step API, one merge_tree per commit:
+    Replay::step(&mut self) -> Option<io::Result<Step>>
+    Step::Merged { commit, tree } | Step::Conflicted { commit, tree, paths }
+    Replay::write(&mut self, tree) -> io::Result<ObjectId>   the new commit, the caller's tree
                                                  the caller decides which conflicts it accepts;
                                                  no callback type in git
-merge_tree(root, base, ours, theirs) -> Result<tree or conflicted paths, MergeTreeError>
+  merge_tree(root, base, ours, theirs) -> Result<tree or conflicted paths, MergeTreeError>
                                             (2)  MergeTreeError::GitTooOld(found) below 2.40,
                                                  read by version; MergeTreeError::Git(io::Error)
-update_worktree(root, old, new)             (2)  read-tree -u -m <old> <new>, after the ref moves;
-                                                 writes the index GIT_INDEX_FILE names
+  update_worktree(root, old, new)           (2)  read-tree -u -m <old> <new>, after the ref moves;
+                                                 refuses while GIT_INDEX_FILE is set, as the
+                                                 worktree operations do
+crates/git/src/history.rs                        existing: the reads of history
+  merge_base(root, a, b) -> id                   merge-base
+  added_blobs(root, range) -> path, id, size     rev-list --objects with cat-file --batch-check
+crates/git/src/repository.rs                     existing: the questions about a repository
+  top_level(dir), in "The dispatch" above
+crates/git/src/invocation.rs                     existing: the path spellings the modules share
+  spelled(path) -> String                        a project-relative path as git spells it: the
+                                                 pub(crate) `named`, published
+crates/git/src/lib.rs                            re-exports each new public item
 C5's test access: each writing function builds its Invocation through a private function of
 its module that returns it unrun, which a unit test of that module reads
 
@@ -590,8 +621,10 @@ pub trait TreeFixer {
 # commit first, is slice 2's design audit's; cli holds the adapter
 
 # Existing names the work uses
-Invocation, Invocation::run, stage_generated, Source, init_repository, Entry, SnapshotEntry
-                                                   crates/git/src/git.rs
+Invocation, Invocation::run, named                 crates/git/src/invocation.rs
+stage_generated, Source, SnapshotEntry             crates/git/src/snapshot.rs
+init_repository, main_worktree_path                crates/git/src/repository.rs
+Entry                                              crates/git/src/listing.rs
 generated_list                                     crates/check/src/commands/mod.rs (private)
 read_tree, commit_tree                             crates/check/src/commands/history.rs (private)
 cli::init, cli::locate, cli::refuse_a_foreign_build, cli::refuse_another_version, cli::run
@@ -637,15 +670,18 @@ From `thread@history-commands@history-names`. The owner's name, in round 1, over
   and found none that covers the commands (`argument@history-commands@arg-33`).
 - `git` is taken by the library. `check`'s private module `history`, `path@check@src/commands/history.rs`,
   is no collision, since no anchor or package takes its name.
-- The crate depends on `git` alone, and prints through a copy of the writer, a fourth copy beside
-  those of `check`, `query` and `transcript`, per
-  `design@knowledge-architect@a-copy-of-the-writer-per-crate` (`argument@history-commands@arg-63`).
+- The crate depends on `git` alone, and prints through a copy of the writer, a fifth copy beside
+  those of `check`, `query`, `transcript` and `worktree-pool`, per
+  `design@knowledge-architect@a-copy-of-the-writer-per-crate` (`argument@history-commands@arg-63`,
+  `argument@history-commands@arg-73`).
   Rival: a dependency on `check`, for its writer. Defeating fact: the crate serves repositories with
   no manifest, and builds and runs without the model; a dependency on `check` brings the model's
   parse into its build, which `design@git@the-library-brings-no-parse-of-the-model-into-a-tool-s-build`
   keeps out of a tool's build for the same reason. The writer copy's argument, a copy for each crate
-  that may depend on nothing of the checks, then covers the history crate, which slice 1's harvest
-  adds to that head's list of crates, beside the list of
+  that may depend on nothing of the checks, then covers the history crate, as it covers
+  `worktree-pool`, whose head `design@knowledge-architect@pool-component` argues the same ground;
+  slice 1's harvest adds the crate to that head's list of crates, its count of sites from four to
+  five, beside the list of
   `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`.
 
 ### The commands are subcommands of `klarch`; `history` runs where no manifest is found, refused there as `init` is, and is refused like any command where one is
@@ -748,7 +784,11 @@ again argued (`argument@history-commands@arg-50`, `argument@history-commands@arg
 - Every invocation that writes an object, moves, creates or deletes a ref, or updates the working
   tree runs with `gc.auto=0`, tcfd's reason: "a rewriter may write objects and may not reorganise
   the caller's repository".
-- Every one of these is an `Invocation` run by `Invocation::run`.
+- Every one of these is an `Invocation` run by `Invocation::run`, per
+  `design@git@git-is-asked-through-invocation`, and sits in the module of its domain, per
+  `design@git@operations-in-modules-by-domain`: the objects, the refs and the rewrites each in a
+  new module, the reads in the existing modules of their domains, as New names places them
+  (`argument@history-commands@arg-71`).
 - Shape (b), no index. Rival (a): an invocation that names its own temporary index, as tcfd does.
   Defeating fact: (a) strains `design@git@index-file-variable-kept`, which (b) leaves untouched, at
   the cost of the code that writes nested levels in one function.
@@ -792,8 +832,11 @@ all done → verify → backup ref → swap the branch ref → bring the index a
   `design@git@index-file-variable-kept`; set, it would name an index other than the repository's,
   which the update would bring to the new tip while the repository's own index stays at the old
   one. So every tree-changing rewrite refuses while the variable is set, exit 2, nothing written,
-  as `init` does, and that head's "`init` alone refuses it" gains them at slice 2's harvest
-  (`argument@history-commands@arg-68`). The clean-tree check reads `git status` with
+  before it runs anything, as `init` and the worktree operations do: the head's rule, that an
+  operation that belongs to no commit refuses the variable, admits the rewrites, and slice 2's
+  harvest names them in the head with their reason (`argument@history-commands@arg-68`,
+  `argument@history-commands@arg-72`). `reword`, `backups` and `list-large-paths` write no index,
+  and keep the variable as every command does. The clean-tree check reads `git status` with
   `--no-optional-locks`, which tcfd's guards pass since a plain `git status` rewrites `.git/index`
   when its cached stat data is stale; the same holds for `reword` with a dirty tree.
 - The floor: `git merge-tree --merge-base` appeared in git 2.40, per the release notes of 2.40.0,
@@ -1170,8 +1213,8 @@ reopens `thread@history-commands@tree-fixer-home`.
 Each slice is one branch and one pull request, merged before the next begins.
 
 1. [Slice 1: the write side of `git`, the history crate, and `reword`](write-side-and-reword/README.md):
-   the split of `git.rs`, move-only, unless the worktree spec has landed it; the
-   write side, the reword among it; the crate, its dispatch where no manifest is found at the three
+   the write side, in modules by domain beside those the worktree spec landed, the reword among
+   it; the crate, its dispatch where no manifest is found at the three
    sites, the base key, `reword` with a dirty tree admitted, `backups`, `list-large-paths`, and the
    installed text for the reword. Fails alone on: a rewrite of the same trees, or the dispatch.
 2. [Slice 2: the merge replay, the hook, `move-commits` and `squash-scattered`](replay-and-gather/README.md):
