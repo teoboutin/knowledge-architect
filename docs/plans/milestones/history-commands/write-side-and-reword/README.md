@@ -2,7 +2,9 @@
 
 The spec of the first slice of `milestone@plans@history-commands`. Read the milestone's
 `README.md` first: its names, its rules of "How the work is done" and its decided design bind this
-slice. The threads only this slice uses are in [deliberation](deliberation.md).
+slice. Its threads and their arguments are in the milestone's
+`deliberation.md`, since the milestone document cites them, per
+`skill@knowledge-architect-planning@spec-contents`.
 
 ## Builds
 
@@ -12,37 +14,48 @@ In this order, each step a commit or more of its own:
    `Invocation` run by `Invocation::run`, per `design@git@git-is-asked-through-invocation`, each
    public through `path@git@src/lib.rs` with its errors documented, as New names of the milestone
    lists them for slice 1: `ObjectId` and `TreeEntry`; the raw commit-object reader and writer,
-   which drops the signature headers of a rewritten commit and names each; the tree reader by
-   `cat-file --batch`, the one-level writer by `mktree` and `write_tree` over every changed level;
-   the compare-and-swap ref move, the must-not-exist ref create and the ref delete; and `reword`,
-   one function for the messages of a range, which refuses a message holding a NUL byte before any
-   write. Beside them, the reads slice 1's commands need, each a function of `git` per
-   `principle@an-operation-in-git-s-terms-is-the-library-s`: `merge_base`, `list_refs`,
-   `current_branch`, `ref_last_moved`, `added_blobs` and `top_level`; and `spelled`, the
-   `pub(crate)` `named` published, through which the history crate spells the paths it prints.
-   They sit in modules by domain, per `design@git@operations-in-modules-by-domain` and the decided
-   design below: the objects in `planned@git@src/objects.rs`, the refs in
-   `planned@git@src/refs.rs` and the rewrites in `planned@git@src/rewrite.rs`, three new modules;
-   `merge_base` and `added_blobs` in `path@git@src/history.rs`, `top_level` in
+   which drops the signature headers of a rewritten commit; the tree reader by `cat-file --batch`,
+   the one-level writer by `mktree` and `write_tree` over every changed level; the compare-and-swap
+   ref move, the must-not-exist ref create and the ref delete; `check_message`, the pure refusal of
+   a message holding a NUL byte; and `reword`, one function for the messages of a range, which calls
+   `check_message` before any write and answers the new head with each commit whose signature it
+   dropped, `Rewritten`. Beside them, the reads slice 1's commands need, each a function of `git`
+   per `principle@an-operation-in-git-s-terms-is-the-library-s`, each answering a failed git as an
+   `Err` carrying git's reason, per `design@git@failed-git-is-an-error`, and keeping
+   `GIT_INDEX_FILE`: `merge_base`, `list_refs`, `current_branch`, `ref_last_moved`, `added_blobs`,
+   `commits_with_parents`, `resolve_commit` and `top_level`; and `spelled`, the `pub(crate)` `named`
+   published, through which the history crate spells the paths it prints. They sit in modules by
+   domain, per `design@git@operations-in-modules-by-domain` and the decided design below: the
+   objects in `planned@git@src/objects.rs`, the refs in `planned@git@src/refs.rs` and the rewrites in
+   `planned@git@src/rewrite.rs`, three new modules; `merge_base`, `added_blobs` and
+   `commits_with_parents` in `path@git@src/history.rs`, `top_level` and `resolve_commit` in
    `path@git@src/repository.rs` and `spelled` in `path@git@src/invocation.rs`, existing ones. Every
    writing invocation carries `-c gc.auto=0`, and builds its `Invocation` through a private
-   function of its module that returns it unrun, which C5's test reads. The doc comment of each new
-   module points to `design@git@operations-in-modules-by-domain`, as each existing module's does.
-2. **The tests of `history`'s dispatch get a file of their own** under
-   `path@testing@tests/`, beside `path@testing@tests/binary.rs`, as `transcript`'s and `worktree`'s
-   are, per
-   `issue@testing@binary-rs-is-past-one-read`; the slice's commit argues the rest of that issue, a
-   split of the file by command or none.
-3. **The crate `knowledge-architect-history`**, in `planned@knowledge-architect@crates/history/`,
-   declared a Component in `path@knowledge-architect@knowledge-architect.toml`.
-   `cargo klarch new-component` writes its README, CLAUDE.md and the register homes a Component
-   carries; its `Cargo.toml`, CRATES-IO.md, CHANGELOG.md and its membership of the workspace are
-   written by hand. It depends on `git` alone. Its typed API holds the range, the base, the plan,
-   the verification, the backup ref and the compare-and-swap move of the branch, shared by every
-   command, and `reword`, `backups` and `list-large-paths`. It prints through a copy of the writer,
-   per `design@knowledge-architect@a-copy-of-the-writer-per-crate`. The binary links it: the three
-   hand lists of `path@cli@src/main.rs`, per `issue@cli@the-linked-libraries-are-listed-by-hand`,
-   the `cargo clean -p` line that
+   function of its module that returns it unrun, which C5's test reads through
+   `Invocation::arguments`, a `#[cfg(test)] pub(crate)` reader added to
+   `path@git@src/invocation.rs`, since the fields of `Invocation` are private to that module; it is
+   no public item, as `path@git@CLAUDE.md` requires of an item made for a test. The doc comment of
+   each new module points to `design@git@operations-in-modules-by-domain`, as each existing
+   module's does.
+2. **The crate `knowledge-architect-history`**, in `planned@knowledge-architect@crates/history/`,
+   created by `cargo klarch new-component`, which appends its directory to `[project] components`
+   of `path@knowledge-architect@knowledge-architect.toml`, its first write, and writes its README,
+   CLAUDE.md and the register homes a Component carries; its `Cargo.toml`, CRATES-IO.md,
+   CHANGELOG.md and its membership of the workspace are written by hand. It depends on `git` alone
+   among the crates of the workspace, as the milestone's decided design for the crate says. Its
+   typed API, handed the repository's top level, holds the range, the base, the plan, the
+   verification, the backup ref and the compare-and-swap move of the branch, shared by every
+   command, and `reword`, `backups` and `list-large-paths`; it publishes `component_dir`,
+   `CRATE_DIR` and `PACKAGE`, as every crate the binary links does. It prints through a copy of the
+   writer, per `design@knowledge-architect@a-copy-of-the-writer-per-crate`, and the module
+   documentation of `path@check@src/commands/output.rs`, which names the crates holding a copy,
+   gains it. The binary links it: its dependency line in `path@cli@Cargo.toml`; the three hand lists
+   of `path@cli@src/main.rs`, per `issue@cli@the-linked-libraries-are-listed-by-hand`, and the list
+   of directories that
+   `the_binary_names_the_checker_s_directories_and_counts_the_files_under_them` of
+   `path@testing@tests/binary.rs` asserts, since the history crate joins the directories the
+   binary's source spans, per `design@check@checker-directories-are-compiled-in`; the
+   `cargo clean -p` line that
    `a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused` of
    `path@testing@tests/binary.rs` asserts,
    `path@cli@tests/public_paths.rs`, the crate comment of `path@cli@src/lib.rs` and
@@ -51,45 +64,62 @@ In this order, each step a commit or more of its own:
    the table of Components of this root's `path@knowledge-architect@CLAUDE.md` and the table of
    crates of `path@knowledge-architect@README.md`. Why it holds a copy of the writer rather than
    depending on `check` is the milestone's decided design for the crate.
-4. **`klarch history`**, declared in `planned@cli@src/cli/history.rs`, a submodule of
+3. **`klarch history`**, declared in `planned@cli@src/cli/history.rs`, a submodule of
    `path@cli@src/cli/mod.rs` as `path@cli@src/cli/transcript.rs` is, its variant
    `Command::History` joining the dispatch match of `cli::run`; `Manifest::find_typed` and
-   `cli::locate_typed`, answering the typed error `FindError` of the milestone's New names, added
-   beside `Manifest::find` and `cli::locate`, which keep their signatures; `cli::history`, as
-   `cli::init` is, which refuses a foreign build over the top level of the repository the working
-   directory is in and runs the history crate; and, at the three dispatch sites,
-   `cli::locate_typed` called first and `history` handed to `cli::history` where it answers
-   `NotFound`, per `thread@history-commands@history-dispatch-without-manifest`. The New features
-   entries of `model`, of each crate that re-exports the typed forms, and of `cli`, as the
-   milestone's decided design for `thread@history-commands@history-in-klarch` lists them. The texts
-   of the milestone's table for `design@check@installed-binary-version-check` and
+   `cli::locate_typed`, answering the typed error `FindError` of the milestone's New names, a stat
+   error of the walk being `Unreadable`, added beside `Manifest::find` and `cli::locate`, which keep
+   their signatures; `cli::history`, as `cli::init` is, which refuses a foreign build over the top
+   level of the repository the working directory is in and runs the history crate; and, at the
+   three dispatch sites, `cli::locate_typed` called first and `history` handed to `cli::history`
+   where it answers `NotFound`, per `thread@history-commands@history-dispatch-without-manifest`.
+   The setup snippet, `path@agent-skills@snippets/xtask-main.rs`, is rendered into the installed
+   setup skill, `{{snippet:xtask-main.rs}}`, which `the_setup_skill_ships_the_compiled_snippet` of
+   `path@agent-skills@src/lib.rs` asserts, so its edit is followed by
+   `cargo klarch install-agent-skills` in the same step. The tests of `history`'s dispatch, C9's
+   first site and C10, get a file of their own under `path@testing@tests/`, beside
+   `path@testing@tests/binary.rs`, as `transcript`'s and `worktree`'s are, per
+   `issue@testing@binary-rs-is-past-one-read`; the step's commit argues the rest of that issue, a
+   split of the file by command or none. The New features entries of `model`, of each crate that
+   re-exports the typed forms, and of `cli`, as the milestone's decided design for
+   `thread@history-commands@history-in-klarch` lists them. The texts of the milestone's table for
+   `design@check@installed-binary-version-check` and
    `design@cli@the-commands-are-a-library-module` are repaired in the same step.
-5. **The manifest key `[history] base`**, a built-in table of `Declared` in
+4. **The manifest key `[history] base`**, a built-in table of `Declared` in
    `path@model@src/manifest.rs`, with its accessor `Manifest::history_base`, read by `cli` and
    passed to the typed API, per
    `thread@history-commands@range-and-base`; a changelog entry states that an extension claiming a
    table named `history` no longer receives it, in the crate whose consumers meet it, per
    `design@knowledge-architect@entry-owning-component`.
-6. **`reword`**, the same-tree replay, admitting a dirty tree, per
+5. **`reword`**, the same-tree replay, admitting a dirty tree, per
    `thread@history-commands@reword-with-dirty-tree`; **`backups`**, per
    `thread@history-commands@old-head-kept`, with the command line of the milestone's New names;
    **`list-large-paths`**. The arguments of `reword` and `list-large-paths` follow tcfd's commands
    of the same names, adapted at the design audit and argued in the inventory, rule 3 of "How the
-   work is done"; tcfd has no `backups`. The clean-tree check and C8 read `git status` with
-   `--no-optional-locks`, and the refusal of a merge commit asks git with `--no-replace-objects`, as
-   tcfd's guards do. Their outcomes and codes are the rows of the milestone's mapping table
+   work is done"; tcfd has no `backups`. The adaptation keeps, for `reword`, a way to give each
+   named commit a message read byte for byte from a file, the task the workflow asks, applying a
+   message the session wrote; tcfd's `--replace-re` takes a Python regular expression, and a
+   dependency for it is argued in the inventory or the option is adapted or dropped, as the
+   milestone's decided design for the crate says. For `list-large-paths`, whether the size is
+   required or defaulted, tcfd's default being 512 KiB, is argued in the inventory; a path is alive
+   at HEAD where HEAD's tree holds a file at that path, whatever its content, and dead otherwise, as
+   tcfd's report reads it. No command of slice 1 reads `git status`: `reword` admits a dirty tree,
+   and `backups` and `list-large-paths` need no clean tree; C8's test reads it with
+   `--no-optional-locks`. The refusal of a merge commit reads `commits_with_parents`, which asks
+   git with `--no-replace-objects`, as tcfd's guards do. A revision the caller names is resolved by
+   `resolve_commit`. Their outcomes and codes are the rows of the milestone's mapping table
    "Outcome to exit code", added to the table "Exit codes" of `path@cli@README.md`. Slice 1 checks
    no git version beyond the checker's floor of 2.36: none of its commands runs `merge_tree`.
-7. **The installed text for the reword**, per `thread@history-commands@installed-text-names-history`:
+6. **The installed text for the reword**, per `thread@history-commands@installed-text-names-history`:
    in `path@agent-skills@content/skills/review/SKILL.md`, the sentence that asks a repair of an
    older message "by a history edit of the branch", and the sentence on "the message of the branch's
    last commit, reworded with no uncommitted work in the tree", judged; and this root's
    `instructions@git-workflow` point 2, its reword procedure and its bar on history operations while
-   uncommitted changes exist, point 2's citation of its head staying until step 8 creates the head
+   uncommitted changes exist, point 2's citation of its head staying until step 7 creates the head
    it re-points to; each written under `skill@knowledge-architect-agent-configuration`,
    the installed source edited as `path@agent-skills@CLAUDE.md` says under "Editing an installed
    skill or agent"; then `cargo klarch install-agent-skills`.
-8. **The harvest**, per the rows below, which also re-points this root's `instructions@git-workflow`
+7. **The harvest**, per the rows below, which also re-points this root's `instructions@git-workflow`
    point 2 to both heads of the split of `design@knowledge-architect@no-operation-loses-content`,
    in the commit that creates the new one.
 
@@ -119,24 +149,30 @@ by `cargo x mutate`, the mutation named in the commit.
   free suffix `-<n>`.** Mutation: drop the old value.
 - **C5. Every invocation that writes an object, moves, creates or deletes a ref carries
   `-c gc.auto=0`.** Test: in a unit test of each writing module, the `Invocation` each writing
-  function builds, read through the private function that returns it unrun. Mutation: remove the
-  option from one.
+  function builds, read through the private function that returns it unrun and
+  `Invocation::arguments`. Mutation: remove the option from one.
 - **C6. `reword` without `--apply` writes nothing**: no ref moves, and the object count of
   `git count-objects -v` is unchanged. Its exit code is 0 where `--apply` would succeed and 1 where
-  it would refuse.
+  it would refuse. Mutation: the plan run calls `git`'s `reword`, which writes the new commits, and,
+  separately, answers 0 where it would refuse.
 - **C7. `reword --apply` replaces the messages it names and nothing else**: every rewritten commit
   keeps its tree, author, committer and dates; the tree at HEAD is unchanged; the backup ref holds the
   old head; the branch moved by compare-and-swap; the output names the backup ref and the undo
-  command.
+  command. Mutation: write each rewritten commit with a fresh committer date, and, separately,
+  reword the commit after each one named.
 - **C8 (P4). `reword --apply` with staged and unstaged changes leaves the index, the working tree and
-  the output of `git status --porcelain=v2` byte-identical before and after**, every `git status`
-  of the run and of the test given `--no-optional-locks`, since a plain one rewrites `.git/index`
-  when its cached stat data is stale. Mutation: a reset of the index after the move, and,
-  separately, the option dropped from the run's status.
+  the output of `git status --porcelain=v2` byte-identical before and after**; the run reads no
+  `git status`, and the test reads it with `--no-optional-locks`, since a plain one rewrites
+  `.git/index` when its cached stat data is stale. Mutation: a reset of the index to HEAD after
+  the move, and, separately, a `git checkout --force` of the branch after the move.
 - **C9 (P7). In a project whose manifest pins another version, `klarch history` exits 2**, at the two
-  dispatch sites a test runs: `klarch` itself, in the tests of step 2, and the setup snippet, which
+  dispatch sites a test runs: `klarch` itself, in the tests of step 3, and the setup snippet, which
   `a_project_written_by_init_rust_builds_and_checks` of `path@testing@tests/scaffold.rs` runs as the
-  maintenance binary `init --rust` writes; `path@xtask@examples/setup_snippet.rs` only includes the
+  maintenance binary `init --rust` writes, a run of `history` that test gains at its end, after it
+  sets the project's pin to another version; that test runs in the default suite
+  while it takes at most 60 seconds on the owner's workstation, a threshold its comment states, so
+  the step's commit reports its time after the change, and a time past the threshold goes to the
+  owner as the comment says; `path@xtask@examples/setup_snippet.rs` only includes the
   snippet so that it compiles, and runs it in no test. The third, the example in
   `path@cli@src/lib.rs`, is a `no_run` doctest, compiled and never run. Mutation: hand `history` to
   `cli::history` before the refusals in every case.
@@ -150,32 +186,48 @@ by `cargo x mutate`, the mutation named in the commit.
   with no extension claiming it, and `Manifest::history_base` answers its value; a manifest that
   cannot be read refuses `klarch history`, exit 2. Mutation: read the table into `tables`.
 - **C12 (P5). The plan prints the base, and, where the base is a remote-tracking ref, when that ref
-  last moved, read from its reflog, or that its reflog holds no entry.**
+  last moved, read from its reflog, or that its reflog holds no entry.** Mutation: read the date of
+  the reflog's oldest entry, and, separately, omit the line where the reflog holds no entry.
 - **C13. `backups` without `--apply` lists every backup ref, marking each that holds a commit no
   other ref holds, prints what `--older-than` and `--drop` select, and moves no ref; with `--apply`,
   `--older-than <n>d` drops exactly the backup refs older than n days whose commits another ref
-  holds, and keeps the others, `--drop` drops exactly the refs it names, and a name that is no backup
-  ref is refused, exit 2, nothing dropped; no other command drops one.** Mutation: drop by age with
-  no check of the other refs.
-- **C14. `list-large-paths` reports each blob the range adds above the size its caller gives, with
-  whether its path is alive or dead at HEAD, and writes nothing**; it exits 1 where it finds none.
+  holds, and keeps the others, `--drop` drops exactly the refs it names whose commits another ref
+  holds; `--drop` naming a backup ref that holds a commit no other ref holds is refused, exit 1,
+  nothing dropped, naming the ref and the commit (D4); a name that is no backup ref is refused,
+  exit 2, nothing dropped; another backup ref holds nothing for the test, so two backup refs of the
+  same commits, which no other ref holds, are both kept; no other command drops one.** Mutation:
+  drop by age with no check of the other refs; separately, `--drop` with no check of the other refs;
+  separately, the backup refs counted among the holders.
+- **C14. `list-large-paths` reports each blob the range adds above the size, with whether its path
+  is alive at HEAD, HEAD's tree holding a file at that path, or dead, and writes nothing**; it exits
+  1 where it finds none. Mutation: list the blobs of every commit HEAD reaches rather than the
+  range's, and, separately, read alive as the blob itself in HEAD's tree.
 - **C15. Every rewrite refuses a range holding a merge commit, and refuses a detached HEAD**, each
   exit 1 in the plan run, and `--apply` then writes nothing; the merge refusal holds where
   `git replace --graft` makes the merge look single-parent, since it asks with
-  `--no-replace-objects`; the other refusals of tcfd's guards
-  (`path@elsewhere@triocfd/tools/triocfd-cli/src/triocfd_cli/common/guards.py`) are kept or dropped
-  in the inventory, each with its reason and, where kept, a test.
+  `--no-replace-objects`; the other refusals of tcfd's guards, in
+  `path@elsewhere@triocfd/tools/triocfd-cli/src/triocfd_cli/common/guards.py`,
+  `path@elsewhere@triocfd/tools/triocfd-cli/src/triocfd_cli/list_large_paths/guards.py` and, for
+  slice 3, `path@elsewhere@triocfd/tools/triocfd-cli/src/triocfd_cli/split_by_path/guards.py`, are
+  kept or dropped in the inventory, each with its reason and, where kept, a test. Mutation: drop
+  `--no-replace-objects` from `commits_with_parents`, which the graft test sees as a merge accepted,
+  and, separately, read a detached HEAD as a branch.
 - **C16 (P6). Each tcfd trap a decision of this slice leans on is measured again on the git of the
   machine the slice runs on, in the grounding file named after the tool, in the grounding directory
-  of the Component the decision belongs to**, per rule 5 of "How the work is done".
+  of the Component the decision belongs to**, per rule 5 of "How the work is done". Its instrument
+  is the command written in the grounding file beside each measurement; it is refuted where the
+  measurement differs from tcfd's statement, and the decision that leans on the trap is then argued
+  again before the step that builds it.
 - **C17. The installed text and this root name the command**: `cargo klarch check` passes, and a
   search of this root's `CLAUDE.md` and of every installed copy under `.claude` for the reword
-  procedure by `filter-branch` returns nothing; before step 7, the root's `CLAUDE.md` holds it.
+  procedure by `filter-branch` returns nothing; before step 6, the root's `CLAUDE.md` holds it,
+  which the same search shows, so the search discriminates.
 - **C18. `reword` refuses a message holding a NUL byte**, exit 1 in the plan run, naming the
-  commit, and `--apply` then writes nothing; the refusal is `git`'s own check, made before
-  `hash-object` runs, so it holds below git 2.40, where `hash-object` writes such a message.
-  Mutation: drop `git`'s check, which the test sees in the refusal's message, then git's fsck
-  message on a git of 2.40 or newer.
+  commit, and `--apply` then writes nothing; the refusal is `git`'s own check, `check_message`,
+  which the plan run calls, writing nothing, and `reword` calls before `hash-object` runs, so it
+  holds below git 2.40, where `hash-object` writes such a message. Mutation: drop the check from
+  `check_message`, which the plan run's test sees as exit 0, and the `--apply` test sees as git's
+  fsck message on a git of 2.40 or newer in place of the check's.
 
 ## Fixtures
 
@@ -200,7 +252,7 @@ the history crate's tests from its description, never copied, per rule 4 of "How
 
 ## Fails alone on
 
-- A commit rewritten with the same tree whose id or bytes differ from what C2 states.
+- A commit written by `reword` whose id or bytes differ from what C2 states.
 - `klarch history` refused where no manifest is found, or run where one pins another version.
 
 ## Premises that expire
@@ -266,9 +318,10 @@ the message of its harvest commit:
 - `design@git@paths-to-git-with-slashes`: its "`named_to_git` ... private to the crate" holds of
   `named_to_git`, while `named`, which calls it, is published as `spelled`; the head gains the
   history crate among the callers that print a path through it.
-- `issue@git@arguments-reach-git-unchecked` and `issue@git@tools-run-git-past-the-wrapper`, read at
-  the design audit as the milestone's decided design for `thread@history-commands@git-write-side`
-  says.
+- `issue@git@arguments-reach-git-unchecked`, `issue@git@tools-run-git-past-the-wrapper`,
+  `issue@git@rev-parse-answers-none-for-every-git-failure` and
+  `issue@git@a-shallow-clone-shortens-the-range-commits-judges`, read at the design audit as the
+  milestone's decided design for `thread@history-commands@git-write-side` says.
 
 ## Decided design
 
@@ -337,8 +390,9 @@ every command:
   unchanged, every rewritten commit keeping its tree, authors and dates, and every commit it did not
   name keeping its message.
 - `backups` moves no ref without `--apply`, and selects and drops as the milestone's decided design
-  for `thread@history-commands@old-head-kept` says, with `--older-than <n>d` and `--drop <ref>`; it
-  takes no `--base`.
+  for `thread@history-commands@old-head-kept` says, with `--older-than <n>d` and `--drop <ref>`,
+  `--drop` refusing a backup ref that holds a commit no other ref holds, the default D4; it takes no
+  `--base`.
 - `list-large-paths` reads the range and needs none of the rewriting refusals, and no `--apply`.
 
 ## Mapping tables
@@ -390,10 +444,10 @@ At the slice's landing, in its harvest commit, under `skill@knowledge-architect-
 | the plan by default and `--apply`, a plan run writing objects and no ref | `thread@history-commands@report-before-apply` | a head in the history crate's design home; apply by default judged for its rejected home | `#report-before-apply → <slug>` |
 | the output, concise text with no colour | `thread@history-commands@history-output-shape`, absorbed by `thread@history-commands@report-before-apply` | a head in the history crate's design home, apart from the plan's, since its nearest rival, JSON, differs; JSON output judged for its rejected home | `#history-output-shape → <slug>` |
 | `reword` with a dirty tree, and the argument of the clean-tree rule | `thread@history-commands@reword-with-dirty-tree` | the split of `design@knowledge-architect@no-operation-loses-content` into it and `history-edited-only-with-a-clean-tree`, which states the argument and the case of a history edit that changes no tree; a dirty tree admitted for every history edit judged for `register@knowledge-architect@rejected`; `issue@knowledge-architect@a-session-cannot-discard-its-own-draft-by-a-restore` repaired; this root's `instructions@git-workflow` point 2 re-pointed to both heads. The decision that the installed review skill admits a reword with a dirty tree, a decision about the published workflow, goes to `register@agent-skills@design`, per this root's knowledge table, citing the new head | `#reword-with-dirty-tree → history-edited-only-with-a-clean-tree` |
-| the installed sentences on the reword | `thread@history-commands@installed-text-names-history` | the installed text itself, by step 7 | none |
+| the installed sentences on the reword | `thread@history-commands@installed-text-names-history` | the installed text itself, by step 6 | none |
 | `design@knowledge-architect@a-printed-path-is-spelled-where-it-is-printed` | `thread@history-commands@history-names` | its rewrite | unchanged slug |
 | the touched heads above | none | each brought to the rules before the change that touches it; then each gains the history crate, or the member its item names, at this harvest, the principles' `**Constrains:**` lists included | unchanged slugs |
 | P4, P5, P7 and P6 for this slice | | claims C8, C12, C9, C16, reported in the harvest commit | none |
 | the inventory of tcfd, rule 3 | `thread@history-commands@port-reference` | the harvest commit's message | none |
 
-The harvest also judges `issue@testing@binary-rs-is-past-one-read` by step 2.
+The harvest also judges `issue@testing@binary-rs-is-past-one-read` by step 3.
