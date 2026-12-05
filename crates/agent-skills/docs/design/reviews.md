@@ -592,3 +592,112 @@ refuses an `unsafe` block nobody argued: a crate that forbids it fails to build,
 it warns on `clippy::undocumented_unsafe_blocks`, which the clippy gate with warnings denied turns
 into a failure. The review relies on those lints, which makes them an ask, per
 `principle@ask-by-reliance`.
+
+## The pool of worktrees
+
+### Every installed text that tells a session or an agent to make or use a worktree names the pool's take and release, and durable branch work takes no slot `##slot-users`
+
+Each text of the installed workflow that gives an agent a worktree names `klarch worktree take`,
+spelled with the project's declared command, for it and `klarch worktree release` once its findings have their outcomes: the review's
+invariants, for every subagent that judges a commit and runs tests, a mutation or a command of the
+checker or of a program the project builds; the adversarial reviewers of the development skill; the
+design-record auditor the planning skill dispatches at the commit it reads; the project-audit skill
+and its three saved workflows; and the agents those texts dispatch, each told to work in the slot
+its brief names. An agent that reads the live tree and runs nothing gets no slot. Durable branch
+work, where commits are made, takes no slot: a slot is detached, and the next take resets it, per
+`design@worktree-pool@take-resets-slot`. It serves `goal@tasks-a-tool-does-better-are-the-tool-s`:
+a worktree made by hand costs the dispatching session the actions and the choices of making and
+removing it, which the take makes from a commit and a list of agents with no judgement.
+
+The nearest rival gives slots to the subagents the review's invariants name alone, and lets every
+other text make its worktree by hand. A worktree made by hand starts with no `target/`, so its first
+build is cold, as a reviewer's was before the pool, and the dispatching session still makes and
+removes it; a slot of the pool keeps its build between takes, per
+`design@worktree-pool@slot-persistence`, for any agent, a throwaway test included.
+
+**Relies on:**
+
+- `design@worktree-pool@slot-persistence`
+- `design@worktree-pool@take-resets-slot`
+
+### No installed text instructs a session to run `worktree prune` or `worktree release --force`: each is the owner's `##pool-deletions-are-the-owner-s`
+
+The review's invariants name `klarch worktree prune` and `klarch worktree release --force`
+as the owner's, run by the owner or on the owner's word, and no other installed text names either as
+a step. `prune` deletes take directories that can hold a report's only copy, and
+`release --force` ends a lease whose holder may still run, under which the next take resets the
+slot; neither can be undone, so each is an action `goal@the-owner-decides` reserves to the owner.
+The verbs that free what a session itself took, `release <take id>` of its own take, are a
+session's step, since they delete nothing and end only the leases the session took.
+
+### A dispatch runs one take for its batch, copies each agent's slot into its brief or a workflow's arguments, and releases the take once every finding has its outcome `##dispatch-shape`
+
+A session that dispatches a batch of agents runs one
+`klarch worktree take --at <commit> --agent <name>[=<kind>] ...`, one `--agent` per agent,
+`--at` defaulting to HEAD of the worktree it runs in, copies each agent's slot, target directory,
+scratch directory and job count into its brief, and runs `klarch worktree release <take id>`
+once every agent's findings have their outcomes. The take prints a line with the take id, then one
+line per agent with its slot number, the slot's path, the target, the scratch directory and the job
+count; with `--json`, one JSON object on stdout,
+`{"take", "commit", "slots": [{"agent", "kind", "slot", "path", "target", "scratch", "jobs"}]}`,
+and every warning, a stale lease or a skipped slot, goes to stderr in both modes, so stdout stays
+one value a workflow takes whole as its arguments and a brief copies with no warning in it. One JSON
+object per slot, one per line, is no value a workflow's arguments take without an agent joining the
+lines.
+
+A saved workflow runs no command and touches no file, per
+`design@agent-skills@workflow-runs-the-worklist`, so a workflow takes a take's `--json` output as
+its arguments, or an agent step of it runs the take. In an audit workflow the run's own preflight
+or setup agent runs the take, since only the run knows its group count, which keeps
+`design@agent-skills@one-run-pass`: the preflight or the setup agent of the design-record and
+tripwire runs, the preflight of the agentic-workflow run, and the agent that sets up the
+agentic-workflow run's check worktrees each run one take at the commit they read, return its JSON,
+from which the script builds every later prompt, and write it under the run's scratch directory,
+where a restart reads it back; agents that share a worktree, a drafter and then its verifier, share
+the one slot of a single `--agent` entry; the run's report names every take id, and the session
+releases each once the pass's findings have their outcomes. A session that ran one take before the
+run and passed its JSON as arguments could not serve the design-record and tripwire runs, whose
+group count their preflight alone knows.
+
+The nearest rival, a workflow that makes the worktrees itself, cannot run: a workflow script has
+"No filesystem or Node.js API access", as `design@agent-skills@workflow-runs-the-worklist` quotes
+the authoring reference.
+
+**Relies on:**
+
+- `design@agent-skills@workflow-runs-the-worklist`
+- `design@agent-skills@one-run-pass`
+
+### The dispatching session never enters a slot `##dispatcher-never-enters-a-slot`
+
+The review's invariants tell the dispatching session never to enter a slot, by `cd` or by an edit
+there, and a brief hands each agent its slot to work in. Once a session's shell enters a directory
+that holds the project's skills, the harness lists every skill a second time, scoped to that
+directory, for the rest of the session, observed with the `claude` harness when a session's shell
+entered a probe slot under this repository's `.git/klarch/worktrees/`: the listing that followed
+offered a copy of every skill scoped to the slot, and still offered them once the slot was removed.
+A slot holds the project's skills, since it is a checkout of the project. Reading a report in a
+scratch directory, which lies outside every slot, enters none.
+
+The nearest rival lets the dispatcher work in a slot as an agent does. Its cost is every later turn
+of the session carrying a second listing of every skill.
+
+### The installed text tells an agent that builds in a slot to set `CARGO_TARGET_DIR` to its slot's target, though the take prints it `##target-dir-sentence`
+
+The review's invariants have the subagent set `CARGO_TARGET_DIR` to a directory inside its worktree
+that the project's ignore rules cover, the target directory the take printed, beside
+`CARGO_BUILD_JOBS`; each agent that builds or runs a command in its slot, and the prompts of the
+three audit workflows, say the same, so the sentence has several sites. A take prints the path, so
+the instruction is one `export` with nothing to decide.
+
+The nearest rival drops the sentence, on the ground that a slot's own `target/` is where cargo
+builds by default. A user-level `CARGO_TARGET_DIR` or `build.target-dir`, a setting Cargo documents,
+then sends every slot's build to one directory. In a project whose targets are tied to their
+checkout, as the setup skill shows, that costs a rebuild at each switch between checkouts and a wait
+on the build lock, and gives up the reuse a slot exists for, `design@worktree-pool@slot-persistence`.
+In a project whose targets are not tied, the live checkout then runs a reviewer's build, a wrong
+verdict no check of an adopting project reports.
+
+**Relies on:**
+
+- `design@worktree-pool@slot-persistence`

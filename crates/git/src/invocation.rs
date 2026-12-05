@@ -1,5 +1,5 @@
 //! Every git invocation of the library is run by `Invocation::run`, in this module, per
-//! `design@git@git-is-asked-through-one-module`: the operations of the other modules each build an
+//! `design@git@git-is-asked-through-invocation`: the operations of the other modules each build an
 //! `Invocation`, and read its answer through the decoders and the path spellings they share here.
 //!
 //! **A git failure is an error carrying git's reason, never an empty answer**, for every

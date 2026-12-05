@@ -143,7 +143,7 @@ Proposed by the session in the reply to round 3, from the scout's report and
 `git-rs-is-past-one-read`, an issue this spec's branch closes. Approved. Arguments: `argument@permanent-worktree-slots@arg-32`,
 `argument@permanent-worktree-slots@arg-35`. Shape: Decided design, "`git.rs` is split before the
 work". The owner agreed in round 4. Closed approved in the reply to round 5, the search grading
-`design@git@git-is-asked-through-one-module` and `design@knowledge-architect@git-crate` as
+`git-is-asked-through-one-module`, renamed `design@git@git-is-asked-through-invocation`, and `design@knowledge-architect@git-crate` as
 conflicting, answered by their rewrite at the harvest.
 
 ### Locking a worktree is a function of the `git` library though it runs no git command `##lease-file-owner`

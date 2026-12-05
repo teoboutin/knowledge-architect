@@ -117,9 +117,10 @@ takes the measurement again. The nearest rival, a copy per worktree, which the h
 `.worktreeinclude` makes in a worktree it creates, loses: no worktree nested in the directory needs
 the copy, and a copy edited apart from the main worktree's file diverges from it on the same
 machine. A worktree outside that directory loads no file unless `.worktreeinclude` copies one, and
-the copy is read as a copy: the main worktree's file is the one read and edited. That a slot of
-`klarch worktree`, under the main checkout's `.git`, loads it too the session assumed, and
-`spec@plans@permanent-worktree-slots` measures it.
+the copy is read as a copy: the main worktree's file is the one read and edited. A slot of
+`klarch worktree`, under the main checkout's `.git`, is such a nested worktree: a session started in
+one held the main checkout's `CLAUDE.local.md` and the slot's own `CLAUDE.md`, not the main
+worktree's, as the same grounding file measures.
 
 ### The primer is the part of every adopting project's root CLAUDE.md that is the same in every project: what every session needs and no installed skill delivers `##primer-limit`
 

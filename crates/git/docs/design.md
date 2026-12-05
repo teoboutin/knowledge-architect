@@ -5,17 +5,27 @@ decision with its standing argument.
 
 ## Asking git
 
-### Every git invocation of the library goes through one module `##git-is-asked-through-one-module`
+### Every git invocation of the library is an `Invocation`, run by `Invocation::run`, the one owner of the process, and the operations sit in modules by domain `##git-is-asked-through-invocation`
 
-`path@git@src/`, the one module of the `git` crate, owns the listing, the
-tracked-and-ignored listing, the one `check-ignore` batch, the last-change dates, the paths a commit
-and the work tree differ by, and every read of history: `rev-list`, `rev-parse`, the commit a
-revision names, a commit's file list, its blobs and its message. Every one of them
-is an `Invocation`, run by `Invocation::run`, so the set of things the library asks git is
-auditable in one read, and the environment `run` sets reaches every invocation. Why git is wrapped
-by a crate of its own is `design@knowledge-architect@git-crate`. That the checker's library asks git
-through this crate alone is the checker's decision,
+`Invocation`, its `run`, `git` and `REPOSITORY_VARIABLES` sit in one module,
+`path@git@src/invocation.rs`, with the decoders and the path spellings the operations share. Every
+operation of the library, in the modules beside it by domain, the questions about a repository,
+the listings and the ignore questions, the reads of history, the snapshot of a tree and the
+worktree operations, builds an `Invocation` and reads its answer, so `Invocation::run` is the one
+place that spawns git and sets its environment, and the environment it sets reaches every
+invocation: the pin of `design@git@per-user-ignore-file-pinned` and the removal of
+`design@git@repository-variables-dropped`. No module but `invocation` names `std::process`, which
+`grep -rnE 'Command::new|process::' crates/git/src/` shows: it matches that module alone. Why git
+is wrapped by a crate of its own is `design@knowledge-architect@git-crate`. That the checker's
+library asks git through this crate alone is the checker's decision,
 `design@knowledge-architect@checker-asks-git-through-the-crate`.
+
+The nearest rival keeps every operation in the one module that owns `Invocation`, so that the set
+of things the library asks git is read in one file. It loses because no such read exists: one
+module holding the operations of four domains grew past what a session reads whole in one pass,
+the size signal of `design@agent-skills@module-split-guidelines`, while a module per domain is
+read whole, and the property the rival guards, one owner of the process and of its environment,
+holds of `Invocation::run` wherever the operations sit.
 
 ### Every git invocation runs with the per-user ignore file pointed at the null device `##per-user-ignore-file-pinned`
 
@@ -60,9 +70,9 @@ search finds it. Such a project is outside a worktree to the checker here, an er
 
 - `design@model@git-supplies-the-walk`
 
-### `GIT_INDEX_FILE` is the index every command reads, so a pre-commit hook judges the tree its commit records, and `init`, which belongs to no commit, refuses it `##index-file-variable-kept`
+### `GIT_INDEX_FILE` is the index every command reads, so a pre-commit hook judges the tree its commit records, and an operation that belongs to no commit refuses it `##index-file-variable-kept`
 
-Every git invocation keeps `GIT_INDEX_FILE`, and every command but `init` runs with it: it is the index `git commit` records, so
+Every git invocation keeps `GIT_INDEX_FILE`, and every command runs with it but the operations that belong to no commit, below: it is the index `git commit` records, so
 `check --staged`, which judges the tree the next commit records per
 `design@check@staged-tree-source`, reads the index it names, and every other command uses the same
 index, so a `check` run where the variable is set lists what `git ls-files` lists there. A
@@ -87,8 +97,21 @@ since git gives the hook the variable every time, and that hook is where git run
 tree `design@check@staged-tree-source` has `check --staged` judge, before the commit exists. That a
 project can run the checker from that hook is argued by no head, which
 `issue@check@no-head-argues-that-the-checker-runs-from-a-pre-commit-hook` holds.
-`init` alone refuses it: `init` belongs to no commit, and with the variable set git would
-list and stage the project it writes through an index no commit of that project records.
+An operation that belongs to no commit refuses to run while the variable is set, before it runs
+anything: no commit's tree is judged by it, so keeping the variable serves nothing there, and the
+index it names is another's. `init` refuses it, in `path@create@src/command.rs`: with the variable
+set git would list and stage the project it writes through an index no commit of that project
+records. So does each worktree operation of `path@git@src/worktree.rs`: under a commit hook the
+variable names the index of the commit being made, against which a `checkout` and a `clean` in
+another worktree would run.
+
+For the worktree operations, refusing over two rivals, which no goal ranks: the session's ranking.
+Dropping the variable for them, as the repository variables are dropped: the session ranked a loud
+refusal of a run under a hook, or with the variable set on purpose, above a run that silently
+ignores a variable its caller set. An option of each operation that reads an index, set by its
+caller, with the library keeping the variable for the checker: the milestone of the history
+commands, planned on a branch of its own, names it as a fallback and has not taken it; once it is
+taken, the worktree operations move onto that option, in their one module.
 
 **Relies on:**
 
@@ -168,3 +191,25 @@ of the workflow is argued by no head, which
 **Relies on:**
 
 - `design@knowledge-architect@git-crate`
+
+### Locking a worktree is a function of the library, though it runs no git command `##lease-file-owner`
+
+`lock_worktree`, `worktree_lock_holder` and `unlock_worktree` of `path@git@src/worktree.rs` lock a
+linked worktree by an exclusive create of its `locked` file, read the text it holds, and remove it,
+in the directory `git rev-parse --git-dir` names in that worktree, so the library never derives the
+id git gave the worktree's record. git reads that file as the worktree's lock, as
+`git worktree lock --reason` writes it, so `git worktree remove` and `git worktree prune` refuse
+the worktree without `--force`. "Lock this worktree" is an operation stated in git's terms, so it
+is one function of the library however many git commands it takes, zero included, per
+`principle@an-operation-in-git-s-terms-is-the-library-s`. The create is exclusive, since
+`git worktree lock` checks and then writes, so two callers can both pass its check: a second
+`git worktree lock` on a locked worktree fails with exit 128, as running it twice on one linked
+worktree shows, and that refusal says nothing of two that run at once.
+
+The nearest rival, the caller writing the file under the common directory itself, puts the
+knowledge of git's administrative layout outside the library that owns git:
+`rejected@git@worktree-lock-written-by-its-caller`.
+
+**Relies on:**
+
+- `principle@an-operation-in-git-s-terms-is-the-library-s`

@@ -145,6 +145,10 @@ message of the owner the brief names.
   run by the owner or on the owner's word, never on an instruction of the installed text: `prune`
   deletes take directories that can hold a report's only copy, and `release --force` ends a lease
   whose holder may still run, under which the next take resets the slot.
+%% A slot for every agent given a worktree: `design@agent-skills@slot-users`; one take per batch, its
+%% output in the briefs: `design@agent-skills@dispatch-shape`; the dispatcher outside every slot:
+%% `design@agent-skills@dispatcher-never-enters-a-slot`; `prune` and `release --force` the owner's:
+%% `design@agent-skills@pool-deletions-are-the-owner-s`.
 - **Every subagent dispatched together gets a scratch directory distinct from every other's**, the
   one `take` printed for a subagent that holds a slot, and a subagent that writes working files
   writes them there only: subagents sharing one scratch directory overwrite one another's files.
@@ -158,9 +162,8 @@ message of the owner the brief names.
   `export CARGO_TARGET_DIR=<target> CARGO_BUILD_JOBS=<jobs>`: a build directory git does not ignore
   is walked by the checker, and a finding in any of its files fails the run, and subagents building
   at once at Cargo's default job count can exhaust the machine's memory.
-%% The sentence on `CARGO_TARGET_DIR` stays though `take` prints the target: its rival, dropping it,
-%% lost because a user-level `CARGO_TARGET_DIR` or `build.target-dir` sends every slot's build to one
-%% directory, a rebuild at each switch where targets are tied and the live checkout's build otherwise.
+%% The sentence on `CARGO_TARGET_DIR`, which stays though `take` prints the target:
+%% `design@agent-skills@target-dir-sentence`.
 %% The dispatcher's comparison: a reviewer that writes into the live tree does so by accident, as an
 %% unquoted path in its own script can, so a stronger brief to it does not reach the cause; the
 %% dispatcher's check sees every cause before a commit records what it did not write.

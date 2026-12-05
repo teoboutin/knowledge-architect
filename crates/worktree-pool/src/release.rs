@@ -1,7 +1,8 @@
 //! `release`: the leases of one take ended, or those of named slots, and the slots and the scratch
 //! directories left as they are.
 //!
-//! Every named slot is judged before the first lease is removed, so a refusal writes nothing.
+//! Every named slot is judged before the first lease is removed, so a refusal writes nothing, per
+//! `design@worktree-pool@slot-lease`.
 
 use crate::output::outln;
 use crate::pool::{now, Lease, Pool};

@@ -592,7 +592,7 @@ and the owner approved it.
 ### A publish that stopped part-way is completed by re-running the job, which skips a version crates.io already holds `##partial-publish-rerun`
 
 The publish job publishes the crates one at a time, each before the crates that depend on it, the
-`git` and `cargo-reader` crates before the `model` crate, `model`, `cargo-reader` and agent-skills before `check`, `model` and `cargo-reader` before `query`, `git` before `transcript`,
+`git` and `cargo-reader` crates before the `model` crate, `model`, `cargo-reader` and agent-skills before `check`, `model` and `cargo-reader` before `query`, `git` before `transcript` and `worktree-pool`,
 `check` before `create` and `testing`, and every crate before `cli`, and skips a crate when crates.io's API already
 returns the version. A re-run of the failed job runs on the same commit and tag, so it publishes
 only what is missing, and a release that stopped part-way completes with no change to the code

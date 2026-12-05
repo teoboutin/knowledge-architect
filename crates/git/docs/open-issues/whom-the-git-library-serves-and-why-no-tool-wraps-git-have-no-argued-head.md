@@ -8,7 +8,7 @@ kind: design
 Two statements about the `git` crate bound the project while a goal of the Component held them,
 and no design head states either of them. `design@knowledge-architect@git-crate` is the head on their
 subject: it argues the crate against the checker's git module made public, and has it wrap git for
-the checker's tools, the five crates that ask git through it. Nobody has argued the two statements
+the checker's tools and for the pool of worktrees, the six crates that ask git through it. Nobody has argued the two statements
 against a rival.
 
 ## Details
@@ -22,8 +22,8 @@ against a rival.
    project's documents, a tool offering git history rewriting utilities, a gate that asks git a
    question, or a test that builds a repository as its fixture." It bound whom the crate serves:
    maintenance code, gates and tests as well as the checker's library.
-   `design@knowledge-architect@git-crate` has the crate wrap git "for the checker's tools" and
-   holds no wider range, and `design@knowledge-architect@checker-asks-git-through-the-crate`
+   `design@knowledge-architect@git-crate` has the crate wrap git "for the checker's tools and for
+   the pool of worktrees" and holds no wider range, and `design@knowledge-architect@checker-asks-git-through-the-crate`
    lets a test of the checker run git itself.
 2. "Through the library, such a tool both reads what a repository holds and has git write, so no
    tool needs a wrapper of git of its own." It bound the library's interface to hold what each such
@@ -34,10 +34,11 @@ needed no argument, so none was written against a rival when the crate was split
 
 **What a reading of the record found**: the argument of `design@knowledge-architect@git-crate`
 against `rejected@knowledge-architect@git-module-made-public` has a tool that needs git reach it
-without the checker's parsers, which is not statement 2: fifteen files outside the crate start git
+without the checker's parsers, which is not statement 2, though `worktree-pool`, a tool beside the
+checker's, now asks git through the crate alone: fifteen files outside the crate start git
 themselves, as `issue@git@tools-run-git-past-the-wrapper` lists, and `mutate`, `gates` and the
 maintenance tool declare no dependency on the crate. Statement 1 is wider than that head, which
-names the checker's tools alone. A third statement the goal held, that the library knows nothing of
+names the checker's tools and the pool alone. A third statement the goal held, that the library knows nothing of
 a project's documents or of the workflow, and depends on no part of knowledge-architect that does,
 is argued in part: that it depends on no crate of knowledge-architect and reads no document of a
 project is `design@git@the-library-brings-no-parse-of-the-model-into-a-tool-s-build`. That it knows nothing of the
@@ -51,7 +52,7 @@ which has to say which sites move onto the library, and so whom it serves.
 ### Why it matters
 
 `design@knowledge-architect@checker-asks-git-through-the-crate` leans on statement 2 for
-`transcript`, on a rule a reader cannot find argued. A session that proposes a wrapper of git in
+`transcript` and `worktree-pool`, on a rule a reader cannot find argued. A session that proposes a wrapper of git in
 another crate meets no argument to defeat.
 
 ### What would close it

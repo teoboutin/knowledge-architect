@@ -65,6 +65,7 @@ These are compiled in, and none of them describes a project:
 - `query`
 - `create`
 - `transcript`
+- `worktree-pool`
 - `git`
 - `cargo-reader`
 - `gates`

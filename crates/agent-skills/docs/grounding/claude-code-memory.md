@@ -40,3 +40,16 @@ at the source it names.
 
   The answer listed the main worktree's `CLAUDE.local.md` and the probe worktree's own `CLAUDE.md`,
   not the main worktree's `CLAUDE.md`.
+- **A session in a slot of `klarch worktree`, under the main checkout's `.git`, holds the same
+  files: the main worktree's `CLAUDE.local.md` and the slot's own `CLAUDE.md`, not the main
+  worktree's.** Measured with Claude Code 2.1.337 in this repository, by the command above run in
+  the slot a take printed, in place of the probe worktree:
+
+  ```sh
+  cargo klarch worktree take --agent probe
+  cd .git/klarch/worktrees/<n>
+  claude -p "<the prompt above>" --max-turns 1
+  ```
+
+  The answer listed `CLAUDE.local.md` at the main checkout's root and `CLAUDE.md` at the slot's
+  root, with the user-level `CLAUDE.md`, and no `CLAUDE.md` of the main worktree.

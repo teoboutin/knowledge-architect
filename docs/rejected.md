@@ -284,3 +284,19 @@ three systems, from 2026-11-25 to 2026-12-01, one pull request had such a defect
 Windows, which clippy for Windows run on Linux had passed. A scheduled workflow runs on the default
 branch alone, and is turned off after 60 days with no activity in a public repository, per
 `path@knowledge-architect@docs/grounding/github-actions.md`.
+
+### The pool of worktrees in one Component with the history tasks a session runs `##pool-shared-with-the-history-tasks`
+
+`live`. One Component, "the git tasks a session runs", would hold the pool of worktrees beside a
+command that rewrites a branch's history. It was not kept because that is a list of tasks, not one
+purpose: a history edit and a pool of worktrees share no type, no invariant and no failure mode, so
+neither's decisions would be read with the other's, and the published crate a consumer depends on
+for one would carry the other.
+
+### The pool's logic in `check`, `query`, `create` or `git` `##pool-in-an-existing-crate`
+
+`live`. The pool would be a module of an existing crate. It was not kept because each one's purpose
+head covers another domain: `check`, `query` and `create` take decisions about a project's
+documents, and `git` holds operations stated in git's own terms, never a step that decides for a
+tool's matter, such as which slot a take leases, per
+`principle@an-operation-in-git-s-terms-is-the-library-s`.
