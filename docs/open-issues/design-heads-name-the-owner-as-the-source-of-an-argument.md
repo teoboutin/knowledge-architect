@@ -1,0 +1,41 @@
+---
+kind: deferred
+---
+# Design heads name the owner as the source of an argument
+
+## Summary
+
+`primer@design-heads` says a design head names no one as the source of an argument or of an
+approval, and attributes only a fact, a ranking, a choice among a source's readings or an act a
+goal reserves to the owner. Many heads of this repository still write "the owner argued" or "the
+owner's argument".
+
+## Details
+
+### What
+
+On 2026-12-05,
+`grep -rn "owner argued\|owner's argument" --include=*.md crates/*/docs/design docs/design` printed
+34 lines in 15 files. One instance: `design@agent-skills@component-split-signals` says "The first
+two are the owner's argument that a split multiplying dependencies or creating a cycle is cut
+wrongly." The transcript review of the branch that named the grounds for a Component met it; that
+branch rewrote only the derivation after that sentence.
+
+Some of the 34 lines may be a ranking or a report the owner gave, which the attribution table
+admits in another form; each is read against that table.
+
+### Why it matters
+
+A head that names the owner as the source of an argument reads as standing on the owner's word,
+where it stands on its argument and is reversed by a better one, per `primer@design-heads`. A
+later session may then send to the owner a question the argument answers. It strains
+`goal@design-is-recorded-with-its-arguments`.
+
+### What would close it
+
+Each line states its argument on its merits, or attributes in a form the table admits.
+
+### Trigger
+
+The next pass of the design-record axis of a project audit over this repository, which acts on it,
+per `design@agent-skills@audit-outcomes`.

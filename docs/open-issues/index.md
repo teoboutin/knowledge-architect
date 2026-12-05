@@ -1,9 +1,10 @@
 **Generated — do not edit.** `cargo klarch index`
 
-31 entries
+32 entries
 
 | kind | title |
 | --- | --- |
+| deferred | [Design heads name the owner as the source of an argument](design-heads-name-the-owner-as-the-source-of-an-argument.md) |
 | design | [A test left out on a system is held to the two kinds that the head on platform skips admits by a review alone, and one reached main](a-test-left-out-on-a-system-is-held-by-review-alone.md) |
 | design | [Nothing states which part of a command's printed output is a contract](command-output-is-not-declared-a-contract.md) |
 | design | [Four leads for new decisions, named by the judges of the principle candidates, are not decided](four-leads-for-new-decisions-from-the-principle-judges.md) |
