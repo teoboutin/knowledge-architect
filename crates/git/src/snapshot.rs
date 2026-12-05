@@ -1,8 +1,8 @@
 //! The tree a commit records or git's index would commit: its entries, its blobs, whether the
 //! index differs from HEAD, its unmerged paths, and the staging of generated files into it.
 //!
-//! The operations sit in modules by domain, so that each module is read whole in one pass, and
-//! each asks git through `Invocation`, in `crate::invocation`, the one owner of the process.
+//! Why the operations sit in modules by domain, each asking git through `Invocation`:
+//! `design@git@git-is-asked-through-invocation`.
 
 #[cfg(doc)]
 use crate::invocation::Invocation;

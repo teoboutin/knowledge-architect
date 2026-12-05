@@ -1,8 +1,8 @@
 //! What git says of the repository a directory lies in: whether the directory is inside a work
 //! tree, the repository's creation, the main worktree's path, and the commit a revision names.
 //!
-//! The operations sit in modules by domain, so that each module is read whole in one pass, and
-//! each asks git through `Invocation`, in `crate::invocation`, the one owner of the process.
+//! Why the operations sit in modules by domain, each asking git through `Invocation`:
+//! `design@git@git-is-asked-through-invocation`.
 
 use crate::invocation::git;
 #[cfg(doc)]

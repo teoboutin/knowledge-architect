@@ -1,7 +1,7 @@
 //! The listing a walk reads, and the ignore rules a path is asked against.
 //!
-//! The operations sit in modules by domain, so that each module is read whole in one pass, and
-//! each asks git through `Invocation`, in `crate::invocation`, the one owner of the process.
+//! Why the operations sit in modules by domain, each asking git through `Invocation`:
+//! `design@git@git-is-asked-through-invocation`.
 
 #[cfg(doc)]
 use crate::invocation::Invocation;
