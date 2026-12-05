@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-component-creation
-description: MUST use when new work may belong to no existing Component, when code being added meets a ground for a Component of its own, beyond a second reason to change, when the code-split scout reports a signal for a Component's split, when an adopting project's crates are mapped to Components at setup, when an audit finds a Component holding two purposes or a head sitting in a Component that does not own its subject — creating a Component or splitting one. Covers the default criteria of a Component, the intermediate Component, the signals against a split, how Components map to crates, the shapes a Component can take, how a Component is named, and the procedure of a creation or a split. Not for the design discussion that decides it, the declaration in the manifest, or the goals, which their own skills cover.
+description: MUST use when new work may belong to no existing Component, when code being added meets a ground for a Component of its own other than a second reason to change, when the code-split scout reports a signal for a Component's split, when an adopting project's crates are mapped to Components at setup, when an audit finds a Component holding two purposes or a head sitting in a Component that does not own its subject — creating a Component or splitting one. Covers the default criteria of a Component, the intermediate Component, the signals against a split, how Components map to crates, the shapes a Component can take, how a Component is named, and the procedure of a creation or a split. Not for the design discussion that decides it, the declaration in the manifest, or the goals, which their own skills cover.
 ---
 
 %% The activity and its moments are `design@agent-skills@component-skill-delivery`. The criteria
@@ -29,7 +29,13 @@ Component that holds Rust code in its own files, by default:
 
 - **serves one purpose**, which the design head that argues its existence states;
 %% The grounds, and why a second reason to change alone is none, are
-%% `design@agent-skills@component-cut-grounds`.
+%% `design@agent-skills@component-cut-grounds`. Stated here alone, so no head: the users counted
+%% are those the goals predict, as the third signal against a split counts the changes they
+%% predict, and, in a project that publishes, the outside consumers its record names, a named
+%% consumer's use at the weight of a default criterion over an unnamed one's minor weight, which no
+%% goal ranks: the owner's ranking. Code one Component alone uses sits where its domain is, against
+%% the rival that moves it into its one user, a count of users deciding a home, under which code
+%% moves when a user is added with no change to it.
 - **is cut out of the Component that would otherwise hold it on a ground of its own**, its
   decisions being of the kind the last criterion asks: they are about a domain the holder's purpose
   does not cover; a Component other than the holder uses the code and needs nothing else of the
@@ -39,8 +45,9 @@ Component that holds Rust code in its own files, by default:
   holder depends on, which only a crate boundary enforces, since a module can reach any item its
   crate makes visible to it. A second reason to change alone, two concrete changes someone could
   plausibly ask for each touching the code independently, is no such ground: a new dependency, a
-  new function or a call to an outside interface brings one, and it is weighed by the module
-  guidelines of `skill@knowledge-architect-development@discriminating-tests`;
+  new function or a call to an outside interface brings one, and where it splits anything, it is a
+  module, weighed by the module guidelines of
+  `skill@knowledge-architect-development@discriminating-tests`;
 - **has its own tests**;
 - **takes decisions of its own about one main domain**, what its decisions are about, such as the
   layout of a rendered site or the command line, with small side domains allowed, so it has a
@@ -52,12 +59,12 @@ Such a Component is, for example, a published package, a service or a maintenanc
 which is the whole project, and an intermediate Component are outside these criteria.
 
 %% Stated here alone, so no head: subcommands sharing most of their design and one purpose differ
-%% only in subject and application, and they change together where that design changes; its rival, the test of two changes applied to each command,
-%% passes for every command and splits a design that changes as one.
+%% only in subject and application, and they change together where that design changes; its rival, a Component per command,
+%% reads a domain in each command and splits a design that changes as one.
 **Commands, subcommands or functions that share one purpose and one design are one Component**,
-each command or subcommand in a module of its own: the test of two changes is applied to the
-Component, not to each command, since a change of their shared design touches every one of them,
-and a change to one command alone differs from the others only in subject and application.
+each command or subcommand in a module of its own: their decisions are about one domain, since a
+change of their shared design touches every one of them, and a change to one command alone differs
+from the others only in subject and application.
 
 %% What an intermediate Component is and holds is
 %% `design@agent-skills@shared-code-decisions-go-to-the-lowest-enclosing-component`; no occasion on
@@ -97,13 +104,14 @@ A split that would show any of these is probably cut in the wrong place:
 **A Component that holds Rust code in its own files is one crate**, so a split creates one crate for
 each Component it cuts out. What that crate costs depends on whether the project publishes:
 
-%% The weight of a crate's use by others is stated here alone, so no head: it is little more than a
-%% lead and pushes in one direction only, and, read both ways, it would keep a Component inside
-%% another on a ground no default criterion asks; minor over a weight equal to the default
-%% criteria, which no goal ranks: the owner's ranking.
+%% The weight of a crate's use by others the project's record does not name is stated here alone,
+%% so no head: it is little more than a lead and pushes in one direction only, and, read both ways,
+%% it would keep a Component inside another on a ground no default criterion asks; minor over a
+%% weight equal to the default criteria, which no goal ranks: the owner's ranking. A consumer the
+%% record names is a user of the use ground of the default criteria.
 | the project | the cost of the crate a split creates |
 | --- | --- |
-| publishes, or plans to | a low cost, since Rust practice accepts many small published crates: every crate a published crate depends on is published too, since crates.io refuses a dependency given only by a path, a dev-dependency excepted, and each is released in dependency order and bumped on its own. A minor weight, in one direction: a crate that others could use alone is an argument for the split; a crate no one would use alone is no argument against it |
+| publishes, or plans to | a low cost, since Rust practice accepts many small published crates: every crate a published crate depends on is published too, since crates.io refuses a dependency given only by a path, a dev-dependency excepted, and each is released in dependency order and bumped on its own. A minor weight, in one direction: a crate that others the project's record does not name could use alone is an argument for the split; a crate no one would use alone is no argument against it |
 | never publishes | none, and the crate boundary is the stronger isolation |
 
 Read whether the project publishes from its record, its goals and its design. Where the record says

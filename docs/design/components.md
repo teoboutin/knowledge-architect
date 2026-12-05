@@ -356,10 +356,9 @@ the signals of `skill@knowledge-architect-component-creation@split-signals`: it 
 gains crosses into `cli`'s declaration, the cost every command pays under
 `design@cli@command-parsing-home`, and a format change crosses nothing.
 
-The redaction of `show --redact`, per `design@transcript@show-redacts-private-data`, gives the crate a
-second reason to change, a new kind of private data besides a new value of the format, against the
-reason-to-change criterion: it is a side domain of the crate, the module
-`path@transcript@src/redact.rs`, which the component criteria admit, and that cost is taken. It
+The redaction of `show --redact`, per `design@transcript@show-redacts-private-data`, changes with a
+new kind of private data besides a new value of the format: it is a side domain of the crate, the
+module `path@transcript@src/redact.rs`, which the component criteria admit, and that cost is taken. It
 does not change apart from the reader, against the purpose criterion a crate of its own would meet:
 part of its rule is the harness's own format, the encoded form of a path, per
 `design@transcript@home-paths-from-tilde`, and it takes no decision outside what a printed

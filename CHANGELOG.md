@@ -26,20 +26,6 @@
 
 #### knowledge-architect-agent-skills
 
-- patch: a second reason to change is no longer a ground for a Component. The
-  component-creation skill's section "What a Component is by default" replaces its second criterion
-  with three grounds for cutting code out of the Component that would hold it, each for code that
-  takes decisions of its own: those decisions are about a domain the holder's purpose does not
-  cover; a Component other than the holder uses the code and needs nothing else of the holder,
-  counting the users the goals predict and, in a project that publishes, the outside consumers its
-  record names, while code one Component alone uses argues no Component by reuse; or the code must
-  not depend on something the holder depends on, which only a crate boundary enforces. A second
-  reason to change alone, as a new dependency, a new function or a call to an outside interface
-  brings, is weighed by the module guidelines. The occasion stated by the design and development
-  skills and the code-split scout, and the trigger of the component-creation skill, change with
-  it. A project brings the heads that argue its Components' existence to the new criterion in a
-  pass of the design-record axis, the project-audit skill's section "The design-record axis", run
-  after the pin move as the setup skill's section "Moving the pin" says.
 - patch: the rules on a project's design record gain the principle standard of the
   decision-recording skill's section "A principle, and the standard it meets": a decision whose
   argument states why every future design decision on its subject must follow it is a principle, in
@@ -183,6 +169,19 @@
 
 #### knowledge-architect-agent-skills
 
+- patch: a second reason to change is no longer a ground for a Component. The
+  component-creation skill's section "What a Component is by default" replaces its second criterion
+  with three grounds for cutting code out of the Component that would hold it, each for code that
+  takes decisions of its own: those decisions are about a domain the holder's purpose does not
+  cover; a Component other than the holder uses the code and needs nothing else of the holder,
+  counting the users the goals predict and, in a project that publishes, the outside consumers its
+  record names, while code one Component alone uses argues no Component by reuse; or the code must
+  not depend on something the holder depends on, which only a crate boundary enforces. A second
+  reason to change alone, as a new dependency, a new function or a call to an outside interface
+  brings, is weighed by the module guidelines. The occasion stated by the design and development
+  skills and the code-split scout, and the trigger of the component-creation skill, change with
+  it. A project's heads that argue its Components' existence need no change: a session that weighs
+  a split or a merge of a Component applies the criteria as they stand.
 - patch: when a thread of a design discussion closes `approved` or `argued`, the session
   gives each statement of its shape its nearest rival and groups the statements into the decisions
   the thread carries, as the design skill's section "Threads and states" says; the thread stays one

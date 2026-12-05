@@ -354,3 +354,23 @@ the work bears on; the intake of a retrospective file; and each pass of the desi
 **Watches until:** one pass of the design-record axis of a project audit, counted from the commit
 that writes this line.
 
+
+## Guarding `design@agent-skills@component-cut-grounds`: the domain ground and the dependency ground do not admit a Component that gains nothing `##cut-ground-read-too-widely`
+
+The decision rests on the premise that the domain and the dependency grounds separate a Component
+from its holder where a second reason to change did not. Each procedure counts a Component cut on a
+ground read too widely as success: the design discussion that decides it argues a ground, the
+checks pass on the new crate, and only a later reader sees that the holder's purpose covered its
+decisions or that no recorded decision states the dependency it must not have.
+
+**Fires when:** an analysis of a retrospective workflow file received under
+`path@knowledge-architect@docs/retrospective-reports/` reports, in answer to the standing question on
+rules about code and splitting, a Component cut out on the domain ground whose decisions its
+holder's purpose covered, or on the dependency ground for a dependency no design head or principle
+of that project forbids.
+**Response:** reopen `design@agent-skills@component-cut-grounds` on how the ground is worded, with
+the instance found.
+**Re-entry:** the intake of a retrospective workflow file, `skill@klarch-retrospective-intake`, and
+the standing-state review.
+**Watches until:** two commits on the main branch that add analyses of received retrospective
+workflow files, counted from the commit that writes this line.

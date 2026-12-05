@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-component-creation
-description: MUST use when new work may belong to no existing Component, when code being added meets a ground for a Component of its own, beyond a second reason to change, when the code-split scout reports a signal for a Component's split, when an adopting project's crates are mapped to Components at setup, when an audit finds a Component holding two purposes or a head sitting in a Component that does not own its subject — creating a Component or splitting one. Covers the default criteria of a Component, the intermediate Component, the signals against a split, how Components map to crates, the shapes a Component can take, how a Component is named, and the procedure of a creation or a split. Not for the design discussion that decides it, the declaration in the manifest, or the goals, which their own skills cover.
+description: MUST use when new work may belong to no existing Component, when code being added meets a ground for a Component of its own other than a second reason to change, when the code-split scout reports a signal for a Component's split, when an adopting project's crates are mapped to Components at setup, when an audit finds a Component holding two purposes or a head sitting in a Component that does not own its subject — creating a Component or splitting one. Covers the default criteria of a Component, the intermediate Component, the signals against a split, how Components map to crates, the shapes a Component can take, how a Component is named, and the procedure of a creation or a split. Not for the design discussion that decides it, the declaration in the manifest, or the goals, which their own skills cover.
 ---
 
 # Creating or splitting a Component
@@ -29,8 +29,9 @@ Component that holds Rust code in its own files, by default:
   holder depends on, which only a crate boundary enforces, since a module can reach any item its
   crate makes visible to it. A second reason to change alone, two concrete changes someone could
   plausibly ask for each touching the code independently, is no such ground: a new dependency, a
-  new function or a call to an outside interface brings one, and it is weighed by the module
-  guidelines of `skill@knowledge-architect-development@discriminating-tests`;
+  new function or a call to an outside interface brings one, and where it splits anything, it is a
+  module, weighed by the module guidelines of
+  `skill@knowledge-architect-development@discriminating-tests`;
 - **has its own tests**;
 - **takes decisions of its own about one main domain**, what its decisions are about, such as the
   layout of a rendered site or the command line, with small side domains allowed, so it has a
@@ -42,9 +43,9 @@ Such a Component is, for example, a published package, a service or a maintenanc
 which is the whole project, and an intermediate Component are outside these criteria.
 
 **Commands, subcommands or functions that share one purpose and one design are one Component**,
-each command or subcommand in a module of its own: the test of two changes is applied to the
-Component, not to each command, since a change of their shared design touches every one of them,
-and a change to one command alone differs from the others only in subject and application.
+each command or subcommand in a module of its own: their decisions are about one domain, since a
+change of their shared design touches every one of them, and a change to one command alone differs
+from the others only in subject and application.
 
 **An intermediate Component** groups the Components nested under its directory. Its own files hold no Rust code, so it is no crate: each Component nested under it that
 holds Rust code is a crate of its own. A decision that shapes how the code of several Components is
@@ -76,7 +77,7 @@ each Component it cuts out. What that crate costs depends on whether the project
 
 | the project | the cost of the crate a split creates |
 | --- | --- |
-| publishes, or plans to | a low cost, since Rust practice accepts many small published crates: every crate a published crate depends on is published too, since crates.io refuses a dependency given only by a path, a dev-dependency excepted, and each is released in dependency order and bumped on its own. A minor weight, in one direction: a crate that others could use alone is an argument for the split; a crate no one would use alone is no argument against it |
+| publishes, or plans to | a low cost, since Rust practice accepts many small published crates: every crate a published crate depends on is published too, since crates.io refuses a dependency given only by a path, a dev-dependency excepted, and each is released in dependency order and bumped on its own. A minor weight, in one direction: a crate that others the project's record does not name could use alone is an argument for the split; a crate no one would use alone is no argument against it |
 | never publishes | none, and the crate boundary is the stronger isolation |
 
 Read whether the project publishes from its record, its goals and its design. Where the record says

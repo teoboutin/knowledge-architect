@@ -8,7 +8,7 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
-- Migration, patch: a second reason to change is no longer a ground for a Component. The
+- Workflow, patch: a second reason to change is no longer a ground for a Component. The
   component-creation skill's section "What a Component is by default" replaces its second criterion
   with three grounds for cutting code out of the Component that would hold it, each for code that
   takes decisions of its own: those decisions are about a domain the holder's purpose does not
@@ -19,9 +19,8 @@ Versions with no category and no class: 0.1.0.
   reason to change alone, as a new dependency, a new function or a call to an outside interface
   brings, is weighed by the module guidelines. The occasion stated by the design and development
   skills and the code-split scout, and the trigger of the component-creation skill, change with
-  it. A project brings the heads that argue its Components' existence to the new criterion in a
-  pass of the design-record axis, the project-audit skill's section "The design-record axis", run
-  after the pin move as the setup skill's section "Moving the pin" says.
+  it. A project's heads that argue its Components' existence need no change: a session that weighs
+  a split or a merge of a Component applies the criteria as they stand.
 - Workflow, patch: when a thread of a design discussion closes `approved` or `argued`, the session
   gives each statement of its shape its nearest rival and groups the statements into the decisions
   the thread carries, as the design skill's section "Threads and states" says; the thread stays one
