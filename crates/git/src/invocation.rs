@@ -404,7 +404,9 @@ pub(crate) mod tests {
     }
 
     /// A repository under the temporary directory, configured to commit, with nothing in it,
-    /// removed when dropped.
+    /// removed when dropped. `core.autocrlf` is pinned off, so a checkout writes the bytes the
+    /// commit holds whatever the user's configuration says: a Windows runner of GitHub sets it
+    /// to `true` globally, and a test comparing a checked-out file then reads CRLF.
     pub(crate) fn scratch_repository(tag: &str) -> tempfile::TempDir {
         let scratch = tempfile::TempDir::with_prefix(format!("klarch-git-{tag}-"))
             .expect("a scratch directory");
@@ -413,6 +415,7 @@ pub(crate) mod tests {
             vec!["init", "-q"],
             vec!["config", "user.name", "fixture"],
             vec!["config", "user.email", "fixture@example.invalid"],
+            vec!["config", "core.autocrlf", "false"],
         ] {
             git(repo).args(args).output().expect("a repository");
         }
