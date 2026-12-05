@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-90 entries
+91 entries
 
 | kind | title |
 | --- | --- |
@@ -15,7 +15,9 @@
 | deferred | [A project cannot use an unreleased change to a shipped tool through a Cargo patch](co-development-through-a-cargo-patch.md) |
 | deferred | [A dispatched agent writes its report once, at the end, where a file written as it works and annotated by its verifier could fill the gaps](dispatched-agents-write-their-report-as-they-work.md) |
 | deferred | [No mechanical check reads that a change to a declared performance path records its figures](no-mechanical-check-reads-a-declared-path-s-figures.md) |
+| deferred | [The head on the committed audit report quotes the owner's words](the-committed-audit-report-head-quotes-the-owner.md) |
 | deferred | [The cross-check pick of the head on one run per audit pass names no rival](the-cross-check-pick-of-one-run-pass-names-no-rival.md) |
+| deferred | [Whether a session in a slot of `klarch worktree` loads the main checkout's local instruction file is not measured](the-local-instruction-file-in-a-worktree-slot-is-not-measured.md) |
 | deferred | [The head on one decision per head holds an account of its change and a measurement no reader can run](the-one-decision-per-head-head-holds-an-account-and-an-unrunnable-measurement.md) |
 | deferred | [The review-cost counts that retrospectives report are not compared across branches yet](the-review-cost-counts-are-not-compared-yet.md) |
 | deferred | [The head on a title that states the rule rests on a measurement no reader can run](the-title-states-the-rule-head-holds-an-unrunnable-measurement.md) |
@@ -85,7 +87,6 @@
 | todo | [No test runs the body of the record search's workflow: its round loop, its report writer and its outputs are untested](no-test-runs-the-record-search-workflow-s-body.md) |
 | todo | [No tool assembles an intake's analyses from its drafts, which the owner takes in](no-tool-assembles-an-intake-s-analyses.md) |
 | todo | [A project cannot change one instruction of an installed skill](patching-an-installed-skill.md) |
-| todo | [The agent-configuration skill names no place for an instruction local to one machine and never committed](the-agent-configuration-skill-names-no-place-for-a-local-uncommitted-instruction.md) |
 | todo | [The agentic-workflow audit's cluster, merge and repair agents read the admission standard by a pointer](the-agentic-workflow-audit-s-repair-agents-read-the-admission-standard-by-a-pointer.md) |
 | todo | [The counts a project audit's passes are compared by, fixed on one branch](the-audit-s-convergence-checks-on-one-branch.md) |
 | todo | [The branch, git and merge procedures are not yet a fixed part of the workflow, which would make the gates library and one merge invocation asks](the-branch-and-merge-procedures-are-not-yet-a-fixed-part-of-the-workflow.md) |

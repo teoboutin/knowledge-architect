@@ -35,3 +35,17 @@ prints for the same commit. Both are the `walk: n file(s)` line of the summary b
 **Watches until:** the third release tag after the commit that closes
 `issue@model@the-walk-does-not-report-what-the-per-clone-exclude-file-removes`, whose check then
 reports the per-clone exclude file, and which narrows this entry to two git versions.
+
+## Guarding `design@model@escape-anchor-elsewhere`: the clause at the escape's definition keeps sessions from writing the escape on an ignored path `##an-ignored-escape-passes-review`
+
+No finding refuses `path@elsewhere@<path>` on a path the ignore rules cover, and the decision rests
+on every definition of the escape stating that such a path takes its anchored form. A slip a
+branch's own review catches does not fire this.
+
+**Fires when:** an audit report, or the review of a later branch, reports an escape, `path@elsewhere@<path>`,
+on a path the project's ignore rules cover that passed the review of the branch that wrote it.
+**Response:** reopen `design@model@escape-anchor-elsewhere` on a refusal of the escape on an
+ignored target, in a shape that does not refuse `path@elsewhere@<project>/<path>`.
+**Re-entry:** each audit report of the agentic-workflow axis, and the review of each branch.
+**Watches until:** the second audit report of the agentic-workflow axis written after the commit
+that wrote this entry.

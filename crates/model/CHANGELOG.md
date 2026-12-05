@@ -28,6 +28,10 @@ Versions with no category and no class: 0.1.0.
   continues it, as markdown's lazy continuation does, unless it opens a heading, a block quote or
   an ordered list item. `table::labelled_lists_in` reads them over a whole document, and
   `table::near_labels` gives the lines a reader takes for a label that the parse reads as none.
+- New features, minor: `declared::LOCAL_AGENT_DOCUMENT`, the machine-local instruction file
+  `CLAUDE.local.md`; `foundation::local_document_ignored`, whether git's ignore rules cover it at
+  the project's root under the `claude` harness, and `foundation::Gathered::local_document_ignored`,
+  that answer as the gathering of the working tree took it.
 
 ## 0.11.0
 

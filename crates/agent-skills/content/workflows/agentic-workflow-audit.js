@@ -84,7 +84,8 @@ if (unwalked.length) log('L2 groups left unwalked: ' + unwalked.join('; '))
 const CORPUS = 'The corpus is the one the section the-corpus of the agent definition ' +
   'knowledge-architect-workflow-auditor defines: read that section whole first; the commands ' +
   'that section gives an auditor are not yours. Read the corpus in the worktree ' + reading +
-  ', detached at commit ' + args.commit + ', every file whole. You edit nothing in the project, ' +
+  ', detached at commit ' + args.commit + ', every file whole, but the machine-local instruction ' +
+  'file, which that section says where to read. You edit nothing in the project, ' +
   'run no command of the checker, and write only in the directory your brief names.'
 const SECTION = 'the section agentic-workflow-axis of the skill knowledge-architect-project-audit'
 // The cause, its kinds and the repair are stated in the standard of the agent-configuration skill, their one home.

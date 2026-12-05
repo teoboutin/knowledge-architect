@@ -8,7 +8,8 @@
 //! install, after the step a cause needs first: moving out what a directory in an installed
 //! file's way holds and removing it, removing an ignore rule over a missing one, or renaming a
 //! project's own file out of the namespace. A deletion awaiting staging and an import line not on
-//! the first line each name their own.
+//! the first line each name their own. So does a machine-local instruction file at the root that
+//! git's ignore rules do not cover: its repair is the line in `.gitignore`.
 //!
 //! **The last phase, since nothing else reads these findings and the model is complete without
 //! them.** The installed bytes are read from the survey and the model holds the copies for
@@ -20,7 +21,7 @@ use std::path::{Path, PathBuf};
 use super::Inputs;
 use crate::agents::{imports_primer, IMPORT_LINE, PRIMER};
 use crate::currency::current;
-use crate::model::declared::{Pin, AGENT_DOCUMENT, OWNED_PREFIX};
+use crate::model::declared::{Pin, AGENT_DOCUMENT, LOCAL_AGENT_DOCUMENT, OWNED_PREFIX};
 use crate::model::listing::Outside;
 use crate::model::{Finding, Manifest, Model};
 use crate::CHECKER_VERSION;
@@ -137,6 +138,27 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
             None => {}
         }
     }
+    // **The machine-local instruction file stays out of every commit.** The harness loads it
+    // beside the root CLAUDE.md on one machine alone, so a commit that held it would deliver one
+    // machine's facts to every clone. The rules asked are the tree's, the per-user excludes file
+    // pinned away, so the verdict does not turn on one developer's global file; the file need not
+    // exist, since what is judged is that the next one written is ignored. A file the index holds
+    // under a rule that covers it is the phase-2 finding on a tracked and ignored file, and the
+    // last phase is not reached then. The decision is `design@check@agents-table`.
+    if inputs.local_document_ignored == Some(false) {
+        out.push(Finding::in_file(
+            Path::new(LOCAL_AGENT_DOCUMENT),
+            format!(
+                "git's ignore rules do not cover {LOCAL_AGENT_DOCUMENT} at the project's root, \
+                 the machine-local instruction file the `claude` harness loads, which no commit \
+                 may hold"
+            ),
+            format!(
+                "add the line `{LOCAL_AGENT_DOCUMENT}` to the .gitignore at the project's root; \
+                 if git tracks the file, also run `git rm --cached {LOCAL_AGENT_DOCUMENT}`"
+            ),
+        ));
+    }
     out
 }
 
@@ -158,6 +180,16 @@ mod tests {
         claude_md: &str,
         installed: &[(&str, Outside)],
         shipped: &[(&str, &str)],
+    ) -> Vec<Finding> {
+        run_local(manifest, claude_md, installed, shipped, None)
+    }
+
+    fn run_local(
+        manifest: &Manifest,
+        claude_md: &str,
+        installed: &[(&str, Outside)],
+        shipped: &[(&str, &str)],
+        local_document_ignored: Option<bool>,
     ) -> Vec<Finding> {
         let model =
             Model::from_documents(vec![(PathBuf::from("CLAUDE.md"), claude_md.to_string())]);
@@ -185,6 +217,7 @@ mod tests {
             links: &[],
             installed: &installed,
             shipped: &shipped,
+            local_document_ignored,
             judged: crate::check::Judged::WorkingTree,
         };
         check(&model, manifest, &inputs)
@@ -386,6 +419,25 @@ mod tests {
         let install = action.find("install-agent-skills").expect("the install");
         assert!(rename < install, "{action}");
         assert!(action.contains("`knowledge-architect-`"), "{action}");
+    }
+
+    /// The claim: under the `claude` harness, a local instruction file the ignore rules do not
+    /// cover is one finding on its path, naming the line in `.gitignore`; covered, or not asked,
+    /// it is none. Mutation: the guard made `!= Some(true)` reports the case nobody asked.
+    #[test]
+    fn an_unignored_local_instruction_file_is_one_finding() {
+        let m = manifest("");
+        let found = run_local(&m, "# P\n", &[], &[], Some(false));
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert_eq!(found[0].file, Path::new("CLAUDE.local.md"));
+        assert!(
+            found[0]
+                .action
+                .starts_with("add the line `CLAUDE.local.md` to the .gitignore"),
+            "{found:?}"
+        );
+        assert!(run_local(&m, "# P\n", &[], &[], Some(true)).is_empty());
+        assert!(run_local(&m, "# P\n", &[], &[], None).is_empty());
     }
 
     /// The claim: under `harness = []` nothing about the agent configuration is checked.

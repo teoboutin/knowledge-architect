@@ -52,6 +52,11 @@ pub(crate) const COMPONENT_DOCUMENTS: [&str; 2] = ["README.md", "CLAUDE.md"];
 /// project declares the `claude` harness, per `design@check@agents-table`.
 pub const AGENT_DOCUMENT: &str = "CLAUDE.md";
 
+/// The machine-local instruction file the `claude` harness loads beside the root
+/// [`AGENT_DOCUMENT`], which no commit may hold: under that harness, git's ignore rules must cover
+/// it at the project's root, per `design@check@agents-table`.
+pub const LOCAL_AGENT_DOCUMENT: &str = "CLAUDE.local.md";
+
 /// The command a project runs the checker by when its manifest declares none: the name of the
 /// binary the package `knowledge-architect` installs, per `design@check@declared-command`.
 pub(crate) const DEFAULT_COMMAND: &str = "klarch";

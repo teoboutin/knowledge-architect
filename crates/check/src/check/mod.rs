@@ -172,6 +172,10 @@ pub struct Inputs<'a> {
     /// What the installed set must be: every shipped file at its install path, rendered with
     /// the project's command. Empty when the project serves no agent harness.
     pub shipped: &'a [(PathBuf, String)],
+    /// Whether git's ignore rules cover the machine-local instruction file at the project's root,
+    /// as `foundation::local_document_ignored` asks it: `None` where the project serves no
+    /// `claude` harness, or where nobody asked.
+    pub(crate) local_document_ignored: Option<bool>,
     /// The tree this run judges, which decides the command that repairs a generated file.
     pub(crate) judged: Judged,
 }

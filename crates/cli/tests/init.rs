@@ -279,6 +279,53 @@ fn init_then_check_passes_at_the_root() {
     );
 }
 
+/// The claims: `init` without `--rust`, under the `claude` harness it declares by default, makes
+/// `.gitignore` ignore the machine-local instruction file, which the check requires: a new file
+/// holds that line alone, an existing one keeps every line and gains it under the line saying who
+/// added it, and one whose rules already cover it is kept; each project passes the check; a
+/// `.gitignore` that is a symbolic link refuses the run, writing nothing. Mutation checked: the push
+/// of `LOCAL_DOCUMENT_RULE` in `init` of `path@create@src/command.rs` removed, so no line is
+/// written, and the check run by `init` reports the file; caught.
+#[test]
+fn init_makes_gitignore_ignore_the_local_instruction_file() {
+    let scratch = Scratch::new("local-file");
+    let gitignore = |rel: &str| std::fs::read_to_string(scratch.path(rel).join(".gitignore"));
+    let (out, err, code) = klarch(scratch.dir(), &["init", "fresh"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(out.contains("PASSED: no findings"), "{out}");
+    assert_eq!(gitignore("fresh").unwrap(), "CLAUDE.local.md\n");
+
+    scratch.write("mine/.gitignore", "build/\n!keep\nno-newline");
+    let (out, err, code) = klarch(scratch.dir(), &["init", "mine", "--vcs", "git"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(out.contains("PASSED: no findings"), "{out}");
+    assert_eq!(
+        gitignore("mine").unwrap(),
+        "build/\n!keep\nno-newline\n\n# Added by klarch\nCLAUDE.local.md\n"
+    );
+
+    scratch.write("covered/.gitignore", "*.local.md\n");
+    let (out, err, code) = klarch(scratch.dir(), &["init", "covered", "--vcs", "git"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(out.lines().any(|l| l == "kept     .gitignore"), "{out}");
+    assert_eq!(gitignore("covered").unwrap(), "*.local.md\n");
+    assert_eq!(klarch(&scratch.path("covered"), &["check"]).2, 0);
+
+    scratch.write("elsewhere.txt", "not this project's");
+    std::fs::create_dir_all(scratch.path("linked")).unwrap();
+    link_file(
+        scratch.path("elsewhere.txt"),
+        scratch.path("linked/.gitignore"),
+    );
+    let before = listing(scratch.dir());
+    let (out, err, code) = klarch(scratch.dir(), &["init", "linked", "--vcs", "git"]);
+    assert_eq!(
+        code, 2,
+        "a symbolic link at .gitignore refuses the run: {out}{err}"
+    );
+    assert_eq!(listing(scratch.dir()), before);
+}
+
 /// The claim: `init` writes the plans directory in the layout the model defines, and no text of
 /// it turns false once a first spec is added: a spec's directory, with its README.md and its
 /// deliberation.md, passes the check after `index`, and neither plan home says it holds no entry.
@@ -732,12 +779,12 @@ fn init_rust_then_check_passes() {
     )));
     assert!(read(".cargo/config.toml").contains("\nMY_PROJ_CHECKOUT = {"));
     assert!(read("xtask/src/main.rs").contains("option_env!(\"MY_PROJ_CHECKOUT\")"));
-    assert_eq!(read(".gitignore"), "/target\n");
+    assert_eq!(read(".gitignore"), "/target\nCLAUDE.local.md\n");
 }
 
-/// The claims: an existing `.gitignore` keeps every line and gains `/target` once; one that
-/// already ignores it is untouched; a PATH holding a `Cargo.toml` refuses `--rust`, exit 2,
-/// writing nothing.
+/// The claims: an existing `.gitignore` keeps every line and gains `/target` and the local
+/// instruction file once; one that already ignores both is untouched, and one that ignores one
+/// gains the other alone; a PATH holding a `Cargo.toml` refuses `--rust`, exit 2, writing nothing.
 #[test]
 fn rust_keeps_the_gitignore_and_refuses_an_existing_cargo_toml() {
     let scratch = Scratch::new("rust-ignore");
@@ -746,15 +793,23 @@ fn rust_keeps_the_gitignore_and_refuses_an_existing_cargo_toml() {
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("a/.gitignore")).unwrap(),
-        "mine\n\n# Added by klarch\n/target\n"
+        "mine\n\n# Added by klarch\n/target\nCLAUDE.local.md\n"
     );
 
-    scratch.write("b/.gitignore", "target/\n");
+    scratch.write("b/.gitignore", "target/\nCLAUDE.local.md\n");
     let (out, err, code) = klarch(scratch.dir(), &["init", "b", "--rust", "--vcs", "git"]);
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("b/.gitignore")).unwrap(),
-        "target/\n"
+        "target/\nCLAUDE.local.md\n"
+    );
+
+    scratch.write("d/.gitignore", "target/\n");
+    let (out, err, code) = klarch(scratch.dir(), &["init", "d", "--rust", "--vcs", "git"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert_eq!(
+        std::fs::read_to_string(scratch.path("d/.gitignore")).unwrap(),
+        "target/\n\n# Added by klarch\nCLAUDE.local.md\n"
     );
 
     scratch.write("c/Cargo.toml", "[package]\nname = \"c\"\n");
@@ -921,7 +976,8 @@ fn rust_refuses_what_it_would_overwrite_or_nest_in() {
 /// The claims of the `.gitignore` rule: inside a repository, git decides whether `/target` is
 /// ignored, so each usual spelling is kept and a negated or indented one is not taken for it;
 /// outside every repository, a line holding one of the four spellings is; an empty file gains
-/// the rule; inside an existing worktree git decides too.
+/// the rule; inside an existing worktree git decides too. Each file gains the local instruction
+/// file's line, which none of them holds.
 #[test]
 fn the_gitignore_rule_follows_what_git_ignores() {
     let scratch = Scratch::new("ignore");
@@ -936,10 +992,11 @@ fn the_gitignore_rule_follows_what_git_ignores() {
         .enumerate()
     {
         let given = format!("{spelling}\n");
-        assert_eq!(after(&format!("kept{i}"), &given, "git"), given);
-        assert_eq!(after(&format!("bare{i}"), &given, "none"), given);
+        let local = format!("{given}\n# Added by klarch\nCLAUDE.local.md\n");
+        assert_eq!(after(&format!("kept{i}"), &given, "git"), local);
+        assert_eq!(after(&format!("bare{i}"), &given, "none"), local);
     }
-    let appended = "\n# Added by klarch\n/target\n";
+    let appended = "\n# Added by klarch\n/target\nCLAUDE.local.md\n";
     assert_eq!(
         after("negated", "target/\n!target/\n", "git"),
         format!("target/\n!target/\n{appended}")
@@ -958,7 +1015,7 @@ fn the_gitignore_rule_follows_what_git_ignores() {
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("host/inner/.gitignore")).unwrap(),
-        "/target*\n"
+        "/target*\n\n# Added by klarch\nCLAUDE.local.md\n"
     );
 }
 
@@ -1283,7 +1340,7 @@ fn a_component_over_an_installed_file_refuses_before_any_write() {
 /// The claim: `init` lists the repository it creates and a `.gitignore` it keeps, and notes a
 /// project above PATH that walks the new one. Mutations checked in `init` of
 /// `path@create@src/command.rs`: the line `created  a git repository` not logged, the note of
-/// the enclosing project not printed; in `ignore_target`, the line `kept     .gitignore` not
+/// the enclosing project not printed; in `write_ignore_rules`, the line `kept     .gitignore` not
 /// logged; each caught.
 #[test]
 fn init_lists_the_repository_the_kept_gitignore_and_the_enclosing_project() {
@@ -1312,7 +1369,7 @@ fn init_lists_the_repository_the_kept_gitignore_and_the_enclosing_project() {
         scratch.path("outer").canonicalize().unwrap()
     );
 
-    scratch.write("r/.gitignore", "target/\n");
+    scratch.write("r/.gitignore", "target/\nCLAUDE.local.md\n");
     let (out, err, code) = klarch(scratch.dir(), &["init", "r", "--rust", "--vcs", "git"]);
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.lines().any(|l| l == "kept     .gitignore"), "{out}");

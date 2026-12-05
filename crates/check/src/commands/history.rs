@@ -59,6 +59,9 @@ struct Assembly {
     survey: Survey,
     ignored: HashSet<String>,
     tracked_and_ignored: Vec<PathBuf>,
+    /// Whether the working tree's ignore rules cover the machine-local instruction file at the
+    /// root, under the `claude` harness.
+    local_document_ignored: Option<bool>,
     /// What is wrong with the tree itself: every check's findings at `Depth::Judged`, the
     /// findings of phases 1 to 3 at `Depth::Gated`, nothing at `Depth::References`.
     trouble: Vec<Finding>,
@@ -110,6 +113,7 @@ impl Assembly {
                 &[]
             },
             shipped: &self.shipped,
+            local_document_ignored: self.local_document_ignored,
             judged: self.judged,
         }
     }
@@ -651,6 +655,7 @@ fn commit_tree(
             survey,
             ignored: HashSet::new(),
             tracked_and_ignored: Vec::new(),
+            local_document_ignored: None,
             trouble,
             stopped: Some(check::Phase::Resolution),
             compare_installed: false,
@@ -822,6 +827,15 @@ fn commit_tree(
         why: format!("its ignore rules could not be asked: {e}"),
         repair: IGNORE_REPAIR,
     })?;
+    // Asked of the working tree's rules, as the batch above is and for the same reason, so every
+    // tree of a run gets the verdict `check` gives on the working tree, and the one repair, a
+    // line in the working tree's `.gitignore`, clears it for all of them.
+    let local_document_ignored = crate::model::foundation::local_document_ignored(&manifest)
+        .map_err(|e| {
+            Unloadable::git(format!(
+                "whether its ignore rules cover the local instruction file could not be asked: {e}"
+            ))
+        })?;
     let staged = source == Source::Index;
     // A commit holds no index, so nothing is both tracked and ignored in a tree; the index's
     // snapshot is the index, and the question is asked of it as `check` asks it.
@@ -851,6 +865,7 @@ fn commit_tree(
         survey,
         ignored,
         tracked_and_ignored,
+        local_document_ignored,
         trouble: Vec::new(),
         stopped: None,
         compare_installed: staged,

@@ -88,8 +88,9 @@ pub mod declared {
     pub use crate::manifest::{
         normalise_list, normalise_one, owned_path, Component, Components, LocationDecl, Pin,
         PlanKind, Register, Registers, Scope, Shape, Walk, AGENT_DOCUMENT, DELIBERATION_FILE,
-        DELIBERATION_SECTIONS, GOAL_REGISTER, ISSUE_REGISTER, MILESTONE_REGISTER, OWNED_PREFIX,
-        PRINCIPLE_REGISTER, REJECTED_REGISTER, SPEC_REGISTER, TRIPWIRE_REGISTER,
+        DELIBERATION_SECTIONS, GOAL_REGISTER, ISSUE_REGISTER, LOCAL_AGENT_DOCUMENT,
+        MILESTONE_REGISTER, OWNED_PREFIX, PRINCIPLE_REGISTER, REJECTED_REGISTER, SPEC_REGISTER,
+        TRIPWIRE_REGISTER,
     };
 }
 
@@ -153,7 +154,10 @@ pub mod generated {
 
 /// Phases 1 to 3: whether the model can be trusted.
 pub mod foundation {
-    pub use crate::phases::{complete_working_tree, foundation, Gathered, Phase, Stop, TreeInputs};
+    pub use crate::phases::{
+        complete_working_tree, foundation, local_document_ignored, Gathered, Phase, Stop,
+        TreeInputs,
+    };
 }
 
 /// A crate's changelog: the crates that hold one, the parse of its file, the preamble the manifest

@@ -14,8 +14,8 @@ use std::process::ExitCode;
 use crate::check::commands::{CheckMode, Library, IMPORT_LINE};
 use crate::check::extension::Extension;
 use crate::model::declared::{
-    Shape, AGENT_DOCUMENT, ISSUE_REGISTER, MILESTONE_REGISTER, OWNED_PREFIX, REJECTED_REGISTER,
-    SPEC_REGISTER, TRIPWIRE_REGISTER,
+    Shape, AGENT_DOCUMENT, ISSUE_REGISTER, LOCAL_AGENT_DOCUMENT, MILESTONE_REGISTER, OWNED_PREFIX,
+    REJECTED_REGISTER, SPEC_REGISTER, TRIPWIRE_REGISTER,
 };
 use crate::model::table::{Anchor, Anchors, Constructed};
 use crate::model::Manifest;
@@ -117,8 +117,9 @@ pub fn check_name(name: &str) -> Result<(), String> {
 ///   installer's namespace;
 /// - where no repository is created, git ignores the path or a Component's directory;
 /// - under `rust`, a `Cargo.toml` stands at or above the path, a Component lies at or under
-///   `target`, a file `rust` writes already exists or cannot be written, or the `.gitignore` is
-///   a symlink, a directory or text that is not UTF-8;
+///   `target`, or a file `rust` writes already exists or cannot be written;
+/// - under `rust` or the `claude` harness, which is the default, the `.gitignore` is a symlink, a
+///   directory or text that is not UTF-8;
 /// - the tree holds another copy of a library the binary links;
 /// - `GIT_INDEX_FILE` is set;
 /// - the git rule refuses: outside every worktree, a directory that already holds files, unless
@@ -253,11 +254,24 @@ pub fn init(
         refuse_ignored(&root, &components)?;
     }
     let mut documents = owed_documents(&parsed, &root, |_| true)?;
-    let mut ignore = None;
     if args.rust {
         documents.extend(rust_files(&root, &name)?);
-        ignore = Some(read_gitignore(&root)?);
     }
+    // The rules `.gitignore` must hold: `/target` under `--rust`, and the machine-local
+    // instruction file under the `claude` harness, whose ignore the check requires, per
+    // `design@check@agents-table`, so that the project `init` writes passes it.
+    let mut rules = Vec::new();
+    if args.rust {
+        rules.push(&TARGET_RULE);
+    }
+    if parsed.serves_claude() {
+        rules.push(&LOCAL_DOCUMENT_RULE);
+    }
+    let ignore = if rules.is_empty() {
+        None
+    } else {
+        Some(read_gitignore(&root)?)
+    };
     let mut destinations: Vec<PathBuf> = documents.iter().map(|d| d.rel.clone()).collect();
     destinations.push(PathBuf::from(MANIFEST_NAME));
     destinations.push(PathBuf::from(".gitignore"));
@@ -300,7 +314,7 @@ pub fn init(
         if let Some(existing) = ignore {
             let in_repository =
                 run_git || crate::git::inside_work_tree(&root).map_err(|e| e.to_string())?;
-            ignore_target(&root, existing, in_repository, &mut log)?;
+            write_ignore_rules(&root, existing, &rules, in_repository, &mut log)?;
         }
         Ok(())
     })();
@@ -697,7 +711,7 @@ fn rust_files(root: &Path, name: &str) -> Result<Vec<Document>, String> {
 }
 
 /// The `.gitignore` at `root` as it stands, `None` where there is none, read before the run's
-/// first write: one `--rust` cannot append to, a symlink, a directory or text that is not UTF-8,
+/// first write: one `init` cannot append to, a symlink, a directory or text that is not UTF-8,
 /// refuses the run.
 fn read_gitignore(root: &Path) -> Result<Option<String>, String> {
     let path = root.join(".gitignore");
@@ -712,42 +726,74 @@ fn read_gitignore(root: &Path) -> Result<Option<String>, String> {
     }
 }
 
-/// Make `.gitignore` ignore `/target`, where cargo builds: an existing file keeps every line and
-/// gains the rule under a line saying who added it, as `cargo init` appends its own; a file whose
-/// rules already ignore it is left as it is.
-fn ignore_target(
+/// One rule `init` makes `.gitignore` hold.
+struct IgnoreRule {
+    /// The path git is asked about, with a trailing slash where the rule is a directory's.
+    query: &'static str,
+    /// The lines taken for the rule where there is no repository to ask.
+    spellings: &'static [&'static str],
+    /// The line written where the rule is missing.
+    line: &'static str,
+}
+
+/// `/target`, where cargo builds, under `--rust`.
+const TARGET_RULE: IgnoreRule = IgnoreRule {
+    query: "target/",
+    spellings: &["/target", "/target/", "target", "target/"],
+    line: "/target",
+};
+
+/// The machine-local instruction file, under the `claude` harness.
+const LOCAL_DOCUMENT_RULE: IgnoreRule = IgnoreRule {
+    query: LOCAL_AGENT_DOCUMENT,
+    spellings: &[LOCAL_AGENT_DOCUMENT, "/CLAUDE.local.md"],
+    line: LOCAL_AGENT_DOCUMENT,
+};
+
+/// Make `.gitignore` hold each of `rules`: an existing file keeps every line and gains the missing
+/// rules under a line saying who added them, as `cargo init` appends its own, per
+/// `principle@a-tool-s-writes-lose-nothing-the-project-wrote`; a file whose rules already ignore
+/// every path is left as it is.
+fn write_ignore_rules(
     root: &Path,
     existing: Option<String>,
+    rules: &[&IgnoreRule],
     in_repository: bool,
     log: &mut Vec<String>,
 ) -> Result<(), String> {
     let path = root.join(".gitignore");
     // Git decides what it ignores, a negation or a leading space included, so it is asked where
-    // there is a repository; with none, one of the four usual spellings on a line of its own is
-    // taken for the rule.
-    let ignored = |text: &str| -> Result<bool, String> {
+    // there is a repository; with none, one of the usual spellings on a line of its own is taken
+    // for the rule.
+    let ignored = |text: &str, rule: &IgnoreRule| -> Result<bool, String> {
         if in_repository {
-            crate::git::ignores(root, "target/").map_err(|e| e.to_string())
+            crate::git::ignores(root, rule.query).map_err(|e| e.to_string())
         } else {
-            Ok(text
-                .lines()
-                .any(|l| matches!(l.trim_end(), "/target" | "/target/" | "target" | "target/")))
+            Ok(text.lines().any(|l| rule.spellings.contains(&l.trim_end())))
         }
     };
-    let text = match existing {
-        Some(text) if ignored(&text)? => {
-            log.push("kept     .gitignore".to_string());
-            return Ok(());
+    let text = existing.as_deref().unwrap_or("");
+    let mut missing = Vec::new();
+    for rule in rules {
+        if existing.is_none() || !ignored(text, rule)? {
+            missing.push(rule.line);
         }
+    }
+    if missing.is_empty() {
+        log.push("kept     .gitignore".to_string());
+        return Ok(());
+    }
+    let lines: String = missing.iter().map(|l| format!("{l}\n")).collect();
+    let text = match existing {
         Some(text) => {
             let sep = if text.is_empty() || text.ends_with('\n') {
                 ""
             } else {
                 "\n"
             };
-            format!("{text}{sep}\n# Added by klarch\n/target\n")
+            format!("{text}{sep}\n# Added by klarch\n{lines}")
         }
-        None => "/target\n".to_string(),
+        None => lines,
     };
     std::fs::write(&path, text).map_err(|e| format!("cannot write {}: {e}", path.display()))?;
     log.push("wrote    .gitignore".to_string());

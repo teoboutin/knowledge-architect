@@ -8,6 +8,16 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, minor: under the `claude` harness, `check` reports, in its last phase and on the path
+  `CLAUDE.local.md`, a project whose ignore rules, the per-user excludes file left out, do not cover
+  `CLAUDE.local.md` at its root, the machine-local instruction file the harness loads: add the line
+  `CLAUDE.local.md` to `.gitignore`, in the project and in every project serving `claude` that the
+  consumer's tests build. `commits` reports it on each commit it judges while the working tree's
+  rules do not cover the file.
+- Migration, patch: the repair of a path-shaped span that names no anchor names the anchored form
+  for a path the ignore rules cover too, which resolves whether or not the path exists, and the
+  escape for any other path this tree does not hold. A consumer whose tests pin that repair's text
+  changes them.
 - Migration, major: every project carries the home of the built-in register `principle` at its
   root, docs/principles.md or a docs/principles/ directory behind a `README.md` that links
   every subdocument, a heading register whose entries are level-three headings; a project creates

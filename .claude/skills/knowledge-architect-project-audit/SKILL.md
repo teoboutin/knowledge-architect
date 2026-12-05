@@ -330,6 +330,12 @@ files.
 | put to the owner, on the owner list | which side of a contradiction wins where no design head, goal or source settles it, a loop with no exit among them; which standard wins, for divergent verdicts; a broken trigger or a two-reading instruction whose repair changes what agents are told, which a two-reading instruction is when nothing recorded states the reading meant; an unneeded statement that is an instruction whose act no agent performs, unless the record settles that its act is no longer wanted, since whether it is still wanted is the intent of whoever wrote it |
 | an issue entry | a predicted gap; a finding the owner defers |
 
+**The machine-local instruction file**, which the corpus holds where it exists, takes no outcome of
+the table above: a finding on it is repaired in the file, in place, during the audit, and reported
+to the owner in the conversation. The report file of the pass says only that the file was read and
+how many of its statements were repaired, since a committed file reaches every clone, and each
+machine's file differs.
+
 **Sent upstream**: every finding whose outcome is sent upstream, over every pass of the audit, a
 predicted gap included, goes into one file per audit, written when the audit stops from the report
 files of its passes, which history keeps. That file is the

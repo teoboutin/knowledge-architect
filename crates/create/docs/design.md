@@ -13,6 +13,14 @@ each Component it lists and the plans directory owe, then ends as
 to 3 find nothing, and runs the check, whose verdict is the run's. Outside every git worktree, under
 `--vcs none`, it installs the shipped set and stops there, saying what comes next: the indexes and
 the check read git's listing, per `design@git@failed-git-is-an-error`, and the install reads none.
+Under the `claude` harness, which it declares by default, it makes `.gitignore` ignore
+`CLAUDE.local.md` at the root, which the check requires there, per `design@check@agents-table`: an
+existing file keeps every line and gains the line under `# Added by klarch`, beside `/target` under
+`--rust`, per `principle@a-tool-s-writes-lose-nothing-the-project-wrote`, as
+`design@create@init-keeps-existing-files` keeps a hand-written document; a file whose rules already
+cover the path is kept, and one that is a symlink, a directory or text that is not UTF-8 refuses
+the run before its first write. In a repository git decides whether the rules cover it; outside
+one, under `--vcs none`, a line `CLAUDE.local.md` or `/CLAUDE.local.md` does.
 No directory of audit reports or of retrospective analyses, and no roadmap, is written: each is
 created when first needed. A project created from nothing is the target
 `goal@every-target-project-can-adopt-it` puts first, and its creation is where a person

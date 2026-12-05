@@ -38,7 +38,7 @@ rather than a diff (`skill@knowledge-architect-project-audit`).
 | self-consistency | does the result contradict itself. Two instructions a reader cannot both obey, a pointer into content that is not there, a statement no longer true | nearly all the time |
 | fidelity of relocation | where content moved, was anything lost? A reason dropped, a number changed, an argument compressed to an assertion | content was relocated, or forked from another source |
 | routing of knowledge | `agent@knowledge-architect-routing-reviewer` | a durable statement was added or moved |
-| agent-facing text | `agent@knowledge-architect-agent-text-reviewer` | the diff adds to or changes agent-facing text, installed or the project's own |
+| agent-facing text | `agent@knowledge-architect-agent-text-reviewer` | the diff adds to or changes agent-facing text, installed or the project's own; or the work edited the machine-local instruction file, whose copy from before the edit the brief names beside the file |
 | goals | `agent@knowledge-architect-goal-reviewer`, in its merge mode | the diff adds, rewords or removes a goal |
 | decision recording | `agent@knowledge-architect-decision-record-reviewer`. If a plan document was written, hand it to this reviewer too | a decision about how the project is built was made, reversed or harvested, whether or not it earned an entry, or a tripwire was added; a change that only relocates or rewords recorded decisions makes none |
 | standing state | `agent@knowledge-architect-standing-state-reviewer` | at the review before a merge, since it is the standing re-entry point of every tripwire and every deferred trigger |

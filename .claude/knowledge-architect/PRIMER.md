@@ -249,8 +249,12 @@ issue entries. It is never fixed in the project, and it is opened as an issue en
 only where a pointer that no checked form expresses needs one beside it, as
 `primer@where-knowledge-goes` says.
 
+**An item whose fix lies in the machine-local instruction file** is fixed in that file, in place,
+and never opened as an issue entry: an entry reaches every clone of the project, and each machine's
+file differs.
+
 **A turn that met anything outside its task ends with a section titled "Met outside the task"**,
-listing every item with its outcome: fixed (with the commit), decided (with its ground, also
+listing every item with its outcome: fixed (with the commit), fixed in the local file, decided (with its ground, also
 listed under "Decided"), issue opened (with its id), kept for the retrospective's workflow file, waiting for the
 owner's ruling, or dropped (with the reason). A mention inside other prose does not count.
 A subagent that edits nothing reports each item at the end of its report, under a heading "Met
@@ -335,7 +339,8 @@ directly under its path, or at its path for a register declared with `dir = "."`
 constructs the anchor `plans` at docs/plans/, one anchor per spec directory and one per milestone
 directory, a slice's directory being none, and, under the home of every directory register,
 wherever that home sits, one anchor per entry directory. The anchor words `*` (every Component), `elsewhere` (a
-path the tree does not hold) and `plans` are reserved.
+path the tree does not hold; a path the ignore rules cover takes its anchored form, which resolves
+whether or not it exists) and `plans` are reserved.
 
 **Every Component carries** `path@*@README.md`, `path@*@CLAUDE.md` while the project serves the
 `claude` harness, and the home of each component register: `register@*@design`,
@@ -464,6 +469,7 @@ whose act does not apply it whole.
 | the record of a goal-setting batch of more than three goals, a review of the whole goal set included, and the owner's answers in it | one file per batch in docs/goal-reviews/ at the project's root, as `skill@knowledge-architect-goal-setting@drawing-out-intent` and `skill@knowledge-architect-goal-setting@whole-set-review` say | the commit that writes the goals the owner ruled last, or a later commit of the same branch, deletes it |
 | the analysis of a retrospective's project file, the outcome of each of its findings, and the owner's ruling on each one the owner holds | one file per analysed file in docs/retrospective-reports/ at the project's root, as `skill@knowledge-architect-retrospective-intake@analysis-and-ruling` says | the commit that carries out its last outcome, or a later commit of the same branch, deletes it |
 | the order in which the owner wants known work done | docs/roadmap.md at the project's root, optional: each row cites an issue entry or a plan document | a row leaves when its plan document leaves, or when its issue closes with no plan document scheduling the work |
+| a fact of the machine a session runs on, which the project's sessions there need and no commit of the project can make false | the machine-local instruction file, `CLAUDE.local.md` at the project's root, which no commit holds, as `skill@knowledge-architect-agent-configuration@where-text-goes` says | it turns false on that machine |
 | how to perform an activity | the owning skill | the procedure changes |
 | **none of these, nor a row of the project's own** | **ask the owner before writing it anywhere** | the table gains the row |
 
@@ -503,7 +509,8 @@ message and tree through `cargo klarch commits`. A reference anywhere else is fo
 
 **A finding is repaired in a form the checker judges, never by moving the pointer into plain
 text**: the right anchor, `path@elsewhere@<path>` for a path the tree does not hold, such as, in a
-commit message, a path later work will create, a placeholder,
+commit message, a path later work will create, while a path the ignore rules cover takes its
+anchored form, which resolves whether or not it exists, a placeholder,
 or a rewritten sentence. A plan item or a slice named outside its plan document as a hash sign and
 its id, as #<id>, beside a citation of the whole document, is a name, not a pointer moved into plain
 text, since it names a part of the plan document its citation names, and an item reference is
@@ -747,7 +754,9 @@ that text.
 - **installed text**: every file `cargo klarch install-agent-skills` writes, which a project never
   edits by hand, per `skill@knowledge-architect-agent-configuration`.
 - **agent-facing text**: every text an agent reads as instructions, the installed text and the
-  project's own `CLAUDE.md` files, skills, agents and saved workflows' prompts alike, all held to
+  project's own `CLAUDE.md` files, skills, agents and saved workflows' prompts alike, and the
+  machine-local instruction file, `CLAUDE.local.md` at the project's root, which the `claude`
+  harness loads beside the root `CLAUDE.md` and no commit holds, all held to
   `skill@knowledge-architect-agent-configuration@admission-standard`.
 - **workflow**: the workflow is the method these texts describe, while a saved workflow is one
   script the harness runs, as `skill@knowledge-architect-project-audit` runs one per audit axis.

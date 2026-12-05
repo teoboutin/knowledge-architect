@@ -337,6 +337,13 @@ edited inside other activities, such as an issue's closure or a plan's harvest, 
 axis of that skill would not reach. Text no branch touches is read by the need-test lens of the
 agentic-workflow axis, per `design@agent-skills@workflow-axis-lenses`.
 
+The machine-local instruction file, which no branch holds, per
+`design@agent-skills@local-file-machine-facts`, is judged by the same axis when the work edits it:
+the session copies the file into its scratch directory before its edit, and the brief names the copy
+beside the file, so the reviewer judges what differs between them as a diff, against the standard as
+it stands, with no list of its own, per `design@agent-skills@workflow-axis-finding-standard`. The
+rival, the axis reading the file whole at every review, loses: most branches do not touch it.
+
 ### The review axis on agent-facing text is carried by an installed agent, which holds the standard `##additions-review-agent`
 
 `agent@knowledge-architect-agent-text-reviewer` holds the axis's procedure, naming the act of each
