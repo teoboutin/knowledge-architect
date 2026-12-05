@@ -23,7 +23,7 @@ use crate::pool::{
 use crate::unrecorded::unrecorded_work;
 use knowledge_architect_git::{
     add_detached_worktree, clean_untracked, commit_of, detach_at, ignores, lock_worktree,
-    prune_worktrees, unlock_worktree,
+    prune_worktrees, unlock_worktree, worktree_prefix,
 };
 use serde_json::{json, Value};
 use std::collections::HashSet;
@@ -65,7 +65,9 @@ pub(crate) struct Taken {
 
 /// Lease one slot per agent of `args`, at one commit, and print the take id, then, in the order the
 /// agents are named, each agent's slot number, the slot's path, its target directory for `CARGO_TARGET_DIR`, its scratch
-/// directory and its job count for `CARGO_BUILD_JOBS`; with `json`, one JSON object,
+/// directory and its job count for `CARGO_BUILD_JOBS`; the target directory is the project's
+/// `target/` in the slot, under the project's path from its worktree's top, which is empty unless
+/// the project lies in a subdirectory of its repository; with `json`, one JSON object,
 /// `{"take", "commit", "slots": [{"agent", "kind", "slot", "path", "target", "scratch", "jobs"}]}`.
 /// Every path printed is absolute, under git's common directory, as the system writes it.
 ///
@@ -163,12 +165,15 @@ fn taken_json(taken: &Taken) -> Value {
     json!({"take": taken.take, "commit": taken.commit, "slots": slots})
 }
 
-/// The message of a `target/` that the rules that count do not ignore, in `where_`.
-fn target_refusal(where_: &str, after: &str) -> String {
+/// The message of a `target/` that the rules that count do not ignore, in `where_`, for a project
+/// at `prefix` in its worktree, as [`worktree_prefix`] spells it: the `.gitignore` named is the
+/// project's own, in that directory.
+fn target_refusal(where_: &str, prefix: &str, after: &str) -> String {
     format!(
-        "`target/` is not ignored {where_} by the project's ignore files or the clone's \
+        "`{prefix}target/` is not ignored {where_} by the project's ignore files or the clone's \
          .git/info/exclude, so the clean of a slot would delete its build: add the rule `/target/` \
-         to the project's .gitignore, or to the clone's .git/info/exclude. {after}"
+         to the project's {prefix}.gitignore, or the rule `/{prefix}target/` to the clone's \
+         .git/info/exclude. {after}"
     )
 }
 
@@ -208,11 +213,16 @@ pub(crate) fn take_slots(
     let commit = commit_of(root, revision)
         .map_err(|e| format!("cannot resolve `{revision}` to a commit: {e}"))?;
     let pool = Pool::open(root)?;
+    // A project can lie in a subdirectory of its repository: its build's `target/` is then under
+    // that directory, in `root` and in each slot alike, and the question names that path.
+    let prefix = worktree_prefix(root)
+        .map_err(|e| format!("cannot ask git where {} lies: {e}", root.display()))?;
     let ignored = ignores(root, "target/")
         .map_err(|e| format!("cannot ask git whether `target/` is ignored: {e}"))?;
     if !ignored {
         return Err(target_refusal(
             &format!("in {}", root.display()),
+            &prefix,
             "Nothing was written.",
         ));
     }
@@ -222,15 +232,11 @@ pub(crate) fn take_slots(
     // The first write: the take's scratch directory, created exclusively, which gives it its id.
     let take = new_take_id(&pool, now)?;
     let mut leased: Vec<(AgentEntry, u32)> = Vec::new();
-    let result = lease_all(
-        &pool,
-        &take,
-        &commit,
-        &args.agents,
-        now,
-        &mut leased,
-        warnings,
-    );
+    let to = ResetTo {
+        commit: &commit,
+        prefix: &prefix,
+    };
+    let result = lease_all(&pool, &take, &to, &args.agents, now, &mut leased, warnings);
     // Leased in the order of `lease_order`, printed and recorded in the command line's.
     leased.sort_by_key(|(entry, _)| args.agents.iter().position(|a| a == entry));
     if let Err(why) = result {
@@ -257,7 +263,7 @@ pub(crate) fn take_slots(
             slots.push(Leased {
                 entry: entry.clone(),
                 slot: *n,
-                target: path.join("target"),
+                target: path.join(&prefix).join("target"),
                 path,
                 scratch,
                 jobs,
@@ -375,7 +381,7 @@ fn slot_order(slots: &[(u32, Option<String>)], kind: Option<&str>) -> Vec<u32> {
 fn lease_all(
     pool: &Pool,
     take: &str,
-    commit: &str,
+    to: &ResetTo<'_>,
     agents: &[AgentEntry],
     now: u64,
     leased: &mut Vec<(AgentEntry, u32)>,
@@ -387,7 +393,7 @@ fn lease_all(
             agent: entry.name.clone(),
             time: now,
         };
-        let n = lease_one(pool, entry, &holder, commit, warnings)?;
+        let n = lease_one(pool, entry, &holder, to, warnings)?;
         leased.push((entry.clone(), n));
     }
     Ok(())
@@ -399,7 +405,7 @@ fn lease_one(
     pool: &Pool,
     entry: &AgentEntry,
     holder: &Holder,
-    commit: &str,
+    to: &ResetTo<'_>,
     warnings: &mut Vec<String>,
 ) -> Result<u32, String> {
     let existing: Vec<(u32, Option<String>)> = pool
@@ -408,13 +414,13 @@ fn lease_one(
         .map(|n| (n, pool.state(n).and_then(|s| s.kind)))
         .collect();
     for n in slot_order(&existing, entry.kind.as_deref()) {
-        if reset_slot(pool, n, holder, commit, warnings)? == Reset::Taken {
+        if reset_slot(pool, n, holder, to, warnings)? == Reset::Taken {
             return Ok(n);
         }
     }
     loop {
-        let n = new_slot(pool, commit, &holder.take, holder.time)?;
-        match reset_slot(pool, n, holder, commit, warnings)? {
+        let n = new_slot(pool, to.commit, &holder.take, holder.time)?;
+        match reset_slot(pool, n, holder, to, warnings)? {
             Reset::Taken => return Ok(n),
             // Another take leased the new slot before this one did: the next number is made.
             Reset::Held => {}
@@ -429,6 +435,14 @@ fn lease_one(
             }
         }
     }
+}
+
+/// What every slot of one take is reset to: the commit, and the project's path from its
+/// worktree's top, as [`worktree_prefix`] spells it, under which its `target/` lies.
+#[derive(Clone, Copy)]
+struct ResetTo<'a> {
+    commit: &'a str,
+    prefix: &'a str,
 }
 
 /// What [`reset_slot`] did with a slot.
@@ -487,15 +501,16 @@ fn new_slot(pool: &Pool, commit: &str, take: &str, now: u64) -> Result<u32, Stri
     unreachable!("a u32 of slot numbers runs out before the directory entries of one directory")
 }
 
-/// Lease slot `n` for `holder` and reset it to `commit`, as [`Reset`] says; `Err`, the slot unleased
-/// and nothing deleted, where `target/` is not ignored at `commit`.
+/// Lease slot `n` for `holder` and reset it to `to`'s commit, as [`Reset`] says; `Err`, the slot
+/// unleased and nothing deleted, where the project's `target/` is not ignored at that commit.
 fn reset_slot(
     pool: &Pool,
     n: u32,
     holder: &Holder,
-    commit: &str,
+    to: &ResetTo<'_>,
     warnings: &mut Vec<String>,
 ) -> Result<Reset, String> {
+    let ResetTo { commit, prefix } = *to;
     let path = pool.slot_path(n);
     match lock_worktree(&path, &holder.text()) {
         Ok(true) => {}
@@ -516,12 +531,15 @@ fn reset_slot(
     if let Err(e) = detach_at(&path, commit) {
         return skip(format!("git cannot detach it at {commit}: {e}"));
     }
-    match ignores(&path, "target/") {
+    // Asked from the slot's top, where the directory of a project in a subdirectory may not exist
+    // at `commit`, of the path that directory's `target/` has there.
+    match ignores(&path, &format!("{prefix}target/")) {
         Ok(true) => {}
         Ok(false) => {
             let _ = unlock_worktree(&path);
             return Err(target_refusal(
                 &format!("in slot {n}, {}, at commit {commit},", path.display()),
+                prefix,
                 "The take's leases were removed, and nothing was deleted.",
             ));
         }
@@ -789,6 +807,39 @@ mod tests {
         let second = repo.take(&["b"], NOW + 10).expect("a take");
         assert_eq!(slot_numbers(&second), vec![1]);
         assert!(second.slots[0].path.join("README.md").is_file());
+    }
+
+    /// The claim: for a project in a subdirectory of its repository, whose own `.gitignore` ignores
+    /// `/target/` and whose repository's top ignores nothing, a take run from the project's
+    /// directory is not refused in the slot, and the target it prints is the project's `target/`
+    /// in the slot. Mutations checked, in `reset_slot`: `&format!("{prefix}target/")` made
+    /// `"target/"`, which asks of the slot's top; caught. In `take_slots`:
+    /// `path.join(&prefix).join("target")` made `path.join("target")`; caught.
+    #[test]
+    fn a_project_in_a_subdirectory_takes_with_its_own_target() {
+        let repo = Repo::with_files(
+            "subdirectory",
+            &[("sub/.gitignore", "/target/\n"), ("sub/README.md", "# R\n")],
+        );
+        let project = repo.root().join("sub");
+        let args = repo.args(&["a"], None);
+        let taken = take_slots(&project, &args, NOW, 4, &mut Vec::new()).expect("not refused");
+        let slot = &taken.slots[0];
+        assert_eq!(slot.target, slot.path.join("sub").join("target"));
+    }
+
+    /// The claim: for a project in a subdirectory of its repository whose ignore rules leave its
+    /// `target/` unignored, the refusal before any write names the project's own `.gitignore`.
+    /// Mutation checked, in `take_slots`: the refusal's `&prefix,` made `"",`; caught.
+    #[test]
+    fn the_refusal_names_the_gitignore_of_a_project_in_a_subdirectory() {
+        let repo = Repo::with_files("subdirectory-refused", &[("sub/README.md", "# R\n")]);
+        let project = repo.root().join("sub");
+        let args = repo.args(&["a"], None);
+        let why = take_slots(&project, &args, NOW, 4, &mut Vec::new()).expect_err("refused");
+        assert!(why.contains("the project's sub/.gitignore"), "{why}");
+        assert!(why.contains("`/sub/target/`"), "{why}");
+        assert!(!repo.pool_dir().exists(), "nothing is written");
     }
 
     /// The claim: a take into a new slot, which holds no `target/` yet, under a `/target/` rule

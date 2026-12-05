@@ -178,7 +178,10 @@ the project's `.gitignore`, the line `cargo new` writes as `/target`, or in `.gi
 
 It asks twice: before any write, in the worktree it runs in, so the common refusal writes nothing;
 and in each slot after the detach and before the clean, since the rules that count are those of the
-commit taken, so a refusal there deletes nothing and removes the take's leases.
+commit taken, so a refusal there deletes nothing and removes the take's leases. For a project that
+lies in a subdirectory of its repository, the `target/` asked of, and printed, is the one under the
+project's directory, at the same path from the top in each slot, since that is where the project's
+build writes, and the rule named goes in that directory's `.gitignore`.
 
 **This is an ask of a target project**, per `principle@ask-by-reliance`: the take relies on it, and
 knowledge-architect ships no other mode that serves its absence, so this head states the ask and

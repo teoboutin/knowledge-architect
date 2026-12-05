@@ -1,5 +1,6 @@
 //! What git says of the repository a directory lies in: whether the directory is inside a work
-//! tree, the repository's creation, the main worktree's path, and the commit a revision names.
+//! tree, the repository's creation, the directory's path from its worktree's top, the main
+//! worktree's path, and the commit a revision names.
 //!
 //! Why the operations sit in modules by domain, each asking git through `Invocation`:
 //! `design@git@git-is-asked-through-invocation`.
@@ -68,6 +69,20 @@ pub fn commit_of(root: &Path, revision: &str) -> io::Result<String> {
     ask(&format!("{object}^{{commit}}"))
 }
 
+/// Where `dir` sits in the worktree it lies in: its path from the worktree's top, as git spells it,
+/// with `/` between components and after the last, `git rev-parse --show-prefix`; empty at the
+/// top. The same path names the same directory in every worktree of the repository.
+///
+/// # Errors
+///
+/// `dir` in no worktree, or any other failure of `git rev-parse`: an `Err` carrying git's reason,
+/// as [`Invocation::output`] says.
+pub fn worktree_prefix(dir: &Path) -> io::Result<String> {
+    let out = git(dir).args(["rev-parse", "--show-prefix"]).output()?;
+    let text = String::from_utf8_lossy(&out);
+    Ok(text.strip_suffix('\n').unwrap_or(&text).to_string())
+}
+
 /// Where `root` sits in the repository's main working tree, when `root` lies in a linked worktree:
 /// the same path relative to the main working tree's top, or `None` in the main working tree, in a
 /// repository whose common directory is not a `.git` directory, or where git cannot say.
@@ -114,6 +129,24 @@ pub fn rev_parse(root: &Path, expression: &str) -> Option<String> {
 mod tests {
     use super::*;
     use crate::invocation::tests::{scratch_repository, write};
+
+    /// The claim: a directory's path from its worktree's top is empty at the top and ends with `/`
+    /// below it, as git spells it. Mutation checked, in `worktree_prefix`: `"--show-prefix"` made
+    /// `"--show-cdup"`, which answers the way up; caught.
+    #[test]
+    fn a_worktree_prefix_is_the_path_from_the_top() {
+        let scratch = scratch_repository("worktree-prefix");
+        let repo = scratch.path();
+        write(repo, "sub/deeper/a.md", "# A\n");
+        assert_eq!(worktree_prefix(repo).expect("the top"), "");
+        assert_eq!(
+            worktree_prefix(&repo.join("sub/deeper")).expect("a subdirectory"),
+            "sub/deeper/"
+        );
+        let outside = tempfile::TempDir::with_prefix("klarch-git-prefix-nonrepo-")
+            .expect("a scratch directory");
+        assert!(worktree_prefix(outside.path()).is_err());
+    }
 
     /// The claim: in the main working tree there is no other checkout to point at, so the answer
     /// is `None`, in its top and in a directory below it, and never the directory itself.
