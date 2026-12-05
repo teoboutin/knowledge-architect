@@ -124,7 +124,7 @@ the live tree.
 | the merge replay | a rewrite that moves commits onto another parent, one `git merge-tree` per commit, by `git`'s replay function, per `thread@history-commands@replay-mechanism`: `move-commits`, `squash-scattered` |
 | the backup ref | the ref a rewrite creates for the old head before it moves the branch, per `thread@history-commands@old-head-kept` |
 | the hook | the trait that regenerates the generated files of a replayed tree, `TreeFixer`, a trait of the history crate, per `thread@history-commands@generated-files-at-replay`: `git`'s replay returns each commit's merged tree or its conflicted paths to the history crate, which decides which conflicts the hook resolves and calls it; `cli` implements it over `check` |
-| the dispatch sites | the three places that hand `init` to `cli::init` before `cli::locate` today, and that will call `cli::locate_typed` and hand `history` to `cli::history` where it finds no manifest: `path@cli@src/main.rs`, `path@agent-skills@snippets/xtask-main.rs` and the crate documentation's example in `path@cli@src/lib.rs`, per `design@cli@init-is-handed-over-before-a-project-is-located` |
+| the dispatch sites | the three places that hand `init` to `cli::init` before `cli::locate` today, and that will call `cli::locate_typed` and hand `history` to `cli::history` where it finds no manifest of the repository, as the decided design of the dispatch says: `path@cli@src/main.rs`, `path@agent-skills@snippets/xtask-main.rs` and the crate documentation's example in `path@cli@src/lib.rs`, per `design@cli@init-is-handed-over-before-a-project-is-located` |
 | the harvest commit | the commit of a slice that writes its harvest rows into the design homes |
 | the scout | `agent@knowledge-architect-code-split-scout`, dispatched on the draft in the reply to round 6 |
 | the search | the record search of the discussion, the saved workflow `knowledge-architect-record-search`, run on the draft in the reply to round 6, its verdicts answered in the reply to round 8 |
@@ -573,11 +573,18 @@ cli::locate_typed() -> Result<Manifest, FindError>
                                                  working directory that cannot be read is
                                                  Unreadable, so refused
 cli::history(args, libraries, packages) -> Result<ExitCode, String>
-                                                 as cli::init is: called where locate_typed answers
-                                                 NotFound; refuses a foreign build over the top
-                                                 level of the repository the working directory is
-                                                 in, then runs the history crate; with no
-                                                 repository, refused, exit 2
+                                                 as cli::init is: called where
+                                                 history_without_manifest answers true; refuses a
+                                                 foreign build over the top level of the
+                                                 repository the working directory is in, then runs
+                                                 the history crate; with no repository, refused,
+                                                 exit 2
+cli::history_without_manifest(found: &Result<Manifest, FindError>) -> bool
+                                                 the guard of each dispatch site's arm: true for
+                                                 NotFound, for a manifest above the top level of
+                                                 the git work tree or with no work tree, and while
+                                                 GIT_INDEX_FILE is set, asking git nothing; false
+                                                 for Unreadable and a manifest of the repository
 git::top_level(dir) -> io::Result<Option<PathBuf>>   crates/git/src/repository.rs; rev-parse
                                                      --show-toplevel; Ok(None) outside a work
                                                      tree, a bare repository included, asked by
@@ -796,7 +803,15 @@ From `thread@history-commands@history-in-klarch`. Conditions:
   signatures beside the typed forms, so no extension binary's build breaks
   (`argument@history-commands@arg-66`).
 - Where no manifest is found, a binary hands `history` to `cli::history`, as it hands `init` to
-  `cli::init`. `cli::history` makes the build-origin refusal, which compares where the binary and
+  `cli::init`. So it does where the manifest found lies above the top level of the git work tree
+  the working directory is in, or where the working directory lies in no work tree: a manifest
+  counts for `history` only where its root lies in that work tree, at or below its top level, and
+  one above it is another repository's, as a project's manifest is over a repository of its own,
+  no submodule, nested in its directory. Ground: `[history] base` names a ref of the manifest's own
+  repository, and the pin guards the outer project's records, none of which the inner repository
+  holds; a run there governed by the outer manifest read the outer base and met the outer pin's
+  refusal, finding H7 of the adversarial review of slice 1's steps 2 to 4.
+  `cli::history` makes the build-origin refusal, which compares where the binary and
   its libraries were compiled, per `design@check@a-foreign-build-is-refused`, over the top level
   of the git repository the working directory is in, read by `git::top_level`; with no
   repository, the history command is refused anyway, exit 2. Then it calls the history crate, with
@@ -804,8 +819,8 @@ From `thread@history-commands@history-in-klarch`. Conditions:
   (`thread@history-commands@generated-files-at-replay`), and the base comes from the argument
   alone (`argument@history-commands@arg-54`, `argument@history-commands@arg-65`). A binary links
   the history crate through `cli` alone, so the setup snippet gains no dependency.
-- Where a manifest is found, `history` is refused like every other command: a build from another
-  checkout, and a version other than the pin, each exit 2. A manifest found but unreadable is
+- Where a manifest at or below the top level is found, `history` is refused like every other
+  command: a build from another checkout, and a version other than the pin, each exit 2. A manifest found but unreadable is
   refused like any command, exit 2.
 - Either way, `cli` hands the history crate the top level of the repository the working directory
   is in, read by `git::top_level`, never the manifest's root, and the crate prints each path as git

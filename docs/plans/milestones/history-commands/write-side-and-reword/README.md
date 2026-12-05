@@ -94,7 +94,10 @@ In this order, each step a commit or more of its own:
    `path@cli@tests/public_paths.rs`, which names `cli`'s public items, gaining those of this step; `cli::history`, as `cli::init` is, which refuses a foreign build over the top
    level of the repository the working directory is in and runs the history crate; and, at the
    three dispatch sites, `cli::locate_typed` called first and `history` handed to `cli::history`
-   where it answers `NotFound`, per `thread@history-commands@history-dispatch-without-manifest`.
+   where it answers `NotFound`, or a manifest whose root lies above the top level of the git work
+   tree the working directory is in, which `cli::history_without_manifest` tells, per
+   `thread@history-commands@history-dispatch-without-manifest` and the condition of the
+   milestone's decided design of the dispatch.
    The setup snippet, `path@agent-skills@snippets/xtask-main.rs`, is rendered into the installed
    setup skill, `{{snippet:xtask-main.rs}}`, which `the_setup_skill_ships_the_compiled_snippet` of
    `path@agent-skills@src/lib.rs` asserts, so its edit is followed by
@@ -417,13 +420,18 @@ slice's commit says why (`argument@history-commands@arg-71`).
   is an `Invocation` is not written: `design@git@git-is-asked-through-invocation` already states
   it.
 
-### `history` is handed to `cli::history` once `cli::locate_typed` finds no manifest, at the three dispatch sites
+### `history` is handed to `cli::history` once `cli::locate_typed` finds no manifest of the repository, at the three dispatch sites
 
 From `thread@history-commands@history-dispatch-without-manifest`. At each dispatch site,
-`cli::locate_typed` runs first. Where it answers `NotFound`, the match hands `Command::History` to
+`cli::locate_typed` runs first. Where it answers `NotFound`, or a manifest whose root lies above
+the top level of the git work tree the working directory is in, another repository's, as the
+milestone's decided design of the dispatch says, the match hands `Command::History` to
 `cli::history`, which refuses a build from another checkout over the top level of the repository
-the working directory is in, refuses with no repository, and then runs the history crate; where a
-manifest is found, `history` goes through the refusals and `cli::run` like every other command;
+the working directory is in, refuses with no repository, and then runs the history crate; which of
+the two holds is `cli::history_without_manifest`, a guard of the match, which answers so also while
+`GIT_INDEX_FILE` is set, asking git nothing, since `cli::history` refuses the variable before git
+runs; where a manifest at or below the top level is found, `history` goes through the refusals and
+`cli::run` like every other command;
 where the manifest or the working directory cannot be read, the run is refused, exit 2. Where the
 manifest is found, `cli` reads `[history] base`, through `Manifest::history_base`, and builds the
 hook's adapter, from slice 2, from it.

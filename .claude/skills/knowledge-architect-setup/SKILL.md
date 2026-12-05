@@ -484,8 +484,10 @@ two modes, which apply one mutation, run a command against it and restore the fi
 `skill@knowledge-architect-development` and `agent@knowledge-architect-adversarial-reviewer` run
 each mutation with `cargo x mutate run`. **Every binary that dispatches a command of the
 checker calls `cli::refuse_another_version` before it dispatches any command but `init`**, which
-it hands to `cli::init` before it locates a project, and `history` where `cli::locate_typed` finds
-no manifest, which it hands to `cli::history`, since no pin exists there to enforce, as the
+it hands to `cli::init` before it locates a project, and `history` where
+`cli::history_without_manifest` answers `true` for what `cli::locate_typed` found, no manifest or
+one above the git work tree's top level, another repository's, which it hands to `cli::history`,
+since no pin of the repository exists there to enforce, as the
 `klarch` arm below does; without the call, that binary enforces no pin. Where the `cargo klarch` alias runs an extension's
 binary instead, that binary calls it, and a maintenance crate that dispatches no command of the
 checker, using the library only for `MANIFEST_NAME`, does not.
@@ -549,14 +551,15 @@ fn main() -> ExitCode {
             ];
             let packages = [env!("CARGO_PKG_NAME")];
             // `init` creates the project the other commands locate, so it goes first, and
-            // `history` also runs where no manifest is found.
+            // `history` also runs where no manifest of the repository is found.
             let outcome = match command {
                 cli::Command::Init(args) => cli::init(args, &libraries, &packages, &[own], &mut []),
                 command => match (command, cli::locate_typed()) {
-                    (
-                        cli::Command::History(args),
-                        Err(knowledge_architect::FindError::NotFound { .. }),
-                    ) => cli::history(args, &libraries, &packages),
+                    (cli::Command::History(args), found)
+                        if cli::history_without_manifest(&found) =>
+                    {
+                        cli::history(args, &libraries, &packages)
+                    }
                     (command, found) => found.map_err(|e| e.to_string()).and_then(|manifest| {
                         cli::refuse_a_foreign_build(manifest.root(), &libraries, &packages)?;
                         cli::refuse_another_version(&manifest, &[own])?;

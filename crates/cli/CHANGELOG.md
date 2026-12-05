@@ -67,12 +67,13 @@ Versions with no category and no class: 0.1.0.
   the blobs the branch adds at or above a size, 512 KiB by default, each with its paths, the commits
   that add it and whether HEAD holds a file at each path, the base `--base` or else the manifest's
   `[history] base`; `history` also runs in a git repository
-  where no manifest is found, where it refuses a binary built from another checkout and meets no
-  version refusal. A binary
-  hands it to `cli::history` where `cli::locate_typed` answers `FindError::NotFound`, as the setup
-  skill's snippet shows; `Command::History`, `HistoryArgs`, `HistoryVerb`,
-  `HistoryListLargePathsArgs`, `cli::history`, `cli::locate_typed`, and `FindError` re-exported at
-  the crate's root. `Manifest::find`, re-exported at the crate's root, now stops at a directory's
+  where no manifest of the repository is found, none at or above the working directory or one above
+  the top level of its work tree, where it refuses a binary built from another checkout and meets no
+  version refusal. A binary hands it to `cli::history` where `cli::history_without_manifest` answers
+  `true` for what `cli::locate_typed` found, as the setup skill's snippet shows; `Command::History`,
+  `HistoryArgs`, `HistoryVerb`, `HistoryListLargePathsArgs`, `cli::history`,
+  `cli::history_without_manifest`, `cli::locate_typed`, and `FindError` re-exported at the crate's
+  root. `Manifest::find`, re-exported at the crate's root, now stops at a directory's
   entry for the manifest that cannot be read for a reason other than its absence, such as a
   directory that cannot be searched, where it walked past it, and walks up from the absolute form
   of a relative start, where it stopped at the start's first component.

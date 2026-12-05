@@ -90,10 +90,9 @@ fn big(n: usize, tag: u8) -> Vec<u8> {
 /// The claim (C10): in a repository with no manifest, `history list-large-paths --base <rev>` runs
 /// and exits 0 over a range that adds a blob at or above the size, from a subdirectory too, while
 /// `check` there is refused as before; outside every repository, `history` exits 2. Mutation
-/// checked, in `main` of `path@cli@src/main.rs`: the pattern
-/// `Err(knowledge_architect::FindError::NotFound { .. }),` made
-/// `Err(knowledge_architect::FindError::Unreadable(_)),`, which refuses `history` where no
-/// manifest is found; caught.
+/// checked, in `history_without_manifest` of `path@cli@src/cli/mod.rs`:
+/// `Err(FindError::NotFound { .. }) => true,` made `Err(FindError::NotFound { .. }) => false,`,
+/// which refuses `history` where no manifest is found; caught.
 #[test]
 fn history_runs_with_no_manifest_where_check_is_refused() {
     let repo = Repo::new("no-manifest");
@@ -169,9 +168,9 @@ fn committed_project(tag: &str, edit: impl Fn(&str) -> String) -> Sandbox {
 
 /// The claim (C9, its first site, `klarch`): in a project whose manifest pins another version,
 /// `history` exits 2 with the version refusal, though it would run there otherwise. Mutation
-/// checked, in `main` of `path@cli@src/main.rs`: the pattern
-/// `Err(knowledge_architect::FindError::NotFound { .. }),` made `_,`, which hands `history` to
-/// `cli::history` before the refusals in every case; caught.
+/// checked, in `main` of `path@cli@src/main.rs`: the guard
+/// `if knowledge_architect::cli::history_without_manifest(&found) =>` made `if true =>`, which
+/// hands `history` to `cli::history` before the refusals in every case; caught.
 #[test]
 fn history_is_refused_where_the_manifest_pins_another_version() {
     let pinned = |text: &str| {
@@ -186,10 +185,48 @@ fn history_is_refused_where_the_manifest_pins_another_version() {
     assert!(out.is_empty(), "nothing ran: {out}");
 }
 
+/// The claim (H7 of the adversarial review of slice 1's steps 2 to 4, in the milestone's decided
+/// design of the dispatch): a git repository of its own nested in a project's directory, with no
+/// manifest of its own, is governed by no manifest: the project's pin of another version refuses
+/// nothing there, the project's `[history] base` is not its base, and `--base` runs it; in the
+/// project itself, the same manifest still refuses. Mutation checked, in
+/// `history_without_manifest` of `path@cli@src/cli/mod.rs`:
+/// `Ok(manifest) => !in_the_work_tree(manifest.root()),` made `Ok(_) => false,`, which governs the
+/// nested repository by the project's manifest; and in `in_the_work_tree`,
+/// `canonical(root).starts_with(canonical(&top))` made `canonical(&top).starts_with(canonical(root))`;
+/// each caught.
+#[test]
+fn a_repository_nested_in_a_project_is_governed_by_no_manifest() {
+    let sandbox = committed_project("history-nested", |text| {
+        let version = format!("checker-version = \"{}\"", env!("CARGO_PKG_VERSION"));
+        assert!(text.contains(&version), "{text}");
+        let text = text.replace(&version, "checker-version = \"0.0.1\"");
+        format!("{text}\n[history]\nbase = \"nowhere\"\n")
+    });
+    let inner = sandbox.path("inner");
+    std::fs::create_dir_all(&inner).expect("the nested repository's directory");
+    git_in(&inner, &["init", "-q", "-b", "main"]);
+    git_in(&inner, &["commit", "-q", "--allow-empty", "-m", "inner"]);
+    let (out, err, code) = run_in(&inner, &["history", "list-large-paths"]);
+    assert_eq!(code, 2, "{out}{err}");
+    assert!(
+        err.contains("`--base <rev>`") && err.contains("`[history]`"),
+        "{err}"
+    );
+    assert!(!err.contains("0.0.1") && !err.contains("nowhere"), "{err}");
+    let (out, err, code) = run_in(&inner, &["history", "list-large-paths", "--base", "HEAD"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains(", base HEAD\n"), "{out}");
+    let (out, err, code) = sandbox.run(&["history", "list-large-paths", "--base", "HEAD"]);
+    assert_eq!(code, 2, "{out}{err}");
+    assert!(err.contains("0.0.1"), "{err}");
+}
+
 /// The claim (C11, its refusal): a manifest that cannot be read refuses `history`, exit 2, naming
-/// the manifest, rather than running it as where no manifest is found. Mutation checked, in `main`
-/// of `path@cli@src/main.rs`: the pattern `Err(knowledge_architect::FindError::NotFound { .. }),`
-/// made `Err(_),`, which runs `history` over an unreadable manifest; caught.
+/// the manifest, rather than running it as where no manifest is found. Mutation checked, in
+/// `history_without_manifest` of `path@cli@src/cli/mod.rs`:
+/// `Err(FindError::Unreadable(_)) => false,` made `Err(FindError::Unreadable(_)) => true,`, which
+/// runs `history` over an unreadable manifest; caught.
 #[test]
 fn a_manifest_that_cannot_be_read_refuses_history() {
     let sandbox = committed_project("history-unreadable", |text| format!("{text}\n[walk\n"));
@@ -334,8 +371,10 @@ fn with_no_base_the_run_names_both_repairs() {
 /// shell script, a `git` first on `PATH` that logs each call is never called. Mutation checked,
 /// in `history` of `path@cli@src/cli/mod.rs`: `knowledge_architect_history::refuse_index_file()?;`
 /// removed, which asks git for the top level first, and outside every work tree reports that
-/// instead; caught. The order within each of `cli`'s two entries is also the test of
-/// `path@testing@tests/history_index_file.rs`, in process.
+/// instead; and in `history_without_manifest` of the same file, its arm
+/// `Ok(_) if knowledge_architect_history::refuse_index_file().is_err() => true,` removed, which
+/// asks git for the top level in the project; each caught. The order within each of `cli`'s two
+/// entries is also the test of `path@testing@tests/history_index_file.rs`, in process.
 #[test]
 fn history_refuses_while_git_index_file_is_set() {
     let repo = Repo::new("index-file");
@@ -346,6 +385,8 @@ fn history_refuses_while_git_index_file_is_set() {
     let index = repo.dir.join("other-index");
     let scratch = tempfile::TempDir::with_prefix("klarch-history-git-log-").expect("a directory");
     let log = scratch.path().join("git-calls.log");
+    // Extended below where the system runs a shell script alone.
+    #[cfg_attr(not(unix), allow(unused_mut))]
     let mut path = std::env::var_os("PATH").unwrap_or_default();
     #[cfg(unix)]
     {

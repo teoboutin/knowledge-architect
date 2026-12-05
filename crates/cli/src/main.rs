@@ -111,17 +111,18 @@ fn main() -> ExitCode {
         knowledge_architect_agent_skills::PACKAGE,
     ];
     // `init` makes the project the other commands locate, so it is dispatched first, and
-    // `history` runs where no manifest is found, so it goes to `cli::history` there, per
-    // `design@cli@init-is-handed-over-before-a-project-is-located`.
+    // `history` runs where no manifest of the repository is found, so it goes to `cli::history`
+    // there, per `design@cli@init-is-handed-over-before-a-project-is-located`.
     let outcome = match cli.command {
         knowledge_architect::cli::Command::Init(args) => {
             knowledge_architect::cli::init(args, &libraries, &packages, &dirs, &mut [])
         }
         command => match (command, knowledge_architect::cli::locate_typed()) {
-            (
-                knowledge_architect::cli::Command::History(args),
-                Err(knowledge_architect::FindError::NotFound { .. }),
-            ) => knowledge_architect::cli::history(args, &libraries, &packages),
+            (knowledge_architect::cli::Command::History(args), found)
+                if knowledge_architect::cli::history_without_manifest(&found) =>
+            {
+                knowledge_architect::cli::history(args, &libraries, &packages)
+            }
             (command, found) => found.map_err(|e| e.to_string()).and_then(|manifest| {
                 // A binary built from another checkout would judge this tree with that
                 // checkout's code, so no command runs, per

@@ -39,10 +39,13 @@ fn cargo_into(dir: &Path, target: &Path, args: &[&str]) -> std::process::Output 
 /// A project written by `init --rust` builds against this workspace's crates, and its
 /// `cargo klarch check` passes: a change to the gates library or `check` that the shipped
 /// snippets do not follow fails it, per `design@agent-skills@rust-templates-one-home`. Once the
-/// project's pin names another version, its `cargo klarch history` exits 2. Mutation checked, in
-/// `path@agent-skills@snippets/xtask-main.rs`: the pattern
-/// `Err(knowledge_architect::FindError::NotFound { .. }),` made `_,`, which hands `history` to
-/// `cli::history` before the refusals; caught.
+/// project's pin names another version, its `cargo klarch history` exits 2, while in a repository
+/// of its own nested in the project, and in one outside every project, it runs. Mutations checked,
+/// in `path@agent-skills@snippets/xtask-main.rs`: the guard
+/// `if cli::history_without_manifest(&found) =>` made `if true =>`, which hands `history` to
+/// `cli::history` before the refusals; made `if false =>`, which refuses it in the nested
+/// repository; and made `if cli::history_without_manifest(&found) && found.is_ok() =>`, which
+/// refuses it outside every project alone; each caught.
 // It runs in the default suite while it takes at most 60 seconds on the owner's workstation, a
 // threshold the owner accepted; past it, it is marked ignored and where it runs goes to the owner.
 #[test]
@@ -137,6 +140,72 @@ fn a_project_written_by_init_rust_builds_and_checks() {
     let err = String::from_utf8_lossy(&history.stderr);
     assert_eq!(history.status.code(), Some(2), "{err}");
     assert!(err.contains("0.0.1"), "{err}");
+    // It hands `history` to `cli::history` where no manifest of the repository is found: in a
+    // repository of its own nested in the project, whose pin it then meets nowhere, and in one
+    // outside every project, the binary the alias built run there. Each holds one empty commit,
+    // so the range adds nothing and the run exits 1.
+    let repository = |dir: &Path| {
+        std::fs::create_dir_all(dir).expect("a directory");
+        for args in [
+            &["init", "-q"][..],
+            &[
+                "-c",
+                "user.name=fixture",
+                "-c",
+                "user.email=fixture@example.invalid",
+                "-c",
+                "commit.gpgSign=false",
+                "commit",
+                "-q",
+                "--allow-empty",
+                "-m",
+                "one",
+            ][..],
+        ] {
+            let out = Command::new("git")
+                .args(args)
+                .current_dir(dir)
+                .env_remove("GIT_DIR")
+                .env_remove("GIT_INDEX_FILE")
+                .env_remove("GIT_WORK_TREE")
+                .output()
+                .expect("git runs");
+            assert!(
+                out.status.success(),
+                "{}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+        }
+    };
+    let inner = root.join("inner");
+    repository(&inner);
+    let nested = cargo(
+        &inner,
+        &["klarch", "history", "list-large-paths", "--base", "HEAD"],
+    );
+    assert_eq!(
+        nested.status.code(),
+        Some(1),
+        "{}",
+        String::from_utf8_lossy(&nested.stderr)
+    );
+    let outside = scratch.path().join("outside");
+    repository(&outside);
+    let binary = target
+        .path()
+        .join("release")
+        .join(format!("xtask{}", std::env::consts::EXE_SUFFIX));
+    let alone = Command::new(&binary)
+        .args(["klarch", "history", "list-large-paths", "--base", "HEAD"])
+        .current_dir(&outside)
+        .output()
+        .expect("the maintenance binary runs");
+    assert_eq!(
+        alone.status.code(),
+        Some(1),
+        "{}",
+        String::from_utf8_lossy(&alone.stderr)
+    );
 }
 
 /// The CI workflow's gates command parses as the gates library declares its flags: a flag the
