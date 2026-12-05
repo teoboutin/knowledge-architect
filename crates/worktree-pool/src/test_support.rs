@@ -39,6 +39,9 @@ impl Repo {
             vec!["config", "user.email", "fixture@example.invalid"],
             vec!["config", "commit.gpgsign", "false"],
             vec!["config", "core.hooksPath", hooks],
+            // A checkout writes the commit's bytes whatever the user's configuration says: a
+            // Windows runner of GitHub sets `core.autocrlf` to `true` globally.
+            vec!["config", "core.autocrlf", "false"],
         ] {
             git(&root).args(args).output().expect("a repository");
         }
