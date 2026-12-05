@@ -119,7 +119,9 @@ by `cargo x mutate`, the mutation named in the commit.
   Mutation: replay a commit onto the wrong parent.
 - **C5. A conflict confined to generated files is resolved by the regeneration**, and the run goes on.
 - **C6. With no manifest, the replay runs with no hook**, and a conflict in what would be a
-  generated file stops the run.
+  generated file stops the run. It rests on the owner's reading of `goal@serves-one-kind-of-project`:
+  outside a target project the behaviour is the same, with what needs a target project left out, and
+  a behaviour of its own stays excluded.
 - **C7. `squash-scattered --fixups` folds each `fixup!`, `amend!` and `squash!` commit of the range
   into its target**: the tree at HEAD is unchanged, the branch holds exactly the folded commits
   fewer, and every commit that is no target keeps its tree and message; an `amend!` message is
@@ -220,7 +222,8 @@ From `thread@history-commands@fold-shape`. Conditions:
   refuses it in places; it checks nothing, and git before 2.44 folds nothing and exits 0 without
   `-i`; a conflict leaves a stopped rebase, with hooks run; an `amend!` or `squash!` message passes
   the editor's cleanup, which deletes lines opening with `#`. The owner took it in round 6 on those
-  four. Two of them are claims on git's behaviour the session read and did not run: that git before
+  four. The owner confirmed the rebase mode at the transcript review, and expects it to be rarely
+  useful (`argument@history-commands@arg-81`). Two of them are claims on git's behaviour the session read and did not run: that git before
   2.44 folds nothing and exits 0 without `-i`, which release notes 2.44.0 bear on, and that the
   cleanup deletes the `#` lines of an `amend!` message; each is measured again at this slice, per
   rule 5 of "How the work is done", before a decision leans on it.
