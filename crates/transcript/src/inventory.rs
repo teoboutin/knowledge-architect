@@ -52,6 +52,15 @@ const KNOWN_METADATA_TYPES: &[&str] = &[
     // `derived-from`, 9 lines, holds `v`, `sessionId` and `sessions`, a list naming the session a
     // `/clear` derived this one from, with `type`, `id` and `via`.
     "derived-from",
+    // The two below, measured with `cargo x transcript-kinds` over every project's files of one
+    // machine, 2026-12-05, 4964 files read, harness 2.1.316 to 2.1.337; neither carries a
+    // `version`. `api-request-route`, 1052 lines in 20 files, none a subagent file, holds
+    // `provider` and `credential` beside `type` and `sessionId`, on every line `provider`
+    // "anthropic" and `credential` "login": the route of the session's API requests, no message.
+    "api-request-route",
+    // `data-flow-incomplete`, 2 lines in one file, holds `v`, `sessionId` and `codes`, on both
+    // lines `codes` [9]: no message text.
+    "data-flow-incomplete",
 ];
 
 /// The `system` subtypes: `local_command`, `compact_boundary` and `model_refusal_no_fallback` are

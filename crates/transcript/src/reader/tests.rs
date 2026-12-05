@@ -631,7 +631,8 @@ fn a_nested_agent_placed_after_its_dispatcher_goes_to_its_dispatcher_s_session()
 /// `KNOWN_SYSTEM_SUBTYPES`, `"total_tokens_reminder",` from `KNOWN_ATTACHMENT_TYPES`,
 /// `"coordinator"` from `KNOWN_ORIGIN_KINDS`, `"thinking"` from `KNOWN_ASSISTANT_ITEMS`, and each
 /// of `"agent-name"`, `"custom-title"`, `"data-flow-records"`, `"derived-from"`,
-/// `"plan_mode_exit"` and `"pdf_reference"` from its set; each caught.
+/// `"plan_mode_exit"`, `"pdf_reference"`, `"api-request-route"` and `"data-flow-incomplete"`
+/// from its set; each caught.
 #[test]
 fn every_known_value_is_surveyed_without_a_note() {
     let mut lines: Vec<String> = Vec::new();
@@ -659,6 +660,8 @@ fn every_known_value_is_surveyed_without_a_note() {
         "custom-title",
         "data-flow-records",
         "derived-from",
+        "api-request-route",
+        "data-flow-incomplete",
     ] {
         lines.push(json!({ "type": kind }).to_string());
     }
