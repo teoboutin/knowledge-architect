@@ -78,19 +78,30 @@ met in real use, per `design@agent-skills@behaviour-additions-need-real-use`: th
 session on the owner's machine that followed a block of the harness's system prompt written for
 cloud sessions, and asked for a counter-instruction local to that machine; with no row of the
 knowledge table, the primer's last row sends a session to ask the owner each time, or the session
-commits such a fact into the root `CLAUDE.md`, where it reaches every other machine.
+commits such a fact into the root `CLAUDE.md`, where it reaches every other machine. The place ships
+in the installed text, per `design@agent-skills@local-file-place-in-installed-text`.
+
+### The place of the machine-local instruction file ships in the installed text, for every adopting project `##local-file-place-in-installed-text`
+
+The primer's knowledge table gives the machine-local instruction file its row, the primer's coined
+term "agent-facing text" names it, and the agent-configuration skill's subsection "The machine-local
+instruction file" says what enters and how it is kept, in every project that installs the workflow.
+`goal@agents-get-a-complete-workflow` takes in maintaining the agent configuration among the
+activities an agent carries out with no instruction from outside what the workflow and its project
+provide, so the place of a fact of one machine is the workflow's to give. The nearest rival, the
+place adopted in this repository's own text alone, loses to that goal and to the case that opened
+the question: an adopting project's owner who meets a defect of the harness on one machine finds no
+row of the knowledge table to place its counter-instruction, and the primer's last row sends each
+session to ask the owner, or the session commits the fact into the root `CLAUDE.md`, where it
+reaches every other machine.
 
 ### Committed text names the machine-local instruction file, never its content `##committed-text-names-the-local-file`
 
 No commit holds the machine-local instruction file, per
-`design@agent-skills@local-file-machine-facts`, and no committed text holds what it says either: a
-fix in it is made in place and never opened as an issue entry, per
-`design@agent-skills@met-outside-the-task-outcomes`; an audit's finding on it takes no issue entry,
-per `design@agent-skills@audit-outcomes`; and an audit's report file and the pass's commit message say
-only that it was read and how many of its statements were repaired, per
-`design@agent-skills@committed-audit-report`. A committed text names it, by a reference at the root's
-anchor in a project's own text and in words in the installed text. The nearest rival, committed text
-that holds its content like any other's, an issue entry or a line of a report per finding, loses: a
+`design@agent-skills@local-file-machine-facts`, and no committed text holds what it says either: no
+issue entry, no line of an audit's report file and no line of an audit pass's commit message holds a
+statement of it, and committed text names the file alone. The nearest rival, committed text that
+holds its content like any other's, an issue entry or a line of a report per finding, loses: a
 committed text reaches every clone, while each machine's file differs, so one machine's state would
 reach every other machine, the case `design@agent-skills@local-file-machine-facts` keeps the file
 apart for.

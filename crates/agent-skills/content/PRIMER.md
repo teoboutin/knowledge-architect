@@ -493,7 +493,7 @@ it was written.
 | the record of a goal-setting batch of more than three goals, a review of the whole goal set included, and the owner's answers in it | one file per batch in docs/goal-reviews/ at the project's root, as `skill@knowledge-architect-goal-setting@drawing-out-intent` and `skill@knowledge-architect-goal-setting@whole-set-review` say | the commit that writes the goals the owner ruled last, or a later commit of the same branch, deletes it |
 | the analysis of a retrospective's project file, the outcome of each of its findings, and the owner's ruling on each one the owner holds | one file per analysed file in docs/retrospective-reports/ at the project's root, as `skill@knowledge-architect-retrospective-intake@analysis-and-ruling` says | the commit that carries out its last outcome, or a later commit of the same branch, deletes it |
 | the order in which the owner wants known work done | docs/roadmap.md at the project's root, optional: each row cites an issue entry or a plan document | a row leaves when its plan document leaves, or when its issue closes with no plan document scheduling the work |
-%% The machine-local file's place is `design@agent-skills@local-file-machine-facts`.
+%% The machine-local file's place is `design@agent-skills@local-file-machine-facts`, shipped per `design@agent-skills@local-file-place-in-installed-text`.
 | a fact of the machine a session runs on, which the project's sessions there need and no commit of the project can make false | the machine-local instruction file, `CLAUDE.local.md` at the project's root, which no commit holds, as `skill@knowledge-architect-agent-configuration@where-text-goes` says | it turns false on that machine |
 | how to perform an activity | the owning skill | the procedure changes |
 | **none of these, nor a row of the project's own** | **ask the owner before writing it anywhere** | the table gains the row |
@@ -655,6 +655,7 @@ that text.
 
 - **installed text**: every file `{{command}} install-agent-skills` writes, which a project never
   edits by hand, per `skill@knowledge-architect-agent-configuration`.
+%% The machine-local file in this term: `design@agent-skills@local-file-place-in-installed-text`.
 - **agent-facing text**: every text an agent reads as instructions, the installed text and the
   project's own `CLAUDE.md` files, skills, agents and saved workflows' prompts alike, and the
   machine-local instruction file, `CLAUDE.local.md` at the project's root, which the `claude`

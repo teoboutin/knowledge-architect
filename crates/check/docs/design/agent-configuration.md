@@ -15,7 +15,7 @@ Under `claude`, the four harness kinds exist, per `design@model@harness-kinds`; 
 list, they do not.
 
 Under `claude`, the machine-local instruction file is kept out of every commit, per
-`design@check@local-file-ignored`.
+`design@check@local-file-ignored` and `design@check@local-file-committed-is-a-finding`.
 
 Under an empty list, the files of the installer's namespace are walked as the project's own
 documents, like any others. A harness for another provider would be a value added to the list,
@@ -32,24 +32,19 @@ workflow.
 
 The design this decision did not keep: `rejected@check@claude-md-in-every-component`.
 
-### Under `claude`, the check keeps the machine-local instruction file out of every commit: the `.gitignore` files cover it, and no judged commit holds it `##local-file-ignored`
+### Under `claude`, the check reports a project whose `.gitignore` files do not cover the machine-local instruction file `##local-file-ignored`
 
 Under `claude`, the `.gitignore` files cover `CLAUDE.local.md` at the project's root, the
 machine-local instruction file the harness loads beside the root CLAUDE.md, whose facts of one
 machine no commit holds, per `design@agent-skills@local-file-machine-facts`; where they do not, the
-check reports it and names the repair, the line `CLAUDE.local.md` in `.gitignore`. Git is asked
-with `check-ignore --no-index --verbose`, under `core.ignorecase=false` and the per-user excludes
-file pinned away, per `design@git@per-user-ignore-file-pinned`, and a match counts only where its
-source is a `.gitignore` file and its pattern no negation: the clone's exclude file, one
-developer's global file, a rule that matches only on a disk that folds case and the content of the
-index each decide nothing, so the verdict is the same on every clone of the same files. The finding
-is the last phase's: a missing ignore line leaves the model right, since a present file is walked
-like any untracked document, and phase 2 reports what leaves the model unreliable, per
-`design@check@phases-gate-the-report`. A file the index holds under a rule that covers it is the
-phase-2 finding of `design@model@tracked-and-ignored-is-a-finding`. `commits` asks the working
-tree's rules, as it asks every ignore question, so each tree it judges gets the working tree's
-verdict; a commit holds no index, so a judged commit whose tree holds the file is a finding of that
-commit, whatever the rules say. `check --fix` does not write the line: `.gitignore` is neither in the installer's namespace nor a generated file, per
+check reports it and names the repair, the line `CLAUDE.local.md` in `.gitignore`. How git is asked
+is `design@check@local-file-asked-of-gitignore-files`. The finding is the last phase's: a missing
+ignore line leaves the model right, since a present file is walked like any untracked document, and
+phase 2 reports what leaves the model unreliable, per `design@check@phases-gate-the-report`. A file
+the index holds under a rule that covers it is the phase-2 finding of
+`design@model@tracked-and-ignored-is-a-finding`. `commits` asks the working tree's rules, as it asks
+every ignore question, so each tree it judges gets the working tree's verdict. `check --fix` does not
+write the line: `.gitignore` is neither in the installer's namespace nor a generated file, per
 `principle@safe-fix-definition`; `klarch init` writes it, per `design@create@init-command`.
 
 The nearest rival, no finding, the installed text telling a session to add the line, loses to
@@ -57,6 +52,33 @@ The nearest rival, no finding, the installed text telling a session to add the l
 to git, cheaper than a session's reading, and no shape of a project passes it without the line. The
 file holds one machine's facts, per `design@agent-skills@local-file-machine-facts`, and a commit
 that holds it delivers them to every clone.
+
+### Under `claude`, a judged commit whose tree holds the machine-local instruction file is a finding of that commit, whatever the rules say `##local-file-committed-is-a-finding`
+
+`commits` reports each commit of its range whose tree holds `CLAUDE.local.md` at the project's root,
+under `claude`, and the repair it names is the file removed from the commit that added it and from
+every later commit of the branch, the `.gitignore` line kept. The working tree and the index are
+answered by the rules, per `design@check@local-file-ignored`, and by the phase-2 finding of
+`design@model@tracked-and-ignored-is-a-finding` where the rules cover a tracked file. The nearest
+rival, relying on that phase-2 finding for a commit too, loses: a commit's tree holds no index, so a
+branch that forced the file into one commit and untracked it before the next passed every check of
+its tip, and a rebase merge then carries one machine's file into the main branch's history.
+
+### Whether the `.gitignore` files cover the machine-local instruction file is asked of those files alone, whatever the index, the clone or the disk says `##local-file-asked-of-gitignore-files`
+
+Git is asked with `check-ignore --no-index --verbose`, under `core.ignorecase=false` and the per-user
+excludes file pinned away, per `design@git@per-user-ignore-file-pinned`, and a match counts only
+where its source is a `.gitignore` file and its pattern no negation: the clone's exclude file, one
+developer's global file, a rule that matches only on a disk that folds case and the content of the
+index each decide nothing, so the verdict is the same on every clone of the same files.
+`design@check@local-file-ignored` asks it, and `design@create@init-command` asks it the same way for
+the rules `init` writes. The nearest rival, git's whole ignore answer, loses on git's behaviour: a
+path the index holds is answered not ignored without `--no-index`, a line of the clone's
+`.git/info/exclude` covers the file on that clone alone, and `core.ignorecase=true`, which `git init`
+and `git clone` set on a disk that folds case, matches a line in another case, so the verdict varied
+with the index, the clone and the disk, as the measurements in the message of the commit "Repair of
+the review of the local instruction file: the question is asked of the `.gitignore` files alone,
+`commits` refuses a commit that holds the file, and `init` asks the same question" show.
 
 ### A project declares the command it runs the checker by `##declared-command`
 

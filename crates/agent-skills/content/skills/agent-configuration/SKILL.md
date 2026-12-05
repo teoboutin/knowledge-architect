@@ -94,7 +94,7 @@ Decided in order; the first match wins.
    **standard**, not a one-off task, because it must be reusable. A review axis whose content
    depends too much on the task to be standardized stays as a line in the activity's skill.
 
-%% The place is `design@agent-skills@local-file-machine-facts`; the copy for the review is
+%% The place is `design@agent-skills@local-file-machine-facts`, shipped per `design@agent-skills@local-file-place-in-installed-text`; the copy for the review is
 %% `design@agent-skills@review-judges-additions`.
 ### The machine-local instruction file
 
@@ -115,6 +115,7 @@ requires, so no commit holds it and each machine's file is its own.
   taken, and an approximate or aged one stays until it is retaken. The date stays, against the rule
   of no dates of `skill@knowledge-architect-agent-configuration@admission-standard`, since the date
   tells how stale the figure is.
+%% No content committed: `design@agent-skills@committed-text-names-the-local-file`.
 - **Committed text names the file, never its content.** A reference at the root's anchor,
   `path@<project>@CLAUDE.local.md`, resolves whether or not the file exists, since git ignores it.
 %% One file per checkout: `design@agent-skills@local-file-one-per-main-checkout`.
