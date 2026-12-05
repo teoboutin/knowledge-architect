@@ -250,8 +250,9 @@ the crate's directory and package name, which it compiles in, and `query` depend
 way, for the resolved graph of a consumer whose dependencies' changelogs `klarch changelog` reads. The other tools read Cargo through it, per
 `design@knowledge-architect@tools-read-cargo-through-the-crate`. It is one unit with one purpose,
 the direction `goal@projects-are-split-into-modular-units` gives the parts of a project. The
-nearest rival, a module of `model`, gives the model a second reason to change, Cargo's formats
-beside the forms of a project's documents: `rejected@knowledge-architect@cargo-read-in-model`.
+nearest rival, a module of `model`, puts into the model the decisions of a domain its purpose does
+not cover, what the tools read of Cargo and how `cargo metadata` is run, beside the forms of a
+project's documents: `rejected@knowledge-architect@cargo-read-in-model`.
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, reading
 what the tools need of Cargo, pays because Cargo's formats then change in one crate, which the
@@ -337,9 +338,10 @@ is kept while it is the one command over a consumer's dependencies, a weighing a
 ### The reader of the harness's transcripts is a crate of its own, which `cli` depends on `##transcript-crate`
 
 `knowledge-architect-transcript`, in crates/transcript, depends on `git` alone among the workspace's crates, by path and by exact version, for the main
-worktree's path, and takes the project's root from its caller. It changes when the harness's format does, a reason the checks do
-not share, and imports nothing of them. `cli` depends on it, and offers the command, per `design@knowledge-architect@cli-crate` and `design@knowledge-architect@one-program-for-the-tools`. It serves `goal@tasks-a-tool-does-better-are-the-tool-s`, which reaches searching what a project's past sessions said.
-The nearest rival, a module of `check`, ties a change of that format to the checker's crate for no shared design.
+worktree's path, and takes the project's root from its caller. It takes the decisions of a domain the checks' purpose does not cover,
+how a harness's transcript is read, which change when the harness's format does, and imports nothing
+of them. `cli` depends on it, and offers the command, per `design@knowledge-architect@cli-crate` and `design@knowledge-architect@one-program-for-the-tools`. It serves `goal@tasks-a-tool-does-better-are-the-tool-s`, which reaches searching what a project's past sessions said.
+The nearest rival, a module of `check`, puts those decisions in the checker's crate, for no design the two share.
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, reading the harness's
 transcripts, pays because the reader then changes with the harness's format alone. Its interface,
@@ -377,8 +379,8 @@ user-level file reopens where the location lives, then a decision of the root.
 `knowledge-architect-create`, in crates/create, holds `init`, `new-component` and `init --rust`, and depends on `check`, since
 each run inside a worktree ends as `check --fix` ends, on `model`, `git`, and `agent-skills` for the snippets it writes, by path and by exact
 version. `cli` depends on it. It has a purpose and a design of its own, per `goal@projects-are-split-into-modular-units`, which directs a project into units that each serve one purpose: a project is created, or a Component added to one, by one command, per `design@create@init-command` and `design@create@component-command`. It serves `goal@every-target-project-can-adopt-it`, under which a new target project, which adopts knowledge-architect from its first commit, is served first. The cost is what `check` publishes for it, under
-`design@check@the-facade-publishes-what-a-consumer-needs`. The nearest rival keeps it in `check`, whose interface then changes for
-what a new project holds.
+`design@check@the-facade-publishes-what-a-consumer-needs`. The nearest rival keeps it in `check`, whose design then takes the
+decisions of what a new project holds, a domain the purpose of the checks does not cover.
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, writing what a new project or a
 new Component holds, pays because a new target project is served from its first commit by one
