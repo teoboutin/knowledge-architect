@@ -68,11 +68,11 @@ fn the_per_user_excludes_file_does_not_pass_the_check() {
     let excludes = home.join("excludes");
     std::fs::write(&excludes, "CLAUDE.local.md\n").expect("the excludes file");
     let config = home.join(".gitconfig");
-    std::fs::write(
-        &config,
-        format!("[core]\n\texcludesFile = {}\n", excludes.display()),
-    )
-    .expect("the user's configuration");
+    // A git configuration value reads a backslash as an escape, and refuses `\U` and its like, so
+    // a Windows path is written with each backslash doubled.
+    let excludes = excludes.display().to_string().replace('\\', "\\\\");
+    std::fs::write(&config, format!("[core]\n\texcludesFile = {excludes}\n"))
+        .expect("the user's configuration");
     let unpinned = sandbox
         .git_command(&["check-ignore", "-q", "CLAUDE.local.md"])
         .env("HOME", &home)
