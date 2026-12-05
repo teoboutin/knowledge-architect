@@ -224,8 +224,9 @@ impl Model {
     /// `checker_sources` are the directories of the checker's own source, one per Component
     /// the running binary is built from. A file under one is parsed with its string literals as
     /// data, per `design@check@checker-source-literals-are-data`; every other file reads
-    /// them as prose. The binary passes the compile-time locations its libraries export, and a
-    /// library caller checking a tree the checker is no part of passes none. The root and the
+    /// them as prose. The binary passes the compile-time locations its libraries export, per
+    /// `design@check@checker-directories-are-compiled-in`, and a library caller checking a tree
+    /// the checker is no part of passes none. The root and the
     /// compiled paths are canonicalised before the prefix test, so a symlinked checkout does
     /// not defeat it; a symlink inside the tree is not followed. A compiled path that resolves
     /// to nothing exempts nothing and is still named, so the summary can say so. **A directory
@@ -391,7 +392,7 @@ impl Model {
     /// as data.
     ///
     /// Zero in a checkout that holds the tool is the loud failure of
-    /// `design@check@checker-source-literals-are-data`: the compiled path and the walked tree
+    /// `design@check@checker-directories-are-compiled-in`: the compiled path and the walked tree
     /// disagree, and the tool's fixtures are being read as citations.
     pub fn checker_files(&self) -> usize {
         self.docs

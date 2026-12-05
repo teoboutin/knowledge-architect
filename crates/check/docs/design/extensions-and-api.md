@@ -98,7 +98,7 @@ and `staged_changes_stop_the_fix`, a narrow answer, rather than the staged list 
 publishes**, because a project that adopts the tool with a subject of its own, per
 `goal@every-target-project-can-adopt-it`, has to test that subject as `check` tests
 its own. `design@check@a-foreign-build-is-refused` already requires every extension binary to test
-the refusal in its own suite. Its facade is shaped as `design@knowledge-architect@api-facade` says.
+the refusal in its own suite. Its facade is shaped as `design@knowledge-architect@facade-role-modules-per-kind-of-use` says.
 
 `cli` keeps each consumer's path by re-exporting `extension` and `document` from its own facade, per
 `design@knowledge-architect@the-binary-crate-keeps-the-package-name`, beside its module `cli`, the role a binary's `main` meets, and

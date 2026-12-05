@@ -25,7 +25,7 @@ fn main() -> ExitCode {
     // Parsed before the project is located, so `--help` answers from anywhere. clap exits 2 on
     // a parse failure, which is already the could-not-run code.
     let cli = Cli::parse();
-    // The paths compiled in: this crate's own Component, the checker's, and each crate's below it, whose fixtures are read as data, per `design@check@checker-source-literals-are-data`.
+    // The paths compiled in: this crate's own Component, the checker's, and each crate's below it, whose fixtures are read as data, per `design@check@checker-directories-are-compiled-in`.
     let dir = knowledge_architect::component_dir();
     let check_dir = knowledge_architect_check::component_dir();
     let git_dir = knowledge_architect_git::component_dir();
@@ -104,7 +104,7 @@ fn main() -> ExitCode {
         knowledge_architect_agent_skills::PACKAGE,
     ];
     // `init` makes the project the other commands locate, so it is dispatched first, per
-    // `design@cli@the-commands-are-a-library-module`.
+    // `design@cli@init-is-handed-over-before-a-project-is-located`.
     let outcome = match cli.command {
         knowledge_architect::cli::Command::Init(args) => {
             knowledge_architect::cli::init(args, &libraries, &packages, &dirs, &mut [])

@@ -205,7 +205,7 @@ pub use check::{Document, Finding, Manifest, Model, CHECKER_VERSION, MANIFEST_NA
 ///
 /// A binary built from this library hands it to the walk with the directories of its other
 /// libraries, so the tool's own source is read as data, per
-/// `design@check@checker-source-literals-are-data`. Once the library is consumed as a published
+/// `design@check@checker-directories-are-compiled-in`. Once the library is consumed as a published
 /// crate, the directory is outside the tree being checked and exempts nothing.
 pub fn component_dir() -> std::path::PathBuf {
     std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))

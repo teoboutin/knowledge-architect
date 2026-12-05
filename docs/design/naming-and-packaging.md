@@ -33,12 +33,14 @@ to gain a name, and an installed setup snippet would change with them; a migrati
 
 - `design@knowledge-architect@capability-cost-before-migration`
 
-### The crates of the checker's tools are facades, those an extension is written against with role modules, and every other module is private `##api-facade`
+### The crates of the checker's tools are facades, every module but a role module private `##api-facade`
 
-`check` and `cli` hold what an extension is written against. Each crate root re-exports the nouns every consumer meets, and
-role modules hold the rest, one per kind of use. Every other module is private. `model` has a facade of its own, per
-`design@model@model-facade`. `query`, `transcript`, `create`, `git` and `cargo-reader` hold what no extension is written against, each crate root
-re-exporting its typed functions, with no role module, and every module private by the same rule. `testing` holds what an extension's tests are written against, its crate root re-exporting `check`'s module `run`.
+Each crate root, with the role modules beside it where
+`design@knowledge-architect@facade-role-modules-per-kind-of-use` gives the crate any, publishes what
+its consumers meet, and every other module is private: in `check`, `cli`, `query`, `transcript`,
+`create`, `git`, `cargo-reader`, and `testing`, which holds what an extension's tests are written
+against, its crate root re-exporting `check`'s module `run`. `model` has a facade of its own, per
+`design@model@model-facade`.
 
 - **The public surface is read in one file**, the crate's lib.rs, and the role modules beside it. It is not computed from
   the implementation's module tree, so moving an item between files changes no public path, and is no library break under
@@ -48,6 +50,33 @@ re-exporting its typed functions, with no role module, and every module private 
 - **A public signature keeps its types public**, or the compiler reports it.
 
 The design this decision did not keep: `rejected@knowledge-architect@module-tree-as-public-api`.
+
+### A crate an extension is written against groups its facade in role modules, one per kind of use `##facade-role-modules-per-kind-of-use`
+
+`check` and `cli` hold what an extension is written against. Each crate root re-exports the nouns every consumer meets,
+and role modules hold the rest, one per kind of use: `check`'s are `commands`, `extension`, `document` and `run`, for
+the kinds of consumer `design@check@the-facade-publishes-what-a-consumer-needs` lists, and `cli` re-exports `extension`
+and `document` beside its module `cli`. `query`, `transcript`, `create`, `git` and `cargo-reader` hold what no extension
+is written against, each crate root re-exporting its typed functions, with no role module: the gain ranked below is a
+consumer of one kind finding its contract apart from those of the other kinds, and the kinds are those of a crate an
+extension is written against, as `design@check@the-facade-publishes-what-a-consumer-needs` lists them for `check`; no
+extension is written against these five. The facade of each is the one `design@knowledge-architect@api-facade`
+states.
+
+Role modules over a flat facade at the crate root, which no goal ranks: the session ranked each consumer reading its
+contract as one module above one path segment fewer for every consumer and a choice of module for each new item of
+`check`. An extension's author finds the items of `extension` as one module, where under a flat root they would sit
+among the public names of all four role modules, on one page, with nothing marking which consumer needs which. No name
+sits in two of the four role modules, so the module an item sits in names the kind of use it serves. This command
+writes to stderr one line per public name of each role module, its file first, and to stdout each name that sits in
+two of them, of which it prints none:
+
+```sh
+for f in crates/check/src/{commands/mod,document,extension,run}.rs; do perl -0ne 'while(/^pub (?:use [^{;]*\{([^}]*)\}|use [^;]*::(\w+);|(?:fn|enum|struct|trait|mod|const|type) (\w+))/mg){print "$_\n" for grep length, map {s/\s//gr} split /,/, ($1//$2//$3)}' "$f" | sed "s|^|$f |"; done | tee /dev/stderr | awk '{print $2}' | sort | uniq -d
+```
+
+The ranking reopens if a name comes to sit in two role modules, or if `extension` comes to hold most of the names of
+the four, since then a flat root costs its author little.
 
 ### Each published crate ships a whitelist of files `##package-include-whitelist`
 

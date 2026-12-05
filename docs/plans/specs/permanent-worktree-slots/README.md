@@ -137,7 +137,7 @@ Per `skill@knowledge-architect-planning@working-a-slice`, the work of a spec.
   by hand the crates that hold a command's logic, `check`, `query`, `transcript` and `create`, and
   the README's table of exit codes lists each command's outcomes, per `principle@exit-code-ladder`.
   `cli::run` hands every command but `init` the located project, per
-  `design@cli@the-commands-are-a-library-module`.
+  `design@cli@init-is-handed-over-before-a-project-is-located`.
 - **The release**: `path@knowledge-architect@.github/workflows/release.yml` spells the published crates in two `for c in`
   lists, and the comment above the publish loop states the order, the sites
   `issue@knowledge-architect@the-publish-order-is-spelled-by-hand` names; `path@xtask@tests/workflows.rs`
@@ -263,10 +263,12 @@ references `cargo klarch show` lists for each decision above and from a search o
 and the principles home for every entry that enumerates the crates, the commands or the Components
 that this work adds to, and for "`init` alone refuses":
 
-- `design@knowledge-architect@api-facade`: names `query`, `transcript`, `create`, `git` and
-  `cargo-reader` as crates no extension is written against; `worktree-pool` joins them.
-- `design@check@checker-source-literals-are-data`: names the Components whose string literals the
-  binary reads as data; `worktree-pool` joins them.
+- `design@knowledge-architect@api-facade`: names the crates that are facades, and
+  `design@knowledge-architect@facade-role-modules-per-kind-of-use` names `query`, `transcript`,
+  `create`, `git` and `cargo-reader` as crates no extension is written against; `worktree-pool`
+  joins both lists.
+- `design@check@checker-directories-are-compiled-in`: names the Components whose string literals
+  the binary reads as data; `worktree-pool` joins them.
 - `design@cli@the-commands-are-a-library-module`: lists the commands; `worktree` joins them.
 - `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`: names the crates
   `query`, `transcript` and `create`; `worktree-pool` joins them.
@@ -719,7 +721,7 @@ choice of a slot, the kind preference, the lease holder, the scratch, the job co
 workspace's crates, by path and by exact version. `cli` declares the command
 `klarch worktree take|release|list|prune`, in a submodule like `path@cli@src/cli/transcript.rs`, and dispatches it
 like every command but `init`, with the located project, whose root is where the pool asks git, per
-`design@cli@the-commands-are-a-library-module`. Its purpose head, in the root's design home,
+`design@cli@init-is-handed-over-before-a-project-is-located`. Its purpose head, in the root's design home,
 reasons over the default criteria and the signals against a split, per
 `design@agent-skills@component-cut-grounds`: the domain ground holds, since no existing Component's
 purpose covers the pool; the use ground does not, since `cli` is its one user; the dependency
@@ -1123,8 +1125,8 @@ then `cargo klarch install-agent-skills`. Each step writes its changelog entries
      what its lib.rs re-exports, every other module private (rival
      `rejected@knowledge-architect@module-tree-as-public-api`); and `check` and `cli` group their
      facade in role modules, one per kind of use (rival: a flat facade at the crate root, which the
-     head gives the other crates). Split, the second into a head of its own (the auditor proposed
-     the slug `facade-role-modules-per-kind-of-use`, free), citing
+     head gives the other crates). Split, the second into a head of its own,
+     `design@knowledge-architect@facade-role-modules-per-kind-of-use`, citing
      `design@check@the-facade-publishes-what-a-consumer-needs`. The second half states no fact
      that defeats its rival: the step takes it from the plan document that first wrote the head,
      in the history (`git log -G'##api-facade'`); where none is found there, the edit writes a new
@@ -1135,14 +1137,14 @@ then `cargo klarch install-agent-skills`. Each step writes its changelog entries
    - `design@check@checker-source-literals-are-data` holds two decisions: which literals are data,
      and that the directories are compiled in, never declared (rival
      `rejected@check@exempt-directory-manifest-row`, defeated by its one `**Relies on:**` item,
-     `design@check@the-regime-has-no-opt-out`). Split, the second into a head of its own (proposed
-     slug `checker-directories-are-compiled-in`, free), taking that item, the rejected entry and the
+     `design@check@the-regime-has-no-opt-out`). Split, the second into a head of its own,
+     `design@check@checker-directories-are-compiled-in`, taking that item, the rejected entry and the
      paragraph on the failure that remains; the citation of the directories in
      `principle@nothing-of-a-project-is-compiled-in` is re-pointed to it.
    - `design@cli@the-commands-are-a-library-module` holds a second decision: `init` is handed to
      `cli::init` before a project is located, and `cli::run` refuses it inside a project (rival:
-     `cli::run` dispatching `init` like any other command). Split (proposed slug
-     `init-is-handed-over-before-a-project-is-located`, free), on the fact that `cli::run` takes a
+     `cli::run` dispatching `init` like any other command). Split, into
+     `design@cli@init-is-handed-over-before-a-project-is-located`, on the fact that `cli::run` takes a
      located project's `Manifest` while `cli::init` runs before `locate`, in
      `path@cli@src/cli/mod.rs`, whose comment on that order is re-pointed to the new head.
    - `design@knowledge-architect@a-typed-command-prints-and-returns-its-code` cites an approval as

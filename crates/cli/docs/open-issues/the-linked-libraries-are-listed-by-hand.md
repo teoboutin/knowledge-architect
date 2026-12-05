@@ -19,7 +19,7 @@ tests, which read two of the three lists.
 The five sites, each over the libraries the binary links:
 
 - `dirs`: each library's `component_dir()`, whose fixtures the walk reads as data, per
-  `design@check@checker-source-literals-are-data`;
+  `design@check@checker-directories-are-compiled-in`;
 - `libraries`: each library's `CRATE_DIR` and `PACKAGE`, the copies `refuse_a_foreign_build`
   looks for, per `design@check@a-foreign-build-is-refused`;
 - `packages`: each library's `PACKAGE`, which the refusal prints as the `cargo clean -p` list;

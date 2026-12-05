@@ -60,9 +60,9 @@ search finds it. Such a project is outside a worktree to the checker here, an er
 
 - `design@model@git-supplies-the-walk`
 
-### `GIT_INDEX_FILE` is the index every command reads, so a pre-commit hook judges the tree its commit records `##index-file-variable-kept`
+### `GIT_INDEX_FILE` is the index every command reads, so a pre-commit hook judges the tree its commit records, and `init`, which belongs to no commit, refuses it `##index-file-variable-kept`
 
-Every git invocation keeps `GIT_INDEX_FILE`: it is the index `git commit` records, so
+Every git invocation keeps `GIT_INDEX_FILE`, and every command but `init` runs with it: it is the index `git commit` records, so
 `check --staged`, which judges the tree the next commit records per
 `design@check@staged-tree-source`, reads the index it names, and every other command uses the same
 index, so a `check` run where the variable is set lists what `git ls-files` lists there. A

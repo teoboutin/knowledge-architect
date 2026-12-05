@@ -9,7 +9,7 @@ says so there, in one place, with a reason beside it. What is compiled in is the
 Component a binary's libraries belong to — `knowledge_architect_check::component_dir` for `check`,
 which is its crate's `CARGO_MANIFEST_DIR`, and the same function in each extension's library —
 so that the string literals of the tool's own source are read as data, per
-`design@check@checker-source-literals-are-data`. Each crate's own
+`design@check@checker-directories-are-compiled-in`. Each crate's own
 directory and package name are compiled in too, so a binary built from another checkout of the
 tool is refused, per `design@check@a-foreign-build-is-refused`.
 
@@ -32,7 +32,7 @@ finding be classified by where it is produced. A new check whose findings anothe
 read goes before its consumers, in `model`'s `foundation`, per `path@model@CLAUDE.md`.
 
 **An item is public only through the facade**, per `design@knowledge-architect@api-facade` and `design@check@the-facade-publishes-what-a-consumer-needs`: a re-export in
-`path@check@src/lib.rs`, or one of the role modules `commands`, `extension`, `document` and `run`.
+`path@check@src/lib.rs`, or one of the role modules, per `design@knowledge-architect@facade-role-modules-per-kind-of-use`, `commands`, `extension`, `document` and `run`.
 Every other module is private. lib.rs's `#![warn(unreachable_pub)]` refuses a `pub` item no
 consumer can reach. So a new item a consumer needs is re-exported where its use belongs, and an
 internal item is `pub(crate)`. A type in a public signature is public too, or the compiler reports

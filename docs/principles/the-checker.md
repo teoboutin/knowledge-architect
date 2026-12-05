@@ -39,7 +39,7 @@ These are compiled in, and none of them describes a project:
   per `design@model@a-harvested-slice-is-frozen`. It is the tool's convention for a kind of
   document every project has, not a fact about one project.
 - **The directory of each Component of the tool's own source**, so that its string literals are
-  read as data, per `design@check@checker-source-literals-are-data`.
+  read as data, per `design@check@checker-directories-are-compiled-in`.
 - **Each crate's own directory and package name**, so that a binary built from another checkout
   is refused, per `design@check@a-foreign-build-is-refused`.
 - **The agent harnesses it knows, and the installer's namespace in a project's agent

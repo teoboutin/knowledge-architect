@@ -26,7 +26,13 @@ not reach: `design@agent-skills@rarer-checker-rules-by-findings` says its placem
 session's proposal, which the owner approved". The review before the merge of the branch that gave
 the machine-local instruction file its place met it, as an older debt of a head that branch touched.
 
-Some of the 34 lines may be a ranking or a report the owner gave, which the attribution table
+A `rejected` entry that names the owner as the source of a ruling is the same defect, since
+`primer@design-heads` binds a `rejected` entry as it binds a head:
+`rejected@check@literals-as-data-in-every-crate` gives as its reason "the owner's ruling is that a
+rule cited in another crate's unit test stays checked". The design-record auditor of the branch on
+permanent worktree slots met it, outside the heads that branch touched.
+
+Some of the 34 lines, and that reason, may be a ranking or a report the owner gave, which the attribution table
 admits in another form; each is read against that table.
 
 ### Why it matters

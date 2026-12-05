@@ -69,7 +69,7 @@ fn the_binary_passes_over_a_project_that_declares_only_what_it_reads() {
 
 /// `klarch` compiles in the directory of each Component whose library it links and whose
 /// source is the checker's, so their fixtures are read as data,
-/// per `design@check@checker-source-literals-are-data`. Over this checkout the summary names each
+/// per `design@check@checker-directories-are-compiled-in`. Over this checkout the summary names each
 /// directory and counts their walked Rust files, whatever the run finds.
 #[test]
 fn the_binary_names_the_checker_s_directories_and_counts_the_files_under_them() {
