@@ -39,8 +39,8 @@ issue entry or a fix here is the workflow's own, and a finding on it would only 
 repository what it already holds. The root `CLAUDE.md` states this case beside the others, in
 `instructions@repository-skills`.
 
-The rule is the owner's: the owner chose the rule over the list of the four members above, which
-are what it admits today.
+The rule is the owner's: the owner chose the rule over a list of the first three members above;
+the rule admits all four.
 
 **Relies on:**
 
