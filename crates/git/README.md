@@ -23,7 +23,7 @@ can depend on it directly to run git with the same environment; its interface is
 - **The index**: whether it differs from HEAD, its unmerged paths, and the one locked write that
   stages generated files.
 - **The worktrees**: the repository's common directory, which fails with git's reason where git
-  cannot say; a linked worktree added detached at a commit, detached at another, asked whether its
+  cannot say; a directory's path from its worktree's top; a linked worktree added detached at a commit, detached at another, asked whether its
   tracked files differ from HEAD in its work tree or its index, asked whether a ref reaches its
   HEAD, and cleaned of the untracked files no ignore rule covers; a path in its git directory; its lock, an exclusive create of the
   `locked` file git reads, in the directory git names, its holder and its removal; a worktree

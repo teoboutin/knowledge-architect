@@ -4,7 +4,7 @@
 //! a path, the dates of a listing's last change, the revisions of a range, the paths a commit and
 //! the work tree differ by, and the trees, blobs and messages of a commit or of the tree git's
 //! index would commit; and the operations a pool of linked worktrees needs: the repository's common
-//! directory, a detached worktree added, detached at a commit, asked whether its tracked files
+//! directory, a directory's path from its worktree's top, a detached worktree added, detached at a commit, asked whether its tracked files
 //! differ from HEAD, whether a ref reaches its HEAD, cleaned of the untracked files no ignore rule
 //! covers, a path named in its git directory, locked and unlocked by its `locked` file, removed,
 //! and the worktree records pruned.
@@ -61,7 +61,9 @@ pub use listing::{
     entries, gitignore_files_cover, ignore_query, ignored, ignores, tracked_and_ignored, Entry,
     EntryKind,
 };
-pub use repository::{commit_of, init_repository, inside_work_tree, main_worktree_path, rev_parse};
+pub use repository::{
+    commit_of, init_repository, inside_work_tree, main_worktree_path, rev_parse, worktree_prefix,
+};
 pub use snapshot::{
     blob_bytes, blobs, index_differs_from_head, object_name, snapshot_entries, stage_generated,
     unmerged, SnapshotEntry, Source,
