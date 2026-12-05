@@ -26,7 +26,7 @@ knowledge-architect asks more of a target project than these conditions. Among w
 project is a git repository, uses both the workflow and the checker, and its agents run under the
 `claude` harness. A project may use the checker without the workflow, at its own risk:
 knowledge-architect keeps that use possible and builds nothing else for it, other than what helps
-the project come to use the workflow. A project that does not yet follow an ask is still a target
+the project come to use the workflow, and what the next paragraph admits. A project that does not yet follow an ask is still a target
 project. knowledge-architect guarantees its working only as far as a project follows what
 knowledge-architect asks, and builds nothing only to serve a state that does not follow an ask,
 other than what helps a project follow what knowledge-architect asks, and what the next paragraph
