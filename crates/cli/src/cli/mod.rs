@@ -24,8 +24,10 @@ use knowledge_architect_query::{
 
 use crate::check::commands::{self, CheckMode, IndexMode};
 use crate::extension::Extension;
-use crate::Manifest;
+use crate::{FindError, Manifest};
 
+mod history;
+pub use history::{HistoryArgs, HistoryListLargePathsArgs, HistoryVerb};
 mod transcript;
 pub use transcript::{
     TranscriptArgs, TranscriptListArgs, TranscriptSearchArgs, TranscriptShowArgs, TranscriptVerb,
@@ -116,6 +118,9 @@ pub enum Command {
     /// agent of a batch, at one commit, with a scratch directory, a target directory and a build
     /// job count; the leases released, the slots listed, the unused ones pruned.
     Worktree(WorktreeArgs),
+    /// The commands over a branch's git history, which also run in a repository with no
+    /// manifest: the blobs the branch adds at or above a size, each path alive or dead at HEAD.
+    History(HistoryArgs),
 }
 
 /// The arguments of `changelog`.
@@ -589,6 +594,9 @@ pub fn run(
             knowledge_architect_transcript::transcript(manifest.root(), &args.verb.into())
         }
         Command::Worktree(args) => worktree::run(manifest.root(), &args.verb.typed()?),
+        Command::History(args) => {
+            knowledge_architect_history::run(&work_tree_top()?, &args.verb.typed(), None)
+        }
         // A binary hands `init` to [`init`] before it locates a project, since `init` is what
         // makes one, per `design@cli@init-is-handed-over-before-a-project-is-located`; reaching
         // here means the binary skipped that step, inside a project.
@@ -737,6 +745,48 @@ pub fn init(
     knowledge_architect_create::init(options, libraries, packages, checker, extensions)
 }
 
+/// Run `history` where no manifest lies at or above the working directory, as `klarch history`
+/// does, per `design@cli@init-is-handed-over-before-a-project-is-located`.
+///
+/// A binary calls this where [`locate_typed`] answers [`FindError::NotFound`], with the same
+/// `libraries` and `packages` it hands [`refuse_a_foreign_build`]. Where a manifest is found,
+/// `history` goes to [`run`] after the refusals, like every other command. It refuses a build from
+/// another checkout over the top level of the git work tree the working directory lies in, then
+/// runs the history crate with the base its arguments give alone, since no manifest declares one.
+///
+/// # Errors
+///
+/// Returns a could-not-run message, which the binary prints before it exits 2, nothing written:
+/// a working directory that cannot be read, or that lies in no git work tree; git failing to say
+/// where the top level is; a binary built from another checkout of the tool; and every refusal of
+/// the history crate's own entry.
+pub fn history(
+    args: HistoryArgs,
+    libraries: &[Library],
+    packages: &[&str],
+) -> Result<ExitCode, String> {
+    let top = work_tree_top()?;
+    refuse_a_foreign_build(&top, libraries, packages)?;
+    knowledge_architect_history::run(&top, &args.verb.typed(), None)
+}
+
+/// The top level of the git work tree the working directory lies in, which `history` reads its
+/// range, its refs and its paths from, never the manifest's root: a commit can change a path
+/// outside the project's directory where the manifest sits below the top level.
+fn work_tree_top() -> Result<std::path::PathBuf, String> {
+    let cwd =
+        std::env::current_dir().map_err(|e| format!("cannot read the working directory: {e}"))?;
+    knowledge_architect_git::top_level(&cwd)
+        .map_err(|e| format!("cannot read the top level of the git work tree: {e}"))?
+        .ok_or_else(|| {
+            format!(
+                "{} lies in no git work tree: `history` reads the history of the repository the \
+                 working directory is in",
+                cwd.display()
+            )
+        })
+}
+
 /// The project is whatever declares itself one at or above the working directory.
 ///
 /// Nothing about any particular repository is compiled in, so pointing the tool at a copy of a mock
@@ -744,12 +794,25 @@ pub fn init(
 ///
 /// # Errors
 ///
-/// Returns a message when the working directory cannot be read, when no manifest lies at or
-/// above it, or when the nearest manifest cannot be read or parsed.
+/// Returns the text of [`locate_typed`]'s error.
 pub fn locate() -> Result<Manifest, String> {
-    let cwd =
-        std::env::current_dir().map_err(|e| format!("cannot read the working directory: {e}"))?;
-    Manifest::find(&cwd).map_err(|e| e.to_string())
+    locate_typed().map_err(|e| e.to_string())
+}
+
+/// The project at or above the working directory, as [`locate`] finds it, its error typed, so a
+/// binary hands `history` to [`history`] where no manifest is found, per
+/// `design@cli@init-is-handed-over-before-a-project-is-located`.
+///
+/// # Errors
+///
+/// [`FindError::NotFound`] where no manifest lies at or above the working directory;
+/// [`FindError::Unreadable`] where the working directory cannot be read, or where
+/// [`Manifest::find_typed`] finds a manifest that cannot be read or parsed, or a directory it
+/// cannot search.
+pub fn locate_typed() -> Result<Manifest, FindError> {
+    let cwd = std::env::current_dir()
+        .map_err(|e| FindError::Unreadable(format!("cannot read the working directory: {e}")))?;
+    Manifest::find_typed(&cwd)
 }
 
 #[cfg(test)]

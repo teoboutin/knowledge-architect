@@ -445,6 +445,38 @@ struct Declared {
     tables: BTreeMap<String, toml::Value>,
 }
 
+/// Why [`Manifest::find_typed`] found no manifest to read. Its text, through `Display`, is the
+/// text [`Manifest::find`] returns.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum FindError {
+    /// No directory at or above `start` holds the manifest file.
+    NotFound {
+        /// The directory the walk started from.
+        start: PathBuf,
+    },
+    /// A manifest may lie at or above the start, and cannot be read: a stat that failed other than
+    /// with "not found", or a manifest found that cannot be loaded. The text names the path and
+    /// the reason.
+    Unreadable(String),
+}
+
+impl std::fmt::Display for FindError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            FindError::NotFound { start } => write!(
+                f,
+                "no {MANIFEST_NAME} at or above {}\n       \
+                 a project declares its conformance surface in that file; \
+                 run this from inside one",
+                start.display()
+            ),
+            FindError::Unreadable(why) => f.write_str(why),
+        }
+    }
+}
+
+impl std::error::Error for FindError {}
+
 /// A project: where its root is, and what it declares.
 #[derive(Debug, Clone)]
 pub struct Manifest {
@@ -485,21 +517,46 @@ impl Manifest {
     ///
     /// # Errors
     ///
-    /// Returns the reason as text when no directory at or above `start` holds the manifest
-    /// file, or when the one found cannot be loaded, as [`Manifest::load`] says.
+    /// Returns the text of [`Manifest::find_typed`]'s error: no directory at or above `start`
+    /// holds the manifest file, a directory's entry for it cannot be read, or the one found cannot
+    /// be loaded, as [`Manifest::load`] says.
     pub fn find(start: &Path) -> Result<Self, String> {
-        let root = start
-            .ancestors()
-            .find(|dir| dir.join(MANIFEST_NAME).is_file())
-            .ok_or_else(|| {
-                format!(
-                    "no {MANIFEST_NAME} at or above {}\n       \
-                     a project declares its conformance surface in that file; \
-                     run this from inside one",
-                    start.display()
-                )
-            })?;
-        Self::load(root)
+        Self::find_typed(start).map_err(|e| e.to_string())
+    }
+
+    /// The nearest project root at or above `start`, and its manifest, telling "no manifest
+    /// found" from "a manifest found that cannot be read", which a caller that runs where no
+    /// manifest exists, as `history` does, needs apart.
+    ///
+    /// Each directory is asked by a stat of the manifest's path: a path that does not exist, or
+    /// that names no regular file, is no manifest there, and the walk goes up; any other failure
+    /// of the stat, such as a directory that cannot be searched, stops it, since a manifest may lie
+    /// behind it.
+    ///
+    /// # Errors
+    ///
+    /// [`FindError::NotFound`] where no directory at or above `start` holds the manifest file;
+    /// [`FindError::Unreadable`] where a stat fails for another reason, or where the manifest
+    /// found cannot be loaded, as [`Manifest::load`] says.
+    pub fn find_typed(start: &Path) -> Result<Self, FindError> {
+        for dir in start.ancestors() {
+            match std::fs::metadata(dir.join(MANIFEST_NAME)) {
+                Ok(meta) if meta.is_file() => {
+                    return Self::load(dir).map_err(FindError::Unreadable);
+                }
+                Ok(_) => {}
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) => {
+                    return Err(FindError::Unreadable(format!(
+                        "{}: {e}",
+                        dir.join(MANIFEST_NAME).display()
+                    )))
+                }
+            }
+        }
+        Err(FindError::NotFound {
+            start: start.to_path_buf(),
+        })
     }
 
     /// Read a manifest from a known root.

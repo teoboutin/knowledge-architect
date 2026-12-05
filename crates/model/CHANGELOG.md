@@ -38,6 +38,11 @@ Versions with no category and no class: 0.1.0.
   `CLAUDE.local.md`; `foundation::local_document_ignored`, whether the `.gitignore` files cover it
   at the project's root under the `claude` harness, and `foundation::Gathered::local_document_ignored`,
   that answer as the gathering of the working tree took it.
+- New features, minor: `FindError` and `Manifest::find_typed`, the walk up to the nearest
+  manifest with its error typed: `FindError::NotFound` where no directory at or above the start
+  holds one, `FindError::Unreadable` where one found cannot be loaded or a directory's entry for it
+  cannot be read; its text is the text `Manifest::find` gives. `Manifest::find` now stops at such an
+  entry with that error, where it walked past it.
 
 ## 0.11.0
 

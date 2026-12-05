@@ -2,8 +2,8 @@
 //! it, and so is a binary that adds a project's own checks to it. The checks are the package
 //! `knowledge-architect-check`, which this one re-exports what a consumer needs of, and a command's
 //! logic is the crate that holds it: that one, `knowledge-architect-query`,
-//! `knowledge-architect-transcript`, `knowledge-architect-create` or
-//! `knowledge-architect-worktree-pool`.
+//! `knowledge-architect-transcript`, `knowledge-architect-create`,
+//! `knowledge-architect-worktree-pool` or `knowledge-architect-history`.
 //!
 //! The checker reads a project's documents once, through git's listing, into one model. Every
 //! check is then a pure function over that model: it touches no file and spawns no process.
@@ -80,15 +80,24 @@
 //!         Commands::Check(cli::Command::Init(args)) => {
 //!             cli::init(args, &libraries, &packages, &[own], &mut extensions)
 //!         }
-//!         command => cli::locate().and_then(|manifest| {
-//!             cli::refuse_a_foreign_build(manifest.root(), &libraries, &packages)?;
-//!             // Before any other command, the extension's own included.
-//!             cli::refuse_another_version(&manifest, &[own])?;
-//!             match command {
-//!                 Commands::Check(command) => cli::run(command, &manifest, &[own], &mut extensions),
-//!                 // Each command of the extension is one more arm here.
-//!             }
-//!         }),
+//!         command => match (command, cli::locate_typed()) {
+//!             // `history` also runs where no manifest is found.
+//!             (
+//!                 Commands::Check(cli::Command::History(args)),
+//!                 Err(knowledge_architect::FindError::NotFound { .. }),
+//!             ) => cli::history(args, &libraries, &packages),
+//!             (command, found) => found.map_err(|e| e.to_string()).and_then(|manifest| {
+//!                 cli::refuse_a_foreign_build(manifest.root(), &libraries, &packages)?;
+//!                 // Before any other command, the extension's own included.
+//!                 cli::refuse_another_version(&manifest, &[own])?;
+//!                 match command {
+//!                     Commands::Check(command) => {
+//!                         cli::run(command, &manifest, &[own], &mut extensions)
+//!                     }
+//!                     // Each command of the extension is one more arm here.
+//!                 }
+//!             }),
+//!         },
 //!     };
 //!     outcome.unwrap_or_else(|e| {
 //!         eprintln!("error: {e}");
@@ -108,9 +117,12 @@
 //!
 //! [`cli::refuse_another_version`] refuses to run over a project whose manifest pins another
 //! version of the checker in `[project] checker-version`. Every binary that dispatches a command
-//! of the checker calls it before dispatching any command but `init`; without the call, that
-//! binary enforces no pin. `init` goes to [`cli::init`] before a project is located, as the
-//! example above does, since it writes the manifest the pin is read from. A
+//! of the checker calls it before dispatching any command but `init`, and but `history` where no
+//! manifest is found; without the call, that binary enforces no pin. `init` goes to [`cli::init`]
+//! before a project is located, as the example above does, since it writes the manifest the pin is
+//! read from. `history` goes to [`cli::history`] where [`cli::locate_typed`] finds no manifest,
+//! since it also serves a repository with none, and no pin exists there to read; where a manifest
+//! is found, it is refused like any command. A
 //! crate that uses the library only for [`MANIFEST_NAME`] dispatches no command, and does not. A
 //! mock project inside the extension's crate may say `checker-version = "fixture"`, which this
 //! call accepts because the crate's directory is among the directories it is given. A copy of a
@@ -198,7 +210,7 @@ pub mod cli;
 
 // What an extension is written against, under the paths it has always had.
 pub use check::{document, extension};
-pub use check::{Document, Finding, Manifest, Model, CHECKER_VERSION, MANIFEST_NAME};
+pub use check::{Document, FindError, Finding, Manifest, Model, CHECKER_VERSION, MANIFEST_NAME};
 
 /// The directory of the Component this library belongs to: its own crate directory, evaluated at
 /// build time.

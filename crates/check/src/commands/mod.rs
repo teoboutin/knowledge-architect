@@ -219,7 +219,9 @@ pub fn complete_working_tree(
 /// [`refuse_a_foreign_build`] and before it dispatches any command but `init`, its own included,
 /// with the directories of its own source: the same list it hands each command as `checker`. `init`
 /// goes to `init` of `knowledge-architect-create` before a project is located, since no manifest exists to read a pin from,
-/// and the manifest it writes pins this library's version. No command calls it, so a test driving a command
+/// and the manifest it writes pins this library's version. `history` is not refused where no
+/// manifest is found, since no pin exists there to read, and is refused like any command where
+/// one is. No command calls it, so a test driving a command
 /// in-process over a mock project needs no confirmed pin; the parse still requires the key.
 ///
 /// A version is accepted when it equals the version of this library, the checker every binary

@@ -71,6 +71,8 @@ Versions with no category and no class: 0.1.0.
   every entry of every register, and a line a reader takes for the label that the parse reads as
   none, such as `**Relies on**:`, a label in a block quote, or a label with text after it on its
   line.
+- New features, minor: `FindError`, the typed error of `Manifest::find_typed`, re-exported beside
+  `Manifest`.
 
 ## 0.11.0
 
