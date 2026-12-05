@@ -176,7 +176,7 @@ mod tests {
     /// caught: in `check`,
     /// `if released.class.as_ref().is_none_or(|(class, _)| highest > *class) {` made `if true {`,
     /// so the last crate's class wins, which 0.3.0, minor in A and patch in B, shows; and
-    /// `let lockstep = !read.is_empty() && ...` made `let lockstep = false;`.
+    /// `let lockstep = !crates.is_empty() && ...` made `let lockstep = false;`.
     #[test]
     fn under_the_lockstep_every_file_is_judged_together() {
         let (a, b) = (crate_("a", true), crate_("b", true));
