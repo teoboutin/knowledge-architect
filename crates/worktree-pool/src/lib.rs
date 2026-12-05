@@ -1,0 +1,96 @@
+//! A pool of permanent detached worktrees per clone, as a library: the logic of the command
+//! `klarch worktree`, behind one typed function per verb with no argument parser in it.
+//!
+//! The pool sits under git's common directory, `<common>/klarch/`: each slot is a linked worktree,
+//! `worktrees/<n>`, `<n>` a number from 1; each slot's own state is `slots/<n>`; each take's record
+//! is `takes/<take id>`; and each agent of a take gets the scratch directory
+//! `scratch/<take id>/<agent>/`. git walks no file of its common directory, so the pool needs no
+//! ignore rule, and `cargo clean` does not reach it.
+//!
+//! - [`take`] leases one slot per agent named, at one commit, and prints for each its slot, its
+//!   target directory, its scratch directory and a build job count. A slot whose tracked files
+//!   differ from its HEAD, or whose git directory holds a mutation record of `cargo x mutate`, is
+//!   skipped and reported; every other slot is detached at the commit, and its untracked files that
+//!   no ignore rule covers are deleted, while every ignored file stays, its `target/` among them.
+//! - [`release`] ends the leases of one take, or of named slots, and leaves the slots and the
+//!   scratch directories as they are.
+//! - [`list`] shows each slot and each take directory.
+//! - [`prune`] removes the free slots and the take directories unused for a number of days.
+//!
+//! Each prints as it works and returns its exit code, per
+//! `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`, so a closed stdout
+//! ends the process with exit 2; a warning goes to stderr. Its caller gives it the project's root,
+//! where it asks git; every question to git and every worktree operation goes through
+//! `knowledge-architect-git`, under the per-user ignore file pinned away, and refuses to run while
+//! `GIT_INDEX_FILE` is set.
+//!
+//! **What it asks of a project**: its ignore files, or the clone's `.git/info/exclude`, ignore
+//! `target/`. [`take`] refuses otherwise, since its clean would delete a slot's build.
+//!
+//! **A project does not name this package**: it pins `knowledge-architect`, whose binary offers the
+//! command. A Rust program that keeps such a pool depends on it directly.
+//!
+//! ```no_run
+//! use knowledge_architect_worktree_pool::{parse_agent, take, TakeArgs};
+//!
+//! let root = std::path::Path::new(".");
+//! let args = TakeArgs {
+//!     agents: vec![parse_agent("code-claims")?, parse_agent("adversarial-1=full")?],
+//!     at: None,
+//!     json: false,
+//! };
+//! let code = take(root, &args)?;
+//! # let _ = code;
+//! # Ok::<(), String>(())
+//! ```
+
+// A `pub` item no consumer can reach is refused, so an item is public only through the re-exports
+// below, per `design@knowledge-architect@api-facade`.
+#![warn(unreachable_pub)]
+
+// Read so that cargo rebuilds this crate when the checkout building it changes, per
+// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. A build outside this repository's
+// cargo configuration, such as one from crates.io, sees it unset, and nothing changes.
+const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
+
+mod list;
+mod output;
+mod pool;
+mod prune;
+mod release;
+mod take;
+#[cfg(test)]
+mod test_support;
+
+pub use list::{list, ListArgs};
+pub use pool::{parse_agent, AgentEntry};
+pub use prune::{prune, PruneArgs};
+pub use release::{release, ReleaseArgs};
+pub use take::{take, TakeArgs};
+
+/// The name of the recovery record of `cargo x mutate` in a worktree's git directory, which
+/// `git rev-parse --git-path` resolves there, per `design@mutate@record-lives-in-the-git-directory`:
+/// a run killed between its mutation and its restore leaves the only copy of the pre-image there,
+/// and `git worktree remove` deletes it with the worktree, so `take` and `prune` skip a slot that
+/// holds one. It must stay equal to the literal `record_dir` of `path@mutate@src/harness.rs` asks
+/// git for: a rename at one site alone would blind the skip. This crate does not depend on
+/// `mutate`, which the maintenance tool alone links, so the name is spelled at both sites.
+const MUTATE_RECORD: &str = "knowledge-architect-mutate";
+
+/// The directory of the Component this library belongs to: its own crate directory, evaluated at
+/// build time.
+///
+/// A binary that links this library hands it to the walk beside the directories of its other
+/// libraries, so the string literals of this crate's source are read as data, per
+/// `design@check@checker-source-literals-are-data`. Once the library is consumed as a published
+/// crate, the directory is outside the tree being checked and exempts nothing.
+pub fn component_dir() -> std::path::PathBuf {
+    std::path::PathBuf::from(CRATE_DIR)
+}
+
+/// This crate's directory at build time, which a binary's refusal of a build from another checkout
+/// compares with the tree it runs over, per `design@check@a-foreign-build-is-refused`.
+pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
+
+/// This crate's package name, as its `Cargo.toml` declares it.
+pub const PACKAGE: &str = env!("CARGO_PKG_NAME");

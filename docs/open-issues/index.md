@@ -31,7 +31,7 @@
 | todo | [The order in which the release publishes the crates is spelled by hand in the release workflow and in a head](the-publish-order-is-spelled-by-hand.md) |
 | todo | [The ranking of a lost capability above a migration's cost is to be drafted as a goal](the-ranking-of-a-capability-cost-above-a-migration-is-to-be-drafted-as-a-goal.md) |
 | todo | [The passes that build and bundle installable agent text are tied to this project's own skills, so no other project can reuse them](the-skill-bundling-passes-are-tied-to-this-project-s-skills.md) |
-| todo | [The five conditions of a target project, and that nothing is guaranteed outside them, are stated to no adopter outside seven READMEs](the-target-project-and-its-asks-are-stated-to-no-adopter.md) |
+| todo | [The five conditions of a target project, and that nothing is guaranteed outside them, are stated to no adopter outside eight READMEs](the-target-project-and-its-asks-are-stated-to-no-adopter.md) |
 | todo | [The Windows CI job takes about ten minutes, most of it in two test binaries, one of which no profile setting reaches](the-windows-ci-job-is-spent-in-two-test-binaries-that-start-processes.md) |
 | todo | [The installed set has no skill for work on a branch under a linear history, or for releasing](the-workflow-has-no-skill-for-branch-work-or-releasing.md) |
 | todo | [This repository's own skills, agents and commands are not checked for a generic part to ship](this-repository-s-own-tools-are-not-checked-for-a-generic-part.md) |

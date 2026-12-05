@@ -272,7 +272,7 @@ jobs:
         run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
       - name: the tag is the version of every published crate
         run: |
-          for c in knowledge-architect-git knowledge-architect-cargo-reader knowledge-architect-agent-skills knowledge-architect-model knowledge-architect-check knowledge-architect-testing knowledge-architect-query knowledge-architect-transcript knowledge-architect-create knowledge-architect-gates knowledge-architect-mutate knowledge-architect; do
+          for c in knowledge-architect-git knowledge-architect-cargo-reader knowledge-architect-agent-skills knowledge-architect-model knowledge-architect-check knowledge-architect-testing knowledge-architect-query knowledge-architect-transcript knowledge-architect-worktree-pool knowledge-architect-create knowledge-architect-gates knowledge-architect-mutate knowledge-architect; do
             v=$(cargo metadata --no-deps --format-version 1 --locked \
               | jq -r --arg c "$c" '.packages[] | select(.name == $c) | .version')
             test "v$v" = "$GITHUB_REF_NAME" || { echo "::error::$c is $v, the tag is $GITHUB_REF_NAME"; exit 1; }
@@ -300,7 +300,7 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
         run: |
           v=${GITHUB_REF_NAME#v}
-          for c in knowledge-architect-git knowledge-architect-cargo-reader knowledge-architect-agent-skills knowledge-architect-model knowledge-architect-check knowledge-architect-testing knowledge-architect-query knowledge-architect-transcript knowledge-architect-create knowledge-architect-gates knowledge-architect-mutate knowledge-architect; do
+          for c in knowledge-architect-git knowledge-architect-cargo-reader knowledge-architect-agent-skills knowledge-architect-model knowledge-architect-check knowledge-architect-testing knowledge-architect-query knowledge-architect-transcript knowledge-architect-worktree-pool knowledge-architect-create knowledge-architect-gates knowledge-architect-mutate knowledge-architect; do
             if curl -sf -A 'knowledge-architect release workflow' "https://crates.io/api/v1/crates/$c/$v" >/dev/null; then
               echo "$c $v is already on crates.io"
               continue

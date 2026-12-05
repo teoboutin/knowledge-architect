@@ -1,0 +1,53 @@
+# knowledge-architect-worktree-pool
+
+A pool of permanent detached git worktrees per clone, under git's common directory: one slot leased to each agent of a batch,
+such as the reviewers of one review, at one commit, with a scratch directory of its own, the target directory for its builds and
+a build job count. A slot outlives its lease, so its `target/` stays warm and its next build is incremental.
+
+A project that uses knowledge-architect names the package `knowledge-architect` alone, whose binary `klarch` offers the
+command `worktree`, and never names this crate. A Rust program that keeps such a pool depends on it directly; its interface is
+at <https://docs.rs/knowledge-architect-worktree-pool>.
+
+## Who it serves
+
+knowledge-architect serves one kind of project, a target project, defined by the five conditions of
+`goal@serves-one-kind-of-project`, and asks more of it, among which that the project is a git repository; nothing is
+guaranteed outside these conditions, or where an ask is not followed.
+
+## What it asks of a project
+
+**The project's ignore files, or the clone's `.git/info/exclude`, ignore `target/`.** `take` deletes the untracked files of a
+slot that no ignore rule covers, under the rules a commit can hold and the clone's own exclude file, while the per-user ignore
+file is pinned away; a `target/` that no such rule ignores would lose its build at each take. So `take` asks git whether
+`target/` is ignored, in the worktree it runs in before it writes anything, and in each slot at the commit taken before it
+cleans it, and refuses otherwise, naming the rule to add: `/target/` in the project's `.gitignore`, as `cargo new` writes
+`/target` there, or in `.git/info/exclude`. A project that never takes a slot is asked nothing.
+
+## What it needs
+
+- **`git` 2.31 or newer** on the path, which the worktree operations of `knowledge-architect-git` need.
+- **A project inside a git worktree**: the pool lies under the clone's common directory, `<common>/klarch/`, from the main
+  worktree or a linked one alike.
+- **`GIT_INDEX_FILE` unset**: every verb refuses to run while it is set, as under a commit hook, since a worktree operation
+  belongs to no commit.
+
+## What a program does with it
+
+Call one function per verb with the project's root and its arguments; each prints as it works and returns its exit code.
+
+- `take`, with `TakeArgs`: one slot per agent, at one commit, HEAD by default. It prints the take id, then per agent its slot
+  number, the slot's path, the target directory to export as `CARGO_TARGET_DIR`, the scratch directory and the job count to
+  export as `CARGO_BUILD_JOBS`, the machine's parallelism divided by the number of agents; with `json`, one JSON object. A
+  slot whose tracked files differ from its HEAD, or whose git directory holds a record of `cargo x mutate`, is skipped, and a
+  lease older than 24 hours is reported, each on stderr. An agent's entry is `<name>` or `<name>=<kind>`, read by
+  `parse_agent`; a kind prefers a free slot whose last take had it.
+- `release`, with `ReleaseArgs`: the leases of one take, or of named slots of it; `ReleaseArgs::Force` ends the leases of named
+  slots whoever holds them, which the owner decides, since the holder may still run.
+- `list`, with `ListArgs`: each slot, its lease, its last take, kind and use, and the size of its `target/`; each take
+  directory and its age.
+- `prune`, with `PruneArgs`: the free slots and the take directories unused for a number of days, never a leased slot nor a
+  take directory whose take holds a lease; a take directory can hold a report's only copy, so the owner decides it.
+
+No verb deletes a scratch directory but `prune`. Every path printed is absolute, as the system writes it.
+
+Why it is shaped this way is `register@worktree-pool@design`.

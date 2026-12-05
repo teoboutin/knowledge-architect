@@ -835,7 +835,7 @@ owner approved.
 ### `worktree-pool` holds a fourth copy of the writer
 
 From `thread@permanent-worktree-slots@writer-copy-count`, Q2. The crate `worktree-pool`,
-`planned@knowledge-architect@crates/worktree-pool/`, depends on `git` alone among the workspace's crates, per the decided design of the Component, so
+`path@knowledge-architect@crates/worktree-pool/`, depends on `git` alone among the workspace's crates, per the decided design of the Component, so
 it cannot depend on `check`, and holds its own copy of the writer, with its own test, like the three others; the copies leave together when
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` is fixed.
 
@@ -1004,7 +1004,7 @@ then `cargo klarch install-agent-skills`. Each step writes its changelog entries
    git directory; every new function refuses with `GIT_INDEX_FILE` set, a test that a mutation
    deleting the refusal fails. P5: the tests run in the gates on Linux, Windows and macOS. Fails
    alone on: a git behaviour the design measured that differs on a system.
-3. **The Component `worktree-pool`.** Builds: `planned@knowledge-architect@crates/worktree-pool/`
+3. **The Component `worktree-pool`.** Builds: `path@knowledge-architect@crates/worktree-pool/`
    with its `Cargo.toml` (package `knowledge-architect-worktree-pool`, the fields every crate under crates/ takes from the
    workspace, as `path@git@Cargo.toml` does, `repository` among them so that `klarch changelog`
    reads the crate, per `issue@check@no-check-holds-that-the-changelog-crates-share-one-repository`,
@@ -1022,7 +1022,7 @@ then `cargo klarch install-agent-skills`. Each step writes its changelog entries
    with `git` before it, and the same lists in `path@xtask@tests/workflows.rs`; and, in the issue
    entries, `worktree-pool` among the sites of
    `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`, its
-   measurement's command extended to `planned@knowledge-architect@crates/worktree-pool/src/` and its counts taken again,
+   measurement's command extended to `path@worktree-pool@src/` and its counts taken again,
    `take --json` in `issue@knowledge-architect@command-output-is-not-declared-a-contract`, the caller of
    `commit_of` in `issue@git@arguments-reach-git-unchecked`, the pool's tests in
    `issue@check@the-tests-read-the-machine-s-git-configuration`, and the slot case in
@@ -1288,8 +1288,8 @@ At step 7, under `skill@knowledge-architect-decision-recording` and
 `skill@knowledge-architect-issue-tracking`. The recording tests decide whether each decision and
 each alternative earns an entry; an item of this row they exclude is named in the harvest's
 commit, with the test it fails. The new Component's homes are
-`planned@knowledge-architect@crates/worktree-pool/docs/design.md` and
-`planned@knowledge-architect@crates/worktree-pool/docs/rejected.md`, created at step 3. Each
+`register@worktree-pool@design` and
+`register@worktree-pool@rejected`, created at step 3. Each
 decision the decided design gives a line of its own takes a slug of its own, as the mappings below
 state; a rejected design goes to a `rejected` home only beside a head that cites it, and otherwise
 into the `%%` comment or the inline comment that states the decision, with its reason.

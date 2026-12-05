@@ -43,6 +43,13 @@ configuration untouched: each probe set `GIT_CONFIG_GLOBAL` to a file of its own
   given by `-c`. No other setting is isolated: a global `commit.gpgsign` or `core.hooksPath`
   reaches their commits, and a `post-checkout` hook reaches `git worktree add` and
   `git checkout`. Read, not run.
+- The tests of `worktree-pool`, under `path@worktree-pool@src/`, run git through the same `git`,
+  over repositories made by `Repo::with_files` of `path@worktree-pool@src/test_support.rs`, which
+  sets in the repository's configuration the identity, `commit.gpgsign` to false and
+  `core.hooksPath` to a directory that holds no hook, so a global signing or hooks setting reaches
+  none of their commits or checkouts; `init.templateDir` and every other global setting still
+  reach them. The test of `path@worktree-pool@tests/closed_stdout.rs` runs `git init` alone, through
+  the same `git`. Read, not run.
 
 A failure in real use, the first: the test file of `init`, `path@cli@tests/init.rs`, runs git and
 the binary through helpers of its own, with no isolation. One case, which relies on git refusing a

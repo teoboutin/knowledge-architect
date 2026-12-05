@@ -36,6 +36,12 @@ Reproduction, assumed from the mechanism and the reviewer's report, not re-run h
 build -p knowledge-architect`, then `target/debug/klarch <a command the mutant changes>` before any
 other build: the output is the mutant's.
 
+A slot of `worktree-pool` keeps its `target/` from one lease to the next, so a binary a mutation run
+built in a slot stays the mutant's into the next lease of that slot, possibly another session's,
+until its next cargo build. The next lease's `take` detaches the slot and cleans its untracked
+files, and leaves every ignored file, `target/` among them; the restore wrote the source fresh, so
+the next cargo build recompiles, and only a binary called without cargo runs the mutant.
+
 ### Why it matters
 
 A session that probes by hand after a mutation run can take the mutant's behaviour for the code's,

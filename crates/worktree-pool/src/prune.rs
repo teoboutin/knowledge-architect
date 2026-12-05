@@ -1,0 +1,275 @@
+//! `prune`: the free slots and the take directories unused for a number of days removed.
+//!
+//! A slot is removed through `git worktree remove` without `--force`, so git itself refuses a slot
+//! that holds a change, an untracked file no ignore rule covers, or a lock taken between the
+//! judgement and the removal. Before it, a slot whose tracked files differ from its HEAD or whose
+//! git directory holds a mutation record is skipped, as `take` skips it, so no only copy of a
+//! pre-image is deleted. A take directory can hold a report's only copy, so the take's record, not
+//! the directory's modification time, gives its age, and a take that holds a lease keeps it.
+
+use crate::output::outln;
+use crate::pool::{now, Pool};
+use knowledge_architect_git::{
+    git_path, prune_worktrees, remove_worktree, tracked_differs_from_head,
+};
+use std::process::ExitCode;
+
+/// What `worktree prune` removes.
+#[derive(Clone, Debug)]
+pub struct PruneArgs {
+    /// The days a free slot or a take directory has gone unused before it is removed; no default,
+    /// since a take directory can hold a report's only copy, so the owner, or a session on the
+    /// owner's word, states the age.
+    pub unused_for_days: u64,
+}
+
+/// What a prune did.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Pruned {
+    pub(crate) slots: Vec<u32>,
+    pub(crate) skipped: Vec<(u32, String)>,
+    pub(crate) takes: Vec<String>,
+}
+
+/// Remove each free slot whose last use is older than `unused_for_days`, then git's records of
+/// removed worktrees, and each take directory and take record as old whose take holds no lease;
+/// print one line per removal and per slot skipped. A slot's last use is the later of its last take
+/// and its last release; a take directory's age counts from the end of its take's last lease.
+///
+/// It never removes a leased slot, nor a take directory whose take holds a lease. It skips, and
+/// prints, a free slot whose tracked files differ from its HEAD, whose git directory holds a
+/// mutation record of `cargo x mutate`, that git refuses to remove without `--force`, such as one
+/// holding an untracked file no ignore rule covers, or that holds no slot state; it keeps a take
+/// directory with no record. Deleting a take directory cannot be undone, and it can hold a report's
+/// only copy.
+///
+/// Exit 0 where nothing was skipped; exit 1 where a slot past its age was skipped and needs a hand.
+///
+/// # Errors
+///
+/// An `Err`, the command could not run, where `root` lies in no repository, `GIT_INDEX_FILE` is
+/// set, a directory of the pool cannot be read, a take directory cannot be removed, or
+/// `git worktree prune` fails.
+pub fn prune(root: &std::path::Path, args: &PruneArgs) -> Result<ExitCode, String> {
+    let pruned = prune_pool(root, args.unused_for_days, now())?;
+    for n in &pruned.slots {
+        outln!("removed slot {n}");
+    }
+    for (n, why) in &pruned.skipped {
+        outln!("skipped slot {n}: {why}");
+    }
+    for take in &pruned.takes {
+        outln!("removed take {take}");
+    }
+    if pruned.slots.is_empty() && pruned.skipped.is_empty() && pruned.takes.is_empty() {
+        outln!(
+            "nothing was unused for {} days or more",
+            args.unused_for_days
+        );
+    }
+    Ok(if pruned.skipped.is_empty() {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(1)
+    })
+}
+
+/// The prune itself, at `now`.
+pub(crate) fn prune_pool(root: &std::path::Path, days: u64, now: u64) -> Result<Pruned, String> {
+    let pool = Pool::open(root)?;
+    let cutoff = now.saturating_sub(days.saturating_mul(86_400));
+    let mut pruned = Pruned::default();
+    for n in pool.slots()? {
+        if pool.lease(n)?.is_some() {
+            continue;
+        }
+        let Some(state) = pool.state(n) else {
+            pruned.skipped.push((
+                n,
+                "it holds no slot state, so its last use is unknown".to_string(),
+            ));
+            continue;
+        };
+        if state.last_use() > cutoff {
+            continue;
+        }
+        let path = pool.slot_path(n);
+        match tracked_differs_from_head(&path) {
+            Ok(false) => {}
+            Ok(true) => {
+                pruned.skipped.push((
+                    n,
+                    format!(
+                        "its tracked files differ from its HEAD, a change no commit holds; {} holds it",
+                        path.display()
+                    ),
+                ));
+                continue;
+            }
+            Err(e) => {
+                pruned.skipped.push((n, e.to_string()));
+                continue;
+            }
+        }
+        match git_path(&path, crate::MUTATE_RECORD) {
+            Ok(record) if record.exists() => {
+                pruned.skipped.push((
+                    n,
+                    format!(
+                        "its git directory holds the record of a mutation run that was not \
+                         restored, {}",
+                        record.display()
+                    ),
+                ));
+                continue;
+            }
+            Ok(_) => {}
+            Err(e) => {
+                pruned.skipped.push((n, e.to_string()));
+                continue;
+            }
+        }
+        if let Err(e) = remove_worktree(&pool.root, &path) {
+            pruned
+                .skipped
+                .push((n, format!("git refuses to remove it: {e}")));
+            continue;
+        }
+        pool.remove_state(n)?;
+        pruned.slots.push(n);
+    }
+    if !pruned.slots.is_empty() {
+        prune_worktrees(&pool.root)
+            .map_err(|e| format!("cannot prune git's worktree records: {e}"))?;
+    }
+    for take in pool.takes()? {
+        let Some(record) = pool.take_record(&take) else {
+            continue;
+        };
+        if record.last_use() > cutoff || pool.take_holds_a_lease(&take)? {
+            continue;
+        }
+        let scratch = pool.scratch_of(&take);
+        if scratch.exists() {
+            std::fs::remove_dir_all(&scratch)
+                .map_err(|e| format!("cannot remove {}: {e}", scratch.display()))?;
+        }
+        pool.remove_take_record(&take)?;
+        pruned.takes.push(take);
+    }
+    Ok(pruned)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::release::{release_leases, ReleaseArgs};
+    use crate::test_support::*;
+
+    const DAY: u64 = 86_400;
+
+    fn release(repo: &Repo, take: &str, now: u64) {
+        release_leases(
+            &repo.root(),
+            &ReleaseArgs::Take {
+                take: take.to_string(),
+                slots: Vec::new(),
+            },
+            now,
+        )
+        .expect("released");
+    }
+
+    /// The claim: `prune` removes a free slot past its age, and git's record of it, and keeps a
+    /// free slot used more recently, its last use its release, and a leased slot however old.
+    /// Mutations checked, in `prune_pool`: the lease's test made `if false {`, so the leased slot
+    /// reaches `git worktree remove`, which refuses it as locked, and it is reported as skipped
+    /// rather than passed over; caught. `if state.last_use() > cutoff {` made
+    /// `if state.taken > cutoff {`, which ages a slot from its last take alone; caught.
+    #[test]
+    fn prune_removes_a_free_slot_past_its_age_and_keeps_a_leased_one() {
+        let repo = Repo::new("prune-slots");
+        let old = repo.take(&["a"], NOW).expect("a take");
+        let leased = repo.take(&["b"], NOW).expect("a take");
+        let recent = repo.take(&["c"], NOW).expect("a take");
+        release(&repo, &old.take, NOW);
+        // Its release is its last use.
+        release(&repo, &recent.take, NOW + 9 * DAY);
+        let pruned = prune_pool(&repo.root(), 7, NOW + 10 * DAY).expect("pruned");
+        assert_eq!(pruned.slots, vec![old.slots[0].slot]);
+        assert!(pruned.skipped.is_empty(), "{:?}", pruned.skipped);
+        assert!(!old.slots[0].path.exists());
+        assert!(leased.slots[0].path.join(".git").is_file());
+        assert!(recent.slots[0].path.join(".git").is_file());
+        let worktrees = git(&repo.root())
+            .args(["worktree", "list", "--porcelain"])
+            .output()
+            .expect("the worktrees");
+        let worktrees = String::from_utf8_lossy(&worktrees);
+        assert!(
+            !worktrees.contains(&format!("worktrees/{}\n", old.slots[0].slot)),
+            "{worktrees}"
+        );
+    }
+
+    /// The claim: `prune` removes a take directory past its age whose take holds no lease, its
+    /// reports with it, and never one whose take holds a lease, however old. Mutation checked, in
+    /// `prune_pool`: `|| pool.take_holds_a_lease(&take)?` removed; caught.
+    #[test]
+    fn prune_never_removes_a_take_directory_whose_take_holds_a_lease() {
+        let repo = Repo::new("prune-takes");
+        let done = repo.take(&["a"], NOW).expect("a take");
+        let live = repo.take(&["b"], NOW).expect("a take");
+        std::fs::write(live.slots[0].scratch.join("report.md"), "a report\n").expect("a report");
+        release(&repo, &done.take, NOW);
+        let pruned = prune_pool(&repo.root(), 7, NOW + 30 * DAY).expect("pruned");
+        assert_eq!(pruned.takes, vec![done.take.clone()]);
+        assert!(!done.slots[0].scratch.exists());
+        assert!(live.slots[0].scratch.join("report.md").is_file());
+    }
+
+    /// The claim: `prune` skips, and reports, a free slot past its age whose tracked files differ
+    /// from its HEAD, or whose git directory holds a mutation record, and keeps both. Mutation
+    /// checked, in `prune_pool`: `Ok(record) if record.exists()` made
+    /// `Ok(record) if !record.exists()`; caught. And the tracked-changes match's `Ok(false) => {}` made
+    /// `Ok(_) => {}`; caught, git's own refusal reading as another reason.
+    #[test]
+    fn prune_skips_a_slot_with_tracked_changes_or_a_mutation_record() {
+        let repo = Repo::new("prune-skips");
+        let taken = repo.take(&["a", "b"], NOW).expect("a take");
+        release(&repo, &taken.take, NOW);
+        std::fs::write(taken.slots[0].path.join("README.md"), "a change\n").expect("a change");
+        let record = mutation_record(&taken.slots[1].path);
+        let pruned = prune_pool(&repo.root(), 1, NOW + 10 * DAY).expect("pruned");
+        assert!(pruned.slots.is_empty(), "{:?}", pruned.slots);
+        let reasons: Vec<&str> = pruned.skipped.iter().map(|(_, w)| w.as_str()).collect();
+        assert_eq!(pruned.skipped.len(), 2, "{reasons:?}");
+        assert!(
+            reasons[0].starts_with("its tracked files differ"),
+            "{reasons:?}"
+        );
+        assert!(
+            reasons[1].starts_with("its git directory holds the record"),
+            "{reasons:?}"
+        );
+        assert!(record.join("pre-image").is_file());
+        assert!(taken.slots[0].path.join("README.md").is_file());
+    }
+
+    /// The claim: a free slot past its age that holds an untracked file no ignore rule covers is
+    /// skipped and reported, the file kept, since `git worktree remove` without `--force` refuses
+    /// it.
+    #[test]
+    fn prune_skips_a_slot_holding_an_untracked_unignored_file() {
+        let repo = Repo::new("prune-untracked");
+        let taken = repo.take(&["a"], NOW).expect("a take");
+        release(&repo, &taken.take, NOW);
+        write(&taken.slots[0].path, "notes.txt", "kept\n");
+        let pruned = prune_pool(&repo.root(), 1, NOW + 10 * DAY).expect("pruned");
+        assert_eq!(pruned.skipped.len(), 1, "{:?}", pruned.skipped);
+        assert!(pruned.skipped[0].1.starts_with("git refuses to remove it"));
+        assert!(taken.slots[0].path.join("notes.txt").is_file());
+    }
+
+    use knowledge_architect_git::git;
+}

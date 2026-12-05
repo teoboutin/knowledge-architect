@@ -54,6 +54,11 @@ Instances seen:
 `worklist` declare theirs, per `design@transcript@transcript-query-verbs`: the policy this entry asks for
 decides whether its JSON becomes one.
 
+`klarch worktree take --json` prints one JSON object, `{"take", "commit", "slots": [{"agent", "kind", "slot", "path",
+"target", "scratch", "jobs"}]}`, which the installed text has a dispatching session copy into each agent's brief and a saved
+workflow take whole as its `args`, as `path@worktree-pool@src/take.rs` documents it: an output the installed text reads,
+which the policy this entry asks for makes a contract or replaces by a library function.
+
 Two READMEs state an output contract: `path@check@README.md`, for `check`, the order
 of the summary, the findings and the verdict line; and `path@cli@README.md`, for a generated file-register index, written
 by `index` and `check --fix`, its shape, per `design@model@a-file-register-index-is-rows`, whose text

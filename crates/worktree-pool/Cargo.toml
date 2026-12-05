@@ -1,0 +1,33 @@
+[package]
+name = "knowledge-architect-worktree-pool"
+readme = "CRATES-IO.md"
+description = "Keeps a pool of permanent detached git worktrees per clone, under git's common directory, and leases one slot to each agent of a batch, with a scratch directory, a target directory and a build job count."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+# What the published package ships, as a whitelist: a new directory is shipped only once it is
+# listed here, so the tests and the design documents never reach the package.
+include = ["/src/**", "/Cargo.toml", "/README.md", "/CRATES-IO.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/CHANGELOG.md"]
+
+[dependencies]
+# The slot state, the take record and the output of `--json` are JSON.
+serde_json = "1"
+# Every question to git and every worktree operation, per
+# `principle@an-operation-in-git-s-terms-is-the-library-s`; pinned exactly, as every crate of the
+# workspace carries one version, per `design@knowledge-architect@version-lockstep`.
+knowledge-architect-git = { path = "../git", version = "=0.11.0" }
+
+[dev-dependencies]
+# The guards its tests hold, per `design@knowledge-architect@scratch-removed-by-a-guard`.
+tempfile = "3"
+
+# The test of the writer runs this crate's code as a child process with a closed stdout, so it
+# owns its `main`: the test harness would write its own lines to that stdout first.
+[[test]]
+name = "closed_stdout"
+harness = false
+
+[lints]
+workspace = true

@@ -411,6 +411,10 @@ impl Record {
 /// There a record survives a `cargo clean` and a `git clean`, no project ignores it by hand, the
 /// checker's walk never lists it, and each worktree of a repository gets its own. `None` when git
 /// cannot answer, as outside a repository.
+///
+/// The literal `knowledge-architect-mutate` is spelled again by `MUTATE_RECORD` of
+/// `path@worktree-pool@src/lib.rs`, whose `take` and `prune` skip a slot that holds a record: a
+/// rename here is made there too, or the skip goes blind.
 pub fn record_dir(root: &Path) -> Option<PathBuf> {
     let out = Command::new("git")
         .args(["rev-parse", "--git-path", "knowledge-architect-mutate"])
