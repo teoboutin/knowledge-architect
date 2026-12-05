@@ -24,9 +24,13 @@ reply to round 7. Closed argued in the reply to round 8, absorbed in
 `design@cli@the-commands-are-a-library-module`. Reopened by the plan review, which found that a
 binary cannot know that no manifest exists before it calls `cli::locate`, and closed again argued:
 `locate` runs first and answers a typed error, and with no manifest `history` gets the
-build-origin refusal `init` gets. Arguments: `argument@history-commands@arg-34`,
-`argument@history-commands@arg-54`. Shape: Decided design of this slice, "`history` is handed to
-the history crate once `cli::locate` finds no manifest".
+build-origin refusal `init` gets. Reopened by the plan re-review on the tree that refusal compares
+over, the entry point with no manifest and the locate step's error type, and closed again argued:
+`cli::history` makes the refusal over the repository's top level, and typed forms are added beside
+`Manifest::find` and `cli::locate`. Arguments: `argument@history-commands@arg-34`,
+`argument@history-commands@arg-54`, `argument@history-commands@arg-65`,
+`argument@history-commands@arg-66`. Shape: Decided design of this slice, "`history` is handed to
+`cli::history` once `cli::locate_typed` finds no manifest".
 
 ## Arguments
 

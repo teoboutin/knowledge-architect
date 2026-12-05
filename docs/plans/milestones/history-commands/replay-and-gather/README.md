@@ -22,12 +22,14 @@ In this order, each step a commit or more of its own:
      at 31860 tokens over the cap of 25000, measured on the branch that added the doc gate; its
      module documentation names two parts, the judging of commit messages over a range and the
      snapshot of a tree read from git objects, which `check --staged`, `index --staged` and
-     `check --fix` read too; three earlier works weighed a split and made none, each argued in its
-     commit.
+     `check --fix` read too; three earlier works weighed a split and made none: the first on the
+     owner's word in that branch's plan, the two others each argued in its commit.
    - `path@check@src/commands/mod.rs`: at main 863ad964, the refusal of a checker at another
      version and the runs, `git log -L` over each range giving 9 and 14 commits, 4 of them both,
      read against `design@check@checked-sentinel-values` and `design@check@fix-scope`; the runs
-     and the refusal share `generated_list`, `check_destinations` and `print_report`.
+     share `generated_list`, `check_destinations` and `print_report`, and the refusal calls none
+     of them. A Read of the file with no range returned its lines 1 to 1317 of 1562, at 25194
+     tokens over the cap of 25000, at the plan re-review.
    - Their closing condition: the split, or this slice's argued decision, in its commit, that a
      further split of either file does not pay, weighing the size signal and the parts that change
      apart against the signals against a split.
@@ -36,17 +38,25 @@ In this order, each step a commit or more of its own:
    `git merge-tree --write-tree --merge-base`, answering a tree or the conflicted paths; the replay
    of a list of commits onto a parent, one `merge_tree` per commit, and the fold of fixup commits
    into their targets, each one function; and `read-tree -u -m <old> <new>`, which brings the index
-   and the working tree to the new tip once the branch has moved. The design audit picks whether the
-   replay calls the hook as a callback type `git` defines, or returns each commit's tree for its
-   caller to fix. The history crate checks git's version before a command that runs `merge_tree`,
-   and refuses below 2.40, exit 2.
+   and the working tree to the new tip once the branch has moved. The replay is the step API of the
+   milestone's New names: it returns, per commit, the merged tree or the conflicted paths, and
+   writes the commit with the tree its caller gives; `git` defines no callback type, per the
+   milestone's decided design for the hook. `version` reads git's version, and `merge_tree`
+   refuses below 2.40 with a typed error.
 3. **The merge replay** in the history crate: the choice of the commits and their order, the
-   refusal of a dirty tree, untracked files included, the verification, and the working tree brought
-   to the new tip after the move, the loop of the milestone's decided design.
+   refusal of a dirty tree, untracked files included, and of `GIT_INDEX_FILE` set, exit 2, the
+   decision of which conflicts the hook resolves, the verification, the report of `merge_tree`'s
+   refusal below 2.40, exit 2, and the working tree brought to the new tip after the move, the loop
+   of the milestone's decided design.
 4. **The hook**: the trait in the history crate; the function `check` publishes, the generated files
-   of a tree read from git objects with the binary's extensions, over the moved `generated_list` and
-   tree assembly; the adapter in `cli`, built at the dispatch where a manifest is found, per
-   `thread@history-commands@generated-files-at-replay` and `thread@history-commands@tree-fixer-home`.
+   of a tree read from git objects with the binary's extensions prepared with `Purpose::Index`,
+   over the moved `generated_list` and tree assembly, refusing as every writer of the assembled
+   changelog does, per `design@model@assembled-file-not-overwritten`; the adapter in `cli`, built at
+   the dispatch where a manifest is found, per `thread@history-commands@generated-files-at-replay`
+   and `thread@history-commands@tree-fixer-home`. `regenerate` takes a tree id, while `Source`
+   names `Index` or `Commit` and no bare tree, and the fields `mode` and `oid` of `SnapshotEntry`
+   are `pub(crate)`: the design audit picks whether `Source` gains a tree variant or the hook runs
+   on the tree written as a commit first, and names it in the slice's commit.
 5. **`move-commits`**, with its mode that moves the whole range onto a new base, and
    **`squash-scattered`**, with `--fixups`, per `thread@history-commands@fold-shape`. Their
    arguments follow tcfd's commands of the same names, adapted at the design audit and argued in the
@@ -75,8 +85,10 @@ by `cargo x mutate`, the mutation named in the commit.
 
 - **C1. The split moves and changes nothing**: every test of `check` passes unchanged, and the
   public set of `check` is unchanged.
-- **C2. `merge_tree` answers the tree `git merge-tree` writes, or the conflicted paths; a command
-  that runs it refuses a git below 2.40, exit 2, naming the floor.**
+- **C2. `merge_tree` answers the tree `git merge-tree` writes, or the conflicted paths; below git
+  2.40 it answers its typed refusal, and a command that runs it exits 2, naming the floor.** The
+  version is given to the test through the function that parses `git --version`, since the machine
+  runs one git.
 - **C3. A run that meets a conflict on a path the hook does not regenerate moves no ref, writes
   nothing to the working tree, and names the commit and the paths**; exit 1 in the plan run.
 - **C4 (P3). Each replayed commit's patch-id equals its original's where no conflict arose.**
@@ -104,8 +116,14 @@ by `cargo x mutate`, the mutation named in the commit.
   plan run, and `--apply` then moves no ref.
 - **C13. A plan run moves no ref**: every ref, read by `git for-each-ref` before and after, is
   unchanged; the objects it wrote are reached by no ref.
-- **C14. A commit the rewrite would empty**, where the design audit finds that `move-commits` onto a
-  new base can produce one, is reported by the plan run, and `--apply` refuses, naming it.
+- **C14. A commit the rewrite would empty** is reported by the plan run, and `--apply` refuses,
+  naming it: for `squash-scattered --fixups`, a target whose fixup undoes its change; for
+  `move-commits` onto a new base, where the design audit finds that it can produce one.
+- **C15. Every tree-changing rewrite refuses while `GIT_INDEX_FILE` is set**, exit 2, nothing
+  written. Mutation: drop the refusal; the test then sees the repository's index at the old tip.
+- **C16. The hook refuses a commit's tree whose crate changelog holds a line the parse cannot
+  read**: the run stops, no ref moved, naming the commit and the file, exit 1 in the plan run; an
+  extension that refuses a snapshot prepared with `Purpose::Index` stops the run the same way.
 
 ## Fixtures
 
@@ -137,16 +155,25 @@ in the reference, never copied; a mock project whose commits each regenerate an 
 ## What is already decided
 
 The milestone's "What is already decided" holds the decisions the work rests on. This slice
-reverses or rewrites no recorded decision. The heads the slice's work or its harvest touches without
-reversing or rewriting them, drawn from `cargo klarch show` on `design@model@one-list-of-generated-files`
-and `design@git@git-floor-for-commit-trees` and a grep of "generated" and "floor" over the design
-homes of `check`, `model` and `git`:
+reverses no recorded decision; its harvest rewrites the floor of `merge_tree` into
+`design@knowledge-architect@git-crate`, a row of the milestone's table. The heads the slice's work
+or its harvest touches, each gaining a member that its argument covers or that the argument cited
+beside it adds, drawn from `cargo klarch show` on `design@model@one-list-of-generated-files` and
+`design@git@git-floor-for-commit-trees`, a grep of "generated" and "floor" over the design homes of
+`check`, `model` and `git`, and the plan re-review:
 
 - `design@model@one-list-of-generated-files`: its writers and gate gain the hook's caller.
 - `design@git@git-floor-for-commit-trees`: the history commands' floor of 2.40 sits beside it, as a
   head of its own.
 - `principle@ask-by-reliance`: its list names git 2.36 or newer as a means of the git ask; it
   gains the history commands' 2.40.
+- `design@model@assembled-file-not-overwritten`: its writers, `index`, `index --staged` and
+  `check --fix`, gain the hook, which refuses where they refuse (`argument@history-commands@arg-62`).
+- `design@check@an-extension-reads-a-snapshot`: its list of the `Purpose` each command prepares
+  an extension with gains the hook, with `Purpose::Index` (`argument@history-commands@arg-62`).
+- `design@git@index-file-variable-kept`: its "`init` alone refuses it" gains the tree-changing
+  rewrites, on their own reason, the index the working-tree update writes
+  (`argument@history-commands@arg-68`).
 
 ## Decided design
 
@@ -217,10 +244,13 @@ At the slice's landing, under `skill@knowledge-architect-decision-recording`:
 | what | thread | home | mapping |
 | --- | --- | --- | --- |
 | the merge replay, the working tree brought to the new tip, the history commands' floor of 2.40 and the git ask raised to it | `thread@history-commands@replay-mechanism` | a head in the history crate's design home; heads on the replay, the working-tree update and the floor of `merge_tree` in `register@git@design`; the scripted `git rebase -i`, `git replay`, the history crate composing the replay from primitives and the ask kept at 2.36 judged for the rejected homes | `#replay-mechanism → <slugs>` |
-| the hook, where it is defined, and the regeneration of a conflict confined to generated files | `thread@history-commands@generated-files-at-replay` | a head in the design home of the Component that defines the hook, `git` or the history crate; leaving it out, a `klarch index` from PATH, a separate fixing command and `--exec <command>` judged for its rejected home; the command that resolves a stopped `git rebase` or cherry-pick whose only conflicts are in generated files, which the owner declined in round 9, judged for a head of absence in the history crate's design home | `#generated-files-at-replay → <slug>` |
+| the hook, a trait of the history crate, the replay returning each commit's tree to it, and the regeneration of a conflict confined to generated files | `thread@history-commands@generated-files-at-replay` | a head in the history crate's design home, and the replay's step API in `register@git@design`; leaving it out, a `klarch index` from PATH, a separate fixing command, `--exec <command>` and a callback type of `git` judged for the rejected homes; the command that resolves a stopped `git rebase` or cherry-pick whose only conflicts are in generated files, which the owner declined in round 9, judged for a head of absence in the history crate's design home | `#generated-files-at-replay → <slug>` |
 | `check` publishes the generated files of a tree, `cli` holds the adapter | `thread@history-commands@tree-fixer-home` | a head in `register@check@design`, and the adapter's place in `register@cli@design` or cited from it; `check` implementing the trait judged for `register@check@rejected` | `#tree-fixer-home → <slug>` |
 | the fold and the rebase as modes, the fold a function of `git` | `thread@history-commands@fold-shape` | a head in the history crate's design home, and the fold's in `register@git@design`; a separate `fold` command judged for its rejected home | `#fold-shape → <slug>` |
 | the installed sentences on the fold and the rebase | `thread@history-commands@installed-text-names-history` | the installed text itself, by step 6 | none |
+| the hook among the writers that refuse, and its `Purpose` | `thread@history-commands@generated-files-at-replay` | `design@model@assembled-file-not-overwritten` and `design@check@an-extension-reads-a-snapshot`, each gaining the hook | unchanged slugs |
+| the tree-changing rewrites refusing `GIT_INDEX_FILE` | `thread@history-commands@replay-mechanism` | `design@git@index-file-variable-kept`, gaining them with their reason | unchanged slug |
+| the floor of `merge_tree` decided in `git` | `thread@history-commands@replay-mechanism` | `design@knowledge-architect@git-crate`, per the milestone's table | unchanged slug |
 | P3 and P6 for this slice | | claims C4 and C9, reported in the harvest commit | none |
 | `acceptance@history-commands@loop-matches-rebase`, `acceptance@history-commands@reorder-passes-commits` | | reported in the harvest commit, fired or not, with the evidence | none |
 | the inventory of tcfd, rule 3 | `thread@history-commands@port-reference` | the harvest commit's message | none |
