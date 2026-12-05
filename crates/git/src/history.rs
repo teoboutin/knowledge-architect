@@ -196,6 +196,11 @@ pub struct AddedPath {
 /// directory of it, whatever `diff.relative` says: every path is named from the top. Blobs come in
 /// the order the range first writes them, oldest first.
 ///
+/// **Read with `--no-replace-objects`**, every one of its reads, as [`crate::read_commit_object`] is: the
+/// list names the stored objects, the base's tree, the range's commits and trees and the blobs'
+/// sizes, which a rewrite reads and replaces raw, never the objects a replace ref puts in their
+/// place.
+///
 /// # Errors
 ///
 /// git fails, with git's reason, as [`Invocation::output`] says, or prints a record this cannot
@@ -208,7 +213,14 @@ pub struct AddedPath {
 pub fn added_blobs(root: &Path, base: &ObjectId, head: &ObjectId) -> io::Result<Vec<AddedBlob>> {
     let held: BTreeSet<ObjectId> = {
         let listed = git(root)
-            .args(["ls-tree", "-r", "-z", "--full-tree", base.as_str()])
+            .args([
+                "--no-replace-objects",
+                "ls-tree",
+                "-r",
+                "-z",
+                "--full-tree",
+                base.as_str(),
+            ])
             .output()?;
         nul_separated(&listed)
             .into_iter()
@@ -221,6 +233,7 @@ pub fn added_blobs(root: &Path, base: &ObjectId, head: &ObjectId) -> io::Result<
     };
     let raw = git(root)
         .args([
+            "--no-replace-objects",
             "-c",
             "log.showSignature=false",
             "log",
@@ -278,7 +291,7 @@ pub fn added_blobs(root: &Path, base: &ObjectId, head: &ObjectId) -> io::Result<
         .flat_map(|b| format!("{}\n", b.id).into_bytes())
         .collect();
     let checked = git(root)
-        .args(["cat-file", "--batch-check"])
+        .args(["--no-replace-objects", "cat-file", "--batch-check"])
         .stdin(asked)
         .output()?;
     let sizes: BTreeMap<String, u64> = String::from_utf8_lossy(&checked)
@@ -799,6 +812,78 @@ mod tests {
                 (side, 14, vec![("side.txt".to_string(), vec![merge])]),
             ]
         );
+    }
+
+    /// The claim: the blobs a range adds are read from the stored objects, whatever a replace ref
+    /// says: a replace ref on the base, on a commit of the range and on a blob of the range
+    /// changes neither the blobs, their paths, their commits nor their sizes. Mutations checked,
+    /// in `added_blobs`: `"--no-replace-objects",` removed from the `ls-tree` of the base, which
+    /// drops a blob the replacement base holds; from the `log`, which reads the replacement
+    /// commit's tree; and from the `cat-file --batch-check`, which gives the replacement blob's
+    /// size; each caught.
+    #[test]
+    fn the_blobs_a_range_adds_are_the_stored_objects_whatever_a_replace_ref_says() {
+        let scratch = isolated_repository("added-blobs-replaced");
+        let repo = scratch.path();
+        let blob = |text: &str| hash_raw(repo, "blob", text.as_bytes());
+        let put = |path: &str, id: &ObjectId| TreeChange::Put {
+            path: path.as_bytes().to_vec(),
+            mode: "100644".to_string(),
+            id: id.clone(),
+        };
+        let (small, big, other, y, z, longer) = (
+            blob("small\n"),
+            blob("big\n"),
+            blob("other big\n"),
+            blob("y\n"),
+            blob("z\n"),
+            blob("a longer z\n"),
+        );
+        let base_tree = write_tree(repo, None, &[put("small.txt", &small)]).expect("a tree");
+        let base = raw_commit(repo, &base_tree, &[], 1_000_000_000);
+        let c1_tree = write_tree(repo, Some(&base_tree), &[put("big1", &big)]).expect("a tree");
+        let c1 = raw_commit(repo, &c1_tree, &[&base], 1_000_000_001);
+        let c2_tree =
+            write_tree(repo, Some(&c1_tree), &[put("y", &y), put("z", &z)]).expect("a tree");
+        let c2 = raw_commit(repo, &c2_tree, &[&c1], 1_000_000_002);
+        type Shown = (ObjectId, u64, Vec<(String, Vec<ObjectId>)>);
+        let shown = || -> Vec<Shown> {
+            added_blobs(repo, &base, &c2)
+                .expect("the blobs")
+                .into_iter()
+                .map(|b| {
+                    let paths = b
+                        .paths
+                        .into_iter()
+                        .map(|p| (String::from_utf8_lossy(&p.path).into_owned(), p.commits))
+                        .collect();
+                    (b.id, b.size, paths)
+                })
+                .collect()
+        };
+        let stored = shown();
+        assert_eq!(
+            stored,
+            [
+                (big.clone(), 4, vec![("big1".to_string(), vec![c1.clone()])]),
+                (y.clone(), 2, vec![("y".to_string(), vec![c2.clone()])]),
+                (z.clone(), 2, vec![("z".to_string(), vec![c2.clone()])]),
+            ]
+        );
+
+        let replaced_base_tree =
+            write_tree(repo, Some(&base_tree), &[put("y", &y)]).expect("a tree");
+        let replaced_base = raw_commit(repo, &replaced_base_tree, &[], 1_000_000_010);
+        let replaced_c1_tree =
+            write_tree(repo, Some(&base_tree), &[put("big1", &other)]).expect("a tree");
+        let replaced_c1 = raw_commit(repo, &replaced_c1_tree, &[&base], 1_000_000_011);
+        for (object, replacement) in [(&base, &replaced_base), (&c1, &replaced_c1), (&z, &longer)] {
+            git(repo)
+                .args(["replace", object.as_str(), replacement.as_str()])
+                .output()
+                .expect("a replace ref");
+        }
+        assert_eq!(shown(), stored);
     }
 
     /// The claim: the commits of a range come oldest first along the parent chain where a
