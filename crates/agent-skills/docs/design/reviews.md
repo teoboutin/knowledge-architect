@@ -184,13 +184,17 @@ reports every statement the head holds, each with its nearest rival and its grou
 bundle it noticed first; the design-record auditor's draft for such a head holds the same. The
 writer gives each statement of a head its nearest rival before the head is judged one decision, per
 `design@agent-skills@one-decision-per-head`, so a reviewer that applies the same test holds the
-whole grouping once it has judged one bundle. A report of the first bundle noticed is repaired for
-that bundle alone, and the split re-reviewed, per
-`design@agent-skills@only-a-head-changing-repair-is-reviewed-again`, finds the next: the owner
-reported, from retrospectives of other projects, that the review led to chains of splitting and
-re-review, and the retrospective of this repository's changelog-command slice reported three
-decision-record re-reviews in sequence, each over the previous round's repairs. That rival costs a
-round per decision a head bundles, where the whole grouping costs one.
+whole grouping once it has judged one bundle.
+
+The nearest rival reports the first bundle noticed. It lost on a defect of the record: a report of
+one bundle is repaired for that bundle alone, and the rest of the grouping is left to the memory of
+the writer of the repair, so a head the repair leaves can still hold two decisions, and it reaches
+the main branch wherever the re-review of the split, per
+`design@agent-skills@only-a-head-changing-repair-is-reviewed-again`, does not notice it. The
+retrospective of this repository's changelog-command slice reported three decision-record
+re-reviews in sequence, each over the previous round's repairs and each finding a head its own
+repair had just bundled, misgrounded or left without a premise; the instance of a split that left
+heads holding two decisions is the one `design@agent-skills@one-decision-per-head` records.
 
 **Relies on:**
 

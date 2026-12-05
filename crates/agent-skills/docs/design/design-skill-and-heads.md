@@ -309,7 +309,7 @@ passes, not in one, as the retrospectives of two sessions of thaum reported, eac
 over several decision-record passes. A split gives every statement of every head it leaves its
 nearest rival, what stays in the original head included, before the repair goes back to review, and
 its commit message records each decision in one line, per
-`design@agent-skills@decision-recorded-in-one-line`: a split that tests only the part it moves out
+`design@agent-skills@decision-from-no-thread-lined-in-its-commit`: a split that tests only the part it moves out
 can leave two decisions in a head it leaves, as the retrospective of slice 4 of a backend-protocol
 milestone of ventus reported of four heads, each holding two decisions after a split.
 
