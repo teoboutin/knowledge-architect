@@ -21,7 +21,8 @@ ignore `CLAUDE.local.md` at the root, which the check requires there, per
 `design@create@init-keeps-existing-files` keeps a hand-written document; a file whose rules already
 cover the path is kept, and one that is a symlink, a directory or text that is not UTF-8 refuses
 the run before its first write. In a repository, git decides whether the repository's `.gitignore`
-files cover each path, asked as the check asks it, so a rule they cover is not written whether or
+files cover each path, asked as the check asks it, per
+`design@check@local-file-asked-of-gitignore-files`, so a rule they cover is not written whether or
 not a file stands at PATH, and a line of the clone's exclude file covers nothing; outside one,
 under `--vcs none`, a line `CLAUDE.local.md` or `/CLAUDE.local.md` does.
 No directory of audit reports or of retrospective analyses, and no roadmap, is written: each is
