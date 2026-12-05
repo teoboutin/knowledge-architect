@@ -256,7 +256,7 @@ issue entries. It is never fixed in the project, and it is opened as an issue en
 only where a pointer that no checked form expresses needs one beside it, as
 `primer@where-knowledge-goes` says.
 
-%% The route is `design@agent-skills@met-outside-the-task-outcomes`.
+%% The route is `design@agent-skills@met-outside-the-task-outcomes`; no issue entry: `design@agent-skills@committed-text-names-the-local-file`.
 **An item whose fix lies in the machine-local instruction file** is fixed in that file, in place,
 after `skill@knowledge-architect-agent-configuration@where-text-goes` is read, and never opened as an
 issue entry: an entry reaches every clone of the project, and each machine's file differs.

@@ -317,7 +317,7 @@ files.
 | put to the owner, on the owner list | which side of a contradiction wins where no design head, goal or source settles it, a loop with no exit among them; which standard wins, for divergent verdicts; a broken trigger or a two-reading instruction whose repair changes what agents are told, which a two-reading instruction is when nothing recorded states the reading meant; an unneeded statement that is an instruction whose act no agent performs, unless the record settles that its act is no longer wanted, since whether it is still wanted is the intent of whoever wrote it |
 | an issue entry | a predicted gap; a finding the owner defers |
 
-%% The outcomes: `design@agent-skills@audit-outcomes`; the record: `design@agent-skills@committed-audit-report`.
+%% The outcomes: `design@agent-skills@audit-outcomes`; the record: `design@agent-skills@committed-audit-report`; no content committed: `design@agent-skills@committed-text-names-the-local-file`.
 **A finding on the machine-local instruction file**, which the corpus holds where it exists, takes
 an outcome of the table above like any other: "applied in the branch" is applied in the file, in
 place, during the audit, since no branch holds it; "put to the owner" holds where the table puts it;

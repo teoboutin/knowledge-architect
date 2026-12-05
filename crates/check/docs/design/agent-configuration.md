@@ -15,7 +15,7 @@ Under `claude`, the four harness kinds exist, per `design@model@harness-kinds`; 
 list, they do not.
 
 Under `claude`, the machine-local instruction file is kept out of every commit, per
-`design@check@claude-local-ignored`.
+`design@check@local-file-ignored`.
 
 Under an empty list, the files of the installer's namespace are walked as the project's own
 documents, like any others. A harness for another provider would be a value added to the list,
@@ -32,7 +32,7 @@ workflow.
 
 The design this decision did not keep: `rejected@check@claude-md-in-every-component`.
 
-### Under `claude`, the check keeps the machine-local instruction file out of every commit: the `.gitignore` files cover it, and no judged commit holds it `##claude-local-ignored`
+### Under `claude`, the check keeps the machine-local instruction file out of every commit: the `.gitignore` files cover it, and no judged commit holds it `##local-file-ignored`
 
 Under `claude`, the `.gitignore` files cover `CLAUDE.local.md` at the project's root, the
 machine-local instruction file the harness loads beside the root CLAUDE.md, whose facts of one

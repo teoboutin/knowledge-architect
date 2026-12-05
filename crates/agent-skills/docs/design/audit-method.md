@@ -295,7 +295,7 @@ of every project that installs the workflow, one that never audits included.
 The designs this decision did not keep: `rejected@agent-skills@manual-fallback-file-per-axis` and
 `rejected@agent-skills@workflow-script-inline-in-skill`.
 
-### Each audit pass commits a report file holding its evidence and the owner's rulings, on every axis, and the file leaves once its outcomes are carried out `##committed-audit-report`
+### Each audit pass commits a report file holding its evidence and the owner's rulings, on every axis, but no content of the machine-local instruction file, and the file leaves once its outcomes are carried out `##committed-audit-report`
 
 The file is `docs/audit-reports/<YYYY-MM-DD>-<axis>-pass-<n>.md` at the project's root, the axis
 named by its section's slug, per `skill@knowledge-architect-project-audit@record-of-an-audit`. The
@@ -310,10 +310,8 @@ outcome. The primer's knowledge table carries its row for every project, per
 the branch added and deleted, with the commit that holds it, since a reviewer of the branch's tip
 does not see a file the branch deleted. Neither the file nor the pass's commit message holds the
 content of a finding on the machine-local instruction file, which the agentic-workflow axis reads:
-each says only that the file was read and how many of its statements were repaired. A committed
-text reaches every clone, and each machine's file differs, per
-`design@agent-skills@local-file-machine-facts`; the rival, a line per finding like any other, would
-write one machine's file into every clone.
+each says only that the file was read and how many of its statements were repaired, per
+`design@agent-skills@committed-text-names-the-local-file`.
 
 The proposal is the owner's: "I think it might be a good thing for the audit report to be kept in
 history, committed somewhere (maybe docs/audit-reports) and deleted once acted upon, just like retro
@@ -358,8 +356,7 @@ project's own text and is sent upstream on the installed text. A finding on the 
 instruction file takes its outcome from the same table, "applied in the branch" read as applied in
 the file, in place, since no branch holds the file, and "put to the owner" where the table puts it;
 none becomes an issue entry, a finding the table sends there being put to the owner instead,
-since an entry reaches every clone, and each machine's file differs, per
-`design@agent-skills@local-file-machine-facts`. An unneeded statement, per
+per `design@agent-skills@committed-text-names-the-local-file`. An unneeded statement, per
 `design@agent-skills@statement-names-an-act`, takes the outcome of the table of
 `skill@knowledge-architect-agent-configuration@admission-standard`: deleted in the branch where it
 carries no instruction, moved to a `%%` comment of the installed source where only its maintainer

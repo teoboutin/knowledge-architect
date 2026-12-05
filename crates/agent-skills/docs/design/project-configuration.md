@@ -48,12 +48,12 @@ whole would leave a project no place for its own rows, against
 the project's own, such as a README that is also its package's page; it never contradicts one, and a row
 that only repeats one is removed.
 
-### The machine-local instruction file, whose content no commit holds, is the place of the facts of one machine that no commit of the project can make false, and holds no decision of the project `##local-file-machine-facts`
+### The machine-local instruction file is the place of the facts of one machine that no commit of the project can make false, and holds no decision of the project `##local-file-machine-facts`
 
 `CLAUDE.local.md` at a project's root, which the `claude` harness loads beside the root `CLAUDE.md`,
 is agent-facing text of the project, local to one machine: git ignores it, as the check requires
-under `claude`, per `design@check@claude-local-ignored`, so no commit holds it, and committed text
-names it, never its content. The primer's coined term "agent-facing text" names it, its knowledge
+under `claude`, per `design@check@local-file-ignored`, so no commit holds it, and committed text
+names it, never its content, per `design@agent-skills@committed-text-names-the-local-file`. The primer's coined term "agent-facing text" names it, its knowledge
 table gives it a row, and `skill@knowledge-architect-agent-configuration@where-text-goes` gives it a
 place. What enters is a fact of that machine that the project's sessions there need and that no
 commit of the project can make false: a tool installed or missing, a limit, a defect of the harness
@@ -78,16 +78,27 @@ met in real use, per `design@agent-skills@behaviour-additions-need-real-use`: th
 session on the owner's machine that followed a block of the harness's system prompt written for
 cloud sessions, and asked for a counter-instruction local to that machine; with no row of the
 knowledge table, the primer's last row sends a session to ask the owner each time, or the session
-commits such a fact into the root `CLAUDE.md`, where it reaches every other machine. The place ships
-in the installed text rather than in one project's own: maintaining the agent configuration is among
-the activities `goal@agents-get-a-complete-workflow` takes in, for which an agent needs no
-instruction from outside what the workflow and its project provide.
+commits such a fact into the root `CLAUDE.md`, where it reaches every other machine.
+
+### Committed text names the machine-local instruction file, never its content `##committed-text-names-the-local-file`
+
+No commit holds the machine-local instruction file, per
+`design@agent-skills@local-file-machine-facts`, and no committed text holds what it says either: a
+fix in it is made in place and never opened as an issue entry, per
+`design@agent-skills@met-outside-the-task-outcomes`; an audit's finding on it takes no issue entry,
+per `design@agent-skills@audit-outcomes`; and an audit's report file and the pass's commit message say
+only that it was read and how many of its statements were repaired, per
+`design@agent-skills@committed-audit-report`. A committed text names it, by a reference at the root's
+anchor in a project's own text and in words in the installed text. The nearest rival, committed text
+that holds its content like any other's, an issue entry or a line of a report per finding, loses: a
+committed text reaches every clone, while each machine's file differs, so one machine's state would
+reach every other machine, the case `design@agent-skills@local-file-machine-facts` keeps the file
+apart for.
 
 ### One machine-local instruction file serves a checkout, at the main worktree's root, and every worktree inside that directory reads that one `##local-file-one-per-main-checkout`
 
 A session in a worktree nested in the main worktree's directory loads the main worktree's
-`CLAUDE.local.md`, and an edit or an audit reads that one: the agent-configuration skill, the
-workflow auditor's corpus and `design@agent-skills@workflow-axis-corpus` say so. The harness loads
+`CLAUDE.local.md`, and an edit or an audit reads that one. The harness loads
 the file from the session's working directory and every directory above it, and a session in such a
 worktree held the main worktree's file in its context, as
 `path@agent-skills@docs/grounding/claude-code-memory.md` quotes and measures with the command that
@@ -96,7 +107,7 @@ takes the measurement again. The nearest rival, a copy per worktree, which the h
 the copy, and a copy edited apart from the main worktree's file diverges from it on the same
 machine. A worktree outside that directory loads no file unless `.worktreeinclude` copies one, and
 the copy is read as a copy: the main worktree's file is the one read and edited. That a slot of
-`klarch worktree`, under the main checkout's `.git`, loads it too is assumed, and
+`klarch worktree`, under the main checkout's `.git`, loads it too the session assumed, and
 `spec@plans@permanent-worktree-slots` measures it.
 
 ### The primer is the part of every adopting project's root CLAUDE.md that is the same in every project: what every session needs and no installed skill delivers `##primer-limit`
@@ -428,8 +439,8 @@ in the checker goes to the retrospective's workflow file instead of a fix or an 
 entry beside a pointer no checked form expresses, per
 `design@agent-skills@installed-fix-goes-upstream`. An item whose fix lies in the machine-local
 instruction file, per `design@agent-skills@local-file-machine-facts`, is fixed in that file, in
-place, and never opened as an issue entry: an entry reaches every clone of the project, and each
-machine's file differs. The second outcome cannot hold it, since its fix lands in no commit, and an
+place, and never opened as an issue entry, per
+`design@agent-skills@committed-text-names-the-local-file`. The second outcome cannot hold it, since its fix lands in no commit, and an
 edit of an instruction changes behaviour. A turn that met anything ends with a section
 listing every item and its outcome, the local file's fix listed as fixed in the local file, and a subagent that edits nothing reports each item to the
 session that dispatched it, which routes it.
