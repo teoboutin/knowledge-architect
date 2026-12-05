@@ -81,11 +81,12 @@
 //!             cli::init(args, &libraries, &packages, &[own], &mut extensions)
 //!         }
 //!         command => match (command, cli::locate_typed()) {
-//!             // `history` also runs where no manifest is found.
-//!             (
-//!                 Commands::Check(cli::Command::History(args)),
-//!                 Err(knowledge_architect::FindError::NotFound { .. }),
-//!             ) => cli::history(args, &libraries, &packages),
+//!             // `history` also runs where no manifest of the repository is found.
+//!             (Commands::Check(cli::Command::History(args)), found)
+//!                 if cli::history_without_manifest(&found) =>
+//!             {
+//!                 cli::history(args, &libraries, &packages)
+//!             }
 //!             (command, found) => found.map_err(|e| e.to_string()).and_then(|manifest| {
 //!                 cli::refuse_a_foreign_build(manifest.root(), &libraries, &packages)?;
 //!                 // Before any other command, the extension's own included.
@@ -118,11 +119,13 @@
 //! [`cli::refuse_another_version`] refuses to run over a project whose manifest pins another
 //! version of the checker in `[project] checker-version`. Every binary that dispatches a command
 //! of the checker calls it before dispatching any command but `init`, and but `history` where no
-//! manifest is found; without the call, that binary enforces no pin. `init` goes to [`cli::init`]
-//! before a project is located, as the example above does, since it writes the manifest the pin is
-//! read from. `history` goes to [`cli::history`] where [`cli::locate_typed`] finds no manifest,
-//! since it also serves a repository with none, and no pin exists there to read; where a manifest
-//! is found, it is refused like any command. A
+//! manifest of the repository is found; without the call, that binary enforces no pin. `init` goes
+//! to [`cli::init`] before a project is located, as the example above does, since it writes the
+//! manifest the pin is read from. `history` goes to [`cli::history`] where
+//! [`cli::history_without_manifest`] answers `true` for what [`cli::locate_typed`] found: no
+//! manifest, or one above the top level of the git work tree, another repository's; it also serves
+//! a repository with none, and no pin of the repository exists there to read. Where a manifest of
+//! the repository is found, it is refused like any command. A
 //! crate that uses the library only for [`MANIFEST_NAME`] dispatches no command, and does not. A
 //! mock project inside the extension's crate may say `checker-version = "fixture"`, which this
 //! call accepts because the crate's directory is among the directories it is given. A copy of a

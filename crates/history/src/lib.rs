@@ -68,8 +68,8 @@ pub enum Command {
 }
 
 /// Run `command` in the git work tree whose top level is `top`, `configured_base` the base the
-/// project's manifest declares in `[history] base`, or `None` where no manifest is found or it
-/// declares none. It prints as it works and returns the command's exit code.
+/// project's manifest declares in `[history] base`, or `None` where no manifest of the repository
+/// is found or it declares none. It prints as it works and returns the command's exit code.
 ///
 /// # Errors
 ///

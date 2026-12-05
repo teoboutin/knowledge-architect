@@ -751,14 +751,15 @@ pub fn init(
     knowledge_architect_create::init(options, libraries, packages, checker, extensions)
 }
 
-/// Run `history` where no manifest lies at or above the working directory, as `klarch history`
-/// does, per `design@cli@init-is-handed-over-before-a-project-is-located`.
+/// Run `history` where no manifest of the repository lies at or above the working directory, as
+/// `klarch history` does, per `design@cli@init-is-handed-over-before-a-project-is-located`.
 ///
-/// A binary calls this where [`locate_typed`] answers [`FindError::NotFound`], with the same
-/// `libraries` and `packages` it hands [`refuse_a_foreign_build`]. Where a manifest is found,
-/// `history` goes to [`run`] after the refusals, like every other command. It refuses a build from
-/// another checkout over the top level of the git work tree the working directory lies in, then
-/// runs the history crate with the base its arguments give alone, since no manifest declares one.
+/// A binary calls this where [`history_without_manifest`] answers `true` for what
+/// [`locate_typed`] found, with the same `libraries` and `packages` it hands
+/// [`refuse_a_foreign_build`]. Otherwise `history` goes to [`run`] after the refusals, like every
+/// other command. It refuses a build from another checkout over the top level of the git work tree
+/// the working directory lies in, then runs the history crate with the base its arguments give
+/// alone, since no manifest of the repository declares one.
 ///
 /// # Errors
 ///
@@ -777,6 +778,40 @@ pub fn history(
     let top = work_tree_top()?;
     refuse_a_foreign_build(&top, libraries, packages)?;
     knowledge_architect_history::run(&top, &args.verb.typed(), None)
+}
+
+/// Whether a binary hands `history` to [`history`], given what [`locate_typed`] found, rather than
+/// through the refusals to [`run`], or refused as every command is.
+///
+/// `true` where no manifest is found, and where the manifest found lies above the top level of the
+/// git work tree the working directory is in, or the working directory lies in no work tree: such
+/// a manifest is another repository's, as a project's directory holding a repository of its own
+/// that is no submodule, a mock project or a vendored one; its `[history] base` names a ref of its
+/// own repository, and its pin guards that project's records, none of which this repository holds.
+/// `true` also while `GIT_INDEX_FILE` is set, answered without asking git, since [`history`]
+/// refuses the variable before any git runs. `false` where the manifest found lies at or below the
+/// top level, and where it cannot be read, which every command refuses.
+///
+/// Where git cannot say where the top level is, the answer is `true`, and [`history`] refuses the
+/// run with git's reason.
+pub fn history_without_manifest(found: &Result<Manifest, FindError>) -> bool {
+    match found {
+        Err(FindError::NotFound { .. }) => true,
+        Err(FindError::Unreadable(_)) => false,
+        Ok(_) if knowledge_architect_history::refuse_index_file().is_err() => true,
+        Ok(manifest) => !in_the_work_tree(manifest.root()),
+    }
+}
+
+/// Whether `root` lies at or below the top level of the git work tree the working directory is
+/// in; `false` where the working directory lies in no work tree, or where it or git cannot say.
+/// Both sides are canonicalised, since git gives the top level with its symbolic links resolved.
+fn in_the_work_tree(root: &std::path::Path) -> bool {
+    let canonical = |p: &std::path::Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+    match work_tree_top() {
+        Ok(top) => canonical(root).starts_with(canonical(&top)),
+        Err(_) => false,
+    }
 }
 
 /// The top level of the git work tree the working directory lies in, which `history` reads its

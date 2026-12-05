@@ -56,14 +56,15 @@ fn main() -> ExitCode {
             ];
             let packages = [env!("CARGO_PKG_NAME")];
             // `init` creates the project the other commands locate, so it goes first, and
-            // `history` also runs where no manifest is found.
+            // `history` also runs where no manifest of the repository is found.
             let outcome = match command {
                 cli::Command::Init(args) => cli::init(args, &libraries, &packages, &[own], &mut []),
                 command => match (command, cli::locate_typed()) {
-                    (
-                        cli::Command::History(args),
-                        Err(knowledge_architect::FindError::NotFound { .. }),
-                    ) => cli::history(args, &libraries, &packages),
+                    (cli::Command::History(args), found)
+                        if cli::history_without_manifest(&found) =>
+                    {
+                        cli::history(args, &libraries, &packages)
+                    }
                     (command, found) => found.map_err(|e| e.to_string()).and_then(|manifest| {
                         cli::refuse_a_foreign_build(manifest.root(), &libraries, &packages)?;
                         cli::refuse_another_version(&manifest, &[own])?;
