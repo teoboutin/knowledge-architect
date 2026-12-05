@@ -14,6 +14,10 @@ slice has no thread of its own.
    the design audit and argued in the inventory, rule 3 of "How the work is done". Where tcfd leaves
    a case unsupported on the ground of a count over a history, the slice states the case and its
    handling on its own merits, per rule 6.
+   A commit either command would empty is reported by the plan run, and `--apply` refuses while
+   one exists, naming it, per the milestone's decided design "Every command of the port ships".
+   Each refuses a dirty tree, and brings the working tree to the new tip after the move, by the
+   functions slice 2 lands.
 4. **The harvest**, per the row below, and the milestone's own row once this slice has landed.
 
 ## Claims
@@ -29,10 +33,16 @@ by `cargo x mutate`, the mutation named in the commit.
   unchanged where no pruned path is alive at HEAD.
 - **C3. A split or a prune of a commit whose generated files the new trees make stale regenerates
   them**, in a project with a manifest, and the rewritten branch passes `klarch commits`.
-- **C4. Without `--apply`, neither command writes anything.**
-- **C5 (P6). Each tcfd trap a decision of this slice leans on is measured again on this machine's
-  git, in a grounding file of the history crate**, the findings on `git filter-repo` among them,
-  in a file named after it, where a decision leans on one.
+- **C4. Without `--apply`, neither command moves a ref**: every ref, read by `git for-each-ref`
+  before and after, is unchanged; the objects a plan run writes are reached by no ref, left to
+  git's gc.
+- **C5 (P6). Each tcfd trap a decision of this slice leans on is measured again on the git of the
+  machine the slice runs on, in the grounding file named after the tool, in the grounding
+  directory of the Component the decision belongs to**, the findings on `git filter-repo` among
+  them, in a file named after it, where a decision leans on one.
+- **C6. A commit that a prune or a split would leave changing no file is named by the plan run, and
+  `--apply` refuses while one exists.** Fixture: a commit whose only change adds a path the range
+  later deletes. Mutation: write the empty commit.
 
 ## Fixtures
 
@@ -62,6 +72,7 @@ At the slice's landing, under `skill@knowledge-architect-decision-recording`:
 | --- | --- | --- | --- |
 | how `split-by-path` groups the paths of a commit, and where its plan lives, as the slice settles them | `thread@history-commands@taken-in-history-tasks` | a head in the history crate's design home where a test of `primer@design-heads` admits one; otherwise comments and the commit message | none |
 | how `prune-dead-paths` selects a path | `thread@history-commands@taken-in-history-tasks` | as above | none |
-| P6 for this slice | | claim C5, reported in the landing commit | none |
-| the inventory of tcfd, rule 3 | `thread@history-commands@port-reference` | the landing commit's message | none |
+| P6 for this slice | | claim C5, reported in the harvest commit | none |
+| the inventory of tcfd, rule 3 | `thread@history-commands@port-reference` | the harvest commit's message | none |
+| the refusal of a commit a rewrite would empty | `thread@history-commands@taken-in-history-tasks` | the history crate's head on the command set, extended | none |
 | the milestone's own row | | the milestone's `README.md`, "Harvest" | none |

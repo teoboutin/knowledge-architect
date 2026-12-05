@@ -16,13 +16,17 @@ at convergence, in the reply to round 11. It rewrites `git-is-asked-through-one-
 `design@agent-skills@module-split-guidelines`. Arguments: `argument@history-commands@arg-32`,
 `argument@history-commands@arg-39`. Shape: Decided design of this slice, "`git.rs` is split".
 
-### `history` is dispatched before `locate` at the three dispatch sites `##history-dispatch-without-manifest`
+### `history` is handed to the history crate once `cli::locate` finds no manifest, at the three dispatch sites `##history-dispatch-without-manifest`
 
 Proposed by the session from the scout's report, relayed in the reply to round 6, and named in the
 reply to round 7. Closed argued in the reply to round 8, absorbed in
 `thread@history-commands@history-in-klarch`'s rewrite of
-`design@cli@the-commands-are-a-library-module`. Arguments: `argument@history-commands@arg-34`. Shape:
-Decided design of this slice, "`history` is dispatched before `locate`".
+`design@cli@the-commands-are-a-library-module`. Reopened by the plan review, which found that a
+binary cannot know that no manifest exists before it calls `cli::locate`, and closed again argued:
+`locate` runs first and answers a typed error, and with no manifest `history` gets the
+build-origin refusal `init` gets. Arguments: `argument@history-commands@arg-34`,
+`argument@history-commands@arg-54`. Shape: Decided design of this slice, "`history` is handed to
+the history crate once `cli::locate` finds no manifest".
 
 ## Arguments
 
