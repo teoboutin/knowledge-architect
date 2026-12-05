@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-10 entries
+11 entries
 
 | kind | title |
 | --- | --- |
@@ -14,3 +14,4 @@
 | design | [A filtered `transcript list` names in its header the cuts of sessions the filter left out](the-header-names-the-cuts-of-sessions-a-filter-left-out.md) |
 | observation | [`transcript show` reads the session's file twice and expects to find the session again](show-reads-the-session-s-file-twice-and-expects-the-session-again.md) |
 | todo | [A tool result the harness persisted is shown as its preview, and no header names it](a-persisted-tool-result-is-named-in-no-header.md) |
+| todo | [The transcript attachment type `dynamic_skill` is not classed](the-attachment-type-dynamic-skill-is-unclassified.md) |
