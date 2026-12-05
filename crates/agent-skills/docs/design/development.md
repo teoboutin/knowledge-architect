@@ -57,7 +57,7 @@ would enter the diff the review of the change reads. "One reason to change" is t
 responsibility that a test can apply: the reading "does one thing" leads to code where everything is
 a function, which the fragmentation clause names as a departure too.
 
-### No installed instruction teaches the syntax or the basic guidelines of Rust `##the-workflow-teaches-no-rust-idiom`
+### No installed instruction teaches the syntax or the basic guidelines of Rust `##the-workflow-teaches-no-rust-basics`
 
 The installed text teaches no syntax and no basic guideline of Rust, such as its error types or its
 lifetimes. What it says about code is stated from a higher vantage: the default shape of code, per
@@ -84,13 +84,13 @@ judgement does not settle alone.
 
 - `design@agent-skills@frontier-tier-only`
 
-### A fact of the Rust language is stated in the installed text only where an instruction relies on it to say when it applies, and in one clause `##language-fact-stated-where-relied-on`
+### A fact of the Rust language is stated in the installed text only where an instruction relies on it to say when it applies, and concisely `##language-fact-stated-where-relied-on`
 
 The installed text states a fact of Rust only where an instruction relies on it to say when the
 instruction applies, and then concisely, as the rule on a split's reach states in one clause which
 items a child module sees, per `design@agent-skills@split-reach-rule`. Such a fact delivers the
 instruction's condition, which a session would otherwise derive at the moment it acts, so it
-teaches nothing of the language, which `design@agent-skills@the-workflow-teaches-no-rust-idiom`
+teaches nothing of the language, which `design@agent-skills@the-workflow-teaches-no-rust-basics`
 keeps out. The nearest rival, an installed text that names no construct of the language, loses on
 `goal@serves-one-kind-of-project`: every target project's shipped code is Rust, and nothing is
 built only to serve a project in another language, so no target project meets a construct it does
@@ -346,8 +346,8 @@ may be built by no other run.
 
 A split keeps each item's reach, the code that can name it, and the path of each item named outside
 the module. The fragment `path@agent-skills@fragments/split-reach.md` states it after the module
-guidelines: parts made child modules of the module's file keep every reach, and parts made siblings
-of it widen each item restricted to the module that they share; a move changes a marker to keep an
+guidelines: parts made child modules of the module keep every reach, and parts made its sibling
+modules widen each item restricted to the module that they share; a move changes a marker to keep an
 item's reach and keeps a path by a re-export from the parent; a marker widened instead carries a
 comment at the item stating why the wider reach is safe, a departure argued at the code. Its hosts
 are the development skill, which the session writing a move loads, and
@@ -385,8 +385,9 @@ that `Invocation` alone runs the process, per `design@git@git-is-asked-through-i
 rule would make a harmless split a defect, against the guidelines being guidelines a project
 weighs. The widening's reason stated in the move's commit message loses to a comment at the item:
 the reason for a piece of code's shape is an inline comment at that code, per
-`primer@where-knowledge-goes`, the next session that touches the item reads it there, and the
-code-shape reviewer clears a departure a comment at the code argues. Callers re-pointed in place of
+`primer@where-knowledge-goes`, the next session that touches the item reads it there, and a
+departure from the shape of code is argued in a comment at the code, per
+`design@agent-skills@default-code-shape`, which the code-shape reviewer clears. Callers re-pointed in place of
 a re-export put an edit of every caller into the move, which a move-only commit keeps out, and break
 every consumer outside the crate of a public path. The planning skill's bullet on a move reaches
 no session the development skill does not, and a check of the code-shape reviewer alone reports a
