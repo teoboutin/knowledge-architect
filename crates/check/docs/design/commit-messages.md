@@ -43,7 +43,8 @@ commit existed, and a second pass would take bytes of a commit out of the regime
 `commits <range>` judges every commit of the range against its own tree, with its first parent. It
 is run over `HEAD~1..HEAD` after each commit, or over the branch where `design@check@branch-shas-are-refused` is turned on, per
 `issue@check@branch-sha-citations-are-judged-within-the-range-only`, so a finding in the newest
-commit's message is repaired by `git commit --amend`, and over the branch by the gates and by CI
+commit's message is repaired by `git commit --amend`, or, where the tree holds uncommitted work,
+by `klarch history reword`, per `design@knowledge-architect@history-edited-only-with-a-clean-tree`, and over the branch by the gates and by CI
 before any merge, which is where the guarantee lies: `main` is never rewritten, so what must not
 happen is a message with a finding reaching it, and the range check before the merge excludes that.
 No hook judges a draft before the commit exists. A hook repeats the range check's message half, not

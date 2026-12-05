@@ -775,7 +775,7 @@ content lost and the branch's history edited only with a clean tree, which lose 
 rivals, and that neither states its argument. The session's default argument: "a history edit that
 checks out trees writes over working-tree content no commit holds, and with a clean tree
 `git diff <old-head> HEAD` verifies a rewrite lost nothing; rival: a dirty tree admitted for every edit"; the
-split into that head and `history-edited-only-with-a-clean-tree` at slice 1's harvest, the reword
+split into that head and `design@knowledge-architect@history-edited-only-with-a-clean-tree` at slice 1's harvest, the reword
 with a dirty tree landing in the latter. The owner approved the session's three defaults of the plan
 review.
 

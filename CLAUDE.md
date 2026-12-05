@@ -236,17 +236,19 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
   `design@knowledge-architect@changelog-entries`, `design@knowledge-architect@entry-owning-component`
   and `design@knowledge-architect@versioning-policy`: read the three whole before writing an entry.
 
-2. **No operation that can lose content, committed or not.** Read its home whole before any
+2. **No operation that can lose content, committed or not.** Read its two homes whole before any
    operation of this point: `design@knowledge-architect@no-operation-loses-content`, which says what
-   content loss is and the one exception.
+   content loss is, and `design@knowledge-architect@history-edited-only-with-a-clean-tree`, which
+   says when the branch's history may be edited and its two exceptions.
 
 - **Before `git reset -- <path>`, run `git diff -- <path>`**: where it shows a difference, the
   working tree does not hold the staged content, and the reset loses it unless a commit holds it.
 - **While uncommitted changes exist in the tree, run no operation that touches history, restores
   files, or removes a file that holds uncommitted content.** Examples (non-exhaustive):
   `reset --hard`, `checkout -- <path>`, `restore`, `clean`, `stash`, `commit --amend`, `rebase`,
-  `rm -f`. The exceptions are the finish of a stopped rebase, as point 3 does it, which the head
-  admits, and `cargo klarch history reword`, which changes no tree, as the reword bullet below says.
+  `rm -f`. The exceptions are those the second head admits: the finish of a stopped rebase, as
+  point 3 does it, and `cargo klarch history reword`, which changes no tree, as the reword bullet
+  below says.
 - **Before applying a mutation that will need reverting, stage the file**, so the revert does not
   depend on a restore: the revert undoes the edit, and `git diff -- <path>` showing no difference
   with the staged copy confirms it.

@@ -206,19 +206,46 @@ issue entry. The nearest rival, no read, the release gate of
 traced back among every merge since, once the work's context is gone. The release gate stays the
 backstop: a failure nobody read delays a release, and no version carries it.
 
-### No operation can lose content in a checkout that holds work, and the branch's own history is edited only with a clean tree `##no-operation-loses-content`
+### No operation can lose content in a checkout that holds work `##no-operation-loses-content`
 
 No operation can lose content, committed or not. Content is lost in two forms: an operation after
 which uncommitted content is held by neither the working tree, git's index nor a commit, as
 `git reset -- <path>` does to staged content that differs from the path's working-tree content, and
-a history edit that drops a commit no other reference holds. With a clean tree, editing the
-branch's own history is an ordinary move, bounded by verifying that nothing was lost. The one
-exception is finishing a rebase whose conflicts the tree now resolves, by `git rebase --continue` or by a commit of the staged
-resolution before it, per `design@knowledge-architect@a-stopped-rebase-keeps-its-message`: it resumes a history edit begun with a clean tree, and the uncommitted
-content it meets is the resolution, which the replayed commit records.
+a history edit that drops a commit no other reference holds. When the branch's own history may be
+edited, with uncommitted work in the tree or not, is
+`design@knowledge-architect@history-edited-only-with-a-clean-tree`.
 
 The rule binds a checkout that holds work, and a scratch worktree is outside it, per
 `design@knowledge-architect@scratch-worktree-outside-git-rules`.
+
+### The branch's own history is edited only with a clean tree, unless the edit checks out no tree `##history-edited-only-with-a-clean-tree`
+
+With a clean tree, editing the branch's own history is an ordinary move, bounded by verifying that
+nothing was lost, per `design@knowledge-architect@no-operation-loses-content`. While uncommitted
+changes exist in the tree, no history edit runs, with two exceptions:
+
+- finishing a rebase whose conflicts the tree now resolves, by `git rebase --continue` or by a
+  commit of the staged resolution before it, per
+  `design@knowledge-architect@a-stopped-rebase-keeps-its-message`: it resumes a history edit begun
+  with a clean tree, and the uncommitted content it meets is the resolution, which the replayed
+  commit records;
+- a rewrite that changes no tree and checks none out, `klarch history reword`, per
+  `design@history@reword-admitted-with-a-dirty-tree`: every new commit keeps its old commit's tree
+  and only the branch ref moves, so the index and the working tree are as valid after it as before.
+
+The rule has two reasons. A history edit that checks out trees writes over working-tree content no
+commit holds. And with a clean tree, `git diff <old-head> HEAD` verifies that a rewrite lost
+nothing, which `instructions@git-workflow` point 2 checks after each history edit. The rival, a
+dirty tree admitted for every history edit, loses to the first reason. A rewrite that checks out
+no tree meets neither reason: it writes over nothing, and the check of the second is made by the
+rewrite itself, which verifies that the tree at HEAD is unchanged before it moves the branch.
+
+The rule binds a checkout that holds work, and a scratch worktree is outside it, per
+`design@knowledge-architect@scratch-worktree-outside-git-rules`.
+
+**Relies on:**
+
+- `design@knowledge-architect@no-operation-loses-content`
 
 ### A rebase stopped on a conflict finishes its commit with that commit's own message, kept verbatim `##a-stopped-rebase-keeps-its-message`
 

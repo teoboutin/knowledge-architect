@@ -131,6 +131,25 @@ skipping the regime in silence.
 
 - `design@check@the-regime-has-no-opt-out`
 
+### The manifest is found by a walk up from the start's absolute form, which goes past what holds no manifest and stops at what it cannot read `##the-manifest-walk-stops-at-what-it-cannot-read`
+
+`Manifest::find_typed` of `path@model@src/manifest.rs` walks from `std::path::absolute(start)` up to
+the nearest directory holding a manifest file, and answers `FindError`: `NotFound` where none lies on
+the walk, `Unreadable`, with the path and the reason, where an entry on it cannot be read, such as a
+directory that cannot be searched. A path that holds no manifest is walked past: a missing entry, a
+start under a file, and a symbolic link that cannot be followed, dangling or in a loop, unless
+following it is denied. `Manifest::find` gives the same walk as text. A binary hands `history` over
+without the version refusal where the walk answers `NotFound`, per
+`design@cli@init-is-handed-over-before-a-project-is-located`, so a manifest the walk cannot see must
+never read as none: the rival, a walk that goes past an entry it cannot read, would run `history`
+unrefused inside a project whose pin it never read. A start taken as given would walk a relative
+start's own ancestors alone, so `find(".")` inside a project would answer `NotFound`; and a stop at a
+file or an unfollowable link would refuse every command below it, where no manifest can lie.
+
+**Relies on:**
+
+- `design@cli@init-is-handed-over-before-a-project-is-located`
+
 ### This crate depends on no code that judges a document's content `##no-check-below-the-model`
 
 A tool over the documents needs the model and no check, per `design@knowledge-architect@model-crate`, so

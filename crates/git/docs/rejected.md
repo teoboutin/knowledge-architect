@@ -20,3 +20,14 @@ are git's administrative layout, which only the library that owns git knows, so 
 be known in two crates, and "lock this worktree" is an operation in git's terms, which
 `principle@an-operation-in-git-s-terms-is-the-library-s` gives to the library; adopting it removes
 `lock_worktree`, `worktree_lock_holder` and `unlock_worktree` from the library's interface.
+
+### An option of each operation that reads an index, naming the index its caller chooses `##index-named-by-the-caller`
+
+`live`. Each operation that reads an index would take an option naming one, set by its caller, the checker passing the
+index `GIT_INDEX_FILE` names, so the library itself would keep no variable. It was the named fallback of the write side,
+to be taken only if building trees without an index cost more than one function, which the build showed it does not. It
+is kept for a later command that needs an index of its own: such a command would reopen it. The argument it stands on,
+which no head records, is that `git` has no reason to assume every call runs inside a pre-commit hook, which
+`issue@check@no-head-argues-that-the-checker-runs-from-a-pre-commit-hook` holds. It would change an interface others
+consume, the signatures of the operations that read an index.
+

@@ -8,11 +8,11 @@ How the command line is built, and why. The designs this Component did not keep 
 ### The commands are a library module, so a binary that registers extensions offers them unchanged `##the-commands-are-a-library-module`
 
 The commands, `check`, `show`, `issues`, `tripwires`, `index`, `model`, `anchors`, `commits`,
-`install-agent-skills`, `init`, `new-component`, `worklist`, `transcript`, `id`, `changelog` and `worktree`, and the code that parses and
+`install-agent-skills`, `init`, `new-component`, `worklist`, `transcript`, `id`, `changelog`, `worktree` and `history`, and the code that parses and
 dispatches them, are a module of this crate's library rather than of its binary. A binary that registers extensions
 flattens the command enum into its own and adds the commands of its extensions beside them, so each command keeps one
 spelling, one set of arguments and one exit-code contract in every binary. `klarch` is that module with no extension
-registered. How `init` reaches a binary's dispatch is `design@cli@init-is-handed-over-before-a-project-is-located`.
+registered. How `init` and `history` reach a binary's dispatch is `design@cli@init-is-handed-over-before-a-project-is-located`.
 
 A binary crate cannot be depended on, so a command set held in `klarch`'s binary would be copied into every binary that
 registers an extension, and the copies would drift. The installed text names a command with its arguments, substituting
@@ -27,7 +27,7 @@ assembling a complete working tree, are public in the same module for the same r
 - `design@check@declared-command`
 - `principle@installed-text-works-with-what-an-installing-project-holds`
 
-### A binary hands `init` to `cli::init` before it locates a project `##init-is-handed-over-before-a-project-is-located`
+### A binary hands `init` to `cli::init`, and `history` to `cli::history` where no manifest of the repository is found, before the refusals `##init-is-handed-over-before-a-project-is-located`
 
 `init` creates the project the other commands locate, so every binary hands it to `cli::init` before it locates one,
 as `klarch`'s main, the setup skill's maintenance crate and the crate documentation's example of an extension binary
@@ -35,6 +35,29 @@ do. The rival, `cli::run` dispatching `init` like any other command, cannot run 
 the `Manifest` of a located project, and `init` runs where no project exists yet, so a binary calls `cli::init`
 before `locate`, as `klarch`'s does in `path@cli@src/main.rs`; both are defined in `path@cli@src/cli/mod.rs`. `cli::run` refuses `init` inside a project, naming `cli::init`, so a binary
 that skips the step says why instead of acting.
+
+`history` runs where no manifest is found, per `design@check@installed-binary-version-check`, so each of the same three
+binaries calls `cli::locate_typed` first and hands `history` to `cli::history` where `cli::history_without_manifest`
+answers `true` for what it found: no manifest, a manifest whose root lies above the top level of the git work tree the
+working directory is in, or a working directory in no work tree, which `cli::history` then refuses with its reason; and
+`true` while `GIT_INDEX_FILE` is set, asking git nothing, since `cli::history` refuses the variable before any git runs,
+per `design@git@index-file-variable-kept`. Otherwise `history` goes through the refusals and `cli::run` like every
+other command. `cli::history` refuses a build from another checkout over the top level of the repository the working
+directory is in and calls the history crate, so a binary links that crate through `cli` alone and the setup snippet
+gains no dependency. A binary that handed `history` over in `klarch`'s main alone would refuse it with no manifest in
+every other binary, since each flattens the same command enum, per `design@cli@the-commands-are-a-library-module`.
+
+The typed forms `Manifest::find_typed`, `FindError` and `cli::locate_typed` sit beside `Manifest::find` and
+`cli::locate`, which keep their signatures, and tell no manifest, `NotFound`, from a manifest found but unreadable or a
+working directory that cannot be read, `Unreadable`, which is refused like any command. A second walk for the manifest
+file at each site could disagree with the one `Manifest::find` makes. The rival, the two functions changed to answer
+`FindError`, is `rejected@cli@locate-answers-the-typed-error`; each site calling the history crate itself is
+`rejected@cli@each-binary-calls-the-history-crate`.
+
+**Relies on:**
+
+- `design@check@installed-binary-version-check`
+- `design@cli@the-commands-are-a-library-module`
 
 ### A command of klarch is parsed in this crate, and its logic takes a domain's types `##command-parsing-home`
 

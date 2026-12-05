@@ -24,9 +24,15 @@ does not set, so a pin or a removal that every invocation needs misses that oper
 ### The library's operations sit in modules by domain beside the module of `Invocation` `##operations-in-modules-by-domain`
 
 The questions about a repository, the listings and the ignore questions, the reads of history, the
-snapshot of a tree and the worktree operations each sit in a module of their own beside
-`path@git@src/invocation.rs`, and each asks git through `Invocation`, per
-`design@git@git-is-asked-through-invocation`.
+snapshot of a tree, the worktree operations, the objects, the refs and the rewrites each sit in a
+module of their own beside `path@git@src/invocation.rs`, and each asks git through `Invocation`,
+per `design@git@git-is-asked-through-invocation`. The objects, the refs and the rewrites are three
+domains, since each is read against a reference of its own: the raw format of a commit object and
+of a tree, the compare-and-swap of `update-ref` and the reflog, and the replay of a range composed
+of both. One module for all three would hold three references, the first signal of
+`design@agent-skills@module-split-guidelines`; one module for the whole write side, its reads
+included, would put the reads of history and the questions about a repository outside the modules
+of their domains.
 
 The nearest rival keeps every operation in the one module that owns `Invocation`, so that the set
 of things the library asks git is read in one file. It loses because no such read exists: one
@@ -116,7 +122,13 @@ index it names is another's. `init` refuses it, in `path@create@src/command.rs`:
 set git would list and stage the project it writes through an index no commit of that project
 records. So does each worktree operation of `path@git@src/worktree.rs`: under a commit hook the
 variable names the index of the commit being made, against which a `checkout` and a `clean` in
-another worktree would run.
+another worktree would run. So does every command of `klarch history`, refused by
+`refuse_index_file` of `path@history@src/lib.rs`, which the history crate's entry `run` calls before
+it runs git and `cli` calls before it asks git for the top level: none judges a commit's tree, and
+the update of the working tree that a tree-changing rewrite makes once the branch has moved would
+write the index the variable names, another index than the repository's, while the repository's own
+index stayed at the old tip. The refusal sits at the entry every history command shares, as `init`'s
+sits in `create`, so a command added later is refused with the others.
 
 For the worktree operations, refusing over dropping the variable for them, as the repository
 variables are dropped, which no goal ranks: the session ranked a loud refusal of a run under a
@@ -124,7 +136,8 @@ hook, or with the variable set on purpose, above a run that silently ignores a v
 set. The other rival is an option of each operation that reads an index, set by its caller, with
 the library keeping the variable for the checker: it would let a caller name an index for a
 worktree operation, which no caller needs: the one caller of the worktree operations,
-`worktree-pool`, runs each in a slot, which belongs to no commit.
+`worktree-pool`, runs each in a slot, which belongs to no commit,
+`rejected@git@index-named-by-the-caller`.
 
 **Relies on:**
 
@@ -181,7 +194,12 @@ batch, each carrying git's own stderr, whatever the reason. The checker's comman
 the code 2, a command that could not run, per `principle@exit-code-ladder`. The two invocations that
 degrade instead are `last_changed`, which fills a listing's convenience column and moves no verdict:
 where git answers nothing the column shows `-`; and `main_worktree_path`, which adds a root to what
-`transcript` lists.
+`transcript` lists. An exit code by which git answers a question is no failure: `merge_base` answers
+`Ok(None)` where `git merge-base` exits 1 with no common commit, `current_branch` answers `Ok(None)`
+on a detached HEAD, and `top_level` answers `Ok(None)` outside a work tree, a bare repository
+included, by asking `inside_work_tree` first, since `rev-parse --show-toplevel` exits 128 in a bare
+repository and outside any repository alike, as `path@git@docs/grounding/git.md` measures; every
+other exit stays an error carrying git's reason.
 
 **Relies on:**
 
@@ -227,3 +245,109 @@ knowledge of git's administrative layout outside the library that owns git:
 **Relies on:**
 
 - `principle@an-operation-in-git-s-terms-is-the-library-s`
+
+## The write side
+
+### A commit is rewritten from its raw object, every byte kept but what the rewrite changes `##commits-rewritten-from-the-raw-object`
+
+`read_commit_object` of `path@git@src/objects.rs` reads a commit's stored object, and `CommitObject::rewritten` gives the
+object with its `tree` and `parent` lines replaced and, for a reword, its message: every other header is copied as its own
+bytes, the `encoding` header and an unknown header among them, and the message of a commit not reworded is kept byte for
+byte. `write_commit_object` writes the object by `git hash-object -t commit -w`. A commit whose tree, parents and message
+do not change comes back as itself, and keeps its id and its signature. The nearest rival, `git commit-tree`, takes a
+tree, parents and a message, per its documentation, and writes the other headers from the environment and the
+configuration, so a rewrite through it would drop or change the headers the old commit held. A commit's message is read
+from the raw object, never through `%B`, which appends a newline and transcodes from the `encoding` header, as
+`path@git@docs/grounding/git.md` measures.
+
+### A rewritten commit drops its signature headers, and the rewrite names each commit whose signature it dropped `##a-rewritten-commit-drops-its-signature`
+
+`CommitObject::rewritten` drops the headers `gpgsig` and `gpgsig-sha256`, matched on the whole name, and `reword` answers,
+beside the new head, each old commit whose signature it dropped, `Rewritten`, which the history crate prints. A signature
+covers the object's bytes, so one kept over changed bytes fails verification on every rewritten signed commit, the
+nearest rival's cost; a commit that is not rewritten keeps its signature, per
+`design@git@commits-rewritten-from-the-raw-object`.
+
+### A commit message holding a NUL byte is refused by the library before any object is written, whatever git's version `##a-message-holding-a-nul-is-refused-before-any-write`
+
+`check_message` of `path@git@src/rewrite.rs`, a pure function, refuses a message holding a NUL byte, naming its offset;
+`reword` calls it for every new message before any write, and the history crate's plan run calls it, so the plan, which
+writes nothing, refuses the message too. On git 2.53.0 `git hash-object -t commit -w` refuses such a message with its
+fsck code `nulInCommit`, as `path@git@docs/grounding/git.md` measures; the release notes of 2.40.0 say `hash-object` checks
+an object with the code of `git fsck` from that version, so a git between the floor of 2.36 and 2.40 is taken to write it,
+an inference not measured. The rival, leaving the refusal to git, writes such a commit below 2.40 and refuses it only
+during the write at or above it.
+
+### A tree is written level by level by `mktree`, never through an index `##trees-written-without-an-index`
+
+`read_tree_entries` reads a tree's own entries by one `cat-file --batch`, `make_tree` writes one level by `mktree -z`, and
+`write_tree` writes again each level a list of changes reaches over a base tree, keeping every other subtree by its id.
+No function of the write side reads or writes an index, so `design@git@index-file-variable-kept` holds for them as it
+stands. The nearest rival, an invocation that names a temporary index of its own and runs `read-tree` and `write-tree`,
+as the triocfd tool does, strains that head, since a caller's `GIT_INDEX_FILE` and the temporary index would both claim
+the index the invocation reads; it saves the code that writes nested levels in one function. The option of each
+index-reading operation set by its caller is `rejected@git@index-named-by-the-caller`.
+
+**Relies on:**
+
+- `design@git@index-file-variable-kept`
+
+### A ref write never overwrites what another writer put there `##ref-writes-never-overwrite-another-writer`
+
+`move_ref` of `path@git@src/refs.rs` moves a ref by compare-and-swap, `update-ref <ref> <new> <old>`, and answers a lost
+swap as a loss, never forcing it; `create_ref` creates a ref with an empty old value, which fails where the ref exists;
+`create_unique_ref` takes the first free name of `<name>`, `<name>-2`, `<name>-3` and so on by repeated creates of that
+kind, so two rewrites in one second need not fail; and `delete_ref` deletes a ref at the value its caller read. Every name
+opens with `refs/`, refused before git runs otherwise. The nearest rival, an unconditional write, overwrites a ref another
+writer moved meanwhile, a commit lost with no other ref holding it, which
+`design@knowledge-architect@no-operation-loses-content` names; a check of the name before a plain write leaves the race
+open between the two.
+
+**Relies on:**
+
+- `design@knowledge-architect@no-operation-loses-content`
+
+### A ref write acts on the ref it names, never on a symbolic ref's target `##a-ref-write-never-reaches-a-symbolic-ref-s-target`
+
+Every write of `path@git@src/refs.rs`, `move_ref`, `create_ref` and `delete_ref`, passes `--no-deref`. Measured with git
+2.53.0 in `path@git@docs/grounding/git.md`: without it, `update-ref -d` of a symbolic ref deletes its target, and a create
+through a dangling symbolic ref creates the target; with it, the delete removes the symbolic ref alone and the create is
+refused. So a symbolic ref under a prefix a caller lists can never make a write reach another ref, and `list_refs` gives
+each ref's object type and a symbolic ref's target, so the caller can tell such a ref apart. A caller that moves the
+branch HEAD names reads it by `current_branch`, which follows a chain of symbolic refs to its end and answers a branch
+under `refs/heads/` alone, so `--no-deref` moves that branch.
+
+### Every writing invocation of the write side turns automatic gc off `##writes-turn-automatic-gc-off`
+
+Every invocation of the write side that writes an object, or creates, moves or deletes a ref, runs with `-c gc.auto=0`,
+built unrun by a private function of its module so that a unit test reads its arguments. A rewriter may write objects
+and may not reorganise its caller's repository, the reason the triocfd tool gives. On git 2.53.0 `hash-object`, `mktree`
+and `update-ref` run no automatic gc, as `path@git@docs/grounding/git.md` measures, so the option changes nothing there;
+it is kept because nothing in git's documentation promises that plumbing never starts it. `stage_generated`'s
+`hash-object -w` is no function of the write side.
+
+### A read of stored objects answers what the objects hold, whatever replace refs and a grafts file say `##stored-objects-read-whatever-replace-refs-and-grafts-say`
+
+`read_commit_object`, `read_tree_entries`, `added_blobs` and `commits_with_parents` ask with `--no-replace-objects`, and
+`commits_only_reached_by` also sets `GIT_GRAFT_FILE` to the null device through the invocation's environment. Measured
+with git 2.53.0 in `path@git@docs/grounding/git.md`: a `git replace --graft` hides a commit's parents from `cat-file
+commit` and `rev-list` unless `--no-replace-objects` is passed; a `.git/info/grafts` line hides a merge's parent from
+`rev-list --parents` even with `--no-replace-objects`, and is ignored with `GIT_GRAFT_FILE` naming the null device, while
+`cat-file commit` shows the stored parents either way. A rewrite reads, writes and replaces the stored objects, so a read
+through a replacement would describe objects the rewrite never touches: a merge would read as a linear commit and pass
+the merge refusal, and a commit a grafts line alone makes reachable would read as held by another ref. So the parents a
+rewrite judges are read from the raw object, and `reword` checks again that each commit it replays has the previous one
+as its one stored parent, writing nothing otherwise.
+
+### A read of git's text output names every option its form depends on, never relying on git's default or the caller's configuration `##git-output-read-in-a-form-no-configuration-changes`
+
+`added_blobs` asks `git log` with `-c log.showSignature=false`, `--diff-merges=first-parent`, `--no-relative`,
+`--no-renames` and `--no-abbrev`; `commits_with_parents` asks `rev-list` with `--topo-order`; `full_ref_name` asks
+`rev-parse --symbolic-full-name` with `--verify`. Measured with git 2.53.0 in `path@git@docs/grounding/git.md`: under
+`log.showSignature=true` gpg's lines enter `git log`'s stdout before a signed commit's record; under `log.diffMerges`
+values other than the default, `first-parent` and `separate`, `-m` prints no record of a blob a merge brings along its
+first parent; under `diff.relative=true` from a subdirectory, paths are named from it and the others dropped; without
+`--topo-order` a commit dated before its parent is listed before it; and without `--verify` git prints
+`--end-of-options` as a line of the answer. The nearest rival, git's defaults, reads an answer whose form a user's
+configuration or git's own default changes, so a list would lose or misname entries with no error.
+
