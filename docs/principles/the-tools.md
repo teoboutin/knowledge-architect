@@ -35,6 +35,7 @@ unreadable-input errors to 2 rather than to the code it uses for a negative answ
 - `query`
 - `create`
 - `transcript`
+- `worktree-pool`
 
 **Relies on:**
 
@@ -77,6 +78,7 @@ How the rule is tested is `design@cli@a-refusal-by-arguments-is-tested-by-one-un
 - `query`
 - `create`
 - `transcript`
+- `worktree-pool`
 
 **Relies on:**
 
@@ -97,6 +99,7 @@ current is `design@check@a-generated-file-s-currency-is-the-check-s-question`.
 - `query`
 - `create`
 - `transcript`
+- `worktree-pool`
 - `agent-skills`
 
 ### A tool of knowledge-architect that writes into a project loses nothing the project wrote `##a-tool-s-writes-lose-nothing-the-project-wrote`
@@ -220,6 +223,7 @@ the code move after the fact.
 - `model`
 - `query`
 - `transcript`
+- `worktree-pool`
 
 **Relies on:**
 

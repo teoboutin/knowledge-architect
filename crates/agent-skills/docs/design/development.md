@@ -163,7 +163,7 @@ denying warnings asks nothing more.
 The module guidelines are the fragment `path@agent-skills@fragments/module-split.md`. A module holds
 what one review reads against one reference: a design head, a section of a specification the
 project implements, a set of invariants, or one external effect, which one module owns, as
-`design@git@git-is-asked-through-one-module` makes one module the owner of git. Three signals make a
+`design@git@git-is-asked-through-invocation` makes the module of `Invocation` the owner of git. Three signals make a
 module a candidate for a split, each with the failure a split prevents: a second reference entering
 the module, a review reading code outside its subject; two parts that change apart, counting the
 changes the goals predict, unrelated changes in one diff; an invariant only a boundary of visibility

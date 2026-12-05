@@ -22,7 +22,8 @@ The code outside the crate that starts git itself, found with
 `grep -rln 'Command::new("git")' crates tools --include=*.rs`, the git crate's own files left out:
 
 - library code: `path@mutate@src/run.rs` (`git init` and `git apply` in a scratch directory) and
-  `path@mutate@src/harness.rs` (`rev-parse --git-path`);
+  `path@mutate@src/harness.rs` (`rev-parse --git-path`, which `git_path` of
+  `path@git@src/worktree.rs` asks, refusing to run while `GIT_INDEX_FILE` is set);
 - tests: `path@mutate@tests/harness.rs`, `path@mutate@tests/modes.rs`,
   `path@testing@tests/extension_api.rs`, `path@testing@tests/checks_over_mocks.rs`,
   `path@testing@tests/extension_refusals.rs`, `path@testing@tests/suffixed_references.rs`,
@@ -37,7 +38,7 @@ through its own spawn helper, in `path@gates@src/gates.rs`.
 tool composes from several invocations a function of the library, so these sites' operations are
 owed to the library. No decision has these sites move onto it:
 `design@knowledge-architect@checker-asks-git-through-the-crate` binds the library code of the
-checker's tools alone, and lets a test of the checker run git itself.
+checker's tools and of `worktree-pool` alone, and lets a test of the checker run git itself.
 
 Two items of the library's interface may serve the checker rather than git: `component_dir` and
 `CRATE_DIR` in `path@git@src/lib.rs` exist for the checker's reading of its own source's literals

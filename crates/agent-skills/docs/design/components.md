@@ -90,7 +90,7 @@ Three rivals lose:
   crate stands on the domain it takes decisions on.
 - **A use with no condition on decisions**: it would argue a crate of its own for the writer to
   stdout, which `design@knowledge-architect@a-copy-of-the-writer-per-crate` holds as a copy in
-  `check`, `query` and `transcript`, and which takes no decision; a crate with no decision has no design to record, which
+  `check`, `query`, `transcript` and `worktree-pool`, and which takes no decision; a crate with no decision has no design to record, which
   the domain criterion reads as the sign it is a part of another Component.
 
 The grounds stay guidelines, per `design@agent-skills@component-criteria-are-guidelines`: a

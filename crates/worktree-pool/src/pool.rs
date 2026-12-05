@@ -3,7 +3,8 @@
 //! lease, the words an agent's entry may hold, and the UTC times the pool prints.
 //!
 //! Every path here is under git's common directory, which `common_dir` of the `git` library
-//! answers or fails with git's reason, since a pool made elsewhere is a write in the wrong place.
+//! answers or fails with git's reason, since a pool made elsewhere is a write in the wrong place,
+//! per `design@worktree-pool@pool-location`.
 
 use knowledge_architect_git::{common_dir, worktree_lock_holder};
 use serde_json::{json, Value};

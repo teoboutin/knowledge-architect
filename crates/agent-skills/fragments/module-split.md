@@ -1,5 +1,5 @@
 %% The module guidelines are `design@agent-skills@module-split-guidelines`; one
-%% module owning one external effect is the shape of `design@git@git-is-asked-through-one-module`;
+%% module owning one external effect is the shape of `design@git@git-is-asked-through-invocation`;
 %% guidelines and not rules, per `goal@projects-are-split-into-modular-units`, which fixes no rule of
 %% splitting. One fragment, hosted by the development skill, the code-shape reviewer and the
 %% code-split scout, per `design@agent-skills@shared-text-fragment`. Size's role rests on the

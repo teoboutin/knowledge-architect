@@ -42,8 +42,8 @@ The designs this decision did not keep: `rejected@check@fixture-marker-macro`,
 
 The walk reads every string literal under these directories as data, per
 `design@check@checker-source-literals-are-data`, so only these directories can be exempt from reading
-literals as prose. A binary's source spans several Components: `cli`'s, `check`'s, the `git` crate's, the `cargo-reader` crate's, the `model` crate's, the crates of its commands, `create`, `query` and
-`transcript`, and the Component of each extension the binary registers. Each library exports
+literals as prose. A binary's source spans several Components: `cli`'s, `check`'s, the `git` crate's, the `cargo-reader` crate's, the `model` crate's, the crates of its commands, `create`, `query`,
+`transcript` and `worktree-pool`, and the Component of each extension the binary registers. Each library exports
 the directory of the Component it belongs to, evaluated at build time, and the binary hands the
 list of its libraries' directories to the walk. Each is one crate whose directory is its
 Component, so each library exports its own `CARGO_MANIFEST_DIR`, and `klarch` sits inside `cli`'s. An extension whose library crate sits below its Component's directory exports

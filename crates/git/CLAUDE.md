@@ -8,7 +8,7 @@ The library that wraps git for the tools of knowledge-architect. What it is for 
 never a `Command::new("git")` anywhere else in this crate or in the library code of a tool of knowledge-architect that names it. `run`
 is where the environment of every invocation is set, the per-user ignore file pinned and the
 repository variables dropped; a child spawned past it reads another environment, per
-`design@git@git-is-asked-through-one-module` and, for the checker,
+`design@git@git-is-asked-through-invocation` and, for the checker,
 `design@knowledge-architect@checker-asks-git-through-the-crate`.
 
 **Every function a verdict depends on returns an `Err` on any failure of git, never an empty

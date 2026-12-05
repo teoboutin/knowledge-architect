@@ -24,7 +24,12 @@ dispatching an agent into an isolated worktree and reading `git status`, `git re
 `ls -d target` inside it. Build cost is the whole of the reason: that a worktree cannot see
 uncommitted work is not, since a tool can copy the modified files in. A shape that removed the cost
 reopens the entry. The worktrees an isolated reviewer runs
-in are outside this entry: they hold committed work and discard their mutations with the worktree.
+in are outside this entry: each is a slot of the pool of `worktree-pool`, which holds committed work
+and persists between leases, and a mutation run there is restored by the run, or, where the run was
+killed, its record stays in the slot's git directory, per
+`design@mutate@record-lives-in-the-git-directory`, and the pool's `take` and `prune` skip a slot
+whose tracked files differ from its HEAD or that holds such a record, per
+`design@worktree-pool@take-resets-slot`, so no mutation's only copy is lost.
 
 ### cargo-mutants instead of a tool that applies the caller's mutation `##cargo-mutants-instrument`
 

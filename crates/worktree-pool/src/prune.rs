@@ -5,7 +5,8 @@
 //! judgement and the removal. Before it, a slot whose tracked files differ from its HEAD or whose
 //! git directory holds a mutation record is skipped, as `take` skips it, so no only copy of a
 //! pre-image is deleted. A take directory can hold a report's only copy, so the take's record, not
-//! the directory's modification time, gives its age, and a take that holds a lease keeps it.
+//! the directory's modification time, gives its age, and a take that holds a lease keeps it, per
+//! `design@worktree-pool@slot-pruning`.
 
 use crate::output::outln;
 use crate::pool::{now, Pool};
