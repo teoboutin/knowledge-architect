@@ -33,12 +33,16 @@ In this order, each step a commit or more of its own:
    - Their closing condition: the split, or this slice's argued decision, in its commit, that a
      further split of either file does not pay, weighing the size signal and the parts that change
      apart against the signals against a split.
-2. **`merge_tree`, `replay`, `fold` and `update_worktree` in `git`**, in the write side's module,
-   per `thread@history-commands@git-write-side` and `thread@history-commands@replay-mechanism`:
+2. **`merge_tree`, `replay`, `fold` and `update_worktree` in `git`**, in
+   `planned@git@src/rewrite.rs`, the module of the rewrites slice 1 creates, with `version`
+   beside `merge_tree`, its one caller, per `design@git@operations-in-modules-by-domain`, and per
+   `thread@history-commands@git-write-side` and `thread@history-commands@replay-mechanism`:
    `git merge-tree --write-tree --merge-base`, answering a tree or the conflicted paths; the replay
    of a list of commits onto a parent, one `merge_tree` per commit, and the fold of fixup commits
    into their targets, each one function; and `read-tree -u -m <old> <new>`, which brings the index
-   and the working tree to the new tip once the branch has moved. The replay is the step API of the
+   and the working tree to the new tip once the branch has moved, and refuses to run while
+   `GIT_INDEX_FILE` is set, before it runs anything, as each worktree operation of `git` does, per
+   `design@git@index-file-variable-kept`. The replay is the step API of the
    milestone's New names: it returns, per commit, the merged tree or the conflicted paths, and
    writes the commit with the tree its caller gives; `git` defines no callback type, per the
    milestone's decided design for the hook. `version` reads git's version, and `merge_tree`
@@ -171,9 +175,12 @@ beside it adds, drawn from `cargo klarch show` on `design@model@one-list-of-gene
   `check --fix`, gain the hook, which refuses where they refuse (`argument@history-commands@arg-62`).
 - `design@check@an-extension-reads-a-snapshot`: its list of the `Purpose` each command prepares
   an extension with gains the hook, with `Purpose::Index` (`argument@history-commands@arg-62`).
-- `design@git@index-file-variable-kept`: its "`init` alone refuses it" gains the tree-changing
-  rewrites, on their own reason, the index the working-tree update writes
-  (`argument@history-commands@arg-68`).
+- `design@git@index-file-variable-kept`: its rule, that an operation that belongs to no commit
+  refuses the variable, admits the tree-changing rewrites, and its members, `init` and the worktree
+  operations, gain them, with their sentence, the index the working-tree update writes being
+  another's; its ranking of refusing over dropping the variable, the session's, covers them as it
+  covers the worktree operations (`argument@history-commands@arg-68`,
+  `argument@history-commands@arg-72`).
 
 ## Decided design
 
@@ -249,7 +256,7 @@ At the slice's landing, under `skill@knowledge-architect-decision-recording`:
 | the fold and the rebase as modes, the fold a function of `git` | `thread@history-commands@fold-shape` | a head in the history crate's design home, and the fold's in `register@git@design`; a separate `fold` command judged for its rejected home | `#fold-shape → <slug>` |
 | the installed sentences on the fold and the rebase | `thread@history-commands@installed-text-names-history` | the installed text itself, by step 6 | none |
 | the hook among the writers that refuse, and its `Purpose` | `thread@history-commands@generated-files-at-replay` | `design@model@assembled-file-not-overwritten` and `design@check@an-extension-reads-a-snapshot`, each gaining the hook | unchanged slugs |
-| the tree-changing rewrites refusing `GIT_INDEX_FILE` | `thread@history-commands@replay-mechanism` | `design@git@index-file-variable-kept`, gaining them with their reason | unchanged slug |
+| the tree-changing rewrites refusing `GIT_INDEX_FILE` | `thread@history-commands@replay-mechanism` | `design@git@index-file-variable-kept`, gaining them among the members of its rule, with their sentence; the crate documentation of `path@git@src/lib.rs` and "What it needs and guarantees" of `path@git@README.md`, which name the worktree operations as those that refuse it, gaining `update_worktree` | unchanged slug |
 | the floor of `merge_tree` decided in `git` | `thread@history-commands@replay-mechanism` | `design@knowledge-architect@git-crate`, per the milestone's table | unchanged slug |
 | P3 and P6 for this slice | | claims C4 and C9, reported in the harvest commit | none |
 | `acceptance@history-commands@loop-matches-rebase`, `acceptance@history-commands@reorder-passes-commits` | | reported in the harvest commit, fired or not, with the evidence | none |

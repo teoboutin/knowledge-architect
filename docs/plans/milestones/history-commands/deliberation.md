@@ -26,7 +26,8 @@ place of the fold and the rebase is `thread@history-commands@fold-shape`.
 Proposed by the owner in round 1, the name `history` over the planned `rewrite`; argued by the
 session in the reply to round 4. No word of the owner on it after round 1; closed argued in the
 reply to round 8, no entry of the search against it. The plan re-review added why the crate holds a
-copy of the writer, argued: `argument@history-commands@arg-63`. Arguments:
+copy of the writer, argued: `argument@history-commands@arg-63`; the rebase revision counted it the
+fifth, argued: `argument@history-commands@arg-73`. Arguments:
 `argument@history-commands@arg-1`, `argument@history-commands@arg-6`. Shape: Decided design, "The crate is
 `knowledge-architect-history`".
 
@@ -76,7 +77,10 @@ closed again: the first argued, the second approved by the owner at the plan rev
 `argument@history-commands@arg-22`, `argument@history-commands@arg-24`,
 `argument@history-commands@arg-52`, `argument@history-commands@arg-56`. Reopened by the plan
 re-review on where git's version is checked and on `GIT_INDEX_FILE` at the working-tree update, and
-closed again argued: `argument@history-commands@arg-61`, `argument@history-commands@arg-68`.
+closed again argued: `argument@history-commands@arg-61`, `argument@history-commands@arg-68`. The
+rebase revision read the refusal of `GIT_INDEX_FILE` against
+`design@git@index-file-variable-kept` as the main branch rewrote it, a member its rule admits:
+`argument@history-commands@arg-72`.
 Shape: Decided design, "A
 commit moved onto another parent is replayed". Guarded by
 `acceptance@history-commands@loop-matches-rebase`.
@@ -796,3 +800,39 @@ no ref" is tcfd's statement of `split-by-path` alone. The session's ruling: publ
 function; C8 runs status with `--no-optional-locks`; slice 1 claims the refusal of a message with a
 NUL byte on every git version; the merge refusal asks with `--no-replace-objects`, a claim of C15;
 the plan's rule on objects written by a plan run stays its own.
+
+### The tree-changing rewrites are a member of the rule that an operation that belongs to no commit refuses `GIT_INDEX_FILE` `##arg-72`
+
+The rebase revision, the session. Threads: `thread@history-commands@replay-mechanism`. The worktree
+spec's harvest rewrote `design@git@index-file-variable-kept`: where it said that `init` alone
+refuses the variable, its title and its body now state the rule that "an operation that belongs to
+no commit refuses it", "before it runs anything: no commit's tree is judged by it, so keeping the
+variable serves nothing there, and the index it names is another's", with `init` and the worktree
+operations as its members. A tree-changing rewrite belongs to no commit: it judges no tree a commit
+records, and the index its working-tree update writes, which the variable names when set, is
+another's than the repository's own, which the working tree goes with (`argument@history-commands@arg-68`).
+So the rewrites are a member the rule admits and its argument covers, recorded directly at slice
+2's harvest, with their own sentence as each member has one, and no new reason is argued. The head's
+ranking for the worktree operations, refusing over dropping the variable for them, is the
+session's, in the weak form; the rewrites take the same ranking, the session's, since the rival is
+the same, a run that silently ignores a variable its caller set, and the variable is set for such a
+run only under a commit hook, while a commit is being made, or on purpose. `reword`, `backups` and
+`list-large-paths` write no index: they keep the variable as every command does, and the rule's
+argument, the index named being another's, does not reach a run that writes none.
+
+### The history crate's copy of the writer is the fifth `##arg-73`
+
+The rebase revision, the session. Threads: `thread@history-commands@history-names`. The worktree
+spec's harvest rewrote `design@knowledge-architect@a-copy-of-the-writer-per-crate` in the weak form,
+as the session's ranking: a copy per crate of commands that may not depend on the checks, held in
+`check`, `query`, `transcript` and `worktree-pool`, "one reason at four sites", over a crate of its
+own for the writer. The history crate's copy is the fifth, beside those four, where the plan said
+the fourth. The head states its rule for every crate of commands that may not depend on the checks,
+and the history crate is one (`argument@history-commands@arg-63`), so the copy is a member within
+the choice, recorded directly, the choice attributed as before. The count weighed moves from four
+sites to five, and the rival's cost moves with it, one more copy to move into the crate of its own,
+so no fact ranks the shapes otherwise and the choice does not reopen. The head lists, for each
+crate, the head that keeps it off the checks, `design@knowledge-architect@pool-component` for the
+pool; slice 1's harvest gives the history crate's head that statement, and the writer's head cites
+it.
+
