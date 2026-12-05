@@ -309,7 +309,7 @@ A take creates every scratch directory of its batch under `<common>/klarch/scrat
 each beside its slot, so the caller chooses and passes no path, and every take's reports sit in one
 place, where they are found later. The nearest rival, a root the caller names, `take --scratch
 <root>`, costs the dispatcher a path to choose at each batch and spreads the reports over as many
-places as callers chose.
+places as callers chose: `rejected@worktree-pool@scratch-root-named-by-the-caller`.
 
 ## Pruning
 
