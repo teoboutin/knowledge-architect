@@ -71,9 +71,8 @@ excludes file pinned away, per `design@git@per-user-ignore-file-pinned`, and a m
 where its source is a `.gitignore` file and its pattern no negation: the clone's exclude file, one
 developer's global file, a rule that matches only on a disk that folds case and the content of the
 index each decide nothing, so the verdict is the same on every clone of the same files.
-`design@check@local-file-ignored` asks it, and `design@create@init-command` asks it the same way for
-the rules `init` writes. The nearest rival, git's whole ignore answer, loses on git's behaviour: a
-path the index holds is answered not ignored without `--no-index`, a line of the clone's
+The check and `init` ask it alike, `init` of the rules it writes. The nearest rival, git's whole
+ignore answer, loses on git's behaviour: a path the index holds is answered not ignored without `--no-index`, a line of the clone's
 `.git/info/exclude` covers the file on that clone alone, and `core.ignorecase=true`, which `git init`
 and `git clone` set on a disk that folds case, matches a line in another case, so the verdict varied
 with the index, the clone and the disk, as the measurements in the message of the commit "Repair of

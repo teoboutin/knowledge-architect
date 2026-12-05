@@ -53,9 +53,7 @@ that only repeats one is removed.
 `CLAUDE.local.md` at a project's root, which the `claude` harness loads beside the root `CLAUDE.md`,
 is agent-facing text of the project, local to one machine: git ignores it, as the check requires
 under `claude`, per `design@check@local-file-ignored`, so no commit holds it, and committed text
-names it, never its content, per `design@agent-skills@committed-text-names-the-local-file`. The primer's coined term "agent-facing text" names it, its knowledge
-table gives it a row, and `skill@knowledge-architect-agent-configuration@where-text-goes` gives it a
-place. What enters is a fact of that machine that the project's sessions there need and that no
+names it, never its content, per `design@agent-skills@committed-text-names-the-local-file`. What enters is a fact of that machine that the project's sessions there need and that no
 commit of the project can make false: a tool installed or missing, a limit, a defect of the harness
 to work around, the approximate duration of an expensive task, another checkout on the machine the
 project relates to. Such a fact is never the ground of a decision: a measurement that supports one
@@ -86,14 +84,16 @@ in the installed text, per `design@agent-skills@local-file-place-in-installed-te
 The primer's knowledge table gives the machine-local instruction file its row, the primer's coined
 term "agent-facing text" names it, and the agent-configuration skill's subsection "The machine-local
 instruction file" says what enters and how it is kept, in every project that installs the workflow.
-`goal@agents-get-a-complete-workflow` takes in maintaining the agent configuration among the
-activities an agent carries out with no instruction from outside what the workflow and its project
-provide, so the place of a fact of one machine is the workflow's to give. The nearest rival, the
-place adopted in this repository's own text alone, loses to that goal and to the case that opened
-the question: an adopting project's owner who meets a defect of the harness on one machine finds no
-row of the knowledge table to place its counter-instruction, and the primer's last row sends each
-session to ask the owner, or the session commits the fact into the root `CLAUDE.md`, where it
-reaches every other machine.
+The place is generic: every project served under `claude` has a harness that loads the file at its
+root. `goal@agents-get-a-complete-workflow` takes in, for the generic part of each activity it
+covers, maintaining the agent configuration among the activities an agent carries out with no
+instruction from outside what the workflow and its project add; since the place is generic, it is
+the workflow's to give, not each project's to add. The nearest rival, the place adopted in this
+repository's own text alone, loses to that goal on that premise. The case met was on the owner's
+machine in this repository; the argument is that an adopting project's owner who meets the same
+gap, a defect of the harness on one machine, finds no row of the knowledge table to place its
+counter-instruction, and the primer's last row sends each session to ask the owner, or the session
+commits the fact into the root `CLAUDE.md`, where it reaches every other machine.
 
 ### Committed text names the machine-local instruction file, never its content `##committed-text-names-the-local-file`
 
