@@ -25,7 +25,7 @@ Instances seen:
   reviewers' reports from their scratch directories, which lie outside every slot.
 - This repository, the session that wrote the pool's spec: once that session's own shell entered a
   probe slot, the listing offered a copy of every skill scoped to the slot, and still offered them
-  once the slot was removed. `design@agent-skills@dispatcher-never-enters-a-slot` records it.
+  once the slot was removed.
 
 Conditions: Claude Code, on Linux, a session whose subagents ran their commands in a slot, the
 slot holding its own copy of the project's skills, of `path@agent-config@skills/`, since it is a

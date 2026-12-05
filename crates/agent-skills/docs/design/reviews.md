@@ -604,8 +604,10 @@ checker or of a program the project builds; the adversarial reviewers of the dev
 design-record auditor the planning skill dispatches at the commit it reads; the project-audit skill
 and its three saved workflows; and the agents those texts dispatch, each told to work in the slot
 its brief names. An agent that reads the live tree and runs nothing gets no slot. Durable branch
-work, where commits are made, takes no slot: a slot is detached, and the next take resets it, per
-`design@worktree-pool@take-resets-slot`. It serves `goal@tasks-a-tool-does-better-are-the-tool-s`:
+work, where commits are made, takes no slot: a slot is detached, so a commit made there is on no
+branch, and every take skips the slot that holds it until a hand recovers the work, while a new
+file written there is deleted at the next take, per `design@worktree-pool@take-resets-slot`. It
+serves `goal@tasks-a-tool-does-better-are-the-tool-s`:
 a worktree made by hand costs the dispatching session the actions and the choices of making and
 removing it, which the take makes from a commit and a list of agents with no judgement.
 
@@ -660,11 +662,7 @@ where a restart reads it back; agents that share a worktree, a drafter and then 
 the one slot of a single `--agent` entry; the run's report names every take id, and the session
 releases each once the pass's findings have their outcomes. A session that ran one take before the
 run and passed its JSON as arguments could not serve the design-record and tripwire runs, whose
-group count their preflight alone knows. The workflows keep their `scratch` argument as the run's
-scratch root, since the script names every file under it in its prompts; the rival, the take's
-per-agent scratch directories in its place, renames every file the scripts name and the
-project-audit skill documents. The empty scratch directories a take makes for a run's agents leave
-with `prune`.
+group count their preflight alone knows.
 
 The nearest rival, a workflow that makes the worktrees itself, cannot run: a workflow script has
 "No filesystem or Node.js API access", as `design@agent-skills@workflow-runs-the-worklist` quotes
@@ -676,29 +674,37 @@ the authoring reference.
 - `design@agent-skills@one-run-pass`
 - `design@worktree-pool@take-output`
 
+### A saved workflow's agents write under the run's own `scratch` argument, not in the take's scratch directories `##workflow-scratch-root`
+
+The workflows keep their `scratch` argument as the run's scratch root, and the review's invariants
+send an agent of a saved workflow's run to the directory under it that the run names, since the
+script names every file under that root in its prompts. The scratch directories a take makes for a
+run's agents stay empty, and leave with `prune`.
+
+The rival, the take's per-agent scratch directories in place of the run's root, which no goal
+ranks: the session ranked renaming every file the scripts name and the project-audit skill
+documents above an empty scratch directory per agent of each run, left until `prune`.
+
 ### The dispatching session never enters a slot `##dispatcher-never-enters-a-slot`
 
 The review's invariants tell the dispatching session never to enter a slot, by `cd` or by an edit
 there, and a brief hands each agent its slot to work in. The dispatcher works in the project's
 working copy, and its shell's working directory carries from one command to the next: once it
 enters a slot, its later commands run there, so an edit or a commit it makes for the branch lands
-in a detached checkout that the next take resets, per `design@worktree-pool@take-resets-slot`, the
-durable branch work `design@agent-skills@slot-users` keeps out of every slot; and while the slot is
-leased, the dispatcher writes in the worktree of the agent that holds it. Reading a report in a
-scratch directory, which lies outside every slot, enters none.
+in a detached checkout, on no branch, which every take then skips until a hand recovers the work,
+and a new file it writes there is deleted at the next take, per
+`design@worktree-pool@take-resets-slot`: the durable branch work `design@agent-skills@slot-users`
+keeps out of every slot. While the slot is leased, the dispatcher also writes in the worktree of
+the agent that holds it. Reading a report in a scratch directory, which lies outside every slot,
+enters none.
 
-The rule does not keep the harness from listing every skill a second time. With the `claude`
-harness, once a session's shell entered a probe slot under this repository's
-`.git/klarch/worktrees/`, the listing that followed offered a copy of every skill scoped to the
-slot, and still offered them once the slot was removed; and in a session of 2026-12-05, after
-reviewers dispatched into three slots worked there, the listing offered a copy of every skill
-scoped to each of the three, though the dispatching session's shell entered none. A slot holds the
-project's skills, since it is a checkout of the project; which act of the agents brings the listing
-is not established, and
-`issue@agent-skills@a-session-whose-agents-work-in-slots-lists-every-skill-again` holds that cost.
+The rule does not keep the harness from listing every skill a second time, once per slot its
+agents worked in: `issue@agent-skills@a-session-whose-agents-work-in-slots-lists-every-skill-again`
+holds that cost.
 
 The nearest rival lets the dispatcher work in a slot as an agent does. Its cost is the branch's
-edits and commits made where the next take resets them, and two writers in one leased slot.
+edits and commits made off the branch, in a slot they take out of reuse, a new file lost at the next
+take, and two writers in one leased slot.
 
 ### The installed text tells an agent that builds in a slot to set `CARGO_TARGET_DIR` to its slot's target, though the take prints it `##target-dir-sentence`
 
