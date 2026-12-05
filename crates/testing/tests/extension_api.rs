@@ -721,18 +721,26 @@ fn init_and_new_component_configure_the_manifest_they_wrote() {
 /// unresolved, refuses it as outside the project.
 #[test]
 fn new_component_accepts_a_relative_root() {
-    // On the drive of the working directory, since no relative path leads to another one, where the
-    // temporary directory can be on Windows. A repository of its own, since this one ignores the place.
+    // On the drive of the working directory, since no relative path leads to another one: the
+    // temporary directory where it is on that drive, else the target directory, where the
+    // temporary directory can be on another drive on Windows. Not the target directory first:
+    // in a slot of the worktree pool it lies under `.git/klarch/`, a git directory, where `init`
+    // refuses a project. A repository of its own, since this one ignores the target directory.
+    let cwd = std::env::current_dir().expect("the working directory");
     let scratch =
+        tempfile::TempDir::with_prefix("klarch-relative-root-").expect("a scratch directory");
+    let scratch = if scratch.path().components().next() == cwd.components().next() {
+        scratch
+    } else {
         tempfile::TempDir::with_prefix_in("klarch-relative-root-", env!("CARGO_TARGET_TMPDIR"))
-            .expect("a scratch directory");
+            .expect("a scratch directory")
+    };
     git(scratch.path(), &["init", "-q"]);
     let root = scratch.path().join("p");
     let code = cli::init(init_args(&root), &[], &[], &[], &mut []).expect("init runs");
     assert_eq!(code, std::process::ExitCode::SUCCESS);
 
     // The same root, relative to the working directory the test runs in.
-    let cwd = std::env::current_dir().expect("the working directory");
     let named = |path: &Path| -> Vec<std::ffi::OsString> {
         path.components()
             .filter(|c| matches!(c, std::path::Component::Normal(_)))
