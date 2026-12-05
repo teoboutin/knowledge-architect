@@ -54,7 +54,9 @@ pub(crate) struct Ended {
 /// - under [`ReleaseArgs::Take`], a named slot is leased by another take or another tool;
 /// - `root` lies in no repository, `GIT_INDEX_FILE` is set, or a lease cannot be read.
 ///
-/// And where a lease file cannot be removed, after the leases before it were.
+/// And, after the leases before it were removed, which stay removed, where a lease file cannot be
+/// removed, a slot state or a take record cannot be written, or the directory of the slots cannot
+/// be read for the question whether a take still holds a lease.
 pub fn release(root: &std::path::Path, args: &ReleaseArgs) -> Result<ExitCode, String> {
     let ended = release_leases(root, args, now())?;
     if ended.is_empty() {

@@ -43,13 +43,15 @@ pub(crate) struct Pruned {
 /// directory with no record. Deleting a take directory cannot be undone, and it can hold a report's
 /// only copy.
 ///
-/// Exit 0 where nothing was skipped; exit 1 where a slot past its age was skipped and needs a hand.
+/// Exit 0 where nothing was skipped; exit 1 where a slot was skipped, past its age or holding no
+/// slot state, and needs a hand.
 ///
 /// # Errors
 ///
 /// An `Err`, the command could not run, where `root` lies in no repository, `GIT_INDEX_FILE` is
-/// set, a directory of the pool cannot be read, a take directory cannot be removed, or
-/// `git worktree prune` fails.
+/// set, a directory of the pool or a lease cannot be read, a slot state, a take directory or a take
+/// record cannot be removed, or `git worktree prune` fails. Every one but the first two can come
+/// after slots or take directories were already removed, which stay removed.
 pub fn prune(root: &std::path::Path, args: &PruneArgs) -> Result<ExitCode, String> {
     let pruned = prune_pool(root, args.unused_for_days, now())?;
     for n in &pruned.slots {

@@ -140,8 +140,10 @@ files differ from its HEAD, its git directory holds a mutation record, or no ref
 reaches its HEAD, the take removes its lease, skips the slot, reports it on stderr, and takes or
 makes another; otherwise it detaches the slot at the commit, asks the ignore question again in the
 slot, and runs `git clean -fd` there, through the `git` library, under the per-user ignore file
-pinned away. Every ignored path stays, `target/` among them, so a take never needs the target
-directory's name, which `build.target-dir` can change.
+pinned away. The clean deletes no ignored path, `target/` among them, so the clean never needs the
+target directory's name, which `build.target-dir` can change; an ignored file whose path the commit
+taken tracks is written over by the detach, since `git checkout` treats an ignored file as one it
+may overwrite.
 
 A mutation record is the path `git rev-parse --git-path knowledge-architect-mutate` names in the
 slot, `MUTATE_RECORD` of `path@worktree-pool@src/lib.rs`: a run killed between its mutation and
