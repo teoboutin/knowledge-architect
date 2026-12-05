@@ -26,7 +26,8 @@ Instances seen, in four retrospectives of two projects:
   reviewer found them unchecked, and they were rewritten as checked item references. The spec left
   unbuilt; the parent of the commit "[plans, knowledge-architect, agent-skills, check] The spec of
   the path quick fixes leaves unbuilt, on the owner's word, with the issues on it", on main,
-  holds its last tree.
+  holds its last tree, in which two plain names of the spec's own items remain inside quotations,
+  and `cargo klarch check` passed with them.
 - The thaum project, on knowledge-architect 0.5.0: a doc comment in source and a sibling plan
   document cited a milestone's thread as a plain `#<thread>`. When the harvest gave the decision its
   design head, nothing reported that those citations should now name the head. The routing reviewer

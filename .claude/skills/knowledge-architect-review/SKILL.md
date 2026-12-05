@@ -133,8 +133,9 @@ message of the owner the brief names.
   `cargo klarch worktree release <take id>` once every subagent's findings have their outcomes,
   which leaves the slots and the scratch directories in place. **The dispatcher never enters a
   slot**, by `cd` or by an edit there: its shell's working directory carries to its later commands,
-  so an edit or a commit it makes for the branch would land in a detached checkout that the next
-  take resets, and in the worktree of the agent that holds the lease. Reading a report in a scratch
+  so an edit or a commit it makes for the branch would land in a detached checkout, on no branch,
+  where a new file is deleted at the next take, and in the worktree of the agent that holds the
+  lease. Reading a report in a scratch
   directory, which lies outside every slot, enters none.
   **`cargo klarch worktree prune` and `cargo klarch worktree release --force` are the owner's**,
   run by the owner or on the owner's word, never on an instruction of the installed text: `prune`

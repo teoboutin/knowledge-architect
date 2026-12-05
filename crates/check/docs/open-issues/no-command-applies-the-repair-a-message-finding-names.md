@@ -49,7 +49,13 @@ which `rejected@check@commit-subcommand`, a subcommand judging the tree and the 
 moment of committing, records as lost. A `--fix` that rewrites a message file is the other shape a
 file proposed. The same respellings in documents are applied by no command either:
 `design@check@fix-scope` admits no respelling of a hand-written file, per
-`design@check@id-lints-write-no-fix`.
+`design@check@id-lints-write-no-fix`. Six instances of such respellings applied by script in
+documents, three in this repository and three in thaum, from the retrospective files received
+from 2026-11-07 to 2026-11-13, are in
+`path@elsewhere@docs/open-issues/path-quickfixes-read-against-the-lints-on-ids.md`, an entry
+closed unbuilt, in the tree of the parent of the commit "[plans, knowledge-architect,
+agent-skills, check] The spec of the path quick fixes leaves unbuilt, on the owner's word, with the
+issues on it".
 
 ### Why it matters
 

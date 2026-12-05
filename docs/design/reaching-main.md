@@ -254,20 +254,17 @@ is its home: it holds a copy of work committed or kept elsewhere, records nothin
 removed, or reset by the next `take`, once the test is done, so nothing in it reaches the main
 branch, and what a test left in it is no work of the project.
 
-The scope covers every Git rule, since no operation in such a worktree removes content no other
-place holds, the hazard `design@knowledge-architect@no-operation-loses-content` names. The rival, a
-second exception in the rule on losing content beside the revert of a mutation by
-`git checkout -- <path>`, leaves the case that rule alone would refuse: several mutations reverted
-in one worktree, whose rival, one worktree per mutation, keeps the rule's letter at the cost of a
-full build per mutation.
+The scope covers every Git rule over its rival, a second exception in the rule on losing content
+that admits only the revert of a mutation by `git checkout -- <path>`, which no goal ranks: the
+owner's ranking. In a worktree a test makes and removes, no operation removes content no other place
+holds, the hazard `design@knowledge-architect@no-operation-loses-content` names, and the case that
+rule alone would refuse is several mutations reverted in one worktree, whose rival, one worktree per
+mutation, keeps the rule's letter at the cost of a full build per mutation.
 
-A slot is within that scope over its rival, a slot bound by the rule on losing content, which no
-goal ranks: the session ranked a slot taken out of reuse until a hand frees it, and the cold build
-of the slot made in its place, above a file written into a slot by mistake and lost at its next
-`take`. A slot's next `take` deletes the untracked files that no ignore
-rule covers, bytes that `principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no
-byte the project wrote; why, against a `take` that skips such a slot, and at what cost, is
-`design@worktree-pool@take-resets-slot`.
+A slot is within that scope: its next `take` deletes the untracked files that no ignore rule covers,
+bytes that `principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project
+wrote. Why, against a `take` that skips such a slot, what reusing a slot after throwaway work gains,
+and at what cost, is `design@worktree-pool@take-resets-slot`.
 
 ### A commit is pushed only after the commits check passed on it `##push-after-the-commits-check`
 

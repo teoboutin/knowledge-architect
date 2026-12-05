@@ -33,9 +33,7 @@ of things the library asks git is read in one file. It loses because no such rea
 module holding the operations of four domains grew past what a session reads whole in one pass,
 the size signal of `design@agent-skills@module-split-guidelines`, while a module per domain is
 read whole, and the property the rival guards, one owner of the process and of its environment,
-holds of `Invocation::run` wherever the operations sit. The earlier works that kept one module
-replaced one call per site, where a move mixed with those edits hides them; this split moved the
-items alone, in commits that added no operation, before the worktree operations were written.
+holds of `Invocation::run` wherever the operations sit.
 
 **Relies on:**
 

@@ -141,8 +141,9 @@ message of the owner the brief names.
   `{{command}} worktree release <take id>` once every subagent's findings have their outcomes,
   which leaves the slots and the scratch directories in place. **The dispatcher never enters a
   slot**, by `cd` or by an edit there: its shell's working directory carries to its later commands,
-  so an edit or a commit it makes for the branch would land in a detached checkout that the next
-  take resets, and in the worktree of the agent that holds the lease. Reading a report in a scratch
+  so an edit or a commit it makes for the branch would land in a detached checkout, on no branch,
+  where a new file is deleted at the next take, and in the worktree of the agent that holds the
+  lease. Reading a report in a scratch
   directory, which lies outside every slot, enters none.
   **`{{command}} worktree prune` and `{{command}} worktree release --force` are the owner's**,
   run by the owner or on the owner's word, never on an instruction of the installed text: `prune`
@@ -157,6 +158,7 @@ message of the owner the brief names.
   workflow's run, the directory under the run's own `scratch` argument that the run names, and a
   subagent that writes working files
   writes them there only: subagents sharing one scratch directory overwrite one another's files.
+%% A workflow's agents under its own `scratch` argument: `design@agent-skills@workflow-scratch-root`.
 - **The subagent's build output stays inside its worktree.** Unless every target is tied to its
   checkout, as the setup skill shows, a build directory two checkouts share lets the live checkout
   run the subagent's build, which judges the live tree with the subagent's code. Where every

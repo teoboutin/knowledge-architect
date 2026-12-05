@@ -16,8 +16,8 @@ It serves `goal@tasks-a-tool-does-better-are-the-tool-s`, by which a tool makes 
 worktrees of a batch of agents.
 
 The nearest rival, a worktree made at each review and removed at its end, builds cold for every
-agent of every review: the issue that recorded the review's worktrees, `path@elsewhere@docs/open-issues/the-review-s-worktrees-and-scratch-directories-are-made-by-hand.md`, which the commit "[plans, knowledge-architect, agent-skills] The spec of permanent worktree slots: `klarch worktree` keeps a pool of detached worktrees per clone" deleted, on main, counted 0.7 to 2.3 GB of build output per reviewer, over ten
-sessions from 2026-10-31 to 2026-11-25, and 32 GB of builds left in one session's scratch
+agent of every review: the issue that recorded the review's worktrees, `path@elsewhere@docs/open-issues/the-review-s-worktrees-and-scratch-directories-are-made-by-hand.md`, which the commit "[plans, knowledge-architect, agent-skills] The spec of permanent worktree slots: `klarch worktree` keeps a pool of detached worktrees per clone" deleted, on main, counted 0.7 to 2.3 GB of build output per reviewer in one of its ten
+sessions, from 2026-10-31 to 2026-11-25, and 32 GB of builds left in one session's scratch
 directory. It spends the same disk at the peak of a review as a pool does, since every agent of a
 batch holds a worktree while it runs:
 `rejected@worktree-pool@worktree-made-and-removed-per-review`. One target directory shared by
@@ -37,7 +37,7 @@ directory `common_dir` of the `git` library answers, from the main worktree or a
 since a pool made elsewhere is a write in the wrong place. git walks no file of its common
 directory, so the checker's walk never meets a slot, no ignore rule and no rule of the checker are
 needed, and `cargo clean` does not reach the pool. Measured on Linux, in a scratch repository and in
-this repository, by the session that wrote the pool's spec: a slot under `.git/klarch/` is an
+this repository: a slot under `.git/klarch/` is an
 ordinary worktree, `rev-parse --show-toplevel` gives the slot and `--is-inside-git-dir` gives
 `false`; `git gc`, `git worktree prune` and `git fsck` leave the slot and its record; cargo builds
 inside it; the main checkout's `git status` stays empty; and an agent the `claude` harness
@@ -99,7 +99,7 @@ slot that ran one whole build uses a whole build's disk.
 
 ## Leases
 
-### A lease is git's own lock file, created exclusively, and a release ends the leases of the take it names `##slot-lease`
+### A lease is git's own lock file, created exclusively `##slot-lease`
 
 A take leases a slot with `lock_worktree` of the `git` library, an exclusive create of the slot's
 `locked` file, per `design@git@lease-file-owner`, holding three lines: the take id, the agent's
@@ -108,21 +108,24 @@ create fails, because another take leased the slot first, moves to the next slot
 file as the worktree's lock, so `git worktree remove` refuses a leased slot unless `--force` is
 given twice, and `git worktree prune` keeps its record.
 
-`release <take id> [<slot>...]` removes each lease that holds that take id, or, given slots, the
-leases of the named slots, and refuses a named slot whose lease holds another take id, judging
-every named slot before it removes the first lease, so a refusal writes nothing. It reads a lease's
-take id through `worktree_lock_holder`, so the pool never names git's lock file. It exits 1 where it
-ended no lease, per `principle@exit-code-ladder`. The rival of the command line, a release named by
-slot alone, could not tell its own take's lease from another's; the take id given as an option,
-`--take <take id>`, adds one word to the one argument every release names, which no goal ranks: the
-session's choice.
-
 The lease is exclusive, since the create is, per `design@git@lease-file-owner`, so two takes never
 lease one slot, after which each would reset it under the other.
 
 **Relies on:**
 
 - `design@git@lease-file-owner`
+
+### A release names the take whose leases it ends `##release-names-its-take`
+
+`release <take id> [<slot>...]` removes each lease that holds that take id, or, given slots, the
+leases of the named slots, and refuses a named slot whose lease holds another take id, judging
+every named slot before it removes the first lease, so a refusal writes nothing. It reads a lease's
+take id through `worktree_lock_holder`, so the pool never names git's lock file. It exits 1 where it
+ended no lease, per `principle@exit-code-ladder`.
+
+The nearest rival, a release named by slot alone, could not tell its own take's lease from
+another's. The take id given as an option, `--take <take id>`, adds one word to every release that
+names its take.
 
 ### No timeout frees a lease: a take skips a held slot and reports a lease older than 24 hours with its holder `##no-timeout-frees-a-lease`
 
@@ -145,7 +148,7 @@ show.
 
 ## Taking a slot
 
-### A take skips a slot with tracked changes, a mutation record or a commit no ref reaches past its last take's commit, detaches the others at its commit, and deletes their untracked files no ignore rule covers `##take-resets-slot`
+### A take skips a slot holding what the project records nowhere else, detaches the others at its commit, and deletes their untracked files no ignore rule covers `##take-resets-slot`
 
 A take checks its arguments and `GIT_INDEX_FILE`, resolves `--at` to one commit with `commit_of`,
 and asks the ignore question of `design@worktree-pool@clean-under-the-pin` in the worktree it runs
@@ -187,22 +190,26 @@ A slot is such a directory because no one keeps work in it. The review's invaria
 agent's working files to its scratch directory, which sits outside every slot and which `take`
 never deletes, and durable branch work, where commits are made, takes no slot, per
 `design@agent-skills@slot-users`, so the untracked bytes of a slot outside its commit are what a
-throwaway run left. The pool serves every worktree an agent needs, throwaway work included, so
-that a slot with a warm build is reused after it too.
+throwaway run left. The pool serves every worktree an agent needs, throwaway work included, so that
+a slot with a warm build is reused after it too: each agent then builds over the target directory
+an earlier lease left rather than cold, and the dispatching session spends no action and no choice
+on making and removing a worktree for that work.
 
-The clean runs with no word of the owner. Deleting what a tool's earlier run left in a directory
-the tool keeps for its own reuse is no action `goal@the-owner-decides` reserves to the owner, as a
-scratch directory emptied on a timer needs no such word: what it deletes was never work of the
-project, so nothing the project holds is lost. The rival reading, by which every deletion that
-cannot be undone is the owner's, would hold every take that finds such a file for a word of the
-owner.
+The clean runs with no word of the owner. `goal@the-owner-decides` reserves to the owner every
+action that cannot be undone; read so that deleting what a tool's earlier run left in a directory
+the tool keeps for its own reuse is no such action, over the reading by which every deletion that
+cannot be undone is the owner's, which would hold every take that finds such a file for a word of
+the owner: the owner chose among the readings the goal admits. Such a deletion is that of a scratch
+directory emptied on a timer, which needs no word of the owner either: what it deletes was never
+work of the project, so nothing the project holds is lost.
 
 The rival of the clean keeps those files: `take` skips a slot that holds an untracked file no
 ignore rule covers, and reports it, such a slot removed only by `prune` on the owner's word. Every
 throwaway run that leaves a file then takes its slot out of reuse, and where no other warm slot is
-free the next `take` makes a new one that builds cold. The cost of the clean: a file an agent
-wrote into a slot by mistake, a write the review's invariants already forbid, is lost at the
-slot's next `take`.
+free the next `take` makes a new one that builds cold. The clean over that rival, which no goal
+ranks: the session ranked a slot taken out of reuse until a hand frees it, with the cold build of
+the slot made in its place, above a file an agent wrote into a slot by mistake, a write the
+review's invariants already forbid, lost at the slot's next `take`.
 
 The nearest rival of `git clean -fd`, `git clean -fdx -e target`, deletes ignored build inputs, and
 must read Cargo's configuration for the target directory's name.
@@ -225,8 +232,8 @@ spelling with no slash only where the directory exists, per
 `issue@model@an-ignored-path-with-no-slash-passes-by-build-state`, and a new slot holds no
 `target/` yet. Where it is not ignored, the take refuses and names the rule to add: `/target/` in
 the project's `.gitignore`, the line `cargo new` writes as `/target`, or in `.git/info/exclude`.
-The review's invariants already ask a reviewer for a target directory the project's ignore rules
-cover, so the ask adds nothing to what the installed text asked of a review's build.
+The review's invariants ask a reviewer for a target directory the project's ignore rules cover, so
+the ask is one the installed text makes of a review's build.
 
 It asks twice: before any write, in the worktree it runs in, so the common refusal writes nothing;
 and in each slot after the detach and before the clean, since the rules that count are those of the
@@ -270,19 +277,25 @@ with `CARGO_BUILD_JOBS=3` each; the owner reported that other processes of the o
 the first attempt and were stopped before the second, so the count alone is not shown to have
 prevented the failure.
 
-### `take` prints its take id and a line per agent, or one JSON object with `--json`, and every warning on stderr `##take-output`
+### `take` prints its take id and a line per agent, or one JSON object with `--json`, and `list --json` is one JSON object `##take-output`
 
 The take prints a line with the take id, then one line per agent with its slot number, the slot's
 path, the target, the scratch directory and the job count; with `--json`, one JSON object on stdout,
-`{"take", "commit", "slots": [{"agent", "kind", "slot", "path", "target", "scratch", "jobs"}]}`.
-Every warning, a stale lease or a skipped slot, goes to stderr in both modes, so stdout stays one
-value a saved workflow takes whole as its arguments and a brief copies with no warning in it.
-`list --json` is one object with a `slots` array and a `takes` array. The dispatch that reads the
-output is `design@agent-skills@dispatch-shape`.
+`{"take", "commit", "slots": [{"agent", "kind", "slot", "path", "target", "scratch", "jobs"}]}`,
+which a saved workflow takes whole as its arguments. `list --json` is one object with a `slots`
+array and a `takes` array. The dispatch that reads the output is `design@agent-skills@dispatch-shape`.
 
-The rivals lose. One JSON object per slot, one per line, is no value a workflow's arguments take
-without an agent joining the lines. Warnings in the JSON, as a `warnings` field, would be carried
-to each agent by a brief that copies stdout.
+The nearest rival, one JSON object per slot, one per line, is no value a workflow's arguments, or
+any reader that parses the output whole, take without joining the lines first.
+
+### The pool's commands print every warning on stderr, in both modes `##warnings-on-stderr`
+
+Every warning, a stale lease or a skipped slot, goes to stderr whether `--json` is given or not, so
+stdout stays one value, per `design@worktree-pool@take-output`, and a brief that copies it carries no
+warning to its agent.
+
+The nearest rival, warnings in the JSON, as a `warnings` field, would be carried to each agent by a
+brief that copies stdout.
 
 ## Scratch directories
 

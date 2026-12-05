@@ -2,7 +2,7 @@
 //! directories left as they are.
 //!
 //! Every named slot is judged before the first lease is removed, so a refusal writes nothing, per
-//! `design@worktree-pool@slot-lease`.
+//! `design@worktree-pool@release-names-its-take`.
 
 use crate::output::outln;
 use crate::pool::{Lease, Pool};
