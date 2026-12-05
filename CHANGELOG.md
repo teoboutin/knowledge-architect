@@ -36,6 +36,10 @@
 - patch: a goals home in a Component other than the root that holds a slugged heading at
   another level than two is told to have each entry moved, where it was told to be deleted as
   holding no entry. A consumer whose tests pin that repair text changes them.
+- patch: the finding on a `[project] components` row that spells the project's root,
+  such as `.` or an empty string, shows the row as the manifest writes it, `""` for the empty
+  string, and says that the row gives the anchor no name, where it showed the row and the name as
+  empty spans. A consumer whose tests pin that finding's text changes them.
 
 #### knowledge-architect-agent-skills
 

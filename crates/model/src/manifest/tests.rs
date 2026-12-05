@@ -1231,8 +1231,9 @@ fn each_register_complaint_names_its_own_repair() {
 /// The claim: an anchor name no reference can spell is repaired where the name comes from:
 /// the project's name, a component's directory, a location's table; and a component row that
 /// spells the root, `.` or an empty string, is deleted, since its name is empty and no rename
-/// of it is possible. Mutation checked: the empty-name arm removed, so the row `.` is told to
-/// rename its directory.
+/// of it is possible, the row shown as the manifest writes it, `""` for the empty string.
+/// Mutation checked: the empty-name arm removed, so the row `.` is told to rename its
+/// directory; the row shown by its normalised path, so it shows as an empty span.
 #[test]
 fn an_anchor_name_no_reference_can_spell_is_repaired_where_it_is_declared() {
     let parse = |name: &str, components: &str, extra: &str| {
@@ -1253,14 +1254,15 @@ fn an_anchor_name_no_reference_can_spell_is_repaired_where_it_is_declared() {
             .map(|f| (f.what.clone(), f.action.clone()))
             .collect()
     };
-    for row in ["\".\"", "\"\""] {
+    for (row, shown) in [("\".\"", "."), ("\"./\"", "./"), ("\"\"", "\"\"")] {
         let found = spelled(&parse("a-project", row, ""));
         assert_eq!(
             found,
             [(
-                "[project] components row `` gives the anchor the name ``, which cannot be \
-                 spelled in a reference"
-                    .to_string(),
+                format!(
+                    "[project] components row `{shown}` spells the project's root, so it gives \
+                     the anchor no name, which cannot be spelled in a reference"
+                ),
                 "delete the row; it spells the project's root, which is a component already"
                     .to_string()
             )],

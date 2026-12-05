@@ -38,6 +38,10 @@ Versions with no category and no class: 0.1.0.
 - Migration, patch: a goals home in a Component other than the root that holds a slugged heading at
   another level than two is told to have each entry moved, where it was told to be deleted as
   holding no entry. A consumer whose tests pin that repair text changes them.
+- Migration, patch: the finding on a `[project] components` row that spells the project's root,
+  such as `.` or an empty string, shows the row as the manifest writes it, `""` for the empty
+  string, and says that the row gives the anchor no name, where it showed the row and the name as
+  empty spans. A consumer whose tests pin that finding's text changes them.
 - New features, minor: a principle is cited `principle@<id>`, and the principles home by a
   `register` reference that names the register `principle` and no anchor; either reference written
   with an anchor is malformed.

@@ -232,6 +232,11 @@ pub(crate) struct Project {
     pub name: String,
     /// One project-relative directory per component below the root, in declaration order.
     pub components: Vec<PathBuf>,
+    /// Each row of `components` as the manifest writes it, the TOML string's content, at the
+    /// index of its normalised path: [`normalise_paths`] fills it, so a complaint can show a row
+    /// that normalising changed.
+    #[serde(skip)]
+    pub components_written: Vec<String>,
     /// The command this project runs the checker by, printed in messages, in generated index
     /// headers and in the installed skills. [`DEFAULT_COMMAND`] when absent.
     #[serde(default)]
@@ -727,7 +732,18 @@ impl Manifest {
 /// is acted on by nothing.
 fn normalise_paths(declared: &mut Declared, complaints: &mut Vec<Finding>) -> Result<(), String> {
     let project = &mut declared.project;
-    normalise_list("[project] components", &mut project.components, complaints);
+    // The rows kept keep their written text beside them, in the same order, for the refusal
+    // of a row that normalises to the root's empty path, in `resolve_anchors`.
+    let mut written = Vec::new();
+    project.components.retain_mut(|path| {
+        let raw = path.to_string_lossy().into_owned();
+        let kept = normalise_one("[project] components", path, complaints);
+        if kept {
+            written.push(raw);
+        }
+        kept
+    });
+    project.components_written = written;
     declared.locations.retain(|name, decl| {
         normalise_one(
             &format!("[locations.{name}] path"),
@@ -1014,17 +1030,27 @@ fn resolve_anchors(
         tool_built: true,
         is_root: false,
     });
-    for path in &declared.project.components {
+    let project = &declared.project;
+    for (path, written) in project.components.iter().zip(&project.components_written) {
         let name = path
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
+        // A row that normalises to the root's empty path is shown as written, since its
+        // normalised path is empty and would show as an empty span; an empty row is shown as
+        // the TOML string `""`. Every other row is shown normalised, as git lists it.
+        let declared_at = if path.as_os_str().is_empty() {
+            let shown = if written.is_empty() { "\"\"" } else { written };
+            format!("[project] components row `{shown}`")
+        } else {
+            format!("[project] components row `{}`", slashed(path))
+        };
         candidates.push(Candidate {
             homes: component_homes(&name, path),
             name,
             path: path.clone(),
             is_component: true,
-            declared_at: format!("[project] components row `{}`", slashed(path)),
+            declared_at,
             tool_built: false,
             is_root: false,
         });
@@ -1151,13 +1177,21 @@ fn resolve_anchors(
             } else {
                 "rename the table, in letters, digits, `.`, `-` and `_`"
             };
-            refuse(
+            // The empty name is stated in words, since an empty span shows the reader nothing.
+            let what = if candidate.is_component && !candidate.is_root && candidate.name.is_empty()
+            {
+                format!(
+                    "{} spells the project's root, so it gives the anchor no name, which \
+                     cannot be spelled in a reference",
+                    candidate.declared_at
+                )
+            } else {
                 format!(
                     "{} gives the anchor the name `{}`, which cannot be spelled in a reference",
                     candidate.declared_at, candidate.name
-                ),
-                action,
-            );
+                )
+            };
+            refuse(what, action);
             continue;
         }
         // The reserved words are compiled in, so an anchor wearing one could never be the
