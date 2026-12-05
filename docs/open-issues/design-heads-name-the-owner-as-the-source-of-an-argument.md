@@ -40,7 +40,12 @@ Two more instances, older than that branch, which its harvest met:
 - `design@testing@test-files-outside-the-walk` says "On the owner's word to take the easiest shape
   to build, the session chose the row", which grounds a choice at a fork on the owner's word, where
   the attribution table admits "on the owner's word" only for an act a goal reserves to the owner,
-  and a fork's choice in the weak form names the costs and whose ranking it was.
+  and a fork's choice in the weak form names the costs and whose ranking it was;
+- `rejected@knowledge-architect@harness-kept-in-check` says "The owner chose the published crate,
+  believing it more natural that an extension's tests pull it separately", a choice and a
+  judgement named as the owner's, where the attribution table writes a judgement as "the owner
+  reported" and a choice at a fork in the weak form; the spec axis of the review before the merge
+  of the branch on permanent worktree slots met it.
 
 Some of the 34 lines, and those reasons, may be a ranking or a report the owner gave, which the attribution table
 admits in another form; each is read against that table.
