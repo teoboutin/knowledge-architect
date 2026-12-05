@@ -18,12 +18,12 @@ the planning of the next work that changes the file's text, per
 
 - **Size.** The file has 931 lines (`wc -l`). A Read of it with offset 1 and limit 1000 is refused
   with "File content (25539 tokens) exceeds maximum allowed tokens (25000)", measured by the
-  code-split scout at the grounding of `spec@plans@permanent-worktree-slots`, and again by the
+  code-split scout at the grounding of the spec of the permanent worktree slots, and again by the
   session that opened this entry. The installed copy, `skill@knowledge-architect-planning`, holds
   no `%%` comment and reads whole: the signal holds for the source alone.
-- **The signal against.** The work of `spec@plans@permanent-worktree-slots` edits one clause of the
-  file, the design-record auditor's "a worktree of its own detached at it", and a move beside that
-  edit would hide it, so that work makes no split.
+- **The signal against.** The work of the spec of the permanent worktree slots edited one clause
+  of the file, the design-record auditor's "a worktree of its own detached at it", and a move
+  beside that edit would have hidden it, so that work made no split.
 
 ### Why it matters
 
@@ -43,6 +43,5 @@ added one weighed a split.
 
 ### Re-entry point
 
-The design discussion or the planning of the next work, after
-`spec@plans@permanent-worktree-slots`, that changes the text of
+The design discussion or the planning of the next work that changes the text of
 `path@agent-skills@content/skills/planning/SKILL.md`.
