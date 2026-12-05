@@ -43,15 +43,19 @@ const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 mod git;
 mod invocation;
+mod listing;
 mod repository;
 
 pub use git::{
-    blob_bytes, blobs, commit_message, entries, gitignore_files_cover, ignore_query, ignored,
-    ignores, index_differs_from_head, last_changed, object_name, paths_changed_since, rev_list,
-    snapshot_entries, stage_generated, tracked_and_ignored, unmerged, Entry, EntryKind,
-    SnapshotEntry, Source,
+    blob_bytes, blobs, commit_message, index_differs_from_head, last_changed, object_name,
+    paths_changed_since, rev_list, snapshot_entries, stage_generated, unmerged, SnapshotEntry,
+    Source,
 };
 pub use invocation::{git, Invocation};
+pub use listing::{
+    entries, gitignore_files_cover, ignore_query, ignored, ignores, tracked_and_ignored, Entry,
+    EntryKind,
+};
 pub use repository::{commit_of, init_repository, inside_work_tree, main_worktree_path, rev_parse};
 
 /// The directory of the Component this library belongs to: its own crate directory, evaluated at

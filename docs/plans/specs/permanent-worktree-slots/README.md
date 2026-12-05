@@ -970,7 +970,7 @@ then `cargo klarch install-agent-skills`. Each step writes its changelog entries
 
 1. **The split of `git.rs`, moves alone.** Builds: `path@git@src/invocation.rs` and the
    modules by domain of the mapping table "The items of git.rs and their modules", such as
-   `planned@git@src/listing.rs`, from `path@git@src/git.rs`, each function with its tests, and
+   `path@git@src/listing.rs`, from `path@git@src/git.rs`, each function with its tests, and
    `path@git@src/lib.rs` re-exporting the same items; each moving commit builds and passes the
    gates before it is pushed, per `design@agent-skills@move-lands-in-move-only-commits`. Then the
    prose of the tree searched for `git.rs` and `path@git@src/git.rs`

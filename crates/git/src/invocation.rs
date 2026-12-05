@@ -298,7 +298,7 @@ fn named_to_git(text: &str, windows: bool) -> String {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
-    use crate::git::{entries, ignored};
+    use crate::listing::{entries, ignored};
 
     /// The claim: a path is named to git with `/` on Windows, whichever separator it was built with,
     /// and byte for byte on every other system, where `\` is a character of a name. Mutation checked:
