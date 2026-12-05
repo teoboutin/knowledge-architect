@@ -20,7 +20,11 @@ Read in the installed text, at this entry's opening:
   `agent@knowledge-architect-goal-reviewer` and `agent@knowledge-architect-code-split-scout`: PowerShell has
   no heredoc of that form;
 - `skill@knowledge-architect-setup@harness-shell` writes `"env": {"SHELLOPTS": "pipefail"}` into the harness
-  settings, which bash alone reads.
+  settings, which bash alone reads;
+- `export CARGO_TARGET_DIR=<target> CARGO_BUILD_JOBS=<jobs>`, the line
+  `skill@knowledge-architect-review@review-invariants` has a subagent run in the slot `worktree take`
+  leased it, and that the prompts of the three audit workflows give each agent with its slot's
+  values: PowerShell has no `export`, and sets a variable as `$env:<NAME> = <value>`.
 
 Read in Claude Code's documentation, the page "Tools reference", its section on the PowerShell tool, on
 2026-11-25: "When the tool is enabled, Claude treats PowerShell as the primary shell. The Bash tool remains

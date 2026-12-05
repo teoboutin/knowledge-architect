@@ -42,6 +42,19 @@ counts each sample entry once per group.
 The scripts' earlier logic, such as `cut` and the lists of entries missing from a return, is
 untested in the same way. That is a lead of the same work, not established as a defect.
 
+The slots of the pool add logic of the same kind to each of the three scripts, by name: `takeStep`,
+which builds the `worktree take` command an agent runs from the agents' names; the names the
+script gives each slot, `groupName` and `checkName` in the design-record script, `groupName` in the
+tripwire script, `checkName` in the agentic-workflow script; `slotOf`, which picks an agent's slot
+from a take's JSON, throws where the take holds none, and feeds every later prompt; the read-back
+of each take's JSON on a restart with `from`, the agentic-workflow script's taking an earlier run's
+check-step take into its list where one exists; and `takes`, the take ids the report and the result
+name for the session to release. An example of a mutation nothing would catch: deleting the line
+that pushes the read-back takes into `takes` drops them from a restarted run's report and result, so
+the session is never told to release them. A stub harness that ran each script whole, its agents
+answering a take from its `--agent` names, was run once by the session that added the slots, over
+each script's run, its restarts and its application run; it is kept in no tree.
+
 Source: finding 1 of the code-shape axis of the review before the merge of the intake of forty
 received retrospective files.
 

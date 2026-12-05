@@ -21,7 +21,10 @@ see it.
 - The sites: `grep -n "{{command}}" crates/agent-skills/content/workflows/*.js` lists each
   placeholder inside a `'…'` string, in each of the four files, as in design-record-audit.js,
   `'- run {{command}} issues and save its output to '`, and in record-search.js,
-  `'{{command}} worklist --out'`.
+  `'{{command}} worklist --out'`. The three audit workflows also build every prompt that takes
+  their agents' slots from one such literal, `takeStep`, `'run {{command}} worktree take --at '`,
+  which the preflight, the setup agent and the agentic-workflow audit's check-step agent run, so a
+  command holding a quote stops a run at its first step.
 - The admission: `design@check@declared-command` refuses a command that is empty, holds a line break
   or holds a backtick; a `'` or a `\` passes.
 - The test: `path@agent-skills@src/workflow_parse.rs` parses `crate::FILES`, the copies rendered for

@@ -5,8 +5,9 @@ kind: todo
 
 ## Summary
 
-A session dispatches each axis of the review before a merge by hand, makes each reviewer's
-worktree and scratch directory by hand, and saves each report. A session of this repository ran
+A session dispatches each axis of the review before a merge by hand, takes every reviewer's
+worktree and scratch directory with one `klarch worktree take` per review, copies each into its
+reviewer's brief, and saves each report. A session of this repository ran
 the eleven axes of such a review as a dynamic workflow, each agent in its own worktree. The owner
 took in the generic part of that workflow at the intake of forty-seven files, and reports having
 plans for its design.
