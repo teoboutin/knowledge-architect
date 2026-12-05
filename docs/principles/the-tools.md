@@ -130,7 +130,8 @@ What the rule admits today:
   a directory: `take` deletes, in a slot it leases, only the untracked files no ignore rule covers,
   bytes of the fourth kind, after it detaches the slot at the commit taken; it skips a slot whose
   tracked files differ from its HEAD, whose git directory holds a mutation record or that holds a commit
-  no ref reaches past the commit its last take detached it at, and deletes no scratch directory, per `design@worktree-pool@take-resets-slot` and
+  no ref reaches past the commit its last take detached it at, and deletes no scratch directory, per `design@worktree-pool@take-resets-slot`,
+  `design@worktree-pool@take-deletes-unignored-untracked-files` and
   `design@worktree-pool@take-deletes-no-scratch`; `prune`, run by the owner or on the owner's word,
   removes a free slot with its ignored files and skips the same slots, per
   `design@worktree-pool@slot-pruning`.
@@ -153,7 +154,7 @@ left beside that copy is that run's own output, since the project's work is done
 copy. The cost of the fourth kind: the rule gains an exception, and a file written into such a
 directory by mistake is lost at the tool's next run. A tool that keeps such a directory states, in
 a head of its own, what keeps the project's work out of it, its rival and its cost, as
-`design@worktree-pool@take-resets-slot` does for a slot.
+`design@worktree-pool@take-deletes-unignored-untracked-files` does for a slot.
 
 One case is not settled: a file of the installer's namespace that the version does not ship.
 `design@check@owned-namespace-check` gives it to the install, which removes it, whoever wrote it,

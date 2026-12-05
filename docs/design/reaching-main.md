@@ -255,8 +255,7 @@ removed, or reset by the next `take`, once the test is done, so nothing in it re
 branch, and what a test left in it is no work of the project.
 
 The scope covers every Git rule over its rival, a second exception in the rule on losing content
-that admits only the revert of a mutation by `git checkout -- <path>`, which no goal ranks: the
-owner's ranking. In a worktree a test makes and removes, no operation removes content no other place
+that admits only the revert of a mutation by `git checkout -- <path>`. In a worktree a test makes and removes, no operation removes content no other place
 holds, the hazard `design@knowledge-architect@no-operation-loses-content` names, and the case that
 rule alone would refuse is several mutations reverted in one worktree, whose rival, one worktree per
 mutation, keeps the rule's letter at the cost of a full build per mutation.
@@ -264,7 +263,7 @@ mutation, keeps the rule's letter at the cost of a full build per mutation.
 A slot is within that scope: its next `take` deletes the untracked files that no ignore rule covers,
 bytes that `principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project
 wrote. Why, against a `take` that skips such a slot, what reusing a slot after throwaway work gains,
-and at what cost, is `design@worktree-pool@take-resets-slot`.
+and at what cost, is `design@worktree-pool@take-deletes-unignored-untracked-files`.
 
 ### A commit is pushed only after the commits check passed on it `##push-after-the-commits-check`
 
