@@ -1,0 +1,115 @@
+//! The commands that rewrite a branch's git history and answer queries over it, as a library: the
+//! logic of the command `klarch history`, behind a typed API with no argument parser in it.
+//!
+//! - [`Command::ListLargePaths`] lists the blobs the range adds at or above a size, each with every
+//!   path a commit of the range writes it at, the commits that do, and whether HEAD's tree holds a
+//!   file at that path, alive, or not, dead. It writes nothing. It exits 0 where it lists at least
+//!   one blob and 1 where it lists none.
+//!
+//! The range is `merge-base(<base>, HEAD)..HEAD`. The base is the command's own argument, over the
+//! base its caller read from the project's manifest, `[history] base`; with neither, the run is
+//! refused. A run with no merge base of the base and HEAD is refused, naming two histories that
+//! share no commit and a shallow clone, and for a shallow clone `git fetch --unshallow`.
+//!
+//! [`run`] is the entry every command shares: it refuses to run while `GIT_INDEX_FILE` is set,
+//! before it runs git, since no history command belongs to the commit a pre-commit hook records.
+//! A command prints as it works and returns its exit code, per
+//! `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`, so a closed stdout
+//! ends the process with exit 2. An `Err` is a run that could not answer, the ladder's exit 2 with
+//! nothing written, per `principle@exit-code-ladder`: a refused argument, a revision that names no
+//! commit, and any failure of git, never read as an empty answer.
+//!
+//! Its caller gives it the top level of the git work tree the command runs in, which it never
+//! reads from a manifest: the range, the refs and the paths are the repository's, and each path is
+//! printed as git names it from that top level, with `/` between segments. Every question to git
+//! goes through `knowledge-architect-git`, and the crate depends on nothing else of the workspace.
+//!
+//! **A project does not name this package**: it pins `knowledge-architect`, whose binary offers the
+//! command. A Rust program that runs the commands depends on it directly.
+//!
+//! ```no_run
+//! use knowledge_architect_history::{run, Command, ListLargePathsArgs, DEFAULT_MIN_BYTES};
+//!
+//! let top = std::path::Path::new(".");
+//! let command = Command::ListLargePaths(ListLargePathsArgs {
+//!     base: Some("origin/main".to_string()),
+//!     min_bytes: DEFAULT_MIN_BYTES,
+//! });
+//! let code = run(top, &command, None)?;
+//! # let _ = code;
+//! # Ok::<(), String>(())
+//! ```
+
+// A `pub` item no consumer can reach is refused, so an item is public only through the re-exports
+// below, per `design@knowledge-architect@api-facade`.
+#![warn(unreachable_pub)]
+
+// Read so that cargo rebuilds this crate when the checkout building it changes, per
+// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. A build outside this repository's
+// cargo configuration, such as one from crates.io, sees it unset, and nothing changes.
+const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
+
+mod large_paths;
+mod output;
+mod range;
+
+pub use large_paths::{parse_size, ListLargePathsArgs, DEFAULT_MIN_BYTES};
+
+use std::path::Path;
+use std::process::ExitCode;
+
+/// One history command with its arguments, as [`run`] takes it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Command {
+    /// The blobs the range adds at or above a size, each path alive or dead at HEAD.
+    ListLargePaths(ListLargePathsArgs),
+}
+
+/// Run `command` in the git work tree whose top level is `top`, `configured_base` the base the
+/// project's manifest declares in `[history] base`, or `None` where no manifest is found or it
+/// declares none. It prints as it works and returns the command's exit code.
+///
+/// # Errors
+///
+/// A could-not-run message, which the caller prints before it exits 2, nothing written:
+/// `GIT_INDEX_FILE` set, refused before git runs; no base given by either; a revision that names
+/// no commit; no merge base of the base and HEAD; any failure of git, with git's reason.
+pub fn run(
+    top: &Path,
+    command: &Command,
+    configured_base: Option<&str>,
+) -> Result<ExitCode, String> {
+    // Every invocation of `git` keeps `GIT_INDEX_FILE`, since a pre-commit hook gets it for the
+    // index its commit records, per `design@git@index-file-variable-kept`. No history command
+    // belongs to that commit: under a hook, it would read or write the history of a branch whose
+    // next commit is not written yet, so every command refuses the variable, here, before git
+    // runs, as `init` refuses it.
+    if std::env::var_os("GIT_INDEX_FILE").is_some() {
+        return Err(
+            "GIT_INDEX_FILE is set, as under a commit hook, and no history command belongs to the \
+             commit it records: run `history` without it. Nothing was written."
+                .to_string(),
+        );
+    }
+    match command {
+        Command::ListLargePaths(args) => large_paths::list_large_paths(top, args, configured_base),
+    }
+}
+
+/// The directory of the Component this library belongs to: its own crate directory, evaluated at
+/// build time.
+///
+/// A binary that links this library hands it to the walk beside the directories of its other
+/// libraries, so the string literals of this crate's source are read as data, as the checker's
+/// own source is. Once the library is consumed as a published crate, the directory is outside
+/// the tree being checked and exempts nothing.
+pub fn component_dir() -> std::path::PathBuf {
+    std::path::PathBuf::from(CRATE_DIR)
+}
+
+/// This crate's directory at build time, which a binary's refusal of a build from another
+/// checkout compares with the tree it runs over.
+pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
+
+/// This crate's package name, as its `Cargo.toml` declares it.
+pub const PACKAGE: &str = env!("CARGO_PKG_NAME");

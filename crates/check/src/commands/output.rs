@@ -1,4 +1,4 @@
-//! `query`, `transcript` and `worktree-pool` each hold a copy of this writer, per
+//! `query`, `transcript`, `worktree-pool` and `history` each hold a copy of this writer, per
 //! `design@knowledge-architect@a-copy-of-the-writer-per-crate`.
 //!
 //! Every write to stdout goes through `out!` and `outln!`, so a reader that closes the pipe

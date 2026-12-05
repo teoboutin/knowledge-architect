@@ -35,6 +35,7 @@ fn main() -> ExitCode {
     let query_dir = knowledge_architect_query::component_dir();
     let transcript_dir = knowledge_architect_transcript::component_dir();
     let worktree_pool_dir = knowledge_architect_worktree_pool::component_dir();
+    let history_dir = knowledge_architect_history::component_dir();
     let dirs: Vec<&Path> = vec![
         dir.as_path(),
         check_dir.as_path(),
@@ -45,6 +46,7 @@ fn main() -> ExitCode {
         query_dir.as_path(),
         transcript_dir.as_path(),
         worktree_pool_dir.as_path(),
+        history_dir.as_path(),
     ];
     // Every library this binary links, so a stale copy of any is refused. The first covers the
     // binary too, since the two are one package.
@@ -87,6 +89,10 @@ fn main() -> ExitCode {
             knowledge_architect_worktree_pool::PACKAGE,
         ),
         library(
+            knowledge_architect_history::CRATE_DIR,
+            knowledge_architect_history::PACKAGE,
+        ),
+        library(
             knowledge_architect_agent_skills::CRATE_DIR,
             knowledge_architect_agent_skills::PACKAGE,
         ),
@@ -101,6 +107,7 @@ fn main() -> ExitCode {
         knowledge_architect_query::PACKAGE,
         knowledge_architect_transcript::PACKAGE,
         knowledge_architect_worktree_pool::PACKAGE,
+        knowledge_architect_history::PACKAGE,
         knowledge_architect_agent_skills::PACKAGE,
     ];
     // `init` makes the project the other commands locate, so it is dispatched first, per
