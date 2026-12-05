@@ -594,11 +594,15 @@ pub fn run(
             knowledge_architect_transcript::transcript(manifest.root(), &args.verb.into())
         }
         Command::Worktree(args) => worktree::run(manifest.root(), &args.verb.typed()?),
-        Command::History(args) => knowledge_architect_history::run(
-            &work_tree_top()?,
-            &args.verb.typed(),
-            manifest.history_base(),
-        ),
+        Command::History(args) => {
+            // Before the top level is asked of git, as the history crate refuses before git runs.
+            knowledge_architect_history::refuse_index_file()?;
+            knowledge_architect_history::run(
+                &work_tree_top()?,
+                &args.verb.typed(),
+                manifest.history_base(),
+            )
+        }
         // A binary hands `init` to [`init`] before it locates a project, since `init` is what
         // makes one, per `design@cli@init-is-handed-over-before-a-project-is-located`; reaching
         // here means the binary skipped that step, inside a project.
@@ -759,7 +763,8 @@ pub fn init(
 /// # Errors
 ///
 /// Returns a could-not-run message, which the binary prints before it exits 2, nothing written:
-/// a working directory that cannot be read, or that lies in no git work tree; git failing to say
+/// `GIT_INDEX_FILE` set, refused before any git runs; a working directory that cannot be read, or
+/// that lies in no git work tree; git failing to say
 /// where the top level is; a binary built from another checkout of the tool; and every refusal of
 /// the history crate's own entry.
 pub fn history(
@@ -767,6 +772,8 @@ pub fn history(
     libraries: &[Library],
     packages: &[&str],
 ) -> Result<ExitCode, String> {
+    // Before the top level is asked of git, as the history crate refuses before git runs.
+    knowledge_architect_history::refuse_index_file()?;
     let top = work_tree_top()?;
     refuse_a_foreign_build(&top, libraries, packages)?;
     knowledge_architect_history::run(&top, &args.verb.typed(), None)

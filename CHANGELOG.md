@@ -330,7 +330,8 @@
 #### knowledge-architect-history
 
 - minor: the package `knowledge-architect-history`, the logic of `history`: `run`, the entry every command
-  shares, which refuses to run while `GIT_INDEX_FILE` is set, and `Command::ListLargePaths`, the blobs a range adds at or
+  shares, which refuses to run while `GIT_INDEX_FILE` is set, that refusal alone, `refuse_index_file`, for a caller that
+  asks git something first, and `Command::ListLargePaths`, the blobs a range adds at or
   above a size, each with its paths, the commits that add it there and whether HEAD holds a file at each path, with
   `ListLargePathsArgs`, `parse_size` and `DEFAULT_MIN_BYTES`.
 
