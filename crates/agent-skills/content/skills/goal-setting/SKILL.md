@@ -137,17 +137,18 @@ rule of this skill.
    into the record records the ruling, since it always changes a file, in the order the closing
    paragraph of `skill@knowledge-architect-goal-setting@whole-set-review` gives.
 
-%% A sentence on how a case is handled is a mechanism by rule 2, and closes a question of by what
-%% means that rule 3 leaves to a design head; written as a default the owner approves, it binds
-%% outright, and each round finds new cases in it. A ventus batch so grew from outcome sentences
-%% into procedures over six rounds, every finding of its last three rounds on wording its defaults
-%% wrote, until its owner had them moved to design.
-**A default or a repair answers a case by its layer alone.** Where a finding asks whether a goal
-requires, admits or rules out a case, the session's default, and the wording it drafts on the
-owner's answer, keeps the goal's wording or places the case in one layer, in the goal's outcome
-words: a goal admits that a project's managers remove part of what it keeps, without saying how a
-removal shows. It never states how the project handles the case, a question of by what means that
-rule 3 leaves to design. What the owner says of that handling, and the session's proposal for it,
+%% A sentence on how a case is handled is a mechanism, per
+%% `design@agent-skills@goal-outcome-survives-empty-skeleton`, and closes a question of by what means
+%% that `design@agent-skills@goal-one-meaning-any-breadth` leaves to a design head; written as a
+%% default the owner approves, it binds outright, and each round finds new cases in it. A ventus
+%% batch so grew from outcome sentences into procedures over six rounds, every finding of its last
+%% three rounds on wording its defaults wrote, until its owner had them moved to design.
+**A goal's wording answers a case by its layer alone.** Where a finding asks whether a goal
+requires, admits or rules out a case, the session's default keeps the goal's wording, as step 4
+says, and the wording drafted on the owner's answer places the case in the layer the owner chose, in
+the goal's outcome words: a goal admits that a project's managers remove part of what it keeps,
+without saying how a removal shows. Neither states how the project handles the case, a question of
+by what means that rule 3 leaves to design. What the owner says of that handling, and the session's proposal for it,
 go as leads to the issue entry or the plan document of the work that will design it, opened under
 `skill@knowledge-architect-issue-tracking` where none exists, attributed as `primer@design-heads`
 says.
@@ -197,7 +198,7 @@ passes the check.
    record.
 3. **Write the repairs in the goals home of the working tree**: each `settled` finding's, and the
    session's default for each other finding, which keeps a goal's wording on a finding of its
-   reach and answers a case by its layer alone, as
+   reach; a wording drafted on the owner's answer places a case by its layer alone, as
    `skill@knowledge-architect-goal-setting@drawing-out-intent` says. Put to the owner, in one message for the round, each
    `intent` and `contradiction` finding with its default and the case on which the readings differ,
    and each default that departs from words the owner approved. The next round starts once the
