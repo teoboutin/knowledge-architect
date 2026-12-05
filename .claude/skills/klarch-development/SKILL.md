@@ -57,7 +57,7 @@ shared with the main tree would rebuild at each switch.
 under the session's scratch directory. Cargo merges the configuration of every parent directory
 field by field, so in a worktree nested in the main tree the main tree's
 `path@knowledge-architect@.cargo/config.toml` restores a field the mutation removed, and the mutant
-survives a test that would catch it. A slot of `cargo klarch worktree` lies inside the main tree,
+survives a test that would catch it, per `design@agent-skills@cargo-configuration-outside-the-pool`. A slot of `cargo klarch worktree` lies inside the main tree,
 under `.git/klarch/worktrees/`, so such a mutation never runs in a slot: its worktree is added by
 hand outside the main tree, and removed once the mutation is done.
 
