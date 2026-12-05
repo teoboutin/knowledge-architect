@@ -616,9 +616,9 @@ tense; fidelity to the position the owner was shown, read by its direction; and 
 to the design skill.
 A head you judge to hold more than one decision is reported with every statement it holds, each with
 its nearest rival and its group, not only the bundle you noticed first.
-For a commit of the range that splits a head, judge the lines its message carries, one per
-decision of the heads it leaves, row by row: a statement in no line, a rival that is not the
-nearest, a statement in the wrong group.
+For each commit of the range whose message records decisions one line each, a split's included,
+judge its lines row by row against the heads the commit writes: a statement in no line, a rival
+that is not the nearest, a statement in the wrong group.
 A head that argues from a goal's words without naming the goal is the common miss of the standing
 argument. The owner's ground a head attributes is read in its source, against the question it
 answered: an answer to another question is not the owner's ground for this one.

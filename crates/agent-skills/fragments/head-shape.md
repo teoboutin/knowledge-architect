@@ -68,7 +68,7 @@ conditions that do not narrow it are in the body.
 
 %% The criterion and its rival: `design@agent-skills@one-decision-per-head`; the line per decision:
 %% `design@agent-skills@decision-recorded-in-one-line`; a decision with no line in the record of its
-%% thread: `design@agent-skills@decision-from-no-thread-lined-in-its-commit`.
+%% thread: `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head`.
 **A head holds one decision.** Two statements are one decision when they answer one question and
 lose to the same nearest rival. Before a head is written, or judged to hold one decision, each of
 its statements is given its nearest rival, so that one reading finds every decision the head

@@ -302,7 +302,7 @@ the decided design of the plan document's `README.md`, which holds every conditi
 thread, per `design@agent-skills@discussion-record-apart`; on the bounded path, in the commit
 message, among the rivals that lost with their reasons, per
 `design@agent-skills@bounded-path-records-in-the-commit-message`. A decision those records give no
-line of its own is recorded as `design@agent-skills@decision-from-no-thread-lined-in-its-commit`
+line of its own is recorded as `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head`
 says. The installed planning skill's table of a plan document's sections and the design skill's
 threads and their states state it.
 
@@ -325,7 +325,7 @@ says: the lines would reach no blind reviewer and no later reader.
 - `design@agent-skills@bounded-path-records-in-the-commit-message`
 - `design@agent-skills@standing-argument-in-head`
 
-### A decision with no line of its own in the record of its thread is recorded one line per decision in the message of the commit that writes its head, for the re-review of a split to judge row by row `##decision-from-no-thread-lined-in-its-commit`
+### A decision with no line of its own in the record of its thread is recorded one line per decision in the message of the commit that writes its head, which the decision-record review judges row by row `##decision-lined-in-the-commit-that-writes-its-head`
 
 A decision that neither a plan document's decided design nor a bounded path's commit message gives
 a line of its own, per `design@agent-skills@decision-recorded-in-one-line`, is recorded in that
@@ -333,20 +333,22 @@ head's form, one line per decision, its statements, its nearest rival and the fa
 it, in the message of the commit that writes its head. Such a decision is one from no thread, met
 during work, a split answering a review or an audit's conversion; one a harvest cuts otherwise than
 the thread's closure grouped it; or one of a plan document whose decided design holds no line per
-decision. The decision-record re-review that a split triggers, per
-`design@agent-skills@only-a-head-changing-repair-is-reviewed-again`, judges those lines row by row:
-a statement in no line, a rival that is not the nearest, a statement in the wrong group. It changes
-what that re-review reads, not when it runs or when it ends. The rules on a head's shape state the
+decision. The decision-record reviewer judges row by row the lines of every commit of the range it
+reviews whose message records decisions one line each, a split's included: a statement in no line,
+a rival that is not the nearest, a statement in the wrong group. Each commit that writes such a
+head is in the range of the review before its merge, and a split's is in the range of the
+re-review the split triggers, per
+`design@agent-skills@only-a-head-changing-repair-is-reviewed-again`; the judgement changes what a
+review reads, not when one runs or when the re-review ends. The rules on a head's shape state the
 lines, and the installed decision-record reviewer states the judgement.
 
 The nearest rival records no lines: the writer gives each statement its nearest rival, as
-`design@agent-skills@one-decision-per-head` orders, and the reviewer groups the statements afresh.
-It lost: a grouping of the reviewer's own leaves the writer of the next repair rebuilding the rivals
-from memory, while a finding tied to one of the writer's lines names what that repair changes. The
-heads that repairs left holding two decisions are the instances
+`design@agent-skills@one-decision-per-head` orders, the commit records nothing, and the reviewer
+groups the statements afresh. It lost: a grouping of the reviewer's own leaves the writer of the
+next repair rebuilding the rivals from memory, while a finding tied to one of the writer's lines
+names what that repair changes. The heads that repairs left holding two decisions are the instances
 `design@agent-skills@reviewer-reports-the-partition` records.
 
 **Relies on:**
 
 - `design@agent-skills@decision-recorded-in-one-line`
-- `design@agent-skills@only-a-head-changing-repair-is-reviewed-again`
