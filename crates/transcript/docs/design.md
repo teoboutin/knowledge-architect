@@ -4,16 +4,13 @@ How transcript is built, and why.
 
 ## The transcripts
 
-### One command, `transcript`, reads the agent harness's session transcripts over a project, whichever harness the project declares, so every binary offers it `##transcript-command-reads-any-project`
+### One command, `transcript`, reads the agent harness's session transcripts over a project, so every binary offers it `##transcript-command-reads-any-project`
 
 `klarch transcript` reads the transcripts the agent harness writes on disk, for the transcript
 reviewer, the assembly of a plan document and any survey of past sessions. It is a variant of
 `cli`'s command enum, so every binary that flattens it offers the command, per
-`design@cli@the-commands-are-a-library-module`, and it runs inside a project, after the version
-refusal of `design@check@installed-binary-version-check`, whatever the project's
-`[agents] harness`: the transcripts are the harness's own, whether or not the project installs the
-workflow. Its function takes the project's root, and is this crate's public interface, per
-`design@knowledge-architect@transcript-crate`.
+`design@cli@the-commands-are-a-library-module`. Its function takes the project's root, and is this
+crate's public interface, per `design@knowledge-architect@transcript-crate`.
 
 It serves `goal@agents-get-a-complete-workflow`, since without it a session that
 consults a transcript writes its own script. The task it takes from sessions is one the installed
@@ -28,6 +25,14 @@ never published, so a project that adopts the workflow, such as thaum, would hav
 
 - `design@cli@the-commands-are-a-library-module`
 - `design@xtask@a-local-task-is-the-maintenance-tool-s`
+
+### `transcript` runs in a project whatever its `[agents] harness` declares, an empty list included `##transcript-runs-whatever-the-declared-harness`
+
+`klarch transcript` runs inside a project, after the version refusal of
+`design@check@installed-binary-version-check`, whatever the project's `[agents] harness`, per
+`design@check@agents-table`: the transcripts are the harness's own, whether or not the project
+installs the workflow. Which harness's transcripts it reads is
+`design@transcript@transcript-reads-claude-code-alone`.
 
 ### The transcript command reads Claude Code's transcripts, and no other harness's `##transcript-reads-claude-code-alone`
 

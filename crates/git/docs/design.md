@@ -30,8 +30,9 @@ snapshot of a tree and the worktree operations each sit in a module of their own
 
 The nearest rival keeps every operation in the one module that owns `Invocation`, so that the set
 of things the library asks git is read in one file. It loses because no such read exists: one
-module holding the operations of four domains grew past what a session reads whole in one pass,
-the size signal of `design@agent-skills@module-split-guidelines`, while a module per domain is
+module holding the operations of every domain is a file a session cannot read whole in one pass,
+the size signal of `design@agent-skills@module-split-guidelines`, as a read of the modules of
+`path@git@src/` joined into one file, cut short by size, shows again, while a module per domain is
 read whole, and the property the rival guards, one owner of the process and of its environment,
 holds of `Invocation::run` wherever the operations sit.
 

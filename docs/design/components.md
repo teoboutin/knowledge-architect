@@ -379,12 +379,13 @@ user-level file reopens where the location lives, then a decision of the root.
 - `design@knowledge-architect@one-program-for-the-tools`
 - `design@transcript@home-paths-from-tilde`
 
-### The pool of worktrees is a crate of its own, on `git` alone, which `cli` depends on `##pool-component`
+### The pool of worktrees is a crate of its own, on `git`, which `cli` depends on `##pool-component`
 
 `knowledge-architect-worktree-pool`, in crates/worktree-pool, keeps a pool of permanent detached worktrees per clone: the slot
 layout under git's common directory, the choice of a slot and its kind preference, the lease and its holder, the reset of a
 slot, the scratch directories, the build job count, `list` and `prune`, behind one typed function per verb. It depends on
-`git` alone among the workspace's crates, by path and by exact version, and asks git through it alone, per
+`git`, by path and by exact version, and on no other crate of the workspace, per
+`design@worktree-pool@pool-depends-on-git-alone`, and asks git through it alone, per
 `design@knowledge-architect@checker-asks-git-through-the-crate`. `cli` depends on it, and offers the command
 `klarch worktree`, per `design@knowledge-architect@cli-crate` and `design@knowledge-architect@one-program-for-the-tools`. It
 serves `goal@tasks-a-tool-does-better-are-the-tool-s`, which reaches making and reusing the worktrees and scratch directories
@@ -405,16 +406,6 @@ in one home. Of the signals of `skill@knowledge-architect-component-creation@spl
 `cli` on it, as `transcript` does, and depends on `git` alone, so no cycle forms; an option a verb gains crosses into `cli`'s
 declaration, the cost every command pays under `design@cli@command-parsing-home`, and a change of the pool's logic crosses
 nothing.
-
-**It depends on `git` alone among the workspace's crates**, since it needs nothing of the others:
-it takes no decision about a project's documents, so it reads no manifest, no model and no check,
-and of `check` it would use the writer to stdout alone, one function with its test. The rival, a
-dependency on `check` for that writer, builds the checker into every build and every test of the
-pool, `model`, `cargo-reader`, `agent-skills` and `toml` among its dependencies, so a race of two
-takes or a lease's age is no longer judged with none of the checker built, and every change of the
-checks rebuilds the pool's tests, to save one function and its test.
-`design@query@query-depends-on-no-check` keeps `query` off the checks on the
-same ground, a program that pays for none of the checks.
 
 The nearest rivals lose. One Component shared with the history tasks a session runs, such as the rewrite of a branch's
 history that `milestone@plans@history-commands` plans, groups a list
@@ -474,10 +465,10 @@ per `design@knowledge-architect@build-or-test-tools-outside-klarch` and
 dependency once the commands span crates: `rejected@knowledge-architect@single-crate`.
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, the program's command line, pays
-because each frontend then pulls the logic from the crates below with no parser in them. Its
-interface, the commands' declarations and their dispatch, per
-`design@cli@the-commands-are-a-library-module`, changes on its own when a command's flags change,
-and stays as it is when a command's logic changes in the crate that holds it. Its own tests are
+because each frontend then pulls the logic from the crates below with no parser in them. It is
+cut out because no crate that contributes a command can hold the commands' declarations and their
+dispatch, per `design@cli@the-commands-are-a-library-module`: holding them, it would depend on every
+other such crate, a cycle with each one that depends on it, as above. Its own tests are
 `path@cli@tests/init.rs`, `path@cli@tests/fixture_pin.rs` and `path@cli@tests/public_paths.rs`,
 with the unit tests of its parsing, which pays because a command line is judged by running the
 binary, which this crate alone builds. It takes the decisions of one domain, how the command line is
@@ -613,7 +604,7 @@ command can return data later, one at a time, which
 ### A crate of commands that may not depend on the checks holds a copy of the writer to stdout, rather than a crate of its own holding it `##a-copy-of-the-writer-per-crate`
 
 A typed command prints, per `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`, so each crate of commands needs what
-ends a run with exit 2 on a closed stdout, per `principle@exit-code-ladder`. `query`, `transcript` and `worktree-pool` may depend on nothing of the checks, per `design@query@query-depends-on-no-check`, `design@knowledge-architect@transcript-crate` and `design@knowledge-architect@pool-component`, and the one crate
+ends a run with exit 2 on a closed stdout, per `principle@exit-code-ladder`. `query`, `transcript` and `worktree-pool` may depend on nothing of the checks, per `design@query@query-depends-on-no-check`, `design@knowledge-architect@transcript-crate` and `design@worktree-pool@pool-depends-on-git-alone`, and the one crate
 below them is `git`, which `principle@an-operation-in-git-s-terms-is-the-library-s` keeps to operations stated in git's own terms. So `check`, `query`, `transcript` and `worktree-pool` each hold the writer, with a test per copy, and `create`, which
 depends on `check`, a macro over `check`'s.
 
@@ -630,7 +621,7 @@ rival by a default, not a rule. The copies leave with the last command that retu
 - `principle@exit-code-ladder`
 - `design@query@query-depends-on-no-check`
 - `design@knowledge-architect@transcript-crate`
-- `design@knowledge-architect@pool-component`
+- `design@worktree-pool@pool-depends-on-git-alone`
 - `principle@an-operation-in-git-s-terms-is-the-library-s`
 
 ### The gates runner is a published library, and a project keeps a small binary of its own `##gates-crate`
