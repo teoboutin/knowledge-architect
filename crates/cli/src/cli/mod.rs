@@ -500,7 +500,7 @@ pub struct TripwiresArgs {
 /// Run one of `check`'s commands over `manifest`.
 ///
 /// `checker` is every directory of the running binary's own source, compiled into it, per
-/// `design@check@checker-source-literals-are-data`. The exit code is
+/// `design@check@checker-directories-are-compiled-in`. The exit code is
 /// `principle@exit-code-ladder`. `extensions` is every extension the binary registers, per
 /// `design@check@an-extension-plugs-in-through-phased-hooks`; `klarch` passes none. The command
 /// prints, so a closed stdout ends the process with exit 2, and `index` and `check --fix` can return
@@ -590,8 +590,8 @@ pub fn run(
         }
         Command::Worktree(args) => worktree::run(manifest.root(), &args.verb.typed()?),
         // A binary hands `init` to [`init`] before it locates a project, since `init` is what
-        // makes one, per `design@cli@the-commands-are-a-library-module`; reaching here means the
-        // binary skipped that step, inside a project.
+        // makes one, per `design@cli@init-is-handed-over-before-a-project-is-located`; reaching
+        // here means the binary skipped that step, inside a project.
         Command::Init(_) => Err(format!(
             "`init` creates a project, and {} already holds one; a binary dispatches `init` to \
              `cli::init` before it locates a project",

@@ -98,6 +98,18 @@ Instances, from retrospective files of this repository and of thaum:
   own, whose split decides nothing. The owner ruled, during that review, to defer the three to this
   entry, and ruled so again knowing that the first and the third need no ruling of the owner, which
   keeps that branch narrower.
+- the branch on permanent worktree slots, 2026-12: its harvest adds a member to heads older than
+  the branch, and a step before the harvest brought five of them to the rules. Three splits:
+  `design@knowledge-architect@api-facade`, cutting out
+  `design@knowledge-architect@facade-role-modules-per-kind-of-use`, whose ground no record held,
+  so the branch argued it as a new decision; `design@check@checker-source-literals-are-data`,
+  cutting out `design@check@checker-directories-are-compiled-in`; and
+  `design@cli@the-commands-are-a-library-module`, cutting out
+  `design@cli@init-is-handed-over-before-a-project-is-located`; each re-pointed the citing sites
+  of the part it moved. One conversion of an attribution, in
+  `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`, and one title narrowed
+  to the exception its body states, in `design@git@index-file-variable-kept`. The branch met this
+  entry's re-entry point; its design audit kept the rule, shape 1 below, so the step stood.
 
 Two entries hold touched heads left unsplit:
 `issue@check@core-heads-bundle-decisions-with-many-citing-sites`, whose heads were left unsplit

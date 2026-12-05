@@ -12,10 +12,7 @@ The commands, `check`, `show`, `issues`, `tripwires`, `index`, `model`, `anchors
 dispatches them, are a module of this crate's library rather than of its binary. A binary that registers extensions
 flattens the command enum into its own and adds the commands of its extensions beside them, so each command keeps one
 spelling, one set of arguments and one exit-code contract in every binary. `klarch` is that module with no extension
-registered. `init` creates the project the other commands locate, so every binary hands it to `cli::init` before it
-locates one, as `klarch`'s main, the setup skill's maintenance crate and the crate documentation's example of an
-extension binary do; `cli::run` refuses it inside a project, naming `cli::init`, so a binary that skips the step says
-why instead of acting.
+registered. How `init` reaches a binary's dispatch is `design@cli@init-is-handed-over-before-a-project-is-located`.
 
 A binary crate cannot be depended on, so a command set held in `klarch`'s binary would be copied into every binary that
 registers an extension, and the copies would drift. The installed text names a command with its arguments, substituting
@@ -29,6 +26,15 @@ assembling a complete working tree, are public in the same module for the same r
 
 - `design@check@declared-command`
 - `principle@installed-text-works-with-what-an-installing-project-holds`
+
+### A binary hands `init` to `cli::init` before it locates a project `##init-is-handed-over-before-a-project-is-located`
+
+`init` creates the project the other commands locate, so every binary hands it to `cli::init` before it locates one,
+as `klarch`'s main, the setup skill's maintenance crate and the crate documentation's example of an extension binary
+do. The rival, `cli::run` dispatching `init` like any other command, cannot run it where it is needed: `cli::run` takes
+the `Manifest` of a located project, and `init` runs where no project exists yet, so `cli::init` is called before
+`locate`, in `path@cli@src/cli/mod.rs`. `cli::run` refuses `init` inside a project, naming `cli::init`, so a binary
+that skips the step says why instead of acting.
 
 ### A command of klarch is parsed in this crate, and its logic takes a domain's types `##command-parsing-home`
 

@@ -9,7 +9,7 @@
 //! **Each function prints as it works**, per `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`,
 //! so a closed stdout ends the process with exit 2 rather than returning, as `output::write` says.
 //! `checker` is every directory of the running binary's own source, per
-//! `design@check@checker-source-literals-are-data`.
+//! `design@check@checker-directories-are-compiled-in`.
 //!
 //! **Each function takes a manifest its extensions have configured**, with
 //! [`crate::extension::configure`], as a binary's dispatch does before it calls one, which nothing
@@ -1545,7 +1545,7 @@ mod tests {
             "{out}"
         );
         // A stop still names the checker's directories, so the exemption's state is visible
-        // in every run, per `design@check@checker-source-literals-are-data`.
+        // in every run, per `design@check@checker-directories-are-compiled-in`.
         assert!(
             out.contains(
                 "\nchecker source: crates/check, 27 file(s) with string literals read as data"

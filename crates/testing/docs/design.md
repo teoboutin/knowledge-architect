@@ -31,11 +31,11 @@ The cost is a cargo started by a test, so a binary that does not build fails a t
 
 `[walk] exclude` covers `path@testing@tests/` whole, the mock projects and the test files. The mock projects are foreign projects. The test files hold
 literals that are rule-shaped on purpose, which the walk would read as prose, since `klarch` links nothing of this crate, per
-`design@check@checker-source-literals-are-data`, as copying them under a directory the walk reads and running `cargo klarch check` shows. On the owner's word to take the easiest shape to build, the session chose the row over binding each
+`design@check@checker-directories-are-compiled-in`, as copying them under a directory the walk reads and running `cargo klarch check` shows. On the owner's word to take the easiest shape to build, the session chose the row over binding each
 literal to a name and over `klarch` naming this directory in its own source, which reopens that head, and no goal ranks the three. The cost is that a reference in a comment of these files is
 checked by nobody, which `issue@model@string-literals-in-code-may-not-need-reading-at-all` holds until the question of reading literals at all is settled. The row names
 this repository's directory and exempts nothing else, and a project can write such a row today, so it opens no way around a rule that `rejected@check@exempt-directory-manifest-row` kept shut: that row exempted literals in files the walk still reads.
 
 **Relies on:**
 
-- `design@check@checker-source-literals-are-data`
+- `design@check@checker-directories-are-compiled-in`

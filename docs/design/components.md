@@ -537,13 +537,15 @@ the unit tests, and sometimes out of the crates, test the public API, per `princ
 
 ### A typed command prints as it works and returns its exit code, rather than data for its caller to print `##a-typed-command-prints-and-returns-its-code`
 
-Each command's function, in `commands` and in the crates `query`, `transcript` and `create`, takes the domain's types, prints, and returns `Result<ExitCode, String>`. The session chose
-this over a function that returns data for `cli` to print and map to a code, which no goal ranks; the owner approved it.
-Printing stays where the data is defined. The rival meets a frontend that is no command line whole, and costs a rewrite of
-the printing sites, some inside a write loop, with the order of what `check --fix` lists at risk. The cost of the choice:
-such a frontend names no clap type, and receives stdout, and a process that ends on a closed stdout. A command can return
-data later, one at a time, which `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` records on the
-owner's word.
+Each command's function, in `commands` and in the crates `query`, `transcript` and `create`, takes the domain's types,
+prints, and returns `Result<ExitCode, String>`. Printing stays where the data is defined.
+
+Printing as it works over a function that returns data for `cli` to print and map to a code, which no goal ranks: the
+session ranked the rival's cost, a rewrite of the printing sites, some inside a write loop, with the order of what
+`check --fix` lists at risk, above the choice's cost, a frontend that is no command line receiving stdout, and a process
+that ends on a closed stdout. The rival meets such a frontend whole; under this choice it still names no clap type. A
+command can return data later, one at a time, which
+`issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` records.
 
 ### A crate of commands that may not depend on the checks holds a copy of the writer to stdout, rather than a crate of its own holding it `##a-copy-of-the-writer-per-crate`
 

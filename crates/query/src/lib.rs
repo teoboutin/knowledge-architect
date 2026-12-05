@@ -69,7 +69,7 @@ pub use worklist::{worklist, WorklistMode};
 ///
 /// A binary that links this library hands it to the walk beside the directories of its other
 /// libraries, so the string literals of this crate's source are read as data, per
-/// `design@check@checker-source-literals-are-data`. Once the library is consumed as a published
+/// `design@check@checker-directories-are-compiled-in`. Once the library is consumed as a published
 /// crate, the directory is outside the tree being checked and exempts nothing.
 pub fn component_dir() -> std::path::PathBuf {
     std::path::PathBuf::from(CRATE_DIR)

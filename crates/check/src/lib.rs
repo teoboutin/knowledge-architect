@@ -70,7 +70,7 @@ pub const CHECKER_VERSION: &str = env!("CARGO_PKG_VERSION");
 ///
 /// A binary built from this library hands it to the walk with the directories of its other
 /// libraries, so the tool's own fixtures are read as data, per
-/// `design@check@checker-source-literals-are-data`. Once the library is consumed as a published
+/// `design@check@checker-directories-are-compiled-in`. Once the library is consumed as a published
 /// crate, the directory is outside the tree being checked and exempts nothing.
 pub fn component_dir() -> std::path::PathBuf {
     std::path::PathBuf::from(CRATE_DIR)

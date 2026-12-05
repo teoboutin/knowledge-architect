@@ -9,7 +9,8 @@ behave. A command's logic is the crate that holds it: `check`, `query`, `transcr
 **`klarch`, and a binary per set of extensions.** `klarch` runs every command below with no extension
 registered. A binary that registers extensions runs the same commands unchanged, and its extensions'
 own commands beside them, per `design@cli@the-commands-are-a-library-module`. Every such binary hands
-`init` to `cli::init` before it locates a project, since `init` is what creates one. Over a manifest
+`init` to `cli::init` before it locates a project, since `init` is what creates one, per
+`design@cli@init-is-handed-over-before-a-project-is-located`. Over a manifest
 holding a table no extension of the binary claims, the binary reports that table in phase 1, rather
 than skip in silence what the table configures, per
 `design@model@an-extension-claims-its-manifest-tables`. The commands below are written

@@ -4,9 +4,9 @@
 
 ### The checker's own source reads its string literals as data `##checker-source-literals-are-data`
 
-Under the tool's own directories a string literal is never prose. Its comments are prose like
-every other file's, and everywhere else in a tree a string literal is prose unless it is bound
-to a name, per `design@model@grammars-not-prefixes`.
+Under the tool's own directories, which `design@check@checker-directories-are-compiled-in` gives
+the walk, a string literal is never prose. Its comments are prose like every other file's, and
+everywhere else in a tree a string literal is prose unless it is bound to a name, per `design@model@grammars-not-prefixes`.
 
 **The tool's tests are the one place in a tree whose fixtures are rule-shaped on purpose.**
 A number, a marker, a slug, a path or a version pin is written so that a test can watch a check
@@ -14,8 +14,35 @@ react to it. Read as prose each one is a live claim, and hiding each behind a na
 be interpolated makes the tests harder to read than the code they test. Comments stay prose
 because the test modules point at decisions and paths for real, and those pointers stay checked wherever the walk reads them; `design@testing@test-files-outside-the-walk` states what it leaves out.
 
-**The directories are compiled in, never declared.** A binary's source spans several
-Components: `cli`'s, `check`'s, the `git` crate's, the `cargo-reader` crate's, the `model` crate's, the crates of its commands, `create`, `query` and
+**Whole source rather than test modules only.** The non-test source holds no literal that cites
+a rule, a finding message interpolates the number it names, and a narrower rule would cost an
+attribute lookup to protect a class with zero members. This command, run at the root, prints each
+line of the tool's source outside its `#[cfg(test)]` items and modules that holds a string literal
+with a reference-shaped span, and prints none:
+
+```sh
+find crates/{cli,check,git,cargo-reader,model,create,query,transcript,worktree-pool}/src -name '*.rs' | sort | perl -e '
+my @files = map { chomp; $_ } <STDIN>; my %test;
+for my $f (@files) { open my $h, "<", $f; local $/; my $t = <$h>; (my $d = $f) =~ s{(?:/(?:mod|lib|main))?\.rs$}{};
+  while ($t =~ /#\[cfg\(test\)\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;/g) { $test{"$d/$1.rs"} = 1 } }
+for my $f (@files) { next if grep { $f eq $_ || index($f, s{\.rs$}{/}r) == 0 } keys %test; open my $h, "<", $f;
+  my ($skip, $depth, $open) = (0, 0, 0);
+  while (<$h>) {
+    if (/^\s*#\[cfg\(test\)\]/) { ($skip, $depth, $open) = (1, 0, 0); next }
+    if ($skip) { next if /^\s*#\[/; (my $c = $_) =~ s{"(?:[^"\\]|\\.)*"|//.*}{}g; my $o = () = $c =~ /\{/g; my $x = () = $c =~ /\}/g;
+      $open ||= $o; $depth += $o - $x; $skip = 0 if ($open && $depth <= 0) || (!$open && $c =~ /;\s*$/); next }
+    print "$f:$.: $_" if !m{^\s*//} && /"(?:[^"\\]|\\.)*\b(?:design|rejected|issue|tripwire|goal|principle|path|register|skill|primer|agent|spec|milestone|planned|instructions|thread|argument|criterion|acceptance)@[a-z0-9*][a-z0-9*-]*/ } }'
+```
+
+The designs this decision did not keep: `rejected@check@fixture-marker-macro`,
+`rejected@check@unit-tests-moved-under-tests`, `rejected@check@literals-as-data-in-every-crate` and
+`rejected@check@no-string-literal-read`.
+
+### The directories of the checker's own source are compiled in, never declared `##checker-directories-are-compiled-in`
+
+The walk reads every string literal under these directories as data, per
+`design@check@checker-source-literals-are-data`, so only these directories can be exempt from reading
+literals as prose. A binary's source spans several Components: `cli`'s, `check`'s, the `git` crate's, the `cargo-reader` crate's, the `model` crate's, the crates of its commands, `create`, `query` and
 `transcript`, and the Component of each extension the binary registers. Each library exports
 the directory of the Component it belongs to, evaluated at build time, and the binary hands the
 list of its libraries' directories to the walk. Each is one crate whose directory is its
@@ -41,16 +68,9 @@ Rust files it covered, so the state is visible in every run. A directory exempts
 it sits inside the tree being checked: a tree that sits inside it instead, such as a project an extension's
 crate keeps as a mock, is a foreign project and every literal in it is prose.
 
-**Whole source rather than test modules only.** The non-test source holds no literal that cites
-a rule, a finding message interpolates the number it names, and a narrower rule would cost an
-attribute lookup to protect a class with zero members.
-
-The designs this decision did not keep: `rejected@check@fixture-marker-macro`,
-`rejected@check@unit-tests-moved-under-tests`, `rejected@check@literals-as-data-in-every-crate` and
-`rejected@check@no-string-literal-read`.
-
 **Relies on:**
 
+- `design@check@checker-source-literals-are-data`
 - `design@check@the-regime-has-no-opt-out`
 
 ### A binary built from another checkout of the tool is refused before any command `##a-foreign-build-is-refused`
@@ -79,7 +99,7 @@ recovers.
 
 **Four limits.** Three come from reading only names and places. A second checkout that moved the
 crate to another relative path is not seen, and runs, unless the build is tied to its checkout; the loud failure of
-`design@check@checker-source-literals-are-data`, printed by `check`, still names it. A tree
+`design@check@checker-directories-are-compiled-in`, printed by `check`, still names it. A tree
 holding an unrelated crate of the same name at the same relative path, one component long or
 more, is taken for a copy, and refused; a binary run through an alias that builds it from the
 checkout never meets one. A crate at a checkout's root is not tried, since the empty run would refuse every project whose
@@ -92,7 +112,7 @@ not only those that read literals, because every command runs that code. Each li
 links exports its crate directory and its package name, and the binary hands the list over, so an
 extension's library is covered by listing it; this constrains every extension binary. The values
 it reads are each crate's own directory and package name, beside the Component directories that
-`design@check@checker-source-literals-are-data` compiles in.
+`design@check@checker-directories-are-compiled-in` compiles in.
 
 **Every binary tests both halves over its own Components.** Over a checkout holding the tool,
 the summary's checker-source line names each Component whose library the binary links and

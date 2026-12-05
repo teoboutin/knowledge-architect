@@ -60,8 +60,9 @@ still stand is `not established`.
 
 **What the reading costs**, each named by its record:
 
-- the exemption and its compiled lists, `design@check@checker-source-literals-are-data`, which every
-  new crate of the checker extends, with the designs it rejected;
+- the exemption, `design@check@checker-source-literals-are-data`, and its compiled lists,
+  `design@check@checker-directories-are-compiled-in`, which every new crate of the checker extends,
+  with the designs each rejected;
 - the binding rule's special cases in the extractor, and `rejected@model@every-literal-read-as-prose`;
 - a finding on a fixture wherever an extension's or a tool's test expects rule-shaped text outside
   those lists.

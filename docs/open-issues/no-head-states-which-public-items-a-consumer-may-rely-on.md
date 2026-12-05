@@ -16,10 +16,12 @@ interface, when, or what entering it binds.
 
 ### What
 
-- `design@knowledge-architect@api-facade` says which crates hold what an extension is written
-  against (`check` and `cli`, `testing` for an extension's tests) and which hold what no extension
-  is written against (`query`, `transcript`, `create`, `git`, `cargo-reader`), and gives every crate
-  a facade; it does not say that the second group is no interface a consumer may rely on.
+- `design@knowledge-architect@facade-role-modules-per-kind-of-use` says which crates hold what an
+  extension is written against (`check` and `cli`) and which hold what no extension is written
+  against (`query`, `transcript`, `create`, `git`, `cargo-reader`), and
+  `design@knowledge-architect@api-facade` gives every crate a facade, `testing` holding what an
+  extension's tests are written against; neither says that the second group is no interface a
+  consumer may rely on.
 - `design@knowledge-architect@versioning-policy` classes "a breaking change to the library API" as
   major, without saying which library API.
 - The owner stated, at the review before the merge of slice 4 of the per-crate changelogs, the
