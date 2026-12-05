@@ -594,9 +594,11 @@ pub fn run(
             knowledge_architect_transcript::transcript(manifest.root(), &args.verb.into())
         }
         Command::Worktree(args) => worktree::run(manifest.root(), &args.verb.typed()?),
-        Command::History(args) => {
-            knowledge_architect_history::run(&work_tree_top()?, &args.verb.typed(), None)
-        }
+        Command::History(args) => knowledge_architect_history::run(
+            &work_tree_top()?,
+            &args.verb.typed(),
+            manifest.history_base(),
+        ),
         // A binary hands `init` to [`init`] before it locates a project, since `init` is what
         // makes one, per `design@cli@init-is-handed-over-before-a-project-is-located`; reaching
         // here means the binary skipped that step, inside a project.

@@ -103,6 +103,39 @@ fn branch_shas_are_refused_only_where_the_manifest_turns_it_on() {
     assert!(Manifest::parse(Path::new("/nowhere"), text).is_err());
 }
 
+/// The claim (C11 of the history milestone's first slice): `[history]` is a built-in table. Its
+/// `base` is what `history_base` answers, absent where the table or the key is; a manifest holding
+/// it passes phase 1 with no extension claiming it; an extension that registers a table of that
+/// name is told it is missing; and an unknown key of the table is refused with the manifest.
+/// Mutation checked, in `Declared`: `#[serde(skip)]` put before `history: Option<HistoryDecl>,`,
+/// which reads the table into `tables`; caught.
+#[test]
+fn the_history_table_is_built_in_and_answers_its_base() {
+    use crate::contribution::{contribute, Contribution};
+    assert_eq!(with_agents("").history_base(), None);
+    assert_eq!(with_agents("[history]\n").history_base(), None);
+    let mut declared = with_agents("[history]\nbase = \"origin/main\"\n");
+    assert_eq!(declared.history_base(), Some("origin/main"));
+    let claims = |tables| Contribution {
+        tables,
+        complaints: Vec::new(),
+        paths: Vec::new(),
+        generated: Vec::new(),
+    };
+    contribute(&mut declared, claims(Vec::new()));
+    assert!(declared.complaints().is_empty(), "{:?}", whats(&declared));
+    let mut claimed = with_agents("[history]\nbase = \"origin/main\"\n");
+    contribute(&mut claimed, claims(vec!["history"]));
+    assert_eq!(
+        whats(&claimed),
+        ["[history] is missing, and an extension this binary registers reads it"]
+    );
+    let text = "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n\
+                [history]\nbase = \"main\"\nno-such-key = true\n\n\
+                [walk]\nskip-dirs = []\nskip-files = []\n";
+    assert!(Manifest::parse(Path::new("/nowhere"), text).is_err());
+}
+
 /// The claim: without an `[agents]` table the project serves `claude` and every component
 /// owes a CLAUDE.md; `harness = []` drops that document and nothing else. Mutation: ignoring
 /// the harness in `required_documents` fails the empty case.
