@@ -1292,26 +1292,29 @@ fn a_closed_stdout_ends_transcript_with_exit_2() {
     );
 }
 
-/// The claim: the six values of the format classed on the measurement of 2026-11-30, the metadata
-/// types `agent-name`, `custom-title`, `data-flow-records` and `derived-from` and the attachment
-/// types `plan_mode_exit` and `pdf_reference`, are each known: a run of `show` over the session
-/// that holds one, and of `list` over every session, names none of them in its header and asks for
-/// no gap to be reported, per `design@transcript@transcript-format-tolerated-and-reported`.
-/// Mutations checked in `path@transcript@src/inventory.rs`: each of the six removed from its known
-/// set; each caught.
+/// The claim: the values of the format classed on a measurement, the metadata types
+/// `agent-name`, `custom-title`, `data-flow-records` and `derived-from` and the attachment types
+/// `plan_mode_exit` and `pdf_reference`, measured on 2026-11-30, and the metadata types
+/// `api-request-route` and `data-flow-incomplete`, measured on 2026-12-05, are each known: a run
+/// of `show` over the session that holds one, and of `list` over every session, names none of them
+/// in its header and asks for no gap to be reported, per
+/// `design@transcript@transcript-format-tolerated-and-reported`. Mutations checked in
+/// `path@transcript@src/inventory.rs`: each of the eight removed from its known set; each caught.
 #[test]
-fn transcript_the_six_values_classed_are_named_in_no_header() {
-    let six = [
+fn transcript_the_values_classed_are_named_in_no_header() {
+    let classed = [
         "agent-name",
         "custom-title",
         "data-flow-records",
         "derived-from",
         "plan_mode_exit",
         "pdf_reference",
+        "api-request-route",
+        "data-flow-incomplete",
     ];
     let unnamed = |stdout: &str| {
         let header: Vec<&str> = stdout.lines().filter(|l| l.starts_with("# ")).collect();
-        for value in six {
+        for value in classed {
             assert!(
                 !header.iter().any(|l| l.contains(value)),
                 "{value} in the header: {stdout}"
@@ -1323,11 +1326,11 @@ fn transcript_the_six_values_classed_are_named_in_no_header() {
     assert_eq!(code, 0, "{stdout}{stderr}");
     assert_eq!(
         stdout.lines().filter(|l| !l.starts_with('#')).count(),
-        6,
+        classed.len(),
         "{stdout}"
     );
     unnamed(&stdout);
-    for (n, value) in (1..).zip(six) {
+    for (n, value) in (1..).zip(classed) {
         let handle = format!("c{n}c{n}c{n}c{n}");
         let (stdout, stderr, code) =
             transcript("classed", &format!("classed-show-{n}"), &["show", &handle]);
