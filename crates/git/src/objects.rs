@@ -10,7 +10,7 @@
 //! read.
 
 use crate::invocation::{git, Invocation};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::io;
 use std::path::Path;
@@ -141,20 +141,22 @@ impl CommitObject {
         &self.raw
     }
 
-    /// The header block, each header's last newline included, and the message after the blank
-    /// line that ends it. An object with no blank line is all headers, with an empty message.
-    fn split(&self) -> (&[u8], &[u8]) {
+    /// The header block, each header's last newline included, the message after the blank line
+    /// that ends it, and whether the object holds that blank line. An object with no blank line is
+    /// all headers, with an empty message.
+    fn split(&self) -> (&[u8], &[u8], bool) {
         match self.raw.windows(2).position(|w| w == b"\n\n") {
-            Some(i) => (&self.raw[..=i], &self.raw[i + 2..]),
-            None => (&self.raw, &[]),
+            Some(i) => (&self.raw[..=i], &self.raw[i + 2..], true),
+            None => (&self.raw, &[], false),
         }
     }
 
-    /// Each header as its name and its whole text after the name's space, continuation lines
-    /// included with their leading space, the last newline left out.
-    fn headers(&self) -> Vec<(&[u8], &[u8])> {
-        let (block, _) = self.split();
-        let mut out: Vec<(&[u8], &[u8])> = Vec::new();
+    /// Each header as its name, its whole text after the name's space, continuation lines
+    /// included with their leading space, the last newline left out, and its bytes as the object
+    /// holds them, the last newline included where the object holds one.
+    fn headers(&self) -> Vec<(&[u8], &[u8], &[u8])> {
+        let (block, _, _) = self.split();
+        let mut out: Vec<(&[u8], &[u8], &[u8])> = Vec::new();
         let mut start = 0;
         while start < block.len() {
             // A header runs to the newline before the next line that does not open with a space.
@@ -168,13 +170,13 @@ impl CommitObject {
                     break;
                 }
             }
-            let line = &block[start..end];
-            let line = line.strip_suffix(b"\n").unwrap_or(line);
+            let bytes = &block[start..end];
+            let line = bytes.strip_suffix(b"\n").unwrap_or(bytes);
             let (name, value) = match line.iter().position(|b| *b == b' ') {
                 Some(i) => (&line[..i], &line[i + 1..]),
                 None => (line, &line[line.len()..]),
             };
-            out.push((name, value));
+            out.push((name, value, bytes));
             start = end;
         }
         out
@@ -194,18 +196,18 @@ impl CommitObject {
     fn ids(&self, name: &[u8]) -> Vec<ObjectId> {
         self.headers()
             .into_iter()
-            .filter(|(n, _)| *n == name)
-            .filter_map(|(_, v)| ObjectId::from_hex(&String::from_utf8_lossy(v)))
+            .filter(|(n, _, _)| *n == name)
+            .filter_map(|(_, v, _)| ObjectId::from_hex(&String::from_utf8_lossy(v)))
             .collect()
     }
 
     /// The value of the first header named `name`, such as `encoding`, its continuation lines
     /// joined by newlines with their leading space removed; `None` where no header has that name.
     pub fn header(&self, name: &str) -> Option<Vec<u8>> {
-        let (_, value) = self
+        let (_, value, _) = self
             .headers()
             .into_iter()
-            .find(|(n, _)| *n == name.as_bytes())?;
+            .find(|(n, _, _)| *n == name.as_bytes())?;
         let mut out = Vec::new();
         for (i, line) in value.split(|b| *b == b'\n').enumerate() {
             if i > 0 {
@@ -227,7 +229,7 @@ impl CommitObject {
     pub fn is_signed(&self) -> bool {
         self.headers()
             .iter()
-            .any(|(n, _)| SIGNATURE_HEADERS.contains(n))
+            .any(|(n, _, _)| SIGNATURE_HEADERS.contains(n))
     }
 
     /// The same commit with `tree`, `parents` and `message`, unwritten.
@@ -237,7 +239,9 @@ impl CommitObject {
     /// message is `message`, byte for byte; the signature headers, `gpgsig` and `gpgsig-sha256`,
     /// are dropped, since a signature over changed bytes certifies nothing, and every other
     /// header, `author`, `committer`, `encoding` and any other, is kept byte for byte, in its
-    /// order. [`CommitObject::is_signed`] on `self` then tells whether a signature was dropped.
+    /// order, a header with no value included. The blank line that ends the headers is kept as
+    /// the object holds it: an object with none and an empty `message` gains none.
+    /// [`CommitObject::is_signed`] on `self` then tells whether a signature was dropped.
     ///
     /// The message is not checked here: a message holding a NUL byte is refused by
     /// [`crate::check_message`], which a caller runs before writing.
@@ -250,16 +254,23 @@ impl CommitObject {
         for parent in parents {
             raw.extend_from_slice(format!("parent {parent}\n").as_bytes());
         }
-        for (name, value) in self.headers() {
+        for (name, _, bytes) in self.headers() {
             if name == b"tree" || name == b"parent" || SIGNATURE_HEADERS.contains(&name) {
                 continue;
             }
-            raw.extend_from_slice(name);
-            raw.push(b' ');
-            raw.extend_from_slice(value);
+            // The header's own bytes, never rebuilt from its name and value: a header with no
+            // value has no space after its name, and a rebuilt one would gain it.
+            raw.extend_from_slice(bytes);
+        }
+        let (_, _, blank_line) = self.split();
+        if blank_line || !message.is_empty() {
+            // Only the last header of an object with no blank line can lack its newline, which
+            // `hash-object` refuses as an unterminated header; the blank line needs one before it.
+            if raw.last() != Some(&b'\n') {
+                raw.push(b'\n');
+            }
             raw.push(b'\n');
         }
-        raw.push(b'\n');
         raw.extend_from_slice(message);
         CommitObject {
             raw,
@@ -327,6 +338,9 @@ pub fn write_commit_object(root: &Path, commit: &CommitObject) -> io::Result<Obj
 /// The entries of the one tree `tree` names, its own level alone, in the order the tree object
 /// stores them, read by one `git cat-file --batch`.
 ///
+/// **Read with `--no-replace-objects`**, as [`read_commit_object`] is: a replace ref on the tree
+/// hides none of its entries, so [`write_tree`] over a base keeps what the base holds.
+///
 /// # Errors
 ///
 /// - git fails, with git's reason, as [`Invocation::output`] says;
@@ -339,7 +353,7 @@ pub fn write_commit_object(root: &Path, commit: &CommitObject) -> io::Result<Obj
 /// [`Invocation::output`] says.
 pub fn read_tree_entries(root: &Path, tree: &ObjectId) -> io::Result<Vec<TreeEntry>> {
     let out = git(root)
-        .args(["cat-file", "--batch"])
+        .args(["--no-replace-objects", "cat-file", "--batch"])
         .stdin(format!("{tree}\n").into_bytes())
         .output()?;
     let newline = out.iter().position(|b| *b == b'\n').ok_or_else(|| {
@@ -442,7 +456,8 @@ pub enum TreeChange {
         id: ObjectId,
     },
     /// The entry at `path` is removed, with everything under it; a path the tree does not hold
-    /// changes nothing. A directory left empty is removed too.
+    /// changes nothing, a path under a file or a gitlink included. A directory left empty is
+    /// removed too.
     Remove {
         /// The path.
         path: Vec<u8>,
@@ -505,22 +520,34 @@ pub fn write_tree(
         }
         pending.push((path, change.target()));
     }
-    // Refused before any write, so a run that cannot finish writes no tree at all.
-    let mut paths: Vec<&[u8]> = pending.iter().map(|(p, _)| *p).collect();
-    paths.sort();
-    for pair in paths.windows(2) {
-        let [a, b] = pair else { continue };
-        if a == b || (b.starts_with(a) && b.get(a.len()) == Some(&b'/')) {
-            return Err(io::Error::other(format!(
-                "two changes reach `{}`: a path takes one change, and none below it",
-                String::from_utf8_lossy(a)
-            )));
+    // Refused before any write, so a run that cannot finish writes no tree at all. Each path's
+    // every directory above it is looked up, never its neighbour in sorted order alone: a byte
+    // below `/`, as in `a.txt`, sorts between `a` and `a/b`.
+    let mut paths: BTreeSet<&[u8]> = BTreeSet::new();
+    for (path, _) in &pending {
+        if !paths.insert(*path) {
+            return Err(clash(path));
+        }
+    }
+    for path in &paths {
+        for (i, _) in path.iter().enumerate().filter(|(_, b)| **b == b'/') {
+            if paths.contains(&path[..i]) {
+                return Err(clash(&path[..i]));
+            }
         }
     }
     match write_level(root, base, pending)? {
         Some(id) => Ok(id),
         None => make_tree(root, &[]),
     }
+}
+
+/// The refusal of two changes that reach `path`: one at it, and another at it or below it.
+fn clash(path: &[u8]) -> io::Error {
+    io::Error::other(format!(
+        "two changes reach `{}`: a path takes one change, and none below it",
+        String::from_utf8_lossy(path)
+    ))
 }
 
 /// A path below the level being written, and what it is to hold: a mode and an object, or
@@ -584,9 +611,12 @@ fn write_level(
                     },
                 );
             }
-            None => {
+            // Removed only where it is a directory the changes emptied: below a file, a gitlink
+            // or nothing, an empty level means the removals reached no path the tree holds.
+            None if subtree.is_some() => {
                 entries.remove(name);
             }
+            None => {}
         }
     }
     if entries.is_empty() {
@@ -598,7 +628,7 @@ fn write_level(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::invocation::tests::{hash_raw, isolated_repository, object_counts};
+    use crate::invocation::tests::{commit_all, hash_raw, isolated_repository, object_counts};
 
     fn id(repo: &Path, args: &[&str]) -> ObjectId {
         printed_id(&git(repo).args(args).output().expect(args[0]), args[0]).expect("an id")
@@ -690,7 +720,10 @@ mod tests {
     }
 
     /// The claim: a path a tree cannot hold, and two changes reaching one path, are refused before
-    /// any object is written.
+    /// any object is written, a path sorting between a directory's name and a path under it, as
+    /// `a.txt` between `a` and `a/b`, included. Mutation checked, in `write_tree`:
+    /// `if paths.contains(&path[..i]) {` made a test of the path's predecessor in sorted order
+    /// alone; caught.
     #[test]
     fn a_change_a_tree_cannot_hold_is_refused_before_any_write() {
         let scratch = isolated_repository("write-tree-refused");
@@ -709,6 +742,8 @@ mod tests {
             vec![put("a/../b")],
             vec![put("")],
             vec![put("ok"), put("a"), put("a/b")],
+            vec![put("a"), put("a.txt"), put("a/b")],
+            vec![put("a/b/c"), put("a-"), put("a")],
             vec![
                 put("a"),
                 TreeChange::Remove {
@@ -719,6 +754,108 @@ mod tests {
             assert!(write_tree(repo, None, &changes).is_err(), "{changes:?}");
         }
         assert_eq!(object_counts(repo), before);
+    }
+
+    /// The claim: over a base, a removal under a file or a gitlink changes nothing; a put under a
+    /// file makes that path a directory holding the put; and a replace ref on a subtree of the base
+    /// hides none of its entries from the write. Mutations checked: `None if subtree.is_some() =>`
+    /// made `None if true =>` in `write_level`, which drops the file; `.filter(|e| e.kind == ObjectKind::Tree)` removed from
+    /// `write_level`, which reads the file as a tree; `"--no-replace-objects",` removed from
+    /// `read_tree_entries`, which writes the replacement's entries; each caught.
+    #[test]
+    fn a_change_under_a_file_or_a_replaced_subtree_keeps_what_the_base_holds() {
+        let scratch = isolated_repository("write-tree-base");
+        let repo = scratch.path();
+        let commit = commit_all(repo, "a commit a gitlink names");
+        let blob = |text: &str| hash_raw(repo, "blob", text.as_bytes());
+        let put = |path: &str, mode: &str, id: &ObjectId| TreeChange::Put {
+            path: path.as_bytes().to_vec(),
+            mode: mode.to_string(),
+            id: id.clone(),
+        };
+        let (f, orig, new, x) = (blob("f\n"), blob("orig\n"), blob("new\n"), blob("x\n"));
+        let file = put("f", "100644", &f);
+        let gitlink = put("g", "160000", &commit);
+        let original = put("d/orig", "100644", &orig);
+        let base = write_tree(
+            repo,
+            None,
+            &[file.clone(), gitlink.clone(), original.clone()],
+        )
+        .expect("the base");
+
+        let remove = |path: &str| TreeChange::Remove {
+            path: path.as_bytes().to_vec(),
+        };
+        assert_eq!(
+            write_tree(repo, Some(&base), &[remove("f/y"), remove("g/y")]).expect("a tree"),
+            base,
+            "a removal under a file or a gitlink"
+        );
+
+        let under = write_tree(
+            repo,
+            None,
+            &[put("f/x", "100644", &x), gitlink.clone(), original.clone()],
+        )
+        .expect("the expected tree");
+        assert_eq!(
+            write_tree(repo, Some(&base), &[put("f/x", "100644", &x)]).expect("a tree"),
+            under,
+            "a put under a file"
+        );
+
+        let d = read_tree_entries(repo, &base)
+            .expect("the base's entries")
+            .into_iter()
+            .find(|e| e.name == b"d")
+            .expect("d")
+            .id;
+        let fake = write_tree(repo, None, &[put("fake", "100644", &x)]).expect("a fake tree");
+        git(repo)
+            .args(["replace", d.as_str(), fake.as_str()])
+            .output()
+            .expect("a replace ref");
+        let expected = write_tree(
+            repo,
+            None,
+            &[file, gitlink, original, put("d/new", "100644", &new)],
+        )
+        .expect("the expected tree");
+        assert_eq!(
+            write_tree(repo, Some(&base), &[put("d/new", "100644", &new)]).expect("a tree"),
+            expected,
+            "a replaced subtree"
+        );
+    }
+
+    /// The claim: a tree entry with an empty name, or a name holding a NUL byte, is refused before
+    /// git runs, which `git mktree -z` would write as a malformed tree; and an object that is no
+    /// tree is refused by `read_tree_entries`, a blob whose bytes read as a tree entry included.
+    /// Mutations checked: `if entry.name.is_empty() || entry.name.contains(&0) {` made
+    /// `if false {` in `make_tree`; `[_, "tree", size] => size` made `[_, _, size] => size` in
+    /// `read_tree_entries`; each caught.
+    #[test]
+    fn an_empty_entry_name_and_an_object_that_is_no_tree_are_refused() {
+        let scratch = isolated_repository("tree-refused");
+        let repo = scratch.path();
+        let blob = hash_raw(repo, "blob", b"x\n");
+        let before = object_counts(repo);
+        for name in [&b""[..], b"a\0b"] {
+            let entry = TreeEntry {
+                mode: "100644".to_string(),
+                kind: ObjectKind::Blob,
+                id: blob.clone(),
+                name: name.to_vec(),
+            };
+            assert!(make_tree(repo, [&entry]).is_err(), "{name:?}");
+        }
+        assert_eq!(object_counts(repo), before);
+
+        let mut like_a_tree = b"100644 x\0".to_vec();
+        like_a_tree.extend_from_slice(&[7; 20]);
+        let fake = hash_raw(repo, "blob", &like_a_tree);
+        assert!(read_tree_entries(repo, &fake).is_err());
     }
 
     /// The claim (C5, objects): every invocation of this module that writes an object carries
@@ -787,6 +924,39 @@ mod tests {
             .as_bytes()
         );
         assert!(CommitObject::parse(b"author a\n\nm".to_vec()).is_err());
+    }
+
+    /// The claim (C2, an object of any shape git accepts): a commit rewritten with a new parent
+    /// differs from the old only in its `parent` line, a header with no value and an object with
+    /// no blank line after its headers included, both of which `git hash-object` writes; a
+    /// message given to an object with no blank line gains one before it. Mutations checked, in
+    /// `CommitObject::rewritten`: `raw.extend_from_slice(bytes);` made a header rebuilt from its
+    /// name, a space and its value; and `if blank_line || !message.is_empty() {` made `if true {`;
+    /// each caught.
+    #[test]
+    fn a_rewritten_commit_keeps_a_header_with_no_value_and_a_missing_blank_line() {
+        let tree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
+        let old = ObjectId::from_hex(&"1".repeat(40)).expect("an id");
+        let new = ObjectId::from_hex(&"2".repeat(40)).expect("an id");
+        let tree_id = ObjectId::from_hex(tree).expect("an id");
+        for tail in ["x-flag\n", "x-flag\n\n", "x-flag\n\nmessage\n"] {
+            let raw = format!("tree {tree}\nparent {old}\nauthor a <a@x> 1 +0000\n{tail}");
+            let commit = CommitObject::parse(raw.clone().into_bytes()).expect("a commit");
+            let rewritten =
+                commit.rewritten(&tree_id, std::slice::from_ref(&new), commit.message());
+            assert_eq!(
+                rewritten.raw(),
+                raw.replace(&format!("parent {old}"), &format!("parent {new}"))
+                    .as_bytes(),
+                "{tail:?}"
+            );
+        }
+        let bare =
+            CommitObject::parse(format!("tree {tree}\nx-flag\n").into_bytes()).expect("a commit");
+        assert_eq!(
+            bare.rewritten(&tree_id, &[], b"m\n").raw(),
+            format!("tree {tree}\nx-flag\n\nm\n").as_bytes()
+        );
     }
 
     #[test]
