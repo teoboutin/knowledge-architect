@@ -67,6 +67,14 @@ It weighed the split by command and took only that command's part of it, since t
 every other command's tests, which that work does not touch. The entry stays open for the other
 commands, and the weighing passes to the next work that changes the file's code after it.
 
+A later instance: step 4 of `spec@plans@permanent-worktree-slots`, which adds the command
+`klarch worktree`, changed two lines of the file to name the new crate: the `cargo clean -p …` line
+that `a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused` expects, and the list of
+directories of `the_binary_names_the_checker_s_directories_and_counts_the_files_under_them`. It made
+no split, since a move beside those two lines would hide them, and its tests of `klarch worktree` went in a file of their own,
+`path@testing@tests/worktree.rs`. The weighing passes to the next work that changes the file's code
+after it.
+
 ### Why it matters
 
 A review of a change to the tests of one command reads in parts a file it cannot read whole, which

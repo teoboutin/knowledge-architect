@@ -34,6 +34,7 @@ fn main() -> ExitCode {
     let create_dir = knowledge_architect_create::component_dir();
     let query_dir = knowledge_architect_query::component_dir();
     let transcript_dir = knowledge_architect_transcript::component_dir();
+    let worktree_pool_dir = knowledge_architect_worktree_pool::component_dir();
     let dirs: Vec<&Path> = vec![
         dir.as_path(),
         check_dir.as_path(),
@@ -43,6 +44,7 @@ fn main() -> ExitCode {
         create_dir.as_path(),
         query_dir.as_path(),
         transcript_dir.as_path(),
+        worktree_pool_dir.as_path(),
     ];
     // Every library this binary links, so a stale copy of any is refused. The first covers the
     // binary too, since the two are one package.
@@ -81,6 +83,10 @@ fn main() -> ExitCode {
             knowledge_architect_transcript::PACKAGE,
         ),
         library(
+            knowledge_architect_worktree_pool::CRATE_DIR,
+            knowledge_architect_worktree_pool::PACKAGE,
+        ),
+        library(
             knowledge_architect_agent_skills::CRATE_DIR,
             knowledge_architect_agent_skills::PACKAGE,
         ),
@@ -94,6 +100,7 @@ fn main() -> ExitCode {
         knowledge_architect_create::PACKAGE,
         knowledge_architect_query::PACKAGE,
         knowledge_architect_transcript::PACKAGE,
+        knowledge_architect_worktree_pool::PACKAGE,
         knowledge_architect_agent_skills::PACKAGE,
     ];
     // `init` makes the project the other commands locate, so it is dispatched first, per
@@ -223,6 +230,29 @@ mod tests {
                 "{bad}"
             );
         }
+    }
+
+    /// The claim: `worktree`'s verbs are refused while parsing, not only by `cli::run`'s
+    /// conversion: `take` with no agent or with an agent outside the pool's words, `release` with
+    /// both a take id and `--force`, with neither, or with `--force` and no slot, and `prune` with no
+    /// `--unused-for`.
+    #[test]
+    fn worktree_combinations_are_refused_while_parsing() {
+        let parse = |args: &[&str]| Cli::try_parse_from([&["klarch", "worktree"], args].concat());
+        assert!(parse(&["take", "--agent", "a", "--agent", "b=full", "--at", "HEAD"]).is_ok());
+        assert!(parse(&["take"]).is_err());
+        assert!(parse(&["take", "--agent", "../a"]).is_err());
+        assert!(parse(&["take", "--agent", "a=b=c"]).is_err());
+        assert!(parse(&["release", "t"]).is_ok());
+        assert!(parse(&["release", "t", "1", "2"]).is_ok());
+        assert!(parse(&["release", "--force", "1", "2"]).is_ok());
+        assert!(parse(&["release", "t", "--force", "1"]).is_err());
+        assert!(parse(&["release"]).is_err());
+        assert!(parse(&["release", "--force"]).is_err());
+        assert!(parse(&["release", "t", "x"]).is_err());
+        assert!(parse(&["list", "--json"]).is_ok());
+        assert!(parse(&["prune", "--unused-for", "14"]).is_ok());
+        assert!(parse(&["prune"]).is_err());
     }
 
     /// The claim: `--fix` and `--staged` are refused together while parsing, since `--fix`

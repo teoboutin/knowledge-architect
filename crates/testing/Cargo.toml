@@ -27,6 +27,8 @@ knowledge-architect-model = { path = "../model" }
 knowledge-architect-gates = { path = "../gates" }
 clap = { version = "4", features = ["derive"] }
 toml = "1.1.4"
+# The one JSON object of `klarch worktree take --json`, which `tests/worktree.rs` parses.
+serde_json = "1"
 # The hostname `tests/transcript_redact.rs` asserts `show --redact` replaces, read through the crate
 # `knowledge-architect-transcript` reads it with.
 gethostname = "1.1.0"

@@ -10,7 +10,8 @@ use knowledge_architect::cli::{
     refuse_another_version, run, this_library, ChangelogArgs, CheckArgs, Command, CommitsArgs,
     Gathered, IdArgs, IndexArgs, InitArgs, IssuesArgs, Library, NewComponentArgs, ShowArgs,
     TranscriptArgs, TranscriptListArgs, TranscriptSearchArgs, TranscriptShowArgs, TranscriptVerb,
-    TripwiresArgs, Vcs, WorklistArgs,
+    TripwiresArgs, Vcs, WorklistArgs, WorktreeArgs, WorktreeListArgs, WorktreePruneArgs,
+    WorktreeReleaseArgs, WorktreeTakeArgs, WorktreeVerb,
 };
 use knowledge_architect::document::{
     md, rs, Frontmatter, Literals, Located, Observation, Parsed, Prose, Scope, ScopeKind, SlugSite,

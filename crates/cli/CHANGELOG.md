@@ -45,6 +45,15 @@ Versions with no category and no class: 0.1.0.
   repository's `.gitignore` files alone, as the check asks it, whether or not a `.gitignore` stands
   at PATH: a rule they cover is not written, and a line of the clone's `.git/info/exclude` covers
   nothing. Outside one, a line spelling the rule in the existing file covers it.
+- New features, minor: the command `worktree` keeps a pool of permanent detached worktrees per
+  clone, under git's common directory: `worktree take --agent <name>[=<kind>]… [--at <commit>]
+  [--json]` leases one slot per agent at one commit and prints the take id, then each agent's slot,
+  its path, its target directory, its scratch directory and its build job count, or one JSON
+  object; `worktree release <take id> [<slot>…]` ends that take's leases; `worktree list [--json]`
+  shows the slots and the take directories; `release --force <slot>…` and
+  `prune --unused-for <days>` are the owner's. The library gains `Command::Worktree` and the types
+  of its arguments, `WorktreeArgs`, `WorktreeVerb`, `WorktreeTakeArgs`, `WorktreeReleaseArgs`,
+  `WorktreeListArgs` and `WorktreePruneArgs`, in `cli`.
 
 ## 0.11.0
 

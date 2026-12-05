@@ -2,7 +2,8 @@
 //! it, and so is a binary that adds a project's own checks to it. The checks are the package
 //! `knowledge-architect-check`, which this one re-exports what a consumer needs of, and a command's
 //! logic is the crate that holds it: that one, `knowledge-architect-query`,
-//! `knowledge-architect-transcript` or `knowledge-architect-create`.
+//! `knowledge-architect-transcript`, `knowledge-architect-create` or
+//! `knowledge-architect-worktree-pool`.
 //!
 //! The checker reads a project's documents once, through git's listing, into one model. Every
 //! check is then a pure function over that model: it touches no file and spawns no process.
