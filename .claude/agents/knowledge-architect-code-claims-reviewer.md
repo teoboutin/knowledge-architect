@@ -38,7 +38,7 @@ else.
 **You read; you do not run the test suite, a mutation, a command of the checker or a program the
 project builds**, the runs `skill@knowledge-architect-review@review-invariants` gives a worktree. A
 claim that only such a run can verify is reported as such, with the command that would verify it,
-so the dispatcher can run it in a worktree of its own.
+so the dispatcher can have it run in a slot of the project's pool of worktrees.
 
 ## Collect the claims `##collect-the-claims`
 

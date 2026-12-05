@@ -67,8 +67,11 @@ confirms it. Before a run, the session writes the kept list, for a re-check, and
 history. A harness may list saved workflows only when a session starts, so a session that ran the
 install later may not see the workflow listed; a session whose harness does not list the workflow
 dispatches its steps by hand, in the script's order, with the script's prompts, read from the
-script. The run's worktrees are removed once the pass's findings have their outcomes, as
-`skill@knowledge-architect-review@review-invariants` says.
+script. The run takes the slots its agents work in from the project's pool of worktrees itself,
+with `cargo klarch worktree take`, and its report and its result name each take id; the session runs
+`cargo klarch worktree release <take id>` for each once the pass's findings have their outcomes, as
+`skill@knowledge-architect-review@review-invariants` says, and, for a run that stops before its
+report, for each take id its error names or a `take.json` file under its scratch directory holds.
 
 1. **Pre-commitments.** An axis that measures, one whose audit yields a figure a conclusion rests
    on, states before the audit which figure would show which conclusion, and the owner sees them
@@ -183,7 +186,7 @@ texts.
 preflight lists every entry of every Component, in the order the auditor's section
 `agent@knowledge-architect-design-record-auditor@take-your-group` gives, and the listings the
 agents read; the script cuts the groups, a Component larger than the group size alone and the
-smaller ones packed whole, and a setup agent creates their worktrees; one auditor per group drafts
+smaller ones packed whole, and a setup agent takes their slots; one auditor per group drafts
 one verdict per entry, its brief listing its entries and a shared calibration sample; once every
 group has returned, one auditor compares the verdicts on the sample and proposes a reading where
 they differ; one verifier per group tries to refute its drafts, under that reading; a checker judges
@@ -196,7 +199,6 @@ and proposes each finding's outcome; the report gathers all of it. Its `args`:
 | --- | --- |
 | `commit` | the commit audited |
 | `scratch` | the run's scratch directory, under which every step and agent writes |
-| `worktrees` | the directory under which the run creates the worktrees, outside the project or under a path its ignore rules cover |
 | `history` | a git range whose commit messages record this audit's earlier passes, for the verifiers; the preflight finds the report file of every earlier pass of the axis, of any audit, by its path |
 | `previous` | for a re-check, the commit the previous pass audited, against which each finding is classified as on old or new text |
 | `kept` | for a re-check, the path of the file of entries and rules the owner ruled to keep |
@@ -256,7 +258,7 @@ sets; the checker's own behaviour, whose code is not in the corpus; the scoped `
 **The agent**: `agent@knowledge-architect-workflow-auditor`.
 
 **The saved workflow**: `knowledge-architect-agentic-workflow-audit`. In one run,
-a preflight sets up a worktree per auditor and the listings the agents read; the auditors draft,
+a preflight takes a slot per auditor and sets up the listings the agents read; the auditors draft,
 one per lens and count; one verifier per auditor tries to refute each draft; a dedup writes the
 confirmed-findings file, each finding classified as on old or new text; cluster agents group the
 findings by cause and a merge writes the causes file; repair agents propose each cause's repair, as
@@ -267,7 +269,6 @@ and their checks together; the report gathers all of it. Its `args`:
 | --- | --- |
 | `commit` | the commit audited |
 | `scratch` | the run's scratch directory, under which every step and agent writes |
-| `worktrees` | the directory under which the run creates the worktrees, outside the project or under a path its ignore rules cover |
 | `history` | a git range whose commit messages record this audit's earlier passes, for the verifiers; the preflight finds the report file of every earlier pass of the axis, of any audit, by its path |
 | `previous` | for a re-check, the commit the previous pass audited, against which each finding is classified as on old or new text |
 | `kept` | for a re-check, the path of the file of entries, texts and rules the owner ruled to keep |
@@ -402,7 +403,7 @@ axis's.
 **The saved workflow**: `knowledge-architect-tripwire-audit`. In one run, a preflight saves the
 output of `cargo klarch tripwires`, whose order is the order of the entries, and the listings the
 agents read; the script cuts the groups, a Component larger than the group size alone and the
-smaller ones packed whole, and a setup agent creates their worktrees; one auditor per group drafts
+smaller ones packed whole, and a setup agent takes their slots; one auditor per group drafts
 one verdict per entry, its brief listing its entries and a shared calibration sample; once every
 group has returned, one auditor compares the verdicts on the sample and proposes a reading where
 they differ; one verifier per group tries to refute every draft, under that reading; a cross-check
@@ -414,7 +415,6 @@ all of it. No step judges a created head, since the axis creates none. Its `args
 | --- | --- |
 | `commit` | the commit audited |
 | `scratch` | the run's scratch directory, under which every step and agent writes |
-| `worktrees` | the directory under which the run creates the worktrees, outside the project or under a path its ignore rules cover |
 | `history` | a git range whose commit messages record this audit's earlier passes, for the verifiers; the preflight finds the report file of every earlier pass of the axis, of any audit, by its path |
 | `previous` | for a re-check, the commit the previous pass audited, against which each finding is classified as on old or new text |
 | `kept` | for a re-check, the path of the file of entries and rules the owner ruled to keep |

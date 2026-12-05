@@ -230,8 +230,8 @@ the axes of its table, the code-shape and code-claims axes among them; this acti
 
 **Scope each adversarial reviewer.** When a change spans more than one subsystem or boundary,
 dispatch several, each scoped to one subsystem, one family of claims, or one boundary such as a
-crate's public surface. Each brief names its scope and its own worktree, and says nothing of what
-to find. The scopes may overlap; a gap between them is the dispatcher's to justify.
+crate's public surface. Each brief names its scope and its own slot, from the one
+`cargo klarch worktree take` of the reviewers dispatched together, and says nothing of what to find. The scopes may overlap; a gap between them is the dispatcher's to justify.
 
 **An optional diff mutation sweep**, where the project runs it: before the adversarial review,
 `cargo mutants --in-diff <diff>` over the branch's changed code, its survivors given to the

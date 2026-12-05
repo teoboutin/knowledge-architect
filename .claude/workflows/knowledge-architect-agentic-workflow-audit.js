@@ -10,7 +10,6 @@ export const meta = {
 // args: {
 //   commit      the commit audited
 //   scratch     the run's scratch directory; each step and each agent writes under it
-//   worktrees   the directory under which the run creates the worktrees
 //   history     a git range whose commit messages record this audit's earlier passes
 //   previous    optional: for a re-check, the commit the previous pass audited
 //   kept        optional: the path of the kept list, for a re-check
@@ -39,6 +38,34 @@ const LENSES = [
 const counts = args.counts || {}
 const at = (...parts) => parts.join('/')
 const lines = (xs) => xs.filter(Boolean).join('\n')
+// The slots: each agent that sets up worktrees runs one take of the project's pool, whose JSON, as
+// `cargo klarch worktree take --json` prints it, the script builds every later prompt from. A
+// slot's agent name is the script's own, of ASCII letters, digits and `-`, which take requires and
+// a cause id need not meet.
+const SLOT = {
+  type: 'object',
+  properties: { agent: { type: 'string' }, path: { type: 'string' }, target: { type: 'string' }, jobs: { type: 'number' } },
+  required: ['agent', 'path', 'target', 'jobs'],
+}
+const TAKE = {
+  type: 'object',
+  properties: { take: { type: 'string' }, commit: { type: 'string' }, slots: { type: 'array', items: SLOT } },
+  required: ['take', 'commit', 'slots'],
+}
+const takeStep = (commit, names, file) => 'run cargo klarch worktree take --at ' + commit + ' ' +
+  names.map((n) => '--agent ' + n).join(' ') + ' --json from the project root, its stdout ' +
+  'redirected to ' + file + ', and return the JSON that file holds, exactly, as take'
+const slotOf = (t, name) => {
+  const s = t.slots.find((x) => x.agent === name)
+  if (!s) throw new Error('the take ' + t.take + ' holds no slot for ' + name)
+  return s
+}
+const worktreeLine = (s, of) => 'Your worktree, detached at ' + of + ': ' + s.path + '; before a ' +
+  'command that builds, run: export CARGO_TARGET_DIR=' + s.target + ' CARGO_BUILD_JOBS=' + s.jobs
+// Every take this run leased or read back, which the session releases once the pass's findings
+// have their outcomes; a step that fails names them, since the run then writes no report.
+const takes = []
+const leased = () => (takes.length ? '; takes leased: ' + takes.join(', ') : '')
 const PATH = { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] }
 const REPORT = { type: 'object', properties: { path: { type: 'string' }, text: { type: 'string' } }, required: ['path'] }
 const IDS = {
@@ -57,8 +84,13 @@ const VERDICTS = {
 }
 const DONE = {
   type: 'object',
-  properties: { done: { type: 'boolean' }, notes: { type: 'string' } },
+  properties: { done: { type: 'boolean' }, notes: { type: 'string' }, take: TAKE },
   required: ['done', 'notes'],
+}
+const RESTORED = {
+  type: 'object',
+  properties: { preflightTake: TAKE, repairsTake: TAKE },
+  required: ['preflightTake'],
 }
 
 // The auditors: one per lens and count, L2's walkers taking its groups in turn.
@@ -76,14 +108,15 @@ for (const lens of LENSES) {
 }
 const clusters = counts.clusters === undefined ? 2 : counts.clusters
 const perCause = counts.repairsPerCause === undefined ? 1 : counts.repairsPerCause
-const reading = at(args.worktrees, 'reading')
 const preflightDir = at(args.scratch, 'preflight')
+const preflightTakeFile = at(preflightDir, 'take.json')
+const repairsTakeFile = at(args.scratch, 'repairs', 'take.json')
 if (unwalked.length) log('L2 groups left unwalked: ' + unwalked.join('; '))
 
 // The corpus is defined in the workflow auditor's section the-corpus, its one home.
-const CORPUS = 'The corpus is the one the section the-corpus of the agent definition ' +
+const corpus = () => 'The corpus is the one the section the-corpus of the agent definition ' +
   'knowledge-architect-workflow-auditor defines: read that section whole first; the commands ' +
-  'that section gives an auditor are not yours. Read the corpus in the worktree ' + reading +
+  'that section gives an auditor are not yours. Read the corpus in the worktree ' + readingSlot.path +
   ', detached at commit ' + args.commit + ', every file whole: the machine-local instruction ' +
   'file alone is read outside that worktree, where that section says. You edit nothing in the project, ' +
   'run no command of the checker, and write only in the directory your brief names.'
@@ -100,17 +133,17 @@ const FROM_DISK = 'Your copies of your definition, of the root CLAUDE.md and of 
   'imports may predate this session: read each in the worktree this brief names, and follow the ' +
   'worktree where your copy differs.'
 
-// Preflight: the worktrees, the kept lists, the issues and tripwires listings and the history.
+// Preflight: the slots, the kept lists, the issues and tripwires listings and the history.
+let preTake = null
 if (!args.from) {
   phase('preflight')
   const pre = await agent(lines([
     'You set up one pass of the agentic-workflow axis of a project audit. Run these, from the ' +
       'project root, and report what failed:',
-    '- for each of these labels, git worktree add --detach ' + at(args.worktrees, '<label>') + ' ' +
-      args.commit + ': ' + auditors.map((a) => a.label).join(', ') + ', reading;',
+    '- create ' + preflightDir + ', then ' + takeStep(args.commit, auditors.map((a) => a.label).concat(['reading']), preflightTakeFile) + ';',
     args.kept ? '- copy the kept list ' + args.kept + ' to kept.md in the directory ' +
-      at(args.scratch, '<label>') + ' of each auditor label above, creating it;' : '',
-    '- create ' + preflightDir + '; in the worktree ' + reading + ', run the checker command ' +
+      at(args.scratch, '<label>') + ' of each agent label of the take but reading, creating it;' : '',
+    '- in the worktree of the slot of reading, the path the take\'s JSON names, run the checker command ' +
       'cargo klarch issues and save its output to ' + at(preflightDir, 'issues.txt') + ', and ' +
       'cargo klarch tripwires to ' + at(preflightDir, 'tripwires.txt') + ';',
     '- save the messages of the commits of the range ' + args.history + ', with git log ' +
@@ -118,14 +151,27 @@ if (!args.from) {
     '- save the report file of every earlier pass of this axis, of any audit, found by its path, ' +
       'with git log -p --diff-filter=A --format="=== %h %s" ' + args.commit + ' -- ' +
       '"docs/audit-reports/*-agentic-workflow-axis-pass-*.md", to ' + at(preflightDir, 'reports.txt') + '.',
-    'Edit nothing else. Return done true only if every command succeeded.',
+    'Edit nothing else. Return done true only if every command succeeded, with the take.',
   ]), { schema: DONE, phase: 'preflight', label: 'preflight' })
-  if (!pre || !pre.done) throw new Error('preflight failed: ' + (pre ? pre.notes : 'no return'))
+  if (pre && pre.take) takes.push(pre.take.take)
+  if (!pre || !pre.done || !pre.take) throw new Error('preflight failed: ' + (pre ? pre.notes : 'no return') + leased())
+  preTake = pre.take
+} else {
+  // A restart reads back the preflight's take, and the check step's take of the run it restarts,
+  // which this run's check step replaces with one of its own in the same file.
+  const back = await agent('Read ' + preflightTakeFile + ', the JSON of a take of the project\'s pool ' +
+    'of worktrees, and return it exactly as written, as preflightTake. If ' + repairsTakeFile + ' exists, ' +
+    'read it too, and return it exactly as written, as repairsTake.', { schema: RESTORED, phase: 'preflight', label: 'takes' })
+  if (!back) throw new Error('could not read ' + preflightTakeFile)
+  takes.push(back.preflightTake.take)
+  if (back.repairsTake) takes.push(back.repairsTake.take)
+  preTake = back.preflightTake
 }
+const readingSlot = slotOf(preTake, 'reading')
 
 const draftBrief = (a) => lines([
   'Commit audited: ' + args.commit,
-  'Your worktree, detached at that commit: ' + at(args.worktrees, a.label),
+  worktreeLine(slotOf(preTake, a.label), 'that commit'),
   'Lens: ' + a.lens + (a.group ? ', group of activities: ' + a.group : ''),
   'Scratch directory: ' + at(args.scratch, a.label),
   args.kept ? 'Kept list, for this re-check: ' + at(args.scratch, a.label, 'kept.md') : '',
@@ -136,7 +182,7 @@ const draftBrief = (a) => lines([
 const verifyBrief = (a) => lines([
   'Verify brief.',
   'Commit audited: ' + args.commit,
-  'Your worktree, detached at that commit: ' + at(args.worktrees, a.label),
+  worktreeLine(slotOf(preTake, a.label), 'that commit'),
   'The drafts to verify: the auditor ' + a.label + ', lens ' + a.lens +
     (a.group ? ', group of activities: ' + a.group : '') + ', in ' + at(args.scratch, a.label),
   'Your directory: ' + at(args.scratch, 'verify', a.label),
@@ -177,7 +223,7 @@ if (!args.from || args.from === 'verify') {
       '<auditor label>/<draft file name>; its tag; its verdict and marks; the path of its draft; ' +
       'the ids merged into it, and the shared defect in a few words.',
     args.previous ? 'Classify each finding as on old or new text, as ' + SECTION + ' says under ' +
-      '"Old and new text", against the commit ' + args.previous + ', in the worktree ' + reading +
+      '"Old and new text", against the commit ' + args.previous + ', in the worktree ' + readingSlot.path +
       ', and add to its line its class and the commit and the command that decided it.' : '',
     'Return its path.',
   ]), { schema: PATH, phase: 'dedup', label: 'dedup' })
@@ -191,7 +237,7 @@ if (args.from !== 'repairs') {
   const groupings = (await parallel(Array.from({ length: clusters }, (_, i) => () => agent(lines([
     'You group the confirmed findings of one pass of the agentic-workflow axis of a project ' +
       'audit by the cause that produced them.',
-    CORPUS,
+    corpus(),
     'Read the confirmed-findings file ' + confirmed + ', every draft it names, and the corpus.',
     KINDS,
     'For each cause write: an id, its kind, its mechanism in one sentence, the ids of its ' +
@@ -204,7 +250,7 @@ if (args.from !== 'repairs') {
   const merged = await agent(lines([
     'You merge the groupings of the confirmed findings of one pass of the agentic-workflow axis ' +
       'of a project audit into one file of causes.',
-    CORPUS,
+    corpus(),
     'Read the groupings ' + groupings.map((g) => g.path).join(', ') + ', the confirmed-findings ' +
       'file ' + confirmed + ' and the drafts the findings name.',
     KINDS,
@@ -226,24 +272,25 @@ log('causes: ' + causeIds.length)
 phase('repairs')
 const jobs = []
 for (const id of causeIds) for (let k = 1; k <= perCause; k++) jobs.push({ id, dir: at(args.scratch, 'repairs', perCause > 1 ? id + '-' + k : id) })
-// A check agent runs the checker, so each gets a worktree of its own, per review-invariants. The
-// preflight cannot create them: the jobs are known only now.
-const checkTree = (j) => at(args.worktrees, 'check-' + j.dir.split('/').pop())
+// A check agent runs the checker, so each gets a slot of its own, per review-invariants. The
+// preflight cannot take them: the jobs are known only now.
+const checkName = (j) => 'check-' + (jobs.indexOf(j) + 1)
+let checkTake = null
 if (jobs.length) {
   const trees = await agent(lines([
     'You set up the worktrees of the check step of one pass of the agentic-workflow axis of a ' +
-      'project audit. From the project root, for each of these paths that is not already a ' +
-      'worktree detached at ' + args.commit + ', run git worktree add --detach <path> ' + args.commit +
-      ', and report what failed: ' +
-      jobs.map(checkTree).join(', ') + '.',
-    'Edit nothing else. Return done true only if every command succeeded.',
+      'project audit. Create ' + at(args.scratch, 'repairs') + ', then ' +
+      takeStep(args.commit, jobs.map(checkName), repairsTakeFile) + ', and report what failed.',
+    'Edit nothing else. Return done true only if every command succeeded, with the take.',
   ]), { schema: DONE, phase: 'repairs', label: 'check worktrees' })
-  if (!trees || !trees.done) throw new Error('check worktrees failed: ' + (trees ? trees.notes : 'no return'))
+  if (trees && trees.take) takes.push(trees.take.take)
+  if (!trees || !trees.done || !trees.take) throw new Error('check worktrees failed: ' + (trees ? trees.notes : 'no return') + leased())
+  checkTake = trees.take
 }
 const repairPrompt = (j) => lines([
   'You propose the repair of one cause of findings of the agentic-workflow axis of a project ' +
     'audit, at commit ' + args.commit + '.',
-  CORPUS,
+  corpus(),
   'Read the cause ' + j.id + ' in the causes file ' + causesFile + ', every draft its findings ' +
     'name, and the corpus. ' + KINDS,
   'Propose the repair of the cause as those sections say. Where you add an instruction, say why ' +
@@ -257,7 +304,7 @@ const repairPrompt = (j) => lines([
 const checkBrief = (j, p) => lines([
   'Check brief.',
   'Commit audited: ' + args.commit,
-  'Your worktree, detached at that commit: ' + checkTree(j),
+  worktreeLine(slotOf(checkTake, checkName(j)), 'that commit'),
   'The proposal: ' + p.path + ', for the cause ' + j.id + ' of the causes file ' + causesFile,
   'Your directory: ' + j.dir,
   FROM_DISK,
@@ -275,7 +322,7 @@ phase('cross-check')
 const cross = at(args.scratch, 'cross-check', 'cross-check.md')
 await agent(lines([
   'You cross-check the repair proposals of one pass of the agentic-workflow axis of a project audit.',
-  CORPUS,
+  corpus(),
   'Read the causes file ' + causesFile + ', every proposal (' + proposals.map((p) => p.path).join(', ') +
     '), the check beside each, the confirmed-findings file ' + confirmed + ', and the axis outcome ' +
     'table in ' + SECTION + '.',
@@ -314,7 +361,9 @@ const report = await agent(lines([
   'The run\'s counts, which the script computed:',
   countLines.map((l) => '- ' + l).join('\n'),
   'Write ' + at(args.scratch, 'report', 'report.md') + ' in six parts:',
-  '1. the header: the commit audited, ' + args.commit + '; the agents of each step; the run\'s ' +
+  '1. the header: the commit audited, ' + args.commit + '; the takes of the pool of worktrees this ' +
+    'run leased or read back, which the session releases, ' + takes.join(', ') + '; the agents of ' +
+    'each step; the run\'s ' +
     'counts above, copied as given, and the counts of drafts and of findings after dedup, which ' +
     'the script does not hold; for a re-check, the counts the section record-of-an-audit of the skill ' +
     'knowledge-architect-project-audit asks of a pass, the owner-list one as the cross-check ' +
@@ -347,4 +396,5 @@ return {
   proposals: proposals.length,
   checks: proposals.filter((p) => p.check).length,
   unwalked,
+  takes,
 }

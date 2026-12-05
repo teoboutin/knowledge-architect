@@ -177,8 +177,8 @@ the axes of its table, the code-shape and code-claims axes among them; this acti
 %% Scoping is `design@agent-skills@adversarial-scoping`.
 **Scope each adversarial reviewer.** When a change spans more than one subsystem or boundary,
 dispatch several, each scoped to one subsystem, one family of claims, or one boundary such as a
-crate's public surface. Each brief names its scope and its own worktree, and says nothing of what
-to find. The scopes may overlap; a gap between them is the dispatcher's to justify.
+crate's public surface. Each brief names its scope and its own slot, from the one
+`{{command}} worktree take` of the reviewers dispatched together, and says nothing of what to find. The scopes may overlap; a gap between them is the dispatcher's to justify.
 
 %% The step is `design@agent-skills@diff-mutation-sweep`, opt-in for its cost; the caveats are from
 %% cargo-mutants' book, chapters "Testing code changed in a diff" and "Limitations".

@@ -25,7 +25,8 @@ follows it: a difference that a stated departure covers is no finding.
 bears, and the file, item and lines of the code. Drop what you cannot show.
 
 **You edit nothing in the project's tree.** Where a claim can only be settled by running the code,
-say so with the command that would, for the dispatcher to run in a worktree. You write working
+say so with the command that would, for the dispatcher to have run in a slot of the project's pool
+of worktrees. You write working
 files and your report in the scratch directory the brief names, and nowhere else.
 
 ## Reporting {{slug:how-to-report-spec}}

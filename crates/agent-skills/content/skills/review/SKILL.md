@@ -124,21 +124,43 @@ message of the owner the brief names.
   or of a program the project builds, gets its own worktree, detached at that commit, never the
   live tree**: a reviewer at the commit under review, an auditor at the commit audited. A run in
   the live tree races the dispatcher's own edits, and a worktree that shares the branch ref moves
-  under the subagent at the dispatcher's next commit. The shape is
-  `git worktree add --detach <path> <commit>`, at a path outside the project, or under a path its
-  ignore rules cover, since the checker walks untracked files and stops on a nested repository,
-  and `git worktree remove <path>` once the subagent's findings have their outcomes. **The
-  dispatcher names each subagent's path in its brief, distinct for each subagent**, so subagents
-  dispatched together never build inside one another's worktree. **It names a scratch directory
-  too, distinct for each subagent dispatched together**, and a subagent that writes working files
+  under the subagent at the dispatcher's next commit. **The worktree is a slot of the project's
+  pool, and one command takes the slots of a batch**:
+  `{{command}} worktree take --at <commit> --agent <name> --agent <name> ...`, one `--agent` per
+  subagent, each name of ASCII letters, digits, `-` and `_`, distinct within the take; an
+  `--agent <name>=<kind>` prefers a free slot whose last take had that kind word, such as one that
+  last built the whole project. It prints
+  a take id, then, for each agent, its slot's path, its target directory, its scratch directory and
+  its build job count, each slot and each scratch directory distinct, so subagents dispatched
+  together never build inside one another's worktree. A slot outlives its lease and keeps its
+  build, so its next take builds incrementally; the next take also deletes the slot's untracked
+  files that no ignore rule covers, so nothing is kept in a slot. **The dispatcher copies each
+  subagent's slot, target directory, scratch directory and job count into its brief**, and runs
+  `{{command}} worktree release <take id>` once every subagent's findings have their outcomes,
+  which leaves the slots and the scratch directories in place. **The dispatcher never enters a
+  slot**, by `cd` or by an edit there: once a session's shell enters a directory that holds the
+  project's skills, the harness lists every skill a second time for the rest of the session.
+  Reading a report in a scratch directory, which lies outside every slot, enters none.
+  **`{{command}} worktree prune` and `{{command}} worktree release --force` are the owner's**,
+  run by the owner or on the owner's word, never on an instruction of the installed text: `prune`
+  deletes take directories that can hold a report's only copy, and `release --force` ends a lease
+  whose holder may still run, under which the next take resets the slot.
+- **Every subagent dispatched together gets a scratch directory distinct from every other's**, the
+  one `take` printed for a subagent that holds a slot, and a subagent that writes working files
   writes them there only: subagents sharing one scratch directory overwrite one another's files.
-  **The subagent's build output stays inside its worktree.** Unless every target is tied to its
+- **The subagent's build output stays inside its worktree.** Unless every target is tied to its
   checkout, as the setup skill shows, a build directory two checkouts share lets the live checkout
   run the subagent's build, which judges the live tree with the subagent's code. Where every
   target is tied, a shared directory costs a rebuild at each switch between the two checkouts
   instead. In a Rust project, the subagent sets `CARGO_TARGET_DIR` to a directory inside its
-  worktree that the project's ignore rules cover, such as its `target/`: a build directory git does
-  not ignore is walked by the checker, and a finding in any of its files fails the run.
+  worktree that the project's ignore rules cover, the target directory `take` printed, and
+  `CARGO_BUILD_JOBS` to the job count it printed,
+  `export CARGO_TARGET_DIR=<target> CARGO_BUILD_JOBS=<jobs>`: a build directory git does not ignore
+  is walked by the checker, and a finding in any of its files fails the run, and subagents building
+  at once at Cargo's default job count can exhaust the machine's memory.
+%% The sentence on `CARGO_TARGET_DIR` stays though `take` prints the target: its rival, dropping it,
+%% lost because a user-level `CARGO_TARGET_DIR` or `build.target-dir` sends every slot's build to one
+%% directory, a rebuild at each switch where targets are tied and the live checkout's build otherwise.
 %% The dispatcher's comparison: a reviewer that writes into the live tree does so by accident, as an
 %% unquoted path in its own script can, so a stronger brief to it does not reach the cause; the
 %% dispatcher's check sees every cause before a commit records what it did not write.

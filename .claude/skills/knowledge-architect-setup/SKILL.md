@@ -73,10 +73,15 @@ where one is not followed.
 - Every crate forbids `unsafe` code, or denies it and warns on `undocumented_unsafe_blocks`, which
   the gates command's clippy gate denying warnings turns into a failure, as
   `skill@knowledge-architect-setup@rust-project` says.
+- Its ignore files, or the clone's `.git/info/exclude`, ignore the target directory, `target/`, as
+  the line `/target` that `cargo new` writes into `.gitignore` does: `cargo klarch worktree take`
+  deletes a slot's untracked files that no such rule covers, a rule of the per-user ignore file not
+  counting, and refuses to run where that rule is missing, naming the rule to add.
 
 **Before the setup finishes, verify by reading each ask the check does not judge**: the version of
 `git`, the harness, the maintenance crate with its `cargo x mutate`, the gates command with its
-clippy gate denying warnings, and the lints. The check judges the rest. An ask the project does not follow yet is a change of its build or of its files, shown to
+clippy gate denying warnings, the lints, and the rule that ignores `target/`. The check judges the
+rest. An ask the project does not follow yet is a change of its build or of its files, shown to
 the owner first.
 
 ## Pin the checker, and decide how it runs `##pin-the-checker`
