@@ -66,8 +66,8 @@ The facts a design starts from:
 
 Two records partition work among agents too:
 `issue@agent-skills@the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session` and
-`spec@plans@permanent-worktree-slots`, which gives each agent of a batch a worktree and a scratch
-directory of its own.
+`design@agent-skills@dispatch-shape`, by which one take gives each agent of a batch a worktree and
+a scratch directory of its own.
 
 ### Why it matters
 

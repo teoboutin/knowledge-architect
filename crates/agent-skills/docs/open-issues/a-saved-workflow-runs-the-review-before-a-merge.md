@@ -27,7 +27,7 @@ plans for its design.
 - Bearing on it: `issue@agent-skills@a-review-run-by-a-workflow-keeps-no-report-in-the-transcript`,
   a loss the design must answer, since the transcript reviewer reads the other axes' reports from
   the session's transcript;
-  `spec@plans@permanent-worktree-slots`, the command whose output such a workflow takes as its
+  `design@agent-skills@dispatch-shape`, the take whose output such a workflow takes as its
   `args`, or which its setup agent runs; `issue@agent-skills@no-test-runs-a-saved-workflow-s-logic`.
 
 ### Why it matters
