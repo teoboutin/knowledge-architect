@@ -1,4 +1,4 @@
-//! Every write to stdout goes through `outln!`, so a reader that closes the pipe early ends the run
+//! Every write to stdout goes through this module, `outln!` or [`try_write`], so a reader that closes the pipe early ends the run
 //! quietly instead of with a panic, per `principle@exit-code-ladder`.
 //!
 //! A copy of the writer of `check`, the fourth, per
@@ -16,14 +16,29 @@ use std::io::{ErrorKind, Write};
 
 /// Writes formatted output to stdout, ending the process with exit 2 on a broken pipe.
 pub(crate) fn write(args: std::fmt::Arguments<'_>) {
+    if let Err(e) = try_write(args) {
+        exit_on(&e);
+    }
+}
+
+/// Writes formatted output to stdout and flushes it, returning the failure, for a command that
+/// must undo its writes before it ends, as `take` ends its leases: it then calls [`exit_on`].
+/// Beyond the other copies of the writer, since only this crate's `take` writes state that its
+/// caller cannot reach without the output.
+pub(crate) fn try_write(args: std::fmt::Arguments<'_>) -> std::io::Result<()> {
     let stdout = std::io::stdout();
     let mut lock = stdout.lock();
-    if let Err(e) = lock.write_fmt(args) {
-        if e.kind() != ErrorKind::BrokenPipe {
-            eprintln!("error: cannot write to stdout: {e}");
-        }
-        std::process::exit(2);
+    lock.write_fmt(args)?;
+    lock.flush()
+}
+
+/// End the process with exit 2 after a failed write to stdout, reporting it on stderr unless the
+/// reader closed the pipe.
+pub(crate) fn exit_on(e: &std::io::Error) -> ! {
+    if e.kind() != ErrorKind::BrokenPipe {
+        eprintln!("error: cannot write to stdout: {e}");
     }
+    std::process::exit(2);
 }
 
 macro_rules! outln {

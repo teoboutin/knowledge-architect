@@ -227,7 +227,8 @@ writing nothing, so each is a directory name on every system the tools run on, a
 take id reads in order in `list` and by eye; an id the caller passes costs the dispatcher a choice
 and a refusal on a collision, and a counter tells nothing. The take's record,
 `<common>/klarch/takes/<take id>`, a JSON object, holds its time, its agents and slots, and the
-time a release ended its last lease.
+time its last lease ended, by a release or by the take itself where it failed after its first
+write.
 
 The scratch directories sit outside every slot, so the clean of a slot never reaches them. Naming
 the scratch by the agent within a take tells whose report a directory holds with slots that stay

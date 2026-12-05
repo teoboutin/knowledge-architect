@@ -15,7 +15,7 @@
 //! `design@worktree-pool@slot-naming`, `design@worktree-pool@kind-is-a-preference`,
 //! `design@worktree-pool@scratch-per-agent-of-a-take` and `design@worktree-pool@build-jobs-bound`.
 
-use crate::output::outln;
+use crate::output::{exit_on, try_write};
 use crate::pool::{
     check_entry, now, take_id_base, AgentEntry, Holder, Lease, Pool, SlotState, TakeRecord,
     STALE_LEASE_SECONDS,
@@ -23,7 +23,7 @@ use crate::pool::{
 use crate::unrecorded::unrecorded_work;
 use knowledge_architect_git::{
     add_detached_worktree, clean_untracked, commit_of, detach_at, ignores, lock_worktree,
-    unlock_worktree,
+    prune_worktrees, unlock_worktree,
 };
 use serde_json::{json, Value};
 use std::collections::HashSet;
@@ -91,34 +91,57 @@ pub(crate) struct Taken {
 /// - `target/` is not ignored in `root` by the project's ignore files or the clone's
 ///   `.git/info/exclude`: the message names the rule to add.
 ///
-/// And where, after its first write, a slot it took at the commit leaves `target/` unignored, or a
-/// file of the pool cannot be written, or git cannot add a new slot: the take's leases are then
-/// removed, and nothing is deleted.
+/// And where, after its first write, a slot it took at the commit leaves `target/` unignored, a new
+/// slot it made is skipped, as its warning says, a directory of the pool cannot be read, a file of
+/// the pool cannot be written, or git cannot add a new slot: the take's leases are then removed,
+/// its record written with its end, and nothing is deleted. A stdout that cannot be written ends
+/// the take the same way, then the process with exit 2, since the caller never receives the take
+/// id.
 pub fn take(root: &Path, args: &TakeArgs) -> Result<ExitCode, String> {
     let parallelism = std::thread::available_parallelism().map_or(1, usize::from);
     let mut warnings = Vec::new();
-    let taken = take_slots(root, args, now(), parallelism, &mut warnings);
+    let now = now();
+    let taken = take_slots(root, args, now, parallelism, &mut warnings);
     for warning in &warnings {
         eprintln!("warning: {warning}");
     }
     let taken = taken?;
-    if args.json {
-        outln!("{}", taken_json(&taken));
-    } else {
-        outln!("take {} at commit {}", taken.take, taken.commit);
-        for s in &taken.slots {
-            outln!(
-                "{}  slot {}  {}  target {}  scratch {}  jobs {}",
-                s.entry.name,
-                s.slot,
-                s.path.display(),
-                s.target.display(),
-                s.scratch.display(),
-                s.jobs
-            );
+    // The whole output in one write: the take id reaches the caller, who releases by it, only
+    // through it, so a take whose output cannot be written ends its leases before it exits 2,
+    // rather than leave them held under an id no one received.
+    if let Err(e) = try_write(format_args!("{}", taken_text(&taken, args.json))) {
+        if let Ok(pool) = Pool::open(root) {
+            let leased: Vec<(AgentEntry, u32)> = taken
+                .slots
+                .iter()
+                .map(|s| (s.entry.clone(), s.slot))
+                .collect();
+            abandon(&pool, &taken.take, &taken.commit, &leased, now);
         }
+        exit_on(&e);
     }
     Ok(ExitCode::SUCCESS)
+}
+
+/// What [`take`] prints for `taken`: one JSON object with `json`, lines otherwise, each ending
+/// with a line feed.
+fn taken_text(taken: &Taken, json: bool) -> String {
+    if json {
+        return format!("{}\n", taken_json(taken));
+    }
+    let mut text = format!("take {} at commit {}\n", taken.take, taken.commit);
+    for s in &taken.slots {
+        text.push_str(&format!(
+            "{}  slot {}  {}  target {}  scratch {}  jobs {}\n",
+            s.entry.name,
+            s.slot,
+            s.path.display(),
+            s.target.display(),
+            s.scratch.display(),
+            s.jobs
+        ));
+    }
+    text
 }
 
 fn taken_json(taken: &Taken) -> Value {
@@ -211,17 +234,7 @@ pub(crate) fn take_slots(
     // Leased in the order of `lease_order`, printed and recorded in the command line's.
     leased.sort_by_key(|(entry, _)| args.agents.iter().position(|a| a == entry));
     if let Err(why) = result {
-        for (_, n) in &leased {
-            // A lease that cannot be removed stays, which `list` shows and `release` ends.
-            let _ = unlock_worktree(&pool.slot_path(*n));
-        }
-        let record = TakeRecord {
-            time: now,
-            commit: commit.clone(),
-            agents: Vec::new(),
-            released: Some(now),
-        };
-        let _ = pool.write_take_record(&take, &record);
+        abandon(&pool, &take, &commit, &leased, now);
         return Err(why);
     }
 
@@ -268,12 +281,28 @@ pub(crate) fn take_slots(
             slots,
         }),
         Err(why) => {
-            for (_, n) in &leased {
-                let _ = unlock_worktree(&pool.slot_path(*n));
-            }
+            abandon(&pool, &take, &commit, &leased, now);
             Err(format!("{why}; the take's leases were removed"))
         }
     }
+}
+
+/// End a take that failed after its first write, at `now`: remove the lease of each slot of
+/// `leased`, and write the take's record with its release time, so that `prune` ages its scratch
+/// directory, which a take directory with no record would keep for ever. Every path that ends a
+/// take after its first write calls it, so they leave one state. Nothing is deleted. A lease or a
+/// record that cannot be written stays as it is, which `list` shows and `release` ends.
+fn abandon(pool: &Pool, take: &str, commit: &str, leased: &[(AgentEntry, u32)], now: u64) {
+    for (_, n) in leased {
+        let _ = unlock_worktree(&pool.slot_path(*n));
+    }
+    let record = TakeRecord {
+        time: now,
+        commit: commit.to_string(),
+        agents: leased.to_vec(),
+        released: Some(now),
+    };
+    let _ = pool.write_take_record(take, &record);
 }
 
 /// Push a warning for each lease of the pool older than [`STALE_LEASE_SECONDS`], with its holder.
@@ -384,7 +413,7 @@ fn lease_one(
         }
     }
     loop {
-        let n = new_slot(pool, commit)?;
+        let n = new_slot(pool, commit, &holder.take, holder.time)?;
         match reset_slot(pool, n, holder, commit, warnings)? {
             Reset::Taken => return Ok(n),
             // Another take leased the new slot before this one did: the next number is made.
@@ -413,11 +442,13 @@ enum Reset {
     Skipped,
 }
 
-/// Make a new slot, the lowest number whose directory does not exist, detached at `commit`. The
+/// Make a new slot, the lowest number whose directory does not exist, detached at `commit`, and
+/// write its slot state, its last take `take` and its last use `now`, so a slot whose take then
+/// fails is aged by `prune` like any other, rather than skipped for ever as one with no state. The
 /// directory is created exclusively before git adds the worktree into it, since git accepts an
 /// existing empty directory, so two takes that pick one number at once never add two worktrees at
 /// one path: the loser moves to the next number.
-fn new_slot(pool: &Pool, commit: &str) -> Result<u32, String> {
+fn new_slot(pool: &Pool, commit: &str, take: &str, now: u64) -> Result<u32, String> {
     let worktrees = pool.worktrees();
     std::fs::create_dir_all(&worktrees)
         .map_err(|e| format!("cannot create {}: {e}", worktrees.display()))?;
@@ -428,11 +459,29 @@ fn new_slot(pool: &Pool, commit: &str) -> Result<u32, String> {
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
             Err(e) => return Err(format!("cannot create {}: {e}", path.display())),
         }
-        if let Err(e) = add_detached_worktree(&pool.root, &path, commit) {
+        // git keeps the record of a slot whose directory was deleted by hand, and refuses to add a
+        // worktree at its path, "missing but already registered": `git worktree prune` deletes
+        // the records of the worktrees whose directory is gone, a locked one's excepted, and the
+        // add is tried once more. The prune is the one `prune` runs; a worktree of the clone whose
+        // directory is gone loses its record to it, as to `git gc`.
+        let added = add_detached_worktree(&pool.root, &path, commit).or_else(|first| {
+            prune_worktrees(&pool.root).map_err(|_| first)?;
+            add_detached_worktree(&pool.root, &path, commit)
+        });
+        if let Err(e) = added {
             // The empty directory this run created, and nothing else.
             let _ = std::fs::remove_dir(&path);
             return Err(format!("cannot add a slot at {}: {e}", path.display()));
         }
+        pool.write_state(
+            n,
+            &SlotState {
+                take: take.to_string(),
+                kind: None,
+                taken: now,
+                released: Some(now),
+            },
+        )?;
         return Ok(n);
     }
     unreachable!("a u32 of slot numbers runs out before the directory entries of one directory")
@@ -672,6 +721,74 @@ mod tests {
             assert!(s.path.join("notes.txt").is_file());
             assert!(holder(&s.path).is_none(), "the take's leases are removed");
         }
+    }
+
+    /// The claim: a take that fails after its first write, here where the pool's slot states
+    /// cannot be written, ends every lease it made and writes its take record with its release
+    /// time, as a take that fails while leasing does, so `prune` can age its scratch directory.
+    /// Mutations checked, in `abandon`: the loop `for (_, n) in leased { let _ =
+    /// unlock_worktree(&pool.slot_path(*n)); }` removed; caught. `let _ =
+    /// pool.write_take_record(take, &record);` made `let _ = &record;`; caught.
+    #[test]
+    fn a_take_that_fails_after_its_first_write_ends_its_leases_and_records_its_end() {
+        let repo = Repo::new("finish-fails");
+        let first = repo.take(&["a"], NOW).expect("a take");
+        repo.release_all(&first);
+        let states = repo.pool_dir().join("slots");
+        std::fs::remove_dir_all(&states).expect("the states removed");
+        std::fs::write(&states, "a file where the directory of the states goes\n").expect("a file");
+        let why = repo
+            .take(&["b"], NOW + 10)
+            .expect_err("the state cannot be written");
+        assert!(why.contains("the take's leases were removed"), "{why}");
+        assert!(
+            holder(&first.slots[0].path).is_none(),
+            "the lease is removed"
+        );
+        let pool = Pool::open(&repo.root()).expect("the pool");
+        let failed: Vec<String> = pool
+            .takes()
+            .expect("the takes")
+            .into_iter()
+            .filter(|t| *t != first.take)
+            .collect();
+        assert_eq!(failed.len(), 1, "{failed:?}");
+        assert_eq!(
+            pool.take_record(&failed[0]).and_then(|r| r.released),
+            Some(NOW + 10)
+        );
+    }
+
+    /// The claim: a new slot made by a take that is then refused holds a slot state, so `prune`
+    /// removes it once it is past the age, rather than skipping it for ever as a slot with no
+    /// state. Mutation checked, in `new_slot`: its `pool.write_state(n, &SlotState { ... })?;`
+    /// made `let _ = (take, now);`; caught.
+    #[test]
+    fn a_new_slot_of_a_refused_take_is_pruned_by_its_age() {
+        let repo = Repo::with_files("refused-new", &[(".gitignore", ""), ("README.md", "# R\n")]);
+        let old = repo.head();
+        repo.commit_files(&[(".gitignore", "/target/\n")], "the rule");
+        let why = repo
+            .take_at(&["a"], &old, NOW)
+            .expect_err("refused in the slot");
+        assert!(why.contains("in slot 1"), "{why}");
+        let pruned = crate::prune::prune_pool(&repo.root(), 0, NOW + 1).expect("pruned");
+        assert_eq!(pruned.slots, vec![1], "{:?}", pruned.skipped);
+        assert!(pruned.skipped.is_empty(), "{:?}", pruned.skipped);
+    }
+
+    /// The claim: a slot whose directory was deleted by hand, whose record git keeps, is made
+    /// again by the next take that needs a new slot. Mutation checked, in `new_slot`: the retry's
+    /// body made `Err(first)`, which keeps git's refusal; caught.
+    #[test]
+    fn a_slot_deleted_by_hand_is_made_again() {
+        let repo = Repo::new("deleted-slot");
+        let first = repo.take(&["a"], NOW).expect("a take");
+        repo.release_all(&first);
+        std::fs::remove_dir_all(&first.slots[0].path).expect("deleted by hand");
+        let second = repo.take(&["b"], NOW + 10).expect("a take");
+        assert_eq!(slot_numbers(&second), vec![1]);
+        assert!(second.slots[0].path.join("README.md").is_file());
     }
 
     /// The claim: a take into a new slot, which holds no `target/` yet, under a `/target/` rule

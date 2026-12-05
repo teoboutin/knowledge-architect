@@ -151,7 +151,9 @@ mod tests {
 
     /// The claim: `prune` removes a free slot past its age, and git's record of it, and keeps a
     /// free slot used more recently, its last use its release, and a leased slot however old.
-    /// Mutations checked, in `prune_pool`: the lease's test made `if false {`, so the leased slot
+    /// Its state is removed with it. Mutations checked, in `prune_pool`: `pool.remove_state(n)?;`
+    /// removed, which leaves the removed slot's state to a later slot of its number; caught. The
+    /// lease's test made `if false {`, so the leased slot
     /// reaches `git worktree remove`, which refuses it as locked, and it is reported as skipped
     /// rather than passed over; caught. `if state.last_use() > cutoff {` made
     /// `if state.taken > cutoff {`, which ages a slot from its last take alone; caught.
@@ -168,6 +170,11 @@ mod tests {
         assert_eq!(pruned.slots, vec![old.slots[0].slot]);
         assert!(pruned.skipped.is_empty(), "{:?}", pruned.skipped);
         assert!(!old.slots[0].path.exists());
+        let pool = crate::pool::Pool::open(&repo.root()).expect("the pool");
+        assert!(
+            pool.state(old.slots[0].slot).is_none(),
+            "its state is removed"
+        );
         assert!(leased.slots[0].path.join(".git").is_file());
         assert!(recent.slots[0].path.join(".git").is_file());
         let worktrees = git(&repo.root())
@@ -195,6 +202,22 @@ mod tests {
         assert_eq!(pruned.takes, vec![done.take.clone()]);
         assert!(!done.slots[0].scratch.exists());
         assert!(live.slots[0].scratch.join("report.md").is_file());
+    }
+
+    /// The claim: `prune` skips, and reports, a free slot that holds no slot state, whose last use
+    /// is unknown, such as one whose state was deleted by hand, and keeps it. Mutation checked, in
+    /// `prune_pool`: the `pruned.skipped.push(...)` of the slot with no state removed, which passes
+    /// over it in silence; caught.
+    #[test]
+    fn prune_skips_a_slot_with_no_state() {
+        let repo = Repo::new("prune-stateless");
+        let taken = repo.take(&["a"], NOW).expect("a take");
+        release(&repo, &taken.take, NOW);
+        std::fs::remove_file(repo.pool_dir().join("slots").join("1")).expect("the state deleted");
+        let pruned = prune_pool(&repo.root(), 1, NOW + 10 * DAY).expect("pruned");
+        assert_eq!(pruned.skipped.len(), 1, "{:?}", pruned.skipped);
+        assert!(pruned.skipped[0].1.contains("no slot state"));
+        assert!(taken.slots[0].path.join(".git").is_file());
     }
 
     /// The claim: `prune` skips, and reports, a free slot past its age whose tracked files differ
