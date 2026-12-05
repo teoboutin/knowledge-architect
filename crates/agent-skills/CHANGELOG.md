@@ -130,15 +130,21 @@ Versions with no category and no class: 0.1.0.
   agent-facing text with a place: the primer's knowledge table routes to it a fact of the machine a
   session runs on that the project's sessions there need and no commit of the project can make
   false, and the agent-configuration skill's section "Where a piece of agent-facing text goes" says
-  what enters, when a measurement enters, which file a session in a worktree edits, that a session
-  copies the file into its scratch directory before editing it, and that a defect in it is repaired
-  in place, never opened as an issue entry, which the turn lists as fixed in the local file. The
+  what enters, when a measurement enters, that the file at the main worktree's root, the first entry
+  `git worktree list` prints, is the one read and edited from any worktree, a copy that
+  `.worktreeinclude` made being a copy, that a session copies the file into its scratch directory
+  before editing it, and that a defect in it is repaired in place, never opened as an issue entry,
+  which the turn lists as fixed in the local file. The primer's list of skills and the skill's
+  description name the file among what the agent-configuration skill is loaded before editing. The
   agent-facing-text axis of a review judges an edit of it from that copy, and the agentic-workflow
-  axis of a project audit reads it, repairs a finding on it in place, and gives the committed report
-  only the count of those repairs.
-- Workflow, patch: the primer's two definitions of the escape say that a path the ignore rules cover
-  takes its anchored form, which resolves whether or not the path exists, and the routing reviewer
-  reads an escape on such a path as a span the checks cannot see.
+  axis of a project audit reads it, gives a finding on it an outcome of the axis's table, "applied
+  in the branch" read as applied in the file and no finding an issue entry, and gives neither the
+  committed report nor the pass's commit message more than the count of those repairs.
+- Workflow, patch: the primer's two definitions of the escape say that a path of the project that
+  its ignore rules cover takes its anchored form, which resolves whether or not the path exists, a
+  directory spelled with its trailing slash, while a file of another project keeps
+  `path@elsewhere@<project>/<path>`, and the routing reviewer reads an escape on such a path of the
+  project as a span the checks cannot see.
 
 ## 0.11.0
 

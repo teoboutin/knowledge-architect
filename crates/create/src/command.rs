@@ -258,7 +258,7 @@ pub fn init(
     }
     // The rules `.gitignore` must hold: `/target` under `--rust`, and the machine-local
     // instruction file under the `claude` harness, whose ignore the check requires, per
-    // `design@check@agents-table`, so that the project `init` writes passes it.
+    // `design@check@claude-local-ignored`, so that the project `init` writes passes it.
     let mut rules = Vec::new();
     if args.rust {
         rules.push(&TARGET_RULE);

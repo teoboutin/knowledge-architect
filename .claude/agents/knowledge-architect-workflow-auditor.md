@@ -37,9 +37,9 @@ its path and line, and every command you list is one you ran.
 The corpus is every text the harness delivers to a session as an instruction, installed or the
 project's own: the project's root `CLAUDE.md` and the primer it imports, every other such text in
 the project's agent configuration directory, and the machine-local instruction file,
-`CLAUDE.local.md`, where the main checkout's root holds it. No worktree holds that file: read it at
-the main checkout's root, beside the `.git` that
-`git rev-parse --path-format=absolute --git-common-dir` prints.
+`CLAUDE.local.md`, where the main worktree's root holds it. Read the main worktree's file, at the
+path of the first entry `git worktree list` prints: your worktree holds none, and a copy that
+`.worktreeinclude` made in a worktree is a copy.
 
 Not in it: the scoped `CLAUDE.md` files next to the code, and the registers. **Read every file of
 the corpus whole** before your first draft, whatever your lens: a contradiction between two files

@@ -1048,8 +1048,12 @@ then `cargo klarch install-agent-skills`. Each step writes its changelog entries
    `design@cli@a-refusal-by-arguments-is-tested-by-one-undeclared-argument`; a take and a release
    through the binary over a scratch repository print the take id, and the slot, the target, the
    scratch and the job count of each agent, with `--json` the one object of D4; the foreign-build
-   refusal names the new package. Fails alone on: the binary refusing or misparsing a verb its
-   library accepts.
+   refusal names the new package; a `claude` session started in a slot that a take printed, in a
+   checkout whose main worktree holds a `CLAUDE.local.md`, holds that file in its context, measured
+   by the command of `path@agent-skills@docs/grounding/claude-code-memory.md` run in the slot, as
+   `design@agent-skills@local-file-one-per-main-checkout` assumes, and a miss reopens that head
+   under `skill@knowledge-architect-design`. Fails alone on: the binary refusing or misparsing a
+   verb its library accepts.
 5. **The installed text and this repository's instructions.** Builds: every row of the mapping
    table "The installed texts and what each names", in their sources under
    `path@agent-skills@content/`, the setup skill's list of asks among them, then

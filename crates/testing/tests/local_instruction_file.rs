@@ -1,6 +1,6 @@
 //! The machine-local instruction file, `CLAUDE.local.md`, under the `claude` harness: the check
 //! requires the `.gitignore` files to cover it at the project's root, and `commits` refuses a
-//! commit that holds it, per `design@check@agents-table`.
+//! commit that holds it, per `design@check@claude-local-ignored`.
 //!
 //! Each test runs `klarch` in a copy of `minimal`, served for `claude` and its set installed, as
 //! `support::harnessed` makes it, whose `.gitignore` holds the line.

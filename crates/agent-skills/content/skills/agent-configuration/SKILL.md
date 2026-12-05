@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-agent-configuration
-description: MUST use before adding or editing the project's root CLAUDE.md, a scoped CLAUDE.md next to code, a project skill, or a project subagent definition, when a design discussion decides what an agent-facing text will instruct, and after an install that changes the installed files. Covers choosing between root, a skill, a scoped file and an agent; how a skill's scope and description are shaped; the standard for what enters agent-facing text and how a change to it is shaped; the project's rows of the knowledge table; and why an installed file is never edited.
+description: MUST use before adding or editing the project's root CLAUDE.md, a scoped CLAUDE.md next to code, the machine-local instruction file CLAUDE.local.md, a project skill, or a project subagent definition, when a design discussion decides what an agent-facing text will instruct, and after an install that changes the installed files. Covers choosing between root, a skill, a scoped file and an agent; how a skill's scope and description are shaped; the standard for what enters agent-facing text and how a change to it is shaped; the project's rows of the knowledge table; and why an installed file is never edited.
 ---
 
 # Maintaining the agent configuration
@@ -60,7 +60,7 @@ reaches a session**.
 | root `CLAUDE.md` | every session, unconditionally | the knowledge every task needs |
 | a scoped `CLAUDE.md` | when a session reads, writes or edits a file in that directory, or opens it | the contracts and traps of one Component |
 | an issue directory | when a session searches for open issues: before recording a new one, or when asked to fix one | what is outstanding in that Component or location |
-| the machine-local instruction file, `CLAUDE.local.md` at the project's root | every session on that machine, unconditionally | the facts of that machine the project's sessions need, as "The machine-local instruction file" below says |
+| the machine-local instruction file, `CLAUDE.local.md` at the project's root | every session on that machine started inside the checkout's directory, as "The machine-local instruction file" below bounds it | the facts of that machine the project's sessions need, as "The machine-local instruction file" below says |
 
 ### Instructions
 
@@ -99,8 +99,8 @@ Decided in order; the first match wins.
 ### The machine-local instruction file
 
 The `claude` harness loads `CLAUDE.local.md` at the project's root beside the root `CLAUDE.md`, in
-every session on the machine that holds it. Git ignores it, as `{{command}} check` requires, so no
-commit holds it and each machine's file is its own.
+every session on the machine that holds it. A line of `.gitignore` covers it, as `{{command}} check`
+requires, so no commit holds it and each machine's file is its own.
 
 - **What enters is a fact of that machine that the project's sessions there need, and that no
   commit of the project can make false**: a tool installed or missing, a limit of the machine, a
@@ -109,16 +109,20 @@ commit holds it and each machine's file is its own.
   as a decision, a rule of the project or a fact of its code, takes its home from the knowledge
   table of `primer@where-knowledge-goes`. A fact of this file is never the ground of a decision: a
   measurement that supports one goes to that decision's head, as the primer routes a measurement.
+%% The measurement rule: the owner ranked the time each session spends retaking an expensive measurement above the error of an aged figure, which no goal ranks.
 - **A measurement enters only when it is expensive to retake, the project has no home for it, and
   later sessions on that machine need it.** It carries the command that retakes it and when it was
-  taken, and an approximate or aged one stays until it is retaken.
+  taken, and an approximate or aged one stays until it is retaken. The date stays, against the rule
+  of no dates of `skill@knowledge-architect-agent-configuration@admission-standard`, since the date
+  tells how stale the figure is.
 - **Committed text names the file, never its content.** A reference at the root's anchor,
   `path@<project>@CLAUDE.local.md`, resolves whether or not the file exists, since git ignores it.
-- **One file serves a checkout, at the main checkout's root.** A session in a worktree inside the
-  checkout's directory loads that file too, and edits it there: in any worktree,
-  `git rev-parse --path-format=absolute --git-common-dir` prints the main checkout's `.git`, beside
-  which the file sits. A worktree outside that directory loads none, unless the project's
-  `.worktreeinclude` lists the file, which the harness then copies into a worktree it creates.
+%% One file per checkout: `design@agent-skills@local-file-one-per-main-checkout`.
+- **One file serves a checkout, at the main worktree's root**, the path of the first entry that
+  `git worktree list` prints, in any worktree. A session in a worktree inside that directory loads
+  that file too. A worktree outside it loads none, unless the project's `.worktreeinclude` lists the
+  file, which the harness then copies into a worktree it creates. Such a copy is a copy: read the
+  main worktree's file, and edit that one.
 - **Before editing the file, copy it as it stands into your scratch directory.** No branch holds an
   edit of it, so no diff shows one: the review's agent-facing-text axis gets the copy and the file,
   and judges what the edit changed.

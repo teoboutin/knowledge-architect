@@ -15,7 +15,7 @@ to 3 find nothing, and runs the check, whose verdict is the run's. Outside every
 the check read git's listing, per `design@git@failed-git-is-an-error`, and the install reads none.
 Under the `claude` harness, which the manifest it writes always declares, it makes `.gitignore`
 ignore `CLAUDE.local.md` at the root, which the check requires there, per
-`design@check@agents-table`: an existing file keeps every line and gains the line under
+`design@check@claude-local-ignored`: an existing file keeps every line and gains the line under
 `# Added by klarch`, beside `/target` under `--rust`, per
 `principle@a-tool-s-writes-lose-nothing-the-project-wrote`, as
 `design@create@init-keeps-existing-files` keeps a hand-written document; a file whose rules already

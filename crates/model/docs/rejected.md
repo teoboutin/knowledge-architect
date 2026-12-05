@@ -401,3 +401,15 @@ carries.
 `live`. A head marked in place keeps a rule that spans Components stated piecewise, the 13 heads
 across three Components that `rejected@model@principle-home-in-every-component` counts, so no reader sees it whole. It would change the document grammar of
 every design home.
+
+### The escape refused on a target the ignore rules cover `##escape-refused-on-an-ignored-target`
+
+`live`. An ignore pattern with no slash but a trailing one matches at any depth below its file, as
+gitignore(5) says, so the rules cover foreign spellings too: in this repository, whose `.gitignore`
+holds `target/` on its first line, `git check-ignore -v --no-index ventus/target/x` answers
+`.gitignore:1:target/`. The refusal would then refuse a correct `path@elsewhere@<project>/<path>`,
+the form `design@model@foreign-file-names-its-project` gives a file of another project; a filter
+that told the two apart would read the disk, against the reason of
+`design@model@ignored-targets-are-not-asserted`; and each foreign spelling would go to
+`git check-ignore`, which `issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`
+shows can stop a run or misread a path.

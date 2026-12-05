@@ -308,9 +308,12 @@ its message names it by its path. Each pass's commit message keeps the counts an
 outcome. The primer's knowledge table carries its row for every project, per
 `design@agent-skills@knowledge-table-home`. A review of the audit's branch is told each report file
 the branch added and deleted, with the commit that holds it, since a reviewer of the branch's tip
-does not see a file the branch deleted. Of the machine-local instruction file, which the
-agentic-workflow axis reads, the file says only that it was read and how many of its statements
-were repaired, per `design@agent-skills@workflow-axis-corpus`.
+does not see a file the branch deleted. Neither the file nor the pass's commit message holds the
+content of a finding on the machine-local instruction file, which the agentic-workflow axis reads:
+each says only that the file was read and how many of its statements were repaired. A committed
+text reaches every clone, and each machine's file differs, per
+`design@agent-skills@local-file-machine-facts`; the rival, a line per finding like any other, would
+write one machine's file into every clone.
 
 The proposal is the owner's: "I think it might be a good thing for the audit report to be kept in
 history, committed somewhere (maybe docs/audit-reports) and deleted once acted upon, just like retro
@@ -351,7 +354,12 @@ in the wrong Component and a conflict with a goal go to the owner, per
 the agentic-workflow axis, an instruction read two ways goes to the owner where nothing recorded
 states the reading meant, and is applied where a design head or another instruction states it. A
 predicted gap, per `design@agent-skills@behaviour-additions-need-real-use`, becomes an issue on the
-project's own text and is sent upstream on the installed text. An unneeded statement, per
+project's own text and is sent upstream on the installed text. A finding on the machine-local
+instruction file takes its outcome from the same table, "applied in the branch" read as applied in
+the file, in place, since no branch holds the file, and "put to the owner" where the table puts it;
+none becomes an issue entry, a finding the table sends there being put to the owner instead,
+since an entry reaches every clone, and each machine's file differs, per
+`design@agent-skills@local-file-machine-facts`. An unneeded statement, per
 `design@agent-skills@statement-names-an-act`, takes the outcome of the table of
 `skill@knowledge-architect-agent-configuration@admission-standard`: deleted in the branch where it
 carries no instruction, moved to a `%%` comment of the installed source where only its maintainer

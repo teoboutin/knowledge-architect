@@ -71,6 +71,13 @@ does not answer the moment this entry asks for, a practice whose problem appears
 occasion also depends on knowledge-architect publishing new versions: an occasion for the re-check
 that does not depend on them is still missing.
 
+A fourth instance, which has its moment: the line `CLAUDE.local.md` in `.gitignore`, which every
+project serving the `claude` harness owes, per `design@check@claude-local-ignored`. A checker
+finding names the repair at the moment the problem is met, in any session that runs the check
+before the file is ignored, and `klarch init` writes the line, with a Migration entry for a project
+set up before it. A practice a checker rule can require is carried that way; the question stays open
+for a practice no checker rule delivers, as each instance above.
+
 Suspected mechanism: the places that carry a practice are tied to an activity, a setup, a pin move or
 a change of code, and the problem a one-time setup answers is met during any of them.
 

@@ -250,8 +250,8 @@ only where a pointer that no checked form expresses needs one beside it, as
 `primer@where-knowledge-goes` says.
 
 **An item whose fix lies in the machine-local instruction file** is fixed in that file, in place,
-and never opened as an issue entry: an entry reaches every clone of the project, and each machine's
-file differs.
+after `skill@knowledge-architect-agent-configuration@where-text-goes` is read, and never opened as an
+issue entry: an entry reaches every clone of the project, and each machine's file differs.
 
 **A turn that met anything outside its task ends with a section titled "Met outside the task"**,
 listing every item with its outcome: fixed (with the commit), fixed in the local file, decided (with its ground, also
@@ -339,8 +339,9 @@ directly under its path, or at its path for a register declared with `dir = "."`
 constructs the anchor `plans` at docs/plans/, one anchor per spec directory and one per milestone
 directory, a slice's directory being none, and, under the home of every directory register,
 wherever that home sits, one anchor per entry directory. The anchor words `*` (every Component), `elsewhere` (a
-path the tree does not hold; a path the ignore rules cover takes its anchored form, which resolves
-whether or not it exists) and `plans` are reserved.
+path the tree does not hold; a path of this project that its ignore rules cover takes its anchored
+form, which resolves whether or not it exists, a directory spelled with its trailing slash, while a
+file of another project keeps the escape) and `plans` are reserved.
 
 **Every Component carries** `path@*@README.md`, `path@*@CLAUDE.md` while the project serves the
 `claude` harness, and the home of each component register: `register@*@design`,
@@ -509,8 +510,9 @@ message and tree through `cargo klarch commits`. A reference anywhere else is fo
 
 **A finding is repaired in a form the checker judges, never by moving the pointer into plain
 text**: the right anchor, `path@elsewhere@<path>` for a path the tree does not hold, such as, in a
-commit message, a path later work will create, while a path the ignore rules cover takes its
-anchored form, which resolves whether or not it exists, a placeholder,
+commit message, a path later work will create, while a path of this project that its ignore rules
+cover takes its anchored form, which resolves whether or not it exists, a directory spelled with its
+trailing slash, and a file of another project keeps `path@elsewhere@<project>/<path>`, a placeholder,
 or a rewritten sentence. A plan item or a slice named outside its plan document as a hash sign and
 its id, as #<id>, beside a citation of the whole document, is a name, not a pointer moved into plain
 text, since it names a part of the plan document its citation names, and an item reference is
@@ -729,8 +731,8 @@ never takes their place.
   head in a Component that does not own its subject.
 - `skill@knowledge-architect-review`: before merging to the main branch, or when an
   activity's skill says its work is ready.
-- `skill@knowledge-architect-agent-configuration`: before editing a `CLAUDE.md`, a skill or an
-  agent; when a design discussion decides what an agent-facing text will instruct; after an
+- `skill@knowledge-architect-agent-configuration`: before editing a `CLAUDE.md`, the
+  machine-local instruction file, a skill or an agent; when a design discussion decides what an agent-facing text will instruct; after an
   install that changes the installed files.
 - `skill@knowledge-architect-setup`: the project adopts the workflow, or moves its pin of the
   checker to another version.
@@ -756,7 +758,7 @@ that text.
 - **agent-facing text**: every text an agent reads as instructions, the installed text and the
   project's own `CLAUDE.md` files, skills, agents and saved workflows' prompts alike, and the
   machine-local instruction file, `CLAUDE.local.md` at the project's root, which the `claude`
-  harness loads beside the root `CLAUDE.md` and no commit holds, all held to
+  harness loads beside the root `CLAUDE.md`, all held to
   `skill@knowledge-architect-agent-configuration@admission-standard`.
 - **workflow**: the workflow is the method these texts describe, while a saved workflow is one
   script the harness runs, as `skill@knowledge-architect-project-audit` runs one per audit axis.
