@@ -1,9 +1,10 @@
 **Generated — do not edit.** `cargo klarch index`
 
-9 entries
+11 entries
 
 | kind | title |
 | --- | --- |
+| defect | [A commit's message is read through `git log --format=%B`, which `log.showSignature` replaces with gpg's lines and which adds a newline and transcodes](a-commit-message-is-read-through-git-log-which-a-configuration-rewrites.md) |
 | defect | [A pathspec variable of the caller's environment reaches every git invocation but the clean, so the checker exits 2](a-pathspec-variable-of-the-caller-reaches-every-invocation-but-the-clean.md) |
 | defect | [A shallow clone that holds the base shortens the range `commits` judges, with no error](a-shallow-clone-shortens-the-range-commits-judges.md) |
 | defect | [Public functions of the git library decode a path, so a path that is not plain UTF-8 or ASCII, or that holds a backslash on Windows, loses its answer](paths-are-decoded-outside-the-listings.md) |
@@ -12,4 +13,5 @@
 | design | [Whom the git library serves, and why no tool wraps git itself, are argued by no head](whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head.md) |
 | observation | [A path or a revision a caller hands the git library can reach git as an option, and a directory reads as a blob](arguments-reach-git-unchecked.md) |
 | todo | [The git library's contracts on what reaches git and what a failure answers, fixed on one branch](the-git-library-s-failure-contracts-on-one-branch.md) |
+| todo | [The head on paths named to git with slashes misleads by its title, and names no source for its reading of git for Windows](the-head-on-paths-named-with-slashes-misleads-by-its-title-and-names-no-source.md) |
 | todo | [Tools of knowledge-architect run git past the wrapper, whose public interface lacks what they need](tools-run-git-past-the-wrapper.md) |
