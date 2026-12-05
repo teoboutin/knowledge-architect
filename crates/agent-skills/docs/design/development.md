@@ -57,7 +57,7 @@ would enter the diff the review of the change reads. "One reason to change" is t
 responsibility that a test can apply: the reading "does one thing" leads to code where everything is
 a function, which the fragmentation clause names as a departure too.
 
-### No installed instruction teaches the syntax or the basic guidelines of Rust, and a fact of the language is stated only where an instruction relies on it `##the-workflow-teaches-no-rust-idiom`
+### No installed instruction teaches the syntax or the basic guidelines of Rust `##the-workflow-teaches-no-rust-idiom`
 
 The installed text teaches no syntax and no basic guideline of Rust, such as its error types or its
 lifetimes. What it says about code is stated from a higher vantage: the default shape of code, per
@@ -65,29 +65,36 @@ lifetimes. What it says about code is stated from a higher vantage: the default 
 `design@agent-skills@module-split-guidelines`, how a split keeps each item's reach, per
 `design@agent-skills@split-reach-rule`, what a test owes, per `design@agent-skills@test-economy`,
 and the criteria of a Component, per `design@agent-skills@component-criteria-are-guidelines`. A
-fact of the language is stated, concisely, only where an instruction relies on it to say when the
-instruction applies, as the split rule states which items a child module sees. A mechanical gate on
-idiom, such as a set of lints, may ship once knowledge-architect's owner takes it in; the clippy
-gate of the recommended list is one, per `design@gates@recommended-gate-list`.
+fact of the language is still stated where an instruction relies on it, as
+`design@agent-skills@language-fact-stated-where-relied-on` says. A mechanical gate on idiom, such
+as a set of lints, may ship once knowledge-architect's owner takes it in; the clippy gate of the
+recommended list is one, per `design@gates@recommended-gate-list`.
 
 `goal@only-needed-instructions` gives no instruction to a case that an agent's
 judgement handles well enough, whichever goal the instruction would serve. The nearest rival is
 guidance on the language's basics in the development skill, which
-`goal@the-workflow-leads-to-better-code` could be read to call for. The owner argued that agents
-already know the syntax and the basic guidelines of Rust, at least those performant enough to
-follow this workflow, and that guidelines from a higher vantage are a more valuable use of the
-instruction budget. The workflow targets frontier-tier models, per
-`design@agent-skills@frontier-tier-only`, so the basics are a case their judgement handles, and an
-instruction on them is read by every session that loads the development skill. The owner argued
-that a fact of the language stated because an instruction relies on it, to be clear about when it
-applies, teaches nothing: it delivers the condition of the instruction, which the session would
-otherwise have to derive at the moment it acts. The other rival, an installed text that names no
-construct of the language, loses on `goal@serves-one-kind-of-project`: every target project's
-shipped code is Rust, and nothing is built only to serve a project in another language.
+`goal@the-workflow-leads-to-better-code` could be read to call for. The owner reported that agents
+performant enough to follow this workflow already know the syntax and the basic guidelines of Rust.
+The workflow targets frontier-tier models, per `design@agent-skills@frontier-tier-only`, so the
+basics are a case their judgement handles, while an instruction on them is read by every session
+that loads the development skill, a budget that guidelines from a higher vantage spend on what
+judgement does not settle alone.
 
 **Relies on:**
 
 - `design@agent-skills@frontier-tier-only`
+
+### A fact of the Rust language is stated in the installed text only where an instruction relies on it to say when it applies, and in one clause `##language-fact-stated-where-relied-on`
+
+The installed text states a fact of Rust only where an instruction relies on it to say when the
+instruction applies, and then concisely, as the rule on a split's reach states in one clause which
+items a child module sees, per `design@agent-skills@split-reach-rule`. Such a fact delivers the
+instruction's condition, which a session would otherwise derive at the moment it acts, so it
+teaches nothing of the language, which `design@agent-skills@the-workflow-teaches-no-rust-idiom`
+keeps out. The nearest rival, an installed text that names no construct of the language, loses on
+`goal@serves-one-kind-of-project`: every target project's shipped code is Rust, and nothing is
+built only to serve a project in another language, so no target project meets a construct it does
+not have.
 
 ### Each test a change adds names its claim, and a test of logic carries a recorded mutation `##test-economy`
 
@@ -179,8 +186,8 @@ against a split: two parts every change reads together, one item large by itself
 divides, and one owner per external effect. Size has one role, a file a session cannot read whole in
 one pass, and no number of lines is a signal. A split is a move before the work, planned as
 `design@agent-skills@splits-planned-before-work` says, keeping each item's reach as
-`design@agent-skills@split-reach-rule` says. The fragment's hosts are the development skill, `agent@knowledge-architect-code-shape-reviewer` and
-`agent@knowledge-architect-code-split-scout`, per `design@agent-skills@shared-text-fragment`.
+`design@agent-skills@split-reach-rule` says. The fragment's hosts are the development skill,
+`agent@knowledge-architect-code-shape-reviewer` and `agent@knowledge-architect-code-split-scout`, per `design@agent-skills@shared-text-fragment`.
 
 `goal@projects-are-split-into-modular-units` names the code of one part among the layers where a
 split matters, and makes one purpose per unit a direction, not a rule a unit fails alone: so these are
@@ -335,50 +342,57 @@ may be built by no other run.
 
 - `design@agent-skills@installed-text-requires-no-ci-and-no-pull-request`
 
-### A split keeps each item's reach and each path named outside the module, and a marker its move widens carries its reason in the move's commit message `##split-reach-rule`
+### A split keeps each item's reach and each path named outside the module, a marker it widens being a departure argued at the item `##split-reach-rule`
 
 A split keeps each item's reach, the code that can name it, and the path of each item named outside
-the module. The module guidelines, `path@agent-skills@fragments/module-split.md`, state it after the
-sentence that makes a split a move before the work, with the shape that meets it: the parts as child
-modules of the module's file, since a child sees its parent's private items and every restriction
-that reaches the parent, and parts made siblings of that file see neither. A move changes a marker
-only to keep an item's reach, such as `pub(super)` on an item moved from the parent into a part; a
-marker it widens, such as a `pub(crate)` added so that the move builds, is stated with its reason in
-the move's commit message. An item moved into a part and named outside the module is re-exported
-from the parent, so its path holds. The fragment's three hosts each apply it: the development skill
-when the move is written, `agent@knowledge-architect-code-shape-reviewer` when the branch's move
-commits are read, and `agent@knowledge-architect-code-split-scout`, which reports a widening on a
-cut the draft names and proposes none, per `design@agent-skills@code-split-scout`.
+the module. The fragment `path@agent-skills@fragments/split-reach.md` states it after the module
+guidelines: parts made child modules of the module's file keep every reach, and parts made siblings
+of it widen each item restricted to the module that they share; a move changes a marker to keep an
+item's reach and keeps a path by a re-export from the parent; a marker widened instead carries a
+comment at the item stating why the wider reach is safe, a departure argued at the code. Its hosts
+are the development skill, which the session writing a move loads, and
+`agent@knowledge-architect-code-shape-reviewer`, which reads the code a branch moves and clears a
+departure a comment at the code argues. `agent@knowledge-architect-code-split-scout` hosts the
+module guidelines and not this rule: it proposes no cut, per `design@agent-skills@code-split-scout`,
+so no act of it applies the rule, and a host applies a fragment whole, per
+`design@agent-skills@shared-text-fragment`.
 
-The rule rests on Rust's visibility: a private item is visible in its module and the module's
-descendants, and `pub(super)` or `pub(in <path>)` in the module named and its descendants. A split
-that makes the parts siblings of the module's file moves code out of every restriction that named
-the module, so each item the parts share that was private to it or restricted to it can only build
-by being widened to the enclosing module, which is the failure the third signal of
+The rule rests on Rust's visibility, as The Rust Reference states it in its chapter "Visibility and
+privacy": a private item is visible in its module and the module's descendants, and an item marked
+`pub(in <path>)`, `pub(super)` among them, in the module the path names and its descendants. A
+child module therefore sees every item whose reach is its parent's, and a module beside the
+parent's file sees none of them. Without the rule, "a move lands in commits that hold the move
+alone", per `design@agent-skills@move-lands-in-move-only-commits`, allows two acts on markers and
+paths: no marker change and no edit of a caller, where the split may not build, or any change the
+build needs, a widening included, which is the failure the third signal of
 `design@agent-skills@module-split-guidelines` names: a helper made visible to code that must not
-call it. Without the rule, "a move lands in commits that hold the move alone", per
-`design@agent-skills@move-lands-in-move-only-commits`, allows two acts: no marker change, where
-the split may not build, or any marker change needed to build, a widening included. This
-repository's commit "[git, plans] Invocation and the decoders the operations share move from git.rs
-to a module of their own, invocation" took the second: it moved private decoders of `crate::git`
-into the sibling module `crate::invocation` as `pub(crate)`, under the installed text as it then
-stood; `git show <commit> -- crates/git/src/invocation.rs`, with the commit found by
-`git log --grep 'move from git.rs to a module of their own'`, shows each `+pub(crate) fn`. A
-defect provable by reading needs no other evidence, per
-`design@agent-skills@behaviour-additions-need-real-use`; the owner argued besides that an
-instruction asking a project to change its code owes the agents its pitfalls.
+call it. This repository's commit "[git, plans] Invocation and the decoders the operations share
+move from git.rs to a module of their own, invocation" took the second: it moved private decoders
+of `crate::git` into the sibling module `crate::invocation` as `pub(crate)`;
+`git show <commit> -- crates/git/src/invocation.rs`, with the commit found by
+`git log --grep 'Invocation and the decoders the operations share'`, shows each `+pub(crate) fn`.
+A defect provable by reading needs no other evidence, per
+`design@agent-skills@behaviour-additions-need-real-use`, the re-export included, since a moved item
+named outside the module keeps its path by a re-export or makes the move edit its callers. No
+repair other than an added instruction closes the cause: the move's rule is the one text on the
+moment, and it says nothing of markers or paths, so only a statement of what a move may change to
+them closes it.
 
 The nearest rival, the child shape as the rule itself, refuses a sibling split that widens
 nothing: parts that share only items already visible to the enclosing module. A rule refusing every
-widening loses on the same commit: the decoders it widened guard no invariant, since the crate's
-invariant is that `Invocation` alone runs the process, so the rule would make a harmless split a
-defect, against the guidelines being guidelines a project weighs; the reason stated in the commit
-message lets the review judge the widening instead. A check of the code-shape reviewer alone
-reports the widening only after the move is written. Placing the rule in the planning skill's
-bullet on a move reaches no session the development skill does not, since the session that writes
-the move loads the development skill. The fragment states the language's visibility in one clause,
-as `design@agent-skills@the-workflow-teaches-no-rust-idiom` admits, since the rule relies on it to
-say which items a sibling split widens.
+widening loses on the same commit: the decoders it widened guard no invariant, the crate's being
+that `Invocation` alone runs the process, per `design@git@git-is-asked-through-invocation`, so the
+rule would make a harmless split a defect, against the guidelines being guidelines a project
+weighs. The widening's reason stated in the move's commit message loses to a comment at the item:
+the reason for a piece of code's shape is an inline comment at that code, per
+`primer@where-knowledge-goes`, the next session that touches the item reads it there, and the
+code-shape reviewer clears a departure a comment at the code argues. Callers re-pointed in place of
+a re-export put an edit of every caller into the move, which a move-only commit keeps out, and break
+every consumer outside the crate of a public path. The planning skill's bullet on a move reaches
+no session the development skill does not, and a check of the code-shape reviewer alone reports a
+widening only after the move is written. The fragment states the language's visibility in one
+clause, as `design@agent-skills@language-fact-stated-where-relied-on` admits, since the rule
+relies on it to say which items a sibling split widens.
 
 **Relies on:**
 

@@ -74,7 +74,9 @@ and the goal reviewer; and one rule written as a fragment from the start, the si
 agent-facing text, per `design@agent-skills@context-cost-of-agent-text`; the default shape of code,
 per `design@agent-skills@default-code-shape`; the module guidelines, per
 `design@agent-skills@module-split-guidelines`, hosted by the development skill, the code-shape
-reviewer and the code-split scout; the rule on when a subject of a design home splits;
+reviewer and the code-split scout; the rule on a split's reach, per
+`design@agent-skills@split-reach-rule`, hosted by the development skill and the code-shape reviewer;
+the rule on when a subject of a design home splits;
 the warning that a shallow history miscounts a tripwire's horizon; and two blocks smaller than a
 standard, per `design@agent-skills@component-skill-delivery`: the occasion of a Component's creation
 or split, hosted by the design skill, the development skill and the code-split scout, and how to

@@ -244,13 +244,13 @@
 #### knowledge-architect-agent-skills
 
 - patch: a split keeps each item's reach, the code that can name it, and the path of each
-  item named outside the module. The module guidelines, which the development skill, the code-shape
-  reviewer and the code-split scout carry, name the shape that meets it, the parts as child modules
-  of the module's file, and the pitfall of parts made siblings of it, which widens each private or
-  restricted item they share; a move changes a visibility marker only to keep an item's reach, and
-  states each marker it widens, such as a `pub(crate)` added so that the move builds, with its reason
-  in the move's commit message; an item moved into a part and named outside the module is
-  re-exported from the parent.
+  item named outside the module. The development skill and the code-shape reviewer carry the rule
+  after the module guidelines: parts made child modules of the module's file keep every reach, while
+  parts made siblings of it widen each item restricted to the module that they share; a move
+  changes a visibility marker to keep an item's reach, and keeps a path by a re-export from the
+  parent; a marker widened instead, such as a `pub(crate)` added so that the move builds, carries a
+  comment at the item stating why the wider reach is safe, which the code-shape reviewer reads as
+  an argued departure.
 - patch: every agent that works in a worktree works in a slot of the pool of
   `worktree`, in place of a worktree the dispatcher adds with `git worktree add` and removes with
   `git worktree remove`: the dispatcher of a review, of a development checkpoint's adversarial

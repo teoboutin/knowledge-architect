@@ -8,8 +8,7 @@
 %% `design@agent-skills@splits-planned-before-work`, a signal the work does not need as
 %% `design@agent-skills@split-not-needed-is-an-issue` and
 %% `design@agent-skills@split-issue-reenters-at-planning` say, its commits as
-%% `design@agent-skills@move-lands-in-move-only-commits` says. How a split keeps each item's reach is
-%% `design@agent-skills@split-reach-rule`.
+%% `design@agent-skills@move-lands-in-move-only-commits` says.
 **A module holds what one review reads against one reference.** A reference is a design head, a
 section of a specification the project implements, a set of invariants, or one external effect, such
 as a process the project runs, a store it writes or a service it calls, which one module owns. These
@@ -39,11 +38,3 @@ number of lines is a signal by itself.
 
 **A split is a move before the work**, planned and committed as
 `skill@knowledge-architect-planning@cutting-steps-and-slices` says.
-**A split keeps each item's reach, the code that can name it, and the path of each item named
-outside the module.** Its parts as child modules of the module's file meet both, since a child sees
-its parent's private items and every restriction that reaches the parent; parts made siblings of
-that file see neither, so each such item they share would be widened to the enclosing module. A move
-changes a marker only to keep an item's reach, such as `pub(super)` on an item moved from the parent
-into a part; a marker it widens, such as a `pub(crate)` added so that the move builds, is stated with
-its reason in the move's commit message. An item moved into a part and named outside the module is
-re-exported from the parent, so its path holds.
