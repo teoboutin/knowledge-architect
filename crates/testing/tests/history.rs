@@ -328,27 +328,66 @@ fn with_no_base_the_run_names_both_repairs() {
     assert!(err.contains("`nowhere` names no commit"), "{err}");
 }
 
-/// The claim (C20): `history` refuses while `GIT_INDEX_FILE` is set, exit 2, nothing written: no
-/// file at the index the variable names. Mutation checked, in `run` of
-/// `path@history@src/lib.rs`: `if std::env::var_os("GIT_INDEX_FILE").is_some() {` made
-/// `if false {`; caught.
+/// The claim (C20): `history` refuses while `GIT_INDEX_FILE` is set, exit 2, before any git runs,
+/// nothing written: in a repository with no manifest, outside every work tree, and in a project
+/// whose manifest is found; no file at the index the variable names, and, where the system runs a
+/// shell script, a `git` first on `PATH` that logs each call is never called. Mutation checked,
+/// in `history` of `path@cli@src/cli/mod.rs`: `knowledge_architect_history::refuse_index_file()?;`
+/// removed, which asks git for the top level first, and outside every work tree reports that
+/// instead; caught. The order within each of `cli`'s two entries is also the test of
+/// `path@testing@tests/history_index_file.rs`, in process.
 #[test]
 fn history_refuses_while_git_index_file_is_set() {
     let repo = Repo::new("index-file");
     repo.write("big", &big(2000, b'i'));
     repo.commit("base");
+    let outside = tempfile::TempDir::with_prefix("klarch-history-outside-").expect("a directory");
+    let project = committed_project("history-index-file", str::to_string);
     let index = repo.dir.join("other-index");
-    let out = Command::new(klarch())
-        .args(["history", "list-large-paths", "--base", "HEAD"])
-        .current_dir(&repo.dir)
-        .env("GIT_INDEX_FILE", &index)
-        .output()
-        .expect("the binary runs");
-    let err = String::from_utf8_lossy(&out.stderr);
-    assert_eq!(out.status.code(), Some(2), "{err}");
-    assert!(err.contains("GIT_INDEX_FILE is set"), "{err}");
-    assert!(out.stdout.is_empty());
+    let scratch = tempfile::TempDir::with_prefix("klarch-history-git-log-").expect("a directory");
+    let log = scratch.path().join("git-calls.log");
+    let mut path = std::env::var_os("PATH").unwrap_or_default();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let git = scratch.path().join("git");
+        std::fs::write(
+            &git,
+            format!("#!/bin/sh\necho \"$*\" >> '{}'\nexit 1\n", log.display()),
+        )
+        .expect("the logging git");
+        std::fs::set_permissions(&git, std::fs::Permissions::from_mode(0o755)).expect("executable");
+        let mut paths = vec![scratch.path().to_path_buf()];
+        paths.extend(std::env::split_paths(&path));
+        path = std::env::join_paths(paths).expect("a PATH");
+    }
+    for dir in [
+        repo.dir.as_path(),
+        outside.path(),
+        project.path("").as_path(),
+    ] {
+        let out = Command::new(klarch())
+            .args(["history", "list-large-paths", "--base", "HEAD"])
+            .current_dir(dir)
+            .env("GIT_INDEX_FILE", &index)
+            .env("PATH", &path)
+            .output()
+            .expect("the binary runs");
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(2), "{}: {err}", dir.display());
+        assert!(
+            err.contains("GIT_INDEX_FILE is set"),
+            "{}: {err}",
+            dir.display()
+        );
+        assert!(out.stdout.is_empty());
+    }
     assert!(!index.exists());
+    assert!(
+        !log.exists(),
+        "git ran: {:?}",
+        std::fs::read_to_string(&log)
+    );
 }
 
 /// The claim (C21): with no merge base of the base and HEAD, the run exits 2 naming both causes,

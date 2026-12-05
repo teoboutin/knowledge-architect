@@ -12,7 +12,9 @@
 //! share no commit and a shallow clone, and for a shallow clone `git fetch --unshallow`.
 //!
 //! [`run`] is the entry every command shares: it refuses to run while `GIT_INDEX_FILE` is set,
-//! before it runs git, since no history command belongs to the commit a pre-commit hook records.
+//! before it runs git, since no history command belongs to the commit a pre-commit hook records;
+//! [`refuse_index_file`] is that refusal, for a caller that asks git something before it calls
+//! [`run`].
 //! A command prints as it works and returns its exit code, per
 //! `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`, so a closed stdout
 //! ends the process with exit 2. An `Err` is a run that could not answer, the ladder's exit 2 with
@@ -79,11 +81,26 @@ pub fn run(
     command: &Command,
     configured_base: Option<&str>,
 ) -> Result<ExitCode, String> {
+    refuse_index_file()?;
+    match command {
+        Command::ListLargePaths(args) => large_paths::list_large_paths(top, args, configured_base),
+    }
+}
+
+/// Refuse to run any history command while `GIT_INDEX_FILE` is set, as [`run`] does before git
+/// runs. A caller that asks git anything before it calls [`run`], such as the top level of the
+/// work tree it hands [`run`], calls this first, so no git runs under the variable.
+///
+/// # Errors
+///
+/// The refusal, which names the variable, while it is set; the caller prints it before it exits
+/// 2, nothing written.
+pub fn refuse_index_file() -> Result<(), String> {
     // Every invocation of `git` keeps `GIT_INDEX_FILE`, since a pre-commit hook gets it for the
     // index its commit records, per `design@git@index-file-variable-kept`. No history command
     // belongs to that commit: under a hook, it would read or write the history of a branch whose
-    // next commit is not written yet, so every command refuses the variable, here, before git
-    // runs, as `init` refuses it.
+    // next commit is not written yet, so every command refuses the variable before git runs, as
+    // `init` refuses it.
     if std::env::var_os("GIT_INDEX_FILE").is_some() {
         return Err(
             "GIT_INDEX_FILE is set, as under a commit hook, and no history command belongs to the \
@@ -91,9 +108,7 @@ pub fn run(
                 .to_string(),
         );
     }
-    match command {
-        Command::ListLargePaths(args) => large_paths::list_large_paths(top, args, configured_base),
-    }
+    Ok(())
 }
 
 /// The directory of the Component this library belongs to: its own crate directory, evaluated at
