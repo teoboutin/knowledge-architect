@@ -984,7 +984,7 @@ then `cargo klarch install-agent-skills`. Each step writes its changelog entries
    grep over `path@git@src/` for `Command::new` and for `process::` in each of its spellings, the
    brace form `use std::process::{Command, Stdio};` included, that a mutation spawning git in
    another module makes fail. Fails alone on: a public item lost, or a second spawn of git.
-2. **The worktree operations of the `git` library.** Builds: `planned@git@src/worktree.rs`, the
+2. **The worktree operations of the `git` library.** Builds: `path@git@src/worktree.rs`, the
    functions of "The worktree operations are the `git` library's, and refuse `GIT_INDEX_FILE`",
    re-exported, each with its doc comment and its errors; the crate comment of
    `path@git@src/lib.rs`, the section of `path@git@README.md` on what the library asks and its

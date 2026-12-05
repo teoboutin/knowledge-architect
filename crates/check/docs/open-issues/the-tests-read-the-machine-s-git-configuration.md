@@ -35,6 +35,14 @@ configuration untouched: each probe set `GIT_CONFIG_GLOBAL` to a file of its own
 - Not established: which other settings a test reads, and how the library's unit-test repositories
   in `path@git@src/` and `path@check@src/commands/history.rs` are configured. The failure counts
   above were not re-run by the session that opened this entry.
+- The tests of the worktree operations, in `path@git@src/worktree.rs` and
+  `path@git@tests/worktree_refusal.rs`, run git through the library's own `git`, of
+  `path@git@src/invocation.rs`, which pins the per-user ignore file and removes the variables that
+  name a repository, over repositories made by `scratch_repository` of that module's tests, which
+  sets an identity in the repository's configuration, or by `init_repository`, with the identity
+  given by `-c`. No other setting is isolated: a global `commit.gpgsign` or `core.hooksPath`
+  reaches their commits, and a `post-checkout` hook reaches `git worktree add` and
+  `git checkout`. Read, not run.
 
 A failure in real use, the first: the test file of `init`, `path@cli@tests/init.rs`, runs git and
 the binary through helpers of its own, with no isolation. One case, which relies on git refusing a
