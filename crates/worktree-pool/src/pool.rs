@@ -68,6 +68,41 @@ pub(crate) fn check_entry(entry: &AgentEntry) -> Result<(), String> {
     Ok(())
 }
 
+/// Read a take id, as [`crate::take`] makes it: the UTC time of the take, `YYYYMMDD-HHMMSS`,
+/// followed by `-<n>` for the second take of one second and later, `<n>` a number from 2. A
+/// binary's declaration of the argument calls it while parsing, and [`crate::release`] checks the
+/// id again, since its arguments can be built without the declaration.
+///
+/// # Errors
+///
+/// An `Err` naming the text where it has another shape: an empty text, `..` and a path among them,
+/// which would otherwise name a directory of the pool that is no take's.
+pub fn parse_take_id(text: &str) -> Result<String, String> {
+    let digits = |s: &str, n: usize| s.len() == n && s.bytes().all(|b| b.is_ascii_digit());
+    let mut parts = text.split('-');
+    let well_formed = match (parts.next(), parts.next(), parts.next(), parts.next()) {
+        (Some(day), Some(time), suffix, None) => {
+            digits(day, 8)
+                && digits(time, 6)
+                && suffix.is_none_or(|n| {
+                    !n.is_empty()
+                        && !n.starts_with('0')
+                        && n.bytes().all(|b| b.is_ascii_digit())
+                        && n != "1"
+                })
+        }
+        _ => false,
+    };
+    if well_formed {
+        Ok(text.to_string())
+    } else {
+        Err(format!(
+            "`{text}` is no take id: a take id is `YYYYMMDD-HHMMSS`, or that followed by `-<n>`, as \
+             `take` prints it"
+        ))
+    }
+}
+
 /// The pool of the clone a project's root lies in.
 pub(crate) struct Pool {
     /// The project's root, where git is asked.
@@ -451,6 +486,38 @@ mod tests {
         for refused in ["..", "a/b", "a b", "", "a=", "=k", "a=b=c", "é", "a=.."] {
             assert!(parse_agent(refused).is_err(), "{refused:?} is refused");
         }
+    }
+
+    /// The claim: a take id is the shape `take` makes, `YYYYMMDD-HHMMSS` with an optional `-<n>`
+    /// from 2, and any other text is refused, an empty one, `..`, `.`, `/` and a path among them.
+    /// Mutation checked, in `parse_take_id`: `&& digits(time, 6)` made
+    /// `&& (digits(time, 6) || true)`, which accepts `20261205-..`; caught.
+    #[test]
+    fn a_take_id_is_the_shape_take_makes() {
+        for id in ["20261205-101530", "20261205-101530-2", "19700101-000000-12"] {
+            assert_eq!(parse_take_id(id).as_deref(), Ok(id), "{id}");
+        }
+        for refused in [
+            "",
+            ".",
+            "..",
+            "/",
+            "../worktrees",
+            "20261205",
+            "20261205-10153",
+            "20261205-..",
+            "20261205-101530-",
+            "20261205-101530-1",
+            "20261205-101530-02",
+            "20261205-101530-2-3",
+            "2026120a-101530",
+        ] {
+            assert!(parse_take_id(refused).is_err(), "{refused:?} is refused");
+        }
+        assert_eq!(
+            parse_take_id(&take_id_base(1_796_465_730)).as_deref(),
+            Ok("20261205-101530")
+        );
     }
 
     /// The claim: a lease's text reads back as the holder that wrote it, and a lock another tool

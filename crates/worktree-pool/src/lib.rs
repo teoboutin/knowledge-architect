@@ -64,7 +64,7 @@ mod test_support;
 mod unrecorded;
 
 pub use list::{list, ListArgs};
-pub use pool::{parse_agent, AgentEntry};
+pub use pool::{parse_agent, parse_take_id, AgentEntry};
 pub use prune::{prune, PruneArgs};
 pub use release::{release, ReleaseArgs};
 pub use take::{take, TakeArgs};
