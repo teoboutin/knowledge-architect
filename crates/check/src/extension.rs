@@ -380,6 +380,7 @@ mod tests {
                 installed: &[],
                 shipped: &[],
                 local_document_ignored: None,
+                local_document_committed: false,
                 judged: crate::check::Judged::WorkingTree,
             };
             foundation(&Model::from_documents(Vec::new()), &manifest, &inputs)

@@ -62,6 +62,9 @@ struct Assembly {
     /// Whether the working tree's ignore rules cover the machine-local instruction file at the
     /// root, under the `claude` harness.
     local_document_ignored: Option<bool>,
+    /// Whether the tree is a commit's that holds the machine-local instruction file at the root,
+    /// under the `claude` harness.
+    local_document_committed: bool,
     /// What is wrong with the tree itself: every check's findings at `Depth::Judged`, the
     /// findings of phases 1 to 3 at `Depth::Gated`, nothing at `Depth::References`.
     trouble: Vec<Finding>,
@@ -114,6 +117,7 @@ impl Assembly {
             },
             shipped: &self.shipped,
             local_document_ignored: self.local_document_ignored,
+            local_document_committed: self.local_document_committed,
             judged: self.judged,
         }
     }
@@ -656,6 +660,7 @@ fn commit_tree(
             ignored: HashSet::new(),
             tracked_and_ignored: Vec::new(),
             local_document_ignored: None,
+            local_document_committed: false,
             trouble,
             stopped: Some(check::Phase::Resolution),
             compare_installed: false,
@@ -836,6 +841,14 @@ fn commit_tree(
                 "whether its ignore rules cover the local instruction file could not be asked: {e}"
             ))
         })?;
+    // A commit holds no index, so a file it holds under rules that cover it is no tracked and
+    // ignored file, and the rules alone would pass it: whether its tree holds the file is asked of
+    // the tree itself. The index and the working tree are answered through the rules.
+    let local_document_committed = matches!(source, Source::Commit(_))
+        && manifest.serves_claude()
+        && read
+            .listing
+            .contains(&PathBuf::from(crate::model::declared::LOCAL_AGENT_DOCUMENT));
     let staged = source == Source::Index;
     // A commit holds no index, so nothing is both tracked and ignored in a tree; the index's
     // snapshot is the index, and the question is asked of it as `check` asks it.
@@ -866,6 +879,7 @@ fn commit_tree(
         ignored,
         tracked_and_ignored,
         local_document_ignored,
+        local_document_committed,
         trouble: Vec::new(),
         stopped: None,
         compare_installed: staged,

@@ -16,10 +16,13 @@ Versions with no category and no class: 0.1.0.
 - New features, patch: the workspace's Cargo.toml that `init` writes when `InitOptions::rust` is set
   builds the dependencies at opt-level 1 in the dev profile, `opt-level = 1` under
   `[profile.dev.package."*"]`, the workspace's own crates staying at 0.
-- New features, minor: under the `claude` harness, which it declares by default, `init` makes
-  `.gitignore` ignore `CLAUDE.local.md`, appending the line under `# Added by klarch` to an existing
-  file, after `/target` under `--rust`, unless git already ignores the file there, so the project it
-  creates passes the check.
+- New features, minor: under the `claude` harness, which the manifest it writes declares, `init`
+  makes `.gitignore` ignore `CLAUDE.local.md`, appending the line under `# Added by klarch` to an
+  existing file, after `/target` under `--rust`, so the project it creates passes the check. Inside
+  a repository, whether a rule, this one or `/target`, is already there is asked of the
+  repository's `.gitignore` files alone, as the check asks it, whether or not a `.gitignore` stands
+  at PATH: a rule they cover is not written, and a line of the clone's `.git/info/exclude` covers
+  nothing. Outside one, a line spelling the rule in the existing file covers it.
 
 ## 0.11.0
 

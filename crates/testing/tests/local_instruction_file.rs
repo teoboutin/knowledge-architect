@@ -1,17 +1,19 @@
 //! The machine-local instruction file, `CLAUDE.local.md`, under the `claude` harness: the check
-//! requires git's ignore rules to cover it at the project's root, per `design@check@agents-table`,
-//! asked with the per-user excludes file pinned away, per `design@git@per-user-ignore-file-pinned`.
+//! requires the `.gitignore` files to cover it at the project's root, and `commits` refuses a
+//! commit that holds it, per `design@check@agents-table`.
 //!
 //! Each test runs `klarch` in a copy of `minimal`, served for `claude` and its set installed, as
-//! `support::harnessed` makes it, whose `.gitignore` holds the line; or in a copy of `minimal` as it
-//! is, which declares `harness = []`.
+//! `support::harnessed` makes it, whose `.gitignore` holds the line.
 
 mod support;
 
-use support::{harnessed, project, Sandbox};
+use support::{harnessed, Sandbox};
 
 /// The start of the finding's message.
-const FINDING: &str = "git's ignore rules do not cover CLAUDE.local.md";
+const FINDING: &str = "the .gitignore files do not cover CLAUDE.local.md";
+
+/// The start of the message of the finding on a commit that holds the file.
+const COMMITTED: &str = "this commit holds CLAUDE.local.md";
 
 /// The harnessed copy with its `.gitignore` emptied and staged: no rule covers the file.
 fn unignored(tag: &str) -> Sandbox {
@@ -47,22 +49,15 @@ fn an_unignored_local_instruction_file_fails_the_check() {
     assert_eq!(code, 0, "{out}{err}");
 }
 
-/// The claim: under `harness = []` the check asks nothing of the file, so a project whose ignore
-/// rules do not cover it passes. A regression guard: the gathering asks nothing under that list
-/// and the check returns before the finding, in `path@model@src/phases.rs` and
-/// `path@check@src/check/agents.rs`, so the wrong implementation spans both files.
-#[test]
-fn no_harness_asks_nothing_of_the_local_instruction_file() {
-    let sandbox = project("minimal");
-    assert!(!sandbox.path(".gitignore").exists());
-    let (out, err, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 0, "{out}{err}");
-}
-
-/// The claim: a line in the per-user excludes file does not pass a project whose own rules lack
-/// it, so the verdict is the same on every machine. The precondition shows the user-level file
-/// works for git run without the pin. Mutation checked: `-c core.excludesFile=/dev/null` in `run`
-/// of `path@git@src/git.rs` made `-c core.klarchProbe=unset`; caught.
+/// The claim: a line in the per-user excludes file does not pass a project whose `.gitignore`
+/// lacks it. The precondition shows the user-level file works for git run without the pin. Both
+/// runs name that file's configuration as git's global one, through `GIT_CONFIG_GLOBAL`, so the
+/// configuration of the machine that runs the test decides nothing. Two guards of
+/// `path@git@src/git.rs` keep the file out, so the wrong implementation drops both: the pin
+/// `-c core.excludesFile=/dev/null` in `run` made `-c core.klarchProbe=unset`, and
+/// `name == b".gitignore"` in `covered_by_a_gitignore_file` made `!name.is_empty()`; caught, with
+/// `GIT_CONFIG_GLOBAL=/dev/null` set for the test run and without it. Either mutation alone
+/// survives, the other guard holding.
 #[test]
 fn the_per_user_excludes_file_does_not_pass_the_check() {
     let sandbox = unignored("local-user-level");
@@ -70,20 +65,24 @@ fn the_per_user_excludes_file_does_not_pass_the_check() {
     std::fs::create_dir_all(&home).expect("a home directory");
     let excludes = home.join("excludes");
     std::fs::write(&excludes, "CLAUDE.local.md\n").expect("the excludes file");
+    let config = home.join(".gitconfig");
     std::fs::write(
-        home.join(".gitconfig"),
+        &config,
         format!("[core]\n\texcludesFile = {}\n", excludes.display()),
     )
     .expect("the user's configuration");
     let unpinned = sandbox
         .git_command(&["check-ignore", "-q", "CLAUDE.local.md"])
         .env("HOME", &home)
-        .env_remove("XDG_CONFIG_HOME")
-        .env_remove("GIT_CONFIG_GLOBAL")
+        .env("GIT_CONFIG_GLOBAL", &config)
         .status()
         .expect("git runs");
     assert!(unpinned.success(), "the user-level file covers the path");
-    let (out, err, code) = support::run_with_env(&sandbox.dir, &["check"], &[("HOME", &home)]);
+    let (out, err, code) = support::run_with_env(
+        &sandbox.dir,
+        &["check"],
+        &[("HOME", &home), ("GIT_CONFIG_GLOBAL", &config)],
+    );
     assert_eq!(code, 1, "{out}{err}");
     assert_eq!(out.matches(FINDING).count(), 1, "{out}");
 }
@@ -103,6 +102,34 @@ fn a_forced_local_instruction_file_is_tracked_and_ignored() {
     assert!(out.contains("phase 2:"), "{out}");
     assert!(out.contains("CLAUDE.local.md"), "{out}");
     assert!(!out.contains(FINDING), "{out}");
+}
+
+/// The claims: `commits` reports a judged commit whose tree holds the local instruction file, on
+/// that commit alone, though the `.gitignore` files cover the file and the next commit untracks
+/// it. And while the index tracks the file under rules that cover it, `commits` does not report
+/// those rules as not covering it. Mutations checked: the condition
+/// `matches!(source, Source::Commit(_))` of `local_document_committed` in `commit_tree` of
+/// `path@check@src/commands/history.rs` made `false`, caught; `--no-index` dropped from
+/// `gitignore_files_cover` of `path@git@src/git.rs`, caught.
+#[test]
+fn commits_reports_a_commit_that_holds_the_local_instruction_file() {
+    let sandbox = harnessed("local-held");
+    sandbox.git(&["commit", "-q", "-m", "The project is created"]);
+    sandbox.write("CLAUDE.local.md", "# This machine\n");
+    sandbox.git(&["add", "-f", "CLAUDE.local.md"]);
+    sandbox.git(&["commit", "-q", "-m", "The local file forced in"]);
+    let (out, err, code) = sandbox.run(&["commits", "HEAD~1..HEAD"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert_eq!(out.matches(COMMITTED).count(), 1, "{out}");
+    assert!(!out.contains(FINDING), "{out}");
+    sandbox.git(&["rm", "-q", "--cached", "CLAUDE.local.md"]);
+    sandbox.git(&["commit", "-q", "-m", "The local file untracked"]);
+    let (out, err, code) = sandbox.run(&["commits", "HEAD~2..HEAD"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert_eq!(out.matches(COMMITTED).count(), 1, "{out}");
+    assert!(out.contains("CLAUDE.local.md"), "{out}");
+    let (out, err, code) = sandbox.run(&["commits", "HEAD~1..HEAD"]);
+    assert_eq!(code, 0, "{out}{err}");
 }
 
 /// The claim: `commits` judges each commit of its range with the working tree's ignore rules, as

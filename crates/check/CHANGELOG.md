@@ -9,11 +9,13 @@ Versions with no category and no class: 0.1.0.
 ## Next release
 
 - Migration, minor: under the `claude` harness, `check` reports, in its last phase and on the path
-  `CLAUDE.local.md`, a project whose ignore rules, the per-user excludes file left out, do not cover
-  `CLAUDE.local.md` at its root, the machine-local instruction file the harness loads: add the line
-  `CLAUDE.local.md` to `.gitignore`, in the project and in every project serving `claude` that the
-  consumer's tests build. `commits` reports it on each commit it judges while the working tree's
-  rules do not cover the file.
+  `CLAUDE.local.md`, a project whose `.gitignore` files do not cover `CLAUDE.local.md` at its root,
+  the machine-local instruction file the harness loads: add the line `CLAUDE.local.md` to
+  `.gitignore`, in the project and in every project serving `claude` that the consumer's tests
+  build. A line of the clone's `.git/info/exclude` or of the per-user excludes file covers
+  nothing, nor a line in another case than the name's, whatever case folding the clone declares.
+  `commits` reports it on each commit it judges while the working tree's `.gitignore` files do not
+  cover the file, and reports each judged commit whose tree holds the file.
 - Migration, patch: the repair of a path-shaped span that names no anchor names the anchored form
   for a path of this project its ignore rules cover too, a directory with its trailing slash, which
   resolves whether or not the path exists, and the escape for any other path this tree does not
