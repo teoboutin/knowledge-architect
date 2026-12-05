@@ -57,7 +57,9 @@ shared with the main tree would rebuild at each switch.
 under the session's scratch directory. Cargo merges the configuration of every parent directory
 field by field, so in a worktree nested in the main tree the main tree's
 `path@knowledge-architect@.cargo/config.toml` restores a field the mutation removed, and the mutant
-survives a test that would catch it.
+survives a test that would catch it. A slot of `cargo klarch worktree` lies inside the main tree,
+under `.git/klarch/worktrees/`, so such a mutation never runs in a slot: its worktree is added by
+hand outside the main tree, and removed once the mutation is done.
 
 A mutation of `path@mutate@src/` with `cargo x mutate` rebuilds xtask at each run, since xtask links
 the mutation library: `path@mutate@CLAUDE.md` says what that costs. So does a mutation of
