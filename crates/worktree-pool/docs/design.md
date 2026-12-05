@@ -69,7 +69,9 @@ name, and every name ever used keeps a warm `target/` of its own:
 
 An agent's entry of a take is `<name>` or `<name>=<kind>`, read by `parse_agent`. A take prefers,
 for an entry with a kind, a free slot whose last take had that kind, read from the slot's state, and
-otherwise takes any free slot. The slot state is the pool's own file per slot, `<common>/klarch/slots/<n>`,
+otherwise takes any free slot. It leases the entries with a kind before those without, since an
+entry without a kind takes the lowest free slot, which can be the one a later entry's kind
+prefers. The slot state is the pool's own file per slot, `<common>/klarch/slots/<n>`,
 a JSON object holding the slot's last take id, its last kind and the times of its last take and its
 last release; a take writes it, and a release updates it with the time. The state is a file of the
 pool's, not the directory's modification time, which every write inside the slot changes and which

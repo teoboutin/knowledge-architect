@@ -63,8 +63,8 @@ pub(crate) struct Taken {
     pub(crate) slots: Vec<Leased>,
 }
 
-/// Lease one slot per agent of `args`, at one commit, and print the take id, then each agent's
-/// slot number, the slot's path, its target directory for `CARGO_TARGET_DIR`, its scratch
+/// Lease one slot per agent of `args`, at one commit, and print the take id, then, in the order the
+/// agents are named, each agent's slot number, the slot's path, its target directory for `CARGO_TARGET_DIR`, its scratch
 /// directory and its job count for `CARGO_BUILD_JOBS`; with `json`, one JSON object,
 /// `{"take", "commit", "slots": [{"agent", "kind", "slot", "path", "target", "scratch", "jobs"}]}`.
 /// Every path printed is absolute, under git's common directory, as the system writes it.
@@ -193,7 +193,7 @@ pub(crate) fn take_slots(
             "Nothing was written.",
         ));
     }
-    let jobs = (parallelism / args.agents.len()).max(1);
+    let jobs = jobs(parallelism, args.agents.len());
     warn_stale_leases(&pool, now, warnings)?;
 
     // The first write: the take's scratch directory, created exclusively, which gives it its id.
@@ -208,6 +208,8 @@ pub(crate) fn take_slots(
         &mut leased,
         warnings,
     );
+    // Leased in the order of `lease_order`, printed and recorded in the command line's.
+    leased.sort_by_key(|(entry, _)| args.agents.iter().position(|a| a == entry));
     if let Err(why) = result {
         for (_, n) in &leased {
             // A lease that cannot be removed stays, which `list` shows and `release` ends.
@@ -311,7 +313,36 @@ fn new_take_id(pool: &Pool, now: u64) -> Result<String, String> {
     unreachable!("a u32 of suffixes runs out before the directory entries of one second")
 }
 
-/// Lease a slot for each agent, in order, pushing each onto `leased` as it is leased.
+/// The build job count of each slot of a take of `agents` agents: the machine's `parallelism`
+/// divided among them, at least 1, per `design@worktree-pool@build-jobs-bound`.
+fn jobs(parallelism: usize, agents: usize) -> usize {
+    (parallelism / agents.max(1)).max(1)
+}
+
+/// The order in which a take leases its entries: every entry with a kind first, then every entry
+/// without, each group in the command line's order, as indices into `agents`. An entry without a
+/// kind takes any free slot, the lowest first, so leased before an entry with a kind it would take
+/// the free slot whose last kind that entry names, which `design@worktree-pool@kind-is-a-preference`
+/// gives that entry.
+fn lease_order(agents: &[AgentEntry]) -> Vec<usize> {
+    let mut order: Vec<usize> = (0..agents.len()).collect();
+    // A stable sort keeps the command line's order within each group.
+    order.sort_by_key(|&i| agents[i].kind.is_none());
+    order
+}
+
+/// The order in which an entry of kind `kind` tries the free slots, each given with its last kind:
+/// the slots whose last kind is `kind` first, then the others, each group ascending as given. An
+/// entry without a kind prefers no slot.
+fn slot_order(slots: &[(u32, Option<String>)], kind: Option<&str>) -> Vec<u32> {
+    let mut ordered: Vec<&(u32, Option<String>)> = slots.iter().collect();
+    // A stable sort keeps the ascending order within each group.
+    ordered.sort_by_key(|(_, last)| !(kind.is_some() && last.as_deref() == kind));
+    ordered.into_iter().map(|(n, _)| *n).collect()
+}
+
+/// Lease a slot for each agent, in the order of [`lease_order`], pushing each onto `leased` as it
+/// is leased.
 fn lease_all(
     pool: &Pool,
     take: &str,
@@ -321,7 +352,7 @@ fn lease_all(
     leased: &mut Vec<(AgentEntry, u32)>,
     warnings: &mut Vec<String>,
 ) -> Result<(), String> {
-    for entry in agents {
+    for entry in lease_order(agents).into_iter().map(|i| &agents[i]) {
         let holder = Holder {
             take: take.to_string(),
             agent: entry.name.clone(),
@@ -342,13 +373,12 @@ fn lease_one(
     commit: &str,
     warnings: &mut Vec<String>,
 ) -> Result<u32, String> {
-    let mut existing = pool.slots()?;
-    // A stable sort keeps the ascending order within each group.
-    existing.sort_by_key(|n| {
-        let same_kind = entry.kind.is_some() && pool.state(*n).and_then(|s| s.kind) == entry.kind;
-        !same_kind
-    });
-    for n in existing {
+    let existing: Vec<(u32, Option<String>)> = pool
+        .slots()?
+        .into_iter()
+        .map(|n| (n, pool.state(n).and_then(|s| s.kind)))
+        .collect();
+    for n in slot_order(&existing, entry.kind.as_deref()) {
         if reset_slot(pool, n, holder, commit, warnings)? == Reset::Taken {
             return Ok(n);
         }
@@ -704,8 +734,9 @@ mod tests {
     }
 
     /// The claim: a kind picks the free slot whose last take had that kind where one exists, and
-    /// any free slot otherwise. Mutation checked, in `lease_one`: `!same_kind` made `same_kind`,
-    /// which puts the slots of that kind last; caught.
+    /// any free slot otherwise; the integrated half of `slot_order`'s claim. Mutation checked, in
+    /// `lease_one`: `slot_order(&existing, entry.kind.as_deref())` made
+    /// `slot_order(&existing, None)`; caught.
     #[test]
     fn a_kind_prefers_the_free_slot_of_that_last_kind() {
         let repo = Repo::new("kind");
@@ -748,20 +779,73 @@ mod tests {
     }
 
     /// The claim: the job count is the machine's parallelism divided by the number of agents, at
-    /// least 1. Mutation checked, in `take_slots`: `.max(1)` removed; caught.
+    /// least 1. Mutation checked, in `jobs`: `(parallelism / agents.max(1)).max(1)` made
+    /// `parallelism / agents.max(1)`; caught. That a take prints it is
+    /// `the_json_of_a_take_is_one_object_with_every_field`.
     #[test]
     fn the_job_count_divides_the_parallelism_and_is_at_least_one() {
-        let repo = Repo::new("jobs");
-        let names = |n: usize| -> Vec<String> { (0..n).map(|i| format!("a{i}")).collect() };
-        let run = |n: usize, now: u64| {
-            let agents = names(n);
-            let refs: Vec<&str> = agents.iter().map(String::as_str).collect();
-            let args = repo.args(&refs, None);
-            take_slots(&repo.root(), &args, now, 8, &mut Vec::new()).expect("a take")
-        };
-        assert!(run(3, NOW).slots.iter().all(|s| s.jobs == 2));
-        let taken = run(9, NOW + 1);
-        assert!(taken.slots.iter().all(|s| s.jobs == 1));
+        assert_eq!(jobs(8, 3), 2);
+        assert_eq!(jobs(8, 9), 1);
+        assert_eq!(jobs(1, 1), 1);
+    }
+
+    fn entries(texts: &[&str]) -> Vec<AgentEntry> {
+        texts
+            .iter()
+            .map(|t| crate::pool::parse_agent(t).expect("an entry"))
+            .collect()
+    }
+
+    /// The claim: a take leases every entry with a kind before every entry without, each group in
+    /// the command line's order. Mutation checked, in `lease_order`:
+    /// `order.sort_by_key(|&i| agents[i].kind.is_none());` removed; caught.
+    #[test]
+    fn the_entries_with_a_kind_are_leased_first() {
+        assert_eq!(
+            lease_order(&entries(&["spec", "adv=probe", "b", "c=full"])),
+            vec![1, 3, 0, 2]
+        );
+    }
+
+    /// The claim: an entry with a kind tries the free slots of that last kind first, each group
+    /// ascending, and an entry without a kind tries the slots in ascending order, preferring none,
+    /// those of no last kind included. Mutations checked, in `slot_order`: `kind.is_some() && `
+    /// removed, which makes an entry with no kind prefer the slots of no last kind; caught.
+    /// `!(kind.is_some() && ...)` made `(kind.is_some() && ...)`, which puts the slots of that kind
+    /// last; caught.
+    #[test]
+    fn a_kind_orders_its_slots_first_and_no_kind_prefers_none() {
+        let slots = vec![
+            (1, Some("full".to_string())),
+            (2, None),
+            (3, Some("partial".to_string())),
+            (4, Some("full".to_string())),
+        ];
+        assert_eq!(slot_order(&slots, Some("full")), vec![1, 4, 2, 3]);
+        assert_eq!(slot_order(&slots, Some("nightly")), vec![1, 2, 3, 4]);
+        assert_eq!(slot_order(&slots, None), vec![1, 2, 3, 4]);
+    }
+
+    /// The claim: an entry with no kind named before an entry with a kind does not take the free
+    /// slot whose last kind that entry names, and the take prints its slots in the command line's
+    /// order. The defect this holds: `--agent spec --agent adv=probe` gave `spec` the one slot of
+    /// kind `probe`. Mutation checked, in `lease_all`:
+    /// `lease_order(agents).into_iter().map(|i| &agents[i])` made `agents.iter()`; caught. And in
+    /// `take_slots`, the `leased.sort_by_key(...)` that restores the command line's order removed;
+    /// caught.
+    #[test]
+    fn an_entry_without_a_kind_leaves_the_slot_of_a_later_entry_s_kind() {
+        let repo = Repo::new("kind-order");
+        let first = repo.take(&["x=probe", "y"], NOW).expect("a take");
+        assert_eq!(slot_numbers(&first), vec![1, 2]);
+        repo.release_all(&first);
+        let second = repo.take(&["spec", "adv=probe"], NOW + 10).expect("a take");
+        let printed: Vec<(&str, u32)> = second
+            .slots
+            .iter()
+            .map(|s| (s.entry.name.as_str(), s.slot))
+            .collect();
+        assert_eq!(printed, vec![("spec", 2), ("adv", 1)]);
     }
 
     /// The claim: the JSON of a take is one object holding the take id, the commit, and per agent
