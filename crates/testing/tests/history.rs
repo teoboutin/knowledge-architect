@@ -272,6 +272,43 @@ fn a_copied_blob_is_reported_under_both_paths_the_deleted_one_dead() {
     assert!(out.contains(": 0 blob(s)\n"), "{out}");
 }
 
+/// The claim (C14, the range): the range starts at the merge base of the base and HEAD, not at
+/// the base: where the base has moved past the branch point and adds the same blob as the branch,
+/// the blob is still reported, under the branch's path, and the range printed opens at the branch
+/// point. Mutation checked, in `range` of `path@history@src/range.rs`: `merge_base,` made
+/// `merge_base: { let _ = merge_base; base_commit.clone() },`, which reads the base's tree as the
+/// range's start; caught.
+#[test]
+fn the_range_starts_at_the_merge_base_where_the_base_moved_past_the_branch_point() {
+    let repo = Repo::new("moved-base");
+    repo.write("small.md", b"# small\n");
+    let point = repo.commit("the branch point");
+    repo.git(&["checkout", "-q", "-b", "topic"]);
+    repo.write("topic/big.bin", &big(2000, b'm'));
+    let added = repo.commit("the branch adds a large file");
+    repo.git(&["checkout", "-q", "main"]);
+    repo.write("main/big.bin", &big(2000, b'm'));
+    repo.commit("the base adds the same file");
+    repo.git(&["checkout", "-q", "topic"]);
+    let (out, err, code) = repo.run(&[
+        "history",
+        "list-large-paths",
+        "--base",
+        "main",
+        "--min-bytes",
+        "1K",
+    ]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(
+        out.starts_with(&format!("range: {point}..{added}, base main\n")),
+        "{out}"
+    );
+    assert!(
+        out.contains(&format!("  alive topic/big.bin\n    {added}\n")),
+        "{out}"
+    );
+}
+
 /// The claim (C11, with no manifest): with no `--base` and no manifest, the run exits 2 naming
 /// both repairs, and a `--base` that names no commit exits 2 with git's reason. Regression guard
 /// of the base's refusal, whose discriminating test is the unit test of

@@ -189,9 +189,11 @@ mod tests {
     }
 
     /// The claim: a size is bytes, or KiB, MiB or GiB with a suffix of either case, and anything
-    /// else is refused, an overflow included. Mutations checked, in `parse_size`: `1u64 << 20`
-    /// made `1u64 << 10` for `M`; `.and_then(|n| n.checked_mul(unit))` made
-    /// `.map(|n| n.wrapping_mul(unit))`; each caught.
+    /// else is refused, a sign and an overflow included. Mutations checked, in `parse_size`:
+    /// `1u64 << 20` made `1u64 << 10` for `M`; `.and_then(|n| n.checked_mul(unit))` made
+    /// `.map(|n| n.wrapping_mul(unit))`; `'m' | 'M'` made `'M'`; `'g' | 'G'` made `'G'`; and
+    /// `if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {` made
+    /// `if digits.is_empty() {`, which `u64`'s parse then lets a leading `+` through; each caught.
     #[test]
     fn a_size_is_bytes_or_a_binary_unit() {
         assert_eq!(parse_size("0"), Ok(0));
@@ -199,12 +201,16 @@ mod tests {
         assert_eq!(parse_size("512K"), Ok(512 * 1024));
         assert_eq!(parse_size("512k"), Ok(512 * 1024));
         assert_eq!(parse_size("3M"), Ok(3 * 1024 * 1024));
+        assert_eq!(parse_size("3m"), Ok(3 * 1024 * 1024));
         assert_eq!(parse_size("2G"), Ok(2 * 1024 * 1024 * 1024));
+        assert_eq!(parse_size("2g"), Ok(2 * 1024 * 1024 * 1024));
         for refused in [
             "",
             "K",
             "1.5M",
             "-1",
+            "+1",
+            "+1K",
             "1KB",
             "1T",
             " 1",
