@@ -24,6 +24,12 @@ refuse, per `principle@a-refusal-by-arguments-writes-nothing`. A project runs `c
 Without code 2, a mistyped invocation or an unreadable input is indistinguishable from a tree
 that fails its check, and a gate that treats both as a failure cannot say which one to repair.
 
+It serves `goal@documentation-stays-consistent`, by which conformance is established by running the
+checker, for the commands a project runs as gates. For every other command it serves
+`goal@tasks-a-tool-does-better-are-the-tool-s`: a task taken in by a tool is run by an agent, a
+saved workflow or a script that acts on the outcome, and a code that tells a run that did not happen
+from a negative answer lets it act without reading the output.
+
 clap supplies 2 for a parse failure, per `design@cli@arguments-parse-through-clap`, so
 the boundary costs nothing at the parse. What the ladder costs is that a command routes its own
 unreadable-input errors to 2 rather than to the code it uses for a negative answer.
