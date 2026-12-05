@@ -29,6 +29,24 @@ learn it: a manifest field, or a command-line option. That choice is the design 
 entry leaves open. A smaller alternative is a note printed when the range judged is narrower than
 the branch.
 
+### The cost of the whole-branch check, and a shape that moves it to the merge
+
+Measured on the branch of the permanent worktree slots, 2026-12-05, with the release binary built:
+`klarch commits origin/main..HEAD` over 40 commits took 27.2 s of wall time, 26.6 s of it user time
+on one core, against 1.0 s for `HEAD~1..HEAD` and 0.6 s for `klarch check`. The cost grows with
+the branch, about one check of a tree per commit of the range, and the instructions pay it after
+every commit: at that rate, an agent that wrote 13 commits on that branch, as the range grew
+from 22 to 34 commits, spent about 4 minutes in it. Retaken by
+`/usr/bin/time target/release/klarch commits origin/main..HEAD` on a long branch.
+
+The owner proposed a shape that needs no change to the checker: after each commit and before each
+push, `commits` over the commits not yet pushed, `origin/<branch>..HEAD`; the whole range once,
+before the merge, where `cargo x gates --require-rebased` already runs it. A citation of a branch
+commit's SHA is then found at the merge, and repaired by a history edit of pushed commits rather
+than an amend. The commands of the history milestone, planned on another branch, would make that
+edit cheaper. This shape changes the root CLAUDE.md's `## Verify mechanically` and `## Git`, and the
+restatement of `design@check@branch-shas-are-refused` there.
+
 ### Why it matters
 
 `design@check@branch-shas-are-refused` exists so that the rule against such citations is kept by
@@ -43,5 +61,6 @@ That costs judging every commit of the branch after each commit.
 `commits` refuses a citation of any commit of `<main>..HEAD` when the option is on, whatever range
 it judges, with a test in `path@testing@tests/binary.rs` that commits a message citing an earlier
 branch commit and runs `commits HEAD~1..HEAD`. Then the instructions return to `HEAD~1..HEAD`
-after a commit. Or a design session rules that the instruction alone is enough, and this entry
+after a commit. Or the instructions take the shape the owner proposed, above: the
+commits not yet pushed before each push, and the whole branch before the merge. Or a design session rules that the instruction alone is enough, and this entry
 closes with that ruling.
