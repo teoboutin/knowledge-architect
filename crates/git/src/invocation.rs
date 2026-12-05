@@ -122,6 +122,19 @@ impl Invocation {
         self.run().map(|(code, _)| code)
     }
 
+    /// Run it, and give back the exit code, which must be one [`Invocation::accept`] names, with
+    /// stdout.
+    pub(crate) fn code_and_output(self) -> io::Result<(i32, Vec<u8>)> {
+        self.run()
+    }
+
+    /// The arguments it carries after the ones every invocation carries, in order: a test reads
+    /// them from an invocation a private function builds unrun.
+    #[cfg(test)]
+    pub(crate) fn arguments(&self) -> &[OsString] {
+        &self.args
+    }
+
     fn run(self) -> io::Result<(i32, Vec<u8>)> {
         let shown = self.shown();
         let mut command = Command::new("git");
@@ -420,6 +433,68 @@ pub(crate) mod tests {
             git(repo).args(args).output().expect("a repository");
         }
         scratch
+    }
+
+    /// A repository under the temporary directory on the branch `main`, with nothing in it,
+    /// removed when dropped, whose own configuration sets the identity, `commit.gpgsign` off,
+    /// `core.hooksPath` to a directory that holds no hook and `core.autocrlf` off, all through
+    /// [`git`], so a machine's signing, hooks or line-ending conversion reach no test of the write
+    /// side, per `issue@check@the-tests-read-the-machine-s-git-configuration`.
+    pub(crate) fn isolated_repository(tag: &str) -> tempfile::TempDir {
+        let scratch = tempfile::TempDir::with_prefix(format!("klarch-git-{tag}-"))
+            .expect("a scratch directory");
+        let repo = scratch.path();
+        let hooks = repo.join(".git").join("no-hooks");
+        let hooks = hooks.to_str().expect("a UTF-8 path");
+        for args in [
+            vec!["init", "-q", "-b", "main"],
+            vec!["config", "user.name", "fixture"],
+            vec!["config", "user.email", "fixture@example.invalid"],
+            vec!["config", "commit.gpgsign", "false"],
+            vec!["config", "core.hooksPath", hooks],
+            vec!["config", "core.autocrlf", "false"],
+        ] {
+            git(repo).args(args).output().expect("a repository");
+        }
+        scratch
+    }
+
+    /// Write every change of the work tree as a commit with `message`, and give its id.
+    pub(crate) fn commit_all(repo: &Path, message: &str) -> crate::ObjectId {
+        git(repo).args(["add", "-A"]).output().expect("staged");
+        git(repo)
+            .args(["commit", "-q", "--allow-empty", "-m", message])
+            .output()
+            .expect("a commit");
+        crate::ObjectId::from_hex(&crate::commit_of(repo, "HEAD").expect("HEAD")).expect("an id")
+    }
+
+    /// Write `bytes` as an object of `kind` by `git hash-object -t <kind> -w <file>`, arguments
+    /// alone, so a commit with fixed dates, a raw header or any message is written with no input
+    /// on stdin; give its id.
+    pub(crate) fn hash_raw(repo: &Path, kind: &str, bytes: &[u8]) -> crate::ObjectId {
+        let file = repo.join(".git").join("klarch-raw-object");
+        std::fs::write(&file, bytes).expect("the object's bytes");
+        let out = git(repo)
+            .args(["hash-object", "-t", kind, "-w"])
+            .args([&file])
+            .output()
+            .expect("an object written");
+        crate::ObjectId::from_hex(String::from_utf8_lossy(&out).trim()).expect("an id")
+    }
+
+    /// The object store's counts, `git count-objects -v`, loose and packed: equal before and after
+    /// a run that wrote no object.
+    pub(crate) fn object_counts(repo: &Path) -> String {
+        let out = git(repo)
+            .args(["count-objects", "-v"])
+            .output()
+            .expect("the counts");
+        String::from_utf8_lossy(&out)
+            .lines()
+            .filter(|l| l.starts_with("count:") || l.starts_with("in-pack:"))
+            .collect::<Vec<_>>()
+            .join("\n")
     }
 
     pub(crate) fn write(dir: &Path, rel: &str, text: &str) {

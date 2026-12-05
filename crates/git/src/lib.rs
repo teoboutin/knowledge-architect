@@ -7,7 +7,12 @@
 //! directory, a directory's path from its worktree's top, a detached worktree added, detached at a commit, asked whether its tracked files
 //! differ from HEAD, a commit its HEAD reaches past a given one that no ref reaches, cleaned of the untracked files no ignore rule
 //! covers, a path named in its git directory, locked and unlocked by its `locked` file, removed,
-//! and the worktree records pruned.
+//! and the worktree records pruned. Its write side reads and writes commit objects raw and trees
+//! with no index, moves, creates and deletes refs by compare-and-swap, and rewords the messages of
+//! a range, [`reword`]; beside it, the reads a rewrite needs: the refs under a prefix, the branch
+//! HEAD is on, when a ref last moved, the merge base of two commits, the blobs a range adds, the
+//! commits of a range with their parents, the commits only one tip reaches, and the top of a work
+//! tree. Every invocation that writes an object or a ref runs with `gc.auto=0`.
 //!
 //! Every function that asks git runs it as a child process, with the directory it is given as its
 //! working directory; [`ignore_query`] and [`object_name`] only build an argument. Every question
@@ -51,19 +56,34 @@ const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 mod history;
 mod invocation;
 mod listing;
+mod objects;
+mod refs;
 mod repository;
+mod rewrite;
 mod snapshot;
 mod worktree;
 
-pub use history::{commit_message, last_changed, paths_changed_since, rev_list};
+pub use history::{
+    added_blobs, commit_message, commits_only_reached_by, commits_with_parents, last_changed,
+    merge_base, paths_changed_since, rev_list, AddedBlob, AddedPath,
+};
 pub use invocation::{git, Invocation};
 pub use listing::{
     entries, gitignore_files_cover, ignore_query, ignored, ignores, tracked_and_ignored, Entry,
     EntryKind,
 };
-pub use repository::{
-    commit_of, init_repository, inside_work_tree, main_worktree_path, rev_parse, worktree_prefix,
+pub use objects::{
+    make_tree, read_commit_object, read_tree_entries, write_commit_object, write_tree,
+    CommitObject, ObjectId, ObjectKind, TreeChange, TreeEntry,
 };
+pub use refs::{
+    create_ref, create_unique_ref, current_branch, delete_ref, list_refs, move_ref, ref_last_moved,
+};
+pub use repository::{
+    commit_of, init_repository, inside_work_tree, main_worktree_path, rev_parse, top_level,
+    worktree_prefix,
+};
+pub use rewrite::{check_message, reword, MessageError, RewordError, Rewritten};
 pub use snapshot::{
     blob_bytes, blobs, index_differs_from_head, object_name, snapshot_entries, stage_generated,
     unmerged, SnapshotEntry, Source,

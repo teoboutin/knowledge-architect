@@ -16,6 +16,18 @@ Versions with no category and no class: 0.1.0.
   `tracked_differs_from_head`, `unreached_commit_since`, `clean_untracked`, `git_path`,
   `lock_worktree`, `worktree_lock_holder`, `unlock_worktree`, `remove_worktree` and
   `prune_worktrees`; and `worktree_prefix`, a directory's path from its worktree's top.
+- New features, minor: the write side, each write run with `gc.auto=0`: `ObjectId`; a commit
+  object read raw with `--no-replace-objects` and written back, its signature headers dropped from a
+  rewritten commit, `read_commit_object`, `CommitObject` and `write_commit_object`; a tree's own
+  entries and trees written with no index, `read_tree_entries`, `TreeEntry`, `ObjectKind`,
+  `make_tree`, `write_tree` and `TreeChange`; the compare-and-swap ref move, the create that never
+  overwrites, with or without a free `-<n>` suffix, and the delete, `move_ref`, `create_ref`,
+  `create_unique_ref` and `delete_ref`; and `reword`, the messages of a range replaced, every tree
+  kept, a merge refused, with `check_message`, `MessageError`, `RewordError` and `Rewritten`.
+- New features, minor: reads of refs and history, each a failed git an error: `list_refs`,
+  `current_branch`, `ref_last_moved`, `merge_base`, `added_blobs` with `AddedBlob` and
+  `AddedPath`, `commits_with_parents`, `commits_only_reached_by`, and `top_level`, the top of the
+  work tree a directory lies in.
 
 ## 0.11.0
 

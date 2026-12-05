@@ -1,0 +1,393 @@
+//! Refs read, created, moved and deleted: the compare-and-swap move, the create that never
+//! overwrites, the delete of a ref still at an expected value, the refs under a prefix, the branch
+//! HEAD is on, and when a ref last moved.
+//!
+//! Why the operations sit in modules by domain, each asking git through `Invocation`:
+//! `design@git@operations-in-modules-by-domain`.
+//!
+//! **Every invocation here that creates, moves or deletes a ref carries `-c gc.auto=0`**: a
+//! rewriter may write objects and refs and may not reorganise the caller's repository, which an
+//! automatic `git gc` started by a write would do. Each is built unrun by a private function of
+//! this module, which the tests read.
+//!
+//! Every function takes a full ref name, `refs/...`, and refuses any other before git runs, so a
+//! caller's word never reaches git as an option. Every read answers a failure of git as an `Err`
+//! carrying git's reason, per `design@git@failed-git-is-an-error`: an empty list of refs read from
+//! a failed git would read as no other holder of a commit.
+
+use crate::invocation::{git, Invocation};
+use crate::objects::{printed_id, ObjectId};
+use std::io;
+use std::path::Path;
+use std::time::{Duration, SystemTime};
+
+/// `name`, where it is a full ref name; an `Err` naming it otherwise.
+fn full_name(name: &str) -> io::Result<&str> {
+    if name.starts_with("refs/") {
+        Ok(name)
+    } else {
+        Err(io::Error::other(format!(
+            "`{name}` is no full ref name: a ref is named from `refs/`"
+        )))
+    }
+}
+
+/// `git update-ref <name> <new> <old>`, unrun, with `gc.auto=0`.
+fn move_ref_invocation(root: &Path, name: &str, new: &ObjectId, old: &ObjectId) -> Invocation {
+    git(root).args([
+        "-c",
+        "gc.auto=0",
+        "update-ref",
+        name,
+        new.as_str(),
+        old.as_str(),
+    ])
+}
+
+/// Move the ref `name` to `new`, only where it is at `old`, in one compare-and-swap of git's.
+///
+/// Where the ref is no longer at `old`, another writer having moved it, nothing moves: the lost
+/// swap is an `Err`, never forced.
+///
+/// # Errors
+///
+/// - `name` is no full ref name, before git runs;
+/// - the ref is not at `old`, or git fails, with git's reason, the ref as it was, as
+///   [`Invocation::output`] says.
+pub fn move_ref(root: &Path, name: &str, new: &ObjectId, old: &ObjectId) -> io::Result<()> {
+    move_ref_invocation(root, full_name(name)?, new, old)
+        .output()
+        .map(|_| ())
+}
+
+/// `git update-ref <name> <id> ""`, unrun, with `gc.auto=0`: the empty old value is git's "must
+/// not exist".
+fn create_ref_invocation(root: &Path, name: &str, id: &ObjectId) -> Invocation {
+    git(root).args(["-c", "gc.auto=0", "update-ref", name, id.as_str(), ""])
+}
+
+/// Create the ref `name` at `id`, only where no ref of that name exists, in one step of git's.
+///
+/// # Errors
+///
+/// - `name` is no full ref name, before git runs;
+/// - a ref of that name exists, which stays as it was, or git fails, with git's reason, as
+///   [`Invocation::output`] says.
+pub fn create_ref(root: &Path, name: &str, id: &ObjectId) -> io::Result<()> {
+    create_ref_invocation(root, full_name(name)?, id)
+        .output()
+        .map(|_| ())
+}
+
+/// Create a ref at `id` named `name`, or, where that name exists, `<name>-<n>` with the smallest
+/// `n` from 2 that names no ref, and give the name created.
+///
+/// Each attempt is [`create_ref`]'s create that never overwrites, so no existing ref changes,
+/// whatever another writer creates meanwhile: a name taken between the check and the create is
+/// passed over for the next.
+///
+/// # Errors
+///
+/// - `name` is no full ref name, before git runs;
+/// - git fails asked whether a name exists, or fails to create a name that does not exist, with
+///   git's reason, as [`Invocation::output`] says; no ref is then created.
+pub fn create_unique_ref(root: &Path, name: &str, id: &ObjectId) -> io::Result<String> {
+    let name = full_name(name)?;
+    let mut n = 1u64;
+    loop {
+        let candidate = if n == 1 {
+            name.to_string()
+        } else {
+            format!("{name}-{n}")
+        };
+        n += 1;
+        if ref_exists(root, &candidate)? {
+            continue;
+        }
+        match create_ref(root, &candidate, id) {
+            Ok(()) => return Ok(candidate),
+            Err(_) if ref_exists(root, &candidate)? => continue,
+            Err(e) => return Err(e),
+        }
+    }
+}
+
+/// Whether a ref of the full name `name` exists: `git show-ref --verify --quiet` exits 0 for one,
+/// 1 for none.
+fn ref_exists(root: &Path, name: &str) -> io::Result<bool> {
+    let code = git(root)
+        .args(["show-ref", "--verify", "--quiet", name])
+        .accept(1)
+        .code()?;
+    Ok(code == 0)
+}
+
+/// `git update-ref -d <name> <old>`, unrun, with `gc.auto=0`.
+fn delete_ref_invocation(root: &Path, name: &str, old: &ObjectId) -> Invocation {
+    git(root).args(["-c", "gc.auto=0", "update-ref", "-d", name, old.as_str()])
+}
+
+/// Delete the ref `name`, only where it is at `old`, with its reflog.
+///
+/// # Errors
+///
+/// - `name` is no full ref name, before git runs;
+/// - the ref is not at `old`, or git fails, with git's reason, the ref as it was, as
+///   [`Invocation::output`] says.
+pub fn delete_ref(root: &Path, name: &str, old: &ObjectId) -> io::Result<()> {
+    delete_ref_invocation(root, full_name(name)?, old)
+        .output()
+        .map(|_| ())
+}
+
+/// Every ref under `prefix`, a full ref name or a part of one ending at a `/`, such as
+/// `refs/heads/`, with the object it names, sorted by name: `git for-each-ref`, which matches a
+/// prefix by whole segments. `refs/` lists every ref.
+///
+/// # Errors
+///
+/// - `prefix` does not open with `refs/`, before git runs;
+/// - git fails, with git's reason, as [`Invocation::output`] says; never an empty list.
+pub fn list_refs(root: &Path, prefix: &str) -> io::Result<Vec<(String, ObjectId)>> {
+    let out = git(root)
+        .args([
+            "for-each-ref",
+            "--format=%(objectname) %(refname)",
+            full_name(prefix)?,
+        ])
+        .output()?;
+    // A ref name holds no space and no newline, which git refuses in one.
+    String::from_utf8_lossy(&out)
+        .lines()
+        .filter(|l| !l.is_empty())
+        .map(|line| {
+            let (id, name) = line.split_once(' ').unwrap_or((line, ""));
+            Ok((
+                name.to_string(),
+                printed_id(id.as_bytes(), "`git for-each-ref`")?,
+            ))
+        })
+        .collect()
+}
+
+/// The full name of the branch HEAD is on, such as `refs/heads/main`, a branch with no commit yet
+/// included; `None` where HEAD is detached, which `git symbolic-ref -q HEAD` tells by its exit
+/// code 1.
+///
+/// # Errors
+///
+/// Any other failure of git, with git's reason, as [`Invocation::output`] says: never read as a
+/// detached HEAD.
+pub fn current_branch(root: &Path) -> io::Result<Option<String>> {
+    let (code, out) = git(root)
+        .args(["symbolic-ref", "-q", "HEAD"])
+        .accept(1)
+        .code_and_output()?;
+    if code == 1 {
+        return Ok(None);
+    }
+    Ok(Some(String::from_utf8_lossy(&out).trim().to_string()))
+}
+
+/// When the ref `name` last moved: the time of the newest entry of its reflog, read by
+/// `git reflog show`; `None` where its reflog holds no entry, as for a ref git keeps no reflog
+/// for, such as one outside `refs/heads/`, `refs/remotes/` and `refs/notes/` by default.
+///
+/// # Errors
+///
+/// - `name` is no full ref name, before git runs;
+/// - no ref of that name exists, or git fails, with git's reason, as [`Invocation::output`] says;
+/// - git prints an entry whose time this cannot read.
+pub fn ref_last_moved(root: &Path, name: &str) -> io::Result<Option<SystemTime>> {
+    // `%gd` with `--date=unix` prints `<name>@{<seconds>}`; the reflog is listed newest first, so
+    // `-n 1` is the newest entry. `--` ends the revisions, so a file of the same name is no path.
+    let out = git(root)
+        .args([
+            "reflog",
+            "show",
+            "--date=unix",
+            "--format=%gd",
+            "-n",
+            "1",
+            full_name(name)?,
+            "--",
+        ])
+        .output()?;
+    reflog_time(&String::from_utf8_lossy(&out))
+}
+
+/// The time `<name>@{<seconds>}` names, or `None` for no line.
+fn reflog_time(printed: &str) -> io::Result<Option<SystemTime>> {
+    let line = printed.trim();
+    if line.is_empty() {
+        return Ok(None);
+    }
+    line.rsplit_once("@{")
+        .and_then(|(_, rest)| rest.strip_suffix('}'))
+        .and_then(|s| s.parse::<u64>().ok())
+        .map(|s| Some(SystemTime::UNIX_EPOCH + Duration::from_secs(s)))
+        .ok_or_else(|| {
+            io::Error::other(format!(
+                "`git reflog show` printed `{line}`, whose time this cannot read"
+            ))
+        })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::invocation::tests::{commit_all, isolated_repository, write};
+
+    fn at(root: &Path, name: &str) -> Option<String> {
+        list_refs(root, name)
+            .expect("a listing")
+            .into_iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, id)| id.to_string())
+    }
+
+    /// The claim (C4): a ref move whose expected old value is stale fails and leaves the ref as
+    /// it was; a create over an existing ref fails and leaves it as it was; a create that must
+    /// find a free name takes the next suffix `-<n>`, n from 2; a delete at a stale value fails;
+    /// a name outside `refs/` is refused. Mutations checked: `old.as_str()` removed from
+    /// `move_ref_invocation`, which forces the stale move; `""` removed from
+    /// `create_ref_invocation`, which overwrites; and `format!("{name}-{n}")` made
+    /// `format!("{name}-{}", n + 1)`; each caught.
+    #[test]
+    fn a_stale_move_and_a_create_over_an_existing_ref_fail_and_leave_it_as_it_was() {
+        let scratch = isolated_repository("refs");
+        let root = scratch.path();
+        write(root, "a.md", "a\n");
+        let first = commit_all(root, "first");
+        write(root, "a.md", "b\n");
+        let second = commit_all(root, "second");
+        let name = "refs/heads/topic";
+        create_ref(root, name, &first).expect("created");
+        assert_eq!(at(root, name).as_deref(), Some(first.as_str()));
+
+        assert!(
+            move_ref(root, name, &first, &second).is_err(),
+            "stale old value"
+        );
+        assert_eq!(at(root, name).as_deref(), Some(first.as_str()));
+        move_ref(root, name, &second, &first).expect("moved");
+        assert_eq!(at(root, name).as_deref(), Some(second.as_str()));
+
+        assert!(create_ref(root, name, &first).is_err(), "it exists");
+        assert_eq!(at(root, name).as_deref(), Some(second.as_str()));
+
+        let backup = "refs/klarch-test/main/20261205T101530Z";
+        let names: Vec<String> = (0..3)
+            .map(|_| create_unique_ref(root, backup, &first).expect("a free name"))
+            .collect();
+        assert_eq!(
+            names,
+            [
+                backup.to_string(),
+                format!("{backup}-2"),
+                format!("{backup}-3")
+            ]
+        );
+
+        assert!(delete_ref(root, name, &first).is_err(), "stale old value");
+        assert_eq!(at(root, name).as_deref(), Some(second.as_str()));
+        delete_ref(root, name, &second).expect("deleted");
+        assert_eq!(at(root, name), None);
+
+        for refused in ["HEAD", "main", "-d"] {
+            assert!(
+                move_ref(root, refused, &first, &second).is_err(),
+                "{refused}"
+            );
+            assert!(create_ref(root, refused, &first).is_err(), "{refused}");
+            assert!(list_refs(root, refused).is_err(), "{refused}");
+        }
+    }
+
+    /// The claim (C5, refs): every invocation of this module that creates, moves or deletes a ref
+    /// carries `-c gc.auto=0` before its subcommand, with the old value of a move and of a delete.
+    /// Mutation checked: `"gc.auto=0",` removed from `delete_ref_invocation`; caught.
+    #[test]
+    fn every_writing_invocation_of_the_refs_turns_automatic_gc_off() {
+        let root = Path::new(".");
+        let new = ObjectId::from_hex(&"a".repeat(40)).expect("an id");
+        let old = ObjectId::from_hex(&"b".repeat(40)).expect("an id");
+        let (a, b) = (new.as_str(), old.as_str());
+        let expected: [(&str, Invocation, Vec<&str>); 3] = [
+            (
+                "move_ref",
+                move_ref_invocation(root, "refs/heads/x", &new, &old),
+                vec!["-c", "gc.auto=0", "update-ref", "refs/heads/x", a, b],
+            ),
+            (
+                "create_ref",
+                create_ref_invocation(root, "refs/heads/x", &new),
+                vec!["-c", "gc.auto=0", "update-ref", "refs/heads/x", a, ""],
+            ),
+            (
+                "delete_ref",
+                delete_ref_invocation(root, "refs/heads/x", &old),
+                vec!["-c", "gc.auto=0", "update-ref", "-d", "refs/heads/x", b],
+            ),
+        ];
+        for (function, invocation, args) in expected {
+            assert_eq!(invocation.arguments(), args, "{function}");
+        }
+    }
+
+    /// The claim: the branch HEAD is on is its full name, a detached HEAD is `None`, and a
+    /// failure of git is an `Err`, never read as a detached HEAD. Mutation checked, in
+    /// `current_branch`: `.accept(1)` removed, which reads a detached HEAD as a failure; caught.
+    #[test]
+    fn the_current_branch_is_none_on_a_detached_head_and_an_error_outside_a_repository() {
+        let scratch = isolated_repository("current-branch");
+        let root = scratch.path();
+        commit_all(root, "first");
+        assert_eq!(
+            current_branch(root).expect("a branch").as_deref(),
+            Some("refs/heads/main")
+        );
+        git(root)
+            .args(["checkout", "-q", "--detach"])
+            .output()
+            .expect("detached");
+        assert_eq!(current_branch(root).expect("detached"), None);
+        let outside =
+            tempfile::TempDir::with_prefix("klarch-git-branch-nonrepo-").expect("a directory");
+        assert!(current_branch(outside.path()).is_err());
+        assert!(list_refs(outside.path(), "refs/").is_err());
+    }
+
+    /// The claim: when a ref last moved is the time of its reflog's newest entry; a ref with no
+    /// reflog entry answers `None`, and a ref that does not exist an `Err`. The reflog is written
+    /// by hand, with fixed times. Mutation checked, in `ref_last_moved`: `"1",` made `"2",`, which
+    /// reads the older entry of two; caught.
+    #[test]
+    fn a_ref_last_moved_at_its_newest_reflog_entry() {
+        let scratch = isolated_repository("reflog");
+        let root = scratch.path();
+        let first = commit_all(root, "first");
+        let second = commit_all(root, "second");
+        let name = "refs/remotes/origin/main";
+        create_ref(root, name, &second).expect("created");
+        let zero = "0".repeat(40);
+        std::fs::write(
+            root.join(".git/logs/refs/remotes/origin/main"),
+            format!(
+                "{zero} {first} f <f@x> 1000000000 +0000\tfetch: one\n\
+                 {first} {second} f <f@x> 1000000500 +0000\tfetch: two\n"
+            ),
+        )
+        .expect("a reflog");
+        assert_eq!(
+            ref_last_moved(root, name).expect("a time"),
+            Some(SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000_500))
+        );
+        create_ref(root, "refs/klarch-test/x", &first).expect("created");
+        assert_eq!(
+            ref_last_moved(root, "refs/klarch-test/x").expect("no reflog"),
+            None
+        );
+        assert!(ref_last_moved(root, "refs/remotes/origin/none").is_err());
+    }
+}

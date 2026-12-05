@@ -1,5 +1,5 @@
 //! What git says of the repository a directory lies in: whether the directory is inside a work
-//! tree, the repository's creation, the directory's path from its worktree's top, the main
+//! tree, the top of that work tree, the repository's creation, the directory's path from its worktree's top, the main
 //! worktree's path, and the commit a revision names.
 //!
 //! Why the operations sit in modules by domain, each asking git through `Invocation`:
@@ -34,6 +34,28 @@ pub fn inside_work_tree(dir: &Path) -> io::Result<bool> {
         Err(e) if e.to_string().contains("not a git repository") => Ok(false),
         Err(e) => Err(e),
     }
+}
+
+/// The top of the work tree `dir`, an existing directory, lies in, as `git rev-parse
+/// --show-toplevel` prints it, `/` between segments on every system; `None` where `dir` lies in no
+/// work tree, inside a bare repository or a `.git` directory included.
+///
+/// [`inside_work_tree`] is asked first, since `--show-toplevel` exits 128 both outside every
+/// repository and in a bare one, as it does on every other fatal error.
+///
+/// # Errors
+///
+/// [`inside_work_tree`]'s `Err` is this function's; a failure of `git rev-parse --show-toplevel`
+/// is an `Err` carrying git's reason, as [`Invocation::output`] says.
+pub fn top_level(dir: &Path) -> io::Result<Option<PathBuf>> {
+    if !inside_work_tree(dir)? {
+        return Ok(None);
+    }
+    let out = git(dir).args(["rev-parse", "--show-toplevel"]).output()?;
+    let text = String::from_utf8_lossy(&out);
+    Ok(Some(PathBuf::from(
+        text.strip_suffix('\n').unwrap_or(&text),
+    )))
 }
 
 /// Create a repository at `dir`, an existing directory, as `init` does where its git rule asks.
@@ -185,5 +207,31 @@ mod tests {
             let e = commit_of(repo, refused).expect_err(refused).to_string();
             assert!(e.contains("Needed a single revision"), "{refused}: {e}");
         }
+    }
+    /// The claim: the top level of the work tree a directory lies in is answered from a
+    /// subdirectory, and `None` outside every repository and in a bare one, where
+    /// `--show-toplevel` fails. Mutation checked, in `top_level`: the `inside_work_tree` question
+    /// removed, which fails in a bare repository; caught.
+    #[test]
+    fn the_top_level_is_none_outside_a_work_tree_and_in_a_bare_repository() {
+        let scratch = scratch_repository("top-level");
+        let repo = scratch.path();
+        write(repo, "sub/a.md", "# A\n");
+        let top = top_level(&repo.join("sub"))
+            .expect("asked")
+            .expect("a work tree");
+        assert_eq!(
+            top.canonicalize().expect("the top"),
+            repo.canonicalize().expect("the repository")
+        );
+        let outside =
+            tempfile::TempDir::with_prefix("klarch-git-top-nonrepo-").expect("a directory");
+        assert_eq!(top_level(outside.path()).expect("asked"), None);
+        let bare = tempfile::TempDir::with_prefix("klarch-git-top-bare-").expect("a directory");
+        git(bare.path())
+            .args(["init", "-q", "--bare"])
+            .output()
+            .expect("a bare repository");
+        assert_eq!(top_level(bare.path()).expect("asked"), None);
     }
 }
