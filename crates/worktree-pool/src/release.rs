@@ -5,7 +5,7 @@
 //! `design@worktree-pool@slot-lease`.
 
 use crate::output::outln;
-use crate::pool::{now, Lease, Pool};
+use crate::pool::{now, parse_take_id, Lease, Pool};
 use knowledge_architect_git::unlock_worktree;
 use std::process::ExitCode;
 
@@ -41,13 +41,14 @@ pub(crate) struct Ended {
 /// `target/` and the scratch directories stay.
 ///
 /// Exit 0 where it ended a lease; exit 1 where it ended none, the take's leases or the named slots'
-/// being already free.
+/// being already free. A slot named twice is ended and printed once.
 ///
 /// # Errors
 ///
 /// An `Err`, the command could not run, where, writing nothing:
 ///
-/// - under [`ReleaseArgs::Take`], the pool holds no take of that id;
+/// - under [`ReleaseArgs::Take`], the take id is not of the shape [`crate::parse_take_id`] reads,
+///   or the pool holds no take of that id;
 /// - under [`ReleaseArgs::Force`], no slot is named;
 /// - a named slot does not exist;
 /// - under [`ReleaseArgs::Take`], a named slot is leased by another take or another tool;
@@ -72,6 +73,11 @@ pub(crate) fn release_leases(
     args: &ReleaseArgs,
     now: u64,
 ) -> Result<Vec<Ended>, String> {
+    // A take id of another shape could name a directory of the pool that is no take's, such as
+    // `..` the pool's own, which would pass the test of a take's existence below.
+    if let ReleaseArgs::Take { take, .. } = args {
+        parse_take_id(take)?;
+    }
     let pool = Pool::open(root)?;
     let slots = pool.slots()?;
     let (named, take) = match args {
@@ -90,11 +96,17 @@ pub(crate) fn release_leases(
             (slots.clone(), None)
         }
     };
-    for n in &named {
-        if !slots.contains(n) {
+    // A slot named twice is one lease, ended and printed once.
+    let mut named_once: Vec<u32> = Vec::new();
+    for n in named {
+        if !slots.contains(&n) {
             return Err(format!("the pool holds no slot {n}"));
         }
+        if !named_once.contains(&n) {
+            named_once.push(n);
+        }
     }
+    let named = named_once;
     // Judge every slot before the first removal.
     let mut to_end = Vec::new();
     let candidates = if named.is_empty() { &slots } else { &named };
@@ -219,13 +231,66 @@ mod tests {
         assert!(holder(&first.slots[0].path).is_some());
     }
 
-    /// The claim: a take id the pool does not hold is refused.
+    /// The claim: a take id the pool does not hold is refused, and so is a text of another shape
+    /// that names a directory of the pool, an empty one, `..` or `../worktrees`, each ending no
+    /// lease. Mutation checked, in `release_leases`: `parse_take_id(take)?;` made
+    /// `let _ = parse_take_id(take);`; caught, `..` passing the test of existence.
     #[test]
     fn an_unknown_take_is_refused() {
         let repo = Repo::new("release-unknown");
-        repo.take(&["a"], NOW).expect("a take");
+        let taken = repo.take(&["a"], NOW).expect("a take");
         let why = release_leases(&repo.root(), &by_take("19700101-000000", &[]), NOW)
             .expect_err("refused");
         assert!(why.contains("holds no take"), "{why}");
+        for id in ["", "..", "../worktrees", "."] {
+            let why = release_leases(&repo.root(), &by_take(id, &[]), NOW).expect_err(id);
+            assert!(why.contains("is no take id"), "{id:?}: {why}");
+        }
+        assert!(holder(&taken.slots[0].path).is_some(), "no lease was ended");
+    }
+
+    /// The claim: a slot named twice is ended and reported once. Mutation checked, in
+    /// `release_leases`: `if !named_once.contains(&n) {` made `if true {`; caught.
+    #[test]
+    fn a_slot_named_twice_is_released_once() {
+        let repo = Repo::new("release-twice");
+        let taken = repo.take(&["a"], NOW).expect("a take");
+        let ended = release_leases(&repo.root(), &by_take(&taken.take, &[1, 1]), NOW + 60)
+            .expect("released");
+        assert_eq!(ended.iter().map(|e| e.slot).collect::<Vec<_>>(), vec![1]);
+    }
+
+    /// The claim: `--force` with no slot is refused and ends no lease, where a value built by hand
+    /// past the declaration's `num_args` reaches it. Mutation checked, in `release_leases`:
+    /// `if slots.is_empty() {` made `if false {`, which ends every lease of the pool; caught.
+    #[test]
+    fn force_with_no_slot_is_refused_and_ends_nothing() {
+        let repo = Repo::new("release-force-none");
+        let taken = repo.take(&["a"], NOW).expect("a take");
+        let why = release_leases(
+            &repo.root(),
+            &ReleaseArgs::Force { slots: vec![] },
+            NOW + 60,
+        )
+        .expect_err("refused");
+        assert!(why.contains("name one"), "{why}");
+        assert!(holder(&taken.slots[0].path).is_some(), "no lease was ended");
+    }
+
+    /// The claim: releasing part of a take's slots writes no release time into its record, which
+    /// gets one once its last lease ends. Mutation checked, in `release_leases`:
+    /// `if pool.take_holds_a_lease(&id)? {` with its `continue;` removed; caught.
+    #[test]
+    fn a_partial_release_leaves_the_take_record_unreleased() {
+        let repo = Repo::new("release-partial");
+        let taken = repo.take(&["a", "b"], NOW).expect("a take");
+        release_leases(&repo.root(), &by_take(&taken.take, &[1]), NOW + 60).expect("released");
+        let pool = Pool::open(&repo.root()).expect("the pool");
+        assert_eq!(pool.take_record(&taken.take).and_then(|r| r.released), None);
+        release_leases(&repo.root(), &by_take(&taken.take, &[2]), NOW + 120).expect("released");
+        assert_eq!(
+            pool.take_record(&taken.take).and_then(|r| r.released),
+            Some(NOW + 120)
+        );
     }
 }

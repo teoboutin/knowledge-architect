@@ -7,7 +7,7 @@ use std::process::ExitCode;
 use clap::{Args, Subcommand};
 
 use knowledge_architect_worktree_pool::{
-    self as pool, parse_agent, ListArgs, PruneArgs, ReleaseArgs, TakeArgs,
+    self as pool, parse_agent, parse_take_id, ListArgs, PruneArgs, ReleaseArgs, TakeArgs,
 };
 
 /// The arguments of `worktree`.
@@ -59,7 +59,8 @@ pub struct WorktreeReleaseArgs {
     #[arg(
         value_name = "TAKE",
         required_unless_present = "force",
-        conflicts_with = "force"
+        conflicts_with = "force",
+        value_parser = parse_take_id
     )]
     pub take: Option<String>,
     /// A slot number of that take, as `take` printed it; a slot leased by another take is refused.

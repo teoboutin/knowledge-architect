@@ -42,7 +42,8 @@ Call one function per verb with the project's root and its arguments; each print
   commit no ref reaches, such as one made in it, is skipped, and a lease older than 24 hours is reported, each on stderr. An agent's entry is `<name>` or `<name>=<kind>`, read by
   `parse_agent`; a kind prefers a free slot whose last take had it.
 - `release`, with `ReleaseArgs`: the leases of one take, or of named slots of it; `ReleaseArgs::Force` ends the leases of named
-  slots whoever holds them, which the owner decides, since the holder may still run.
+  slots whoever holds them, which the owner decides, since the holder may still run. A take id is read by `parse_take_id`,
+  which refuses any other shape than the one `take` prints.
 - `list`, with `ListArgs`: each slot, its lease, its last take, kind and use, and the size of its `target/`; each take
   directory and its age.
 - `prune`, with `PruneArgs`: the free slots and the take directories unused for a number of days, never a leased slot nor a

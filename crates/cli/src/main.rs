@@ -234,8 +234,10 @@ mod tests {
 
     /// The claim: `worktree`'s verbs are refused while parsing, not only by `cli::run`'s
     /// conversion: `take` with no agent or with an agent outside the pool's words, `release` with
-    /// both a take id and `--force`, with neither, or with `--force` and no slot, and `prune` with no
-    /// `--unused-for`.
+    /// both a take id and `--force`, with neither, with `--force` and no slot, or with a take id of
+    /// another shape than `take` prints, and `prune` with no `--unused-for`. Mutation checked, in
+    /// the declaration of `WorktreeReleaseArgs` of `path@cli@src/cli/worktree.rs`:
+    /// `value_parser = parse_take_id` removed; caught.
     #[test]
     fn worktree_combinations_are_refused_while_parsing() {
         let parse = |args: &[&str]| Cli::try_parse_from([&["klarch", "worktree"], args].concat());
@@ -243,13 +245,16 @@ mod tests {
         assert!(parse(&["take"]).is_err());
         assert!(parse(&["take", "--agent", "../a"]).is_err());
         assert!(parse(&["take", "--agent", "a=b=c"]).is_err());
-        assert!(parse(&["release", "t"]).is_ok());
-        assert!(parse(&["release", "t", "1", "2"]).is_ok());
+        let t = "20261205-101530";
+        assert!(parse(&["release", t]).is_ok());
+        assert!(parse(&["release", t, "1", "2"]).is_ok());
         assert!(parse(&["release", "--force", "1", "2"]).is_ok());
-        assert!(parse(&["release", "t", "--force", "1"]).is_err());
+        assert!(parse(&["release", t, "--force", "1"]).is_err());
         assert!(parse(&["release"]).is_err());
         assert!(parse(&["release", "--force"]).is_err());
-        assert!(parse(&["release", "t", "x"]).is_err());
+        assert!(parse(&["release", t, "x"]).is_err());
+        assert!(parse(&["release", "--", ".."]).is_err());
+        assert!(parse(&["release", ""]).is_err());
         assert!(parse(&["list", "--json"]).is_ok());
         assert!(parse(&["prune", "--unused-for", "14"]).is_ok());
         assert!(parse(&["prune"]).is_err());
