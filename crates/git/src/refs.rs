@@ -251,8 +251,10 @@ mod tests {
     /// find a free name takes the next suffix `-<n>`, n from 2; a delete at a stale value fails;
     /// a name outside `refs/` is refused. Mutations checked: `old.as_str()` removed from
     /// `move_ref_invocation`, which forces the stale move; `""` removed from
-    /// `create_ref_invocation`, which overwrites; and `format!("{name}-{n}")` made
-    /// `format!("{name}-{}", n + 1)`; each caught.
+    /// `create_ref_invocation`, which overwrites; `format!("{name}-{n}")` made
+    /// `format!("{name}-{}", n + 1)`; and `Err(_) if ref_exists(root, &candidate)? => continue,`
+    /// made `Err(_) => continue,` in `create_unique_ref`, which passes over a name git refuses for
+    /// another reason than its existence, a ref under it, and creates the next; each caught.
     #[test]
     fn a_stale_move_and_a_create_over_an_existing_ref_fail_and_leave_it_as_it_was() {
         let scratch = isolated_repository("refs");
@@ -288,6 +290,14 @@ mod tests {
                 format!("{backup}-3")
             ]
         );
+
+        let clash = "refs/klarch-test/clash";
+        create_ref(root, &format!("{clash}/a"), &first).expect("a ref under the name");
+        assert!(
+            create_unique_ref(root, clash, &first).is_err(),
+            "a ref under the name"
+        );
+        assert_eq!(at(root, &format!("{clash}-2")), None);
 
         assert!(delete_ref(root, name, &first).is_err(), "stale old value");
         assert_eq!(at(root, name).as_deref(), Some(second.as_str()));
