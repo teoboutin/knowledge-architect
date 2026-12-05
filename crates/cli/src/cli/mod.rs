@@ -926,6 +926,45 @@ mod tests {
         );
     }
 
+    /// The claim: `run` refuses a `worktree take` value holding an agent outside the pool's words,
+    /// before an extension runs. Mutation checked, in `run`:
+    /// `Command::Worktree(args) => drop(args.verb.typed()?),` removed; caught, the extension's
+    /// hook panicking.
+    #[test]
+    fn run_refuses_a_worktree_value_outside_the_words() {
+        refused_by_run_saying(
+            Command::Worktree(WorktreeArgs {
+                verb: WorktreeVerb::Take(WorktreeTakeArgs {
+                    agents: vec!["../a".to_string()],
+                    at: None,
+                    json: false,
+                }),
+            }),
+            "is refused",
+        );
+    }
+
+    /// The claim: `run` refuses a `worktree release` value holding both a take id and `--force`,
+    /// and one holding neither, before an extension runs. Mutation checked, in `run`: as for
+    /// `run_refuses_a_worktree_value_outside_the_words`; caught.
+    #[test]
+    fn run_refuses_a_worktree_release_with_both_or_neither() {
+        let release = |take: Option<&str>, force: Vec<u32>| {
+            Command::Worktree(WorktreeArgs {
+                verb: WorktreeVerb::Release(WorktreeReleaseArgs {
+                    take: take.map(str::to_string),
+                    slots: Vec::new(),
+                    force,
+                }),
+            })
+        };
+        refused_by_run_saying(
+            release(Some("20261205-101530"), vec![1]),
+            "exclude each other",
+        );
+        refused_by_run_saying(release(None, Vec::new()), "give a take id");
+    }
+
     /// The claim: `run` refuses a `WorklistArgs` naming both directories.
     #[test]
     fn run_refuses_a_worklist_value_with_both_directories() {

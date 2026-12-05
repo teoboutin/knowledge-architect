@@ -56,13 +56,22 @@ pub fn list(root: &Path, args: &ListArgs) -> Result<ExitCode, String> {
         outln!("{}", listing_json(&pool, &slots, &takes));
         return Ok(ExitCode::SUCCESS);
     }
-    outln!(
+    for line in listing_lines(&pool, &slots, &takes) {
+        outln!("{line}");
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+/// The lines `list` prints without `json`: the pool's directory with the counts, then one line per
+/// slot and one per take.
+fn listing_lines(pool: &Path, slots: &[SlotRow], takes: &[TakeRow]) -> Vec<String> {
+    let mut lines = vec![format!(
         "{} slots and {} takes, under {}",
         slots.len(),
         takes.len(),
         pool.display()
-    );
-    for s in &slots {
+    )];
+    for s in slots {
         let lease = match &s.lease {
             Some((holder, Some(secs))) => format!("leased by {holder}, {} ago", age(*secs)),
             Some((holder, None)) => format!("leased by {holder}"),
@@ -76,21 +85,25 @@ pub fn list(root: &Path, args: &ListArgs) -> Result<ExitCode, String> {
             ),
             _ => "no slot state".to_string(),
         };
-        outln!(
+        lines.push(format!(
             "slot {}  {}  {lease}  {last}  target {} MB",
             s.slot,
             s.path.display(),
             s.target_bytes / 1_000_000
-        );
+        ));
     }
-    for t in &takes {
+    for t in takes {
         let age = t
             .age
             .map_or("no record".to_string(), |a| format!("{} old", age(a)));
         let leased = if t.leased { "  holds a lease" } else { "" };
-        outln!("take {}  {}  {age}{leased}", t.take, t.scratch.display());
+        lines.push(format!(
+            "take {}  {}  {age}{leased}",
+            t.take,
+            t.scratch.display()
+        ));
     }
-    Ok(ExitCode::SUCCESS)
+    lines
 }
 
 /// The rows of the pool at `now`: its directory, its slots and its takes.
@@ -180,6 +193,124 @@ fn size_of(dir: &Path) -> u64 {
 mod tests {
     use super::*;
     use crate::test_support::*;
+
+    /// Two slots, one leased by a take of the pool and one free with no state, another leased by
+    /// another tool, and two takes, one with a record and a lease and one with neither.
+    fn rows() -> (Vec<SlotRow>, Vec<TakeRow>) {
+        let slots = vec![
+            SlotRow {
+                slot: 1,
+                path: PathBuf::from("/p/klarch/worktrees/1"),
+                lease: Some(("take t1, agent a, since x".to_string(), Some(7200))),
+                last_take: Some("t1".to_string()),
+                last_kind: Some("full".to_string()),
+                last_use: Some(NOW),
+                target_bytes: 3_500_000,
+            },
+            SlotRow {
+                slot: 2,
+                path: PathBuf::from("/p/klarch/worktrees/2"),
+                lease: None,
+                last_take: None,
+                last_kind: None,
+                last_use: None,
+                target_bytes: 0,
+            },
+            SlotRow {
+                slot: 3,
+                path: PathBuf::from("/p/klarch/worktrees/3"),
+                lease: Some(("another tool: by hand".to_string(), None)),
+                last_take: Some("t0".to_string()),
+                last_kind: None,
+                last_use: Some(NOW),
+                target_bytes: 0,
+            },
+        ];
+        let takes = vec![
+            TakeRow {
+                take: "t1".to_string(),
+                scratch: PathBuf::from("/p/klarch/scratch/t1"),
+                age: Some(90_000),
+                leased: true,
+            },
+            TakeRow {
+                take: "t2".to_string(),
+                scratch: PathBuf::from("/p/klarch/scratch/t2"),
+                age: None,
+                leased: false,
+            },
+        ];
+        (slots, takes)
+    }
+
+    /// The claim: the lines of `list` give the counts and the pool, then per slot its lease with
+    /// its age, or "free", or another tool's lock without an age, its last take, kind and use or
+    /// "no slot state", and its target in MB, then per take its age or "no record" and whether it
+    /// holds a lease. Mutations checked, in `listing_lines`: `Some((holder, Some(secs))) =>
+    /// format!("leased by {holder}, {} ago", age(*secs)),` made `Some((holder, Some(_secs))) =>
+    /// format!("leased by {holder}"),`; caught. `if t.leased { "  holds a lease" } else { "" }`
+    /// made `if t.leased { "" } else { "" }`; caught.
+    #[test]
+    fn the_lines_of_list_show_each_slot_and_each_take() {
+        let (slots, takes) = rows();
+        let lines = listing_lines(Path::new("/p/klarch"), &slots, &takes);
+        assert_eq!(
+            lines,
+            vec![
+                "3 slots and 2 takes, under /p/klarch".to_string(),
+                format!(
+                    "slot 1  /p/klarch/worktrees/1  leased by take t1, agent a, since x, 2 h ago  \
+                     last take t1, kind full, last use {}  target 3 MB",
+                    utc_time(NOW)
+                ),
+                "slot 2  /p/klarch/worktrees/2  free  no slot state  target 0 MB".to_string(),
+                format!(
+                    "slot 3  /p/klarch/worktrees/3  leased by another tool: by hand  last take t0, \
+                     kind none, last use {}  target 0 MB",
+                    utc_time(NOW)
+                ),
+                "take t1  /p/klarch/scratch/t1  1 d old  holds a lease".to_string(),
+                "take t2  /p/klarch/scratch/t2  no record".to_string(),
+            ]
+        );
+    }
+
+    /// The claim: `list --json` is one object holding the pool, each slot with its holder, the
+    /// lease's age, its last take, kind and use and its target's bytes, and each take with its
+    /// scratch, its age and whether it holds a lease, a missing value as `null`. Mutation checked,
+    /// in `listing_json`: `"lease_age_seconds": s.lease.as_ref().and_then(|(_, a)| *a),` made
+    /// `"lease_age_seconds": None::<u64>,`; caught.
+    #[test]
+    fn the_json_of_list_holds_each_field() {
+        let (slots, takes) = rows();
+        let value = listing_json(Path::new("/p/klarch"), &slots, &takes);
+        assert_eq!(value["pool"], "/p/klarch");
+        let first = &value["slots"][0];
+        assert_eq!(first["slot"], 1);
+        assert_eq!(first["path"], "/p/klarch/worktrees/1");
+        assert_eq!(first["holder"], "take t1, agent a, since x");
+        assert_eq!(first["lease_age_seconds"], 7200);
+        assert_eq!(first["last_take"], "t1");
+        assert_eq!(first["last_kind"], "full");
+        assert_eq!(first["last_use"], NOW);
+        assert_eq!(first["target_bytes"], 3_500_000);
+        let free = &value["slots"][1];
+        for key in [
+            "holder",
+            "lease_age_seconds",
+            "last_take",
+            "last_kind",
+            "last_use",
+        ] {
+            assert!(free[key].is_null(), "{key}: {free}");
+        }
+        assert!(value["slots"][2]["lease_age_seconds"].is_null());
+        assert_eq!(value["takes"][0]["take"], "t1");
+        assert_eq!(value["takes"][0]["scratch"], "/p/klarch/scratch/t1");
+        assert_eq!(value["takes"][0]["age_seconds"], 90_000);
+        assert_eq!(value["takes"][0]["leased"], true);
+        assert!(value["takes"][1]["age_seconds"].is_null());
+    }
 
     /// The claim: `list` shows each slot with its lease's holder and age, its last take and kind,
     /// and the size of its `target/`, and each take with whether it holds a lease, and, once
