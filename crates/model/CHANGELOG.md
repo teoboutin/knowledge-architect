@@ -43,6 +43,13 @@ Versions with no category and no class: 0.1.0.
   holds one, `FindError::Unreadable` where one found cannot be loaded or a directory's entry for it
   cannot be read; its text is the text `Manifest::find` gives. `Manifest::find` now stops at such an
   entry with that error, where it walked past it.
+- Migration, major: `[history]` is a built-in table of the manifest, which
+  `knowledge-architect-model` parses, so an extension that registers a top-level table `history`
+  no longer receives it: every run reports "[history] is missing, and an extension this binary
+  registers reads it", and a `[history]` holding a key other than `base` fails the parse of the
+  manifest. Rename the extension's table.
+- New features, minor: the manifest's table `[history]` and its key `base`, a revision, which
+  `Manifest::history_base` returns; the table refuses every other key.
 
 ## 0.11.0
 

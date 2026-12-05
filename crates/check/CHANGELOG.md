@@ -73,6 +73,11 @@ Versions with no category and no class: 0.1.0.
   line.
 - New features, minor: `FindError`, the typed error of `Manifest::find_typed`, re-exported beside
   `Manifest`.
+- Migration, major: `[history]` is a built-in table of the manifest, which
+  `knowledge-architect-model` parses, so an extension that registers a top-level table `history`
+  no longer receives it: every run reports "[history] is missing, and an extension this binary
+  registers reads it", and a `[history]` holding a key other than `base` fails the parse of the
+  manifest. Rename the extension's table.
 
 ## 0.11.0
 

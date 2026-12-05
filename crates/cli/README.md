@@ -699,7 +699,7 @@ The commands over the history of the git repository the working directory is in,
 git names it. **`history` also runs where no manifest is found**: there, a binary built from another checkout is refused
 over the work tree's top level, and the base comes from `--base` alone; where a manifest is found, `history` meets the
 refusals every command meets. Every command refuses to run while `GIT_INDEX_FILE` is set. The range is
-`merge-base(<base>, HEAD)..HEAD`, the base `--base`, a revision.
+`merge-base(<base>, HEAD)..HEAD`, the base a revision: `--base`, or else the manifest's `[history] base`.
 
 `list-large-paths` prints the range, then each blob the range writes at or above `--min-bytes`, 512 KiB by default, a
 number of bytes or one with a K, M or G suffix for KiB, MiB or GiB: its id and size, each path it is added under, `alive`

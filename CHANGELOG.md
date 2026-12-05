@@ -55,6 +55,11 @@
   [changelog.category-components]", with the repair "add this Component to the category's row",
   where it named the Components as an empty list and offered to move the entry to the changelog of
   a Component the category admits. A consumer whose tests pin that finding's text changes them.
+- major: `[history]` is a built-in table of the manifest, which
+  `knowledge-architect-model` parses, so an extension that registers a top-level table `history`
+  no longer receives it: every run reports "[history] is missing, and an extension this binary
+  registers reads it", and a `[history]` holding a key other than `base` fails the parse of the
+  manifest. Rename the extension's table.
 
 #### knowledge-architect-agent-skills
 
@@ -80,6 +85,11 @@
   `&'static str` takes `&refused.repair`.
 - major: `declared::Register` gains the public field `search_whole_for`; a program that
   builds a `Register` names it.
+- major: `[history]` is a built-in table of the manifest, which
+  `knowledge-architect-model` parses, so an extension that registers a top-level table `history`
+  no longer receives it: every run reports "[history] is missing, and an extension this binary
+  registers reads it", and a `[history]` holding a key other than `base` fails the parse of the
+  manifest. Rename the extension's table.
 
 #### knowledge-architect
 
@@ -107,6 +117,11 @@
   its row admits, or saying that the row admits none. The refusal said the category was not
   declared for the crate in each case, and sent the reader to the changelog check. A consumer
   whose tests pin that refusal's text changes them.
+- major: `[history]` is a built-in table of the manifest, which
+  `knowledge-architect-model` parses, so an extension that registers a top-level table `history`
+  no longer receives it: every run reports "[history] is missing, and an extension this binary
+  registers reads it", and a `[history]` holding a key other than `base` fails the parse of the
+  manifest. Rename the extension's table.
 
 #### knowledge-architect-query
 
@@ -225,6 +240,8 @@
   holds one, `FindError::Unreadable` where one found cannot be loaded or a directory's entry for it
   cannot be read; its text is the text `Manifest::find` gives. `Manifest::find` now stops at such an
   entry with that error, where it walked past it.
+- minor: the manifest's table `[history]` and its key `base`, a revision, which
+  `Manifest::history_base` returns; the table refuses every other key.
 
 #### knowledge-architect
 
@@ -261,7 +278,8 @@
   `WorktreeListArgs` and `WorktreePruneArgs`, in `cli`.
 - minor: the command `history list-large-paths [--min-bytes <size>] [--base <rev>]`,
   the blobs the branch adds at or above a size, 512 KiB by default, each with its paths, the commits
-  that add it and whether HEAD holds a file at each path; `history` also runs in a git repository
+  that add it and whether HEAD holds a file at each path, the base `--base` or else the manifest's
+  `[history] base`; `history` also runs in a git repository
   where no manifest is found, where it refuses a binary built from another checkout and meets no
   version refusal. A binary
   hands it to `cli::history` where `cli::locate_typed` answers `FindError::NotFound`, as the setup

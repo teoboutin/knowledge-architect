@@ -313,6 +313,17 @@ pub(crate) struct CommitsDecl {
     pub refuse_branch_shas: bool,
 }
 
+/// The `[history]` table: what the commands of `knowledge-architect-history` read of the manifest.
+/// A built-in table, so no extension claims the name.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+pub(crate) struct HistoryDecl {
+    /// The revision a branch is cut from, which `--base` overrides. Absent where the table holds
+    /// no such key.
+    #[serde(default)]
+    pub base: Option<String>,
+}
+
 /// One component: a directory carrying its own documents, every component register, and each
 /// `opt-in` register attached to it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -441,6 +452,10 @@ struct Declared {
     /// no extension claims the name.
     #[serde(default)]
     changelog: Option<crate::changelogs::Declared>,
+    /// `[history]`, opt-in, whose base [`Manifest::history_base`] returns. A built-in table, so no
+    /// extension claims the name.
+    #[serde(default)]
+    history: Option<HistoryDecl>,
     #[serde(flatten)]
     tables: BTreeMap<String, toml::Value>,
 }
@@ -660,6 +675,12 @@ impl Manifest {
     /// checks are opt-in, so a project that declares none is asked nothing of its changelogs.
     pub fn changelog(&self) -> Option<&crate::changelogs::ChangelogTable> {
         self.changelog.as_ref()
+    }
+
+    /// `[history] base`, the revision the commands of `knowledge-architect-history` take as the
+    /// base where no `--base` is given, or `None` where the manifest declares no such key.
+    pub fn history_base(&self) -> Option<&str> {
+        self.declared.history.as_ref()?.base.as_deref()
     }
 
     /// What `[project] checker-version` says, or `None` while its complaint stands.

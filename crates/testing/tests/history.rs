@@ -199,6 +199,22 @@ fn a_manifest_that_cannot_be_read_refuses_history() {
     assert!(out.is_empty(), "nothing ran: {out}");
 }
 
+/// The claim (C11, with a manifest): `[history] base` is the base where no `--base` is given,
+/// and `--base` overrides it. Mutation checked, in `run` of `path@cli@src/cli/mod.rs`:
+/// `manifest.history_base(),` made `None,`; caught.
+#[test]
+fn the_manifest_s_base_serves_and_the_argument_overrides_it() {
+    let sandbox = committed_project("history-base", |text| {
+        format!("{text}\n[history]\nbase = \"nowhere\"\n")
+    });
+    let (out, err, code) = sandbox.run(&["history", "list-large-paths"]);
+    assert_eq!(code, 2, "{out}{err}");
+    assert!(err.contains("`nowhere` names no commit"), "{err}");
+    let (out, err, code) = sandbox.run(&["history", "list-large-paths", "--base", "HEAD"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains(", base HEAD\n"), "{out}");
+}
+
 /// The claim (C14): `list-large-paths` reports each blob the range adds at or above the size, each
 /// path it is added under with the commits that add it there, alive or dead at HEAD, and leaves
 /// out a blob below the size and one the base already holds; a blob added as `big1`, copied to

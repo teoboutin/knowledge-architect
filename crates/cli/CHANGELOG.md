@@ -65,13 +65,19 @@ Versions with no category and no class: 0.1.0.
   `WorktreeListArgs` and `WorktreePruneArgs`, in `cli`.
 - New features, minor: the command `history list-large-paths [--min-bytes <size>] [--base <rev>]`,
   the blobs the branch adds at or above a size, 512 KiB by default, each with its paths, the commits
-  that add it and whether HEAD holds a file at each path; `history` also runs in a git repository
+  that add it and whether HEAD holds a file at each path, the base `--base` or else the manifest's
+  `[history] base`; `history` also runs in a git repository
   where no manifest is found, where it refuses a binary built from another checkout and meets no
   version refusal. A binary
   hands it to `cli::history` where `cli::locate_typed` answers `FindError::NotFound`, as the setup
   skill's snippet shows; `Command::History`, `HistoryArgs`, `HistoryVerb`,
   `HistoryListLargePathsArgs`, `cli::history`, `cli::locate_typed`, and `FindError` re-exported at
   the crate's root.
+- Migration, major: `[history]` is a built-in table of the manifest, which
+  `knowledge-architect-model` parses, so an extension that registers a top-level table `history`
+  no longer receives it: every run reports "[history] is missing, and an extension this binary
+  registers reads it", and a `[history]` holding a key other than `base` fails the parse of the
+  manifest. Rename the extension's table.
 
 ## 0.11.0
 
