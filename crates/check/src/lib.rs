@@ -55,7 +55,7 @@ pub mod document;
 pub mod extension;
 pub mod run;
 
-pub use model::{Document, Finding, Manifest, Model, MANIFEST_NAME};
+pub use model::{Document, FindError, Finding, Manifest, Model, MANIFEST_NAME};
 
 /// The version of this library, which is the checker's version whatever binary links it.
 ///

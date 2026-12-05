@@ -110,25 +110,34 @@ fn main() -> ExitCode {
         knowledge_architect_history::PACKAGE,
         knowledge_architect_agent_skills::PACKAGE,
     ];
-    // `init` makes the project the other commands locate, so it is dispatched first, per
+    // `init` makes the project the other commands locate, so it is dispatched first, and
+    // `history` runs where no manifest is found, so it goes to `cli::history` there, per
     // `design@cli@init-is-handed-over-before-a-project-is-located`.
     let outcome = match cli.command {
         knowledge_architect::cli::Command::Init(args) => {
             knowledge_architect::cli::init(args, &libraries, &packages, &dirs, &mut [])
         }
-        command => knowledge_architect::cli::locate().and_then(|manifest| {
-            // A binary built from another checkout would judge this tree with that checkout's
-            // code, so no command runs, per `design@check@a-foreign-build-is-refused`.
-            knowledge_architect::cli::refuse_a_foreign_build(
-                manifest.root(),
-                &libraries,
-                &packages,
-            )?;
-            // A binary of another version than the project pins would judge it by other rules, or
-            // install other skills over it, per `design@check@installed-binary-version-check`.
-            knowledge_architect::cli::refuse_another_version(&manifest, &dirs)?;
-            knowledge_architect::cli::run(command, &manifest, &dirs, &mut [])
-        }),
+        command => match (command, knowledge_architect::cli::locate_typed()) {
+            (
+                knowledge_architect::cli::Command::History(args),
+                Err(knowledge_architect::FindError::NotFound { .. }),
+            ) => knowledge_architect::cli::history(args, &libraries, &packages),
+            (command, found) => found.map_err(|e| e.to_string()).and_then(|manifest| {
+                // A binary built from another checkout would judge this tree with that
+                // checkout's code, so no command runs, per
+                // `design@check@a-foreign-build-is-refused`.
+                knowledge_architect::cli::refuse_a_foreign_build(
+                    manifest.root(),
+                    &libraries,
+                    &packages,
+                )?;
+                // A binary of another version than the project pins would judge it by other
+                // rules, or install other skills over it, per
+                // `design@check@installed-binary-version-check`.
+                knowledge_architect::cli::refuse_another_version(&manifest, &dirs)?;
+                knowledge_architect::cli::run(command, &manifest, &dirs, &mut [])
+            }),
+        },
     };
     match outcome {
         Ok(code) => code,
@@ -265,6 +274,23 @@ mod tests {
         assert!(parse(&["list", "--json"]).is_ok());
         assert!(parse(&["prune", "--unused-for", "14"]).is_ok());
         assert!(parse(&["prune"]).is_err());
+    }
+
+    /// The claim: `history list-large-paths` takes a size with a K, M or G suffix and a base, and
+    /// refuses while parsing a size of another shape. Mutation checked, in the declaration of
+    /// `HistoryListLargePathsArgs` of `path@cli@src/cli/history.rs`: `value_parser = parse_size,`
+    /// removed, which reads the size as a bare number; caught.
+    #[test]
+    fn history_sizes_are_checked_while_parsing() {
+        let parse = |args: &[&str]| {
+            Cli::try_parse_from([&["klarch", "history", "list-large-paths"], args].concat())
+        };
+        assert!(parse(&[]).is_ok());
+        assert!(parse(&["--min-bytes", "2M", "--base", "origin/main"]).is_ok());
+        assert!(parse(&["--min-bytes", "100"]).is_ok());
+        assert!(parse(&["--min-bytes", "1.5M"]).is_err());
+        assert!(parse(&["--min-bytes", "2T"]).is_err());
+        assert!(Cli::try_parse_from(["klarch", "history"]).is_err());
     }
 
     /// The claim: `--fix` and `--staged` are refused together while parsing, since `--fix`

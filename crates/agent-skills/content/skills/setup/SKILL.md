@@ -490,8 +490,9 @@ two modes, which apply one mutation, run a command against it and restore the fi
 `skill@knowledge-architect-development` and `agent@knowledge-architect-adversarial-reviewer` run
 each mutation with `cargo x mutate run`. **Every binary that dispatches a command of the
 checker calls `cli::refuse_another_version` before it dispatches any command but `init`**, which
-it hands to `cli::init` before it locates a project, as the `klarch` arm below does;
-without the call, that binary enforces no pin. Where the `cargo klarch` alias runs an extension's
+it hands to `cli::init` before it locates a project, and `history` where `cli::locate_typed` finds
+no manifest, which it hands to `cli::history`, since no pin exists there to enforce, as the
+`klarch` arm below does; without the call, that binary enforces no pin. Where the `cargo klarch` alias runs an extension's
 binary instead, that binary calls it, and a maintenance crate that dispatches no command of the
 checker, using the library only for `MANIFEST_NAME`, does not.
 

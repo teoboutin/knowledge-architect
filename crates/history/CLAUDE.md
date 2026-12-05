@@ -10,7 +10,7 @@ of its domain.
 
 **`path@history@src/output.rs` is the fifth copy of the writer**, per
 `design@knowledge-architect@a-copy-of-the-writer-per-crate`: every write to stdout goes through it, and a closed stdout ends
-the command with exit 2, per `principle@exit-code-ladder`.
+the command with exit 2, per `principle@exit-code-ladder`, which `path@testing@tests/history.rs` tests through the binary.
 
 **A failed git is an `Err`, exit 2, never an empty answer**: an empty listing would read as a range that adds nothing.
 

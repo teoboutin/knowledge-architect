@@ -84,7 +84,7 @@ In this order, each step a commit or more of its own:
    the table of Components of this root's `path@knowledge-architect@CLAUDE.md` and the table of
    crates of `path@knowledge-architect@README.md`. Why it holds a copy of the writer rather than
    depending on `check` is the milestone's decided design for the crate.
-3. **`klarch history`**, declared in `planned@cli@src/cli/history.rs`, a submodule of
+3. **`klarch history`**, declared in `path@cli@src/cli/history.rs`, a submodule of
    `path@cli@src/cli/mod.rs` as `path@cli@src/cli/transcript.rs` is, its variant
    `Command::History` joining the dispatch match of `cli::run`; `Manifest::find_typed` and
    `cli::locate_typed`, answering the typed error `FindError` of the milestone's New names, a stat

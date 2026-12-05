@@ -63,6 +63,15 @@ Versions with no category and no class: 0.1.0.
   `prune --unused-for <days>` are the owner's. The library gains `Command::Worktree` and the types
   of its arguments, `WorktreeArgs`, `WorktreeVerb`, `WorktreeTakeArgs`, `WorktreeReleaseArgs`,
   `WorktreeListArgs` and `WorktreePruneArgs`, in `cli`.
+- New features, minor: the command `history list-large-paths [--min-bytes <size>] [--base <rev>]`,
+  the blobs the branch adds at or above a size, 512 KiB by default, each with its paths, the commits
+  that add it and whether HEAD holds a file at each path; `history` also runs in a git repository
+  where no manifest is found, where it refuses a binary built from another checkout and meets no
+  version refusal. A binary
+  hands it to `cli::history` where `cli::locate_typed` answers `FindError::NotFound`, as the setup
+  skill's snippet shows; `Command::History`, `HistoryArgs`, `HistoryVerb`,
+  `HistoryListLargePathsArgs`, `cli::history`, `cli::locate_typed`, and `FindError` re-exported at
+  the crate's root.
 
 ## 0.11.0
 

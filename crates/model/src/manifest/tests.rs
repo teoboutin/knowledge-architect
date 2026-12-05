@@ -1604,6 +1604,63 @@ fn a_directory_outside_any_project_is_an_error_and_says_what_is_missing() {
     assert!(e.contains(MANIFEST_NAME), "{e}");
 }
 
+/// The claim: the typed walk tells no manifest from a manifest that cannot be read. With no
+/// manifest at or above the start, a directory named like the manifest included, it answers
+/// `NotFound`, whose text is the text `find` gives; a manifest that does not parse, and a directory
+/// whose entries cannot be read, answer `Unreadable`, and `find` gives the same text. Mutations
+/// checked, in `find_typed`: the arm `Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}`
+/// made `Err(_) => {}`, which walks past the unreadable directory; `Ok(meta) if meta.is_file()`
+/// made `Ok(_)`, which loads the directory; each caught.
+#[test]
+fn the_typed_walk_tells_no_manifest_from_one_that_cannot_be_read() {
+    let scratch =
+        tempfile::TempDir::with_prefix("klarch-manifest-find-typed-").expect("a scratch directory");
+    let dir = scratch.path();
+    let empty = dir.join("empty");
+    std::fs::create_dir_all(empty.join(MANIFEST_NAME)).expect("a directory named like it");
+    let found = Manifest::find_typed(&empty).expect_err("no manifest");
+    assert_eq!(
+        found,
+        FindError::NotFound {
+            start: empty.clone()
+        }
+    );
+    assert_eq!(
+        found.to_string(),
+        Manifest::find(&empty).expect_err("no manifest")
+    );
+    assert!(found.to_string().contains(MANIFEST_NAME), "{found}");
+
+    let broken = dir.join("broken");
+    std::fs::create_dir_all(&broken).expect("a directory");
+    std::fs::write(broken.join(MANIFEST_NAME), "[walk\n").expect("a manifest");
+    let found = Manifest::find_typed(&broken).expect_err("unreadable");
+    assert!(matches!(found, FindError::Unreadable(_)), "{found:?}");
+    assert_eq!(
+        found.to_string(),
+        Manifest::find(&broken).expect_err("unreadable")
+    );
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let shut = dir.join("shut");
+        let below = shut.join("below");
+        std::fs::create_dir_all(&below).expect("a directory");
+        std::fs::set_permissions(&shut, std::fs::Permissions::from_mode(0o000))
+            .expect("the directory shut");
+        let found = Manifest::find_typed(&below);
+        // A user that every permission admits, as root, reads through the shut directory.
+        let denied = std::fs::metadata(shut.join(MANIFEST_NAME))
+            .is_err_and(|e| e.kind() == std::io::ErrorKind::PermissionDenied);
+        std::fs::set_permissions(&shut, std::fs::Permissions::from_mode(0o755))
+            .expect("the directory opened again");
+        if denied {
+            assert!(matches!(found, Err(FindError::Unreadable(_))), "{found:?}");
+        }
+    }
+}
+
 #[test]
 fn an_unknown_key_is_rejected_rather_than_ignored() {
     // A misspelled key that parsed and did nothing would be an exclusion silently not

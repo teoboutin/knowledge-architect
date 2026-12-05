@@ -151,6 +151,8 @@
   every entry of every register, and a line a reader takes for the label that the parse reads as
   none, such as `**Relies on**:`, a label in a block quote, or a label with text after it on its
   line.
+- minor: `FindError`, the typed error of `Manifest::find_typed`, re-exported beside
+  `Manifest`.
 
 #### knowledge-architect-agent-skills
 
@@ -218,6 +220,11 @@
   `CLAUDE.local.md`; `foundation::local_document_ignored`, whether the `.gitignore` files cover it
   at the project's root under the `claude` harness, and `foundation::Gathered::local_document_ignored`,
   that answer as the gathering of the working tree took it.
+- minor: `FindError` and `Manifest::find_typed`, the walk up to the nearest
+  manifest with its error typed: `FindError::NotFound` where no directory at or above the start
+  holds one, `FindError::Unreadable` where one found cannot be loaded or a directory's entry for it
+  cannot be read; its text is the text `Manifest::find` gives. `Manifest::find` now stops at such an
+  entry with that error, where it walked past it.
 
 #### knowledge-architect
 
@@ -252,6 +259,15 @@
   `prune --unused-for <days>` are the owner's. The library gains `Command::Worktree` and the types
   of its arguments, `WorktreeArgs`, `WorktreeVerb`, `WorktreeTakeArgs`, `WorktreeReleaseArgs`,
   `WorktreeListArgs` and `WorktreePruneArgs`, in `cli`.
+- minor: the command `history list-large-paths [--min-bytes <size>] [--base <rev>]`,
+  the blobs the branch adds at or above a size, 512 KiB by default, each with its paths, the commits
+  that add it and whether HEAD holds a file at each path; `history` also runs in a git repository
+  where no manifest is found, where it refuses a binary built from another checkout and meets no
+  version refusal. A binary
+  hands it to `cli::history` where `cli::locate_typed` answers `FindError::NotFound`, as the setup
+  skill's snippet shows; `Command::History`, `HistoryArgs`, `HistoryVerb`,
+  `HistoryListLargePathsArgs`, `cli::history`, `cli::locate_typed`, and `FindError` re-exported at
+  the crate's root.
 
 #### knowledge-architect-worktree-pool
 

@@ -38,7 +38,11 @@ fn cargo_into(dir: &Path, target: &Path, args: &[&str]) -> std::process::Output 
 
 /// A project written by `init --rust` builds against this workspace's crates, and its
 /// `cargo klarch check` passes: a change to the gates library or `check` that the shipped
-/// snippets do not follow fails it, per `design@agent-skills@rust-templates-one-home`.
+/// snippets do not follow fails it, per `design@agent-skills@rust-templates-one-home`. Once the
+/// project's pin names another version, its `cargo klarch history` exits 2. Mutation checked, in
+/// `path@agent-skills@snippets/xtask-main.rs`: the pattern
+/// `Err(knowledge_architect::FindError::NotFound { .. }),` made `_,`, which hands `history` to
+/// `cli::history` before the refusals; caught.
 // It runs in the default suite while it takes at most 60 seconds on the owner's workstation, a
 // threshold the owner accepted; past it, it is marked ignored and where it runs goes to the owner.
 #[test]
@@ -117,6 +121,22 @@ fn a_project_written_by_init_rust_builds_and_checks() {
         "{out}{}",
         String::from_utf8_lossy(&check.stderr)
     );
+    // The snippet hands `history` to `cli::history` only where no manifest is found: in a project
+    // whose manifest pins another version, it meets the version refusal (C9 of the history
+    // milestone's first slice, its second site).
+    let pin = root.join("knowledge-architect.toml");
+    let text = std::fs::read_to_string(&pin).expect("init wrote the manifest");
+    let version = format!("checker-version = \"{}\"", env!("CARGO_PKG_VERSION"));
+    assert!(text.contains(&version), "{text}");
+    std::fs::write(&pin, text.replace(&version, "checker-version = \"0.0.1\""))
+        .expect("the pin is moved");
+    let history = cargo(
+        &root,
+        &["klarch", "history", "list-large-paths", "--base", "HEAD"],
+    );
+    let err = String::from_utf8_lossy(&history.stderr);
+    assert_eq!(history.status.code(), Some(2), "{err}");
+    assert!(err.contains("0.0.1"), "{err}");
 }
 
 /// The CI workflow's gates command parses as the gates library declares its flags: a flag the
