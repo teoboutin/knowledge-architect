@@ -7,8 +7,8 @@
 %% only up to what fits in the context left. A split is planned and committed as
 %% `design@agent-skills@splits-planned-before-work`, a signal the work does not need as
 %% `design@agent-skills@split-not-needed-is-an-issue` and
-%% `design@agent-skills@split-issue-reenters-at-planning` say, and
-%% `design@agent-skills@move-lands-in-move-only-commits` say. How a split keeps each item's reach is
+%% `design@agent-skills@split-issue-reenters-at-planning` say, its commits as
+%% `design@agent-skills@move-lands-in-move-only-commits` says. How a split keeps each item's reach is
 %% `design@agent-skills@split-reach-rule`.
 **A module holds what one review reads against one reference.** A reference is a design head, a
 section of a specification the project implements, a set of invariants, or one external effect, such
