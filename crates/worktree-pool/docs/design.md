@@ -304,10 +304,16 @@ take at once.
 
 The nearest rival prints no count and leaves each build at Cargo's default. In the instance the
 issue named in `design@worktree-pool@slot-persistence` counted, eleven cold builds at Cargo's default
-job count ran a machine of 30 GB of memory and 32 cores out of memory, and finished after a restart
+job count ran a machine of 30 GB of memory and 32 logical CPUs, 16 physical cores as the owner reported, out of
+memory, and finished after a restart
 with `CARGO_BUILD_JOBS=3` each; the owner reported that other processes of the owner's ran during
 the first attempt and were stopped before the second, so the count alone is not shown to have
 prevented the failure.
+
+The parallelism divided is the count of logical CPUs that `std::thread::available_parallelism`
+returns, the count Cargo's own default job count takes. The rival divides the physical cores: Rust's
+standard library gives no count of them, and the bound shares among N agents what one build at
+Cargo's default would take, so it divides the count that default counts.
 
 ### `take` prints its take id and a line per agent, or one JSON object with `--json`, and `list --json` is one JSON object `##take-output`
 
@@ -373,7 +379,12 @@ places as callers chose: `rejected@worktree-pool@scratch-root-named-by-the-calle
 ### `list` shows each slot and each take, and `prune` removes the free slots and the take directories unused for an age its caller states `##slot-pruning`
 
 `list` shows each slot's lease, holder and age, its last take, its last kind, its last use and the
-size of its `target/`, and each take directory with its age. `prune --unused-for <days>` removes,
+size of its `target/`, and each take directory with its age. Each field serves a choice the pool
+leaves to the one who reads it: the last use and a take's age are what `--unused-for` compares, so
+the age to state is read from them; the size of `target/` is the one cost of a stale slot; a lease
+with its holder and its age shows a lease left by a holder that no longer runs, which only
+`release --force` ends; the last take and kind show what a slot last built, which a kind word
+prefers. The rival, a slot's path and lease alone, leaves each of those choices to a guess. `prune --unused-for <days>` removes,
 through the `git` library, each free slot whose last use, the later of the two times of its state,
 is older, by `git worktree remove` without `--force`, then `git worktree prune`; and each take
 directory with its record whose take ended its last lease that long ago, aged by the take's record,

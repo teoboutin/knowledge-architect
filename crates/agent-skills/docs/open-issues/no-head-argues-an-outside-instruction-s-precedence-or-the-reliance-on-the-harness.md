@@ -48,6 +48,14 @@ beside it with no rival named and no fact against one.
 Re-entry point: the next design discussion that changes
 `design@agent-skills@installed-skill-takes-precedence`.
 
+An instance met on the branch of the permanent worktree slots: the owner's instructions for all
+projects, at user level, ask that a worktree and its build output go under a directory of the owner's, and
+the review skill's invariants send every session to take its worktrees from
+`klarch worktree take`, whose slots lie under git's common directory. Asked which prevails, the
+owner ruled that an instruction at user level applies where no project instruction says what to
+do, and leaves the priority to a project instruction in any case. No head of this repository
+states that ruling's rule for an installed instruction.
+
 ### Why it matters
 
 A session whose configuration holds an instruction on an activity the installed set covers has no
