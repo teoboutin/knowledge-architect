@@ -108,6 +108,8 @@ fn a_take_prints_each_agent_s_slot_and_a_release_ends_its_leases() {
     );
     let take = first[1];
     assert_eq!(first[4], head(&sandbox), "{out}");
+    // Each printed path is compared canonicalized, as the pool is: on Windows `canonicalize` gives
+    // a verbatim `\\?\` path, which a printed path does not start with.
     let pool = pool(&sandbox).canonicalize().expect("the pool exists");
     for (line, agent) in lines[1..].iter().zip(["a", "b"]) {
         let fields: Vec<&str> = line.split("  ").collect();
@@ -115,13 +117,16 @@ fn a_take_prints_each_agent_s_slot_and_a_release_ends_its_leases() {
         assert_eq!(fields[0], agent, "{line}");
         let slot = fields[1].strip_prefix("slot ").expect("a slot");
         let path = Path::new(fields[2]);
-        assert!(path.starts_with(&pool), "{line}");
+        let canonical = path.canonicalize().expect("the slot exists");
+        assert!(canonical.starts_with(&pool), "{line}");
         assert!(path.join("README.md").is_file(), "{line}");
         let target = fields[3].strip_prefix("target ").expect("a target");
         assert_eq!(Path::new(target), path.join("target"), "{line}");
         let scratch = fields[4].strip_prefix("scratch ").expect("a scratch");
         assert_eq!(
-            Path::new(scratch),
+            Path::new(scratch)
+                .canonicalize()
+                .expect("the scratch directory exists"),
             pool.join("scratch").join(take).join(agent),
             "{line}"
         );
