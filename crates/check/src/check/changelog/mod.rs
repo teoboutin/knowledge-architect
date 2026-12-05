@@ -12,8 +12,8 @@ mod bump;
 mod include;
 
 use crate::model::changelog::{
-    expected_preamble, parse, CargoTrouble, Changelog, Class, Crate, Heading, CHANGELOG_FILE,
-    GENERATED_HEADER, NEXT_RELEASE,
+    expected_preamble, no_place, parse, CargoTrouble, Changelog, Class, Crate, Heading,
+    CHANGELOG_FILE, GENERATED_HEADER, NEXT_RELEASE,
 };
 use crate::model::declared::ChangelogTable;
 use crate::model::{slashed, Finding, Manifest, Model};
@@ -221,58 +221,16 @@ fn grammar(table: &ChangelogTable, crate_: &Crate, log: &Changelog, out: &mut Ve
         if unclassed {
             continue;
         }
-        // The three findings below on an entry the assembled file has no place for, its tag
-        // missing, its category undeclared or restricted to other Components, are stated again
-        // by the writers' refusal, fn `unplaced_entry` of
-        // `path@model@src/changelogs/refusal.rs`, for `index`, which runs no check: a change to
-        // one is made to both.
+        // An entry the assembled file has no place for is stated by its cause's texts, `model`'s,
+        // which the writers' refusal states too, per `design@model@cause-words-in-the-resolver`.
         for entry in &section.entries {
+            if let Some(cause) = no_place(table, &crate_.component, section.heading, entry) {
+                let (what, repair) = cause.texts();
+                out.push(Finding::at(&rel, entry.line, what, repair));
+            }
             let Some(tag) = &entry.tag else {
-                out.push(Finding::at(
-                    &rel,
-                    entry.line,
-                    format!(
-                        "the entry carries no category and no class, and `{name}` is no version \
-                         [changelog] unclassed lists"
-                    ),
-                    "open it `- <category>, <class>: `, a declared category and one of patch, \
-                     minor and major",
-                ));
                 continue;
             };
-            if !table.categories().contains(&tag.category) {
-                out.push(Finding::at(
-                    &rel,
-                    entry.line,
-                    format!(
-                        "`{}` is no category [changelog] categories declares",
-                        tag.category
-                    ),
-                    format!(
-                        "tag the entry with a declared category, {}, or declare it in \
-                         [changelog] categories",
-                        table.categories().join(", ")
-                    ),
-                ));
-            } else if !table.admits(&tag.category, &crate_.component) {
-                let to = table.restricted_to(&tag.category).unwrap_or_default();
-                out.push(Finding::at(
-                    &rel,
-                    entry.line,
-                    format!(
-                        "the category `{}` is restricted to {} by [changelog.category-components], \
-                         and this is the changelog of `{}`",
-                        tag.category,
-                        to.iter()
-                            .map(|c| format!("`{c}`"))
-                            .collect::<Vec<_>>()
-                            .join(", "),
-                        crate_.component
-                    ),
-                    "move the entry to the changelog of a Component its category admits, or add \
-                     this Component to the category's row",
-                ));
-            }
             if Class::parse(&tag.class).is_none() {
                 out.push(Finding::at(
                     &rel,

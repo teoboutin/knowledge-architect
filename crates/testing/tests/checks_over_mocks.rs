@@ -359,11 +359,16 @@ mod planted {
                 // Each shown to discriminate by a mutation of `path@check@src/check/changelog/`,
                 // run over `every_check_has_a_row_and_the_run_is_their_sum`, each caught: in
                 // `grammar`, the order's `=> v < p,` made `=> true,`; each of the tests of an empty
-                // section, an undeclared category, a category not admitted, a class that is none
-                // and the preamble made `false`; the `unclassed` test made `false && ...`; in
-                // `bump.rs`, `if !admitted.contains(version) {` made
+                // section, a class that is none and the preamble made `false`; the cause of an
+                // entry with no place, `no_place(table, &crate_.component, section.heading, entry)`,
+                // made `None::<crate::model::changelog::NoPlace>`; the `unclassed` test made
+                // `false && ...`; in `bump.rs`, `if !admitted.contains(version) {` made
                 // `if admitted.contains(version) {`; and in `include.rs`, the arm
-                // `(Some(Ok(false)), _) =>` made `(Some(Ok(true)), _) =>`.
+                // `(Some(Ok(false)), _) =>` made `(Some(Ok(true)), _) =>`. In `model`'s
+                // `path@model@src/changelogs/render.rs`, fn `place`, named in prose per
+                // `issue@model@a-rust-item-named-in-prose-has-no-checked-form`, each caught too:
+                // `if !table.categories().contains(&tag.category) {` made `if false {`, and
+                // `if !table.admits(&tag.category, component) {` made `if false {`.
                 //
                 // In parts/widget/CHANGELOG.md, one defect per rule of the grammar: an undeclared
                 // category, a category the Component is not admitted to, a class that is none, a

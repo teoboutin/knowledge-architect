@@ -463,7 +463,7 @@ fn check_working(
             .map_err(|why| {
                 refused_text(&Refused {
                     why,
-                    repair: EXTENSION_REPAIR,
+                    repair: EXTENSION_REPAIR.to_string(),
                 })
             })?;
         prepared.push((extension.checks(), p));
@@ -814,7 +814,7 @@ fn generated_list(
             .prepare(manifest, model, tree, Purpose::Index)
             .map_err(|why| Refused {
                 why,
-                repair: EXTENSION_REPAIR,
+                repair: EXTENSION_REPAIR.to_string(),
             })?;
         generated.extend(
             prepared

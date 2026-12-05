@@ -136,13 +136,15 @@ pub fn assembled_body_by_table(
                 .iter()
                 .filter(|s| s.heading == version)
                 .flat_map(|s| &s.entries)
-                .filter_map(|e| match (category, place(table, component, version, e)?) {
-                    (None, Place::Unclassed) => Some(format!("- {}", e.raw)),
-                    (Some(c), Place::Under(tag)) if tag.category == c => {
-                        Some(format!("- {}: {}", tag.class, tag.text))
-                    }
-                    _ => None,
-                })
+                .filter_map(
+                    |e| match (category, place(table, component, version, e).ok()?) {
+                        (None, Place::Unclassed) => Some(format!("- {}", e.raw)),
+                        (Some(c), Place::Under(tag)) if tag.category == c => {
+                            Some(format!("- {}: {}", tag.class, tag.text))
+                        }
+                        _ => None,
+                    },
+                )
                 .collect()
         };
         let mut body = String::new();
@@ -190,29 +192,150 @@ fn is_unclassed(table: &ChangelogTable, heading: Heading) -> bool {
 }
 
 /// Where the assembled file writes `entry` of `component`'s changelog, in the section `heading`
-/// names, or `None` where it has no place for it: in a version `unclassed` lists, every entry,
-/// as written; in any other, an entry whose tag names a category the manifest admits for
+/// names, or why it has no place for it: in a version `unclassed` lists, every entry, as
+/// written; in any other, an entry whose tag names a category the manifest admits for
 /// `component`, and no entry with no tag.
 ///
-/// **The one rule of what the assembled file keeps**, which [`assembled_body_by_table`], and
-/// through it [`assembled_text`], writes by, and [`unplaced`] and
-/// [`omitted`] read, so a writer never drops a line its refusal let through, per
-/// `design@model@assembled-file-not-overwritten`, and a consumer's command reports every entry it
-/// leaves out.
+/// **The one rule of what the assembled file keeps, and of why it omits an entry**, which
+/// [`assembled_body_by_table`], and through it [`assembled_text`], writes by, and [`unplaced`],
+/// [`no_place`] and [`omitted`] read, so a writer never drops a line its refusal let through, per
+/// `design@model@assembled-file-not-overwritten`, a consumer's command reports every entry it
+/// leaves out, and the writers' refusal and the `changelog` check state one cause of an omission,
+/// per `design@model@cause-words-in-the-resolver`.
 fn place<'e>(
     table: &ChangelogTable,
     component: &str,
     heading: Heading,
     entry: &'e Entry,
-) -> Option<Place<'e>> {
+) -> Result<Place<'e>, NoPlace> {
     if is_unclassed(table, heading) {
-        return Some(Place::Unclassed);
+        return Ok(Place::Unclassed);
     }
-    entry
-        .tag
-        .as_ref()
-        .filter(|tag| table.admits(&tag.category, component))
-        .map(Place::Under)
+    let Some(tag) = &entry.tag else {
+        let version = match heading {
+            Heading::NextRelease => super::NEXT_RELEASE.to_string(),
+            Heading::Version(v) => v.to_string(),
+        };
+        return Err(NoPlace::Untagged { version });
+    };
+    if !table.categories().contains(&tag.category) {
+        return Err(NoPlace::Undeclared {
+            category: tag.category.clone(),
+            declared: table.categories().to_vec(),
+        });
+    }
+    if !table.admits(&tag.category, component) {
+        return Err(NoPlace::Restricted {
+            category: tag.category.clone(),
+            admitted: table
+                .restricted_to(&tag.category)
+                .unwrap_or_default()
+                .to_vec(),
+            component: component.to_string(),
+        });
+    }
+    Ok(Place::Under(tag))
+}
+
+/// Why the assembled file has no place for an entry of a crate's changelog, as the rule of what
+/// it keeps decides it, holding what its two texts need, [`NoPlace::texts`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum NoPlace {
+    /// The entry carries no category and no class, in the section of `version`, as its heading
+    /// writes it, which `[changelog] unclassed` does not list.
+    Untagged {
+        /// The section's version, or `Next release`.
+        version: String,
+    },
+    /// The entry's category is none `[changelog] categories` declares.
+    Undeclared {
+        /// The entry's category.
+        category: String,
+        /// The categories `[changelog] categories` declares, in their order.
+        declared: Vec<String>,
+    },
+    /// The entry's category is declared, and `[changelog.category-components]` does not admit it
+    /// for `component`.
+    Restricted {
+        /// The entry's category.
+        category: String,
+        /// The Components the category's row admits, in the row's order; empty where the row
+        /// admits none.
+        admitted: Vec<String>,
+        /// The Component whose changelog holds the entry.
+        component: String,
+    },
+}
+
+impl NoPlace {
+    /// What is wrong with the entry, and what repairs it: the two texts of the `changelog`
+    /// check's finding on it, and of the writers' refusal over it, per
+    /// `principle@finding-names-the-repair`. Neither text names the file or the line, which
+    /// each caller states where it places the text.
+    pub fn texts(&self) -> (String, String) {
+        match self {
+            NoPlace::Untagged { version } => (
+                format!(
+                    "the entry carries no category and no class, and `{version}` is no version \
+                     [changelog] unclassed lists"
+                ),
+                "open it `- <category>, <class>: `, a declared category and one of patch, minor \
+                 and major"
+                    .to_string(),
+            ),
+            NoPlace::Undeclared { category, declared } => (
+                format!("`{category}` is no category [changelog] categories declares"),
+                format!(
+                    "tag the entry with a declared category, {}, or declare it in [changelog] \
+                     categories",
+                    declared.join(", ")
+                ),
+            ),
+            // A row with no Component admits the category nowhere: the statement says so in
+            // words, since an empty list shows the reader nothing, and the one repair that can be
+            // done is to widen the row, since no changelog admits the entry.
+            NoPlace::Restricted {
+                category,
+                admitted,
+                component,
+            } if admitted.is_empty() => (
+                format!(
+                    "the category `{category}` is admitted for no Component by \
+                     [changelog.category-components], and this is the changelog of `{component}`"
+                ),
+                "add this Component to the category's row".to_string(),
+            ),
+            NoPlace::Restricted {
+                category,
+                admitted,
+                component,
+            } => (
+                format!(
+                    "the category `{category}` is restricted to {} by \
+                     [changelog.category-components], and this is the changelog of `{component}`",
+                    admitted
+                        .iter()
+                        .map(|c| format!("`{c}`"))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                ),
+                "move the entry to the changelog of a Component its category admits, or add this \
+                 Component to the category's row"
+                    .to_string(),
+            ),
+        }
+    }
+}
+
+/// Why the assembled file has no place for `entry` of `component`'s changelog, in the section
+/// `heading` names, or `None` where it writes it: the rule [`unplaced`] reads, with its cause.
+pub fn no_place(
+    table: &ChangelogTable,
+    component: &str,
+    heading: Heading,
+    entry: &Entry,
+) -> Option<NoPlace> {
+    place(table, component, heading, entry).err()
 }
 
 /// The first line of each entry of `section`, in `component`'s changelog, that the assembled
@@ -223,7 +346,7 @@ pub fn unplaced(table: &ChangelogTable, component: &str, section: &Section) -> V
     section
         .entries
         .iter()
-        .filter(|e| place(table, component, section.heading, e).is_none())
+        .filter(|e| place(table, component, section.heading, e).is_err())
         .map(|e| e.line)
         .collect()
 }
@@ -350,15 +473,15 @@ fn listed<'l>(line: &'l str, shape: (&str, &str), repeats: bool) -> Option<Vec<&
 }
 
 /// A line of a crate's changelog the assembled file omits.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Omitted {
     /// A line of the preamble that the preamble the manifest determines lacks, at this one-based
     /// line.
     Preamble(u32),
     /// A line the parse could not read, at this one-based line.
     Unread(u32),
-    /// An entry the assembled file has no place for, at its first line.
-    Entry(u32),
+    /// An entry the assembled file has no place for, at its first line, with why.
+    Entry(u32, NoPlace),
 }
 
 /// The first line of `component`'s changelog `log` that the assembled file omits, or `None`
@@ -391,9 +514,11 @@ pub(crate) fn omitted(
         return Some(Omitted::Unread(unread.line));
     }
     log.sections.iter().find_map(|section| {
-        unplaced(table, component, section)
-            .first()
-            .map(|line| Omitted::Entry(*line))
+        section.entries.iter().find_map(|e| {
+            place(table, component, section.heading, e)
+                .err()
+                .map(|cause| Omitted::Entry(e.line, cause))
+        })
     })
 }
 
@@ -761,7 +886,9 @@ mod tests {
     }
 
     /// The claim: `omitted` names the first entry the assembled file has no place for, in the order
-    /// of the file. Mutation checked: in `omitted`, `.first()` made `.last()`; caught.
+    /// of the file, with the cause `place` gives. Mutation checked: in `omitted`,
+    /// `section.entries.iter().find_map(|e| {` made `section.entries.iter().rev().find_map(|e| {`;
+    /// caught.
     #[test]
     fn the_first_entry_with_no_place_is_omitted() {
         let t = table("");
@@ -772,7 +899,13 @@ mod tests {
         let first = log.sections[0].entries[0].line;
         assert_eq!(
             omitted(&t, "a", &expected, &log),
-            Some(Omitted::Entry(first))
+            Some(Omitted::Entry(
+                first,
+                NoPlace::Undeclared {
+                    category: "Other".to_string(),
+                    declared: t.categories().to_vec(),
+                }
+            ))
         );
     }
 }

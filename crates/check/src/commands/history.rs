@@ -329,7 +329,7 @@ fn relabelled(findings: Vec<Finding>, label: &str) -> Vec<Finding> {
 /// that fails is repaired as git's reason says.
 struct Unloadable {
     why: String,
-    repair: &'static str,
+    repair: String,
 }
 
 /// A tree whose generated files cannot be written, as `super::generated_list` refuses it.
@@ -364,7 +364,7 @@ impl Unloadable {
     fn git(why: String) -> Self {
         Unloadable {
             why,
-            repair: GIT_REPAIR,
+            repair: GIT_REPAIR.into(),
         }
     }
 
@@ -462,7 +462,8 @@ fn read_tree(
             return Err(Unloadable {
                 why: format!("the index holds unmerged paths: {}", names.join(", ")),
                 repair: "resolve each conflict and stage the result, or abort the merge or the \
-                         rebase that left them",
+                         rebase that left them"
+                    .into(),
             });
         }
     }
@@ -492,7 +493,7 @@ fn read_tree(
         };
         return Err(Unloadable {
             why: format!("its tree holds {MANIFEST_NAME} as {what}"),
-            repair: manifest_repair(source, ManifestFault::Linked),
+            repair: manifest_repair(source, ManifestFault::Linked).into(),
         });
     }
     // Asked of the listing first: git names a blob for a path the snapshot does not hold, the
@@ -500,7 +501,7 @@ fn read_tree(
     if !files.contains(&manifest_rel) {
         return Err(Unloadable {
             why: format!("its tree holds no {MANIFEST_NAME}"),
-            repair: manifest_repair(source, ManifestFault::Absent),
+            repair: manifest_repair(source, ManifestFault::Absent).into(),
         });
     }
     let declaration = crate::git::blobs(root, source, std::slice::from_ref(&manifest_rel))
@@ -508,12 +509,12 @@ fn read_tree(
     let Some(text) = declaration.get(&manifest_rel) else {
         return Err(Unloadable {
             why: format!("its tree holds no {MANIFEST_NAME}"),
-            repair: manifest_repair(source, ManifestFault::Absent),
+            repair: manifest_repair(source, ManifestFault::Absent).into(),
         });
     };
     let mut manifest = Manifest::parse(root, text).map_err(|e| Unloadable {
         why: format!("its {MANIFEST_NAME} does not parse: {e}"),
-        repair: manifest_repair(source, ManifestFault::Refused),
+        repair: manifest_repair(source, ManifestFault::Refused).into(),
     })?;
     // Configured against this commit's own manifest, so the files its extensions generate
     // are left out of its walk and read as committed, and a table it refuses is its phase 1.
@@ -830,7 +831,7 @@ fn commit_tree(
     let queries = crate::model::resolve::ignore_queries(&model, &anchors);
     let ignored = crate::git::ignored(root, &queries).map_err(|e| Unloadable {
         why: format!("its ignore rules could not be asked: {e}"),
-        repair: IGNORE_REPAIR,
+        repair: IGNORE_REPAIR.into(),
     })?;
     // Asked of the working tree's rules, as the batch above is and for the same reason, so every
     // tree of a run gets the verdict `check` gives on the working tree, and the one repair, a
@@ -916,7 +917,7 @@ fn commit_tree(
                     )
                     .map_err(|why| Unloadable {
                         why,
-                        repair: super::EXTENSION_REPAIR,
+                        repair: super::EXTENSION_REPAIR.into(),
                     })?;
                 assembly.prepared.push((extension.checks(), prepared));
             }

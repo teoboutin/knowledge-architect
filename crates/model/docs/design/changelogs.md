@@ -190,9 +190,11 @@ the assembled changelog, and write no byte of any generated file, where:
   that file is what the project wrote, per
   `principle@a-tool-s-writes-lose-nothing-the-project-wrote`; `index --staged`
   reads it from the staged blob;
-- a changelog holds a line the parse could not read, or an entry whose category the manifest does
-  not declare for its crate, an entry with no tag in a classed version among them, since the
-  assembled changelog has no place for either;
+- a changelog holds a line the parse could not read, or an entry the assembled changelog has no
+  place for: one with no tag in a version `[changelog] unclassed` does not list, one whose category
+  `[changelog] categories` does not declare, or one whose category
+  `[changelog.category-components]` does not admit for its crate; the assembled changelog has no
+  place for either line;
 - a changelog's preamble holds a line that the preamble the manifest determines, per
   `design@check@category-order-in-preamble`, lacks, compared without the white space that ends a
   line, since the assembled changelog writes no preamble, and a line no manifest gives again is
