@@ -181,8 +181,8 @@ split matters, and makes one purpose per unit a direction, not a rule a unit fai
 guidelines a project weighs, never a rule a module fails alone. The criterion is the goal's reason
 made checkable: an agent reads one unit whole and a person reviews one change, and a module read
 against one reference is one that a review reads whole without reading outside its subject. The
-owner reported that without such guidance modules are in practice never split and grow to thousands
-of lines; that report is the real-use evidence `design@agent-skills@behaviour-additions-need-real-use`
+owner reported that without such guidance modules are in practice never split and can grow to
+thousands of lines; that report is the real-use evidence `design@agent-skills@behaviour-additions-need-real-use`
 asks of an instruction about agent behaviour. The size signal rests on a measurement of the harness:
 the Read tool returns a file only up to a cap on its size in tokens, and, asked with `allow_large`,
 only up to what fits in the context the session has left, an option its description reserves for a
