@@ -32,7 +32,17 @@ A `rejected` entry that names the owner as the source of a ruling is the same de
 rule cited in another crate's unit test stays checked". The design-record auditor of the branch on
 permanent worktree slots met it, outside the heads that branch touched.
 
-Some of the 34 lines, and that reason, may be a ranking or a report the owner gave, which the attribution table
+Two more instances, older than that branch, which its harvest met:
+
+- an issue entry, which `primer@design-heads` binds as it binds a head:
+  `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` says "The
+  session's choice to keep the printing, which the owner approved", an approval named in an entry;
+- `design@testing@test-files-outside-the-walk` says "On the owner's word to take the easiest shape
+  to build, the session chose the row", which grounds a choice at a fork on the owner's word, where
+  the attribution table admits "on the owner's word" only for an act a goal reserves to the owner,
+  and a fork's choice in the weak form names the costs and whose ranking it was.
+
+Some of the 34 lines, and those reasons, may be a ranking or a report the owner gave, which the attribution table
 admits in another form; each is read against that table.
 
 ### Why it matters
