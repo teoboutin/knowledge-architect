@@ -595,7 +595,7 @@ into a failure. The review relies on those lints, which makes them an ask, per
 
 ## The pool of worktrees
 
-### Every installed text that tells a session or an agent to make or use a worktree names the pool's take and release, and neither durable branch work nor a test of the Cargo configuration takes a slot `##slot-users`
+### Every installed text that tells a session or an agent to make or use a worktree names the pool's take and release, but for durable branch work and a test of the Cargo configuration `##slot-users`
 
 Each text of the installed workflow that gives an agent a worktree names `klarch worktree take`,
 spelled with the project's declared command, for it and `klarch worktree release` once its findings have their outcomes: the review's
@@ -604,12 +604,39 @@ checker or of a program the project builds; the adversarial reviewers of the dev
 design-record auditor the planning skill dispatches at the commit it reads; the project-audit skill
 and its three saved workflows; and the agents those texts dispatch, each told to work in the slot
 its brief names. An agent that reads the live tree and runs nothing gets no slot. Durable branch
-work, where commits are made, takes no slot: a slot is detached, so a commit made there is on no
-branch, and every take skips the slot that holds it until a hand recovers the work, per
-`design@worktree-pool@take-resets-slot`, while a new file written there is deleted at the next
-take, per `design@worktree-pool@take-deletes-unignored-untracked-files`. A
-test whose result depends on the Cargo configuration, such as a mutation of a configuration file,
-takes no slot either: it runs in a worktree the dispatching session adds outside the main checkout
+work takes no slot, per `design@agent-skills@branch-work-takes-no-slot`, and a test whose result
+depends on the Cargo configuration takes none either, per
+`design@agent-skills@cargo-configuration-outside-the-pool`. It serves `goal@tasks-a-tool-does-better-are-the-tool-s`:
+a worktree made by hand costs the dispatching session the actions and the choices of making and
+removing it, which the take makes from a commit and a list of agents with no judgement.
+
+The nearest rival gives slots to the subagents the review's invariants name alone, and lets every
+other text make its worktree by hand. A worktree made by hand starts with no `target/`, so its first
+build is cold, as a reviewer's was before the pool, and the dispatching session still makes and
+removes it; a slot of the pool keeps its build between takes, per
+`design@worktree-pool@slot-persistence`, for any agent, a throwaway test included, but a test of
+the Cargo configuration, per `design@agent-skills@cargo-configuration-outside-the-pool`.
+
+**Relies on:**
+
+- `design@worktree-pool@slot-persistence`
+
+### Durable branch work, where commits are made, takes no slot `##branch-work-takes-no-slot`
+
+Durable branch work, where commits are made, takes no slot: a slot is detached, so a commit made
+there is on no branch, and every take skips the slot that holds it until a hand recovers the work,
+per `design@worktree-pool@take-resets-slot`, while a new file written there is deleted at the next
+take, per `design@worktree-pool@take-deletes-unignored-untracked-files`.
+
+**Relies on:**
+
+- `design@worktree-pool@take-resets-slot`
+- `design@worktree-pool@take-deletes-unignored-untracked-files`
+
+### A test whose result depends on the Cargo configuration runs in a worktree made outside the main checkout, never in a slot `##cargo-configuration-outside-the-pool`
+
+A test whose result depends on the Cargo configuration, such as a mutation of a configuration file,
+takes no slot: it runs in a worktree the dispatching session adds outside the main checkout
 and removes once the test is done. A slot lies inside the main checkout, per
 `design@worktree-pool@pool-location`, and Cargo merges the configuration files of every parent
 directory, per Cargo's documentation of its hierarchical configuration, so the main checkout's file
@@ -620,24 +647,13 @@ directory, where the harness may ask for a permission at each action of its agen
 `design@agent-skills@local-file-one-per-main-checkout`; and its agent is in no take, so the brief
 names the agent's scratch directory, which no take printed. For that class alone, the worktree
 made and removed per test, `rejected@worktree-pool@worktree-made-and-removed-per-review`, is kept
-over a slot: a cold build costs time, where a slot gives a wrong result. It serves `goal@tasks-a-tool-does-better-are-the-tool-s`:
-a worktree made by hand costs the dispatching session the actions and the choices of making and
-removing it, which the take makes from a commit and a list of agents with no judgement.
+over a slot: a cold build costs time, where a slot gives a wrong result.
 
-The nearest rival gives slots to the subagents the review's invariants name alone, and lets every
-other text make its worktree by hand. A worktree made by hand starts with no `target/`, so its first
-build is cold, as a reviewer's was before the pool, and the dispatching session still makes and
-removes it; a slot of the pool keeps its build between takes, per
-`design@worktree-pool@slot-persistence`, for any agent, a throwaway test included, but a test of
-the Cargo configuration. The rival that
-gives every mutation a slot, whatever it mutates, leaves a mutation of the Cargo configuration
-surviving a test that would catch it in a worktree outside the main checkout.
+The rival that gives every mutation a slot, whatever it mutates, leaves a mutation of the Cargo
+configuration surviving a test that would catch it in a worktree outside the main checkout.
 
 **Relies on:**
 
-- `design@worktree-pool@slot-persistence`
-- `design@worktree-pool@take-resets-slot`
-- `design@worktree-pool@take-deletes-unignored-untracked-files`
 - `design@worktree-pool@pool-location`
 
 ### No installed text instructs a session to run `worktree prune` or `worktree release --force`: each is the owner's `##pool-deletions-are-the-owner-s`
@@ -713,7 +729,7 @@ working copy, and its shell's working directory carries from one command to the 
 enters a slot, its later commands run there, so an edit or a commit it makes for the branch lands
 in a detached checkout, on no branch, which every take then skips until a hand recovers the work,
 per `design@worktree-pool@take-resets-slot`, and a new file it writes there is deleted at the next
-take, per `design@worktree-pool@take-deletes-unignored-untracked-files`: the durable branch work `design@agent-skills@slot-users`
+take, per `design@worktree-pool@take-deletes-unignored-untracked-files`: the durable branch work `design@agent-skills@branch-work-takes-no-slot`
 keeps out of every slot. While the slot is leased, the dispatcher also writes in the worktree of
 the agent that holds it. Reading a report in a scratch directory, which lies outside every slot,
 enters none.

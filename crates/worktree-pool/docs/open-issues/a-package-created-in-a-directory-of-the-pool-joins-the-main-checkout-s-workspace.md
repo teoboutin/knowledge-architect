@@ -24,7 +24,8 @@ Cargo does for a new package inside a workspace's directory. A slot holds the pr
 `Cargo.toml`, so a cargo command in a slot is not affected.
 
 The other effect of the location, a test of the Cargo configuration run in a slot, is decided:
-such a test runs outside the main checkout, per `design@agent-skills@slot-users`.
+such a test runs outside the main checkout, per
+`design@agent-skills@cargo-configuration-outside-the-pool`.
 
 The question: does the installed text owe an adopting project the case, in the review's invariants
 or the agents that write in a scratch directory, that a cargo command that creates a package does

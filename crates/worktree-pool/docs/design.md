@@ -53,7 +53,7 @@ a slot also reads the Cargo configuration files of the main checkout's directori
 Cargo's documentation of its hierarchical configuration: a slot taken at a commit whose own Cargo
 configuration file lacks a key the main checkout's file holds builds with the main checkout's
 key, and a test whose result depends on the Cargo configuration therefore runs in no slot, as
-`design@agent-skills@slot-users` says.
+`design@agent-skills@cargo-configuration-outside-the-pool` says.
 
 The nearest rival, `.klarch/worktrees/` in the project's tree, needs an ignore rule and a rule of
 the checker requiring it: `rejected@worktree-pool@pool-in-a-project-directory-with-a-checker-rule`.
@@ -200,10 +200,11 @@ what the project records nowhere else, per `design@worktree-pool@take-resets-slo
 A slot is such a directory because no one keeps work in it. The review's invariants send every
 agent's working files to its scratch directory, which sits outside every slot and which `take`
 never deletes, and durable branch work, where commits are made, takes no slot, per
-`design@agent-skills@slot-users`, so the untracked bytes of a slot outside its commit are what a
-throwaway run left. The pool serves every worktree an agent needs, throwaway work included, but
-that of a test whose result depends on the Cargo configuration, which runs in no slot, per
-`design@agent-skills@slot-users`, so that a slot with a warm build is reused after throwaway work
+`design@agent-skills@branch-work-takes-no-slot`, so the untracked bytes of a slot outside its commit are what a
+throwaway run left. The pool serves every worktree an agent needs, throwaway work included, per
+`design@agent-skills@slot-users`, but that of a test whose result depends on the Cargo
+configuration, which runs in no slot, per `design@agent-skills@cargo-configuration-outside-the-pool`,
+so that a slot with a warm build is reused after throwaway work
 too: each agent then builds over the target directory an earlier lease left rather than cold, and
 the dispatching session spends no action and no choice on making and removing a worktree for that
 work.
@@ -219,6 +220,7 @@ review's invariants already forbid, lost at the slot's next `take`.
 **Relies on:**
 
 - `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `design@agent-skills@branch-work-takes-no-slot`
 - `design@agent-skills@slot-users`
 
 ### The take's clean runs with no word of the owner `##clean-needs-no-owner-word`
@@ -232,15 +234,22 @@ chose among the readings the goal admits. Such a deletion is that of a scratch d
 a timer, which needs no word of the owner either: what it deletes was never work of the project, so
 nothing the project holds is lost.
 
-### The take's clean deletes no ignored path, so it needs no target directory's name `##clean-keeps-ignored-paths`
+### The take's clean deletes no path the ignore rules that count under the pin cover, so it needs no target directory's name `##clean-keeps-ignored-paths`
 
-The clean of `design@worktree-pool@take-deletes-unignored-untracked-files` is `git clean -fd`. It
-deletes no ignored path, `target/` among them, so it never needs the target directory's name, which
+The clean of `design@worktree-pool@take-deletes-unignored-untracked-files` is `git clean -fd`, run
+under the per-user ignore file pinned away, so it reads only the ignore rules that count under the
+pin: the project's ignore files and the clone's `.git/info/exclude`. It deletes no path those rules
+ignore, `target/` among them, since a take refuses a slot whose `target/` they do not ignore, per
+`design@worktree-pool@clean-under-the-pin`, so it never needs the target directory's name, which
 `build.target-dir` can change; an ignored file whose path the commit taken tracks is written over
 by the detach, since `git checkout` treats an ignored file as one it may overwrite.
 
 The nearest rival, `git clean -fdx -e target`, deletes ignored build inputs, and must read Cargo's
 configuration for the target directory's name.
+
+**Relies on:**
+
+- `design@worktree-pool@clean-under-the-pin`
 
 ### A take refuses a slot whose `target/` the project's ignore rules, or the clone's exclude file, do not ignore `##clean-under-the-pin`
 

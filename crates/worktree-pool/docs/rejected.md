@@ -11,7 +11,7 @@ their outcomes. It was not kept because each such worktree starts with no `targe
 of every review builds cold, and it saves no disk at the peak of a review, as the measurement and
 the argument of `design@worktree-pool@slot-persistence` show. A test whose result depends on the
 Cargo configuration takes such a worktree all the same, since a slot gives it a wrong result, per
-`design@agent-skills@slot-users`: for that class, the cold build is the lesser cost.
+`design@agent-skills@cargo-configuration-outside-the-pool`: for that class, the cold build is the lesser cost.
 
 ### The pool in a directory of the project's tree, with a rule of the checker requiring its ignore rule `##pool-in-a-project-directory-with-a-checker-rule`
 

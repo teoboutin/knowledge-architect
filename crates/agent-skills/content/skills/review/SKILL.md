@@ -158,7 +158,7 @@ message of the owner the brief names.
 %% output in the briefs: `design@agent-skills@dispatch-shape`; the dispatcher outside every slot:
 %% `design@agent-skills@dispatcher-never-enters-a-slot`; `prune` and `release --force` the owner's:
 %% `design@agent-skills@pool-deletions-are-the-owner-s`; a test of the Cargo configuration outside the
-%% pool: `design@agent-skills@slot-users`.
+%% pool: `design@agent-skills@cargo-configuration-outside-the-pool`.
 - **Every subagent dispatched together gets a scratch directory distinct from every other's**, the
   one `take` printed for a subagent the session dispatches into a slot, or, for an agent of a saved
   workflow's run, the directory under the run's own `scratch` argument that the run names, and a
