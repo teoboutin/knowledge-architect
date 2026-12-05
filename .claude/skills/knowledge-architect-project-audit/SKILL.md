@@ -45,7 +45,8 @@ project, not a verdict on one branch.
   started from the main branch once the pin move has merged into it, as
   `skill@knowledge-architect-setup@moving-the-pin` says. A version that changes the rules an axis
   applies names the axis's section in its Migration entry, so a project brings its existing record
-  to the new rules.
+  to the new rules, except a change to the default criteria of a Component, which the session that
+  weighs a split or a merge of a Component applies as they stand.
 - **An adopting project's existing documents have moved** into the workflow's homes, as
   `skill@knowledge-architect-setup@existing-documentation` says: the move's work ends by
   running the design-record axis over its whole corpus.

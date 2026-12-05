@@ -17,8 +17,8 @@ them. Should a Migration entry be able to name a pass narrowed to the entries th
 The instance: the change that named the grounds for a Component, recorded in
 `design@agent-skills@component-cut-grounds`, changed a default criterion that each head arguing a
 Component's existence reasons over. Its first draft had the Migration entry name "The design-record
-axis", whose pass reads every design head, principle and rejected design of a project. The owner
-judged that pass excessive for the Component heads alone, and the change took an exception of
+axis", whose pass reads every design head, principle and rejected design of a project, for a
+few paragraphs of the Component heads. The change took an exception of
 `design@agent-skills@audit-triggers` instead, argued on the occasion that reads those heads. The
 next change of the rules may have no such occasion.
 

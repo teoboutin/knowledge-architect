@@ -256,9 +256,10 @@ project's documents: `rejected@knowledge-architect@cargo-read-in-model`.
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, reading
 what the tools need of Cargo, pays because Cargo's formats then change in one crate, which the
-tools call. Its interface, a typed read of a `Cargo.toml` and of `cargo metadata`'s output, changes
-on its own when Cargo's formats or the facts the tools read change, and stays as it is when a check
-or a command changes. Its own tests are its unit tests over fixture manifests and a fixture output,
+tools call. It is cut out of `model` on the domain ground: its decisions, what the tools read of
+Cargo and how `cargo metadata` is run, are about a domain the model's purpose does not cover, and
+its interface, a typed read of a `Cargo.toml` and of `cargo metadata`'s output, stays as it is when
+a check or a command changes. Its own tests are its unit tests over fixture manifests and a fixture output,
 beside `path@cargo-reader@tests/this_repository.rs` over this repository's own crates and
 `path@cargo-reader@tests/cargo_variable.rs` over the Cargo the variable `CARGO` names, which pays
 because a read of Cargo is judged with no check built. It takes the decisions of one domain, how
@@ -344,10 +345,11 @@ of them. `cli` depends on it, and offers the command, per `design@knowledge-arch
 The nearest rival, a module of `check`, puts those decisions in the checker's crate, for no design the two share.
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, reading the harness's
-transcripts, pays because the reader then changes with the harness's format alone. Its interface,
-the command's function, which takes the project's root, per
-`design@transcript@transcript-command-reads-any-project`, changes on its own when a harness's
-format changes, a reason no other crate shares. Its own tests are the unit tests beside its modules, the reader,
+transcripts, pays because the reader then changes with the harness's format alone. It is cut out
+on the domain ground and the dependency ground: its decisions, how a harness's transcript is read,
+are about a domain the checks' purpose does not cover, and it must not depend on the checks; its
+interface is the command's function, which takes the project's root, per
+`design@transcript@transcript-command-reads-any-project`. Its own tests are the unit tests beside its modules, the reader,
 the command and the redaction among them, which pays because a harness's new format is judged with none of the checker built.
 It takes the decisions of one domain, how a transcript is read, in `register@transcript@design`,
 which pays because what the reader assumes of a harness's format, which no other crate needs, is
@@ -383,8 +385,9 @@ decisions of what a new project holds, a domain the purpose of the checks does n
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, writing what a new project or a
 new Component holds, pays because a new target project is served from its first commit by one
-command. Its interface, the functions of `init`, `new-component` and `init --rust`, changes on its
-own when what a new project holds changes, and stays as it is when a check's logic changes. Its own
+command. It is cut out of `check` on the domain ground: its decisions, what a new project holds,
+are about a domain the checks' purpose does not cover, and its interface, the functions of `init`,
+`new-component` and `init --rust`, stays as it is when a check's logic changes. Its own
 tests are the unit tests beside its writer, and `path@cli@tests/init.rs` drives the binary over the
 projects it writes, which pays because what a new project holds is judged by the check that ends
 every `init`. It takes the decisions of one domain, what a project is created with, in
