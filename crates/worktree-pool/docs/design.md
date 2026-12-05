@@ -148,7 +148,7 @@ show.
 
 ## Taking a slot
 
-### A take skips a slot holding what the project records nowhere else, detaches the others at its commit, and deletes their untracked files no ignore rule covers `##take-resets-slot`
+### A take skips a slot holding what the project records nowhere else, and detaches the others at its commit `##take-resets-slot`
 
 A take checks its arguments and `GIT_INDEX_FILE`, resolves `--at` to one commit with `commit_of`,
 and asks the ignore question of `design@worktree-pool@clean-under-the-pin` in the worktree it runs
@@ -157,12 +157,9 @@ files differ from its HEAD, its git directory holds a mutation record, or its HE
 that no ref of the repository reaches and that the commit its last take detached it at does not
 reach, the take removes its lease, skips the slot, reports it on stderr, and takes or
 makes another; otherwise it detaches the slot at the commit, asks the ignore question again in the
-slot, and runs `git clean -fd` there, through the `git` library, under the per-user ignore file
-pinned away. The clean deletes no ignored path, `target/` among them, so the clean never needs the
-target directory's name, which `build.target-dir` can change; an ignored file whose path the commit
-taken tracks is written over by the detach, since `git checkout` treats an ignored file as one it
-may overwrite. A slot the take makes, detached at the take's commit, holds nothing of an earlier
-lease, so the take resets it without judging what it holds.
+slot, and cleans it, per `design@worktree-pool@take-deletes-unignored-untracked-files`. A slot the
+take makes, detached at the take's commit, holds nothing of an earlier lease, so the take resets it
+without judging what it holds.
 
 A mutation record is the path `git rev-parse --git-path knowledge-architect-mutate` names in the
 slot, `MUTATE_RECORD` of `path@worktree-pool@src/lib.rs`: a run killed between its mutation and
@@ -180,28 +177,36 @@ rewrite, for good. A slot whose state or take record is missing or unreadable ha
 commit, and every commit its HEAD reaches that no ref reaches, its HEAD included, is then a reason
 to skip it: the pool cannot tell the commit a take detached it at from a commit made in it, and a
 reset or a removal that drops the only copy of a commit cannot be undone, where a skip costs one
-slot, which a branch made at its HEAD frees. None
-is a byte of the kind the clean may delete, the bytes an earlier lease left in the slot outside the
-commit taken, which `principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte
-the project wrote, a slot being a directory the pool keeps for its own reuse across takes, apart
-from the project's working copy, which the next take resets; the clean deletes those alone.
+slot, which a branch made at its HEAD frees. None is a byte of the kind the clean may delete, which
+`principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project wrote, so
+a reset over it would lose a byte the project wrote.
+
+**Relies on:**
+
+- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `design@mutate@record-lives-in-the-git-directory`
+
+### A take deletes, in each slot it detaches, the untracked files no ignore rule covers `##take-deletes-unignored-untracked-files`
+
+After it detaches a slot at the take's commit and asks the ignore question again there, a take
+runs the clean of `design@worktree-pool@clean-keeps-ignored-paths` in the slot, through the `git`
+library, under the per-user ignore file pinned away. The clean deletes the bytes an earlier lease
+left in the slot outside the commit taken, which
+`principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project wrote, a
+slot being a directory the pool keeps for its own reuse across takes and the next take resets,
+apart from the project's working copy; it deletes those alone, since a take skips a slot holding
+what the project records nowhere else, per `design@worktree-pool@take-resets-slot`.
 
 A slot is such a directory because no one keeps work in it. The review's invariants send every
 agent's working files to its scratch directory, which sits outside every slot and which `take`
 never deletes, and durable branch work, where commits are made, takes no slot, per
 `design@agent-skills@slot-users`, so the untracked bytes of a slot outside its commit are what a
-throwaway run left. The pool serves every worktree an agent needs, throwaway work included, so that
-a slot with a warm build is reused after it too: each agent then builds over the target directory
-an earlier lease left rather than cold, and the dispatching session spends no action and no choice
-on making and removing a worktree for that work.
-
-The clean runs with no word of the owner. `goal@the-owner-decides` reserves to the owner every
-action that cannot be undone; read so that deleting what a tool's earlier run left in a directory
-the tool keeps for its own reuse is no such action, over the reading by which every deletion that
-cannot be undone is the owner's, which would hold every take that finds such a file for a word of
-the owner: the owner chose among the readings the goal admits. Such a deletion is that of a scratch
-directory emptied on a timer, which needs no word of the owner either: what it deletes was never
-work of the project, so nothing the project holds is lost.
+throwaway run left. The pool serves every worktree an agent needs, throwaway work included, but
+that of a test whose result depends on the Cargo configuration, which runs in no slot, per
+`design@agent-skills@slot-users`, so that a slot with a warm build is reused after throwaway work
+too: each agent then builds over the target directory an earlier lease left rather than cold, and
+the dispatching session spends no action and no choice on making and removing a worktree for that
+work.
 
 The rival of the clean keeps those files: `take` skips a slot that holds an untracked file no
 ignore rule covers, and reports it, such a slot removed only by `prune` on the owner's word. Every
@@ -211,14 +216,31 @@ ranks: the session ranked a slot taken out of reuse until a hand frees it, with 
 the slot made in its place, above a file an agent wrote into a slot by mistake, a write the
 review's invariants already forbid, lost at the slot's next `take`.
 
-The nearest rival of `git clean -fd`, `git clean -fdx -e target`, deletes ignored build inputs, and
-must read Cargo's configuration for the target directory's name.
-
 **Relies on:**
 
 - `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
-- `design@mutate@record-lives-in-the-git-directory`
 - `design@agent-skills@slot-users`
+
+### The take's clean runs with no word of the owner `##clean-needs-no-owner-word`
+
+The clean of `design@worktree-pool@take-deletes-unignored-untracked-files` runs at each take with
+no word of the owner. `goal@the-owner-decides` reserves to the owner every action that cannot be
+undone; read so that deleting what a tool's earlier run left in a directory the tool keeps for its
+own reuse is no such action, over the reading by which every deletion that cannot be undone is the
+owner's, which would hold every take that finds such a file for a word of the owner: the owner
+chose among the readings the goal admits. Such a deletion is that of a scratch directory emptied on
+a timer, which needs no word of the owner either: what it deletes was never work of the project, so
+nothing the project holds is lost.
+
+### The take's clean deletes no ignored path, so it needs no target directory's name `##clean-keeps-ignored-paths`
+
+The clean of `design@worktree-pool@take-deletes-unignored-untracked-files` is `git clean -fd`. It
+deletes no ignored path, `target/` among them, so it never needs the target directory's name, which
+`build.target-dir` can change; an ignored file whose path the commit taken tracks is written over
+by the detach, since `git checkout` treats an ignored file as one it may overwrite.
+
+The nearest rival, `git clean -fdx -e target`, deletes ignored build inputs, and must read Cargo's
+configuration for the target directory's name.
 
 ### A take refuses a slot whose `target/` the project's ignore rules, or the clone's exclude file, do not ignore `##clean-under-the-pin`
 
@@ -288,9 +310,10 @@ array and a `takes` array. The dispatch that reads the output is `design@agent-s
 The nearest rival, one JSON object per slot, one per line, is no value a workflow's arguments, or
 any reader that parses the output whole, take without joining the lines first.
 
-### The pool's commands print every warning on stderr, in both modes `##warnings-on-stderr`
+### `take` prints every warning on stderr, in both modes `##warnings-on-stderr`
 
-Every warning, a stale lease or a skipped slot, goes to stderr whether `--json` is given or not, so
+Every warning of `take`, a stale lease or a skipped slot, goes to stderr whether `--json` is given
+or not, so
 stdout stays one value, per `design@worktree-pool@take-output`, and a brief that copies it carries no
 warning to its agent.
 

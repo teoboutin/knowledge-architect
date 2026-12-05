@@ -39,7 +39,7 @@ every commit: at that rate, an agent that wrote 13 commits on that branch, as th
 from 22 to 34 commits, spent about 4 minutes in it. Retaken by
 `/usr/bin/time target/release/klarch commits origin/main..HEAD` on a long branch.
 
-The owner proposed a shape that needs no change to the checker: after each commit and before each
+A shape needs no change to the checker: after each commit and before each
 push, `commits` over the commits not yet pushed, `origin/<branch>..HEAD`; the whole range once,
 before the merge, where `cargo x gates --require-rebased` already runs it. A citation of a branch
 commit's SHA is then found at the merge, and repaired by a history edit of pushed commits rather
@@ -61,6 +61,6 @@ That costs judging every commit of the branch after each commit.
 `commits` refuses a citation of any commit of `<main>..HEAD` when the option is on, whatever range
 it judges, with a test in `path@testing@tests/binary.rs` that commits a message citing an earlier
 branch commit and runs `commits HEAD~1..HEAD`. Then the instructions return to `HEAD~1..HEAD`
-after a commit. Or the instructions take the shape the owner proposed, above: the
+after a commit. Or the instructions take the shape above: the
 commits not yet pushed before each push, and the whole branch before the merge. Or a design session rules that the instruction alone is enough, and this entry
 closes with that ruling.

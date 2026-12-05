@@ -13,7 +13,11 @@
 //! that count are those of the commit taken; and the clean comes last, so a refusal at the second
 //! question deletes nothing.
 //!
-//! Why: `design@worktree-pool@take-resets-slot`, `design@worktree-pool@clean-under-the-pin`,
+//! Why: `design@worktree-pool@take-resets-slot`,
+//! `design@worktree-pool@take-deletes-unignored-untracked-files`,
+//! `design@worktree-pool@clean-needs-no-owner-word`,
+//! `design@worktree-pool@clean-keeps-ignored-paths`,
+//! `design@worktree-pool@clean-under-the-pin`,
 //! `design@worktree-pool@slot-naming`, `design@worktree-pool@kind-is-a-preference`,
 //! `design@worktree-pool@scratch-per-agent-of-a-take` and `design@worktree-pool@build-jobs-bound`.
 
