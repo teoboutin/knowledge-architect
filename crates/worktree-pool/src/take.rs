@@ -926,13 +926,17 @@ mod tests {
     }
 
     /// The claim: a lease older than 24 hours is reported with its holder, and a younger one is
-    /// not (P2). The lease is made old by its holder's time, not by waiting. Mutation checked, in
+    /// not (P2). The lease is made old by its holder's time, not by waiting. Mutations checked, in
     /// `warn_stale_leases`: `> STALE_LEASE_SECONDS` made `> STALE_LEASE_SECONDS * 2`; caught.
+    /// `now.saturating_sub(holder.time) > STALE_LEASE_SECONDS` made
+    /// `now.saturating_sub(holder.time) >= STALE_LEASE_SECONDS / 2`; caught, the young lease aged
+    /// 23 hours.
     #[test]
     fn a_lease_older_than_a_day_is_reported_with_its_holder() {
         let repo = Repo::new("stale");
         let old = repo.take(&["sleeper"], NOW).expect("a take");
-        let young = repo.take(&["awake"], NOW + 20 * 3600).expect("a take");
+        // 23 hours old at the third take, so a bound lowered from below is caught too.
+        let young = repo.take(&["awake"], NOW + 2 * 3600).expect("a take");
         let mut warnings = Vec::new();
         repo.take_warned(&["late"], NOW + 25 * 3600, &mut warnings)
             .expect("a take");

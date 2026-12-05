@@ -488,6 +488,37 @@ mod tests {
         }
     }
 
+    /// The claim: a slot whose lease cannot be read counts as held by any take, so `prune`, which
+    /// deletes a take directory on the answer, deletes none it cannot judge. The lease is made
+    /// unreadable as a directory where its file goes. Mutation checked, in `take_holds_a_lease`:
+    /// `Err(_) => return Ok(true),` made `Err(_) => {}`; caught.
+    #[test]
+    fn a_lease_that_cannot_be_read_counts_as_held() {
+        let repo = crate::test_support::Repo::new("unreadable-lease");
+        let taken = repo.take(&["a"], crate::test_support::NOW).expect("a take");
+        repo.release_all(&taken);
+        let lock =
+            knowledge_architect_git::git_path(&taken.slots[0].path, "locked").expect("a path");
+        std::fs::create_dir(&lock).expect("a directory where the lock goes");
+        let pool = Pool::open(&repo.root()).expect("the pool");
+        assert!(pool
+            .take_holds_a_lease("19700101-000000")
+            .expect("an answer"));
+    }
+
+    /// The claim: a numbered directory of `worktrees/` that holds no `.git`, such as one a racing
+    /// take created and has not yet added, is no slot. Mutation checked, in `Pool::slots`:
+    /// `.filter(|n| *n > 0 && self.slot_path(*n).join(".git").exists())` made
+    /// `.filter(|n| *n > 0)`; caught.
+    #[test]
+    fn a_directory_without_git_s_file_is_no_slot() {
+        let repo = crate::test_support::Repo::new("no-slot-yet");
+        repo.take(&["a"], crate::test_support::NOW).expect("a take");
+        let pool = Pool::open(&repo.root()).expect("the pool");
+        std::fs::create_dir(pool.slot_path(7)).expect("an empty numbered directory");
+        assert_eq!(pool.slots().expect("the slots"), vec![1]);
+    }
+
     /// The claim: a take id is the shape `take` makes, `YYYYMMDD-HHMMSS` with an optional `-<n>`
     /// from 2, and any other text is refused, an empty one, `..`, `.`, `/` and a path among them.
     /// Mutation checked, in `parse_take_id`: `&& digits(time, 6)` made
@@ -521,7 +552,8 @@ mod tests {
     }
 
     /// The claim: a lease's text reads back as the holder that wrote it, and a lock another tool
-    /// wrote reads as no holder of the pool.
+    /// wrote reads as no holder of the pool. Mutation checked, in `Holder::parse`:
+    /// `strip_prefix("agent ")` made `strip_prefix("agent")`; caught.
     #[test]
     fn a_holder_reads_back_from_its_text() {
         let holder = Holder {
