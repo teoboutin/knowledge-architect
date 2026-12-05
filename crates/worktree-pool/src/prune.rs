@@ -55,26 +55,37 @@ pub(crate) struct Pruned {
 /// after slots or take directories were already removed, which stay removed.
 pub fn prune(root: &std::path::Path, args: &PruneArgs) -> Result<ExitCode, String> {
     let pruned = prune_pool(root, args.unused_for_days, now())?;
-    for n in &pruned.slots {
-        outln!("removed slot {n}");
+    let (lines, code) = report(&pruned, args.unused_for_days);
+    for line in lines {
+        outln!("{line}");
     }
-    for (n, why) in &pruned.skipped {
-        outln!("skipped slot {n}: {why}");
+    Ok(ExitCode::from(code))
+}
+
+/// What `prune` prints of `pruned`, a prune for `days`, and its exit code: 1 where a slot was
+/// skipped, 0 otherwise.
+fn report(pruned: &Pruned, days: u64) -> (Vec<String>, u8) {
+    let mut lines: Vec<String> = pruned
+        .slots
+        .iter()
+        .map(|n| format!("removed slot {n}"))
+        .collect();
+    lines.extend(
+        pruned
+            .skipped
+            .iter()
+            .map(|(n, why)| format!("skipped slot {n}: {why}")),
+    );
+    lines.extend(
+        pruned
+            .takes
+            .iter()
+            .map(|take| format!("removed take {take}")),
+    );
+    if lines.is_empty() {
+        lines.push(format!("nothing was unused for {days} days or more"));
     }
-    for take in &pruned.takes {
-        outln!("removed take {take}");
-    }
-    if pruned.slots.is_empty() && pruned.skipped.is_empty() && pruned.takes.is_empty() {
-        outln!(
-            "nothing was unused for {} days or more",
-            args.unused_for_days
-        );
-    }
-    Ok(if pruned.skipped.is_empty() {
-        ExitCode::SUCCESS
-    } else {
-        ExitCode::from(1)
-    })
+    (lines, u8::from(!pruned.skipped.is_empty()))
 }
 
 /// The prune itself, at `now`.
@@ -286,6 +297,44 @@ mod tests {
         assert_eq!(pruned.skipped.len(), 1, "{:?}", pruned.skipped);
         assert!(pruned.skipped[0].1.starts_with("git refuses to remove it"));
         assert!(taken.slots[0].path.join("notes.txt").is_file());
+    }
+
+    /// The claim: `prune` prints one line per slot removed, per slot skipped with why, and per
+    /// take removed, or one line saying nothing was unused, and exits 1 exactly where a slot was
+    /// skipped. Mutations checked, in `report`: `u8::from(!pruned.skipped.is_empty())` made
+    /// `u8::from(pruned.skipped.is_empty())`; caught. `if lines.is_empty() {` made `if true {`;
+    /// caught.
+    #[test]
+    fn the_report_of_prune_exits_1_where_a_slot_was_skipped() {
+        let nothing = Pruned::default();
+        assert_eq!(
+            report(&nothing, 14),
+            (
+                vec!["nothing was unused for 14 days or more".to_string()],
+                0
+            )
+        );
+        let removed = Pruned {
+            slots: vec![2],
+            skipped: Vec::new(),
+            takes: vec!["t1".to_string()],
+        };
+        assert_eq!(
+            report(&removed, 14),
+            (
+                vec!["removed slot 2".to_string(), "removed take t1".to_string()],
+                0
+            )
+        );
+        let skipped = Pruned {
+            slots: Vec::new(),
+            skipped: vec![(3, "a reason".to_string())],
+            takes: Vec::new(),
+        };
+        assert_eq!(
+            report(&skipped, 14),
+            (vec!["skipped slot 3: a reason".to_string()], 1)
+        );
     }
 
     use knowledge_architect_git::git;

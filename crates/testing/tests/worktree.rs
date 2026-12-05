@@ -63,7 +63,12 @@ fn each_verb_refuses_an_undeclared_argument_and_writes_nothing() {
     let before = status();
     for args in [
         &["worktree", "take", "--agent", "a", "--no-such-argument"][..],
-        &["worktree", "release", "a-take", "--no-such-argument"],
+        &[
+            "worktree",
+            "release",
+            "20261205-101530",
+            "--no-such-argument",
+        ],
         &["worktree", "list", "--no-such-argument"],
         &[
             "worktree",
@@ -169,4 +174,36 @@ fn a_take_with_json_prints_one_object() {
     let take = object["take"].as_str().expect("a take id");
     let (out, err, code) = sandbox.run(&["worktree", "release", take]);
     assert_eq!(code, 0, "{out}{err}");
+}
+
+/// The claim: `list --json` reaches the pool's listing with its flag, one JSON object whose slot is
+/// free after the release, and `prune --unused-for 1` reaches the prune with its age: a slot and a
+/// take released a moment ago stay, exit 0. Mutations checked, in `run` of
+/// `path@cli@src/cli/worktree.rs`: `Typed::List(args) => pool::list(root, args),` made
+/// `Typed::List(args) => pool::list(root, &ListArgs { json: !args.json }),`; caught.
+/// `Typed::Prune(args) => pool::prune(root, args),` made
+/// `Typed::Prune(_) => pool::prune(root, &PruneArgs { unused_for_days: 0 }),`; caught.
+#[test]
+fn list_and_prune_reach_the_pool_with_their_values() {
+    let sandbox = committed("worktree-list-prune");
+    let (out, err, code) = sandbox.run(&["worktree", "take", "--agent", "a", "--json"]);
+    assert_eq!(code, 0, "{out}{err}");
+    let taken: serde_json::Value = serde_json::from_str(&out).expect("one JSON value");
+    let take = taken["take"].as_str().expect("a take id").to_string();
+    let slot = PathBuf::from(taken["slots"][0]["path"].as_str().expect("a path"));
+    let (out, err, code) = sandbox.run(&["worktree", "release", &take]);
+    assert_eq!(code, 0, "{out}{err}");
+
+    let (out, err, code) = sandbox.run(&["worktree", "list", "--json"]);
+    assert_eq!(code, 0, "{out}{err}");
+    let listed: serde_json::Value = serde_json::from_str(&out).expect("one JSON value");
+    let slots = listed["slots"].as_array().expect("an array");
+    assert_eq!(slots.len(), 1, "{out}");
+    assert!(slots[0]["holder"].is_null(), "the slot is free: {out}");
+    assert_eq!(listed["takes"][0]["take"], take.as_str(), "{out}");
+
+    let (out, err, code) = sandbox.run(&["worktree", "prune", "--unused-for", "1"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(out.contains("nothing was unused for 1 days"), "{out}");
+    assert!(slot.join(".git").is_file(), "the fresh slot stays");
 }
