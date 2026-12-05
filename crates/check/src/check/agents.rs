@@ -148,7 +148,7 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
     // written is ignored, and a file the index holds is answered by the rules too: where they
     // cover it, a run over the working tree or the index stops at the phase-2 finding on a tracked
     // and ignored file. A commit holds no index, so a commit whose tree holds the file is a finding
-    // of its own, whatever the rules say. The decision is `design@check@claude-local-ignored`.
+    // of its own, whatever the rules say. The decision is `design@check@local-file-ignored`.
     if inputs.local_document_committed {
         out.push(Finding::in_file(
             Path::new(LOCAL_AGENT_DOCUMENT),

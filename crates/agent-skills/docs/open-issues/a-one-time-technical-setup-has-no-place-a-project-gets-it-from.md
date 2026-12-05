@@ -72,7 +72,7 @@ occasion also depends on knowledge-architect publishing new versions: an occasio
 that does not depend on them is still missing.
 
 A fourth instance, which has its moment: the line `CLAUDE.local.md` in `.gitignore`, which every
-project serving the `claude` harness owes, per `design@check@claude-local-ignored`. A checker
+project serving the `claude` harness owes, per `design@check@local-file-ignored`. A checker
 finding names the repair at the moment the problem is met, in any session that runs the check
 before the file is ignored, and `klarch init` writes the line, with a Migration entry for a project
 set up before it. A practice a checker rule can require is carried that way; the question stays open
