@@ -70,6 +70,13 @@ their punctuation, and that a script extended them.
 Another, 2026-11-25, the search at the change of the retrospective intake's division of its items: one
 searcher reported that the first `--check` refused 31 of its 51 quotations, all cut before the
 punctuation of their last word or at a mark, and that a script of its own extended them.
+Another, 2026-12-05, the search at the design discussion of the history commands,
+`milestone@plans@history-commands`: one searcher reported two quotations refused as "not in this
+order", one ending at `branch` where the entry's text has `branch.`, the other at `event` where it
+has `event,`, both cut words standing whole elsewhere in their entry; it took the matcher for one
+anchored at an earlier occurrence of the quotation's first words. Rerun with `--check` on a copy of
+its report, each quotation is refused with that message, and passes once its last word carries the
+punctuation of the text.
 The files propose three shapes: the finding prints the whole-word run it would accept, punctuation
 included, which keeps every head; `--check --fix` writes that run, against
 `design@query@worklist-check-judges-one-report`; or the check accepts a quotation that differs only
