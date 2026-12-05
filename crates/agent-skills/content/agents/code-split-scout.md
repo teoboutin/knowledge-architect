@@ -55,7 +55,7 @@ signals against a split.
 - The work, whole: each module and each Component it writes into, changes or adds to.
 - Each such module whole, with its comments, and the modules it is split from or would be split
   into; each such Component's `README.md`.
-- The goals home of the project's root, for the changes the goals already predict, and the design
+- The goals home of the project's root, for the changes and the users the goals already predict, and the design
   heads of the owning Component on the subject of each such module, for the references it is read
   against.
 

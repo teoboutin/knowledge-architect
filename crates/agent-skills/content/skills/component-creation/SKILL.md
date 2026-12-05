@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-component-creation
-description: MUST use when new work may belong to no existing Component, when code being added meets a ground for a Component of its own other than a second reason to change, when the code-split scout reports a signal for a Component's split, when an adopting project's crates are mapped to Components at setup, when an audit finds a Component holding two purposes or a head sitting in a Component that does not own its subject — creating a Component or splitting one. Covers the default criteria of a Component, the intermediate Component, the signals against a split, how Components map to crates, the shapes a Component can take, how a Component is named, and the procedure of a creation or a split. Not for the design discussion that decides it, the declaration in the manifest, or the goals, which their own skills cover.
+description: MUST use when new work may belong to no existing Component, when code being added meets a ground for a Component of its own, which a second reason to change alone is not, when the code-split scout reports a signal for a Component's split, when an adopting project's crates are mapped to Components at setup, when an audit finds a Component holding two purposes or a head sitting in a Component that does not own its subject — creating a Component or splitting one. Covers the default criteria of a Component, the intermediate Component, the signals against a split, how Components map to crates, the shapes a Component can take, how a Component is named, and the procedure of a creation or a split. Not for the design discussion that decides it, the declaration in the manifest, or the goals, which their own skills cover.
 ---
 
 %% The activity and its moments are `design@agent-skills@component-skill-delivery`. The criteria
@@ -33,7 +33,8 @@ Component that holds Rust code in its own files, by default:
 %% are those the goals predict, as the third signal against a split counts the changes they
 %% predict, and, in a project that publishes, the outside consumers its record names, a named
 %% consumer's use at the weight of a default criterion over an unnamed one's minor weight, which no
-%% goal ranks: the owner's ranking. Code one Component alone uses sits where its domain is, against
+%% goal ranks: the session's ranking, which scoped the owner's ranking over the publication table to
+%% consumers the record does not name, on the owner's word. Code one Component alone uses sits where its domain is, against
 %% the rival that moves it into its one user, a count of users deciding a home, under which code
 %% moves when a user is added with no change to it.
 - **is cut out of the Component that would otherwise hold it on a ground of its own**, its
