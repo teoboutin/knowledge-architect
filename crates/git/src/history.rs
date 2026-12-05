@@ -189,11 +189,12 @@ pub struct AddedPath {
 /// **Read per commit, by `git log --raw`**, along the first parent, each commit compared with its
 /// first parent, a merge included: a blob copied to a second path, then deleted at the first, is
 /// reported under both paths. `git rev-list --objects` would name it once, under one path, with no
-/// commit. A gitlink is no blob and is not reported; a symbolic link's target is. `log.*`
-/// configuration reaches nothing here: the signature lines are turned off, and renames, which
-/// would hide the path a blob is added under, are not detected. Run from the repository's top, or
-/// from any directory of it: every path is named from the top. Blobs come in the order the range
-/// first writes them, oldest first.
+/// commit. A gitlink is no blob and is not reported; a symbolic link's target is. `log.*` and
+/// `diff.*` configuration reach nothing here: the signature lines are turned off, a merge is
+/// compared with its first parent whatever `log.diffMerges` says, and renames, which would hide
+/// the path a blob is added under, are not detected. Run from the repository's top, or from any
+/// directory of it, whatever `diff.relative` says: every path is named from the top. Blobs come in
+/// the order the range first writes them, oldest first.
 ///
 /// # Errors
 ///
@@ -228,7 +229,14 @@ pub fn added_blobs(root: &Path, base: &ObjectId, head: &ObjectId) -> io::Result<
             "--no-abbrev",
             "-z",
             "--first-parent",
-            "-m",
+            // Not `-m`, which takes its format from `log.diffMerges`: under `combined`,
+            // `dense-combined`, `remerge` or `off`, measured with git 2.53.0, it prints no record
+            // of what a merge brings along its first parent. Git 2.31 added the option, by its
+            // release notes, below the floor of `design@git@git-floor-for-commit-trees`.
+            "--diff-merges=first-parent",
+            // `diff.relative`, which git 2.28 added, would name paths from the working directory
+            // and drop the others, measured with git 2.53.0.
+            "--no-relative",
             "--reverse",
             "--format=%H",
         ])
@@ -431,7 +439,10 @@ pub fn commits_only_reached_by(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::invocation::tests::{commit_all, isolated_repository, scratch_repository, write};
+    use crate::invocation::tests::{
+        commit_all, hash_raw, isolated_repository, scratch_repository, write,
+    };
+    use crate::objects::{write_tree, TreeChange};
     use crate::repository::rev_parse;
     use crate::snapshot::{blobs, snapshot_entries, Source};
 
@@ -675,6 +686,145 @@ mod tests {
         assert!(added_blobs(repo, &c3, &c3)
             .expect("an empty range")
             .is_empty());
+    }
+
+    /// A commit of `tree` with `parents`, its dates `seconds`, written raw.
+    fn raw_commit(repo: &Path, tree: &ObjectId, parents: &[&ObjectId], seconds: u32) -> ObjectId {
+        let parents: String = parents.iter().map(|p| format!("parent {p}\n")).collect();
+        hash_raw(
+            repo,
+            "commit",
+            format!(
+                "tree {tree}\n{parents}author A <a@x> {seconds} +0000\n\
+                 committer C <c@x> {seconds} +0000\n\ncommit {seconds}\n"
+            )
+            .as_bytes(),
+        )
+    }
+
+    /// The claim (C14, `git`'s part, under the configuration a user may set): the blobs a range
+    /// adds include a type change's blob and a renamed blob's new path; a merge's blobs are
+    /// reported once, against the merge, from its first parent, whatever `log.diffMerges` says;
+    /// a gitlink is not reported; and every path is named from the top when run from a
+    /// subdirectory under `diff.relative`. Mutations checked, in `added_blobs`:
+    /// `"--diff-merges=first-parent",` made `"-m",`, which prints no record of the merge under
+    /// `log.diffMerges=combined`; `"--no-relative",` removed, which drops the paths outside the
+    /// working directory; `"--first-parent",` removed, which reports the side commit too;
+    /// `"--no-renames",` removed, which drops the renamed path; and in `log_raw_additions`,
+    /// `"A" | "M" | "T"` made `"A" | "M"`, which drops the type change, and `"" | "40000" |
+    /// "160000"` made `"" | "40000"`, which reports the gitlink; each caught.
+    #[test]
+    fn the_blobs_a_range_adds_hold_a_merge_a_type_change_and_a_rename_under_any_configuration() {
+        let scratch = isolated_repository("added-blobs-configured");
+        let repo = scratch.path();
+        for (key, value) in [
+            ("log.diffMerges", "combined"),
+            ("diff.relative", "true"),
+            ("diff.renames", "true"),
+        ] {
+            git(repo)
+                .args(["config", key, value])
+                .output()
+                .expect("configured");
+        }
+        let sub = repo.join("sub");
+        std::fs::create_dir_all(&sub).expect("a subdirectory");
+        let blob = |text: &str| hash_raw(repo, "blob", text.as_bytes());
+        let put = |path: &str, mode: &str, id: &ObjectId| TreeChange::Put {
+            path: path.as_bytes().to_vec(),
+            mode: mode.to_string(),
+            id: id.clone(),
+        };
+        let (target, file, moved, side) = (
+            blob("target"),
+            blob("now a file\n"),
+            blob("to be moved\n"),
+            blob("from the side\n"),
+        );
+        let base_tree = write_tree(repo, None, &[put("ln", "120000", &target)]).expect("a tree");
+        let base = raw_commit(repo, &base_tree, &[], 1_000_000_000);
+        let c1_tree = write_tree(
+            repo,
+            Some(&base_tree),
+            &[
+                put("ln", "100644", &file),
+                put("mod", "160000", &base),
+                put("moved.txt", "100644", &moved),
+            ],
+        )
+        .expect("a tree");
+        let c1 = raw_commit(repo, &c1_tree, &[&base], 1_000_000_001);
+        let c2_tree = write_tree(
+            repo,
+            Some(&c1_tree),
+            &[
+                TreeChange::Remove {
+                    path: b"moved.txt".to_vec(),
+                },
+                put("sub/renamed.txt", "100644", &moved),
+            ],
+        )
+        .expect("a tree");
+        let c2 = raw_commit(repo, &c2_tree, &[&c1], 1_000_000_002);
+        let side_tree =
+            write_tree(repo, Some(&c2_tree), &[put("side.txt", "100644", &side)]).expect("a tree");
+        let s1 = raw_commit(repo, &side_tree, &[&c2], 1_000_000_003);
+        let merge = raw_commit(repo, &side_tree, &[&c2, &s1], 1_000_000_004);
+
+        let found = added_blobs(&sub, &base, &merge).expect("the blobs");
+        type Shown = (ObjectId, u64, Vec<(String, Vec<ObjectId>)>);
+        let shown: Vec<Shown> = found
+            .into_iter()
+            .map(|b| {
+                let paths = b
+                    .paths
+                    .into_iter()
+                    .map(|p| (String::from_utf8_lossy(&p.path).into_owned(), p.commits))
+                    .collect();
+                (b.id, b.size, paths)
+            })
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                (file, 11, vec![("ln".to_string(), vec![c1.clone()])]),
+                (
+                    moved,
+                    12,
+                    vec![
+                        ("moved.txt".to_string(), vec![c1]),
+                        ("sub/renamed.txt".to_string(), vec![c2])
+                    ]
+                ),
+                (side, 14, vec![("side.txt".to_string(), vec![merge])]),
+            ]
+        );
+    }
+
+    /// The claim: the commits of a range come oldest first along the parent chain where a
+    /// commit's date precedes its parent's, which git's date order would list before its parent.
+    /// Mutation checked, in `commits_with_parents`: `"--topo-order",` removed; caught.
+    #[test]
+    fn the_commits_of_a_range_follow_the_parents_whatever_their_dates() {
+        let scratch = isolated_repository("with-parents-skew");
+        let repo = scratch.path();
+        let tree = write_tree(repo, None, &[]).expect("the empty tree");
+        let base = raw_commit(repo, &tree, &[], 100);
+        let b = raw_commit(repo, &tree, &[&base], 400);
+        let a = raw_commit(repo, &tree, &[&b], 101);
+        let c = raw_commit(repo, &tree, &[&b], 300);
+        let m = raw_commit(repo, &tree, &[&a, &c], 500);
+        let listed: Vec<ObjectId> = commits_with_parents(repo, &base, &m)
+            .expect("the range")
+            .into_iter()
+            .map(|(commit, _)| commit)
+            .collect();
+        let at = |id: &ObjectId| listed.iter().position(|c| c == id).expect("listed");
+        assert_eq!(listed.len(), 4);
+        assert!(
+            at(&b) < at(&a) && at(&b) < at(&c) && at(&m) == 3,
+            "{listed:?}"
+        );
     }
 
     /// The claim: the merge base of two commits is `Some`, and `None` where their histories have
