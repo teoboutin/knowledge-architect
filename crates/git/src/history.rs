@@ -143,9 +143,9 @@ pub fn commit_message(root: &Path, sha: &str) -> io::Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::git::{blobs, snapshot_entries, Source};
     use crate::invocation::tests::{scratch_repository, write};
     use crate::repository::rev_parse;
+    use crate::snapshot::{blobs, snapshot_entries, Source};
 
     #[test]
     fn the_log_names_paths_relative_to_the_project_and_not_to_the_repository() {
