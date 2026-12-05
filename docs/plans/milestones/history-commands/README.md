@@ -628,12 +628,20 @@ crates/git/src/refs.rs                           new: refs read, created, moved 
                                                  read below answers io::Result, a failed git an
                                                  Err with git's reason, per
                                                  `design@git@failed-git-is-an-error`
-  move_ref(root, name, new, old)                 update-ref <name> <new> <old>, compare-and-swap
-  create_ref(root, name, id)                     update-ref <name> <id> "", must not exist
-  delete_ref(root, name, old)                    update-ref -d <name> <old>
-  list_refs(root, prefix) -> io::Result<names and ids>   for-each-ref
+  move_ref(root, name, new, old)                 update-ref --no-deref <name> <new> <old>,
+                                                 compare-and-swap
+  create_ref(root, name, id)                     update-ref --no-deref <name> <id> "", must not
+                                                 exist
+  delete_ref(root, name, old)                    update-ref --no-deref -d <name> <old>; each write
+                                                 writes the ref it names, never a symbolic ref's
+                                                 target, which the adversarial review of step 5
+                                                 saw `backups` delete through a symbolic ref
+  list_refs(root, prefix) -> io::Result<names, ids, object types and symbolic targets>
+                                                 for-each-ref
   current_branch(root) -> io::Result<Option<name>>   symbolic-ref -q HEAD; Ok(None) when git
-                                                 exits 1, a detached HEAD; Err on any other failure
+                                                 exits 1, a detached HEAD, and where HEAD's
+                                                 target lies outside refs/heads/; Err on any
+                                                 other failure
   ref_last_moved(root, name) -> io::Result<Option<time>>   the date of its newest reflog entry,
                                                  read by `git reflog`, never through git_path,
                                                  which refuses GIT_INDEX_FILE; Ok(None) where the
@@ -686,9 +694,11 @@ crates/git/src/history.rs                        existing: the reads of history
                                                  file still hides a merge from it, so the merge
                                                  refusal reads read_commit_object
   commits_only_reached_by(root, ref, excluded_prefix) -> io::Result<Vec<ObjectId>>
-                                                 rev-list <ref> --not --exclude=<prefix>* --all:
-                                                 the commits of a backup ref no other ref holds,
-                                                 the holder test of backups
+                                                 rev-list <ref> --not --exclude=<prefix>* --all,
+                                                 with --no-replace-objects and GIT_GRAFT_FILE
+                                                 naming an empty file: the commits of a backup
+                                                 ref no other ref holds, the holder test of
+                                                 backups, each commit's stored parents read
 crates/git/src/repository.rs                     existing: the questions about a repository
   top_level(dir), in "The dispatch" above
   worktree_clean(root) -> io::Result<bool>  (2)  git --no-optional-locks status --porcelain -z,
@@ -1055,13 +1065,20 @@ Conditions:
   `path@git@src/worktree.rs` does not serve, since it asks of HEAD and reads
   `--glob=refs/*`, not `--all`. The holders are
   every ref outside `refs/klarch-history/`, a branch, a tag, a remote-tracking ref, a note or the
-  stash alike, and HEAD, which `--all` includes; the reflog holds nothing for this test. Rival:
+  stash alike, and HEAD, which `--all` includes; the reflog holds nothing for this test, nor a
+  grafts file, since each commit's stored parents are read: the adversarial review of step 5
+  dropped a backup ref whose commit a grafts line alone made reachable. Rival:
   another backup ref counted as a holder. Defeating fact: two backup refs holding the same commits,
   which no other ref holds, would each count as the other's holder, and one run would drop both,
   losing the commits.
 - `--drop` naming a backup ref that holds a commit no other ref holds is refused, exit 1, nothing
   dropped, with or without `--apply`, naming the ref and each such commit, and saying that a drop
-  would lose them (D4). So no command of the crate loses content, per
+  would lose them (D4). A ref under `refs/klarch-history/` that is a symbolic ref, or whose object
+  is no commit, is no backup ref: listed apart, never selected, and refused by `--drop`, exit 2,
+  nothing dropped. The adversarial review of step 5 found the holder test unable to judge them: a
+  symbolic ref lists its target's commit, which that target holds, so the drop deleted the target;
+  a blob reaches no commit and an annotated tag is peeled, so either read as held and was dropped.
+  So no command of the crate loses content, per
   `design@knowledge-architect@no-operation-loses-content` and
   `principle@a-tool-s-writes-lose-nothing-the-project-wrote`; deleting such a ref stays an operation
   by hand, which `goal@the-owner-decides` reserves to the owner as an action that cannot be undone.
@@ -1291,7 +1308,7 @@ arguments writes no object either, per `principle@a-refusal-by-arguments-writes-
 | every command | an argument refused, a revision that names no commit among them; for every command but `backups`, no `--base` and no `[history] base`; no git repository at or above the working directory; git cannot answer; a git below 2.40 for a command that runs `merge_tree`; `GIT_INDEX_FILE` set; a binary from another checkout; where a manifest is found, a version other than its pin, or a manifest that cannot be read; a working directory that cannot be read | 2, nothing written |
 | every command but `backups` | no merge base of the base and HEAD: the refusal names histories with no common commit and a shallow clone, told apart by `rev-parse --is-shallow-repository`, and for a shallow clone `git fetch --unshallow` | 2, nothing written |
 | a rewriting command, without `--apply` | `--apply` would succeed | 0 |
-| a rewriting command, without `--apply` | `--apply` would refuse: a merge commit in the range, its parents read from its raw object; a detached HEAD; a dirty tree, for every command but `reword`; a conflict on a path the hook does not regenerate; a commit's tree the hook refuses, per `design@model@assembled-file-not-overwritten`; a commit the rewrite would empty; a fixup whose target is not in the range; a commit named that is not in the range; a message holding a NUL byte | 1, no ref moved |
+| a rewriting command, without `--apply` | `--apply` would refuse: a merge commit in the range, its parents read from its raw object; a detached HEAD, or a HEAD that is a symbolic ref to a ref outside `refs/heads/`, such as a tag or a remote-tracking ref, named in the refusal, which the adversarial review of step 5 saw `reword --apply` move as a branch; a dirty tree, for every command but `reword`; a conflict on a path the hook does not regenerate; a commit's tree the hook refuses, per `design@model@assembled-file-not-overwritten`; a commit the rewrite would empty; a fixup whose target is not in the range; a commit named that is not in the range; a message holding a NUL byte | 1, no ref moved |
 | `reword`, without `--apply` | `--apply` would refuse: a named commit whose new message equals its message | 1, no ref moved |
 | `reword`, without `--apply` | `--apply` would refuse: an empty new message | 1, no ref moved |
 | `reword`, without `--apply` | `--apply` would refuse: a target whose `encoding` header is not UTF-8 | 1, no ref moved |
@@ -1301,7 +1318,8 @@ arguments writes no object either, per `principle@a-refusal-by-arguments-writes-
 | a rewriting command, with `--apply` | the compare-and-swap lost, the branch having moved meanwhile | 1, the backup ref left and named, the branch as the other writer left it |
 | a rewriting command, with `--apply` | git fails to move the branch ref after the backup ref was created | 1, with git's reason, the backup ref left and named |
 | a rewriting command, with `--apply` | git fails to update the working tree after the ref moved | 1, with git's reason, naming the backup ref and the undo command |
-| `backups`, without `--apply` | listed, with or without a backup ref, and what `--older-than` or `--drop` selects | 0 |
+| `backups`, without `--apply` | listed, with or without a backup ref, and what `--older-than` or `--drop` selects; a ref under `refs/klarch-history/` that is a symbolic ref or whose object is no commit listed as no backup ref, never selected | 0 |
+| `backups`, with or without `--apply` | `--drop` names a ref under `refs/klarch-history/` that is a symbolic ref or whose object is no commit, which is no backup ref, per the adversarial review of step 5 | 2, nothing dropped, naming why |
 | `backups`, with or without `--apply` | `--drop` names a backup ref holding a commit no other ref holds (D4) | 1, nothing dropped, naming the ref and each such commit |
 | `backups`, with `--apply` | every selected ref dropped, or none selected | 0 |
 | `backups`, with `--apply` | a drop failed after another ref was dropped | 1, naming the ref |

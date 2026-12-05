@@ -11,6 +11,12 @@
 //! automatic `git gc` started by a write would do. Each is built unrun by a private function of
 //! this module, which the tests read.
 //!
+//! **Each of them also carries `--no-deref`, so it writes the ref it names and never the ref a
+//! symbolic ref of that name points to**: without it, `update-ref -d` of a symbolic ref deletes
+//! its target, and a create through a dangling symbolic ref creates the ref it points to,
+//! measured with git 2.53.0. A caller that means a branch HEAD is on names it, as
+//! [`current_branch`] answers it, the chain of symbolic refs followed to its end.
+//!
 //! Every function takes a full ref name, `refs/...`, and refuses any other before git runs, so a
 //! caller's word never reaches git as an option. Every read answers a failure of git as an `Err`
 //! carrying git's reason, per `design@git@failed-git-is-an-error`: an empty list of refs read from
@@ -33,12 +39,13 @@ fn full_name(name: &str) -> io::Result<&str> {
     }
 }
 
-/// `git update-ref <name> <new> <old>`, unrun, with `gc.auto=0`.
+/// `git update-ref --no-deref <name> <new> <old>`, unrun, with `gc.auto=0`.
 fn move_ref_invocation(root: &Path, name: &str, new: &ObjectId, old: &ObjectId) -> Invocation {
     git(root).args([
         "-c",
         "gc.auto=0",
         "update-ref",
+        "--no-deref",
         name,
         new.as_str(),
         old.as_str(),
@@ -48,7 +55,8 @@ fn move_ref_invocation(root: &Path, name: &str, new: &ObjectId, old: &ObjectId) 
 /// Move the ref `name` to `new`, only where it is at `old`, in one compare-and-swap of git's.
 ///
 /// Where the ref is no longer at `old`, another writer having moved it, nothing moves: the lost
-/// swap is an `Err`, never forced.
+/// swap is an `Err`, never forced. A symbolic ref of that name is itself made a ref at `new`, and
+/// the ref it pointed to stays as it was.
 ///
 /// # Errors
 ///
@@ -61,10 +69,18 @@ pub fn move_ref(root: &Path, name: &str, new: &ObjectId, old: &ObjectId) -> io::
         .map(|_| ())
 }
 
-/// `git update-ref <name> <id> ""`, unrun, with `gc.auto=0`: the empty old value is git's "must
-/// not exist".
+/// `git update-ref --no-deref <name> <id> ""`, unrun, with `gc.auto=0`: the empty old value is
+/// git's "must not exist".
 fn create_ref_invocation(root: &Path, name: &str, id: &ObjectId) -> Invocation {
-    git(root).args(["-c", "gc.auto=0", "update-ref", name, id.as_str(), ""])
+    git(root).args([
+        "-c",
+        "gc.auto=0",
+        "update-ref",
+        "--no-deref",
+        name,
+        id.as_str(),
+        "",
+    ])
 }
 
 /// Create the ref `name` at `id`, only where no ref of that name exists, in one step of git's.
@@ -72,8 +88,8 @@ fn create_ref_invocation(root: &Path, name: &str, id: &ObjectId) -> Invocation {
 /// # Errors
 ///
 /// - `name` is no full ref name, before git runs;
-/// - a ref of that name exists, which stays as it was, or git fails, with git's reason, as
-///   [`Invocation::output`] says.
+/// - a ref of that name exists, a symbolic ref whose target does not exist included, which stays
+///   as it was, or git fails, with git's reason, as [`Invocation::output`] says.
 pub fn create_ref(root: &Path, name: &str, id: &ObjectId) -> io::Result<()> {
     create_ref_invocation(root, full_name(name)?, id)
         .output()
@@ -123,12 +139,21 @@ fn ref_exists(root: &Path, name: &str) -> io::Result<bool> {
     Ok(code == 0)
 }
 
-/// `git update-ref -d <name> <old>`, unrun, with `gc.auto=0`.
+/// `git update-ref --no-deref -d <name> <old>`, unrun, with `gc.auto=0`.
 fn delete_ref_invocation(root: &Path, name: &str, old: &ObjectId) -> Invocation {
-    git(root).args(["-c", "gc.auto=0", "update-ref", "-d", name, old.as_str()])
+    git(root).args([
+        "-c",
+        "gc.auto=0",
+        "update-ref",
+        "--no-deref",
+        "-d",
+        name,
+        old.as_str(),
+    ])
 }
 
-/// Delete the ref `name`, only where it is at `old`, with its reflog.
+/// Delete the ref `name`, only where it is at `old`, with its reflog. A symbolic ref of that name
+/// is deleted itself, and the ref it points to stays.
 ///
 /// # Errors
 ///
@@ -141,44 +166,66 @@ pub fn delete_ref(root: &Path, name: &str, old: &ObjectId) -> io::Result<()> {
         .map(|_| ())
 }
 
+/// One ref, as [`list_refs`] lists it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ListedRef {
+    /// Its full name, such as `refs/heads/main`.
+    pub name: String,
+    /// The object it names, a symbolic ref's being its target's.
+    pub id: ObjectId,
+    /// The type of that object, as git names it: `commit`, `tree`, `blob` or `tag`, an annotated
+    /// tag being `tag` and never peeled.
+    pub object_type: String,
+    /// The full name of the ref it points to, where it is a symbolic ref; `None` otherwise.
+    pub symref: Option<String>,
+}
+
 /// Every ref under `prefix`, a full ref name or a part of one ending at a `/`, such as
-/// `refs/heads/`, with the object it names, sorted by name: `git for-each-ref`, which matches a
-/// prefix by whole segments. `refs/` lists every ref.
+/// `refs/heads/`, with the object it names, that object's type, and the ref it points to where it
+/// is a symbolic ref, sorted by name: `git for-each-ref`, which matches a prefix by whole
+/// segments, and lists no symbolic ref whose target does not exist. `refs/` lists every ref.
 ///
 /// # Errors
 ///
 /// - `prefix` does not open with `refs/`, before git runs;
 /// - git fails, with git's reason, as [`Invocation::output`] says; never an empty list.
-pub fn list_refs(root: &Path, prefix: &str) -> io::Result<Vec<(String, ObjectId)>> {
+pub fn list_refs(root: &Path, prefix: &str) -> io::Result<Vec<ListedRef>> {
     let out = git(root)
         .args([
             "for-each-ref",
-            "--format=%(objectname) %(refname)",
+            "--format=%(objectname) %(objecttype) %(refname) %(symref)",
             full_name(prefix)?,
         ])
         .output()?;
-    // A ref name holds no space and no newline, which git refuses in one.
+    // A ref name holds no space and no newline, which git refuses in one, and an object type is
+    // one word; `%(symref)` is empty for a ref that is not symbolic.
     String::from_utf8_lossy(&out)
         .lines()
         .filter(|l| !l.is_empty())
         .map(|line| {
-            let (id, name) = line.split_once(' ').unwrap_or((line, ""));
-            Ok((
-                name.to_string(),
-                printed_id(id.as_bytes(), "`git for-each-ref`")?,
-            ))
+            let mut fields = line.splitn(4, ' ');
+            let mut field = || fields.next().unwrap_or_default();
+            let (id, object_type, name, symref) = (field(), field(), field(), field());
+            Ok(ListedRef {
+                name: name.to_string(),
+                id: printed_id(id.as_bytes(), "`git for-each-ref`")?,
+                object_type: object_type.to_string(),
+                symref: (!symref.is_empty()).then(|| symref.to_string()),
+            })
         })
         .collect()
 }
 
 /// The full name of the branch HEAD is on, such as `refs/heads/main`, a branch with no commit yet
-/// included; `None` where HEAD is detached, which `git symbolic-ref -q HEAD` tells by its exit
-/// code 1.
+/// included, a chain of symbolic refs followed to its end; `None` where HEAD is on no branch:
+/// detached, which `git symbolic-ref -q HEAD` tells by its exit code 1, or a symbolic ref to a ref
+/// outside `refs/heads/`, such as a tag or a remote-tracking ref, which [`full_ref_name`] of
+/// `HEAD` names.
 ///
 /// # Errors
 ///
 /// Any other failure of git, with git's reason, as [`Invocation::output`] says: never read as a
-/// detached HEAD.
+/// HEAD on no branch.
 pub fn current_branch(root: &Path) -> io::Result<Option<String>> {
     let (code, out) = git(root)
         .args(["symbolic-ref", "-q", "HEAD"])
@@ -187,7 +234,8 @@ pub fn current_branch(root: &Path) -> io::Result<Option<String>> {
     if code == 1 {
         return Ok(None);
     }
-    Ok(Some(String::from_utf8_lossy(&out).trim().to_string()))
+    let target = String::from_utf8_lossy(&out).trim().to_string();
+    Ok(target.starts_with("refs/heads/").then_some(target))
 }
 
 /// When the ref `name` last moved: the time of the newest entry of its reflog, read by
@@ -220,7 +268,8 @@ pub fn ref_last_moved(root: &Path, name: &str) -> io::Result<Option<SystemTime>>
 /// The full name of the ref `revision` names, such as `refs/remotes/origin/main` for
 /// `origin/main` and the branch HEAD is on for `HEAD`, a symbolic ref followed to the ref it
 /// names; `None` where `revision` names an object and no ref, such as a hex object name, `HEAD~1`
-/// or a detached HEAD, and where it names more than one ref, which git reports on stderr. A
+/// or a detached HEAD, where it names a pseudo-ref outside `refs/`, such as `ORIG_HEAD`, and where
+/// it names more than one ref, which git reports on stderr. A
 /// revision that starts with `-` is read as a revision, never as an option. Needs `git` 2.30 or
 /// newer, which reads `--end-of-options` in `rev-parse`.
 ///
@@ -241,8 +290,10 @@ pub fn full_ref_name(root: &Path, revision: &str) -> io::Result<Option<String>> 
             revision,
         ])
         .output()?;
+    // A detached HEAD prints `HEAD`, and a pseudo-ref its own name, measured with git 2.53.0:
+    // neither is a ref under `refs/`.
     let name = String::from_utf8_lossy(&out).trim().to_string();
-    Ok((!name.is_empty()).then_some(name))
+    Ok(name.starts_with("refs/").then_some(name))
 }
 
 /// Every object the notes ref `notes_ref` annotates, such as `refs/notes/commits`: the second
@@ -299,8 +350,8 @@ mod tests {
         list_refs(root, name)
             .expect("a listing")
             .into_iter()
-            .find(|(n, _)| n == name)
-            .map(|(_, id)| id.to_string())
+            .find(|r| r.name == name)
+            .map(|r| r.id.to_string())
     }
 
     /// The claim (C4): a ref move whose expected old value is stale fails and leaves the ref as
@@ -372,7 +423,8 @@ mod tests {
     }
 
     /// The claim (C5, refs): every invocation of this module that creates, moves or deletes a ref
-    /// carries `-c gc.auto=0` before its subcommand, with the old value of a move and of a delete.
+    /// carries `-c gc.auto=0` before its subcommand, and `--no-deref`, with the old value of a move
+    /// and of a delete.
     /// Mutation checked: `"gc.auto=0",` removed from `delete_ref_invocation`; caught.
     #[test]
     fn every_writing_invocation_of_the_refs_turns_automatic_gc_off() {
@@ -384,17 +436,41 @@ mod tests {
             (
                 "move_ref",
                 move_ref_invocation(root, "refs/heads/x", &new, &old),
-                vec!["-c", "gc.auto=0", "update-ref", "refs/heads/x", a, b],
+                vec![
+                    "-c",
+                    "gc.auto=0",
+                    "update-ref",
+                    "--no-deref",
+                    "refs/heads/x",
+                    a,
+                    b,
+                ],
             ),
             (
                 "create_ref",
                 create_ref_invocation(root, "refs/heads/x", &new),
-                vec!["-c", "gc.auto=0", "update-ref", "refs/heads/x", a, ""],
+                vec![
+                    "-c",
+                    "gc.auto=0",
+                    "update-ref",
+                    "--no-deref",
+                    "refs/heads/x",
+                    a,
+                    "",
+                ],
             ),
             (
                 "delete_ref",
                 delete_ref_invocation(root, "refs/heads/x", &old),
-                vec!["-c", "gc.auto=0", "update-ref", "-d", "refs/heads/x", b],
+                vec![
+                    "-c",
+                    "gc.auto=0",
+                    "update-ref",
+                    "--no-deref",
+                    "-d",
+                    "refs/heads/x",
+                    b,
+                ],
             ),
         ];
         for (function, invocation, args) in expected {
@@ -402,18 +478,88 @@ mod tests {
         }
     }
 
-    /// The claim: the branch HEAD is on is its full name, a detached HEAD is `None`, and a
-    /// failure of git is an `Err`, never read as a detached HEAD. Mutation checked, in
-    /// `current_branch`: `.accept(1)` removed, which reads a detached HEAD as a failure; caught.
+    /// The claim (B1 of the adversarial review of `backups`): a delete, a move and a create of a
+    /// name that is a symbolic ref write that name alone, never the ref it points to, and
+    /// `list_refs` lists each ref's object type and the target of a symbolic ref. Mutations
+    /// checked: `"--no-deref",` removed from `delete_ref_invocation`, which deletes the target;
+    /// from `move_ref_invocation`, which moves it; from `create_ref_invocation`, which creates the
+    /// target of a dangling symbolic ref; and in `list_refs`, `symref: (!symref.is_empty()).then(||
+    /// symref.to_string()),` made `symref: None,`; each caught.
+    #[test]
+    fn a_write_of_a_symbolic_ref_never_reaches_its_target() {
+        let scratch = isolated_repository("symbolic");
+        let root = scratch.path();
+        write(root, "a.md", "a\n");
+        let first = commit_all(root, "first");
+        write(root, "a.md", "b\n");
+        let second = commit_all(root, "second");
+        create_ref(root, "refs/heads/side", &first).expect("a branch");
+        let symbolic = |name: &str, target: &str| {
+            git(root)
+                .args(["symbolic-ref", name, target])
+                .output()
+                .expect("a symbolic ref");
+        };
+        let link = "refs/klarch-test/link";
+        symbolic(link, "refs/heads/side");
+        let listed = list_refs(root, "refs/").expect("a listing");
+        let found = listed.iter().find(|r| r.name == link).expect("listed");
+        assert_eq!(found.symref.as_deref(), Some("refs/heads/side"));
+        assert_eq!(found.object_type, "commit");
+        let side = listed
+            .iter()
+            .find(|r| r.name == "refs/heads/side")
+            .expect("listed");
+        assert_eq!(side.symref, None);
+
+        move_ref(root, link, &second, &first).expect("moved");
+        assert_eq!(at(root, "refs/heads/side").as_deref(), Some(first.as_str()));
+        assert_eq!(at(root, link).as_deref(), Some(second.as_str()));
+
+        symbolic(link, "refs/heads/side");
+        delete_ref(root, link, &first).expect("deleted");
+        assert_eq!(at(root, link), None);
+        assert_eq!(at(root, "refs/heads/side").as_deref(), Some(first.as_str()));
+
+        symbolic(link, "refs/heads/nowhere");
+        assert!(create_ref(root, link, &first).is_err(), "a dangling link");
+        assert_eq!(at(root, "refs/heads/nowhere"), None);
+    }
+
+    /// The claim: the branch HEAD is on is its full name, through a chain of symbolic refs; a
+    /// detached HEAD, and a HEAD that is a symbolic ref to a tag or to a remote-tracking ref, are
+    /// `None`; and a failure of git is an `Err`, never read as a detached HEAD. Mutations checked,
+    /// in `current_branch`: `.accept(1)` removed, which reads a detached HEAD as a failure; and
+    /// `Ok(target.starts_with("refs/heads/").then_some(target))` made `Ok(Some(target))`, which
+    /// answers a tag as the branch; each caught.
     #[test]
     fn the_current_branch_is_none_on_a_detached_head_and_an_error_outside_a_repository() {
         let scratch = isolated_repository("current-branch");
         let root = scratch.path();
-        commit_all(root, "first");
+        let first = commit_all(root, "first");
         assert_eq!(
             current_branch(root).expect("a branch").as_deref(),
             Some("refs/heads/main")
         );
+        let symbolic = |name: &str, target: &str| {
+            git(root)
+                .args(["symbolic-ref", name, target])
+                .output()
+                .expect("a symbolic ref");
+        };
+        symbolic("refs/heads/alias", "refs/heads/main");
+        symbolic("HEAD", "refs/heads/alias");
+        assert_eq!(
+            current_branch(root).expect("a chain").as_deref(),
+            Some("refs/heads/main")
+        );
+        create_ref(root, "refs/tags/base", &first).expect("a tag");
+        create_ref(root, "refs/remotes/origin/main", &first).expect("a remote-tracking ref");
+        for target in ["refs/tags/base", "refs/remotes/origin/main"] {
+            symbolic("HEAD", target);
+            assert_eq!(current_branch(root).expect(target), None, "{target}");
+        }
+        symbolic("HEAD", "refs/heads/main");
         git(root)
             .args(["checkout", "-q", "--detach"])
             .output()
@@ -459,10 +605,12 @@ mod tests {
     }
 
     /// The claim: a revision that names a ref answers its full name, a symbolic ref followed; one
-    /// that names an object and no ref answers `None`; one that names nothing is an `Err`, never
-    /// `None`; and no line of git's own echo of `--end-of-options` is read as a name. Mutation
-    /// checked, in `full_ref_name`: `"--verify",` removed, which reads the echoed
-    /// `--end-of-options` as the name of `HEAD~1`; caught.
+    /// that names an object and no ref answers `None`, and so do a detached HEAD and a pseudo-ref
+    /// outside `refs/`; one that names nothing is an `Err`, never `None`; and no line of git's own
+    /// echo of `--end-of-options` is read as a name. Mutations checked, in `full_ref_name`:
+    /// `"--verify",` removed, which reads the echoed `--end-of-options` as the name of `HEAD~1`;
+    /// and `Ok(name.starts_with("refs/").then_some(name))` made
+    /// `Ok((!name.is_empty()).then_some(name))`, which names a detached HEAD `HEAD`; each caught.
     #[test]
     fn a_revision_names_its_ref_in_full_or_none() {
         let scratch = isolated_repository("full-ref-name");
@@ -481,6 +629,16 @@ mod tests {
         assert_eq!(name(first.as_str()), None);
         assert!(full_ref_name(root, "nothing-here").is_err());
         assert!(full_ref_name(root, "-x").is_err());
+        git(root)
+            .args(["update-ref", "ORIG_HEAD", first.as_str()])
+            .output()
+            .expect("a pseudo-ref");
+        assert_eq!(name("ORIG_HEAD"), None);
+        git(root)
+            .args(["checkout", "-q", "--detach"])
+            .output()
+            .expect("detached");
+        assert_eq!(name("HEAD"), None);
     }
 
     /// The claim: the objects a notes ref annotates are read from every line of its listing, a
