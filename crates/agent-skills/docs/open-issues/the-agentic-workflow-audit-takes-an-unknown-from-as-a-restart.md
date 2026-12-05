@@ -7,7 +7,8 @@ kind: defect
 
 `path@agent-skills@content/workflows/agentic-workflow-audit.js` does not check `args.from`. A
 value outside `verify`, `cluster` and `repairs`, such as the typo `verfy`, runs no preflight, no
-drafts, no verify and no dedup, and starts at the cluster step, with no error. The two other audit
+drafts, no verify and no dedup: it reads back the preflight's take as a restart does, then starts at
+the cluster step, with no error on the value. The two other audit
 workflows, `path@agent-skills@content/workflows/design-record-audit.js` and
 `path@agent-skills@content/workflows/tripwire-audit.js`, throw on an unknown value before any step.
 
@@ -27,8 +28,12 @@ made.
   `path@agent-skills@content/skills/project-audit/SKILL.md` gives the same three values in the
   workflow's argument table. Its steps branch on the value as follows, traced for `from` set to
   `verfy`:
-  - the preflight, which adds the worktrees, copies the kept list and writes the listings, runs
-    under `if (!args.from)`: skipped;
+  - the preflight, which takes the slots of the pool, copies the kept list and writes the
+    listings, runs under `if (!args.from)`: skipped, and its `else` branch runs instead, an agent
+    that reads back the preflight's take from `preflight/take.json` under `args.scratch`, with the
+    check step's take from `repairs/take.json` where it exists; a fresh scratch directory holds
+    neither, and an earlier run's scratch directory holds that run's, whose slots this run's agents
+    then work in;
   - the drafts and the verify step run under `if (!args.from || args.from === 'verify')`: skipped,
     so `verdicts` stays empty;
   - the dedup step, which writes `dedup/confirmed.md`, runs under the same condition: skipped;
@@ -44,7 +49,9 @@ Assumption, not established by a run: the harness checks no `args` against the h
 which is a comment, so the scripts' own checks are the only ones; the `throw` statements of the
 two other scripts are written on that assumption.
 
-Not established: what the cluster agents do when `confirmed.md` is absent. The brief tells each to
+Not established: what the read-back agent returns when `preflight/take.json` is absent, and so
+whether the run stops there, as the script does where that agent returns nothing; and what the
+cluster agents do when `confirmed.md` is absent. The brief tells each to
 read it; an agent may report the missing file in its grouping, or write an empty grouping.
 
 ### Why it matters
