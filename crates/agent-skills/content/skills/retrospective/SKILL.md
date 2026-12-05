@@ -78,6 +78,14 @@ else. A slip that reached the main branch is a finding. A misstated ruling of th
 paragraph on such a ruling below makes a finding, and a case that a standing question below names
 also a finding, stay findings, each named as that finding alone.
 
+%% The owner reported that sessions often report such items, which lengthens the project's file
+%% and the intake's reading, though the issue already carries the item and a fix leaves nothing
+%% to rule. A fix is the change the finding would propose, so a finding whose cause stays in the
+%% text after its instance was corrected, as a slip rule exception can be, stays a finding.
+**An item already recorded or fixed is no finding of the project's file**: one that an issue
+entry of the project records, or whose fix, the change its proposal would make, the session
+already made. The answers to the standing questions stay as they are.
+
 %% The owner rules on findings one by one, and an id lets a ruling, a fix or a commit cite one
 %% without restating it. An interaction finding has an id in each file because the workflow's file
 %% may be published without the project's. The prefixes are those of
