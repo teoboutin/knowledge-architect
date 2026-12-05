@@ -36,7 +36,7 @@ In this order, each step a commit or more of its own:
      further split of either file does not pay, weighing the size signal and the parts that change
      apart against the signals against a split.
 2. **`merge_tree`, `replay`, `fold` and `update_worktree` in `git`**, in
-   `planned@git@src/rewrite.rs`, the module of the rewrites slice 1 creates, and `version` and
+   `path@git@src/rewrite.rs`, the module of the rewrites slice 1 creates, and `version` and
    `worktree_clean` in `path@git@src/repository.rs`, the module of the questions about a
    repository, each by its domain, per `design@git@operations-in-modules-by-domain`
    (`argument@history-commands@arg-80`), and per

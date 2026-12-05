@@ -34,8 +34,8 @@ In this order, each step a commit or more of its own:
    for it. `named` stays `pub(crate)`: the history crate prints each path as git names it, from
    git's own output. They sit in modules by
    domain, per `design@git@operations-in-modules-by-domain` and the decided design below: the
-   objects in `planned@git@src/objects.rs`, the refs in `planned@git@src/refs.rs` and the rewrites in
-   `planned@git@src/rewrite.rs`, three new modules; `merge_base`, `added_blobs`,
+   objects in `path@git@src/objects.rs`, the refs in `path@git@src/refs.rs` and the rewrites in
+   `path@git@src/rewrite.rs`, three new modules; `merge_base`, `added_blobs`,
    `commits_with_parents` and `commits_only_reached_by` in `path@git@src/history.rs` and
    `top_level` in `path@git@src/repository.rs`, existing ones. Every writing invocation this step
    adds carries `-c gc.auto=0`, and builds its `Invocation` through a private
@@ -468,9 +468,9 @@ slice 1; an illustration the design audit may adjust, per the decided design abo
 
 | items | module |
 | --- | --- |
-| `ObjectId`, `TreeEntry`, `read_commit_object`, `write_commit_object`, `read_tree_entries`, `make_tree`, `write_tree` | `planned@git@src/objects.rs`, new |
-| `move_ref`, `create_ref`, `delete_ref`, `list_refs`, `current_branch`, `ref_last_moved` | `planned@git@src/refs.rs`, new |
-| `check_message`, `reword`, `Rewritten` | `planned@git@src/rewrite.rs`, new; slice 2 adds `fold`, `replay`, `merge_tree` and `update_worktree` |
+| `ObjectId`, `TreeEntry`, `read_commit_object`, `write_commit_object`, `read_tree_entries`, `make_tree`, `write_tree` | `path@git@src/objects.rs`, new |
+| `move_ref`, `create_ref`, `delete_ref`, `list_refs`, `current_branch`, `ref_last_moved` | `path@git@src/refs.rs`, new |
+| `check_message`, `reword`, `Rewritten` | `path@git@src/rewrite.rs`, new; slice 2 adds `fold`, `replay`, `merge_tree` and `update_worktree` |
 | `merge_base`, `added_blobs`, `commits_with_parents`, `commits_only_reached_by` | `path@git@src/history.rs` |
 | `top_level` | `path@git@src/repository.rs`; slice 2 adds `version` and `worktree_clean` |
 | `Invocation::arguments`, `#[cfg(test)] pub(crate)` | `path@git@src/invocation.rs` |

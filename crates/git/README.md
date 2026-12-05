@@ -1,7 +1,7 @@
 # knowledge-architect-git
 
 A library that wraps git for the tools of knowledge-architect: the checker of a project's documents
-asks git through it today, and it holds the operations a pool of linked worktrees needs. A project that uses knowledge-architect names the package
+asks git through it today, and it holds the operations a pool of linked worktrees needs, and the objects, refs and rewords a rewrite of a branch's history needs. A project that uses knowledge-architect names the package
 `knowledge-architect` alone, which depends on this one, and never names this crate. A Rust program
 can depend on it directly to run git with the same environment; its interface is at
 <https://docs.rs/knowledge-architect-git>.
@@ -28,6 +28,19 @@ can depend on it directly to run git with the same environment; its interface is
   reaches past a given commit that no ref reaches, and cleaned of the untracked files no ignore rule covers; a path in its git directory; its lock, an exclusive create of the
   `locked` file git reads, in the directory git names, its holder and its removal; a worktree
   removed without `--force`, and the records of removed worktrees pruned.
+- **Objects**: a commit object read raw, every header and the message kept, its parents read from
+  the object whatever a replace ref or a grafts file says; a commit written back, its signature
+  headers dropped once its bytes change; a tree's own entries; a tree written level by level over
+  a base tree, with no index.
+- **Refs**: a ref moved by compare-and-swap, created only where it does not exist, under a free
+  `-<n>` suffix where asked, or deleted at an expected value; the refs under a prefix; the branch
+  HEAD is on, or none where it is detached; when a ref last moved, from its reflog.
+- **Rewrites**: the messages of a linear range of commits replaced, every tree kept, nothing written
+  for a range holding a merge or a message holding a NUL byte, with the new head and each commit
+  whose signature was dropped. No ref moves: the caller moves the branch.
+- **More history**: the merge base of two commits, or none; the blobs a range adds, with their
+  sizes, each path and the commits that write them there; the commits of a range with their
+  parents; the commits only one tip reaches; the top of the work tree a directory lies in.
 
 ## What it needs and guarantees
 
@@ -42,7 +55,8 @@ can depend on it directly to run git with the same environment; its interface is
   the null device, without the variables that point git at another repository, and with
   `GIT_INDEX_FILE` kept, so a pre-commit hook reads the index its commit records. The worktree
   operations refuse to run while `GIT_INDEX_FILE` is set, before running anything, since they
-  belong to no commit.
+  belong to no commit. Every invocation that writes an object or a ref runs with `gc.auto=0`, so
+  no write starts a `git gc` in the caller's repository.
 - **A failure of an invocation a verdict depends on, such as a listing, is an `Err` carrying
   what was run and git's reason, never an empty answer.** The dates of a listing's last change
   and the main worktree's path answer nothing where git cannot say, since no verdict depends on

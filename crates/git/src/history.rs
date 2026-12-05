@@ -1,14 +1,17 @@
 //! What git says of the history of commits: the dates of a listing's last change, the revisions
-//! of a range, the paths a commit and the work tree differ by, and a commit's message.
+//! of a range, the paths a commit and the work tree differ by, a commit's message, the merge base
+//! of two commits, the blobs a range adds, the commits of a range with their parents, and the
+//! commits only one tip reaches.
 //!
 //! Why the operations sit in modules by domain, each asking git through `Invocation`:
 //! `design@git@operations-in-modules-by-domain`.
 
-use crate::invocation::git;
 #[cfg(doc)]
 use crate::invocation::Invocation;
+use crate::invocation::{git, nul_separated};
+use crate::objects::{printed_id, ObjectId};
 use crate::repository::commit_of;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::path::{Path, PathBuf};
 
@@ -140,10 +143,295 @@ pub fn commit_message(root: &Path, sha: &str) -> io::Result<String> {
     Ok(String::from_utf8_lossy(&out).into_owned())
 }
 
+/// The merge base of `a` and `b`, the best common ancestor `git merge-base` names; `None` where
+/// they have none, which git tells by its exit code 1, as for histories with no common commit, or
+/// a shallow clone cut above it.
+///
+/// # Errors
+///
+/// Any other failure of git, with git's reason, as [`Invocation::output`] says: never read as no
+/// merge base.
+pub fn merge_base(root: &Path, a: &ObjectId, b: &ObjectId) -> io::Result<Option<ObjectId>> {
+    let (code, out) = git(root)
+        .args(["merge-base", a.as_str(), b.as_str()])
+        .accept(1)
+        .code_and_output()?;
+    if code == 1 {
+        return Ok(None);
+    }
+    printed_id(&out, "`git merge-base`").map(Some)
+}
+
+/// One blob a range adds, with its size in bytes and each path it is added under.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AddedBlob {
+    /// The blob.
+    pub id: ObjectId,
+    /// Its size in bytes.
+    pub size: u64,
+    /// Each path a commit of the range writes the blob at, in the order the range first does so.
+    pub paths: Vec<AddedPath>,
+}
+
+/// One path a blob is added under, and the commits of the range that write it there.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AddedPath {
+    /// The path from the repository's top, git's bytes, `/` between segments, per
+    /// `design@git@a-path-is-bytes`.
+    pub path: Vec<u8>,
+    /// Each commit that writes the blob at the path, oldest first.
+    pub commits: Vec<ObjectId>,
+}
+
+/// Every blob the commits of `base..head` write, which `base`'s tree does not hold, each with its
+/// size and every path a commit writes it at, with the commits that do: added, or changed to it.
+///
+/// **Read per commit, by `git log --raw`**, along the first parent, each commit compared with its
+/// first parent, a merge included: a blob copied to a second path, then deleted at the first, is
+/// reported under both paths. `git rev-list --objects` would name it once, under one path, with no
+/// commit. A gitlink is no blob and is not reported; a symbolic link's target is. `log.*`
+/// configuration reaches nothing here: the signature lines are turned off, and renames, which
+/// would hide the path a blob is added under, are not detected. Run from the repository's top, or
+/// from any directory of it: every path is named from the top. Blobs come in the order the range
+/// first writes them, oldest first.
+///
+/// # Errors
+///
+/// git fails, with git's reason, as [`Invocation::output`] says, or prints a record this cannot
+/// read; never an empty list.
+///
+/// # Panics
+///
+/// When the operating system cannot create the thread that writes git's input, as
+/// [`Invocation::output`] says.
+pub fn added_blobs(root: &Path, base: &ObjectId, head: &ObjectId) -> io::Result<Vec<AddedBlob>> {
+    let held: BTreeSet<ObjectId> = {
+        let listed = git(root)
+            .args(["ls-tree", "-r", "-z", "--full-tree", base.as_str()])
+            .output()?;
+        nul_separated(&listed)
+            .into_iter()
+            .filter_map(|line| {
+                let tab = line.iter().position(|b| *b == b'\t')?;
+                let fields: Vec<&[u8]> = line[..tab].split(|b| *b == b' ').collect();
+                ObjectId::from_hex(&String::from_utf8_lossy(fields.get(2)?))
+            })
+            .collect()
+    };
+    let raw = git(root)
+        .args([
+            "-c",
+            "log.showSignature=false",
+            "log",
+            "--raw",
+            "--no-renames",
+            "--no-abbrev",
+            "-z",
+            "--first-parent",
+            "-m",
+            "--reverse",
+            "--format=%H",
+        ])
+        .args([format!("{base}..{head}"), "--".to_string()])
+        .output()?;
+    let mut blobs: Vec<AddedBlob> = Vec::new();
+    for (commit, id, path) in log_raw_additions(&raw)? {
+        if held.contains(&id) {
+            continue;
+        }
+        let blob = match blobs.iter_mut().position(|b| b.id == id) {
+            Some(i) => &mut blobs[i],
+            None => {
+                blobs.push(AddedBlob {
+                    id,
+                    size: 0,
+                    paths: Vec::new(),
+                });
+                blobs.last_mut().expect("just pushed")
+            }
+        };
+        match blob.paths.iter_mut().find(|p| p.path == path) {
+            Some(p) => {
+                if !p.commits.contains(&commit) {
+                    p.commits.push(commit);
+                }
+            }
+            None => blob.paths.push(AddedPath {
+                path,
+                commits: vec![commit],
+            }),
+        }
+    }
+    if blobs.is_empty() {
+        return Ok(blobs);
+    }
+    let asked: Vec<u8> = blobs
+        .iter()
+        .flat_map(|b| format!("{}\n", b.id).into_bytes())
+        .collect();
+    let checked = git(root)
+        .args(["cat-file", "--batch-check"])
+        .stdin(asked)
+        .output()?;
+    let sizes: BTreeMap<String, u64> = String::from_utf8_lossy(&checked)
+        .lines()
+        .filter_map(|line| {
+            let mut fields = line.split(' ');
+            let id = fields.next()?;
+            let (_, size) = (fields.next()?, fields.next()?.parse().ok()?);
+            Some((id.to_string(), size))
+        })
+        .collect();
+    for blob in &mut blobs {
+        blob.size = *sizes.get(blob.id.as_str()).ok_or_else(|| {
+            io::Error::other(format!(
+                "`git cat-file --batch-check` gave no size for blob {}",
+                blob.id
+            ))
+        })?;
+    }
+    Ok(blobs)
+}
+
+/// The additions of `git log --raw -z --format=%H` output: each commit, the blob it writes and the
+/// path, for each record whose destination is a blob, added, modified or changed in type to it.
+///
+/// Each commit prints its id, then each record as a header, `:<src mode> <dst mode> <src id> <dst
+/// id> <status>`, and its path, each field ended by a NUL; a newline opens the records of a commit
+/// that has any. The path is taken by its position after its header, so a path that opens with
+/// `:` or holds a newline is read whole.
+fn log_raw_additions(raw: &[u8]) -> io::Result<Vec<(ObjectId, ObjectId, Vec<u8>)>> {
+    let mut out = Vec::new();
+    let mut commit: Option<ObjectId> = None;
+    let mut fields = raw.split(|b| *b == 0);
+    while let Some(field) = fields.next() {
+        let field = trim_newlines(field);
+        if field.is_empty() {
+            continue;
+        }
+        if field[0] != b':' {
+            commit = Some(printed_id(field, "`git log --raw`")?);
+            continue;
+        }
+        let header = String::from_utf8_lossy(&field[1..]).into_owned();
+        let path = fields.next().ok_or_else(|| {
+            io::Error::other(format!(
+                "`git log --raw` printed a record with no path: {header}"
+            ))
+        })?;
+        let parts: Vec<&str> = header.split(' ').collect();
+        let [_, mode, _, id, status] = parts[..] else {
+            return Err(io::Error::other(format!(
+                "`git log --raw` printed a record this tool cannot read: {header}"
+            )));
+        };
+        let writes_blob = matches!(status, "A" | "M" | "T")
+            && !matches!(mode.trim_start_matches('0'), "" | "40000" | "160000");
+        if !writes_blob {
+            continue;
+        }
+        let commit = commit.clone().ok_or_else(|| {
+            io::Error::other("`git log --raw` printed a record before any commit")
+        })?;
+        out.push((
+            commit,
+            printed_id(id.as_bytes(), "`git log --raw`")?,
+            path.to_vec(),
+        ));
+    }
+    Ok(out)
+}
+
+fn trim_newlines(mut field: &[u8]) -> &[u8] {
+    while let [b'\n', rest @ ..] = field {
+        field = rest;
+    }
+    field
+}
+
+/// The commits of `base..head`, oldest first along the parent chain, each with the parents
+/// `git --no-replace-objects rev-list --parents` names.
+///
+/// A replace ref hides no parent here, but a `.git/info/grafts` line still does, measured with git
+/// 2.53.0, so a caller that must know a commit is no merge reads its parents from
+/// [`crate::read_commit_object`].
+///
+/// # Errors
+///
+/// git fails, with git's reason, as [`Invocation::output`] says, or prints a line this cannot
+/// read; never an empty list.
+pub fn commits_with_parents(
+    root: &Path,
+    base: &ObjectId,
+    head: &ObjectId,
+) -> io::Result<Vec<(ObjectId, Vec<ObjectId>)>> {
+    let out = git(root)
+        .args([
+            "--no-replace-objects",
+            "rev-list",
+            "--parents",
+            "--reverse",
+            "--topo-order",
+        ])
+        .args([format!("{base}..{head}"), "--".to_string()])
+        .output()?;
+    String::from_utf8_lossy(&out)
+        .lines()
+        .filter(|l| !l.is_empty())
+        .map(|line| {
+            let (commit, parents) = line.split_once(' ').unwrap_or((line, ""));
+            let parents = parents
+                .split(' ')
+                .filter(|id| !id.is_empty())
+                .map(|id| printed_id(id.as_bytes(), "`git rev-list --parents`"))
+                .collect::<io::Result<Vec<_>>>()?;
+            Ok((
+                printed_id(commit.as_bytes(), "`git rev-list --parents`")?,
+                parents,
+            ))
+        })
+        .collect()
+}
+
+/// The commits `tip` reaches that no ref outside `excluded_prefix` reaches, nor any worktree's
+/// HEAD: `git rev-list <tip> --not --exclude=<excluded_prefix>* --all`.
+///
+/// `excluded_prefix` is a part of a full ref name, such as `refs/klarch-history/`; the `*` matches
+/// across `/`, measured with git 2.53.0, so every ref under it is excluded from the holders. A
+/// ref's reflog holds nothing here. An empty answer means another ref holds every commit `tip`
+/// reaches.
+///
+/// # Errors
+///
+/// - `excluded_prefix` does not open with `refs/`, before git runs;
+/// - git fails, with git's reason, as [`Invocation::output`] says: never an empty list, which
+///   would read as a tip whose commits another ref holds.
+pub fn commits_only_reached_by(
+    root: &Path,
+    tip: &ObjectId,
+    excluded_prefix: &str,
+) -> io::Result<Vec<ObjectId>> {
+    if !excluded_prefix.starts_with("refs/") {
+        return Err(io::Error::other(format!(
+            "`{excluded_prefix}` is no part of a full ref name: a ref is named from `refs/`"
+        )));
+    }
+    let out = git(root)
+        .args(["rev-list", tip.as_str(), "--not"])
+        .args([format!("--exclude={excluded_prefix}*"), "--all".to_string()])
+        .args(["--"])
+        .output()?;
+    String::from_utf8_lossy(&out)
+        .lines()
+        .filter(|l| !l.is_empty())
+        .map(|id| printed_id(id.as_bytes(), "`git rev-list`"))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::invocation::tests::{scratch_repository, write};
+    use crate::invocation::tests::{commit_all, isolated_repository, scratch_repository, write};
     use crate::repository::rev_parse;
     use crate::snapshot::{blobs, snapshot_entries, Source};
 
@@ -308,6 +596,208 @@ mod tests {
             paths_changed_since(&project, &base).expect("a listing"),
             ["a.md", "b.md", "c.md", "gone.md", "new.md"].map(PathBuf::from)
         );
+    }
+
+    /// The claim (C14, `git`'s part): the blobs a range adds are each blob its commits write that
+    /// the base's tree does not hold, under every path a commit writes it at, with those commits,
+    /// read per commit: a blob added as `big1`, copied to `big2`, then deleted at `big1`, is
+    /// reported under both paths; a blob the base holds, copied to a new path, is not reported;
+    /// sizes are the blobs'. `rev-list --objects`, measured again here, names that blob once,
+    /// under `big2` alone. Mutations checked, in `added_blobs`: `format!("{base}..{head}")` made
+    /// `format!("{head}")`, which reports a blob of a commit before the base; and the
+    /// `held.contains(&id)` skip removed, which reports the base's blob under its copy; each
+    /// caught.
+    #[test]
+    fn the_blobs_a_range_adds_are_reported_under_every_path_with_their_commits() {
+        let scratch = isolated_repository("added-blobs");
+        let repo = scratch.path();
+        write(repo, "early.txt", "before the base\n");
+        commit_all(repo, "early");
+        std::fs::remove_file(repo.join("early.txt")).expect("removed");
+        write(repo, "small.txt", "small\n");
+        let base = commit_all(repo, "base");
+        let big = "big\n".repeat(100);
+        write(repo, "big1", &big);
+        let c1 = commit_all(repo, "add big1");
+        write(repo, "big2", &big);
+        let c2 = commit_all(repo, "copy to big2");
+        std::fs::remove_file(repo.join("big1")).expect("removed");
+        write(repo, "dir/small-copy.txt", "small\n");
+        write(repo, "small.txt", "changed\n");
+        let c3 = commit_all(repo, "delete big1, copy and change small");
+
+        let found = added_blobs(repo, &base, &c3).expect("the blobs");
+        type Shown = (u64, Vec<(String, Vec<ObjectId>)>);
+        let shown: Vec<Shown> = found
+            .iter()
+            .map(|b| {
+                let paths = b
+                    .paths
+                    .iter()
+                    .map(|p| {
+                        (
+                            String::from_utf8_lossy(&p.path).into_owned(),
+                            p.commits.clone(),
+                        )
+                    })
+                    .collect();
+                (b.size, paths)
+            })
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                (
+                    400,
+                    vec![
+                        ("big1".to_string(), vec![c1.clone()]),
+                        ("big2".to_string(), vec![c2])
+                    ]
+                ),
+                (8, vec![("small.txt".to_string(), vec![c3.clone()])]),
+            ]
+        );
+        let big_id = &found[0].id;
+        let listed = git(repo)
+            .args(["rev-list", "--objects", &format!("{base}..{c3}")])
+            .output()
+            .expect("the objects");
+        let named: Vec<String> = String::from_utf8_lossy(&listed)
+            .lines()
+            .filter(|l| l.starts_with(big_id.as_str()))
+            .map(str::to_string)
+            .collect();
+        assert_eq!(
+            named,
+            [format!("{big_id} big2")],
+            "rev-list --objects, measured"
+        );
+        assert!(added_blobs(repo, &c3, &c3)
+            .expect("an empty range")
+            .is_empty());
+    }
+
+    /// The claim: the merge base of two commits is `Some`, and `None` where their histories have
+    /// no common commit, while a failure of git is an `Err`. Mutation checked, in `merge_base`:
+    /// `.accept(1)` removed, which reads no merge base as a failure; caught.
+    #[test]
+    fn a_merge_base_is_none_only_where_the_histories_share_no_commit() {
+        let scratch = isolated_repository("merge-base");
+        let repo = scratch.path();
+        write(repo, "a.md", "a\n");
+        let base = commit_all(repo, "base");
+        write(repo, "a.md", "b\n");
+        let head = commit_all(repo, "head");
+        git(repo)
+            .args(["checkout", "-q", "--orphan", "other"])
+            .output()
+            .expect("an orphan branch");
+        let other = commit_all(repo, "unrelated");
+        assert_eq!(
+            merge_base(repo, &base, &head).expect("a base"),
+            Some(base.clone())
+        );
+        assert_eq!(merge_base(repo, &other, &head).expect("none"), None);
+        let missing = ObjectId::from_hex(&"1".repeat(40)).expect("an id");
+        assert!(merge_base(repo, &missing, &head).is_err());
+    }
+
+    /// The claim: the commits of a range come oldest first with the parents the objects name
+    /// through a replace ref, while a `.git/info/grafts` line still hides a merge's second parent
+    /// from them, measured again here on the git of the machine: the trap that makes a caller read
+    /// a merge from the raw object. Mutation checked, in `commits_with_parents`:
+    /// `"--no-replace-objects",` removed, which the replace case sees as one parent; caught.
+    #[test]
+    fn a_replace_ref_hides_no_parent_from_the_range_and_a_grafts_line_still_does() {
+        let scratch = isolated_repository("with-parents");
+        let repo = scratch.path();
+        write(repo, "a.md", "a\n");
+        let base = commit_all(repo, "base");
+        write(repo, "b.md", "b\n");
+        let side = commit_all(repo, "side");
+        git(repo)
+            .args(["checkout", "-q", "-b", "trunk", base.as_str()])
+            .output()
+            .expect("a branch");
+        write(repo, "c.md", "c\n");
+        let trunk = commit_all(repo, "trunk");
+        git(repo)
+            .args(["merge", "-q", "--no-edit", "main"])
+            .output()
+            .expect("a merge");
+        let merge = commit_of(repo, "HEAD").expect("the merge");
+        let merge = ObjectId::from_hex(&merge).expect("an id");
+        let listed = commits_with_parents(repo, &base, &merge).expect("the range");
+        assert_eq!(
+            listed.last(),
+            Some(&(merge.clone(), vec![trunk.clone(), side.clone()]))
+        );
+        assert_eq!(listed.len(), 3);
+
+        git(repo)
+            .args(["replace", "--graft", merge.as_str(), trunk.as_str()])
+            .output()
+            .expect("a replace graft");
+        let listed = commits_with_parents(repo, &base, &merge).expect("the range");
+        assert_eq!(
+            listed.last().map(|(_, p)| p.len()),
+            Some(2),
+            "a replace graft"
+        );
+        git(repo)
+            .args(["replace", "-d", merge.as_str()])
+            .output()
+            .expect("the graft removed");
+
+        std::fs::create_dir_all(repo.join(".git/info")).expect("info");
+        std::fs::write(repo.join(".git/info/grafts"), format!("{merge} {trunk}\n"))
+            .expect("grafts");
+        let listed = commits_with_parents(repo, &base, &merge).expect("the range");
+        assert_eq!(
+            listed.last().map(|(_, p)| p.len()),
+            Some(1),
+            "a grafts line hides the second parent, measured"
+        );
+        assert_eq!(
+            crate::read_commit_object(repo, &merge)
+                .expect("the merge")
+                .parents(),
+            [trunk, side],
+            "the raw object names both"
+        );
+    }
+
+    /// The claim: the commits only a tip reaches are those no ref outside the excluded prefix, and
+    /// no HEAD, reaches; a second ref under the prefix at the same commits holds nothing. Mutation
+    /// checked, in `commits_only_reached_by`: `format!("--exclude={excluded_prefix}*")` made
+    /// `format!("--exclude={excluded_prefix}none/*")`, which counts the refs under the prefix
+    /// among the holders; caught.
+    #[test]
+    fn the_commits_only_a_tip_reaches_are_those_no_other_ref_holds() {
+        let scratch = isolated_repository("only-reached");
+        let repo = scratch.path();
+        write(repo, "a.md", "a\n");
+        let first = commit_all(repo, "first");
+        write(repo, "a.md", "b\n");
+        let second = commit_all(repo, "second");
+        write(repo, "a.md", "c\n");
+        let third = commit_all(repo, "third");
+        git(repo)
+            .args(["reset", "-q", "--hard", first.as_str()])
+            .output()
+            .expect("main moved back");
+        let prefix = "refs/klarch-test/";
+        for (name, at) in [("a", &third), ("b", &third), ("c", &first)] {
+            crate::create_ref(repo, &format!("{prefix}reword/main/{name}"), at).expect("a ref");
+        }
+        assert_eq!(
+            commits_only_reached_by(repo, &third, prefix).expect("the commits"),
+            [third.clone(), second]
+        );
+        assert!(commits_only_reached_by(repo, &first, prefix)
+            .expect("held")
+            .is_empty());
+        assert!(commits_only_reached_by(repo, &third, "klarch-test/").is_err());
     }
 
     #[test]
