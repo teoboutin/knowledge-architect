@@ -48,7 +48,14 @@ fn rev_parse_path(dir: &Path, asked: &[&str]) -> io::Result<PathBuf> {
         .args(asked)
         .output()?;
     let line = out.strip_suffix(b"\n").unwrap_or(&out);
-    let line = line.strip_suffix(b"\r").unwrap_or(line);
+    // A carriage return before the line feed is dropped on Windows alone, where no file name holds
+    // that character; on the other systems it is a byte of a name, such as one `git_path` is
+    // given, and dropping it would answer another path.
+    let line = if cfg!(windows) {
+        line.strip_suffix(b"\r").unwrap_or(line)
+    } else {
+        line
+    };
     if line.is_empty() {
         return Err(io::Error::other(format!(
             "`git rev-parse {}` printed no path in {}",
@@ -81,9 +88,11 @@ pub fn common_dir(dir: &Path) -> io::Result<PathBuf> {
 /// `git worktree add --detach`. git creates `path` and its missing parents, and refuses a `path`
 /// that already exists and is not an empty directory.
 ///
-/// `commit` is read as a revision; a caller hands it a full object name it resolved, such as
-/// [`crate::commit_of`] gives, since a value that starts with `-` would reach git as an option, per
-/// `issue@git@arguments-reach-git-unchecked`. `path` is read as a path, never as an option.
+/// `commit` and `path` follow `--`, so each is read as what it is, never as an option: a `commit`
+/// that starts with `-` names no commit, and git refuses it. A bare `-` is read as `@{-1}`, the
+/// commit checked out before the current one in the worktree `root` lies in, as
+/// `git help worktree` says: a caller that means one commit hands a full object name it resolved,
+/// such as [`crate::commit_of`] gives.
 ///
 /// # Errors
 ///
@@ -105,7 +114,11 @@ pub fn add_detached_worktree(root: &Path, path: &Path, commit: &str) -> io::Resu
 ///
 /// git carries over a change to a tracked file that the checkout leaves untouched, and refuses one
 /// the checkout would overwrite: a caller that wants the commit's tree exactly asks
-/// [`tracked_differs_from_head`] first. `commit` is read as a revision, never as an option.
+/// [`tracked_differs_from_head`] first. `commit` follows `--end-of-options`, so it is read as a
+/// revision, never as an option, with a git that reads that marker so for `checkout`: the release
+/// notes of git 2.43.1 say `--end-of-options` failed before then to make `checkout` read a value
+/// that starts with `-` as a revision. That an older git refuses such a value rather than reading
+/// it as an option is an assumption no run has checked, since no git older than 2.53 was run.
 ///
 /// # Errors
 ///
@@ -230,7 +243,8 @@ fn lock_file(worktree: &Path) -> io::Result<PathBuf> {
 /// where the file already exists. Needs `git` 2.31 or newer, which reads `--path-format`.
 ///
 /// git reads the file as the worktree's lock, as `git worktree lock --reason` writes it, so
-/// `git worktree remove` and `git worktree prune` refuse the worktree without `--force`. The create
+/// `git worktree remove` refuses the worktree unless `--force` is given twice, and
+/// `git worktree prune` keeps its record even where its directory is gone. The create
 /// is exclusive, so of two callers that lock one worktree at once exactly one gets `true`, which
 /// `git worktree lock`, a check and then a write, does not ensure.
 ///
@@ -317,15 +331,17 @@ pub fn unlock_worktree(worktree: &Path) -> io::Result<bool> {
 /// Remove the linked worktree at `path`, and git's record of it, from the repository `root` lies
 /// in: `git worktree remove`, without `--force`.
 ///
-/// git refuses a locked worktree, and one whose tracked files differ from its HEAD or that holds an
+/// git refuses a locked worktree, one whose tracked files differ from its HEAD or that holds an
 /// untracked file no ignore rule covers, the per-user ignore file pinned away as for every
-/// invocation; an ignored file is deleted with the worktree.
+/// invocation, and one holding a checked-out submodule; an ignored file is deleted with the
+/// worktree.
 ///
 /// # Errors
 ///
 /// - `GIT_INDEX_FILE` is set, before anything runs;
-/// - git refuses: `path` no linked worktree of the repository, the worktree locked, or holding a
-///   change or an untracked file; an `Err` carrying git's reason, as [`Invocation::output`] says.
+/// - git refuses: `path` no linked worktree of the repository, the worktree locked, holding a
+///   change or an untracked file, or holding a checked-out submodule; an `Err` carrying git's
+///   reason, as [`Invocation::output`] says.
 pub fn remove_worktree(root: &Path, path: &Path) -> io::Result<()> {
     refuse_index_file("removing a worktree")?;
     git(root)
@@ -629,6 +645,64 @@ mod tests {
             .expect("configured");
         write(&slot, "s/a.md", "# A, modified\n");
         assert!(tracked_differs_from_head(&slot).expect("a modified submodule"));
+    }
+
+    /// The claim: `git worktree remove` without `--force` refuses a worktree holding an untracked
+    /// file no ignore rule covers, and leaves it and the file. Mutation checked, in
+    /// `remove_worktree`: `.args(["worktree", "remove", "--"])` made
+    /// `.args(["worktree", "remove", "--force", "--"])`; caught.
+    #[test]
+    fn a_worktree_holding_an_untracked_unignored_file_is_not_removed() {
+        let (scratch, slot) =
+            repository_with_slot("worktree-remove-untracked", &[("a.md", "# A\n")]);
+        write(&slot, "notes.txt", "an untracked file\n");
+        let e = remove_worktree(scratch.path(), &slot)
+            .expect_err("an untracked file")
+            .to_string();
+        assert!(e.contains("untracked"), "{e}");
+        assert!(slot.join("notes.txt").is_file());
+    }
+
+    /// The paths of the worktrees `git worktree list --porcelain` lists in `repo`, its records.
+    fn listed_worktrees(repo: &Path) -> String {
+        let out = git(repo)
+            .args(["worktree", "list", "--porcelain"])
+            .output()
+            .expect("the worktrees");
+        String::from_utf8_lossy(&out).into_owned()
+    }
+
+    /// The claim: `prune_worktrees` deletes git's record of a linked worktree whose directory is
+    /// gone, and keeps the record of a locked one whose directory is gone. Mutation checked, in
+    /// `prune_worktrees`: `.args(["worktree", "prune"])` made
+    /// `.args(["worktree", "prune", "--dry-run"])`; caught.
+    #[test]
+    fn a_prune_deletes_the_record_of_a_deleted_worktree_and_keeps_a_locked_one() {
+        let (scratch, slot) = repository_with_slot("worktree-prune", &[("a.md", "# A\n")]);
+        let repo = scratch.path();
+        let commit = commit_of(repo, "HEAD").expect("HEAD");
+        let locked = slot.with_file_name("2");
+        add_detached_worktree(repo, &locked, &commit).expect("a second slot");
+        assert!(lock_worktree(&locked, "a holder").expect("locked"));
+        std::fs::remove_dir_all(&slot).expect("the slot deleted by hand");
+        std::fs::remove_dir_all(&locked).expect("the locked slot deleted by hand");
+        let before = listed_worktrees(repo);
+        assert!(before.contains("worktrees/1\n"), "{before}");
+        prune_worktrees(repo).expect("pruned");
+        let after = listed_worktrees(repo);
+        assert!(!after.contains("worktrees/1\n"), "{after}");
+        assert!(after.contains("worktrees/2\n"), "{after}");
+    }
+
+    /// The claim: on a system other than Windows, `git_path` keeps a carriage return that ends the
+    /// name it is given, a byte of a name there. Mutation checked, in `rev_parse_path`:
+    /// `let line = if cfg!(windows) {` made `let line = if true {`; caught.
+    #[cfg(not(windows))]
+    #[test]
+    fn a_git_path_keeps_a_carriage_return_ending_its_name() {
+        let (_scratch, slot) = repository_with_slot("worktree-cr", &[("a.md", "# A\n")]);
+        let path = git_path(&slot, "foo\r").expect("a git path");
+        assert_eq!(path.file_name().and_then(|n| n.to_str()), Some("foo\r"));
     }
 
     /// The claim: `git_path` names a path in the slot's own git directory, not in the common

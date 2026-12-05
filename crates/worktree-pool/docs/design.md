@@ -91,8 +91,8 @@ A take leases a slot with `lock_worktree` of the `git` library, an exclusive cre
 `locked` file, per `design@git@lease-file-owner`, holding three lines: the take id, the agent's
 name and the time. Every slot is leased so, a slot the take just made included, and a take whose
 create fails, because another take leased the slot first, moves to the next slot. git reads the
-file as the worktree's lock, so `git worktree remove` and `git worktree prune` refuse a leased slot
-without `--force`.
+file as the worktree's lock, so `git worktree remove` refuses a leased slot unless `--force` is
+given twice, and `git worktree prune` keeps its record.
 
 `release <take id> [<slot>...]` removes each lease that holds that take id, or, given slots, the
 leases of the named slots, and refuses a named slot whose lease holds another take id, judging
