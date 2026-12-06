@@ -238,6 +238,11 @@ Versions with no category and no class: 0.1.0.
   `history reword`, which keeps every tree and leaves uncommitted work untouched, in place of a
   history edit of the branch with a clean tree; the record of a review round that leaves no repair
   commit rewords the branch's last commit the same way.
+- Workflow, patch: the default shape of code, which the development skill and the code-shape
+  reviewer state, and the shared test Component of the component-creation skill have an integrated
+  test drive the crate it tests through its public API as a dependent would, whether that crate is
+  in the consumer interface or internal, where it read "as a consumer would", under which an agent
+  could owe an internal crate no integrated test, since no consumer uses it.
 
 ## 0.11.0
 
