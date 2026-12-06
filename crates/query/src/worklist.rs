@@ -3,8 +3,9 @@
 //! before it; the left-out list of a search; and the check of the reports the agents fill.
 //!
 //! The selection is `path@query@src/selection.rs`'s, the clusters and the packing are
-//! `path@query@src/graph.rs`'s; this module writes them out and reads them back. The files are for the searcher and for `--verify`, not a contract with any
-//! other reader, per `issue@knowledge-architect@command-output-is-not-declared-a-contract`.
+//! `path@query@src/graph.rs`'s; this module writes them out and reads them back. The files, by their names and their lines,
+//! are read by the searcher, the saved workflow of the record search and `--verify`, and are printed
+//! forms `design@knowledge-architect@printed-output-internal-unless-named` names.
 //!
 //! **Four modules, one per part that changes apart, and the two smaller modes beside them.**
 //! `write` is the `--out` writer, `judge` the `--verify` and `--check` judge, `format` what

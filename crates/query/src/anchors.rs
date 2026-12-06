@@ -12,8 +12,8 @@ use crate::Manifest;
 /// declared anchor or `plans` the home of each register it carries, as the tree holds it, per
 /// `design@query@anchors-listing-command`.
 ///
-/// The output is for a reader, not a contract, per
-/// `issue@knowledge-architect@command-output-is-not-declared-a-contract`. Exit 1 when a printed
+/// Each anchor with its kind and its path, and the home of each register it carries, are printed
+/// forms `design@knowledge-architect@printed-output-internal-unless-named` names; the rest of the output is internal. Exit 1 when a printed
 /// home is missing, a negative answer about the project, per `principle@exit-code-ladder`;
 /// `check` names the repair.
 ///

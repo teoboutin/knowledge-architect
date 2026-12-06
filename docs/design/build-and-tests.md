@@ -191,9 +191,11 @@ wrong where it is not: a finding's reader acts on the text an arm chooses. The r
 text loses on it, since an arm that chooses the wrong text then fails no test. Beyond the claims of
 absence, the fragment test over a golden test of every cause's two texts, which no goal ranks: the
 session ranked a test edit at every rewording of any of the causes above a rewording that drops a
-repair's meaning while keeping the fragment, which only the golden test fails on. A ruling that a
-command's printed words are a contract, the question of
-`issue@knowledge-architect@command-output-is-not-declared-a-contract`, reopens that choice.
+repair's meaning while keeping the fragment, which only the golden test fails on. A head that named
+a cause's words whole as interface would reopen that choice. The choice stands under
+`design@knowledge-architect@printed-output-internal-unless-named`, which names a finding line by its
+shape and, of a cause's words, only the fragments the installed reviewers' failure tables quote: a
+fragment test holds a fragment and leaves the other words free to change.
 
 ### A test holds its scratch directory in a guard, so a run that ends, passing or failing, leaves nothing in the temporary directory `##scratch-removed-by-a-guard`
 

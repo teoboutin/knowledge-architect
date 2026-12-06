@@ -45,7 +45,8 @@ pub(super) const QUOTE_WORDS: usize = 8;
 /// real path; then, where `--since` names a commit, a line `since <subject>`, that commit's
 /// subject. The shape is this function's, read by the searcher, the session and `--verify`, which
 /// takes the subjects from it, tells an audit by its `spec` line and names the commit of the fit
-/// lines by the `since` line, per `issue@knowledge-architect@command-output-is-not-declared-a-contract`.
+/// lines by the `since` line; the file and its lines are a printed form
+/// `design@knowledge-architect@printed-output-internal-unless-named` names.
 /// The citation holds no space, so the path is the rest of its line, and the subject is the rest of
 /// its own.
 pub(super) fn work_text(

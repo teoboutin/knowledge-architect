@@ -57,12 +57,11 @@ another crate meets no argument to defeat.
 
 ### What would close it
 
-Whether the crate serves a consumer outside the project is scheduled by
-`milestone@plans@consumer-interface`: under its rule, no goal names an intended consumer of `git`, so
-the crate is internal, and its second slice states so in the root head of this repository's consumer
-interface, then narrows this entry to what is left, or closes it. Statement 1 stays here as which
-code of the project asks git through the crate, and statement 2 and the part of the third on the
-workflow stay as they are.
+Whether the crate serves a consumer outside the project is no part of this entry:
+`design@knowledge-architect@this-repository-s-consumer-interface` makes `git` internal, what `cli`
+re-exports of it, `Entry` and `EntryKind`, being interface at `cli`'s path. Statement 1 stays here
+as which code of the project asks git through the crate, and statement 2 and the part of the third
+on the workflow stay as they are.
 
 A discussion under `skill@knowledge-architect-design` argues each statement against its nearest
 rival: for statement 1, a crate that serves the checker's library alone; for statement 2, a wrapper

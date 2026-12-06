@@ -348,10 +348,11 @@ Each command prints what an agent needs to judge its operation, the range, the p
 passed, the backup ref and the undo command, as plain lines, with no styling and no prose. The
 triocfd tool's coloured, longer report served mostly a human reader, as the owner reported.
 
-### The commands print text alone, with no JSON form, and the text is no contract `##history-prints-text-alone`
+### The commands print text alone, with no JSON form `##history-prints-text-alone`
 
-The text is declared no contract. The rival, a JSON output, adds an interface others consume that
-no reader asks for, `rejected@history@json-output`.
+The text is internal, since `design@knowledge-architect@printed-output-internal-unless-named` names none of it: the agent that runs a
+command reads it, and the installed text instructs no agent to read and act on a form of it. The rival, a JSON output, adds a
+second form of the same lines, which no reader asks for, `rejected@history@json-output`.
 
 ## The old head
 
