@@ -190,6 +190,31 @@ is not acted on inside that work: a split is a design decision, so it is no fix 
 issue, it is of kind `design`, whose re-entry point is the design or the planning of the next work
 that changes that code, as loop step 1 of `skill@knowledge-architect-design@discussion-loop` says.
 
+### Internal code: its status line, and no shim
+
+**Each crate states its status in one line**, which cites the head that records the project's
+consumer interface, as `skill@knowledge-architect-decision-recording@consumer-interface-record`
+says:
+
+- the line sits in the crate-level documentation, the `//!` lines at the top of its src/lib.rs,
+  or at the top of its src/main.rs where the crate has no library target. A crate in the consumer
+  interface says it is part of it; an internal crate says that it serves the project's own crates,
+  is not intended for use outside the project, and that its API may change in any release with no
+  entry in its changelog. The maintenance crate the setup skill writes carries no line, since the
+  setup writes it before the head the line would cite, and it gains its line with the others;
+- an internal module of a crate in the consumer interface carries the internal wording once, in the
+  module's documentation; an item's doc comment carries a status only as an exception inside an
+  interface module. An item added under a marked scope takes its status;
+- a crate's page on a package registry, or another text the project declares free of citations,
+  says in words what an internal crate is, and restates no contract;
+- `#[doc(hidden)]` is not the marking: it hides an item from the documentation and says nothing of
+  its status.
+
+**A change to an internal item updates every caller in the same change**, and keeps no
+compatibility shim, deprecated alias or near-duplicate function for it: no intended consumer meets
+the change, and every caller is in the project. A re-export that a split keeps, as the rule on a
+split's reach above says, is no shim: it keeps the move in commits that hold the move alone.
+
 ### Code that may need a Component of its own
 
 **A Component may need creating or splitting** when work belongs to no existing Component, or when
