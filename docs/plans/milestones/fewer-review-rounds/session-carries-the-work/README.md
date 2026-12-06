@@ -140,8 +140,9 @@ ground:
 Illustration of the shape:
 
 > A session carries its own work. It dispatches an agent where a step of an installed text fixes a
-> dispatch, such as a review, and where it judges that a piece runs better apart: an investigation
-> whose result it needs and not the reading behind it, or pieces that run in parallel. A brief gives
+> dispatch, such as a review, and where it judges that a piece runs better apart: a piece whose
+> result it needs and not the reading behind it, such as a survey or an investigation, alone or
+> beside independent pieces of the same kind run in parallel. A brief gives
 > the task and names the skills that govern it; a shape those skills govern is decided by the agent
 > that holds them.
 
@@ -162,6 +163,16 @@ Illustration of the shape:
     and picked abandoning in R7 with the cost named in the reply to R6 of longer sessions that
     compact more often, while stating that subagents stay available for tasks and parallel work, so
     no loss of parallel implementation is ranked; a ranking no goal makes: the owner's ranking.
+    The owner reported, after slice 1 landed, that slice 1, carried by its session with only the
+    fixed dispatches, went faster than most branches since orchestration was added, and that its
+    time and tokens were lost in three ways: a brief close to the work it hands on; a dispatched
+    agent grounding again on each subject it touches, to meet the primer's rules on checking claims;
+    and the verification a conclusion that comes back owes, which work the session carries itself
+    does not. The owner argued that implementation and design work need the design in the context of
+    whoever does them, so dispatch fits a piece whose result alone the session needs, such as a
+    survey or an investigation, and a conclusion that comes back, still verified once, comes less
+    often. A session may still dispatch implementation where a plan document carries the design
+    whole for each piece, at its judgement, which the section does not name.
   - a brief names the governing skills and decides no governed shape; rival, a brief that dictates
     an outcome's shape, as in pull request 114; defeated by the bundle that the wording dictated
     in a brief made there, which the session reported at the time.
