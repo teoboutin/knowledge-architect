@@ -46,6 +46,24 @@ ruling that picks another shape is a repair, landed as
 
 {{fragment:head-entry-tests.md}}
 
+## Where the consumer interface is recorded {{slug:consumer-interface-record}}
+
+%% The consumer interface lives in heads since entry test 1 reads it and a goal names consumers and
+%% their use, never items, while a status line reaches the agent editing a crate, which reads no head.
+**A project records its consumer interface, as entry test 1 defines it, in design heads, each
+argued from its goals.**
+
+- The root's design home holds one head listing the Components in the consumer interface, and in a
+  Rust project the crates, each argued from the goals that name its intended consumers and their use.
+- A Component only part of which is in the consumer interface holds a head saying which part. A
+  ruling by scope, such as "every item of this module", is admitted.
+- An item re-exported at a public path is in the consumer interface at the path the consumer uses,
+  with every public method of its type, whatever crate holds its code.
+- A Component or an item no goal covers is internal; the route to offer it is the one
+  `skill@knowledge-architect-decision-recording@what-earns-a-head` states.
+- Each crate states its status in one line that cites the head, as
+  `skill@knowledge-architect-development` says.
+
 ## Which Component owns it {{slug:owning-component}}
 
 {{fragment:owning-component.md}}
