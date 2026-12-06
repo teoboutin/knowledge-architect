@@ -264,6 +264,13 @@ In this order, each step a commit or more of its own:
 - `design@agent-skills@top-level-binary-crate`, whose frontend that is no command line is a reason
   of layout, not a consumer.
 - The texts that cite each decision this slice rewrites, listed below.
+- The status line of a crate with no library target, which slice 1's design audit placed at the
+  top of its src/main.rs, in the milestone's Names row "a crate-level doc": tools/xtask, internal,
+  then carries the internal wording, which step 5 and the mapping's row of tools/xtask do not yet
+  name.
+- `design@cli@command-parsing-home`, which the record search of slice 1's design audit graded
+  `conflicts`: its premise that clap's major version stays out of the domain crates' interfaces
+  weighs less once those crates are internal, and this spec does not list it.
 
 ## Fails alone on
 
