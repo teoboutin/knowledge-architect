@@ -690,8 +690,13 @@ mod planted {
     fn a_path_that_does_not_resolve_is_reported() {
         // Named rather than matched on "does not exist": a declared tracker that is not there
         // says the same words, and a needle matching both would pass while checking neither.
-        assert!(one("`path@planted@notes/missing.md` does not exist")
-            .starts_with("notes/structure.md:25"));
+        // The whole fragment `does not exist, at` that the failure table of
+        // `agent@knowledge-architect-routing-reviewer` quotes, which
+        // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        assert!(
+            one("`path@planted@notes/missing.md` does not exist, at `notes/missing.md`")
+                .starts_with("notes/structure.md:25")
+        );
     }
 
     #[test]

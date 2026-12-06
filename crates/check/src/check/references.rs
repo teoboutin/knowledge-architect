@@ -1378,8 +1378,15 @@ mod tests {
                 "expected {needle:?} at line {line}: {found:#?}"
             );
         };
-        at(1, "no anchor of this project");
-        at(2, "defines no design `a-decision`");
+        // Lines 1 and 2 hold the whole fragments `names` … `which is no anchor of this project`
+        // and `is referenced and` … `defines no` that the failure table of
+        // `agent@knowledge-architect-routing-reviewer` quotes, which
+        // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        at(1, "names `nowhere`, which is no anchor of this project");
+        at(
+            2,
+            "is referenced and `a-part` defines no design `a-decision`",
+        );
         at(3, "is malformed: two segments");
         at(4, "is malformed: four or more segments");
         // The unknown-anchor repair lists the anchors, which is what makes it a repair.
@@ -1519,10 +1526,13 @@ mod tests {
         );
         assert!(found.iter().any(|f| f
             .contains("`path@a-spec@x.md` names the spec `a-spec`, which carries no path kind")));
-        // An undefined item cited from inside its plan is the ordinary dangling finding.
+        // An undefined item cited from inside its plan is the ordinary dangling finding, with the
+        // pieces `is referenced and` … `defines no` that the failure table of
+        // `agent@knowledge-architect-routing-reviewer` quotes, which
+        // `design@knowledge-architect@printed-output-internal-unless-named` names.
         assert!(found
             .iter()
-            .any(|f| f.contains("`a-spec` defines no thread `no-such`")));
+            .any(|f| f.contains("is referenced and `a-spec` defines no thread `no-such`")));
         assert_eq!(found.len(), 4, "{found:#?}");
     }
 
@@ -1791,7 +1801,13 @@ mod tests {
         );
         assert_eq!(found.len(), 3, "{found:#?}");
         for f in &found {
-            assert!(f.contains("where the kind goes"), "{f}");
+            // The whole fragment `opens with` … `an anchor, where the kind goes` that the failure
+            // table of `agent@knowledge-architect-routing-reviewer` quotes, which
+            // `design@knowledge-architect@printed-output-internal-unless-named` names.
+            assert!(
+                f.contains("opens with `") && f.contains("`, an anchor, where the kind goes"),
+                "{f}"
+            );
             assert!(
                 f.contains(&Anchors::of(&manifest(), &[] as &[std::path::PathBuf]).kinds_listed()),
                 "the repair names the kinds: {f}"
@@ -2392,7 +2408,10 @@ mod tests {
         for (i, expected) in [
             "the anchor `elsewhere`",
             "the anchor `*`",
-            "which is no anchor of this project",
+            // The whole fragment `names` … `which is no anchor of this project` that the failure
+            // table of `agent@knowledge-architect-routing-reviewer` quotes, which
+            // `design@knowledge-architect@printed-output-internal-unless-named` names.
+            "names `nowhere`, which is no anchor of this project",
             "is refused: an upward segment",
             "reaches inside the anchor `a-part`",
         ]
@@ -2498,6 +2517,13 @@ mod tests {
             &anchors,
         );
         assert_eq!(found.len(), 1, "{found:#?}");
+        // The whole fragment `names` … `which is no anchor of this project` that the failure
+        // table of `agent@knowledge-architect-routing-reviewer` quotes, which
+        // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        assert!(
+            found[0].contains("names `nowhere`, which is no anchor of this project"),
+            "{found:#?}"
+        );
         let action = found[0].split_once("\n    → ").map_or("", |(_, a)| a);
         assert!(
             action.starts_with("anchor at one of a-project, a-part, plans, at `elsewhere`"),
@@ -3051,8 +3077,11 @@ mod tests {
         );
         assert_eq!(counts.references, 8);
         assert_eq!(found.len(), 4, "{found:#?}");
+        // Each finding of an undefined section holds the pieces `is referenced and` …
+        // `defines no` that the failure table of `agent@knowledge-architect-routing-reviewer`
+        // quotes, which `design@knowledge-architect@printed-output-internal-unless-named` names.
         assert!(
-            found[0].contains("the skill `b-skill` defines no section `a-part`"),
+            found[0].contains("is referenced and the skill `b-skill` defines no section `a-part`"),
             "{found:#?}"
         );
         assert!(
@@ -3064,7 +3093,7 @@ mod tests {
             "{found:#?}"
         );
         assert!(
-            found[3].contains("the primer defines no section `nothing`"),
+            found[3].contains("is referenced and the primer defines no section `nothing`"),
             "{found:#?}"
         );
     }
@@ -3200,11 +3229,21 @@ mod tests {
         let f = one("register@a-part@nothing");
         assert!(f.contains("no register of this project"), "{f}");
         assert!(f.contains("design") && !f.contains("thread"), "{f}");
+        // The two unknown-anchor and anchor-lacking-the-register findings hold the whole
+        // fragments `names` … `which carries no` … `register` and `names` … `which is no anchor
+        // of this project` that the failure table of `agent@knowledge-architect-routing-reviewer`
+        // quotes, which `design@knowledge-architect@printed-output-internal-unless-named` names.
         let f = one("register@a-part@spec");
-        assert!(f.contains("carries no spec register"), "{f}");
+        assert!(
+            f.contains("names `a-part`, which carries no spec register"),
+            "{f}"
+        );
         assert!(f.contains("plans"), "{f}");
         let f = one("register@nowhere@design");
-        assert!(f.contains("no anchor of this project"), "{f}");
+        assert!(
+            f.contains("names `nowhere`, which is no anchor of this project"),
+            "{f}"
+        );
         let f = one("register@*@spec");
         assert!(f.contains("not every component carries"), "{f}");
         let f = one("register@elsewhere@design");
@@ -3756,6 +3795,16 @@ mod tests {
         // One finding per line, and two, the citation's and the resolution's, on each of the last
         // four lines.
         assert_eq!(in_home.len(), 16, "{in_home:#?}");
+        // The unanchored path's finding in a goals home, a form of its own, holds the fragment
+        // `is shaped like a path and names no anchor` that the failure table of
+        // `agent@knowledge-architect-routing-reviewer` quotes, which
+        // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        assert!(
+            in_home
+                .iter()
+                .any(|f| f.contains("`docs/design.md` is shaped like a path and names no anchor")),
+            "{in_home:#?}"
+        );
         for f in &in_home {
             assert!(f.ends_with(GOALS_HOME_REPAIR), "{f}");
             assert!(

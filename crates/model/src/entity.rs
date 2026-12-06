@@ -2526,6 +2526,17 @@ mod tests {
                 .contains("`##too-deep` is written at a level-4 heading of the Threads section")),
             "{found:#?}"
         );
+        // The piece `and defines nothing` that the failure table of
+        // `agent@knowledge-architect-routing-reviewer` quotes, which
+        // `design@knowledge-architect@printed-output-internal-unless-named` names, in both forms.
+        for slug in ["`##thread-one`", "`##too-deep`"] {
+            assert!(
+                found
+                    .iter()
+                    .any(|f| f.contains(slug) && f.contains("and defines nothing")),
+                "{slug}: {found:#?}"
+            );
+        }
     }
 
     /// The claim: a plan's directory whose name is no id is one finding at its README.md, its
@@ -2749,6 +2760,14 @@ mod tests {
             let found = findings(vec![("docs/design.md", line)]);
             assert_eq!(found.len(), 1, "{line:?}: {found:#?}");
             assert!(found[0].contains(why), "{line:?}: {found:#?}");
+            // The pieces `is written` and `and defines nothing` that the failure table of
+            // `agent@knowledge-architect-routing-reviewer` quotes, which
+            // `design@knowledge-architect@printed-output-internal-unless-named` names.
+            assert!(
+                found[0].contains("`##deep` is written")
+                    && found[0].contains("and defines nothing"),
+                "{line:?}: {found:#?}"
+            );
         }
     }
 
@@ -2781,6 +2800,14 @@ mod tests {
                 && found[0].contains("\"Guarding it\"")
                 && found[0].contains("level-2")
                 && found[0].contains("carries no slug"),
+            "{found:#?}"
+        );
+        // The pieces `heading` and `home carries no slug` that the failure table of
+        // `agent@knowledge-architect-routing-reviewer` quotes, which
+        // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        assert!(
+            found[0].contains("heading \"Guarding it\"")
+                && found[0].contains("in a tripwire home carries no slug"),
             "{found:#?}"
         );
         assert_eq!(
@@ -3454,6 +3481,20 @@ mod tests {
             found[0].action
         );
         assert!(found[1].what.contains("`##too-deep`"), "{:#?}", whats(&e));
+        // The pieces `heading`, `is written` and `and defines nothing` that the failure table
+        // of `agent@knowledge-architect-routing-reviewer` quotes, which
+        // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        assert!(
+            found[0].what.contains("heading \"Bare\""),
+            "{:#?}",
+            whats(&e)
+        );
+        assert!(
+            found[1].what.contains("`##too-deep` is written")
+                && found[1].what.contains("and defines nothing"),
+            "{:#?}",
+            whats(&e)
+        );
         assert!(!e.defines(&Kind::new(SKILL_KIND), "a-skill", "too-deep"));
     }
 
@@ -3781,6 +3822,10 @@ mod tests {
             found[0].contains("of the root CLAUDE.md carries no slug"),
             "{found:#?}"
         );
+        // The piece `heading` that the failure table of
+        // `agent@knowledge-architect-routing-reviewer` quotes, which
+        // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        assert!(found[0].contains("heading \"Bare\""), "{found:#?}");
     }
 
     /// The claim: a skill the harness does not load, `synced` or a name beginning
@@ -3864,6 +3909,15 @@ mod tests {
         // form follows the slug's finding through that sort.
         let heading = one_finding(&found, "\"A thread with no slug\"");
         assert!(!heading.action.contains("to point at"), "{heading:#?}");
+        // The pieces `heading` and `carries no slug` that the failure table of
+        // `agent@knowledge-architect-routing-reviewer` quotes, which
+        // `design@knowledge-architect@printed-output-internal-unless-named` names; this form
+        // holds no `home`.
+        assert!(
+            heading.what.contains("heading \"A thread with no slug\"")
+                && heading.what.contains("carries no slug"),
+            "{heading:#?}"
+        );
         let f = one_finding(&found, "`##the-argument` is written");
         assert_eq!(
             f.what,
