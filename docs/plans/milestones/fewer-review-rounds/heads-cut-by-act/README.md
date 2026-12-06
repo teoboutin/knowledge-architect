@@ -16,19 +16,26 @@ In this order, each step a commit or more of its own:
    `skill@knowledge-architect-planning@cutting-steps-and-slices`, for each head of "What is already
    decided" below that the design audit's auditor finds non-conformant and that a later step writes
    into.
-2. **The move**, in commits that hold the move alone: each sentence of
+2. **The move**, in commits that hold the move alone: each sentence or clause of
    `path@agent-skills@fragments/head-shape.md` goes to the fragment its row of the first mapping
-   table below names, unchanged, each `%%` line with the rule it comments; `FRAGMENT_HOSTS` of
+   table below names, each `%%` line as that table's note says; `FRAGMENT_HOSTS` of
    `path@agent-skills@src/lib.rs` gains the rows of `planned@agent-skills@fragments/decision-partition.md`
-   and `planned@agent-skills@fragments/head-writing.md` with the hosts "Decided design" names; each
-   host gains its placeholder lines where "Decided design" places them; `cargo klarch install-agent-skills`.
-   No rule's wording changes, so a review diffs the step as a relocation. The sentences that move
-   into `decision-partition.md` keep the pointer to `skill@knowledge-architect-design@threads-and-states`
-   until step 3.
+   and `planned@agent-skills@fragments/head-writing.md`, each with the decision-recording skill, the
+   reviewer and the auditor as hosts; each of those hosts gains its placeholder lines where
+   "Decided design" places them; `cargo klarch install-agent-skills`. The only wording changes are
+   the three a move needs: a sentence whose clauses go to two fragments is cut at the clause, its
+   subject restated in each part; a cross-reference to a rule that the move puts in the other
+   fragment names that rule by its opening words, such as "the rule below on the slug and the title"
+   and "by these rules"; nothing else, so a review diffs the step as a relocation. The design skill
+   is not yet a host: the clause that moves into `decision-partition.md` keeps its pointer to
+   `skill@knowledge-architect-design@threads-and-states` until step 3.
 3. **The design skill's closure and the pointers**: the sentences of the design skill's paragraph
    that opens "A thread is a shape, and it can carry several decisions", in
    `skill@knowledge-architect-design@threads-and-states`, go where the second mapping table says,
-   and the host line of `decision-partition.md` takes the place of those that leave; every
+   the design skill joins the host list of `decision-partition.md` in `FRAGMENT_HOSTS`, its host
+   line taking the place of the sentences that leave, and the clause of `decision-partition.md` that
+   says a thread's closure did the step, now read in the design skill itself, is rewritten to state
+   that the step runs at a thread's closure; every
    reference to `skill@knowledge-architect-decision-recording@head-shape` in the installed text
    whose rule moved is re-pointed as the third mapping table says.
 4. **The test of one decision**, `thread@fewer-review-rounds@criterion-consistency` and
@@ -60,8 +67,9 @@ In this order, each step a commit or more of its own:
 9. **The audit section in a Migration entry**: `thread@fewer-review-rounds@migration-on-failing-content`,
    in each installed text that states when a Migration entry names an audit section, found by a
    search of `path@agent-skills@content/` and `path@agent-skills@fragments/` for "Migration entry";
-   and in this repository's `skill@klarch-release` and `agent@klarch-changelog-reviewer`, where they
-   state it.
+   this repository's `skill@klarch-release` and `agent@klarch-changelog-reviewer` cite
+   `design@knowledge-architect@changelog-entries` without stating when an entry names an audit
+   section, and are re-read at the harvest.
 10. **The changelog entry** of `knowledge-architect-agent-skills`, in its `Next release` section,
     after reading `design@knowledge-architect@changelog-entries`,
     `design@knowledge-architect@entry-owning-component` and
@@ -175,7 +183,7 @@ citing sentences stay true; `design@agent-skills@primer-limit` and
   as `thread@fewer-review-rounds@statement-defined` defines one, is given its nearest rival, a rival
   argued in a discussion where there was one, otherwise one named then; the choices are grouped
   into decisions by the test; each group is given its entry verdict, the entry test it passes or "a
-  comment at its code", by the entry tests of `head-entry-tests.md`.
+  comment at its code", by the entry tests, which the fragment names as `primer@design-heads` does.
 - `head-writing.md` holds the procedure, in order: the partition step; each new slug checked with
   `klarch id`, and a thread's decisions taking their slugs with the mapping; each head written to
   `head-shape.md` and `head-ground.md`; a split re-running the partition step on every head it
@@ -188,14 +196,15 @@ citing sentences stay true; `design@agent-skills@primer-limit` and
     the auditor, beside `head-shape.md`. The reviewer and the auditor apply it whole as the standard
     their findings judge a writer's work against, as they apply `head-shape.md`.
   - `head-shape.md`: unchanged, the decision-recording skill, the reviewer and the auditor. Each of
-    its hosts also hosts `decision-partition.md`, so its property names the test without pointing
-    out of the text that hosts it.
+    its hosts also hosts `decision-partition.md`, so its property names the test by its words, "the
+    test of one decision of the partition step", which each host holds, and no section.
 - Decision lines:
   - each rule goes to the fragment whose every host applies it whole; rival, two fragments with the
     design skill keeping its own closure text; defeated by the fact that two texts then state the
     partition and drift.
   - `head-shape.md` holds no procedure; rival, one paragraph reordered in place; defeated by the
-    final check, which runs `head-shape.md` whole and would run procedure as a property.
+    final check, which runs every binding rule of `head-shape.md` and would run procedure as a
+    property.
 
 ### The test of one decision: `thread@fewer-review-rounds@criterion-consistency` and `thread@fewer-review-rounds@statement-defined`
 
@@ -246,7 +255,9 @@ Illustration of the shape:
   nearest rival binds no one and is not run. It ends with one sentence restating the claim check of
   a commit message, with its pointer to `primer@verify-before-relying`.
 - A decision with a head takes no line in the commit that writes it; the head holds the nearest
-  rival and the fact that defeated it. A decision with no head keeps its line in that commit. The
+  rival and the fact that defeated it. A decision with no head keeps its line in the commit that
+  implements it, and the reviewer judges that line against the change and the comment at its code,
+  as the entry tests send such a decision there. The
   mapping of a thread to its entries' slugs is kept. A deliberation record keeps its lines: a plan
   document's decided design and a bounded path's commit message.
 - The reviewer judges heads, and judges a line only for a decision with no head.
@@ -263,9 +274,11 @@ Illustration of the shape:
 ### The scope of a touched head: `thread@fewer-review-rounds@touched-head-scope` and `thread@fewer-review-rounds@older-debt-recording`
 
 - Case 1 unchanged: a head a plan lists is brought to the rules before the change that touches it.
-- Case 2 becomes case 3: a head a plan's list missed owes only the statements the change writes,
-  moves or makes false; each older debt of it is opened as an older-debt issue, by whoever meets it.
-- Case 3 unchanged.
+- Case 2 stays a bullet of its own, its obligation that of case 3: a head a plan's list missed
+  owes only the statements the change writes, moves or makes false; each older debt of it is opened
+  as an older-debt issue, by whoever meets it; the change's commit still names it as missed by the
+  list, so the list's gap stays visible.
+- Case 3 unchanged, its scope still a change no plan document plans.
 - Decision lines:
   - case 2 as case 3; rival, the missed head conformed in the change; the owner's pick in R9, which
     no goal ranks: the owner's ranking. The cost the owner named in R1 is the time a branch takes.
@@ -299,10 +312,12 @@ Illustration of the shape:
 
 ## Mapping tables
 
-The sentences of head-shape.md at the slice's base, each to its fragment; a `%%` line goes with the
-rule it comments:
+The sentences and clauses of head-shape.md at the slice's base, each to its fragment. A `%%` line
+goes with the rule it comments; the file's first `%%` line, on the split by act, is copied to the
+head of each of the three fragments; the `%%` lines before "A head holds one decision." are cut by
+the head each names, each part going with that head's rule:
 
-| sentence or paragraph, by its opening words | fragment |
+| sentence, clause or paragraph, by its opening words | fragment |
 | --- | --- |
 | "The deliberation is not copied into the head." | head-shape.md |
 | "A head is written as if the design had always been so." | head-shape.md |
@@ -316,10 +331,11 @@ rule it comments:
 | "A title false of the nearest rival it beat tells the reader most." | head-shape.md |
 | "A title states the rule that decided" | head-shape.md |
 | "A title must not mislead." | head-shape.md |
-| "A head holds one decision." and "Two statements are one decision when they answer one question and lose to the same nearest rival." | head-shape.md, the property; the test, rewritten by step 4, in decision-partition.md |
-| "Before a head is written, or judged to hold one decision, each of its statements is given its nearest rival, so that one reading finds every decision the head bundles, not one per review" | decision-partition.md |
-| "a split does this for every head it leaves, the original head included, before the repair goes back to review" | head-writing.md |
-| "for a decision that comes from a thread, the thread's closure did this, as `skill@knowledge-architect-design@threads-and-states` says" | decision-partition.md |
+| "A head holds one decision." | head-shape.md |
+| "Two statements are one decision when they answer one question and lose to the same nearest rival." | decision-partition.md, rewritten by step 4 |
+| the clause "Before a head is written, or judged to hold one decision, each of its statements is given its nearest rival, so that one reading finds every decision the head bundles, not one per review" | decision-partition.md |
+| the clause "a split does this for every head it leaves, the original head included, before the repair goes back to review", its subject restated as the partition step | head-writing.md |
+| the clause "for a decision that comes from a thread, the thread's closure did this, as `skill@knowledge-architect-design@threads-and-states` says" | decision-partition.md, rewritten by step 3 |
 | "A decision the record of its thread gives no line of its own ... is recorded in the message of the commit that writes its head, one line per decision" | head-writing.md, narrowed by step 6 |
 | "A rule's exception, its parameter and its delivery belong to its head ... unless one loses to a nearest rival of its own." | decision-partition.md, rewritten by step 4 |
 | "Two statements that lose to different nearest rivals, or whose arguments share no premise, are two decisions." | decision-partition.md, removed by step 4 |
@@ -355,6 +371,7 @@ the new section head-writing of `skill@knowledge-architect-decision-recording`; 
 | `skill@knowledge-architect-planning@working-a-slice`, point 6: "A head the harvest touches that the plan's list did not name" | the touched-head rule, case 2 |
 | the planning skill, the conforming step: "An edit that would relax or turn a ranking or a report the head attributes to the owner goes to the owner as one proposal" | the paragraph after the touched-head rule |
 | the design skill: the harvest row's mapping of a thread to its entries' slugs | the mapping |
+| `skill@knowledge-architect-planning@spec-contents`: the Harvest row's mapping of a thread to its entries' slugs | the mapping |
 | the design skill: the closure's slug sentence | the slug of a thread's decision |
 | head-entry-tests.md: the backstop's sentence on an addition | the test of one decision |
 | the project-audit skill: "every rule ... of `skill@knowledge-architect-decision-recording@head-shape` for a head" | both sections: the new section is added beside the one it names |
@@ -393,7 +410,10 @@ a `rejected` entry, and recorded where one holds.
   `#split-carries-entry-test → reviewer-reports-the-partition, thread-yields-its-decisions-at-closure`.
 - `thread@fewer-review-rounds@finish-check-runs-shape-tests` and
   `thread@fewer-review-rounds@claim-check-at-head-commit`: judged by the entry tests; where none
-  passes, a `%%` line at the instruction and the commit; cause P2 judged.
+  passes, a `%%` line at the instruction and the commit; where one passes, a head in
+  `path@agent-skills@docs/design/design-skill-and-heads.md`; cause P2 judged.
+  `#finish-check-runs-shape-tests → final-check-runs-the-shape-rules`,
+  `#claim-check-at-head-commit → claim-check-restated-at-the-final-step`, where each takes a head.
 - `thread@fewer-review-rounds@commit-lines-judged`:
   `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head` reversed, judged by the
   recording tests for a `rejected` entry; `design@agent-skills@decision-recorded-in-one-line`
@@ -411,7 +431,8 @@ a `rejected` entry, and recorded where one holds.
   `#older-debt-recording → existing-heads-on-touch`.
 - `thread@fewer-review-rounds@outcome-step-loads-the-skill`: judged by the entry tests, against
   `design@agent-skills@design-home-write-loads-recording`, whose reason it delivers at another
-  site.
+  site; where one passes, a head in `path@agent-skills@docs/design/reviews.md`.
+  `#outcome-step-loads-the-skill → outcome-step-loads-the-governing-skill`, where it takes a head.
 - `thread@fewer-review-rounds@migration-on-failing-content`: `design@agent-skills@audit-triggers`
   and `design@knowledge-architect@changelog-entries` rewritten with the exception.
   `#migration-on-failing-content → audit-triggers, changelog-entries`.
