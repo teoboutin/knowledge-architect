@@ -119,7 +119,7 @@ by a probe beforehand enters as a regression guard, and is recorded as such.
 %% `design` per `design@agent-skills@split-not-needed-is-an-issue` and
 %% `design@agent-skills@split-issue-reenters-at-planning`, its commits per
 %% `design@agent-skills@move-lands-in-move-only-commits`; the boundary with the writer's own shaping, per
-%% `design@agent-skills@default-code-shape`; its record, a comment and the move's commit message
+%% `design@agent-skills@moving-unwritten-code-is-a-split`; its record, a comment and the move's commit message
 %% unless a test of `primer@design-heads` holds.
 **Shaping the code the change writes stays yours under the default shape**, a new module for it
 included. **Moving code the change does not write between modules, or out of one, is a split**,

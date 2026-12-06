@@ -73,7 +73,8 @@ it becomes has a design of its own:
 
 A second reason to change alone, two concrete changes someone could plausibly ask for each touching
 the code independently, is no ground: it is the test of a function, a type or a module, per
-`design@agent-skills@default-code-shape` and `design@agent-skills@module-split-guidelines`. Read at
+`design@agent-skills@one-responsibility-read-as-one-reason-to-change` and
+`design@agent-skills@module-split-guidelines`. Read at
 the scale of a Component, it admits nearly any code: a new dependency brings one, since a bump of it
 that carries a fix is a change someone could ask for; so does a reliance on an outside fact or
 interface, and so does any new function. The owner reported that, in this repository and in thaum,
@@ -162,7 +163,8 @@ Every Component that holds Rust code has one shape, a crate, which the owner arg
 one shape fewer to weigh in a split and to search for in a project, against no measured gain of the
 module shape. What argues cutting code out as that crate is
 `design@agent-skills@component-cut-grounds`; a second reason to change alone argues a module, as the
-default code shape of `design@agent-skills@default-code-shape` and the module guidelines of
+reading of one responsibility of
+`design@agent-skills@one-responsibility-read-as-one-reason-to-change` and the module guidelines of
 `design@agent-skills@module-split-guidelines` read it.
 
 **Relies on:**
@@ -363,14 +365,14 @@ The tested Components' own unit tests use none of its fixtures, so no Component 
 from below. It serves, among others, a crate A whose tests need a crate B that already depends on
 A.
 thaum's testing crate has this shape, as `path@agent-skills@docs/grounding/crate-boundaries.md`
-records. The owner's argument is that it centralises the tooling for integrated testing, such as
-fixtures and oracles, so that crates neither duplicate fixtures nor reach into another's; that
-integrated tests moved out of the unit tests, and sometimes out of the crates, test the public API
-rather than the internals; and that it avoids a dependency cycle even among dev-dependencies, since
-such a cycle leaves unclear which crate is responsible for what. A condition that the crates share
-their testing tools without depending on each other nearly always fails where a crate's own unit
-tests use the fixtures; keeping the fixtures out of every unit test is what makes the shape
-reachable.
+records. It centralises the tooling for integrated testing, such as fixtures and oracles, so that
+crates neither duplicate fixtures nor reach into another's. Integrated tests moved out of the unit
+tests, and sometimes out of the crates, test the public API rather than the internals. It avoids a
+dependency cycle even among dev-dependencies, since such a cycle leaves unclear which crate is
+responsible for what: `goal@projects-are-split-into-modular-units` has a target project split into
+units that each serve one purpose. A condition that the crates share their testing tools without
+depending on each other nearly always fails where a crate's own unit tests use the fixtures; keeping
+the fixtures out of every unit test is what makes the shape reachable.
 
 Its nearest rival, a dev-dependency from A back onto B, is admitted by Cargo and fails in A's unit
 tests, which link two copies of A whose types do not match, as the same grounding file reads in the
