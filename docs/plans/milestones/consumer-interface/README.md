@@ -18,7 +18,7 @@ of its own once its last slice has landed and every default it lists is ruled, c
 - Every name it uses is defined in it, under Names or New names, in one place, or exists in the
   tree.
 - Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
-  waits. No default awaits the owner: D1 to D10 of "Defaults awaiting the owner" are ruled.
+  waits. No default awaits the owner: D1 to D11 of "Defaults awaiting the owner" are ruled.
 - It was assembled from the transcript of one session. The discussion begins at the owner's message
   that opens "I want to discuss the definition of public API in a project following the klarch
   workflow", a pasted text, and ends at the owner's word on the last checkpoint, the message that
@@ -815,6 +815,15 @@ that writes it:
   integrated test of an internal crate. **Default**: the dependent sense, the public API of the
   crate the test drives, as a dependent would, in the principle and in its installed copies, with an
   `agent-skills` changelog entry; "benefits its consumers" stays. **Ruling**: the default.
+- **D11**, ruled to its default. `design@knowledge-architect@internals-included-not-exported` and
+  `rejected@knowledge-architect@helper-exported-from-a-published-library`, whose ground, an export
+  joining the library API of a published crate, falls for the internal `agent-skills` and
+  `transcript`. **Default**: the includes stay, the head and the entry rewritten on the ground that
+  remains, nothing public for a dependent outside its facade's purpose, and on the code-split
+  scout's fact that an export from the agent-skills library would move again at the split
+  `issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills` expects; no
+  code changes. **Ruling**: the default.
+
 ## Harvest
 
 - **This document's own row**, at the commit that deletes it after slice 2's harvest: each later
