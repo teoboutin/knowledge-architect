@@ -1384,7 +1384,7 @@ mod plans_tests {
     }
 
     // A copy of `check`'s helpers of the same name: a helper of a test is shared by no public item,
-    // per `design@model@model-facade`.
+    // per `design@model@public-for-a-dependent-across-a-crate-boundary`.
 
     /// A manifest declaring `components`, against a root nothing reads.
     fn declaring(components: &str) -> Manifest {

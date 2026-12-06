@@ -1,12 +1,11 @@
 **Generated — do not edit.** `cargo klarch index`
 
-13 entries
+12 entries
 
 | kind | title |
 | --- | --- |
 | defect | [`transcript list --branch` lists a session that did no work on the branch](list-branch-lists-a-session-that-did-no-work-on-the-branch.md) |
 | defect | [`transcript list --branch` misses a session that worked on the branch from a linked worktree](list-branch-misses-a-session-that-worked-in-a-worktree.md) |
-| defect | [The head of the `transcript` command grounds the tool on the workflow's ask, where the goal it cites takes a task in only by the owner's decision](the-transcript-head-grounds-the-tool-on-the-workflow-s-ask.md) |
 | defect | [On Windows the transcripts' directory is looked for through `HOME` alone, and a session of a removed directory is left out](the-transcripts-of-a-windows-machine-can-be-missed.md) |
 | deferred | [A project-level redaction file beside the user-level `redact.toml`, if a term of one project costs over-redaction elsewhere](a-project-level-redaction-file-beside-the-user-level-one.md) |
 | deferred | [`--redact` on `transcript list` and `transcript search`, if their output is ever committed](redact-on-list-and-search.md) |

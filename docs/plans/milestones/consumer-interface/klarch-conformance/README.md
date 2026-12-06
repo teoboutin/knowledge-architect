@@ -36,10 +36,10 @@ In this order, each step a commit or more of its own:
      step 4 then removes the frontend from the head;
    - `design@model@model-facade`: "which the owner approved" removed, and the head split in three:
      `design@model@model-facade` keeps where the public API is read, the one file of role modules,
-     its delivery and its parameter; a new head, `public-for-a-dependent-across-a-crate-boundary`,
+     its delivery and its parameter; a new head, `design@model@public-for-a-dependent-across-a-crate-boundary`,
      takes which items are public, "nothing is public for this crate's own tests" with
      `principle@integrated-test-through-public-api`, its title saying "dependent", as step 4
-     rewords; and a new head, `model-publishes-its-entity-table-as-is`, takes the entity table and
+     rewords; and a new head, `design@model@model-publishes-its-entity-table-as-is`, takes the entity table and
      the anchors public as they are over a second set of types no less nameable, "which no goal
      ranks: the session's ranking", with the pointer to
      `issue@check@an-extension-cannot-see-which-register-a-document-belongs-to`. The sites that
@@ -52,7 +52,7 @@ In this order, each step a commit or more of its own:
      extensions-and-api.md;
    - `design@knowledge-architect@versioning-policy`: the bullet "A patch can bring a finding", a
      skill change as a patch over a minor, "which no goal ranks: the owner's ranking", split out as
-     a head of its own, `skill-change-is-a-patch`, its sentences moved unchanged, the bullet left as
+     a head of its own, `design@knowledge-architect@skill-change-is-a-patch`, its sentences moved unchanged, the bullet left as
      a pointer to it; the table's patch row keeps "skill changes";
    - `design@knowledge-architect@changelog-entries`: its sentence on which crate a Workflow entry
      goes to, "The installed skills are the text the crate agent-skills ships, so
@@ -63,7 +63,7 @@ In this order, each step a commit or more of its own:
      `design@knowledge-architect@entry-owning-component` beside its clause on the crate;
    - `design@knowledge-architect@doc-lints-table`: its paragraph on which crates warn, this
      repository putting the lints on every crate against the lints on the crates the setup's ask
-     covers alone, split out as a head of its own, `documentation-lints-on-every-crate`, which step
+     covers alone, split out as a head of its own, `design@knowledge-architect@documentation-lints-on-every-crate`, which step
      2 argues again; and "that is the cost accepted" converted to "the session ranked documenting
      `xtask`'s public items below a second copy of every other lint of the table, which no goal
      ranks", per the deleted spec doc-gate-and-lints, whose thread on the table was argued by the
@@ -77,9 +77,9 @@ In this order, each step a commit or more of its own:
      test 2 is moot: it stands on entry test 1, since the installed text is consumer interface;
    - `design@cli@command-parsing-home`: split in three, its text moved unchanged: the head keeps
      where a command is parsed, its logic taking a domain's types with no clap type (A); a new head,
-     `a-refused-argument-combination-is-a-domain-type`, takes the combination of arguments the
+     `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`, takes the combination of arguments the
      domain refuses, a type of the domain refused while parsing and again by `cli::run` (B); a new
-     head, `a-value-alone-is-checked-while-parsing`, takes a check that needs the value alone, made
+     head, `design@knowledge-architect@a-value-alone-is-checked-while-parsing`, takes a check that needs the value alone, made
      by the declaration, against a check that needs the project, the tool's (C). B's sentence naming
      its rival, a domain function that refuses the combination when it runs, appears in no text of
      the head today: the auditor briefed to check judges whether it is a new argument, and where it
@@ -98,7 +98,7 @@ In this order, each step a commit or more of its own:
      removed premise stood for a program outside the workspace, and the decision stands on its first
      sentence and on the clause kept;
    - `design@transcript@transcript-query-verbs`: the bounds of `show`, `--from-line`, `--to` and
-     `--to-line`, split out as a head of its own, `show-bounds-by-the-owner-s-typed-text`, its text
+     `--to-line`, split out as a head of its own, `design@transcript@show-bounds-by-the-owner-s-typed-text`, its text
      moved, "that work" becoming "a piece of work"; the head names
      `goal@tasks-a-tool-does-better-are-the-tool-s`, which its argument's "a script each session
      writes again" applies, with the take-in recorded "on the owner's word", since the owner took
@@ -113,15 +113,15 @@ In this order, each step a commit or more of its own:
      writing all-or-nothing removed, since it answers another question and passes no entry test, its
      doc comments in the query crate's src/worklist/judge.rs staying its home: D5, ruled to its
      default;
-     `issue@query@two-query-heads-may-each-bundle-a-second-decision` closes in the same commit, its
+     `two-query-heads-may-each-bundle-a-second-decision` closes in the same commit, its
      first reading answered by the removal and its second judged not to hold, as the bullet above
      says;
    - `design@history@history-output-shape`: split in two, its text moved unchanged: the head keeps
      concise plain lines with no colour, its rival, "the triocfd tool's coloured, longer report,
      served a human reader", attributed "as the owner reported"; a new head,
-     `history-prints-text-alone`, takes text alone with no JSON form against a JSON output,
+     `design@history@history-prints-text-alone`, takes text alone with no JSON form against a JSON output,
      `rejected@history@json-output`, which step 8 then rewrites;
-   - `design@model@cause-text-by-fragment-unless-absence`: "the owner approved it" removed and its
+   - `design@knowledge-architect@cause-text-by-fragment-unless-absence`: "the owner approved it" removed and its
      ground written in the weak form with the costs the head already names, "the session ranked a
      test edit at every rewording of any of the causes above a rewording that drops a repair's
      meaning while keeping the fragment, which only the golden test fails on, which no goal ranks";
@@ -136,7 +136,7 @@ In this order, each step a commit or more of its own:
      transcript commands' tasks, recorded "on the owner's word", D7; the workflow's ask kept only as
      the ground for placing the tool in a published crate rather than the maintenance tool, per
      `design@xtask@a-local-task-is-the-maintenance-tool-s`. The edit closes
-     `issue@transcript@the-transcript-head-grounds-the-tool-on-the-workflow-s-ask` in the same commit,
+     `the-transcript-head-grounds-the-tool-on-the-workflow-s-ask` in the same commit,
      as its closing condition says.
    - `design@query@a-function-takes-a-configured-manifest` fails on its undrafted intent, and needs
      no conforming step: step 4 argues its ground again.
@@ -201,7 +201,7 @@ In this order, each step a commit or more of its own:
    - the finding lines, since a finding names its repair, per `primer@checker-model`: the head names
      a finding line's shape, its location, its message and its repair as lines, not a cause's words,
      as the second mapping table words it, so that the choice of
-     `design@model@cause-text-by-fragment-unless-absence` stands, a cause's words staying internal;
+     `design@knowledge-architect@cause-text-by-fragment-unless-absence` stands, a cause's words staying internal;
    - the lines `cargo klarch worklist --out` prints, which the record-search workflow reads, and the
      output of `worklist --check` and `worklist --verify`, which the record searcher and the workflow
      read;
@@ -225,7 +225,7 @@ In this order, each step a commit or more of its own:
    merge counts toward.
 
    Once the root head is written, the step argues the head step 1 split out of
-   `design@knowledge-architect@doc-lints-table`, `documentation-lints-on-every-crate`, again: its
+   `design@knowledge-architect@doc-lints-table`, `design@knowledge-architect@documentation-lints-on-every-crate`, again: its
    argument against the documentation lints on the crates the setup's ask covers alone rests on the
    root holding no head that lists them. The set the ask covers is the crates of the consumer
    interface, `cli`, `testing`, `gates` and `mutate`, with each crate that defines an item a crate of
@@ -262,7 +262,7 @@ In this order, each step a commit or more of its own:
    head's kinds of intended consumer while staying among what `check` publishes for as a dependent,
    under the reading of `design@knowledge-architect@api-facade` below, so that
    `design@knowledge-architect@create-crate`'s "The cost is what `check` publishes for it" stays
-   true; the head of step 1, `public-for-a-dependent-across-a-crate-boundary`, which holds, after the
+   true; the head of step 1, `design@model@public-for-a-dependent-across-a-crate-boundary`, which holds, after the
    split, "an item becomes public because a consumer needs it", a consumer that names a dependent,
    or an intended consumer through `cli`'s re-export;
    `design@query@a-function-takes-a-configured-manifest`, whose ground cites "an intent of the owner
@@ -408,12 +408,12 @@ In this order, each step a commit or more of its own:
      output, text and JSON alike, is for a reader and no contract"; the code comments in
      `path@query@src/anchors.rs`, `path@query@src/changelog.rs`, `path@query@src/worklist/format.rs`,
      `path@query@src/worklist.rs` and `path@transcript@src/command.rs`; the sentence of
-     `design@model@cause-text-by-fragment-unless-absence` that a ruling that a command's printed
+     `design@knowledge-architect@cause-text-by-fragment-unless-absence` that a ruling that a command's printed
      words are a contract reopens its choice, which then says that a head naming a cause's words
      would reopen it and the root head names a finding line's shape and no cause's words, so the
      choice stands; `issue@agent-skills@an-issue-s-re-entry-point-is-read-by-no-review` and
      `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`. The head
-     step 1 splits out of `design@history@history-output-shape`, `history-prints-text-alone`, whose
+     step 1 splits out of `design@history@history-output-shape`, `design@history@history-prints-text-alone`, whose
      "the text is declared no contract" cites neither the issue nor a head, joins the list: its
      sentence cites the root head, and its title keeps "with no JSON form" and drops "no contract";
      the texts about a JSON form keep the issue;
@@ -498,8 +498,8 @@ In this order, each step a commit or more of its own:
   `check`, `model` or another internal crate.
 - **C4. The record holds no dangling citation and passes.** Test: `cargo klarch check`. Shown to
   fail: a citation left anywhere of an issue step 8 closes, the git issue or the command-output
-  issue where nothing of it is left, or of `issue@query@two-query-heads-may-each-bundle-a-second-decision`
-  or `issue@transcript@the-transcript-head-grounds-the-tool-on-the-workflow-s-ask`, which step 1
+  issue where nothing of it is left, or of `two-query-heads-may-each-bundle-a-second-decision`
+  or `the-transcript-head-grounds-the-tool-on-the-workflow-s-ask`, which step 1
   closes, is a finding.
 - **C5. Each status line's citation resolves, and the changed crate-level docs build.** Test:
   `cargo klarch check`, which reads the comments of the Rust source, and the documentation gate of
@@ -655,7 +655,7 @@ at that audit, and each one it found non-conformant has its edit in step 1:
   `design@knowledge-architect@checker-asks-git-through-the-crate`, conforming; and
   `design@query@anchors-listing-command`, `design@query@worklist-writes-and-verifies-the-reports`,
   `design@query@occasion-shaped-output`, `design@transcript@transcript-query-verbs`,
-  `design@history@history-output-shape` and `design@model@cause-text-by-fragment-unless-absence`,
+  `design@history@history-output-shape` and `design@knowledge-architect@cause-text-by-fragment-unless-absence`,
   each with its edit in step 1; each is touched where step 8 rewrites its sentence, not where it
   only swaps a reference;
 - step 6, if it reverses: `design@knowledge-architect@xtask-crate`, conforming;

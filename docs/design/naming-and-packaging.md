@@ -60,7 +60,7 @@ and `document` beside its module `cli`. `query`, `transcript`, `create`, `worktr
 is written against, each crate root re-exporting its typed functions, with no role module: the gain ranked below is a
 consumer of one kind finding its contract apart from those of the other kinds, and the kinds are those of a crate an
 extension is written against, as `design@check@the-facade-publishes-what-a-consumer-needs` lists them for `check`; no
-extension is written against these six. The facade of each is the one `design@knowledge-architect@api-facade`
+extension is written against any of them. The facade of each is the one `design@knowledge-architect@api-facade`
 states.
 
 Role modules over a flat facade at the crate root, which no goal ranks: the session ranked each consumer reading its

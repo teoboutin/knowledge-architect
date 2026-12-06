@@ -129,13 +129,13 @@ pub struct TranscriptSearchArgs {
 }
 
 /// A date of `--since`, checked by the transcript crate's rule while parsing, per
-/// `design@cli@command-parsing-home`.
+/// `design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
 fn since(value: &str) -> Result<String, String> {
     knowledge_architect_transcript::check_since(value).map(|()| value.to_string())
 }
 
 /// The pattern of `search`, checked by the transcript crate's rule while parsing, per
-/// `design@cli@command-parsing-home`.
+/// `design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
 fn pattern(value: &str) -> Result<String, String> {
     knowledge_architect_transcript::check_pattern(value).map(|()| value.to_string())
 }

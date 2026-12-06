@@ -143,7 +143,8 @@ pub struct ChangelogArgs {
 
 /// The declaration of `changelog`'s arguments, which [`ChangelogArgs`] parses through: clap
 /// declares no rule across two values, so the range is refused in the conversion, where clap's
-/// parse fails with a usage error, exit 2, per `design@cli@command-parsing-home`.
+/// parse fails with a usage error, exit 2, per
+/// `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`.
 #[derive(Args)]
 struct ChangelogDeclared {
     /// The package whose changelog to read first, as the project's resolved dependency graph
@@ -532,7 +533,8 @@ pub fn run(
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<ExitCode, String> {
     // Refused before an extension's `resolve` runs, so a value that holds a refused combination
-    // does no work, per `design@cli@command-parsing-home`.
+    // does no work, per
+    // `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`.
     match &command {
         Command::Check(args) => drop(check_mode(args)?),
         Command::Worklist(args) => drop(worklist_mode(args)?),

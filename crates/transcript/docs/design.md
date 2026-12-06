@@ -13,12 +13,12 @@ reviewer, the assembly of a plan document and any survey of past sessions. It is
 crate's public interface, per `design@knowledge-architect@transcript-crate`.
 
 It serves `goal@agents-get-a-complete-workflow`, since without it a session that
-consults a transcript writes its own script. The task it takes from sessions is one the installed
-text asks of every project that adopts the workflow, with no procedure of this repository's own, so
-it is a published crate's to automate, not the maintenance tool's, per
-`design@xtask@a-local-task-is-the-maintenance-tool-s`:
-`goal@tasks-a-tool-does-better-are-the-tool-s` has knowledge-architect provide
-the tool, so that each session of a target project gets the same result. The nearest rival, a command of the maintenance tool, is
+consults a transcript writes its own script. `goal@tasks-a-tool-does-better-are-the-tool-s` has
+knowledge-architect provide the tool, so that each session of a target project gets the same
+result, since, on the owner's word, the owner took the transcript commands' tasks in. The task is
+one the installed text asks of every project that adopts the workflow, with no procedure of this
+repository's own, so it is a published crate's to automate, not the maintenance tool's, per
+`design@xtask@a-local-task-is-the-maintenance-tool-s`. The nearest rival, a command of the maintenance tool, is
 never published, so a project that adopts the workflow, such as thaum, would have no copy.
 
 **Relies on:**
@@ -50,6 +50,7 @@ session's kept lines in file order, each with its line number and its label, fro
 the owner typed or from `--from-line` a line number it prints, which excludes `--from`, to `--to` a
 text the owner typed after the first line printed or to `--to-line` a line number, which excludes
 `--to`, with `--subagents`, `--tools`, `--full`, and `--redact`, per
+`design@transcript@show-bounds-by-the-owner-s-typed-text` and
 `design@transcript@show-redacts-private-data`. `search` prints each kept line whose text matches a regular
 expression, with `--role`, `--tool` and `--tools`; the role `tool` keeps the tool lines, as `--tools`
 does. Each prints a header first, a refusal of `show` included, per
@@ -64,19 +65,25 @@ directory, on Windows no `APPDATA`, or a `redact.toml` it cannot read or refuses
 
 `list --branch` computes the sessions that worked on a branch from the `gitBranch` field every chain
 line carries, which the review before a merge needs, and `list --containing` the session holding
-the message where a piece of work begins. `show --from-line` starts where that work begins at a
+the message where a piece of work begins. The
+nearest rival, one verb that prints a whole extraction, leaves those two lists and every survey to a
+script each session writes again, which `goal@tasks-a-tool-does-better-are-the-tool-s` gives to a
+tool knowledge-architect provides once its owner has taken the task in: on the owner's word, the
+owner took the transcript commands' tasks in. The inventory of the transcripts' line kinds, the measurement taken before a value of the
+format is classed, is no list for a survey of past sessions: it serves the reader's maintainers
+alone, so it is `cargo x transcript-kinds`, per `design@xtask@a-local-task-is-the-maintenance-tool-s`,
+and not a verb, `rejected@xtask@line-kinds-a-verb-of-transcript`.
+
+### `show` starts and ends at a text the owner typed, or at a line number where the line is none the owner typed `##show-bounds-by-the-owner-s-typed-text`
+
+`show --from-line` starts where a piece of work begins at a
 line the owner did not type, such as the agent's after a merge, at the number `search` prints: a
 `--from` that matched any line's text would start at an earlier line quoting the same words.
 `show --to` ends where a design discussion ends, at the owner's word on its last checkpoint, for the
 committed transcript of `design@agent-skills@transcript-ends-at-the-last-checkpoint`, after the first line the owner
 typed that holds its words, as `--from` starts; it searches after the first line printed, so the
 same words given to both end at their next occurrence and not at the start. `--to-line` ends at a
-line the owner did not type, as `--from-line` starts at one. The
-nearest rival, one verb that prints a whole extraction, leaves those two lists and every survey to a
-script each session writes again. The inventory of the transcripts' line kinds, the measurement taken before a value of the
-format is classed, is no list for a survey of past sessions: it serves the reader's maintainers
-alone, so it is `cargo x transcript-kinds`, per `design@xtask@a-local-task-is-the-maintenance-tool-s`,
-and not a verb, `rejected@xtask@line-kinds-a-verb-of-transcript`.
+line the owner did not type, as `--from-line` starts at one.
 
 ### A transcript file is cut into sessions where the `sessionId` changes and where a root that is no compaction opens `##transcript-session-split`
 

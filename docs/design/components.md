@@ -46,11 +46,11 @@ builds into no consumer, and cargo strips a path-only one at packaging, per
 `path@agent-skills@docs/grounding/crate-boundaries.md`, so `model` depends on nothing of `agent-skills` for a
 consumer, and no consumer runs these tests. The cost is that `cargo test` on the packaged crate no longer
 compiles. The rival, publishing that vocabulary so the
-tests could leave, falls to `design@model@model-facade`, under which nothing becomes public for a test.
+tests could leave, falls to `design@model@public-for-a-dependent-across-a-crate-boundary`, under which nothing becomes public for a test.
 
 **Relies on:**
 
-- `design@model@model-facade`
+- `design@model@public-for-a-dependent-across-a-crate-boundary`
 
 ### The library code of the checker's tools asks git only through the `git` crate `##checker-asks-git-through-the-crate`
 
@@ -660,6 +660,24 @@ session ranked the rival's cost, a rewrite of the printing sites, some inside a 
 that ends on a closed stdout. The rival meets such a frontend whole; under this choice it still names no clap type. A
 command can return data later, one at a time, which
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` records.
+
+### A combination of arguments the domain refuses is a type of the domain, refused while parsing and again by `cli::run` `##a-refused-argument-combination-is-a-domain-type`
+
+A command is parsed in `cli` and its logic takes a domain's types, per
+`design@cli@command-parsing-home`. A combination of arguments the domain refuses is a type of the
+domain that cannot hold it, as `design@check@fix-with-staged` is, and `cli`'s declaration refuses it while parsing.
+`cli::run` refuses a value of an `*Args` struct that holds one, since those structs are public and a value of one can
+reach it without clap, with exit 2 before any work, as `principle@a-refusal-by-arguments-writes-nothing` has an invocation refused, and a test holds
+the declaration and the conversion each, so a drift between them fails one.
+
+### A check the value alone decides is made by the declaration while parsing, unless the value names something in the project or is what the command is asked about `##a-value-alone-is-checked-while-parsing`
+
+**A check that needs the value alone is made by the declaration, while parsing**, as
+`design@agent-skills@top-level-binary-crate` has `cli` apply the checks that can be made while parsing: a date an
+argument takes, a regular expression an argument takes, the form of the name of a project a command creates. Whether a
+value is valid in the project is the tool's to answer, since finding out may take the tool's own logic; so is a value
+that names something in the project, or that the command is asked about, whatever its form. A rule the tool's own type
+holds stays in the tool's crate: the declaration spells it, as a value parser that calls the rule does.
 
 ### A crate of commands that may not depend on the checks holds a copy of the writer to stdout, rather than a crate of its own holding it `##a-copy-of-the-writer-per-crate`
 

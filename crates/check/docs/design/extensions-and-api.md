@@ -93,8 +93,8 @@ subject cannot be cited as `<kind>@<anchor>@<id>`. Nothing needs that today.
 ### `check`'s role modules publish what a consumer of the library needs, and nothing for `check`'s own tests `##the-facade-publishes-what-a-consumer-needs`
 
 The library has five kinds of consumer: a binary that registers an extension, the extension, the
-extension's tests, a frontend that is no command line, and `create`, the crate above it whose runs end as `check --fix` ends. Of these, the last two name `commands`, through this package, beside the tests of `testing`, which publishes `run`; `create` also takes the install from it, since `init` installs the shipped set,
-and `staged_changes_stop_the_fix`, a narrow answer, rather than the staged list that answers it. **Driving a run over a mock project is part of what the library
+extension's tests, a frontend that is no command line, which the session assumed may be written, and `create`, the crate above it whose runs end as `check --fix` ends. Of these, the last two name `commands`, through this package, beside the tests of `testing`, which publishes `run`; `create` also takes the install from it, since `init` installs the shipped set,
+and `staged_changes_stop_the_fix`, a narrow answer, rather than the staged list that answers it, since `create` needs only whether the fix stops. **Driving a run over a mock project is part of what the library
 publishes**, because a project that adopts the tool with a subject of its own, per
 `goal@every-target-project-can-adopt-it`, has to test that subject as `check` tests
 its own. `design@check@a-foreign-build-is-refused` already requires every extension binary to test

@@ -342,13 +342,16 @@ agent's safety, `rejected@history@apply-by-default`.
 - `principle@a-refusal-by-arguments-writes-nothing`
 - `design@check@fix-exit-code-after-a-write`
 
-### The commands print concise text with no colour, which is no contract `##history-output-shape`
+### The commands print concise plain lines with no colour `##history-output-shape`
 
 Each command prints what an agent needs to judge its operation, the range, the plan, the checks that
-passed, the backup ref and the undo command, as plain lines, with no styling and no prose, and the
-text is declared no contract. The triocfd tool's coloured, longer report served a human reader. The
-rival, a JSON output, adds an interface others consume that no reader asks for,
-`rejected@history@json-output`.
+passed, the backup ref and the undo command, as plain lines, with no styling and no prose. The
+triocfd tool's coloured, longer report served mostly a human reader, as the owner reported.
+
+### The commands print text alone, with no JSON form, and the text is no contract `##history-prints-text-alone`
+
+The text is declared no contract. The rival, a JSON output, adds an interface others consume that
+no reader asks for, `rejected@history@json-output`.
 
 ## The old head
 

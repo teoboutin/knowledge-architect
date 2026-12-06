@@ -89,7 +89,7 @@ pub struct WorktreePruneArgs {
 }
 
 /// An agent of `take`, checked by the pool's rule while parsing, per
-/// `design@cli@command-parsing-home`.
+/// `design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
 fn agent(value: &str) -> Result<String, String> {
     parse_agent(value).map(|_| value.to_string())
 }

@@ -125,23 +125,11 @@ diff. An upgrade is a one-line commit of that file, and the gates judge it like 
 The lint table of the root `path@knowledge-architect@Cargo.toml`, `[workspace.lints.rust]` and
 `[workspace.lints.clippy]`, holds the lint on `unsafe` code, per
 `design@agent-skills@no-security-axis`, the documentation lints, and the lint that refuses
-`eprintln!`, per `design@knowledge-architect@stderr-written-with-its-error-ignored`. The setup asks
-the documentation lints of the crates
-`design@agent-skills@documentation-lints-asked-where-the-review-relies` covers, and recommends them on
-every other published crate, per
-`design@agent-skills@documentation-lints-recommended-on-other-published-crates`; this
-repository puts them on every crate, meeting the ask and the recommendation alike, `xtask` included
-as below. The rival, the documentation lints on the crates the setup's ask covers alone, needs a
-head of the root listing the crates of its consumer interface, which the root's design home does
-not hold, and takes one of two placements: the workspace's table without the documentation lints
-and a table in each covered crate's manifest, the nearest rival of the last paragraph, which the
-same fact of cargo makes repeat every lint of the table there; or the workspace's table with them
-and, in each crate the ask does not cover, a table of its own without them and without
-`workspace = true`, the shape this paragraph weighs below for `xtask`, with the costs it names
-there borne in each such crate. Every crate
+`eprintln!`, per `design@knowledge-architect@stderr-written-with-its-error-ignored`. Every crate
 takes the table whole, with `[lints] workspace = true`, so `xtask`, which is never published, warns on the
-documentation lints too, and its public items are documented as a published crate's are: that is
-the cost accepted. One table is what every crate shares, so a lint the table gains reaches every
+documentation lints too, and its public items are documented as a published crate's are: the session
+ranked documenting `xtask`'s public items below a second copy of every other lint of the table, which
+no goal ranks. One table is what every crate shares, so a lint the table gains reaches every
 crate. A table of `xtask`'s own, without `workspace = true`, which cargo accepts, would keep it out
 of the documentation lints, at the cost of a second copy of every other lint of the table,
 `unsafe_code`, which `design@agent-skills@no-security-axis` asks of every crate, among them, and of
@@ -154,6 +142,50 @@ adds lints of its own, and the crates would stop sharing one table, `rejected@kn
 Observed on cargo 1.98.0, and re-taken by a workspace whose one member declares
 `[lints] workspace = true` and, beside it, `[lints.rust] missing_docs = "warn"`: `cargo check` fails
 to load the member's manifest, with "cannot override `workspace.lints` in `lints`".
+
+### The documentation lints are on every crate, not on the crates the setup's ask covers alone `##documentation-lints-on-every-crate`
+
+The setup asks
+the documentation lints of the crates
+`design@agent-skills@documentation-lints-asked-where-the-review-relies` covers, and recommends them on
+every other published crate, per
+`design@agent-skills@documentation-lints-recommended-on-other-published-crates`; this
+repository puts them on every crate, meeting the ask and the recommendation alike, `xtask` included
+as `design@knowledge-architect@doc-lints-table` says. The rival, the documentation lints on the crates the setup's ask covers alone, needs a
+head of the root listing the crates of its consumer interface, which the root's design home does
+not hold, and takes one of two placements: the workspace's table without the documentation lints
+and a table in each covered crate's manifest, the nearest rival of
+`design@knowledge-architect@doc-lints-table`, which cargo's refusal of a crate's `[lints]` that
+takes the workspace's table and adds lints of its own makes repeat every lint of the table there; or the workspace's table with them
+and, in each crate the ask does not cover, a table of its own without them and without
+`workspace = true`, the shape `design@knowledge-architect@doc-lints-table` weighs for `xtask`, with the costs it names
+there borne in each such crate.
+
+### A test tells a cause's text by a fragment, and compares the text whole only where its claim is that the text holds nothing of a kind `##cause-text-by-fragment-unless-absence`
+
+A test that reads the texts of `Cause::texts`, beside
+`issue@model@a-rust-item-named-in-prose-has-no-checked-form`, in `model` or in a crate that
+prints them, such as `check`, `query` or `testing`, asserts a fragment that the text the arm chooses
+holds and that the texts the rival arms would produce do not, and the values the text carries, the
+span, the anchor or a listed set, where its claim is about them. Such a fragment fails when an arm
+chooses the wrong text, as `show` printing a cause's two texts out of their order does. Which cause
+an arm returns is told by the `Cause` value, not by its text.
+
+A test whose claim is that a text holds nothing of a kind, in any words, compares the text whole,
+and its comment names the head that constrains the text, such as a repair that names no cause, per
+`principle@finding-names-the-repair`, one that offers no unchecked form, per
+`principle@plain-text-is-no-repair`, or one that names the path form and nothing else, per
+`design@model@planned-path-form`. A fragment test passes on a text that keeps its
+fragment and adds what the claim excludes, and only a whole comparison fails on every such wording.
+
+Both serve `goal@documentation-has-a-structure-and-a-model`, which asks that a tool say what is
+wrong where it is not: a finding's reader acts on the text an arm chooses. The rival of testing no
+text loses on it, since an arm that chooses the wrong text then fails no test. Beyond the claims of
+absence, the fragment test over a golden test of every cause's two texts, which no goal ranks: the
+session ranked a test edit at every rewording of any of the causes above a rewording that drops a
+repair's meaning while keeping the fragment, which only the golden test fails on. A ruling that a
+command's printed words are a contract, the question of
+`issue@knowledge-architect@command-output-is-not-declared-a-contract`, reopens that choice.
 
 ### A test holds its scratch directory in a guard, so a run that ends, passing or failing, leaves nothing in the temporary directory `##scratch-removed-by-a-guard`
 

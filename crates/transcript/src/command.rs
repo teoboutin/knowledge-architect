@@ -226,8 +226,8 @@ fn note_no_cwd(corpus: &mut Corpus, no_cwd: &[(std::path::PathBuf, usize)]) {
 
 /// Refuse a value of `since` that is no day of the calendar written `YYYY-MM-DD`, as
 /// [`ListOptions`] and [`SearchOptions`] take it; `Err` names the value. A binary's declaration of
-/// `--since` calls it while parsing, per `design@cli@command-parsing-home`, and [`transcript`] calls
-/// it again, since an options value can be built without the declaration.
+/// `--since` calls it while parsing, per `design@knowledge-architect@a-value-alone-is-checked-while-parsing`, and
+/// [`transcript`] calls it again, since an options value can be built without the declaration.
 ///
 /// # Errors
 ///
@@ -266,8 +266,8 @@ pub fn check_since(date: &str) -> Result<(), String> {
 
 /// Refuse a value of [`SearchOptions::pattern`] that is no regular expression in the syntax of the
 /// `regex` crate; `Err` gives the parser's reason. A binary's declaration of the pattern calls it
-/// while parsing, per `design@cli@command-parsing-home`, and [`transcript`] parses the pattern again,
-/// since an options value can be built without the declaration.
+/// while parsing, per `design@knowledge-architect@a-value-alone-is-checked-while-parsing`, and [`transcript`]
+/// parses the pattern again, since an options value can be built without the declaration.
 ///
 /// # Errors
 ///

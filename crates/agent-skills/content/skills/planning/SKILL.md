@@ -358,7 +358,7 @@ document.
 %% one: `design@agent-skills@transcript-of-a-design-discussion-alone`; its end by `--to`:
 %% `design@agent-skills@transcript-ends-at-the-last-checkpoint`; an agent's report through the
 %% relaying message, without `--full`: `design@agent-skills@agent-reports-relayed`; the end options:
-%% `design@transcript@transcript-query-verbs`.
+%% `design@transcript@show-bounds-by-the-owner-s-typed-text`.
 - **The transcript of each design discussion that reaches a convergence checkpoint on the full
   path** is committed as `transcripts/<n>.txt` beside the `README.md` of the document it produced
   or rewrites, `<n>` the next number of that `transcripts/`: a discussion that rewrites one slice

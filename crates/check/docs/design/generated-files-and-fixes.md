@@ -148,7 +148,7 @@ line in a long report is missed where an exit code is not.
 ### `check`'s mode holds one of `--fix` and `--staged`, so the command has no value that asks both `##fix-with-staged`
 
 `CheckMode` holds one of the two, so the rule is the domain's type, and `cli`'s `conflicts_with` spells it while parsing,
-per `design@cli@command-parsing-home`. `--fix` repairs the working tree. Combining them would tie every fix to a write
+per `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`. `--fix` repairs the working tree. Combining them would tie every fix to a write
 into git's index. The owner advised against the combination when ruling on `index --staged`, since more kinds of quick fix
 may come that it might not suit, and said this was not definitive.
 

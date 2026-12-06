@@ -58,8 +58,8 @@ pub enum Vcs {
 /// [`InitOptions::name`] or taken from the basename of the path: a name that begins with the
 /// installer's namespace, `knowledge-architect-`, a name a reference cannot spell as an anchor, and
 /// a word the tool reserves. `Err` names the name. A binary's declaration of `--name` calls it
-/// while parsing, per `design@cli@command-parsing-home`. The name `knowledge-architect` itself is
-/// accepted. A name that is the name of a kind passes here and is refused by [`init`], by the parse
+/// while parsing, per `design@knowledge-architect@a-value-alone-is-checked-while-parsing`. The name
+/// `knowledge-architect` itself is accepted. A name that is the name of a kind passes here and is refused by [`init`], by the parse
 /// of the manifest it would write, since the kinds are the manifest's registers.
 ///
 /// # Errors

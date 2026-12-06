@@ -201,9 +201,9 @@ the goals predicted would change apart, as new consumers of one part needing not
 ### Where several Components contribute commands to one binary, the binary and its interface sit in a crate above them `##top-level-binary-crate`
 
 That crate parses the arguments, applies the checks that can be made while parsing, and calls the logic the Components
-expose as a typed API. The owner argued that grouping the parsing, with the checks applied at parsing, is more
-convenient, and that the logic is mostly pulled from below. The interface's decisions then have one home, the parser's
-library stays out of the domain crates' interface, and a frontend that is no command line gets a typed API. The rival,
+expose as a typed API. Grouping the parsing, with the checks applied at parsing, gives the interface's decisions one
+home, and the logic is mostly pulled from below. The parser's library stays out of the domain crates' interface, and a
+frontend that is no command line gets a typed API. The rival,
 the binary inside a domain crate, puts the interface's decisions in that crate's design, and forms a cycle with every
 crate that contributes a command and depends on it. It is stated by the component-creation skill.
 
