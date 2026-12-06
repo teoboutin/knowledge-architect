@@ -494,6 +494,9 @@ binary instead, that binary calls it, and a maintenance crate that dispatches no
 checker, using the library only for `MANIFEST_NAME`, does not.
 
 ```rust
+// Stderr is written with `writeln!`, its error ignored: `eprintln!` panics, exit 101, on a stderr
+// whose reader has closed, where a command that could not run exits 2.
+use std::io::Write as _;
 use std::path::Path;
 use std::process::ExitCode;
 
@@ -532,7 +535,7 @@ fn main() -> ExitCode {
         Command::Gates(args) => {
             let cwd = std::env::current_dir().expect("a working directory");
             let Some(root) = project_root(&cwd, knowledge_architect::MANIFEST_NAME) else {
-                eprintln!("xtask: not inside the project");
+                let _ = writeln!(std::io::stderr(), "xtask: not inside the project");
                 return ExitCode::from(2);
             };
             let checker = Checker {
@@ -569,14 +572,14 @@ fn main() -> ExitCode {
                 },
             };
             outcome.unwrap_or_else(|e| {
-                eprintln!("error: {e}");
+                let _ = writeln!(std::io::stderr(), "error: {e}");
                 ExitCode::from(2)
             })
         }
         Command::Mutate { command } => {
             let cwd = std::env::current_dir().expect("a working directory");
             let Some(root) = project_root(&cwd, knowledge_architect::MANIFEST_NAME) else {
-                eprintln!("xtask: not inside the project");
+                let _ = writeln!(std::io::stderr(), "xtask: not inside the project");
                 return ExitCode::from(2);
             };
             knowledge_architect_mutate::run(&root, &command)

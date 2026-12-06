@@ -11,6 +11,9 @@
 //! Nothing is printed to stderr for it: the reader closed the pipe on purpose. The `SIGPIPE` default
 //! disposition is not restored instead, because that would also kill the process on a write to a
 //! git child that exited early, where the `git` crate reads the error and reports git's own message.
+//!
+//! A message to stderr is written with `writeln!`, its error ignored: `eprintln!` panics, exit 101,
+//! where stderr is a pipe whose reader has closed, and the run's exit code is the ladder's.
 
 use std::io::{ErrorKind, Write};
 
@@ -20,7 +23,7 @@ pub(crate) fn write(args: std::fmt::Arguments<'_>) {
     let mut lock = stdout.lock();
     if let Err(e) = lock.write_fmt(args) {
         if e.kind() != ErrorKind::BrokenPipe {
-            eprintln!("error: cannot write to stdout: {e}");
+            let _ = writeln!(std::io::stderr(), "error: cannot write to stdout: {e}");
         }
         std::process::exit(2);
     }
