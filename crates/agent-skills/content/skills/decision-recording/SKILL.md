@@ -169,7 +169,8 @@ issue instead. The entry's lifecycle is `skill@knowledge-architect-issue-trackin
 
 Every reference you wrote must resolve.
 
-Then re-read each head you wrote: present tense, as if the design had always been so (`skill@knowledge-architect-decision-recording@head-shape`).
+Then run the final check of `skill@knowledge-architect-decision-recording@head-writing` on each head you wrote: present tense and
+each attribution of the owner, read beside the owner's words, are among the rules it runs.
 
 Then apply the tests of `skill@knowledge-architect-decision-recording@what-earns-a-head` again to each decision of the change, and to each
 head it writes or extends, now that every text of it is written: a site the change itself wrote counts, a skill or a restatement of the project's own
@@ -181,10 +182,6 @@ every text that cites it, and re-read the head's whole body, its argument includ
 change; repair in the change each text it leaves false. A reference is a claim that its text is
 revisited when the entry changes, and an edit that keeps the slug dangles no reference, so no check
 reports a citing text it made false.
-
-Then, for each attribution of the owner the change writes, read the owner's words beside it, from
-the plan document's committed transcript or the session's, and check that it keeps their scope and every hedge, as
-`skill@knowledge-architect-decision-recording@head-shape` asks.
 
 Then re-read what you wrote against the head you replaced: **rewriting argued text is where
 fidelity gets lost.** If you cannot restate a rejected design as strongly as it was written, you
