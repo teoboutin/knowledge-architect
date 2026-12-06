@@ -55,9 +55,10 @@ title admits, as an exception or a limit does. A title states the core of the de
 conditions that do not narrow it are in the body.
 
 %% The property: `design@agent-skills@one-decision-per-head`.
-**A head holds one decision.** A title joined by "and" over two decisions shows a bundle. Rewording
-the title to state both does not make them one. A member of a set the title's rule admits is no
-decision, so a member missing from a title is no finding.
+**A head holds one decision**, by the test of one decision of the partition step. A title joined by
+"and" over two decisions shows a bundle. Rewording the title to state both does not make them one. A
+member of a set the title's rule admits is no decision, so a member missing from a title is no
+finding.
 
 %% The rule and its rival: `design@agent-skills@component-head-reasons-over-each-criterion`.
 **The head that argues a Component's existence reasons over each default criterion and over the
