@@ -459,7 +459,7 @@ a `rejected` entry, and recorded where one holds.
 - `thread@fewer-review-rounds@criterion-consistency` and
   `thread@fewer-review-rounds@statement-defined`: `design@agent-skills@one-decision-per-head`
   rewritten in place, its test and its standing argument; the test it replaces judged by the
-  recording tests for a `rejected` entry; `tripwire@agent-skills@split-rule-from-exception` re-aimed
+  recording tests for a `rejected` entry; `split-rule-from-exception`, now `tripwire@agent-skills@premise-test-read-two-ways`, re-aimed
   at the new test or removed, by the tripwire standard; cause P1 judged.
   `#criterion-consistency → one-decision-per-head`, `#statement-defined → one-decision-per-head`.
 - `thread@fewer-review-rounds@head-fragment-split` and `thread@fewer-review-rounds@one-partition-step`:
@@ -477,7 +477,7 @@ a `rejected` entry, and recorded where one holds.
   `#finish-check-runs-shape-tests → final-check-runs-the-shape-rules`,
   `#claim-check-at-head-commit → claim-check-restated-at-the-final-step`, where each takes a head.
 - `thread@fewer-review-rounds@commit-lines-judged`:
-  `rejected@agent-skills@decision-lined-in-the-commit-that-writes-its-head` reversed, judged by the
+  the design head now `rejected@agent-skills@decision-lined-in-the-commit-that-writes-its-head`, reversed, judged by the
   recording tests for a `rejected` entry; `design@agent-skills@decision-recorded-in-one-line`
   rewritten to hold what stays: a line in a deliberation record, a line in a commit message for a
   decision with no head, and the reviewer judging a line only there; cause P5 judged.

@@ -290,16 +290,14 @@
   the thread carries, as the design skill's section "Threads and states" says; the thread stays one
   thread. Each decision is recorded in one line, its statements, its nearest rival and the fact
   that defeated it: in the thread's subsection of a plan document's decided design, in the commit
-  message on the bounded path, and, for a decision those records give no line of its own (one from
-  no thread, one a harvest cuts otherwise than the closure grouped it, or one of a plan document
-  whose decided design holds no line per decision), in the message of the commit that writes its
-  head. The bounded path's one message to the owner names the nearest rival of each decision the
+  message on the bounded path, and, for a decision with no head, in the message of the commit that
+  implements it; a commit that writes a head records no line for its decision. The bounded path's one message to the owner names the nearest rival of each decision the
   proposal carries. The harvest row or the bounded path's commit message states the mapping from
   the thread to the slug of each entry it gave, `#<thread> → <slug-1>, <slug-2>`. A split of a
   head gives every statement of every head it leaves its nearest rival; the decision-record reviewer
   and the design-record auditor report every statement of a head that holds more than one decision
-  with its nearest rival and its group, and the reviewer judges row by row the lines of each commit
-  message of its range that records decisions one line each, a split's included.
+  with its nearest rival and its group, and the reviewer judges a commit line only for a decision
+  with no head.
 - patch: a retrospective reports no finding in the project's file on an item that an
   issue entry of the project already records, or whose fix the session already made, as the
   retrospective skill's section "What it examines" says; a new occurrence of a recorded defect is
@@ -403,10 +401,6 @@
   rules, a split's re-run, the scope of a touched head, the record of the decisions and a final
   check that runs every binding rule on each head as committed, then the claim check of the commit
   message. The design skill runs the same partition step at a thread's closure.
-- patch: a commit that writes a design head no longer carries a line per decision for it,
-  outside a plan document's decided design and a bounded path's commit message; a decision with no
-  head keeps its line in the commit that implements it, and the decision-record reviewer judges a
-  line only for such a decision.
 - patch: a decision-record reviewer's finding, and a design-record auditor's draft, on a
   head that holds more than one decision give each group its entry verdict; a group that earns no
   head is proposed as a comment at its code, applied in the branch, never put to the owner.

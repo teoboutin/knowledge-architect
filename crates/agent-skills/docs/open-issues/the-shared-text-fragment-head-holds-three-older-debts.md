@@ -21,8 +21,13 @@ entry records them as older debts.
   ground, which needs the owner's word to be stated otherwise.
 - The members bundled in the head: the occasion of a split, how to split, the module guidelines,
   and two rivals of the delivery, a snippet and a harness hook, each with a nearest rival of its
-  own; their split decides nothing new, and each part goes to a head or a comment by the entry
-  tests.
+  own, as found under the test of one decision that split statements with different nearest
+  rivals. Under the test of `skill@knowledge-architect-decision-recording@head-writing`, which of
+  them the head's own argument already defeats is not established. A split decides nothing new, and
+  each part goes to a head or a comment by the entry tests.
+
+The owner deferred the three during the review of the branch that touched the head, and deferred
+them again knowing that the first and the third need no ruling of the owner.
 
 ### Why it matters
 

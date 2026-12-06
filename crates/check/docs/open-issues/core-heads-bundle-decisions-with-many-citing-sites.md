@@ -6,9 +6,9 @@ kind: design
 ## Summary
 
 Two heads, one of `register@check@design` and one of `register@create@design`, each hold two or more
-decisions whose nearest rivals differ, as found by the test of one decision that split such
-statements, against `design@agent-skills@one-decision-per-head`; that head's test has since changed,
-and whether each part still separates, its rival defeated only by a premise of its own, is not
+decisions whose nearest rivals differ, as found by a test that split such statements, which
+`design@agent-skills@one-decision-per-head` does not state; whether each part separates under that
+head's test, its rival's defeat needing a premise the head's argument does not state, is not
 established. The first run of the design-record axis on this repository and a branch's review found
 them among others, which have since been split with every citing site re-pointed; each listed one
 was left unsplit because a split must first read every site that cites the head, 6 to 39 sites per

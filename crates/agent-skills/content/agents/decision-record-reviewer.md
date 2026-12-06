@@ -68,6 +68,8 @@ instead.
 
 {{fragment:head-shape.md}}
 
+### How a head is written
+
 {{fragment:decision-partition.md}}
 
 {{fragment:head-writing.md}}
@@ -123,13 +125,13 @@ to the design skill.
 A head you judge to hold more than one decision is reported with the partition step's output whole:
 each choice it holds, its nearest rival and its group, and each group's entry verdict, not only the
 bundle you noticed first, so that the writer of the repair applies each verdict.
-%% The line per decision: `design@agent-skills@decision-recorded-in-one-line`.
-A decision with a head is judged in its head, and a commit that writes the head owes it no line. For
-each commit of the range that records in one line a decision with no head, judge the line against
-the change and the comment at its code: a statement in no line, a rival that is not the nearest.
-A head that argues from a goal's words without naming the goal is the common miss of the standing
-argument. The owner's ground a head attributes is read in its source, against the question it
-answered: an answer to another question is not the owner's ground for this one.
+%% A line only for a decision with no head: `design@agent-skills@no-line-for-a-decision-with-a-head`.
+A decision with a head is judged in its head. For each commit of the range that records in one line
+a decision with no head, judge the line against the change and the comment at its code: a choice in
+no line, a rival that is not the nearest. A head that argues from a goal's words without naming the
+goal is the common miss of the standing argument. The owner's ground a head attributes is read in
+its source, against the question it answered: an answer to another question is not the owner's
+ground for this one.
 
 **Does each principle the diff writes meet every rule of
 `agent@knowledge-architect-decision-record-reviewer@design-head-rules`?** Judge it as a head, and

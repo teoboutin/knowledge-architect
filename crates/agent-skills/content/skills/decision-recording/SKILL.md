@@ -169,8 +169,11 @@ issue instead. The entry's lifecycle is `skill@knowledge-architect-issue-trackin
 
 Every reference you wrote must resolve.
 
-Then run the final check of `skill@knowledge-architect-decision-recording@head-writing` on each head you wrote: present tense and
-each attribution of the owner, read beside the owner's words, are among the rules it runs.
+Then run the final check of `skill@knowledge-architect-decision-recording@head-writing` on each head you wrote.
+
+Then, for each attribution of the owner the change writes, in a head or in any other record, read the owner's words beside it, from
+the plan document's committed transcript or the session's, and check that it keeps their scope and every hedge, as
+`primer@design-heads` asks.
 
 Then apply the tests of `skill@knowledge-architect-decision-recording@what-earns-a-head` again to each decision of the change, and to each
 head it writes or extends, now that every text of it is written: a site the change itself wrote counts, a skill or a restatement of the project's own

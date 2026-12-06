@@ -333,7 +333,7 @@ a decision met during another task and settled there, by the owner's word or by 
 choice. Where the task's work, with the decision, passes the design skill's test of bounded work,
 its bounded path keeps the record in the commit message, so the task needs no plan document and no
 new session; where it fails the test, the work moves to the full path, as that skill says. An addition that the test of one decision of the
-partition step makes a decision of its own takes a head of its own, as
+partition step makes a decision of its own takes a head of its own where it passes an entry test, as
 `skill@knowledge-architect-decision-recording@head-writing` states that test. A member the head's
 argument covers is recorded directly, routed as the next paragraph says; where the owner approved
 it, the approval is recorded in the commit, as the session's decision, not in the head. A change that relocates or rewords
@@ -487,19 +487,19 @@ decision that comes from a thread, this runs at the thread's closure. A choice i
 states what is built or excluded; a sentence that argues for one is no choice. The choices are then
 grouped into decisions by the test of one decision. A rule's exception (a case the rule does not
 cover), its parameter (a value the rule takes) and its delivery (where the rule is stated or
-applied) belong to its head. Any other choice belongs to the head when the argument that defeats its
-nearest rival uses only premises the head's argument states; a choice whose rival is defeated only
-by a premise of its own is a decision of its own. Each group is then given its entry verdict, the
-entry test it passes or "a comment at its code", by the entry tests of `primer@design-heads`: a
-group takes a head of its own when it passes an entry test, and a comment at its code when it passes
-none.
+applied) belong to its head, since none means anything without the rule. Any other choice belongs to
+the head when the argument that defeats its nearest rival uses only premises the head's argument
+states; a choice whose rival's defeat needs a premise the head's argument does not state is a
+decision of its own. Each group is then given its entry verdict, the entry test it passes or "a
+comment at its code", by the entry tests of `primer@design-heads`: a group takes a head of its own
+when it passes an entry test, and a comment at its code when it passes none.
 
 State the groups with the closure, since the record is assembled from what the discussion states.
 The thread stays one thread in the ledger. Each decision that earns an entry takes its slug when
 its entry is written, by the rule on a new entry's slug of
 `skill@knowledge-architect-decision-recording@head-writing`, and the text that keeps the deliberation
 maps the thread to those slugs.
-Each decision is recorded in one line, its statements, its nearest rival and the fact that defeated
+Each decision is recorded in one line, its choices, its nearest rival and the fact that defeated
 it: in the plan document's decided design on the full path, in the commit message on the bounded
 path.
 

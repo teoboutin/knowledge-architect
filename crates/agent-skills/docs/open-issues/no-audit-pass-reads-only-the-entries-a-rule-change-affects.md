@@ -5,10 +5,11 @@ kind: design
 
 ## Summary
 
-A version that changes the rules recorded content must meet names an audit axis's section in its
-Migration entry, per `design@agent-skills@audit-triggers`, and that axis reads its whole corpus. A
-change that affects a few entries of one kind then costs every adopting project a pass over all of
-them. Should a Migration entry be able to name a pass narrowed to the entries the change affects?
+A version that changes the rules recorded content must meet, other than a change no record that met
+the old rules can fail, names an audit axis's section in its Migration entry, per
+`design@agent-skills@audit-triggers`, and that axis reads its whole corpus. A change that affects a
+few entries of one kind then costs every adopting project a pass over all of them. Should a
+Migration entry be able to name a pass narrowed to the entries the change affects?
 
 ## Details
 

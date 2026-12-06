@@ -614,7 +614,7 @@ a decision met during another task and settled there, by the owner's word or by 
 choice. Where the task's work, with the decision, passes the design skill's test of bounded work,
 its bounded path keeps the record in the commit message, so the task needs no plan document and no
 new session; where it fails the test, the work moves to the full path, as that skill says. An addition that the test of one decision of the
-partition step makes a decision of its own takes a head of its own, as
+partition step makes a decision of its own takes a head of its own where it passes an entry test, as
 `skill@knowledge-architect-decision-recording@head-writing` states that test. A member the head's
 argument covers is recorded directly, routed as the next paragraph says; where the owner approved
 it, the approval is recorded in the commit, as the session's decision, not in the head. A change that relocates or rewords

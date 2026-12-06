@@ -388,22 +388,19 @@ which `git log -G` on the pair the harvest row states reaches in one command.
 - `design@agent-skills@entry-slug-unrelated-to-its-thread`
 - `design@agent-skills@decision-recorded-in-one-line`
 
-### A decision is recorded in one line, its statements, its nearest rival and the fact that defeated it, and no table of its statements is kept `##decision-recorded-in-one-line`
+### A plan document's decided design and a bounded path's commit message record each decision in one line, its choices, its nearest rival and the fact that defeated it, as the commit implementing a decision with no head does, and no table of its choices is kept `##decision-recorded-in-one-line`
 
-The decisions a thread carries are recorded one line each: the decision's statements, its nearest
-rival and the fact that defeated it. On the full path the lines are in the thread's subsection of
-the decided design of the plan document's `README.md`, which holds every condition of a decided
-thread, per `design@agent-skills@discussion-record-apart`; on the bounded path, in the commit
-message, among the rivals that lost with their reasons, per
-`design@agent-skills@bounded-path-records-in-the-commit-message`. Outside those two records, a
-decision with a head takes no line in the commit that writes the head, since the head holds its
-nearest rival and the fact that defeated it, per `design@agent-skills@standing-argument-in-head`; a
-decision with no head keeps its line in the message of the commit that implements it, the one record
-of its rival, and the decision-record reviewer judges such a line against the change and the comment
-at its code, as the entry tests send such a decision there. The installed writing procedure of
-`path@agent-skills@fragments/head-writing.md` states the record, and the installed reviewer the
-judgement. The installed planning skill's table of a plan document's sections and the design skill's
-threads and their states state it.
+The decisions a thread carries are recorded one line each: the decision's choices, its nearest rival
+and the fact that defeated it. On the full path the lines are in the thread's subsection of the
+decided design of the plan document's `README.md`, which holds every condition of a decided thread,
+per `design@agent-skills@discussion-record-apart`; on the bounded path, in the commit message, among
+the rivals that lost with their reasons, per
+`design@agent-skills@bounded-path-records-in-the-commit-message`. A decision with no head keeps its
+line in the message of the commit that implements it, the one record of its rival beside the comment
+at its code, as the entry tests send such a decision there. Outside those records no line is owed,
+per `design@agent-skills@no-line-for-a-decision-with-a-head`. The installed writing procedure of
+`path@agent-skills@fragments/head-writing.md`, the planning skill's table of a plan document's
+sections and the design skill's threads and their states state it.
 
 The harvest writes each head's standing argument, which holds the fact that defeated the head's
 nearest rival, per `design@agent-skills@standing-argument-in-head`. A thread that carries several
@@ -419,6 +416,22 @@ tree contains and that at least one reviewer is briefed blind, as
 `skill@knowledge-architect-review@review-invariants` says: the lines would reach no blind
 reviewer and no later reader.
 
+**Relies on:**
+
+- `design@agent-skills@discussion-record-apart`
+- `design@agent-skills@bounded-path-records-in-the-commit-message`
+- `design@agent-skills@standing-argument-in-head`
+
+### Outside a plan document's decided design and a bounded path's commit message, a decision with a head takes no line in the commit that writes it, and the decision-record reviewer judges a line only for a decision with no head `##no-line-for-a-decision-with-a-head`
+
+A commit that writes a design head records no line for the head's decision, outside the two records
+of `design@agent-skills@decision-recorded-in-one-line`: the head holds its nearest rival and the
+fact that defeated it, per `design@agent-skills@standing-argument-in-head`. The decision-record
+reviewer judges a decision with a head in its head, and judges a line only for a decision with no
+head, against the change and the comment at its code. The installed writing procedure of
+`path@agent-skills@fragments/head-writing.md` states the record, and the installed decision-record
+reviewer the judgement.
+
 The rival that also lines a decision with a head in the commit that writes it, and has the reviewer
 judge those lines row by row, lost: of 37 decision-record findings on commit-message lines in ten
 pull requests, 27 were repaired by a history edit of the branch, and 5 of the 11 that depended on
@@ -430,9 +443,10 @@ rival is `rejected@agent-skills@decision-lined-in-the-commit-that-writes-its-hea
 
 **Relies on:**
 
-- `design@agent-skills@discussion-record-apart`
-- `design@agent-skills@bounded-path-records-in-the-commit-message`
+- `design@agent-skills@decision-recorded-in-one-line`
 - `design@agent-skills@standing-argument-in-head`
+
+## The consumer interface
 
 ### A project's consumer interface is what its goals name an intended consumer for, and everything else it exposes is internal `##consumer-interface-argued-from-goals`
 

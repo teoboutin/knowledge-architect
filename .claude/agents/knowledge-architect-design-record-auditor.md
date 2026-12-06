@@ -125,7 +125,7 @@ a decision met during another task and settled there, by the owner's word or by 
 choice. Where the task's work, with the decision, passes the design skill's test of bounded work,
 its bounded path keeps the record in the commit message, so the task needs no plan document and no
 new session; where it fails the test, the work moves to the full path, as that skill says. An addition that the test of one decision of the
-partition step makes a decision of its own takes a head of its own, as
+partition step makes a decision of its own takes a head of its own where it passes an entry test, as
 `skill@knowledge-architect-decision-recording@head-writing` states that test. A member the head's
 argument covers is recorded directly, routed as the next paragraph says; where the owner approved
 it, the approval is recorded in the commit, as the session's decision, not in the head. A change that relocates or rewords
@@ -288,7 +288,7 @@ criterion named with no reason, or a fact stated with no reason it pays, is not 
 later session that weighs a split or a merge of the Component then meets the argument it has to
 defeat.
 
-**A head is read against the position the owner was shown before it is written.** The title and
+**A head states the position the owner was shown.** The title and
 the body state the position as the owner saw it, in a plan document's thread or in the discussion of the bounded path. The position is read by its direction: a clause
 that relaxes it, drops part of it or turns it can still meet every title test, and is still
 not the position the owner was shown: it goes to the owner, as a change of the decision. A refinement within its
@@ -312,6 +312,8 @@ revisit when its entry changes. The list is optional, and no other entry carries
 item the body does not cite, a list with no item, a list that is not the entry's last block, and a
 list on any other entry.
 
+### How a head is written
+
 **The partition step.** Before a head is written, or judged to hold one decision, each choice of its
 decision is given its nearest rival, a rival argued in a discussion where there was one, otherwise
 one named then, so that one reading finds every decision the head bundles, not one per review; for a
@@ -319,23 +321,22 @@ decision that comes from a thread, this runs at the thread's closure. A choice i
 states what is built or excluded; a sentence that argues for one is no choice. The choices are then
 grouped into decisions by the test of one decision. A rule's exception (a case the rule does not
 cover), its parameter (a value the rule takes) and its delivery (where the rule is stated or
-applied) belong to its head. Any other choice belongs to the head when the argument that defeats its
-nearest rival uses only premises the head's argument states; a choice whose rival is defeated only
-by a premise of its own is a decision of its own. Each group is then given its entry verdict, the
-entry test it passes or "a comment at its code", by the entry tests of `primer@design-heads`: a
-group takes a head of its own when it passes an entry test, and a comment at its code when it passes
-none.
+applied) belong to its head, since none means anything without the rule. Any other choice belongs to
+the head when the argument that defeats its nearest rival uses only premises the head's argument
+states; a choice whose rival's defeat needs a premise the head's argument does not state is a
+decision of its own. Each group is then given its entry verdict, the entry test it passes or "a
+comment at its code", by the entry tests of `primer@design-heads`: a group takes a head of its own
+when it passes an entry test, and a comment at its code when it passes none.
 
-**Before a head is written, run the partition step** on the decision it records, and write one head
-for each group the step gives a head.
+**The partition step comes first**, when it says it runs: before the head is written, or, for a
+decision that comes from a thread, at the thread's closure, whose groups the writer of the head
+applies. Write one head for each group the step gives a head.
 
 **A new entry's slug is checked with `cargo klarch id <slug>...` before it is used.** It lists every
 entity the project defines under each candidate, and a design or a `rejected` entry of the Component
 refuses the slug: an entry moves between the two homes, as a reversal moves a head into the
 `rejected` home, per `skill@knowledge-architect-decision-recording@reversal-check`, and `git log -G`
-on a slug both hold would mix the history of a design kept with that of one not kept. The slug names
-the decision and does not mislead, as the rule that opens "The slug and the title do not mislead"
-says.
+on a slug both hold would mix the history of a design kept with that of one not kept.
 
 **When the decision comes from a thread of a design discussion, its entry takes its slug by the rule
 that opens "Give the decision a slug anchor" and the check of a new slug**, and the text that keeps
@@ -376,12 +377,12 @@ the list changes no decision and no argument. Where bringing it to the rule woul
 attributes to the owner, as a title moved from the members the owner named to a rule that admits others, the change goes to the owner as one proposal,
 as a new member does.
 
-**The record of the decisions.** Outside a deliberation record, a decision with a head takes no line
-in the commit that writes it: the head holds its nearest rival and the fact that defeated it. A
-deliberation record keeps its line per decision, its statements, its nearest rival and the fact that
-defeated it, and owes no other: a plan document's decided design, and a bounded path's commit
-message. A decision with no head keeps its line in the commit that implements it. The mapping of a
-thread to its entries' slugs is kept, as the rule on the slug of a thread's decision says.
+**The record of the decisions.** Outside a plan document's decided design and a bounded path's
+commit message, a decision with a head takes no line in the commit that writes it: the head holds
+its nearest rival and the fact that defeated it. Those two records keep their line per decision, its
+choices, its nearest rival and the fact that defeated it, and owe no other. A decision with no head
+keeps its line in the commit that implements it. The mapping of a thread to its entries' slugs is
+kept, as the rule on the slug of a thread's decision says.
 
 **The final check.** Before the commit that writes a head, run every binding rule on what a head
 stands on and on what else a head holds and how it is shaped on each head as committed; the advice
