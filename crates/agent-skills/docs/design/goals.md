@@ -179,19 +179,20 @@ keeps its sense in a project emptied of its design and its implementation, since
 before both, and the sources of `path@agent-skills@docs/grounding/goal-standard.md` place stability
 in a goal's level, a requirement being one way of achieving a goal. The nearest rival, a wording
 with every word under the goal replaced by the same function, follows from the skeleton
-test, which a reviewer applies directly by deleting the project and reading the sentence. How the
-outcome test reads a kind of interface is
+test, which a reviewer applies directly by deleting the project and reading the sentence. Renaming
+a command leaves the project for what the owner intends, so a kind of interface's exact form, a
+command's name, a flag or a signature, is a decision, which makes a head where it is part of the
+project's consumer interface, as `design@agent-skills@entry-test-1-covers-every-kind-of-interface`
+reads entry test 1; its rival, a goal that states the exact form, binds a mechanism the owner may
+see renamed. Whether the kind of interface itself is an outcome is
 `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`.
 
-### A kind of interface is a goal's outcome where it passes the purpose test, and its exact form is a decision `##interface-kind-is-a-goal-outcome-by-the-purpose-test`
+### A kind of interface is a goal's outcome where it passes the purpose test `##interface-kind-is-a-goal-outcome-by-the-purpose-test`
 
 The outcome test of `design@agent-skills@goal-outcome-survives-empty-skeleton` reads against the
 owner's intent: a project whose purpose is to provide a command line is for something else without
 one, so a kind of interface is an outcome where it passes the purpose test of
-`design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`; renaming a command leaves the
-project for what the owner intends, so its exact form is a decision, which makes a head where it is
-part of the project's consumer interface, as
-`design@agent-skills@entry-test-1-covers-every-kind-of-interface` reads entry test 1. The nearest
+`design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`. The nearest
 rival, an absolute list of what a goal never names, rules out a kind of interface that passes the
 purpose test.
 

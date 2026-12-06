@@ -83,10 +83,12 @@ fourth brings:
   and its reading of a kind of interface as an outcome where it passes the purpose test, which
   loses to a nearest rival of its own, an absolute list of what a goal never names, while the
   skeleton test loses to a wording with every word replaced by the same function, cut out into
-  `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`, which cites
+  `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`; the exact form of a
+  kind of interface being a decision stays with the skeleton head, which applies its test to it,
+  against a goal that states the exact form, and cites
   `design@agent-skills@entry-test-1-covers-every-kind-of-interface` beside "where it is part of the
-  project's consumer interface", the goal standard's `%%` line and the list of
-  `design@agent-skills@goal-standard-rules` citing both heads.
+  project's consumer interface"; the goal standard's `%%` line and the list of
+  `design@agent-skills@goal-standard-rules` cite both heads.
 
 The splits of the gate's owner-intent statement, of test 2's count of agent-facing text and of
 the goal head's reading of a kind of interface were found by the review of the slice's work, after
@@ -400,8 +402,7 @@ development, goal-setting and setup skills, each `SKILL.md` in the directory of 
 `cargo klarch show` on each decision above and a grep of "interface others consume", "consumer of
 its interface" and "public interface" in every design home:
 
-- `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`, cut out of
-  `design@agent-skills@goal-outcome-survives-empty-skeleton`: its sentence "an interface others
+- `design@agent-skills@goal-outcome-survives-empty-skeleton`: its sentence "an interface others
   consume makes a head", reworded as step 2
   rewords the goal standard's line 51.
 - `principle@ask-by-reliance`: its list "What the rule admits today" gains the agent-skills head
@@ -558,8 +559,14 @@ heads re-points the head-entry-tests fragment's `%%` lines to them and installs 
   that gives what an item's documentation says to the code-claims axis: narrowed to the consumer
   interface, or kept with an argument there why a public item of a published internal crate, which
   the lints require documented, needs no reader of what its documentation says; a decision the
-  harvest makes, with its argument, against the rival of a documentation axis of its own. The
-  Migration entry is the changelog's. The incumbent, test 1 read literally, is judged by the recording tests for a
+  harvest makes, with its argument, against the rival of a documentation axis of its own. Brings
+  the member "a consumed interface" of `design@agent-skills@bounded-path-records-in-the-commit-message`
+  to "the consumer interface", as the design skill's premortem trigger reads since the review's
+  repair, arguing it: the reversal of an interface between two internal Components is a mechanical
+  migration made in the same change, so no consumer adapts,
+  `argument@consumer-interface@arg-17`, as the contract clause of the test of bounded work keeps
+  such work bounded; the rival, the premortem for any interface some other code consumes, runs it
+  where nothing outside the change can fail. The Migration entry is the changelog's. The incumbent, test 1 read literally, is judged by the recording tests for a
   `rejected` entry, as the reversal check moves an incumbent that meets one.
   `#head-test-reads-the-interface → entry-test-1-reads-the-consumer-interface, code-claims-reads-documentation-completeness`,
   with `design@agent-skills@entry-test-1-covers-every-kind-of-interface` in place of the first slug where the reading
@@ -575,7 +582,7 @@ heads re-points the head-entry-tests fragment's `%%` lines to them and installs 
   it is a head of its own where a test passes, test 2 being the likely one since the term is stated
   across installed texts, beside the rule head. Its sense of "consumer" rewrites
   `design@agent-skills@dependency-decision-home` to "a dependent", and touches
-  `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`.
+  `design@agent-skills@goal-outcome-survives-empty-skeleton`.
   The term defined in the head-entry-tests fragment with no coined terms entry is no new decision,
   a member of `design@agent-skills@term-defined-at-first-load`, recorded as a line of the harvest's
   commit message; "a dependent" for a depending Component is recorded in the rewritten

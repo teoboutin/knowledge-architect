@@ -43,8 +43,8 @@ Whether the heads cost a session more than they save is not measured:
 The owner's intent is no fourth entry test beside the three of
 `design@agent-skills@a-head-is-owed-by-an-entry-test`: an intent that states a purpose of the
 project, a scope that bounds one or a ranking between two is drafted as a goal, per
-`design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`, any other intent is an argument, a
-fact or a choice at a fork, and an argument the owner made earns a head by the three tests, per
+`design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`, any other intent is an argument or
+a choice at a fork, and an argument the owner made earns a head by the three tests, per
 `design@agent-skills@heads-stand-on-argument`.
 
 The nearest rival, a fourth test, the owner's own intent confirmed when asked, admits nothing a
