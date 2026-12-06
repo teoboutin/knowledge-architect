@@ -268,6 +268,11 @@ In this order, each step a commit or more of its own:
   top of its src/main.rs, in the milestone's Names row "a crate-level doc": tools/xtask, internal,
   then carries the internal wording, which step 5 and the mapping's row of tools/xtask do not yet
   name.
+- The crate `history`, package `knowledge-architect-history`, which main gained after the
+  milestone was written: the mapping table has no row for it, so it has no status, no status line
+  and no changelog row yet, every count of this repository's crates in this spec and its milestone
+  omits it, and `rejected@knowledge-architect@history-queries-hosted-in-query` waits on its status
+  in `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis`.
 - `design@cli@command-parsing-home`, which the record search of slice 1's design audit graded
   `conflicts`: its premise that clap's major version stays out of the domain crates' interfaces
   weighs less once those crates are internal, and this spec does not list it.

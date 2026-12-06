@@ -32,6 +32,16 @@ https://rust-lang.github.io/rfcs/1122-language-semver.html
   that is not a soundness problem or compiler bug, but rather correcting a defect in design." "Such
   cases should be rare."
 
+## The README of `find-msvc-tools`, a published crate marked internal
+
+Read in the local cargo registry, version 0.1.17 of the crate, on 2026-12-06; it grounds the
+clause of an internal crate's status line on its changes, in `skill@knowledge-architect-development`:
+
+> This crate is maintained by the library team, primarily for use by the `cc`
+> crate and not intended for external use (except as a transitive dependency).
+> This crate may make major changes to its APIs or be deprecated without
+> warning.
+
 ## What the findings show
 
 Rust keeps every public item under semver and lists, in these RFCs, the classes of breaking change

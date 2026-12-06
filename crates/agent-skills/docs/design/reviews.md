@@ -585,22 +585,33 @@ recorded, read at the parent of the commit "[review] Repairs of the review befor
 0's harvest completed, the issues the milestone schedules closed, a fired tripwire", which deleted
 it.
 
-### The review asks whether the documentation of each item of the consumer interface a diff adds or changes states what a caller must respect `##consumer-interface-documentation-completeness-is-reviewed`
+### The review asks whether the documentation of an item of the consumer interface a diff adds or changes states what a caller must respect `##consumer-interface-documentation-completeness-is-reviewed`
 
-Where a branch's diff changes the project's consumer interface, as its heads record it, per
-`design@agent-skills@consumer-interface-recorded-in-heads`, the review asks of each public item of
-it that the diff adds or changes whether its documentation states what a caller must respect: its
-invariants, what it expects of its arguments, its errors, its panics and what it does not do. An
-intended consumer meets the item through its documentation, which the primer's knowledge table makes
-the home of what a caller must respect, and a lint answers only whether that documentation exists:
-without the question, a doc comment that omits an error the item returns passes every gate, and the
-consumer learns it from a failure. The rival that asks nothing has no procedure read what the
-documentation leaves out. The question reads the consumer interface alone: an internal item's
-callers are all in the project and change with it in the same change, per
-`design@agent-skills@entry-test-1-reads-the-consumer-interface`, while what its doc comment states
-is still read for truth with every statement about code the diff writes, per
-`design@agent-skills@code-claims-scope`. The review skill's table of axes and the code-claims
-reviewer state the question, so it earns its head by entry test 2.
+The review asks of each public item a branch's diff adds or changes, in the scope of
+`design@agent-skills@documentation-completeness-read-on-the-consumer-interface-alone`, whether its
+documentation states what a caller must respect: its invariants, what it expects of its arguments,
+its errors, its panics and what it does not do. A caller meets the item through its documentation,
+which the primer's knowledge table makes the home of what a caller must respect, and a lint answers
+only whether that documentation exists: without the question, a doc comment that omits an error the
+item returns passes every gate, and the caller learns it from a failure. The rival that asks
+nothing has no procedure read what the documentation leaves out.
+
+### The question on the documentation's completeness reads the consumer interface alone, not every public item `##documentation-completeness-read-on-the-consumer-interface-alone`
+
+The question of `design@agent-skills@consumer-interface-documentation-completeness-is-reviewed` is
+asked where a branch's diff changes the project's consumer interface, as its heads record it, per
+`design@agent-skills@consumer-interface-recorded-in-heads`, of the items of it the diff adds or
+changes. The rival asks it of every public item. It lost: an internal item's callers are all in
+the project and change with it in the same change, per
+`design@agent-skills@entry-test-1-reads-the-consumer-interface`, and a caller the project writes
+later is written in the tree that holds the item's code, so no caller depends on its documentation
+alone; what its doc comment states is still read for truth with every
+statement about code the diff writes, per `design@agent-skills@code-claims-scope`.
+
+**Relies on:**
+
+- `design@agent-skills@consumer-interface-recorded-in-heads`
+- `design@agent-skills@entry-test-1-reads-the-consumer-interface`
 
 ### The code-claims reviewer asks the question on the documentation's completeness, by the method it reads every statement about code with `##code-claims-reads-documentation-completeness`
 

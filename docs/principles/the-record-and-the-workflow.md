@@ -196,8 +196,8 @@ What the rule admits today:
 - the project's ignore files, or the clone's exclude file, ignoring `target/`, on which the clean of
   a slot by `klarch worktree take` relies, per `design@worktree-pool@clean-under-the-pin`;
 - the design heads recording the project's consumer interface, one in its root listing the
-  Components in it, argued from goals that name its intended consumers, on which entry test 1, the
-  code-claims axis and the status line of each crate rely, per
+  Components in it, argued from goals that name its intended consumers, on which the code-claims
+  axis and the status line of each crate rely, per
   `design@agent-skills@consumer-interface-recorded-in-heads`.
 
 What it leaves unasked: the shape of the gates command, the library and `cargo x gates`,

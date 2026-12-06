@@ -43,9 +43,7 @@ shipped text, is not decided. Two bounds are known:
   generic steps alone, per
   `issue@knowledge-architect@the-workflow-has-no-skill-for-branch-work-or-releasing`.
 
-The rule of the consumer interface ships in the installed text before such a procedure, since it
-acts through text already installed, entry test 1, the code-claims reviewer and the development
-skill, and nothing in it waits on the procedure.
+The rule of the consumer interface does not depend on such a procedure.
 
 ### Why it matters
 

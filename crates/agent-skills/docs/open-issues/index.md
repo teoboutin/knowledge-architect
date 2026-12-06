@@ -73,7 +73,6 @@
 | question | [The application judge's reading of tripwires names no fact against the standing-state review as the catch](the-application-judge-s-tripwire-reading-names-no-fact-against-the-standing-state-review.md) |
 | question | [The bounded path's rule on a reply that brings an argument carries no recorded reason, and its premortem trigger's four kinds are not argued as a closed set](the-bounded-path-s-reply-rule-and-its-premortem-kinds-are-not-argued.md) |
 | question | [The audit that ends the move of an adopting project's documents is stated where the move's sessions do not read](the-closing-audit-of-a-move-reaches-no-planning-text.md) |
-| question | [The documentation lints are asked of every published crate, while the review relies on them for the crates of the consumer interface alone](the-documentation-lints-are-asked-of-published-crates-no-review-relies-on.md) |
 | question | [The retrospective intake's searches of the history assume a full clone](the-intake-s-history-searches-assume-a-full-clone.md) |
 | question | [The set of what a finding sends upstream names the installed text and the checker, and no published library](the-upstream-set-omits-the-published-libraries.md) |
 | question | [Whether the texts that include one fragment count as separate sites for entry test 2](whether-a-fragment-s-hosts-are-separate-sites-for-entry-test-2.md) |
@@ -99,6 +98,7 @@
 | todo | [The agentic-workflow audit's cluster, merge and repair agents read the admission standard by a pointer](the-agentic-workflow-audit-s-repair-agents-read-the-admission-standard-by-a-pointer.md) |
 | todo | [The counts a project audit's passes are compared by, fixed on one branch](the-audit-s-convergence-checks-on-one-branch.md) |
 | todo | [The branch, git and merge procedures are not yet a fixed part of the workflow, which would make the gates library and one merge invocation asks](the-branch-and-merge-procedures-are-not-yet-a-fixed-part-of-the-workflow.md) |
+| todo | [The documentation lints are asked of every published crate, while the review relies on them for the crates of the consumer interface alone](the-documentation-lints-are-asked-of-published-crates-no-review-relies-on.md) |
 | todo | [The shape and the life of a retrospective intake's analysis, fixed on one branch](the-intake-analysis-s-sections-on-one-branch.md) |
 | todo | [The design skill's duty to bring back a material finding has no design head](the-material-finding-duty-has-no-head.md) |
 | todo | [The head on the roadmap's order names two edits that need no word, where the planning skill names three](the-roadmap-head-names-two-edits-where-the-skill-names-three.md) |

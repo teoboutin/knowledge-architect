@@ -45,8 +45,8 @@ The older debts of four heads, found by the design-record auditor at the design 
     drops the qualifier of its source, the spec the commit "[review] Repairs of the goal-standard
     spec's four plan reviews: the reviewer's brief restored, the pin move reaches the whole-set
     review, and two defaults put to the owner" wrote: "9 changes of an existing goal over 7
-    commits, ... a goal added after the first draft not counted". Run in `../rootpoint` on
-    2026-12-06, `git log --follow --format='%h %ad %s' --date=short -- docs/goals.md` lists 8
+    commits, ... a goal added after the first draft not counted". Run in rootpoint,
+    `path@elsewhere@rootpoint/docs/goals.md`, on 2026-12-06, `git log --follow --format='%h %ad %s' --date=short -- docs/goals.md` lists 8
     commits, the newest "Say that the goal of authoring with no language concerns the editor"
     (2026-10-25), the oldest "Set up the knowledge-architect workflow"; so a reader's run counts
     something else than the head's figure;
@@ -74,25 +74,58 @@ The older debts of four heads, found by the design-record auditor at the design 
 The `rejected` entries this repository holds that earned their place by entry test 1, as it read
 before it was narrowed to the consumer interface, per
 `design@agent-skills@entry-test-1-reads-the-consumer-interface`, on an interface between crates now
-internal, which the pass judges under the narrowed test; the list is the one the milestone of the
-consumer interface ruled, and no head is on it:
+internal, which the pass judges under the narrowed test; the crates' statuses are the milestone of
+the consumer interface's list, which slice 2 records as heads, and no head is on it:
 
 - `rejected@knowledge-architect@model-inside-the-checker`, between `model` and `check`;
 - `rejected@knowledge-architect@single-crate`, the binary's crate and the crates of the commands it
   depends on, all internal but `cli`;
 - `rejected@model@cause-words-in-the-lints`, `rejected@model@ignore-batch-in-the-checks` and
   `rejected@model@path-spelling-in-git`, between `model`, `check` and `git`;
-- `rejected@cli@each-crate-parses-its-commands`, the domain crates' parsing types.
+- `rejected@cli@each-crate-parses-its-commands`, the domain crates' parsing types;
+- `rejected@git@index-named-by-the-caller`, the signatures of the `git` library's operations that
+  read an index.
+
+One more hit turns on the status of the crate `history`, which the milestone's list does not map,
+and is pending slice 2's mapping: `rejected@knowledge-architect@history-queries-hosted-in-query`,
+the packages that host the history commands, `query` internal and `history` unmapped.
 
 They were found among the entries whose body says "It would change an interface others consume" or
-its like, by this command, run at the repository's root; its other hits stay off the list, since
-their interface is consumer interface under the rule:
+its like, by this command, run at the repository's root:
 
 ```sh
 perl -0ne 'while(/^### .*?\x60##([a-z0-9-]+)\x60\n(.*?)(?=^### |\z)/gms){my ($s,$b)=($1,$2);
   $b=~s/\s+/ /g; print "$ARGV $s\n" if $b=~/interface\s+others\s+consume/i}' \
   docs/rejected.md crates/*/docs/rejected.md
 ```
+
+Its other hits stay off the list, each because its interface is consumer interface under the rule:
+
+- `rejected@gates@cross-clippy-in-one-list-alone` and
+  `rejected@gates@cross-clippy-in-the-recommended-list`, the gates library and its list;
+- `rejected@agent-skills@checker-model-printed-by-binary`, a command line;
+- `rejected@model@contribution-as-a-trait`, the trait an extension implements;
+- `rejected@model@plans-on-the-directory-shape`, a shape a project declares in its manifest;
+- `rejected@cli@locate-answers-the-typed-error`, the functions every extension binary calls;
+- `rejected@cli@each-binary-calls-the-history-crate`, the dependencies of the snippet the setup
+  skill ships;
+- `rejected@knowledge-architect@history-crate-named-rewrite`, a command name beside a package name;
+- `rejected@history@base-always-required`, `rejected@history@origin-head-as-the-default-base`,
+  `rejected@history@apply-by-default` and `rejected@history@a-backup-dropped-whatever-it-holds`,
+  the command line, its defaults and the manifest's grammar;
+- `rejected@history@json-output`, a command's output.
+
+The same search over the design homes, the phrase widened to "entry test 1" and "by test 1":
+
+```sh
+perl -0ne 'while(/^### .*?\x60##([a-z0-9-]+)\x60\n(.*?)(?=^### |\z)/gms){my ($s,$b)=($1,$2);
+  $b=~s/\s+/ /g; print "$ARGV $s\n" if $b=~/interface\s+others\s+consume|entry\s+test\s+1\b|by\s+test\s+1\b/i}' \
+  docs/design/*.md crates/*/docs/design.md crates/*/docs/design/*.md
+```
+
+returns heads of the installed rule itself, which name test 1 because they state or apply the
+rule, and `design@history@history-output-shape`, which names an interface others consume as the
+cost of its rival; none names test 1 as what admitted it, so none goes on the list.
 
 ### Why it matters
 
@@ -114,7 +147,7 @@ gives: an argument or an approval named with no source, and a fork's choice as t
 with that ranking's source; and each older debt the What lists judged, and repaired where the pass
 finds it a defect; and each `rejected` entry of the list on entry test 1 judged under the narrowed
 test, kept where another recording test admits it, and otherwise removed with the citation of each
-head that cites it.
+head that cites it, the hit pending the status of `history` judged once slice 2 has mapped it.
 
 ### Leads
 

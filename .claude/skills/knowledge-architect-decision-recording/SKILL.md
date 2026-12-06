@@ -122,9 +122,9 @@ a purpose of the project, a scope that bounds one or a ranking between two, and 
 argument or a choice at a fork, which lands as the table of what the owner brings says; an argument
 the owner made earns a head by the tests above, like any other.
 
-Where the owner wants an item no goal covers in the consumer interface, the route is a goal drafted under `skill@knowledge-architect-goal-setting` that names its intended
-consumer and their use, never a head that declares the item part of the consumer interface on
-intent alone.
+Where the owner wants an item no goal covers in the consumer interface, the route is a goal drafted
+under `skill@knowledge-architect-goal-setting` that names its intended consumer and their use, never
+a head that declares the item part of the consumer interface on intent alone.
 
 A choice that turns on what the specification means, or on how the tool behaves, is expensive to
 get wrong and expensive to derive again, and it is visible: the argument quotes the specification
@@ -178,8 +178,9 @@ argued from its goals.**
 - A Component only part of which is in the consumer interface holds a head saying which part. A
   ruling by scope, such as "every item of this module", is admitted.
 - An item a crate in the consumer interface re-exports is in the consumer interface at the
-  re-exporting path, the one its consumer uses, with every public method of its type, whatever crate
-  holds its code.
+  re-exporting path, the one its consumer uses, with every method a consumer can call on it
+  there, whatever crate holds the method's code, except the methods of a trait only an internal
+  crate makes nameable.
 - Each crate states its status in one line that cites the head, as
   `skill@knowledge-architect-development` says.
 

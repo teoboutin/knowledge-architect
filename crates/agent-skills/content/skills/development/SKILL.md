@@ -135,10 +135,6 @@ that changes that code, as loop step 1 of `skill@knowledge-architect-design@disc
 
 ### Internal code: its status line, and no shim
 
-%% The owner reported that, in sessions in target projects, they regularly had to stop agents from
-%% building shims and backward compatibility for interfaces used only internally, since no text said
-%% which items intended consumers use and agents treated every item the language makes reachable as
-%% consumed.
 %% The status line is `design@agent-skills@crate-status-line-cites-the-interface-head`, and a module
 %% or an item is marked by scope, never item by item, since an item added without a sentence of its
 %% own would then read as interface, the reverse of the default.
@@ -146,12 +142,18 @@ that changes that code, as loop step 1 of `skill@knowledge-architect-design@disc
 consumer interface, as `skill@knowledge-architect-decision-recording@consumer-interface-record`
 says:
 
-- the line sits in the crate-level documentation, the `//!` lines at the top of its src/lib.rs,
-  or at the top of its src/main.rs where the crate has no library target. A crate in the consumer
-  interface says it is part of it; an internal crate says that it serves the project's own crates,
-  is not intended for use outside the project, and that its API, except an item a crate in the
-  consumer interface re-exports, may change in any release with no entry in its changelog. The maintenance crate the setup skill writes carries no line, since the
-  setup writes it before the head the line would cite, and it gains its line with the others;
+%% An internal crate's line disclaims notice of its changes, as the README of `find-msvc-tools`
+%% quoted in `path@agent-skills@docs/grounding/rust-compatibility-policy.md` does, since no intended
+%% consumer uses it, and imposes no changelog policy, against a line silent on changes, which leaves
+%% a reader who finds the crate published to assume semver over its items.
+- the line sits in the crate-level documentation, the `//!` lines at the top of the library's
+  crate root, src/lib.rs by default, or, in a package with no library target, at the top of each
+  binary's crate root, such as src/main.rs. A crate in the consumer interface says it is part of
+  it; an internal crate says that it serves the project's own crates, is not intended for use
+  outside the project, and that its API, except an item a crate in the consumer interface
+  re-exports, may change in any release with no entry in its changelog. The maintenance crate the
+  setup skill writes carries no line, since the setup writes it before the head the line would
+  cite, and it gains its line with the others;
 - an internal module of a crate in the consumer interface carries the internal wording once, in the
   module's documentation; an item's doc comment carries a status only as an exception inside an
   interface module. An item added under a marked scope takes its status;
@@ -161,10 +163,15 @@ says:
   its status.
 
 An item a crate in the consumer interface re-exports is in the consumer interface at the
-re-exporting path, the one its consumer uses, with every public method of its type, whatever crate
-holds its code, as
-`skill@knowledge-architect-decision-recording@consumer-interface-record` says.
+re-exporting path, the one its consumer uses, with every method a consumer can call on it
+there, whatever crate holds the method's code, except the methods of a trait only an internal
+crate makes nameable, as `skill@knowledge-architect-decision-recording@consumer-interface-record`
+says.
 
+%% The owner reported regularly stopping agents in target projects from building shims and backward
+%% compatibility for interfaces used only internally, a behaviour the workflow reduces but does not
+%% remove, which the session assumed comes from agents treating every item the language makes
+%% reachable as consumed, since no text said which items intended consumers use.
 **A change to an internal item updates every caller in the same change**, and keeps no
 compatibility shim, deprecated alias or near-duplicate function for it: no intended consumer meets
 the change, and every caller is in the project. A re-export that a split keeps, as the rule on a
