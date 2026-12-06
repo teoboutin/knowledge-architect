@@ -117,4 +117,24 @@ mod tests {
             ]
         );
     }
+
+    /// The claim: an unread top-level table, and an unread top-level key that is no table, are
+    /// each named with the key as TOML writes it, quoted where it is no bare key. Mutations
+    /// checked, each caught: in `contribute`, the `toml_key(table)` of
+    /// "[{}] is a table no extension of this binary reads" made `table`, and the same of
+    /// "`{}` is a top-level key no extension of this binary reads" made `table`.
+    #[test]
+    fn an_unread_key_is_named_as_toml_writes_it() {
+        let mut m = manifest("\"a.b\" = 1\n\n[\"a b\"]\nx = 1\n");
+        contribute(&mut m, Contribution::default());
+        let mut whats: Vec<&str> = m.complaints().iter().map(|f| f.what.as_str()).collect();
+        whats.sort_unstable();
+        assert_eq!(
+            whats,
+            [
+                "[\"a b\"] is a table no extension of this binary reads",
+                "`\"a.b\"` is a top-level key no extension of this binary reads",
+            ]
+        );
+    }
 }

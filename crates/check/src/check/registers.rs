@@ -2368,6 +2368,29 @@ mod tests {
         }
     }
 
+    /// The claim: a location that names a file is reported with its table's key as TOML writes
+    /// it, so `"a.b"` is not printed `[locations.a.b]`, a nested table. Mutation checked: in
+    /// `declarations` of the model's tree, `crate::manifest::keyed_table("locations", name),` made
+    /// `format!("[locations.{name}]"),`; caught.
+    #[test]
+    fn a_location_naming_a_file_prints_its_key_as_toml_writes_it() {
+        let manifest = declaring_full(
+            "",
+            "[locations.\"a.b\"]\npath = \"README.md\"\nregisters = []\n\n",
+            "[]",
+            "[]",
+            "[]",
+            "[]",
+        );
+        let found = findings(&manifest, &all_of(""));
+        assert!(
+            found
+                .iter()
+                .any(|f| f.contains("[locations.\"a.b\"] names `README.md`, which is a file")),
+            "{found:#?}"
+        );
+    }
+
     #[test]
     fn a_location_that_names_the_root_or_a_file_is_reported() {
         // The root is a component, carrying what is attached to it; a file satisfies a
