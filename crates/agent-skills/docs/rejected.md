@@ -865,14 +865,22 @@ somewhat too high, and doubted that it is worth it.
 
 `live`. The main session judges, by how pieces of the work relate, which pieces it carries and which
 it hands to agents, so that its context stays for the design, the decisions and the exchange with
-the owner. The owner reported that unexpected and unintended behaviours were seen under it, and that a slice carried by its session went faster, its time and tokens
-lost under the division in briefs close to the work, in an agent's second grounding, and in the
-verification a returned conclusion owes; work that needs the design needs it in the context of
-whoever carries it. Kept because a doubt remains: a session that carries its work grows its
-context, each later turn carries the whole conversation, per the stateless Messages API,
-https://platform.claude.com/docs/en/build-with-claude/working-with-messages, and a fresh agent
-first reloads about 36,000 tokens of instructions, per `rejected@query@one-search-agent-per-anchor`,
-so where long sessions lose the design to compaction, this division is where a later design starts.
+the owner: that context holds the exchange with the owner, which no brief rebuilds, while an
+agent's is rebuilt by dispatching it again. Its evidence of real use was the owner's report that the
+main session nearly never dispatched where the owner believed it useful, on which the rival of no
+text, `primer@room-to-judge` alone, lost. The goal it served was abandoned on the owner's word,
+with no goal in its place. The owner then reported that unexpected and unintended behaviours were
+seen under it, and that a slice carried by its session went faster, its time and tokens lost under
+the division in briefs close to the work, in an agent's second grounding, and in the verification
+a returned conclusion owes; work that needs the design needs it in the context of whoever carries
+it. Kept because a doubt remains: a session that carries its work grows its context, and each later
+turn costs more. https://platform.claude.com/docs/en/build-with-claude/working-with-messages says
+"The Messages API is stateless, which means that you always send the full conversational history to
+the API.", so each request carries, and is billed for, the whole conversation, cached or not;
+https://platform.claude.com/docs/en/build-with-claude/prompt-caching prices a cache read at "10
+percent of base input token price", with per-model exceptions. A fresh agent first reloads about
+36,000 tokens of instructions, per `rejected@query@one-search-agent-per-anchor`. Where long sessions
+lose the design to compaction, this division is where a later design starts.
 
 ### "A check is not checked again", a ceiling on the verification of a returned conclusion `##a-check-is-not-checked-again`
 

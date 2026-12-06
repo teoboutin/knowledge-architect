@@ -68,6 +68,6 @@ behaviour, which `design@agent-skills@behaviour-additions-need-real-use` refuses
 
 ### Trigger
 
-An intake of a retrospective file, or a review of a branch, that names a dispatched agent's report
-the session could not act on without redoing the work: that intake or that review's repair is the
-occasion that designs the report file, from the brief and the report it names.
+An intake of a retrospective file that names a dispatched agent's report the session could not act
+on without redoing the work: that intake is the occasion that designs the report file, from the
+brief and the report it names.

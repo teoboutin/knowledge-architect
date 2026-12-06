@@ -299,7 +299,7 @@ both slice specs cite them.
 - **Relations**: follows `thread@fewer-review-rounds@orchestration-goal`; keeps
   `design@agent-skills@dispatch-fixed-only-on-a-step-property`, on which the primer sentence of
   `thread@fewer-review-rounds@primer-dispatch-section` depends; removes
-  `rejected@agent-skills@work-divided-by-judgement`, and with it the two standing questions of
+  the design head now `rejected@agent-skills@work-divided-by-judgement`, and with it the two standing questions of
   `retrospective-watches-the-division-of-work`. Premortem cause P4 stresses it.
 
 ### The last step of `head-writing.md` restates the claim check of a commit message, with its pointer `##claim-check-at-head-commit`

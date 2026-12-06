@@ -2,39 +2,40 @@
 
 ## Dispatching work
 
-### A session carries its own work, and dispatches an agent only where a step fixes the dispatch or where it needs a piece's result and not its reading `##session-carries-its-own-work`
+### A session carries its own work, and dispatches an agent where a step fixes the dispatch or where it judges that a piece runs better apart `##session-carries-its-own-work`
 
 `primer@dispatching-work` states it: a session carries its own work; it dispatches an agent where a
-step of an installed text fixes a dispatch, as that text says, and where it judges that a piece
-runs better apart, a piece whose result it needs and not the reading behind it, such as a survey or
+step of a skill or an agent fixes a dispatch, as that text says, and where it judges that a piece
+runs better apart, such as a piece whose result it needs and not the reading behind it, a survey or
 an investigation, alone or beside independent pieces of the same kind run in parallel. Work that
 needs the design, such as implementing it, needs the design in the context of whoever carries it.
-Point 3 of `skill@knowledge-architect-planning@working-a-slice` points to the section, where
-implementation starts. A dispatch fixed at a step is admitted by
+A piece of implementation runs better apart only where a plan document carries the design whole for
+it, which the section leaves to the session's judgement without naming it. Point 3 of
+`skill@knowledge-architect-planning@working-a-slice` points to the section, where implementation
+starts. A dispatch fixed at a step is admitted by
 `design@agent-skills@dispatch-fixed-only-on-a-step-property`, and the section does not judge it.
 
 The standing argument:
 
 - **The work carried by the session over the work divided between it and its agents**,
-  `rejected@agent-skills@work-divided-by-judgement`. The owner reported that unexpected and
-  unintended behaviours were seen since that division was added, which in the owner's opinion
-  creates more issues than it helps, and that compaction now triggers on shorter sessions with no
-  loss of quality in most cases. The owner reported that a slice carried by its session, with only
-  the fixed dispatches, went faster than most branches under the division, and that its time and
-  tokens were lost in three ways: a brief close to the work it hands on; a dispatched agent
-  grounding again on each subject it touches, to meet the primer's rules on checking claims; and
-  the verification a conclusion that comes back owes, which work the session carries itself does
-  not. Work that needs the design needs it in the context of whoever carries it, and a brief carries
-  it only in part; a piece whose result alone the session needs, as a survey's or an
-  investigation's, needs none of it, so dispatch fits that piece, and a conclusion that comes back,
-  still verified once, comes less often. The cost accepted: a session that carries its work grows
-  its context, every later turn costs more since the Messages API is stateless and each request
-  carries the whole conversation, and a long session compacts more often. The work carried over
-  guidance on how an orchestrator briefs its agents: the owner ranked the cost and difficulty of
-  that guidance above longer sessions that compact more often, which no goal ranks, while
-  subagents stay available for a task and for parallel work. A session may still dispatch
-  implementation where a plan document carries the design whole for each piece, at its judgement,
-  which the section does not name.
+  `rejected@agent-skills@work-divided-by-judgement`. The goal that division served, that the main
+  session hand the work to agents so that its context stays for the design, was abandoned on the
+  owner's word, with no goal in its place. The owner reported that unexpected and unintended
+  behaviours were seen under that division, which in the owner's opinion creates more issues than
+  it helps, and that compaction now triggers on shorter sessions with no loss of quality in most
+  cases. The owner reported that a slice carried by its session, with only the fixed dispatches,
+  went faster than most branches under the division, and that its time and tokens were lost in
+  three ways: a brief close to the work it hands on; a dispatched agent grounding again on each
+  subject it touches, to meet the primer's rules on checking claims; and the verification a
+  conclusion that comes back owes, which work the session carries itself does not. Work that needs
+  the design needs it in the context of whoever carries it, and a brief carries it only in part; a
+  piece whose result alone the session needs, as a survey's or an investigation's, needs none of
+  it, so dispatch fits that piece, and a conclusion that comes back, still verified once, comes less
+  often. The cost accepted: a session that carries its work grows its context, every later turn
+  costs more, and a long session compacts more often; the readings that price it are in the
+  `rejected` entry. The work carried over guidance on how an orchestrator briefs its agents: the
+  owner ranked the cost and difficulty of that guidance above longer sessions that compact more
+  often, which no goal ranks, while subagents stay available for a task and for parallel work.
 - **The harness's default agrees.** Claude Code's Agent tool description, read in the tool list of
   a session running 2.1.321 and found again in the 2.1.322 binary, says "Do the work yourself when
   it is a handful of tool calls … When in doubt, don't spawn.", beside "Reach for this when you
@@ -45,11 +46,15 @@ The standing argument:
   without bound, and a threshold is a rule per interaction, which
   `design@agent-skills@capabilities-not-structure` argues against.
 - **The primer is its home**, since a session meets the question in every activity and no skill
-  loads at that moment, per `design@agent-skills@primer-limit`. Claude Code 2.1.321, measured once,
-  gives a general-purpose subagent the `Agent` tool, and the primer reaches the nested agent it
-  dispatches, so the section binds an agent that dispatches in turn. The probe that takes each
-  again: one general-purpose agent asked to list its tools and to dispatch one nested agent that
-  quotes a sentence of the primer from its initial context, with no file read.
+  loads at that moment, per `design@agent-skills@primer-limit`. The rival, the rule stated in each
+  activity's skill, restates it in each and reaches only the sessions that load it. The primer can
+  dilute in a long session, per `rejected@agent-skills@head-rules-whole-in-primer`; implementation
+  starts at a known point, which gets one sentence and its pointer, per
+  `design@agent-skills@restatement-size-test`. Claude Code 2.1.321, measured once, gives a
+  general-purpose subagent the `Agent` tool, and the primer reaches the nested agent it dispatches,
+  so the section binds an agent that dispatches in turn. The probe that takes each again: one
+  general-purpose agent asked to list its tools and to dispatch one nested agent that quotes a
+  sentence of the primer from its initial context, with no file read.
 
 **Relies on:**
 
@@ -126,9 +131,7 @@ The standing argument:
   or none, in 7 of 12 sessions, per `design@agent-skills@reviewer-writes-its-report`.
 - **One verification weighs the same whoever makes it.** The owner holds that no more trust is due
   to the main session than to a subagent, so one verification by a session other than the author is
-  enough. A verification may therefore be dispatched, or made by the dispatching session; where its
-  reading serves the repair, as for review findings, the session or the agent that verifies a
-  finding also repairs it, since the repair reasons over what the verification read.
+  enough. A verification may therefore be dispatched, or made by the dispatching session.
 - **It earns a head by test 2**: the same reason is respected at the sites listed above and in the
   primer section.
 - **The boundary is a claim the work acts on.** A claim whose effect is that nothing is done, a

@@ -54,8 +54,8 @@ A case written into a goal binds every later agent outright on a point that no a
 rival settled. Three of this repository's goals were rewritten without their cases as a test: one
 became a design head, and in the two that stayed goals every case either repeated the statement or
 closed a question of how much, which `design@agent-skills@goal-one-meaning-any-breadth` leaves to a
-design head. The test covered two purposes and no scope. One of the two is the goal on a session
-that orchestrates its work, whose 11 cases a reader sorts again from
+design head. The test covered two purposes and no scope. One of the two is a goal on a session that orchestrates
+its work, which the goals home no longer holds, whose 11 cases a reader sorts again from
 `git show cb8d5a22:crates/agent-skills/docs/goals.md`. The rewrites themselves are in no tree: the
 plan document of the work that removed the cases, which
 `git log --name-only -- docs/plans/milestones/goals-at-the-root/` finds, holds their result. The

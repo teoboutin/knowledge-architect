@@ -283,10 +283,10 @@ nothing is decided: the question goes to the owner, as a contradiction does, per
 
 ## Dispatching work `##dispatching-work`
 
-**A session carries its own work.** It dispatches an agent where a step of an installed text fixes a
-dispatch, such as a review, as that text says; and where it judges that a piece runs better apart: a
-piece whose result it needs and not the reading behind it, such as a survey or an investigation,
-alone or beside independent pieces of the same kind run in parallel. Work that needs the design,
+**A session carries its own work.** It dispatches an agent where a step of a skill or an agent
+fixes a dispatch, such as a review, as that text says; and where it judges that a piece runs better
+apart: a piece whose result it needs and not the reading behind it, such as a survey or an
+investigation, alone or beside independent pieces of the same kind run in parallel. Work that needs the design,
 such as implementing it, needs it in the context of whoever carries it, and a brief carries it only
 in part. A brief gives the task and names the skills that govern it; a shape those skills govern is
 decided by the agent that holds them.

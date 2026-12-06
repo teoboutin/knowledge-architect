@@ -468,7 +468,8 @@ When every report passes, `--verify` writes, from the snapshot of
   `generated-lines.md`;
 - at every occasion, `closing-sections.md`, per `design@query@closing-sections-file`.
 
-A session that hands one subject of the work to an agent it dispatches hands it that subject's file.
+A session that hands one subject of the work to an agent it dispatches, as
+`design@agent-skills@session-carries-its-own-work` admits, hands it that subject's file.
 It serves `goal@records-reach-their-reader`, under which a recorded item is cited where it bears on
 other work, in a reference the checker checks: the lines a commit message owes per entry are written
 by the command in forms `cargo klarch commits` judges. And it serves

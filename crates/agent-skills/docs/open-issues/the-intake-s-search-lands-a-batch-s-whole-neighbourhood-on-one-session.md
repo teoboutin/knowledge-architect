@@ -67,5 +67,5 @@ to carry in its agents.
 ### What would close it
 
 A design discussion under `skill@knowledge-architect-design`, at the re-entry point, that keeps the
-intake's procedure, its items divided by judgement, with the measured load of that intake, or that
+intake's procedure, its items carried by the session or dispatched where it judges a piece runs better apart, with the measured load of that intake, or that
 changes how the search, or the reading of its verdicts and of the agents' reports, is partitioned.
