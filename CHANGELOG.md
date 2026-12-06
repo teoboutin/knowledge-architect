@@ -219,6 +219,18 @@
 
 #### knowledge-architect-agent-skills
 
+- patch: the planning skill writes no history into a plan document, no account of its
+  review rounds, audits or reviews and no copy of an issue it closes, and no table of the rounds: an
+  item cites a message of the owner by the committed transcript and the line number
+  `klarch transcript show` prints for it, as "transcript 1, L7".
+- patch: the outcome of each verdict of a design discussion's record search is an argument
+  in the plan document's `deliberation.md`, no longer a table in its "What is already decided"; the
+  design-conformance reviewer reads it there. A ruled default leaves "Defaults awaiting the owner"
+  for the item of its thread, with its label.
+- patch: a milestone's slice spec holds the rows of "What is already decided", the
+  defaults and what exists today that concern that slice alone, and the commit that moves a slice's
+  spec under `harvested/` deletes from the milestone document what the slice built, rewriting none
+  of it.
 - patch: the code-claims reviewer asks whether the documentation of each public item states
   what a caller must respect only for the items of the project's consumer interface that the diff
   adds or changes, as its heads record it, no longer for every item of a changed public interface;

@@ -102,7 +102,7 @@ established.
 ### Re-entry point
 
 The next design discussion that changes which verdicts and actions a searcher gives, how the session
-acts on the verdicts, or what the design-conformance reviewer reads of them.
+acts on the verdicts, or which verdicts the design-conformance reviewer judges.
 
 ### Leads
 

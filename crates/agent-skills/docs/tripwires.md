@@ -397,3 +397,18 @@ audit; the review of a branch that changes a consumer interface head it did not 
 **Watches until:** two audit reports of the design-record axis added under docs/audit-reports/, and
 the merge to the main branch of the commit that writes this repository's consumer interface head,
 counted from the commit that writes this line.
+
+## Guarding `design@agent-skills@milestone-split-by-lifetime`: a milestone document that holds only what crosses slices keeps a slice audit's work small `##slice-audit-work-stays-large`
+
+**Fires when:** at the design audit of a slice of a milestone written or brought to the split as
+that head states it, the milestone's `README.md` and the slice's `README.md` hold together more than
+20000 words, by `wc -w` on the two files at the parent of the audit's commit. The bound is half the
+40000 words of `design@query@worklist-bound-is-40000-words`: a work of 21879 words, which left each
+agent 18121 words of entries, about doubled the searchers a slice's audit needed.
+**Response:** reopen `design@agent-skills@milestone-split-by-lifetime`, weighing again the slice's
+spec alone as the audit's work, the milestone's subsections the slice cites extracted by
+`klarch worklist`, and an extract of the two files in the session's scratch space, weighed against
+`rejected@agent-skills@work-statement-written-for-the-search`.
+**Re-entry:** each slice's design audit, its commits found with `git log --grep='design audit'`.
+**Watches until:** two milestones deleted at their landing, counted from the commit that writes this
+line.

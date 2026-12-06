@@ -71,7 +71,7 @@ unanswered. Since the verdict files sit in a scratch space that may be gone by t
 reads a plan document's committed `search/discussion-<n>.txt` files, the searches' generated lines, per
 `design@agent-skills@plan-commits-the-generated-lines`, and runs `show` on each entry a line gives a
 verdict other than `constrains` and `unrelated`, reporting such a verdict the work answers by a
-change that the document's "What is already decided" does not record with that outcome. On the bounded path, the commit message carries the generated
+change that no argument of the document's `deliberation.md` records with that outcome. On the bounded path, the commit message carries the generated
 lines of the grounding's search; at the review before the merge, the axis, owed as
 `design@agent-skills@conformance-axis-owed-at-a-searched-merge` says, is dispatched on that message
 and the branch's diff, runs `show` on each entry a line gives a verdict other than `constrains` and

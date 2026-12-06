@@ -54,5 +54,6 @@ or a ruling that such entries need no list, with its reason, recorded in
 
 ### Re-entry
 
-The next design discussion that changes `design@agent-skills@verdicts-reach-the-conformance-review`
-or reopens `design@agent-skills@one-record-searcher`, as the issue on what a search misses names.
+The next design discussion that changes which entries the design-conformance reviewer reads as
+left out, per `design@agent-skills@verdicts-reach-the-conformance-review`, or reopens
+`design@agent-skills@one-record-searcher`, as the issue on what a search misses names.

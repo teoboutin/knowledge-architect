@@ -62,6 +62,4 @@ The split by search unit was written to keep each listing under the bound, and t
 
 ### Re-entry point
 
-The design discussion of
-`issue@agent-skills@a-slice-audit-s-work-holds-what-the-search-does-not-need`, which weighs what the
-work charges every agent, or the next change to `worklist --titles`, whichever comes first.
+The next change to `worklist --titles`, whose work is the listing this entry would pack.
