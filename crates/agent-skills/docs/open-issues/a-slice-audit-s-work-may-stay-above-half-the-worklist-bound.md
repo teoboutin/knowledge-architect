@@ -44,3 +44,9 @@ reopens `design@agent-skills@milestone-split-by-lifetime`, weighing again the sl
 the audit's work, the milestone's subsections the slice cites extracted by `klarch worklist`, and an
 extract of the two files in the session's scratch space, weighed against
 `rejected@agent-skills@work-statement-written-for-the-search`.
+
+### Re-entry
+
+Each slice's design audit, whose seed review reads this line, until two have run. The check that
+would report a count above the bound at the audit itself is
+`issue@query@worklist-reports-no-slice-audit-work-above-half-its-bound`.

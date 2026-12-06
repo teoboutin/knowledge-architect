@@ -1122,3 +1122,11 @@ crates of the consumer interface and the crates that define what they re-export,
 the installed text and no tool relies on whether an item is documented, since reading a doc
 comment for truth asks nothing of an item that has none, and
 `principle@ask-by-reliance` admits no ask that nothing relies on.
+
+### The slice's spec alone as the work of the slice's design audit `##slice-spec-alone-as-audit-work`
+
+`live`. It would halve the work every agent of the audit's search reads. Not kept: the design and the
+criteria that cross slices live in the milestone's README, and cannot live in a slice's spec, which
+is frozen once its slice lands, without a second home that drifts. It is kept here because a doubt
+remains that the kept design keeps the audit's work small:
+`issue@agent-skills@a-slice-audit-s-work-may-stay-above-half-the-worklist-bound`.
