@@ -37,9 +37,8 @@ of its own once its last slice has landed and every default it lists is ruled, c
 | R5 | "1. indeed my newer words replace those of that time." |
 
 The threads and the arguments are in [deliberation](deliberation.md), those of the slices
-included, since this document cites each thread from its implementation sequence or its premortem,
-per `skill@knowledge-architect-planning@spec-contents`; no slice has a `deliberation.md`. The
-generated lines of the discussion's record search are [the discussion's
+included, since this document cites each thread, per
+`skill@knowledge-architect-planning@spec-contents`; no slice has a `deliberation.md`. The generated lines of the discussion's record search are [the discussion's
 search](search/discussion-1.txt), and the trimmed transcript is [the transcript](transcripts/1.txt).
 
 ## How the work is done
@@ -73,6 +72,7 @@ Two additions bind this milestone:
 | a crate-level doc | the `//!` lines at the top of a crate's src/lib.rs, which docs.rs renders |
 | a crates.io page | a crate's CRATES-IO.md, per `design@knowledge-architect@crates-io-page-file`; every one is citation-free at the level `all` of `[walk.citation-free]` in knowledge-architect.toml |
 | the adopting projects | rootpoint, ventus and thaum, checkouts beside this repository on the owner's machine |
+| a skill's or an agent's source | the file under `path@agent-skills@content/skills/` or `path@agent-skills@content/agents/` named by the skill's or the agent's name without the prefix `knowledge-architect-`: the setup skill's source is `path@agent-skills@content/skills/setup/SKILL.md`, the code-claims reviewer's `path@agent-skills@content/agents/code-claims-reviewer.md` |
 | the three issues | `issue@knowledge-architect@no-head-states-which-public-items-a-consumer-may-rely-on`, `issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head` and `issue@knowledge-architect@command-output-is-not-declared-a-contract` |
 
 ## What the work is
@@ -88,8 +88,8 @@ surface its consumers are meant to use.**
   24; in the goal standard, line 51, "an interface others consume earns a design head"; in
   `agent@knowledge-architect-code-claims-reviewer`, its description and line 20, "where the diff
   changes a public interface others consume, such as a published crate's library API"; and in the
-  review skill's table of axes, the code-claims row, "each public item a changed public interface
-  adds or changes". the fragment of the owning Component, line 10, calls a depending Component "a consumer
+  review skill's table of axes, the code-claims row, its last cell, "where the diff writes a
+  statement about code or changes a public interface others consume". The fragment of the owning Component, line 10, calls a depending Component "a consumer
   of its interface". `skill@knowledge-architect-component-creation`, line 44 of its source, counts
   "the consumers outside it that the project's record names". The installed text says nothing of
   semver, deprecation or backward compatibility: a search of the installed text's source for
@@ -109,7 +109,9 @@ surface its consumers are meant to use.**
   `knowledge-architect`, `knowledge-architect-gates`, `knowledge-architect-mutate` and
   `knowledge-architect-testing`, `argument@consumer-interface@arg-8`; thaum's extension reaches
   `Model`, `Manifest`, `Finding` and `Document` through `cli`'s re-export,
-  `argument@consumer-interface@arg-50`.
+  `argument@consumer-interface@arg-50`. These are observations that agree with the list the goals
+  give, never its ground: `goal@serves-one-kind-of-project` rules out narrowing what
+  knowledge-architect covers on what the projects that exist today use.
 
 **Outside the work:**
 
@@ -121,7 +123,8 @@ surface its consumers are meant to use.**
   `issue@knowledge-architect@command-output-is-not-declared-a-contract`, which slice 2 narrows to
   that question (`thread@consumer-interface@command-output-scope`).
 - **The agent bundler's goal**: a later goal of the owner; the bundler's items enter the consumer
-  interface when it does, `argument@consumer-interface@arg-21`.
+  interface when it does, `argument@consumer-interface@arg-21`; the bundler's work is
+  `issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills`.
 - **A narrower view of a re-exported type**, such as an extension seeing the entity table and the
   anchors through a view rather than as they are: stays with
   `issue@check@an-extension-cannot-see-which-register-a-document-belongs-to`,
@@ -134,7 +137,8 @@ surface its consumers are meant to use.**
   `argument@consumer-interface@arg-17`; `design@agent-skills@bounded-path-in-design` is read, and
   needs no change.
 - **A check of the manifest or of the changelog that refuses an entry in an internal crate**:
-  not built; see "Losing alternatives".
+  not built; its question stays open, in the issue slice 2's harvest opens; see "Losing
+  alternatives".
 
 ## What is already decided
 
@@ -145,7 +149,8 @@ surface its consumers are meant to use.**
   version and its changelog serve; `goal@agents-work-without-drift`;
   `goal@generic-tools-and-procedures-are-shipped`; `goal@projects-add-their-own-checks`;
 - the principles: `principle@integrated-test-through-public-api`, whose "public API" keeps its
-  Rust meaning; `principle@ask-by-reliance`;
+  Rust meaning and whose "consumer" is a caller of a crate's public API, the Rust sense;
+  `principle@ask-by-reliance`;
   `principle@installed-text-works-with-what-an-installing-project-holds`;
 - the heads of the installed text's record: `design@agent-skills@behaviour-additions-need-real-use`,
   which the owner's report meets, `argument@consumer-interface@arg-29`;
@@ -160,6 +165,11 @@ surface its consumers are meant to use.**
 - the rejected designs: `rejected@check@doc-hidden-test-items`,
   `rejected@agent-skills@head-repaired-only-when-touched`,
   `rejected@agent-skills@head-rules-one-fragment`.
+
+**The owner reopened `design@agent-skills@thread-slug-is-entry-id`**, the rule that a thread's slug
+goes to the entry of one of its decisions, as a defect handled in a change of its own before this
+milestone's harvests. Each harvest row maps each thread to the entries it gives, each entry slug
+naming its decision, and each harvest applies the rule on a thread's slug in force when it runs.
 
 **The decisions the work reverses or rewrites**, each with the texts its change repairs and the
 slice that judges or updates each, are listed in each slice's spec: the installed text's in
@@ -176,16 +186,18 @@ slice that judges or updates each, are listed in each slice's spec: the installe
 | `design@knowledge-architect@entry-owning-component` | its rule kept, its examples moved to the interface crates | 2 |
 | `design@knowledge-architect@changelog-per-published-crate` | argued again: its reader of one crate's package | 2 |
 | `design@knowledge-architect@facade-role-modules-per-kind-of-use` | argued again: `check` internal, `testing` left out | 2 |
-| `design@check@the-facade-publishes-what-a-consumer-needs` | argued again: no goal names a frontend that is no command line, `create` internal | 2 |
+| `design@check@the-facade-publishes-what-a-consumer-needs` | argued again: a frontend that is no command line leaves it, since no goal names one; `create` internal | 2 |
 | `design@model@model-facade` | its wording on what makes an item public | 2 |
 | `design@query@a-function-takes-a-configured-manifest` | its ground re-pointed from an undrafted intent to the root head | 2 |
-| `principle@an-operation-in-git-s-terms-is-the-library-s` | its clause "a function stays public whether or not a crate of the workspace calls it" | 2 |
-| `rejected@knowledge-architect@narrowing-instead-of-documenting` | its scope restated: `git` falls outside it | 2 |
+| `principle@an-operation-in-git-s-terms-is-the-library-s` | its clause "a function stays public whether or not a crate of the workspace calls it", argued again under `skill@knowledge-architect-design`; its sentence on what an integrated test uses reworded to the Rust sense of "consumer" | 2 |
+| `principle@integrated-test-through-public-api` | its "consumer" reworded to a caller of the crate's public API, a rewording that decides nothing | 2 |
+| `rejected@knowledge-architect@narrowing-instead-of-documenting` | its scope restated: `git` and `check` fall outside it | 2 |
 | `design@knowledge-architect@internals-included-not-exported` | argued again, reversed if its ground falls | 2 |
-| `rejected@knowledge-architect@helper-exported-from-a-published-library` | argued again with the head above | 2 |
+| `rejected@knowledge-architect@helper-exported-from-a-published-library` | argued again with the head above; leaves the `rejected` home if the head is reversed, since its design is then built | 2 |
 
 **The verdicts of the discussion's record search whose outcome changed the design, a thread or the
-work**, with that outcome; the other verdicts are [the discussion's search](search/discussion-1.txt):
+work**, with that outcome; the other verdicts, and which entry was a seed or a pull-in, are [the
+discussion's search](search/discussion-1.txt):
 
 | entry | verdict | outcome |
 | --- | --- | --- |
@@ -193,12 +205,12 @@ work**, with that outcome; the other verdicts are [the discussion's search](sear
 | `design@knowledge-architect@changelog-entries` | conflicts, check-reversal, with a question on which section a Migration entry names | rewritten in slice 2; the question is answered by the owner's R5 point 3: the entry names the design-record axis, so the head's rule on a Migration entry stands |
 | `design@knowledge-architect@entry-owning-component` | conflicts, check-reversal | its rule kept, `argument@consumer-interface@arg-38`; its examples rewritten in slice 2 |
 | `design@knowledge-architect@changelog-per-published-crate` | conflicts, check-reversal | argued again in slice 2 |
-| `design@knowledge-architect@the-binary-crate-keeps-the-package-name` | conflicts | the session's example corrected, `argument@consumer-interface@arg-36`; `check` internal, `argument@consumer-interface@arg-35`; the head is kept unchanged |
+| `design@knowledge-architect@the-binary-crate-keeps-the-package-name` | conflicts, check-reversal | the session's example corrected, `argument@consumer-interface@arg-36`; `check` internal, `argument@consumer-interface@arg-35`; the head is kept unchanged |
 | `design@knowledge-architect@internals-included-not-exported` | conflicts, check-reversal | new thread `thread@consumer-interface@xtask-reaches-internals` |
 | `rejected@knowledge-architect@helper-exported-from-a-published-library` | brings-back, new-argument-needed | argued again with the head above, in slice 2 |
 | `rejected@knowledge-architect@narrowing-instead-of-documenting` | brings-back, new-argument-needed | its scope restated in slice 2 |
-| `principle@an-operation-in-git-s-terms-is-the-library-s` | conflicts, check-reversal | its clause reworded in slice 2 |
-| `design@check@the-facade-publishes-what-a-consumer-needs` | conflicts, with a question on a frontend that is no command line | argued again in slice 2; the owner's Q1 answer in R2, `argument@consumer-interface@arg-21`, answers the question: no such consumer is planned |
+| `principle@an-operation-in-git-s-terms-is-the-library-s` | conflicts, check-reversal | its clause argued again in slice 2, under `skill@knowledge-architect-design` |
+| `design@check@the-facade-publishes-what-a-consumer-needs` | conflicts, with a question on a frontend that is no command line | argued again in slice 2: no goal names a frontend that is no command line, so it leaves the head under the rule; Q1 of the reply to R1 asked about other crates, `argument@consumer-interface@arg-21`, and answers nothing here |
 | `design@model@model-facade` | conflicts, check-reversal | its wording rewritten in slice 2 |
 | `design@query@a-function-takes-a-configured-manifest` | conflicts, check-reversal | its ground rewritten in slice 2 |
 | `design@agent-skills@a-head-is-owed-by-an-entry-test` | conflicts, check-reversal | rewritten in slice 1 |
@@ -208,16 +220,16 @@ work**, with that outcome; the other verdicts are [the discussion's search](sear
 | `design@agent-skills@split-reach-rule` | conflicts, check-reversal | the instruction against shims states that a split's re-export is none, `argument@consumer-interface@arg-39`; slice 1 |
 | `design@agent-skills@goal-standard-rules` | conflicts, check-reversal | step 1 keeps questions with an explanation and no binding "must", `argument@consumer-interface@arg-34`, on the owner's R5 point 4; the head stands unchanged |
 | `rejected@agent-skills@head-repaired-only-when-touched` | brings-back | the Migration entry names the design-record axis, `argument@consumer-interface@arg-33`; the rejected design stays rejected |
-| `issue@knowledge-architect@no-head-states-which-public-items-a-consumer-may-rely-on` | closes, with a question on the owner's earlier word | closes with slice 2's harvest, on the owner's R5 point 1, `argument@consumer-interface@arg-31` |
+| `issue@knowledge-architect@no-head-states-which-public-items-a-consumer-may-rely-on` | closes, with a question on the owner's earlier word | closes in slice 2, in the commit that carries its step 8, on the owner's R5 point 1, `argument@consumer-interface@arg-31` |
 | `issue@knowledge-architect@command-output-is-not-declared-a-contract` | trigger-met | narrowed to the machine-readable forms in slice 2, `argument@consumer-interface@arg-43` |
-| `issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head` (seed) | touches | stays open, narrowed in slice 2, `argument@consumer-interface@arg-43` |
+| `issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head` | touches | stays open, narrowed in slice 2, `argument@consumer-interface@arg-43` |
 | `issue@check@an-extension-cannot-see-which-register-a-document-belongs-to` | depends-on, with a question on `model` | stays open; `model` internal as a crate, its re-exported types interface at `cli`'s path, `argument@consumer-interface@arg-50`; slice 2 updates the issue's text on the closed option |
 | `issue@agent-skills@no-audit-pass-reads-only-the-entries-a-rule-change-affects` | trigger-met | stays open: the full axis is named, on the owner's R5 point 3 |
 | `issue@agent-skills@the-first-test-for-a-losing-alternative-admits-every-rival-of-an-interface-head` | trigger-met | stays on its own re-entry point, since the fragment is not edited, `argument@consumer-interface@arg-41` |
 | `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it` | trigger-met | the heads slice 2 rewrites are listed for the design-record auditor before the work, per `skill@knowledge-architect-planning@cutting-steps-and-slices`; a bundle it finds gets a conforming step there; the issue stays open |
-| `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` | touches, with a question on a frontend that is no command line | the owner's Q1 answer in R2 answers the question; the issue is unchanged |
-| `design@model@absent-version-section` (pull-in) | constrains | an internal crate's changelog holds no section for a version with no entry, `argument@consumer-interface@arg-37` |
-| `principle@ask-by-reliance` (pull-in) | constrains | the consumer interface head is an ask, `argument@consumer-interface@arg-42` |
+| `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` | touches, with a question on a frontend that is no command line | no goal names such a frontend, so the question finds no intended consumer; the issue is unchanged but its line 44, which slice 2's step 8 reads |
+| `design@model@absent-version-section` | constrains | an internal crate's changelog holds no section for a version with no entry, `argument@consumer-interface@arg-37` |
+| `principle@ask-by-reliance` | constrains | the consumer interface head is an ask, `argument@consumer-interface@arg-42` |
 | `rejected@agent-skills@head-rules-one-fragment` | constrains | the installed text's names and section slugs are consumer interface, `argument@consumer-interface@arg-35` |
 
 **The heads the work or its harvest will touch without reversing or rewriting them** are listed in
@@ -247,12 +259,16 @@ it, `thread@consumer-interface@consumer-interface-rule`.
 ### "Public API" keeps its Rust meaning, so an internal crate's integrated tests still drive its facade `##public-keeps-rust-meaning`
 
 Binding, from `principle@integrated-test-through-public-api`. Satisfied by
-`thread@consumer-interface@interface-terms`.
+`thread@consumer-interface@interface-terms`: "public" keeps Rust's visibility, and the principle's
+"consumer", a caller of the crate's public API, is reworded to those words in its installed copy
+(slice 1, step 2) and in the principle (slice 2, step 5), so the one sense "consumer" keeps in the
+installed text bars no integrated test of an internal crate.
 
 ### Marking costs few lines and does not go stale as items are added `##marking-stays-current`
 
-Weighed. Satisfied by `thread@consumer-interface@internal-item-marking`: one line per internal
-crate or module, and an item added under it inherits its status.
+Weighed. Satisfied by `thread@consumer-interface@internal-item-marking`: one line per crate, and
+one per internal module of a crate in the consumer interface, and an item added under it inherits
+its status.
 
 ## New names, in one place
 
@@ -262,23 +278,28 @@ consumer interface      what a project's goals name an intended consumer for
 internal                everything a project exposes outside its consumer interface
 dependent               a Component that depends on another (replaces "consumer" in that sense)
 
-# New design heads: each takes the name of the thread it comes from as its slug, per the
-# decision-recording skill's head shape, settled at its harvest and checked free with `cargo klarch id`
-docs/design/naming-and-packaging.md (root)                slice 2, the head of the record thread
-crates/agent-skills/docs/design/what-earns-a-record.md    slice 1, the head of the rule thread
-crates/agent-skills/docs/design/development.md            slice 1, the heads of the shim and marking threads, if an entry test passes
+# New design heads, each slug naming its decision, checked free with `cargo klarch id` when this
+# document was repaired, and checked again at its harvest; the harvest rows map each thread to them
+`path@agent-skills@docs/design/what-earns-a-record.md`   slice 1: `consumer-interface-argued-from-goals`,
+                        `consumer-interface-and-internal-terms`, `consumer-interface-recorded-in-heads`
+`path@agent-skills@docs/design/development.md`           slice 1, each only where an entry test passes:
+                        `internal-change-keeps-no-shim`, `internal-status-marked-by-scope`
+`path@knowledge-architect@docs/design/naming-and-packaging.md`   slice 2: `this-repository-s-consumer-interface`,
+                        `printed-output-internal-unless-named`
 
 # Existing names the work uses
-FRAGMENT_HOSTS          crates/agent-skills/src/lib.rs
-knowledge_architect::{Model, Manifest, Finding, Document}, ::extension, ::document, ::cli
-                        crates/cli/src/lib.rs, re-exported from knowledge-architect-check
+FRAGMENT_HOSTS          `path@agent-skills@src/lib.rs`
+knowledge_architect::{Model, Manifest, Finding, Document}, ::extension, ::document
+                        `path@cli@src/lib.rs`, re-exported from knowledge-architect-check
+knowledge_architect::cli
+                        `path@cli@src/lib.rs`, cli's own module, `pub mod cli;`
 ```
 
 The record thread is `thread@consumer-interface@consumer-interface-record`, the rule thread
 `thread@consumer-interface@consumer-interface-rule`, the shim thread
 `thread@consumer-interface@internal-change-no-shim` and the marking thread
 `thread@consumer-interface@internal-item-marking`. Each harvest row maps its threads to the slugs
-its heads take.
+its entries take, `#<thread> → <entry slug>`.
 
 ## Decided design
 
@@ -307,17 +328,20 @@ slice that builds it: `thread@consumer-interface@head-test-reads-the-interface`,
 - **An item no goal covers is internal.** Where the owner wants it in the consumer interface, the
   route is drafting a goal under `skill@knowledge-architect-goal-setting`, never a head that
   declares it interface on intent alone, since the installed rule "The owner's intent earns no head
-  of its own" already says so; the installed text states the route beside the rule,
-  `argument@consumer-interface@arg-25`.
+  of its own" already says so; the installed text states the route in one place, the head-entry-tests
+  fragment, beside that rule, `argument@consumer-interface@arg-25`, and every other text that needs
+  it points there.
 - **The decisions it carries:**
   - the consumer interface is argued from the goals; nearest rival, the Rust convention that
     everything a published crate exposes is under semver; defeated by
     `goal@serves-one-kind-of-project`, "admitted and never owed", and by a published crate that
     disclaims its API, `argument@consumer-interface@arg-11`;
-  - goals never list items; rival, items named in goals; defeated by the owner's two reasons,
-    `argument@consumer-interface@arg-20`;
-  - an item no goal covers goes to goal-setting; rival, a head declaring it interface; defeated by
-    the installed rule that the owner's intent earns no head of its own,
+  - goals never list items: no new decision, since
+    `design@agent-skills@goal-outcome-survives-empty-skeleton` already rules that a goal names no
+    part whose existence comes from a design choice, on the argument the owner gave again in R2,
+    `argument@consumer-interface@arg-20`; the harvest cites that head and restates nothing;
+  - an item no goal covers goes to goal-setting: no new decision, since it follows from the
+    installed rule that the owner's intent earns no head of its own,
     `argument@consumer-interface@arg-25`.
 
 ### The record: heads list the interface, and a status line marks each crate
@@ -331,35 +355,47 @@ corrections of `argument@consumer-interface@arg-35` and `argument@consumer-inter
 - **A Component holds a head saying which part of it is consumer interface**, where not all of it
   is. A ruling by scope, such as "every item of this module", is admitted.
 - **Each crate's crate-level doc carries one line stating its status**, citing the head, since the
-  crate-level doc is what an agent editing the crate reads, `argument@consumer-interface@arg-13`.
-  How a line is placed and worded is `thread@consumer-interface@internal-item-marking`.
+  crate-level doc is what an agent editing the crate reads, `argument@consumer-interface@arg-13`: a
+  crate in the consumer interface says it is part of the consumer interface, and an internal crate
+  carries the internal wording. How a line is placed and worded is
+  `thread@consumer-interface@internal-item-marking`.
 - **It is an ask of every target project**, per `principle@ask-by-reliance`, since the installed
   rule relies on goals that name the consumers and on a head that lists the interface, with no other
   mode shipped: it is listed where the setup skill lists the asks, and read at adoption and at each
   pin move, per `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`,
-  `argument@consumer-interface@arg-42`. Slice 1 states it.
+  `argument@consumer-interface@arg-42`. Slice 1 states it, and its harvest writes the agent-skills
+  head that states the ask, as the principle requires of the head that creates the reliance.
 - **A re-exported item is consumer interface at the path the consumer uses, with every public
   method of its type**, whatever crate holds its code, `argument@consumer-interface@arg-50`. A
   narrower ruling on part of a re-exported type is a later decision, outside the work.
 - **The installed text's skill names, agent names and section slugs**, which a project's own text
   cites, are part of this repository's consumer interface, `argument@consumer-interface@arg-35`.
-- **This repository's list**, which slice 2's root head argues: the consumer interface crates are
+- **This repository's list**, which slice 2's root head argues from the goals: the consumer interface crates are
   `knowledge-architect` (cli: every command and option, the manifest, the output a head names, and
   the library at `knowledge_architect::…`, its root and its modules `extension`, `document` and
   `cli`), `knowledge-architect-testing`, `knowledge-architect-gates` and
   `knowledge-architect-mutate`, with the installed text's names above. Internal: `check`, `model`,
   `git`, `cargo-reader`, `query`, `transcript`, `worktree-pool`, `create`, and `agent-skills` as a
   library, since its text is installed through the binary. The mapping is in
-  `spec@consumer-interface@klarch-conformance`, "Mapping tables".
+  `spec@consumer-interface@klarch-conformance`, "Mapping tables". An internal status is argued from
+  the goals, as no goal naming an intended consumer of the crate, and for `check` and `model` also
+  from `design@knowledge-architect@the-binary-crate-keeps-the-package-name`, under which a project's
+  build names `knowledge-architect` and no crate of the checks; what the adopting projects depend on,
+  `argument@consumer-interface@arg-8`, is an observation that agrees, never a premise, since
+  `goal@serves-one-kind-of-project` rules out narrowing what knowledge-architect covers on what the
+  projects that exist today need.
 - **The decisions it carries:**
   - heads record the interface; nearest rival, a manifest key declaring a Component internal, with
-    a check refusing a changelog entry in it; it is a checker feature for every project, kept for
-    later should entries keep leaking, `argument@consumer-interface@arg-13`;
+    a check refusing a changelog entry in it; it is a checker feature for every project, ranked below
+    heads alone while no leak is observed, which no goal ranks: the session's ranking, `argument@consumer-interface@arg-13`; its question stays
+    open, in the `deferred` issue slice 2's harvest opens;
   - a status line in the crate-level doc; rival, the heads alone, which an agent editing a crate
     does not read, `argument@consumer-interface@arg-13`;
   - re-exported items are interface at the consumer's path; rival, `model` as a consumer interface
-    crate; defeated by thaum's `Cargo.toml` files, which name no such crate,
-    `argument@consumer-interface@arg-50`;
+    crate; defeated because no goal names an intended consumer of `model` as a crate: an extension
+    is written against `knowledge_architect::…`, the package a project's build names, per
+    `design@knowledge-architect@the-binary-crate-keeps-the-package-name`; that thaum's `Cargo.toml`
+    files name no such crate, `argument@consumer-interface@arg-50`, agrees, as an observation;
   - the consumer interface head is an ask; rival, a mode shipped for a project without it, of which
     none exists, `argument@consumer-interface@arg-42`.
 
@@ -367,10 +403,11 @@ corrections of `argument@consumer-interface@arg-35` and `argument@consumer-inter
 
 `thread@consumer-interface@internal-item-marking`, approved on the owner's word in R2.
 
-- **An internal crate carries the status line once, in its crate-level doc**; an internal module
-  inside a crate that is consumer interface carries it once, in the module's doc. An item's doc
-  comment carries it only as an exception inside an interface module. An item added under a marked
-  scope inherits its status.
+- **Each crate carries one status line, in its crate-level doc**: a crate in the consumer interface
+  says it is part of the consumer interface, citing the head, and an internal crate carries the
+  internal wording below. An internal module inside a crate that is consumer interface carries the
+  internal wording once, in the module's doc. An item's doc comment carries it only as an exception
+  inside an interface module. An item added under a marked scope inherits its status.
 - **The wording follows the Rust prior art** of a published crate that disclaims its API: the crate
   serves the project's own crates, is not intended for use outside the project, and its API may
   change in any release with no changelog entry. An illustration of a shape, not authority:
@@ -381,8 +418,19 @@ corrections of `argument@consumer-interface@arg-35` and `argument@consumer-inter
   //! `design@knowledge-architect@<the consumer interface head>`.
   ```
 
-- **A crates.io page states the status in words and cites nothing**, since it is citation-free at
-  the level `all`, `argument@consumer-interface@arg-35`.
+  and, for a crate in the consumer interface:
+
+  ```rust
+  //! Part of knowledge-architect's consumer interface, per
+  //! `design@knowledge-architect@<the consumer interface head>`.
+  ```
+
+- **An internal crate's crates.io page says what the crate is, in words, citing nothing**: a crate
+  of knowledge-architect's own tools, not intended for use outside them, which
+  `design@knowledge-architect@crates-io-page-file` admits as what the crate is; it is citation-free
+  at the level `all`, `argument@consumer-interface@arg-35`. The statement that its API may change
+  with no changelog entry is a contract, and stays in the crate-level doc alone, since the page
+  restates no contract.
 - **`#[doc(hidden)]` is not used**, per `rejected@check@doc-hidden-test-items`.
 - **The decisions it carries:** marking by scope; nearest rival, a sentence on every item, the
   owner's R1 proposal; defeated because an item added without the sentence reads as interface, the
@@ -401,12 +449,15 @@ corrections of `argument@consumer-interface@arg-35` and `argument@consumer-inter
   session holds it; the primer's coined terms gain no entry, per
   `design@agent-skills@term-defined-at-first-load`, `argument@consumer-interface@arg-40`.
 - **"Consumer" keeps one sense in the installed text**: an intended consumer. A passage that calls a
-  depending Component "a consumer" says "dependent".
+  depending Component "a consumer" says "dependent", and a passage that means a caller of a crate's
+  public API, as the installed copy of `principle@integrated-test-through-public-api` does, says
+  "a caller of its public API".
 - **The decisions it carries:** "consumer interface" and "internal"; nearest rivals,
-  external/internal, ambiguous with an external crate, stable/unstable, which implies the item will
-  stabilize, the owner's own doubt in R1, `argument@consumer-interface@arg-5`; "supported", which
-  suggests a support service; "contract", already the word for a function's caller obligations and
-  a README's contract, `argument@consumer-interface@arg-15`.
+  external/internal and stable/unstable, which the owner doubted in R1, "unstable" implying the item
+  will stabilize, `argument@consumer-interface@arg-5`, "external" being also, by the session's
+  argument at the assembly, which the discussion did not make, ambiguous with an external crate;
+  "supported", which suggests a support service; "contract", already the word for a function's
+  caller obligations and a README's contract, `argument@consumer-interface@arg-15`.
 
 ### The scope: installed now for every target project; the release procedure later
 
@@ -416,8 +467,11 @@ corrections of `argument@consumer-interface@arg-35` and `argument@consumer-inter
   the marking, the instruction against shims, the code-claims reviewer's check, goal-setting's
   questions, the ask, and the Migration entries. It acts through text already installed,
   `argument@consumer-interface@arg-10`.
-- **The changelog and version-bump consequences stay this repository's** until a release and
-  changelog procedure is shipped, which is later work, on the owner's word in R2.
+- **The changelog and version-bump consequences are this repository's own policy**, slice 2's. A
+  release and changelog procedure shipped to target projects is later work, on the owner's word in
+  R2, `issue@knowledge-architect@no-release-procedure-is-shipped-to-a-consuming-project`; it would
+  carry generic steps, the versioning and publishing policy staying with each project, per
+  `issue@knowledge-architect@the-workflow-has-no-skill-for-branch-work-or-releasing`.
 - **The decision it carries:** the rule now, the procedure later; rival, waiting for a shipped
   release procedure, the owner's R1 hesitation; defeated because the core rule acts through text
   already installed and nothing in it waits on the procedure, `argument@consumer-interface@arg-10`.
@@ -441,7 +495,9 @@ none.
   `thread@consumer-interface@consumer-interface-record`, `argument@consumer-interface@arg-31`.
 - **A manifest key declaring a Component internal, with a check refusing a changelog entry in it**:
   lost to `thread@consumer-interface@consumer-interface-record`; a checker feature for every
-  project, built only if entries keep leaking, `argument@consumer-interface@arg-13`.
+  project, ranked below heads alone while no leak is observed, `argument@consumer-interface@arg-13`.
+  Its question stays open, so it stays in the plan and in the `deferred` issue slice 2's harvest
+  opens, per `design@agent-skills@losing-shape-test`.
 - **A sentence on every internal item**: lost to `thread@consumer-interface@internal-item-marking`;
   an item added without it reads as interface, `argument@consumer-interface@arg-14`.
 - **`#[doc(hidden)]`**: lost to `thread@consumer-interface@internal-item-marking`, per
@@ -453,11 +509,17 @@ none.
   `thread@consumer-interface@interface-terms`; the fragment the primer delivers defines it,
   `argument@consumer-interface@arg-40`.
 - **`model` as a consumer interface crate**: lost to
-  `thread@consumer-interface@consumer-interface-record`; no consumer's `Cargo.toml` names it,
-  `argument@consumer-interface@arg-50`.
+  `thread@consumer-interface@consumer-interface-record`; no goal names an intended consumer of
+  `model` as a crate, and a project's build names `knowledge-architect`, per
+  `design@knowledge-architect@the-binary-crate-keeps-the-package-name`; that no consumer's
+  `Cargo.toml` names it, `argument@consumer-interface@arg-50`, is an observation that agrees.
 - **Waiting for a shipped release and changelog procedure before installing the rule**: lost to
   `thread@consumer-interface@installed-or-local-scope`, `argument@consumer-interface@arg-10`.
 - The losing alternatives of the threads one slice builds are in that slice's spec.
+
+Each alternative above is judged by the recording tests of
+`skill@knowledge-architect-decision-recording` for a `rejected` entry at the harvest of the slice
+named in the milestone's harvest row below.
 
 ## Readings
 
@@ -503,8 +565,9 @@ Each slice is one branch and one pull request, merged before the next begins.
 
 1. [Slice 1: the rule in the installed text](installed-rule/README.md): the definition and entry
    test 1 in the head-entry-tests fragment, "dependent" where a passage means a depending
-   Component, the code-claims reviewer's check, component-creation's count, the record and the
-   route of an item no goal covers in the decision-recording skill, the marking and the instruction
+   Component, the code-claims reviewer's check, component-creation's count, the route of an item no
+   goal covers in the head-entry-tests fragment, the record in the decision-recording skill,
+   pointing to that route, the marking and the instruction
    against shims in the development skill, goal-setting's step 1, the ask in the setup skill, and
    the two Migration entries; it carries `thread@consumer-interface@head-test-reads-the-interface`,
    `thread@consumer-interface@internal-change-no-shim`,
@@ -539,7 +602,7 @@ assembly found one more, D1, which the owner ruled after the assembly:
   axis at its pin move, on the owner's R5 point 3. This repository pins the checker as `"self"`, so
   it meets no pin move, and its record holds entries that earned their place by test 1 on an
   interface between crates now internal: "It would change an interface others consume" closes
-  rejected entries in docs/rejected.md (lines 70, 77) and in the rejected homes of gates (lines 58,
+  rejected entries in `register@knowledge-architect@rejected` (lines 70, 77) and in the rejected homes of gates (lines 58,
   65), model (lines 307 to 350) and cli (line 16), and of agent-skills (line 453). The discussion
   did not rule whether this repository runs that pass. **Default**: once slice 2 has merged, a
   branch of its own runs the design-record axis over this repository, as
@@ -556,17 +619,30 @@ assembly found one more, D1, which the owner ruled after the assembly:
 ## Harvest
 
 - **This document's own row**, at the commit that deletes it after slice 2's harvest: each later
-  consequence below is in the issue entry or the plan document of the later work it names; the five
-  premortem causes are judged by then at the harvests their verdicts name; the two additions of "How
-  the work is done" leave with it; D1's outcome, the entries added to
+  consequence below is in the issue entry of the later work it names; premortem causes 1 to 3 are
+  judged by then at the harvests their verdicts name, cause 4 is slice 1's claim C2 and cause 5 a
+  clause of slice 2's decided design, neither owing a harvest; the two additions of "How the work
+  is done" leave with it; D1's outcome, the entries added to
   `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis`, is in that issue.
+- **The losing alternatives of this document**, each judged by the recording tests of
+  `skill@knowledge-architect-decision-recording` for a `rejected` entry, landing in the `rejected`
+  home of the Component of the head that cites it, or nowhere where it meets no test:
+  - at slice 1's harvest: the Rust convention, items listed in goals, the terms external/internal,
+    stable/unstable, "supported" and "contract", a coined terms entry in the primer, waiting for a
+    shipped release procedure, the item-by-item opt-in, a sentence on every internal item and
+    `#[doc(hidden)]`;
+  - at slice 2's harvest: `model` as a consumer interface crate; and the manifest key with a check,
+    which stays in the issue that harvest opens while its question is open, per
+    `design@agent-skills@losing-shape-test`.
 - Each slice's row is in its spec.
 
 ## Later consequences
 
 - **A release and changelog procedure shipped to target projects**,
-  `issue@knowledge-architect@no-release-procedure-is-shipped-to-a-consuming-project`: it carries the
-  changelog and bump consequences of the consumer interface to target projects.
+  `issue@knowledge-architect@no-release-procedure-is-shipped-to-a-consuming-project`, which slice 1's
+  harvest updates: its changelog steps read the consumer interface each project records, and the
+  versioning and publishing policy stays with each project, per
+  `issue@knowledge-architect@the-workflow-has-no-skill-for-branch-work-or-releasing`.
 - **The agent bundler's goal**, which the owner will draft: part of the bundler then enters this
   repository's consumer interface, and slice 2's root head gains it,
   `issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills`.
@@ -574,7 +650,9 @@ assembly found one more, D1, which the owner ruled after the assembly:
   `issue@knowledge-architect@command-output-is-not-declared-a-contract` as slice 2 narrows it.
 - **A narrower view of a re-exported type**,
   `issue@check@an-extension-cannot-see-which-register-a-document-belongs-to`.
-- **A check refusing a changelog entry in an internal crate**, should entries keep leaking: no issue
-  is opened now, since no leak has been observed; it is weighed again if one is.
+- **A check refusing a changelog entry in an internal crate**: its question stays open, in a
+  `deferred` issue of `register@check@issue` that slice 2's harvest opens under
+  `skill@knowledge-architect-issue-tracking`, whose trigger is a release's changelog review finding
+  an entry for an internal crate's change no consumer meets.
 - **An audit pass that reads only the entries a rule change affects**,
   `issue@agent-skills@no-audit-pass-reads-only-the-entries-a-rule-change-affects`.

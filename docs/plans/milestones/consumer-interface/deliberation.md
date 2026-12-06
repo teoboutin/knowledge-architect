@@ -4,7 +4,7 @@ The threads and the arguments of the design discussion that produced
 `milestone@plans@consumer-interface`. Rounds R1 to R5 are named in the milestone document's section
 "Status and audience". The owner's words are attributed, with their round; the verbatim words are
 in the discussion's transcript, beside this file. Every thread lives here, since the milestone
-document cites each one from its implementation sequence or its premortem.
+document cites each one.
 
 ## Threads
 
@@ -58,7 +58,7 @@ document cites each one from its implementation sequence or its premortem.
   checkpoint of the reply to R4 adds that a crate's crates.io page states the status in words,
   citing nothing, `argument@consumer-interface@arg-35`.
 - **Arguments that moved it**: `argument@consumer-interface@arg-4`,
-  `argument@consumer-interface@arg-14`.
+  `argument@consumer-interface@arg-14`, `argument@consumer-interface@arg-35`.
 - **Its shape**: the milestone document's "Decided design".
 
 ### "Consumer interface" names what an intended consumer is meant to use, "internal" the rest, and "public" keeps its Rust meaning `##interface-terms`
@@ -125,7 +125,8 @@ document cites each one from its implementation sequence or its premortem.
 - **Proposed by** the owner in R1, mid-turn: the instructions apply to target projects too, and may
   make sense only once the generic parts of the publishing and changelog skills are installed.
   The session split the point in two in the reply to R1, `argument@consumer-interface@arg-10`, and
-  asked Q2.
+  asked Q2: whether taking in the generic release and changelog procedure is part of this work or a
+  later goal, with the default later, the core rule shipping first.
 - **Final state**: approved, on the owner's word in R2: shipping the release and changelog skills
   is left for later, and Q2 is kept for later. The owner agreed the milestone's shape in R5.
 - **Arguments that moved it**: `argument@consumer-interface@arg-6`,
@@ -149,8 +150,8 @@ document cites each one from its implementation sequence or its premortem.
   `argument@consumer-interface@arg-23`, `argument@consumer-interface@arg-24`,
   `argument@consumer-interface@arg-29`, `argument@consumer-interface@arg-34`,
   `argument@consumer-interface@arg-52`.
-- **Rival**: the owner's shape, paragraphs in the setup skill; see the milestone document's
-  "Losing alternatives".
+- **Rival**: the owner's shape, paragraphs in the setup skill; see
+  `spec@consumer-interface@installed-rule`, "Losing alternatives".
 - **Its shape**: `spec@consumer-interface@installed-rule`, "Decided design".
 
 ### An existing project meets the consumer scope at its pin move, through a Migration entry asking for its consumer interface head, and the whole-set goal review is unchanged `##consumer-scope-in-goal-review`
@@ -162,8 +163,8 @@ document cites each one from its implementation sequence or its premortem.
 - **Arguments that moved it**: `argument@consumer-interface@arg-26`,
   `argument@consumer-interface@arg-27`, `argument@consumer-interface@arg-28`,
   `argument@consumer-interface@arg-33`.
-- **Rival**: B, a check of the whole-set review; see the milestone document's "Losing
-  alternatives" and its premortem, cause 2.
+- **Rival**: B, a check of the whole-set review; see `spec@consumer-interface@installed-rule`,
+  "Losing alternatives", and the milestone document's premortem, cause 2.
 - **Its shape**: `spec@consumer-interface@installed-rule`, "Decided design".
 
 ### The decision that the maintenance tool includes a published crate's internals rather than an export is argued again in this repository's conformance, and reversed there if its ground falls `##xtask-reaches-internals`
@@ -580,11 +581,12 @@ Reply to R4, the session, decided by the record. Bears on
 `thread@consumer-interface@consumer-interface-record` and
 `thread@consumer-interface@changelog-scope-by-interface`. Re-argued in the conformance slice,
 because their argument rested on outside consumers or on the cost of a changelog entry:
-`design@query@a-function-takes-a-configured-manifest`;
-`design@knowledge-architect@changelog-per-published-crate`, "whose example reader depends on `git`
-alone"; `design@check@the-facade-publishes-what-a-consumer-needs`: "no goal names 'a frontend that is
-no command line', and `create` is internal"; `design@knowledge-architect@facade-role-modules-per-kind-of-use`:
-"it cites an undrafted intent and leaves out `testing`"; the wording of `design@model@model-facade`;
+`design@query@a-function-takes-a-configured-manifest`, which cites an intent of the owner not yet
+drafted as a goal; `design@knowledge-architect@changelog-per-published-crate`, whose example reader
+depends on `git` or on `gates`, and `git` is internal;
+`design@check@the-facade-publishes-what-a-consumer-needs`: "no goal names 'a frontend that is no
+command line', and `create` is internal"; `design@knowledge-architect@facade-role-modules-per-kind-of-use`,
+which names `check`'s kinds of consumer and leaves out `testing`; the wording of `design@model@model-facade`;
 the git principle's clause; the scope of
 `rejected@knowledge-architect@narrowing-instead-of-documenting`.
 
@@ -654,8 +656,8 @@ re-takes the counts, in thaum: `grep -rhoE "knowledge_architect::(Model|Manifest
 ### A narrower audit pass would not prune failing entries well `##arg-51`
 
 R5, the owner, point 3. Bears on `thread@consumer-interface@head-test-reads-the-interface`. The
-owner agreed to name the full design-record axis, and said that in this case a narrower pass would
-not apply very well to prune failing entries.
+owner agreed to name the full design-record axis, and said they did not think that, in this case, a
+narrower pass would apply very well to prune failing entries.
 
 ### The questions are guidance, never binding rules `##arg-52`
 
