@@ -222,7 +222,9 @@ fn list_and_prune_reach_the_pool_with_their_values() {
 /// `Typed::Feature(_args) => Ok(ExitCode::SUCCESS),`; caught. In `WorktreeFeatureArgs`:
 /// `#[arg(long, value_name = "COMMIT")]` on `at` made `#[arg(long = "start", value_name = "COMMIT")]`;
 /// caught. In `feature_worktree` of `path@worktree-pool@src/feature.rs`: the refusal
-/// `if std::env::var_os("GIT_INDEX_FILE").is_some() {` made `if false {`; caught.
+/// `if std::env::var_os("GIT_INDEX_FILE").is_some() {` made `if false {`; caught. In `made_text`
+/// of the same file, the printed path alone made wrong, `made.path.display(),` made
+/// `made.path.join("..").display(),`, which the canonicalized comparison still tells apart; caught.
 #[test]
 fn a_feature_prints_its_path_first_and_is_refused_under_the_index_variable() {
     let sandbox = committed("worktree-feature");
