@@ -49,6 +49,14 @@
   judges its heads by the standard in a pass of the design-record axis, the project-audit skill's
   section "The design-record axis", run after the pin move as the setup skill's section "Moving
   the pin" says.
+- patch: the test of one decision per head changes. Each choice of a decision, a
+  sentence that states what is built or excluded, is given its nearest rival; a rule's exception,
+  parameter and delivery belong to its head, and any other choice belongs to it when the argument
+  that defeats its rival uses only premises the head's argument states. The test is stricter in one
+  case: two choices that share a nearest rival, where one needs a premise of its own, are now two
+  decisions. A project brings its recorded heads to the new test in a pass of the design-record
+  axis, the project-audit skill's section "The design-record axis", run after the pin move as the
+  setup skill's section "Moving the pin" says.
 
 #### knowledge-architect
 
@@ -390,6 +398,23 @@
   test drive the crate it tests through its public API as a dependent would, whether that crate is
   in the consumer interface or internal, where it read "as a consumer would", under which an agent
   could owe an internal crate no integrated test, since no consumer uses it.
+- patch: the decision-recording skill's new section "How a head is written" holds the
+  procedure, in order: the partition step, the slug check, a thread's slugs, the head written to the
+  rules, a split's re-run, the scope of a touched head, the record of the decisions and a final
+  check that runs every binding rule on each head as committed, then the claim check of the commit
+  message. The design skill runs the same partition step at a thread's closure.
+- patch: a commit that writes a design head no longer carries a line per decision for it,
+  outside a plan document's decided design and a bounded path's commit message; a decision with no
+  head keeps its line in the commit that implements it, and the decision-record reviewer judges a
+  line only for such a decision.
+- patch: a decision-record reviewer's finding, and a design-record auditor's draft, on a
+  head that holds more than one decision give each group its entry verdict; a group that earns no
+  head is proposed as a comment at its code, applied in the branch, never put to the owner.
+- patch: a head that a plan document's list of touched heads missed owes, in the change
+  that touches it, only the statements the change writes, moves or makes false, as a head an
+  unplanned change touches does; each older defect of it is opened as an older-debt issue.
+- patch: before giving an item of a review's report its outcome, the session loads the
+  skill that governs it, the decision-recording skill for an item on a design home.
 
 ## 0.11.0
 
