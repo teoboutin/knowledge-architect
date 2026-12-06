@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-98 entries
+96 entries
 
 | kind | title |
 | --- | --- |
@@ -31,7 +31,6 @@
 | design | [A record search misses what bears on a part of the work added after it ran](a-record-search-misses-what-is-added-after-it.md) |
 | design | [A repair of the last transcript review can meet another axis's condition, and the review skill reads two ways on whether that axis is owed](a-repair-of-the-last-transcript-review-can-make-another-axis-owed.md) |
 | design | [A record searcher grades `unrelated` or `constrains` an entry the work contradicts](a-searcher-misjudges-an-entry-the-work-contradicts.md) |
-| design | [A thread that rewrites an existing head under that head's slug meets no rule for its own slug](a-thread-that-rewrites-a-head-under-its-slug-has-no-rule-for-its-own-slug.md) |
 | design | [A head planned work touches owes its whole conformance, older debts included, at any edit](a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it.md) |
 | design | [A tripwire on agent behaviour under the workflow fires in sessions this project does not see](a-tripwire-on-agent-behaviour-fires-where-this-project-cannot-see.md) |
 | design | [An entry added to the record after a search ran is neither graded by it nor listed as left out](an-entry-added-to-the-record-after-a-search-is-neither-graded-nor-left-out.md) |
@@ -79,7 +78,6 @@
 | todo | [A review dispatched by a workflow keeps no reviewer's report in the session's transcript](a-review-run-by-a-workflow-keeps-no-report-in-the-transcript.md) |
 | todo | [No saved workflow runs the review before a merge, which the owner takes in](a-saved-workflow-runs-the-review-before-a-merge.md) |
 | todo | [A target project whose goal is judged in use collects no feedback from that use](a-target-project-collects-no-feedback-from-use.md) |
-| todo | [A thread's slug is still tied to an entry's slug, after a thread stopped mapping to one decision](a-thread-s-slug-is-still-tied-to-an-entry-s-slug.md) |
 | todo | [Rules of the installed text that no head argues, each given its argument or refused, on one branch](agent-skills-heads-owing-an-argument-on-one-branch.md) |
 | todo | [The project audit has three axes, and the other axes the owner named have none](audit-axes-beyond-the-design-record.md) |
 | todo | [Only the design and setup skills state what they expect of the owner](expectation-sets-for-the-installed-skills.md) |

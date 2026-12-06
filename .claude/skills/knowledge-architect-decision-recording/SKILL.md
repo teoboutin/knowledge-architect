@@ -379,13 +379,10 @@ Outside a fenced block, `cargo klarch check` reports it as a misplaced definitio
 resolves to nothing.
 The slug is an id, unique in the design home.
 
-**When the decision comes from a thread of a design discussion, the thread's name is the slug of
-the entry of one of its decisions**, unless that name misleads about the decision as approved, as a
-name for the change it proposed does. The discussion minted it in the same grammar and checked it
-for a collision with the Component's entries before using it, for that reason. Each other decision
-the thread carries takes a slug that names it, checked for a collision with `cargo klarch id` as the
-thread's was; so does a decision the thread's name misleads about, by the rule below on a slug that
-misleads. The text that keeps the deliberation then states the mapping,
+**When the decision comes from a thread of a design discussion, its entry's slug is chosen as any
+other slug is**: from the written entry, aligned with its title, and checked for a collision with
+`cargo klarch id` before it is used. The thread's name puts no constraint on it. The text that keeps
+the deliberation states the mapping from the thread to the slug of each entry it gave,
 `#<thread> → <slug-1>, <slug-2>`: the plan document's harvest row, or the commit message on the
 bounded path. `git log --grep` on any of the names then finds a commit message that states the
 mapping, and `git log -G` a plan document's diff that does.
@@ -587,7 +584,7 @@ it was not kept. Do not describe how it would work: an entry detailed enough to 
 one a grep turns into a specification.
 
 One entry per design, keyed by **the design**, not by date. Flat, unordered, and **edited in
-place**. Where it was a thread of a design discussion, its slug is the thread's name.
+place**.
 
 ```markdown
 ### <The design not kept, named in a few words> `##<slug>`

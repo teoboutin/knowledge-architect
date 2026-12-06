@@ -23,14 +23,11 @@ Outside a fenced block, `{{command}} check` reports it as a misplaced definition
 resolves to nothing.
 The slug is an id, unique in the design home.
 
-%% The rule and its exception: `design@agent-skills@thread-slug-is-entry-id`.
-**When the decision comes from a thread of a design discussion, the thread's name is the slug of
-the entry of one of its decisions**, unless that name misleads about the decision as approved, as a
-name for the change it proposed does. The discussion minted it in the same grammar and checked it
-for a collision with the Component's entries before using it, for that reason. Each other decision
-the thread carries takes a slug that names it, checked for a collision with `{{command}} id` as the
-thread's was; so does a decision the thread's name misleads about, by the rule below on a slug that
-misleads. The text that keeps the deliberation then states the mapping,
+%% The mapping: `design@agent-skills@thread-mapped-to-the-entries-it-gave`.
+**When the decision comes from a thread of a design discussion, its entry's slug is chosen as any
+other slug is**: from the written entry, aligned with its title, and checked for a collision with
+`{{command}} id` before it is used. The thread's name puts no constraint on it. The text that keeps
+the deliberation states the mapping from the thread to the slug of each entry it gave,
 `#<thread> → <slug-1>, <slug-2>`: the plan document's harvest row, or the commit message on the
 bounded path. `git log --grep` on any of the names then finds a commit message that states the
 mapping, and `git log -G` a plan document's diff that does.

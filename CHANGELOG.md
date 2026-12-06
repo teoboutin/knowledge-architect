@@ -277,6 +277,13 @@
 
 #### knowledge-architect-agent-skills
 
+- patch: a thread's slug and an entry's slug are unrelated. An entry that records a
+  decision of a design discussion takes a slug chosen from the written entry, aligned with its
+  title, and checked for a collision with `id` when the entry is written, as any slug is; no entry
+  takes a thread's slug, and a `rejected` entry made from a thread no longer takes the thread's
+  name. The design skill no longer asks that a thread be named by what it would decide, nor that a
+  thread's slug be checked for a collision when the thread is named. The mapping from a thread to
+  its entries' slugs stays in the harvest row or the bounded path's commit message.
 - patch: in goal-setting, a goal's wording answers a case the goal reaches by its layer
   alone, required, admitted or ruled out, in the goal's outcome words, and never states how the
   project handles the case: what the owner says of that handling goes as leads to the issue entry
@@ -332,9 +339,8 @@
   no thread, one a harvest cuts otherwise than the closure grouped it, or one of a plan document
   whose decided design holds no line per decision), in the message of the commit that writes its
   head. The bounded path's one message to the owner names the nearest rival of each decision the
-  proposal carries. The thread's slug goes to one decision's entry, each other decision takes a
-  slug of its own, and the harvest row or the bounded path's commit message states the mapping
-  `#<thread> → <slug-1>, <slug-2>`. A split of a head gives every statement of every head it leaves
+  proposal carries. The harvest row or the bounded path's commit message states the mapping from
+  the thread to the slug of each entry it gave, `#<thread> → <slug-1>, <slug-2>`. A split of a head gives every statement of every head it leaves
   its nearest rival; the decision-record reviewer and the design-record auditor report every
   statement of a head that holds more than one decision with its nearest rival and its group, and
   the reviewer judges row by row the lines of each commit message of its range that records

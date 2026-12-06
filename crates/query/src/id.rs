@@ -22,8 +22,8 @@ use crate::Manifest;
 /// cannot run, an incomplete model included.
 ///
 /// Every kind and every anchor is listed, unfiltered: which collision refuses an id is the
-/// reader's rule, such as a design thread's slug, which collides only with a design or a
-/// `rejected` entry of the Component that will own it.
+/// reader's rule, such as a new design entry's slug, which collides only with a design or a
+/// `rejected` entry of its Component.
 ///
 /// # Errors
 ///

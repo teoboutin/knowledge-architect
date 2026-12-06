@@ -223,44 +223,6 @@ run without; the split is what keeps the workflow working, so the goal does not 
 - `design@query@worklist-bound-is-40000-words`
 - `design@agent-skills@shared-text-fragment`
 
-### A design thread's slug becomes the slug of the entry of one of its decisions, unless it misleads about that decision as approved `##thread-slug-is-entry-id`
-
-A thread of a design discussion is named by a slug minted in the entry-id grammar and checked for
-a collision with the design entries and the `rejected` entries of the Component before it is used,
-since a thread that loses may become a `rejected` entry under its own name. When
-the thread is approved, or closed `argued`, it carries one decision or more, per
-`design@agent-skills@thread-yields-its-decisions-at-closure`, and the entry of one of them ends with
-the same slug, except in the case below, so the spec, the commit messages and the design home name
-that decision with one identifier. Each other decision the thread carries takes a slug that names
-it, checked for a collision by `klarch id` as the thread's was, since two entries of one design
-home cannot share a slug, and the plan document's harvest row, or the commit message on the bounded
-path, states the mapping, `#<thread> → <slug-1>, <slug-2>`, so `git log --grep` and `git log -G`
-on the thread's name reach every entry it gave.
-In the plan document the thread is an item, a level-three heading ending with the same slug under
-the Threads section of its `deliberation.md`, per `design@model@plan-items-by-section`, cited from
-inside the plan's directory only, a milestone's slices included, live or harvested, per
-`design@model@plan-item-scope`.
-
-A thread is named by what it would decide if approved, not by the change it proposes. A
-thread's slug is minted in the round it opens, and the approved shape can drift from the proposal,
-so the rule has one exception: when the thread's slug misleads about the decision as approved, the
-entry takes a slug that names the decision, and the mapping states it. A slug that misleads about
-its decision misinforms every reader of every citation, and the rule of
-`skill@knowledge-architect-decision-recording@head-shape` on a slug that misleads, per
-`design@agent-skills@title-misleads-bar`, orders a rename in that case; without the exception, the
-two rules would give opposite orders, a pair no session can both obey, per
-`design@agent-skills@no-two-installed-instructions-contradict`. The rival, renaming the thread
-during the discussion once it drifts, lost: every earlier delta carries the old slug, and the
-assembly that reads them from the transcript, per `design@agent-skills@ledger-from-transcript`,
-would read one thread as two.
-
-**Relies on:**
-
-- `design@agent-skills@title-misleads-bar`
-- `design@agent-skills@no-two-installed-instructions-contradict`
-- `design@agent-skills@ledger-from-transcript`
-- `design@agent-skills@thread-yields-its-decisions-at-closure`
-
 ### A thread's closure gives each statement of its decided shape its nearest rival and groups the statements by the test of one decision per head, each group one decision `##thread-yields-its-decisions-at-closure`
 
 When a thread of a design discussion closes `approved` or `argued`, each statement of its decided
@@ -294,6 +256,41 @@ record. The rival that maps one thread to one decision contradicts
 
 - `design@agent-skills@one-decision-per-head`
 
+### The text that keeps a thread's deliberation maps the thread to the slug of each entry it gave `##thread-mapped-to-the-entries-it-gave`
+
+When a thread of a design discussion closes `approved` or `argued`, each decision it carries, per
+`design@agent-skills@thread-yields-its-decisions-at-closure`, earns an entry or none, and the text
+that keeps the deliberation states the mapping from the thread to the slug of each entry it gave,
+`#<thread> → <slug-1>, <slug-2>`: the plan document's harvest row on the full path, or the commit
+message on the bounded path. `git log --grep` on the thread's name then finds a commit message that
+states the mapping, and `git log -G` a plan document's diff that does. The installed rules on a
+head's shape state the mapping, the design skill names the harvest row's mapping as the one place a
+plan document keeps a thread's plain name, and the planning skill's table of a plan document's
+sections gives the mapping to the Harvest row.
+
+An entry's slug is chosen when the entry is written, from its text and aligned with its title, as
+any slug is, and the thread's name puts no constraint on it: the mapping is the only link from a
+thread to the entries it gave. A thread's slug is minted when the thread opens, before its decided
+shape is known, and it names a shape that can carry several decisions, so it names more than any
+one of them; giving it to one decision's entry is the design not kept,
+`rejected@agent-skills@thread-slug-is-entry-id`. The mapping serves
+`goal@records-reach-their-reader`, under which a session changing a recorded item can list what to
+read again: a session that meets a thread's name, in a commit message, a transcript or a review,
+reaches the heads its decisions gave.
+
+The nearest rival states no mapping: a reader finds a thread's entries by reading the record of its
+deliberation. It lost: that record gives each decision its line, its statements and its nearest
+rival, per `design@agent-skills@decision-recorded-in-one-line`, and no slug, since the slug is
+chosen when the head is written, so a reader would match each line to a head by reading the heads
+of the Component; and a plan document leaves at its landing, per
+`design@agent-skills@spec-or-milestone-leaves-at-landing`, so its record is read in a past tree,
+which `git log -G` on the pair the harvest row states reaches in one command.
+
+**Relies on:**
+
+- `design@agent-skills@thread-yields-its-decisions-at-closure`
+- `design@agent-skills@decision-recorded-in-one-line`
+
 ### A decision is recorded in one line, its statements, its nearest rival and the fact that defeated it, and no table of its statements is kept `##decision-recorded-in-one-line`
 
 The decisions a thread carries are recorded one line each: the decision's statements, its nearest
@@ -312,9 +309,9 @@ decisions needs one such rival per decision, and a record that keeps one nearest
 leaves the others to be rebuilt from memory at the harvest.
 
 The nearest rival keeps every condition of the decision in the `README.md` beside a full table of
-statements, rivals and groups in `deliberation.md`. It lost: the `README.md` already holds a nearest
-rival per thread, the harvest needs one per decision, and a statement is the head's own text once
-harvested, so the full table has no reader. The rival that carries the lines only in a reviewer's
+statements, rivals and groups in `deliberation.md`. It lost: the `README.md` already holds each
+decision's line, with its nearest rival, which the harvest needs, and a statement is the head's own
+text once harvested, so the full table has no reader. The rival that carries the lines only in a reviewer's
 brief lost on the review's invariants, that a brief asserts nothing about what the tree contains
 and that at least one reviewer is briefed blind, as `skill@knowledge-architect-review@review-invariants`
 says: the lines would reach no blind reviewer and no later reader.

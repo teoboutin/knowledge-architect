@@ -58,16 +58,17 @@ over an incomplete model, since a `free` there is the finding computed over an i
 `design@check@phases-gate-the-report` refuses.
 
 It answers a question no other command answers, per `principle@one-question-one-command`: `show`
-takes a whole reference, and the lints compute the set only to report a span. A design thread's slug
-is checked against the design and `rejected` entries of the Component that will own its decision,
-per `design@agent-skills@thread-slug-is-entry-id`, and without `id` a session checks it by a loop
-over two `show` calls per candidate, the case `goal@tasks-a-tool-does-better-are-the-tool-s`
-gives the checker. An anchor's name, a Component's, a location's or a plan's, is no entity, so `id`
+takes a whole reference, and the lints compute the set only to report a span. A new design entry's
+slug is checked for a collision with the design and `rejected` entries of its Component when the
+entry is written, as the installed rules on a head's shape say, and the same question meets every
+other id a session mints, an issue's, a tripwire's, a plan item's or a label's; without `id` a
+session answers each by a loop over `show` calls per candidate, the case
+`goal@tasks-a-tool-does-better-are-the-tool-s` gives the checker. An anchor's name, a Component's, a location's or a plan's, is no entity, so `id`
 lists none: a plan named like an anchor is refused by `check`, per
 `design@model@anchors-are-components-and-locations`. The rule on which collision refuses an id stays with the reader, since another
 reader, such as a label or a new entry of another register, has another rule. The nearest rival, a
-test of one named anchor's design and `rejected` entries, needs the owning anchor before the thread
-can name it: `rejected@query@slug-test-of-one-anchor`.
+test of one named anchor's design and `rejected` entries, serves a design entry's slug alone, while
+`id` answers for every kind of id: `rejected@query@slug-test-of-one-anchor`.
 
 **Relies on:**
 

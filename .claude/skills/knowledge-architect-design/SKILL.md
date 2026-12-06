@@ -441,18 +441,11 @@ threads, new arguments, and proposals that supersede settled points
 enter freely at any time.
 
 **Naming.** A thread gets a short content-named slug in the grammar of an
-entry id, `[a-z0-9]+(-[a-z0-9]+)+`, since a decided thread gives its slug
-to the entry of one of its decisions, or a slug and a stated mapping, per
-`skill@knowledge-architect-decision-recording@head-shape`. Name the thread by what it
-would decide, not by the change it proposes: #retention-window,
-not #shorten-retention. A slug is never changed during the discussion, since
-every earlier delta carries it. Before using a slug, check that no entry of
-the Component that will own the decision already holds it: a thread that
-loses may become a `rejected` entry under its own name.
-`cargo klarch id <slug>...` lists, for every candidate in one call, each
-entity the project defines under it, and only a design or a `rejected`
-entry of that Component refuses the slug. In prose, write it plain with a
-`#` before it, as in #retention-window, never in backticks: backticks
+entry id, `[a-z0-9]+(-[a-z0-9]+)+`, since in a plan document a thread is an
+item of its `deliberation.md`, whose id the checker reads in that grammar.
+A slug is never changed during the discussion, since every earlier delta
+carries it.
+In prose, write it plain with a `#` before it, as in #error-reporting, never in backticks: backticks
 mark a checked reference, and no check reads a backticked `#<slug>`, so it
 would look checked while nothing resolves it.
 In the plan document the
@@ -483,8 +476,9 @@ name then, and group the statements by the test of one decision per head of
 `skill@knowledge-architect-decision-recording@head-shape`, read whole: each group is one decision,
 which earns an entry or not by the entry tests of `primer@design-heads`. State the groups with the
 closure, since the record is assembled from what the discussion states.
-The thread stays one thread in the ledger. Its slug goes to the entry of one of its decisions, and
-each other decision takes a slug of its own, checked with `cargo klarch id` as a thread's slug is.
+The thread stays one thread in the ledger. Each decision that earns an entry takes a slug chosen
+when its entry is written, as `skill@knowledge-architect-decision-recording@head-shape` says of any
+slug, and the text that keeps the deliberation maps the thread to those slugs.
 Each decision is recorded in one line, its statements, its nearest rival and the fact that defeated
 it: in the plan document's decided design on the full path, in the commit message on the bounded
 path.

@@ -170,12 +170,10 @@ surface its consumers are meant to use.**
   `rejected@agent-skills@head-repaired-only-when-touched`,
   `rejected@agent-skills@head-rules-one-fragment`.
 
-**The owner reopened `design@agent-skills@thread-slug-is-entry-id`**, the rule that a thread's slug
-goes to the entry of one of its decisions, as a defect handled in a change of its own,
-`issue@agent-skills@a-thread-s-slug-is-still-tied-to-an-entry-s-slug`: the head is to be removed,
-not replaced. The order of that change and of this milestone is the roadmap's,
-`path@knowledge-architect@docs/roadmap.md`, and slice 1 states it as a premise. Each harvest row maps each thread to the entries it gives, each entry slug
-naming its decision, and each harvest applies the rule on a thread's slug in force when it runs.
+**The rule that a thread's slug goes to the entry of one of its decisions is removed**, on the
+owner's reopening, in a change of its own before this milestone: it is now the design not kept
+`rejected@agent-skills@thread-slug-is-entry-id`. Each harvest row maps each thread to the entries it
+gives, each entry slug naming its decision.
 
 **The decisions the work reverses or rewrites**, each with the texts its change repairs and the
 slice that judges or updates each, are listed in each slice's spec: the installed text's in

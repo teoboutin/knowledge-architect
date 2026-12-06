@@ -111,8 +111,7 @@ In the spec on head titles that must not mislead, heads still to be created whos
 threads hold were written as a plain hash sign and the slug, after the bare slug in backticks was
 reported as the thread written without its kind; the plain form names the thread, not the head,
 and is read by no check, per `issue@check@a-plain-hash-item-name-is-read-by-nothing`. The checked
-form existed: the thread's reference, which names the decision, since the head takes the thread's
-slug, per `design@agent-skills@thread-slug-is-entry-id`, and which the finding names as its repair.
+form existed: inside the spec, the thread's reference, which the finding names as its repair.
 
 ### Why it matters
 

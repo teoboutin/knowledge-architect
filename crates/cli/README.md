@@ -572,8 +572,8 @@ files or that report, stop it with exit 2.
 **`id <id>…`** answers, for each argument in order: `free` where nothing defines it; every entity
 the project defines under it, one per line, as the reference `show` takes, of every kind and every
 anchor; or `not an id` where it is outside the grammar `[a-z0-9]+(-[a-z0-9]+)+`. Which collision
-matters is the reader's rule: a design thread's slug, for instance, collides only with a design or a
-`rejected` entry of the Component that will own it. It refuses an incomplete model, as a writer
+matters is the reader's rule: a new design entry's slug, for instance, collides only with a design
+or a `rejected` entry of its Component. It refuses an incomplete model, as a writer
 does, since an entity an unread file defines would read as free.
 
 ## `transcript`

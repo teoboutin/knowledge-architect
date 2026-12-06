@@ -284,13 +284,6 @@ development, goal-setting and setup skills, each `SKILL.md` in the directory of 
 - Slice 2 writes this repository's consumer interface head, which slice 1's ask requires of every
   project, this one included: until slice 2 merges, this repository does not follow its own new ask.
   Slice 2's order after slice 1 guards it.
-- This slice starts after the branch of
-  `issue@agent-skills@a-thread-s-slug-is-still-tied-to-an-entry-s-slug` has merged, in the order
-  `path@knowledge-architect@docs/roadmap.md` gives, so its harvest runs with
-  `design@agent-skills@thread-slug-is-entry-id` removed, and the harvest rows' mappings, each thread
-  to the entries it gives, apply the rule in force then. Guard: before the slice starts,
-  `cargo klarch show design@agent-skills@thread-slug-is-entry-id` reports no such entry; where it
-  still reports one, the slice waits for that branch.
 - Until slice 2 merges, "consumer" keeps its old sense in two installed texts, the copy of
   `principle@integrated-test-through-public-api` in `path@agent-skills@fragments/default-code-shape.md`
   lines 17 to 22 and the component-creation skill's source line 127, while the rest of the installed
@@ -452,9 +445,9 @@ its wording in R5 point 4.
 At the end of the slice, under `skill@knowledge-architect-decision-recording`, whose entry tests
 decide what earns an entry. Each new slug below names its decision and was free by
 `cargo klarch id` when this spec was repaired; the harvest checks it again. The mapping lines
-`#<thread> → <entry slug>` below apply the rule on a thread's slug in force when the harvest runs,
-which this slice's premise on `design@agent-skills@thread-slug-is-entry-id` fixes: that head is
-removed by then. The commit that writes these
+`#<thread> → <entry slug>` below map each thread to the entries it gives, with no rule tying a
+thread's slug to an entry's, the design not kept `rejected@agent-skills@thread-slug-is-entry-id`.
+The commit that writes these
 heads re-points the head-entry-tests fragment's `%%` lines to them and installs the text again.
 
 - `thread@consumer-interface@consumer-interface-rule`: a new head in the agent-skills design
