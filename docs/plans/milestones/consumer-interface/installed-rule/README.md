@@ -11,7 +11,8 @@ Every edit below is to the installed text's source, under `path@agent-skills@con
 `cargo klarch install-agent-skills`, the installed copies committed with the change, per
 `path@agent-skills@CLAUDE.md`. Each step states its argument from the side of a target project
 other than knowledge-architect, which holds none of this repository's record. Each proposed wording
-is an illustration of a shape.
+is an illustration of a shape. Each `%%` comment the slice writes is at most one sentence, which both
+readings of `issue@agent-skills@a-maintainer-only-comment-of-the-source-gets-two-verdicts` pass.
 
 ## Builds
 
@@ -19,26 +20,60 @@ In this order, each step a commit or more of its own. First, **the conforming st
 conforming step" of `skill@knowledge-architect-planning@cutting-steps-and-slices`, read whole: the
 design-record auditor's drafts on the heads this slice rewrites or touches, verified against each
 head's text when this spec was repaired, found four non-conformant, each brought to the rules on
-design heads before the step or the harvest that writes into it, with each head's citing sites read:
+design heads before the step or the harvest that writes into it, with each head's citing sites read;
+the design audit, at the commit "[agent-skills] The repairs of the transcript review: the owner's
+report of other findings is kept in the rejected entry of the thread's slug", found the bundles the
+first two bullets cut, the list of citing texts and the clause the third keeps, and the tense the
+fourth brings:
 
 - `design@agent-skills@a-head-is-owed-by-an-entry-test`: its account of a change, "and the head was
   restored", and "an audit counted", restated in the present tense, the case pointed to by the
   commit that recorded it, "The findings the retrospective analyses ruled to handle now are
-  handled";
-- `design@agent-skills@code-claims-scope`: retitled to the limit its body states, the changelog's
-  entries excluded, and its thaum case given its source, the issue file
-  crates/agent-skills/docs/open-issues/the-code-claims-axis-reads-plan-documents-only.md, deleted by
-  the commit "[review] Repairs of the review before the merge: slice 0's harvest completed, the
-  issues the milestone schedules closed, a fired tripwire", read at that commit's parent, with its nearest rival named,
-  a reviewer of its own; the retitled head is judged alone by the design-record auditor briefed to
+  handled"; and its reading of each entry test, each of which loses to a nearest rival of its
+  own, per `design@agent-skills@one-decision-per-head`, cut out into one head per test, each
+  citing the gate head: test 1 covers every kind of interface, not only a type or a signature,
+  against a strict test 1, `entry-test-1-covers-every-kind-of-interface`; test 2 counts the sites
+  of one reason, a name or a path repeated being none, each text that states an agent-facing
+  instruction being one site, a restating head included, and a text not yet written none,
+  against the earlier wordings of test 2 and the reading of installed text as a policy with no
+  code, `entry-test-2-counts-the-sites-of-one-reason`; test 3 counts a tool's behaviour measured
+  as well as documented, against a documented-only test 3, `entry-test-3-counts-measured-behaviour`.
+  The gate head keeps the three tests, the owner's intent earning no head, the trade-off with its
+  nearest rival and the owner's report on it, and the case of
+  `design@agent-skills@instruction-record-is-minimal`. Each slug was free by `cargo klarch id`
+  at the design audit, and the step checks it again. Each citing site that `cargo klarch show`
+  lists is re-pointed to the head whose part it cites, among them the head-entry-tests fragment's
+  `%%` line 27 and `issue@agent-skills@whether-a-fragment-s-hosts-are-separate-sites-for-entry-test-2`
+  at its lines 8 and 37. Each created head is judged alone by the design-record auditor briefed to
   check, before the step's commit;
+- `design@agent-skills@code-claims-scope`: cut into two heads, since its two statements lose to
+  different nearest rivals, per `design@agent-skills@one-decision-per-head`. The kept slug,
+  retitled to the limit its body states, the changelog's entries excluded, holds the reading of
+  every statement about code a diff writes, its nearest rival the axis kept on plan documents,
+  and its thaum case given its source, the issue file
+  `path@elsewhere@crates/agent-skills/docs/open-issues/the-code-claims-axis-reads-plan-documents-only.md`,
+  deleted by the commit "[review] Repairs of the review before the merge: slice 0's harvest
+  completed, the issues the milestone schedules closed, a fired tripwire", read at that commit's
+  parent. A new head, `code-claims-reads-documentation-completeness`, free by `cargo klarch id`
+  at the design audit, holds the question on the documentation of each public item a changed
+  public interface adds or changes, its nearest rival a reviewer of its own, which the same method
+  makes a dispatch for nothing. The citing sites are re-pointed to the head whose part each cites:
+  development.md:157 and :170 to the new head, reviews.md:28 kept, and the reviewer's `%%` lines
+  7 and 8, which step 3 rewrites, to both. Both heads are judged alone by the design-record
+  auditor briefed to check, before the step's commit;
 - `design@agent-skills@dependency-decision-home`: its first sentence narrowed to a decision about
   how Components depend on each other, as its title and the sibling head
-  `design@agent-skills@shared-code-decisions-go-to-the-lowest-enclosing-component` have it; the
-  owner's ranking at its fork is untouched;
+  `design@agent-skills@shared-code-decisions-go-to-the-lowest-enclosing-component` have it,
+  keeping "Which Components exist", which the sibling cites it for at components.md:231, and its
+  clause that a dependency decision stays a head rather than a principle; its sentence "Points 1
+  and 4 of the decision-recording skill's rule on the owning Component state it, and the
+  component-creation skill restates it in one sentence" removed, since a head never lists what
+  cites it, per `skill@knowledge-architect-decision-recording@head-shape`; the owner's ranking at
+  its fork is untouched;
 - `design@agent-skills@goal-outcome-survives-empty-skeleton`: "The owner argued that", "the owner's
   other wording" and "a kind of interface the owner intended to provide" removed, each recorded on
-  the argument the paragraph already states, the purpose test.
+  the argument the paragraph already states, the purpose test, and "ruled out" brought to the
+  present tense, the rival then ruling out "a kind of interface that passes the purpose test".
 
 Each edit writes no new argument and changes no word of the owner, so it is the step's work; an
 edit found to need more goes to `skill@knowledge-architect-design` and the step waits for it.
@@ -84,17 +119,21 @@ edit found to need more goes to `skill@knowledge-architect-design` and the step 
    The fragment of the owning Component, line 10, "the second gains a consumer of its interface",
    says "a dependent" instead. The goal standard, line 51, "an interface others consume earns a
    design head", names the consumer interface as test 1 now does. Then every other site of the
-   installed text's source that a search for `consum` or `public interface` or `public API` returns
-   is read in its sentence and judged: kept where it means an intended consumer or keeps Rust's
-   visibility, reworded where it means a depending Component or an undefined "others". The search
+   installed text's source that a search for `consum`, `public interface`, `public API`, or the word
+   `internal` or `internals` returns is read in its sentence and judged: kept where it means an
+   intended consumer or keeps Rust's visibility, reworded where it means a depending Component or an
+   undefined "others"; for `internal`, kept where it means outside the consumer interface and
+   reworded elsewhere. The search
    at the tree this spec was written against returns, besides the sites the steps here rewrite:
    `path@agent-skills@fragments/tripwire-standard.md` line 66; `path@agent-skills@fragments/default-code-shape.md`
-   lines 17 to 22 and 38; `path@agent-skills@fragments/head-shape.md` line 55; the setup skill's
+   lines 17 to 22 and 38; `path@agent-skills@fragments/head-shape.md` line 59; the setup skill's
    source line 301; the decision-recording skill's description; the component-creation skill's
    source lines 111 and 127; the code-claims reviewer's source line 8, the second line of the `%%`
-   comment at lines 7 and 8, which step 3 updates; the design skill's source lines 99, 185, 237 and 944; the code-shape
+   comment at lines 7 and 8, which step 3 updates; the design skill's source lines 99, 185, 237 and 943; the code-shape
    reviewer's source line 3, "public API" in Rust's sense, kept; the planning skill's source line
-   415, "The last step consumes", a verb, kept. `path@agent-skills@fragments/default-code-shape.md`
+   415, "The last step consumes", a verb, kept; and, for `internal`,
+   `path@agent-skills@fragments/default-code-shape.md` line 38, "reach for an internal", a private
+   item, and the retrospective skill's source line 218, "the project's internals", each reworded. `path@agent-skills@fragments/default-code-shape.md`
    lines 17 to 22, the installed copy of `principle@integrated-test-through-public-api`, and the
    component-creation skill's source line 127, "project through its public API as a consumer
    would", the principle's own wording, which the principle names as a copy of its words, are left as
@@ -138,6 +177,9 @@ edit found to need more goes to `skill@knowledge-architect-design` and the step 
    beside the module guidelines and the fragment of a split's reach, states:
    - the status line: once in the crate-level doc of each crate, citing the head, a crate in the
      consumer interface saying it is part of it and an internal crate carrying the internal wording;
+     a crate with no library target carries it at the top of its src/main.rs; the snippet of the
+     maintenance crate carries none, since the line cites a head the project writes after the
+     snippet, and the project's marking adds it;
      once in the doc of each internal module of a crate in the consumer interface; on an item only
      as an exception inside an interface module; a crates.io page or other text the project declares
      free of citations says in words what an internal crate is, and restates no contract;
@@ -152,7 +194,10 @@ edit found to need more goes to `skill@knowledge-architect-design` and the step 
    only internally, `argument@consumer-interface@arg-53`, with the report of R1,
    `argument@consumer-interface@arg-1`, and the mechanism sentence of
    `argument@consumer-interface@arg-29`, per `design@agent-skills@behaviour-additions-need-real-use`,
-   in words, since an installed text cites no entry of this repository. **From a target project's side**: an
+   in words, since a plan item's reference is legal only inside its plan document's directory and
+   no head records that evidence before the harvest; where the harvest writes
+   `internal-change-keeps-no-shim`, its commit replaces those words by a citation of that head and
+   installs the text again, as it does for step 1's `%%` lines. **From a target project's side**: an
    agent editing an internal crate of the project reads the status line where it edits, and the
    development skill it loads before any change to Rust code says what the line permits.
 6. **Goal-setting's step 1**, `thread@consumer-interface@consumer-goals-asked-at-goal-setting`. The
@@ -220,7 +265,8 @@ edit found to need more goes to `skill@knowledge-architect-design` and the step 
   `%%` line, which step 1 does not change, so they cannot refute it: they show only that the
   fragment still ships in the hosts its row names. Shown to fail: edit the fragment without
   `cargo klarch install-agent-skills`, and the check reports the five installed copies.
-- **C2. No installed text uses "consumer" for a depending Component, or "others consume" undefined.**
+- **C2. No installed text uses "consumer" for a depending Component, "internal" in a sense other
+  than outside the consumer interface, or "others consume" undefined.**
   Test: the search of step 2, run again on the installed copies under .claude, matching across a
   line break, each hit read in its sentence, with its verdict listed in the commit; a phrase search
   is a lead, per `skill@knowledge-architect-planning@working-a-slice`. "Others consume" passes
@@ -272,6 +318,14 @@ development, goal-setting and setup skills, each `SKILL.md` in the directory of 
 - The agent-skills design subdocument project-configuration.md, too large for a whole read, which
   the record side of the audit's `cargo klarch worklist` weighs if the harvest writes into it, per
   `design@agent-skills@record-split-found-by-a-command`.
+- `issue@agent-skills@the-review-does-not-ask-whether-items-are-cited-where-they-bear`, whose
+  re-entry point, a design discussion on the review's axes, the milestone's discussion met only
+  for which items the code-claims row reads: it stays open, since step 3 takes up neither of its
+  two questions.
+- `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`, whose
+  re-entry point the conforming step's splits meet: the step builds them under
+  `design@agent-skills@existing-heads-on-touch` as it stands, and its commit adds this slice to
+  the issue's instances.
 
 ## Fails alone on
 
@@ -295,10 +349,12 @@ development, goal-setting and setup skills, each `SKILL.md` in the directory of 
 **The decisions this slice reverses or rewrites, with every text that cites them**, found by
 `cargo klarch show` and by a grep of their wording, and what judges or updates each:
 
-- `design@agent-skills@a-head-is-owed-by-an-entry-test`, its test 1 restated over the consumer
-  interface, at the harvest. Cited at: the agent-skills design subdocuments components.md:319,
-  design-skill-and-heads.md:328 and :334, owner-and-intent.md:117 and :128, shipped-set.md:182 and
-  what-earns-a-record.md:157 and :270, each read by the harvest and kept where it cites the head
+- The reading of entry test 1 that the conforming step cuts out of
+  `design@agent-skills@a-head-is-owed-by-an-entry-test`, `entry-test-1-covers-every-kind-of-interface`,
+  restated over the consumer interface, at the harvest. Cited, at the design audit, as the head it
+  is cut out of: the agent-skills design subdocuments components.md:319,
+  design-skill-and-heads.md:348 and :354, owner-and-intent.md:117 and :128, shipped-set.md:182 and
+  what-earns-a-record.md:157 and :232, each read by the harvest and kept where it cites the head
   without restating test 1; the issues `issue@agent-skills@a-light-verdict-s-demand-can-be-left-unanswered`,
   `issue@agent-skills@audit-axes-beyond-the-design-record`,
   `issue@agent-skills@the-material-finding-duty-has-no-head` and
@@ -309,9 +365,13 @@ development, goal-setting and setup skills, each `SKILL.md` in the directory of 
   `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis` the entries of the list
   that D1 of the milestone document holds, those whose interface is one between crates now
   internal, and no other.
-- `design@agent-skills@code-claims-scope`, rewritten by the harvest to the reviewer's narrowed check.
-  Cited at: the reviewer's source lines 7 and 8, a `%%` comment, updated by step 3; the agent-skills design
-  subdocuments development.md:157 and :170 and reviews.md:28, read by the harvest.
+- `code-claims-reads-documentation-completeness`, which the conforming step cuts out of
+  `design@agent-skills@code-claims-scope`, rewritten by the harvest to the reviewer's narrowed check.
+  Cited, once the conforming step re-points them, at: the reviewer's source lines 7 and 8, a `%%`
+  comment, updated by step 3; the agent-skills design subdocument development.md:157 and :170, read
+  by the harvest. `design@agent-skills@code-claims-scope`, kept for the reading of every statement
+  about code a diff writes, is cited at reviews.md:28 and by the reviewer's `%%` comment, and is
+  not rewritten.
 - `design@agent-skills@dependency-decision-home`, "gives the second a consumer of its interface"
   rewritten to "a dependent" by the harvest. Cited at: the component-creation skill's source line 74,
   a `%%` line, the agent-skills design subdocuments components.md:231 and goals.md:331, and the
@@ -321,9 +381,6 @@ development, goal-setting and setup skills, each `SKILL.md` in the directory of 
 `cargo klarch show` on each decision above and a grep of "interface others consume", "consumer of
 its interface" and "public interface" in every design home:
 
-- `design@agent-skills@split-reach-rule`: its sentence "and break every consumer outside the crate
-  of a public path" read in the coined sense, at the harvest that writes the head of the instruction
-  against shims.
 - `design@agent-skills@goal-outcome-survives-empty-skeleton`: its sentence "an interface others
   consume makes a head", at the agent-skills design subdocument goals.md lines 186 and 187, reworded as step 2
   rewords the goal standard's line 51.
@@ -338,7 +395,9 @@ says "public interface" in Rust's sense of visibility, which `thread@consumer-in
 keeps, so each is read and not changed.
 
 **Read and not changed**: `design@agent-skills@losing-alternatives-filter`, whose words defer to
-entry test 1 as the fragment's do; `design@agent-skills@goal-standard-rules`, which step 6 respects
+entry test 1 as the fragment's do; `design@agent-skills@split-reach-rule`, whose sentence "and break
+every consumer outside the crate of a public path" stays true in the coined sense, and which the
+head of the instruction against shims cites without changing it; `design@agent-skills@goal-standard-rules`, which step 6 respects
 by asking no binding rule; `design@agent-skills@asks-stated-in-installed-text`, which step 7
 applies; `design@agent-skills@bounded-path-in-design`. **Component-creation's count is read and not
 changed**: line 44 of its source keeps its words, "the consumers outside it that the project's
@@ -455,23 +514,29 @@ heads re-points the head-entry-tests fragment's `%%` lines to them and installs 
   argued from its goals, what they name an intended consumer for, and everything else is internal;
   nearest rival, semver for every public item with documented exceptions, Rust's shape,
   `argument@consumer-interface@arg-54`, defeated as the milestone document's decided design says,
-  `argument@consumer-interface@arg-1` and `argument@consumer-interface@arg-55`. The reading of
-  entry test 1 is not this head's: it is the rewritten `design@agent-skills@a-head-is-owed-by-an-entry-test`'s
-  alone, in the next row. "Goals never list items" is cited from
+  `argument@consumer-interface@arg-1` and `argument@consumer-interface@arg-55` and
+  `argument@consumer-interface@arg-56`, each recorded in the head on its merits, naming no one as
+  its source, per `primer@design-heads`. The reading of
+  entry test 1 is not this head's: it is the head of test 1's reading's alone, in the next row. "Goals never list items" is cited from
   `design@agent-skills@goal-outcome-survives-empty-skeleton`, not restated; the route of an item no
   goal covers is no new decision, `argument@consumer-interface@arg-25`, and its text is the
   fragment's alone. Where the head cites the RFCs of `argument@consumer-interface@arg-54`, their
   quotations go to a file under `path@agent-skills@docs/grounding/`, per the root `CLAUDE.md`'s row on a
   finding read outside this project.
   `#consumer-interface-rule → consumer-interface-argued-from-goals`.
-- `thread@consumer-interface@head-test-reads-the-interface`: rewrites
-  `design@agent-skills@a-head-is-owed-by-an-entry-test`, whose reading of test 1 becomes that an
-  interface between two internal Components earns no head by test 1 while test 2 may admit it,
-  citing the new head above; nearest rival, test 1 read literally. Rewrites
-  `design@agent-skills@code-claims-scope` to the reviewer's narrowed check. The Migration entry is
+- `thread@consumer-interface@head-test-reads-the-interface`: writes the narrowed reading of test 1,
+  that an interface between two internal Components earns no head by test 1 while test 2 may admit
+  it, citing the new head above, nearest rival test 1 read literally: in
+  `entry-test-1-covers-every-kind-of-interface` where it loses to that head's rival, or, as its
+  rival differs, in a head of its own, `entry-test-1-reads-the-consumer-interface`, free by
+  `cargo klarch id` at the design audit, by `design@agent-skills@one-decision-per-head`; the
+  cut-out head's "others consume" is reworded to the consumer interface. Rewrites
+  `code-claims-reads-documentation-completeness` to the reviewer's narrowed check. The Migration entry is
   the changelog's. The incumbent, test 1 read literally, is judged by the recording tests for a
   `rejected` entry, as the reversal check moves an incumbent that meets one.
-  `#head-test-reads-the-interface → a-head-is-owed-by-an-entry-test, code-claims-scope`. Per D1 of
+  `#head-test-reads-the-interface → entry-test-1-reads-the-consumer-interface, code-claims-reads-documentation-completeness`,
+  with `entry-test-1-covers-every-kind-of-interface` in place of the first slug where the reading
+  lands there. Per D1 of
   the milestone document, the harvest adds to
   `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis`, under its What and its
   What would close it, the `rejected` entries of the list D1 holds, those of this repository that
@@ -512,8 +577,8 @@ heads re-points the head-entry-tests fragment's `%%` lines to them and installs 
 - `thread@consumer-interface@internal-change-no-shim` and
   `thread@consumer-interface@internal-item-marking`: each earns a head in the agent-skills design
   subdocument development.md only where an entry test passes, since an instruction stated in one
-  skill has one site, by test 2; otherwise its reason is the `%%` line beside it. Touches
-  `design@agent-skills@split-reach-rule`. `#internal-change-no-shim → internal-change-keeps-no-shim`
+  skill has one site, by test 2; otherwise its reason is the `%%` line beside it. Cites
+  `design@agent-skills@split-reach-rule` and changes no word of it. `#internal-change-no-shim → internal-change-keeps-no-shim`
   and `#internal-item-marking → internal-status-marked-by-scope`, where a head is written; no entry
   otherwise. The marking's losing alternatives, a sentence on every item and `#[doc(hidden)]`, are
   judged by the recording tests.
