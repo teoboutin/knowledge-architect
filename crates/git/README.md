@@ -1,7 +1,7 @@
 # knowledge-architect-git
 
 A library that wraps git for the tools of knowledge-architect: the checker of a project's documents
-asks git through it today, and it holds the operations a pool of linked worktrees needs, and the objects, refs and rewords a rewrite of a branch's history needs. A project that uses knowledge-architect names the package
+asks git through it today, and it holds the operations the linked worktrees knowledge-architect's tools keep need, and the objects, refs and rewords a rewrite of a branch's history needs. A project that uses knowledge-architect names the package
 `knowledge-architect` alone, which depends on this one, and never names this crate. It is internal, not intended for use outside knowledge-architect, per
 `design@knowledge-architect@this-repository-s-consumer-interface`; its API is at
 <https://docs.rs/knowledge-architect-git>.

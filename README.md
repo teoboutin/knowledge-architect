@@ -51,7 +51,7 @@ Windows, the documentation build and the tests, the list whose home is `design@x
 | crates/cargo-reader | the library that reads what the tools of knowledge-architect need of Cargo, `knowledge-architect-cargo-reader` |
 | crates/query | the library of the commands that read a project's record, or the changelogs of its dependencies, and run no check, `knowledge-architect-query` |
 | crates/transcript | the library that reads an agent harness's session transcripts, `knowledge-architect-transcript` |
-| crates/worktree-pool | the library that keeps a pool of permanent detached worktrees per clone and leases one to each agent of a batch, `knowledge-architect-worktree-pool` |
+| crates/worktree-pool | the library that keeps the worktrees a clone holds under git's common directory: a pool of permanent detached worktrees, one leased to each agent of a batch, and the feature worktrees of sessions, `knowledge-architect-worktree-pool` |
 | crates/history | the library of the commands that rewrite a branch's history and answer queries over it, `knowledge-architect-history` |
 | crates/create | the library that creates a project and adds a Component to one, `knowledge-architect-create` |
 | crates/testing | what an extension's tests need, and this repository's mock projects with the tests over them, `knowledge-architect-testing` |

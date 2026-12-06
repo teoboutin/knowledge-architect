@@ -36,8 +36,8 @@ pub use transcript::{
 };
 mod worktree;
 pub use worktree::{
-    WorktreeArgs, WorktreeListArgs, WorktreePruneArgs, WorktreeReleaseArgs, WorktreeTakeArgs,
-    WorktreeVerb,
+    WorktreeArgs, WorktreeFeatureArgs, WorktreeListArgs, WorktreePruneArgs, WorktreeReleaseArgs,
+    WorktreeTakeArgs, WorktreeVerb,
 };
 
 pub use crate::check::commands::{
@@ -116,9 +116,10 @@ pub enum Command {
     /// The sessions of Claude Code's transcripts that ran in this project: listed, one shown, or
     /// searched, each line labelled by its fields, and every line not recognised reported.
     Transcript(TranscriptArgs),
-    /// A pool of permanent detached worktrees under git's common directory: one slot leased per
-    /// agent of a batch, at one commit, with a scratch directory, a target directory and a build
-    /// job count; the leases released, the slots listed, the unused ones pruned.
+    /// The worktrees a clone keeps under git's common directory: a pool of permanent detached
+    /// worktrees, one slot leased per agent of a batch, at one commit, with a scratch directory, a
+    /// target directory and a build job count, the leases released, the slots listed, the unused
+    /// ones pruned; and a feature worktree made on a new branch for a session's work.
     Worktree(WorktreeArgs),
     /// The commands over a branch's git history, which also run in a repository with no
     /// manifest: the blobs the branch adds at or above a size, each path alive or dead at HEAD;

@@ -1,7 +1,7 @@
 [package]
 name = "knowledge-architect-worktree-pool"
 readme = "CRATES-IO.md"
-description = "Keeps a pool of permanent detached git worktrees per clone, under git's common directory, and leases one slot to each agent of a batch, with a scratch directory, a target directory and a build job count."
+description = "Keeps the worktrees a clone holds under git's common directory: a pool of permanent detached worktrees, one slot leased to each agent of a batch, with a scratch directory, a target directory and a build job count, and a feature worktree made on a new branch for a session's work."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

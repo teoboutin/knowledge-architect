@@ -296,20 +296,23 @@ later work as a goal is D4. Met by `thread@feature-worktrees@reviewer-pool-share
 
 ```text
 crates/git/src/worktree.rs        pub fn add_branch_worktree(root: &Path, path: &Path, branch: &str, commit: &str) -> io::Result<()>
+crates/git/src/refs.rs            pub fn is_branch_name(root: &Path, name: &str) -> io::Result<bool>
 crates/worktree-pool/src/feature.rs   the verb's module:
                                       pub struct FeatureArgs { pub branch: String, pub at: Option<String> }
                                       pub fn feature(root: &Path, args: &FeatureArgs) -> Result<ExitCode, String>
                                       pub(crate) fn feature_worktree(root: &Path, args: &FeatureArgs) -> Result<Made, String>
                                       pub(crate) struct Made { pub(crate) path: PathBuf, pub(crate) commit: String }
                                       pub(crate) fn dir_name(branch: &str) -> String      // each `/` made `+`
+                                      pub(crate) fn made_text(made: &Made, branch: &str) -> String
+crates/worktree-pool/src/take.rs  target_refusal made pub(crate), with a `why`; pub(crate) const SLOT_CLEAN_WOULD_DELETE: &str
 crates/worktree-pool/src/lib.rs   mod feature; pub use feature::{feature, FeatureArgs};
 crates/worktree-pool/src/pool.rs  Pool::features(&self) -> PathBuf          // <common>/klarch/features
 crates/cli/src/cli/worktree.rs    WorktreeVerb::Feature(WorktreeFeatureArgs), pub struct WorktreeFeatureArgs { branch, at },
                                   Typed::Feature(FeatureArgs), its arm in WorktreeVerb::typed and in run
 ```
 
-Existing names the work uses: `common_dir`, `add_detached_worktree`, `commit_of`, `full_ref_name`
-of the `git` library; `Pool::open`, `Pool::worktrees` of the pool, and the refusal of an unignored
+Existing names the work uses: `common_dir`, `add_detached_worktree`, `commit_of`, `list_refs`,
+`ignores`, `worktree_prefix` of the `git` library; `Pool::open`, `Pool::worktrees` of the pool, and the refusal of an unignored
 `target/` that `take` runs before its first write; `WorktreeVerb`, `Typed`, `WorktreeVerb::typed`
 and `run` of `cli`.
 
@@ -371,7 +374,9 @@ The owner took in the creation of feature worktrees (round R6). The verb:
    `git worktree remove` refuses a worktree holding an untracked `target/`;
 3. resolves `--at` to one commit with `commit_of`, by default HEAD of the worktree the command runs
    in, as `take` does;
-4. refuses where the branch exists, asked with `full_ref_name` of `refs/heads/<branch>`;
+4. refuses where the branch exists, asked with `list_refs` of `refs/heads/<branch>` and an exact
+   match of the name, since `full_ref_name` fails on a revision that names nothing, the answer for a
+   branch that is free, measured with git 2.53.0;
 5. creates `features/` with its parents, then the worktree's directory with an exclusive create,
    refusing where it exists, as `design@worktree-pool@slot-naming` has `take` create a slot's
    directory: git accepts an existing empty directory, and git creates the branch before it refuses a
@@ -698,7 +703,7 @@ Fails alone on: a worktree added on the wrong branch, or detached.
 
 ### Step 2: the verb `feature`
 
-Builds `planned@worktree-pool@src/feature.rs` with the seven steps of the decided design,
+Builds `path@worktree-pool@src/feature.rs` with the seven steps of the decided design,
 `Pool::features` in `path@worktree-pool@src/pool.rs`, the `mod` and `pub use` lines of
 `path@worktree-pool@src/lib.rs`; in `path@cli@src/cli/worktree.rs`, `WorktreeVerb::Feature` with
 `WorktreeFeatureArgs`, `Typed::Feature`, and their arms in `WorktreeVerb::typed` and `run`; in
