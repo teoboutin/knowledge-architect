@@ -106,8 +106,8 @@ both slice specs cite them.
   `argument@fewer-review-rounds@arg-57`, `argument@fewer-review-rounds@arg-58`.
 - **Its shape**: `spec@fewer-review-rounds@heads-cut-by-act`, "Decided design".
 - **Relations**: absorbs `thread@fewer-review-rounds@touched-heads-fragment`; changes the case 2
-  bullet of `design@agent-skills@existing-heads-on-touch`, whose rejected rival stays rejected on its
-  recorded reason; closes `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`;
+  bullet of `design@agent-skills@existing-heads-on-touch`, whose rejected rival stays rejected on the
+  ground that still holds, that no listing shows the debt, as slice 1's harvest says; closes `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`;
   `design@agent-skills@pre-harvest-conformance`, which carries case 1, stays.
 
 ### An older debt met in a head is opened as an older-debt issue by whoever meets it, as now `##older-debt-recording`
@@ -117,8 +117,8 @@ both slice specs cite them.
   debt; B, the reviewer alone opens one; C, whoever meets the head, as now.
 - **What changed across rounds**: the session's default was A, argued in the reply to R5 by testing
   both halves of the recorded reason against it, `argument@fewer-review-rounds@arg-22`. In R9 the
-  owner reported reading the listing of those issues and acting on it, or waiting for the audit, by
-  the owner's own choice, `argument@fewer-review-rounds@arg-57`. That report defeated the premise of
+  owner reported that recorded older debts let the owner handle them alone, without a full audit,
+  or wait for the audit, by the owner's own choice, `argument@fewer-review-rounds@arg-57`. That report defeated the premise of
   A, and the session's default became C in the reply to R9.
 - **Final state**: approved. Held presumed-settled for the search after R9, closed by the owner's
   word on the table in R11.
@@ -277,7 +277,7 @@ both slice specs cite them.
 - **Rival weighed**: keep the lines and narrow the review to lines that contradict their head,
   `argument@fewer-review-rounds@arg-55`.
 - **Its shape**: `spec@fewer-review-rounds@heads-cut-by-act`, "Decided design".
-- **Relations**: reverses part of `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head`;
+- **Relations**: reverses `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head`;
   premortem cause P5 stresses it.
 
 ### Every dispatch an installed text fixes at a step stays, each head that cites the orchestration goal re-argued on its own ground, and the head on dividing work by judgement leaves with its two retrospective questions `##fixed-dispatches-kept`
@@ -421,7 +421,7 @@ strict.
 ### A split must say whether each part earns a head, or the receiving agent applies it as received `##arg-2`
 
 R1, the owner. Bears on `thread@fewer-review-rounds@split-carries-entry-test`. The owner argued that a
-split proposal must strongly consider whether each statement of the split earns a head at all, and
+split proposal probably also needs to strongly consider whether each statement of the split earns a head at all, and
 that the list of decisions a reviewer's finding identifies must carry that too; otherwise an agent
 receiving the split applies it as it is.
 
@@ -908,7 +908,7 @@ a line written by a repair recorded two decisions inside one head, which exposed
 next round reported. Lines helped the reviewer find bundles. Under the proposal, the writer finds
 those bundles at the partition step and the final check, before the commit."
 
-### The owner's report: only planned items are conformed, and the owner reads the older-debt issues `##arg-57`
+### The owner's report: only planned items are conformed, and recorded older debts let the owner handle them or wait for the audit `##arg-57`
 
 R9, the owner. Bears on `thread@fewer-review-rounds@older-debt-recording` and
 `thread@fewer-review-rounds@touched-head-scope`. The owner said that, not having read the paragraph in
@@ -917,7 +917,7 @@ exception: only planned items are brought to conformance, and an item touched th
 anticipated is not. The owner reported that such cases keep being recorded, so that the owner can
 handle them alone without a full audit if needed, or wait for the audit, by the owner's own choice.
 
-### The owner's use of the listing defeats the premise of A; only case 2 changes `##arg-58`
+### What recorded older debts let the owner do defeats the premise of A; only case 2 changes `##arg-58`
 
 Reply to R9, the session. Bears on `thread@fewer-review-rounds@older-debt-recording` and
 `thread@fewer-review-rounds@touched-head-scope`. "My argument for A assumed that nobody reads an
