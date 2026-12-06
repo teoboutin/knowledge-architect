@@ -149,7 +149,8 @@ pub(crate) fn resolve(
     for category in &declared.categories {
         // An entry writes its category before `, <class>: `, and the preamble lists them joined by
         // `, `, so a category holding either separator could be read back as another, per
-        // `design@model@changelog-entry-categories`.
+        // `design@model@changelog-entry-categories`; a line break would write a line of its own
+        // into the preamble, per `design@model@preamble-values-hold-no-line-break`.
         let why = if category.trim().is_empty() {
             Some("is empty")
         } else if category.trim() != category {
@@ -200,6 +201,33 @@ pub(crate) fn resolve(
         category_components.insert(category.clone(), kept);
     }
 
+    // The preamble writes `assembled` and `assembled-url` into one sentence and is read back line
+    // by line, so a line break in either would write a line of its own, which the read takes by
+    // its shape, per `design@model@preamble-values-hold-no-line-break`. The complaint shows the
+    // value as written, its line break escaped by `Finding`.
+    let mut one_line = |key: &str, value: &str, what: &str| {
+        let holds = value.contains(['\n', '\r']);
+        if holds {
+            complaints.push(Finding::in_file(
+                MANIFEST_NAME,
+                format!("`{value}` in [changelog] {key} holds a line break"),
+                format!(
+                    "write the {what} on one line; the preamble would read the text after the \
+                     line break as a line of its own, and the key declares nothing until then"
+                ),
+            ));
+        }
+        !holds
+    };
+    let assembled_url = declared
+        .assembled_url
+        .clone()
+        .filter(|url| one_line("assembled-url", url, "URL"));
+    let written_one_line = declared
+        .assembled
+        .as_ref()
+        .is_none_or(|path| one_line("assembled", &path.to_string_lossy(), "path"));
+
     // A path refused here, per `design@model@assembled-path-taken-by-no-other-file`, is a
     // complaint of phase 1, which stops every run before a check or a writer reads the table, so
     // the default it falls back to is never acted on.
@@ -207,7 +235,7 @@ pub(crate) fn resolve(
         .assembled
         .clone()
         .unwrap_or_else(|| PathBuf::from(DEFAULT_ASSEMBLED));
-    if !normalise_one("[changelog] assembled", &mut assembled, complaints) {
+    if !written_one_line || !normalise_one("[changelog] assembled", &mut assembled, complaints) {
         assembled = PathBuf::from(DEFAULT_ASSEMBLED);
     } else if assembled.as_os_str().is_empty() {
         complaints.push(Finding::in_file(
@@ -223,7 +251,7 @@ pub(crate) fn resolve(
     ChangelogTable {
         components,
         assembled,
-        assembled_url: declared.assembled_url.clone(),
+        assembled_url,
         categories,
         unclassed,
         category_components,
@@ -312,6 +340,43 @@ mod tests {
                 resolved(&format!("categories = [\"A\"]\nassembled = \"{path}\"\n"));
             assert_eq!(complaints.len(), 1, "{path:?}: {complaints:?}");
         }
+    }
+
+    /// The claim: an `assembled-url` holding a line break is a complaint that shows the value as
+    /// written, its line break escaped, and leaves the preamble with no link. Mutation checked: in
+    /// `resolve`, `let holds = value.contains(['\n', '\r']);` made `let holds = false;`; caught.
+    #[test]
+    fn an_assembled_url_holding_a_line_break_is_refused() {
+        let (table, complaints) = resolved(
+            "categories = [\"A\"]\nassembled-url = \"https://x\\nCategories, in order: Evil.\"\n",
+        );
+        assert_eq!(table.assembled_url(), None);
+        let shown: Vec<String> = complaints.iter().map(ToString::to_string).collect();
+        assert_eq!(
+            shown,
+            ["knowledge-architect.toml  `https://x\\nCategories, in order: Evil.` in [changelog] \
+              assembled-url holds a line break\n    \u{2192} write the URL on one line; the preamble \
+              would read the text after the line break as a line of its own, and the key declares \
+              nothing until then"]
+        );
+    }
+
+    /// The claim: an `assembled` path holding a line break is a complaint that shows the path as
+    /// written, its line break escaped, and declares nothing, the default path standing in for it.
+    /// Mutation checked: in `resolve`, `if !written_one_line || !normalise_one(` made
+    /// `if false || !normalise_one(`; caught, since the path is then kept.
+    #[test]
+    fn an_assembled_path_holding_a_line_break_is_refused() {
+        let (table, complaints) =
+            resolved("categories = [\"A\"]\nassembled = \"docs/CHANGES\\r\\nx.md\"\n");
+        assert_eq!(table.assembled(), Path::new("CHANGELOG.md"));
+        let shown: Vec<String> = complaints.iter().map(ToString::to_string).collect();
+        assert_eq!(
+            shown,
+            ["knowledge-architect.toml  `docs/CHANGES\\r\\nx.md` in [changelog] assembled holds a \
+              line break\n    \u{2192} write the path on one line; the preamble would read the text \
+              after the line break as a line of its own, and the key declares nothing until then"]
+        );
     }
 
     /// The claim, a category restricted by `[changelog.category-components]` is admitted in the

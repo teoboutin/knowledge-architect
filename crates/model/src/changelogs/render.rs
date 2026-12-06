@@ -385,10 +385,8 @@ const OWN_ENTRIES: &str = "This file holds the entries of this crate only.";
 /// read or not, a package that is empty or opens with white space, which no Cargo package name
 /// does, an empty name of the whole project's changelog, a list of categories holding an empty,
 /// a padded or a repeated item, and a version that is no version. A package's name and the
-/// manifest's table refuse each of these shapes, so [`expected_preamble`] writes none of them,
-/// but one: the table admits a line break in `[changelog] assembled` and `assembled-url`, which
-/// splits the sentence naming the whole project's changelog over lines the read reports, per
-/// `issue@model@an-assembled-url-with-a-line-break-injects-a-line-into-every-preamble`. The name of
+/// manifest's table refuse each of these shapes, and a line break in every value the preamble
+/// writes, so [`expected_preamble`] writes none of them. The name of
 /// the whole project's changelog is whatever lies between the sentence's opening and its end, if
 /// not empty, as the table admits an assembled path that opens with white space or is white space
 /// alone; a version repeated in the list of unclassed versions is read, as the table admits it. A

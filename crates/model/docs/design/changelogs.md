@@ -131,6 +131,34 @@ a run that loops, a write into the install's files, or a hand-written changelog 
 
 - `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
 
+### Every `[changelog]` value a preamble writes is refused where it holds a line break `##preamble-values-hold-no-line-break`
+
+A category, the `assembled` path and the `assembled-url` are each written into a crate's preamble,
+the categories into its list, the path and the URL into the sentence that names the assembled file.
+The preamble is read back line by line, each line by its shape, per
+`design@check@category-order-in-preamble`, so a value holding a line feed or a carriage return
+writes a line of its own, which the read takes by its shape: a URL ending in a line that opens
+`Categories, in order: ` gives every crate a list of categories the manifest does not declare, and
+the preamble check accepts it, since the file equals the text the manifest determines. Each such
+value is a complaint of the manifest's resolve that shows the value as written, its line break
+escaped as every finding escapes one, and the value declares nothing, per
+`design@model@a-wrong-declaration-is-a-finding`. The constraint derives from
+`goal@documentation-has-a-structure-and-a-model`: a tool of knowledge-architect can tell whether
+what it read is right, which a consumer reading a preamble cannot where a line of it is injected.
+
+The refusal of the `,` and the `:` in a category stands on another ground, an entry's tag read back
+as another category or class, per `design@model@changelog-entry-categories`; and
+`design@model@assembled-path-taken-by-no-other-file` refuses an assembled path that no writer can
+carry out, a ground that does not reach a path holding a line break, which a writer can write.
+
+The nearest rival refuses the line break in the URL alone. It loses because the `assembled` path is
+written into the same sentence of the preamble, so a path holding a line break injects a line the
+same way.
+
+**Relies on:**
+
+- `design@check@category-order-in-preamble`
+
 ### Only a project with two changelog crates or more has an assembled changelog `##assembled-changelog-from-two-crates`
 
 With one changelog crate, nothing is assembled, whatever `[changelog] assembled` says: that crate's
