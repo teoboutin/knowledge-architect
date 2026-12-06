@@ -677,7 +677,7 @@ Each slice is one branch and one pull request, merged before the next begins.
    `thread@consumer-interface@consumer-scope-in-goal-review`. Fails alone on: an installed text
    that still reads "consumer" or "others consume" in the old sense, or a host of the fragment that
    no longer reads whole.
-2. [Slice 2: this repository's conformance](klarch-conformance/README.md): the root head listing
+2. [Slice 2: this repository's conformance](harvested/klarch-conformance/README.md): the root head listing
    the consumer interface, the versioning and changelog heads rewritten to it, the status line of
    every crate, the heads argued again, `thread@consumer-interface@xtask-reaches-internals`
    among them, and the four issues; it carries

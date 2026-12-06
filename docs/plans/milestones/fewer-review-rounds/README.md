@@ -202,7 +202,7 @@ repairs them** (re-taken with `cargo klarch show <reference>`):
 
 | decision | change | citing texts | repaired by |
 | --- | --- | --- | --- |
-| `design@agent-skills@one-decision-per-head` | the test replaced | design homes of agent-skills (14 sites), tripwires.md (2), head-shape.md, three issues of agent-skills, one of check, and `spec@consumer-interface@klarch-conformance` | slice 1, its harvest |
+| `design@agent-skills@one-decision-per-head` | the test replaced | design homes of agent-skills (14 sites), tripwires.md (2), head-shape.md, three issues of agent-skills, one of check, and `milestone@plans@consumer-interface` | slice 1, its harvest |
 | `design@agent-skills@one-home-for-head-rules` | the procedure leaves the decision-recording skill for fragments; a fragment hosted by the design skill | design homes (8 sites), three fragments | slice 1 |
 | `design@agent-skills@reviewer-reports-the-partition` | the finding carries an entry verdict per group | the reviewer, the auditor, what-earns-a-record.md (2) | slice 1 |
 | `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head` | reversed: a decision with a head takes no line in the commit that writes its head | the reviewer, design homes (2), head-shape.md | slice 1 |
