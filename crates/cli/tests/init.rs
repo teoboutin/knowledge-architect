@@ -1086,10 +1086,17 @@ fn a_failure_after_the_first_write_exits_one() {
         )
         .unwrap();
         if writes_through {
-            eprintln!(
-                "skipped: this process writes into a read-only directory, as root does, so a write \
-                 failure after the first write cannot be built"
-            );
+            #[expect(
+                clippy::print_stderr,
+                reason = "a test skipped for want of a read-only directory says so on stderr, \
+                          where `cargo test` shows it; no command's exit code is at stake in a test"
+            )]
+            {
+                eprintln!(
+                    "skipped: this process writes into a read-only directory, as root does, so a write \
+                     failure after the first write cannot be built"
+                );
+            }
             return;
         }
 

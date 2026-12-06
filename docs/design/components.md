@@ -685,6 +685,43 @@ rival by a default, not a rule. The copies leave with the last command that retu
 - `design@history@history-depends-on-git-alone`
 - `principle@an-operation-in-git-s-terms-is-the-library-s`
 
+### A write to stderr ignores its error, never through `eprintln!`, which the lint `print_stderr` refuses `##stderr-written-with-its-error-ignored`
+
+Every write to stderr in the code of a crate of the workspace, the maintenance tool included, is
+`let _ = writeln!(std::io::stderr(), ...)`, its error ignored. `eprintln!` panics where its write
+fails, and a write to a pipe whose reader has closed fails, since the Rust runtime ignores
+`SIGPIPE`: the process exits 101, a code `principle@exit-code-ladder` does not hold, where the run
+would exit 0, 1 or 2. A message lost on a closed stderr is lost to no reader, since none reads it.
+The rule follows the binary rather than the crate: a library's write to stderr runs in a binary
+whose exit code the ladder governs.
+
+The nearest rival restores `SIGPIPE`'s default action at start. It loses on two facts: the process
+then dies by a signal, with no exit code of the ladder; and the signal would also kill the process
+on a write to a git child that exited early, where the `git` crate reads the error and reports
+git's own message, as the module documentation of `path@worktree-pool@src/output.rs` records.
+
+The rule asks for no writer to stderr shared by the crates: each write is one line of the standard
+library, which asks nothing a copy could drift on, while the writer to stdout ends the run with exit
+2 on a failed write and is kept per crate, per
+`design@knowledge-architect@a-copy-of-the-writer-per-crate`. A crate may hold a helper of its own,
+as `gates` holds `complain`, which the maintenance tool calls too, per
+`design@gates@verdict-from-exit-codes`.
+
+**The rule is enforced by clippy's lint `print_stderr`, denied in the workspace's lint table**,
+which every crate takes whole, per `design@knowledge-architect@doc-lints-table`, so a reintroduced
+`eprintln!` or `eprint!` fails the clippy gate at its site. No test can hold every site: a test of a
+closed stderr runs one path of one binary, and a write moved back to `eprintln!` on any other path
+passes the suite. Test code that writes to stderr, where no command's exit code is at stake, states
+its reason at the site, in `#[expect(clippy::print_stderr, reason = ...)]`. A doc example a binary
+copies, and the setup snippet a project's maintenance crate copies, write stderr the same way and
+state the reason in their own comment, since they land in another project, where no reference to
+this one resolves.
+
+**Relies on:**
+
+- `principle@exit-code-ladder`
+- `design@knowledge-architect@doc-lints-table`
+
 ### The gates runner is a published library, and a project keeps a small binary of its own `##gates-crate`
 
 The runner is the package knowledge-architect-gates. A project's maintenance crate, a crate named

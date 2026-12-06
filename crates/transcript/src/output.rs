@@ -10,8 +10,8 @@
 //! disposition is not restored instead, because that would also kill the process on a write to a
 //! git child that exited early, where the `git` crate reads the error and reports git's own message.
 //!
-//! A message to stderr is written with `writeln!`, its error ignored: `eprintln!` panics, exit 101,
-//! where stderr is a pipe whose reader has closed, and the run's exit code is the ladder's.
+//! A message to stderr is written with `writeln!`, its error ignored, per
+//! `design@knowledge-architect@stderr-written-with-its-error-ignored`.
 
 use std::io::{ErrorKind, Write};
 

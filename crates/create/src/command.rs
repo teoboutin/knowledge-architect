@@ -9,9 +9,8 @@
 //! in every command, and `check --fix` completes that run.
 
 use std::path::{Component, Path, PathBuf};
-// Stderr is written with `writeln!`, its error ignored: `eprintln!` panics, exit 101, where
-// stderr is a pipe whose reader has closed, since the Rust runtime ignores `SIGPIPE`, and a
-// command that could not run exits 2, per `principle@exit-code-ladder`.
+// Stderr is written with `writeln!`, its error ignored, per
+// `design@knowledge-architect@stderr-written-with-its-error-ignored`.
 use std::io::Write as _;
 use std::process::ExitCode;
 
