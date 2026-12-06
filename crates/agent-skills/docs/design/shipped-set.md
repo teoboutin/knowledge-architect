@@ -28,6 +28,26 @@ drift ships: a skill missing from the list is never installed, and nothing repor
 test `every_shipped_file_is_installed_in_the_owned_namespace` holds the build script to the
 namespace, since an install path outside it would write a file the project owns.
 
+### The text `agent-skills` installs is in the consumer interface, its skill names, agent names and section slugs included, and its library is internal `##installed-text-is-the-crate-s-consumer-interface`
+
+The installed text, the files under `path@agent-skills@content/`, `path@agent-skills@fragments/` and
+`path@agent-skills@snippets/` that the install copies into a project, is in knowledge-architect's
+consumer interface, per `design@knowledge-architect@this-repository-s-consumer-interface`: a target
+project's agents act on the text, and its own text cites the text's skill names, agent names and
+section slugs, per `goal@agents-get-a-complete-workflow`. A change of the text is entered in this
+crate's changelog, per `design@knowledge-architect@entry-owning-component`. The crate's library, the
+build of the shipped set and the functions that write it, is internal: `cli` and the maintenance tool
+call it, and no goal names an intended consumer of it.
+
+The nearest rival records the crate whole in the consumer interface, since it is published and ships
+the text. It loses because no goal names an intended consumer of the library, so its items would
+earn entries and heads no intended consumer reads, against
+`design@agent-skills@consumer-interface-argued-from-goals`.
+
+**Relies on:**
+
+- `design@knowledge-architect@this-repository-s-consumer-interface`
+
 ### The build ships one text whatever the line endings of the checkout it runs in `##one-shipped-text-from-any-checkout`
 
 The functions of `path@agent-skills@src/render.rs` that `path@agent-skills@build.rs` gives the files it ships from

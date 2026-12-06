@@ -311,8 +311,8 @@ dependent               a Component that depends on another (replaces "consumer"
                         `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`;
                         not written, each stated by the development skill alone, so entry test 2
                         fails: `internal-change-keeps-no-shim`, `internal-status-marked-by-scope`
-`path@knowledge-architect@docs/design/naming-and-packaging.md`   slice 2: `this-repository-s-consumer-interface`,
-                        `printed-output-internal-unless-named`
+`path@knowledge-architect@docs/design/naming-and-packaging.md`   slice 2: `design@knowledge-architect@this-repository-s-consumer-interface`,
+                        `design@knowledge-architect@printed-output-internal-unless-named`
 `path@agent-skills@docs/design/what-earns-a-record.md` or the home the harvest's subject judgement gives,
                         slice 1: `design@agent-skills@consumer-scope-met-at-pin-move`; not written, a
                         choice of the work's order that no text applies, so no test passes:
@@ -324,7 +324,7 @@ dependent               a Component that depends on another (replaces "consumer"
                         `maintenance-tool-uses-exports`
 `path@model@docs/design/the-crate.md`   slice 2, its conforming step: `design@model@public-for-a-dependent-across-a-crate-boundary`,
                         `design@model@model-publishes-its-entity-table-as-is`
-`path@agent-skills@docs/design/shipped-set.md`   slice 2: `installed-text-is-the-crate-s-consumer-interface`
+`path@agent-skills@docs/design/shipped-set.md`   slice 2: `design@agent-skills@installed-text-is-the-crate-s-consumer-interface`
 slice 2, its conforming step, beside the heads they are split out of:
                         `design@knowledge-architect@skill-change-is-a-patch` and `design@knowledge-architect@documentation-lints-on-every-crate`, in
                         versions-and-releases.md and build-and-tests.md of the root;

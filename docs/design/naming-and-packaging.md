@@ -33,6 +33,98 @@ to gain a name, and an installed setup snippet would change with them; a migrati
 
 - `design@knowledge-architect@capability-cost-before-migration`
 
+### knowledge-architect's consumer interface is what its goals name an intended consumer for, listed by crate, and every other crate is internal `##this-repository-s-consumer-interface`
+
+The consumer interface, as `design@agent-skills@consumer-interface-argued-from-goals` defines it and
+`design@agent-skills@consumer-interface-recorded-in-heads` has the root list it, is:
+
+| crate (package) | what of it is in the consumer interface | the goals that name its intended consumers and their use |
+| --- | --- | --- |
+| `cli` (`knowledge-architect`) | every command and option of `klarch`, and every key of the manifest; the printed forms `design@knowledge-architect@printed-output-internal-unless-named` names that `klarch` prints; the library at `knowledge_architect::…`, its root and its modules `extension`, `document` and `cli` | `goal@agents-get-a-complete-workflow`, whose workflow the commands carry out; `goal@documentation-stays-consistent`, whose conformance is established by running the checker; `goal@documentation-has-a-structure-and-a-model`, under which a project declares its manifest; `goal@tasks-a-tool-does-better-are-the-tool-s`, for the commands that do a recurring task; `goal@projects-add-their-own-checks`, for the library an extension and the binary that registers it are written against |
+| `testing` (`knowledge-architect-testing`) | its library | `goal@projects-add-their-own-checks`: what an extension's tests are written against |
+| `gates` (`knowledge-architect-gates`) | its library, and the printed forms the printed-output head names of it | `goal@generic-tools-and-procedures-are-shipped` |
+| `mutate` (`knowledge-architect-mutate`) | its library, and the printed forms the printed-output head names of it | `goal@generic-tools-and-procedures-are-shipped` |
+| `agent-skills` (`knowledge-architect-agent-skills`) | the text it installs, its skill names, agent names and section slugs included, and not its library, per `design@agent-skills@installed-text-is-the-crate-s-consumer-interface` | `goal@agents-get-a-complete-workflow`: a project's own text cites those names, and its agents act on the text |
+
+The library at `knowledge_architect::…` is the list of `path@cli@tests/public_paths.rs`, every public
+path a consumer names, whose build fails when a path leaves the facade; this head cites that list
+and does not copy it. An item a crate of the consumer interface re-exports is in the consumer
+interface at the path the consumer uses, with every method a consumer can call on it there, per
+`design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`: among the items that list
+holds, `Model`, `Manifest`, `Finding`, `Document` and `FindError` are defined in `model` or `check`,
+and `Entry` and `EntryKind` in `git`, which `check`'s module `extension` re-exports; and `testing`
+re-exports `check`'s module `run`.
+
+Every other crate is internal: `check`, `model`, `git`, `cargo-reader`, `query`, `transcript`,
+`worktree-pool`, `create` and `history`, and `agent-skills` as a library. No goal names an intended
+consumer of any of them. For `check`, `model` and `git`, whose items `cli` and `testing` re-export,
+`design@knowledge-architect@the-binary-crate-keeps-the-package-name` adds that a project's build
+names `knowledge-architect` and no crate of the checks, so a consumer meets their items at the
+re-exporting path alone. That the adopting projects depend on `knowledge-architect`,
+`knowledge-architect-gates`, `knowledge-architect-mutate` and `knowledge-architect-testing` alone is
+an observation that agrees, and grounds no line here, since `goal@serves-one-kind-of-project` rules
+out narrowing what knowledge-architect covers on what the projects that exist today need.
+
+The nearest rival makes `model` a crate of the consumer interface, since it defines the types an
+extension reads. It loses: no goal names an intended consumer of `model` as a crate, and an extension
+is written against `knowledge_architect::…`, the package a project's build names, per
+`design@knowledge-architect@the-binary-crate-keeps-the-package-name`.
+
+**Relies on:**
+
+- `design@agent-skills@consumer-interface-argued-from-goals`
+- `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`
+- `design@knowledge-architect@the-binary-crate-keeps-the-package-name`
+
+### A printed form of a tool knowledge-architect ships is internal unless this head names it `##printed-output-internal-unless-named`
+
+What a command prints is internal, so its wording changes with no changelog entry and no bump,
+except the forms this head names: the verdict line and the exit codes, and each printed form the
+installed text instructs an agent to read and act on, each listed with the crate whose interface a
+consumer meets it through. Found by a search of the installed sources under
+`path@agent-skills@content/`, `path@agent-skills@fragments/` and `path@agent-skills@snippets/`, read
+at each site:
+
+- through `cli`, what `klarch` prints:
+  - `check`, `check --staged` and `check --fix`: the exit codes 0, 1 and 2; the last line, `PASSED:
+    no findings` or `FAILED: <n> findings above`; each finding line by its shape, its location, its
+    message and its repair as lines, while the words of a cause stay internal, per
+    `design@knowledge-architect@cause-text-by-fragment-unless-absence`; the notice naming the phases
+    a stopped run did not judge; the summary lines `checked:`, `registers:` and `references:`; and the
+    refusal of `check --fix` naming its two repairs;
+  - `commits`: its findings by the same shape, and its exit codes;
+  - `show`: an entry's text, its file and line, and its inbound references after `referenced at:`;
+    `issues` and `tripwires`, `tripwires --guarding` included: the header and the row of each entry,
+    its columns, and `(no entry)`; `anchors`: each anchor with its kind and its path, and the home of
+    each register it carries; `model`: each heading and slug definition with its file and line; `id`:
+    each entity defined under each candidate; `changelog`: each version's entries, its Migration
+    entries under one heading; and the help text of each command;
+  - `worklist`: the exit code of each mode; the refusal of `--titles` and of `--out` on stderr,
+    `the seed <ref> names no entry of the record` and its `pull-in` form among them; the notices
+    `--out` prints; the files `--titles`, `--out` and `--verify` write, by their names and their
+    lines; the findings and the last line of `--check`; each finding line of `--verify`, naming
+    `agent-<n>/report.md`; and the list `--left-out` prints;
+  - `worktree take`: its take id and, per agent, its slot's path, target directory, scratch
+    directory and job count, and the JSON `--json` prints;
+  - `transcript list`: each session's handle; `transcript search`: each line's number; `transcript
+    show`: its lines in order with their labels, its header, and, with `--redact`, its last line
+    counting the replacements;
+- through `gates`, a project's gates command: its exit code, and the complete output of each gate
+  under target/gates/;
+- through `mutate`, `cargo x mutate run`: its verdict word, `caught`, `SURVIVED` or
+  `unmutatable here`, its exit codes, and its line `mutation applied to <file>, first changed line
+  <n>`.
+
+It serves `goal@agents-get-a-complete-workflow`: the workflow that goal needs complete acts on what
+the installed text has agents read, so a change of such a form changes what a target project's
+agents do, and a consumer meets it as a change of the command. The nearest rival reads every printed
+change as a command change of `design@knowledge-architect@versioning-policy`, every printed line a
+part of the command's usage. It loses because a line the installed text names nowhere is acted on by
+no consumer the goals name. The owner reported, as a judgement of expected use, that a command's
+output is no stable interface save documented exceptions, which agrees. Which data gains a
+machine-readable form or a library function is
+`issue@knowledge-architect@command-output-is-not-declared-a-contract`.
+
 ### The crates of the checker's tools are facades, every module but a role module private `##api-facade`
 
 Each crate root, with the role modules beside it where
