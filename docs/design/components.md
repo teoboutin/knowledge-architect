@@ -514,14 +514,14 @@ manifest it writes change alone.
 the crate that holds it, per `design@cli@command-parsing-home`; a project names this one package for what it builds, per
 `design@knowledge-architect@the-binary-crate-keeps-the-package-name`. A commands module in a crate that contributes a command would form a cycle with every other
 such crate that depends on it, so the module sits above them all, per
-`design@agent-skills@top-level-binary-crate`. A frontend that is no command line depends on the crates below it, with no
-parser in them. `cli` flattens no command of `gates`,
+`design@agent-skills@top-level-binary-crate`. A frontend of this project that is no command line, should one be written,
+depends on the crates below it, with no parser in them. `cli` flattens no command of `gates`,
 per `design@knowledge-architect@build-or-test-tools-outside-klarch` and
 `rejected@knowledge-architect@gates-command-of-the-checker`. The rival, the library and the binary as one crate, saves no
 dependency once the commands span crates: `rejected@knowledge-architect@single-crate`.
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, the program's command line, pays
-because each frontend then pulls the logic from the crates below with no parser in them. It is
+because each frontend of this project then pulls the logic from the crates below with no parser in them. It is
 cut out because no crate that contributes a command can hold the commands' declarations and their
 dispatch, per `design@cli@the-commands-are-a-library-module`: holding them, it would depend on every
 other such crate, a cycle with each one that depends on it, as above. Its own tests are
@@ -656,8 +656,8 @@ prints, and returns `Result<ExitCode, String>`. Printing stays where the data is
 
 Printing as it works over a function that returns data for `cli` to print and map to a code, which no goal ranks: the
 session ranked the rival's cost, a rewrite of the printing sites, some inside a write loop, with the order of what
-`check --fix` lists at risk, above the choice's cost, a frontend that is no command line receiving stdout, and a process
-that ends on a closed stdout. The rival meets such a frontend whole; under this choice it still names no clap type. A
+`check --fix` lists at risk, above the choice's cost, a frontend of this project that is no command line, should one be
+written, receiving stdout, and a process that ends on a closed stdout. The rival meets such a frontend whole; under this choice it still names no clap type. A
 command can return data later, one at a time, which
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` records.
 

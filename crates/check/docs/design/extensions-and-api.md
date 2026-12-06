@@ -90,10 +90,14 @@ of the run comparable with the walk and the parse reopens caching the scan insid
 **An extension cannot add a kind to the entity table.** A reference kind is `check`'s, so an extension's
 subject cannot be cited as `<kind>@<anchor>@<id>`. Nothing needs that today.
 
-### `check`'s role modules publish what a consumer of the library needs, and nothing for `check`'s own tests `##the-facade-publishes-what-a-consumer-needs`
+### `check`'s role modules publish what an intended consumer meets through `cli` and `testing`, and what a dependent of this project needs, and nothing for `check`'s own tests `##the-facade-publishes-what-a-consumer-needs`
 
-The library has five kinds of consumer: a binary that registers an extension, the extension, the
-extension's tests, a frontend that is no command line, which the session assumed may be written, and `create`, the crate above it whose runs end as `check --fix` ends. Of these, the last two name `commands`, through this package, beside the tests of `testing`, which publishes `run`; `create` also takes the install from it, since `init` installs the shipped set,
+`check` is internal, per `design@knowledge-architect@this-repository-s-consumer-interface`, and its
+library is met two ways. Three kinds of intended consumer meet it through `cli`'s and `testing`'s
+re-exports: a binary that registers an extension, the extension, and the extension's tests. Three
+dependents of this project name it directly: `cli`, which names `commands` for the command line;
+`testing`, which publishes `run`; and `create`, the crate above it whose runs end as `check --fix`
+ends, which names `commands` too. `create` also takes the install from it, since `init` installs the shipped set,
 and `staged_changes_stop_the_fix`, a narrow answer, rather than the staged list that answers it, since `create` needs only whether the fix stops. **Driving a run over a mock project is part of what the library
 publishes**, because a project that adopts the tool with a subject of its own, per
 `goal@every-target-project-can-adopt-it`, has to test that subject as `check` tests
@@ -107,7 +111,7 @@ the refusal in its own suite. Its facade is shaped as `design@knowledge-architec
 
 | module | what it serves |
 | --- | --- |
-| `commands` | a frontend, the command line among them: the logic of the commands of this crate behind a typed function, what `create` takes of the install, refusing a foreign build or another version, gathering a run's inputs |
+| `commands` | `cli`'s command line, and `create`: the logic of the commands of this crate behind a typed function, what `create` takes of the install, refusing a foreign build or another version, gathering a run's inputs |
 | `extension` | writing an extension: its two traits, what `check` hands them, what they return |
 | `document` | reading a document's parse, per `design@check@an-extension-builds-its-own-model` |
 | `run` | driving a run's phases and reading what the last one reports, as the binary does |
@@ -121,10 +125,11 @@ the refusal in its own suite. Its facade is shaped as `design@knowledge-architec
 - **A value only `check` produces is read, not built.** `Report` and `Snapshot` have public read-only
   methods and no public constructor; `Outside`'s is `model`'s, whose variants a reader matches. A value a consumer starts from, such
   as a `Manifest`, a `Model` or a `Finding`, keeps its public constructors.
-- **Nothing becomes public for `check`'s own tests.** An item becomes public because a consumer needs it, which
-  an integrated test can show, per `principle@integrated-test-through-public-api`: where what the test needs
-  has an effect a consumer could see, the facade is what is fixed, and where it has none, the claim is a unit test's.
-  For the same reason an item stays public while a consumer may need it, which no search of the
+- **Nothing becomes public for `check`'s own tests.** An item becomes public because a dependent of this project
+  needs it, or an intended consumer through `cli`'s or `testing`'s re-export, which an integrated test can show, per
+  `principle@integrated-test-through-public-api`: where what the test needs has an effect a consumer could see, the
+  facade is what is fixed, and where it has none, the claim is a unit test's. For the same reason an item that `cli`
+  or `testing` re-exports stays public while an intended consumer may need it, which no search of the
   workspace shows, so a documentation lint that warns on it is never answered by narrowing it,
   `rejected@knowledge-architect@narrowing-instead-of-documenting`.
 - `Manifest::command` is public although thaum's extension does not call it: an extension's
@@ -137,6 +142,7 @@ The designs this decision did not keep: `rejected@check@doc-hidden-test-items` a
 **Relies on:**
 
 - `principle@integrated-test-through-public-api`
+- `design@knowledge-architect@this-repository-s-consumer-interface`
 
 ### What a run fetches before any check is gathered once, and no caller outside the crate assembles `Inputs` `##inputs-are-gathered`
 

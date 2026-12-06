@@ -12,8 +12,8 @@ the name is questioned.
 ### Each domain crate parsing its own commands, flattened by this crate `##each-crate-parses-its-commands`
 
 `live`. Each crate would derive clap's types for what it provides, so clap's major version would be part of each one's
-interface, the decisions about the whole interface would be restated in each, and a frontend that is no command line
-would meet a clap struct. It would change an interface others consume. It stays the shape of `gates` and `mutate`, whose
+interface, the decisions about the whole interface would be restated in each, and a frontend of this project that is no
+command line, should one be written, would meet a clap struct. It would change an interface others consume. It stays the shape of `gates` and `mutate`, whose
 commands no shared crate sits above.
 
 ### `Manifest::find` and `cli::locate` changed to answer the typed error `##locate-answers-the-typed-error`

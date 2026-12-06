@@ -145,10 +145,13 @@ The design this decision did not keep: `rejected@knowledge-architect@module-tree
 
 ### A crate an extension is written against groups its facade in role modules, one per kind of use `##facade-role-modules-per-kind-of-use`
 
-`check` and `cli` hold what an extension is written against. Each crate root re-exports the nouns every consumer meets,
+`check`, `cli` and `testing` hold what an extension and its tests are written against: `check` defines it, and `cli`
+and `testing` re-export it at the paths an intended consumer names, per
+`design@knowledge-architect@this-repository-s-consumer-interface`. Each crate root re-exports the nouns every consumer meets,
 and role modules hold the rest, one per kind of use: `check`'s are `commands`, `extension`, `document` and `run`, for
-the kinds of consumer `design@check@the-facade-publishes-what-a-consumer-needs` lists, and `cli` re-exports `extension`
-and `document` beside its module `cli`. `query`, `transcript`, `create`, `worktree-pool`, `history`, `git` and `cargo-reader` hold what no extension
+the kinds of use `design@check@the-facade-publishes-what-a-consumer-needs` lists, `cli` re-exports `extension`
+and `document` beside its module `cli`, and `testing` re-exports `check`'s `run` at its crate root, with no role
+module, since it serves one kind of use alone. `query`, `transcript`, `create`, `worktree-pool`, `history`, `git` and `cargo-reader` hold what no extension
 is written against, each crate root re-exporting its typed functions, with no role module: the gain ranked below is a
 consumer of one kind finding its contract apart from those of the other kinds, and the kinds are those of a crate an
 extension is written against, as `design@check@the-facade-publishes-what-a-consumer-needs` lists them for `check`; no
