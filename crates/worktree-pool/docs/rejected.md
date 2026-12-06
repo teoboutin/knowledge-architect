@@ -42,8 +42,9 @@ reports in one place, found later by its take id.
 `live`. A `--hook` mode would read the JSON of Claude Code's `WorktreeCreate` hook on stdin, make the
 feature worktree under the name it gives, and print the path, for a session the harness spawns in
 a worktree of its own. It was measured to work, a hook placing a session's worktree at
-`.git/klarch/features/hooked-x`. It was not kept because it serves a spawn mode no project uses, and
-its settings entry is a one-time setup with no place a project gets it from,
+`.git/klarch/features/hooked-x`. It was not kept because the owner reported that the owner would probably not use the
+harness's automatic worktrees, no project is known to use the spawn mode it serves, and its settings
+entry is a one-time setup with no place a project gets it from,
 `issue@agent-skills@a-one-time-technical-setup-has-no-place-a-project-gets-it-from`.
 
 ### A feature worktree's `target/` seeded from a slot's `##feature-target-seeded-from-a-slot`
@@ -52,14 +53,13 @@ its settings entry is a one-time setup with no place a project gets it from,
 copied from it. It was not kept because a build is tied to its checkout, per
 `design@knowledge-architect@a-build-is-tied-to-its-checkout`, so the seeded build rebuilds; a link
 shares the target with the slot's reviewers; and a copy writes the target whole on a file system
-with no reflink: `stat -f -c %T .git` printed `ext2/ext3` and `du -sh` 5.4 to 6.4 GB for the targets
-of this repository's two largest slots, on 2026-12-06.
+with no reflink, which `stat -f -c %T .git` names and `du -sh <slot>/target` sizes.
 
 ### A verb that removes a feature worktree once every commit of its branch has landed `##feature-removal-verb-with-a-patch-check`
 
 `live`. A verb would remove a feature worktree and its branch after checking, with `git cherry`,
 that every commit of the branch has an equivalent patch on the main branch. It was not kept because
 git refuses to remove a worktree holding uncommitted content, and the project's checks before a
-merge establish that every commit landed, so plain git after those checks loses nothing, as the
-primer's section "Where a session works" has a session do.
+merge establish that every commit landed, so plain git after those checks loses nothing, as
+`primer@feature-worktrees` has a session do.
 

@@ -402,7 +402,7 @@ feature worktree, which the tool took in on the owner's word.
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one
 purpose, keeping the worktrees under the common directory, pays because their location is decided once, in
 `design@worktree-pool@pool-location`, and computed once, and the decisions of a slot's life, from its take to its prune,
-change together and apart from every other crate's. It is cut out on the domain ground alone: no existing Component's purpose covers the pool,
+change together and apart from every other crate's. It is cut out on the domain ground: no existing Component's purpose covers the pool,
 `check`, `query` and `create` taking decisions about a project's documents and `git` holding no function that decides for a
 tool's matter, per `principle@an-operation-in-git-s-terms-is-the-library-s`, which keeps the worktree operations the pool
 composes in `git` and the choices among them here. The use ground does not hold, since `cli` is its one user. The
@@ -411,8 +411,8 @@ the pool must not have, per `design@worktree-pool@pool-depends-on-git-alone`; it
 on, so the domain ground alone keeps the pool out of `git`. Its own tests are
 the unit tests of its verbs over scratch repositories, each verb's logic taking the time as an argument, and
 `path@worktree-pool@tests/closed_stdout.rs`, which pays because a race of two takes, a lease's age or a prune's skip is judged
-with none of the checker built. It takes the decisions of one domain, how the pool's slots are leased, reset and kept, in
-`register@worktree-pool@design`, which pays because what the installed text and a saved workflow rely on of a take is decided
+with none of the checker built. It takes the decisions of one domain, where the worktrees under the common directory lie,
+how the pool's slots are leased, reset and kept, and how a feature worktree is made, in `register@worktree-pool@design`, which pays because what the installed text and a saved workflow rely on of a take is decided
 in one home. Of the signals of `skill@knowledge-architect-component-creation@split-signals`: it adds one dependency,
 `cli` on it, as `transcript` does, and depends on `git` alone, so no cycle forms; an option a verb gains crosses into `cli`'s
 declaration, the cost every command pays under `design@cli@command-parsing-home`, and a change of the pool's logic crosses

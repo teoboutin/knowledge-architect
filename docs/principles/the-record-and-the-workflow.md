@@ -195,7 +195,8 @@ What the rule admits today:
   `clippy::undocumented_unsafe_blocks`, turned into a failure by the same clippy gate, on which the
   review's lack of a security axis relies, per `design@agent-skills@no-security-axis`;
 - the project's ignore files, or the clone's exclude file, ignoring `target/`, on which the clean of
-  a slot by `klarch worktree take` relies, per `design@worktree-pool@clean-under-the-pin`;
+  a slot by `klarch worktree take` and the removal of a feature worktree rely, per
+  `design@worktree-pool@clean-under-the-pin`;
 - the design heads recording the project's consumer interface, one in its root listing the
   Components in it, argued from goals that name its intended consumers, on which the code-claims
   axis and the status line of each crate rely, per

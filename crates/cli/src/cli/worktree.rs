@@ -36,7 +36,10 @@ pub enum WorktreeVerb {
     Prune(WorktreePruneArgs),
     /// Make a feature worktree for a session's branch: a linked worktree under
     /// `<common>/klarch/features/`, on a new branch, no slot of the pool. Print its absolute path
-    /// alone on the first line, then the branch and its commit.
+    /// alone on the first line, then the branch and its commit. Exit 2, the worktree not made, where
+    /// `target/` is not ignored, in the worktree it runs in or in the new one, where the branch or
+    /// the path exists, two branches differing only by `/` and `+` sharing one path, or where
+    /// `GIT_INDEX_FILE` is set.
     Feature(WorktreeFeatureArgs),
 }
 
@@ -255,7 +258,8 @@ mod tests {
         assert_eq!(p.unused_for_days, 14);
     }
 
-    /// The claim: each field of `worktree feature` reaches the typed function.
+    /// The claim: each field of `worktree feature` reaches the typed function. Mutation checked,
+    /// in `typed`: `at: a.at.clone(),` of the `Feature` arm made `at: None,`; caught.
     #[test]
     fn feature_converts_every_field() {
         let verb = WorktreeVerb::Feature(WorktreeFeatureArgs {

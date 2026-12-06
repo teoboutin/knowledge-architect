@@ -6,7 +6,7 @@
 mod support;
 
 use std::path::{Path, PathBuf};
-use support::{run_in, Sandbox};
+use support::{run_in, run_with_env, Sandbox};
 
 /// A copy of the mock `minimal`, its `.gitignore` ignoring `target/`, as `take` asks, committed so
 /// that HEAD names a commit.
@@ -30,9 +30,9 @@ fn head(sandbox: &Sandbox) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_string()
 }
 
-/// The claim: `klarch worktree --help` lists the four verbs, from any directory.
+/// The claim: `klarch worktree --help` lists the five verbs, from any directory.
 #[test]
-fn worktree_help_lists_the_four_verbs() {
+fn worktree_help_lists_the_five_verbs() {
     let dir = tempfile::TempDir::with_prefix("klarch-worktree-help-").expect("a scratch directory");
     let (out, err, code) = run_in(dir.path(), &["worktree", "--help"]);
     assert_eq!(code, 0, "{out}{err}");
@@ -41,7 +41,7 @@ fn worktree_help_lists_the_four_verbs() {
         .filter_map(|l| l.strip_prefix("  "))
         .filter_map(|l| l.split_whitespace().next())
         .collect();
-    for verb in ["take", "release", "list", "prune"] {
+    for verb in ["take", "release", "list", "prune", "feature"] {
         assert!(verbs.contains(&verb), "{verb} missing: {out}");
     }
 }
@@ -77,6 +77,7 @@ fn each_verb_refuses_an_undeclared_argument_and_writes_nothing() {
             "1",
             "--no-such-argument",
         ],
+        &["worktree", "feature", "feat", "--no-such-argument"],
     ] {
         let (out, err, code) = sandbox.run(args);
         assert_eq!(code, 2, "{args:?}: {out}{err}");
@@ -211,4 +212,58 @@ fn list_and_prune_reach_the_pool_with_their_values() {
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.contains("nothing was unused for 1 days"), "{out}");
     assert!(slot.join(".git").is_file(), "the fresh slot stays");
+}
+
+/// The claims: `feature` through the binary, in the located project, prints the feature worktree's
+/// absolute path alone on its first line, a worktree at the commit `--at` names on the new branch,
+/// then the branch and its commit; and with `GIT_INDEX_FILE` set it is refused at its entry, exit
+/// 2, writing nothing, no pool and no branch. Mutations checked, in `run` of `path@cli@src/cli/worktree.rs`:
+/// `Typed::Feature(args) => pool::feature(root, args),` made
+/// `Typed::Feature(_args) => Ok(ExitCode::SUCCESS),`; caught. In `WorktreeFeatureArgs`:
+/// `#[arg(long, value_name = "COMMIT")]` on `at` made `#[arg(long = "start", value_name = "COMMIT")]`;
+/// caught. In `feature_worktree` of `path@worktree-pool@src/feature.rs`: the refusal
+/// `if std::env::var_os("GIT_INDEX_FILE").is_some() {` made `if false {`; caught.
+#[test]
+fn a_feature_prints_its_path_first_and_is_refused_under_the_index_variable() {
+    let sandbox = committed("worktree-feature");
+    let first = head(&sandbox);
+    sandbox.write("b.md", "# B\n");
+    sandbox.git(&["add", "-A"]);
+    sandbox.git(&["commit", "-q", "-m", "second"]);
+
+    let index = sandbox.path(".git/index");
+    let (out, err, code) = run_with_env(
+        &sandbox.path(""),
+        &["worktree", "feature", "refused"],
+        &[("GIT_INDEX_FILE", &index)],
+    );
+    assert_eq!(code, 2, "{out}{err}");
+    assert!(err.contains("run `feature` without the variable"), "{err}");
+    assert!(!pool(&sandbox).exists(), "nothing was written: {err}");
+
+    let (out, err, code) = sandbox.run(&["worktree", "feature", "feat/x", "--at", &first]);
+    assert_eq!(code, 0, "{out}{err}");
+    let mut lines = out.lines();
+    let path = PathBuf::from(lines.next().expect("the path line"));
+    assert!(path.is_absolute(), "{out}");
+    assert_eq!(
+        path,
+        pool(&sandbox).join("features").join("feat+x"),
+        "{out}"
+    );
+    assert_eq!(
+        lines.next(),
+        Some(format!("branch feat/x at commit {first}").as_str()),
+        "{out}"
+    );
+    let at = sandbox
+        .git_command(&[
+            "-C",
+            path.to_str().expect("a UTF-8 path"),
+            "rev-parse",
+            "HEAD",
+        ])
+        .output()
+        .expect("git runs");
+    assert_eq!(String::from_utf8_lossy(&at.stdout).trim(), first);
 }

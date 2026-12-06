@@ -119,17 +119,28 @@ pub fn add_detached_worktree(root: &Path, path: &Path, commit: &str) -> io::Resu
 /// adds the worktree, so a refusal of `path`, such as a non-empty directory there, leaves the new
 /// branch behind, measured with git 2.53.0: a caller that must write nothing on a refusal checks
 /// `path` first. `path` and `commit` follow `--`, so each is read as what it is, never as an
-/// option; `branch` is the value of `-b`, which git checks as a branch name. A caller that means
-/// one commit hands a full object name it resolved, such as [`crate::commit_of`] gives.
+/// option. `branch` is checked with [`crate::is_branch_name`] before git adds anything: `git
+/// worktree add -b` hands the name to a `git branch` it runs with no `--`, so a name opening with
+/// `-` is read there as an option, and `-M` renamed the branch checked out to the commit's name
+/// before git refused, measured with git 2.53.0. A caller that means one commit hands a full
+/// object name it resolved, such as [`crate::commit_of`] gives.
 ///
 /// # Errors
 ///
 /// - `GIT_INDEX_FILE` is set, before anything runs;
-/// - git refuses: `root` in no repository, `branch` existing or no valid branch name, `path`
+/// - `branch` is no valid branch name, `InvalidInput`, before git adds anything;
+/// - git refuses: `root` in no repository, `branch` existing or in conflict with an existing ref,
+///   as `a/b` is while `a` exists, `path`
 ///   already a worktree or a non-empty directory, `commit` naming no commit; an `Err` carrying
 ///   git's reason, as [`Invocation::output`] says.
 pub fn add_branch_worktree(root: &Path, path: &Path, branch: &str, commit: &str) -> io::Result<()> {
     refuse_index_file("adding a worktree")?;
+    if !crate::is_branch_name(root, branch)? {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            format!("`{branch}` is no valid branch name: nothing was run"),
+        ));
+    }
     git(root)
         .args(["worktree", "add", "--quiet", "-b", branch, "--"])
         .args([path.as_os_str()])
@@ -561,6 +572,46 @@ mod tests {
             commit_of(repo, "feat/x").expect("the branch"),
             first,
             "the existing branch is left where it was"
+        );
+    }
+
+    /// The claim: a branch name git refuses, one opening with `-` included, is refused before git
+    /// runs, so no branch is renamed or made; and `path` follows `--`, so a relative path opening
+    /// with `-` is a path. Mutations checked, in `add_branch_worktree`: the check
+    /// `if !crate::is_branch_name(root, branch)? {` made `if false {`, which lets `-M` rename the
+    /// branch checked out; caught. And `"-b", branch, "--"` made `"-b", branch`, which reads the
+    /// path as an option; caught.
+    #[test]
+    fn a_branch_name_opening_with_a_dash_moves_no_ref_and_a_dash_path_is_a_path() {
+        let scratch = scratch_repository("worktree-branch-dash");
+        let repo = scratch.path();
+        write(
+            repo, "a.md", "# A
+",
+        );
+        let first = commit_all(repo, "the first commit");
+        let refs = |repo: &Path| {
+            let out = git(repo)
+                .args(["for-each-ref", "--format=%(refname)", "refs/heads"])
+                .output()
+                .expect("the branches");
+            String::from_utf8_lossy(&out).into_owned()
+        };
+        let before = refs(repo);
+        for name in ["-M", "-f", "--detach"] {
+            let refused = add_branch_worktree(repo, &repo.join("wt"), name, &first)
+                .expect_err("a dash name is refused");
+            assert_eq!(
+                refused.kind(),
+                io::ErrorKind::InvalidInput,
+                "{name}: {refused}"
+            );
+            assert_eq!(refs(repo), before, "{name}: no ref moved");
+        }
+        add_branch_worktree(repo, Path::new("-wt"), "dash", &first).expect("a path opening with -");
+        assert_eq!(
+            commit_of(&repo.join("-wt"), "HEAD").expect("its HEAD"),
+            first
         );
     }
 

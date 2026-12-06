@@ -167,10 +167,12 @@ project's own, is dispatched as that agent, and any other axis as a fresh genera
 subagent, per
 `skill@knowledge-architect-review`, but for the agent the next paragraph names.
 
-**A session whose branch changes or adds a skill or an agent under .claude follows the branch's
-copy, not the one the harness loaded.** The harness loads the skills and the agents from the
-directory a session starts in, the main checkout, and keeps them after `EnterWorktree`, so the
-Skill tool and a dispatch by agent type give the main branch's copy. Such a skill is read whole
+**A session whose branch changes or adds a skill or an agent under .claude, which
+`git diff --name-only origin/main -- .claude/` lists, follows the branch's copy, not the one the
+harness loaded.** The harness loads the skills and the agents from the directory a session starts
+in, the main checkout, and keeps them after `EnterWorktree`, so the Skill tool, under a skill's own
+name, and a dispatch by agent type give the main branch's copy, per
+`design@agent-skills@no-remedy-for-the-main-branch-copies`. Such a skill is read whole
 from the feature worktree's file with Read, in place of the Skill tool. Such an agent, dispatched at
 any step, goes out as a general-purpose agent whose brief opens with the feature worktree's agent
 file, body included, in place of the dispatch as that agent that the paragraph above and
@@ -228,8 +230,7 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
 
 1. **All work happens on a branch.**
 
-- No exception by size or kind, and the branch is carried in its feature worktree, per
-  `primer@feature-worktrees`.
+- No exception by size or kind.
 - Once it holds a first commit, the branch is pushed, `git push -u origin <branch>`, and has no
   pull request until its work is ready, at point 4, per `design@knowledge-architect@ci-trigger-shape`.
 - **A commit is pushed only after `cargo klarch commits` has passed on it**: in a command of its
@@ -369,8 +370,8 @@ gh pr merge <branch> --rebase                    # no `--delete-branch`: the exi
                                                  # while the main checkout holds main is unmeasured
 ```
 
-Then the exit of `primer@feature-worktrees`, the pull in the main checkout included, and the remote
-branch deleted: `git push origin --delete <branch>`.
+Then the exit of `primer@feature-worktrees`, and the remote branch deleted:
+`git push origin --delete <branch>`.
 
 - The check `check` of the pull request's head is read, rather than `gh run list --commit`, which
   can list no run for minutes after the run exists, the exit code of `gh pr checks`, or any run of

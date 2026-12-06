@@ -35,7 +35,8 @@
 //! `GIT_INDEX_FILE` is set.
 //!
 //! **What it asks of a project**: its ignore files, or the clone's `.git/info/exclude`, ignore
-//! `target/`. [`take`] refuses otherwise, since its clean would delete a slot's build.
+//! `target/`. [`take`] refuses otherwise, since its clean would delete a slot's build, and so does
+//! [`feature`], since `git worktree remove` would refuse a feature worktree holding its build.
 //!
 //! **A project does not name this package**: it pins `knowledge-architect`, whose binary offers the
 //! command, and `knowledge-architect`'s library depends on this one, as the example below calls it.

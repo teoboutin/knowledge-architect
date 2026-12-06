@@ -23,9 +23,9 @@ pub(crate) fn write(args: std::fmt::Arguments<'_>) {
 }
 
 /// Writes formatted output to stdout and flushes it, returning the failure, for a command that
-/// must undo its writes before it ends, as `take` ends its leases: it then calls [`exit_on`].
-/// Beyond the other copies of the writer, since only this crate's `take` writes state that its
-/// caller cannot reach without the output.
+/// must undo its writes before it ends, as `take` ends its leases and `feature` removes its
+/// worktree: it then calls [`exit_on`]. Beyond the other copies of the writer, since only this
+/// crate's `take` and `feature` write state that their caller cannot reach without the output.
 pub(crate) fn try_write(args: std::fmt::Arguments<'_>) -> std::io::Result<()> {
     let stdout = std::io::stdout();
     let mut lock = stdout.lock();
