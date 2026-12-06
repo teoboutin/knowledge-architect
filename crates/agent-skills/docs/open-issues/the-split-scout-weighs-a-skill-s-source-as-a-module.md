@@ -18,7 +18,7 @@ limit the size signal to units of code.
 ### What
 
 The instance: the scout dispatched at the design audit of slice 2 of the milestone on review
-rounds, `spec@fewer-review-rounds@session-carries-the-work`, on 2026-12-06, at the commit "[plans]
+rounds, on 2026-12-06, at the commit "[plans]
 The owner's report and argument on the cost of orchestration, added to slice 2's decided design".
 Its "Entry 1" was the planning skill's source, which step 3 of the slice edits: "File content
 (25631 tokens) exceeds maximum allowed tokens (25000)". The scout weighed the signal against a
