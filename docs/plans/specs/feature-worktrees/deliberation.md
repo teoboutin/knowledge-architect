@@ -26,8 +26,11 @@ state: argued. Shape: the decided design, "Every worktree of the clone reaches t
 Proposed by the session, R5, `argument@feature-worktrees@arg-46`; reshaped in R6,
 `argument@feature-worktrees@arg-53`; `--hook` dropped on the finding of
 `argument@feature-worktrees@arg-74` and the search's verdict, `argument@feature-worktrees@arg-68`.
-Final state: approved. The owner took the task in, R6, and agreed to drop `--hook`, R9, as serving
-no intended use case, `argument@feature-worktrees@arg-81`. Shape: the decided design,
+Final state: approved. The owner took in the verb of the `WorktreeCreate` hook, R6; the session read
+that word as covering creation in both modes, `argument@feature-worktrees@arg-53`; the owner agreed
+to drop `--hook`, R9, as serving no intended use case, `argument@feature-worktrees@arg-81`, and
+agreed on the checkpoint's table, R10, which kept the verb. The reading is put to the owner as D3
+of the README. Shape: the decided design,
 "`klarch worktree feature <branch>` makes the feature worktree".
 
 ### The verb lives in `worktree-pool`, whose purpose is argued again `##feature-in-pool-or-apart`
@@ -83,7 +86,7 @@ checkout stays on the main branch".
 
 ### The procedure goes in the primer `##skill-placement`
 
-Opened by the session from the search, R8, as Q1, `argument@feature-worktrees@arg-75`, with a new
+Opened by the session from the search, R8, as its question Q1, `argument@feature-worktrees@arg-75`, with a new
 skill as its default. Final state: approved. The owner placed it in the primer, R9, rejecting both
 options, `argument@feature-worktrees@arg-82`; the session supported it with
 `argument@feature-worktrees@arg-83` and `argument@feature-worktrees@arg-84`. Shape: the decided
@@ -92,8 +95,10 @@ design, "Every session that commits works so".
 ### A session whose worktree came with a generated name renames its branch `##spawned-branch-name`
 
 Proposed by the session, R5, `argument@feature-worktrees@arg-47`. Final state: approved. The owner
-kept the instruction for a later use, R6, `argument@feature-worktrees@arg-49`. Shape: the decided
-design, point 3 of the primer's section.
+kept the instruction for a later use, R6, `argument@feature-worktrees@arg-49`, while the hook still
+placed a spawned session's worktree under `features/`. Once the hook was dropped, R9, the plan review
+found the instruction serving no worktree the primer's section covers; D2 of the README puts that to
+the owner, its default not to write it.
 
 ### One cold build per branch, no warmup `##feature-build-warmup`
 
@@ -141,8 +146,8 @@ owner's argument, R7, that a session cannot control how it was launched,
 ### A patch-id check before removal `##feature-retire-guard`
 
 Proposed by the session, R1, `argument@feature-worktrees@arg-7` and `argument@feature-worktrees@arg-12`.
-The owner argued, R2, that the session's judgement and one instruction suffice,
-`argument@feature-worktrees@arg-17`; the session withdrew the check,
+The owner argued, R2, that the session's own judgement and one instruction to delete the worktree
+would be simpler and more reliable, `argument@feature-worktrees@arg-17`; the session withdrew the check,
 `argument@feature-worktrees@arg-27`. Final state: superseded by
 `thread@feature-worktrees@feature-exit`.
 
@@ -166,8 +171,9 @@ superseded by `thread@feature-worktrees@old-copies-on-the-branch`.
 ### A session launched in its worktree by the harness `##session-launched-in-feature`
 
 Proposed by the session, R5, `argument@feature-worktrees@arg-43`, `argument@feature-worktrees@arg-44`
-and `argument@feature-worktrees@arg-45`. The owner will spawn sessions in the main checkout and have
-them move themselves, R6, `argument@feature-worktrees@arg-49`. Final state: superseded by
+and `argument@feature-worktrees@arg-45`. The owner said, R6, that the owner would probably not use
+the automatic worktrees, would keep spawning sessions in the main checkout and have them move
+themselves, `argument@feature-worktrees@arg-49`. Final state: superseded by
 `thread@feature-worktrees@old-copies-on-the-branch`.
 
 ## Arguments
@@ -294,19 +300,19 @@ One cold build per branch is negligible next to the 10 to 15 cold builds per bra
 
 ### Adopting projects are mostly the owner's, who wants to work there as in endless-engrenage without an opt-in (owner, R2) `##arg-21`
 
-Round R2, given by the owner. Bears on: `thread@feature-worktrees@feature-mandatory-or-opt-in` (Q3).
+Round R2, given by the owner. Bears on: `thread@feature-worktrees@feature-mandatory-or-opt-in` (R1's question 3).
 
 Adopting projects are mostly the owner's, who wants to work there as in endless-engrenage without an opt-in; no opt-in simplifies how the instructions are written.
 
 ### Usually 2 or 3 sessions, up to 5 (owner, R2) `##arg-22`
 
-Round R2, given by the owner. Bears on: (Q1), `thread@feature-worktrees@feature-worktree-home`.
+Round R2, given by the owner. Bears on: (R1's question 1), `thread@feature-worktrees@feature-worktree-home`.
 
 Usually 2 or 3 sessions, up to 5; multiple checkouts are inconvenient; the owner wants `claude rc` to spawn several sessions from one checkout; the harness's automatic worktrees are no option because (owner's premise, later defeated in R5) they lose the shared review slots.
 
 ### One worktree rarely serves several sessions; one session finishes the branch (owner, R2) `##arg-23`
 
-Round R2, given by the owner. Bears on: (Q2).
+Round R2, given by the owner. Bears on: (R1's question 2).
 
 One worktree across several sessions: yes, but it almost never happens; one session finishes the branch; the rare case rests on the owner's caution.
 
@@ -460,11 +466,11 @@ Round R5, given by the session. Bears on: `thread@feature-worktrees@feature-exit
 
 The session lives in its worktree, so removal is `git -C <root> ...` as its last step; unmeasured: shell survival, a `WorktreeRemove` hook, `cleanupPeriodDays`.
 
-### The owner would not use Remote Control's automatic worktrees (owner, R6) `##arg-49`
+### The owner would probably not use Remote Control's automatic worktrees (owner, R6) `##arg-49`
 
 Round R6, given by the owner. Bears on: `thread@feature-worktrees@spawned-branch-name`, `thread@feature-worktrees@session-launched-in-feature`.
 
-The owner would not use Remote Control's automatic worktrees; sessions would keep being spawned at the root checkout and move to a worktree themselves by instruction. The rename instruction is still worth keeping since the owner or another project might use spawn mode later.
+The owner would probably not use Remote Control's automatic worktrees; sessions would keep being spawned at the root checkout and move to a worktree themselves by instruction. The rename instruction is still worth keeping since the owner or another project might use spawn mode later.
 
 ### The owner would not have a session spawned in worktree mode remove it, and will avoid the automatic worktrees (owner, R6) `##arg-50`
 
