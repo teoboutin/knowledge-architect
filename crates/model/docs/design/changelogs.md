@@ -136,11 +136,14 @@ a run that loops, a write into the install's files, or a hand-written changelog 
 A category, the `assembled` path and the `assembled-url` are each written into a crate's preamble,
 the categories into its list, the path and the URL into the sentence that names the assembled file.
 The preamble is read back line by line, each line by its shape, per
-`design@check@category-order-in-preamble`, so a value holding a line feed or a carriage return
-writes a line of its own, which the read takes by its shape: a URL ending in a line that opens
-`Categories, in order: ` gives every crate a list of categories the manifest does not declare, and
-the preamble check accepts it, since the file equals the text the manifest determines. Each such
-value is a complaint of the manifest's resolve that shows the value as written, its line break
+`design@check@category-order-in-preamble`, so a value holding a line feed writes a line of its own,
+which the read takes by its shape: a URL ending in a line that opens `Categories, in order: ` gives
+every crate a list of categories the manifest does not declare, and the preamble check accepts it,
+since the file equals the text the manifest determines. A lone carriage return injects no line for
+that read, which splits on the line feed alone; it is refused all the same, since CommonMark counts
+it as a line ending, per `path@model@docs/grounding/commonmark-line-endings.md`, so a renderer of the
+changelog shows the text after it as a line of its own, which the check, reading the file as text,
+never sees. Each such value is a complaint of the manifest's resolve that shows the value as written, its line break
 escaped as every finding escapes one, and the value declares nothing, per
 `design@model@a-wrong-declaration-is-a-finding`. The constraint derives from
 `goal@documentation-has-a-structure-and-a-model`: a tool of knowledge-architect can tell whether
