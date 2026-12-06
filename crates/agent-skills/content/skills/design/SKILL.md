@@ -621,8 +621,8 @@ choices whose option space genuinely is closed and consequence-free.
    with the draft as its work, as its description says: it reads the
    code the work touches from a point of view apart from yours, which
    drafted the shapes it judges. It reports signals and decides
-   nothing. Each signal it reports in a module or a Component the work
-   writes into opens a thread of the discussion, where you weigh it and
+   nothing. Each signal it reports in a unit the work writes into
+   opens a thread of the discussion, where you weigh it and
    write the split's shape, or that none is made, into the draft before
    the search, so that the search reads it, or, for a scout dispatched
    after the search, with a search of its own, the thread staying open

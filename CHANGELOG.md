@@ -228,6 +228,10 @@
 
 #### knowledge-architect-agent-skills
 
+- patch: the code-split scout weighs the project's Rust code alone, each Rust source file,
+  module and crate the planned work writes into, a crate being the package one `Cargo.toml`
+  declares: it reports no signal over a document, a design home, a changelog, a skill or another
+  file the work writes into, and reports a Component's split as its crate's.
 - patch: the planning skill writes no history into a plan document, no account of its
   review rounds, audits or reviews and no copy of an issue it closes, and no table of the rounds: an
   item cites a message of the owner by the committed transcript and the line number
