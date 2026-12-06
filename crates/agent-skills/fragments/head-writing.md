@@ -19,12 +19,13 @@ mapping, and `git log -G` a plan document's diff that does.
 
 %% The line per decision: `design@agent-skills@decision-recorded-in-one-line`; a decision with no line in
 %% the record of its thread: `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head`.
-A split does the partition step for every head it leaves, the original head included, before the
-repair goes back to review. A decision the record of its thread gives no line of its own, whether
-one from no thread such as one met during work, a split answering a review or an audit's conversion,
-one a harvest cuts otherwise than the closure grouped it, or one of a plan document whose decided
-design holds no line per decision, is recorded in the message of the commit that writes its head,
-one line per decision: its statements, its nearest rival and the fact that defeated it.
+The writer of a split applies each group's entry verdict, and does the partition step again for
+every head the split leaves, the original head included, before the repair goes back to review. A
+decision the record of its thread gives no line of its own, whether one from no thread such as one
+met during work, a split answering a review or an audit's conversion, one a harvest cuts otherwise
+than the closure grouped it, or one of a plan document whose decided design holds no line per
+decision, is recorded in the message of the commit that writes its head, one line per decision: its
+statements, its nearest rival and the fact that defeated it.
 
 %% The rule: `design@agent-skills@existing-heads-on-touch`; planned before the change in planned
 %% work: `design@agent-skills@pre-harvest-conformance`.

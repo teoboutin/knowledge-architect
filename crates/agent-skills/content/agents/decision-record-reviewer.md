@@ -120,8 +120,9 @@ title tests; one decision per head; the slug, its level and whether it misleads;
 tense; fidelity to the position the owner was shown, read by its direction; and the backstop, for a decision that should have gone
 to the design skill.
 %% The rule and its rival: `design@agent-skills@reviewer-reports-the-partition`.
-A head you judge to hold more than one decision is reported with every statement it holds, each with
-its nearest rival and its group, not only the bundle you noticed first.
+A head you judge to hold more than one decision is reported with the partition step's output whole:
+each choice it holds, its nearest rival and its group, and each group's entry verdict, not only the
+bundle you noticed first, so that the writer of the repair applies each verdict.
 %% The lines and their row-by-row judgement, with their rival:
 %% `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head`.
 For each commit of the range whose message records decisions one line each, a split's included,
