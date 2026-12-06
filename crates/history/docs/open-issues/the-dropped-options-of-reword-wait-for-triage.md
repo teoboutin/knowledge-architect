@@ -26,10 +26,13 @@ The options of tcfd's `reword`, in
 - `--replace-re`: an edit by a regular expression;
 - `--filter`: a command the caller names, run on each message;
 - `--allow-other-refs`: a rewrite of a range into which another ref points, which tcfd refuses
-  without the option. `klarch history reword` refuses no such range and names no such ref in its
-  plan, per `design@history@reword-refuses-no-range-another-ref-points-into`, so the option has
-  nothing to lift; that head's ranking of not naming such refs over naming them in the plan is
-  reopened by this triage;
+  without the option. `klarch history reword` refuses no such range, per
+  `design@history@reword-refuses-no-range-another-ref-points-into`, so the option has nothing to
+  lift. Its plan names no such ref, and no decision rules on that: whether the plan should name each
+  such ref, with no refusal, is open. The plan already names each rewritten commit that carries a
+  note, with no refusal, the case of `--allow-detached-notes` below; naming such a ref costs a
+  listing of every ref on each run and a longer plan, and leaving it unnamed leaves a branch
+  stacked on the range on the old commits with no line of the plan saying so;
 - `--allow-detached-notes`: a rewrite of a commit that carries a note, which tcfd refuses without
   the option, since the note stays on the old commit, which only the backup ref keeps.
   `klarch history reword` names each such commit in its plan and refuses nothing, so the option has
@@ -52,4 +55,6 @@ which were never read.
 
 Each option judged under `skill@knowledge-architect-design`: built in `reword`, with its tests, or
 recorded as a design not kept in `register@history@rejected` with its reason; `--filter`'s judgement
-reading the decision that holds a command the caller names outside the history commands.
+reading the decision that holds a command the caller names outside the history commands; and the
+question of `--allow-other-refs`'s bullet, whether the plan names each other ref into the range,
+decided under the same skill.

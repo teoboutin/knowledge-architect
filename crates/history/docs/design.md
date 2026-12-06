@@ -74,21 +74,24 @@ make: `git commit` refuses an empty message without `--allow-empty-message`, mea
 `reword` refuses, exit 1 in the plan run, a named commit carrying an `encoding` header other than
 UTF-8's, the names `utf-8` and `utf8` compared with ASCII case ignored. The replay keeps every
 header of the old commit, the `encoding` header included, so the rival that writes the new message
-as the file gives it has its bytes read under that encoding. The rival that re-encodes them needs a
-converter for every encoding the header can name, which no command here needs otherwise.
+as the file gives it has its bytes read under that encoding. `reword` cannot know the encoding of a
+message file's bytes: it takes no encoding with the file and reads the bytes with no decoding. Under
+a header naming another encoding than UTF-8, the rival's commit would assert an encoding that
+nothing checked. A message under a UTF-8 header, or under none, is not checked either, and its
+commit asserts UTF-8, the encoding git reads a commit with no header in and the one its
+documentation encourages for a message, `git help commit`, section DISCUSSION, read with git 2.53.0.
+The rival that re-encodes the bytes needs a converter for every encoding the header can name, which
+no command here needs otherwise.
 
-### `reword` refuses no range into which another ref points, and its plan names no such ref `##reword-refuses-no-range-another-ref-points-into`
+### `reword` refuses no range into which another ref points `##reword-refuses-no-range-another-ref-points-into`
 
 `reword` moves the branch HEAD is on alone, whatever other ref points to a commit of the range, and
-its plan names no such ref. The rival, the triocfd tool's refusal of such a range without
+refuses no such range. The rival, the triocfd tool's refusal of such a range without
 `--allow-other-refs`, guards a loss that does not occur: the other ref keeps the old commits,
 unmoved, so a rewrite loses nothing it holds, per
-`design@knowledge-architect@no-operation-loses-content`. The nearer rival names each such ref in the
-plan, with no refusal, as the plan names a rewritten commit that carries a note. No naming over
-naming: the session ranked the plan's length and a listing of every ref on each run above a branch
-stacked on the range left on the old commits with no line of the plan naming it, which no goal
-ranks. The triage of `issue@history@the-dropped-options-of-reword-wait-for-triage`, which lists the
-triocfd tool's `--allow-other-refs`, reopens this ranking.
+`design@knowledge-architect@no-operation-loses-content`. Whether the plan names such a ref is open in
+`issue@history@the-dropped-options-of-reword-wait-for-triage`, which lists the triocfd tool's
+`--allow-other-refs`.
 
 ### `list-large-paths` takes a size threshold alone, 512 KiB by default `##list-large-paths-takes-a-size-alone`
 
@@ -356,43 +359,23 @@ changes trees, `rejected@history@a-backup-dropped-whatever-it-holds`.
 - `design@git@stored-objects-read-whatever-replace-refs-and-grafts-say`
 - `design@history@a-holder-reaches-the-commits-through-no-backup-ref`
 
-### The holders of a backup ref's commits are the refs and the HEADs of the worktrees git does not mark prunable, each followed to the end of its chain, one ending under the backup prefix holding nothing `##a-holder-reaches-the-commits-through-no-backup-ref`
+### A holder of a backup ref's commits is a ref or a worktree's HEAD followed to the end of its chain, one ending under the backup prefix holding nothing, and no HEAD of a worktree git marks prunable is one `##a-holder-reaches-the-commits-through-no-backup-ref`
 
 The holders `commits_only_reached_by` of `git` counts, with the prefix `refs/klarch-history/`
 excluded, are every ref whose own name, and whose target where it is a symbolic ref, followed to the
-end of its chain, lie outside the prefix, and the HEAD of every worktree, a bare repository's
-included, that names a commit, is detached or on a branch outside the prefix, and whose record
-`git worktree list --porcelain` does not mark `prunable`. Nothing else is a holder, a reflog entry
-included. A holder is what still reaches the commits once the backup ref is dropped, so a drop it
-allows loses nothing, per `design@knowledge-architect@no-operation-loses-content`:
+end of its chain, lie outside the prefix, and the HEADs of the worktrees of
+`design@history@a-worktree-head-holds-a-backup-ref-s-commits`, each followed to the end of its chain
+in the same way. Nothing else is a holder, a reflog entry included, per
+`design@history@no-reflog-entry-holds-a-backup-ref-s-commits`. A holder is what still reaches the
+commits once the backup ref is dropped, so a drop it allows loses nothing, per
+`design@knowledge-architect@no-operation-loses-content`:
 
 - a symbolic ref or a HEAD whose chain ends under the prefix reaches them through a backup ref, so
   dropping that backup ref leaves it dangling and the commits reached by nothing: counted, it
   would make the backup ref its own holder;
 - a worktree git marks prunable, its directory removed, loses its record with its HEAD at
   `git worktree prune`, and a locked worktree whose directory is gone is not marked prunable and
-  keeps its HEAD;
-- a reflog entry keeps a commit only until it expires, and `design@history@old-head-kept` counts a
-  commit that a reflog alone holds as lost, which is why a rewrite keeps a backup ref at all: a
-  reflog entry counted as a holder would let `backups` drop the one ref that keeps the commit.
-
-The rival that counts the refs alone, no worktree's HEAD, refuses a drop that loses nothing: a
-commit checked out detached in another worktree is held by that HEAD and by nothing else, and git
-keeps it as it keeps one a ref reaches. Measured with git 2.53.0 by this script, run in a new empty
-directory: `for-each-ref` names no ref outside the prefix that contains the commit, and the commit
-survives the drop of the backup ref, every reflog expired and `git gc --prune=now`:
-
-```sh
-export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
-export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
-git init -q -b main r; cd r; git commit -q --allow-empty -m a; git commit -q --allow-empty -m b
-O=$(git rev-parse HEAD); git update-ref refs/klarch-history/x $O; git reset -q --hard HEAD~1
-git worktree add -q --detach ../w $O
-git for-each-ref --contains $O --exclude='refs/klarch-history/*' | wc -l  # 0
-git update-ref -d refs/klarch-history/x
-git reflog expire --expire=now --all; git -C ../w reflog expire --expire=now --all
-git gc -q --prune=now; git cat-file -t $O                         # commit
-```
+  keeps its HEAD.
 
 The nearest rival, git's own reachability, `git rev-list <tip> --not
 --exclude=refs/klarch-history/* --all`, counts each ref by its own name and every worktree's HEAD:
@@ -438,6 +421,47 @@ git rev-list $O --not --exclude='refs/klarch-history/*' --all | wc -l     # 1
 **Relies on:**
 
 - `design@knowledge-architect@no-operation-loses-content`
+
+### The HEAD of every worktree git does not mark prunable holds a backup ref's commits `##a-worktree-head-holds-a-backup-ref-s-commits`
+
+`commits_only_reached_by` of `git`, with the prefix `refs/klarch-history/` excluded, counts as a
+holder the HEAD of every worktree, a bare repository's included, that names a commit, is detached
+or on a branch outside the prefix, and whose record `git worktree list --porcelain` does not mark
+`prunable`, its chain followed as
+`design@history@a-holder-reaches-the-commits-through-no-backup-ref` says. The rival that counts the
+refs alone, no worktree's HEAD, refuses a drop that loses nothing, per
+`design@knowledge-architect@no-operation-loses-content`: a commit checked out detached in another
+worktree is held by that HEAD and by nothing else, and git keeps it as it keeps one a ref reaches.
+Measured with git 2.53.0 by this script, run in a new empty directory: `for-each-ref` names no ref
+outside the prefix that contains the commit, and the commit survives the drop of the backup ref,
+every reflog expired and `git gc --prune=now`:
+
+```sh
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+git init -q -b main r; cd r; git commit -q --allow-empty -m a; git commit -q --allow-empty -m b
+O=$(git rev-parse HEAD); git update-ref refs/klarch-history/x $O; git reset -q --hard HEAD~1
+git worktree add -q --detach ../w $O
+git for-each-ref --contains $O --exclude='refs/klarch-history/*' | wc -l  # 0
+git update-ref -d refs/klarch-history/x
+git reflog expire --expire=now --all; git -C ../w reflog expire --expire=now --all
+git gc -q --prune=now; git cat-file -t $O                         # commit
+```
+
+**Relies on:**
+
+- `design@knowledge-architect@no-operation-loses-content`
+
+### No reflog entry holds a backup ref's commits `##no-reflog-entry-holds-a-backup-ref-s-commits`
+
+`commits_only_reached_by` of `git` counts no reflog entry as a holder of a backup ref's commits. A
+reflog entry keeps a commit only until it expires, and `design@history@old-head-kept` counts a
+commit that a reflog alone holds as lost, which is why a rewrite keeps a backup ref at all: the
+rival, a reflog entry counted as a holder, would let `backups` drop the one ref that keeps the
+commit.
+
+**Relies on:**
+
 - `design@history@old-head-kept`
 
 ### Another backup ref is no holder of a backup ref's commits `##another-backup-ref-holds-nothing`
