@@ -358,7 +358,7 @@ The rivals lost:
 
 The skill offers it as a shape, not a rule: a Component that holds the integrated tests crossing
 several Components, with their fixtures and oracles, and depends on them. An integrated test drives
-the project through its public API, per `principle@integrated-test-through-public-api`.
+the crates it tests through their public API, per `principle@integrated-test-through-public-api`.
 The tested Components' own unit tests use none of its fixtures, so no Component dev-depends on it
 from below. It serves, among others, a crate A whose tests need a crate B that already depends on
 A.

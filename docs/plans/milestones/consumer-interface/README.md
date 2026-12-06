@@ -18,7 +18,7 @@ of its own once its last slice has landed and every default it lists is ruled, c
 - Every name it uses is defined in it, under Names or New names, in one place, or exists in the
   tree.
 - Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
-  waits. No default awaits the owner: D1 to D7 of "Defaults awaiting the owner" are ruled.
+  waits. No default awaits the owner: D1 to D10 of "Defaults awaiting the owner" are ruled.
 - It was assembled from the transcript of one session. The discussion begins at the owner's message
   that opens "I want to discuss the definition of public API in a project following the klarch
   workflow", a pasted text, and ends at the owner's word on the last checkpoint, the message that
@@ -792,6 +792,29 @@ the tasks in.
   `design@transcript@transcript-command-reads-any-project`, whose ground the same take-in repairs, as
   `the-transcript-head-grounds-the-tool-on-the-workflow-s-ask` asks.
 
+The steps of slice 2 sent four more points to `skill@knowledge-architect-design`, which the owner
+ruled on the session's defaults, on the bounded path, each recorded in the message of the commit
+that writes it:
+
+- **D8**, ruled to its default. `design@knowledge-architect@documentation-lints-on-every-crate`,
+  whose argument against the documentation lints on the crates the setup's ask covers alone rested on
+  the root holding no head that lists the crates of the consumer interface, is argued again once
+  `design@knowledge-architect@this-repository-s-consumer-interface` lists them. **Default**: the lints
+  stay on every crate. **Ruling**: the default, on the owner's argument that documentation serves
+  internal items too, recorded on its merits.
+- **D9**, ruled to its default. The clause of `principle@an-operation-in-git-s-terms-is-the-library-s`
+  that a function stays public whether or not a crate of the workspace calls it, which step 5 of
+  `spec@consumer-interface@klarch-conformance` sends to the design skill. **Default**: the clause is
+  removed, the principle's rule deciding where an operation lives and not its visibility, and
+  `rejected@knowledge-architect@narrowing-instead-of-documenting`, its scope restated by item, stays
+  cited by the head that decides narrowing for the items of the consumer interface. **Ruling**: the
+  default, on the owner's argument that, `git` being internal, a change of a function's visibility
+  on a need meets no consumer.
+- **D10**, ruled to its default. The wording of `principle@integrated-test-through-public-api` that
+  an integrated test uses what a consumer could use, which under the coined sense would bar an
+  integrated test of an internal crate. **Default**: the dependent sense, the public API of the
+  crate the test drives, as a dependent would, in the principle and in its installed copies, with an
+  `agent-skills` changelog entry; "benefits its consumers" stays. **Ruling**: the default.
 ## Harvest
 
 - **This document's own row**, at the commit that deletes it after slice 2's harvest: each later

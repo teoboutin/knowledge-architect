@@ -34,13 +34,13 @@ nowhere else.
 - **The logic pure, the side effects in a thin layer** that decides nothing a test of the logic
   should cover: input and output, the file system, the clock, the network, a process.
 - **The logic tested without the side effects**, where the change adds or changes logic.
-- **An integrated test drives the project through its public API, as a consumer would**, in a mock
-  environment or not. Where what it needs has an effect a consumer could see and it cannot observe
-  it in what that API returns, the API hides it from consumers too, and the API is what is fixed;
-  where what it would observe has no effect a consumer could see, the claim is a unit test's, and
-  an integrated test is the wrong place for it. Code that no integrated test can reach and no
-  consumer can observe is suspect: before removing any of it, read its record as
-  `primer@intent-and-claims` says.
+- **An integrated test drives the crate it tests through its public API, as a dependent would**,
+  in a mock environment or not, whether the crate is in the consumer interface or internal. Where
+  what it needs has an effect a dependent could see and it cannot observe it in what that API
+  returns, the API hides it from dependents too, and the API is what is fixed; where what it would
+  observe has no effect a dependent could see, the claim is a unit test's, and an integrated test is
+  the wrong place for it. Code that no integrated test can reach and no dependent can observe is
+  suspect: before removing any of it, read its record as `primer@intent-and-claims` says.
 
 **A departure is argued, where a review reports one.** In code the change writes, the writer
 restructures it, or argues it in a comment at the code. In an existing unit the change edits, only

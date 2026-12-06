@@ -26,7 +26,7 @@ text cannot hold what is particular to each project.
 The installed text states one default shape of code: one responsibility per unit, read as one
 reason to change; no fragmentation; the logic pure and its side effects in a thin layer that decides
 nothing a test of the logic should cover; the logic tested without the side effects; and an
-integrated test that drives the project through its public API, per
+integrated test that drives the crate it tests through its public API, as a dependent would, per
 `principle@integrated-test-through-public-api`. It is a
 fragment, `path@agent-skills@fragments/default-code-shape.md`, hosted by the development skill and
 the code-shape reviewer, so the reviewer applies the standard it reads. A departure the review
