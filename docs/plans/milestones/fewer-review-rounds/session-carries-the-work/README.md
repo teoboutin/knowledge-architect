@@ -105,7 +105,7 @@ None: slice 1 has landed before this slice starts, and this slice changes no rul
 milestone document's "What is already decided"; slice 2 repairs the rows marked "slice 2".
 
 **The heads this slice's work touches without reversing them**, drawn from the heads
-`cargo klarch show` lists as citing `goal@session-orchestrates-the-work`,
+`cargo klarch show` lists as citing the goal `session-orchestrates-the-work`,
 `design@agent-skills@dispatch-fixed-only-on-a-step-property` and
 `design@agent-skills@work-divided-by-judgement`, each kept because step 2, 3 or 4 rewrites its
 ground:
@@ -131,7 +131,7 @@ ground:
 
 ### The goal removed: `thread@fewer-review-rounds@orchestration-goal`
 
-- `goal@session-orchestrates-the-work` leaves on the owner's word in R7, with no goal in its place.
+- the goal `session-orchestrates-the-work` leaves on the owner's word in R7, with no goal in its place.
   Subagents stay available for a task and for parallel work; what leaves is the direction that the
   main session hands the work to agents, so a session carries most of its work itself.
 - Each head that cites the goal is re-argued on a ground the record gives it apart from the goal,

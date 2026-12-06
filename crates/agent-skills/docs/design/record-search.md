@@ -15,14 +15,15 @@ per `design@query@goal-context-once`.
 One agent grades every kind of entry, since a cluster holds a head beside the `rejected` entries it
 cites and the issues and tripwires that cite it, per `design@query@cluster-rooted-at-a-subject`: an
 agent per kind would read half of every cluster. The design this decision did not keep:
-`rejected@agent-skills@searches-split-by-kind`. The search runs in subagents so that the main
-session keeps its context for what needs it, the design, the decisions and the questions to the
-owner, and hands the reading to the agents it dispatches, per
-`goal@session-orchestrates-the-work`.
+`rejected@agent-skills@searches-split-by-kind`. The search runs in subagents, a dispatch fixed on a
+property of its step, an output whose form a command checks, per
+`design@agent-skills@dispatch-fixed-only-on-a-step-property`: the session acts on the checked
+reports, and the reading of the record is the agents'.
 
 **Relies on:**
 
 - `design@query@cluster-rooted-at-a-subject`
+- `design@agent-skills@dispatch-fixed-only-on-a-step-property`
 
 ### A report that fails `klarch worklist --verify` goes back to its searcher, and its dispatcher never repairs it `##failing-report-goes-back-to-its-searcher`
 
@@ -57,10 +58,10 @@ of its occasion.
 
 The standing argument:
 
-- **It serves `goal@session-orchestrates-the-work`**, under which the main session keeps its focus
-  on the design and the decisions: the session chooses the inputs, runs the workflow and acts on
-  what it returns, and no dispatch or check of a seed reviewer or a searcher passes through its
-context. The nearest
+- **No dispatch passes through the session.** The search runs in agents, per
+  `design@agent-skills@dispatch-fixed-only-on-a-step-property`: the session chooses the inputs, runs
+  the workflow and acts on what it returns, and no dispatch or check of a seed reviewer or a searcher
+  passes through its context. The nearest
   rival, the dispatch kept in the description and reworded so that a session dispatches better by
   hand, leaves one dispatch and one check per searcher in the session: 24 to 27 in each of the five
   searches the intake of forty-seven retrospective files counted, dispatched by hand, and 36 in the
@@ -80,6 +81,7 @@ context. The nearest
 **Relies on:**
 
 - `design@agent-skills@search-workflow-ships-installed`
+- `design@agent-skills@dispatch-fixed-only-on-a-step-property`
 
 ### The record search's saved workflow ships in the installed text, on the owner's take-in of its generic part `##search-workflow-ships-installed`
 
@@ -369,21 +371,21 @@ report closes with `## Decided` and `## Met outside the task`.
 `design@query@worklist-writes-and-verifies-the-reports`; the session acts on each verdict by its
 action, per `design@agent-skills@session-acts-on-the-verdicts`.
 
-It serves `goal@session-orchestrates-the-work`, under which the session acts on
-what its agents bring back. It can do so without doing the work again only on a report that names
-what the agent considered and carries the evidence each conclusion rests on: the searcher checks
-its conclusions as the session checks its own claims, and the command checks the quotation, the
-sets and the coverage, so that a verdict carries its evidence and the session need not read the
-entry to act on it. A verdict exists only where it routes an act, the action it
-admits: in the design discussion of the spec on the `rejected` register, which left with the
-commit "[harvest] The rejected register's harvest and the repairs of its review; the spec leaves",
-the standing-entry searchers graded a doubt anyway, unasked, in 12 of the 41 entries they
-returned, each wording it differently, and a numeric scale would route no act. Every
-entry an agent is given takes a line, `unrelated` included, so that the coverage check tells an entry
-left without a verdict, the form that names what the agent considered. The nearest
-rival, grades of how closely an entry bears whose entries the session reads whole, is
-`rejected@agent-skills@relevance-grades-read-by-the-session`. What a search still misses, its checks
-holding nothing of its judgement, is the question of `issue@agent-skills@a-record-search-misses-what-is-added-after-it`.
+The search runs in agents, per `design@agent-skills@dispatch-fixed-only-on-a-step-property`, and the
+session acts on what they bring back. It can do so without doing the work again only on a report
+that names what the agent considered and carries the evidence each conclusion rests on: the searcher
+checks its conclusions as the session checks its own claims, and the command checks the quotation,
+the sets and the coverage, so that a verdict carries its evidence and the session need not read the
+entry to act on it. A verdict exists only where it routes an act, the action it admits: in the
+design discussion of the spec on the `rejected` register, which left with the commit "[harvest] The
+rejected register's harvest and the repairs of its review; the spec leaves", the standing-entry
+searchers graded a doubt anyway, unasked, in 12 of the 41 entries they returned, each wording it
+differently, and a numeric scale would route no act. Every entry an agent is given takes a line,
+`unrelated` included, so that the coverage check tells an entry left without a verdict, the form
+that names what the agent considered. The nearest rival, grades of how closely an entry bears whose
+entries the session reads whole, is `rejected@agent-skills@relevance-grades-read-by-the-session`.
+What a search still misses, its checks holding nothing of its judgement, is the question of
+`issue@agent-skills@a-record-search-misses-what-is-added-after-it`.
 
 ### A seed and an entry that cites one are never `unrelated`, so each takes a generated line `##a-seed-and-its-citers-are-never-unrelated`
 
@@ -403,25 +405,26 @@ verdict enters none:
 - at an intake, `generated-lines.md`, which the session reads; a line `against: -` names no cluster
   and no finding, so no analysis carries it.
 
-It serves `goal@session-orchestrates-the-work`, under which the session acts on
-what a dispatched agent brings back, which it can do without doing the work again only where the
-report names what the agent considered. A seed is an entry the session or the seed review named as
-one the work rests on or may change, per `design@agent-skills@seeds-name-decisions`, so an
-`unrelated` verdict on it would contradict that naming with no line to show it: as `constrains`,
-action `none`, the line tells the session that the work meets nothing in the seed, and the session
-keeps the seed or drops it. An entry that cites a seed claims a revisit when the seed changes, per
-`design@agent-skills@a-reference-claims-a-revisit`, so a judgement that the work meets nothing in it
-is a claim the occasion's record shows only as such a line. The nearest rival, a seed and its citers
-graded like any other entry, leaves that judgement in the verdict lines of the searcher's report
-alone, which the session does not read, since it reads the verdict files and the generated lines.
-Its cost is a line per citer of every seed: the design grounding and the design audit seed no goal,
-which many entries cite, per `design@agent-skills@seeds-name-decisions`, while the intake seeds the
-goals and the design heads its findings name.
+The search runs in agents, per `design@agent-skills@dispatch-fixed-only-on-a-step-property`, and the
+session acts on what a dispatched agent brings back, which it can do without doing the work again
+only where the report names what the agent considered. A seed is an entry the session or the seed
+review named as one the work rests on or may change, per `design@agent-skills@seeds-name-decisions`,
+so an `unrelated` verdict on it would contradict that naming with no line to show it: as
+`constrains`, action `none`, the line tells the session that the work meets nothing in the seed, and
+the session keeps the seed or drops it. An entry that cites a seed claims a revisit when the seed
+changes, per `design@agent-skills@a-reference-claims-a-revisit`, so a judgement that the work meets
+nothing in it is a claim the occasion's record shows only as such a line. The nearest rival, a seed
+and its citers graded like any other entry, leaves that judgement in the verdict lines of the
+searcher's report alone, which the session does not read, since it reads the verdict files and the
+generated lines. Its cost is a line per citer of every seed: the design grounding and the design
+audit seed no goal, which many entries cite, per `design@agent-skills@seeds-name-decisions`, while
+the intake seeds the goals and the design heads its findings name.
 
 **Relies on:**
 
 - `design@query@occasion-shaped-output`
 - `design@agent-skills@seeds-name-decisions`
+- `design@agent-skills@dispatch-fixed-only-on-a-step-property`
 
 ### A verdict states the searcher's conclusion, never a condition, and what only the owner answers goes in its `owner-question` `##verdict-states-a-conclusion`
 
@@ -429,12 +432,12 @@ The searcher reads whole a goal or an entry before a verdict rests on it, resolv
 work and the record answer, and states its conclusion; what `primer@question-authority` reserves to
 the owner goes in the line's `owner-question`, with the readings and what each changes in the work.
 
-It serves `goal@session-orchestrates-the-work`, under which the session acts on a dispatched
-conclusion. A doubt that names nothing gives the session nothing to act by,
-`rejected@agent-skills@may-bear-on-a-doubt-naming-nothing`. A conditional verdict, a field naming
-the reading it rests on, loses to parity of reading: an agent given a reading on par with the main
-session's reaches conclusions similar to its own with no condition, the main session's one advantage
-being that it can ask the owner, which `owner-question` carries.
+The search runs in agents, per `design@agent-skills@dispatch-fixed-only-on-a-step-property`, so the
+session acts on a dispatched conclusion. A doubt that names nothing gives the session nothing to act
+by, `rejected@agent-skills@may-bear-on-a-doubt-naming-nothing`. A conditional verdict, a field
+naming the reading it rests on, loses to parity of reading: an agent given a reading on par with the
+main session's reaches conclusions similar to its own with no condition, the main session's one
+advantage being that it can ask the owner, which `owner-question` carries.
 
 ### Every verdict line quotes the entry's own text, an `unrelated` line included `##every-verdict-quotes-its-entry`
 
@@ -443,12 +446,13 @@ Every line, `unrelated` included, quotes the entry's own text verbatim, at least
 entry, the sentence that shows its subject, which the reason contrasts with the work.
 `klarch worklist --verify` checks the quotation, per `design@query@worklist-writes-and-verifies-the-reports`.
 
-It serves `goal@session-orchestrates-the-work`, under which the session acts on what
-a dispatched agent brings back, which it can do without doing the work again only where each
-conclusion carries the evidence it rests on: an `unrelated` verdict is such a conclusion, and its
-quotation is the evidence a command checks. The nearest rival, an `unrelated` line with a reason
-alone, is a paraphrase no command checks. What the quotation does
-not hold of the searcher's judgement is a question of `issue@agent-skills@a-record-search-misses-what-is-added-after-it`.
+The search runs in agents, per `design@agent-skills@dispatch-fixed-only-on-a-step-property`, and the
+session acts on what a dispatched agent brings back, which it can do without doing the work again
+only where each conclusion carries the evidence it rests on: an `unrelated` verdict is such a
+conclusion, and its quotation is the evidence a command checks. The nearest rival, an `unrelated`
+line with a reason alone, is a paraphrase no command checks. What the quotation does not hold of the
+searcher's judgement is a question of
+`issue@agent-skills@a-record-search-misses-what-is-added-after-it`.
 
 ### The session acts on each verdict by its action after its independent verification, which it makes itself or hands to an agent it dispatches, and reads an entry whole only where it reasons over it `##session-acts-on-the-verdicts`
 
@@ -468,25 +472,25 @@ states these acts, and the act each action names at an occasion is stated by the
 dispatches the search there, and what the occasion keeps of the search is
 `design@agent-skills@search-record-kept-per-occasion`.
 
-It serves `goal@session-orchestrates-the-work`: the main session keeps the design and
-the decisions and hands the reading to agents. A verdict carries its quotation, which the command checks, so the evidence an act rests on
-is in the line; the session reads an entry whole where it must reason over the entry itself, since
-there the line does not carry what it needs. An act verdict is one the session must reason over to
-act on, a `check-reversal` among them, so its entry comes whole; a light verdict asks the work only
-to keep within the sentence it quotes, and its line keeps the searcher's reason, per
-`design@query@light-line-keeps-its-reason`.
-The nearest rival, the session reading whole the
-entries graded as bearing, lost to the size of that reading:
+The reading is the searchers', per `design@agent-skills@dispatch-fixed-only-on-a-step-property`, and
+the acts are the session's. A verdict carries its quotation, which the command checks, so the
+evidence an act rests on is in the line; the session reads an entry whole where it must reason over
+the entry itself, since there the line does not carry what it needs. An act verdict is one the
+session must reason over to act on, a `check-reversal` among them, so its entry comes whole; a light
+verdict asks the work only to keep within the sentence it quotes, and its line keeps the searcher's
+reason, per `design@query@light-line-keeps-its-reason`. The nearest rival, the session reading whole
+the entries graded as bearing, lost to the size of that reading:
 `rejected@agent-skills@relevance-grades-read-by-the-session`. The verification stays the session's,
 or that of an agent the session chooses to dispatch, and no fixed step of the workflow makes it:
-`rejected@agent-skills@verdicts-verified-in-the-workflow`. A verdict the
-session misjudges has a reader at the plan document's review and at the merge, per
+`rejected@agent-skills@verdicts-verified-in-the-workflow`. A verdict the session misjudges has a
+reader at the plan document's review and at the merge, per
 `design@agent-skills@verdicts-reach-the-conformance-review`.
 
 **Relies on:**
 
 - `design@agent-skills@at-least-one-independent-verification`
 - `design@query@light-line-keeps-its-reason`
+- `design@agent-skills@dispatch-fixed-only-on-a-step-property`
 
 ### Each occasion of the record search keeps, of its output, the generated lines alone, in the record that occasion already writes `##search-record-kept-per-occasion`
 
@@ -813,15 +817,15 @@ audit's commit message: a split the decided design implies is applied in place, 
 work, and any other goes to the owner or to a design session, as the sorts say. The audit designs no
 split of its own, as it designs no other part of the work.
 
-It serves `goal@session-orchestrates-the-work`: the audit runs before every slice, point
-2 of `skill@knowledge-architect-planning@working-a-slice`, so its cost recurs at each slice, and the
-main session spends its context on the gaps, the part of the audit that may need a decision, while
-the reading of the record is the searchers'. A fit needs no act, since a `constrains` verdict asks
-the work only to keep within the sentence it quotes, which the spec already decided. The nearest
-rival, the audit's whole reading of the verdicts and of the entries they name, re-reads at every slice
-what the spec's design session already weighed, the cost
+The audit runs before every slice, point 2 of `skill@knowledge-architect-planning@working-a-slice`,
+so its cost recurs at each slice: the session spends its context on the gaps, the part of the audit
+that may need a decision, while the reading of the record is the searchers', per
+`design@agent-skills@dispatch-fixed-only-on-a-step-property`. A fit needs no act, since a
+`constrains` verdict asks the work only to keep within the sentence it quotes, which the spec
+already decided. The nearest rival, the audit's whole reading of the verdicts and of the entries
+they name, re-reads at every slice what the spec's design session already weighed, the cost
 `rejected@agent-skills@relevance-grades-read-by-the-session` records. The scout and the notice run
 again at each audit, since the code and the record move between slices and between a spec's writing
-and its work, so a split the plan's discussion could not see is found before the work that needs
-it. The lines the audit's message
-owes per entry are written by the command, per `design@query@occasion-shaped-output`.
+and its work, so a split the plan's discussion could not see is found before the work that needs it.
+The lines the audit's message owes per entry are written by the command, per
+`design@query@occasion-shaped-output`.

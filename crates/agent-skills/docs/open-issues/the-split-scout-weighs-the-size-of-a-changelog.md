@@ -52,10 +52,9 @@ changelog; the brief that produced the instance listed it.
 ### Why it matters
 
 Each such report spends a weighing and a routing in the dispatching session on a file whose split
-nothing can make, and its "Met outside the task" item asks for an issue or a reason each time,
-against `goal@session-orchestrates-the-work`, whose main session keeps its context for the design and
-the decisions. A changelog that grows with every release meets the refusal on every later work that
-writes an entry into it.
+nothing can make, and its "Met outside the task" item asks for an issue or a reason each time, in
+the dispatching session's context. A changelog that grows with every release meets the refusal on
+every later work that writes an entry into it.
 
 ### What would close it
 

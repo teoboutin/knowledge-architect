@@ -41,11 +41,10 @@ Packed first-fit-decreasing under 18121 words, the 16 units fill two or three li
 
 ### Why it matters
 
-Each seed reviewer pays a fixed start, its instructions and the work's 21879 words read whole, so
-13 or more of the 16 starts bought no reading the packed listings would not have bought. The cost
-falls on every search whose work is large, the slice audits of a milestone first, against
-`goal@session-orchestrates-the-work`, whose agents carry the work at a cost the owner pays. It
-strains no head that argues the unpacked split: the per-unit split is stated, in
+Each seed reviewer pays a fixed start, its instructions and the work's 21879 words read whole, so 13
+or more of the 16 starts bought no reading the packed listings would not have bought. The cost falls
+on every search whose work is large, the slice audits of a milestone first, a cost the owner pays.
+It strains no head that argues the unpacked split: the per-unit split is stated, in
 `design@agent-skills@seed-review`, with no reason for leaving units unpacked.
 
 ### What would close it

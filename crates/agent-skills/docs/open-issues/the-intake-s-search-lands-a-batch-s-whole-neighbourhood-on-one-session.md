@@ -61,8 +61,8 @@ main branch, or the owner's word.
 ### Why it matters
 
 An intake whose session cannot carry its grounding judges outcomes on less than the record, against
-`goal@agents-work-without-drift`, and spends the main session's context on reading
-that `goal@session-orchestrates-the-work` hands to dispatched agents.
+`goal@agents-work-without-drift`, and spends the main session's context on reading the search exists
+to carry in its agents.
 
 ### What would close it
 

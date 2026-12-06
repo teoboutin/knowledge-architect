@@ -23,10 +23,9 @@ The section judges no dispatch that a skill or an agent fixes at a step, which
 
 The standing argument:
 
-- **It serves `goal@session-orchestrates-the-work`**, under which the main session orchestrates
-  agents that carry the work. The goal fixes no when, no kind and no size for a dispatch; this head
-  reads it as settled by a judgement with named exceptions, against a threshold. The section states
-  the purpose, since a session judges a division better knowing what it serves.
+- **The section states the purpose of a division**, the main session's context kept for what only
+  it can do, since a session judges a division better knowing what it serves; the bullet on the two
+  contexts below weighs that purpose.
 - **A judgement, not a threshold of size or kind.** Size varies without bound, and a threshold is
   a rule per interaction, which `design@agent-skills@capabilities-not-structure` argues against. A
   relation between pieces, not a list of cases, judges a pairing nobody anticipated, as

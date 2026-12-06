@@ -14,7 +14,7 @@ both slice specs cite them.
 - **Proposed by** the owner, in R6: the main sessions decide how to repair findings without loading
   the skills that govern the repairs; the owner offered to revert the orchestration part of the
   workflow, or to find better guidance for briefs, and judged the second too costly. The session
-  framed the fork in the reply to R6, shape A (abandon `goal@session-orchestrates-the-work`) and
+  framed the fork in the reply to R6, shape A (abandon the goal `session-orchestrates-the-work`) and
   shape B (keep it, add guidance), with A as its default, and put it to the owner as Q1.
 - **Final state**: approved. The owner ruled Q1 in R7: shape A, with no intent to put in its place,
   and with the scope that subagents are not ruled out for tasks or for parallel work, only the advice
@@ -283,7 +283,7 @@ both slice specs cite them.
 ### Every dispatch an installed text fixes at a step stays, each head that cites the orchestration goal re-argued on its own ground, and the head on dividing work by judgement leaves with its two retrospective questions `##fixed-dispatches-kept`
 
 - **Proposed by** the session, in the reply to R9, from the act verdicts of the record search on the
-  sixteen heads that cite `goal@session-orchestrates-the-work` or
+  sixteen heads that cite the goal `session-orchestrates-the-work` or
   `design@agent-skills@dispatch-fixed-only-on-a-step-property`.
 - **Final state**: argued, on `argument@fewer-review-rounds@arg-42` and
   `argument@fewer-review-rounds@arg-63`: the fixed dispatches rest on independence or on another
@@ -784,7 +784,7 @@ the session carries implementation, repairs and the harvest itself".
 ### Q1, abandon the goal or keep it with guidance: default A, on the owner's report of compaction `##arg-43`
 
 Reply to R6, the session. Bears on `thread@fewer-review-rounds@orchestration-goal`. Seventeen texts
-cite `goal@session-orchestrates-the-work`. Shape A removes "brief-against-skill conflicts; telephone
+cite the goal `session-orchestrates-the-work`. Shape A removes "brief-against-skill conflicts; telephone
 between orchestrator and carrier; writing briefs and reloading agents" at the cost of "longer
 sessions that compact more often; no parallel implementation; the citing texts re-argued". Shape B
 "depends on the main session's discipline, which is what failed; more text in every brief". "My

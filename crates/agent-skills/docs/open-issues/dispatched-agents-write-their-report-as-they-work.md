@@ -62,10 +62,9 @@ the model, such as git: a verifier is another instance of the model.
 ### Why it matters
 
 A report that omits what its agent established makes the session redo the work, or act on a
-conclusion whose evidence it does not hold, against `goal@session-orchestrates-the-work`, under
-which the session hands the work to agents and keeps its own context for the design. No real session
-has shown such a report yet, so an instruction now would predict a behaviour, which
-`design@agent-skills@behaviour-additions-need-real-use` refuses.
+conclusion whose evidence it does not hold, which costs the session the reading the dispatch was to
+spare it. No real session has shown such a report yet, so an instruction now would predict a
+behaviour, which `design@agent-skills@behaviour-additions-need-real-use` refuses.
 
 ### Trigger
 

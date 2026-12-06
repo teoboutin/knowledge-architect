@@ -295,8 +295,7 @@ nothing is decided: the question goes to the owner, as a contradiction does, per
 %% `design@agent-skills@capabilities-not-structure`. The primer is its home since every activity
 %% meets the question and no skill loads at that moment, per `design@agent-skills@primer-limit`.
 %% The harness's Agent tool description tells a session to do the work itself when in doubt; the
-%% section is a weighing beside that default, not a precedence over it. The purpose the judgement
-%% weighs toward serves `goal@session-orchestrates-the-work`. The decision:
+%% section is a weighing beside that default, not a precedence over it. The decision:
 %% `design@agent-skills@work-divided-by-judgement`.
 **A session that can dispatch agents judges how the work is divided between itself and the agents
 it dispatches.** The main session dispatches so that its context stays for what only it can do,

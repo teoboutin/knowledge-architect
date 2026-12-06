@@ -55,13 +55,6 @@ project or owns it. It is the test of how an agent behaves under the workflow. W
 unclear, missing or wrong in the workflow reaches knowledge-architect and changes the workflow.
 Where such a change is an owner's to rule, that owner is knowledge-architect's.
 
-## The main session orchestrates agents that carry the work, and keeps its focus on the design and the decisions `##session-orchestrates-the-work`
-
-The main session is the session that the person supervising the work exchanges with. It
-orchestrates agents it dispatches to carry the work, and acts on what comes back, so that it can
-focus on deciding the design with that person, and on reporting each decision taken. This goal does not say when a dispatch
-happens, nor for which kind or size of work.
-
 ## The workflow leads agents to shape the work of a branch in a target project so that a person finds it easier to review and to follow `##branch-work-shaped-for-review`
 
 In a target project, agents make changes faster than a person reads them. The workflow leads the
