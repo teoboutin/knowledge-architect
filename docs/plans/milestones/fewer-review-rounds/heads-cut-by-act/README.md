@@ -26,8 +26,8 @@ In this order, each step a commit or more of its own:
 2. **The move**, in commits that hold the move alone: each sentence or clause of
    `path@agent-skills@fragments/head-shape.md` goes to the fragment its row of the first mapping
    table below names, each `%%` line as that table's note says; `FRAGMENT_HOSTS` of
-   `path@agent-skills@src/lib.rs` gains the rows of `planned@agent-skills@fragments/decision-partition.md`
-   and `planned@agent-skills@fragments/head-writing.md`, each with the decision-recording skill, the
+   `path@agent-skills@src/lib.rs` gains the rows of `path@agent-skills@fragments/decision-partition.md`
+   and `path@agent-skills@fragments/head-writing.md`, each with the decision-recording skill, the
    reviewer and the auditor as hosts; each of those hosts gains its placeholder lines where
    "Decided design" places them; `cargo klarch install-agent-skills`. The only wording changes are
    the two a move needs: a sentence whose clauses go to two fragments is cut at the clause, its
@@ -228,11 +228,11 @@ keeps the property that a head holds one decision and names the partition step's
   states no order relative to `decision-partition.md`.
 - Hosts and places:
   - `decision-partition.md`: the design skill, at the place of the closure sentences that leave it;
-    the decision-recording skill, in a new section slugged head-writing, after the section
+    the decision-recording skill, in a new section, `skill@knowledge-architect-decision-recording@head-writing`, after the section
     `skill@knowledge-architect-decision-recording@head-shape`, before `head-writing.md`; the reviewer
     and the auditor, in their section on the rules on design heads, right after `head-shape.md`'s
     placeholder line and before `head-writing.md`'s.
-  - `head-writing.md`: the decision-recording skill, in the section head-writing; the reviewer and
+  - `head-writing.md`: the decision-recording skill, in the section `skill@knowledge-architect-decision-recording@head-writing`; the reviewer and
     the auditor, right after `decision-partition.md`'s placeholder line. The reviewer and the auditor apply it whole as the standard
     their findings judge a writer's work against, as they apply `head-shape.md`.
   - `head-shape.md`: unchanged, the decision-recording skill, the reviewer and the auditor. Each of
@@ -417,12 +417,12 @@ several decisions", each to its place:
 | "and group the statements by the test of one decision per head ... each group is one decision, which earns an entry or not by the entry tests" | dropped: decision-partition.md's grouping by the test and its entry verdict state it |
 | "State the groups with the closure, since the record is assembled from what the discussion states." | stays, after the placeholder line |
 | "The thread stays one thread in the ledger." | stays |
-| "Each decision that earns an entry takes its slug when its entry is written ... maps the thread to those slugs." | stays, its pointer re-pointed to the section head-writing |
+| "Each decision that earns an entry takes its slug when its entry is written ... maps the thread to those slugs." | stays, its pointer re-pointed to the section `skill@knowledge-architect-decision-recording@head-writing` |
 | "Each decision is recorded in one line ... in the plan document's decided design on the full path, in the commit message on the bounded path." | stays |
 
 The references to `skill@knowledge-architect-decision-recording@head-shape` in the installed text
 whose rule moves to `head-writing.md` or `decision-partition.md`, each re-pointed to
-the new section head-writing of `skill@knowledge-architect-decision-recording`; every other one stays:
+the new section `skill@knowledge-architect-decision-recording@head-writing`; every other one stays:
 
 | text | the rule it names |
 | --- | --- |

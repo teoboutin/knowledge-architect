@@ -101,6 +101,12 @@ fork's choice, per `skill@knowledge-architect-decision-recording@head-shape`.
 
 {{fragment:head-shape.md}}
 
+## How a head is written {{slug:head-writing}}
+
+{{fragment:decision-partition.md}}
+
+{{fragment:head-writing.md}}
+
 ## The current design {{slug:current-design}}
 
 In the Component's design home, `register@*@design`: one file, or a directory once the file is too

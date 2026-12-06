@@ -23,22 +23,6 @@ Outside a fenced block, `{{command}} check` reports it as a misplaced definition
 resolves to nothing.
 The slug is an id, unique in the design home.
 
-%% The rule and its rivals: `design@agent-skills@new-slug-refused-by-design-or-rejected-entry`.
-**A new entry's slug is checked with `{{command}} id <slug>...` before it is used.** It lists every
-entity the project defines under each candidate, and a design or a `rejected` entry of the
-Component refuses the slug: an entry moves between the two homes, as a reversal moves a head into
-the `rejected` home, per `skill@knowledge-architect-decision-recording@reversal-check`, and
-`git log -G` on a slug both hold would mix the history of a design kept with that of one not kept.
-The slug names the decision and does not mislead, as the rule below on the slug and the title says.
-
-%% The mapping: `design@agent-skills@thread-mapped-to-the-entries-it-gave`; the absence of any
-%% other link: `design@agent-skills@entry-slug-unrelated-to-its-thread`.
-**When the decision comes from a thread of a design discussion, its entry takes its slug by these
-rules**, and the text that keeps the deliberation states the mapping from the thread to the slug of
-each entry it gave, `#<thread> → <slug-1>, <slug-2>`: the plan document's harvest row, or the
-commit message on the bounded path. `git log --grep` on any of the names then finds a commit
-message that states the mapping, and `git log -G` a plan document's diff that does.
-
 **A list item is not a definition site either**, so a decision written as one bullet among several
 carries no anchor and cannot be cited or found by `git log -G`. This is a constraint on the
 document rather than a gap in the checker: **a decision worth a slug is worth its own level-three
@@ -70,26 +54,10 @@ argue. A title that leaves something out misleads only where what it leaves out 
 title admits, as an exception or a limit does. A title states the core of the decision, and the
 conditions that do not narrow it are in the body.
 
-%% The criterion and its rival: `design@agent-skills@one-decision-per-head`; the line per decision:
-%% `design@agent-skills@decision-recorded-in-one-line`; a decision with no line in the record of its
-%% thread: `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head`.
-**A head holds one decision.** Two statements are one decision when they answer one question and
-lose to the same nearest rival. Before a head is written, or judged to hold one decision, each of
-its statements is given its nearest rival, so that one reading finds every decision the head
-bundles, not one per review; a split does this for every head it leaves, the original head
-included, before the repair goes back to review; for a decision that comes from a thread, the
-thread's closure did this, as `skill@knowledge-architect-design@threads-and-states` says. A decision
-the record of its thread gives no line of its own, whether one from no thread such as one met during
-work, a split answering a review or an audit's conversion, one a harvest cuts otherwise than the
-closure grouped it, or one of a plan document whose decided design holds no line per decision, is
-recorded in the message of the commit that writes its head, one line per decision: its statements,
-its nearest rival and the fact that defeated it. A rule's exception, its parameter and its delivery belong to its
-head, since none means anything without the rule, unless one loses to a nearest rival of its own. Two statements that lose to different nearest
-rivals, or whose arguments share no premise, are two decisions. Each takes a head of its own when
-it passes an entry test, and a comment at its code when it passes none. A title joined by "and"
-over two decisions shows a bundle. Rewording the title to state both does not make them one. A
-member of a set the title's rule admits is no decision, so a member missing from a title is no
-finding.
+%% The property: `design@agent-skills@one-decision-per-head`.
+**A head holds one decision.** A title joined by "and" over two decisions shows a bundle. Rewording
+the title to state both does not make them one. A member of a set the title's rule admits is no
+decision, so a member missing from a title is no finding.
 
 %% The rule and its rival: `design@agent-skills@component-head-reasons-over-each-criterion`.
 **The head that argues a Component's existence reasons over each default criterion and over the
@@ -130,31 +98,3 @@ revisit when its entry changes. The list is optional, and no other entry carries
 `{{command}} check` reports an item that is not one reference to a design head or a principle, an
 item the body does not cite, a list with no item, a list that is not the entry's last block, and a
 list on any other entry.
-
-%% The rule: `design@agent-skills@existing-heads-on-touch`; planned before the change in planned
-%% work: `design@agent-skills@pre-harvest-conformance`.
-**A head that a change touches is brought to the rules on design heads**, its title to the rule it
-argues, each decision it bundles to a head of its own, its ground to its argument, in one of three
-cases:
-
-- **In work a plan document plans**, a head its work or its harvest will touch without reversing or
-  rewriting its decision is listed in the plan and brought to the rules before the change that
-  touches it, a head the harvest writes into by a step before the harvest, as the section
-  `skill@knowledge-architect-planning@cutting-steps-and-slices` of the planning skill says.
-- **A head that list missed** is brought to the rules in the change that touches it, a step's or
-  the harvest's, and named in that change's commit message as missed by the list.
-- **In every change no plan document plans**, the bounded path of `skill@knowledge-architect-design`
-  included, a head the change touches owes only the statements the change writes, moves or makes
-  false. Each **older debt** of the head, a defect the change neither wrote, moved nor made false,
-  is opened in the same change as an **older-debt issue** under
-  `skill@knowledge-architect-issue-tracking`: of kind `deferred`, naming the head and the defect,
-  its trigger the next pass of the design-record axis of
-  `skill@knowledge-architect-project-audit`, which acts on it. Whoever meets the head finds its
-  older debts, the session or a reviewer; no auditor is dispatched for them.
-
-Re-pointing a reference in a head, to a renamed entry or a migrated form, does not touch it; adding
-or removing one does, and that touch owes what the case it falls in owes. Adding a
-`**Relies on:**` list of references the head's body already cites does not touch it either, since
-the list changes no decision and no argument. Where bringing it to the rule would relax or turn a ranking or a report the head
-attributes to the owner, as a title moved from the members the owner named to a rule that admits others, the change goes to the owner as one proposal,
-as a new member does.

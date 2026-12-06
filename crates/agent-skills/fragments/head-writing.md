@@ -1,0 +1,55 @@
+%% The split of the rules on heads by act: `design@agent-skills@one-home-for-head-rules`.
+%% The rule and its rivals: `design@agent-skills@new-slug-refused-by-design-or-rejected-entry`.
+**A new entry's slug is checked with `{{command}} id <slug>...` before it is used.** It lists every
+entity the project defines under each candidate, and a design or a `rejected` entry of the Component
+refuses the slug: an entry moves between the two homes, as a reversal moves a head into the
+`rejected` home, per `skill@knowledge-architect-decision-recording@reversal-check`, and `git log -G`
+on a slug both hold would mix the history of a design kept with that of one not kept. The slug names
+the decision and does not mislead, as the rule that opens "The slug and the title do not mislead"
+says.
+
+%% The mapping: `design@agent-skills@thread-mapped-to-the-entries-it-gave`; the absence of any
+%% other link: `design@agent-skills@entry-slug-unrelated-to-its-thread`.
+**When the decision comes from a thread of a design discussion, its entry takes its slug by the rule
+that opens "Give the decision a slug anchor" and the check of a new slug**, and the text that keeps
+the deliberation states the mapping from the thread to the slug of each entry it gave,
+`#<thread> → <slug-1>, <slug-2>`: the plan document's harvest row, or the commit message on the
+bounded path. `git log --grep` on any of the names then finds a commit message that states the
+mapping, and `git log -G` a plan document's diff that does.
+
+%% The line per decision: `design@agent-skills@decision-recorded-in-one-line`; a decision with no line in
+%% the record of its thread: `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head`.
+A split does the partition step for every head it leaves, the original head included, before the
+repair goes back to review. A decision the record of its thread gives no line of its own, whether
+one from no thread such as one met during work, a split answering a review or an audit's conversion,
+one a harvest cuts otherwise than the closure grouped it, or one of a plan document whose decided
+design holds no line per decision, is recorded in the message of the commit that writes its head,
+one line per decision: its statements, its nearest rival and the fact that defeated it.
+
+%% The rule: `design@agent-skills@existing-heads-on-touch`; planned before the change in planned
+%% work: `design@agent-skills@pre-harvest-conformance`.
+**A head that a change touches is brought to the rules on design heads**, its title to the rule it
+argues, each decision it bundles to a head of its own, its ground to its argument, in one of three
+cases:
+
+- **In work a plan document plans**, a head its work or its harvest will touch without reversing or
+  rewriting its decision is listed in the plan and brought to the rules before the change that
+  touches it, a head the harvest writes into by a step before the harvest, as the section
+  `skill@knowledge-architect-planning@cutting-steps-and-slices` of the planning skill says.
+- **A head that list missed** is brought to the rules in the change that touches it, a step's or
+  the harvest's, and named in that change's commit message as missed by the list.
+- **In every change no plan document plans**, the bounded path of `skill@knowledge-architect-design`
+  included, a head the change touches owes only the statements the change writes, moves or makes
+  false. Each **older debt** of the head, a defect the change neither wrote, moved nor made false,
+  is opened in the same change as an **older-debt issue** under
+  `skill@knowledge-architect-issue-tracking`: of kind `deferred`, naming the head and the defect,
+  its trigger the next pass of the design-record axis of
+  `skill@knowledge-architect-project-audit`, which acts on it. Whoever meets the head finds its
+  older debts, the session or a reviewer; no auditor is dispatched for them.
+
+Re-pointing a reference in a head, to a renamed entry or a migrated form, does not touch it; adding
+or removing one does, and that touch owes what the case it falls in owes. Adding a
+`**Relies on:**` list of references the head's body already cites does not touch it either, since
+the list changes no decision and no argument. Where bringing it to the rule would relax or turn a ranking or a report the head
+attributes to the owner, as a title moved from the members the owner named to a rule that admits others, the change goes to the owner as one proposal,
+as a new member does.

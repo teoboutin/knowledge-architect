@@ -75,6 +75,10 @@ instead.
 
 {{fragment:head-shape.md}}
 
+{{fragment:decision-partition.md}}
+
+{{fragment:head-writing.md}}
+
 ### When a subject is split
 
 {{fragment:subject-split.md}}

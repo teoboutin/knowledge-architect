@@ -368,7 +368,7 @@ crates/agent-skills/fragments/decision-partition.md   new: the partition step (s
 crates/agent-skills/fragments/head-writing.md         new: the procedure of writing a head (slice 1)
 crates/agent-skills/fragments/head-shape.md           existing: keeps the properties of a finished head
 crates/agent-skills/src/lib.rs FRAGMENT_HOSTS         existing: gains two rows (slice 1)
-head-writing                                          new: the section slug, in the decision-recording skill, hosting decision-partition.md and head-writing.md (slice 1)
+`skill@knowledge-architect-decision-recording@head-writing`                                      new: the section slug, in the decision-recording skill, hosting decision-partition.md and head-writing.md (slice 1)
 ```
 
 ## Decided design
