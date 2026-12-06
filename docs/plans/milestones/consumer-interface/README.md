@@ -363,10 +363,11 @@ slice that builds it: `thread@consumer-interface@head-test-reads-the-interface`,
     the rule's own argument: a promise on items no goal needs costs shims, changelog entries and
     heads that no intended consumer reads, the behaviour the work removes,
     `argument@consumer-interface@arg-1`; and by the owner's argument that semver only for
-    documented items fits a project that serves a specific purpose and use case, whose goals name
-    its consumers and their use, while semver with exceptions fits a very large project serving many
-    kinds of users, such as Rust, where documenting what is public would be harder to maintain,
-    `argument@consumer-interface@arg-55`; a published crate that disclaims its API,
+    documented items is more natural for a project that serves a specific purpose and use case,
+    while Rust serves many different users, shapes and environments and is very large, so that
+    maintaining the documentation of what is public would be the harder method there,
+    `argument@consumer-interface@arg-55`; the session's link to the rule: a project of a specific
+    purpose is one whose goals name its consumers and their use; a published crate that disclaims its API,
     `argument@consumer-interface@arg-11`, is a precedent of wording; `goal@serves-one-kind-of-project`
     covers use outside a target project alone, so it is no ground here, whatever
     `argument@consumer-interface@arg-11` said;
@@ -532,10 +533,10 @@ none.
   `argument@consumer-interface@arg-54`, against this milestone's semver only for documented items,
   everything else internal: lost to `thread@consumer-interface@consumer-interface-rule` on the
   rule's own argument, a promise on items no goal needs costing shims, entries and heads no intended
-  consumer reads, `argument@consumer-interface@arg-1`; and on the owner's argument that the first
-  shape fits a very large project serving many kinds of users, shapes and environments, where
-  documenting what is public would be harder to maintain, and the second a project of one purpose
-  and use case whose goals name its consumers, `argument@consumer-interface@arg-55`. A
+  consumer reads, `argument@consumer-interface@arg-1`; and on the owner's argument that the second
+  is more natural for a project that serves a specific purpose and use case, while for Rust, very
+  large and serving many different users, shapes and environments, maintaining the documentation of
+  what is public would be the harder method, `argument@consumer-interface@arg-55`. A
   published crate that disclaims its API, `argument@consumer-interface@arg-11`, is a precedent of
   wording.
 - **Items listed in goals**: lost to `thread@consumer-interface@consumer-interface-rule`; goals stand
@@ -677,12 +678,22 @@ assembly and its reviews found two more, D1 and D2, which the owner ruled after 
   `rejected@gates@cross-clippy-in-the-recommended-list`, the gates library and its list;
   `rejected@agent-skills@checker-model-printed-by-binary`, a command line;
   `rejected@model@contribution-as-a-trait`, the trait an extension implements; and
-  `rejected@model@plans-on-the-directory-shape`, a shape a project declares in its manifest. No head
-  of this repository states which entry test admitted it: the same search over the design homes,
-  `docs/design/*.md crates/*/docs/design.md crates/*/docs/design/*.md`, with "entry test 1" and
-  "by test 1" beside the phrase, returns only heads of the installed rule itself, which slice 1
-  rewrites or touches, so no head is listed by name, and the pass of the design-record axis reads
-  every head. The discussion did not rule whether this repository runs that pass. **Default**: once
+  `rejected@model@plans-on-the-directory-shape`, a shape a project declares in its manifest. The
+  same search over the design homes, the phrase widened to "entry test 1" and "by test 1":
+
+  ```sh
+  perl -0ne 'while(/^### .*?\x60##([a-z0-9-]+)\x60\n(.*?)(?=^### |\z)/gms){my ($s,$b)=($1,$2);
+    $b=~s/\s+/ /g; print "$ARGV $s\n" if $b=~/interface\s+others\s+consume|entry\s+test\s+1\b|by\s+test\s+1\b/i}' \
+    docs/design/*.md crates/*/docs/design.md crates/*/docs/design/*.md
+  ```
+
+  returns four heads: `design@agent-skills@goal-outcome-survives-empty-skeleton`, which slice 1
+  touches, `design@agent-skills@code-claims-scope` and
+  `design@agent-skills@a-head-is-owed-by-an-entry-test`, which slice 1 rewrites, and
+  `design@agent-skills@losing-alternatives-filter`, which slice 1 reads and does not change. Each
+  is a head of the installed rule itself, which names test 1 because it states or applies the
+  rule, not because test 1 admitted it, so none goes on the list. No other head of this repository
+  states which entry test admitted it, and the pass of the design-record axis reads every head. The discussion did not rule whether this repository runs that pass. **Default**: once
   slice 2 has merged, a branch of its own runs the design-record axis over this repository, as
   `skill@knowledge-architect-setup@moving-the-pin` runs a Migration entry's section in a project;
   it is outside this milestone's slices, so nothing in them waits on it. The rivals: no pass, the
