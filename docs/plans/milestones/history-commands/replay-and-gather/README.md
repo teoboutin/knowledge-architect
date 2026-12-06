@@ -300,12 +300,8 @@ merge found them; none is decided here. The audit sorts each as a gap, as
 - **The generated files of a tree**: one list, `generated_list` in `path@check@src/commands/mod.rs`,
   private, per `design@model@one-list-of-generated-files`; the tree read from git objects is
   assembled by `read_tree` and `commit_tree` of `path@check@src/commands/history.rs`, both private.
-  Each of the two files is past one Read, the size signal slice 2's step 1 weighs: a Read of
-  `path@check@src/commands/mod.rs` with no range returned its lines 1 to 1317 of 1562, at 25194
-  tokens over the cap of 25000, taken at the plan re-review over the file as the main branch held
-  it at 35aa4282, the commit that repairs that review; step 1 holds the same kind of measurement of
-  `path@check@src/commands/history.rs`, from the two issues of `check` that the commit repairing
-  the plan review closed into it. A Read with no range takes the measurement again. Slice 2 splits
+  Each of the two files is past one Read, the size signal slice 2's step 1 weighs, with the
+  measurement of each. A Read with no range takes the measurement again. Slice 2 splits
   the part of the two files the hook writes into, as its step 1 says.
 - **The history tasks today**: this repository's root `CLAUDE.md`, `instructions@git-workflow`
   point 2, runs the reword by `cargo klarch history reword`, admitted while uncommitted changes
