@@ -73,8 +73,9 @@ In this order, each step a commit or more of its own:
 10. **The changelog entry** of `knowledge-architect-agent-skills`, in its `Next release` section,
     after reading `design@knowledge-architect@changelog-entries`,
     `design@knowledge-architect@entry-owning-component` and
-    `design@knowledge-architect@versioning-policy` whole: no Migration entry names the
-    design-record axis, per D1 and D2 of the milestone document; then `cargo klarch index`.
+    `design@knowledge-architect@versioning-policy` whole: a Migration entry names the section of
+    the design-record axis of `skill@knowledge-architect-project-audit` by its title, since the new
+    test is stricter in one case, per D1 as the owner reversed it in R14; then `cargo klarch index`.
 11. **The harvest**, per "Harvest" below.
 
 Each step from 2 that edits the installed text ends with `cargo klarch install-agent-skills` and the
@@ -106,9 +107,10 @@ installed copies under .claude committed with it, per `path@agent-skills@CLAUDE.
 - **C6. The outcome step loads the governing skill before an outcome is chosen.** Test: the review
   skill's installed text read at the paragraph. Shown to fail: the text at the slice's base names no
   load there.
-- **C7. A Migration entry names an audit section only as D2 states.** Test: each text step 9 finds,
-  read at its sentence. Shown to fail: `design@agent-skills@audit-triggers` and the installed texts
-  at the slice's base require the entry for every change of the rules recorded content must meet.
+- **C7. A Migration entry names no audit section for a change under which every record that met the
+  old rules still meets the new ones, and names one for any other change of those rules.** Test:
+  each text step 9 finds, read at its sentence, and the slice's changelog entry. Shown to fail: the
+  installed texts at the slice's base state no exception for a looser change.
 - **C8. The record passes, and the installed copies match their sources.** Test:
   `cargo klarch check`, and the gates `cargo x gates` runs for a change to the installed text.
 
@@ -298,17 +300,29 @@ Illustration of the shape:
 
 ### The audit section in a Migration entry: `thread@fewer-review-rounds@migration-on-failing-content`
 
-- A Migration entry names the section that brings a project's record to the rules only for a change
-  under which recorded content that met the old rules can fail the new ones, and the record shows
-  such content; a looser change never names one, nor a stricter case with no recorded instance,
-  which the next audit of that axis applies. The exception for the default criteria of a Component
-  stays.
-- Slice 1 names no section: the new test is looser but in one case, and the counts over fifteen
-  pull requests gave no head the new test splits and the old one kept.
-- Decision line: the exception; rival, an exception for a looser change alone; defeated by slice 1,
-  stricter in one case with no recorded instance, which would owe the entry under the rival, against
-  D1; the ground is the owner's argument in R12 that a looser rule owes no audit, and D2, ruled in
-  R13.
+- A Migration entry names no section that brings a project's record to the rules for a change under
+  which every record that met the old rules still meets the new ones: an audit at the pin move
+  would find nothing to bring into line. Any other change of those rules names the section, however
+  rare the case it makes fail, since no other occasion brings an adopting project's record to the
+  new rules, per `rejected@agent-skills@head-repaired-only-when-touched`. The exception for the
+  default criteria of a Component stays.
+- Slice 1 names the section of the design-record axis: its test is stricter in one case, two choices
+  that share a nearest rival where one needs a premise of its own. The pass is the whole axis's: the
+  heads that case splits are found only by partitioning every head, the pass's own work, so a pass
+  narrowed to the affected entries would select every head.
+- Decision line: the exception for a looser change; rival, an exception for any change with no
+  recorded content that fails it; defeated because no occasion brings an adopting project's record
+  to the rules without the entry, and that record is not this repository's; ground, the owner's
+  argument in R12 that a looser rule owes no audit, the defeat of D2's stricter half after the
+  plan's re-read, and the owner's pick of the test as drafted in R14, which no goal ranks: the
+  owner's ranking.
+- Decision line, on `rejected@agent-skills@head-split-by-independent-reversal`: different nearest
+  rivals stop being a ground to split alone; rival, a split wherever parts lose to different nearest
+  rivals, the evidence of the four audits that entry records; defeated because those audits compared
+  that split with the independent-reversal test, which stays rejected, while the new test splits two
+  parts with different rivals exactly where the argument that defeats the second rival needs a
+  premise the head does not state; where it needs none, the head's own argument already defeats both
+  rivals, and a split would leave two heads standing on one argument.
 
 ## Mapping tables
 
@@ -434,7 +448,11 @@ a `rejected` entry, and recorded where one holds.
   site; where one passes, a head in `path@agent-skills@docs/design/reviews.md`.
   `#outcome-step-loads-the-skill → outcome-step-loads-the-governing-skill`, where it takes a head.
 - `thread@fewer-review-rounds@migration-on-failing-content`: `design@agent-skills@audit-triggers`
-  and `design@knowledge-architect@changelog-entries` rewritten with the exception.
+  and `design@knowledge-architect@changelog-entries` rewritten with the exception for a looser
+  change; `rejected@agent-skills@head-repaired-only-when-touched` re-read, its reason kept;
+  `issue@agent-skills@no-audit-pass-reads-only-the-entries-a-rule-change-affects` gains this change
+  as its second instance, with the reason no narrowed pass applied; the citing heads of
+  `rejected@agent-skills@head-split-by-independent-reversal` re-read against the new test.
   `#migration-on-failing-content → audit-triggers, changelog-entries`.
 - The issues: an older-debt issue opened for the three points of
   `design@agent-skills@shared-text-fragment` deferred in

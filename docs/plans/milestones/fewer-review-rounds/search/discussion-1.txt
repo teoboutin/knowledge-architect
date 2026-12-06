@@ -192,3 +192,63 @@
 - `principle@workflow-designed-within-expectations`: constrains, respect.
 - `principle@owner-decides-with-reasons`: constrains, respect.
 - `principle@owner-states-intent-as-goals`: constrains, respect.
+
+# The second record search, for thread migration-on-failing-content, after the re-read of the plan
+
+- `design@knowledge-architect@api-facade`: constrains, none.
+- `design@knowledge-architect@versioning-policy` (seed): constrains, respect.
+- `design@knowledge-architect@zero-x-minor-takes-the-second-number`: constrains, none.
+- `design@knowledge-architect@changelog-entries` (seed): conflicts, check-reversal.
+- `design@knowledge-architect@entry-owning-component`: constrains, none.
+- `design@knowledge-architect@changelog-reviewed-at-the-release`: constrains, respect.
+- `rejected@knowledge-architect@sparse-version-line`: constrains, none.
+- `issue@knowledge-architect@a-minor-change-under-zero-x-may-take-the-patch-number`: constrains, none.
+- `issue@knowledge-architect@command-output-is-not-declared-a-contract`: constrains, none.
+- `rejected@knowledge-architect@helper-exported-from-a-published-library`: constrains, none.
+- `issue@check@core-heads-bundle-decisions-with-many-citing-sites`: touches, respect.
+- `issue@check@manifest-table-exposes-the-toml-crate`: constrains, none.
+- `design@model@changelog-entry-categories`: constrains, respect.
+- `design@model@citation-free-glob-dialect`: constrains, none.
+- `design@model@section-homes-carry-slugs`: constrains, none.
+- `design@agent-skills@audit-is-an-activity`: constrains, none.
+- `design@agent-skills@audit-method` (seed): constrains, none.
+- `design@agent-skills@audit-triggers` (seed): conflicts, check-reversal.
+- `design@agent-skills@audit-repairs-the-whole-record` (seed): conflicts, check-reversal.
+- `rejected@agent-skills@head-repaired-only-when-touched` (seed): brings-back, new-argument-needed.
+- `issue@agent-skills@audit-axes-beyond-the-design-record`: constrains, none.
+- `issue@agent-skills@no-audit-pass-reads-only-the-entries-a-rule-change-affects` (pull-in): trigger-met, rule-before-work.
+- `issue@agent-skills@the-closing-audit-of-a-move-reaches-no-planning-text`: constrains, none.
+- `design@agent-skills@new-or-reshaped-head-needs-design`: constrains, respect.
+- `design@agent-skills@one-decision-per-head` (seed): conflicts, check-reversal.
+- `design@agent-skills@existing-heads-on-touch` (pull-in): constrains, respect.
+- `rejected@agent-skills@head-split-by-independent-reversal` (seed): constrains, respect.
+- `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it` (pull-in): constrains, none.
+- `issue@agent-skills@the-one-decision-per-head-head-holds-an-account-and-an-unrunnable-measurement` (pull-in): constrains, none.
+- `issue@agent-skills@the-title-states-the-rule-head-holds-an-unrunnable-measurement`: constrains, none.
+- `tripwire@agent-skills@split-rule-from-exception`: constrains, none.
+- `design@agent-skills@goal-holds-one-intent`: constrains, none.
+- `design@agent-skills@consumer-scope-met-at-pin-move` (pull-in): constrains, none.
+- `design@agent-skills@one-home-for-head-rules` (pull-in): constrains, respect.
+- `issue@agent-skills@a-one-time-technical-setup-has-no-place-a-project-gets-it-from`: constrains, none.
+- `design@agent-skills@tripwire-horizon`: constrains, none.
+- `design@agent-skills@tripwire-audit-axis`: constrains, respect.
+- `design@agent-skills@scoped-auditor-on-touched-heads`: constrains, none.
+- `design@agent-skills@thread-yields-its-decisions-at-closure` (pull-in): constrains, none.
+- `design@agent-skills@entry-slug-unrelated-to-its-thread`: constrains, none.
+- `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head`: constrains, none.
+- `design@agent-skills@seed-review`: constrains, respect.
+- `design@agent-skills@a-reference-claims-a-revisit`: constrains, none.
+- `design@agent-skills@reviewer-reports-the-partition`: constrains, none.
+- `goal@serves-one-kind-of-project`: constrains, respect.
+- `goal@every-target-project-can-adopt-it`: constrains, respect.
+- `goal@documentation-stays-consistent`: constrains, respect.
+- `goal@design-is-recorded-with-its-arguments`: constrains, respect.
+- `goal@the-owner-decides`: constrains, respect.
+- `goal@the-owner-s-word-is-verified`: constrains, respect.
+- `goal@design-with-agents-as-counterparts`: constrains, respect.
+- `goal@agents-work-without-drift`: constrains, respect.
+- `principle@installed-text-works-with-what-an-installing-project-holds`: constrains, respect.
+- `principle@reviews-judge-by-the-writer-s-criteria` (pull-in): constrains, respect.
+- `principle@owner-closes-forks`: constrains, respect.
+- `principle@closed-thread-not-frozen`: constrains, respect.
+- `principle@owner-decides-with-reasons`: constrains, respect.
