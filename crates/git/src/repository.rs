@@ -186,7 +186,9 @@ pub fn resolve_revision(root: &Path, revision: &str) -> io::Result<Resolved> {
 /// The object and the full ref name `git rev-parse <revision> --symbolic-full-name <revision> --`
 /// printed in `printed`: one full object name, then at most one name, then `--`. The name is kept
 /// where it opens with `refs/`; a pseudo-ref's own name, such as `HEAD` for a detached HEAD, is no
-/// ref. `None` for any other shape, such as a range, which prints a second object opening with `^`.
+/// ref. `None` for any other shape: a range, which prints a second object opening with `^`, and a
+/// revision naming two objects, such as `<merge>^@`, which prints a second full object name,
+/// measured with git 2.53.0.
 fn resolved_lines(printed: &str) -> Option<(ObjectId, Option<String>)> {
     let mut lines: Vec<&str> = printed.lines().collect();
     if lines.last() != Some(&"--") {
@@ -324,14 +326,18 @@ mod tests {
     }
     /// The claim: `resolve_revision` gives, from one run, the commit a revision names, a tag
     /// peeled, and the full name of the ref it names, or none for an object that is no ref, a
-    /// detached HEAD and an expression; it refuses a range, a name of nothing and a tree with
-    /// git's reason, and a revision that starts with `-` before git runs. Mutations checked, in
-    /// `resolved_lines`: `name.starts_with("refs/").then(|| (*name).to_string())` made
+    /// detached HEAD and an expression; it refuses a range, a range of two object names, which
+    /// names no ref at its right end, a revision naming two commits, a name of nothing and a tree
+    /// with git's reason, and a revision that starts with `-` before git runs. Mutations checked,
+    /// in `resolved_lines`: `name.starts_with("refs/").then(|| (*name).to_string())` made
     /// `Some((*name).to_string())`, which names `HEAD` as a ref; the arm `[] => Some((object,
-    /// None)),` removed, which refuses a revision that names no ref; in `resolve_revision`, the
-    /// peel made `Ok(Resolved { commit: object, ref_name: name })`, which gives the tag's object;
-    /// and `revision.is_empty() || revision.starts_with('-')` made `revision.is_empty()`, which
-    /// hands `-q` to git; each caught.
+    /// None)),` removed, which refuses a revision that names no ref; the guard
+    /// `!name.starts_with('^') && ObjectId::from_hex(name).is_none()` made
+    /// `ObjectId::from_hex(name).is_none()`, which resolves `<hex>..<hex>` to its right end, and
+    /// made `!name.starts_with('^')`, which resolves `<merge>^@` to its first parent; in
+    /// `resolve_revision`, the peel made `Ok(Resolved { commit: object, ref_name: name })`, which
+    /// gives the tag's object; and `revision.is_empty() || revision.starts_with('-')` made
+    /// `revision.is_empty()`, which hands `-q` to git; each caught.
     #[test]
     fn a_revision_resolves_once_to_its_commit_and_the_ref_it_names() {
         let scratch = scratch_repository("resolve");
@@ -391,7 +397,22 @@ mod tests {
                 ref_name: None
             }
         );
-        for refused in ["HEAD~1..HEAD", "nowhere-at-all", "HEAD^{tree}"] {
+        let merge = String::from_utf8_lossy(
+            &git(repo)
+                .args(["commit-tree", "HEAD^{tree}", "-p", head.as_str(), "-p"])
+                .args([first.as_str(), "-m", "a merge"])
+                .output()
+                .expect("a merge commit"),
+        )
+        .trim()
+        .to_string();
+        for refused in [
+            "HEAD~1..HEAD",
+            &format!("{first}..{head}"),
+            &format!("{merge}^@"),
+            "nowhere-at-all",
+            "HEAD^{tree}",
+        ] {
             assert!(resolve_revision(repo, refused).is_err(), "{refused}");
         }
         let outside = tempfile::TempDir::with_prefix("klarch-git-resolve-").expect("a directory");
