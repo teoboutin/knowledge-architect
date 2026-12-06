@@ -66,7 +66,7 @@ session answers each by a loop over `show` calls per candidate, the case
 `goal@tasks-a-tool-does-better-are-the-tool-s` gives the checker. An anchor's name, a Component's, a location's or a plan's, is no entity, so `id`
 lists none: a plan named like an anchor is refused by `check`, per
 `design@model@anchors-are-components-and-locations`. The rule on which collision refuses an id stays with the reader, since another
-reader, such as a label or a new entry of another register, has another rule. The nearest rival, a
+reader, such as a new entry of another register, has another rule. The nearest rival, a
 test of one named anchor's design and `rejected` entries, serves a design entry's slug alone, while
 `id` answers for every kind of id: `rejected@query@slug-test-of-one-anchor`.
 
