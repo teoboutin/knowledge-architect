@@ -19,11 +19,13 @@ lists is ruled, cited as `milestone@plans@fewer-review-rounds`.
 - Every name it uses is defined in it, under Names or New names, in one place, or exists in the
   tree.
 - Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
-  waits. No default awaits the owner: D1 of "Defaults awaiting the owner" is ruled.
+  waits. No default awaits the owner: D1 and D2 of "Defaults awaiting the owner" are ruled.
 - It was assembled from the transcript of one session. The discussion begins at the owner's message
   that opens "I'd like to discuss the design record standard rrule about entries needing to hold
   only one decision", and ends at the owner's word on the last checkpoint, the message "agreed on
-  the table". Find the session by that opening message. It holds eleven rounds, below, each named
+  the table". Two later rounds, R12 and R13, answer the plan's reviews in the same session, and the
+  transcript runs to the last. Find the session by that opening message. It holds thirteen rounds,
+  below, each named
   by the opening words of the owner's message; R7 was sent twice in the same minute, and its first
   copy, cut after "agreed on outcome-step-loads-the-skill and", is superseded by the complete
   second. "The reply to round n" is every message of the
@@ -42,6 +44,8 @@ lists is ruled, cited as `milestone@plans@fewer-review-rounds`.
 | R9 | "older-debt-recording : on this one, I had not read in full this paragraph." |
 | R10 | "d1 agreed, no migration." |
 | R11 | "agreed on the table" |
+| R12 | "doesn't change the conclusion on D1 IMO." |
+| R13 | "D2 agreed" |
 
 The threads and the arguments are in [deliberation](deliberation.md), those of both slices
 included, since this document cites each thread, per
@@ -52,7 +56,7 @@ the trimmed transcript is [the transcript](transcripts/1.txt).
 ## How the work is done
 
 Read `skill@knowledge-architect-planning@working-a-slice` whole before each slice, and follow it.
-Three additions bind this milestone:
+Four additions bind this milestone:
 
 1. **Each edit of the installed text is argued from the side of a target project other than
    knowledge-architect**, following what knowledge-architect asks, per
@@ -61,11 +65,16 @@ Three additions bind this milestone:
 2. **Snippets of proposed text in these documents are illustrations of a shape**, never authority:
    each text is written under `skill@knowledge-architect-agent-configuration` at its step, and its
    wording is the step's.
-3. **Slice 1 is carried by the session itself**, the repairs of its reviews included, under the
-   rules slice 1 builds once its steps have landed: the measurements that motivate the milestone are
-   of repairs written by agents from briefs that dictated their shape, per
-   `thread@fewer-review-rounds@orchestration-goal`, and slice 2 states that rule in the installed
-   text.
+3. **The session carries the work of both slices itself**, the repairs of their reviews included,
+   on the owner's ruling of R7, `thread@fewer-review-rounds@orchestration-goal`: the measurements
+   that motivate the milestone are of repairs written by agents from briefs that dictated their
+   shape. Until slice 2 removes `goal@session-orchestrates-the-work` and rewrites
+   `primer@dispatching-work`, that ruling prevails, for this milestone's work, over the goal, over
+   the installed section and over the section on subagents of the owner's global instruction file,
+   since it is the owner's later word on the same subject. A dispatch an installed text fixes at a
+   step, such as each reviewer axis or the record search, is made as that text says.
+4. **A rule slice 1 builds binds from the commit that installs it**: a later step and the harvest
+   apply it, and an earlier step applies the rule as it stood.
 
 ## Names
 
@@ -78,7 +87,7 @@ Three additions bind this milestone:
 | the outcome step | the step of `skill@knowledge-architect-review@what-review-leaves` where the session gives each finding an outcome |
 | a decision-record round | one dispatch of the reviewer, with the repairs of what it found |
 | the orchestration goal | `goal@session-orchestrates-the-work` |
-| the touched-head rule | the rule of `design@agent-skills@existing-heads-on-touch` and `design@agent-skills@pre-harvest-conformance`, delivered today by the last paragraph of head-shape.md and by `skill@knowledge-architect-planning@cutting-steps-and-slices` |
+| the touched-head rule | the rule of `design@agent-skills@existing-heads-on-touch` and `design@agent-skills@pre-harvest-conformance`, delivered today by the paragraph of head-shape.md that opens "A head that a change touches is brought to the rules on design heads" and the paragraph after it, by `skill@knowledge-architect-planning@cutting-steps-and-slices` for case 1, and by point 6 of `skill@knowledge-architect-planning@working-a-slice` for case 2 at the harvest |
 | case 1, case 2, case 3 | the three cases of the touched-head rule: a head a plan lists; a head a plan's list missed; a head a change no plan document plans touches |
 | an older-debt issue | an issue entry of kind `deferred` naming a head and a defect a change neither wrote, moved nor made false, its trigger the next pass of the design-record axis, as `design@agent-skills@existing-heads-on-touch` defines it |
 | a fixed dispatch | a dispatch an installed text fixes at a step, per `design@agent-skills@dispatch-fixed-only-on-a-step-property` |
@@ -90,13 +99,15 @@ Three additions bind this milestone:
 before 2026-11-15 that wrote heads (61, 64, 66, 71, 72) took 1 to 3, 2.0 on average. Re-taken by
 reading each pull request's commits on main whose subject names a review or a re-review of the
 record. Of 129 findings of the re-reviews, 99 were on text the previous round's repair wrote. Of
-231 decision-record findings, 38 were bundles; 37 were on commit-message lines per decision, of
+231 decision-record findings, 38 were bundles, counting with the splits the bundles repaired by
+removing a part; 37 were on commit-message lines per decision, of
 which 11 depend on the line rule and 13 were false claims. 27 of 34 splits were of heads the same
 branch had just written. The transcripts of pull requests 106, 114, 117 and 118 show seven disputes
 over whether a head is one decision, each side citing the rule's text; main sessions deciding every
 split and every repair outcome with no load of `skill@knowledge-architect-decision-recording`; and
 repairers applying a split as the reviewer proposed it. The measurements, the classifications and
-their sources are in the session's replies to R1, R6 and R9, in the transcript.
+their sources are in the session's replies to R5 and R8, in the transcript; the per-pull-request
+counts behind them are re-taken by the method above.
 
 **What exists at each site the work touches:**
 
@@ -109,7 +120,9 @@ their sources are in the session's replies to R1, R6 and R9, in the transcript.
   statements one decision when they answer one question and lose to the same nearest rival, the
   other makes them two when "their arguments share no premise".
 - `skill@knowledge-architect-decision-recording@before-you-finish` re-reads each head for present
-  tense, and re-applies the entry tests; it runs no other rule of the shape.
+  tense, re-applies the entry tests, re-reads each text citing a head the change edits, checks each
+  attribution of the owner against the owner's words, and re-reads a rewritten head against the one
+  it replaced; it runs no other rule of head-shape.md.
 - `skill@knowledge-architect-design@threads-and-states` groups a closed thread's statements into
   decisions by the test of head-shape.md.
 - the reviewer's section "The predicates" reports a bundle with each statement's nearest rival and
@@ -121,7 +134,8 @@ their sources are in the session's replies to R1, R6 and R9, in the transcript.
 
 **Outside the work:**
 
-- the entry tests of `primer@design-heads`, unchanged;
+- the entry tests of `primer@design-heads`, unchanged; the backstop's sentence after them, which
+  sends to the test of one decision, is repointed by slice 1;
 - the stop rule of re-reviews, `design@agent-skills@only-a-head-changing-repair-is-reviewed-again`,
   unchanged;
 - the owner's global instruction file, outside the project, changed after the milestone lands, on
@@ -140,7 +154,6 @@ their sources are in the session's replies to R1, R6 and R9, in the transcript.
   rival.
 - `design@agent-skills@thread-mapped-to-the-entries-it-gave`.
 - `design@agent-skills@only-a-head-changing-repair-is-reviewed-again`.
-- `design@agent-skills@at-least-one-independent-verification`.
 - `design@agent-skills@design-home-write-loads-recording`.
 - `design@agent-skills@questions-go-to-their-authority`, which defeated
   `thread@fewer-review-rounds@owner-reading-at-a-doubt`.
@@ -158,15 +171,18 @@ repairs them** (re-taken with `cargo klarch show <reference>`):
 | `design@agent-skills@one-decision-per-head` | the test replaced | design homes of agent-skills (14 sites), tripwires.md (2), head-shape.md, three issues of agent-skills, one of check, and `spec@consumer-interface@klarch-conformance` | slice 1, its harvest |
 | `design@agent-skills@one-home-for-head-rules` | the procedure leaves the decision-recording skill for fragments; a fragment hosted by the design skill | design homes (8 sites), three fragments | slice 1 |
 | `design@agent-skills@reviewer-reports-the-partition` | the finding carries an entry verdict per group | the reviewer, the auditor, what-earns-a-record.md (2) | slice 1 |
-| `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head` | removed for a decision with a head | the reviewer, design homes (2), head-shape.md | slice 1 |
-| `design@agent-skills@decision-recorded-in-one-line` | narrowed: deliberation records keep their lines | the design skill, the planning skill, what-earns-a-record.md | slice 1 |
+| `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head` | reversed: a decision with a head takes no line in the commit that writes its head | the reviewer, design homes (2), head-shape.md | slice 1 |
+| `design@agent-skills@decision-recorded-in-one-line` | rewritten: a line is owed in a deliberation record, and in a commit message only for a decision with no head; the reviewer judges a line only there | the design skill, the planning skill, what-earns-a-record.md, a `%%` line of head-shape.md | slice 1 |
 | `design@agent-skills@thread-yields-its-decisions-at-closure` | its test, its statement and the entry verdict | the design skill, what-earns-a-record.md (4) | slice 1 |
 | `design@agent-skills@existing-heads-on-touch` | case 2 becomes case 3 | design homes (6 sites), head-shape.md, four issues of agent-skills, one of check | slice 1 |
 | `design@agent-skills@pre-harvest-conformance` | its sentence on a missed head | the planning skill, design homes (5 sites), rejected.md, head-shape.md, two issues | slice 1 |
+| `design@agent-skills@audit-triggers` | an exception: a change with no recorded content that fails it names no audit section, per D2 | the project-audit and setup skills, design homes of agent-skills (9 sites), three issues of agent-skills, the root's versions-and-releases.md (2), `milestone@plans@consumer-interface` | slice 1 |
+| `design@knowledge-architect@changelog-entries` | the same exception, in its sentence on an entry for a change of the rules | `agent@klarch-changelog-reviewer`, `skill@klarch-release`, the root `CLAUDE.md`, design homes of agent-skills (2), model (1) and the root (4), one issue of agent-skills, the root's rejected home, `milestone@plans@consumer-interface` and `milestone@plans@history-commands` | slice 1 |
 | `goal@session-orchestrates-the-work` | removed, on the owner's word | the primer, record-search.md (8 heads), dispatching.md, two heads of query, six issues of agent-skills and one of query | slice 2 |
 | `design@agent-skills@work-divided-by-judgement` | removed | the primer (4), the retrospective-intake skill, design homes (6 sites), three issues | slice 2 |
 | `design@agent-skills@retrospective-watches-the-division-of-work` | removed with the head it watches, as its own text says | the retrospective skill, dispatching.md, one issue | slice 2 |
 | `design@agent-skills@dispatch-fixed-only-on-a-step-property` | kept, its reliance on `design@agent-skills@work-divided-by-judgement` re-argued | the scout, the design and planning skills, the admission fragment, design homes (10 sites) | slice 2 |
+| `rejected@agent-skills@dispatch-size-hint` | judged by the recording tests for a `rejected` entry: its one citing head and the retrospective question it names leave | `design@agent-skills@work-divided-by-judgement` | slice 2 |
 
 **The heads the work or its harvest touches without reversing them** are listed in each slice's
 spec, drawn from the search the planning skill names; each slice's design audit takes them as
@@ -187,13 +203,16 @@ seeds.
   `path@agent-skills@fragments/head-ground.md`.
 - `design@agent-skills@decision-recorded-in-one-line` made
   `thread@fewer-review-rounds@commit-lines-judged` precise: a deliberation record keeps its lines.
-- twenty heads that cite the orchestration goal or `design@agent-skills@dispatch-fixed-only-on-a-step-property`
+- sixteen heads that cite the orchestration goal or `design@agent-skills@dispatch-fixed-only-on-a-step-property`
   opened `thread@fewer-review-rounds@fixed-dispatches-kept`.
 - `issue@agent-skills@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`
   opened `thread@fewer-review-rounds@claim-check-at-head-commit`.
 - `issue@agent-skills@no-audit-pass-reads-only-the-entries-a-rule-change-affects` and
   `design@agent-skills@audit-triggers` raised D1, ruled: no Migration entry names the design-record
-  axis, so that issue stays open, unchanged.
+  axis, so that issue stays open, unchanged. The premise D1 was put on, that the head lets the entry
+  name the axis, was false: the head requires it. D2, ruled, rewrites the head and
+  `design@knowledge-architect@changelog-entries` so that D1 holds:
+  `thread@fewer-review-rounds@migration-on-failing-content`.
 - issues closed with the work: `issue@agent-skills@a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain`,
   `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`, whose
   deferral of three points of `design@agent-skills@shared-text-fragment` moves first to an
@@ -265,9 +284,17 @@ crates/agent-skills/src/lib.rs FRAGMENT_HOSTS         existing: gains two rows (
 ## Decided design
 
 The design of each slice is in its spec: [slice 1, the rules on heads](heads-cut-by-act/README.md) and
-[slice 2, the session carries its own work](session-carries-the-work/README.md). No decision
-crosses the two: slice 1 rests on no goal slice 2 removes, and slice 2 changes no rule slice 1
-writes.
+[slice 2, the session carries its own work](session-carries-the-work/README.md). No rule crosses
+the two: no rule slice 1 writes rests on the goal slice 2 removes, and slice 2 changes no rule slice
+1 writes. What crosses them is how the work is carried, the owner's ruling of R7, which binds both
+slices from now, per addition 3 of "How the work is done".
+
+### The owner's global instruction file: `thread@fewer-review-rounds@global-claude-md`
+
+After slice 2 merges, the session drafts the change to the section on subagents of the owner's
+global instruction file, in the direction slice 2 gives the primer, and shows the draft to the owner
+before writing it. The file is outside the project and tracked in the owner's dotfiles, so no slice
+carries the change: it is a later consequence, and the milestone's leaving does not wait for it.
 
 ## Mapping tables
 
@@ -304,7 +331,7 @@ Assume the milestone shipped and branches still take three decision-record round
 | P1 | reviewers disagree on what counts as "a premise the head's argument states", so the premise test moves the dispute | `thread@fewer-review-rounds@criterion-consistency` | named as a cause for slice 1's harvest to judge as a tripwire; its evidence lands in review-repair commits that split a head and later merge it back on that ground |
 | P2 | writers run the final check, but repairs written late in a long session skip it, and re-review findings stay on the repairs' own text | `thread@fewer-review-rounds@finish-check-runs-shape-tests`, `thread@fewer-review-rounds@outcome-step-loads-the-skill` | named as a cause for slice 1's harvest to judge; its evidence lands in the series of `issue@agent-skills@the-review-cost-counts-are-not-compared-yet` |
 | P3 | without the orchestration goal, long sessions compact more often, and a ruling given before a compaction is lost or reversed after it | `thread@fewer-review-rounds@orchestration-goal` | named as a cause for slice 2's harvest to judge; its evidence lands in the transcript reviewer's findings, in review-repair commits |
-| P4 | with the goal gone, sessions carry a fixed dispatch themselves, such as a review of their own work | `thread@fewer-review-rounds@fixed-dispatches-kept` | expected dropped at slice 2's harvest: the skipped review's invariants report it |
+| P4 | with the goal gone, sessions carry a fixed dispatch themselves, such as a review of their own work | `thread@fewer-review-rounds@fixed-dispatches-kept` | expected dropped at slice 2's harvest: a session that carries a dispatch an installed text fixes slips on that text's instruction, and a slip is no firing, per the tripwire standard |
 | P5 | without the extra commit line, a later session cannot tell why a head was split | `thread@fewer-review-rounds@commit-lines-judged` | expected dropped at slice 1's harvest: the standing argument requires the rival and the fact in the head, and the reviewer reports a head without them |
 
 ## Acceptance criteria
@@ -318,20 +345,21 @@ None. Each candidate needs a run built to observe how agents follow the new text
    step, the final check, the outcome step, the scope of a touched head, the commit lines.
 2. [Slice 2, the session carries its own work](session-carries-the-work/README.md): the goal
    removed, the primer's dispatch section, the brief rule, the heads and issues that cite the goal.
-3. After the last slice merges: the draft of the change to the owner's global instruction file,
-   shown to the owner before it is written, per `thread@fewer-review-rounds@global-claude-md`.
 
 ## Order rationale
 
 Slice 1 goes first because it targets most of the measured rounds, the 99 of 129 re-review findings
-on repair text, and slice 2 rests on nothing it builds. Step 3 waits for slice 2, whose text it
-mirrors.
+on repair text, and slice 2 rests on nothing it builds.
 
 ## Defaults awaiting the owner
 
 - **D1**, on `thread@fewer-review-rounds@criterion-consistency`: no Migration entry of slice 1's
   changelog names the design-record axis; the next design-record audit applies the new test. Ruled
-  by the owner in R10: no migration.
+  by the owner in R10: no migration. The premise it was put on was false, and D2 makes it hold.
+- **D2**, on `thread@fewer-review-rounds@migration-on-failing-content`: a Migration entry names an
+  audit section only for a change under which recorded content that met the old rules can fail the
+  new ones, and the record shows such content; slice 1 rewrites `design@agent-skills@audit-triggers`
+  and `design@knowledge-architect@changelog-entries` to state it. Ruled by the owner in R13: agreed.
 
 ## Harvest
 

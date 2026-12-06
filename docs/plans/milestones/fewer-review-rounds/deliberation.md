@@ -362,15 +362,31 @@ both slice specs cite them.
 - **Proposed by** the session, in the reply to R6, as a consequence of shape A, and put to the owner
   as Q2 in the reply to R7: the owner's global instruction file has a section on using subagents
   that states the abandoned goal and binds every project on the owner's machines.
-- **Final state**: parked, on the owner's word in R8 on Q2: the session drafts the change to the
-  owner's file in a direction like the one decided here, after the milestone lands. Cause: the
-  milestone lands; re-entry: the merge of its last slice. Until then the session follows the owner's
-  ruling over that section, since the ruling is more recent.
+- **Final state**: approved, on the owner's word in R8 on Q2: the session drafts the change to the
+  owner's file in a direction like the one decided here, after the milestone lands, and shows it to
+  the owner before writing it.
 - **Arguments that moved it**: `argument@fewer-review-rounds@arg-44`,
   `argument@fewer-review-rounds@arg-50`, `argument@fewer-review-rounds@arg-51`.
-- **Its shape**: the milestone document's "Later consequences".
+- **Its shape**: the milestone document's "Decided design" and "Later consequences".
 - **Relations**: follows `thread@fewer-review-rounds@orchestration-goal`; the file is tracked in the
   owner's dotfiles, so its change follows the owner's rules on them.
+
+### A Migration entry names an audit section only for a change under which recorded content that met the old rules can fail the new ones, and the record shows such content `##migration-on-failing-content`
+
+- **Proposed by** the session, in the reply to R12, after the design-conformance review of the plan
+  found D1 against `design@agent-skills@audit-triggers` and `design@knowledge-architect@changelog-entries`,
+  both of which require the entry for any change of the rules recorded content must meet, and the
+  session's premise for D1, that the head "lets" the entry name the axis, false.
+- **Final state**: approved, on the owner's word in R13 on D2, `argument@fewer-review-rounds@arg-73`.
+- **Arguments that moved it**: `argument@fewer-review-rounds@arg-70`,
+  `argument@fewer-review-rounds@arg-71`, `argument@fewer-review-rounds@arg-72`,
+  `argument@fewer-review-rounds@arg-73`.
+- **Rival weighed**: an exception for a looser change alone; slice 1's test is stricter in one case,
+  so the entry would still be owed, against D1, `argument@fewer-review-rounds@arg-72`.
+- **Its shape**: `spec@fewer-review-rounds@heads-cut-by-act`, "Decided design".
+- **Relations**: rewrites `design@agent-skills@audit-triggers` and
+  `design@knowledge-architect@changelog-entries`; D1 of `thread@fewer-review-rounds@criterion-consistency`
+  rests on it.
 
 ## Arguments
 
@@ -999,3 +1015,36 @@ Reply to R10, the session. Bears on `thread@fewer-review-rounds@criterion-consis
 candidate would need a run built to watch how agents follow the new text. Applying the new test to
 the seven disputed heads with two fresh readers is one such run, and
 `design@agent-skills@synthetic-evidence-not-built` excludes it."
+
+### The premise of D1 was false: the head requires the Migration entry `##arg-70`
+
+Reply to the plan's reviews, the session, from the design-conformance and code-claims reviews. Bears
+on `thread@fewer-review-rounds@migration-on-failing-content`. "`design@agent-skills@audit-triggers`
+requires a Migration entry to name the audit section whenever a version changes the rules recorded
+content must meet. I told you it 'lets' the entry name the axis."
+
+### The owner's argument: the requirement is too strict, a looser rule in particular owes no audit `##arg-71`
+
+R12, the owner. Bears on `thread@fewer-review-rounds@migration-on-failing-content`. The owner judged
+that the corrected premise does not change the conclusion on D1, and argued that
+`design@agent-skills@audit-triggers` is probably too strict on this point: it should not require a
+Migration entry where rules become looser, in particular.
+
+### D2: the exception covers a change with no recorded content that fails it, and a looser change never qualifies `##arg-72`
+
+Reply to R12, the session. Bears on `thread@fewer-review-rounds@migration-on-failing-content`.
+"Under a looser rule, every record that met the old rule still meets the new one, so no project has
+anything to bring into line, and an audit at the pin move finds nothing. Slice 1 is not looser in
+every case, though. The new test is stricter in one case: two statements that share one nearest
+rival, where one of them needs a premise of its own, are now two decisions. If the exception is
+'looser rules only', the requirement still applies to slice 1, and D1 still contradicts the heads."
+Its default: "a Migration entry names the audit section only for a change under which recorded
+content that met the old rules can fail the new ones, and the record shows such content. A looser
+change never qualifies. Neither does a stricter case with no recorded instance: the next audit of
+that axis applies the new rule." The rival: an exception for looser changes only, under which slice 1
+would owe the entry.
+
+### The owner's ruling on D2 `##arg-73`
+
+R13, the owner. Bears on `thread@fewer-review-rounds@migration-on-failing-content`. The owner agreed
+on D2.
