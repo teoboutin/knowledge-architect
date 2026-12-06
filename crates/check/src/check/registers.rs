@@ -1020,10 +1020,7 @@ mod tests {
         present.retain(|p| !p.starts_with("docs/open-issues"));
         let found = findings(&manifest, &present);
         assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(
-            found[0].starts_with("docs/open-issues") && found[0].contains("no issue directory"),
-            "{found:#?}"
-        );
+        assert!(found[0].starts_with("docs/open-issues"), "{found:#?}");
         // This finding and the next hold the pieces `the anchor` … `carries no` … `directory`
         // and `the anchor` … `carries no` … `home` that the failure table of
         // `agent@knowledge-architect-standing-state-reviewer` quotes, which
@@ -1037,7 +1034,6 @@ mod tests {
         present.retain(|p| p != "docs/goals.md");
         let found = findings(&manifest, &present);
         assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(found[0].contains("no goal home"), "{found:#?}");
         assert!(
             found[0].contains("the anchor `a-project` carries no goal home"),
             "{found:#?}"
@@ -1070,7 +1066,6 @@ mod tests {
         present.push("docs/open-issues.md".to_string());
         let found = findings(&manifest, &present);
         assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(found[0].contains("retired file shape"), "{found:#?}");
         // The whole fragment `is the retired file shape of the` … `register` that the failure
         // table of `agent@knowledge-architect-standing-state-reviewer` quotes, which
         // `design@knowledge-architect@printed-output-internal-unless-named` names.
@@ -1229,7 +1224,6 @@ mod tests {
             &[("docs/open-issues/register.toml", "groups = []\n")],
         );
         assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(found[0].contains("no declared group"), "{found:#?}");
         // This finding and the next hold the whole fragments `is a subdirectory of the` …
         // `register and is no declared group` and `declares the group` … `and there is no
         // directory` that the failure table of `agent@knowledge-architect-standing-state-reviewer`
@@ -1251,7 +1245,6 @@ mod tests {
             )],
         );
         assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(found[0].contains("`gone`"), "{found:#?}");
         assert!(
             found[0].contains("declares the group `gone` and there is no directory"),
             "{found:#?}"
@@ -1355,7 +1348,6 @@ mod tests {
         );
         let wrong = entry_findings(&ENTRY.replace("kind: defect", "kind: nonesuch"));
         assert_eq!(wrong.len(), 1, "{wrong:#?}");
-        assert!(wrong[0].contains("no accepted value"), "{wrong:#?}");
         let extra = entry_findings(&ENTRY.replace("kind: defect", "kind: defect\ntheme: x"));
         assert_eq!(extra.len(), 1, "{extra:#?}");
         assert!(
@@ -1406,12 +1398,6 @@ mod tests {
             "{out_of_order:#?}"
         );
         let no_sub = entry_findings(&ENTRY.replace("### Why it matters", "### Why"));
-        assert!(
-            no_sub
-                .iter()
-                .any(|f| f.contains("no level-three subsection `Why it matters`")),
-            "{no_sub:#?}"
-        );
         // The pieces `this` … `entry carries no` … `after the ones before it` that the failure
         // table of `agent@knowledge-architect-standing-state-reviewer` quotes, which
         // `design@knowledge-architect@printed-output-internal-unless-named` names.

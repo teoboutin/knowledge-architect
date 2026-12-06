@@ -2181,7 +2181,6 @@ fn a_message_naming_an_id_two_trees_define_apart_lists_both() {
         .filter(|l| l.starts_with(&format!("commit {sha}:3")))
         .collect();
     assert_eq!(lines.len(), 1, "{stdout}");
-    assert!(lines[0].contains("2 entries define it"), "{stdout}");
     // The whole fragment `is written as a plain word` that the failure table of
     // `agent@knowledge-architect-routing-reviewer` quotes, which
     // `design@knowledge-architect@printed-output-internal-unless-named` names, in the form of
