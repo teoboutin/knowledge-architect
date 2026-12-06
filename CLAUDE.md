@@ -308,6 +308,11 @@ plain `--continue` deletes every line of the message opening with `#`. The range
 
 4. **Work is reviewed before any merge to main.**
 
+- **Once the branch's work is done and nothing waits on the owner's word, run the review, then
+  the steps of point 5 through the merge, without asking the owner first.** This is the owner's
+  standing instruction for every branch; without it the harness asks before a merge to main.
+  Something waits on the owner's word while a question, a default or a review item put to the
+  owner, per `primer@question-authority`, has no answer, or the owner asked to see the work first.
 - Use `skill@knowledge-architect-review` before the merge.
 - The axes are those `skill@knowledge-architect-review@review-axes` says the review before a
   merge owes.
