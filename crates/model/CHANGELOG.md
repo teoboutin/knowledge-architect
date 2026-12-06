@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: `[changelog] assembled` and `[changelog] assembled-url` holding a line break
+  are refused, each a complaint of the manifest that shows the value as written, its line break
+  escaped, and the key declares nothing, as a category holding one was already refused: write the
+  value on one line, in the project and in every project the consumer's tests build.
 - Migration, major: `changelog::Refused::repair` is a `String`; a program that held it as
   `&'static str` takes `&refused.repair`.
 - New features, minor: `changelog::no_place` gives why the assembled changelog has no place for an

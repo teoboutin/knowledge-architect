@@ -6,6 +6,9 @@
 
 #### knowledge-architect-check
 
+- major: `check` reports a `[changelog] assembled` path and a `[changelog]
+  assembled-url` holding a line break, findings of the manifest in its first phase that stop the
+  run: write the value on one line, in the project and in every project the consumer's tests build.
 - minor: under the `claude` harness, `check` reports, in its last phase and on the path
   `CLAUDE.local.md`, a project whose `.gitignore` files do not cover `CLAUDE.local.md` at its root,
   the machine-local instruction file the harness loads: add the line `CLAUDE.local.md` to
@@ -81,6 +84,10 @@
 
 #### knowledge-architect-model
 
+- major: `[changelog] assembled` and `[changelog] assembled-url` holding a line break
+  are refused, each a complaint of the manifest that shows the value as written, its line break
+  escaped, and the key declares nothing, as a category holding one was already refused: write the
+  value on one line, in the project and in every project the consumer's tests build.
 - major: `changelog::Refused::repair` is a `String`; a program that held it as
   `&'static str` takes `&refused.repair`.
 - major: `declared::Register` gains the public field `search_whole_for`; a program that

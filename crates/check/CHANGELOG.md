@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: `check` reports a `[changelog] assembled` path and a `[changelog]
+  assembled-url` holding a line break, findings of the manifest in its first phase that stop the
+  run: write the value on one line, in the project and in every project the consumer's tests build.
 - Migration, minor: under the `claude` harness, `check` reports, in its last phase and on the path
   `CLAUDE.local.md`, a project whose `.gitignore` files do not cover `CLAUDE.local.md` at its root,
   the machine-local instruction file the harness loads: add the line `CLAUDE.local.md` to
