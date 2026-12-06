@@ -47,6 +47,18 @@ Two more instances, older than that branch, which its harvest met:
   reported" and a choice at a fork in the weak form; the spec axis of the review before the merge
   of the branch on permanent worktree slots met it.
 
+Two more instances quote the owner's words, which `primer@design-heads` admits in no design head,
+`rejected` entry or tripwire, and in an issue entry only where marked as quoted on the owner's request; the design-record
+auditor of the slice "the rule in the installed text" of the milestone of the consumer interface met
+them, outside the heads that slice touches:
+
+- `rejected@agent-skills@every-losing-thread-recorded` keeps its doubt as the owner judging the
+  filter "still a little imperfect", a judgement attributed and quoted, where the attribution
+  table writes a judgement as "the owner reported", in words that are not the owner's;
+- `issue@agent-skills@the-first-test-for-a-losing-alternative-admits-every-rival-of-an-interface-head`,
+  in its Why it matters, gives the owner's judgement that the filter is "still a little
+  imperfect", quoted with no marking that the owner asked the entry to keep the words.
+
 Some of the 34 lines, and those reasons, may be a ranking or a report the owner gave, which the attribution table
 admits in another form; each is read against that table.
 
