@@ -19,13 +19,13 @@ lists is ruled, cited as `milestone@plans@fewer-review-rounds`.
 - Every name it uses is defined in it, under Names or New names, in one place, or exists in the
   tree.
 - Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
-  waits. D1 and D2 of "Defaults awaiting the owner" are ruled, D1 reversed in R14; D3 awaits the
-  owner, and the harvest row that rests on it waits for the ruling.
+  waits. No default awaits the owner: D1, D2 and D3 of "Defaults awaiting the owner" are ruled, D1
+  reversed in R14.
 - It was assembled from the transcript of one session. The discussion begins at the owner's message
   that opens "I'd like to discuss the design record standard rrule about entries needing to hold
   only one decision", and ends at the owner's word on the last checkpoint, the message "agreed on
-  the table". Three later rounds, R12 to R14, answer the plan's reviews in the same session, and the
-  transcript runs to the last. Find the session by that opening message. It holds fourteen rounds,
+  the table". Four later rounds, R12 to R15, answer the plan's reviews in the same session, and the
+  transcript runs to the last. Find the session by that opening message. It holds fifteen rounds,
   below, each named
   by the opening words of the owner's message; R7 was sent twice in the same minute, and its first
   copy, cut after "agreed on outcome-step-loads-the-skill and", is superseded by the complete
@@ -48,6 +48,7 @@ lists is ruled, cited as `milestone@plans@fewer-review-rounds`.
 | R12 | "doesn't change the conclusion on D1 IMO." |
 | R13 | "D2 agreed" |
 | R14 | "q6 agreed to revert D1, name a migration entry." |
+| R15 | "q7 agreed" |
 
 The threads and the arguments are in [deliberation](deliberation.md), those of both slices
 included, since this document cites each thread, per
@@ -183,7 +184,7 @@ repairs them** (re-taken with `cargo klarch show <reference>`):
 | `design@agent-skills@existing-heads-on-touch` | case 2 becomes case 3 | design homes (6 sites), head-shape.md, four issues of agent-skills, one of check | slice 1 |
 | `design@agent-skills@pre-harvest-conformance` | its sentence on a missed head | the planning skill, design homes (5 sites), rejected.md, head-shape.md, two issues | slice 1 |
 | `design@agent-skills@audit-triggers` | an exception: a change under which every record that met the old rules still meets the new ones names no audit section, per D2 as R14 narrowed it | the project-audit and setup skills, design homes of agent-skills (9 sites), three issues of agent-skills, the root's versions-and-releases.md (2), `milestone@plans@consumer-interface` | slice 1 |
-| `design@agent-skills@audit-repairs-the-whole-record` | its premise, the owner's prediction that each later change of the rules renews the need to bring a design home to them, narrowed to a change under which recorded content can fail the new rules, per D3 | `path@agent-skills@docs/design/design-skill-and-heads.md` (1) | slice 1, its harvest, once the owner rules D3 |
+| `design@agent-skills@audit-repairs-the-whole-record` | its premise, the owner's prediction that each later change of the rules renews the need to bring a design home to them, narrowed to a change under which recorded content can fail the new rules, per D3 | `path@agent-skills@docs/design/design-skill-and-heads.md` (1) | slice 1, its harvest |
 | `design@knowledge-architect@changelog-entries` | the same exception, in its sentence on an entry for a change of the rules | `agent@klarch-changelog-reviewer`, `skill@klarch-release`, the root `CLAUDE.md`, design homes of agent-skills (2), model (1) and the root (4), one issue of agent-skills, the root's rejected home, `milestone@plans@consumer-interface` and `milestone@plans@history-commands` | slice 1 |
 | `goal@session-orchestrates-the-work` | removed, on the owner's word | the primer, record-search.md (8 heads), dispatching.md, two heads of query, six issues of agent-skills and one of query | slice 2 |
 | `design@agent-skills@work-divided-by-judgement` | reversed: replaced by `session-carries-its-own-work`, as slice 2 states | the primer (4), the retrospective-intake skill, design homes (6 sites), three issues | slice 2 |
@@ -416,7 +417,7 @@ on repair text, and slice 2 rests on nothing it builds.
   later change under which recorded content that met the old rules can fail the new ones renews
   it", on the owner's argument in R12 that a looser rule owes no audit. A report the head attributes
   to the owner is narrowed only on the owner's word, per
-  `design@agent-skills@existing-heads-on-touch`; awaiting.
+  `design@agent-skills@existing-heads-on-touch`. Ruled by the owner in R15, Q7: agreed.
 
 ## Harvest
 

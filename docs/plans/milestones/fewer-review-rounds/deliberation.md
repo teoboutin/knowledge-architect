@@ -1,7 +1,7 @@
 # Fewer review rounds: deliberation
 
 The threads and the arguments of the design discussion that produced
-`milestone@plans@fewer-review-rounds`. Rounds R1 to R14 are named in the milestone document's
+`milestone@plans@fewer-review-rounds`. Rounds R1 to R15 are named in the milestone document's
 section "Status and audience". The owner's words are attributed, with their round; the verbatim
 words are in the discussion's transcript, beside this file. "The reply to Rn" is every message of
 the session between Rn and the next round. Every thread lives here, since the milestone document and
@@ -390,7 +390,7 @@ both slice specs cite them.
   `argument@fewer-review-rounds@arg-71`, `argument@fewer-review-rounds@arg-72`,
   `argument@fewer-review-rounds@arg-73`, `argument@fewer-review-rounds@arg-74`,
   `argument@fewer-review-rounds@arg-75`, `argument@fewer-review-rounds@arg-76`,
-  `argument@fewer-review-rounds@arg-77`.
+  `argument@fewer-review-rounds@arg-77`, `argument@fewer-review-rounds@arg-78`.
 - **Rivals weighed**: D2's wider exception, defeated by `argument@fewer-review-rounds@arg-74`; a
   test made looser in every case so that D1 holds, the session's default in Q6, set aside by the
   owner's pick in R14, `argument@fewer-review-rounds@arg-75`; a Migration entry naming a pass
@@ -1106,3 +1106,11 @@ test of one decision is a rule every head meets, and the heads its stricter case
 only by giving each head's statements their nearest rivals and premises, which is the whole pass's
 own work. A selection stated before that work would select every head. The issue stays open for a
 change of the rules that affects fewer entries.
+
+### The owner's ruling on Q7: the premise of the head on a whole-record repair narrowed `##arg-78`
+
+R15, the owner. Bears on `thread@fewer-review-rounds@migration-on-failing-content`. The owner agreed
+on Q7, D3 of the milestone document: the premise that
+`design@agent-skills@audit-repairs-the-whole-record` attributes to the owner, that each later change
+of the rules renews the need to bring a design home to them, is narrowed to each later change under
+which recorded content that met the old rules can fail the new ones.
