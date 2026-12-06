@@ -90,6 +90,14 @@ before this one:
 - `design@agent-skills@documentation-lints-recommended-on-other-published-crates`, split in pull
   request 118: its pass of any test is not argued; plausibly test 1.
 
+The older debt of one head that the transcript review of slice 2 of the milestone of the consumer
+interface found, which that slice's repairs touched by attributing its assumption alone:
+
+- `design@history@history-prints-text-alone` cites no goal: its rival, a JSON output, loses on
+  "a second form of the same lines, which, the session assumed, no reader asks for", and no goal is
+  argued for it in the record; whether a machine-readable form of a command's data is owed is the
+  open question of `issue@knowledge-architect@command-output-is-not-declared-a-contract`.
+
 The `rejected` entries this repository holds that earned their place by entry test 1, as it read
 before it was narrowed to the consumer interface, per
 `design@agent-skills@entry-test-1-reads-the-consumer-interface`, on an interface between crates now
