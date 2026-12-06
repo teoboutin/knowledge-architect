@@ -77,21 +77,42 @@ header of the old commit, the `encoding` header included, so the rival that writ
 as the file gives it has its bytes read under that encoding. `reword` cannot know the encoding of a
 message file's bytes: it takes no encoding with the file and reads the bytes with no decoding. Under
 a header naming another encoding than UTF-8, the rival's commit would assert an encoding that
-nothing checked. A message under a UTF-8 header, or under none, is not checked either, and its
-commit asserts UTF-8, the encoding git reads a commit with no header in and the one its
-documentation encourages for a message, `git help commit`, section DISCUSSION, read with git 2.53.0.
-The rival that re-encodes the bytes needs a converter for every encoding the header can name, which
-no command here needs otherwise.
+nothing checked. The rival that re-encodes the bytes needs a converter for every encoding the
+header can name, which no command here needs otherwise.
 
 ### `reword` refuses no range into which another ref points `##reword-refuses-no-range-another-ref-points-into`
 
 `reword` moves the branch HEAD is on alone, whatever other ref points to a commit of the range, and
-refuses no such range. The rival, the triocfd tool's refusal of such a range without
-`--allow-other-refs`, guards a loss that does not occur: the other ref keeps the old commits,
-unmoved, so a rewrite loses nothing it holds, per
-`design@knowledge-architect@no-operation-loses-content`. Whether the plan names such a ref is open in
-`issue@history@the-dropped-options-of-reword-wait-for-triage`, which lists the triocfd tool's
-`--allow-other-refs`.
+refuses no such range. The rival is the triocfd tool's refusal of such a range without
+`--allow-other-refs`, which counts each local branch, tag and other worktree's HEAD whose tip is a
+commit of the range, each stash taken on such a commit, and no remote-tracking ref, in
+`refs_inside_range` and `stashes_inside_range` of
+`path@elsewhere@triocfd/tools/triocfd-cli/src/triocfd_cli/common/guards.py`. Its reason is not a
+loss: the other ref keeps the old commits, unmoved, so neither shape loses content, per
+`design@knowledge-architect@no-operation-loses-content`. It is that the old commits come back, with
+their old messages, when a branch stacked on the range lands. Under the linear history of
+`goal@serves-one-kind-of-project`, such a branch lands by a rebase onto the rewritten branch, and
+`git rebase` drops each old commit that changes a file, since `reword` keeps every tree, and keeps
+each old commit that changes none, with its old message. Measured with git 2.53.0 by this script,
+run in a new empty directory:
+
+```sh
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+git init -q -b main r; cd r; git commit -q --allow-empty -m base
+git switch -q -c f; echo 1 > a; git add a; git commit -q -m old-a; git commit -q --allow-empty -m old-e
+git switch -q -c s; echo 3 > c; git add c; git commit -q -m c; git switch -q f
+A=$(git commit-tree f~1^{tree} -p main -m new-a); E=$(git commit-tree f^{tree} -p $A -m new-e)
+git reset -q --hard $E; git switch -q s; git rebase -q f 2>/dev/null
+git log --format=%s main..s | tr '\n' ' '; echo                   # c old-e new-e new-a
+```
+
+No refusal over refusal: the session ranked the cost of the refusal, a reword refused whenever
+another local branch, tag, worktree's HEAD or stash sits on a commit of the range, above the cost of
+no refusal, an old commit of the range that changes no file brought back with its old message by the
+rebase of a branch stacked on the range, which no goal ranks. Whether the plan names such a ref is
+open in `issue@history@the-dropped-options-of-reword-wait-for-triage`, which lists the triocfd
+tool's `--allow-other-refs`.
 
 ### `list-large-paths` takes a size threshold alone, 512 KiB by default `##list-large-paths-takes-a-size-alone`
 
@@ -327,9 +348,10 @@ A rewrite with `--apply` creates `refs/klarch-history/<command>/<branch>/<UTC YY
 the old head, after its verification and before the branch moves, by `create_unique_ref`, which takes
 the suffix `-<n>` where the name exists, and prints its name with the undo command. No command drops
 a backup ref by itself. The rival, relying on the remote as the safety net, as the triocfd tool does,
-leaves a branch not yet pushed with no copy on origin, and the reflog, the only other holder, counts
-as a loss under `design@knowledge-architect@no-operation-loses-content`; the owner reported that agents
-kept losing commits in history edits, and that recovering from the reflog was painful.
+leaves a branch not yet pushed with no copy on origin, and the reflog, the only other place that
+keeps the old head after the rewrite, counts as a loss under
+`design@knowledge-architect@no-operation-loses-content`; the owner reported that agents kept losing
+commits in history edits, and that recovering from the reflog was painful.
 
 **Relies on:**
 
@@ -367,8 +389,8 @@ end of its chain, lie outside the prefix, and the HEADs of the worktrees of
 `design@history@a-worktree-head-holds-a-backup-ref-s-commits`, each followed to the end of its chain
 in the same way. Nothing else is a holder, a reflog entry included, per
 `design@history@no-reflog-entry-holds-a-backup-ref-s-commits`. A holder is what still reaches the
-commits once the backup ref is dropped, so a drop it allows loses nothing, per
-`design@knowledge-architect@no-operation-loses-content`:
+commits once the backup ref is dropped, so a drop it allows loses nothing at the moment of the
+drop, per `design@knowledge-architect@no-operation-loses-content`:
 
 - a symbolic ref or a HEAD whose chain ends under the prefix reaches them through a backup ref, so
   dropping that backup ref leaves it dangling and the commits reached by nothing: counted, it
@@ -429,10 +451,10 @@ holder the HEAD of every worktree, a bare repository's included, that names a co
 or on a branch outside the prefix, and whose record `git worktree list --porcelain` does not mark
 `prunable`, its chain followed as
 `design@history@a-holder-reaches-the-commits-through-no-backup-ref` says. The rival that counts the
-refs alone, no worktree's HEAD, refuses a drop that loses nothing, per
+refs alone, no worktree's HEAD, refuses a drop that loses nothing at the moment of the drop, per
 `design@knowledge-architect@no-operation-loses-content`: a commit checked out detached in another
 worktree is held by that HEAD and by nothing else, and git keeps it as it keeps one a ref reaches.
-Measured with git 2.53.0 by this script, run in a new empty directory: `for-each-ref` names no ref
+Any holder, a branch included, can move after the drop. Measured with git 2.53.0 by this script, run in a new empty directory: `for-each-ref` names no ref
 outside the prefix that contains the commit, and the commit survives the drop of the backup ref,
 every reflog expired and `git gc --prune=now`:
 
