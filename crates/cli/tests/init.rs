@@ -186,7 +186,8 @@ fn a_refused_name_writes_nothing() {
 }
 
 /// The claim: a `--name` refused by its form, inside the installer's namespace, unspellable in a
-/// reference or a reserved word, is refused while parsing, per `design@cli@command-parsing-home`:
+/// reference or a reserved word, is refused while parsing, per
+/// `design@knowledge-architect@a-value-alone-is-checked-while-parsing`:
 /// exit 2 with clap's refusal of the value, where a check after parsing would first refuse the
 /// manifest PATH already holds, and nothing is written.
 /// Mutation checked: the `value_parser` of `--name` removed from `InitArgs` in `path@cli@src/cli/mod.rs`; caught.

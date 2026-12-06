@@ -67,7 +67,7 @@ The nearest rival is a value or a combination checked where the command uses it,
 leaves a caller that runs blind, per `design@cli@arguments-parse-through-clap`, with a changed tree behind a code that
 says the command did not run. Refusing first costs nothing at the parse: clap resolves the whole command line before a
 command is dispatched, and supplies code 2 for a parse failure. A combination the declaration cannot express is refused by `cli::run` before any work, per
-`design@cli@command-parsing-home`.
+`design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`.
 
 Three cases are no refusal by arguments, and the rule says nothing of them:
 

@@ -106,9 +106,7 @@ The bullets below refine the table.
   a key is major, unless the old spelling stays accepted with a deprecation finding.
 - **Size does not make a major.** A major that sometimes means "breaking" and sometimes means
   "large" stops being read as "breaking".
-- **A patch can bring a finding.** A skill change is a patch, and after it a project's installed
-  files differ from the new text until it runs the install. A project meets this only when it
-  moves its pin. A skill change as a patch over a minor, which no goal ranks: the owner's ranking.
+- **A patch can bring a finding**, per `design@knowledge-architect@skill-change-is-a-patch`.
 - Which change gets an entry in a crate's changelog, and with which category and which class, is
   `design@knowledge-architect@changelog-entries`, and in which crate,
   `design@knowledge-architect@entry-owning-component`.
@@ -123,6 +121,13 @@ patch's included, say what else it must change, per `goal@every-target-project-c
 **Relies on:**
 
 - `design@agent-skills@exact-pin`
+
+### A skill change is a patch, though it can bring a finding `##skill-change-is-a-patch`
+
+A skill change is a patch, and after it a project's installed files differ from the new text until
+it runs the install. A project meets this only when it moves its pin, since every project pins the
+checker exactly, per `design@agent-skills@exact-pin`. A skill change as a patch
+over a minor, which no goal ranks: the owner's ranking.
 
 ### Under 0.x, a minor or a major change bumps the second number of the version, and a patch the third `##zero-x-minor-takes-the-second-number`
 
@@ -177,9 +182,8 @@ its category names that test:
   the detail.
 - **Workflow**: a change to the installed skills that a person watching agent sessions would
   observe: a new or removed action, file, commit, pull-request shape, or question put to the owner.
-  A rewording or a clarification is not one. The installed skills are the text the crate
-  agent-skills ships, so `[changelog.category-components]` in knowledge-architect.toml admits this
-  category in that crate's changelog alone.
+  A rewording or a clarification is not one. The crate whose changelog takes it is
+  `design@knowledge-architect@entry-owning-component`'s.
 
 Each entry is one list item that tags its category and its class, `- <category>, <class>: <text>`,
 per `design@model@changelog-entry-categories`, except in a version that `[changelog] unclassed`
@@ -209,7 +213,9 @@ each of them, since a reader of one crate's package by hand reads that crate's c
 `design@knowledge-architect@changelog-per-published-crate`, and the pin move reads the changelogs of
 the crates in the project's graph alone, per `design@query@changelog-selects-by-repository`. A change to where a consumer finds the entries it must act on is met
 through the changelog or changelogs that the consumer's installed text reads, since a consumer
-whose installed text predates the change reads those alone, so its entry is written there.
+whose installed text predates the change reads those alone, so its entry is written there. The
+installed skills are the text the crate agent-skills ships, so `[changelog.category-components]` in
+knowledge-architect.toml admits the Workflow category in that crate's changelog alone.
 
 The nearest rival places an entry in the crate whose code the change lands in. It is simpler for
 the author, whose diff names that crate, and it shows the reader the internal layering of the

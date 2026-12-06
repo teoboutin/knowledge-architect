@@ -3,12 +3,12 @@
 **This crate holds the binary, the clap declarations, the dispatch and what a consumer names**, and a
 command's logic is mostly the typed function of its tool's crate, such as `knowledge_architect_query`,
 per `design@cli@command-parsing-home`. A new command is a declaration here and a function there, and a check of a plain
-value goes in the declaration.
+value goes in the declaration, per `design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
 The tool's own call of that check is then reached by no test that passes the value through the
 binary, so it is tested in process, or through a path the declaration does not see, such as a
 name taken from PATH.
 A combination of arguments the domain refuses is a type of that function, and `cli::run`
-refuses a value that holds it, per `design@cli@command-parsing-home`.
+refuses a value that holds it, per `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`.
 
 **An item is public only through the facade**, per `design@knowledge-architect@api-facade`: `path@cli@src/lib.rs` and the
 module `cli`. `path@testing@tests/extension_api.rs` uses the public paths alone, and

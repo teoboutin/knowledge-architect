@@ -8,8 +8,8 @@ How query is built, and why.
 
 A tool over the record needs the model and at most phases 1 to 3, per `design@knowledge-architect@model-crate` and
 `goal@documentation-has-a-structure-and-a-model`, so nothing here runs or names a check, and
-`cargo tree -e normal -p knowledge-architect-query` lists no `knowledge-architect-check`. So a program that
-consults a record pays for none of the checks, and each of them can change with no change here. A dependency added here passes
+`cargo tree -e normal -p knowledge-architect-query` lists no `knowledge-architect-check`. So each of the
+checks can change with no change here. A dependency added here passes
 every gate, so a reader of this head is what catches it. A command that needs a check's output goes to `check`, as
 `design@knowledge-architect@query-crate` says of `model`.
 
@@ -40,7 +40,7 @@ same listing, so the two agree on what a project carries. It exits 1 when a home
 about the project, per `principle@exit-code-ladder`. Its output is for a reader and is not a
 contract, per `issue@knowledge-architect@command-output-is-not-declared-a-contract`.
 
-It answers a question no other command answers: `model` prints observations, and `show` one
+It answers a question no other command answers, per `principle@one-question-one-command`: `model` prints observations, and `show` one
 register's homes. The rival, each project's root `CLAUDE.md` listing its anchors by hand, goes stale
 when the manifest changes, and no check reports the stale list; the command is computed from what
 it describes. The primer names it, so every installing project's sessions learn its anchors from
@@ -358,8 +358,9 @@ closing sections; a line it cannot parse stops it. The verdicts and their action
 `design@agent-skills@verdict-report`'s. When every report passes, it writes the files of
 `design@query@occasion-shaped-output`.
 
-It serves `goal@records-reach-their-reader` and `goal@tasks-a-tool-does-better-are-the-tool-s`:
-an instruction to give every entry one verdict, with a quotation of its text, is kept by a command,
+It serves `goal@records-reach-their-reader` and `goal@tasks-a-tool-does-better-are-the-tool-s`,
+under which, on the owner's word, the owner took the record search's tasks in: an instruction to
+give every entry one verdict, with a quotation of its text, is kept by a command,
 not by a reader. The nearest rival, each searcher deriving its group from the listings and writing
 its report by hand, listed one entry under two lists in the discussion that produced the `rejected`
 register, and only the searcher's own correction, appended to its report, showed it. The command's
@@ -462,11 +463,6 @@ When every report passes, `--verify` writes, from the snapshot of
   `unrelated`, a seed and a pull-in marked as in `generated-lines.md`, in place of
   `generated-lines.md`;
 - at every occasion, `closing-sections.md`, per `design@query@closing-sections-file`.
-
-A run removes these files of a previous run before it judges anything, and a write that fails
-removes those written before it, so a run that fails, or stops on a file it cannot read, leaves none
-of them, per `principle@exit-code-ladder`, but where a removal itself fails, as the comments at
-`remove_outputs` and `write_all` in `path@query@src/worklist/judge.rs` say.
 
 It serves `goal@session-orchestrates-the-work`, under which the main session orchestrates agents
 that carry the work and keeps its focus on the design and the decisions: a session that hands one

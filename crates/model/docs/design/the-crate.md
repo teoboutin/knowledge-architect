@@ -9,15 +9,23 @@ file, and every other module is private. So the surface is read in one file, and
 files changes no public path, which `rejected@knowledge-architect@module-tree-as-public-api` refuses to give up.
 `unreachable_pub` refuses a `pub` item no role module names, and a unit test refuses a `pub mod <name>;`
 and a glob, on which the lint is silent. A method of a named type is public through its type, and the
-facade does not list it. The entity table and the anchors are public here, since the tools over the
-documents and the checks each need them across a crate boundary, on the session's choice over a second set
-of types no less nameable, which the owner approved; the narrow view an extension is to get is `check`'s,
-per `issue@check@an-extension-cannot-see-which-register-a-document-belongs-to`. Nothing is public for this crate's own tests: an item becomes public because a consumer needs it, which an integrated test can show, and a claim no consumer could observe is a unit test's, per
+facade does not list it.
+
+### An item of `model` is public because a dependent needs it across a crate boundary, never for this crate's own tests `##public-for-a-dependent-across-a-crate-boundary`
+
+Nothing is public for this crate's own tests: an item becomes public because a consumer needs it, which an integrated test can show, and a claim no consumer could observe is a unit test's, per
 `principle@integrated-test-through-public-api`.
 
 **Relies on:**
 
 - `principle@integrated-test-through-public-api`
+
+### `model` publishes its entity table and its anchors as they are, not a second set of types `##model-publishes-its-entity-table-as-is`
+
+The entity table and the anchors are public here as they are, since the tools over the
+documents and the checks each need them across a crate boundary. They are published as they are over a
+second set of types no less nameable: the session's ranking, which no goal ranks. The narrow view an extension is to get is `check`'s,
+per `issue@check@an-extension-cannot-see-which-register-a-document-belongs-to`.
 
 ### The resolver says what a reference names or why it names nothing, with no finding attached `##resolver-outcome`
 
@@ -40,32 +48,6 @@ The nearest rival is `rejected@model@cause-words-in-the-lints`.
 **Relies on:**
 
 - `design@knowledge-architect@model-crate`
-
-### A test tells a cause's text by a fragment, and compares the text whole only where its claim is that the text holds nothing of a kind `##cause-text-by-fragment-unless-absence`
-
-A test that reads the texts of `Cause::texts`, beside
-`issue@model@a-rust-item-named-in-prose-has-no-checked-form`, in this crate or in a crate that
-prints them, such as `check`, `query` or `testing`, asserts a fragment that the text the arm chooses
-holds and that the texts the rival arms would produce do not, and the values the text carries, the
-span, the anchor or a listed set, where its claim is about them. Such a fragment fails when an arm
-chooses the wrong text, as `show` printing a cause's two texts out of their order does. Which cause
-an arm returns is told by the `Cause` value, not by its text.
-
-A test whose claim is that a text holds nothing of a kind, in any words, compares the text whole,
-and its comment names the head that constrains the text, such as a repair that names no cause, per
-`principle@finding-names-the-repair`, one that offers no unchecked form, per
-`principle@plain-text-is-no-repair`, or one that names the path form and nothing else, per
-`design@model@planned-path-form`. A fragment test passes on a text that keeps its
-fragment and adds what the claim excludes, and only a whole comparison fails on every such wording.
-
-Both serve `goal@documentation-has-a-structure-and-a-model`, which asks that a tool say what is
-wrong where it is not: a finding's reader acts on the text an arm chooses. The rival of testing no
-text loses on it, since an arm that chooses the wrong text then fails no test. Beyond the claims of
-absence, the session chose the fragment test over a golden test of every cause's two texts, which
-no goal ranks; the owner approved it. The golden test also fails on a rewording that drops a
-repair's meaning while keeping the fragment, and costs a test edit at every rewording of any of the
-causes. A ruling that a command's printed words are a contract, the question of
-`issue@knowledge-architect@command-output-is-not-declared-a-contract`, reopens that choice.
 
 ### What a tool reads of the working tree for phases 1 to 3 and the resolver is gathered in `model`, the ignore batch included `##tree-inputs-gathered-here`
 

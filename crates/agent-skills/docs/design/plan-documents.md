@@ -398,7 +398,7 @@ the one before the hand-off to planning, or, where a plan review reopens a threa
 document's branch merges, the one that follows the reopening, the same discussion's file then
 extracted again to it. The output ends at that message of the owner by `--to`, with words that occur
 only in that message, since `--to` ends at the first line the owner typed that holds them, or by
-`--to-line`, per `design@transcript@transcript-query-verbs`: the extraction is one command, and
+`--to-line`, per `design@transcript@show-bounds-by-the-owner-s-typed-text`: the extraction is one command, and
 nothing is cut by hand, which `goal@tasks-a-tool-does-better-are-the-tool-s` gives the tool.
 
 The transcript ends at the last checkpoint because a design discussion is where the owner says what

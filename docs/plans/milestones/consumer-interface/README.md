@@ -191,7 +191,7 @@ slice that judges or updates each, are listed in each slice's spec: the installe
 | `design@knowledge-architect@changelog-per-published-crate` | argued again: its reader of one crate's package | 2 |
 | `design@knowledge-architect@facade-role-modules-per-kind-of-use` | argued again: `check` internal, `testing` left out | 2 |
 | `design@check@the-facade-publishes-what-a-consumer-needs` | argued again: a frontend that is no command line leaves it, since no goal names one; `create` internal | 2 |
-| `design@model@model-facade` | split in three by slice 2's conforming step, which public items in the new head `public-for-a-dependent-across-a-crate-boundary` and the entity table public as it is in the new head `model-publishes-its-entity-table-as-is`; its wording on what makes an item public, then in the first new head, rewritten at step 4 | 2 |
+| `design@model@model-facade` | split in three by slice 2's conforming step, which public items in the new head `design@model@public-for-a-dependent-across-a-crate-boundary` and the entity table public as it is in the new head `design@model@model-publishes-its-entity-table-as-is`; its wording on what makes an item public, then in the first new head, rewritten at step 4 | 2 |
 | `design@query@a-function-takes-a-configured-manifest` | its ground re-pointed from an undrafted intent to the root head | 2 |
 | `principle@an-operation-in-git-s-terms-is-the-library-s` | its clause "a function stays public whether or not a crate of the workspace calls it", argued again under `skill@knowledge-architect-design` | 2 |
 | `principle@integrated-test-through-public-api` | its "a consumer of the project" argued again under `skill@knowledge-architect-design`, keeping "benefits its consumers, such as those who write extensions" | 2 |
@@ -322,16 +322,16 @@ dependent               a Component that depends on another (replaces "consumer"
                         `consumer-questions-are-guidance-not-rules`
 `path@knowledge-architect@docs/design/components.md`   slice 2, only where step 6 reverses its head:
                         `maintenance-tool-uses-exports`
-`path@model@docs/design/the-crate.md`   slice 2, its conforming step: `public-for-a-dependent-across-a-crate-boundary`,
-                        `model-publishes-its-entity-table-as-is`
+`path@model@docs/design/the-crate.md`   slice 2, its conforming step: `design@model@public-for-a-dependent-across-a-crate-boundary`,
+                        `design@model@model-publishes-its-entity-table-as-is`
 `path@agent-skills@docs/design/shipped-set.md`   slice 2: `installed-text-is-the-crate-s-consumer-interface`
 slice 2, its conforming step, beside the heads they are split out of:
-                        `skill-change-is-a-patch` and `documentation-lints-on-every-crate`, in
+                        `design@knowledge-architect@skill-change-is-a-patch` and `design@knowledge-architect@documentation-lints-on-every-crate`, in
                         versions-and-releases.md and build-and-tests.md of the root;
-                        `a-refused-argument-combination-is-a-domain-type` and
-                        `a-value-alone-is-checked-while-parsing`, in the root's components.md, D3;
-                        `show-bounds-by-the-owner-s-typed-text`, in the transcript design home;
-                        `history-prints-text-alone`, in the history design home
+                        `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type` and
+                        `design@knowledge-architect@a-value-alone-is-checked-while-parsing`, in the root's components.md, D3;
+                        `design@transcript@show-bounds-by-the-owner-s-typed-text`, in the transcript design home;
+                        `design@history@history-prints-text-alone`, in the history design home
 
 # Existing names the work uses
 FRAGMENT_HOSTS          `path@agent-skills@src/lib.rs`
@@ -767,20 +767,20 @@ the five after that audit: D3, D4 and D5 to their defaults, and, for D6 and D7, 
 the tasks in.
 
 - **D3**, ruled to its default. Statements 2 and 4 of `design@cli@command-parsing-home`, after step
-  1's split the heads `a-refused-argument-combination-is-a-domain-type` and
-  `a-value-alone-is-checked-while-parsing`, bind how the code of `cli` and of each domain crate
+  1's split the heads `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type` and
+  `design@knowledge-architect@a-value-alone-is-checked-while-parsing`, bind how the code of `cli` and of each domain crate
   whose command it parses is written, so point 3 of
   `skill@knowledge-architect-decision-recording@owning-component` may place them in the root's
   design home, where point 4 would keep them in `cli`. **Default**: they move to the root design
   subdocument components.md.
-- **D4**, ruled to its default. `design@model@cause-text-by-fragment-unless-absence` binds tests in
+- **D4**, ruled to its default. `design@knowledge-architect@cause-text-by-fragment-unless-absence` binds tests in
   `check`, `query` and `testing`, so point 3 may place it in the root. **Default**: it moves, with its
   slug, to the root design subdocument build-and-tests.md.
 - **D5**, ruled to its default. The paragraph of `design@query@occasion-shaped-output` on removing
   the previous run's files and writing all-or-nothing answers another question than the head's and
   passes no entry test, one site holding it, whose doc comments in the query crate's
   src/worklist/judge.rs state it. **Default**: the paragraph is removed, those comments staying its
-  home, and `issue@query@two-query-heads-may-each-bundle-a-second-decision` closes with it.
+  home, and `two-query-heads-may-each-bundle-a-second-decision` closes with it.
 - **D6**, ruled: the owner took the task in. `design@query@worklist-writes-and-verifies-the-reports`
   cites `goal@tasks-a-tool-does-better-are-the-tool-s`, which provides a tool only once the owner
   has taken the task in, and records no take-in of the record search's tasks the command does.
@@ -790,7 +790,7 @@ the tasks in.
   `design@transcript@transcript-query-verbs`. **Default**: as D6. **Ruling**: the owner took the
   transcript commands' tasks in; step 1 records the take-in "on the owner's word" there, and in
   `design@transcript@transcript-command-reads-any-project`, whose ground the same take-in repairs, as
-  `issue@transcript@the-transcript-head-grounds-the-tool-on-the-workflow-s-ask` asks.
+  `the-transcript-head-grounds-the-tool-on-the-workflow-s-ask` asks.
 
 ## Harvest
 

@@ -84,18 +84,7 @@ This crate is the nearest the binaries among those every binary offering these c
 `design@agent-skills@command-parsed-nearest-the-binaries`, as `klarch` and an extension's own binary both depend on it,
 per `design@agent-skills@top-level-binary-crate`, so each command keeps one spelling. Each command's logic is a typed function of the crate that holds it, with no clap
 type in it, or is assembled here from those functions, so clap's major version stays out of those crates' interfaces and the decisions about the whole interface,
-`principle@exit-code-ladder` among them, have one home. A combination of arguments the domain refuses is a type of the
-domain that cannot hold it, as `design@check@fix-with-staged` is, and this crate's declaration refuses it while parsing.
-`cli::run` refuses a value of an `*Args` struct that holds one, since those structs are public and a value of one can
-reach it without clap, with exit 2 before any work, as `principle@a-refusal-by-arguments-writes-nothing` has an invocation refused, and a test holds
-the declaration and the conversion each, so a drift between them fails one.
-
-**A check that needs the value alone is made by the declaration, while parsing**, as
-`design@agent-skills@top-level-binary-crate` has this crate apply the checks that can be made while parsing: a date an
-argument takes, a regular expression an argument takes, the form of the name of a project a command creates. Whether a
-value is valid in the project is the tool's to answer, since finding out may take the tool's own logic; so is a value
-that names something in the project, or that the command is asked about, whatever its form. A rule the tool's own type
-holds stays in the tool's crate: the declaration spells it, as a value parser that calls the rule does.
+`principle@exit-code-ladder` among them, have one home.
 
 The
 nearest rival is `rejected@cli@each-crate-parses-its-commands`. The cost accepted: each new command touches two crates. `gates` and `mutate` keep that shape, since

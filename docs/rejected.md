@@ -157,7 +157,7 @@ stays public is the facade's decision, made for a consumer, not a lint pass's. I
 crate whose public items serve consumers outside the workspace, as
 `design@check@the-facade-publishes-what-a-consumer-needs` and
 `principle@an-operation-in-git-s-terms-is-the-library-s` argue; a crate whose public items serve
-the workspace's own tools, as `design@model@model-facade` says of `model`, is outside it.
+the workspace's own tools, as `design@model@public-for-a-dependent-across-a-crate-boundary` says of `model`, is outside it.
 
 ### The crate mod-tempdir in place of `tempfile`, for its sweep of a killed run's files `##mod-tempdir-for-its-sweep`
 

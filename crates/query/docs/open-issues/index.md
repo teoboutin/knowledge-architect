@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-16 entries
+15 entries
 
 | kind | title |
 | --- | --- |
@@ -9,7 +9,6 @@
 | defect | [`show` answers otherwise than the check on some references, and `issues` calls a new file's date unknown](show-answers-otherwise-than-the-check-on-some-references.md) |
 | defect | [On Windows `worklist` names its reports with a backslash and its files with a verbatim prefix, which the record search's workflow does not read](worklist-spells-its-paths-by-the-system-where-the-search-workflow-reads-slashes.md) |
 | design | [The title listing split by search unit packs no unit with another, so each unit takes a seed reviewer of its own](the-title-listing-split-by-search-unit-packs-no-unit-with-another.md) |
-| question | [Whether two heads of the query design home each bundle a second decision](two-query-heads-may-each-bundle-a-second-decision.md) |
 | todo | [A record searcher fills its report by a script or a whole rewrite of its own](a-searcher-fills-its-report-by-a-script-of-its-own.md) |
 | todo | [No command counts a tripwire's horizon](no-command-counts-a-tripwire-s-horizon.md) |
 | todo | [No command lists the entries two commits differ by](no-command-lists-the-entries-two-commits-differ-by.md) |

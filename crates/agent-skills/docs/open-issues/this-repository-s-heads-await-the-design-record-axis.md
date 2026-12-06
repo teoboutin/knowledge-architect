@@ -143,7 +143,7 @@ perl -0ne 'while(/^### .*?\x60##([a-z0-9-]+)\x60\n(.*?)(?=^### |\z)/gms){my ($s,
 ```
 
 returns heads of the installed rule itself, which name test 1 because they state or apply the
-rule, and `design@history@history-output-shape`, which names an interface others consume as the
+rule, and `design@history@history-prints-text-alone`, which names an interface others consume as the
 cost of its rival; none names test 1 as what admitted it, so none goes on the list.
 
 ### Why it matters
