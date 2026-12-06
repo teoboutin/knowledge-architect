@@ -268,8 +268,8 @@ against `design@agent-skills@one-decision-per-head`, or toward a slug broader th
 head takes, which misleads by `design@agent-skills@title-misleads-bar`. The review of the plan
 document of the milestone of the consumer interface found one instance of each before that plan's
 repair: a head planned under the slug of a thread that carried three decisions, and the slug of a
-thread given to a head deciding something the slug does not name. The rule that gave a thread's slug
-to one decision's entry is the design not kept, `rejected@agent-skills@thread-slug-is-entry-id`.
+thread given to a head deciding something the slug does not name. The rule that gives a thread's
+slug to one decision's entry is the design not kept, `rejected@agent-skills@thread-slug-is-entry-id`.
 
 Two installed texts state it, so it earns its head by entry test 2: the rules on a head's shape,
 under which an entry from a thread takes its slug by the rule on every new slug, and the design
