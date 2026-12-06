@@ -213,8 +213,8 @@ edit found to need more goes to `skill@knowledge-architect-design` and the step 
 ## Claims
 
 - **C1. Every host of the head-entry-tests fragment carries the new test 1 and the definition.**
-  Test: `cargo klarch check`, whose comparison of each installed copy with its source fails while a
-  host's copy lacks the new text; this comparison is what refutes the claim. The tests on
+  Test: `cargo klarch check`, whose comparison of each installed copy with its source, the function
+  `check` of `path@check@src/check/agents.rs`, fails while a host's copy lacks the new text; this comparison is what refutes the claim. The tests on
   `FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs`, `each_fragment_has_its_hosts` among them, run
   by `cargo test -p knowledge-architect-agent-skills`, match only a fragment's first line that is no
   `%%` line, which step 1 does not change, so they cannot refute it: they show only that the
@@ -238,7 +238,8 @@ edit found to need more goes to `skill@knowledge-architect-design` and the step 
   past the cap is refused, which is then a size signal routed by
   `skill@knowledge-architect-planning@cutting-steps-and-slices`, before the commit.
 - **C4. The installed text cites no entry of this repository.** Test: `cargo klarch check`, whose
-  level `entries` of `[walk.citation-free]` reads the installed copies. Shown to fail: a reference to
+  level `entries` of `[walk.citation-free]` reads the installed copies, in the function `installed`
+  of `path@check@src/check/citation_free.rs`. Shown to fail: a reference to
   a design head of this repository in content/ outside a `%%` line is a finding.
 - **C5. The Migration entry of the axis names the section by its title verbatim.** Test: the entry's
   words hold "The design-record axis", the title of the section of
@@ -480,9 +481,9 @@ heads re-points the head-entry-tests fragment's `%%` lines to them and installs 
   `#head-test-reads-the-interface → a-head-is-owed-by-an-entry-test, code-claims-scope`. Per D1 of
   the milestone document, the harvest adds to
   `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis`, under its What and its
-  What would close it, the heads and the `rejected` entries of this repository that earned their
-  place by test 1 on an interface between crates now internal, which its pass judges under the
-  narrowed test.
+  What would close it, the `rejected` entries of the list D1 holds, those of this repository that
+  earned their place by test 1 on an interface between crates now internal, which its pass judges
+  under the narrowed test; D1 lists no head.
 - `thread@consumer-interface@interface-terms`: the choice of "consumer interface" and "internal"
   against external/internal, stable/unstable, "supported" and "contract" is judged by the entry
   tests; its nearest rival differs from the rule's, so by `design@agent-skills@one-decision-per-head`

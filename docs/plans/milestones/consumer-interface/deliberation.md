@@ -16,8 +16,8 @@ document cites each one.
   rest is internal, with no changelog entry, no version bump and no design head as an interface
   that clients see.
 - **Final state**: approved. The owner agreed the shape with the session's refinement in R2, gave
-  the two reasons of `argument@consumer-interface@arg-20`, and answered Q1 "no", in the words of
-  `argument@consumer-interface@arg-21`. The checkpoint shown in the reply to R4 closed it on that
+  the two reasons of `argument@consumer-interface@arg-20`, and answered Q1 in the negative, as
+  `argument@consumer-interface@arg-21` records. The checkpoint shown in the reply to R4 closed it on that
   word once the record search was done; R5 contested none of it.
 - **Arguments that moved it**: `argument@consumer-interface@arg-1`,
   `argument@consumer-interface@arg-2`, `argument@consumer-interface@arg-8`,
@@ -705,14 +705,18 @@ every public item, with documented exceptions. The sources:
 The owner's account was that Rust breaks, in minor releases, code whose shape serves little purpose
 to a developer working normally. RFC 1105 says that of the glob import, which an explicit `use`
 avoids. RFC 1122's ground is narrower: it admits a breaking change in a minor release to fix a
-compiler bug, a soundness hole or a type-system issue, not for a code shape of little use.
+compiler bug, a soundness hole or a type-system issue, and, in rare cases, "a breaking change that
+is not a soundness problem or compiler bug, but rather correcting a defect in design. Such cases
+should be rare." Neither is a change made for a code shape of little use.
 
 ### Semver only for documented items fits a project of one purpose; semver with exceptions fits a project of many users `##arg-55`
 
 After the assembly, the owner. Bears on `thread@consumer-interface@consumer-interface-rule`. Two
 shapes follow from `argument@consumer-interface@arg-54`: semver for every public item, minus
 documented exceptions, Rust's shape; or semver only for documented items, everything else internal,
-this milestone's. The owner argued that the second fits a project that serves a specific purpose
-and use case, whose goals name its consumers and their use, and that the first fits a very large
-project serving many kinds of users, shapes and environments, such as Rust, where documenting what
-is public would be the harder method to maintain.
+this milestone's. The owner argued that semver only for documented items is more natural for a
+project that serves a specific purpose and use case, and that Rust serves many different users,
+shapes and environments and is very large, so that maintaining the documentation of what is public
+would be the harder method there. The session links this to the rule: a project of a specific
+purpose is one whose goals name its consumers and their use, which is what the rule argues its
+consumer interface from.
