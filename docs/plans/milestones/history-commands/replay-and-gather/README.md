@@ -225,14 +225,14 @@ merge found them; none is decided here. The audit sorts each as a gap, as
    `run(top: &Path, command: &Command, configured_base: Option<&str>) -> Result<ExitCode, String>`
    of `path@history@src/lib.rs`, with no hook parameter. Step 4 builds the adapter "at the dispatch
    where a manifest is found", and slice 1's spec says `cli` "builds the hook's adapter, from slice
-   2, from it". Neither says how `run`, a public function of a published crate, gains the hook: a
-   parameter, an entry beside it, or a field of a command's arguments; nor which changelog entry,
-   in which crate and with which class, that change takes, per
+   2, from it". Neither says how `run`, a public function of the internal history crate, gains the hook: a
+   parameter, an entry beside it, or a field of a command's arguments. Under
    `design@knowledge-architect@changelog-entries`, `design@knowledge-architect@entry-owning-component`
-   and `design@knowledge-architect@versioning-policy`. This slice names no changelog entry but the
-   Migration entry of `knowledge-architect-agent-skills`; the new public items of `git`, the new
-   commands and the hook of the history crate, `check`'s published function and `cli`'s adapter
-   each owe one.
+   and `design@knowledge-architect@versioning-policy`, that change owes no entry, since no consumer
+   meets an item of the history crate. This slice names no changelog entry but the Migration entry
+   of `knowledge-architect-agent-skills`; the new commands owe one in `cli`, and a new public item of
+   `git`, of `check` or of `cli` owes one only where a consumer meets it: in `cli` where it is
+   reachable at `knowledge_architect::…`, in `testing` where `check`'s module `run` gains it.
 7. **A manifest below the repository's top level.** `cli` hands the history crate the work tree's
    top level, `work_tree_top` of `path@cli@src/cli/mod.rs`, and a manifest counts for `history`
    where its root lies at or below that top level, `history_without_manifest` of the same file. The

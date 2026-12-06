@@ -34,9 +34,10 @@ read goes before its consumers, in `model`'s `foundation`, per `path@model@CLAUD
 **An item is public only through the facade**, per `design@knowledge-architect@api-facade` and `design@check@the-facade-publishes-what-a-consumer-needs`: a re-export in
 `path@check@src/lib.rs`, or one of the role modules, per `design@knowledge-architect@facade-role-modules-per-kind-of-use`, `commands`, `extension`, `document` and `run`.
 Every other module is private. lib.rs's `#![warn(unreachable_pub)]` refuses a `pub` item no
-consumer can reach. So a new item a consumer needs is re-exported where its use belongs, and an
+dependent can reach. So a new item a dependent of this crate needs, or an intended consumer through
+`cli`'s or `testing`'s re-export, is re-exported where its use belongs, and an
 internal item is `pub(crate)`. A type in a public signature is public too, or the compiler reports
-it. An integrated test drives the crate from `testing`, through this facade; what it needs and cannot reach is the facade's to fix where a consumer could see its effect, and otherwise the claim is a unit test's, per `design@check@the-facade-publishes-what-a-consumer-needs`.
+it. An integrated test drives the crate from `testing`, through this facade; what it needs and cannot reach is the facade's to fix where a dependent could see its effect, and otherwise the claim is a unit test's, per `design@check@the-facade-publishes-what-a-consumer-needs`.
 **`check` dev-depends on nothing above it**, per `skill@knowledge-architect-component-creation@component-shapes`, **and holds no clap type**, per `design@cli@command-parsing-home`: a declaration of an argument is `path@cli@CLAUDE.md`'s.
 
 Read `register@check@design` before changing how it works.

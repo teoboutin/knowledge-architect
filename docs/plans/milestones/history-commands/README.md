@@ -968,14 +968,14 @@ From `thread@history-commands@history-in-klarch`. Conditions:
   repository's, and git names each path from the top level; where the manifest sits below the top
   level, a commit of the range can change a path outside the project's directory, which has no
   spelling relative to the project's root.
-- `Manifest::find_typed`, `FindError` and `cli::locate_typed` are additions to the library APIs of
-  `model`, which defines them, and of each crate that re-exports them at a public path: `cli`
-  re-exports `FindError`, so that a binary written against `cli` alone, as the setup snippet's is,
-  matches `NotFound` through it, and `check` re-exports it where its facade re-exports the
-  manifest's types. Each such crate's changelog gets a New features entry, class minor,
-  per `design@knowledge-architect@changelog-entries` and
+- `Manifest::find_typed`, `FindError` and `cli::locate_typed` are additions defined in `model`,
+  which is internal, and reached at `knowledge_architect::…`: `cli` re-exports `FindError`, so that
+  a binary written against `cli` alone, as the setup snippet's is, matches `NotFound` through it,
+  and `check` re-exports it where its facade re-exports the manifest's types. The consumer meets
+  them through `cli`, whose changelog gets a New features entry, class minor, per
+  `design@knowledge-architect@changelog-entries` and
   `design@knowledge-architect@entry-owning-component`; `klarch history` is a New features entry of
-  `cli`, and `[history] base` one of `model`.
+  `cli`, and `[history] base` one of `cli` too, the manifest being the tool's interface.
 - The arguments:
   - `goal@serves-one-kind-of-project`, as reworded on the owner's word in rounds 6 and 8, admits
     "What knowledge-architect provides for a target project may also be made usable outside a
@@ -1310,8 +1310,8 @@ From `thread@history-commands@range-and-base`. Conditions:
   `history` no longer receives it: it gets "[history] is missing, and an extension this binary
   registers reads it" on every run, from `contribute` of `path@model@src/contribution.rs`, and a
   `[history]` holding its keys fails the parse, since the built-in table refuses unknown keys as
-  `CommitsDecl` does. A changelog entry states both, in the crate whose consumers meet them, per
-  `design@knowledge-architect@entry-owning-component`.
+  `CommitsDecl` does. A changelog entry states both, in `cli`, the crate whose interface a consumer meets them
+  through, per `design@knowledge-architect@entry-owning-component`.
 - `cli` reads the key and passes the base to the typed API; the history crate reads no manifest.
 - The plan prints the base and, where it is a remote-tracking ref, when that ref last moved, read
   from its reflog, or that the reflog holds no entry (P5). tcfd prints the same date, for its
