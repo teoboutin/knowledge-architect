@@ -8,6 +8,11 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, patch: a command that could not run exits 2 where its stderr is a pipe whose reader
+  has closed, where it panicked with exit 101, and no message of a command to stderr panics there.
+  The example of a binary that registers an extension, in the crate documentation, writes its
+  message with `writeln!` on `std::io::stderr()`, its error ignored: a binary whose main copied the
+  example's `eprintln!` changes that line likewise, with `use std::io::Write as _;`.
 - Migration, major: `init` without `--rust` refuses, exit 2 and writing nothing, a `.gitignore` at
   PATH that is a symbolic link, a directory or text that is not UTF-8, as `--rust` already did:
   make it a regular file of UTF-8 text before running `init`.

@@ -7,6 +7,7 @@
 //! [`rust_project`], and hands it to [`run`] with the flags it parsed:
 //!
 //! ```no_run
+//! use std::io::Write as _;
 //! use std::process::ExitCode;
 //!
 //! use clap::{Parser, Subcommand};
@@ -28,7 +29,8 @@
 //!     let Command::Gates(args) = Cli::parse().command;
 //!     let cwd = std::env::current_dir().expect("a working directory");
 //!     let Some(root) = project_root(&cwd, "knowledge-architect.toml") else {
-//!         eprintln!("not inside the project");
+//!         // Its error ignored: `eprintln!` panics, exit 101, on a stderr whose reader has closed.
+//!         let _ = writeln!(std::io::stderr(), "not inside the project");
 //!         return ExitCode::from(2);
 //!     };
 //!     let checker = Checker { package: "xtask", prefix: &["klarch"] };

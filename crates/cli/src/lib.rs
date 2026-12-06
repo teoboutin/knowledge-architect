@@ -38,6 +38,7 @@
 //! own command enum, and hands a parsed command to [`cli::run`] with its extensions:
 //!
 //! ```no_run
+//! use std::io::Write as _;
 //! use std::path::Path;
 //! use std::process::ExitCode;
 //!
@@ -101,7 +102,8 @@
 //!         },
 //!     };
 //!     outcome.unwrap_or_else(|e| {
-//!         eprintln!("error: {e}");
+//!         // Its error ignored: `eprintln!` panics, exit 101, on a stderr whose reader has closed.
+//!         let _ = writeln!(std::io::stderr(), "error: {e}");
 //!         ExitCode::from(2)
 //!     })
 //! }

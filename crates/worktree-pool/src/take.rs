@@ -34,6 +34,10 @@ use knowledge_architect_git::{
 use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::io;
+// Stderr is written with `writeln!`, its error ignored: `eprintln!` panics, exit 101, where
+// stderr is a pipe whose reader has closed, since the Rust runtime ignores `SIGPIPE`, and a
+// command that could not run exits 2, per `principle@exit-code-ladder`.
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -116,7 +120,7 @@ pub fn take(root: &Path, args: &TakeArgs) -> Result<ExitCode, String> {
     let now = now();
     let taken = take_slots(root, args, now, parallelism, &mut warnings);
     for warning in &warnings {
-        eprintln!("warning: {warning}");
+        let _ = writeln!(std::io::stderr(), "warning: {warning}");
     }
     let taken = taken?;
     // The whole output in one write: the take id reaches the caller, who releases by it, only

@@ -17,6 +17,10 @@
 //! generate is outside every walk, and a table they refuse is phase 1 of `check`.
 
 use std::path::Path;
+// Stderr is written with `writeln!`, its error ignored: `eprintln!` panics, exit 101, where
+// stderr is a pipe whose reader has closed, since the Rust runtime ignores `SIGPIPE`, and a
+// command that could not run exits 2, per `principle@exit-code-ladder`.
+use std::io::Write as _;
 use std::process::ExitCode;
 
 pub mod output;
@@ -412,7 +416,8 @@ pub fn model(
     // observations, while a reader still learns how much was walked. A document with nothing
     // in it produces no line, so the two numbers together are what say whether the walk agrees
     // with another implementation of it.
-    eprintln!(
+    let _ = writeln!(
+        std::io::stderr(),
         "{} documents, {} observations",
         model.documents().len(),
         dump.lines().count()
@@ -515,7 +520,7 @@ fn fix_then_check(
     }
     let mut written = 0usize;
     let failed = |written: usize, e: String| {
-        eprintln!("error: {e}");
+        let _ = writeln!(std::io::stderr(), "error: {e}");
         Ok(if written == 0 {
             ExitCode::from(2)
         } else {
@@ -772,7 +777,7 @@ fn index_working(
             continue;
         }
         if let Err(e) = std::fs::write(&path, &text) {
-            eprintln!("error: {}: {e}", path.display());
+            let _ = writeln!(std::io::stderr(), "error: {}: {e}", path.display());
             // Once anything has been written the run is no longer a could-not-run, and here 2
             // promises a caller that the tree is as they left it. The checks above catch the
             // reachable causes; a permission or device failure between them and here is what

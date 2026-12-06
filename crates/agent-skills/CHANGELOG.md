@@ -8,6 +8,12 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, patch: the maintenance crate's main that the setup skill shows and `init --rust` writes
+  writes its messages to stderr with `writeln!` on `std::io::stderr()`, its error ignored, so
+  `cargo x gates`, `cargo x klarch` and `cargo x mutate` exit 2, not 101, where they cannot run
+  and stderr is a pipe whose reader has closed: a project changes each `eprintln!` of its
+  maintenance crate's main to `let _ = writeln!(std::io::stderr(), ...)`, with
+  `use std::io::Write as _;`.
 - Workflow, patch: a thread's slug and an entry's slug are unrelated. An entry that records a
   decision of a design discussion takes its slug as every new entry does, and the thread's slug is
   no input to it; the mapping from a thread to its entries' slugs stays in the harvest row or the

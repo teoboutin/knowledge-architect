@@ -71,6 +71,12 @@
 
 #### knowledge-architect-agent-skills
 
+- patch: the maintenance crate's main that the setup skill shows and `init --rust` writes
+  writes its messages to stderr with `writeln!` on `std::io::stderr()`, its error ignored, so
+  `cargo x gates`, `cargo x klarch` and `cargo x mutate` exit 2, not 101, where they cannot run
+  and stderr is a pipe whose reader has closed: a project changes each `eprintln!` of its
+  maintenance crate's main to `let _ = writeln!(std::io::stderr(), ...)`, with
+  `use std::io::Write as _;`.
 - patch: knowledge-architect asks every target project that its ignore files, or the
   clone's `.git/info/exclude`, ignore the target directory, `target/`: the review skill and the audit
   workflows take each agent's worktree as a slot of the pool of `worktree take`, which deletes a
@@ -105,6 +111,11 @@
 
 #### knowledge-architect
 
+- patch: a command that could not run exits 2 where its stderr is a pipe whose reader
+  has closed, where it panicked with exit 101, and no message of a command to stderr panics there.
+  The example of a binary that registers an extension, in the crate documentation, writes its
+  message with `writeln!` on `std::io::stderr()`, its error ignored: a binary whose main copied the
+  example's `eprintln!` changes that line likewise, with `use std::io::Write as _;`.
 - major: `init` without `--rust` refuses, exit 2 and writing nothing, a `.gitignore` at
   PATH that is a symbolic link, a directory or text that is not UTF-8, as `--rust` already did:
   make it a regular file of UTF-8 text before running `init`.

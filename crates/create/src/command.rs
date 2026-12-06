@@ -9,6 +9,10 @@
 //! in every command, and `check --fix` completes that run.
 
 use std::path::{Component, Path, PathBuf};
+// Stderr is written with `writeln!`, its error ignored: `eprintln!` panics, exit 101, where
+// stderr is a pipe whose reader has closed, since the Rust runtime ignores `SIGPIPE`, and a
+// command that could not run exits 2, per `principle@exit-code-ladder`.
+use std::io::Write as _;
 use std::process::ExitCode;
 
 use crate::check::commands::{CheckMode, Library, IMPORT_LINE};
@@ -329,7 +333,7 @@ pub fn init(
     match written.and_then(|()| Manifest::load(&root)) {
         Ok(manifest) => finish(manifest, checker, extensions),
         Err(e) => {
-            eprintln!("error: {e}");
+            let _ = writeln!(std::io::stderr(), "error: {e}");
             Ok(ExitCode::FAILURE)
         }
     }
@@ -353,7 +357,7 @@ fn finish(
     let inside = match crate::git::inside_work_tree(manifest.root()) {
         Ok(inside) => inside,
         Err(e) => {
-            eprintln!("error: the check cannot run: {e}");
+            let _ = writeln!(std::io::stderr(), "error: the check cannot run: {e}");
             return Ok(ExitCode::FAILURE);
         }
     };
@@ -375,7 +379,7 @@ fn finish(
                 outln!("fixed: removed {} (installed)", slashed(rel));
             }
             if let Err(e) = outcome {
-                eprintln!("error: {e}");
+                let _ = writeln!(std::io::stderr(), "error: {e}");
                 return Ok(ExitCode::FAILURE);
             }
         }
@@ -391,7 +395,7 @@ fn finish(
         Ok(code) if code == ExitCode::from(2) => Ok(ExitCode::FAILURE),
         Ok(code) => Ok(code),
         Err(e) => {
-            eprintln!("error: {e}");
+            let _ = writeln!(std::io::stderr(), "error: {e}");
             Ok(ExitCode::FAILURE)
         }
     }
@@ -894,7 +898,7 @@ pub fn new_component(
         outln!("{line}");
     }
     if let Err(e) = written {
-        eprintln!("error: {e}");
+        let _ = writeln!(std::io::stderr(), "error: {e}");
         return Ok(ExitCode::FAILURE);
     }
     // **A run over staged changes stops before the indexes, and says why.** The new Component is
