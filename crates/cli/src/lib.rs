@@ -6,7 +6,8 @@
 //! `knowledge-architect-worktree-pool` or `knowledge-architect-history`.
 //!
 //! Part of knowledge-architect's consumer interface, per
-//! `design@knowledge-architect@this-repository-s-consumer-interface`.
+//! `design@knowledge-architect@this-repository-s-consumer-interface`: the library is every public
+//! path that `path@cli@tests/public_paths.rs` names.
 //!
 //! The checker reads a project's documents once, through git's listing, into one model. Every
 //! check is then a pure function over that model: it touches no file and spawns no process.

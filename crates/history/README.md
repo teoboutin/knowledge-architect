@@ -6,8 +6,8 @@ at that path; `reword`, the messages of named commits replaced, every tree kept;
 leaves, dropped only where another ref holds their commits.
 
 A project that uses knowledge-architect names the package `knowledge-architect` alone, whose binary `klarch` offers the
-command `history`, and never names this crate; its usage is `path@cli@README.md`. A Rust program that runs the commands
-depends on it directly; its interface is at <https://docs.rs/knowledge-architect-history>.
+command `history`, and never names this crate; its usage is `path@cli@README.md`. It is internal, not intended for use outside knowledge-architect, per
+`design@knowledge-architect@this-repository-s-consumer-interface`; its API is at <https://docs.rs/knowledge-architect-history>.
 
 ## Who it serves
 
@@ -67,7 +67,7 @@ A run that could not answer is an `Err`, which the caller prints before it exits
 `RewordArgs` that names no commit, a base given by neither, a revision that names no commit, a message file that cannot be read, a commit named twice, a `drop` that names no
 backup ref, a symbolic ref or a ref whose object is no commit among them, no merge base of the base and HEAD, which names two histories that share no commit and a shallow clone, and in a
 shallow clone `git fetch --unshallow`, and any failure of git before a ref is created or moved, such as a failure to
-write a new commit, whose objects no ref reaches, or the first drop of `backups`. **The text a command prints is for a reader, and is no
-contract.**
+write a new commit, whose objects no ref reaches, or the first drop of `backups`. **The text a command prints is internal, per
+`design@knowledge-architect@printed-output-internal-unless-named`, which names none of it.**
 
 Why it is shaped this way is `register@history@design`.

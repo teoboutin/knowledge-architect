@@ -616,7 +616,7 @@ that an extension's tests should pull the harness separately, which seemed more 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, the means an extension's tests
 and this repository's integrated tests share to run the checks over a project, pays because a
 fixture is then written once, per `design@knowledge-architect@mock-projects-in-one-crate`. Its
-interface, the harness that re-exports `check`'s module `run`, changes on its own when the means a
+interface, the harness that re-exports the items of `check`'s module `run`, changes on its own when the means a
 test uses change, and stays as it is when a check changes. Its own tests are those of its `tests/`,
 the mock projects' among them, which pays because a run over a whole project, whose fixtures no
 crate below holds, is judged in one place. It takes the decisions of one domain, where a test of the
@@ -897,8 +897,7 @@ declares the file for its own tests alone. `path@xtask@src/main.rs` includes
 `path@transcript@src/kinds.rs` the same way, so
 `transcript-kinds` reads and labels the transcripts as every verb of `klarch transcript` does, and
 the transcript library declares `kinds.rs` for its own tests alone. The rival, the function
-exported from the library, `rejected@knowledge-architect@helper-exported-from-a-published-library`, would make
-public, in a library that publishes what its dependents meet, a function outside that library's
+exported from the library, would make public, in a library that publishes what its dependents meet, a function outside that library's
 purpose, the transcript library being a facade per `design@knowledge-architect@api-facade`: the
 agent-skills library publishes the shipped files and the snippets, which the install and the checks read, and the
 transcript library the verbs of `klarch transcript` for `cli`, while the source view and the inventory of line

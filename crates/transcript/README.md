@@ -4,8 +4,8 @@ The reader of the session transcripts Claude Code writes on disk: a project's se
 line labelled by what the harness recorded of it, and every line or value it does not know counted and reported, never a failure.
 
 A project that uses knowledge-architect names the package `knowledge-architect` alone, whose binary `klarch` offers the
-command `transcript`, and never names this crate; its usage is `path@cli@README.md`. A Rust program that reads transcripts
-depends on it directly; its interface is at <https://docs.rs/knowledge-architect-transcript>.
+command `transcript`, and never names this crate; its usage is `path@cli@README.md`. It is internal, not intended for use outside knowledge-architect, per
+`design@knowledge-architect@this-repository-s-consumer-interface`; its API is at <https://docs.rs/knowledge-architect-transcript>.
 
 ## Who it serves
 

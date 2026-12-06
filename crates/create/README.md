@@ -4,8 +4,8 @@ Creates a knowledge-architect project, its manifest, the installed agent files, 
 requires, and adds a Component to one. Every refusal comes before the first write.
 
 A project that uses knowledge-architect names the package `knowledge-architect` alone, whose binary `klarch` offers `init` and
-`new-component`, and never names this crate; their usage is `path@cli@README.md`. A Rust program that creates a project the
-same way depends on it directly; its interface is at <https://docs.rs/knowledge-architect-create>.
+`new-component`, and never names this crate; their usage is `path@cli@README.md`. It is internal, not intended for use outside knowledge-architect, per
+`design@knowledge-architect@this-repository-s-consumer-interface`; its API is at <https://docs.rs/knowledge-architect-create>.
 
 ## Who it serves
 

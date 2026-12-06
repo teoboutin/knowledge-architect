@@ -5,8 +5,8 @@ document, the entity table over them, and what a reference resolves to. It runs 
 checker, which say whether that model can be trusted.
 
 A project that uses knowledge-architect names the package `knowledge-architect` alone, which depends
-on this one, and never names this crate. A Rust program that reads a project's documents, with no check,
-depends on it directly; its interface is at <https://docs.rs/knowledge-architect-model>.
+on this one, and never names this crate. It is internal, not intended for use outside knowledge-architect, per
+`design@knowledge-architect@this-repository-s-consumer-interface`; its API is at <https://docs.rs/knowledge-architect-model>.
 
 ## Who it serves
 

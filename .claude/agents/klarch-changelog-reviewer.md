@@ -28,7 +28,9 @@ files and your report in the scratch directory the brief names, and nowhere else
 
 ## The standard `##changelog-standard`
 
-The standard is four heads of `register@knowledge-architect@design`, read in full: `design@knowledge-architect@changelog-entries`
+The standard is five heads of `register@knowledge-architect@design`, read in full:
+`design@knowledge-architect@this-repository-s-consumer-interface` for what a change must touch to
+earn an entry, `design@knowledge-architect@changelog-entries`
 for the entries, `design@knowledge-architect@entry-owning-component` for the crates an entry is
 written in, `design@knowledge-architect@changelog-section-fixed-at-release` for the released
 sections, and `design@knowledge-architect@versioning-policy` for its bump table.

@@ -47,9 +47,11 @@ the tree the commit records, `git commit -a` included, per
 ## `check`
 
 **A run prints the summary first, its findings under it, and its verdict on the last line** —
-`PASSED: no findings`, or `FAILED: n findings above`. The verdict is derived from the finding list
-rather than tracked beside it, so it cannot disagree with the exit code. **The order is a
-contract**: the summary block prints on a failing run as well as a passing one, so a reader taking
+`PASSED: no findings`, `FAILED: 1 finding above`, or `FAILED: n findings above`. The verdict is
+derived from the finding list rather than tracked beside it, so it cannot disagree with the exit
+code. **The verdict is the last line**, a printed form
+`design@knowledge-architect@printed-output-internal-unless-named` names, with the summary lines:
+the summary block prints on a failing run as well as a passing one, so a reader taking
 the tail of the output has to reach the verdict rather than the counts. When a finding sits in a
 file git does not track, one note naming each such file follows the findings, above the verdict:
 the walk reads untracked files, and a scratch file left in the tree fails the run like any other.

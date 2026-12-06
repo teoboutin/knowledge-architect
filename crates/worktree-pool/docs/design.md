@@ -13,8 +13,8 @@ stdout alone, one function with its test. The rival, a dependency on `check` for
 the checker into every build and every test of the pool, `model`, `cargo-reader`, `agent-skills` and
 `toml` among its dependencies, so a race of two takes or a lease's age is no longer judged with none
 of the checker built, and every change of the checks rebuilds the pool's tests, to save one function
-and its test. `design@query@query-depends-on-no-check` keeps `query` off the checks on the same
-ground, a program that pays for none of the checks.
+and its test. `design@query@query-depends-on-no-check` keeps `query` off the checks on a ground of
+the same kind: each of the checks can change with no change there.
 
 ## The pool on disk
 

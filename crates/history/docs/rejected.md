@@ -22,13 +22,6 @@ consume, what a command does with no base given.
 call and loses the moment where the agent reads the plan before it acts. It would change an interface
 others consume, the command line's default.
 
-### A JSON output `##json-output`
-
-`live`. Each command would print a JSON document beside or in place of its text. No reader asks for
-one: the agent that runs a command reads its text, and the installed text instructs no agent to
-read and act on any form of a command's output, so
-`design@knowledge-architect@printed-output-internal-unless-named` names none.
-
 ### A backup ref dropped by age or by name whatever it holds `##a-backup-dropped-whatever-it-holds`
 
 `live`. `backups` would drop every backup ref older than an age, or every one named, whether or not

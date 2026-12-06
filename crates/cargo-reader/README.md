@@ -4,7 +4,8 @@ A library that reads what the tools of knowledge-architect need of Cargo: the ch
 project's documents reads through it a crate's package name, the fields of each Component's
 `Cargo.toml` that tell whether Cargo would publish it, and whether a package holds a file. A
 project that uses knowledge-architect names the package `knowledge-architect` alone, which depends
-on this one, and never names this crate. A Rust program can depend on it directly; its interface is at
+on this one, and never names this crate. It is internal, not intended for use outside knowledge-architect, per
+`design@knowledge-architect@this-repository-s-consumer-interface`; its API is at
 <https://docs.rs/knowledge-architect-cargo-reader>.
 
 ## What it reads

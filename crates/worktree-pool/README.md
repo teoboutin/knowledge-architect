@@ -5,8 +5,8 @@ such as the reviewers of one review, at one commit, with a scratch directory of 
 a build job count. A slot outlives its lease, so its `target/` stays warm and its next build is incremental.
 
 A project that uses knowledge-architect names the package `knowledge-architect` alone, whose binary `klarch` offers the
-command `worktree`, and never names this crate. A Rust program that keeps such a pool depends on it directly; its interface is
-at <https://docs.rs/knowledge-architect-worktree-pool>.
+command `worktree`, and never names this crate. It is internal, not intended for use outside knowledge-architect, per
+`design@knowledge-architect@this-repository-s-consumer-interface`; its API is at <https://docs.rs/knowledge-architect-worktree-pool>.
 
 ## Who it serves
 

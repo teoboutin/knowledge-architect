@@ -53,10 +53,11 @@ interface at the path the consumer uses, with every method a consumer can call o
 `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`: among the items that list
 holds, `Model`, `Manifest`, `Finding`, `Document` and `FindError` are defined in `model` or `check`,
 and `Entry` and `EntryKind` in `git`, which `check`'s module `extension` re-exports; and `testing`
-re-exports `check`'s module `run`.
+re-exports the items of `check`'s module `run` at its crate root.
 
 Every other crate is internal: `check`, `model`, `git`, `cargo-reader`, `query`, `transcript`,
-`worktree-pool`, `create` and `history`, and `agent-skills` as a library. No goal names an intended
+`worktree-pool`, `create` and `history`, `agent-skills` as a library, and `xtask`, the maintenance
+tool, never published, per `design@knowledge-architect@xtask-crate`. No goal names an intended
 consumer of any of them. For `check`, `model` and `git`, whose items `cli` and `testing` re-export,
 `design@knowledge-architect@the-binary-crate-keeps-the-package-name` adds that a project's build
 names `knowledge-architect` and no crate of the checks, so a consumer meets their items at the
@@ -87,8 +88,8 @@ at each site:
 
 - through `cli`, what `klarch` prints:
   - `check`, `check --staged` and `check --fix`: the exit codes 0, 1 and 2; the last line, `PASSED:
-    no findings` or `FAILED: <n> findings above`; each finding line by its shape, its location, its
-    message and its repair as lines; of a finding's words, each fragment that the failure tables of
+    no findings`, `FAILED: 1 finding above` or `FAILED: <n> findings above`; each finding line by
+    its shape, its location, its message and its repair as lines; of a finding's words, each fragment that the failure tables of
     `agent@knowledge-architect-routing-reviewer` and `agent@knowledge-architect-standing-state-reviewer`
     quote, each mapped there to what it means and to its repair, which those agents act on, while
     the other words of a finding stay internal, those of a cause as
@@ -124,7 +125,7 @@ agents do, and a consumer meets it as a change of the command. The nearest rival
 change as a command change of `design@knowledge-architect@versioning-policy`, every printed line a
 part of the command's usage. It loses because a line the installed text names nowhere is acted on by
 no consumer the goals name. The owner reported, as a judgement of expected use, that a command's
-output is no stable interface save documented exceptions, which agrees. Which data gains a
+output is usually no stable interface, with documented exceptions left open, which agrees. Which data gains a
 machine-readable form or a library function is
 `issue@knowledge-architect@command-output-is-not-declared-a-contract`.
 
@@ -134,7 +135,7 @@ Each crate root, with the role modules beside it where
 `design@knowledge-architect@facade-role-modules-per-kind-of-use` gives the crate any, publishes what
 its consumers meet, and every other module is private: in `check`, `cli`, `query`, `transcript`,
 `create`, `worktree-pool`, `history`, `git`, `cargo-reader`, and `testing`, which holds what an extension's tests are written
-against, its crate root re-exporting `check`'s module `run`. `model` has a facade of its own, per
+against, its crate root re-exporting the items of `check`'s module `run`. `model` has a facade of its own, per
 `design@model@model-facade`.
 
 - **The public surface is read in one file**, the crate's lib.rs, and the role modules beside it. It is not computed from
@@ -155,10 +156,11 @@ and role modules hold the rest, one per kind of use: `check`'s are `commands`, `
 the kinds of use `design@check@the-facade-publishes-what-a-consumer-needs` lists, `cli` re-exports `extension`
 and `document` beside its module `cli`, and `testing` re-exports `check`'s `run` at its crate root, with no role
 module, since it serves one kind of use alone. `query`, `transcript`, `create`, `worktree-pool`, `history`, `git` and `cargo-reader` hold what no extension
-is written against, each crate root re-exporting its typed functions, with no role module: the gain ranked below is a
+is written against, but `git`'s `Entry` and `EntryKind`, which an extension reaches through `check`'s module
+`extension`, each crate root re-exporting its typed functions, with no role module: the gain ranked below is a
 consumer of one kind finding its contract apart from those of the other kinds, and the kinds are those of a crate an
 extension is written against, as `design@check@the-facade-publishes-what-a-consumer-needs` lists them for `check`; no
-extension is written against any of them. The facade of each is the one `design@knowledge-architect@api-facade`
+extension is written against any other item of them. The facade of each is the one `design@knowledge-architect@api-facade`
 states.
 
 Role modules over a flat facade at the crate root, which no goal ranks: the session ranked each consumer reading its

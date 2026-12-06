@@ -7,8 +7,8 @@ reports, and the changelogs of the project's dependencies over a range of versio
 from the sources cargo fetched. They run no check, and this crate depends on nothing of the checks.
 
 A project that uses knowledge-architect names the package `knowledge-architect` alone, whose binary `klarch` offers these
-commands, and never names this crate; their usage is `path@cli@README.md`. A Rust program that consults a record the same
-way depends on it directly; its interface is at <https://docs.rs/knowledge-architect-query>.
+commands, and never names this crate; their usage is `path@cli@README.md`. It is internal, not intended for use outside knowledge-architect, per
+`design@knowledge-architect@this-repository-s-consumer-interface`; its API is at <https://docs.rs/knowledge-architect-query>.
 
 ## Who it serves
 
@@ -32,7 +32,7 @@ Build a manifest with `Manifest::find` of `knowledge-architect-model`, and call 
 `anchors`, `id`, `worklist` or `changelog`. Each prints as it works and returns its exit code. It takes the manifest as a caller's
 extensions have configured it, as `cli::run` does before it calls one, per `design@query@a-function-takes-a-configured-manifest`, so a project with an extension's table is read as the
 binary that registers the extension reads it only where the caller has called `extension::configure`, an item of
-`knowledge-architect-check`, which this crate does not depend on. A program that links no check reads such a project with the
-extension's generated files in its walk, and `id` and `worklist --out` refuse its table.
+`knowledge-architect-check`, which this crate does not depend on. A caller that configures no extension reads such a project with
+the extension's generated files in its walk, and `id` and `worklist --out` refuse its table.
 
 Why it is shaped this way is `register@query@design`.

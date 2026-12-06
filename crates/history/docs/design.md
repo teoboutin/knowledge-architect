@@ -352,7 +352,7 @@ triocfd tool's coloured, longer report served mostly a human reader, as the owne
 
 The text is internal, since `design@knowledge-architect@printed-output-internal-unless-named` names none of it: the agent that runs a
 command reads it, and the installed text instructs no agent to read and act on a form of it. The rival, a JSON output, adds a
-second form of the same lines, which no reader asks for, `rejected@history@json-output`.
+second form of the same lines, which no reader asks for.
 
 ## The old head
 

@@ -190,17 +190,6 @@ of its maintenance crate, or installs a second program, a change per tool in eve
 a command of `klarch` reaches every project by its pin move alone; and each program repeats the
 refusals of a foreign build and of a version other than the pin.
 
-### A function only the maintenance tool calls, exported from a published crate's library `##helper-exported-from-a-published-library`
-
-`live`. An export makes public, in a crate's facade, a function outside the purpose that facade
-serves, for the maintenance tool alone: the source view from the agent-skills library, whose facade
-publishes the shipped files and the snippets, and the inventory of the transcripts' line kinds from
-the transcript library, whose facade publishes the verbs of `klarch transcript`. The export from the
-agent-skills library could also have to move again if that crate is split into a bundling utility
-and the skills, as the owner reported it could be, in
-`issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills`, which
-would change how the source view reaches the bundling passes.
-
 ### The gates library and the mutation library versioned on their own, every other crate in the lockstep `##independent-leaf-crates`
 
 `live`. What it saves is the versions with identical code of the two libraries on crates.io, which

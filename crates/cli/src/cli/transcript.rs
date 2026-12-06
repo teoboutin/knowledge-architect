@@ -39,7 +39,7 @@ pub struct TranscriptListArgs {
     /// Read the sessions of every project, not only this one's.
     #[arg(long)]
     pub all_projects: bool,
-    /// One JSON object per line, the header first. No contract.
+    /// One JSON object per line, the header first, in a form that is internal.
     #[arg(long)]
     pub json: bool,
 }
@@ -78,7 +78,7 @@ pub struct TranscriptShowArgs {
     /// Resolve SESSION among the sessions of every project.
     #[arg(long)]
     pub all_projects: bool,
-    /// One JSON object per line, the header first. No contract.
+    /// One JSON object per line, the header first, in a form that is internal.
     #[arg(long)]
     pub json: bool,
     /// Replace the machine's private data in everything printed: the project's roots; under
@@ -123,7 +123,7 @@ pub struct TranscriptSearchArgs {
     /// Search the attached subagent files too.
     #[arg(long)]
     pub subagents: bool,
-    /// One JSON object per line, the header first. No contract.
+    /// One JSON object per line, the header first, in a form that is internal.
     #[arg(long)]
     pub json: bool,
 }

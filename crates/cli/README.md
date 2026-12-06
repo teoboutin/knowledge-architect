@@ -351,7 +351,9 @@ each spec. One line per anchor gives its name, its kind and its path; an entry's
 register it is an entry of. Under every anchor but a plan's, one line per register it carries
 gives the home the tree holds: the file, the directory, both where both exist, or `missing`, which
 `check` reports with its repair. A plan's items live in the plan's own documents, so a milestone
-and a spec list no register. The output is for a reader, not for a script.
+and a spec list no register. Each anchor with its kind and its path, and the home of each register
+it carries, are printed forms `design@knowledge-architect@printed-output-internal-unless-named`
+names; the rest of the output is internal.
 
 ## `changelog`
 
@@ -400,7 +402,9 @@ cargo klarch changelog knowledge-architect --from 0.10.0
   per entry of a category its preamble does not list, or with no tag in a classed version, each of
   these naming the file and the line. The exit is then 1.
 
-The output is for a reader, not for a script.
+Each version's entries, and its Migration entries under one heading, are printed forms
+`design@knowledge-architect@printed-output-internal-unless-named` names; the rest of the output is
+internal.
 
 ## `worklist`
 
