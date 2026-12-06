@@ -25,8 +25,7 @@ A search of the design home's headings for `owner`, `ruling`, `word`, `closed`, 
 and its premise, `design@agent-skills@owner-word-holds-as-far-as-its-premise`, and the design
 skill's material finding now both hold the part of the work that rests on a defeated premise of the
 owner's ruling; the head names the design skill's duty in words only. A decision-record
-review of that change found the gap. The duty is stated at two sites, so test 2 of
-`design@agent-skills@a-head-is-owed-by-an-entry-test` is expected to admit it; not established
+review of that change found the gap. The duty is stated at two sites, so test 2, as `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason` counts its sites, is expected to admit it; not established
 until the head is written and the tests are applied.
 
 ### Why it matters

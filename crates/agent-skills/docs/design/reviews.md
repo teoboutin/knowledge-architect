@@ -570,16 +570,29 @@ activity's added axes reaches. Each row has one home.
 
 - `design@agent-skills@review-judges-additions`
 
-### The code-claims reviewer reads every statement a diff writes about code, and the completeness of a changed public interface's documentation `##code-claims-scope`
+### The code-claims reviewer reads every statement about code a diff writes, except the changelog's entries `##code-claims-scope`
 
 `agent@knowledge-architect-code-claims-reviewer` reads, beside a plan document's statements, every
 statement about code a branch's diff writes, a doc comment, a README, a design head, an issue entry,
 a commit message, against the tree, except the changelog's entries, which the release's review
-reads, per `design@knowledge-architect@changelog-reviewed-at-the-release`. Where the diff changes a
-public interface others consume, it asks of each public item the diff adds or changes whether its
-documentation states what a caller must respect. The same method reads both, at no extra dispatch,
-and a thaum case where an improvised reviewer for this question produced the review's most
-consequential findings showed the gap; that the documentation exists is the lints' of
+reads, per `design@knowledge-architect@changelog-reviewed-at-the-release`. The nearest rival, the
+axis kept on plan documents, gives a change that writes many statements about existing code outside
+a plan document no axis: a thaum case, a change that wrote no plan document but about 40 issue
+entries and a record of about 1000 rows, where an improvised reviewer of those statements produced the
+review's most consequential findings, showed the gap, as the issue file
+`path@elsewhere@crates/agent-skills/docs/open-issues/the-code-claims-axis-reads-plan-documents-only.md`
+recorded, read at the parent of the commit "[review] Repairs of the review before the merge: slice
+0's harvest completed, the issues the milestone schedules closed, a fired tripwire", which deleted
+it.
+
+### The code-claims reviewer asks whether the documentation of each public item a changed public interface adds or changes states what a caller must respect `##code-claims-reads-documentation-completeness`
+
+Where a branch's diff changes a public interface others consume,
+`agent@knowledge-architect-code-claims-reviewer` asks of each public item the diff adds or changes
+whether its documentation states what a caller must respect. It reads that documentation by the
+method it reads every statement about code with, per `design@agent-skills@code-claims-scope`, so
+the question costs no extra dispatch; the nearest rival, a reviewer of its own for this question,
+would dispatch a second agent for the same method. That the documentation exists is the lints' of
 `design@agent-skills@documentation-presence-is-linted`.
 
 ### The review owes no security axis: the adversarial axis attacks accepted inputs, and `unsafe` code is a lint gate's `##no-security-axis`

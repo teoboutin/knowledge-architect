@@ -295,12 +295,12 @@ dependent               a Component that depends on another (replaces "consumer"
                         each only where an entry test passes:
                         `crate-status-line-cites-the-interface-head`,
                         `re-exported-item-is-interface-at-the-consumer-s-path`;
-                        slice 1, its conforming step: `entry-test-1-covers-every-kind-of-interface`,
-                        `entry-test-2-counts-the-sites-of-one-reason`,
-                        `entry-test-3-counts-measured-behaviour`; its harvest, where the reading
+                        slice 1, its conforming step: `design@agent-skills@entry-test-1-covers-every-kind-of-interface`,
+                        `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`,
+                        `design@agent-skills@entry-test-3-counts-measured-behaviour`; its harvest, where the reading
                         has its own head: `entry-test-1-reads-the-consumer-interface`
 `path@agent-skills@docs/design/reviews.md`   slice 1, its conforming step:
-                        `code-claims-reads-documentation-completeness`
+                        `design@agent-skills@code-claims-reads-documentation-completeness`
 `path@agent-skills@docs/design/development.md`           slice 1, each only where an entry test passes:
                         `internal-change-keeps-no-shim`, `internal-status-marked-by-scope`
 `path@knowledge-architect@docs/design/naming-and-packaging.md`   slice 2: `this-repository-s-consumer-interface`,

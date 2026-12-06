@@ -110,6 +110,19 @@ Instances, from retrospective files of this repository and of thaum:
   `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`, and one title narrowed
   to the exception its body states, in `design@git@index-file-variable-kept`. The branch met this
   entry's re-entry point; its design audit kept the rule, shape 1 below, so the step stood.
+- the slice "the rule in the installed text" of the milestone of the consumer interface, 2026-12:
+  its conforming step edits four heads its steps or its harvest write into, and its design audit
+  found two of them bundling decisions older than the branch.
+  `design@agent-skills@a-head-is-owed-by-an-entry-test` held its reading of each entry test beside
+  the gate, each reading with a nearest rival of its own, and the step cut out
+  `design@agent-skills@entry-test-1-covers-every-kind-of-interface`,
+  `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason` and
+  `design@agent-skills@entry-test-3-counts-measured-behaviour`; `design@agent-skills@code-claims-scope`
+  held the documentation-completeness question beside the reading of a diff's statements, and the
+  step cut out `design@agent-skills@code-claims-reads-documentation-completeness`. The two splits
+  re-pointed 7 citing sites, in two design subdocuments, two issue entries and the code-claims
+  reviewer's source. The audit met this entry's re-entry point and kept the rule, shape 1, since a
+  head stands until a discussion reverses it.
 
 Two entries hold touched heads left unsplit:
 `issue@check@core-heads-bundle-decisions-with-many-citing-sites`, whose heads were left unsplit

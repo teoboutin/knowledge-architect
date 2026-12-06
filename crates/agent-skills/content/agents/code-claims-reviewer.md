@@ -4,7 +4,7 @@ description: The code-claims axis of a dispatched review, of a plan document, a 
 tools: Read, Grep, Glob, Bash, Write
 ---
 
-%% The widening is `design@agent-skills@code-claims-scope`: the same method reads a diff's statements
+%% The widening is `design@agent-skills@code-claims-scope` and `design@agent-skills@code-claims-reads-documentation-completeness`: the same method reads a diff's statements
 %% about code, and the completeness of a public interface's documentation, at no extra dispatch.
 # Code-claims review
 
