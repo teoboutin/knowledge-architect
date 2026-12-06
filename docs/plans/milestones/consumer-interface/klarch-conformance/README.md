@@ -186,7 +186,7 @@ In this order, each step a commit or more of its own:
    interface**, as `design@agent-skills@consumer-interface-recorded-in-heads` asks of a Component
    only part of which is: the installed text's skill names, agent names and section slugs, and the
    text itself, whose changes the crate's changelog enters, while its library is internal. Its slug,
-   `installed-text-is-the-crate-s-consumer-interface`, was free by `cargo klarch id` at this
+   `design@agent-skills@installed-text-is-the-crate-s-consumer-interface`, was free by `cargo klarch id` at this
    slice's design audit, and it goes in the subdocument shipped-set.md.
 
    Beside the root head, a head of its own, since its nearest rival differs, per
