@@ -29,9 +29,9 @@ per `design@agent-skills@shared-text-fragment`, so it is no way to cut one skill
 session then had to weigh the signal again, and found it ruled already by the owner's ruling D4 at
 slice 1's design audit, that the planning skill and the design skill work as they stand.
 
-The owner judged that a skill, source or installed copy, should never be a target of the scout's
-split: splitting a skill is far more than a relocation, and cutting it into fragments, though
-possible, is not the use fragments are meant for.
+A skill, source or installed copy, is not a target the scout's split serves: splitting a skill
+changes what activity each part covers, which is more than a relocation, and cutting it into
+fragments, though possible, is not the use fragments are meant for, as the owner reported.
 
 The texts involved:
 

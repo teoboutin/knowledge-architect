@@ -24,8 +24,8 @@ The standing argument:
   behaviours were seen under that division, which in the owner's opinion creates more issues than
   it helps, and that compaction now triggers on shorter sessions with no loss of quality in most
   cases. The owner reported that a slice carried by its session, with only the fixed dispatches,
-  went faster than most branches under the division, and that its time and tokens were lost in
-  three ways: a brief close to the work it hands on; a dispatched agent grounding again on each
+  went faster than most branches under the division, and judged that a good part of the time and
+  tokens lost under it went three ways: a brief likely close to the work it hands on; a dispatched agent grounding again on each
   subject it touches, to meet the primer's rules on checking claims; and the verification a
   conclusion that comes back owes, which work the session carries itself does not. Work that needs
   the design needs it in the context of whoever carries it, and a brief carries it only in part; a
