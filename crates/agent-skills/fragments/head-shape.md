@@ -23,6 +23,7 @@ Outside a fenced block, `{{command}} check` reports it as a misplaced definition
 resolves to nothing.
 The slug is an id, unique in the design home.
 
+%% The rule and its rivals: `design@agent-skills@new-slug-refused-by-design-or-rejected-entry`.
 **A new entry's slug is checked with `{{command}} id <slug>...` before it is used.** It lists every
 entity the project defines under each candidate, and a design or a `rejected` entry of the
 Component refuses the slug: an entry moves between the two homes, as a reversal moves a head into
