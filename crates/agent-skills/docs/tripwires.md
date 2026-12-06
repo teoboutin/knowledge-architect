@@ -314,33 +314,6 @@ the standing-state review.
 `path@knowledge-architect@docs/retrospective-reports/` of a workflow file whose version ships the
 slip rule, counted from the commit that writes this line.
 
-## Guarding `design@agent-skills@search-reads-a-selection`: a direction change the selection leaves out is caught by a review before the merge `##left-out-direction-change-merged`
-
-The decision rests on the premise that a direction change on an entry the selection left out, whose
-title did not show the seed review that it bears, reaches a review before the merge, which reads the
-left-out list and labels its finding "left out by the search". A miss that a review reports is the
-decision working; one that passes every review is silent, since the gates and the reviews then count
-the work as a success.
-
-**Fires when:** a retrospective file the intake receives, an audit report or an issue entry records,
-for work merged to the main branch, a direction change, a shape dropped, moved or reversed, that an
-entry of the record called for, the entry being one that the selection `klarch worklist --out`
-computes at the commit the work's record search ran on, from the seeds and the pull-ins its committed
-lines mark, does not hold, and no review before the merge having reported it.
-**Response:** reopen `design@agent-skills@search-reads-a-selection` through `skill@knowledge-architect-design`,
-with the instance and the search's seeds and pull-ins.
-**Re-entry:** the retrospective intake, whose received file answers the question of
-`design@agent-skills@retrospective-asks-about-missed-entries`, an entry outside the selection that
-the seed review did not pull in being one of its causes; and each audit report.
-**Watches until:** five plan documents deleted at their landing on the main branch whose committed
-search lines carry the mark `(seed)` or `(pull-in)`, so that each ran its search under the
-selection, counted from the commit that writes this line:
-`git log --diff-filter=D --format=%h --name-only -- 'docs/plans/*/*/search/*.txt'` lists each
-deleted search file with its commit, and `git show <commit>^:<path> | grep -c '(seed)\|(pull-in)'`
-tells whether it ran so. A plan document
-whose search read the whole record exercises nothing of the decision. Five is the writer's
-judgement of the searches under the selection that let a merged miss show.
-
 ## Guarding `design@agent-skills@expectation-set-bounds-scope`: an expectation that constrains too few Components `##expectation-constrains-too-few-components`
 
 The decision rests on the premise that each expectation's principle names in its `**Constrains:**`
