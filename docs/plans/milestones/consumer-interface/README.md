@@ -488,8 +488,10 @@ corrections of `argument@consumer-interface@arg-35` and `argument@consumer-inter
   an item a crate in the consumer interface re-exports, may change in any release with no entry in
   its changelog, as `design@agent-skills@crate-status-line-cites-the-interface-head` has the
   installed rule word it. The exception names no item: which re-exported items are interface rests
-  on the reviews and on the heads listing the consumer interface, on the owner's ruling at slice 2's
-  design audit. An illustration of a shape, not authority:
+  on the reviews and on the heads listing the consumer interface, for now, on the owner's ruling
+  given while the branch of the documentation-lint ask, PR #118, was under work, before slice 2
+  began; `issue@agent-skills@re-exported-interface-items-are-hard-to-see-from-the-defining-crate` stays
+  open on it. An illustration of a shape, not authority:
 
   ```rust
   //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
