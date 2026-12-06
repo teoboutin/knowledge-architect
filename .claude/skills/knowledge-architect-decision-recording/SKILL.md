@@ -95,9 +95,13 @@ records dozens per unit of work stops being readable and stops being ranked.
 
 **A decision earns an entry in a design home only if at least one of these holds:**
 
-1. reversing it would change **an interface others consume**: a type or a signature that crosses
-   the boundary of a separately built unit (a crate, a package, a library, a module others import),
-   a file format, a document grammar, a command line;
+1. reversing it would change **an interface others consume**, the project's **consumer
+   interface**: what its goals name an intended consumer for, such as a type or a signature that
+   crosses the boundary of a separately built unit (a crate, a package, a library, a module others
+   import), a file format, a document grammar or a command line that an intended consumer uses.
+   Everything else the project exposes is **internal**, and an interface between two internal
+   Components earns no head by this test, since reversing it is a mechanical migration made in the
+   same change; test 2 may still admit it;
 2. **the same reason must be respected at more than one site, or at none.** A reason is an argument
    against a rival someone could plausibly propose; a name, a path or a value repeated for
    consistency is not one, since nothing argues for changing it and a stale copy is found by a
@@ -117,6 +121,11 @@ owner's intent is drafted as a goal under `skill@knowledge-architect-goal-settin
 a purpose of the project, a scope that bounds one or a ranking between two, and is otherwise an
 argument or a choice at a fork, which lands as the table of what the owner brings says; an argument
 the owner made earns a head by the tests above, like any other.
+
+**An item no goal covers is internal.** Where the owner wants it in the consumer interface, the
+route is a goal drafted under `skill@knowledge-architect-goal-setting` that names its intended
+consumer and their use, never a head that declares the item part of the consumer interface on
+intent alone.
 
 A choice that turns on what the specification means, or on how the tool behaves, is expensive to
 get wrong and expensive to derive again, and it is visible: the argument quotes the specification
