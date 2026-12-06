@@ -56,6 +56,20 @@ in the vocabulary the testing crate has.
   tests under `path@elsewhere@triocfd/tools/triocfd-cli/tests/split_by_path/` and `path@elsewhere@triocfd/tools/triocfd-cli/tests/prune_dead_paths/`, and `path@elsewhere@triocfd/tools/triocfd-cli/docs/design/history.md`.
 - The history crate's design home as slices 1 and 2 left it, and the hook.
 
+### Questions this slice's design audit settles
+
+The plan leaves this open, as the review before slice 1's merge found it; nothing is decided here.
+The audit sorts it as a gap, as `skill@knowledge-architect-planning@working-a-slice` point 2 says,
+and writes its answer in place.
+
+1. **The head a commit this slice would empty joins.** Slice 2's harvest row on a commit a rewrite
+   would empty, in `spec@history-commands@replay-and-gather`, writes a head in the history
+   crate's design home and says that this slice's `prune-dead-paths` and `split-by-path` join it at
+   their harvest. This slice's row on the same refusal, claim C6, sends it to "the history crate's
+   head on the command set, extended", and no row of the Harvest table below joins the two commands
+   to the head slice 2 writes. The audit names that head by the slug slice 2's harvest gave it, and
+   rewrites the row.
+
 ## Fails alone on
 
 - A path group, or a pruned path, that differs from what the plan printed.
