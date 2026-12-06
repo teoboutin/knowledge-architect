@@ -27,8 +27,9 @@ false where no configuration is set: `%B` appends a newline and transcodes from 
   second prints "gpg: no valid OpenPGP data found." and the lines after it, with gpg installed. A
   commit with no `gpgsig` header is not affected.
 - The newline and the transcoding, and gpg's lines coming before the message rather than in its
-  place: measured again with git 2.53.0 and gpg 2.4.8, by the commands of
-  `path@git@docs/grounding/git.md`.
+  place: measured again with git 2.53.0 and gpg 2.4.8, by the scripts of
+  `design@git@commits-rewritten-from-the-raw-object` and
+  `design@git@git-output-read-in-a-form-no-configuration-changes`.
 - Not affected: `rev-list` and `cat-file`, which print no signature; every other read of the crate.
 
 ### Why it matters

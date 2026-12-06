@@ -29,37 +29,49 @@ from the standard library's clock.
 ### The history commands are the port's commands for the history tasks the owner took in, beside `backups` `##taken-in-history-tasks`
 
 The crate ports the commands of the triocfd development tool's `history` subcommand for the tasks
-the owner took in under `goal@tasks-a-tool-does-better-are-the-tool-s`: `reword`,
-`list-large-paths`, `move-commits` with its mode onto a moved base, `squash-scattered` with its
-fold of `fixup!` commits, `split-by-path` and `prune-dead-paths`, of which `reword` and
-`list-large-paths` are built today; and `backups`, which serves `design@history@old-head-kept`. A
-command ships only for a task taken in: the nearest rival, the three tasks already taken in before
-the port alone, lost to the owner's word that took the whole table in. Each command is a generic
-tool, judged by what it does to a history: it shapes no branch by itself, since what to shape for
-review needs a judgement no command has.
+the owner took in under `goal@tasks-a-tool-does-better-are-the-tool-s`: it holds `reword` and
+`list-large-paths`, and `backups`, which serves `design@history@old-head-kept`. A command ships only
+for a task taken in: the nearest rival, the three tasks already taken in before the port alone, lost
+to the owner's word that took the whole table in. Each command is a generic tool, judged by what it
+does to a history: it shapes no branch by itself, since what to shape for review needs a judgement
+no command has. The command lines are adapted from the triocfd tool's, never copied, as
+`design@history@reword-takes-each-message-from-a-file` and
+`design@history@list-large-paths-takes-a-size-alone` adapt them. Each command's outcomes and codes
+are the table "Exit codes" of `path@cli@README.md`.
 
-The command lines are adapted from the triocfd tool's, never copied: `reword` takes each message
-byte for byte from a file, `--message-for <commit> <file>`, repeatable, or `<commit>
---message-file <file>`, and refuses a named commit whose new message equals its message, an empty
-new message and a target whose `encoding` header is not UTF-8; `list-large-paths` takes
-`--min-bytes <size>`, 512 KiB by default, read as reached at or above the size. The triocfd
-tool's literal edits of a message, its `--filter`, its line threshold and its section of Git LFS
-pointers are not built, the session's default the owner approved, and wait for triage in
-`issue@history@the-dropped-options-of-reword-wait-for-triage` and
-`issue@history@list-large-paths-lacks-lfs-pointers-and-a-manifest-default`. Each command's
-outcomes and codes are the table "Exit codes" of `path@cli@README.md`.
+### `reword` takes each new message byte for byte from a file, and none of the triocfd tool's edits of a message `##reword-takes-each-message-from-a-file`
+
+`reword` takes each message byte for byte from a file, `--message-for <commit> <file>`, repeatable,
+or `<commit> --message-file <file>`, and refuses a named commit whose new message equals its message,
+an empty new message and a target whose `encoding` header is not UTF-8. The triocfd tool's literal
+edits of a message, `-m`, `--subject`, `--append`, `--replace`, `--all` and `--replace-re`, and its
+`--filter`, which runs a command the caller names, are not built, and wait for triage in
+`issue@history@the-dropped-options-of-reword-wait-for-triage`. Messages from files over the literal
+edits kept, which fix a tag across a range in one call: the session ranked the cost of the edits, an
+order-preserving parse of the options and about twenty tests, above a file per commit for such a
+fix, which no goal ranks.
+
+### `list-large-paths` takes a size threshold alone, 512 KiB by default `##list-large-paths-takes-a-size-alone`
+
+`list-large-paths` takes `--min-bytes <size>`, 512 KiB by default, the triocfd tool's value, read as
+reached at or above the size. The triocfd tool's line threshold, `--min-lines`, and its section of
+Git LFS pointers are not built, and wait in
+`issue@history@list-large-paths-lacks-lfs-pointers-and-a-manifest-default`. The size alone over
+either kept: the session ranked the work each would add to the first commands above its use, which
+no goal ranks.
 
 ### A rewrite refuses a range holding a merge commit, the parents read from each commit's stored object `##a-rewrite-refuses-a-merge-read-from-the-stored-parents`
 
 Every rewrite reads each commit of the range from its raw object, by `read_commit_object`, and
 refuses, exit 1 in the plan run, where a commit's stored object does not name exactly one parent,
-the commit before it; `git`'s `reword` checks the same again before it writes, per
-`design@git@stored-objects-read-whatever-replace-refs-and-grafts-say`, so a merge hidden by a
-replace ref or a grafts line is refused. The history tools are not built for merge commits, on the
-owner's word: a failure on a repository with merges stays no defect, and the refusal keeps a
-rewrite from replaying a merge as a linear commit, which would drop its other parent's line from
-the branch. `list-large-paths` reads the range and rewrites nothing, so it needs no refusal: it
-reads a merge along its first parent.
+the commit before it, the merge base for the first. The check is `reword_refusals` of `git`, which
+the plan run and `git`'s `reword` both make over the same objects, per
+`design@git@stored-objects-read-whatever-replace-refs-and-grafts-say`, so a merge hidden by a replace
+ref or a grafts line is refused. `goal@serves-one-kind-of-project` builds nothing for merge commits:
+a failure on a repository with merges is no defect of knowledge-architect. The refusal keeps a
+rewrite from replaying a merge as a linear commit, which would drop its other parent's line from the
+branch. `list-large-paths` reads the range and rewrites nothing, so it needs no refusal: it reads a
+merge along its first parent.
 
 **Relies on:**
 
@@ -73,21 +85,54 @@ ref outside `refs/heads/`, such as a tag or a remote-tracking ref, naming the ta
 and an error for a failed git, distinct from a detached HEAD, so a failure is exit 2 and a HEAD on no
 branch the refusal of exit 1. A rewrite moves the branch it names by compare-and-swap, per
 `design@git@ref-writes-never-overwrite-another-writer`, and keeps it in the backup ref's name; the
-rival, any ref HEAD points at taken for the branch, moved a tag in `reword --apply`, as the adversarial
-review of the reword found.
+rival, any ref HEAD points at taken for the branch, moves a tag in `reword --apply`.
 
-### With no merge base of the base and HEAD the run is refused, and a shallow clone runs where the merge base exists `##a-shallow-clone-runs-where-the-merge-base-exists`
+### With no merge base of the base and HEAD, the run is refused, exit 2, naming both causes `##no-merge-base-refused-naming-both-causes`
 
 The range is `merge-base(<base>, HEAD)..HEAD`. With no merge base, every command but `backups` is
 refused, exit 2, naming the two causes, histories with no common commit and a shallow clone, told
-apart by `is_shallow`, and for the second the repair `git fetch --unshallow`. Measured with git 2.53.0
-in `path@history@docs/grounding/git.md`: in a clone cut by a depth that holds no common commit,
-`git merge-base` exits 1, and from the depth that holds one the range is whole, so on a linear range,
-the one every rewrite admits, the range is complete or absent, never short. The rival, every shallow
-clone refused, refuses ranges the measurement shows complete; reading the absent merge base as an
-empty range would answer a question the run could not ask.
+apart by `is_shallow`, and, in a shallow clone, the repair `git fetch --unshallow`. The rival,
+reading the absent merge base as an empty range, would answer a question the run could not ask.
 
-### A failed git is exit 2 in the history crate, never an empty answer `##history-reads-a-failed-git-as-exit-2`
+### A shallow clone runs where the merge base of the base and HEAD exists `##a-shallow-clone-runs-where-the-merge-base-exists`
+
+A command runs in a shallow clone where the merge base exists. Measured with git 2.53.0, the Debian
+package: in a clone cut by a depth that holds no common commit, `git merge-base` exits 1, printing
+nothing, and from the depth that holds one it names the fork point and the range is the branch's
+whole, so on a linear range, the one every rewrite admits, the range is complete or absent, never
+short. The origin's `main` holds `m1`, `m2`, `m3`, and a branch `feat` holds `f1`, `f2`, `f3` over
+`m3`, cloned with `--depth <d> --no-single-branch --branch feat`:
+
+| origin | depth | `--is-shallow-repository` | merge base | range |
+| --- | --- | --- | --- | --- |
+| `main` at `m3` | 2 | `true` | exit 1 | absent |
+| `main` at `m3` | 3 | `true` | exit 1 | absent |
+| `main` at `m3` | 4 | `false` | `m3` | `f1 f2 f3` |
+| `main` moved on to `m5` | 2 | `true` | exit 1 | absent |
+| `main` moved on to `m5` | 3 | `true` | exit 1 | absent |
+| `main` moved on to `m5` | 4 | `true` | `m3` | `f1 f2 f3` |
+| `main` moved on to `m5` | 5 | `true` | `m3` | `f1 f2 f3` |
+
+At depth 4 over `main` at `m3` the clone holds every commit, and git reports it not shallow. The
+script, run in a new empty directory, takes the measurement again:
+
+```sh
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+git init -q -b main work; (cd work; git config commit.gpgsign false
+  for i in 1 2 3; do git commit -q --allow-empty -m m$i; done
+  git checkout -qb feat; for i in 1 2 3; do git commit -q --allow-empty -m f$i; done
+  git checkout -q main)        # for the second half: git commit -q --allow-empty -m m4, then m5
+git clone -q --bare work origin.git
+for d in 2 3 4; do git clone -q --depth $d --no-single-branch --branch feat "file://$PWD/origin.git" c$d
+  (cd c$d; git rev-parse --is-shallow-repository; mb=$(git merge-base origin/main HEAD)
+   echo "exit $?"; [ -n "$mb" ] && git log --format=%s --reverse $mb..HEAD)
+done
+```
+
+The rival, every shallow clone refused, refuses ranges the measurement shows complete.
+
+### A failed git is exit 2 in the history crate before any ref is created or moved, never an empty answer `##history-reads-a-failed-git-as-exit-2`
 
 Every function of `git` the crate calls answers a failed git as an `Err` carrying git's reason, per
 `design@git@failed-git-is-an-error`, and the crate gives it the code 2, the run that could not answer,
@@ -109,16 +154,44 @@ index and the working tree are as valid after it as before: it reads no `git sta
 and checks before the move that the tree at HEAD is unchanged and that every rewritten commit keeps
 its tree, its `author`, `committer` and `encoding` headers, and every commit it did not name its
 message. Its undo is printed as the compare-and-swap of the branch ref, never `git reset --hard`,
-which would destroy the dirty tree it admits. Every other rewriting command checks trees out and
-refuses a dirty tree, per `design@knowledge-architect@history-edited-only-with-a-clean-tree`, whose
-second exception this is. Reword with a dirty tree over the clean-tree rule for every command: both
-meet every binding criterion; the first costs one more case in that head, the second has a failing
-commit message wait for a clean tree; the session ranked the immediate repair of a failing message
-above one rule with no exception, which no goal ranks.
+which would destroy the dirty tree it admits. Why a history edit that changes no tree runs with
+uncommitted changes, over the clean-tree rule for every history edit, is the second exception of
+`design@knowledge-architect@history-edited-only-with-a-clean-tree`.
+
+It reads no `git status`, since a plain `git status` rewrites `.git/index` when its cached stat data
+is stale. Measured with git 2.53.0, the Debian package: after a `touch` of a tracked file, the index's
+bytes and its modification time are unchanged by `git --no-optional-locks status --porcelain`, and
+both change with `git status --porcelain`. The script, run in a new empty directory:
+
+```sh
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+git init -q -b main st; cd st; git config commit.gpgsign false
+echo a >a; git add a; git commit -qm a; sleep 1.1; touch a
+sha1sum .git/index; stat -c %y .git/index
+git --no-optional-locks status --porcelain; sha1sum .git/index; stat -c %y .git/index   # same
+git status --porcelain; sha1sum .git/index; stat -c %y .git/index                       # changed
+```
 
 **Relies on:**
 
 - `design@knowledge-architect@history-edited-only-with-a-clean-tree`
+
+### Every history command refuses `GIT_INDEX_FILE` at the crate's entry, before it runs git `##every-command-refuses-the-index-file-variable-at-the-entry`
+
+Every command of `klarch history` is refused, exit 2, while `GIT_INDEX_FILE` is set, by
+`refuse_index_file` of `path@history@src/lib.rs`, which the crate's entry `run` calls before it runs
+git and `cli` calls before it asks git for the top level, under the rule of
+`design@git@index-file-variable-kept` that an operation that belongs to no commit refuses the
+variable: no history command judges a commit's tree, and a rewrite that updates the working tree once
+the branch has moved would write the index the variable names, another index than the repository's,
+while the repository's own index stayed at the old tip. The refusal sits at the entry every history
+command shares, as `init`'s sits in `create`, so a command added later is refused with the others;
+the rival, a refusal in each command, leaves a command added without it unrefused.
+
+**Relies on:**
+
+- `design@git@index-file-variable-kept`
 
 ## Every command
 
@@ -127,21 +200,49 @@ above one rule with no exception, which no goal ranks.
 `--base <rev>` overrides the key; with neither, the run is refused, exit 2, naming both repairs. The
 key is a built-in table of the manifest, `[history]` holding `base` alone and refusing every other key,
 per `design@model@an-extension-claims-its-manifest-tables`, which `Manifest::history_base` answers;
-`cli` reads it and hands it over, so the crate reads no manifest. Where no manifest is found, the key
-cannot exist, so `--base` is needed there. A revision the caller names is resolved by `commit_of`,
-and every later invocation takes the resolved ids. The plan of a rewrite prints the base and, where
-it is a remote-tracking ref, when that ref last moved, read from its reflog, or that the reflog holds
-no entry, the ordinary state of a fresh clone, as `path@history@docs/grounding/git.md` measures, so a
-stale base, whose range holds commits already on the main branch, shows in the plan. The rivals lose:
-the base always required, as `commits` takes its range, meets no criterion the key fails, at the cost
-of an argument at every run, while `principle@nothing-of-a-project-is-compiled-in` has a project's
-own files declare what a tool reads, `rejected@history@base-always-required`; `origin/HEAD` as the
-default is a guess the project cannot correct, `rejected@history@origin-head-as-the-default-base`.
+`cli` reads it and hands it over, so the crate reads no manifest. Where no manifest of the repository
+is found, the key cannot exist, so `--base` is needed there. The rivals lose: the base always
+required, as `commits` takes its range, meets no criterion the key fails, at the cost of an argument
+at every run, while `principle@nothing-of-a-project-is-compiled-in` has a project's own files declare
+what a tool reads, `rejected@history@base-always-required`; `origin/HEAD` as the default is a guess
+the project cannot correct, `rejected@history@origin-head-as-the-default-base`.
 
 **Relies on:**
 
 - `design@model@an-extension-claims-its-manifest-tables`
 - `principle@nothing-of-a-project-is-compiled-in`
+
+### A revision the caller names is resolved once, and every later question to git takes what it resolved `##a-revision-is-resolved-once`
+
+The base is resolved by `resolve_revision` of `git`, one run of `git rev-parse` that gives its commit
+and the full name of the ref it names, and a commit named to `reword` by `commit_of`; every later
+invocation takes the resolved ids, and the plan's line on the base reads the reflog of the resolved
+full name. A revision that names nothing is the refusal of an argument, exit 2. The rival, the
+caller's text handed to each invocation that needs it, reads a ref that moves between two
+invocations twice, so a plan could describe the commit of one state and the ref of another.
+
+### The plan prints the base, and when a remote-tracking base last moved `##a-stale-base-shows-in-the-plan`
+
+The plan of a rewrite prints the base and, where it is a remote-tracking ref, when that ref last
+moved, read from its reflog by `ref_last_moved` of `git`, or that the reflog holds no entry, the
+ordinary state of a fresh clone, so a stale base, whose range holds commits already on the main
+branch, shows in the plan. The rival, a plan with no such line, shows the commits of a stale base as
+the branch's own with nothing that names the cause. Measured with git 2.53.0, the Debian package: on
+a fresh clone, `refs/remotes/origin/main` has no reflog entry, even with
+`core.logAllRefUpdates=true`, so `git reflog show` prints nothing and exits 0, and
+`.git/logs/refs/remotes/origin/` holds `HEAD` alone; a fetch that moves nothing adds no entry; after
+a fetch that moves it, the reflog holds one entry, printed `origin/main@{<seconds>}`. The script, run
+in the directory of the script of `design@history@a-shallow-clone-runs-where-the-merge-base-exists`,
+with its `work/` and `origin.git/`:
+
+```sh
+git -c core.logAllRefUpdates=true clone -q "file://$PWD/origin.git" r
+(cd r; git config core.logAllRefUpdates true
+ git reflog show --date=unix --format=%gd -n 1 refs/remotes/origin/main --; echo "exit $?"
+ git fetch -q; git reflog show --date=unix --format=%gd -n 1 refs/remotes/origin/main --)
+(cd work; git commit -q --allow-empty -m m6; git push -q ../origin.git main)
+(cd r; git fetch -q; git reflog show --date=unix --format=%gd -n 1 refs/remotes/origin/main --)
+```
 
 ### Every command reports its plan by default, and writes a ref only with `--apply` `##report-before-apply`
 
@@ -149,12 +250,12 @@ Without `--apply`, a rewriting command prints its plan and whether `--apply` wou
 where it would and 1 where it would refuse, a negative answer about its subject per
 `principle@exit-code-ladder`, and moves no ref; a refusal by arguments is exit 2 and
 writes nothing, per `principle@a-refusal-by-arguments-writes-nothing`. A plan run of `reword` writes no
-object, since it makes every check of `git`'s `reword` over the commits' raw objects; a plan run of a
-tree-changing command writes the objects `mktree` and `merge-tree` compute, which no ref reaches.
+object, since it makes every check of `git`'s `reword` over the commits' raw objects.
 With `--apply`, the run writes the new commits, verifies them against the old before it moves
 anything, creates the backup ref, per `design@history@old-head-kept`, moves the branch by
-compare-and-swap, and prints the backup ref and the undo command. A failure before any ref is created
-or moved is exit 2; one after is exit 1, since code 2 promises an untouched tree, per
+compare-and-swap, and prints the backup ref and the undo command. A refusal of the plan's checks and
+a verification that fails are exit 1, no ref moved; a failure of git before any ref is created or
+moved is exit 2; a failure after is exit 1, since code 2 promises an untouched tree, per
 `design@check@fix-exit-code-after-a-write`. The rival, apply by default with a dry run on request,
 saves one call and loses the moment where the agent reads the plan before it acts, which serves an
 agent's safety, `rejected@history@apply-by-default`.
@@ -197,14 +298,14 @@ n days by the time in their name, and `--drop` the refs it names, each only wher
 its commits; a `--drop` naming a backup ref that holds a commit no other ref holds refuses the whole
 run, exit 1, nothing dropped, naming the ref and each such commit. Another ref holds a backup ref's
 commits where `commits_only_reached_by` of `git`, with the prefix `refs/klarch-history/` excluded,
-finds none: every ref outside the prefix and HEAD hold, another backup ref holds nothing, since two
-backup refs of the same commits would each count as the other's holder and one run would drop both,
-and a grafts file holds nothing, per
-`design@git@stored-objects-read-whatever-replace-refs-and-grafts-say`. A ref under the prefix that is
-a symbolic ref, or whose object is no commit, is no backup ref: listed apart, never selected, and
-refused by `--drop`, exit 2, since the holder test cannot judge it, a symbolic ref listing its target's
-commit and a blob reaching none. So no command of the crate loses content, per
-`design@knowledge-architect@no-operation-loses-content` and
+finds none. Its holders are every ref whose own name, and whose target where it is a symbolic ref,
+followed to the end of its chain, lie outside the prefix, and the HEAD of every worktree, a bare
+repository's included, that names a commit and is detached or on a branch outside the prefix. A
+symbolic ref or a HEAD whose chain ends under the prefix holds nothing, since it names a backup ref's
+own commits and would make that backup ref its own holder; another backup ref holds nothing, per
+`design@history@another-backup-ref-holds-nothing`; and a grafts file holds nothing, per
+`design@git@stored-objects-read-whatever-replace-refs-and-grafts-say`. So no command of the crate
+loses content, per `design@knowledge-architect@no-operation-loses-content` and
 `principle@a-tool-s-writes-lose-nothing-the-project-wrote`; deleting a backup ref that alone holds a
 commit stays an operation by hand, `git update-ref -d <ref>`, which `goal@the-owner-decides` reserves
 to the owner as an action that cannot be undone. The rivals, a drop by age or by name whatever the
@@ -215,3 +316,15 @@ changes trees, `rejected@history@a-backup-dropped-whatever-it-holds`.
 
 - `design@knowledge-architect@no-operation-loses-content`
 - `design@git@stored-objects-read-whatever-replace-refs-and-grafts-say`
+
+### Another backup ref is no holder of a backup ref's commits `##another-backup-ref-holds-nothing`
+
+`backups` counts no ref under `refs/klarch-history/` as a holder of another backup ref's commits.
+The rival, another backup ref counted as a holder, has two backup refs of the same commits each count
+as the other's holder, so one run would drop both and lose the commits no other ref holds.
+
+### A ref under the backup prefix that is a symbolic ref, or whose object is no commit, is no backup ref `##a-symbolic-or-non-commit-ref-is-no-backup-ref`
+
+`backups` lists such a ref apart, never selects it, and refuses a `--drop` that names it, exit 2.
+The rival, such a ref taken for a backup ref, has the holder test judge what it cannot judge: a
+symbolic ref lists its target's commit, and a blob reaches none.

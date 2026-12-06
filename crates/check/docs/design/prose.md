@@ -113,7 +113,7 @@ built from a checkout older than the refusal, or from one that changed it, runs 
 the right files and leave the other checkout's code judging this tree. Every command is refused,
 not only those that read literals, because every command runs that code. `history` is refused
 where no manifest is found too, by `cli::history`, per
-`design@cli@init-is-handed-over-before-a-project-is-located`: no tree of a project exists to compare
+`design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`: no tree of a project exists to compare
 over there, and a build from another checkout runs that checkout's code wherever it runs, so it
 compares over the repository whose history it reads, as `init` compares over PATH where no
 manifest exists either. Each library a binary
@@ -148,7 +148,7 @@ calls no version refusal: no manifest exists to read a pin from, and the one it 
 every command where a manifest at or below the top level of the git work tree the working directory
 is in is found, and calls none where no manifest is found or where the one found lies above that
 top level, another repository's, as a project's manifest is over a repository of its own nested in
-its directory, per `design@cli@init-is-handed-over-before-a-project-is-located`: no pin governs
+its directory, per `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`: no pin governs
 that repository, `[history] base` would name a ref of the outer repository, and the outer pin
 guards records the inner repository does not hold. So a run inside a project that pins another
 version is still refused, and no install at user scope overrides a pin; outside every project,

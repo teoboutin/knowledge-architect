@@ -593,6 +593,29 @@ it warns on `clippy::undocumented_unsafe_blocks`, which the clippy gate with war
 into a failure. The review relies on those lints, which makes them an ask, per
 `principle@ask-by-reliance`.
 
+### A mistaken commit message is repaired by an amend only while its commit is the newest and the tree is clean `##a-message-repaired-by-amend-only-on-the-newest-commit-with-a-clean-tree`
+
+The review skill has a mistaken message repaired by amending while its commit is the newest and the
+tree holds no uncommitted work. The rival, `{{command}} history reword` for every message, needs a
+base and a message file, which the amend of the newest commit with a clean tree does not.
+
+### Otherwise a mistaken commit message is repaired by `history reword`, uncommitted work admitted `##a-message-repaired-by-reword-with-a-dirty-tree`
+
+The review skill has a mistaken message that the amend of
+`design@agent-skills@a-message-repaired-by-amend-only-on-the-newest-commit-with-a-clean-tree` does
+not reach repaired by `{{command}} history reword`, which reaches every commit of the branch's range,
+the newest included, and leaves the index and the working tree as they were; the record of a round
+that leaves no repair commit rewords the branch's last commit the same way. This repository's root
+`CLAUDE.md`, `instructions@git-workflow` point 2, gives the same procedure. A rewrite that checks out
+no tree is the second exception of `design@knowledge-architect@history-edited-only-with-a-clean-tree`,
+so the repair needs no clean tree. The rival, a history edit only with no uncommitted work in the
+tree, has every failing message wait for a clean tree; the immediate repair is ranked above one rule
+with no exception by `design@knowledge-architect@history-edited-only-with-a-clean-tree`.
+
+**Relies on:**
+
+- `design@knowledge-architect@history-edited-only-with-a-clean-tree`
+
 ## The pool of worktrees
 
 ### Every installed text that tells a session or an agent to make or use a worktree names the pool's take and release, but for durable branch work and a test of the Cargo configuration `##slot-users`

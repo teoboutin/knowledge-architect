@@ -264,7 +264,7 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
   `--apply`. It replaces only the messages it names, keeps every tree, checks that the tree at HEAD
   is unchanged, and keeps the old head in a backup ref, which it prints with the command that undoes
   the move. It leaves the index and the working tree untouched, so it runs while uncommitted changes
-  exist.
+  exist, per `design@knowledge-architect@history-edited-only-with-a-clean-tree`.
 - **To fold a repair into an earlier commit**: commit the repair as `git commit --fixup=<commit>`,
   then, with a clean tree, run
   `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash --keep-base origin/main`, which needs no

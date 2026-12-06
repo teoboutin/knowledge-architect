@@ -218,7 +218,7 @@ edited, with uncommitted work in the tree or not, is
 The rule binds a checkout that holds work, and a scratch worktree is outside it, per
 `design@knowledge-architect@scratch-worktree-outside-git-rules`.
 
-### The branch's own history is edited only with a clean tree, unless the edit checks out no tree `##history-edited-only-with-a-clean-tree`
+### The branch's own history is edited only with a clean tree, unless the edit changes no tree and checks none out `##history-edited-only-with-a-clean-tree`
 
 With a clean tree, editing the branch's own history is an ordinary move, bounded by verifying that
 nothing was lost, per `design@knowledge-architect@no-operation-loses-content`. While uncommitted
@@ -229,7 +229,7 @@ changes exist in the tree, no history edit runs, with two exceptions:
   `design@knowledge-architect@a-stopped-rebase-keeps-its-message`: it resumes a history edit begun
   with a clean tree, and the uncommitted content it meets is the resolution, which the replayed
   commit records;
-- a rewrite that changes no tree and checks none out, `klarch history reword`, per
+- a rewrite that changes no tree and checks none out, `klarch history reword`, whose shape is
   `design@history@reword-admitted-with-a-dirty-tree`: every new commit keeps its old commit's tree
   and only the branch ref moves, so the index and the working tree are as valid after it as before.
 
@@ -238,7 +238,11 @@ commit holds. And with a clean tree, `git diff <old-head> HEAD` verifies that a 
 nothing, which `instructions@git-workflow` point 2 checks after each history edit. The rival, a
 dirty tree admitted for every history edit, loses to the first reason. A rewrite that checks out
 no tree meets neither reason: it writes over nothing, and the check of the second is made by the
-rewrite itself, which verifies that the tree at HEAD is unchanged before it moves the branch.
+rewrite itself, which verifies that the tree at HEAD is unchanged before it moves the branch. So
+both the second exception and the clean-tree rule for every history edit meet every binding
+criterion: the first costs one more case in this head, the second has each failing commit message
+wait for a clean tree. The exception over the rule with none: the session ranked the immediate
+repair of a failing message above one rule with no exception, which no goal ranks.
 
 The rule binds a checkout that holds work, and a scratch worktree is outside it, per
 `design@knowledge-architect@scratch-worktree-outside-git-rules`.
@@ -280,7 +284,7 @@ is its home: it holds a copy of work committed or kept elsewhere, records nothin
 removed, or reset by the next `take`, once the test is done, so nothing in it reaches the main
 branch, and what a test left in it is no work of the project.
 
-The scope covers every Git rule over its rival, a second exception in the rule on losing content
+The scope covers every Git rule over its rival, an exception in the rule on losing content
 that admits only the revert of a mutation by `git checkout -- <path>`. In a worktree a test makes and removes, no operation removes content no other place
 holds, the hazard `design@knowledge-architect@no-operation-loses-content` names, and the case that
 rule alone would refuse is several mutations reverted in one worktree, whose rival, one worktree per

@@ -93,7 +93,7 @@ than read in one file.
 `live`. It would have changed the manifest's format and the checker's command line, and needed no
 code in a project. It would make `klarch` run cargo, the linter and the tests, and `klarch` runs no
 command in a checkout whose manifest is no TOML or whose pin the binary does not meet, `init` and
-`history` running only where no manifest is found,
+`history` running only where no manifest of the repository is found,
 where the gates are what report it.
 
 ### A published gates binary configured by a file `##gates-binary-configured-by-file`

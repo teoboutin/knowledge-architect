@@ -580,25 +580,6 @@ repair apart from what it repairs. Its premise is the owner's report: agents kep
 edits, often losing commits, and recovering them from the reflog was itself painful; the owner
 reported that once worked methods and tools for history edits ship, this premise no longer holds.
 
-### A mistaken commit message is repaired by an amend only while it is the newest commit with a clean tree, and otherwise by `history reword`, uncommitted work admitted `##a-message-repaired-by-reword-with-a-dirty-tree`
-
-The review skill has a mistaken message repaired by amending while its commit is the newest and the
-tree holds no uncommitted work, and otherwise by `{{command}} history reword`, which reaches every
-commit of the branch's range, the newest included, and leaves the index and the working tree as they
-were; the record of a round that leaves no repair commit rewords the branch's last commit the same
-way. This repository's root `CLAUDE.md`, `instructions@git-workflow` point 2, gives the same
-procedure. A rewrite that checks out no tree is the second exception of
-`design@knowledge-architect@history-edited-only-with-a-clean-tree`, so the repair needs no clean tree.
-The rival, a history edit only with no uncommitted work in the tree, has every failing message wait
-for a clean tree; the immediate repair is ranked above one rule with no exception by
-`design@history@reword-admitted-with-a-dirty-tree`. The amend stays for the newest commit with a clean
-tree, since it needs no base and no message file.
-
-**Relies on:**
-
-- `design@knowledge-architect@history-edited-only-with-a-clean-tree`
-- `design@history@reword-admitted-with-a-dirty-tree`
-
 ### A plan document's landing is not tied to its work's, except before work that changes what the per-commit gate checks `##plan-landing-is-not-tied-to-its-work`
 
 A plan document, a spec or a milestone document, is merged to the main branch in a pull request of

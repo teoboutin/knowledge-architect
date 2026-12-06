@@ -448,13 +448,13 @@ makes, and how to rewrite the commits once it is made follows from the commits a
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one
 purpose, editing and reading a branch's history for an agent, pays because the decisions every rewrite shares, the
 range, the plan, the backup ref, the verification and the move, change together and apart from every other crate's. It
-is cut out on the domain ground alone: no existing Component's purpose covers the commands. `query` reads "a project's
+is cut out on the domain ground: no existing Component's purpose covers the commands. `query` reads "a project's
 record, or the changelogs of its dependencies", per `design@knowledge-architect@query-crate`, and the commits and blobs
 of a branch are neither, `rejected@knowledge-architect@history-queries-hosted-in-query`; `check` and `create` take
 decisions about a project's documents; and `git` holds no function that decides for a tool's matter, per
 `principle@an-operation-in-git-s-terms-is-the-library-s`, which keeps the write side and the reads the commands compose in
 `git` and the choice of which commits, with which messages, and what the verification must find here. The use ground does
-not hold, since `cli` is its one user. The dependency ground holds beside it: the commands run in a repository no
+not hold, since `cli` is its one user. The dependency ground holds too: the commands run in a repository no
 manifest governs, per `design@check@installed-binary-version-check`, so the crate builds and runs without the model,
 which a module of `check` or `query` would bring into its build. Its own tests are the unit tests beside its modules over
 scratch repositories and `path@history@tests/index_file.rs`, with the tests of `path@testing@tests/` that drive the
@@ -595,8 +595,8 @@ itself (`Manifest::find` in `path@model@src/manifest.rs`), each with exit 2. Hos
 and the hand mutation would not run in a checkout in that state, where the gates are what report
 it, beside the build, the lints and the tests. Neither tool needs the checker:
 `cargo tree -e normal -p knowledge-architect-gates` and the same for `knowledge-architect-mutate`
-list `clap` alone. `history` skips the refusals only where no manifest exists, so it is no
-exception here: a broken manifest refuses it too, where the gates must still run.
+list `clap` alone. `history` skips the refusals only where no manifest of the repository is found,
+so it is no exception here: a broken manifest refuses it too, where the gates must still run.
 
 **Relies on:**
 

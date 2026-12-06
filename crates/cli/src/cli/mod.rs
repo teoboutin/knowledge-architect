@@ -755,7 +755,8 @@ pub fn init(
 }
 
 /// Run `history` where no manifest of the repository lies at or above the working directory, as
-/// `klarch history` does, per `design@cli@init-is-handed-over-before-a-project-is-located`.
+/// `klarch history` does, per
+/// `design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`.
 ///
 /// A binary calls this where [`history_without_manifest`] answers `true` for what
 /// [`locate_typed`] found, with the same `libraries` and `packages` it hands
@@ -856,7 +857,7 @@ pub fn locate() -> Result<Manifest, String> {
 
 /// The project at or above the working directory, as [`locate`] finds it, its error typed, so a
 /// binary hands `history` to [`history`] where no manifest is found, per
-/// `design@cli@init-is-handed-over-before-a-project-is-located`.
+/// `design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`.
 ///
 /// # Errors
 ///
