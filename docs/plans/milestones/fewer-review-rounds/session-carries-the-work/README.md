@@ -57,10 +57,11 @@ installed copies under .claude committed with it.
   directories and one independent verification.** Test: the installed primer read at the section.
   Shown to fail: the section at the slice's base holds the five bullets on dividing work.
 - **C3. Every dispatch an installed text fixes at a step is still stated where it was.** Test: a
-  search of the installed skills and agents for the dispatch of each reviewer axis, the record
-  search's workflow, the code-split scout, the design-record auditor as a drafter, and the
-  independent verification, at the slice's base and at its tip, returning the same sites. Shown to
-  fail: a fixed dispatch removed with the primer's bullets is missing at the tip.
+  search of the installed skills, agents and saved workflows for the dispatch of each reviewer
+  axis, the record search's workflow and its seed reviewer, the code-split scout, the design-record
+  auditor as a drafter, the goal reviewer in its draft mode, and the saved workflow of each
+  project-audit axis, at the slice's base and at its tip, returning the same sites. Shown to fail: a
+  fixed dispatch removed with the primer's bullets is missing at the tip.
 - **C4. The two standing questions of the retrospective on the division of work are gone.** Test:
   the installed retrospective skill read at its standing questions. Shown to fail: the text at the
   slice's base holds them.
@@ -73,8 +74,15 @@ installed copies under .claude committed with it.
   `register@query@design` that cite the goal.
 - `skill@knowledge-architect-retrospective` at its standing questions, and
   `skill@knowledge-architect-retrospective-intake`, which cites `design@agent-skills@work-divided-by-judgement`.
-- The seven issue entries that cite the goal, listed in the milestone document's "What is already
-  decided".
+- The seven issue entries that cite the goal:
+  `issue@agent-skills@a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain`, which slice
+  1 closes; `issue@agent-skills@a-slice-audit-s-work-holds-what-the-search-does-not-need`;
+  `issue@agent-skills@dispatched-agents-write-their-report-as-they-work`;
+  `issue@agent-skills@how-parallel-work-is-partitioned-among-agents`;
+  `issue@agent-skills@the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session`;
+  `issue@agent-skills@the-split-scout-weighs-the-size-of-a-changelog`;
+  `issue@query@the-title-listing-split-by-search-unit-packs-no-unit-with-another`.
+- `rejected@agent-skills@dispatch-size-hint`, whose one citing head step 4 removes.
 
 ## Fails alone on
 
@@ -118,15 +126,15 @@ ground:
 - `goal@session-orchestrates-the-work` leaves on the owner's word in R7, with no goal in its place.
   Subagents stay available for a task and for parallel work; what leaves is the direction that the
   main session hands the work to agents, so a session carries most of its work itself.
-- Each head that cites the goal is re-argued on the ground its searcher named, or removed where no
-  ground is left: the record search runs in agents because its selection, 127,031 words in the
-  discussion's own run, exceeds what a session reads in its context, and a reviewer reads from a
-  point of view apart from the author's.
+- Each head that cites the goal is re-argued on a ground the record gives it apart from the goal,
+  or removed where none is left: the record search runs in agents on the property of its step that
+  `design@agent-skills@dispatch-fixed-only-on-a-step-property` names, an output whose form a command
+  checks, never on its size; a reviewer reads from a point of view apart from the author's.
 - Decision line: the goal removed; rival B, the goal kept with guidance on how an orchestrator
-  briefs an agent; the owner ranked the reliability of a session carrying its own work above the
-  context it keeps by dispatching, in R6 and R7, reporting that compaction now runs earlier with
-  little loss of quality in most cases and that dispatching as practised caused unintended
-  behaviour, which no goal ranks.
+  briefs an agent; the owner's ruling of Q1 in R7, which no goal ranks: the owner's ranking. The
+  owner reported in R6 that compaction now triggers on shorter sessions and is precise, with no loss
+  of quality in most cases, and that various unexpected and unintended behaviours were seen since
+  dispatching was added, which in the owner's opinion creates more issues than it helps.
 
 ### The primer's section and the brief rule: `thread@fewer-review-rounds@primer-dispatch-section` and `thread@fewer-review-rounds@brief-carries-no-shape`
 
@@ -149,19 +157,29 @@ Illustration of the shape:
 
 ### The fixed dispatches: `thread@fewer-review-rounds@fixed-dispatches-kept`
 
-- Every dispatch an installed text fixes at a step stays: each reviewer axis, the record search,
-  the code-split scout, the design-record auditor as a drafter, and the independent verification.
+- Every dispatch an installed text fixes at a step stays: each reviewer axis, the record search
+  and its seed reviewer, the code-split scout, the design-record auditor as a drafter, the goal
+  reviewer in its draft mode, and the saved workflow of each project-audit axis. The independent
+  verification of a conclusion is no fixed dispatch: the dispatching session may make it itself,
+  per `design@agent-skills@dispatch-fixed-only-on-a-step-property`, and it stays in the primer's
+  section as a rule on a conclusion that comes back.
 - `design@agent-skills@dispatch-fixed-only-on-a-step-property` stays: the primer's new sentence
   "where a step of an installed text fixes a dispatch" rests on it; its reliance on
   `design@agent-skills@work-divided-by-judgement` is re-argued on its own text, that without the
   test the fixed dispatches become a list a later writer extends by analogy.
-- `design@agent-skills@work-divided-by-judgement` is removed; the owner's report it rested on, that
-  sessions dispatched too little, is replaced by the owner's report in R6.
+- `design@agent-skills@work-divided-by-judgement` is reversed, and its place taken by a new head,
+  `session-carries-its-own-work`, which states the primer's new section and stands on the owner's
+  ruling of Q1 in R7, in the weak form of a fork's choice, with the owner's report of R6 as its
+  premise.
+- `rejected@agent-skills@dispatch-size-hint` is judged by the recording tests for a `rejected`
+  entry: its one citing head leaves, and the retrospective question it names as its watch leaves
+  with `design@agent-skills@retrospective-watches-the-division-of-work`.
 - `design@agent-skills@retrospective-watches-the-division-of-work` and its two standing questions
   leave with it.
 - Decision line: the fixed dispatches kept; rival, every dispatch left to the session's judgement
-  with the goal; defeated by the grounds the record gives each fixed dispatch apart from the goal:
-  a point of view apart from the author's, and a reading larger than a session's context.
+  with the goal; defeated by the grounds the record gives each fixed dispatch apart from the goal,
+  each a property of its step: a point of view apart from the author's, and an output whose form a
+  command checks.
 
 ## Mapping tables
 
@@ -176,14 +194,19 @@ The rivals each decision line above names.
 At the end of the slice, under `skill@knowledge-architect-decision-recording`.
 
 - `thread@fewer-review-rounds@orchestration-goal`: the goal's removal is its record, in the commit
-  of step 2; each head re-argued keeps its slug; cause P3 judged.
+  of step 2; each head re-argued keeps its slug; shape B judged by the recording tests for a
+  `rejected` entry; cause P3 judged, against the new head, which it would guard.
 - `thread@fewer-review-rounds@primer-dispatch-section` and
-  `thread@fewer-review-rounds@brief-carries-no-shape`: the heads of
-  `path@agent-skills@docs/design/dispatching.md` rewritten to the new section, a new head where the
-  brief rule passes an entry test, its slug checked with `cargo klarch id`.
+  `thread@fewer-review-rounds@brief-carries-no-shape`: the new head `session-carries-its-own-work`
+  in `path@agent-skills@docs/design/dispatching.md`, its slug checked with `cargo klarch id`, the
+  brief rule in it or in a head of its own as the partition step of slice 1 groups them;
+  `design@agent-skills@at-least-one-independent-verification` re-read at its sentence that cites
+  the removed head. `#primer-dispatch-section → session-carries-its-own-work`,
+  `#brief-carries-no-shape → session-carries-its-own-work`, or its own slug where it takes a head.
 - `thread@fewer-review-rounds@fixed-dispatches-kept`: `design@agent-skills@work-divided-by-judgement`
   and `design@agent-skills@retrospective-watches-the-division-of-work` reversed, each judged by the
-  recording tests for a `rejected` entry; `design@agent-skills@dispatch-fixed-only-on-a-step-property`
-  rewritten; cause P4 judged.
+  recording tests for a `rejected` entry; `rejected@agent-skills@dispatch-size-hint` judged;
+  `design@agent-skills@dispatch-fixed-only-on-a-step-property` rewritten; cause P4 judged.
+  `#fixed-dispatches-kept → dispatch-fixed-only-on-a-step-property`.
 - The issues that cite the goal, read again in step 2: each closed, rewritten or left with its
   reference removed, with the reason in the commit.
