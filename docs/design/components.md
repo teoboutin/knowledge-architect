@@ -661,7 +661,7 @@ that ends on a closed stdout. The rival meets such a frontend whole; under this 
 command can return data later, one at a time, which
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` records.
 
-### A crate of commands that may not depend on the checks holds a copy of the writer to stdout, rather than a crate of its own holding it `##a-copy-of-the-writer-per-crate`
+### A crate holds its own writer to a standard stream, a copy of the writer to stdout where it may not depend on the checks, rather than a crate of its own holding it `##a-copy-of-the-writer-per-crate`
 
 A typed command prints, per `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`, so each crate of commands needs what
 ends a run with exit 2 on a closed stdout, per `principle@exit-code-ladder`. `query`, `transcript`, `worktree-pool` and `history` may depend on nothing of the checks, per `design@query@query-depends-on-no-check`, `design@knowledge-architect@transcript-crate`, `design@worktree-pool@pool-depends-on-git-alone` and `design@history@history-depends-on-git-alone`, and the one crate
@@ -675,6 +675,13 @@ holds. The component-creation skill's default, printing in the Component that de
 rival by a default, not a rule. The copies leave with the last command that returns data, per
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
 
+No crate shares a writer to stderr either. A write to stderr is one line of the standard library,
+its error ignored, per `design@knowledge-architect@stderr-written-with-its-error-ignored`, so a copy
+holds nothing that could drift and needs no test, while the rival's crate of its own costs what it
+costs for stdout, and `git`, the one crate below the crates of commands, is kept to operations in
+git's terms. A crate may hold a helper of its own, as `gates` holds `complain`, which the
+maintenance tool calls too, and `mutate` its macro `complain`.
+
 **Relies on:**
 
 - `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`
@@ -685,42 +692,47 @@ rival by a default, not a rule. The copies leave with the last command that retu
 - `design@history@history-depends-on-git-alone`
 - `principle@an-operation-in-git-s-terms-is-the-library-s`
 
-### A write to stderr ignores its error, never through `eprintln!`, which the lint `print_stderr` refuses `##stderr-written-with-its-error-ignored`
+### The tools keep the runtime's ignored `SIGPIPE`, so each write handles its own failure, and a write to stderr ignores its error `##stderr-written-with-its-error-ignored`
 
-Every write to stderr in the code of a crate of the workspace, the maintenance tool included, is
-`let _ = writeln!(std::io::stderr(), ...)`, its error ignored. `eprintln!` panics where its write
-fails, and a write to a pipe whose reader has closed fails, since the Rust runtime ignores
-`SIGPIPE`: the process exits 101, a code `principle@exit-code-ladder` does not hold, where the run
-would exit 0, 1 or 2. A message lost on a closed stderr is lost to no reader, since none reads it.
-The rule follows the binary rather than the crate: a library's write to stderr runs in a binary
-whose exit code the ladder governs.
+The Rust runtime ignores `SIGPIPE` before `main`, and no binary of the workspace restores its
+default action, so a write to a pipe whose reader has closed returns `ErrorKind::BrokenPipe`, and
+each write handles that failure itself. A write to stdout goes through a writer that ends the run
+with exit 2, per `design@knowledge-architect@a-copy-of-the-writer-per-crate`. A write to stderr is
+`let _ = writeln!(std::io::stderr(), ...)`, its error ignored, never `eprintln!` or `eprint!`, which
+panic where their write fails: the process then exits 101, a code that none of the contracts below
+holds. A message lost on a closed stderr is lost to no reader, since none reads it.
 
 The nearest rival restores `SIGPIPE`'s default action at start. It loses on two facts: the process
-then dies by a signal, with no exit code of the ladder; and the signal would also kill the process
-on a write to a git child that exited early, where the `git` crate reads the error and reports
-git's own message, as the module documentation of `path@worktree-pool@src/output.rs` records.
+then dies by a signal, with no exit code its contract holds; and the signal would also kill the
+process on a write to a git child that exited early, where `path@git@src/invocation.rs` reads the
+error and reports git's own message.
 
-The rule asks for no writer to stderr shared by the crates: each write is one line of the standard
-library, which asks nothing a copy could drift on, while the writer to stdout ends the run with exit
-2 on a failed write and is kept per crate, per
-`design@knowledge-architect@a-copy-of-the-writer-per-crate`. A crate may hold a helper of its own,
-as `gates` holds `complain`, which the maintenance tool calls too, per
-`design@gates@verdict-from-exit-codes`.
+The rule follows the binary rather than the crate: it binds every write to stderr in the code a
+binary runs under a contract on its exit code, which a panic's 101 breaks. Each crate whose code
+writes stderr runs under one:
 
-**The rule is enforced by clippy's lint `print_stderr`, denied in the workspace's lint table**,
-which every crate takes whole, per `design@knowledge-architect@doc-lints-table`, so a reintroduced
-`eprintln!` or `eprint!` fails the clippy gate at its site. No test can hold every site: a test of a
-closed stderr runs one path of one binary, and a write moved back to `eprintln!` on any other path
-passes the suite. Test code that writes to stderr, where no command's exit code is at stake, states
-its reason at the site, in `#[expect(clippy::print_stderr, reason = ...)]`. A doc example a binary
-copies, and the setup snippet a project's maintenance crate copies, write stderr the same way and
-state the reason in their own comment, since they land in another project, where no reference to
-this one resolves.
+- `cli`, `check`, `query`, `create`, `transcript`, `worktree-pool` and `history` run in `klarch`,
+  whose exit code `principle@exit-code-ladder` governs;
+- `gates` runs in a project's maintenance tool, this repository's included, where every stdout and
+  stderr write of a gates run is best-effort, so a write error never changes the exit code, per
+  `design@gates@verdict-from-exit-codes`; the maintenance tool writes stderr through the gates'
+  `complain`;
+- `mutate` runs in the maintenance tool, whose exit code says whether the run started and whether
+  the tree is owed a look, per `design@mutate@report-not-gate`, and where a panic between the
+  mutation and the restore would leave the target mutated, as `path@mutate@src/print.rs` states;
+- the setup snippet of `agent-skills` is the main of a project's maintenance crate, which exits 2
+  where it finds no project, per `design@gates@a-refusal-exits-two`.
+
+Test code is outside the rule, since no decision governs the exit code of a test. A doc example a
+binary copies, and the setup snippet, state the reason in their own comment rather than citing this
+head, since they land in another project, where no reference to this one resolves.
 
 **Relies on:**
 
 - `principle@exit-code-ladder`
-- `design@knowledge-architect@doc-lints-table`
+- `design@gates@verdict-from-exit-codes`
+- `design@mutate@report-not-gate`
+- `design@gates@a-refusal-exits-two`
 
 ### The gates runner is a published library, and a project keeps a small binary of its own `##gates-crate`
 
