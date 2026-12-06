@@ -26,7 +26,8 @@ use std::process::ExitCode;
 pub struct RewordArgs {
     /// Each commit named, as a revision, with the file its new message is read from, byte for
     /// byte, with no normalisation of its end; a relative path is read from the working directory
-    /// of the process.
+    /// of the process. At least one: an empty list is a refusal of the arguments, before any git
+    /// runs, exit 2, per `principle@a-refusal-by-arguments-writes-nothing`.
     pub messages: Vec<(String, PathBuf)>,
     /// The base, `--base`, a revision, over the manifest's `[history] base`; `None` where the
     /// caller gave none.
@@ -275,6 +276,13 @@ pub(crate) fn reword(
     args: &RewordArgs,
     configured: Option<&str>,
 ) -> Result<ExitCode, String> {
+    if args.messages.is_empty() {
+        return Err(
+            "no commit named: `reword` takes at least one commit with the file of its new \
+             message; nothing was written"
+                .to_string(),
+        );
+    }
     let base = range::base(args.base.as_deref(), configured)?;
     let mut texts = Vec::with_capacity(args.messages.len());
     for (revision, file) in &args.messages {
@@ -405,6 +413,27 @@ fn apply(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The claim (finding 4 of the code-claims axis of the review before the merge): a reword
+    /// naming no commit is refused before any git runs, as an `Err`, exit 2, where a plan run
+    /// would answer 0 and `--apply` create a backup ref and move the branch to its own commit.
+    /// The directory is no repository, so a run that reached git would refuse with git's reason.
+    /// Mutation checked, in `reword`, `if args.messages.is_empty() {` made `if false {`; caught.
+    #[test]
+    fn a_reword_naming_no_commit_is_refused_before_git_runs() {
+        let dir =
+            tempfile::TempDir::with_prefix("klarch-history-no-message-").expect("a directory");
+        for apply in [false, true] {
+            let args = RewordArgs {
+                messages: Vec::new(),
+                base: Some("main".to_string()),
+                apply,
+            };
+            let refused =
+                crate::run(dir.path(), &crate::Command::Reword(args), None).expect_err("refused");
+            assert!(refused.starts_with("no commit named"), "{refused}");
+        }
+    }
 
     /// A repository in a scratch directory, removed when dropped.
     fn scratch() -> tempfile::TempDir {
