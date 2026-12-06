@@ -1,0 +1,68 @@
+---
+kind: design
+---
+# An item re-exported into the consumer interface is hard to see from the crate that defines it, and a fine split into crates makes such chains common
+
+## Summary
+
+Under `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`, an item a crate of
+the consumer interface re-exports is in the consumer interface, while the crate that defines it may
+stay internal. A session editing that lower crate learns which of its items are re-exported only by
+following `pub use` chains up the dependency graph. The more finely a project is split into crates,
+the more such chains it has. For now this rests on the reviews and on design heads that list
+correctly what is in the consumer interface.
+
+## Details
+
+### What
+
+Instances, in this repository at the commit that opens this entry:
+
+- `path@cli@src/lib.rs` re-exports `Document`, `Finding`, `Manifest` and `Model` from
+  `knowledge_architect_check`, which re-exports them from `path@model@src/lib.rs`: four types of
+  `model` are consumer interface two crates down, by `grep -rn "pub use " crates/*/src/lib.rs`.
+- `path@testing@src/lib.rs` re-exports items of `knowledge_architect_check::run`.
+- The status line of an internal crate, per `design@agent-skills@crate-status-line-cites-the-interface-head`,
+  excepts the items a crate of the consumer interface re-exports, without naming them.
+- `design@agent-skills@documentation-lints-asked-where-the-review-relies` asks the documentation
+  lints of the crate that defines a re-exported item, since a lint fires in the defining crate and
+  never in the re-exporting one: the session that sets up the lints has to find those crates too.
+
+Suspected mechanism, in one sentence: the consumer interface is decided at the crate a consumer
+depends on, while the code, its edits and its lints live in the crate that defines it, and nothing
+mechanical maps one to the other.
+
+The owner reported thinking that the wider cause may be guidance that leads a project to split into
+crates too finely, and that this repository could hold the `klarch` binary as one crate of layered
+modules, with crates for `mutate` and `gates`; that concentrating the design in one Component may
+matter less now that the record search packs its units by subject; and that merging this
+repository's crates is too large a change to take now. The installed criteria of a Component,
+`skill@knowledge-architect-component-creation`, already refuse a second reason to change as a
+ground for a split; whether the crates of this repository each meet a ground they admit is not
+judged. Two premises to measure before any decision: the size of the design home a merged
+Component would hold against the 40000-word bound of a unit of `cargo klarch worklist`, and the
+number of re-export chains each layout gives.
+
+Options named, none weighed: the status line naming the items or paths it excepts; a command or a
+check that lists the re-exported items of each crate, for instance from rustdoc's JSON output; a
+rule that a crate of the consumer interface wraps an internal type rather than re-exporting it;
+fewer crates, so that fewer chains exist.
+
+### Why it matters
+
+A session that edits an internal crate and misses a re-export changes the consumer interface while
+the crate's status line tells it the API may change in any release: a break an intended consumer
+meets, against `goal@agents-work-without-drift`, which the reviews and the heads catch only where
+they list the item.
+
+### What would close it
+
+The discussion of the re-entry point, ruling how a session editing a crate finds its items of the
+consumer interface, and whether the installed criteria or this repository's split into crates
+change; or the owner's ruling that the reviews and the heads suffice.
+
+### Re-entry point
+
+A design discussion under `skill@knowledge-architect-design` on the split of a project into crates,
+or on how the consumer interface is found from the crate that defines an item, opened on the
+owner's word; or a break of the consumer interface traced to a missed re-export.
