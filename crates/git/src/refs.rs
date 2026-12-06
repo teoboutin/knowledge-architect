@@ -304,6 +304,25 @@ pub fn full_ref_name(root: &Path, revision: &str) -> io::Result<Option<String>> 
     Ok(name.starts_with("refs/").then_some(name))
 }
 
+/// Whether `name` is a valid branch name, as `git check-ref-format --branch` reads one: `feat/x`
+/// is one, and `..`, `a..b`, a name with a space and a name that starts with `-` are not. A name
+/// git expands, such as `@{-1}` for the branch checked out before, is no branch name here, since
+/// the branch it names is another name: the answer is `true` only where git prints `name` back
+/// unchanged.
+///
+/// # Errors
+///
+/// git cannot start, or exits with a code other than 0 and 128, which it gives a name it refuses;
+/// an `Err` carrying git's reason, as [`Invocation::output`] says.
+pub fn is_branch_name(root: &Path, name: &str) -> io::Result<bool> {
+    let (code, out) = git(root)
+        .args(["check-ref-format", "--branch", name])
+        .accept(128)
+        .code_and_output()?;
+    let printed = out.strip_suffix(b"\n").unwrap_or(&out);
+    Ok(code == 0 && printed == name.as_bytes())
+}
+
 /// Every object the notes ref `notes_ref` annotates, such as `refs/notes/commits`: the second
 /// field of each line of `git notes --ref=<notes_ref> list`, in git's order. A note is bound to an
 /// object's id, so a rewritten commit leaves the note on its old id.
@@ -353,6 +372,34 @@ fn reflog_time(printed: &str) -> io::Result<Option<SystemTime>> {
 mod tests {
     use super::*;
     use crate::invocation::tests::{commit_all, isolated_repository, write};
+
+    /// The claim: `is_branch_name` accepts a branch name with a `/` and refuses a name git refuses
+    /// as a branch's, a name that starts with `-` included, and a name git expands to another
+    /// branch's, `@{-1}` once a branch was checked out before. Mutation checked, in
+    /// `is_branch_name`: `printed == name.as_bytes()` made `!printed.is_empty()`, which reads
+    /// `@{-1}` as a branch name; caught.
+    #[test]
+    fn a_branch_name_is_checked_as_git_checks_one() {
+        let scratch = isolated_repository("branch-name");
+        let root = scratch.path();
+        write(root, "a.md", "# A\n");
+        commit_all(root, "the first commit");
+        git(root)
+            .args(["checkout", "-q", "-b", "other"])
+            .output()
+            .expect("a branch");
+        git(root)
+            .args(["checkout", "-q", "-"])
+            .output()
+            .expect("back");
+        assert!(is_branch_name(root, "feat/x").expect("an answer"));
+        for refused in ["..", "a..b", "a b", "-x", "@{-1}", "HEAD", ""] {
+            assert!(
+                !is_branch_name(root, refused).expect("an answer"),
+                "`{refused}` read as a branch name"
+            );
+        }
+    }
 
     fn at(root: &Path, name: &str) -> Option<String> {
         list_refs(root, name)
