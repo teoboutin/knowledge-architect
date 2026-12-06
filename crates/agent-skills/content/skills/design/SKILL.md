@@ -322,8 +322,9 @@ item of its `deliberation.md`, whose id the checker reads in that grammar.
 %% `design@model@plan-items-by-section`.
 A slug is never changed during the discussion, since every earlier delta
 carries it.
-%% The rival, renaming a thread whose shape drifted, lost: the assembly reads each delta by its
-%% thread's slug, per `design@agent-skills@ledger-from-transcript`, and would read one thread as two.
+%% The rival, renaming a thread whose shape drifted, lost: the assembly reads the per-round deltas,
+%% per `design@agent-skills@ledger-from-transcript`, and each delta names its thread by its slug, per
+%% the delta format of "Summaries and checkpoints" below, so it would read one thread as two.
 In prose, write it plain with a `#` before it, as in #error-reporting, never in backticks: backticks
 mark a checked reference, and no check reads a backticked `#<slug>`, so it
 would look checked while nothing resolves it.
@@ -362,9 +363,10 @@ closure, since the record is assembled from what the discussion states.
 %% The rival, one thread per decision once its rivals fall on different axes, lost: every earlier
 %% delta carries the thread's slug, and the assembly that reads the deltas from the transcript, per
 %% `design@agent-skills@ledger-from-transcript`, would read one thread as two.
-The thread stays one thread in the ledger. Each decision that earns an entry takes a slug chosen
-when its entry is written, as `skill@knowledge-architect-decision-recording@head-shape` says of any
-slug, and the text that keeps the deliberation maps the thread to those slugs.
+The thread stays one thread in the ledger. Each decision that earns an entry takes its slug when
+its entry is written, by the rule on a new entry's slug of
+`skill@knowledge-architect-decision-recording@head-shape`, and the text that keeps the deliberation
+maps the thread to those slugs.
 %% The mapping: `design@agent-skills@thread-mapped-to-the-entries-it-gave`.
 Each decision is recorded in one line, its statements, its nearest rival and the fact that defeated
 it: in the plan document's decided design on the full path, in the commit message on the bounded

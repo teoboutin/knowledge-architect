@@ -109,9 +109,11 @@ A further instance, meeting the re-entry point again, from the retrospective fil
 of twenty files: C2 of 2026-11-22-knowledge-architect-owner-rulings-and-title-rules-klarch-workflow.
 In the spec on head titles that must not mislead, heads still to be created whose slugs their
 threads hold were written as a plain hash sign and the slug, after the bare slug in backticks was
-reported as the thread written without its kind; the plain form names the thread, not the head,
-and is read by no check, per `issue@check@a-plain-hash-item-name-is-read-by-nothing`. The checked
-form existed: inside the spec, the thread's reference, which the finding names as its repair.
+reported as the thread written without its kind; the plain form is read by no check, per
+`issue@check@a-plain-hash-item-name-is-read-by-nothing`. The checked form existed: inside the spec,
+the thread's reference, which the finding names as its repair, since the heads were still to be
+written and the reference to the thread holding each one's decision was the only checked form
+inside the spec that reached it.
 
 ### Why it matters
 

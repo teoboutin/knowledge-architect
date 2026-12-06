@@ -256,6 +256,30 @@ record. The rival that maps one thread to one decision contradicts
 
 - `design@agent-skills@one-decision-per-head`
 
+### No rule ties an entry's slug to the slug of the thread that gave its decision `##entry-slug-unrelated-to-its-thread`
+
+An entry that records a decision of a design discussion takes its slug as every new entry does,
+under the rules on a head's shape, and the slug of the thread the decision came from is no input to
+it. A thread's slug is minted when the thread opens, before its decided shape is known, and it
+names a shape that can carry several decisions, per
+`design@agent-skills@thread-yields-its-decisions-at-closure`, so it names more than any one of
+them. Given to one decision's entry, it pulls the writer toward one head for the whole shape,
+against `design@agent-skills@one-decision-per-head`, or toward a slug broader than the decision its
+head takes, which misleads by `design@agent-skills@title-misleads-bar`. The review of the plan
+document of the milestone of the consumer interface found one instance of each before that plan's
+repair: a head planned under the slug of a thread that carried three decisions, and the slug of a
+thread given to a head deciding something the slug does not name. The rule that gave a thread's slug
+to one decision's entry is the design not kept, `rejected@agent-skills@thread-slug-is-entry-id`.
+
+This decision is about an absence, and no installed text states it, so it earns its head by entry
+test 2 at none.
+
+**Relies on:**
+
+- `design@agent-skills@thread-yields-its-decisions-at-closure`
+- `design@agent-skills@one-decision-per-head`
+- `design@agent-skills@title-misleads-bar`
+
 ### The text that keeps a thread's deliberation maps the thread to the slug of each entry it gave `##thread-mapped-to-the-entries-it-gave`
 
 When a thread of a design discussion closes `approved` or `argued`, each decision it carries, per
@@ -268,15 +292,11 @@ head's shape state the mapping, the design skill names the harvest row's mapping
 plan document keeps a thread's plain name, and the planning skill's table of a plan document's
 sections gives the mapping to the Harvest row.
 
-An entry's slug is chosen when the entry is written, from its text and aligned with its title, as
-any slug is, and the thread's name puts no constraint on it: the mapping is the only link from a
-thread to the entries it gave. A thread's slug is minted when the thread opens, before its decided
-shape is known, and it names a shape that can carry several decisions, so it names more than any
-one of them; giving it to one decision's entry is the design not kept,
-`rejected@agent-skills@thread-slug-is-entry-id`. The mapping serves
-`goal@records-reach-their-reader`, under which a session changing a recorded item can list what to
-read again: a session that meets a thread's name, in a commit message, a transcript or a review,
-reaches the heads its decisions gave.
+An entry's slug owes nothing to the slug of its thread, per
+`design@agent-skills@entry-slug-unrelated-to-its-thread`, so the mapping is the only link from a
+thread to the entries it gave. The mapping serves `goal@records-reach-their-reader`, under which a
+session working at a place where a recorded item bears meets the item: a session that meets a
+thread's name, in a commit message, a transcript or a review, reaches the heads its decisions gave.
 
 The nearest rival states no mapping: a reader finds a thread's entries by reading the record of its
 deliberation. It lost: that record gives each decision its line, its statements and its nearest
@@ -289,6 +309,7 @@ which `git log -G` on the pair the harvest row states reaches in one command.
 **Relies on:**
 
 - `design@agent-skills@thread-yields-its-decisions-at-closure`
+- `design@agent-skills@entry-slug-unrelated-to-its-thread`
 - `design@agent-skills@decision-recorded-in-one-line`
 
 ### A decision is recorded in one line, its statements, its nearest rival and the fact that defeated it, and no table of its statements is kept `##decision-recorded-in-one-line`
@@ -310,11 +331,12 @@ leaves the others to be rebuilt from memory at the harvest.
 
 The nearest rival keeps every condition of the decision in the `README.md` beside a full table of
 statements, rivals and groups in `deliberation.md`. It lost: the `README.md` already holds each
-decision's line, with its nearest rival, which the harvest needs, and a statement is the head's own
-text once harvested, so the full table has no reader. The rival that carries the lines only in a reviewer's
-brief lost on the review's invariants, that a brief asserts nothing about what the tree contains
-and that at least one reviewer is briefed blind, as `skill@knowledge-architect-review@review-invariants`
-says: the lines would reach no blind reviewer and no later reader.
+decision's line, with its nearest rival, which the harvest needs, and a statement is the head's
+own text once harvested, so the full table has no reader. The rival that carries the lines only in
+a reviewer's brief lost on the review's invariants, that a brief asserts nothing about what the
+tree contains and that at least one reviewer is briefed blind, as
+`skill@knowledge-architect-review@review-invariants` says: the lines would reach no blind
+reviewer and no later reader.
 
 **Relies on:**
 

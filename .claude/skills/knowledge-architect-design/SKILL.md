@@ -476,9 +476,10 @@ name then, and group the statements by the test of one decision per head of
 `skill@knowledge-architect-decision-recording@head-shape`, read whole: each group is one decision,
 which earns an entry or not by the entry tests of `primer@design-heads`. State the groups with the
 closure, since the record is assembled from what the discussion states.
-The thread stays one thread in the ledger. Each decision that earns an entry takes a slug chosen
-when its entry is written, as `skill@knowledge-architect-decision-recording@head-shape` says of any
-slug, and the text that keeps the deliberation maps the thread to those slugs.
+The thread stays one thread in the ledger. Each decision that earns an entry takes its slug when
+its entry is written, by the rule on a new entry's slug of
+`skill@knowledge-architect-decision-recording@head-shape`, and the text that keeps the deliberation
+maps the thread to those slugs.
 Each decision is recorded in one line, its statements, its nearest rival and the fact that defeated
 it: in the plan document's decided design on the full path, in the commit message on the bounded
 path.
