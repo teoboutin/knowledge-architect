@@ -17,7 +17,7 @@ of its own once its last slice has landed and every default it lists is ruled, c
 - Every name it uses is defined in it, under Names or New names, in one place, or exists in the
   tree.
 - Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
-  waits. One default awaits the owner, D1 of "Defaults awaiting the owner".
+  waits. No default awaits the owner: D1 of "Defaults awaiting the owner" is ruled.
 - It was assembled from the transcript of one session. The discussion begins at the owner's message
   that opens "I want to discuss the definition of public API in a project following the klarch
   workflow", a pasted text, and ends at the owner's word on the last checkpoint, the message that
@@ -531,9 +531,9 @@ Each slice is one branch and one pull request, merged before the next begins.
 ## Defaults awaiting the owner
 
 Every default the discussion put to the owner was ruled before the convergence, in R2 to R5. The
-assembly found one the owner has not ruled:
+assembly found one more, D1, which the owner ruled after the assembly:
 
-- **D1**, awaiting the owner. Bears on `thread@consumer-interface@head-test-reads-the-interface`.
+- **D1**, ruled. Bears on `thread@consumer-interface@head-test-reads-the-interface`.
   The narrowed entry test 1 changes a rule every recorded head and every `rejected` entry that cites
   test 1 must meet, and slice 1's Migration entry asks every project for a pass of the design-record
   axis at its pin move, on the owner's R5 point 3. This repository pins the checker as `"self"`, so
@@ -548,14 +548,18 @@ assembly found one the owner has not ruled:
   entries judged when a later change touches them, which
   `rejected@agent-skills@head-repaired-only-when-touched` refuses; or the pass inside slice 2, which
   widens a slice whose re-arguments already warrant a branch of their own,
-  `argument@consumer-interface@arg-46`.
+  `argument@consumer-interface@arg-46`. **Ruling**: the owner ruled, after the assembly, that the
+  pass joins the one already due, `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis`:
+  slice 1's harvest adds to that issue the entries this pass must judge under the narrowed test 1,
+  and no branch is opened by this milestone for it.
 
 ## Harvest
 
 - **This document's own row**, at the commit that deletes it after slice 2's harvest: each later
   consequence below is in the issue entry or the plan document of the later work it names; the five
   premortem causes are judged by then at the harvests their verdicts name; the two additions of "How
-  the work is done" leave with it; D1 is ruled, and, where approved, its branch is opened.
+  the work is done" leave with it; D1's outcome, the entries added to
+  `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis`, is in that issue.
 - Each slice's row is in its spec.
 
 ## Later consequences
