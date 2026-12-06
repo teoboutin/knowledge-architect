@@ -895,12 +895,16 @@ declares the file for its own tests alone. `path@xtask@src/main.rs` includes
 `path@transcript@src/kinds.rs` the same way, so
 `transcript-kinds` reads and labels the transcripts as every verb of `klarch transcript` does, and
 the transcript library declares `kinds.rs` for its own tests alone. The rival, the function
-exported from the library, `rejected@knowledge-architect@helper-exported-from-a-published-library`, would add to the
-API of a published crate a function no consumer calls. The owner expects the split of the
-agent-skills crate into a bundling utility that publishes the bundling method and the skills
-themselves,
-`issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills`, to change
-how the source view reaches the bundling passes.
+exported from the library, `rejected@knowledge-architect@helper-exported-from-a-published-library`, would make
+public, in a library that publishes what its dependents meet, a function outside that library's
+purpose, the transcript library being a facade per `design@knowledge-architect@api-facade`: the
+agent-skills library publishes the shipped files and the snippets, which the install and the checks read, and the
+transcript library the verbs of `klarch transcript` for `cli`, while the source view and the inventory of line
+kinds serve the maintenance tool alone. The owner reported that the agent-skills crate could later
+be split into a bundling utility that publishes the bundling method and the skills themselves,
+`issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills`, which would
+change how the source view reaches the bundling passes, so an export from the agent-skills library
+could have to move again at that split, where the include follows the file.
 
 The costs: each file's tests also run in the maintenance tool's test binary, and each include allows dead
 code, since each uses part of the file. The crate's own test build allows none, so an item that no unit
