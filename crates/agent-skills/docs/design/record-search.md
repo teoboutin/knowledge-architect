@@ -429,12 +429,12 @@ The searcher reads whole a goal or an entry before a verdict rests on it, resolv
 work and the record answer, and states its conclusion; what `primer@question-authority` reserves to
 the owner goes in the line's `owner-question`, with the readings and what each changes in the work.
 
-It serves `goal@session-orchestrates-the-work`, under which the session acts on a
-dispatched conclusion. A doubt that names nothing gives the session nothing to act by,
-`rejected@agent-skills@may-bear-on-a-doubt-naming-nothing`. A conditional verdict, a field naming the
-reading it rests on, loses to parity, as its proposer agreed: the owner argued that an agent given a
-reading on par with the main session's reaches conclusions similar to its own with no condition, the
-main session's one advantage being that it can ask the owner, which `owner-question` carries.
+It serves `goal@session-orchestrates-the-work`, under which the session acts on a dispatched
+conclusion. A doubt that names nothing gives the session nothing to act by,
+`rejected@agent-skills@may-bear-on-a-doubt-naming-nothing`. A conditional verdict, a field naming
+the reading it rests on, loses to parity of reading: an agent given a reading on par with the main
+session's reaches conclusions similar to its own with no condition, the main session's one advantage
+being that it can ask the owner, which `owner-question` carries.
 
 ### Every verdict line quotes the entry's own text, an `unrelated` line included `##every-verdict-quotes-its-entry`
 

@@ -161,11 +161,10 @@ The standing argument:
 - **The boundary is a claim the work acts on.** A claim whose effect is that nothing is done, a
   refuted finding, may be sampled where a skill says so: a wrong confirmation lands an edit, where a
   wrong refutation loses a finding nothing applies, which the audit's next pass and
-  `tripwire@agent-skills@verifier-refutes-a-true-finding` watch. The session chose this boundary over
-  verifying every refutation, which no goal ranks; the owner approved it, judging that it matters
-  most where a claim is acted on, and leaving open whether a finding judged real and not worth
-  acting on deserves verification. Such a finding is a decision, which `primer@decided-section`
-  brings to the owner.
+  `tripwire@agent-skills@verifier-refutes-a-true-finding` watch. This boundary over verifying every
+  refutation, which no goal ranks: the session's ranking. The owner reported a doubt whether a
+  finding judged real and not worth acting on deserves verification; such a finding is a decision,
+  which `primer@decided-section` brings to the owner.
 
 The retrospective watches this decision with its standing question on a returned conclusion that
 proved wrong after its independent verification, or was verified again where no skill asked, per
