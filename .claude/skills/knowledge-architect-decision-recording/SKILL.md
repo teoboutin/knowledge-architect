@@ -169,6 +169,22 @@ before the owner's word; it is no change of the decision, so it owes no reversal
 does not admit, or that the argument does not cover, is a change of the decision, and goes to the
 design skill, as the backstop says.
 
+## Where the consumer interface is recorded `##consumer-interface-record`
+
+**A project records its consumer interface, as entry test 1 defines it, in design heads, each
+argued from its goals.**
+
+- The root's design home holds one head listing the Components in the consumer interface, and in a
+  Rust project the crates, each argued from the goals that name its intended consumers and their use.
+- A Component only part of which is in the consumer interface holds a head saying which part. A
+  ruling by scope, such as "every item of this module", is admitted.
+- An item re-exported at a public path is in the consumer interface at the path the consumer uses,
+  with every public method of its type, whatever crate holds its code.
+- A Component or an item no goal covers is internal; the route to offer it is the one
+  `skill@knowledge-architect-decision-recording@what-earns-a-head` states.
+- Each crate states its status in one line that cites the head, as
+  `skill@knowledge-architect-development` says.
+
 ## Which Component owns it `##owning-component`
 
 The project is partitioned into Components, which its manifest declares. The project's root is a
