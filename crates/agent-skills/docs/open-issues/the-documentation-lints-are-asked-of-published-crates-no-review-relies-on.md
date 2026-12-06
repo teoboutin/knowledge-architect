@@ -36,8 +36,10 @@ ask covers no more than the crates the review relies on the lints for, those in 
 interface, or partly in it, as its heads record them; no instruction of the installed text reads
 the documentation of an internal item for its completeness. The repair changes an ask every target
 project meets, so it is built in a change of its own, after the merge of the slice that narrowed the
-reliance, and that change decides its shape, such as what it says of the lints on any other
-published crate.
+reliance. The shape it builds was decided before that merge, and is recorded in the message of the
+commit "[agent-skills, knowledge-architect, plans] Repairs of the decision-record re-review before
+the merge of slice 1 of the consumer interface: the premortem trigger's narrowing reverted, the
+lint-ask issue holding the defect alone, and the re-export rule brought to the plan".
 
 ### Why it matters
 
@@ -46,9 +48,9 @@ internal crates that no instruction needs, against `principle@ask-by-reliance`.
 
 ### What would close it
 
-The change that brings the ask to the reliance, its shape decided there, on the design skill's
-bounded path or in a plan document: the setup skill's ask and its verification, the principle's
-list, `design@agent-skills@documentation-presence-is-linted` and
+The change that brings the ask to the reliance, building the shape that commit message records: the
+setup skill's ask and its verification, the principle's list,
+`design@agent-skills@documentation-presence-is-linted` and
 `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`, the gates library's rule on
 a project's gate list where it names the lints' gate, this repository's lint table brought to it,
 and a Migration entry for the changed ask.

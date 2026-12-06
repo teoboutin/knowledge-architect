@@ -265,10 +265,11 @@ In this order, each step a commit or more of its own:
 - `design@agent-skills@top-level-binary-crate`, whose frontend that is no command line is a reason
   of layout, not a consumer.
 - The texts that cite each decision this slice rewrites, listed below.
-- The status line of a crate with no library target, which slice 1's design audit placed at the
-  top of its src/main.rs, in the milestone's Names row "a crate-level doc": tools/xtask, internal,
-  then carries the internal wording, which step 5 and the mapping's row of tools/xtask do not yet
-  name.
+- The status line of a package with no library target, which slice 1's rule, in
+  `skill@knowledge-architect-development`, places at the top of each binary's crate root, in the
+  milestone's Names row "a crate-level doc": tools/xtask, internal, holds two binary crate roots,
+  `path@xtask@src/main.rs` and `path@xtask@src/bin/fake_cargo.rs`, and then carries the internal
+  wording in each, which step 5 and the mapping's row of tools/xtask do not yet name.
 - The crate `history`, package `knowledge-architect-history`, which main gained after the
   milestone was written: the mapping table has no row for it, so it has no status, no status line
   and no changelog row yet, every count of this repository's crates in this spec and its milestone
