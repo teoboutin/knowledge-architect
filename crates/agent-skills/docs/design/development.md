@@ -64,23 +64,6 @@ for.
 
 - `design@agent-skills@default-code-shape`
 
-### Moving code a change does not write is a split, never the writer's shaping of its own code `##moving-unwritten-code-is-a-split`
-
-Shaping the code a change writes, a new module for it included, is the writer's, under the default
-shape of `design@agent-skills@default-code-shape`; moving code the change does not write, between
-modules or out of one, is a split, which the module guidelines of
-`design@agent-skills@module-split-guidelines` weigh and
-`design@agent-skills@splits-planned-before-work` plans before the work.
-
-The nearest rival, the writer moving code near the lines it writes as part of its own shaping, puts
-a move of code the change does not write into the diff the review of the change reads, against
-`goal@branch-work-shaped-for-review`, under which the work of a branch is shaped so that a person
-finds it easier to review.
-
-**Relies on:**
-
-- `design@agent-skills@splits-planned-before-work`
-
 ### One responsibility per unit is read as one reason to change, a test a finding can apply `##one-responsibility-read-as-one-reason-to-change`
 
 The first property of the default shape of `design@agent-skills@default-code-shape`, one
@@ -351,6 +334,23 @@ owner proposed that a split, of the design record as of code, be thought of at t
 planning steps and planned as a step or a slice of its own, the code side probably at the design
 steps, since a split of code is a design decision, and a split of the design record no decision in
 itself.
+
+### Moving code a change does not write is a split, never the writer's shaping of its own code `##moving-unwritten-code-is-a-split`
+
+Shaping the code a change writes, a new module for it included, is the writer's, under the default
+shape of `design@agent-skills@default-code-shape`; moving code the change does not write, between
+modules or out of one, is a split, which the module guidelines of
+`design@agent-skills@module-split-guidelines` weigh and
+`design@agent-skills@splits-planned-before-work` plans before the work.
+
+The nearest rival, the writer moving code near the lines it writes as part of its own shaping, puts
+a move of code the change does not write into the diff the review of the change reads, against
+`goal@branch-work-shaped-for-review`, under which the work of a branch is shaped so that a person
+finds it easier to review.
+
+**Relies on:**
+
+- `design@agent-skills@splits-planned-before-work`
 
 ### A split that stands over code a work does not write, which the work's design or planning weighs and finds the work does not need, is an issue `##split-not-needed-is-an-issue`
 

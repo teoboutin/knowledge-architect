@@ -55,6 +55,11 @@ calls the passes from its own `build.rs`, and how the prefix, the layout and the
 become parameters. Which crate holds the passes and the install, and that the checker keeps its
 check of the installed copies, are leads of the Component split, below.
 
+The milestone of the consumer interface left this later consequence here: once the owner takes the
+bundler in, part of it enters this repository's consumer interface, and
+`design@knowledge-architect@this-repository-s-consumer-interface`, which lists the crates of that
+interface, gains it.
+
 ### Why it matters
 
 A project that wants to ship its own skills with a pinned version has to copy these passes, and the
