@@ -81,7 +81,9 @@ defines it: reversing the decision would change what an intended consumer uses. 
 signature that crosses the boundary between two internal Components passes no test 1, since its
 reversal is a mechanical migration made in the same change, every caller being in the project, and
 no consumer adapts to it; test 2 still admits it where one reason must be respected at more than
-one site.
+one site. The head-entry-tests fragment states the reading, in each of its hosts; whether those
+hosts are separate sites for entry test 2 is
+`issue@agent-skills@whether-a-fragment-s-hosts-are-separate-sites-for-entry-test-2`.
 
 The nearest rival reads test 1 literally: every item the language makes reachable crosses the boundary
 of a separately built unit, so in a workspace of several crates every public item of every crate
@@ -560,15 +562,18 @@ and such an edit still meets the line at the top of the crate.
 Where a crate in the consumer interface re-exports an item another crate defines, the item is in the
 consumer interface, as `design@agent-skills@consumer-interface-argued-from-goals` defines it, at the
 re-exporting path, with every method a consumer can call on it at that path, whatever crate holds
-the method's code, except the methods of a trait that only an internal crate of the project makes
-nameable; the crate that defines it may stay internal.
+the method's code, except, on a type that is no trait object and dereferences to none, the methods
+of a trait that only an internal crate of the project makes nameable; the crate that defines it may
+stay internal. A trait object is outside this statement, whether a signature of the consumer
+interface returns it, a re-exported alias names it, or a re-exported type dereferences to it.
 
 The nearest rival makes the crate that defines the item an interface crate. It lost: a consumer
-names in its build and in its imports the crate it depends on, not the crate that holds the code,
-so the re-exporting crate's path and its changelog are what the consumer meets; and those methods
-are callable at that path, whichever crate defines them, while a method of a trait that only an
-internal crate makes nameable is callable only where that trait is in scope, which a consumer
-reaches only by depending on an internal crate, which no intended consumer does.
+names in its build and in its imports the crate it depends on, not the crate that holds the code, so
+the re-exporting crate's path and its changelog are what the consumer meets; and those methods are
+callable at that path, whichever crate defines them, while a method of a trait that only an internal
+crate makes nameable, called on a value of a re-exported type that is no trait object and
+dereferences to none, is callable only where that trait is in scope, which a consumer reaches only
+by depending on an internal crate, which no intended consumer does.
 
 **Relies on:**
 

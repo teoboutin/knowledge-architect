@@ -61,8 +61,8 @@ argued from its goals.**
   ruling by scope, such as "every item of this module", is admitted.
 - An item a crate in the consumer interface re-exports is in the consumer interface at the
   re-exporting path, the one its consumer uses, with every method a consumer can call on it
-  there, whatever crate holds the method's code, except the methods of a trait only an internal
-  crate makes nameable.
+  there, whatever crate holds the method's code, except, on a type that is no trait object and
+  dereferences to none, the methods of a trait only an internal crate makes nameable.
 - Each crate states its status in one line that cites the head, as
   `skill@knowledge-architect-development` says.
 
