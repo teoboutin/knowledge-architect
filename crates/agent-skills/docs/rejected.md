@@ -1043,4 +1043,6 @@ one decision's entry, it pulls the writer toward one head for the whole shape, a
 one decision per head, or toward a slug broader than the decision its head takes. The review of the
 plan document of the milestone of the consumer interface found both, before that plan's repair: a
 head planned under the slug of a thread that carried three decisions, and the slug of a thread
-given to a head that lists this repository's crates, a decision the slug does not name.
+given to a head that lists this repository's crates, a decision the slug does not name. The owner
+reported having seen, in the reviews of other work on the same day, several findings of bundled
+decisions in new heads and of misleading slugs; that this rule caused them is not traced.
