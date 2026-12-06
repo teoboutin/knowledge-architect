@@ -67,10 +67,9 @@ listing; without `id` a session answers each by a loop over `show` calls per can
 a location's or a plan's, is no entity, so `id` lists none: a plan named like an anchor is refused
 by `check`, per `design@model@anchors-are-components-and-locations`. The rule on which collision
 refuses an id stays with the reader, since another reader, such as a new entry of another
-register, has another rule. The nearest rival, a
-test of one named anchor's design and `rejected` entries, answers for a design entry's slug alone,
-while the listing answers the same question for an id of every kind:
-`rejected@query@slug-test-of-one-anchor`.
+register, has another rule. The nearest rival, a test of one named anchor's design and `rejected`
+entries, answers for a design entry's slug alone, while the listing answers the same question for
+an id of every kind: `rejected@query@slug-test-of-one-anchor`.
 
 **Relies on:**
 
