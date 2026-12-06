@@ -526,37 +526,54 @@ each slice, and of a spec where one runs, for the reason `design@agent-skills@de
 states. Its report is never committed, since a plan document's directory holds no such file, per
 `design@model@plan-document-directory`.
 
-The scout's units are named in the terms of Rust and Cargo, which every target project's code is
-written in, per `goal@serves-one-kind-of-project`: the Rust source files the work writes into, the
-size signal weighed per file since a read's cap is per file; the Rust modules, a source file or a
-`mod` block inside one, the other signals weighed per module; and the crates that hold them, a crate
-meaning the package one `Cargo.toml` declares. Every other file the work writes into is no unit.
-Each unit is the subject of what the scout weighs:
+The scout's units are named in the terms of Rust and Cargo, which every target project's shipped
+code is written in, apart from code in another language that a platform requires, per
+`goal@serves-one-kind-of-project`: a Rust source file, the size signal weighed per file since a
+read's cap is per file; a Rust module, a source file or a `mod` block inside one, the other signals
+weighed per module; and a crate, meaning the package one `Cargo.toml` declares. Every other file the
+work writes into is no unit. Each unit is the subject of what the scout weighs:
 
 - **A module, not a file alone**, since the third signal of the module guidelines is a boundary of
   visibility, and Rust draws that boundary per module, as `design@agent-skills@split-reach-rule`
-  reads it; a file and a module differ in this repository, where `path@git@src/snapshot.rs` holds
-  the module `object_naming` inside it, `path@check@src/check/mod.rs` heads a module of several
-  files, and `path@agent-skills@src/render.rs` is compiled into three crates by `#[path]`.
+  reads it. A file and a module differ in this repository: `path@git@src/snapshot.rs` holds the
+  module `object_naming` inside it, and `path@agent-skills@src/render.rs` is a module of the
+  agent-skills library, of its build script and of xtask, the last two by `#[path]`.
 - **A crate, not a Component**, since a Component holds its design home, its README, its changelog
-  and its issues beside its code: read as a unit, it made the scout weigh the size of a changelog
-  and of a skill's source, which no split can divide, in two dispatches of real use. A Component that holds Rust code is one crate, per
-  `design@agent-skills@component-crate-mapping`, so the criteria of a Component are weighed over
-  its crate, and a Component with no Rust code is no unit. "Crate" names the package, the meaning
-  every shipped text gives it, rather than Rust's compilation unit, of which a package holds
-  several; the rival word "package" would give the scout a term no text it reads uses.
+  and its issues beside its code, so the size signal weighed over a Component reaches its documents;
+  two dispatches of real use weighed a changelog and a skill's source so, recorded in the two issue
+  entries that the commit "[agent-skills] The code-split scout weighs Rust source files, Rust
+  modules and crates, and no other file the work writes into" deletes. A Component that holds Rust
+  code in its own files is one crate, per `design@agent-skills@component-crate-mapping`, so the
+  criteria of a Component are weighed over its crate, and a Component with no Rust code in its own
+  files is no unit. "Crate" names the package, defined so in the scout, since Rust also calls a
+  compilation unit a crate, of which a package holds several. "Crate" over "package": the session
+  ranked keeping the word the component-creation skill's mapping uses where the scout reads it, "one
+  crate" for a Component and "a crate boundary" for the ground of a dependency, above Cargo's exact
+  term for what is meant, which no goal ranks.
 - **No document is a unit.** A subject of a design home that grows too large is found by a command,
-  per `design@agent-skills@record-split-found-by-a-command`; a skill's boundary is one activity,
-  which a split of the shipped set decides, never a relocation; a changelog's shape is fixed by its
-  own decisions. The units are stated positively, since the rival, an exclusion per document met,
-  leaves every other document to the same failure.
+  per `design@agent-skills@record-split-found-by-a-command`; a skill's boundary is one activity, per
+  `design@agent-skills@one-skill-per-activity`, which a change of the shipped set decides, never a
+  relocation; a changelog's shape is fixed by
+  `design@knowledge-architect@changelog-per-published-crate` and
+  `design@knowledge-architect@changelog-section-fixed-at-release`. The units are stated positively,
+  since the rival, an exclusion per document met, leaves every other document to the same failure.
 
-Code in another language that a platform requires, which that goal admits as shipped code, is no
-unit: Rust's and Cargo's terms are chosen over a general word for code on the owner's argument that
-exact Rust terms avoid confusion, which the two dispatches show, the word "module", undefined,
-having let the scout read a changelog as one. The units are stated in the scout's text alone; the module
-guidelines it hosts, `path@agent-skills@fragments/module-split.md`, keep their words, since their
-other hosts read them over the code a branch writes, per `design@agent-skills@code-shape-axis`.
+Code in another language that a platform requires is no unit. The rival, the Rust units with a
+clause for such code, adds an instruction that no real use asks for, against
+`design@agent-skills@behaviour-additions-need-real-use`: none of the three adopting projects ships
+such code, a fact taken by listing the files each one's git tracks, with the extensions of C, C++,
+Objective-C, Swift, Java, Kotlin, JavaScript, TypeScript, Python, Go and assembly, which return one
+script of a survey and no shipped code. A target project that ships such code argues the clause
+again.
+
+The scout hosts the occasion of `path@agent-skills@fragments/when-to-split.md`, work that belongs to
+no existing Component, and reports the part of it that its units show, the work's code that belongs
+to no existing crate; work with no code that belongs to no Component is the dispatching session's to
+place, since the design skill hosts the same fragment. The units are stated in the scout's text
+alone; the module guidelines it hosts, `path@agent-skills@fragments/module-split.md`, keep their
+words, since their other hosts, the development skill, whose activity is a change to Rust code, and
+the code-shape reviewer, per `design@agent-skills@code-shape-axis`, apply them to the code a change
+writes.
 
 The dispatch is fixed at those steps on a point of view apart from the session's, the property
 `design@agent-skills@dispatch-fixed-only-on-a-step-property` admits: the session drafted the shapes the scout
@@ -572,3 +589,6 @@ the session holds against the record it has read.
 - `design@agent-skills@search-runs-once-the-shapes-settle`
 - `design@agent-skills@design-audit-checks-fit`
 - `design@agent-skills@dispatch-fixed-only-on-a-step-property`
+- `design@agent-skills@component-crate-mapping`
+- `design@agent-skills@record-split-found-by-a-command`
+- `design@agent-skills@split-reach-rule`

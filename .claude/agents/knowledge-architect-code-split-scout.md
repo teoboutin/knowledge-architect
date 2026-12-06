@@ -34,18 +34,16 @@ The brief names the files of the work, a draft in the session's scratch space or
 
 **Your units are the project's Rust code, and nothing else:**
 
-- each Rust source file the planned work writes into, a file under `tests/`, a build script and an
-  example included: size is weighed per source file;
-- each Rust module the planned work writes into, a source file or a `mod` block inside one, since a
-  module is the boundary of visibility: the other signals of the module guidelines are weighed per
-  module;
-- each crate that holds them, a crate meaning the package one `Cargo.toml` declares. A Component
-  that holds Rust code is one crate, so the criteria of a Component and the signals against its
-  split are weighed over its crate; a Component that holds no Rust code is no unit.
+- a Rust source file, a file under `tests/`, a build script and an example included: size is
+  weighed per source file;
+- a Rust module, a source file or a `mod` block inside one, since a module is the boundary of
+  visibility: the other signals of the module guidelines are weighed per module;
+- a crate, meaning the package one `Cargo.toml` declares. A Component that holds Rust code in its
+  own files is one crate, so the criteria of a Component and the signals against its split are
+  weighed over its crate; a Component that holds no Rust code in its own files is no unit.
 
 Every other file the work writes into, such as a document, a design home, a changelog, a skill, an
-agent or a manifest, is no unit: read none of them for a signal, and name none of them in your
-report. A plan document's `README.md` is the work, never a unit.
+agent or a manifest, is no unit: weigh none of them, and report none of them as a unit.
 
 ## The module guidelines `##module-guidelines`
 
@@ -96,9 +94,9 @@ signals against a split.
 - The work, whole: each unit it writes into, changes or adds to.
 - Each such source file whole, with its comments, and the modules it is split from or would be
   split into; each such crate's `README.md`.
-- The goals home of the project's root, for the changes and the users the goals already predict, and the design
-  heads of the owning Component on the subject of each such module, for the references it is read
-  against.
+- The goals home of the project's root, for the changes and the users the goals already predict,
+  and the design heads of the owning Component on the subject of each such source file and module,
+  for the references it is read against.
 
 ## Reporting `##how-to-report-signals`
 
