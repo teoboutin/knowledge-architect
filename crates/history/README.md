@@ -45,9 +45,9 @@ none. It prints as it works and returns its exit code.
   each read from the commit's own object whatever a replace ref or a grafts file shows, a detached HEAD or a HEAD that
   is a symbolic ref to a ref outside `refs/heads/`, such as a tag, a commit named
   that is not in the range, a new message that holds a NUL byte, that is empty, no byte but ASCII whitespace, or that is
-  the commit's own, and a commit whose `encoding` header is not UTF-8; a new commit that git's own object check refuses to
-  write, such as one whose author line names no email, passes the plan and is refused by `apply`, exit 2, before any ref
-  moves. With `apply` it writes the new commits, verifies
+  the commit's own, a commit whose `encoding` header is not UTF-8, and a new commit that git's own object check refuses to
+  write, such as one whose author line names no email, which the plan checks by hashing each new commit without writing
+  it. With `apply` it writes the new commits, verifies
   them, creates the backup ref `refs/klarch-history/reword/<branch>/<UTC YYYYMMDDTHHMMSSZ>`, with the suffix `-<n>` where
   the name exists, at the old head, moves the branch by compare-and-swap, and prints the backup ref and the command that
   undoes the move; a failed verification exits 1 with no ref moved, and a move git refuses after the backup ref exists

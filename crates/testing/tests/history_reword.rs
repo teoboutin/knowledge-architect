@@ -616,6 +616,66 @@ fn an_equal_message_an_empty_one_and_a_foreign_encoding_are_refused() {
     }
 }
 
+/// The claim (finding F5 of the decision-record re-review of the repairs after the harvest of
+/// slice 1, finding 2 of pass A of the adversarial check before it): a commit after the one
+/// reworded whose new object git's own object check refuses, its author line naming no email, is
+/// refused by the plan run, exit 1, naming that commit and git's reason, where `--apply` would
+/// write it, and `--apply` then refuses it the same way, nothing written. Mutation checked, in
+/// `reword` of `path@history@src/reword.rs`, `if plan.refusals.is_empty() {` made `if false {`,
+/// which skips the check, so the plan exits 0; caught.
+#[test]
+fn a_new_commit_git_refuses_to_write_is_refused_by_the_plan() {
+    let (repo, [_, _, three]) = three_commits("reword-object-check");
+    let tree = repo.id("HEAD^{tree}");
+    let file = repo.dir.join(".git").join("klarch-raw-object");
+    std::fs::write(
+        &file,
+        format!(
+            "tree {tree}\nparent {three}\nauthor no-email 1000000000 +0000\n\
+             committer f <f@x> 1000000000 +0000\n\nmalformed\n"
+        ),
+    )
+    .expect("the object's bytes");
+    let bad = repo
+        .git(&[
+            "hash-object",
+            "-t",
+            "commit",
+            "-w",
+            "--literally",
+            file.to_str().expect("UTF-8"),
+        ])
+        .trim()
+        .to_string();
+    repo.git(&["update-ref", "refs/heads/main", &bad]);
+    let message = repo.message_file("three.msg", b"three, reworded\n");
+    let before = repo.state();
+    for apply in [false, true] {
+        let mut args = vec![
+            "history",
+            "reword",
+            &three,
+            "--message-file",
+            &message,
+            "--base",
+            "base",
+        ];
+        if apply {
+            args.push("--apply");
+        }
+        let (out, err, code) = repo.run(&args);
+        assert_eq!(code, 1, "--apply {apply}: {out}{err}");
+        assert!(
+            out.contains(&format!(
+                "refused: commit {bad}: git refuses to write its new commit object"
+            )),
+            "{out}"
+        );
+        assert!(out.contains("missingEmail"), "{out}");
+        assert_eq!(repo.state(), before, "--apply {apply}: written");
+    }
+}
+
 /// The backup refs of the fixture of `backups`, by their full names, a stamp of 2000 old and one
 /// of 2999 young whatever the clock says.
 const OLD_HELD: &str = "refs/klarch-history/reword/main/20000101T000000Z";
