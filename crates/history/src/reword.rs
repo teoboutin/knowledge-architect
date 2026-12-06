@@ -8,8 +8,10 @@
 //! tree: its one write outside the object store is the backup ref and the move of the branch.
 //!
 //! Without `--apply` it prints its plan and whether `--apply` would succeed, and writes nothing, no
-//! object included: every check the replay makes, `git`'s `reword_refusals`, is made here first,
-//! over the commits' raw objects.
+//! object included: every check the replay makes before it writes, `git`'s `reword_refusals`, is
+//! made here first, over the commits' raw objects. A new commit that git's own object check
+//! refuses to write, such as one whose author line names no email, passes the plan, and `--apply`
+//! refuses it, exit 2, before any ref moves.
 //! With `--apply` it replays, verifies the result, keeps the old head in a backup ref, and moves the
 //! branch by compare-and-swap.
 
@@ -57,8 +59,11 @@ const UTF8_NAMES: [&str; 2] = ["utf-8", "utf8"];
 /// `head_ref` then the ref outside `refs/heads/` HEAD points to, or `None` for a detached HEAD, and
 /// `named` each commit named with its new message, in the order given.
 ///
-/// Every check the replay makes is `git`'s `reword_refusals`, made here over the same objects, so a
-/// plan run writes nothing and `--apply` refuses nothing the plan accepted: a range with no commit;
+/// Every check the replay makes before it writes is `git`'s `reword_refusals`, made here over the
+/// same objects, so a plan run writes nothing and `--apply` makes no refusal of those checks that
+/// the plan did not make; git's own object check, which refuses to write a commit such as one whose
+/// author line names no email, is not made here, and `--apply` refuses such a commit with exit 2,
+/// before any ref moves. The checks of `reword_refusals`: a range with no commit;
 /// each commit's own object naming exactly one parent, the commit before it, the merge base for
 /// the first, a merge refused whatever a replace ref or a grafts file shows; each named commit in
 /// the range; its new message holding no NUL byte. The plan adds what a reword of the history
