@@ -468,26 +468,25 @@ When every report passes, `--verify` writes, from the snapshot of
   `generated-lines.md`;
 - at every occasion, `closing-sections.md`, per `design@query@closing-sections-file`.
 
-It serves `goal@session-orchestrates-the-work`, under which the main session orchestrates agents
-that carry the work and keeps its focus on the design and the decisions: a session that hands one
-subject of the work to an agent hands it that subject's file. It serves
-`goal@records-reach-their-reader`, under which a recorded item is cited where it bears on other
-work, in a reference the checker checks: the lines a commit message owes per entry are written by
-the command in forms `cargo klarch commits` judges. And it serves
-`goal@tasks-a-tool-does-better-are-the-tool-s`, under which a task that recurs, and that a tool
-does at a lower cost or with a better result, is done by a tool once the owner has taken it in: the
-owner took in the verdict files of each subject and the generated lines, on the owner's word given
-as Q4 of the review before the merge of the branch that built the record search's saved workflow.
-Written by each session, they cost a script per occasion: twelve sessions wrote them so, nine of this repository and three of thaum, and four met a
-cycle of findings on the reasons they copied, of 13, 41 and 49, 11, and 45 findings, as the issue
-on those lines recorded until it was deleted;
-`git log --diff-filter=D --name-only -- crates/agent-skills/docs/open-issues/` lists it. A generated line carries no quotation, since a commit
-message reads a quoted reference as live and a quotation's own marks can end its span early. The
-nearest rival, the session running `show` once per entry it acts on, is a script each session writes
-again: the grounding of the discussion that first assembled the entries did so over 202 entries, 576
-KB of `show` output, as the message of the commit "[harvest] The graded entries' assembly, `klarch id`,
-the narrower grounding and the retrospective's new question recorded" states. The files are read by `--verify`, the searcher and the
-session, and their names and their lines are printed forms
+A session that hands one subject of the work to an agent it dispatches hands it that subject's file.
+It serves `goal@records-reach-their-reader`, under which a recorded item is cited where it bears on
+other work, in a reference the checker checks: the lines a commit message owes per entry are written
+by the command in forms `cargo klarch commits` judges. And it serves
+`goal@tasks-a-tool-does-better-are-the-tool-s`, under which a task that recurs, and that a tool does
+at a lower cost or with a better result, is done by a tool once the owner has taken it in: the owner
+took in the verdict files of each subject and the generated lines, on the owner's word given as Q4
+of the review before the merge of the branch that built the record search's saved workflow. Written
+by each session, they cost a script per occasion: twelve sessions wrote them so, nine of this
+repository and three of thaum, and four met a cycle of findings on the reasons they copied, of 13,
+41 and 49, 11, and 45 findings, as the issue on those lines recorded until it was deleted;
+`git log --diff-filter=D --name-only -- crates/agent-skills/docs/open-issues/` lists it. A generated
+line carries no quotation, since a commit message reads a quoted reference as live and a quotation's
+own marks can end its span early. The nearest rival, the session running `show` once per entry it
+acts on, is a script each session writes again: the grounding of the discussion that first assembled
+the entries did so over 202 entries, 576 KB of `show` output, as the message of the commit
+"[harvest] The graded entries' assembly, `klarch id`, the narrower grounding and the retrospective's
+new question recorded" states. The files are read by `--verify`, the searcher and the session, and
+their names and their lines are printed forms
 `design@knowledge-architect@printed-output-internal-unless-named` names.
 
 ### A verdict file gives each act verdict with its entry's text whole, then each light verdict as its verdict line, with no entry text `##verdicts-split-by-action`
@@ -502,8 +501,7 @@ snapshot fences them so that a heading of the text reads as no section of the fi
 other verdict but `unrelated` is an act verdict. `gaps.md` gives each of its verdicts whole,
 whichever part it takes here.
 
-It serves `goal@session-orchestrates-the-work`, under which the main session keeps its context for
-the design and the decisions. A verdict file holds two parts because a search returns two populations: over the four searches
+A verdict file holds two parts because a search returns two populations: over the four searches
 whose commit messages carry their lines, "[plans] The spec of the dispatch judgement in the primer,
 and of one check by another session as sufficient verification", "[check] A slug written with a hash
 sign in backticks, `#<id>` or `<word>#<id>`, is read by no lint", "[agent-skills] The retrospective
@@ -511,20 +509,19 @@ asks for the tools a session set up, the record search's misses and a merged bra
 and reports a needless instruction" and "[agent-skills] The goal reviewer grades a two-sense term
 `blocks` only where the report names the act the other sense would produce", 11, 10, 6 and 1
 verdicts needed an act and 177, 115, 125 and 19 were light, counted by their verdict and action as
-the lines ``^- `<ref>`: <verdict>, <action>.$`` of each message give them. The session reads an act verdict's entry
-whole to act on it. A light verdict asks the work only to keep within the sentence it quotes, and the
-verdict files of the search that measured the split reached about 1.5 MB, an entry appearing once
-under each subject it is graded against, more than a session reads whole, against 95 KB for its
-light lines with their reasons, both taken over that search's verdict files in its session's
-scratch space, as the spec of that work, added by the commit "[plans] The spec of the
+the lines ``^- `<ref>`: <verdict>, <action>.$`` of each message give them. The session reads an act
+verdict's entry whole to act on it. A light verdict asks the work only to keep within the sentence
+it quotes, and the verdict files of the search that measured the split reached about 1.5 MB, an
+entry appearing once under each subject it is graded against, more than a session reads whole,
+against 95 KB for its light lines with their reasons, both taken over that search's verdict files in
+its session's scratch space, as the spec of that work, added by the commit "[plans] The spec of the
 record search's saved workflow, with the closing sections and the verdict order a passing
 `worklist --verify` writes", records; over a passing search's directory,
 `sed -s -n '/^## Light verdicts/,$p' <dir>/verdicts-*.md | wc -c` takes the light part again. The
 session runs `show` on a light line it doubts, never once per entry, so the rival of
-`design@query@occasion-shaped-output`, the session running `show` once per entry it acts on, does not
-come back. The files stay one per subject, on
-the argument of `design@query@occasion-shaped-output` that a subject handed to an agent is that
-subject's file.
+`design@query@occasion-shaped-output`, the session running `show` once per entry it acts on, does
+not come back. The files stay one per subject, on the argument of
+`design@query@occasion-shaped-output` that a subject handed to an agent is that subject's file.
 
 **Relies on:**
 

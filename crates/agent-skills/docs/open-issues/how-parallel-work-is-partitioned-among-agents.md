@@ -71,9 +71,8 @@ a scratch directory of its own.
 
 ### Why it matters
 
-A session that partitions work among parallel agents with no design either serialises it, losing
-the time the owner's report shows saved, or lets agents edit one tree and risks the content loss
-above, against `goal@session-orchestrates-the-work`.
+A session that partitions work among parallel agents with no design either serialises it, losing the
+time the owner's report shows saved, or lets agents edit one tree and risks the content loss above.
 
 ### What would close it
 

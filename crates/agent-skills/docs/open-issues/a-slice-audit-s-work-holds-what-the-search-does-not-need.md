@@ -65,11 +65,11 @@ The work's words are charged to every agent of the search, seed reviewers includ
 that audit, about 900,000 words of the same two files read again, and each agent's share of entries
 cut to 45% of the bound, which about doubles the searchers a work of a few thousand words would
 need. The charge grows with each slice the milestone gains, since an item two slices cite lives in
-the milestone document, against `goal@session-orchestrates-the-work`, whose agents carry the work at
-a cost the owner pays. It strains `design@agent-skills@milestone-split-by-lifetime`, which names the
-risk it was written against, a `README.md` "read whole at every slice's grounding" that "grows with
-every slice", and `design@agent-skills@discussion-record-apart`, which makes the `README.md` the
-document the searches read.
+the milestone document, a cost the owner pays. It strains
+`design@agent-skills@milestone-split-by-lifetime`, which names the risk it was written against, a
+`README.md` "read whole at every slice's grounding" that "grows with every slice", and
+`design@agent-skills@discussion-record-apart`, which makes the `README.md` the document the searches
+read.
 
 ### What would close it
 
