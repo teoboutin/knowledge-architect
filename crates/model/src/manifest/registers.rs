@@ -448,7 +448,7 @@ pub(super) fn resolve_carries(registers: &mut Registers, complaints: &mut Vec<Fi
         .map(|r| (r.name.clone(), r.scope, r.shape, r.built_in))
         .collect();
     for register in registers.0.iter_mut().filter(|r| !r.built_in) {
-        let name = register.name.clone();
+        let table = keyed_table("registers", &register.name);
         register.carries.retain(|carried| {
             let why = match known.iter().find(|(n, ..)| n == carried) {
                 None => "is no register",
@@ -459,7 +459,7 @@ pub(super) fn resolve_carries(registers: &mut Registers, complaints: &mut Vec<Fi
             };
             complaints.push(Finding::in_file(
                 MANIFEST_NAME,
-                format!("[registers.{name}] carries `{carried}`, which {why}"),
+                format!("{table} carries `{carried}`, which {why}"),
                 "name an `opt-in` register of the heading or file shape; each entry carries \
                  it at the entry's own directory",
             ));
@@ -474,7 +474,7 @@ pub(super) fn resolve_carries(registers: &mut Registers, complaints: &mut Vec<Fi
                 complaints.push(Finding::in_file(
                     MANIFEST_NAME,
                     format!(
-                        "[registers.{name}] carries `{extra}` besides `{}`",
+                        "{table} carries `{extra}` besides `{}`",
                         register.carries[0]
                     ),
                     "name one register; an entry keeps what it carries at its own directory, \
@@ -493,12 +493,13 @@ pub(super) fn build_registers(
     let mut out = Registers::built_in();
     let mut complaints = Complaints(complaints);
     for (name, decl) in declared {
+        let table = keyed_table("registers", name);
         // The plan registers' storage is the plans layout, which the tool fixes, so a table
         // for one changes nothing whatever it sets, and is refused as a whole.
         if Registers::is_plan_register(name) {
             complaints.0.push(Finding::in_file(
                 MANIFEST_NAME,
-                format!("[registers.{name}] declares a plan register"),
+                format!("{table} declares a plan register"),
                 format!(
                     "delete the table; `{name}` is carried by the plan anchors alone, which the \
                      tool constructs under {PLANS_DIR}/ with a fixed layout"
@@ -541,10 +542,7 @@ pub(super) fn build_registers(
             }
             if !wrong.is_empty() {
                 complaints.push(
-                    format!(
-                        "[registers.{name}] sets {} on a built-in register",
-                        wrong.join(", ")
-                    ),
+                    format!("{table} sets {} on a built-in register", wrong.join(", ")),
                     format!(
                         "remove {} from the table; a built-in register's storage is fixed, and a \
                          register stored otherwise is declared under a name of its own",
@@ -559,7 +557,7 @@ pub(super) fn build_registers(
                 }
                 Some(_) => complaints.push(
                     format!(
-                        "[registers.{name}] sets kinds, which only [registers.{ISSUE_REGISTER}] \
+                        "{table} sets kinds, which only [registers.{ISSUE_REGISTER}] \
                          takes"
                     ),
                     "remove kinds from the table".to_string(),
@@ -570,9 +568,7 @@ pub(super) fn build_registers(
         }
         if decl.kinds.is_some() {
             complaints.push(
-                format!(
-                    "[registers.{name}] sets kinds, which only [registers.{ISSUE_REGISTER}] takes"
-                ),
+                format!("{table} sets kinds, which only [registers.{ISSUE_REGISTER}] takes"),
                 "remove kinds from the table".to_string(),
             );
         }
@@ -582,7 +578,7 @@ pub(super) fn build_registers(
             other => {
                 complaints.push(
                     format!(
-                        "[registers.{name}] declares scope {}; a declared register takes \
+                        "{table} declares scope {}; a declared register takes \
                          `component` or `opt-in`",
                         other.unwrap_or("nothing")
                     ),
@@ -600,7 +596,7 @@ pub(super) fn build_registers(
             other => {
                 complaints.push(
                     format!(
-                        "[registers.{name}] declares shape {}; a declared register takes \
+                        "{table} declares shape {}; a declared register takes \
                          `heading`, `file` or `directory`",
                         other.unwrap_or("nothing")
                     ),
@@ -612,7 +608,7 @@ pub(super) fn build_registers(
         if shape == Shape::Heading && (!decl.sections.is_empty() || !decl.metadata.is_empty()) {
             complaints.push(
                 format!(
-                    "[registers.{name}] declares sections or metadata on a heading register, \
+                    "{table} declares sections or metadata on a heading register, \
                      which has neither"
                 ),
                 "remove sections and metadata, or set shape to `file`, whose entries take them"
@@ -622,7 +618,7 @@ pub(super) fn build_registers(
         if shape == Shape::Directory && (!decl.sections.is_empty() || !decl.metadata.is_empty()) {
             complaints.push(
                 format!(
-                    "[registers.{name}] declares sections or metadata on a directory register, \
+                    "{table} declares sections or metadata on a directory register, \
                      whose entries are directories"
                 ),
                 "remove sections and metadata, or set shape to `file`, whose entries take them"
@@ -637,7 +633,7 @@ pub(super) fn build_registers(
             (Shape::Directory, _) => {
                 complaints.push(
                     format!(
-                        "[registers.{name}] declares no carries; a directory register names the \
+                        "{table} declares no carries; a directory register names the \
                          registers each of its entries carries"
                     ),
                     "set carries to the registers each entry carries".to_string(),
@@ -647,7 +643,7 @@ pub(super) fn build_registers(
             (_, Some(_)) => {
                 complaints.push(
                     format!(
-                        "[registers.{name}] declares carries on a {} register; only a directory \
+                        "{table} declares carries on a {} register; only a directory \
                          register's entries carry registers",
                         if shape == Shape::Heading {
                             "heading"
@@ -667,7 +663,7 @@ pub(super) fn build_registers(
             (Scope::Component, Some(_)) => {
                 complaints.push(
                     format!(
-                        "[registers.{name}] names components, and its scope `component` makes \
+                        "{table} names components, and its scope `component` makes \
                          every component carry it"
                     ),
                     "remove components, or set scope to `opt-in` to have only the components it \
@@ -686,7 +682,7 @@ pub(super) fn build_registers(
             Some(named) if named.is_empty() => {
                 complaints.push(
                     format!(
-                        "[registers.{name}] declares search-whole-for with no Component; the rule \
+                        "{table} declares search-whole-for with no Component; the rule \
                          names the Components whose touch selects the whole register"
                     ),
                     "name one Component or more, or remove search-whole-for to have the \
@@ -704,7 +700,7 @@ pub(super) fn build_registers(
             (Shape::Heading, Some(level)) => {
                 complaints.push(
                     format!(
-                        "[registers.{name}] declares level {level}; a heading register's entries \
+                        "{table} declares level {level}; a heading register's entries \
                          sit at a heading level from 2 to 6"
                     ),
                     "set level to the heading level of the entries, from 2 to 6".to_string(),
@@ -714,7 +710,7 @@ pub(super) fn build_registers(
             (Shape::Heading, None) => {
                 complaints.push(
                     format!(
-                        "[registers.{name}] declares no level; a heading register declares the \
+                        "{table} declares no level; a heading register declares the \
                          heading level its entries sit at, from 2 to 6"
                     ),
                     "set level to the heading level of the entries, from 2 to 6".to_string(),
@@ -724,7 +720,7 @@ pub(super) fn build_registers(
             (Shape::Directory, Some(_)) => {
                 complaints.push(
                     format!(
-                        "[registers.{name}] declares a level on a directory register, whose \
+                        "{table} declares a level on a directory register, whose \
                          entries are directories"
                     ),
                     "remove level, or set shape to `heading`".to_string(),
@@ -736,7 +732,7 @@ pub(super) fn build_registers(
             (Shape::File | Shape::Section | Shape::Plan(_), Some(_)) => {
                 complaints.push(
                     format!(
-                        "[registers.{name}] declares a level on a file register, whose entries \
+                        "{table} declares a level on a file register, whose entries \
                          are files"
                     ),
                     "remove level, or set shape to `heading`".to_string(),

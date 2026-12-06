@@ -8,6 +8,11 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, patch: each finding of the manifest that names a keyed table, `[locations.<key>]`,
+  `[registers.<key>]` or an extension's top-level table, prints its key as TOML writes it: bare
+  where it is a bare key, letters, digits, `-` and `_`, and otherwise a basic string with its `"`,
+  `\` and control characters escaped, so a key such as `"a b"` or `"a.b"` is shown quoted where it
+  was shown bare. A consumer whose tests pin those findings' texts changes them.
 - Migration, major: `check` reports a `[changelog] assembled` path and a `[changelog]
   assembled-url` holding a line break, findings of the manifest in its first phase that stop the
   run: write the value on one line, in the project and in every project the consumer's tests build.
