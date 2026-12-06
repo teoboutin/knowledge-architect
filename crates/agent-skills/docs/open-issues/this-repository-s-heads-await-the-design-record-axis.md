@@ -72,7 +72,7 @@ The older debts of four heads, found by the design-record auditor at the design 
   proposed cutting the second out as a head of its own.
 
 Five heads that review splits cut out of larger heads, on branches merged on 2026-12-05 and
-2026-12-06, state no entry test, and a reading of each finds none it plausibly passes, against
+2026-12-06, state no entry test, and a reading of each finds at best a weak pass, named beside it, against
 `design@agent-skills@a-head-is-owed-by-an-entry-test`. Not established: each is an inference of the
 measurement of `milestone@plans@fewer-review-rounds`, in the session's reply to R5 of its committed
 transcript, read from the heads and the commits that split them, never judged by an auditor. The
