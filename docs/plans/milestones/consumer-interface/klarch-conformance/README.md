@@ -149,9 +149,11 @@ In this order, each step a commit or more of its own:
    binary.
 8. **The three issues, and the texts that cite them**, `thread@consumer-interface@consumer-interface-rule`
    and `thread@consumer-interface@command-output-scope`:
-   - `issue@knowledge-architect@no-head-states-which-public-items-a-consumer-may-rely-on` closes in
-     the commit that carries this step, its closing condition met by steps 2 and 3, on the owner's
-     R5 point 1; its citing text in the tree, the query design home line 22, is rewritten by step 4;
+   - `no-head-states-which-public-items-a-consumer-may-rely-on` was closed in the branch that adds
+     the milestone document, by the commit "[knowledge-architect] The issue on which public items a
+     consumer may rely on is closed: the milestone of the consumer interface schedules its work",
+     its closing condition met by steps 2 and 3, on the owner's R5 point 1; its citing text in the
+     tree, the query design home line 22, now cites the milestone document and is rewritten by step 4;
      its citation at line 158 of the search file of `milestone@plans@history-commands` is left as
      it is, since a search file is the generated record of its discussion and the checker reads no
      `.txt`;

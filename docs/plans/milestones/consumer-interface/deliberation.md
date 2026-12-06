@@ -457,7 +457,7 @@ fragment may push it past the cap: measured after the install.
 Reply to R4, the session, point 1; R5, the owner. Bears on
 `thread@consumer-interface@consumer-interface-rule` and
 `thread@consumer-interface@consumer-interface-record`.
-`issue@knowledge-architect@no-head-states-which-public-items-a-consumer-may-rely-on` records the
+The issue `no-head-states-which-public-items-a-consumer-may-rely-on`, since closed, recorded the
 owner's earlier word that the opt-in is item by item and binds once documented as more stable, and
 that the line was to be drafted as a goal. In this discussion the owner ruled that a ruling may
 cover a scope, that "stable" is the wrong word, and that goals name consumers, never items. The
