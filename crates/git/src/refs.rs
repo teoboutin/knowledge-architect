@@ -17,8 +17,11 @@
 //! measured with git 2.53.0. A caller that means a branch HEAD is on names it, as
 //! [`current_branch`] answers it, the chain of symbolic refs followed to its end.
 //!
-//! Every function takes a full ref name, `refs/...`, and refuses any other before git runs, so a
-//! caller's word never reaches git as an option. Every read answers a failure of git as an `Err`
+//! Every function that takes a ref name, a prefix of one or a notes ref, `move_ref`, `create_ref`,
+//! `create_unique_ref`, `delete_ref`, `list_refs`, `ref_last_moved` and `noted_objects`, refuses
+//! one that does not open with `refs/`, or `refs/notes/` for a notes ref, before git runs, so a
+//! caller's word never reaches git as an option. `full_ref_name` takes a revision, which it hands
+//! git after `--end-of-options`, and `current_branch` takes none. Every read answers a failure of git as an `Err`
 //! carrying git's reason, per `design@git@failed-git-is-an-error`: an empty list of refs read from
 //! a failed git would read as no other holder of a commit.
 
@@ -107,7 +110,10 @@ pub fn create_ref(root: &Path, name: &str, id: &ObjectId) -> io::Result<()> {
 ///
 /// - `name` is no full ref name, before git runs;
 /// - git fails asked whether a name exists, or fails to create a name that does not exist, with
-///   git's reason, as [`Invocation::output`] says; no ref is then created.
+///   git's reason, as [`Invocation::output`] says; no ref is then created. A dangling symbolic
+///   ref at a candidate name is such a name: `git show-ref --verify` reads it as no ref, and the
+///   create refuses it, measured with git 2.53.0, so the run ends there rather than passing over
+///   it, and nothing is lost.
 pub fn create_unique_ref(root: &Path, name: &str, id: &ObjectId) -> io::Result<String> {
     let name = full_name(name)?;
     let mut n = 1u64;

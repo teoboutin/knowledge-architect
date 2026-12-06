@@ -1,6 +1,7 @@
 //! `klarch history reword` and `klarch history backups`, run as a caller runs them, in git
 //! repositories built by each test with git, in a directory of their own, never in this checkout,
-//! per slice 1's spec of `milestone@plans@history-commands`.
+//! per `design@history@report-before-apply`, `design@history@old-head-kept` and
+//! `design@history@backups-drop-only-what-another-ref-holds`.
 //!
 //! A file of its own beside `path@testing@tests/history.rs`, which holds `list-large-paths` and the
 //! dispatch, per `issue@testing@binary-rs-is-past-one-read`: the rewrites need a repository whose

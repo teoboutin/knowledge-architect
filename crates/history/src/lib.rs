@@ -107,6 +107,12 @@ pub enum Command {
 /// `--drop` that names no backup ref; any failure of git, with git's reason, before any ref is
 /// created or moved, such as a failure to write a new commit, whose objects no ref reaches, or to
 /// create the backup ref, or the first drop of `backups`.
+///
+/// # Panics
+///
+/// When the operating system cannot create the thread that writes git's input, as
+/// `knowledge_architect_git::Invocation::output` says: `list-large-paths`, `reword --apply` and
+/// `backups` hand git input on its stdin.
 pub fn run(
     top: &Path,
     command: &Command,

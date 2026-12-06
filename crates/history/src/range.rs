@@ -1,6 +1,5 @@
 //! The range every command that takes a base reads: `merge-base(<base>, HEAD)..HEAD`, its base the
-//! command's `--base` over the manifest's `[history] base`, per the milestone's decided design of
-//! the base, `milestone@plans@history-commands`.
+//! command's `--base` over the manifest's `[history] base`, per `design@history@range-and-base`.
 
 use knowledge_architect_git::{self as git, ObjectId};
 use std::path::Path;

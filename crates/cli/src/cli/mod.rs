@@ -769,8 +769,9 @@ pub fn init(
 /// Returns a could-not-run message, which the binary prints before it exits 2, nothing written:
 /// `GIT_INDEX_FILE` set, refused before any git runs; a working directory that cannot be read, or
 /// that lies in no git work tree; git failing to say
-/// where the top level is; a binary built from another checkout of the tool; and every refusal of
-/// the history crate's own entry.
+/// where the top level is; a binary built from another checkout of the tool; a commit of
+/// `--message-for` that is not UTF-8, which no revision is; and every refusal of the history
+/// crate's own entry.
 pub fn history(
     args: HistoryArgs,
     libraries: &[Library],
@@ -798,7 +799,6 @@ pub fn history(
 /// Where git cannot say where the top level is, the answer is `true`, and [`history`] refuses the
 /// run with git's reason.
 pub fn history_without_manifest(found: &Result<Manifest, FindError>) -> bool {
-    match found {
     // The decision reads the process's environment, its working directory and git's top level
     // in its arms, with no pure core tested apart: each arm's input is a fact of the process a
     // pure core would take as an argument, and the only logic left beside the match is the
@@ -806,6 +806,7 @@ pub fn history_without_manifest(found: &Result<Manifest, FindError>) -> bool {
     // A unit test would build a `Manifest` from a file and a work tree, the setup of the tests
     // through the binary in `path@testing@tests/history.rs`, which drive each arm as a consumer
     // sees it, which way `history` goes, and record a mutation of each.
+    match found {
         Err(FindError::NotFound { .. }) => true,
         Err(FindError::Unreadable(_)) => false,
         Ok(_) if knowledge_architect_history::refuse_index_file().is_err() => true,

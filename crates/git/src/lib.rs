@@ -12,7 +12,8 @@
 //! a range, [`reword`]; beside it, the reads a rewrite needs: the refs under a prefix, the full name of the ref a
 //! revision names, a revision resolved once to its commit and the full name of its ref, the objects a notes ref annotates, the branch HEAD is on, when a ref last moved, the merge base of two commits, the blobs a range adds, the
 //! commits of a range with their parents, the commits only one tip reaches, the top of a work
-//! tree, and whether the clone is shallow. Every invocation that writes an object or a ref runs with `gc.auto=0`.
+//! tree, and whether the clone is shallow. Every invocation of the write side that writes an object
+//! or a ref runs with `gc.auto=0`; `stage_generated` and the worktree operations are no part of it.
 //!
 //! Every function that asks git runs it as a child process, with the directory it is given as its
 //! working directory; [`ignore_query`] and [`object_name`] only build an argument. Every question
