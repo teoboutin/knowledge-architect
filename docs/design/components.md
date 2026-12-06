@@ -687,9 +687,13 @@ rival by a default, not a rule. The copies leave with the last command that retu
 
 ### No binary restores `SIGPIPE`'s default action, so each write handles a closed pipe itself `##sigpipe-stays-ignored`
 
-The Rust runtime ignores `SIGPIPE` before `main`, and no binary of the workspace restores its
-default action, so a write to a pipe whose reader has closed returns `ErrorKind::BrokenPipe`, and
-each write handles that failure itself. A write to stdout goes through a writer that ends the run
+The Rust runtime ignores `SIGPIPE` before `main`, as
+`cargo test -p knowledge-architect --test closed_stderr` measures: its run of `klarch` with stderr
+on a pipe whose reader has closed exits 2, where a process killed by the signal would have no exit
+code. The test measures the runtime only while the standard library's `Command` resets `SIGPIPE`
+to its default action in the child, as it does today; without that reset the child would inherit
+the test harness's ignored signal. No binary of the workspace restores its default action, so a write to a pipe whose reader
+has closed returns `ErrorKind::BrokenPipe`, and each write handles that failure itself. A write to stdout goes through a writer that ends the run
 with exit 2, per `design@knowledge-architect@a-copy-of-the-writer-per-crate`; a write to stderr
 ignores its error, per `design@knowledge-architect@stderr-written-with-its-error-ignored`.
 
@@ -743,24 +747,6 @@ head, since they land in another project, where no reference to this one resolve
 - `design@gates@verdict-from-exit-codes`
 - `design@mutate@report-not-gate`
 - `design@gates@a-refusal-exits-two`
-
-### No crate shares a writer to stderr `##no-shared-writer-to-stderr`
-
-No crate holds a writer to stderr that another crate calls: each write to stderr is written at its
-site. A crate may hold a helper of its own, as `gates` holds `complain`, which the maintenance tool
-calls too, and `mutate` its macro `complain` in `path@mutate@src/print.rs`.
-
-The nearest rival is a shared writer to stderr, as the writer to stdout is shared: for `cli` and
-`create`, which depend on `check`, `check`'s own, as `create`'s `outln!` is over `check`'s writer
-to stdout. It loses because a write to stderr is one line of the standard library, its error
-ignored, per `design@knowledge-architect@stderr-written-with-its-error-ignored`: a copy holds
-nothing that could drift from another, so it needs neither a shared home nor a test per copy, where
-the writer to stdout ends the run with exit 2 and holds a test per copy, per
-`design@knowledge-architect@a-copy-of-the-writer-per-crate`.
-
-**Relies on:**
-
-- `design@knowledge-architect@stderr-written-with-its-error-ignored`
 
 ### The gates runner is a published library, and a project keeps a small binary of its own `##gates-crate`
 
