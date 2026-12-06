@@ -24,8 +24,8 @@ lists is ruled, cited as `milestone@plans@fewer-review-rounds`.
 - It was assembled from the transcript of one session. The discussion begins at the owner's message
   that opens "I'd like to discuss the design record standard rrule about entries needing to hold
   only one decision", and ends at the owner's word on the last checkpoint, the message "agreed on
-  the table". Five later rounds, R12 to R16, answer the plan's reviews in the same session, and the
-  transcript runs to the last. Find the session by that opening message. It holds sixteen rounds,
+  the table". Six later rounds, R12 to R17, answer the plan's reviews in the same session, and the
+  transcript runs to the last. Find the session by that opening message. It holds seventeen rounds,
   below, each named
   by the opening words of the owner's message; R7 was sent twice in the same minute, and its first
   copy, cut after "agreed on outcome-step-loads-the-skill and", is superseded by the complete
@@ -50,6 +50,7 @@ lists is ruled, cited as `milestone@plans@fewer-review-rounds`.
 | R14 | "q6 agreed to revert D1, name a migration entry." |
 | R15 | "q7 agreed" |
 | R16 | "q8 default" |
+| R17 | "all three defaults" |
 
 The threads and the arguments are in [deliberation](deliberation.md), those of both slices
 included, since this document cites each thread, per
