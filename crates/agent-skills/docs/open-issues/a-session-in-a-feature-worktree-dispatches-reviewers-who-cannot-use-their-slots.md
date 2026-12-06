@@ -30,9 +30,9 @@ after the merge, whose feature worktree `klarch worktree feature` made at
 - four reviewers dispatched with their slots: the code-shape and the code-claims reviewers were
   refused a `cd` into the slot, a command naming it, and a write of their report to the scratch
   directory, by a shell redirect and by the Write tool alike, "outside this session's worktree";
-  the standing-state reviewer ran three commands in its slot, then was refused a fourth there; the
-  self-consistency reviewer reported its report written in the scratch directory. Each read the
-  feature worktree instead, which held the commit under review, and edited nothing.
+  the standing-state reviewer ran three commands in its slot, then was refused a fourth there, and
+  its report was written in the scratch directory, as the self-consistency reviewer's was. All four
+  read the feature worktree instead, which held the commit under review, and edited nothing.
 
 Not established: whether a permission mode or a setting lifts the refusal, and whether it holds for
 a worktree outside the clone's `.git/`.
