@@ -1,6 +1,11 @@
 //! The commands that rewrite a branch's git history and answer queries over it, as a library: the
 //! logic of the command `klarch history`, behind a typed API with no argument parser in it.
 //!
+//! Internal: knowledge-architect's own crates use this library, and it is not intended for use
+//! outside knowledge-architect. Its API, except an item a crate in the consumer interface
+//! re-exports, may change in any release, with no entry in its changelog, per
+//! `design@knowledge-architect@this-repository-s-consumer-interface`.
+//!
 //! - [`Command::ListLargePaths`] lists the blobs the range adds at or above a size, each with every
 //!   path a commit of the range writes it at, the commits that do, and whether HEAD's tree holds a
 //!   file at that path, alive, or not, dead. It writes nothing. It exits 0 where it lists at least
@@ -45,7 +50,7 @@
 //! goes through `knowledge-architect-git`, and the crate depends on nothing else of the workspace.
 //!
 //! **A project does not name this package**: it pins `knowledge-architect`, whose binary offers the
-//! command. A Rust program that runs the commands depends on it directly.
+//! command, and `knowledge-architect`'s library depends on this one, as the example below calls it.
 //!
 //! ```no_run
 //! use knowledge_architect_history::{run, Command, ListLargePathsArgs, DEFAULT_MIN_BYTES};

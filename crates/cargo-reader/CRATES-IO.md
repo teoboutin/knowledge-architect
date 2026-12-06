@@ -3,8 +3,9 @@
 Reads what the tools of knowledge-architect need of Cargo: the text of a `Cargo.toml`, and the
 output of `cargo metadata`.
 
-The checker depends on it; a project names the package `knowledge-architect` alone. A Rust program
-can depend on it directly, with `cargo add knowledge-architect-cargo-reader`.
+This crate is one of the crates knowledge-architect's own tools are built from.
+
+The checker depends on it; a project names the package `knowledge-architect` alone.
 
 ## Documentation
 

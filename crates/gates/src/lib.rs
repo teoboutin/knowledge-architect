@@ -2,6 +2,9 @@
 //! in order, each one's complete output kept in a log, a distilled extract of what failed, and
 //! one verdict taken from the children's exit codes alone.
 //!
+//! Part of knowledge-architect's consumer interface, per
+//! `design@knowledge-architect@this-repository-s-consumer-interface`.
+//!
 //! The library is meant for a project's own maintenance binary, conventionally a crate named
 //! `xtask` run through a cargo alias. The binary holds the project's gate list, usually built from
 //! [`rust_project`], and hands it to [`run`] with the flags it parsed:

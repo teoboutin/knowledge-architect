@@ -1,6 +1,11 @@
 //! Creating a knowledge-architect project, as a library: the logic of the commands `init` and
 //! `new-component` of `klarch`, behind typed functions with no argument parser in them.
 //!
+//! Internal: knowledge-architect's own crates use this library, and it is not intended for use
+//! outside knowledge-architect. Its API, except an item a crate in the consumer interface
+//! re-exports, may change in any release, with no entry in its changelog, per
+//! `design@knowledge-architect@this-repository-s-consumer-interface`.
+//!
 //! [`init`] writes a project's manifest, the installed agent files and every document and home the
 //! check requires, and ends as `check --fix` ends inside a git worktree; outside one it installs the
 //! agent files, says what comes next and exits 0. It runs where no project exists yet, so a caller

@@ -1,6 +1,9 @@
 //! The hand mutation: apply one mutation the caller writes, run a command against it, and put the
 //! file back, over a working tree that may hold uncommitted work.
 //!
+//! Part of knowledge-architect's consumer interface, per
+//! `design@knowledge-architect@this-repository-s-consumer-interface`.
+//!
 //! A project's maintenance binary exposes it as `cargo x mutate`: it carries [`MutateCommand`]
 //! as a subcommand of its own command line and hands the parsed value to [`run`] with the project's root, which
 //! it finds itself. What each mode does and what a caller must respect is the crate's README; why

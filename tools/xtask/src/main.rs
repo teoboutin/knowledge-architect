@@ -1,5 +1,9 @@
 //! Workflow automation for this repository. One subcommand per workflow.
 //!
+//! Internal: a binary of knowledge-architect's own repository, never published and not intended
+//! for use outside that repository, so it changes with no changelog, per
+//! `design@knowledge-architect@this-repository-s-consumer-interface`.
+//!
 //! What each subcommand does and how to invoke it is `path@xtask@README.md`; why the tool is
 //! shaped this way is `register@xtask@design`. Adding a subcommand is one module plus one
 //! variant below, per `design@xtask@one-module-per-subcommand`.

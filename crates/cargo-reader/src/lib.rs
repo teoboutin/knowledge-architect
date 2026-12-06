@@ -1,5 +1,10 @@
 //! A library that reads what the tools of knowledge-architect need of Cargo, in two formats:
 //!
+//! Internal: knowledge-architect's own crates use this library, and it is not intended for use
+//! outside knowledge-architect. Its API, except an item a crate in the consumer interface
+//! re-exports, may change in any release, with no entry in its changelog, per
+//! `design@knowledge-architect@this-repository-s-consumer-interface`.
+//!
 //! - the text of a `Cargo.toml`, [`read_manifest`]: the package name, and its `version`,
 //!   `publish`, `repository`, `include`, `exclude`, `readme`, `license-file` and `workspace`, each
 //!   as the manifest states it, with [`Package::inherit`] resolving a field set to a table whose

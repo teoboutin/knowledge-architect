@@ -1,6 +1,11 @@
 //! What knowledge-architect reads of a project: its manifest, the walk git supplies, the parse of
 //! each document, the entity table over them, and what a reference resolves to.
 //!
+//! Internal: knowledge-architect's own crates use this library, and it is not intended for use
+//! outside knowledge-architect. Its API, except an item a crate in the consumer interface
+//! re-exports, may change in any release, with no entry in its changelog, per
+//! `design@knowledge-architect@this-repository-s-consumer-interface`.
+//!
 //! It holds what a tool over a project's documents needs. A tool builds a [`Model`], asks
 //! [`foundation::complete_working_tree`] whether it can be trusted, and reads it. The checks of a
 //! document's content are the package `knowledge-architect-check`, which depends on this one; a

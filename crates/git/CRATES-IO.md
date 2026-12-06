@@ -10,6 +10,8 @@ Every answer comes from `git` run as a child process; a failure of a
 question a verdict depends on, such as a listing, is an error carrying git's reason, never an
 empty answer.
 
+This crate is one of the crates knowledge-architect's own tools are built from.
+
 The checker and the crates of its commands depend on it; a project names the package `knowledge-architect` alone.
 
 ## Documentation

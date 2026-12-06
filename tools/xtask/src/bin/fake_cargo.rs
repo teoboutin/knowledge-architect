@@ -2,6 +2,10 @@
 //! run they start, under the name `cargo`. A program, not a shell script, since Windows runs no script
 //! as a program.
 //!
+//! Internal: a binary of knowledge-architect's own repository, never published and not intended
+//! for use outside that repository, so it changes with no changelog, per
+//! `design@knowledge-architect@this-repository-s-consumer-interface`.
+//!
 //! It prints one line per invocation, its arguments and the value of each variable a test reads, sleeps
 //! briefly so the caller can act while gates are still running, and fails when `FAIL_ON` names a
 //! substring of its arguments.

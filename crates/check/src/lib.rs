@@ -2,6 +2,11 @@
 //! logic of the commands of the binary `klarch` that run them or install the workflow, behind typed
 //! functions with no argument parser in them.
 //!
+//! Internal: knowledge-architect's own crates use this library, and it is not intended for use
+//! outside knowledge-architect. Its API, except an item a crate in the consumer interface
+//! re-exports, may change in any release, with no entry in its changelog, per
+//! `design@knowledge-architect@this-repository-s-consumer-interface`.
+//!
 //! The checker reads a project's documents once, through git's listing, into one model. Every
 //! check is then a pure function over that model: it touches no file and spawns no process.
 //! The project's `knowledge-architect.toml` declares what is checked, and nothing about a
