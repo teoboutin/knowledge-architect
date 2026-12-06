@@ -163,10 +163,10 @@ says:
   its status.
 
 An item a crate in the consumer interface re-exports is in the consumer interface at the
-re-exporting path, the one its consumer uses, with every method a consumer can call on it
-there, whatever crate holds the method's code, except the methods of a trait only an internal
-crate makes nameable, as `skill@knowledge-architect-decision-recording@consumer-interface-record`
-says.
+re-exporting path, the one its consumer uses, with every method a consumer can call on it there,
+whatever crate holds the method's code, except, on a type that is no trait object and dereferences
+to none, the methods of a trait only an internal crate makes nameable, as
+`skill@knowledge-architect-decision-recording@consumer-interface-record` says.
 
 %% The owner reported regularly stopping agents in target projects from building shims and backward
 %% compatibility for interfaces used only internally, a behaviour the workflow reduces but does not

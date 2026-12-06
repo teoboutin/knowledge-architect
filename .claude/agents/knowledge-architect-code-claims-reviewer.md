@@ -21,9 +21,9 @@ brief names:
   what it does not do. That the documentation exists is the linters' to check; what it says is
   yours. An item a crate in the consumer interface re-exports is in the consumer interface at the
   re-exporting path, the one its consumer uses, with every method a consumer can call on it
-  there, whatever crate holds the method's code, except the methods of a trait only an internal
-  crate makes nameable, as `skill@knowledge-architect-decision-recording@consumer-interface-record`
-  says.
+  there, whatever crate holds the method's code, except, on a type that is no trait object and
+  dereferences to none, the methods of a trait only an internal crate makes nameable, as
+  `skill@knowledge-architect-decision-recording@consumer-interface-record` says.
 
 **Not** whether the design is right, or whether the document is sufficient to implement from;
 those are other axes.
