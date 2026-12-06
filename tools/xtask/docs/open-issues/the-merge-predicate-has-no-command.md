@@ -19,7 +19,7 @@ as a command of `klarch history`.
 `path@knowledge-architect@CLAUDE.md`, `instructions@git-workflow`, **the merge predicate**, point 5:
 fetch `origin/main`, check that it is an ancestor of HEAD, read `headRefOid` with `gh pr view`,
 check in its `statusCheckRollup` that the check `check` of `ci.yml` on the head succeeded, then
-`gh pr merge --rebase --delete-branch` and `git pull --ff-only`. Its result depends on GitHub's
+merge with `gh pr merge`. Its result depends on GitHub's
 state as well as the tree. Right after a push, the head's run does not exist yet or is in progress,
 so the predicate owes a wait: the watch of point 4, a sequence of commands with no command of its
 own, then the `success` test.

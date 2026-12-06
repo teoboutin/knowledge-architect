@@ -63,6 +63,12 @@ Ruled out: a change to the field's reading since the release of 0.9.0, as
 `design@transcript@transcript-directory-resolution` makes a worktree's sessions the project's, which
 is a different question: the session is found under the project, and the branch filter drops it.
 
+A session that enters a feature worktree with `EnterWorktree`, as `primer@feature-worktrees` has
+every session do, is not such a case, measured: the transcript of a session that entered its
+worktree so carries `gitBranch` `main` on its 47 lines before the entry and the worktree's branch
+on its 21 lines after, counted by reading the `gitBranch` field of each line of that session's
+transcript file, so `list --branch` finds it.
+
 ### Why it matters
 
 The head's premise, that the field names the branch a session worked on, can fail for work in a

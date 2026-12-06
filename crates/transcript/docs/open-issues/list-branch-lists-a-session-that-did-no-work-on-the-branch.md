@@ -49,6 +49,11 @@ The converse, a session missed, is
 `issue@transcript@list-branch-misses-a-session-that-worked-in-a-worktree`; one reading of the field
 decides both, and a rule that narrows `--branch` can widen or narrow what that case needs.
 
+A session that follows `primer@feature-worktrees` never works in the main checkout, so the main
+checkout moving to a branch under an earlier session no longer gives that later session the
+branch's name; the cause stays for a session that does not follow it, such as one whose project
+has not installed that primer.
+
 ### Why it matters
 
 The transcript review finds a branch's sessions by the listing, per

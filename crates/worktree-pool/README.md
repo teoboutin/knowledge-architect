@@ -23,7 +23,9 @@ slot that no ignore rule covers, under the rules a commit can hold and the clone
 file is pinned away; a `target/` that no such rule ignores would lose its build at each take. So `take` asks git whether
 `target/` is ignored, in the worktree it runs in before it writes anything, and in each slot at the commit taken before it
 cleans it, and refuses otherwise, naming the rule to add: `/target/` in the project's `.gitignore`, as `cargo new` writes
-`/target` there, or in `.git/info/exclude`. A project that never takes a slot meets no refusal.
+`/target` there, or in `.git/info/exclude`. `feature` asks the same, in the worktree it runs in and in the new worktree at
+its commit, since `git worktree remove` refuses a feature worktree holding an untracked build. A project that runs neither
+meets no refusal.
 
 ## What it needs
 
@@ -53,9 +55,11 @@ Call one function per verb with the project's root and its arguments; each print
   take directory whose take holds a lease; a take directory can hold a report's only copy, so the owner decides it.
 - `feature`, with `FeatureArgs`: a feature worktree at `<common>/klarch/features/<name>`, `<name>` the branch with each `/`
   written `+`, on a new branch at one commit, HEAD by default. It prints the worktree's absolute path alone on the first line,
-  then `branch <branch> at commit <sha>`. It refuses, writing nothing, a name `git check-ref-format --branch` refuses, a
-  branch that exists, a path that exists, and a `target/` no rule ignores, since `git worktree remove` refuses a worktree
-  that holds an untracked build. No verb removes a feature worktree, nor lists, prunes or leases one: `git worktree remove`
+  then `branch <branch> at commit <sha>`. It refuses, writing nothing, a name `git check-ref-format --branch` refuses or
+  whose directory would be `@`, a branch that exists, a path that exists, and a `target/` no rule ignores, since
+  `git worktree remove` refuses a worktree that holds an untracked build. Where `target/` is ignored in the worktree it runs
+  in but not in the new worktree at its commit, or where its output cannot be written, it removes the worktree and the
+  branch it made. No verb removes a feature worktree, nor lists, prunes or leases one: `git worktree remove`
   and `git branch -D` do, once its branch has landed.
 
 No verb deletes a scratch directory but `prune`. Every path printed is absolute, as the system writes it.

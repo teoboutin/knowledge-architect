@@ -8,7 +8,7 @@ sweeps. Each is read again at the source it names, or taken again by the measure
 
 - **A session enters a worktree by path, and leaving keeps it.**
   https://code.claude.com/docs/en/worktrees.md: `EnterWorktree` with `path` enters a worktree that
-  `git worktree list` lists, and `ExitWorktree` "will not remove a worktree entered this way".
+  `git worktree list` lists, on first entry from the launch directory, and `ExitWorktree` "will not remove a worktree entered this way".
 - **Entering a path outside the harness's own directory asks the owner's approval, every time.**
   The same page: "An `EnterWorktree` permission rule or choosing "don't ask again" doesn't suppress
   this prompt; only `bypassPermissions` mode skips it." https://code.claude.com/docs/en/tools-reference.md:
@@ -33,9 +33,11 @@ sweeps. Each is read again at the source it names, or taken again by the measure
 ## Measured
 
 - **A session keeps the skills and agents of the directory it started in, wherever it moves.**
-  Measured with Claude Code 2.1.337, by `claude -p` sessions in a scratch repository whose main
-  worktree and a linked worktree under `.git/klarch/features/` hold different copies of one skill
-  and one agent, and the linked worktree a skill the main worktree lacks:
+  Measured with Claude Code 2.1.337 in a scratch repository whose main worktree and a linked
+  worktree under `.git/klarch/features/` hold different copies of one skill and one agent, and the
+  linked worktree a skill the main worktree lacks, by `claude -p` sessions, but for the row of
+  `EnterWorktree`, which the owner ran in an interactive session, since the tool asks an approval a
+  `-p` session cannot give:
 
   | how the session moved into the worktree | skill copy | agent copy | a skill only in the worktree |
   | --- | --- | --- | --- |
@@ -44,8 +46,19 @@ sweeps. Each is read again at the source it names, or taken again by the measure
   | read and edit files there, then `cd` | main | not tried | `Unknown skill` |
   | launched there, `cd <path> && claude` | worktree | worktree | available |
 
-  Taken again by the same four runs, each asking the session which copy of the skill and of the
-  agent it holds.
+  Taken again by the same four runs, the one of `EnterWorktree` interactive, each asking the session
+  which copy of the skill and of the agent it holds.
 - **`git worktree remove` keeps uncommitted work.** In a scratch repository, with git 2.53.0, it
   refused a worktree holding an untracked file, refused one holding a modified tracked file, and
   removed one whose only extra file was under an ignored `target/`.
+
+## Observed, not measured
+
+- **The harness lists a skill of a directory a session's agents worked in under a scoped name.** In
+  a session of Claude Code 2.1.337 started in this repository's main checkout, once its subagents
+  had read and run commands in slots under `.git/klarch/worktrees/<n>`, the harness listed each
+  project skill of those slots again, under the name `.git/klarch/worktrees/<n>:<skill>`, described
+  as the copy to use instead of the unscoped one when the files changed lie under that directory.
+  Not established: whether it lists the copies of a feature worktree the session entered with
+  `EnterWorktree`, what it lists for agents, and when the listing appears.
+

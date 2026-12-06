@@ -192,7 +192,27 @@ pub(crate) fn target_refusal(where_: &str, prefix: &str, why: &str, after: &str)
 }
 
 /// What a `target/` left unignored breaks for a take.
-pub(crate) const SLOT_CLEAN_WOULD_DELETE: &str = "the clean of a slot would delete its build";
+const SLOT_CLEAN_WOULD_DELETE: &str = "the clean of a slot would delete its build";
+
+/// The prefix of the project at `root` in its worktree, as [`worktree_prefix`] spells it, once git
+/// says that `target/` is ignored there under the rules that count; otherwise the refusal of
+/// [`target_refusal`], `why` saying what an unignored `target/` breaks for the verb asking. `take`
+/// and `feature` ask it in `root` before any write.
+pub(crate) fn require_target_ignored(root: &Path, why: &str) -> Result<String, String> {
+    let prefix = worktree_prefix(root)
+        .map_err(|e| format!("cannot ask git where {} lies: {e}", root.display()))?;
+    let ignored = ignores(root, "target/")
+        .map_err(|e| format!("cannot ask git whether `target/` is ignored: {e}"))?;
+    if !ignored {
+        return Err(target_refusal(
+            &format!("in {}", root.display()),
+            &prefix,
+            why,
+            "Nothing was written.",
+        ));
+    }
+    Ok(prefix)
+}
 
 /// The take itself, at `now`, with `parallelism` the machine's: what [`take`] prints, and each
 /// warning pushed onto `warnings`, those before a refusal included.
@@ -232,18 +252,7 @@ pub(crate) fn take_slots(
     let pool = Pool::open(root)?;
     // A project can lie in a subdirectory of its repository: its build's `target/` is then under
     // that directory, in `root` and in each slot alike, and the question names that path.
-    let prefix = worktree_prefix(root)
-        .map_err(|e| format!("cannot ask git where {} lies: {e}", root.display()))?;
-    let ignored = ignores(root, "target/")
-        .map_err(|e| format!("cannot ask git whether `target/` is ignored: {e}"))?;
-    if !ignored {
-        return Err(target_refusal(
-            &format!("in {}", root.display()),
-            &prefix,
-            SLOT_CLEAN_WOULD_DELETE,
-            "Nothing was written.",
-        ));
-    }
+    let prefix = require_target_ignored(root, SLOT_CLEAN_WOULD_DELETE)?;
     let jobs = jobs(parallelism, args.agents.len());
     warn_stale_leases(&pool, now, warnings)?;
 

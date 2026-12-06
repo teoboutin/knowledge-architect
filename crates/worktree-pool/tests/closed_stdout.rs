@@ -1,36 +1,49 @@
 //! The claims: a command of this crate, which holds the fourth copy of the writer, ends with exit 2
 //! and reports nothing on stderr when its stdout is closed, per `principle@exit-code-ladder`; and
 //! a `take` whose stdout is closed ends the leases it made before it exits, since its caller never
-//! receives the take id it would release by.
+//! receives the take id it would release by; and a `feature` whose stdout is closed removes the
+//! worktree and the branch it made, whose path its caller never receives.
 //!
-//! The test runs `list`, then `take`, in a child process, this same executable, whose stdout is a
+//! The test runs `list`, then `take`, then `feature`, in a child process, this same executable, whose stdout is a
 //! pipe whose reader is closed. It owns its `main`, declared with `harness = false`, since the test
 //! harness would write its own lines to that stdout before the command did. Mutations checked, in
 //! `path@worktree-pool@src/output.rs`: `std::process::exit(2)` made `std::process::exit(0)`;
 //! caught. In `take` of `path@worktree-pool@src/take.rs`: the call
 //! `abandon(&pool, &taken.take, &taken.commit, &leased, now);` made
-//! `let _ = (&pool, &leased);`; caught.
+//! `let _ = (&pool, &leased);`; caught. In `feature` of `path@worktree-pool@src/feature.rs`: the
+//! call `let _ = undo(root, &made, &args.branch);` made `let _ = (root, &made);`; caught.
 
-use knowledge_architect_worktree_pool::{list, parse_agent, take, ListArgs, TakeArgs};
+use knowledge_architect_worktree_pool::{
+    feature, list, parse_agent, take, FeatureArgs, ListArgs, TakeArgs,
+};
 use std::process::{Command, ExitCode};
 
 /// The variable that makes this executable the child, naming the repository it runs in.
 const CHILD: &str = "KLARCH_WORKTREE_POOL_CLOSED_STDOUT_CHILD";
-/// The variable that names the verb the child runs, `list` or `take`.
+/// The variable that names the verb the child runs, `list`, `take` or `feature`.
 const VERB: &str = "KLARCH_WORKTREE_POOL_CLOSED_STDOUT_VERB";
 
 fn main() -> ExitCode {
     if let Some(root) = std::env::var_os(CHILD) {
         let root = std::path::Path::new(&root);
-        let run = if std::env::var_os(VERB).is_some_and(|v| v == "take") {
-            let args = TakeArgs {
-                agents: vec![parse_agent("a").expect("an agent")],
-                at: None,
-                json: false,
-            };
-            take(root, &args)
-        } else {
-            list(root, &ListArgs::default())
+        let verb = std::env::var(VERB).unwrap_or_default();
+        let run = match verb.as_str() {
+            "take" => take(
+                root,
+                &TakeArgs {
+                    agents: vec![parse_agent("a").expect("an agent")],
+                    at: None,
+                    json: false,
+                },
+            ),
+            "feature" => feature(
+                root,
+                &FeatureArgs {
+                    branch: "feat".to_string(),
+                    at: None,
+                },
+            ),
+            _ => list(root, &ListArgs::default()),
         };
         return match run {
             Ok(code) => code,
@@ -107,5 +120,21 @@ fn main() -> ExitCode {
         "the take's lease is ended"
     );
     println!("test a_take_whose_stdout_is_closed_ends_its_leases ... ok");
+
+    let out = child("feature");
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(2), "stderr: {stderr}");
+    let features = root.join(".git").join("klarch").join("features");
+    assert!(
+        !features.join("feat").exists(),
+        "the worktree is removed: {stderr}"
+    );
+    assert!(
+        knowledge_architect_git::list_refs(root, "refs/heads/feat")
+            .expect("the refs")
+            .is_empty(),
+        "the branch is removed: {stderr}"
+    );
+    println!("test a_feature_whose_stdout_is_closed_removes_its_worktree ... ok");
     ExitCode::SUCCESS
 }
