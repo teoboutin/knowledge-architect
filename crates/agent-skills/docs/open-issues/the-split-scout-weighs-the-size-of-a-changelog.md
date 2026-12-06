@@ -9,22 +9,28 @@ kind: design
 that holds a size signal, because a whole read of it was refused. A changelog is never the target of
 a split, since its shape is fixed by the changelog's own decisions, and no work needs to read it
 whole, since a session reads its `Next release` section and a released section never changes. The
-scout's text does not say that the size signal of the module guidelines is weighed over code alone.
+scout's text does not say that the size signal of the module guidelines,
+`design@agent-skills@module-split-guidelines`, is weighed over code alone, while
+`design@agent-skills@code-split-scout` has the scout read the code a planned piece of work touches.
 
 ## Details
 
 ### What
 
-The instance: the scout dispatched at the grounding of the design discussion of
-`milestone@plans@consumer-interface`, 2026-12, whose draft listed `path@agent-skills@CHANGELOG.md`
-among the files the work writes into. The scout's report put the changelog first under "Size
-signals that already hold", quoting the refusal of a whole read ("File content (38867 tokens)
-exceeds maximum allowed tokens (25000)"), then weighed it against a split itself: its shape fixed by
-`design@knowledge-architect@changelog-per-published-crate` and
+The instance: the scout dispatched at the grounding of the design discussion on the consumer
+interface, 2026-12, whose draft listed `path@agent-skills@CHANGELOG.md` among the files the work
+writes into. The scout's report put the changelog first, as its "Entry 1", under "Signal for a
+split, holding already: size.", quoting the refusal of a whole read ("File content (38867 tokens)
+exceeds maximum allowed tokens (25000)"), then weighed it against a split itself: its shape fixed
+by `design@knowledge-architect@changelog-per-published-crate` and
 `design@knowledge-architect@changelog-section-fixed-at-release`, and the review reading only
 `## Next release`. It routed the size to "Met outside the task", where the dispatching session
-dropped it. The owner ruled that a changelog is no subject of the scout: it can never be the target
-of a split, and it never needs to be read whole.
+dropped it.
+
+A changelog is no subject of the scout. It can never be the target of a split, since its shape is
+fixed by those two heads: one changelog per published crate, and a released section that never
+changes. It never needs to be read whole, since a session writes into its `Next release` section
+and a review reads that section alone.
 
 The texts involved, as the scout installs them:
 
@@ -56,8 +62,7 @@ writes an entry into it.
 A change to the scout's text, in its section "What to read" or beside the module guidelines it
 hosts, under `skill@knowledge-architect-agent-configuration`, stating that the size signal is
 weighed over the units of code the work writes into, and never over a document such as a changelog,
-a design home's subject being the command's to find; or a discussion that rules the instance needs
-no text.
+a design home's subject being the command's to find; or the owner's word that no text is needed.
 
 ### Re-entry point
 
