@@ -23,7 +23,9 @@ document cites each one.
   `argument@consumer-interface@arg-2`, `argument@consumer-interface@arg-8`,
   `argument@consumer-interface@arg-11`, `argument@consumer-interface@arg-12`,
   `argument@consumer-interface@arg-20`, `argument@consumer-interface@arg-21`,
-  `argument@consumer-interface@arg-25`, `argument@consumer-interface@arg-31`.
+  `argument@consumer-interface@arg-25`, `argument@consumer-interface@arg-31`; after the assembly,
+  `argument@consumer-interface@arg-54` and `argument@consumer-interface@arg-55`, which add to the
+  defeat of the nearest rival and change no decision.
 - **Its shape**: the milestone document's "Decided design".
 - **Relations**: `thread@consumer-interface@consumer-interface-record` records what this rule
   admits; `thread@consumer-interface@interface-terms` names it.
@@ -33,7 +35,7 @@ document cites each one.
 - **Proposed by** the owner in R1 (a head at project level for which crates are in, and per crate
   for what part, with rulings by scope admitted); the session added, in the reply to R1, the status
   line in each crate's crate-level documentation, citing the head.
-- **Final state**: approved, on the owner's word in R2 ("agreed"). The search's corrections were
+- **Final state**: approved, on the owner's word in R2, approving the thread. The search's corrections were
   closed on argument in the reply to R4, `argument@consumer-interface@arg-35`, and in the reply to
   R5, `argument@consumer-interface@arg-50`, both shown to the owner; the owner's R5 point 1 ruled
   that the newer words replace the earlier ones recorded in an issue,
@@ -45,7 +47,7 @@ document cites each one.
   `argument@consumer-interface@arg-47`, `argument@consumer-interface@arg-50`.
 - **Rival weighed**: a manifest key declaring a Component internal, with a check that refuses a
   changelog entry in it; the session's default, heads only and a check later if entries keep
-  leaking, which the owner's "agreed" took. See the milestone document's "Losing alternatives".
+  leaking, which the owner's approval in R2 took. See the milestone document's "Losing alternatives".
 - **Its shape**: the milestone document's "Decided design"; this repository's heads,
   `spec@consumer-interface@klarch-conformance`.
 
@@ -54,7 +56,7 @@ document cites each one.
 - **Proposed by** the owner in R1 as a doc comment on each internal item; the session proposed, in
   the reply to R1, marking by scope, an item comment kept for an exception inside an interface
   module.
-- **Final state**: approved, on the owner's word in R2 ("internal-item-marking agreed"). The
+- **Final state**: approved, on the owner's word in R2, approving the thread. The
   checkpoint of the reply to R4 adds that a crate's crates.io page states the status in words,
   citing nothing, `argument@consumer-interface@arg-35`.
 - **Arguments that moved it**: `argument@consumer-interface@arg-4`,
@@ -65,7 +67,7 @@ document cites each one.
 
 - **Proposed by** the owner in R1, who doubted the terms external/internal and stable/unstable;
   the session's default, in the reply to R1, was "consumer interface" and "internal".
-- **Final state**: approved, on the owner's word in R2 ("interface-terms agreed"). The reply to R4
+- **Final state**: approved, on the owner's word in R2, approving the thread. The reply to R4
   closed on argument where the term is defined and how the installed text keeps one sense of
   "consumer", `argument@consumer-interface@arg-40`.
 - **Arguments that moved it**: `argument@consumer-interface@arg-5`,
@@ -75,7 +77,7 @@ document cites each one.
 ### In this repository, a changelog entry and a bump class come only from a change of the consumer interface, entered at the path the consumer uses `##changelog-scope-by-interface`
 
 - **Proposed by** the session in the reply to R1.
-- **Final state**: approved, on the owner's word in R2 ("changelog-scope-by-interface agreed").
+- **Final state**: approved, on the owner's word in R2, approving the thread.
   Three corrections were closed on argument in the reply to R4,
   `argument@consumer-interface@arg-36`, `argument@consumer-interface@arg-37` and
   `argument@consumer-interface@arg-38`, and one in the reply to R5,
@@ -89,8 +91,8 @@ document cites each one.
 ### Entry test 1 of a design head reads the project's consumer interface, and a Migration entry names the design-record axis `##head-test-reads-the-interface`
 
 - **Proposed by** the session in the reply to R1.
-- **Final state**: approved, on the owner's word in R2 ("head-test-reads-the-interface agreed");
-  the Migration entry naming the design-record axis, on the owner's word in R5 point 3 ("agreed"),
+- **Final state**: approved, on the owner's word in R2, approving the thread;
+  the Migration entry naming the design-record axis, on the owner's word in R5 point 3, approving it,
   with the owner's reason against a narrower pass, `argument@consumer-interface@arg-51`.
 - **Arguments that moved it**: `argument@consumer-interface@arg-1`,
   `argument@consumer-interface@arg-7`, `argument@consumer-interface@arg-17`,
@@ -101,19 +103,20 @@ document cites each one.
 ### A change to an internal item updates every caller in the same change, and keeps no shim, alias or near-duplicate `##internal-change-no-shim`
 
 - **Proposed by** the session in the reply to R1, from the behaviour the owner reported in R1.
-- **Final state**: approved, on the owner's word in R2 ("internal-change-no-shim agreed"). The
+- **Final state**: approved, on the owner's word in R2, approving the thread. The
   reply to R4 closed on argument that a re-export a split keeps is no shim,
   `argument@consumer-interface@arg-39`.
 - **Arguments that moved it**: `argument@consumer-interface@arg-1`,
   `argument@consumer-interface@arg-18`, `argument@consumer-interface@arg-29`,
-  `argument@consumer-interface@arg-39`.
+  `argument@consumer-interface@arg-39`; after the assembly, `argument@consumer-interface@arg-53`,
+  the owner's ruling on D2.
 - **Its shape**: `spec@consumer-interface@installed-rule`, "Decided design".
 
 ### A command's printed output is internal unless a head names it part of the consumer interface `##command-output-scope`
 
 - **Proposed by** the session in the reply to R1, taking the printed-output part of the question
   `issue@knowledge-architect@command-output-is-not-declared-a-contract` parks.
-- **Final state**: approved, on the owner's word in R2 ("command-output-scope agreed"). The reply to
+- **Final state**: approved, on the owner's word in R2, approving the thread. The reply to
   R4 closed on argument that the issue is narrowed to the machine-readable forms,
   `argument@consumer-interface@arg-43`.
 - **Arguments that moved it**: `argument@consumer-interface@arg-19`,
@@ -159,7 +162,8 @@ document cites each one.
 - **Proposed by** the owner in R3: the question might need to be considered by the goal audit
   procedure, which the owner was less sure of. The session read it as the review of the whole goal
   set, since the project audit has no goal axis, and put shapes A and B in the reply to R3.
-- **Final state**: approved, on the owner's word in R4: "yes I meant review, and agreed on A".
+- **Final state**: approved, on the owner's word in R4: the owner confirmed that they meant the review of the whole
+  goal set, and approved shape A.
 - **Arguments that moved it**: `argument@consumer-interface@arg-26`,
   `argument@consumer-interface@arg-27`, `argument@consumer-interface@arg-28`,
   `argument@consumer-interface@arg-33`.
@@ -172,8 +176,7 @@ document cites each one.
 - **Proposed by** the session in the reply to R4, from the record search's verdicts on
   `design@knowledge-architect@internals-included-not-exported` and
   `rejected@knowledge-architect@helper-exported-from-a-published-library`.
-- **Final state**: approved, on the owner's word in R5: "xtask-reaches-internals agreed on
-  rearguing them".
+- **Final state**: approved, on the owner's word in R5, approving that the two entries are argued again.
 - **Arguments that moved it**: `argument@consumer-interface@arg-45`.
 - **Its shape**: `spec@consumer-interface@klarch-conformance`, "Decided design".
 
@@ -190,7 +193,10 @@ where a consumer can reach everything; that they build too much backward compati
 change anything, or add functions with close to duplicated behaviour and implementation; that
 changelogs gain entries no consumer should be affected by; that various "interfaces" gain design
 heads that might not be warranted; and that the workflow's nudge to split into crates makes many
-items public in Rust's sense that are not intended for real external consumers.
+items public in Rust's sense that are not intended for real external consumers. The owner reported
+in the same message that the klarch workflow already reduces most of this behaviour, but does not
+remove all of it: a report of sessions in target projects, this one included. `argument@consumer-interface@arg-53` records the owner's later report on the same
+behaviour.
 
 ### What enters the interface follows from the goals and an intended consumer `##arg-2`
 
@@ -507,7 +513,8 @@ standard, reverses the owner's choice of A.
 Reply to R4, the session, decided by the record. Bears on
 `thread@consumer-interface@consumer-interface-record` and
 `thread@consumer-interface@internal-item-marking`. Consumers reach the extension items through
-`knowledge_architect::extension` in `cli` and through `testing`, per
+`knowledge_architect::extension` in `cli`, and through what `testing` re-exports of `check`'s
+module `run`, per
 `design@knowledge-architect@the-binary-crate-keeps-the-package-name`, and thaum depends on neither
 `check` nor `model`. The consumer interface crates: `knowledge-architect` (cli), `testing`, `gates`,
 `mutate`. Also in the interface: the installed text's skill names, agent names and section slugs,
@@ -664,3 +671,48 @@ narrower pass would apply very well to prune failing entries.
 R5, the owner, point 4. Bears on `thread@consumer-interface@consumer-goals-asked-at-goal-setting`.
 The owner agreed, and said the questions were never meant as binding rules, only as guidance on
 which questions the goals are expected to answer.
+
+### The behaviour is seen in sessions in target projects `##arg-53`
+
+The owner's ruling on D2 of the milestone document, after the assembly. Bears on
+`thread@consumer-interface@internal-change-no-shim`. The owner reported that, in sessions in
+target projects of knowledge-architect, they regularly had to stop agents from building shims and
+backward compatibility for interfaces used only internally. This is the real use, per
+`goal@the-workflow-improves-through-real-use`, that the instruction against shims rests on, per
+`design@agent-skills@behaviour-additions-need-real-use`; the Python projects of
+`argument@consumer-interface@arg-1` are no target projects, and are no part of that evidence.
+
+### Documented exceptions to semver are normal, and Rust declares its own `##arg-54`
+
+After the assembly, the owner, grounded by the session in its sources. Bears on
+`thread@consumer-interface@consumer-interface-rule`. It is normal for a project to have documented
+exceptions to semver: Rust itself declares classes of changes that break code as allowed in minor
+releases. So the rival is not "everything a published crate exposes is under semver" but semver for
+every public item, with documented exceptions. The sources:
+
+- RFC 1105, "API evolution", https://rust-lang.github.io/rfcs/1105-api-evolution.html, proposes that
+  "all major changes are breaking, but not all breaking changes are major", and classes adding a
+  public item as minor: "Note that adding new public items is currently a breaking change, due to
+  glob imports", and "This is considered a minor change because under the principles of this RFC",
+  the glob imports could have been written as explicit `use` statements. Its principle: "the same
+  code should be able to run against different minor revisions", and "Minor changes should require
+  at most minor amounts of work upon upgrade."
+- RFC 1122, "Language semver", https://rust-lang.github.io/rfcs/1122-language-semver.html, proposes
+  "that minor releases may only contain breaking changes that fix compiler bugs or other type-system
+  issues", and says of underspecified language semantics: "This may cause some existing code – and
+  in particular existing unsafe code – to break or become invalid."
+
+The owner's account was that Rust breaks, in minor releases, code whose shape serves little purpose
+to a developer working normally. RFC 1105 says that of the glob import, which an explicit `use`
+avoids. RFC 1122's ground is narrower: it admits a breaking change in a minor release to fix a
+compiler bug, a soundness hole or a type-system issue, not for a code shape of little use.
+
+### Semver only for documented items fits a project of one purpose; semver with exceptions fits a project of many users `##arg-55`
+
+After the assembly, the owner. Bears on `thread@consumer-interface@consumer-interface-rule`. Two
+shapes follow from `argument@consumer-interface@arg-54`: semver for every public item, minus
+documented exceptions, Rust's shape; or semver only for documented items, everything else internal,
+this milestone's. The owner argued that the second fits a project that serves a specific purpose
+and use case, whose goals name its consumers and their use, and that the first fits a very large
+project serving many kinds of users, shapes and environments, such as Rust, where documenting what
+is public would be the harder method to maintain.

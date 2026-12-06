@@ -57,14 +57,16 @@ One branch, under `skill@knowledge-architect-design` and
 1. remove `design@agent-skills@thread-slug-is-entry-id`, judged by the recording tests for a
    `rejected` entry, and every instruction that exists because of it, listed above, with their
    installed copies and a Migration entry;
-2. judge on their own reasons the rule that a thread is named by what it would decide, and the
-   mapping `#<thread> → <slug>, …` of `design@agent-skills@thread-yields-its-decisions-at-closure`,
-   neither of which cites the removed head;
+2. before item 1 removes the head, judge on a reason of its own each of two rules that live today
+   in `design@agent-skills@thread-slug-is-entry-id` and under the `%%` lines that cite it: the rule
+   that a thread is named by what it would decide, in the head's body in the agent-skills design
+   subdocument what-earns-a-record.md and in the "Naming." paragraph of the design skill's source;
+   and the mapping `#<thread> → <slug>, …`, in the head's body and in
+   `path@agent-skills@fragments/head-shape.md`; each kept is given its own ground and home, and each
+   that has none leaves with the head;
 3. close `issue@agent-skills@a-thread-that-rewrites-a-head-under-its-slug-has-no-rule-for-its-own-slug`,
    whose question the removal leaves without object;
 4. sweep the design homes and the installed sources for other texts that still treat a thread as one
    decision, starting from the texts the commit named above changed and the heads they cite, then
    by a grep for "the thread's decision", a singular "nearest rival" of a thread, and "the thread's
    slug", and repair or route each.
-
-Scheduled after the merge of the branch that carries `milestone@plans@consumer-interface`.
