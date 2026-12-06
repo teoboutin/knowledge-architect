@@ -184,7 +184,7 @@ both slice specs cite them.
   In the reply to R5, after the transcript report's seven disputes, it became the premise test: a
   statement belongs to the head when the argument defeating its nearest rival uses only premises the
   head's argument states. In the reply to R9 the record search returned the tripwire
-  `split-rule-from-exception`, now `tripwire@agent-skills@premise-test-read-two-ways`,: the premise test as drafted would split a rule
+  `split-rule-from-exception`, now `tripwire@agent-skills@premise-test-read-two-ways`: the premise test as drafted would split a rule
   from its own exception, so exceptions, parameters and deliveries always stay with the rule, and
   the clause "unless one loses to a nearest rival of its own" goes.
 - **Final state**: argued, on `argument@fewer-review-rounds@arg-59`, the last argument brought
@@ -937,7 +937,8 @@ applies in Y', and only F defeats it. F is a premise of its own, so the premise 
 split the exception." The revised test keeps exceptions, parameters and deliveries with the rule;
 "Dropping the 'unless one loses to a nearest rival of its own' clause removes the clause at the
 centre of three of the seven disputes." It is "less strict in two cases … stricter in one rare case:
-two statements with the same rival, where one needs a premise of its own."
+two statements with the same rival, where one needs a premise of its own." (`split-rule-from-exception` is now
+`tripwire@agent-skills@premise-test-read-two-ways`.)
 
 ### A reading an argument ranks is the session's; the owner is sent only a reading no argument ranks `##arg-60`
 

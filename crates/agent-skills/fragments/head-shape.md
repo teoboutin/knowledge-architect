@@ -73,11 +73,11 @@ later session that weighs a split or a merge of the Component then meets the arg
 defeat.
 
 %% The reading by direction: `design@agent-skills@ruling-read-by-its-direction`.
-**A head states the position the owner was shown.** The title and
-the body state the position as the owner saw it, in a plan document's thread or in the discussion of the bounded path. The position is read by its direction: a clause
-that relaxes it, drops part of it or turns it can still meet every title test, and is still
-not the position the owner was shown: it goes to the owner, as a change of the decision. A refinement within its
-direction, stricter, more detailed or reworded, is the head's to state.
+**The title and the body state the position the owner was shown**, as the owner saw it, in a plan
+document's thread or in the discussion of the bounded path. The position is read by its direction: a
+clause that relaxes it, drops part of it or turns it can still meet every title test, and is still
+not the position the owner was shown: it goes to the owner, as a change of the decision. A
+refinement within its direction, stricter, more detailed or reworded, is the head's to state.
 
 %% The rule: `design@agent-skills@title-misleads-bar`.
 **The slug and the title do not mislead about the decision**: the slug is often the only part a

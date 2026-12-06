@@ -477,11 +477,14 @@ a `rejected` entry, and recorded where one holds.
   `#finish-check-runs-shape-tests → final-check-runs-the-shape-rules`,
   `#claim-check-at-head-commit → claim-check-restated-at-the-final-step`, where each takes a head.
 - `thread@fewer-review-rounds@commit-lines-judged`:
-  the design head now `rejected@agent-skills@decision-lined-in-the-commit-that-writes-its-head`, reversed, judged by the
-  recording tests for a `rejected` entry; `design@agent-skills@decision-recorded-in-one-line`
-  rewritten to hold what stays: a line in a deliberation record, a line in a commit message for a
-  decision with no head, and the reviewer judging a line only there; cause P5 judged.
-  `#commit-lines-judged → decision-recorded-in-one-line`.
+  the design head now `rejected@agent-skills@decision-lined-in-the-commit-that-writes-its-head`,
+  reversed, judged by the recording tests for a `rejected` entry;
+  `design@agent-skills@decision-recorded-in-one-line` rewritten to hold the line in a plan
+  document's decided design, in a bounded path's commit message and in the commit implementing a
+  decision with no head; `design@agent-skills@no-line-for-a-decision-with-a-head` written for the
+  rule that a decision with a head takes no line in the commit that writes it, and the reviewer
+  judging a line only for a decision with no head; cause P5 judged.
+  `#commit-lines-judged → decision-recorded-in-one-line, no-line-for-a-decision-with-a-head`.
 - `thread@fewer-review-rounds@touched-head-scope` and
   `thread@fewer-review-rounds@older-debt-recording`: `design@agent-skills@existing-heads-on-touch`
   rewritten on case 2, its title made true of a head a plan's list missed, and its rejected rival,

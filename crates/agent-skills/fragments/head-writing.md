@@ -1,7 +1,7 @@
 %% The split of the rules on heads by act: `design@agent-skills@one-home-for-head-rules`.
-**The partition step comes first**, when it says it runs: before the head is written, or, for a
-decision that comes from a thread, at the thread's closure, whose groups the writer of the head
-applies. Write one head for each group the step gives a head.
+**The partition step comes first, at the moment it states**; for a decision that comes from a
+thread, the writer of the head applies the groups stated at the thread's closure. Write one head for
+each group the step gives a head.
 
 %% The rule and its rivals: `design@agent-skills@new-slug-refused-by-design-or-rejected-entry`.
 **A new entry's slug is checked with `{{command}} id <slug>...` before it is used.** It lists every
