@@ -360,8 +360,8 @@ closed on purpose: convergence is computed from it.
 
 %% The rule and its rival: `design@agent-skills@thread-yields-its-decisions-at-closure`; the line
 %% per decision: `design@agent-skills@decision-recorded-in-one-line`.
-**A thread is a shape, and it can carry several decisions**, when the rivals it beat lost on
-different axes.
+**A thread is a shape, and it can carry several decisions**, as the test of one decision groups its
+choices.
 
 {{fragment:decision-partition.md}}
 

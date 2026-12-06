@@ -332,9 +332,9 @@ text is written**, unless it was argued there, under `skill@knowledge-architect-
 a decision met during another task and settled there, by the owner's word or by the session's own
 choice. Where the task's work, with the decision, passes the design skill's test of bounded work,
 its bounded path keeps the record in the commit message, so the task needs no plan document and no
-new session; where it fails the test, the work moves to the full path, as that skill says. An addition that answers another question than the
-head's takes a head of its own, by the test of one decision per head of
-`skill@knowledge-architect-decision-recording@head-writing`. A member the head's
+new session; where it fails the test, the work moves to the full path, as that skill says. An addition that the test of one decision of the
+partition step makes a decision of its own takes a head of its own, as
+`skill@knowledge-architect-decision-recording@head-writing` states that test. A member the head's
 argument covers is recorded directly, routed as the next paragraph says; where the owner approved
 it, the approval is recorded in the commit, as the session's decision, not in the head. A change that relocates or rewords
 recorded decisions, a split of a head included, and adds or removes none, is not a decision: it
@@ -477,16 +477,19 @@ re-entry point), `superseded` (absorbed by a named other thread),
 `withdrawn` (retracted by its own proposer). The set is
 closed on purpose: convergence is computed from it.
 
-**A thread is a shape, and it can carry several decisions**, when the rivals it beat lost on
-different axes.
+**A thread is a shape, and it can carry several decisions**, as the test of one decision groups its
+choices.
 
-Two statements are one decision when they answer one question and lose to the same nearest rival.
-Before a head is written, or judged to hold one decision, each of its statements is given its
-nearest rival, so that one reading finds every decision the head bundles, not one per review; for a
-decision that comes from a thread, this runs at the thread's closure. A rule's exception, its
-parameter and its delivery belong to its head, since none means anything without the rule, unless
-one loses to a nearest rival of its own. Two statements that lose to different nearest rivals, or
-whose arguments share no premise, are two decisions. Each takes a head of its own when it passes an
+**The partition step.** Before a head is written, or judged to hold one decision, each choice of its
+decision is given its nearest rival, a rival argued in a discussion where there was one, otherwise
+one named then, so that one reading finds every decision the head bundles, not one per review; for a
+decision that comes from a thread, this runs at the thread's closure. A choice is a sentence that
+states what is built or excluded; a sentence that argues for one is no choice. The choices are then
+grouped into decisions by the test of one decision. A rule's exception (a case the rule does not
+cover), its parameter (a value the rule takes) and its delivery (where the rule is stated or
+applied) belong to its head. Any other choice belongs to the head when the argument that defeats its
+nearest rival uses only premises the head's argument states; a choice whose rival is defeated only
+by a premise of its own is a decision of its own. Each takes a head of its own when it passes an
 entry test, and a comment at its code when it passes none.
 
 State the groups with the closure, since the record is assembled from what the discussion states.
