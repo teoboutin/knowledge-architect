@@ -312,6 +312,14 @@ to the owner as an action that cannot be undone. The rivals, a drop by age or by
 backup ref holds, lose a commit no other ref holds for a branch never pushed, or after a rewrite that
 changes trees, `rejected@history@a-backup-dropped-whatever-it-holds`.
 
+One limit stands: the HEAD of a worktree that git marks prunable, its directory gone, is a holder
+too, and `git worktree prune`, or `git gc` once the grace period of `gc.worktreePruneExpire` has
+passed, removes that worktree's record with its HEAD, per git's documentation of `git gc`. A commit
+that HEAD alone held is then reached by no ref once its backup ref is dropped and the record
+pruned. The head keeps that limit over its rival, a holder test that leaves out every worktree
+git marks prunable, since the rival gains that case alone, which the owner reported implausible in
+the current use, where the pool's worktrees are nearly never expected to hold valuable content.
+
 **Relies on:**
 
 - `design@knowledge-architect@no-operation-loses-content`

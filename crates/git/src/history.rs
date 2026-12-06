@@ -432,7 +432,10 @@ pub fn commits_with_parents(
 /// object. A holder is a ref, or a HEAD, whose own name and the end of whose chain of symbolic
 /// refs both lie outside `excluded_prefix`: every ref outside the prefix that is not a symbolic
 /// ref, every symbolic ref there whose chain ends outside it, and the HEAD of every worktree, a
-/// bare repository's HEAD included, that is detached or whose chain ends outside it.
+/// bare repository's HEAD included, that is detached or whose chain ends outside it. That counts
+/// the HEAD of a worktree git marks prunable, whose directory is gone: `git worktree prune`, or
+/// `git gc` past the grace period of `gc.worktreePruneExpire`, removes its record with its HEAD,
+/// so what that HEAD alone held is held by nothing after.
 ///
 /// `excluded_prefix` is a part of a full ref name, such as `refs/klarch-history/`. A ref or a HEAD
 /// whose chain of symbolic refs ends under it holds nothing, as a ref under it holds nothing: it
