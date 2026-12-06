@@ -47,9 +47,8 @@ command with the slot's path as its argument from the main checkout.
 
 Each copy of the listing is a description of every project skill, carried in every later turn of
 the dispatching session: the review before the merge of 2026-12-05 gathered thirteen reports, each
-from an agent of its own, so one review can add a copy per agent that holds a slot. The context of
-the main session is what `primer@dispatching-work` keeps for the design, the decisions and the exchange with the owner. A
-listing scoped to a slot also offers a session a skill read from a detached checkout, which the
+from an agent of its own, so one review can add a copy per agent that holds a slot, a cost to the
+context of a session that carries its own work, per `primer@dispatching-work`. A listing scoped to a slot also offers a session a skill read from a detached checkout, which the
 next take resets.
 
 ### What would close it

@@ -409,7 +409,8 @@ not a decision.
 
 ## Subagents `##intake-subagents`
 
-Agents may establish any of the items a to h, the work divided as `primer@dispatching-work` says.
+Agents may establish any of the items a to h, where the session judges that a piece runs better
+apart, as `primer@dispatching-work` says.
 Brief each with the findings, the files to read, this skill and each skill of the project that adds
 to it, to load whole, the verdict files that the search of
 `skill@knowledge-architect-retrospective-intake@ground-before-judging` wrote for those findings, and
