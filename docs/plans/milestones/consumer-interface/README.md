@@ -18,7 +18,7 @@ of its own once its last slice has landed and every default it lists is ruled, c
 - Every name it uses is defined in it, under Names or New names, in one place, or exists in the
   tree.
 - Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
-  waits. No default awaits the owner: D1 and D2 of "Defaults awaiting the owner" are ruled.
+  waits. No default awaits the owner: D1 to D7 of "Defaults awaiting the owner" are ruled.
 - It was assembled from the transcript of one session. The discussion begins at the owner's message
   that opens "I want to discuss the definition of public API in a project following the klarch
   workflow", a pasted text, and ends at the owner's word on the last checkpoint, the message that
@@ -70,7 +70,7 @@ Two additions bind this milestone:
 | step 1 | step 1 of `skill@knowledge-architect-goal-setting@drawing-out-intent`, "Ask the owner to state their intent" |
 | the asks list | `skill@knowledge-architect-setup@asks-of-a-project` |
 | the design-record axis | the section "The design-record axis" of `skill@knowledge-architect-project-audit`, `skill@knowledge-architect-project-audit@design-record-axis` |
-| a crate-level doc | the `//!` lines at the top of a crate's src/lib.rs, which docs.rs renders, or of its src/main.rs where the crate has no library target |
+| a crate-level doc | the `//!` lines at the top of a crate's src/lib.rs, which docs.rs renders, or, where the crate has no library target, at the top of each of its binary crate roots, such as tools/xtask's src/main.rs and src/bin/fake_cargo.rs |
 | a crates.io page | a crate's CRATES-IO.md, per `design@knowledge-architect@crates-io-page-file`; every one is citation-free at the level `all` of `[walk.citation-free]` in knowledge-architect.toml |
 | the adopting projects | rootpoint, ventus and thaum |
 | the fragment of a split's reach | `path@agent-skills@fragments/split-reach.md`, which the development skill's section "A module with a signal for a split" includes |
@@ -191,11 +191,11 @@ slice that judges or updates each, are listed in each slice's spec: the installe
 | `design@knowledge-architect@changelog-per-published-crate` | argued again: its reader of one crate's package | 2 |
 | `design@knowledge-architect@facade-role-modules-per-kind-of-use` | argued again: `check` internal, `testing` left out | 2 |
 | `design@check@the-facade-publishes-what-a-consumer-needs` | argued again: a frontend that is no command line leaves it, since no goal names one; `create` internal | 2 |
-| `design@model@model-facade` | split by slice 2's conforming step; its wording on what makes an item public, then in the new head `public-for-a-dependent-across-a-crate-boundary`, rewritten at step 4 | 2 |
+| `design@model@model-facade` | split in three by slice 2's conforming step, which public items in the new head `public-for-a-dependent-across-a-crate-boundary` and the entity table public as it is in the new head `model-publishes-its-entity-table-as-is`; its wording on what makes an item public, then in the first new head, rewritten at step 4 | 2 |
 | `design@query@a-function-takes-a-configured-manifest` | its ground re-pointed from an undrafted intent to the root head | 2 |
 | `principle@an-operation-in-git-s-terms-is-the-library-s` | its clause "a function stays public whether or not a crate of the workspace calls it", argued again under `skill@knowledge-architect-design` | 2 |
 | `principle@integrated-test-through-public-api` | its "a consumer of the project" argued again under `skill@knowledge-architect-design`, keeping "benefits its consumers, such as those who write extensions" | 2 |
-| `rejected@knowledge-architect@narrowing-instead-of-documenting` | its scope restated: `git` and `check` fall outside it | 2 |
+| `rejected@knowledge-architect@narrowing-instead-of-documenting` | its scope restated by item: an item of the consumer interface stays inside it wherever it is defined, and an internal item of `git`, `check` or `model` falls outside it; cited afterwards by the head whose argument decides its question, or leaving the `rejected` home where none does | 2 |
 | `design@knowledge-architect@internals-included-not-exported` | argued again, reversed if its ground falls | 2 |
 | `rejected@knowledge-architect@helper-exported-from-a-published-library` | argued again with the head above; leaves the `rejected` home if the head is reversed, since its design is then built | 2 |
 
@@ -322,12 +322,27 @@ dependent               a Component that depends on another (replaces "consumer"
                         `consumer-questions-are-guidance-not-rules`
 `path@knowledge-architect@docs/design/components.md`   slice 2, only where step 6 reverses its head:
                         `maintenance-tool-uses-exports`
-`path@model@docs/design/the-crate.md`   slice 2, its conforming step: `public-for-a-dependent-across-a-crate-boundary`
+`path@model@docs/design/the-crate.md`   slice 2, its conforming step: `public-for-a-dependent-across-a-crate-boundary`,
+                        `model-publishes-its-entity-table-as-is`
+`path@agent-skills@docs/design/shipped-set.md`   slice 2: `installed-text-is-the-crate-s-consumer-interface`
+slice 2, its conforming step, beside the heads they are split out of:
+                        `skill-change-is-a-patch` and `documentation-lints-on-every-crate`, in
+                        versions-and-releases.md and build-and-tests.md of the root;
+                        `a-refused-argument-combination-is-a-domain-type` and
+                        `a-value-alone-is-checked-while-parsing`, in the root's components.md, D3;
+                        `show-bounds-by-the-owner-s-typed-text`, in the transcript design home;
+                        `history-prints-text-alone`, in the history design home
 
 # Existing names the work uses
 FRAGMENT_HOSTS          `path@agent-skills@src/lib.rs`
-knowledge_architect::{Model, Manifest, Finding, Document}, ::extension, ::document
-                        `path@cli@src/lib.rs`, re-exported from knowledge-architect-check
+knowledge_architect::{Model, Manifest, Finding, Document, FindError, CHECKER_VERSION, MANIFEST_NAME}, ::extension, ::document
+                        `path@cli@src/lib.rs`, re-exported from knowledge-architect-check, which defines
+                        some and re-exports others from knowledge-architect-model; the whole list is
+                        `path@cli@tests/public_paths.rs`
+knowledge_architect::extension::{Entry, EntryKind}
+                        defined in knowledge-architect-git, re-exported by check's module `extension`
+knowledge_architect::component_dir
+                        `path@cli@src/lib.rs`, a function of cli's own
 knowledge_architect::cli
                         `path@cli@src/lib.rs`, cli's own module, `pub mod cli;`
 ```
@@ -432,11 +447,12 @@ corrections of `argument@consumer-interface@arg-35` and `argument@consumer-inter
   the library at `knowledge_architect::…`, its root and its modules `extension`, `document` and
   `cli`), `knowledge-architect-testing`, `knowledge-architect-gates` and
   `knowledge-architect-mutate`, with the installed text's names above. Internal: `check`, `model`,
-  `git`, `cargo-reader`, `query`, `transcript`, `worktree-pool`, `create`, and `agent-skills` as a
+  `git`, `cargo-reader`, `query`, `transcript`, `worktree-pool`, `create`, `history`, and `agent-skills` as a
   library, though the text it installs is consumer interface, entered in its own changelog, per
   `design@knowledge-architect@changelog-entries`. The mapping is in
   `spec@consumer-interface@klarch-conformance`, "Mapping tables". An internal status is argued from
-  the goals, as no goal naming an intended consumer of the crate, and for `check` and `model` also
+  the goals, as no goal naming an intended consumer of the crate, and for `check`, `model` and
+  `git`, whose items `cli` and `testing` re-export, also
   from `design@knowledge-architect@the-binary-crate-keeps-the-package-name`, under which a project's
   build names `knowledge-architect` and no crate of the checks; what the adopting projects depend on,
   `argument@consumer-interface@arg-8`, is an observation that agrees, never a premise, since
@@ -468,12 +484,17 @@ corrections of `argument@consumer-interface@arg-35` and `argument@consumer-inter
   internal wording once, in the module's doc. An item's doc comment carries it only as an exception
   inside an interface module. An item added under a marked scope inherits its status.
 - **The wording follows the Rust prior art** of a published crate that disclaims its API: the crate
-  serves the project's own crates, is not intended for use outside the project, and its API may
-  change in any release with no entry in its changelog. An illustration of a shape, not authority:
+  serves the project's own crates, is not intended for use outside the project, and its API, except
+  an item a crate in the consumer interface re-exports, may change in any release with no entry in
+  its changelog, as `design@agent-skills@crate-status-line-cites-the-interface-head` has the
+  installed rule word it. The exception names no item: which re-exported items are interface rests
+  on the reviews and on the heads listing the consumer interface, on the owner's ruling at slice 2's
+  design audit. An illustration of a shape, not authority:
 
   ```rust
   //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
-  //! outside knowledge-architect. Its API may change in any release, with no entry in its changelog, per
+  //! outside knowledge-architect. Its API, except an item a crate in the consumer interface
+  //! re-exports, may change in any release, with no entry in its changelog, per
   //! `design@knowledge-architect@<the consumer interface head>`.
   ```
 
@@ -739,6 +760,37 @@ assembly and its reviews found two more, D1 and D2, which the owner ruled after 
   of knowledge-architect they regularly had to stop agents from building shims and backward
   compatibility for interfaces used only internally, `argument@consumer-interface@arg-53`; slice 1's
   step on the instruction against shims names that report as its evidence.
+
+The design audit of slice 2 found five more, each a conforming edit of a head step 1 of
+`spec@consumer-interface@klarch-conformance` carries, so each bears on no thread. The owner ruled
+the five after that audit: D3, D4 and D5 to their defaults, and, for D6 and D7, that the owner took
+the tasks in.
+
+- **D3**, ruled to its default. Statements 2 and 4 of `design@cli@command-parsing-home`, after step
+  1's split the heads `a-refused-argument-combination-is-a-domain-type` and
+  `a-value-alone-is-checked-while-parsing`, bind how the code of `cli` and of each domain crate
+  whose command it parses is written, so point 3 of
+  `skill@knowledge-architect-decision-recording@owning-component` may place them in the root's
+  design home, where point 4 would keep them in `cli`. **Default**: they move to the root design
+  subdocument components.md.
+- **D4**, ruled to its default. `design@model@cause-text-by-fragment-unless-absence` binds tests in
+  `check`, `query` and `testing`, so point 3 may place it in the root. **Default**: it moves, with its
+  slug, to the root design subdocument build-and-tests.md.
+- **D5**, ruled to its default. The paragraph of `design@query@occasion-shaped-output` on removing
+  the previous run's files and writing all-or-nothing answers another question than the head's and
+  passes no entry test, one site holding it, whose doc comments in the query crate's
+  src/worklist/judge.rs state it. **Default**: the paragraph is removed, those comments staying its
+  home, and `issue@query@two-query-heads-may-each-bundle-a-second-decision` closes with it.
+- **D6**, ruled: the owner took the task in. `design@query@worklist-writes-and-verifies-the-reports`
+  cites `goal@tasks-a-tool-does-better-are-the-tool-s`, which provides a tool only once the owner
+  has taken the task in, and records no take-in of the record search's tasks the command does.
+  **Default**: the take-in recorded "on the owner's word". **Ruling**: the owner took the record
+  search's tasks in; step 1 records the take-in "on the owner's word".
+- **D7**, ruled: the owner took the task in. The same for the transcript commands' tasks, in
+  `design@transcript@transcript-query-verbs`. **Default**: as D6. **Ruling**: the owner took the
+  transcript commands' tasks in; step 1 records the take-in "on the owner's word" there, and in
+  `design@transcript@transcript-command-reads-any-project`, whose ground the same take-in repairs, as
+  `issue@transcript@the-transcript-head-grounds-the-tool-on-the-workflow-s-ask` asks.
 
 ## Harvest
 
