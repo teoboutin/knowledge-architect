@@ -845,6 +845,49 @@ fn backups_never_select_a_symbolic_ref_or_a_ref_naming_no_commit() {
     }
 }
 
+/// The claim (finding 1 of the adversarial review of the repairs of step 5): a symbolic ref
+/// outside `refs/klarch-history/` whose target is a backup ref, and a HEAD that is a symbolic ref
+/// to one, hold nothing: the backup ref is listed as holding a commit no other ref holds, kept by
+/// `--older-than`, and refused by `--drop`, exit 1, nothing dropped, so its commit stays reached.
+/// Mutation checked, in `holders` of `path@git@src/history.rs`,
+/// `outside(&r.name) && r.symref.as_deref().is_none_or(outside)` made `outside(&r.name)` with the
+/// guard `if branch.as_deref().is_none_or(outside)` removed, the holders of the repairs of step 5;
+/// caught.
+#[test]
+fn a_symbolic_ref_or_a_head_into_the_backup_refs_holds_nothing() {
+    let (repo, _) = three_commits("backups-symbolic-holder");
+    repo.git(&["checkout", "-q", "-b", "gone"]);
+    let lost = repo.commit("lost");
+    repo.git(&["checkout", "-q", "main"]);
+    repo.git(&["branch", "-D", "gone"]);
+    repo.git(&["update-ref", OLD_UNHELD, &lost, ""]);
+
+    repo.git(&["symbolic-ref", "refs/heads/keep", OLD_UNHELD]);
+    let (out, err, code) = repo.run(&["history", "backups", "--older-than", "1d", "--apply"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(out.contains(&format!("  {OLD_UNHELD} {lost} ")), "{out}");
+    assert!(
+        out.contains("holds 1 commit(s) no other ref holds"),
+        "{out}"
+    );
+    assert!(out.contains(&format!("kept: {OLD_UNHELD},")), "{out}");
+    assert_eq!(backup_refs(&repo), [OLD_UNHELD]);
+    repo.git(&["symbolic-ref", "-d", "refs/heads/keep"]);
+
+    repo.git(&["symbolic-ref", "HEAD", OLD_UNHELD]);
+    let before = repo.state();
+    let (out, err, code) = repo.run(&["history", "backups", "--drop", OLD_UNHELD, "--apply"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        out.contains(&format!(
+            "refused: {OLD_UNHELD} holds commit(s) no other ref holds"
+        )),
+        "{out}"
+    );
+    assert!(out.contains(&lost), "{out}");
+    assert_eq!(repo.state(), before, "dropped");
+}
+
 /// The claim (the rows "the first drop failed" and "a drop failed after another ref was dropped"
 /// of the milestone's table "Outcome to exit code", B5 and B6 of the adversarial review of
 /// `backups`): where git refuses the first drop, the run exits 2, nothing dropped; where it refuses

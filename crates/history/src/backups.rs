@@ -1,12 +1,14 @@
 //! `backups`: every backup ref listed, each marked where it holds a commit no other ref holds, and,
-//! with `--apply`, dropped only where every commit it holds is held by another ref, per the
-//! milestone's decided design of the backup ref, `milestone@plans@history-commands`.
+//! with `--apply`, dropped only where every commit it holds is held by another ref, per
+//! `design@history@backups-drop-only-what-another-ref-holds`.
 //!
 //! "Another ref holds its commits" means every commit the backup ref reaches is reached by the
-//! refs outside `refs/klarch-history/`, taken together, HEAD included, by `git`'s
-//! `commits_only_reached_by`: another backup ref holds nothing here, or two backup refs of the same
+//! holders taken together, by `git`'s `commits_only_reached_by`: the refs, and the HEAD of every
+//! worktree, whose own name and the end of whose chain of symbolic refs both lie outside
+//! `refs/klarch-history/`. Another backup ref holds nothing here, or two backup refs of the same
 //! commits, which no other ref holds, would each count as the other's holder and one run would drop
-//! both. A `--drop` that names a backup ref holding a commit no other ref holds refuses the whole
+//! both; nor does a symbolic ref or a HEAD pointing to a backup ref, which a drop of that backup
+//! ref would leave dangling, its commits reached by nothing. A `--drop` that names a backup ref holding a commit no other ref holds refuses the whole
 //! run, nothing dropped, with or without `--apply` (D4): deleting such a ref is an operation by
 //! hand, which the owner reserves.
 //!
@@ -58,7 +60,7 @@ struct Backup {
     id: ObjectId,
     /// When it was created, from the stamp of its name; `None` for a name with none.
     created: Option<u64>,
-    /// The commits it reaches that no ref outside the backup refs reaches.
+    /// The commits it reaches that no holder reaches, as `commits_only_reached_by` reads them.
     unheld: Vec<ObjectId>,
 }
 
