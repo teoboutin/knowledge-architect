@@ -70,19 +70,22 @@ entry is left unpublished breaks Cargo's reading of a later patch,
 
 ### A version's bump is the class of what it changes in a consuming project `##versioning-policy`
 
-The table classes what the published crates do in a consuming project: the checks the checker runs
-over its tree, its commands, its manifest, the library APIs and the installed skills. A check, a
-command or an addition in the table is one of those. A change internal to this repository, such as
-a test, a gate or a subcommand of tools/xtask, is outside the table, and so is a file a crate ships
-for reading alone, such as its changelog: each is at most a patch, since no consuming project meets
-it, and the version tells a consuming project what moving to it may change in it, as the last
+The table classes what the consumer interface does in a consuming project, as
+`design@knowledge-architect@this-repository-s-consumer-interface` lists it: the checks the checker
+runs over its tree, its commands, with the printed forms
+`design@knowledge-architect@printed-output-internal-unless-named` names, its manifest, the library
+API of the crates of the consumer interface and the installed skills. A check, a command or an
+addition in the table is one of those. A change internal to this repository, such as a test, a gate
+or a subcommand of tools/xtask, is outside the table, and so is a change to an internal crate's API
+that no consumer meets, and a file a crate ships for reading alone, such as its changelog: each is
+at most a patch, since no consuming project meets it, and the version tells a consuming project what moving to it may change in it, as the last
 paragraph says.
 
 | bump | when |
 | --- | --- |
 | patch | skill changes; a check becomes looser; code changes that change no check and no command |
 | minor | a check becomes stricter, or a check is added, even when a project must change its content to pass it; additions that change nothing existing; command and manifest changes that only add |
-| major | a command change that breaks existing usage; a change to the documents and homes a project must carry; a manifest that was valid and stops being accepted; a breaking change to the library API |
+| major | a command change that breaks existing usage; a change to the documents and homes a project must carry; a manifest that was valid and stops being accepted; a breaking change to the library API of the consumer interface |
 
 The bullets below refine the table.
 
@@ -98,10 +101,11 @@ The bullets below refine the table.
   `design@agent-skills@exact-pin`, so that consumer meets the change only at an explicit pin move,
   and the Migration entry of `design@knowledge-architect@changelog-entries` names the change for
   it.
-- **The library API is a surface of its own.** A breaking change there makes an extension fail to
-  compile, which is worse than a new finding, so it is major, and never a patch. Which changes to
-  the library are breaking is narrowed by `design@check@ne-minimal`. The gates library's API is a
-  surface of the same kind: a break there makes a project's maintenance binary fail to compile.
+- **The library API is a surface of its own**: the library at `knowledge_architect::…`, an
+  extension's, with every item re-exported there, and the libraries of `gates`, `mutate` and
+  `testing`. A breaking change there makes an extension, its tests or a project's maintenance binary
+  fail to compile, which is worse than a new finding, so it is major, and never a patch. Which
+  changes to the library are breaking is narrowed by `design@check@ne-minimal`.
 - **The manifest test.** Under a minor release every manifest that was valid stays valid. Renaming
   a key is major, unless the old spelling stays accepted with a deprecation finding.
 - **Size does not make a major.** A major that sometimes means "breaking" and sometimes means
@@ -121,6 +125,7 @@ patch's included, say what else it must change, per `goal@every-target-project-c
 **Relies on:**
 
 - `design@agent-skills@exact-pin`
+- `design@knowledge-architect@this-repository-s-consumer-interface`
 
 ### A skill change is a patch, though it can bring a finding `##skill-change-is-a-patch`
 
@@ -154,11 +159,13 @@ Whether to take the book's reading is `issue@knowledge-architect@a-minor-change-
 - `design@knowledge-architect@versioning-policy`
 - `design@agent-skills@exact-pin`
 
-### The changelog records what a consumer must plan for: one entry per change that passes a test `##changelog-entries`
+### The changelog records what a consumer must plan for: one entry per change of the consumer interface that passes a test `##changelog-entries`
 
 An entry of a crate's CHANGELOG.md is written for a consumer planning a move to the version, per
-`goal@every-target-project-can-adopt-it`. It exists when the change passes one of three tests, and
-its category names that test:
+`goal@every-target-project-can-adopt-it`. It exists only for a change of the consumer interface, as
+`design@knowledge-architect@this-repository-s-consumer-interface` lists it, since a change no
+consumer meets tells a consumer nothing to plan for; and it exists when the change passes one of
+three tests, and its category names that test:
 
 - **Migration**: one entry per thing a consumer must change in its own files, saying what.
   Running the install of the agent skills again is never an entry; a change the consumer must make
@@ -201,26 +208,42 @@ and writes none of its own.
 **Relies on:**
 
 - `design@knowledge-architect@versioning-policy`
+- `design@knowledge-architect@this-repository-s-consumer-interface`
 
-### A changelog entry goes to every crate whose public surface a consumer meets the change through `##entry-owning-component`
+### A changelog entry goes to every crate whose interface a consumer meets the change through, wherever its code lands `##entry-owning-component`
 
 An entry of `design@knowledge-architect@changelog-entries` is written in the changelog of the crate
-whose public surface the consumer meets the change through: a finding of a check in `check`, even
-where phase 2, in `model`, reports it; a key of the manifest in `model`, which reads the manifest; a
-command in `cli`; a change of a library item in the crate that defines it, and in every crate that
-re-exports it at a public path. A change that a consumer meets through several crates is an entry in
-each of them, since a reader of one crate's package by hand reads that crate's changelog alone, per
-`design@knowledge-architect@changelog-per-published-crate`, and the pin move reads the changelogs of
-the crates in the project's graph alone, per `design@query@changelog-selects-by-repository`. A change to where a consumer finds the entries it must act on is met
-through the changelog or changelogs that the consumer's installed text reads, since a consumer
-whose installed text predates the change reads those alone, so its entry is written there. The
-installed skills are the text the crate agent-skills ships, so `[changelog.category-components]` in
+whose interface the consumer meets the change through, wherever the change's code lands, by
+`design@knowledge-architect@this-repository-s-consumer-interface`: a finding of a check in `cli`,
+even where its code is in `check`, or phase 2, in `model`, reports it; a key of the manifest in
+`cli`, the tool's interface, though `model` reads the manifest; a command or an option in `cli`; a
+printed form `design@knowledge-architect@printed-output-internal-unless-named` names in the crate it
+names it with, `cli` for what `klarch` prints, `gates` for what the gates runner prints and `mutate`
+for what the hand mutation prints; a change of an item at `knowledge_architect::…`, or of a method a
+consumer can call there on a re-exported type, in `cli`, wherever its code lands, in `check`,
+`model` or `git`; an item of `testing`'s library, `check`'s module `run` that it re-exports
+included, in `testing`; an item of the gates library in `gates`, and of the mutation library in
+`mutate`. An internal change that changes what a consumer meets, such as a change of `git` that
+alters a check's verdict, is entered in the interface crate the consumer meets it through; an
+internal change no consumer meets has no entry. A change that a consumer meets through several
+crates is an entry in each of them, since a reader of one crate's package by hand reads that
+crate's changelog alone, per `design@knowledge-architect@changelog-per-published-crate`, and the pin
+move reads the changelogs of the crates in the project's graph alone, per
+`design@query@changelog-selects-by-repository`. A change to where a consumer finds the entries it
+must act on is met through the changelog or changelogs that the consumer's installed text reads,
+since a consumer whose installed text predates the change reads those alone, so its entry is written
+there. A change of the installed text goes to `agent-skills`, though that crate's library is
+internal, per `design@agent-skills@installed-text-is-the-crate-s-consumer-interface`: the installed
+skills are the text the crate agent-skills ships, so `[changelog.category-components]` in
 knowledge-architect.toml admits the Workflow category in that crate's changelog alone.
 
 The nearest rival places an entry in the crate whose code the change lands in. It is simpler for
 the author, whose diff names that crate, and it shows the reader the internal layering of the
 checker: the reader of a check's finding would have to know that phases 1 to 3 run in `model`, per
-`design@knowledge-architect@model-crate`, to look for it there. A source file at the root for the
+`design@knowledge-architect@model-crate`, to look for it there. An entry in the crate that defines a
+re-exported item loses for the same reader: no consumer's build names `check` or `model`, per
+`design@knowledge-architect@the-binary-crate-keeps-the-package-name`, so a consumer never reads
+their changelogs. A source file at the root for the
 entries of no single crate loses too: the reader of one crate alone never reads it, and the root's
 name, `knowledge-architect`, is the binary's package's, so its heading would collide with the
 binary's in the assembled file, which names each crate by its package, per
@@ -230,6 +253,7 @@ binary's in the assembled file, which names each crate by its package, per
 
 - `design@knowledge-architect@changelog-per-published-crate`
 - `design@query@changelog-selects-by-repository`
+- `design@knowledge-architect@this-repository-s-consumer-interface`
 
 ### A changelog section's content is fixed at its release `##changelog-section-fixed-at-release`
 

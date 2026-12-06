@@ -36,4 +36,5 @@ plan document that one phase reads and another does not, which the phase-gated r
 
 `plan_home` reads the plan documents through a reader `model` exports, and one function judges
 declared groups for both homes; or a test that reads one tree through the three units and compares
-what each finds. The first makes the reader public API of `model`, with a changelog entry.
+what each finds. The first makes the reader public in `model`, an internal crate, so it owes no changelog entry
+unless a consumer meets the change, per `design@knowledge-architect@changelog-entries`.

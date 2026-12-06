@@ -195,7 +195,9 @@ knowledge-architect provides holds nothing particular to one target project.
 Each changelog crate, per `design@model@changelog-crates-are-listed-or-published`, every crate
 under crates/ here, holds a CHANGELOG.md in its directory, listed in its `include`, per
 `design@check@changelog-include-check`, that holds that crate's entries alone: `Next release` first,
-then each released version with an entry in that crate, per `design@model@absent-version-section`.
+then each released version with an entry in that crate, per `design@model@absent-version-section`;
+an internal crate keeps its file, with no section for a version with no entry, since a change no
+consumer meets has none.
 An entry goes to the crates that `design@knowledge-architect@entry-owning-component` names. The
 changelog of the whole project is one file, CHANGELOG.md at the root, generated from the crates'
 files, per `design@model@assembled-changelog-location`; no package holds it, and no second copy of
@@ -204,7 +206,7 @@ it exists.
 A pin move reads no crate's file alone: `klarch changelog` reads every package of the project's
 graph that shares the named package's repository, per `design@query@changelog-selects-by-repository`.
 The reader of one crate's file is a reader of that crate's package by hand, as of a package of a
-project, such as a tool of its own, that depends on `git` or on `gates` and on no other crate of
+project, such as a tool of its own, that depends on `gates` or on `mutate` and on no other crate of
 this repository, while the project pins the checker, per
 `design@knowledge-architect@version-lockstep`. A changelog shared by every crate gives that reader
 the entries of every crate, most of them about a surface it never meets. And since no released
