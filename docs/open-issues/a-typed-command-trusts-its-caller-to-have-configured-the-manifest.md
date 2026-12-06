@@ -30,7 +30,8 @@ over a manifest the binary refuses. `cli::run` configures for every command, so 
 A lead, not a decision: a type only `extension::configure` can return, which each typed command takes in place of `&Manifest`.
 Not established: what that does to `Manifest` as the facades publish it.
 
-`design@query@a-function-takes-a-configured-manifest` answers the same question for a tool that links no check. In `create`, `init` and
+`design@query@a-function-takes-a-configured-manifest` weighs the same type for `query`, and keeps the plain manifest while
+the extent of the type's change to `Manifest` is not established, the session's ranking. In `create`, `init` and
 `new_component` configure the manifest they parse from the text they wrote, and `new_component` still takes the caller's as configured.
 
 ### Why it matters
