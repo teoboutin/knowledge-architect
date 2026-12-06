@@ -936,12 +936,15 @@ fn a_failed_drop_exits_2_where_it_is_the_first_and_1_after_another() {
 
 /// The claim (C15, R1 of the adversarial review of `reword`): a HEAD that is a symbolic ref to a
 /// tag, or to a remote-tracking ref, is on no branch, and every rewrite refuses it as it refuses a
-/// detached HEAD, exit 1 in the plan run, naming the ref, and `--apply` then moves no ref.
+/// detached HEAD, exit 1 in the plan run, naming the ref, the plan's `range:` line naming it too,
+/// and `--apply` then moves no ref.
 /// Mutations checked: in `current_branch` of `path@git@src/refs.rs`,
 /// `Ok(target.starts_with("refs/heads/").then_some(target))` made `Ok(Some(target))`, which moves
 /// the tag; and in `plan` of `path@history@src/reword.rs`, the arm `(None, Some(target)) =>
 /// refusals.push(format!(` made `(None, Some(_)) => {}` with its message removed, which plans the
-/// run as if HEAD were on a branch; each caught.
+/// run as if HEAD were on a branch; and (finding 2 of the adversarial review of the repairs of
+/// step 5), in `reword` of the same file, `.or(head_ref.as_deref())` made `.or(None)`, which
+/// prints the plan's `range:` line as on a detached HEAD; each caught.
 #[test]
 fn a_head_on_a_tag_or_a_remote_tracking_ref_is_refused() {
     for (tag, target) in [
@@ -970,6 +973,10 @@ fn a_head_on_a_tag_or_a_remote_tracking_ref_is_refused() {
             assert_eq!(code, 1, "{target}: {out}{err}");
             assert!(
                 out.contains(&format!("refused: HEAD is on {target}, which is no branch")),
+                "{out}"
+            );
+            assert!(
+                line(&out, "range: ").ends_with(&format!(" on {target}")),
                 "{out}"
             );
             assert_eq!(
