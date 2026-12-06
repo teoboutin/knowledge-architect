@@ -70,7 +70,7 @@ Two additions bind this milestone:
 | step 1 | step 1 of `skill@knowledge-architect-goal-setting@drawing-out-intent`, "Ask the owner to state their intent" |
 | the asks list | `skill@knowledge-architect-setup@asks-of-a-project` |
 | the design-record axis | the section "The design-record axis" of `skill@knowledge-architect-project-audit`, `skill@knowledge-architect-project-audit@design-record-axis` |
-| a crate-level doc | the `//!` lines at the top of a crate's src/lib.rs, which docs.rs renders |
+| a crate-level doc | the `//!` lines at the top of a crate's src/lib.rs, which docs.rs renders, or of its src/main.rs where the crate has no library target |
 | a crates.io page | a crate's CRATES-IO.md, per `design@knowledge-architect@crates-io-page-file`; every one is citation-free at the level `all` of `[walk.citation-free]` in knowledge-architect.toml |
 | the adopting projects | rootpoint, ventus and thaum |
 | the fragment of a split's reach | `path@agent-skills@fragments/split-reach.md`, which the development skill's section "A module with a signal for a split" includes |
@@ -182,8 +182,8 @@ slice that judges or updates each, are listed in each slice's spec: the installe
 
 | decision | change | slice |
 | --- | --- | --- |
-| `design@agent-skills@a-head-is-owed-by-an-entry-test` | test 1 restated over the consumer interface | 1 |
-| `design@agent-skills@code-claims-scope` | the reviewer's check reads the consumer interface | 1 |
+| `design@agent-skills@a-head-is-owed-by-an-entry-test` | test 1 restated over the consumer interface, in the head of its reading of test 1 that slice 1's conforming step cuts out of it | 1 |
+| `design@agent-skills@code-claims-scope` | the reviewer's check reads the consumer interface, in the head on documentation completeness that slice 1's conforming step cuts out of it | 1 |
 | `design@agent-skills@dependency-decision-home` | "a consumer of its interface" becomes "a dependent" | 1 |
 | `design@knowledge-architect@versioning-policy` | the table classes what the consumer interface does | 2 |
 | `design@knowledge-architect@changelog-entries` | entries only for changes of the consumer interface | 2 |
@@ -294,7 +294,13 @@ dependent               a Component that depends on another (replaces "consumer"
                         `consumer-interface-and-internal-terms`, `consumer-interface-recorded-in-heads`;
                         each only where an entry test passes:
                         `crate-status-line-cites-the-interface-head`,
-                        `re-exported-item-is-interface-at-the-consumer-s-path`
+                        `re-exported-item-is-interface-at-the-consumer-s-path`;
+                        slice 1, its conforming step: `entry-test-1-covers-every-kind-of-interface`,
+                        `entry-test-2-counts-the-sites-of-one-reason`,
+                        `entry-test-3-counts-measured-behaviour`; its harvest, where the reading
+                        has its own head: `entry-test-1-reads-the-consumer-interface`
+`path@agent-skills@docs/design/reviews.md`   slice 1, its conforming step:
+                        `code-claims-reads-documentation-completeness`
 `path@agent-skills@docs/design/development.md`           slice 1, each only where an entry test passes:
                         `internal-change-keeps-no-shim`, `internal-status-marked-by-scope`
 `path@knowledge-architect@docs/design/naming-and-packaging.md`   slice 2: `this-repository-s-consumer-interface`,
