@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-11 entries
+12 entries
 
 | kind | title |
 | --- | --- |
@@ -15,3 +15,4 @@
 | observation | [`transcript show` reads the session's file twice and expects to find the session again](show-reads-the-session-s-file-twice-and-expects-the-session-again.md) |
 | todo | [A tool result the harness persisted is shown as its preview, and no header names it](a-persisted-tool-result-is-named-in-no-header.md) |
 | todo | [The transcript attachment type `dynamic_skill` is not classed](the-attachment-type-dynamic-skill-is-unclassified.md) |
+| todo | [The transcript attachment type `workflow_size_guideline_change` is not classed](the-attachment-type-workflow-size-guideline-change-is-unclassified.md) |
