@@ -149,43 +149,80 @@ tool through a Cargo `[patch]` waits for a first real need, `issue@agent-skills@
 
 - `design@agent-skills@installed-fix-goes-upstream`
 
-### That the public items of a crate in the consumer interface are documented is a lint's to check, asked where the review relies on it `##documentation-presence-is-linted`
+### That an item of the consumer interface is documented is a lint's to check, not the code-claims reviewer's `##documentation-presence-is-linted`
 
-The setup asks a crate in a target project's consumer interface, or partly in it, as its heads
-record it, per `design@agent-skills@consumer-interface-recorded-in-heads`, to warn on
-`missing_docs`, `clippy::missing_errors_doc` and `clippy::missing_panics_doc`. A lint answers
-whether an item is documented with no reading. What an item's documentation says is the
-code-claims axis's: read for truth wherever a diff writes it, per
-`design@agent-skills@code-claims-scope`, and, for an item of the consumer interface, read for what
-it leaves out, per `design@agent-skills@consumer-interface-documentation-completeness-is-reviewed`
-and `design@agent-skills@documentation-completeness-read-on-the-consumer-interface-alone`, by the
-method `design@agent-skills@code-claims-reads-documentation-completeness` argues against a reviewer
-of its own. The code-claims axis does not judge whether an item is documented, so on the consumer
-interface the review relies on the lints turned into failures, which makes them an ask there, per
-`principle@ask-by-reliance`, held on this head's argument; how they are turned into failures is
-`design@agent-skills@documentation-lints-fail-through-the-clippy-gate`.
-
-On any other crate a project publishes, the setup recommends the same lints and asks nothing. The
-rival, the ask on every published crate, fails `principle@ask-by-reliance`: the question on what a
-documentation leaves out reads the consumer interface alone, so no instruction of the installed
-text and no tool relies on whether an internal item is documented, and a project that lacks the
-lints there loses nothing of knowledge-architect's working. The recommendation serves
-`goal@the-workflow-leads-to-better-code`, which aims the workflow at code of better quality in a
-target project; it asks nothing, so a project that drops the lints there still follows every ask.
-Cargo sets a lint for a whole crate, so the ask reaches every public item of a crate partly in the
-consumer interface; the part relied on is its items of the consumer interface, and how a project
-meets the rest is its own, per `principle@ask-by-reliance`.
+Three lints answer whether a public item is documented: `missing_docs`,
+`clippy::missing_errors_doc` and `clippy::missing_panics_doc`. A lint answers that with no reading.
+What an item's documentation says is the code-claims axis's: read for truth wherever a diff writes
+it, per `design@agent-skills@code-claims-scope`, and, for an item of the consumer interface, read for
+what it leaves out, per `design@agent-skills@consumer-interface-documentation-completeness-is-reviewed`,
+by the method `design@agent-skills@code-claims-reads-documentation-completeness` argues against a
+reviewer of its own. The rival, the code-claims axis judging whether an item is documented too,
+judges only the items a branch's diff adds or changes, once, at the review before the merge, where a
+lint judges every public item of the crate at each run of the gates, with no reading. So the review
+relies on the lints turned into failures, and which crates the setup asks them of is
+`design@agent-skills@documentation-lints-asked-where-the-review-relies`.
 
 **Relies on:**
 
 - `design@agent-skills@consumer-interface-documentation-completeness-is-reviewed`
+
+### The documentation lints are asked of each crate that defines an item of the consumer interface `##documentation-lints-asked-where-the-review-relies`
+
+The setup asks the lints of `design@agent-skills@documentation-presence-is-linted` of a crate in a
+target project's consumer interface, or partly in it, as its heads record it, per
+`design@agent-skills@consumer-interface-recorded-in-heads`. A crate that defines an item a crate of
+the consumer interface re-exports is asked the lints too, whatever its status: the item is in the
+consumer interface at the re-exporting path, per
+`design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`, while its defining crate
+may stay internal, and a lint reports an undocumented item in the crate that defines it and never in
+a crate that re-exports it. Measured on cargo 1.99.1, and re-taken by a workspace whose crate `b`
+sets `[lints.rust] missing_docs = "warn"` and holds `pub use a::Foo;` and an undocumented
+`pub struct Undoc;`, while crate `a`, with no lints, defines an undocumented `pub struct Foo;`:
+`cargo check -p b` reports `Undoc` alone; and with `[lints.clippy] missing_errors_doc = "warn"` and
+`missing_panics_doc = "warn"` in `b`, and re-exported functions of `a` that return a `Result` with no
+`# Errors` section or can panic with no `# Panics` section, `cargo clippy -p b` reports nothing for
+them.
+Cargo's `[lints]` table sets a lint for a whole crate, so the ask reaches every public item of a
+crate it covers that is not wholly in the consumer interface; the part relied on is its items of the consumer interface, and how a project
+meets the rest is its own, per `principle@ask-by-reliance`.
+
+The review relies on the lints there, which makes them an ask, per `principle@ask-by-reliance`,
+held on this head's argument; how they are turned into failures is
+`design@agent-skills@documentation-lints-fail-through-the-clippy-gate`. The rival, the ask on every
+published crate, fails that principle: the question on what a documentation leaves out reads the
+consumer interface alone, per
+`design@agent-skills@documentation-completeness-read-on-the-consumer-interface-alone`, so with the
+defining crates of re-exported items covered, no instruction of the installed text and no tool
+relies on whether an item outside the consumer interface is documented, and a project that lacks
+the lints on a crate the ask does not cover loses nothing of knowledge-architect's working.
+
+**Relies on:**
+
+- `design@agent-skills@documentation-presence-is-linted`
 - `design@agent-skills@documentation-completeness-read-on-the-consumer-interface-alone`
+- `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`
 - `principle@ask-by-reliance`
+
+### On a published crate the documentation-lint ask does not cover, the setup recommends the lints and asks nothing `##documentation-lints-recommended-on-other-published-crates`
+
+On a published crate that the ask of
+`design@agent-skills@documentation-lints-asked-where-the-review-relies` does not cover, the setup
+recommends the same lints at `"warn"`. The rival, a setup silent on those crates, serves
+`goal@the-workflow-leads-to-better-code` less, which aims what the workflow says about code at code
+of better quality in a target project: the lints keep each public item of a published crate
+documented at no reader's cost, and the setup is where a project meets them. The recommendation
+asks nothing, so a project that drops the lints there still follows every ask, per
+`principle@ask-by-reliance`.
+
+**Relies on:**
+
+- `design@agent-skills@documentation-lints-asked-where-the-review-relies`
 
 ### The documentation lints are asked at "warn", and the clippy gate run with warnings denied turns them into failures `##documentation-lints-fail-through-the-clippy-gate`
 
 The three lints of `design@agent-skills@documentation-presence-is-linted` are asked at `"warn"` on
-the crates its ask covers, and the clippy gate of the project's gates command,
+the crates `design@agent-skills@documentation-lints-asked-where-the-review-relies` covers, and the clippy gate of the project's gates command,
 `design@agent-skills@one-gates-command-ask`, run with warnings denied, turns them into failures; the
 gate is part of the ask, so a project with a crate the ask covers removes no such gate from its
 list, the one exception of `design@gates@a-project-holds-its-gate-list`. The
@@ -196,6 +233,7 @@ denying warnings asks nothing more.
 **Relies on:**
 
 - `design@agent-skills@documentation-presence-is-linted`
+- `design@agent-skills@documentation-lints-asked-where-the-review-relies`
 
 ## Splitting code and the design record
 

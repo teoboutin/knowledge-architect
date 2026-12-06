@@ -17,7 +17,8 @@ beyond its list and the call that runs it: the rest is the library's, per
 receives, so a Rust project's list is the recommended one, `design@gates@recommended-gate-list`,
 with its own edits. It removes no gate that an ask of
 `principle@ask-by-reliance` needs: the clippy gate with warnings denied, which the
-documentation lints of a crate in the project's consumer interface, or partly in it, need, per `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`, and
+documentation lints of a crate `design@agent-skills@documentation-lints-asked-where-the-review-relies`
+covers need, per `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`, and
 `clippy::undocumented_unsafe_blocks` in a crate that denies `unsafe` code rather than forbidding it,
 per `design@agent-skills@no-security-axis`. The nearest rival, a list the library fixes, would leave no place for what is
 particular to one project, which `goal@generic-tools-and-procedures-are-shipped` keeps in that

@@ -38,7 +38,7 @@ instance of this entry could do too; it does not answer how a session finds the 
 problem appears, since neither is read then.
 
 - the section `skill@knowledge-architect-setup@rust-project`, which asks lints, the documentation
-  ones per `design@agent-skills@documentation-presence-is-linted`, and is read at a setup;
+  ones per `design@agent-skills@documentation-lints-asked-where-the-review-relies`, and is read at a setup;
 - the files `klarch init --rust` writes, per `design@create@rust-scaffold`, into a project
   with no `Cargo.toml` alone;
 - the Migration entries of each published crate's changelog, per

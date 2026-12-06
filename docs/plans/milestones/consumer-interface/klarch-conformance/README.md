@@ -88,7 +88,9 @@ In this order, each step a commit or more of its own:
    workflow reads; and the summary lines `checked:`, `registers:` and `references:` that
    `agent@knowledge-architect-routing-reviewer` reports. Where a crate the owner wants in has no goal, a goal is drafted
    under `skill@knowledge-architect-goal-setting`, `argument@consumer-interface@arg-31`; none is
-   known.
+   known. Once the root head is written, the step argues
+   `design@knowledge-architect@doc-lints-table` again, whose argument against the documentation
+   lints on the crates the setup's ask covers alone rests on the root holding no such head.
 3. **The versioning and changelog heads, rewritten to the consumer interface**,
    `thread@consumer-interface@changelog-scope-by-interface`:
    - `design@knowledge-architect@versioning-policy`: the table classes what the consumer interface
@@ -365,6 +367,11 @@ In this order, each step a commit or more of its own:
 - `rejected@knowledge-architect@narrowing-instead-of-documenting`, step 5. Cited at:
   extensions-and-api.md line 129 and the principle, line 212 of the root principles subdocument
   the-tools.md, step 5; line 126 of the search file of `milestone@plans@history-commands`, left as it is.
+- `design@knowledge-architect@doc-lints-table`, step 2, which may rewrite it: its argument against
+  the documentation lints on the crates the setup's ask covers alone rests on the root's design
+  home holding no head that lists them, which step 2 writes, so step 2 argues it again. Cited at:
+  the `%%` line of the setup skill's section on a Rust project, `path@agent-skills@content/skills/setup/SKILL.md`,
+  and `rejected@knowledge-architect@lint-table-per-published-crate`, each read at step 2.
 - `design@knowledge-architect@internals-included-not-exported` and
   `rejected@knowledge-architect@helper-exported-from-a-published-library`, step 6. Cited at:
   `path@transcript@src/kinds.rs` line 7, `path@transcript@src/lib.rs` line 43, components.md lines
@@ -378,11 +385,8 @@ In this order, each step a commit or more of its own:
 the coined sense, which `grep -rn "its consumers meet" docs/design` returns. The other grep,
 `grep -rn "library API\|outside the workspace\|consumers outside" docs/design crates/*/docs/design*`,
 returns `design@knowledge-architect@versioning-policy`, rewritten at step 3, the titles of check's
-design subdocument on extensions and the library API, and line 308 of the root design subdocument
-build-and-tests.md, about a build profile, no head on this subject: it keeps no other head.
-`design@knowledge-architect@doc-lints-table` is touched at step 2: its argument against the
-documentation lints on the crates of the consumer interface alone rests on the root's design home
-holding no head that lists them, which step 2 writes, so the head is argued again there.
+design subdocument on extensions and the library API, and a line of the root design subdocument
+build-and-tests.md about a build profile, no head on this subject: it keeps no other head.
 
 ## Decided design
 
