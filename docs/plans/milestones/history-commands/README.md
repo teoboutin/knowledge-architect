@@ -1586,7 +1586,7 @@ reopens `thread@history-commands@tree-fixer-home`.
 
 Each slice is one branch and one pull request, merged before the next begins.
 
-1. [Slice 1: the write side of `git`, the history crate, and `reword`](write-side-and-reword/README.md):
+1. [Slice 1: the write side of `git`, the history crate, and `reword`](harvested/write-side-and-reword/README.md):
    the write side, in modules by domain beside those the worktree spec landed, the reword among
    it; the crate, its dispatch where no manifest is found at the three
    sites, the base key, `reword` with a dirty tree admitted, `backups`, `list-large-paths`, and the
