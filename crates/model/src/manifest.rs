@@ -878,6 +878,12 @@ pub fn normalise_list(list: &str, paths: &mut Vec<PathBuf>, complaints: &mut Vec
 }
 
 /// Normalise one path in place, or record why it is refused and say so with `false`.
+///
+/// The path is spelled again from its segments as git lists a path: a `.` segment and an empty
+/// one, as in `./a`, `a//b` or `a/`, are dropped, so `.` alone becomes the empty path, which names
+/// the project's root. A path holding a `..` segment, or one that is not project-relative, a
+/// leading `/` or a Windows prefix, is refused: `path` is left as written, `false` is returned,
+/// and one complaint naming `list` is pushed onto `complaints`.
 pub fn normalise_one(list: &str, path: &mut PathBuf, complaints: &mut Vec<Finding>) -> bool {
     use std::path::Component as Segment;
     let mut out = PathBuf::new();
