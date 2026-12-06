@@ -19,8 +19,8 @@ lists is ruled, cited as `milestone@plans@fewer-review-rounds`.
 - Every name it uses is defined in it, under Names or New names, in one place, or exists in the
   tree.
 - Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
-  waits. No default awaits the owner: D1 and D2 of "Defaults awaiting the owner" are ruled, D1
-  reversed in R14.
+  waits. D1 and D2 of "Defaults awaiting the owner" are ruled, D1 reversed in R14; D3 awaits the
+  owner, and the harvest row that rests on it waits for the ruling.
 - It was assembled from the transcript of one session. The discussion begins at the owner's message
   that opens "I'd like to discuss the design record standard rrule about entries needing to hold
   only one decision", and ends at the owner's word on the last checkpoint, the message "agreed on
@@ -73,7 +73,10 @@ Four additions bind this milestone:
    shape. Until slice 2 removes `goal@session-orchestrates-the-work` and rewrites
    `primer@dispatching-work`, that ruling prevails, for this milestone's work, over the goal, over
    the installed section and over the section on subagents of the owner's global instruction file,
-   since it is the owner's later word on the same subject. A dispatch an installed text fixes at a
+   since it is the owner's later word on the same subject: in R7 the owner abandoned the goal ("I no
+   longer think orchestration done this way is worth it", "There is no intent to put in its
+   place"), and a goal leaves on the owner's word, per `skill@knowledge-architect-goal-setting`;
+   slice 2 removes its text and repairs what cites it. A dispatch an installed text fixes at a
    step, such as each reviewer axis or the record search, is made as that text says.
 4. **A rule slice 1 builds binds from the commit that installs it**: a later step and the harvest
    apply it, and an earlier step applies the rule as it stood.
@@ -180,9 +183,10 @@ repairs them** (re-taken with `cargo klarch show <reference>`):
 | `design@agent-skills@existing-heads-on-touch` | case 2 becomes case 3 | design homes (6 sites), head-shape.md, four issues of agent-skills, one of check | slice 1 |
 | `design@agent-skills@pre-harvest-conformance` | its sentence on a missed head | the planning skill, design homes (5 sites), rejected.md, head-shape.md, two issues | slice 1 |
 | `design@agent-skills@audit-triggers` | an exception: a change under which every record that met the old rules still meets the new ones names no audit section, per D2 as R14 narrowed it | the project-audit and setup skills, design homes of agent-skills (9 sites), three issues of agent-skills, the root's versions-and-releases.md (2), `milestone@plans@consumer-interface` | slice 1 |
+| `design@agent-skills@audit-repairs-the-whole-record` | its premise, the owner's prediction that each later change of the rules renews the need to bring a design home to them, narrowed to a change under which recorded content can fail the new rules, per D3 | `path@agent-skills@docs/design/design-skill-and-heads.md` (1) | slice 1, its harvest, once the owner rules D3 |
 | `design@knowledge-architect@changelog-entries` | the same exception, in its sentence on an entry for a change of the rules | `agent@klarch-changelog-reviewer`, `skill@klarch-release`, the root `CLAUDE.md`, design homes of agent-skills (2), model (1) and the root (4), one issue of agent-skills, the root's rejected home, `milestone@plans@consumer-interface` and `milestone@plans@history-commands` | slice 1 |
 | `goal@session-orchestrates-the-work` | removed, on the owner's word | the primer, record-search.md (8 heads), dispatching.md, two heads of query, six issues of agent-skills and one of query | slice 2 |
-| `design@agent-skills@work-divided-by-judgement` | removed | the primer (4), the retrospective-intake skill, design homes (6 sites), three issues | slice 2 |
+| `design@agent-skills@work-divided-by-judgement` | reversed: replaced by `session-carries-its-own-work`, as slice 2 states | the primer (4), the retrospective-intake skill, design homes (6 sites), three issues | slice 2 |
 | `design@agent-skills@retrospective-watches-the-division-of-work` | removed with the head it watches, as its own text says | the retrospective skill, dispatching.md, one issue | slice 2 |
 | `design@agent-skills@dispatch-fixed-only-on-a-step-property` | rewritten in place: its rule kept, its reliance on `design@agent-skills@work-divided-by-judgement` re-argued | the scout, the design and planning skills, the admission fragment, design homes (10 sites) | slice 2 |
 | `rejected@agent-skills@dispatch-size-hint` | judged by the recording tests for a `rejected` entry: its one citing head and the retrospective question it names leave | `design@agent-skills@work-divided-by-judgement` | slice 2 |
@@ -402,8 +406,17 @@ on repair text, and slice 2 rests on nothing it builds.
   audit section only for a change under which recorded content that met the old rules can fail the
   new ones, and the record shows such content; slice 1 rewrites `design@agent-skills@audit-triggers`
   and `design@knowledge-architect@changelog-entries` to state it. Ruled by the owner in R13: agreed.
-  Its stricter half defeated by the second record search; narrowed by the owner in R14, Q6, to a
-  looser change alone.
+  Its stricter half defeated by the second record search; narrowed by the owner in R14, Q6: the
+  exception, under which no section is named, covers a looser change alone, and every other change
+  of the rules names the section.
+- **D3**, Q7 to the owner, on `thread@fewer-review-rounds@migration-on-failing-content`:
+  `design@agent-skills@audit-repairs-the-whole-record` attributes to the owner the prediction that
+  each later change of the rules renews the need to bring a design home to them; the exception for a
+  looser change makes that false for a looser change. Default: the premise is narrowed to "each
+  later change under which recorded content that met the old rules can fail the new ones renews
+  it", on the owner's argument in R12 that a looser rule owes no audit. A report the head attributes
+  to the owner is narrowed only on the owner's word, per
+  `design@agent-skills@existing-heads-on-touch`; awaiting.
 
 ## Harvest
 
