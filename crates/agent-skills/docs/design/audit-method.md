@@ -62,7 +62,7 @@ previous pass audited, and its findings start the next pass. Passes repeat while
 left fall from one pass to the next, until the owner judges what is left small enough. A violation
 left is a finding of a re-check that a reading confirms and that is on no kept list, unless an issue
 entry records it and holds a reason to wait, as the outcome table defines one, per
-`design@agent-skills@audit-outcomes`: a finding whose issue holds none is still to repair. Which of them the count reads is `design@agent-skills@convergence-count-scope`. A
+`design@agent-skills@recorded-finding-waits-only-on-a-reason`: a finding whose issue holds none is still to repair. Which of them the count reads is `design@agent-skills@convergence-count-scope`. A
 pass where that count does not fall goes to the owner as a question, with the counts, and starts no
 pass on its own. The stop rule, a convergence with a count left small enough in place of a fixed
 threshold, is the owner's ranking, which no goal ranks; the owner reported judging that an agent asked to
@@ -331,7 +331,7 @@ The design this decision did not keep: `rejected@agent-skills@commit-messages-as
 
 - `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`
 
-### Every finding of an audit takes exactly one outcome of its axis's table, and none is left to judgement `##audit-outcomes`
+### Every finding of an audit takes exactly one outcome of its axis's table `##audit-outcomes`
 
 Every finding takes exactly one outcome, from the generic table of
 `skill@knowledge-architect-project-audit@finding-outcomes` as its axis's section fills it: applied
@@ -341,44 +341,61 @@ that moves no word of the owner, a rejected alternative repaired in place, a fac
 pointer whose target exists under another name, a drifted restatement brought back to its home, an
 instruction read two ways reworded to the reading a design head or another instruction states. An
 approval or an argument attributed in a head is removed in the branch, and a fork's choice is
-recorded with the provenance of its ranking, per `design@agent-skills@fork-choice-names-whose-ranking-it-was`,
-since each repair removes a false ground and relaxes nothing. A change that relaxes or turns a
-ranking or a report a head attributes to the owner, per `design@agent-skills@ruling-read-by-its-direction`, the removal of an
-entry, but for a tripwire the standard or its lifecycle removes, per
-`design@agent-skills@session-removes-an-excluded-tripwire`, an intent of the owner cited as a ground,
-drafted as a goal where it states a purpose, a scope or a ranking, which side of a contradiction wins where no design head, goal or source settles
-it, a verdict where a rule reads two ways and no record states the reading, a head
-in the wrong Component and a conflict with a goal go to the owner, per
-`goal@the-owner-decides` and
-`design@agent-skills@questions-go-to-their-authority`; any finding no case names goes there too. In
-the agentic-workflow axis, an instruction read two ways goes to the owner where nothing recorded
-states the reading meant, and is applied where a design head or another instruction states it. A
-predicted gap, per `design@agent-skills@behaviour-additions-need-real-use`, becomes an issue on the
-project's own text and is sent upstream on the installed text. A finding on the machine-local
-instruction file takes its outcome from the same table, "applied in the branch" read as applied in
-the file, in place, since no branch holds the file, and "put to the owner" where the table puts it;
-none becomes an issue entry, a finding the table sends there being put to the owner instead,
-per `design@agent-skills@committed-text-names-the-local-file`. An unneeded statement, per
+recorded with the provenance of its ranking, per
+`design@agent-skills@fork-choice-names-whose-ranking-it-was`, since each repair removes a false
+ground and relaxes nothing. A change that relaxes or turns a ranking or a report a head attributes
+to the owner, per `design@agent-skills@ruling-read-by-its-direction`, the removal of an entry, but
+for a tripwire the standard or its lifecycle removes, per
+`design@agent-skills@session-removes-an-excluded-tripwire`, an intent of the owner cited as a
+ground, drafted as a goal where it states a purpose, a scope or a ranking, which side of a
+contradiction wins where no design head, goal or source settles it, a verdict where a rule reads two
+ways and no record states the reading, a head in the wrong Component and a conflict with a goal go
+to the owner, per `goal@the-owner-decides`, under which each choice the agents make on a question
+that is the owner's reaches the owner, and `design@agent-skills@questions-go-to-their-authority`;
+any finding no case names goes there too. In the agentic-workflow axis, an instruction read two ways
+goes to the owner where nothing recorded states the reading meant, and is applied where a design
+head or another instruction states it. A predicted gap, per
+`design@agent-skills@behaviour-additions-need-real-use`, becomes an issue on the project's own text
+and is sent upstream on the installed text. A finding on the machine-local instruction file takes
+its outcome from the same table, "applied in the branch" read as applied in the file, in place,
+since no branch holds the file, and "put to the owner" where the table puts it; none becomes an
+issue entry, a finding the table sends there being put to the owner instead, per
+`design@agent-skills@committed-text-names-the-local-file`. An unneeded statement, per
 `design@agent-skills@statement-names-an-act`, takes the outcome of the table of
 `skill@knowledge-architect-agent-configuration@admission-standard`: deleted in the branch where it
 carries no instruction, moved to a `%%` comment of the installed source where only its maintainer
-reads it, and, where it is an instruction no agent performs, a decision, which the audit's
-outcome table routes: deleted where the record settles that its act is no longer wanted, and
-otherwise put to the owner. A review applies the same table, so the two judge one statement alike,
-and routes the decision by `primer@question-authority` to the same two outcomes. A provable gap is filled in the branch, from the fact it
-names, per `design@agent-skills@behaviour-additions-need-real-use`. Work too large for the branch and a finding the
-owner defers each become an issue. A finding outside the axis takes the first case of
+reads it, and, where it is an instruction no agent performs, a decision, which the audit's outcome
+table routes: deleted where the record settles that its act is no longer wanted, and otherwise put
+to the owner. A provable gap is filled in the branch, from the fact it names, per
+`design@agent-skills@behaviour-additions-need-real-use`. Work too large for the branch and a finding
+the owner defers each become an issue. A finding outside the axis takes the first case of
 `primer@met-outside-the-task` that applies. A finding on the kept list takes no action. A finding
-that an issue entry records takes no action only where the entry holds a reason to wait: it records
-the owner's deferral; its trigger, or a `design` issue's re-entry point, names an occasion other than
-a pass of the axis that has not occurred; or a pass of the audit opened it for a finding it did not
-repair. Otherwise the finding takes the outcome its axis gives it, and its repair closes the issue
-in the commit that applies it; a finding put to the owner keeps its issue open until the ruling.
-So an older debt that a change no plan document plans opened as an issue, its trigger the next pass
-of the design-record axis, per `design@agent-skills@existing-heads-on-touch`, is repaired by that
-pass. The rival, no action on every recorded finding, leaves each such debt until someone works its
-issue; the reasons to wait keep an audit from repairing an issue that waits on purpose, a later
-discussion included.
+that an issue entry records takes no action only where the entry holds a reason to wait, per
+`design@agent-skills@recorded-finding-waits-only-on-a-reason`. A finding on the installed text is
+sent upstream, per `design@agent-skills@installed-text-finding-sent-upstream-per-audit`, and no
+outcome leaves a confirmed finding to judgement, per
+`design@agent-skills@confirmed-finding-never-left-to-judgement`.
+
+Most findings of the design-record axis are text edits, so they are applied at once: the owner
+reported expecting most such findings to need no delay, since they are mostly text edits, unless
+some entries have major issues that bear on the project's goals, for example. The nearest rival,
+each finding parked as an issue entry and repaired by later work, loses on that report: the findings
+it parks are text edits the audit's branch makes at once.
+
+### A finding that an issue entry records takes no action only where the entry holds a reason to wait, and otherwise its repair closes the issue `##recorded-finding-waits-only-on-a-reason`
+
+A finding of an audit that an issue entry records takes no action only where the entry holds a
+reason to wait: it records the owner's deferral; its trigger, or a `design` issue's re-entry point,
+names an occasion other than a pass of the axis that has not occurred; or a pass of the audit opened
+it for a finding it did not repair. Otherwise the finding takes the outcome its axis gives it, per
+`design@agent-skills@audit-outcomes`, and its repair closes the issue in the commit that applies it;
+a finding put to the owner keeps its issue open until the ruling. So an older debt that a change no
+plan document plans opened as an issue, its trigger the next pass of the design-record axis, per
+`design@agent-skills@existing-heads-on-touch`, is repaired by that pass. The rival, no action on
+every recorded finding, leaves each such debt until someone works its issue; the reasons to wait
+keep an audit from repairing an issue that waits on purpose, a later discussion included.
+
+### A finding of an audit on the installed text is sent upstream, in one file per audit in the shape of the retrospective's workflow file, and never edited in the installing project `##installed-text-finding-sent-upstream-per-audit`
 
 A finding on the installed text is never edited in a project that installs it, per
 `skill@knowledge-architect-agent-configuration@installed-files-never-edited`. It is sent upstream,
@@ -386,9 +403,11 @@ in one file per audit, written when the audit stops from the report files of its
 shape of the file in which a retrospective sends the workflow's findings, so it reaches the project
 that publishes the workflow by the same route, per `design@agent-skills@retrospective-destination`.
 A finding of the interaction of the installed text and the project's own is split into its side on
-each text, each side with one outcome, so a finding still takes exactly one. The installed text
-holds no branch for the project that publishes the workflow, which edits the installed text at its
-source by its own instructions.
+each text, each side with one outcome, so a finding still takes exactly one, per
+`design@agent-skills@audit-outcomes`. The installed text holds no branch for the project that
+publishes the workflow, which edits the installed text at its source by its own instructions.
+
+### No outcome leaves a confirmed finding to judgement, so an installed instruction read two ways is repaired even where every act it allows is acceptable `##confirmed-finding-never-left-to-judgement`
 
 No outcome leaves a confirmed finding to judgement. Each installed instruction says what it requires
 plainly enough to follow without guessing what it means, per
@@ -401,10 +420,6 @@ standing, against that head. Its cost stands: each repair writes new text, which
 `design@agent-skills@convergence-count-scope` counts apart and
 `design@agent-skills@repair-proposals-audited` reads before the repair lands.
 
-Most findings of the design-record axis are text edits, so they are applied at once: the owner
-reported expecting most such findings to need no delay, since they are mostly text edits, unless
-some entries have major issues that bear on the project's goals, for example.
-
 **Relies on:**
 
 - `design@agent-skills@no-two-installed-instructions-contradict`
@@ -416,7 +431,7 @@ The verifier is the axis's own auditor under a verify brief, per
 against the tree, a quotation or an attribution of the owner against the question it answered, and
 that what a draft describes exists. It marks known a draft whose finding an issue entry records only
 where it has read the entry whole and found a reason to wait in it, per
-`design@agent-skills@audit-outcomes`, since the issues listing shows none, and kept a draft on the
+`design@agent-skills@recorded-finding-waits-only-on-a-reason`, since the issues listing shows none, and kept a draft on the
 kept list. The audit's saved workflows count as known the drafts so marked, by the field each
 verifier returns. It marks a finding that a ruling's premise has proved false as
 bearing on that ruling, and leaves it to the session. Its verdict per draft is verified, refuted or

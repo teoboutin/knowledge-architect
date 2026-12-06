@@ -58,19 +58,17 @@ Why this repository's changelogs are at that level is
 
 ### A sentence about the past whose reference dangles is rewritten to the present or removed, except an absent entry, skill or agent in a record of a deliberation, and a quotation of the owner is kept with a reference beside it `##a-past-sentence-is-rewritten`
 
-When an entry is deleted or renamed, a sentence that recorded its past, such as what an earlier
-step wrote, is rewritten to state the present, or removed, and its history stays in the commit
-messages. Retargeting it to the new name would make it false, and plain text would take it out of
-the check, per `principle@plain-text-is-no-repair`. A verbatim quotation of the
-owner that names a renamed entry is left as it is, with a reference to the current entry beside
-it, since rewriting it at a rename, with no change to what it decides, risks misstating the owner,
-the risk `design@agent-skills@attribution-replaces-quotation` names.
-In a record of a deliberation,
-an entry its tree does not hold is named by its bare slug instead, and a skill or an agent by its
-bare name, per
-`design@agent-skills@plain-text-exceptions`. A frozen file, under a milestone's `harvested/`, is never rewritten:
-it is out of the walk, so none of its references is reported as dangling, per
-`design@model@a-harvested-slice-is-frozen`.
+When an entry is deleted or renamed, a sentence that recorded its past, such as what an earlier step
+wrote, is rewritten to state the present, or removed, and its history stays in the commit messages.
+Retargeting it to the new name would make it false, and plain text would take it out of the check,
+per `principle@plain-text-is-no-repair`. A verbatim quotation of the owner that names a renamed
+entry is left as it is, with a reference to the current entry beside it, since rewriting it at a
+rename, with no change to what it decides, risks misstating the owner, the risk
+`design@agent-skills@attribution-keeps-the-hedges-and-is-checked` names. In a record of a
+deliberation, an entry its tree does not hold is named by its bare slug instead, and a skill or an
+agent by its bare name, per `design@agent-skills@plain-text-exceptions`. A frozen file, under a
+milestone's `harvested/`, is never rewritten: it is out of the walk, so none of its references is
+reported as dangling, per `design@model@a-harvested-slice-is-frozen`.
 
 **Relies on:**
 

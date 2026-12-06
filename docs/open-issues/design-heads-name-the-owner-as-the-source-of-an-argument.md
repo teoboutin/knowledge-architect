@@ -76,4 +76,4 @@ Each line states its argument on its merits, or attributes in a form the table a
 ### Trigger
 
 The next pass of the design-record axis of a project audit over this repository, which acts on it,
-per `design@agent-skills@audit-outcomes`.
+per `design@agent-skills@recorded-finding-waits-only-on-a-reason`.

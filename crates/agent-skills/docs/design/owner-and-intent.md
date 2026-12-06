@@ -310,43 +310,36 @@ rival, the approval kept in heads, records what no later move reads.
 `primer@design-heads` states it: a design head, a `rejected` entry, a tripwire, an issue entry, a
 plan document's items and a commit message attribute what
 `design@agent-skills@only-underivable-premise-attributed` says they attribute, and none of them
-quotes the owner, but an issue entry on the owner's request. The verbatim words of a design discussion, up to the
-owner's word on its last convergence checkpoint, stay in the plan document's committed transcript of
-it, per `design@agent-skills@committed-transcript` and
-`design@agent-skills@transcript-ends-at-the-last-checkpoint`; a ruling given after that checkpoint, at a plan
-review or at the review before the merge, is attributed only. The owner's words verbatim also stay
-in a committed file that leaves once its outcomes are carried out, per `design@agent-skills@committed-audit-report`,
-and in an issue entry where the owner asks it to keep them, per
-`design@agent-skills@owner-words-kept-in-an-issue-on-request`. A discussion on the bounded path
-commits no transcript, per `design@agent-skills@transcript-of-a-design-discussion-alone`, so its
-commit message's attributions are the owner's only record of it. An attribution is checked against
-the question it answered, as a quotation is: by its writer, with the owner's words beside it, at
-the close of the decision-recording skill,
-`skill@knowledge-architect-decision-recording@before-you-finish`, and by the transcript reviewer,
-the decision-record reviewer and the auditors' verifiers, and it keeps the scope and the hedges of
-the words: a hedge dropped records a firmer ruling than the owner gave, which the reading of a
-ruling by its direction, `design@agent-skills@ruling-read-by-its-direction`, does not excuse. A
-quotation already in a head is converted when planned work touches the head, or where a change no
-plan document plans writes that statement, per `design@agent-skills@existing-heads-on-touch`; the reference a rename sets beside a quotation does
-not count, per `design@agent-skills@a-past-sentence-is-rewritten`.
+quotes the owner, but an issue entry on the owner's request. The verbatim words of a design
+discussion, up to the owner's word on its last convergence checkpoint, stay in the plan document's
+committed transcript of it, per `design@agent-skills@committed-transcript` and
+`design@agent-skills@transcript-ends-at-the-last-checkpoint`; a ruling given after that checkpoint,
+at a plan review or at the review before the merge, is attributed only. The owner's words verbatim
+also stay in a committed file that leaves once its outcomes are carried out, per
+`design@agent-skills@committed-audit-report`, and in an issue entry where the owner asks it to keep
+them, per `design@agent-skills@owner-words-kept-in-an-issue-on-request`. A discussion on the bounded
+path commits no transcript, per `design@agent-skills@transcript-of-a-design-discussion-alone`, so
+its commit message's attributions are the owner's only record of it. An attribution keeps the scope
+and the hedges of the owner's words, and is checked against the question it answered, per
+`design@agent-skills@attribution-keeps-the-hedges-and-is-checked`. A quotation already in a head is
+converted when planned work touches the head, or where a change no plan document plans writes that
+statement, per `design@agent-skills@existing-heads-on-touch`; the reference a rename sets beside a
+quotation does not count, per `design@agent-skills@a-past-sentence-is-rewritten`.
 
-It serves `goal@design-is-recorded-with-its-arguments`, whose text asks a recorded decision for
-its intent, its argument and the alternatives that lost, which an attribution keeps.
-The owner judged verbatim quotations of little value most of the time, as long as the attribution is
-correct, and, as a hedged view, out of place in design heads. A verbatim quotation also costs the checker's syntax: two sessions bent one to get it past
-the checker, one by writing spans of reference kinds still to come as placeholders, in the
-agent-configuration-entities milestone, and one by writing the owner's words naming a skill's
-reference form bare, in the session that wrote the spec of the path quick fixes, which
-`principle@plain-text-is-no-repair` does not admit. The nearest rival, keeping the
-quotation in a head whose ground is the owner's words, keeps that cost where the ground is most
-read. The risk is that an attribution loses a scope or a hedge the words showed: in this
-repository, a paraphrase of the owner in `design@agent-skills@transcript-reviewer-agent` once
-misstated the owner's request, and a quotation replaced it, in the commit "[review] The last
-transcript review of the small-fixes branch: no ruling misstated, three items given a durable
-outcome, one paraphrase replaced by the owner's words". The transcript reviewer reads the words
-against the record. In a plan document's items, the rival kept the verbatim words where the items
-are read, and lost on the owner's report and on the slips the intake counted where the two regimes
-met: `rejected@agent-skills@owner-words-verbatim-in-plan-items`.
+It serves `goal@design-is-recorded-with-its-arguments`, whose text asks a recorded decision for its
+intent, its argument and the alternatives that lost, which an attribution keeps. The owner reported
+judging verbatim quotations of little value most of the time, as long as the attribution is correct,
+and, as a hedged view, out of place in design heads. A verbatim quotation also costs the checker's
+syntax: two sessions bent one to get it past the checker, one by writing spans of reference kinds
+still to come as placeholders, in the agent-configuration-entities milestone, and one by writing the
+owner's words naming a skill's reference form bare, in the session that wrote the spec of the path
+quick fixes, which `principle@plain-text-is-no-repair` does not admit. The nearest rival, keeping
+the quotation in a head whose ground is the owner's words, keeps that cost where the ground is most
+read. Its cost is that an attribution can lose a scope or a hedge the words showed, which
+`design@agent-skills@attribution-keeps-the-hedges-and-is-checked` meets. In a plan document's items,
+the rival kept the verbatim words where the items are read, and lost on the owner's report and on
+the slips the intake counted where the two regimes met:
+`rejected@agent-skills@owner-words-verbatim-in-plan-items`.
 
 The design this decision did not keep: `rejected@agent-skills@owner-words-quoted-in-head`.
 
@@ -355,6 +348,29 @@ The design this decision did not keep: `rejected@agent-skills@owner-words-quoted
 - `design@agent-skills@only-underivable-premise-attributed`
 - `design@agent-skills@committed-transcript`
 - `principle@plain-text-is-no-repair`
+
+### An attribution of the owner keeps the scope and the hedges of the owner's words, checked against the question they answered as a quotation is `##attribution-keeps-the-hedges-and-is-checked`
+
+An attribution of the owner, in each record that attributes rather than quotes, per
+`design@agent-skills@attribution-replaces-quotation`, keeps the scope and the hedges of the owner's
+words: a hedge dropped records a firmer ruling than the owner gave, which the reading of a ruling by
+its direction, `design@agent-skills@ruling-read-by-its-direction`, does not excuse. It is checked
+against the question it answered, as a quotation is: by its writer, with the owner's words beside
+it, at the close of the decision-recording skill,
+`skill@knowledge-architect-decision-recording@before-you-finish`, and by the transcript reviewer,
+the decision-record reviewer and the auditors' verifiers, the transcript reviewer reading the words
+against the record.
+
+The nearest rival holds an attribution to the direction of the ruling alone, checked by its writer
+only. It lost on the risk an attribution adds over a quotation, that it loses a scope or a hedge
+the words showed: in this repository, a paraphrase of the owner in
+`design@agent-skills@transcript-reviewer-agent` once misstated the owner's request, and a quotation
+replaced it, in the commit "[review] The last transcript review of the small-fixes branch: no ruling
+misstated, three items given a durable outcome, one paraphrase replaced by the owner's words".
+
+**Relies on:**
+
+- `design@agent-skills@attribution-replaces-quotation`
 
 ### An issue entry keeps the owner's words verbatim where the owner asks it to, and only there, marked as quoted and never as the ground of a ruling `##owner-words-kept-in-an-issue-on-request`
 

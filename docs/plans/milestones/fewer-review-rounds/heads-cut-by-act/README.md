@@ -181,7 +181,8 @@ false:
 - `design@agent-skills@new-slug-refused-by-design-or-rejected-entry`: names head-shape.md as the
   text that states its rule, which step 2 moves.
 - `design@agent-skills@attribution-replaces-quotation` states when an older attribution is
-  converted, and `design@agent-skills@audit-outcomes` that an older debt's issue is repaired by the
+  converted, and `design@agent-skills@recorded-finding-waits-only-on-a-reason`, cut out of
+  `design@agent-skills@audit-outcomes` by step 1, that an older debt's issue is repaired by the
   audit pass: the first names the text that states the touched-head rule, and the second, citing
   `design@agent-skills@existing-heads-on-touch`, names as an older debt's occasion only a change no
   plan document plans, which step 7 leaves true and no longer complete, since a head a plan's list
