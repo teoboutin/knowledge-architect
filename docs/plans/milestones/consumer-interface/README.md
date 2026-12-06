@@ -872,9 +872,9 @@ that writes it:
   `issue@knowledge-architect@command-output-is-not-declared-a-contract` as slice 2 narrows it.
 - **A narrower view of a re-exported type**,
   `issue@check@an-extension-cannot-see-which-register-a-document-belongs-to`.
-- **A check refusing a changelog entry in an internal crate**: its question stays open, in a
-  `deferred` issue of `register@check@issue` that slice 2's harvest opens under
-  `skill@knowledge-architect-issue-tracking`, whose trigger is the design discussion of
+- **A check refusing a changelog entry in an internal crate**: its question stays open, in
+  `issue@check@a-manifest-key-could-declare-a-component-internal-and-refuse-its-changelog-entries`,
+  which slice 2's harvest opens, whose trigger is the design discussion of
   `issue@knowledge-architect@no-release-procedure-is-shipped-to-a-consuming-project`, which decides
   what a shipped changelog procedure checks.
 - **An audit pass that reads only the entries a rule change affects**,
