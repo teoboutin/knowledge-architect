@@ -334,7 +334,7 @@ choice. Where the task's work, with the decision, passes the design skill's test
 its bounded path keeps the record in the commit message, so the task needs no plan document and no
 new session; where it fails the test, the work moves to the full path, as that skill says. An addition that answers another question than the
 head's takes a head of its own, by the test of one decision per head of
-`skill@knowledge-architect-decision-recording@head-shape`. A member the head's
+`skill@knowledge-architect-decision-recording@head-writing`. A member the head's
 argument covers is recorded directly, routed as the next paragraph says; where the owner approved
 it, the approval is recorded in the commit, as the session's decision, not in the head. A change that relocates or rewords
 recorded decisions, a split of a head included, and adds or removes none, is not a decision: it
@@ -460,7 +460,7 @@ In the plan document the
 thread becomes an item, which the plan document cites by its checked form,
 from inside its own plan only, per `skill@knowledge-architect-planning`;
 the plain form stays there only in the harvest row's mapping of a thread to
-its entries' slugs, which `skill@knowledge-architect-decision-recording@head-shape` states. When the natural name is a
+its entries' slugs, which `skill@knowledge-architect-decision-recording@head-writing` states. When the natural name is a
 common prose word, choose a two-word slug so references stay unambiguous.
 
 **Granularity.** Every proposal either party made is a thread. A
@@ -478,15 +478,21 @@ re-entry point), `superseded` (absorbed by a named other thread),
 closed on purpose: convergence is computed from it.
 
 **A thread is a shape, and it can carry several decisions**, when the rivals it beat lost on
-different axes. When a thread closes `approved` or `argued`, give each statement of its decided
-shape its nearest rival, a rival argued in the discussion where there was one, otherwise one you
-name then, and group the statements by the test of one decision per head of
-`skill@knowledge-architect-decision-recording@head-shape`, read whole: each group is one decision,
-which earns an entry or not by the entry tests of `primer@design-heads`. State the groups with the
-closure, since the record is assembled from what the discussion states.
+different axes.
+
+Two statements are one decision when they answer one question and lose to the same nearest rival.
+Before a head is written, or judged to hold one decision, each of its statements is given its
+nearest rival, so that one reading finds every decision the head bundles, not one per review; for a
+decision that comes from a thread, this runs at the thread's closure. A rule's exception, its
+parameter and its delivery belong to its head, since none means anything without the rule, unless
+one loses to a nearest rival of its own. Two statements that lose to different nearest rivals, or
+whose arguments share no premise, are two decisions. Each takes a head of its own when it passes an
+entry test, and a comment at its code when it passes none.
+
+State the groups with the closure, since the record is assembled from what the discussion states.
 The thread stays one thread in the ledger. Each decision that earns an entry takes its slug when
 its entry is written, by the rule on a new entry's slug of
-`skill@knowledge-architect-decision-recording@head-shape`, and the text that keeps the deliberation
+`skill@knowledge-architect-decision-recording@head-writing`, and the text that keeps the deliberation
 maps the thread to those slugs.
 Each decision is recorded in one line, its statements, its nearest rival and the fact that defeated
 it: in the plan document's decided design on the full path, in the commit message on the bounded

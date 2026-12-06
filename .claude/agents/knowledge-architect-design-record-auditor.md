@@ -126,7 +126,7 @@ choice. Where the task's work, with the decision, passes the design skill's test
 its bounded path keeps the record in the commit message, so the task needs no plan document and no
 new session; where it fails the test, the work moves to the full path, as that skill says. An addition that answers another question than the
 head's takes a head of its own, by the test of one decision per head of
-`skill@knowledge-architect-decision-recording@head-shape`. A member the head's
+`skill@knowledge-architect-decision-recording@head-writing`. A member the head's
 argument covers is recorded directly, routed as the next paragraph says; where the owner approved
 it, the approval is recorded in the commit, as the session's decision, not in the head. A change that relocates or rewords
 recorded decisions, a split of a head included, and adds or removes none, is not a decision: it
@@ -314,12 +314,11 @@ list on any other entry.
 Two statements are one decision when they answer one question and lose to the same nearest rival.
 Before a head is written, or judged to hold one decision, each of its statements is given its
 nearest rival, so that one reading finds every decision the head bundles, not one per review; for a
-decision that comes from a thread, the thread's closure did this, as
-`skill@knowledge-architect-design@threads-and-states` says. A rule's exception, its parameter and
-its delivery belong to its head, since none means anything without the rule, unless one loses to a
-nearest rival of its own. Two statements that lose to different nearest rivals, or whose arguments
-share no premise, are two decisions. Each takes a head of its own when it passes an entry test, and
-a comment at its code when it passes none.
+decision that comes from a thread, this runs at the thread's closure. A rule's exception, its
+parameter and its delivery belong to its head, since none means anything without the rule, unless
+one loses to a nearest rival of its own. Two statements that lose to different nearest rivals, or
+whose arguments share no premise, are two decisions. Each takes a head of its own when it passes an
+entry test, and a comment at its code when it passes none.
 
 **A new entry's slug is checked with `cargo klarch id <slug>...` before it is used.** It lists every
 entity the project defines under each candidate, and a design or a `rejected` entry of the Component

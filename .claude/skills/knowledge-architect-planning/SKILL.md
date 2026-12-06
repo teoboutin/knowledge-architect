@@ -230,7 +230,7 @@ so in one line rather than being omitted, so a reader can tell an empty section 
 | Implementation sequence | in a spec, its steps; in a milestone document, its slices, each linked to its spec, whose own steps it holds (`skill@knowledge-architect-planning@cutting-steps-and-slices`). Concise: what each builds and what it fails alone on, and, in a spec, each step's Claims, as a slice's entry states them |
 | Order rationale | one sentence per pair of adjacent steps or slices |
 | Defaults awaiting the owner | each default a reviewer's finding or the author's judgement produced that `primer@question-authority` gives the owner, labelled `D<n>`, with the thread it bears on, marked as ruled once the owner rules |
-| Harvest | what lands where and when: each row names what it harvests, each thread among it, the durable home each of its decisions lands in, and the mapping of the thread to its entries' slugs that `skill@knowledge-architect-decision-recording@head-shape` asks for. In a spec, its rows; in a milestone, each slice's row in that slice's spec, and the row of the milestone document itself in it |
+| Harvest | what lands where and when: each row names what it harvests, each thread among it, the durable home each of its decisions lands in, and the mapping of the thread to its entries' slugs that `skill@knowledge-architect-decision-recording@head-writing` asks for. In a spec, its rows; in a milestone, each slice's row in that slice's spec, and the row of the milestone document itself in it |
 | Later consequences | what each later piece of work adds or replaces, so a later reader knows what was deliberately left |
 
 **A milestone's design is split across its documents from the start, by lifetime.** The milestone
@@ -415,7 +415,7 @@ change that touches it**, so that the change writes into a head that already con
 review judges the change rather than the head's older defects. A head is touched where a step or the harvest changes its text without
 reversing or rewriting its decision; re-pointing a reference does not touch a head, nor does adding
 a `**Relies on:**` list of references the head's body already cites, as
-`skill@knowledge-architect-decision-recording@head-shape` says.
+`skill@knowledge-architect-decision-recording@head-writing` says.
 
 - **The list.** The section "What is already decided" of a spec lists the heads its work or its
   harvest will touch, each as a reference, apart from the decisions it reverses or rewrites; the list is drawn
@@ -440,8 +440,8 @@ a `**Relies on:**` list of references the head's body already cites, as
   Verify each draft that proposes a change against the head's text, then route it as the next
   bullet says, whatever outcome the draft proposes.
 - **The conforming step.** Each head a verified draft finds non-conformant gets a step that brings it
-  to the rules of `primer@design-heads` and
-  `skill@knowledge-architect-decision-recording@head-shape`, read whole, before the harvest, or,
+  to the rules of `primer@design-heads`,
+  `skill@knowledge-architect-decision-recording@head-shape` and `skill@knowledge-architect-decision-recording@head-writing`, read whole, before the harvest, or,
   for a head a step writes into, before that step's commit or in that step, or, in a milestone, a
   slice of its own where the work is large, such as a head bundling many decisions,
   each with its citing sites to read. An edit that writes no
@@ -451,7 +451,7 @@ a `**Relies on:**` list of references the head's body already cites, as
   constraint it takes from a goal, or a member or a citation its argument does not cover, is a
   decision: it goes to `skill@knowledge-architect-design`, and the step waits for it. An
   edit that would relax or turn a ranking or a report the head attributes to the owner
-  goes to the owner as one proposal, as `skill@knowledge-architect-decision-recording@head-shape`
+  goes to the owner as one proposal, as `skill@knowledge-architect-decision-recording@head-writing`
   says. Each head a split, a merge, a rename, a move or a retitle of the step creates is judged
   alone, by the auditor briefed to check, before the step's commit: its brief names, in place of a
   group's verdicts and drafts, the text of each such head as the step writes it, and a check file in
@@ -730,7 +730,7 @@ design the gap defeats or on the ruling the documents reserve to the owner.
    decide how the decisions are cut into heads, and they govern where the two disagree: an item of the row the tests exclude is named in the harvest's commit,
    with the test it fails. Where a design home is a directory, a new subdocument is
    linked from its README. A head the harvest touches that the plan's list did not name is brought to
-   the rules in the harvest, as `skill@knowledge-architect-decision-recording@head-shape` says, and
+   the rules in the harvest, as `skill@knowledge-architect-decision-recording@head-writing` says, and
    named in the harvest's commit as missed by the list. **The harvest's review is the review before the merge**, as
    `skill@knowledge-architect-review@review-axes` defines it and says what it owes: the harvest
    writes the record the decision-record, routing and standing-state axes judge, so the review of
