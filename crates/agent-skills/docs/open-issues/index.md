@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-105 entries
+103 entries
 
 | kind | title |
 | --- | --- |
@@ -56,8 +56,6 @@
 | design | [A retrospective intake handles many unrelated findings at once, so its grounding may still load one session beyond one reading](the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session.md) |
 | design | [The labels head and the primer give two answers for a label that reaches a branch's commit messages](the-labels-head-and-the-primer-differ-on-a-label-in-a-branch-s-messages.md) |
 | design | [The installed review names neither of two questions of meaning that a passing check leaves open](the-review-does-not-ask-whether-items-are-cited-where-they-bear.md) |
-| design | [The split scout weighs a skill's source as a module, though a skill is never the target of a split](the-split-scout-weighs-a-skill-s-source-as-a-module.md) |
-| design | [The split scout weighs the size of a changelog, which no split can divide and no session reads whole](the-split-scout-weighs-the-size-of-a-changelog.md) |
 | design | [The record of a whole-set goal review must hold reviewers' material that is not in checked forms](the-whole-set-record-cannot-hold-its-reviewers-material-in-checked-forms.md) |
 | design | [The workflow assumes one owner, unnamed, which a project with several contributors does not have](the-workflow-assumes-one-unnamed-owner.md) |
 | observation | [A dispatched agent can hand back while agents it dispatched in the background still run](a-dispatched-agent-can-hand-back-while-its-own-agents-run.md) |
