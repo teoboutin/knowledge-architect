@@ -661,7 +661,7 @@ that ends on a closed stdout. The rival meets such a frontend whole; under this 
 command can return data later, one at a time, which
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` records.
 
-### A crate holds its own writer to a standard stream, a copy of the writer to stdout where it may not depend on the checks, rather than a crate of its own holding it `##a-copy-of-the-writer-per-crate`
+### A crate of commands that may not depend on the checks holds a copy of the writer to stdout, rather than a crate of its own holding it `##a-copy-of-the-writer-per-crate`
 
 A typed command prints, per `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`, so each crate of commands needs what
 ends a run with exit 2 on a closed stdout, per `principle@exit-code-ladder`. `query`, `transcript`, `worktree-pool` and `history` may depend on nothing of the checks, per `design@query@query-depends-on-no-check`, `design@knowledge-architect@transcript-crate`, `design@worktree-pool@pool-depends-on-git-alone` and `design@history@history-depends-on-git-alone`, and the one crate
@@ -675,13 +675,6 @@ holds. The component-creation skill's default, printing in the Component that de
 rival by a default, not a rule. The copies leave with the last command that returns data, per
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
 
-No crate shares a writer to stderr either. A write to stderr is one line of the standard library,
-its error ignored, per `design@knowledge-architect@stderr-written-with-its-error-ignored`, so a copy
-holds nothing that could drift and needs no test, while the rival's crate of its own costs what it
-costs for stdout, and `git`, the one crate below the crates of commands, is kept to operations in
-git's terms. A crate may hold a helper of its own, as `gates` holds `complain`, which the
-maintenance tool calls too, and `mutate` its macro `complain`.
-
 **Relies on:**
 
 - `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`
@@ -692,20 +685,36 @@ maintenance tool calls too, and `mutate` its macro `complain`.
 - `design@history@history-depends-on-git-alone`
 - `principle@an-operation-in-git-s-terms-is-the-library-s`
 
-### The tools keep the runtime's ignored `SIGPIPE`, so each write handles its own failure, and a write to stderr ignores its error `##stderr-written-with-its-error-ignored`
+### No binary restores `SIGPIPE`'s default action, so each write handles a closed pipe itself `##sigpipe-stays-ignored`
 
 The Rust runtime ignores `SIGPIPE` before `main`, and no binary of the workspace restores its
 default action, so a write to a pipe whose reader has closed returns `ErrorKind::BrokenPipe`, and
 each write handles that failure itself. A write to stdout goes through a writer that ends the run
-with exit 2, per `design@knowledge-architect@a-copy-of-the-writer-per-crate`. A write to stderr is
-`let _ = writeln!(std::io::stderr(), ...)`, its error ignored, never `eprintln!` or `eprint!`, which
-panic where their write fails: the process then exits 101, a code that none of the contracts below
-holds. A message lost on a closed stderr is lost to no reader, since none reads it.
+with exit 2, per `design@knowledge-architect@a-copy-of-the-writer-per-crate`; a write to stderr
+ignores its error, per `design@knowledge-architect@stderr-written-with-its-error-ignored`.
 
-The nearest rival restores `SIGPIPE`'s default action at start. It loses on two facts: the process
-then dies by a signal, with no exit code its contract holds; and the signal would also kill the
-process on a write to a git child that exited early, where `path@git@src/invocation.rs` reads the
-error and reports git's own message.
+The nearest rival restores `SIGPIPE`'s default action at start. It loses on two facts. The process
+then dies by a signal, with no exit code of its binary's contract: `principle@exit-code-ladder` for
+`klarch`, and, for a project's maintenance tool, `design@gates@verdict-from-exit-codes` and
+`design@mutate@report-not-gate`. And the signal would also kill the process on a write to a git
+child that exited early, where `path@git@src/invocation.rs` reads the error and reports git's own
+message.
+
+**Relies on:**
+
+- `principle@exit-code-ladder`
+- `design@gates@verdict-from-exit-codes`
+- `design@mutate@report-not-gate`
+
+### A write to stderr ignores its error, never through `eprintln!` or `eprint!` `##stderr-written-with-its-error-ignored`
+
+A write to stderr is `let _ = writeln!(std::io::stderr(), ...)`, its error ignored. A write to a
+closed pipe returns an error, since no binary restores `SIGPIPE`'s default action, per
+`design@knowledge-architect@sigpipe-stays-ignored`. A message lost on a closed stderr is lost to no
+reader, since none reads it.
+
+The nearest rival writes with `eprintln!` and `eprint!`, the standard macros. They panic where
+their write fails: the process then exits 101, a code that none of the contracts below holds.
 
 The rule follows the binary rather than the crate: it binds every write to stderr in the code a
 binary runs under a contract on its exit code, which a panic's 101 breaks. Each crate whose code
@@ -729,10 +738,29 @@ head, since they land in another project, where no reference to this one resolve
 
 **Relies on:**
 
+- `design@knowledge-architect@sigpipe-stays-ignored`
 - `principle@exit-code-ladder`
 - `design@gates@verdict-from-exit-codes`
 - `design@mutate@report-not-gate`
 - `design@gates@a-refusal-exits-two`
+
+### No crate shares a writer to stderr `##no-shared-writer-to-stderr`
+
+No crate holds a writer to stderr that another crate calls: each write to stderr is written at its
+site. A crate may hold a helper of its own, as `gates` holds `complain`, which the maintenance tool
+calls too, and `mutate` its macro `complain` in `path@mutate@src/print.rs`.
+
+The nearest rival is a shared writer to stderr, as the writer to stdout is shared: for `cli` and
+`create`, which depend on `check`, `check`'s own, as `create`'s `outln!` is over `check`'s writer
+to stdout. It loses because a write to stderr is one line of the standard library, its error
+ignored, per `design@knowledge-architect@stderr-written-with-its-error-ignored`: a copy holds
+nothing that could drift from another, so it needs neither a shared home nor a test per copy, where
+the writer to stdout ends the run with exit 2 and holds a test per copy, per
+`design@knowledge-architect@a-copy-of-the-writer-per-crate`.
+
+**Relies on:**
+
+- `design@knowledge-architect@stderr-written-with-its-error-ignored`
 
 ### The gates runner is a published library, and a project keeps a small binary of its own `##gates-crate`
 

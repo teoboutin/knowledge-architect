@@ -4,9 +4,10 @@
 //! Every write to stdout goes through `out!` and `outln!`, so a reader that closes the pipe
 //! early ends the run quietly instead of with a panic.
 //!
-//! The runtime's `SIGPIPE` stays ignored, so a write to a closed pipe returns
-//! `ErrorKind::BrokenPipe`, and a message to stderr is written with `writeln!`, its error ignored,
-//! per `design@knowledge-architect@stderr-written-with-its-error-ignored`. The standard `print!`
+//! The runtime's `SIGPIPE` stays ignored, per `design@knowledge-architect@sigpipe-stays-ignored`,
+//! so a write to a closed pipe returns `ErrorKind::BrokenPipe`, and a message to stderr is written
+//! with `writeln!`, its error ignored, per
+//! `design@knowledge-architect@stderr-written-with-its-error-ignored`. The standard `print!`
 //! macros turn that error into a panic whose message lands on stderr of whoever piped the output
 //! into `head`. A closed stdout means the run could not deliver its output, which is the ladder's
 //! exit 2 per `principle@exit-code-ladder`; it is never a verdict, so neither 0 nor 1 may be
