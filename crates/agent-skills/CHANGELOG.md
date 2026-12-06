@@ -14,6 +14,36 @@ Versions with no category and no class: 0.1.0.
   and stderr is a pipe whose reader has closed: a project changes each `eprintln!` of its
   maintenance crate's main to `let _ = writeln!(std::io::stderr(), ...)`, with
   `use std::io::Write as _;`.
+- Migration, patch: knowledge-architect asks every target project for a head in its root's design
+  home stating its consumer interface, what its goals name an intended consumer for, as the
+  decision-recording skill's section "Where the consumer interface is recorded" says: the root head
+  lists the Components, and in a Rust project the crates, in the consumer interface, each argued
+  from the goals, and a Component only part of which is in it holds a head saying which part. A
+  project writes that head, or those heads, from its goals, and marks its internal crates and
+  modules by scope, one status line per crate citing the head, as the development skill's section
+  "Internal code: its status line, and no shim" says. Where its goals name no intended consumer,
+  that work goes to goal-setting, whose first step now asks whom the project serves.
+- Migration, patch: entry test 1 of a design head reads the project's consumer interface: "an
+  interface others consume" is what the project's goals name an intended consumer for, everything
+  else is internal, and an interface between two internal Components earns no head by test 1,
+  though test 2 may still admit it. Every recorded head and every `rejected` entry that earned its
+  place by test 1 must meet the narrowed test: a project judges them in a pass of the design-record
+  axis, the project-audit skill's section "The design-record axis", run after the pin move as the
+  setup skill's section "Moving the pin" says.
+- Workflow, patch: the code-claims reviewer asks whether the documentation of each public item states
+  what a caller must respect only for the items of the project's consumer interface that the diff
+  adds or changes, as its heads record it, no longer for every item of a changed public interface;
+  the review skill sends the axis at the review before a merge where the diff changes the consumer
+  interface.
+- Workflow, patch: the development skill has each crate state its status in one line citing the
+  consumer interface head, and has a change to an internal item update every caller in the same
+  change, keeping no compatibility shim, deprecated alias or near-duplicate function; a re-export a
+  split keeps is no shim.
+- Workflow, patch: goal-setting's first step asks whom the project serves, what service it provides
+  them, under which conditions it is expected to keep that promise and what it is explicitly not
+  for, and which comes first where two of these compete, and explains that the answers to the first
+  three are what the consumer interface is argued from.
+
 - Workflow, patch: a thread's slug and an entry's slug are unrelated. An entry that records a
   decision of a design discussion takes its slug as every new entry does, and the thread's slug is
   no input to it; the mapping from a thread to its entries' slugs stays in the harvest row or the
