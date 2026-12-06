@@ -176,9 +176,10 @@ the consumer interface re-exports is asked the lints too, whatever its status: t
 consumer interface at the re-exporting path, per
 `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`, while its defining crate
 may stay internal, and a lint reports an undocumented item in the crate that defines it and never in
-a crate that re-exports it. Measured on cargo 1.99.1, and re-taken by a workspace whose crate `b`
-sets `[lints.rust] missing_docs = "warn"` and holds `pub use a::Foo;` and an undocumented
-`pub struct Undoc;`, while crate `a`, with no lints, defines an undocumented `pub struct Foo;`:
+a crate that re-exports it, which defeats the ask on the recorded crates alone,
+`rejected@agent-skills@documentation-lints-on-the-recorded-crates-alone`. Measured on cargo 1.99.1,
+and re-taken by a workspace whose crate `b` sets `[lints.rust] missing_docs = "warn"` and holds
+`pub use a::Foo;` and an undocumented `pub struct Undoc;`, while crate `a`, with no lints, defines an undocumented `pub struct Foo;`:
 `cargo check -p b` reports `Undoc` alone; and with `[lints.clippy] missing_errors_doc = "warn"` and
 `missing_panics_doc = "warn"` in `b`, and re-exported functions of `a` that return a `Result` with no
 `# Errors` section or can panic with no `# Panics` section, `cargo clippy -p b` reports nothing for
@@ -190,7 +191,8 @@ meets the rest is its own, per `principle@ask-by-reliance`.
 The review relies on the lints there, which makes them an ask, per `principle@ask-by-reliance`,
 held on this head's argument; how they are turned into failures is
 `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`. The rival, the ask on every
-published crate, fails that principle: the question on what a documentation leaves out reads the
+published crate, `rejected@agent-skills@documentation-lints-asked-of-every-published-crate`, fails
+that principle: the question on what a documentation leaves out reads the
 consumer interface alone, per
 `design@agent-skills@documentation-completeness-read-on-the-consumer-interface-alone`, so with the
 defining crates of re-exported items covered, no instruction of the installed text and no tool

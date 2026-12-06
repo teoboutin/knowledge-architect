@@ -133,15 +133,19 @@ every other published crate, per
 repository puts them on every crate, meeting the ask and the recommendation alike, `xtask` included
 as below. The rival, the documentation lints on the crates the setup's ask covers alone, needs a
 head of the root listing the crates of its consumer interface, which the root's design home does
-not hold, and takes the mechanism of the nearest rival of the last paragraph, a table in each such
-crate's manifest, which the same fact of cargo makes repeat every lint of the table. Every crate
+not hold, and takes one of two placements: the workspace's table without the documentation lints
+and a table in each covered crate's manifest, the nearest rival of the last paragraph, which the
+same fact of cargo makes repeat every lint of the table there; or the workspace's table with them
+and, in each crate the ask does not cover, a table of its own without them and without
+`workspace = true`, the shape this paragraph weighs below for `xtask`, with the costs it names
+there borne in each such crate. Every crate
 takes the table whole, with `[lints] workspace = true`, so `xtask`, which is never published, warns on the
 documentation lints too, and its public items are documented as a published crate's are: that is
 the cost accepted. One table is what every crate shares, so a lint the table gains reaches every
 crate. A table of `xtask`'s own, without `workspace = true`, which cargo accepts, would keep it out
-of the documentation lints, at the cost of a second copy of `unsafe_code`, which
-`design@agent-skills@no-security-axis` asks of every crate, and of a lint the workspace's table
-gains later not reaching it unless that copy is edited too.
+of the documentation lints, at the cost of a second copy of every other lint of the table,
+`unsafe_code`, which `design@agent-skills@no-security-axis` asks of every crate, among them, and of
+a lint the workspace's table gains later not reaching it unless that copy is edited too.
 
 The nearest rival, a table of the documentation lints in the manifest of each crate that warns on
 them, whatever set of crates that is, would repeat every lint of the table in each such manifest,

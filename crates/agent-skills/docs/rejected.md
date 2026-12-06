@@ -1073,3 +1073,23 @@ project review its whole goal set for one question. It is kept here because a do
 the design kept serves `goal@agents-work-without-drift`: writing a consumer interface head may not
 read the goals closely enough, and a head argued on too thin a goal set, found after the work that
 wrote it passed its review, would bring this design back.
+
+### The documentation lints asked of the crates the heads record in the consumer interface alone `##documentation-lints-on-the-recorded-crates-alone`
+
+`live`. A lint reports an undocumented item in the crate that defines it, never in a crate that
+re-exports it, so an item of an internal crate that a crate of the consumer interface re-exports
+would be left to no lint while the code-claims reviewer leaves its documentation's existence to the
+lints. The measurement, with the workspace that re-takes it, is in
+`design@agent-skills@documentation-lints-asked-where-the-review-relies`.
+
+### The documentation lints asked of every crate a target project publishes `##documentation-lints-asked-of-every-published-crate`
+
+`live`. A crate a target project publishes warned on the three lints, its clippy gate turning them
+into failures, since the code-claims axis does not judge whether an item is documented and the
+review relied on the lints for every public item it reads. Not kept: the question on what a
+documentation leaves out reads the consumer interface alone, per
+`design@agent-skills@documentation-completeness-read-on-the-consumer-interface-alone`, so outside the
+crates of the consumer interface and the crates that define what they re-export, no instruction of
+the installed text and no tool relies on whether an item is documented, since reading a doc
+comment for truth asks nothing of an item that has none, and
+`principle@ask-by-reliance` admits no ask that nothing relies on.
