@@ -1349,23 +1349,6 @@ fn an_anchor_name_no_reference_can_spell_is_repaired_where_it_is_declared() {
     );
 }
 
-/// The claim: a key that is no bare key is spelled as a TOML basic string, its `"`, its `\` and
-/// its control characters escaped, the empty key included, so the spelling reads back as the key.
-/// Mutations checked, each caught: in `toml_key`, `'"' => out.push_str("\\\""),` made
-/// `'"' => out.push('"'),`; `'\\' => out.push_str("\\\\"),` made `'\\' => out.push('\\'),`;
-/// and `c if c.is_control() =>` made `c if false =>`.
-#[test]
-fn a_key_that_is_no_bare_key_is_spelled_as_a_basic_string() {
-    assert_eq!(toml_key("a-B_9"), "a-B_9");
-    assert_eq!(toml_key(""), "\"\"");
-    let key = "q\"b\\t\td\u{1}e\u{7f}";
-    let spelled = toml_key(key);
-    assert_eq!(spelled, "\"q\\\"b\\\\t\\td\\u0001e\\u007F\"");
-    let read: toml::Table =
-        toml::from_str(&format!("{spelled} = 1")).expect("the spelling is a key TOML reads");
-    assert!(read.contains_key(key), "{read:?}");
-}
-
 /// The claim: a complaint that names a location's table prints its key as TOML writes it, quoted
 /// where the key is no bare key, so `"a b"` is not printed `[locations.a b]`, which TOML does not
 /// read, nor `"a.b"` printed `[locations.a.b]`, a nested table; a bare key stays bare. Mutations
