@@ -374,3 +374,22 @@ the instance found.
 the standing-state review.
 **Watches until:** two commits on the main branch that add analyses of received retrospective
 workflow files, counted from the commit that writes this line.
+
+## Guarding `design@agent-skills@consumer-scope-met-at-pin-move`: writing the consumer interface head reads the goals for the consumers they name `##consumer-interface-argued-on-thin-goals`
+
+The decision rests on the premise that writing a project's consumer interface head, at adoption or
+at a pin move, reads the goals for the consumers they name and sends a goal set that names none to
+goal-setting, so that no head lists a part for which the goals name no intended consumer.
+
+**Fires when:** a later procedure, such as a pass of the design-record axis of a project audit, the
+review of a branch that did not write the head, or a retrospective file the intake receives, finds
+on a project's main branch a consumer interface head that lists a Component, a crate or an item for
+which the project's goals name no intended consumer, after the review before the merge of the
+branch that wrote the head accepted it.
+**Response:** reopen `design@agent-skills@consumer-scope-met-at-pin-move`, weighing
+`rejected@agent-skills@consumer-scope-check-in-whole-set-goal-review` again.
+**Re-entry:** the intake of a retrospective file; each pass of the design-record axis of a project
+audit; the review of a branch that changes a consumer interface head it did not write.
+**Watches until:** two audit reports of the design-record axis added under docs/audit-reports/, and
+the merge to the main branch of the commit that writes this repository's consumer interface head,
+counted from the commit that writes this line.

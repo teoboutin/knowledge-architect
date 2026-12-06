@@ -139,6 +139,9 @@ that changes that code, as loop step 1 of `skill@knowledge-architect-design@disc
 %% building shims and backward compatibility for interfaces used only internally, since no text said
 %% which items intended consumers use and agents treated every item the language makes reachable as
 %% consumed.
+%% The status line is `design@agent-skills@crate-status-line-cites-the-interface-head`, and a module
+%% or an item is marked by scope, never item by item, since an item added without a sentence of its
+%% own would then read as interface, the reverse of the default.
 **Each crate states its status in one line**, which cites the head that records the project's
 consumer interface, as `skill@knowledge-architect-decision-recording@consumer-interface-record`
 says:

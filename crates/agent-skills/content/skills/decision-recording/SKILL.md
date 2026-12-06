@@ -48,9 +48,10 @@ ruling that picks another shape is a repair, landed as
 
 ## Where the consumer interface is recorded {{slug:consumer-interface-record}}
 
-%% The consumer interface lives in heads since entry test 1 reads it and a goal names consumers and
-%% their use, never items, while a status line reaches the agent editing a crate, which need not read
-%% the root's head.
+%% The record is `design@agent-skills@consumer-interface-recorded-in-heads`, the status line
+%% `design@agent-skills@crate-status-line-cites-the-interface-head` and the re-exported item
+%% `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`; a ruling by scope,
+%% stated here alone, is admitted as the owner's choice over an item-by-item opt-in.
 **A project records its consumer interface, as entry test 1 defines it, in design heads, each
 argued from its goals.**
 

@@ -83,7 +83,10 @@ that discussion, and reopens nothing by itself.
 
 The development skill's grounding reads the record of the code before an edit, per
 `design@agent-skills@code-change-reads-its-record`; an edit made without it can undo a decision the
-code does not show, as the third instance's did, against `goal@the-workflow-leads-to-better-code`.
+code does not show, as the third instance's did, against `goal@the-workflow-leads-to-better-code`. The installed development skill also holds the instruction that a change to an internal item
+updates every caller and keeps no compatibility shim, which such an edit misses too; the milestone of
+the consumer interface named that miss as a cause of its premortem, folded into this entry, which
+holds its premise.
 
 ### What would close it
 

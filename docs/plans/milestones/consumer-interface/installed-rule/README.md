@@ -549,7 +549,7 @@ heads re-points the head-entry-tests fragment's `%%` lines to them and installs 
   that an interface between two internal Components earns no head by test 1 while test 2 may admit
   it, citing the new head above, nearest rival test 1 read literally: in
   `design@agent-skills@entry-test-1-covers-every-kind-of-interface` where it loses to that head's rival, or, as its
-  rival differs, in a head of its own, `entry-test-1-reads-the-consumer-interface`, free by
+  rival differs, in a head of its own, `design@agent-skills@entry-test-1-reads-the-consumer-interface`, free by
   `cargo klarch id` at the design audit, by `design@agent-skills@one-decision-per-head`; the
   cut-out head's "others consume" is reworded to the consumer interface. Rewrites
   `design@agent-skills@code-claims-reads-documentation-completeness` to the reviewer's narrowed check,
@@ -568,7 +568,7 @@ heads re-points the head-entry-tests fragment's `%%` lines to them and installs 
   such work bounded; the rival, the premortem for any interface some other code consumes, runs it
   where nothing outside the change can fail. The Migration entry is the changelog's. The incumbent, test 1 read literally, is judged by the recording tests for a
   `rejected` entry, as the reversal check moves an incumbent that meets one.
-  `#head-test-reads-the-interface → entry-test-1-reads-the-consumer-interface, code-claims-reads-documentation-completeness`,
+  `#head-test-reads-the-interface → entry-test-1-reads-the-consumer-interface, consumer-interface-documentation-completeness-is-reviewed, code-claims-reads-documentation-completeness`,
   with `design@agent-skills@entry-test-1-covers-every-kind-of-interface` in place of the first slug where the reading
   lands there. Per D1 of
   the milestone document, the harvest adds to

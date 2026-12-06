@@ -182,8 +182,9 @@ with every word under the goal replaced by the same function, follows from the s
 test, which a reviewer applies directly by deleting the project and reading the sentence. Renaming
 a command leaves the project for what the owner intends, so a kind of interface's exact form, a
 command's name, a flag or a signature, is a decision, which makes a head where it is part of the
-project's consumer interface, as `design@agent-skills@entry-test-1-covers-every-kind-of-interface`
-reads entry test 1; its rival, a goal that states the exact form, binds a mechanism the owner may
+project's consumer interface, as `design@agent-skills@entry-test-1-reads-the-consumer-interface`
+reads entry test 1, whatever its kind, per
+`design@agent-skills@entry-test-1-covers-every-kind-of-interface`; its rival, a goal that states the exact form, binds a mechanism the owner may
 see renamed. Whether the kind of interface itself is an outcome is
 `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`.
 
@@ -632,6 +633,36 @@ project audit with its saved workflow, `rejected@agent-skills@goal-set-review-as
 **Relies on:**
 
 - `design@agent-skills@one-skill-per-activity`
+
+### The review of the whole goal set holds no check of the consumer scope: an existing project meets it at its pin move, through the Migration entry asking for its consumer interface head `##consumer-scope-met-at-pin-move`
+
+The goal reviewer's whole-set mode raises no finding for a goal set that does not say whom the
+project serves, with what service and under which conditions, the questions goal-setting's first
+step asks. An existing project, whose goals were drafted before that step asked them, meets them at
+its pin move: the release that ships the consumer interface rule carries a Migration entry asking
+each project to write its consumer interface head, or heads, from its goals, and writing that head
+reads the goals for the consumers they name; where they name none, the work goes to goal-setting,
+where the first step asks the questions. Without that head the project's consumer interface is
+empty, per `design@agent-skills@consumer-interface-recorded-in-heads`, so the entry is owed anyway,
+and it is an occasion whose own work needs the goals read, as `design@agent-skills@audit-triggers`
+admits. It is a decision about an absence, which no text states, so it earns its head by entry
+test 2.
+
+The nearest rival adds that check to the whole-set review, triggered at the pin move. It lost on two
+grounds: it predicts a behaviour no session has been seen to have, a consumer interface argued from
+a goal set too thin to support it, which `design@agent-skills@behaviour-additions-need-real-use`
+leaves to an issue rather than an instruction; and a Migration entry naming the whole-set review has
+every adopting project run a review of its whole goal set for one question, the trade
+`design@agent-skills@audit-triggers` refuses for the default criteria of a Component. On
+goal-setting's first step, the owner reported judging that a project's goals answering these questions is not very critical, since goals
+naturally tend to cover them, while a project must still be told that its goals need to answer
+them, which that step does; the same judgement weighs against the rival. The design this decision did not keep:
+`rejected@agent-skills@consumer-scope-check-in-whole-set-goal-review`.
+
+**Relies on:**
+
+- `design@agent-skills@consumer-interface-recorded-in-heads`
+- `design@agent-skills@audit-triggers`
 
 ### The review of the whole goal set runs in rounds the owner answers, over a record committed in docs/goal-reviews/ `##whole-set-rounds`
 

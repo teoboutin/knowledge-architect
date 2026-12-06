@@ -34,7 +34,18 @@ What exists that such a procedure builds on:
   workflow, `path@knowledge-architect@.github/workflows/release.yml`.
 
 Which of these parts are generic, and what stays this repository's own, such as the checks of the
-shipped text, is not decided.
+shipped text, is not decided. Two bounds are known:
+
+- the changelog steps of such a procedure read the consumer interface each project records, per
+  `design@agent-skills@consumer-interface-recorded-in-heads`, to tell a change an intended consumer
+  meets from one none meets;
+- the versioning and publishing policy stays with each project, and the shipped procedure carries
+  generic steps alone, per
+  `issue@knowledge-architect@the-workflow-has-no-skill-for-branch-work-or-releasing`.
+
+The rule of the consumer interface ships in the installed text before such a procedure, since it
+acts through text already installed, entry test 1, the code-claims reviewer and the development
+skill, and nothing in it waits on the procedure.
 
 ### Why it matters
 

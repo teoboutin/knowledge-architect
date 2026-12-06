@@ -1046,3 +1046,29 @@ head planned under the slug of a thread that carried three decisions, and the sl
 given to a head that lists this repository's crates, a decision the slug does not name. The owner
 reported having seen, in the reviews of other work on the same day, several findings of bundled
 decisions in new heads and of misleading slugs; that this rule caused them is not traced.
+
+### Semver for every public item, with documented exceptions `##semver-for-every-public-item`
+
+`live`. Rust's shape, read in `path@agent-skills@docs/grounding/rust-compatibility-policy.md`: every
+public item under semver, with the classes of breaking change a minor release may still make
+declared in its RFCs. Not kept for a target project: a promise on items no goal needs costs
+compatibility shims, deprecated aliases and changelog entries for code no intended consumer uses,
+and design heads that might not be warranted, which the owner reported agents still keep in
+sessions in target projects, the workflow reducing most of this behaviour but not all of it; in a
+project split into many crates, a refactor would make every public item it touches a promise to
+keep; and Rust's exceptions are classes of change, never a class of items left outside the promise.
+It is kept here because a doubt remains that the design kept serves
+`goal@every-target-project-can-adopt-it`: a target project whose real consumers rely on items its
+goals do not name, as one that serves many different users does, would see those items change
+with no entry in a changelog.
+
+### A check of the consumer scope in the review of the whole goal set `##consumer-scope-check-in-whole-set-goal-review`
+
+`live`. A finding of the goal reviewer's whole-set mode on a goal set that does not say whom the
+project serves, with what service and under which conditions, triggered at the pin move by a
+Migration entry naming the whole-set review. Not kept: no session has been seen to argue a consumer
+interface from a goal set too thin to support it, and the Migration entry would have every adopting
+project review its whole goal set for one question. It is kept here because a doubt remains that
+the design kept serves `goal@agents-work-without-drift`: writing a consumer interface head may not
+read the goals closely enough, and a head argued on too thin a goal set, found after the work that
+wrote it passed its review, would bring this design back.

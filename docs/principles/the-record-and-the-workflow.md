@@ -187,13 +187,18 @@ What the rule admits today:
   `skill@knowledge-architect-development` runs before each commit, per
   `design@agent-skills@one-gates-command-ask`;
 - the documentation lints of a published crate, turned into failures by that command's clippy gate
-  with warnings denied, on which the code-claims axis relies, per
-  `design@agent-skills@documentation-presence-is-linted`;
+  with warnings denied, on which the code-claims axis relies for the crates of the consumer
+  interface, per `design@agent-skills@documentation-presence-is-linted` and
+  `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`;
 - the lint on `unsafe` code, and in a crate that denies it rather than forbidding it,
   `clippy::undocumented_unsafe_blocks`, turned into a failure by the same clippy gate, on which the
   review's lack of a security axis relies, per `design@agent-skills@no-security-axis`;
 - the project's ignore files, or the clone's exclude file, ignoring `target/`, on which the clean of
-  a slot by `klarch worktree take` relies, per `design@worktree-pool@clean-under-the-pin`.
+  a slot by `klarch worktree take` relies, per `design@worktree-pool@clean-under-the-pin`;
+- the design heads recording the project's consumer interface, one in its root listing the
+  Components in it, argued from goals that name its intended consumers, on which entry test 1, the
+  code-claims axis and the status line of each crate rely, per
+  `design@agent-skills@consumer-interface-recorded-in-heads`.
 
 What it leaves unasked: the shape of the gates command, the library and `cargo x gates`,
 recommended, per `design@agent-skills@gates-convention`; the `doc` gate, recommended, and `cross_clippy`, offered, per

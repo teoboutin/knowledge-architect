@@ -585,15 +585,31 @@ recorded, read at the parent of the commit "[review] Repairs of the review befor
 0's harvest completed, the issues the milestone schedules closed, a fired tripwire", which deleted
 it.
 
-### The code-claims reviewer asks whether the documentation of each public item a changed public interface adds or changes states what a caller must respect `##code-claims-reads-documentation-completeness`
+### The review asks whether the documentation of each item of the consumer interface a diff adds or changes states what a caller must respect `##consumer-interface-documentation-completeness-is-reviewed`
 
-Where a branch's diff changes a public interface others consume,
-`agent@knowledge-architect-code-claims-reviewer` asks of each public item the diff adds or changes
-whether its documentation states what a caller must respect. It reads that documentation by the
-method it reads every statement about code with, per `design@agent-skills@code-claims-scope`, so
-the question costs no extra dispatch; the nearest rival, a reviewer of its own for this question,
-would dispatch a second agent for the same method. That the documentation exists is the lints' of
-`design@agent-skills@documentation-presence-is-linted`.
+Where a branch's diff changes the project's consumer interface, as its heads record it, per
+`design@agent-skills@consumer-interface-recorded-in-heads`, the review asks of each public item of
+it that the diff adds or changes whether its documentation states what a caller must respect: its
+invariants, what it expects of its arguments, its errors, its panics and what it does not do. An
+intended consumer meets the item through its documentation, which the primer's knowledge table makes
+the home of what a caller must respect, and a lint answers only whether that documentation exists:
+without the question, a doc comment that omits an error the item returns passes every gate, and the
+consumer learns it from a failure. The rival that asks nothing has no procedure read what the
+documentation leaves out. The question reads the consumer interface alone: an internal item's
+callers are all in the project and change with it in the same change, per
+`design@agent-skills@entry-test-1-reads-the-consumer-interface`, while what its doc comment states
+is still read for truth with every statement about code the diff writes, per
+`design@agent-skills@code-claims-scope`. The review skill's table of axes and the code-claims
+reviewer state the question, so it earns its head by entry test 2.
+
+### The code-claims reviewer asks the question on the documentation's completeness, by the method it reads every statement about code with `##code-claims-reads-documentation-completeness`
+
+`agent@knowledge-architect-code-claims-reviewer` asks the question of
+`design@agent-skills@consumer-interface-documentation-completeness-is-reviewed`. It reads that
+documentation by the method it reads every statement about code with, per
+`design@agent-skills@code-claims-scope`, so the question costs no extra dispatch; the nearest rival,
+a reviewer of its own for this question, would dispatch a second agent for the same method. That the
+documentation exists is the lints' of `design@agent-skills@documentation-presence-is-linted`.
 
 ### The review owes no security axis: the adversarial axis attacks accepted inputs, and `unsafe` code is a lint gate's `##no-security-axis`
 
