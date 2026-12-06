@@ -4,71 +4,6 @@
 
 ### Migration
 
-#### knowledge-architect-check
-
-- patch: each finding of the manifest that names a keyed table, `[locations.<key>]`,
-  `[registers.<key>]` or an extension's top-level table, prints its key as TOML writes it: bare
-  where it is a bare key, ASCII letters, digits, `-` and `_`, and otherwise a basic string with
-  its `"`, `\` and control characters escaped, so a key such as `"a b"` or `"a.b"` is shown quoted where it
-  was shown bare. A consumer whose tests pin those findings' texts changes them.
-- major: `check` reports a `[changelog] assembled` path and a `[changelog]
-  assembled-url` holding a line break, findings of the manifest in its first phase that stop the
-  run: write the value on one line, in the project and in every project the consumer's tests build.
-- minor: under the `claude` harness, `check` reports, in its last phase and on the path
-  `CLAUDE.local.md`, a project whose `.gitignore` files do not cover `CLAUDE.local.md` at its root,
-  the machine-local instruction file the harness loads: add the line `CLAUDE.local.md` to
-  `.gitignore`, in the project and in every project serving `claude` that the consumer's tests
-  build. A line of the clone's `.git/info/exclude` or of the per-user excludes file covers
-  nothing, nor a line in another case than the name's, whatever case folding the clone declares.
-  `commits` reports it on each commit it judges while the working tree's `.gitignore` files do not
-  cover the file, and reports each judged commit whose tree holds the file.
-- patch: the repair of a path-shaped span that names no anchor names the anchored form
-  for a path of this project its ignore rules cover too, a directory with its trailing slash, which
-  resolves whether or not the path exists, and the escape for any other path this tree does not
-  hold, a file of another project included. A consumer whose tests pin that repair's text changes
-  them.
-- major: every project carries the home of the built-in register `principle` at its
-  root, docs/principles.md or a docs/principles/ directory behind a `README.md` that links
-  every subdocument, a heading register whose entries are level-three headings; a project creates
-  it, with a title and no entry, and so does every project the consumer's tests build, mock projects
-  included. An existing docs/principles.md or docs/principles/ at the root becomes that home and is
-  judged as one: each level-three heading in it is a principle and owes its slug and a
-  `**Constrains:**` list. The same file or directory in another Component is refused, a finding of
-  phase 2 that stops the run. A location that names `principle` in its `registers` is refused, and
-  so is a register the manifest declares under the name `principle` with a storage of its own.
-- major: `CHECKS` of the module `run` gains `lists`, its type `[&str; 6]`. A program that
-  names its type changes it.
-- patch: a `rejected` entry cited by a principle is no longer reported as cited by no
-  design entry, and the finding on one cited by neither reads "is cited by no design entry and no
-  principle". A consumer whose tests pin that finding's text changes them.
-- patch: a goals home in a Component other than the root that holds a slugged heading at
-  another level than two is told to have each entry moved, where it was told to be deleted as
-  holding no entry. A consumer whose tests pin that repair text changes them.
-- patch: each finding that names a `[project] components` row, as the declaration of
-  an anchor, shows the row as the manifest writes it, such as `./x` or `x/`, where it showed the
-  row as git lists the path, and `""` for the empty string. An anchor given no name is said to
-  have none, in words, where the name showed as an empty span: a row that spells the project's
-  root, such as `.`, "spells the project's root", an empty `[project] name` "is empty", and an
-  empty location key, shown as `[locations.""]`, "is an empty key". A consumer whose tests pin
-  those findings' texts changes them.
-- patch: under the lockstep, where every changelog crate inherits its version from the
-  workspace, the finding on a version that does not follow the next lower one by its highest class
-  reads "the highest class of its entries over every changelog crate, <class>, in `<component>`",
-  naming the first crate in the manifest's order whose entry carries that class, where it read
-  "the highest class of its entries, <class>" at a file that could hold a lower one. The finding
-  sits where it sat, and its text outside the lockstep is unchanged. A consumer whose tests pin
-  that finding's text changes them.
-- patch: the finding on an entry whose category's `[changelog.category-components]` row
-  names no Component reads "the category `<category>` is admitted for no Component by
-  [changelog.category-components]", with the repair "add this Component to the category's row",
-  where it named the Components as an empty list and offered to move the entry to the changelog of
-  a Component the category admits. A consumer whose tests pin that finding's text changes them.
-- major: `[history]` is a built-in table of the manifest, which
-  `knowledge-architect-model` parses, so an extension that registers a top-level table `history`
-  no longer receives it: every run reports "[history] is missing, and an extension this binary
-  registers reads it", and a `[history]` holding a key other than `base` fails the parse of the
-  manifest. Rename the extension's table.
-
 #### knowledge-architect-agent-skills
 
 - patch: the setup skill asks the documentation lints, `missing_docs`,
@@ -115,22 +50,6 @@
   section "The design-record axis", run after the pin move as the setup skill's section "Moving
   the pin" says.
 
-#### knowledge-architect-model
-
-- major: `[changelog] assembled` and `[changelog] assembled-url` holding a line break
-  are refused, each a complaint of the manifest that shows the value as written, its line break
-  escaped, and the key declares nothing, as a category holding one was already refused: write the
-  value on one line, in the project and in every project the consumer's tests build.
-- major: `changelog::Refused::repair` is a `String`; a program that held it as
-  `&'static str` takes `&refused.repair`.
-- major: `declared::Register` gains the public field `search_whole_for`; a program that
-  builds a `Register` names it.
-- major: `[history]` is a built-in table of the manifest, which
-  `knowledge-architect-model` parses, so an extension that registers a top-level table `history`
-  no longer receives it: every run reports "[history] is missing, and an extension this binary
-  registers reads it", and a `[history]` holding a key other than `base` fails the parse of the
-  manifest. Rename the extension's table.
-
 #### knowledge-architect
 
 - patch: a command that could not run exits 2 where its stderr is a pipe whose reader
@@ -167,26 +86,61 @@
   no longer receives it: every run reports "[history] is missing, and an extension this binary
   registers reads it", and a `[history]` holding a key other than `base` fails the parse of the
   manifest. Rename the extension's table.
-
-#### knowledge-architect-query
-
-- major: `worklist` under `WorklistMode::Write` packs the selection of the record its
-  seeds give, not the whole record: the seeds, every entry that cites a seed and every entry a seed
-  cites, the `rejected` entries their heads cite and the issues and tripwires citing those heads,
-  each pull-in alone, every entry of a declared register whose `search-whole-for` names a Component
-  the work touches, every goal, and the principles in scope or pulled in. A caller that has every
-  entry graded gives each as a pull-in. Under `WorklistMode::Verify` and `WorklistMode::LeftOut`, a
-  snapshot that opens with no account of the search, one an earlier version wrote, is refused.
-- major: `WorklistMode::Write` gains the fields `pull_ins`, `planned` and `components`,
-  and `WorklistMode` the variants `Titles`, with the files of the work whose words leave its bound,
-  and `LeftOut`; a program that builds or matches the value
-  names them.
-
-#### knowledge-architect-create
-
-- major: `init` without `--rust` refuses, exit 2 and writing nothing, a `.gitignore` at
-  PATH that is a symbolic link, a directory or text that is not UTF-8, as `--rust` already did:
-  make it a regular file of UTF-8 text before running `init`.
+- patch: each finding of the manifest that names a keyed table, `[locations.<key>]`,
+  `[registers.<key>]` or an extension's top-level table, prints its key as TOML writes it: bare
+  where it is a bare key, ASCII letters, digits, `-` and `_`, and otherwise a basic string with
+  its `"`, `\` and control characters escaped, so a key such as `"a b"` or `"a.b"` is shown quoted where it
+  was shown bare. A consumer whose tests pin those findings' texts changes them.
+- major: `check` reports a `[changelog] assembled` path and a `[changelog]
+  assembled-url` holding a line break, findings of the manifest in its first phase that stop the
+  run: write the value on one line, in the project and in every project the consumer's tests build.
+- minor: under the `claude` harness, `check` reports, in its last phase and on the path
+  `CLAUDE.local.md`, a project whose `.gitignore` files do not cover `CLAUDE.local.md` at its root,
+  the machine-local instruction file the harness loads: add the line `CLAUDE.local.md` to
+  `.gitignore`, in the project and in every project serving `claude` that the consumer's tests
+  build. A line of the clone's `.git/info/exclude` or of the per-user excludes file covers
+  nothing, nor a line in another case than the name's, whatever case folding the clone declares.
+  `commits` reports it on each commit it judges while the working tree's `.gitignore` files do not
+  cover the file, and reports each judged commit whose tree holds the file.
+- patch: the repair of a path-shaped span that names no anchor names the anchored form
+  for a path of this project its ignore rules cover too, a directory with its trailing slash, which
+  resolves whether or not the path exists, and the escape for any other path this tree does not
+  hold, a file of another project included. A consumer whose tests pin that repair's text changes
+  them.
+- major: every project carries the home of the built-in register `principle` at its
+  root, docs/principles.md or a docs/principles/ directory behind a `README.md` that links
+  every subdocument, a heading register whose entries are level-three headings; a project creates
+  it, with a title and no entry, and so does every project the consumer's tests build, mock projects
+  included. An existing docs/principles.md or docs/principles/ at the root becomes that home and is
+  judged as one: each level-three heading in it is a principle and owes its slug and a
+  `**Constrains:**` list. The same file or directory in another Component is refused, a finding of
+  phase 2 that stops the run. A location that names `principle` in its `registers` is refused, and
+  so is a register the manifest declares under the name `principle` with a storage of its own.
+- patch: a `rejected` entry cited by a principle is no longer reported as cited by no
+  design entry, and the finding on one cited by neither reads "is cited by no design entry and no
+  principle". A consumer whose tests pin that finding's text changes them.
+- patch: a goals home in a Component other than the root that holds a slugged heading at
+  another level than two is told to have each entry moved, where it was told to be deleted as
+  holding no entry. A consumer whose tests pin that repair text changes them.
+- patch: each finding that names a `[project] components` row, as the declaration of
+  an anchor, shows the row as the manifest writes it, such as `./x` or `x/`, where it showed the
+  row as git lists the path, and `""` for the empty string. An anchor given no name is said to
+  have none, in words, where the name showed as an empty span: a row that spells the project's
+  root, such as `.`, "spells the project's root", an empty `[project] name` "is empty", and an
+  empty location key, shown as `[locations.""]`, "is an empty key". A consumer whose tests pin
+  those findings' texts changes them.
+- patch: under the lockstep, where every changelog crate inherits its version from the
+  workspace, the finding on a version that does not follow the next lower one by its highest class
+  reads "the highest class of its entries over every changelog crate, <class>, in `<component>`",
+  naming the first crate in the manifest's order whose entry carries that class, where it read
+  "the highest class of its entries, <class>" at a file that could hold a lower one. The finding
+  sits where it sat, and its text outside the lockstep is unchanged. A consumer whose tests pin
+  that finding's text changes them.
+- patch: the finding on an entry whose category's `[changelog.category-components]` row
+  names no Component reads "the category `<category>` is admitted for no Component by
+  [changelog.category-components]", with the repair "add this Component to the category's row",
+  where it named the Components as an empty list and offered to move the entry to the changelog of
+  a Component the category admits. A consumer whose tests pin that finding's text changes them.
 
 #### knowledge-architect-testing
 
@@ -194,28 +148,6 @@
   gains `lists`, its type `[&str; 6]`. A program that names its type changes it.
 
 ### New features
-
-#### knowledge-architect-check
-
-- minor: a principle is cited `principle@<id>`, and the principles home by a
-  `register` reference that names the register `principle` and no anchor; either reference written
-  with an anchor is malformed.
-  The check `lists` reports a principle whose body carries no `**Constrains:**` list or two, a
-  list with no item, and an item that is not one Component's name or `*`, in backticks. A design
-  head or a principle may end with a `**Relies on:**` bullet list naming the design heads and
-  principles it stands on, and `lists` reports an item that is not one reference to a design head
-  or a principle, an item the entry's body above the label does not cite, an item naming the entry
-  itself or named a second time, a list with no item, a list that is not the entry's last block,
-  and a list on an entry of any other register; and a `**Constrains:**` list on an entry of any
-  register but `principle`. For both labels, `lists` reports a list outside
-  every entry of every register, and a line a reader takes for the label that the parse reads as
-  none, such as `**Relies on**:`, a label in a block quote, or a label with text after it on its
-  line.
-- minor: `FindError`, the typed error of `Manifest::find_typed`, re-exported beside
-  `Manifest`. `Manifest::find` now stops at a directory's entry for the manifest that cannot be
-  read for a reason other than its absence, such as a directory that cannot be searched, where it
-  walked past it, and walks up from the absolute form of a relative start, where it stopped at the
-  start's first component.
 
 #### knowledge-architect-agent-skills
 
@@ -231,69 +163,6 @@
   request, a draft included, with no condition on the draft flag, and passes `--ci` to the gates,
   so a test that needs a tool fails where the tool is missing rather than skips; the command needs
   the gates library at 0.10.0 or later. A project may bring its own workflow to it.
-
-#### knowledge-architect-git
-
-- minor: `gitignore_files_cover`, whether the `.gitignore` files of a repository
-  cover a path, whatever the index holds, the clone's `.git/info/exclude` and the per-user
-  excludes file say, and the case folding the clone declares.
-- minor: the operations on linked worktrees that a worktree pool needs, each refusing
-  to run while `GIT_INDEX_FILE` is set: `common_dir`, `add_detached_worktree`, `detach_at`,
-  `tracked_differs_from_head`, `unreached_commit_since`, `clean_untracked`, `git_path`,
-  `lock_worktree`, `worktree_lock_holder`, `unlock_worktree`, `remove_worktree` and
-  `prune_worktrees`; and `worktree_prefix`, a directory's path from its worktree's top.
-- minor: the write side, each write run with `gc.auto=0`: `ObjectId`; a commit
-  object read raw with `--no-replace-objects` and written back, its signature headers dropped from a
-  rewritten commit, `read_commit_object`, `CommitObject`, built from its bytes by `CommitObject::parse` too, and `write_commit_object`; a tree's own
-  entries and trees written with no index, `read_tree_entries`, `TreeEntry`, `ObjectKind`,
-  `make_tree`, `write_tree` and `TreeChange`; the compare-and-swap ref move, the create that never
-  overwrites, with or without a free `-<n>` suffix, and the delete, `move_ref`, `create_ref`,
-  `create_unique_ref` and `delete_ref`, each writing the ref it names and never a symbolic ref's
-  target; and `reword`, the messages of a range replaced over its base, every tree
-  kept, a merge refused, with `reword_refusals`, every check of the replay made over the commit objects alone, `reword_object_refusal`, git's own object check over each commit the replay would write, nothing written, `check_message`, `MessageError`, `RewordError` and `Rewritten`.
-- minor: reads of refs and history, each a failed git an error: `list_refs` with
-  `ListedRef`, each ref with its object's type and the target of a symbolic ref, `full_ref_name`, the full name of the ref a revision names, `resolve_revision` with `Resolved`, a revision resolved in one run of git to its commit and the full name of the ref it names, `noted_objects`, the objects a notes
-  ref annotates, `current_branch`, `ref_last_moved`, `merge_base`, `added_blobs` with `AddedBlob` and
-  `AddedPath`, read from the stored objects whatever a replace ref says, `commits_with_parents`, `commits_only_reached_by`, `top_level`, the top of the
-  work tree a directory lies in, and `is_shallow`, whether the clone is shallow.
-
-#### knowledge-architect-model
-
-- minor: `changelog::no_place` gives why the assembled changelog has no place for an
-  entry of a crate's changelog, a `changelog::NoPlace`, or `None` where it writes the entry; and
-  `NoPlace::texts` gives that cause's statement and repair, as the `changelog` check and the
-  writers' refusal state them.
-- minor: a declared register takes the manifest key `search-whole-for`, a list of
-  Component names, read into `Register::search_whole_for`: the record search selects every entry of
-  the register where the work touches a Component it names. An empty list, a name that is no
-  Component, and the key on a built-in register are each a finding on the manifest.
-- minor: `declared::Components` and `declared::Component`, which
-  `Manifest::components` returns, every Component, the root first, each with its name and its path;
-  `Components::owning` gives the deepest Component holding a project-relative path, whether or not
-  the tree holds it.
-- minor: the built-in register `principle`, carried by the project's root alone, as
-  `goal` is: `declared::PRINCIPLE_REGISTER` names it, `Registers::all` lists it after `goal`, and
-  `Registers::is_root_register_name` answers true for it. `table::labelled_lists`, with
-  `table::LabelledList`, `table::ListItem`, `table::CONSTRAINS_LABEL` and
-  `table::RELIES_ON_LABEL`, reads the labelled bullet lists of a heading entry's section, each with
-  the first line that follows it in the section and is not blank, `LabelledList::followed_by`; a
-  label followed on its line by an HTML comment alone is a label, and a line right after an item
-  continues it, as markdown's lazy continuation does, unless it opens a heading, a block quote or
-  an ordered list item. `table::labelled_lists_in` reads them over a whole document, and
-  `table::near_labels` gives the lines a reader takes for a label that the parse reads as none.
-- minor: `declared::LOCAL_AGENT_DOCUMENT`, the machine-local instruction file
-  `CLAUDE.local.md`; `foundation::local_document_ignored`, whether the `.gitignore` files cover it
-  at the project's root under the `claude` harness, and `foundation::Gathered::local_document_ignored`,
-  that answer as the gathering of the working tree took it.
-- minor: `FindError` and `Manifest::find_typed`, the walk up to the nearest
-  manifest with its error typed: `FindError::NotFound` where no directory at or above the start
-  holds one, `FindError::Unreadable` where one found cannot be loaded or a directory's entry for it
-  cannot be read for a reason other than its absence, such as a directory that cannot be searched;
-  its text is the text `Manifest::find` gives. `Manifest::find` now stops at such an entry with
-  that error, where it walked past it, and walks up from the absolute form of a relative start,
-  where it stopped at the start's first component.
-- minor: the manifest's table `[history]` and its key `base`, a revision, which
-  `Manifest::history_base` returns; the table refuses every other key.
 
 #### knowledge-architect
 
@@ -349,50 +218,29 @@
   entry for the manifest that cannot be read for a reason other than its absence, such as a
   directory that cannot be searched, where it walked past it, and walks up from the absolute form
   of a relative start, where it stopped at the start's first component.
-
-#### knowledge-architect-worktree-pool
-
-- minor: the package `knowledge-architect-worktree-pool` keeps a pool of permanent detached worktrees per clone,
-  under git's common directory, the logic of `worktree`: `take`, `release`, `list` and `prune`, each a typed function that
-  takes the project's root, prints and returns its exit code, with `parse_agent`, the rule on an agent's entry, for a
-  declaration to call while parsing.
-
-#### knowledge-architect-query
-
-- minor: `WorklistMode::Titles` writes the title listing a seed review reads, cut by
-  search unit above the bound, and `WorklistMode::LeftOut` prints the entries a search's selection
-  did not hold, from its snapshot. Under `WorklistMode::Write`, the principles in scope are graded
-  by principle agents, an entry cited outside the selection is given by its title line, the run
-  prints the selection's size against the whole record's, and the snapshot lists the planned files,
-  the Components named, the seeds, the pull-ins and the selection; under `WorklistMode::Verify`,
-  the generated lines and the fit lines mark a seed `(seed)` and a pull-in `(pull-in)`.
-
-#### knowledge-architect-create
-
-- minor: `init` writes the principles home of the root, docs/principles.md, with a
-  title and no entry.
-- patch: the workspace's Cargo.toml that `init` writes when `InitOptions::rust` is set
-  builds the dependencies at opt-level 1 in the dev profile, `opt-level = 1` under
-  `[profile.dev.package."*"]`, the workspace's own crates staying at 0.
-- minor: under the `claude` harness, which the manifest it writes declares, `init`
-  makes `.gitignore` ignore `CLAUDE.local.md`, appending the line under `# Added by klarch` to an
-  existing file, after `/target` under `--rust`, so the project it creates passes the check. Inside
-  a repository, whether a rule, this one or `/target`, is already there is asked of the
-  repository's `.gitignore` files alone, as the check asks it, whether or not a `.gitignore` stands
-  at PATH: a rule they cover is not written, and a line of the clone's `.git/info/exclude` covers
-  nothing. Outside one, a line spelling the rule in the existing file covers it.
-
-#### knowledge-architect-history
-
-- minor: the package `knowledge-architect-history`, the logic of `history`: `run`, the entry every command
-  shares, which refuses to run while `GIT_INDEX_FILE` is set, that refusal alone, `refuse_index_file`, for a caller that
-  asks git something first, and `Command::ListLargePaths`, the blobs a range adds at or
-  above a size, each with its paths, the commits that add it there and whether HEAD holds a file at each path, with
-  `ListLargePathsArgs`, `parse_size` and `DEFAULT_MIN_BYTES`; `Command::Reword`, the messages of named commits of the
-  range replaced, each read byte for byte from a file, every tree kept and uncommitted changes admitted, with `RewordArgs`, which names at least one commit;
-  and `Command::Backups`, the backup refs a rewrite leaves listed, and dropped only where another ref holds their commits,
-  with `BackupsArgs` and `parse_days`. A rewrite prints its plan and writes only with `apply`, keeping the old head in a
-  backup ref under `refs/klarch-history/` before it moves the branch by compare-and-swap.
+- minor: a principle is cited `principle@<id>`, and the principles home by a
+  `register` reference that names the register `principle` and no anchor; either reference written
+  with an anchor is malformed.
+  The check `lists` reports a principle whose body carries no `**Constrains:**` list or two, a
+  list with no item, and an item that is not one Component's name or `*`, in backticks. A design
+  head or a principle may end with a `**Relies on:**` bullet list naming the design heads and
+  principles it stands on, and `lists` reports an item that is not one reference to a design head
+  or a principle, an item the entry's body above the label does not cite, an item naming the entry
+  itself or named a second time, a list with no item, a list that is not the entry's last block,
+  and a list on an entry of any other register; and a `**Constrains:**` list on an entry of any
+  register but `principle`. For both labels, `lists` reports a list outside
+  every entry of every register, and a line a reader takes for the label that the parse reads as
+  none, such as `**Relies on**:`, a label in a block quote, or a label with text after it on its
+  line.
+- minor: a declared register takes the manifest key `search-whole-for`, a list of
+  Component names: the record search selects every entry of
+  the register where the work touches a Component it names. An empty list, a name that is no
+  Component, and the key on a built-in register are each a finding on the manifest.
+- minor: on types re-exported by this crate, `Manifest::find_typed`, the walk up to
+  the nearest manifest with its error typed as `FindError`; `Manifest::history_base`, the revision
+  `[history] base` names; and `Manifest::components`, every Component, the root first, each with its
+  name and its path, whose `owning` gives the deepest Component holding a project-relative path,
+  whether or not the tree holds it.
 
 ### Workflow
 
@@ -572,6 +420,11 @@
   `history reword`, which keeps every tree and leaves uncommitted work untouched, in place of a
   history edit of the branch with a clean tree; the record of a review round that leaves no repair
   commit rewords the branch's last commit the same way.
+- patch: the default shape of code, which the development skill and the code-shape
+  reviewer state, and the shared test Component of the component-creation skill have an integrated
+  test drive the crate it tests through its public API as a dependent would, whether that crate is
+  in the consumer interface or internal, where it read "as a consumer would", under which an agent
+  could owe an internal crate no integrated test, since no consumer uses it.
 
 ## 0.11.0
 

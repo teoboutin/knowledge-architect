@@ -8,55 +8,6 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
-- Migration, major: `[changelog] assembled` and `[changelog] assembled-url` holding a line break
-  are refused, each a complaint of the manifest that shows the value as written, its line break
-  escaped, and the key declares nothing, as a category holding one was already refused: write the
-  value on one line, in the project and in every project the consumer's tests build.
-- Migration, major: `changelog::Refused::repair` is a `String`; a program that held it as
-  `&'static str` takes `&refused.repair`.
-- New features, minor: `changelog::no_place` gives why the assembled changelog has no place for an
-  entry of a crate's changelog, a `changelog::NoPlace`, or `None` where it writes the entry; and
-  `NoPlace::texts` gives that cause's statement and repair, as the `changelog` check and the
-  writers' refusal state them.
-- Migration, major: `declared::Register` gains the public field `search_whole_for`; a program that
-  builds a `Register` names it.
-- New features, minor: a declared register takes the manifest key `search-whole-for`, a list of
-  Component names, read into `Register::search_whole_for`: the record search selects every entry of
-  the register where the work touches a Component it names. An empty list, a name that is no
-  Component, and the key on a built-in register are each a finding on the manifest.
-- New features, minor: `declared::Components` and `declared::Component`, which
-  `Manifest::components` returns, every Component, the root first, each with its name and its path;
-  `Components::owning` gives the deepest Component holding a project-relative path, whether or not
-  the tree holds it.
-- New features, minor: the built-in register `principle`, carried by the project's root alone, as
-  `goal` is: `declared::PRINCIPLE_REGISTER` names it, `Registers::all` lists it after `goal`, and
-  `Registers::is_root_register_name` answers true for it. `table::labelled_lists`, with
-  `table::LabelledList`, `table::ListItem`, `table::CONSTRAINS_LABEL` and
-  `table::RELIES_ON_LABEL`, reads the labelled bullet lists of a heading entry's section, each with
-  the first line that follows it in the section and is not blank, `LabelledList::followed_by`; a
-  label followed on its line by an HTML comment alone is a label, and a line right after an item
-  continues it, as markdown's lazy continuation does, unless it opens a heading, a block quote or
-  an ordered list item. `table::labelled_lists_in` reads them over a whole document, and
-  `table::near_labels` gives the lines a reader takes for a label that the parse reads as none.
-- New features, minor: `declared::LOCAL_AGENT_DOCUMENT`, the machine-local instruction file
-  `CLAUDE.local.md`; `foundation::local_document_ignored`, whether the `.gitignore` files cover it
-  at the project's root under the `claude` harness, and `foundation::Gathered::local_document_ignored`,
-  that answer as the gathering of the working tree took it.
-- New features, minor: `FindError` and `Manifest::find_typed`, the walk up to the nearest
-  manifest with its error typed: `FindError::NotFound` where no directory at or above the start
-  holds one, `FindError::Unreadable` where one found cannot be loaded or a directory's entry for it
-  cannot be read for a reason other than its absence, such as a directory that cannot be searched;
-  its text is the text `Manifest::find` gives. `Manifest::find` now stops at such an entry with
-  that error, where it walked past it, and walks up from the absolute form of a relative start,
-  where it stopped at the start's first component.
-- Migration, major: `[history]` is a built-in table of the manifest, which
-  `knowledge-architect-model` parses, so an extension that registers a top-level table `history`
-  no longer receives it: every run reports "[history] is missing, and an extension this binary
-  registers reads it", and a `[history]` holding a key other than `base` fails the parse of the
-  manifest. Rename the extension's table.
-- New features, minor: the manifest's table `[history]` and its key `base`, a revision, which
-  `Manifest::history_base` returns; the table refuses every other key.
-
 ## 0.11.0
 
 - Migration, major: `[changelog]` is a built-in table of the manifest, which
