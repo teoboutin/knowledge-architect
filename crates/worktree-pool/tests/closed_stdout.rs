@@ -35,7 +35,14 @@ fn main() -> ExitCode {
         return match run {
             Ok(code) => code,
             Err(why) => {
-                eprintln!("{why}");
+                #[expect(
+                    clippy::print_stderr,
+                    reason = "the child of the test says why its command failed, for the test's \
+                              report; no command's exit code is at stake here"
+                )]
+                {
+                    eprintln!("{why}");
+                }
                 ExitCode::from(3)
             }
         };

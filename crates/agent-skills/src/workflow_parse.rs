@@ -24,6 +24,12 @@
 //! instead: a machine without `node` skips both, and `cargo x gates --ci`, which CI runs, fails them
 //! there, per `design@gates@ci-flag-for-ci-only-requirements`.
 
+#![expect(
+    clippy::print_stderr,
+    reason = "a test skipped for want of `node` says so on stderr, where `cargo test` shows it; no \
+              command's exit code is at stake in a test"
+)]
+
 use std::io::Write;
 use std::process::{Command, Stdio};
 

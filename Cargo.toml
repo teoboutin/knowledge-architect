@@ -39,6 +39,9 @@ missing_docs = "warn"
 [workspace.lints.clippy]
 missing_errors_doc = "warn"
 missing_panics_doc = "warn"
+# `eprintln!` panics on a closed stderr, so a write to stderr ignores its error instead, per
+# `design@knowledge-architect@stderr-written-with-its-error-ignored`.
+print_stderr = "deny"
 
 # One version for every crate, so the installed skills always match the checker that installed
 # them, per `design@knowledge-architect@version-lockstep`.

@@ -124,9 +124,10 @@ diff. An upgrade is a one-line commit of that file, and the gates judge it like 
 
 The lint table of the root `path@knowledge-architect@Cargo.toml`, `[workspace.lints.rust]` and
 `[workspace.lints.clippy]`, holds the lint on `unsafe` code, per
-`design@agent-skills@no-security-axis`, and the documentation lints the setup asks of a published
-crate, per `design@agent-skills@documentation-presence-is-linted`. Every crate takes the
-table whole, with `[lints] workspace = true`, so `xtask`, which is never published, warns on the
+`design@agent-skills@no-security-axis`, the documentation lints the setup asks of a published
+crate, per `design@agent-skills@documentation-presence-is-linted`, and the lint that refuses
+`eprintln!`, per `design@knowledge-architect@stderr-written-with-its-error-ignored`. Every crate
+takes the table whole, with `[lints] workspace = true`, so `xtask`, which is never published, warns on the
 documentation lints too, and its public items are documented as a published crate's are: that is
 the cost accepted. One table is what every crate shares, so a lint the table gains reaches every
 crate. A table of `xtask`'s own, without `workspace = true`, which cargo accepts, would keep it out
