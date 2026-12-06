@@ -29,6 +29,15 @@ Instances, in this repository at the commit that opens this entry:
   lints of the crate that defines a re-exported item, since a lint fires in the defining crate and
   never in the re-exporting one: the session that sets up the lints has to find those crates too.
 
+An open question beside the instances: a type of an internal crate can reach a consumer through a
+signature of the consumer interface with no re-export, such as the return type of a public function
+of a crate of the consumer interface, which a consumer can then name only through that function.
+Whether such a type is in the consumer interface is not established:
+`design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path` speaks of a re-exported
+item, and no head of agent-skills rules on a type reached through a signature alone. If it is, the
+documentation-lint ask, which covers a crate that defines a re-exported item, leaves its defining
+crate uncovered, and its status line tells a session the API may change in any release.
+
 Suspected mechanism, in one sentence: the consumer interface is decided at the crate a consumer
 depends on, while the code, its edits and its lints live in the crate that defines it, and nothing
 mechanical maps one to the other.

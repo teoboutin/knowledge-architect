@@ -371,7 +371,8 @@ In this order, each step a commit or more of its own:
   the documentation lints on the crates the setup's ask covers alone rests on the root's design
   home holding no head that lists them, which step 2 writes, so step 2 argues it again. Cited at:
   the `%%` line of the setup skill's section on a Rust project, `path@agent-skills@content/skills/setup/SKILL.md`,
-  and `rejected@knowledge-architect@lint-table-per-published-crate`, each read at step 2.
+  the comment above the lint table of the root `path@knowledge-architect@Cargo.toml`, and
+  `rejected@knowledge-architect@lint-table-per-published-crate`, each read at step 2.
 - `design@knowledge-architect@internals-included-not-exported` and
   `rejected@knowledge-architect@helper-exported-from-a-published-library`, step 6. Cited at:
   `path@transcript@src/kinds.rs` line 7, `path@transcript@src/lib.rs` line 43, components.md lines
