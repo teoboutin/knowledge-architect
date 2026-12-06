@@ -1,7 +1,7 @@
 # Fewer review rounds: deliberation
 
 The threads and the arguments of the design discussion that produced
-`milestone@plans@fewer-review-rounds`. Rounds R1 to R17 are named in the milestone document's
+`milestone@plans@fewer-review-rounds`. Rounds R1 to R18 are named in the milestone document's
 section "Status and audience". The owner's words are attributed, with their round; the verbatim
 words are in the discussion's transcript, beside this file. "The reply to Rn" is every message of
 the session between Rn and the next round. Every thread lives here, since the milestone document and

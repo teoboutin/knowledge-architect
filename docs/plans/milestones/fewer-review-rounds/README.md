@@ -24,8 +24,11 @@ lists is ruled, cited as `milestone@plans@fewer-review-rounds`.
 - It was assembled from the transcript of one session. The discussion begins at the owner's message
   that opens "I'd like to discuss the design record standard rrule about entries needing to hold
   only one decision", and ends at the owner's word on the last checkpoint, the message "agreed on
-  the table". Six later rounds, R12 to R17, answer the plan's reviews in the same session, and the
-  transcript runs to the last. Find the session by that opening message. It holds seventeen rounds,
+  the table". Seven later rounds, R12 to R18, answer the plan's reviews and slice 1's design audit
+  in the same session. The transcript runs to R17, past the checkpoint at which
+  `design@agent-skills@transcript-ends-at-the-last-checkpoint` ends it, the owner's word on Q6 in
+  R14: the owner kept it so in R18, Q12, judging the departure trivial. Find the session by that
+  opening message. It holds eighteen rounds,
   below, each named
   by the opening words of the owner's message; R7 was sent twice in the same minute, and its first
   copy, cut after "agreed on outcome-step-loads-the-skill and", is superseded by the complete
@@ -51,6 +54,7 @@ lists is ruled, cited as `milestone@plans@fewer-review-rounds`.
 | R15 | "q7 agreed" |
 | R16 | "q8 default" |
 | R17 | "all three defaults" |
+| R18 | "q12 leave as it is, this is trivial" |
 
 The threads and the arguments are in [deliberation](deliberation.md), those of both slices
 included, since this document cites each thread, per
@@ -177,10 +181,10 @@ counts behind them are re-taken by the method above.
   findings measured, and no lapse of a chained command was counted in those pull requests;
 - the owner's global instruction file, outside the project, changed after the milestone lands, on
   the owner's word Q2: `thread@fewer-review-rounds@global-claude-md`;
-- the split of the planning skill's source, `issue@agent-skills@the-planning-skill-source-is-past-one-read`:
+- the split of the planning skill's source, `the-planning-skill-source-is-past-one-read`, an issue closed by D4:
   this work changes the sentences of that skill the steps of both slices name, the third mapping
-  table of slice 1 included, and adds only the text those steps add beside them; the issue's
-  trigger is met by this work, and D4 puts the decision that no split pays to the owner.
+  table of slice 1 included, and adds only the text those steps add beside them; the owner ruled in
+  D4 that no split is made.
 
 ## What is already decided
 
@@ -308,7 +312,7 @@ seeds.
   `issue@agent-skills@a-light-verdict-s-demand-can-be-left-unanswered`,
   `issue@agent-skills@the-repairs-the-re-review-rule-exempts-held-every-record-defect-of-one-review`,
   `issue@agent-config@a-rust-edit-inside-another-task-is-made-without-the-development-skills`,
-  `issue@agent-skills@the-planning-skill-source-is-past-one-read`.
+  `the-planning-skill-source-is-past-one-read`, which slice 1's design audit found met and D4 closed.
 
 Every other verdict is in [the discussion's search](search/discussion-1.txt), the second search's
 lines after the first's.
@@ -459,7 +463,7 @@ on repair text, and slice 2 rests on nothing it builds.
   to the owner is narrowed only on the owner's word, per
   `design@agent-skills@existing-heads-on-touch`. Ruled by the owner in R15, Q7: agreed.
 - **D4.** Slice 1's design audit found the trigger of
-  `issue@agent-skills@the-planning-skill-source-is-past-one-read` met: steps 3 and 7 of slice 1
+  `the-planning-skill-source-is-past-one-read` met: steps 3 and 7 of slice 1
   change that skill's source, and the issue closes on a split planned before that work, or on its
   argued decision that no split pays, of which the milestone held neither. Default: no split in this
   milestone, the issue kept open with its re-entry point narrowed to the next work that adds a
@@ -470,7 +474,8 @@ on repair text, and slice 2 rests on nothing it builds.
   that several hosts apply whole. The rival: a slice before slice 1 that splits the skill, after a
   design discussion of where the activity is cut. The cost the default leaves: a review of slice 1
   reads the source in parts, as the scout measured at 932 lines, refused one read; the installed copy
-  is shorter by its `%%` lines. Awaiting the owner.
+  is shorter by its `%%` lines. Ruled by the owner in R18: no split, and the issue closed, the
+  owner reporting that both the planning skill and the design skill work as they stand.
 
 ## Harvest
 
