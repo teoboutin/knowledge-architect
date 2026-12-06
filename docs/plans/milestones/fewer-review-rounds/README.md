@@ -373,7 +373,7 @@ crates/agent-skills/src/lib.rs FRAGMENT_HOSTS         existing: gains two rows (
 
 ## Decided design
 
-The design of each slice is in its spec: [slice 1, the rules on heads](heads-cut-by-act/README.md) and
+The design of each slice is in its spec: [slice 1, the rules on heads](harvested/heads-cut-by-act/README.md) and
 [slice 2, the session carries its own work](session-carries-the-work/README.md). No rule crosses
 the two: no rule slice 1 writes rests on the goal slice 2 removes, and slice 2 changes no rule slice
 1 writes. What crosses them is how the work is carried, the owner's ruling of R7, which binds both
@@ -431,7 +431,7 @@ None. Each candidate needs a run built to observe how agents follow the new text
 
 ## Implementation sequence
 
-1. [Slice 1, the rules on heads](heads-cut-by-act/README.md): the fragments, the test, the partition
+1. [Slice 1, the rules on heads](harvested/heads-cut-by-act/README.md): the fragments, the test, the partition
    step, the final check, the outcome step, the scope of a touched head, the commit lines.
 2. [Slice 2, the session carries its own work](session-carries-the-work/README.md): the goal
    removed, the primer's dispatch section, the brief rule, the heads and issues that cite the goal.
