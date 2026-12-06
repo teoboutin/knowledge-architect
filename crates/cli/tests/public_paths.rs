@@ -12,8 +12,8 @@ use knowledge_architect::cli::{
     HistoryListLargePathsArgs, HistoryRewordArgs, HistoryVerb, IdArgs, IndexArgs, InitArgs,
     IssuesArgs, Library, NewComponentArgs, ShowArgs, TranscriptArgs, TranscriptListArgs,
     TranscriptSearchArgs, TranscriptShowArgs, TranscriptVerb, TripwiresArgs, Vcs, WorklistArgs,
-    WorktreeArgs, WorktreeListArgs, WorktreePruneArgs, WorktreeReleaseArgs, WorktreeTakeArgs,
-    WorktreeVerb,
+    WorktreeArgs, WorktreeFeatureArgs, WorktreeListArgs, WorktreePruneArgs, WorktreeReleaseArgs,
+    WorktreeTakeArgs, WorktreeVerb,
 };
 use knowledge_architect::document::{
     md, rs, Frontmatter, Literals, Located, Observation, Parsed, Prose, Scope, ScopeKind, SlugSite,

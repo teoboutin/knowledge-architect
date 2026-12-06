@@ -46,6 +46,11 @@ Versions with no category and no class: 0.1.0.
   a pull-in `(pull-in)` in `generated-lines.md` and `fit-lines.md`.
 - New features, minor: `init` writes the principles home of the root, docs/principles.md, with a
   title and no entry.
+- New features, minor: `worktree feature <branch> [--at <commit>]` makes a feature worktree, where
+  a session carries its branch: a linked worktree at `<common>/klarch/features/<name>`, each `/` of
+  the branch written `+`, on a new branch at `--at` or HEAD. It prints the worktree's absolute path
+  alone on its first line, then `branch <branch> at commit <sha>`; no other verb of `worktree` lists,
+  prunes or leases it.
 - New features, patch: the workspace's Cargo.toml that `init --rust` writes builds the dependencies
   at opt-level 1 in the dev profile, `opt-level = 1` under `[profile.dev.package."*"]`, the
   workspace's own crates staying at 0, as the setup skill's section "In a Rust project" says.

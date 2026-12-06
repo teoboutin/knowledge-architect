@@ -1,8 +1,8 @@
 # knowledge-architect-worktree-pool
 
-A pool of permanent detached git worktrees per clone, under git's common directory: one slot leased to each agent of a batch at
-one commit, with a scratch directory, a target directory and a build job count, the slot kept between leases so its next build
-is incremental.
+The worktrees a clone keeps under git's common directory: a pool of permanent detached worktrees, one slot leased to each agent
+of a batch at one commit, with a scratch directory, a target directory and a build job count, the slot kept between leases so
+its next build is incremental; and a feature worktree made on a new branch for a session's work.
 
 This crate is one of the crates knowledge-architect's own tools are built from.
 

@@ -1,8 +1,10 @@
 # knowledge-architect-worktree-pool
 
-A pool of permanent detached git worktrees per clone, under git's common directory: one slot leased to each agent of a batch,
-such as the reviewers of one review, at one commit, with a scratch directory of its own, the target directory for its builds and
-a build job count. A slot outlives its lease, so its `target/` stays warm and its next build is incremental.
+The worktrees a clone keeps under git's common directory for its sessions and its agents: a pool of permanent detached
+worktrees, one slot leased to each agent of a batch, such as the reviewers of one review, at one commit, with a scratch
+directory of its own, the target directory for its builds and a build job count; and the feature worktrees, each a linked
+worktree on a new branch, where a session carries its branch. A slot outlives its lease, so its `target/` stays warm and its
+next build is incremental.
 
 A project that uses knowledge-architect names the package `knowledge-architect` alone, whose binary `klarch` offers the
 command `worktree`, and never names this crate. It is internal, not intended for use outside knowledge-architect, per
@@ -27,7 +29,8 @@ cleans it, and refuses otherwise, naming the rule to add: `/target/` in the proj
 
 - **`git` 2.31 or newer** on the path, which the worktree operations of `knowledge-architect-git` need.
 - **A project inside a git worktree**: the pool lies under the clone's common directory, `<common>/klarch/`, from the main
-  worktree or a linked one alike.
+  worktree or a linked one alike, so a take run in a feature worktree leases a slot of the same pool. The slots are
+  `<common>/klarch/worktrees/<n>`, and the feature worktrees `<common>/klarch/features/<name>`.
 - **`GIT_INDEX_FILE` unset**: every verb refuses to run while it is set, as under a commit hook, since a worktree operation
   belongs to no commit.
 
@@ -48,6 +51,12 @@ Call one function per verb with the project's root and its arguments; each print
   directory and its age.
 - `prune`, with `PruneArgs`: the free slots and the take directories unused for a number of days, never a leased slot nor a
   take directory whose take holds a lease; a take directory can hold a report's only copy, so the owner decides it.
+- `feature`, with `FeatureArgs`: a feature worktree at `<common>/klarch/features/<name>`, `<name>` the branch with each `/`
+  written `+`, on a new branch at one commit, HEAD by default. It prints the worktree's absolute path alone on the first line,
+  then `branch <branch> at commit <sha>`. It refuses, writing nothing, a name `git check-ref-format --branch` refuses, a
+  branch that exists, a path that exists, and a `target/` no rule ignores, since `git worktree remove` refuses a worktree
+  that holds an untracked build. No verb removes a feature worktree, nor lists, prunes or leases one: `git worktree remove`
+  and `git branch -D` do, once its branch has landed.
 
 No verb deletes a scratch directory but `prune`. Every path printed is absolute, as the system writes it.
 

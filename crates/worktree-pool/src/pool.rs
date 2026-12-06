@@ -1,5 +1,5 @@
 //! The pool of one clone on disk, under `<common>/klarch/`: where each slot, each slot state, each
-//! take record and each scratch directory lies, the files of the pool's own state, the text of a
+//! take record, each scratch directory and the feature worktrees lie, the files of the pool's own state, the text of a
 //! lease, and the words an agent's entry may hold. The UTC times it prints are
 //! `path@worktree-pool@src/time.rs`.
 //!
@@ -95,6 +95,12 @@ impl Pool {
 
     pub(crate) fn worktrees(&self) -> PathBuf {
         self.dir.join("worktrees")
+    }
+
+    /// `<common>/klarch/features`, where `feature` makes the feature worktrees: no slot, so no
+    /// verb that reads `worktrees/` sees one.
+    pub(crate) fn features(&self) -> PathBuf {
+        self.dir.join("features")
     }
 
     pub(crate) fn slot_path(&self, n: u32) -> PathBuf {

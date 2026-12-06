@@ -1,5 +1,6 @@
-//! A pool of permanent detached worktrees per clone, as a library: the logic of the command
-//! `klarch worktree`, behind one typed function per verb with no argument parser in it.
+//! The worktrees a clone keeps under git's common directory, a pool of permanent detached
+//! worktrees and the feature worktrees, as a library: the logic of the command `klarch worktree`,
+//! behind one typed function per verb with no argument parser in it.
 //!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
 //! outside knowledge-architect. Its API, except an item a crate in the consumer interface
@@ -8,8 +9,8 @@
 //!
 //! The pool sits under git's common directory, `<common>/klarch/`: each slot is a linked worktree,
 //! `worktrees/<n>`, `<n>` a number from 1; each slot's own state is `slots/<n>`; each take's record
-//! is `takes/<take id>`; and each agent of a take gets the scratch directory
-//! `scratch/<take id>/<agent>/`. git walks no file of its common directory, so the pool needs no
+//! is `takes/<take id>`; each agent of a take gets the scratch directory
+//! `scratch/<take id>/<agent>/`; and each feature worktree is `features/<name>`. git walks no file of its common directory, so the pool needs no
 //! ignore rule, and `cargo clean` does not reach it.
 //!
 //! - [`take`] leases one slot per agent named, at one commit, and prints for each its slot, its
@@ -23,6 +24,8 @@
 //!   scratch directories as they are.
 //! - [`list`] shows each slot and each take directory.
 //! - [`prune`] removes the free slots and the take directories unused for a number of days.
+//! - [`feature`] makes a feature worktree on a new branch, for a session's branch work, and prints
+//!   its path; no other verb reads `features/`.
 //!
 //! Each prints as it works and returns its exit code, per
 //! `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`, so a closed stdout
@@ -60,6 +63,7 @@
 // cargo configuration, such as one from crates.io, sees it unset, and nothing changes.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
+mod feature;
 mod list;
 mod output;
 mod pool;
@@ -71,6 +75,7 @@ mod test_support;
 mod time;
 mod unrecorded;
 
+pub use feature::{feature, FeatureArgs};
 pub use list::{list, ListArgs};
 pub use pool::{parse_agent, AgentEntry};
 pub use prune::{prune, PruneArgs};

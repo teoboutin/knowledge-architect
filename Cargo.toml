@@ -1,7 +1,7 @@
 # The workspace: the crate of the binary and its command line, the checker's crate, the crate that asks git what it reads, the crate
 # that reads what the tools need of Cargo, the crate that reads a project into its model, the crate of the commands that read the record,
 # the crate that creates a project and adds a Component to one, the crate that reads an agent harness's session transcripts, the crate
-# that keeps a pool of worktrees per clone, the crate of the commands that rewrite a branch's history and answer queries over it, the
+# that keeps the worktrees of a clone, its pool of slots and its feature worktrees, the crate of the commands that rewrite a branch's history and answer queries over it, the
 # crate an extension's tests run the checks with, the crate that carries the agent skills it installs, the gates library, the mutation
 # library, and the maintenance tool.
 # No Component's directory is named after the project, per

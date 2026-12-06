@@ -180,16 +180,19 @@ fn taken_json(taken: &Taken) -> Value {
 }
 
 /// The message of a `target/` that the rules that count do not ignore, in `where_`, for a project
-/// at `prefix` in its worktree, as [`worktree_prefix`] spells it: the `.gitignore` named is the
-/// project's own, in that directory.
-fn target_refusal(where_: &str, prefix: &str, after: &str) -> String {
+/// at `prefix` in its worktree, as [`worktree_prefix`] spells it, `why` saying what that would
+/// break: the `.gitignore` named is the project's own, in that directory. `feature` refuses with it
+/// too.
+pub(crate) fn target_refusal(where_: &str, prefix: &str, why: &str, after: &str) -> String {
     format!(
         "`{prefix}target/` is not ignored {where_} by the project's ignore files or the clone's \
-         .git/info/exclude, so the clean of a slot would delete its build: add the rule `/target/` \
-         to the project's {prefix}.gitignore, or the rule `/{prefix}target/` to the clone's \
-         .git/info/exclude. {after}"
+         .git/info/exclude, so {why}: add the rule `/target/` to the project's {prefix}.gitignore, \
+         or the rule `/{prefix}target/` to the clone's .git/info/exclude. {after}"
     )
 }
+
+/// What a `target/` left unignored breaks for a take.
+pub(crate) const SLOT_CLEAN_WOULD_DELETE: &str = "the clean of a slot would delete its build";
 
 /// The take itself, at `now`, with `parallelism` the machine's: what [`take`] prints, and each
 /// warning pushed onto `warnings`, those before a refusal included.
@@ -237,6 +240,7 @@ pub(crate) fn take_slots(
         return Err(target_refusal(
             &format!("in {}", root.display()),
             &prefix,
+            SLOT_CLEAN_WOULD_DELETE,
             "Nothing was written.",
         ));
     }
@@ -572,6 +576,7 @@ fn reset_slot(
             return Err(target_refusal(
                 &format!("in slot {n}, {}, at commit {commit},", path.display()),
                 prefix,
+                SLOT_CLEAN_WOULD_DELETE,
                 "The take's leases were removed, and nothing was deleted.",
             ));
         }

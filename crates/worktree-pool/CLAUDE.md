@@ -1,6 +1,7 @@
 # worktree-pool
 
-The pool of permanent detached worktrees per clone, the logic of `klarch worktree`. What it does for a user is
+The worktrees a clone keeps under git's common directory, the pool of permanent detached slots and the feature worktrees, the
+logic of `klarch worktree`. What it does for a user is
 `path@worktree-pool@README.md`; why it is shaped this way is `register@worktree-pool@design`.
 
 **This crate depends on `git` alone among the workspace's crates, and asks git through it alone**: every question, every

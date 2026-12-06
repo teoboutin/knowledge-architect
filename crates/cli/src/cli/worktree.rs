@@ -7,7 +7,8 @@ use std::process::ExitCode;
 use clap::{Args, Subcommand};
 
 use knowledge_architect_worktree_pool::{
-    self as pool, parse_agent, parse_take_id, ListArgs, PruneArgs, ReleaseArgs, TakeArgs,
+    self as pool, parse_agent, parse_take_id, FeatureArgs, ListArgs, PruneArgs, ReleaseArgs,
+    TakeArgs,
 };
 
 /// The arguments of `worktree`.
@@ -33,6 +34,10 @@ pub enum WorktreeVerb {
     /// Remove the free slots and the take directories unused for a number of days. A take
     /// directory can hold a report's only copy: the owner decides it.
     Prune(WorktreePruneArgs),
+    /// Make a feature worktree for a session's branch: a linked worktree under
+    /// `<common>/klarch/features/`, on a new branch, no slot of the pool. Print its absolute path
+    /// alone on the first line, then the branch and its commit.
+    Feature(WorktreeFeatureArgs),
 }
 
 /// The arguments of `worktree take`.
@@ -88,6 +93,18 @@ pub struct WorktreePruneArgs {
     pub unused_for: u64,
 }
 
+/// The arguments of `worktree feature`.
+#[derive(Args)]
+pub struct WorktreeFeatureArgs {
+    /// The new branch, a name `git check-ref-format --branch` accepts; its directory under
+    /// `features/` writes each `/` as `+`.
+    #[arg(value_name = "BRANCH")]
+    pub branch: String,
+    /// The commit the branch starts at; HEAD of the worktree the command runs in by default.
+    #[arg(long, value_name = "COMMIT")]
+    pub at: Option<String>,
+}
+
 /// An agent of `take`, checked by the pool's rule while parsing, per
 /// `design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
 fn agent(value: &str) -> Result<String, String> {
@@ -101,6 +118,7 @@ pub(super) enum Typed {
     Release(ReleaseArgs),
     List(ListArgs),
     Prune(PruneArgs),
+    Feature(FeatureArgs),
 }
 
 impl WorktreeVerb {
@@ -135,6 +153,10 @@ impl WorktreeVerb {
             WorktreeVerb::Prune(a) => Typed::Prune(PruneArgs {
                 unused_for_days: a.unused_for,
             }),
+            WorktreeVerb::Feature(a) => Typed::Feature(FeatureArgs {
+                branch: a.branch.clone(),
+                at: a.at.clone(),
+            }),
         })
     }
 }
@@ -146,6 +168,7 @@ pub(super) fn run(root: &Path, typed: &Typed) -> Result<ExitCode, String> {
         Typed::Release(args) => pool::release(root, args),
         Typed::List(args) => pool::list(root, args),
         Typed::Prune(args) => pool::prune(root, args),
+        Typed::Feature(args) => pool::feature(root, args),
     }
 }
 
@@ -230,5 +253,24 @@ mod tests {
             panic!("not a prune")
         };
         assert_eq!(p.unused_for_days, 14);
+    }
+
+    /// The claim: each field of `worktree feature` reaches the typed function.
+    #[test]
+    fn feature_converts_every_field() {
+        let verb = WorktreeVerb::Feature(WorktreeFeatureArgs {
+            branch: "feat/x".to_string(),
+            at: Some("HEAD~1".to_string()),
+        });
+        let Ok(Typed::Feature(f)) = verb.typed() else {
+            panic!("not a feature")
+        };
+        assert_eq!(
+            f,
+            FeatureArgs {
+                branch: "feat/x".to_string(),
+                at: Some("HEAD~1".to_string())
+            }
+        );
     }
 }
