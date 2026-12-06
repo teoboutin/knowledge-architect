@@ -216,7 +216,7 @@ so in one line rather than being omitted, so a reader can tell an empty section 
 | How the work is done | in a milestone document: a pointer to `skill@knowledge-architect-planning@working-a-slice`, with an instruction to read it whole before each slice, and any addition the milestone's work needs. In a spec: one line naming this skill |
 | Names | every project shorthand the document uses, expanded to the file, function or command it names |
 | What the work is | what exists today at each site the work touches; what is outside the work and why, each exclusion naming the work or the decision that owns it |
-| What is already decided | the recorded decisions the design rests on and does not argue again, as references; and each recorded decision the work reverses or rewrites, with every text the reversal will repair, as the repair bullet of `skill@knowledge-architect-decision-recording@reversal-check` finds them, those `cargo klarch show` lists as referencing it and those a grep of its wording returns (a tripwire, an issue, a restatement in a `CLAUDE.md` or a skill, a README, a comment), and the step, slice or harvest that judges or updates each; the heads its work or its harvest will touch without reversing or rewriting them, as `skill@knowledge-architect-planning@cutting-steps-and-slices` lists them; and a link to each discussion's `search/discussion-<n>.txt`. The outcome of each verdict of the discussion's search is an argument, in `deliberation.md`, as the assembly below says |
+| What is already decided | the recorded decisions the design rests on and does not argue again, as references; and each recorded decision the work reverses or rewrites, with every text the reversal will repair, as the repair bullet of `skill@knowledge-architect-decision-recording@reversal-check` finds them, those `cargo klarch show` lists as referencing it and those a grep of its wording returns (a tripwire, an issue, a restatement in a `CLAUDE.md` or a skill, a README, a comment), and the step, slice or harvest that judges or updates each; the heads its work or its harvest will touch without reversing or rewriting them, as `skill@knowledge-architect-planning@cutting-steps-and-slices` lists them; and a link to each discussion's `search/discussion-<n>.txt` |
 | Criteria | one item per criterion, ``### <criterion> `##<id>` ``: its kind, its source and its satisfaction |
 | Threads | in `deliberation.md`: one item per thread, ``### <resolution> `##<id>` ``: who proposed it and in which message, its final state, the arguments that moved it, the section that carries its shape, and the owner's ruling that closed it, attributed, with its message, or, for a thread closed `argued`, the argument that closed it; and each default labelled `D<n>` the owner ruled on it, with its label and the ruling |
 | Arguments | in `deliberation.md`: one item per argument of the discussion, ``### <argument> `##arg-<n>` ``: its message, who gave it, the threads it bears on, and its key words, the session's verbatim and the owner's attributed |
@@ -279,8 +279,8 @@ argument. A slice's design audit searches the record with the two `README.md` fi
   when its work lands, so a log would be history in a file that keeps none. The commit says what
   was corrected.
 - **A plan document holds no history**: no account of its review rounds, its audits or the reviews
-  of its work, whose commit messages hold them, and no copy of an issue it closes, which it cites by
-  the commit that closes it, keeping only a fact its work needs. Each slice's audit gives the search
+  of its work, whose commit messages hold them, and no copy of an issue already closed, which it
+  cites by the subject of the commit that closed it, keeping only a fact its work needs. Each slice's audit gives the search
   the milestone's `README.md` as its work, so every agent of every audit reads such text again.
 
 **Items.** A thread, an argument, a criterion and an acceptance criterion are items: a
@@ -692,8 +692,7 @@ design the gap defeats or on the ruling the documents reserve to the owner.
      `git log --grep='design audit'`.
      **An answer that relaxes a ruling of the owner, or turns it from its direction, is a scope
      change even when it is the one answer the document implies.** It is applied with the
-     others, and also listed as a default awaiting the owner: in the slice's spec where it bears
-     on that slice's threads alone, in the milestone document otherwise. A premise
+     others, and also listed as a default awaiting the owner. A premise
      the session supplied to such a default is checked before the owner rules on it, per
      `primer@owner-word-premise`.
    - **A change to the slices.** An audit that finds the work needs another slice, or a slice split
@@ -758,11 +757,13 @@ design the gap defeats or on the ruling the documents reserve to the owner.
    same commit deletes from the milestone document what the slice built, rewriting none of it: the
    decided design the harvest row names, its lines of New names, in one place, its rows of "What is
    already decided", its premortem causes the harvest judged, and "What the work is" at the sites
-   the landing changed. Where a text left in the milestone relied on what is deleted, it cites the
-   heads the harvest wrote in its place; no list of what the slice landed is written. A later slice's
-   spec cites the heads it builds on in its own "What is already decided", which seeds its audit.
-   What crosses slices and is still to be built stays in the milestone document, amended in place
-   where the landing changed it. The deletion waits for this commit because the review before the
+   no remaining slice touches. A passage that also states what is still to be built, such as "What
+   the work is" at a site a later slice touches, or a heading that names both, keeps only that part,
+   amended in place where the landing changed it. Where a text left in the milestone relied on what
+   is deleted, it cites the heads the harvest wrote in its place; no list of what the slice landed is
+   written. The same commit adds to each later slice's spec, in its own "What is already decided",
+   the heads it builds on that the spec does not cite yet, since that section seeds its audit. The
+   deletion waits for this commit because the review before the
    merge reads the milestone document as the harvest left it.
 
 **The work of a spec** takes the same points once, for the whole spec, on its one branch:

@@ -57,7 +57,7 @@ does. Each prints a header first, a refusal of `show` included, per
 `design@transcript@transcript-format-tolerated-and-reported`, and `--json` prints one object per row
 or line instead. Of the output, the forms the installed text reads, each session's handle that
 `list` prints, each line's number that `search` prints, and `show`'s lines in order with their
-labels, its header and its last line under `--redact`, are printed forms
+labels and each line's number, its header and its last line under `--redact`, are printed forms
 `design@knowledge-architect@printed-output-internal-unless-named` names; the rest, the JSON of `--json` included, is internal, and
 whether that JSON becomes a stable form is
 `issue@knowledge-architect@command-output-is-not-declared-a-contract`. The exit codes are

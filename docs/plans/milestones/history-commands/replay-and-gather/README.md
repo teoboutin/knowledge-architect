@@ -98,7 +98,9 @@ In this order, each step a commit or more of its own:
    `design@agent-skills@asks-stated-in-installed-text` and
    `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`, and the list of
    `principle@ask-by-reliance` that names git 2.36 brought to it. The opening of
-   `path@cli@README.md`, which states "what the tool needs of git, 2.36 or newer", and the crate
+   `path@cli@README.md`, which states "what the tool needs of git, 2.36 or newer", the requirement
+   of `path@check@README.md`, "It needs `git` 2.36 or newer on the path", the line of
+   `path@history@README.md` that asks "`git` 2.36 or newer", and the crate
    documentation of `path@git@src/lib.rs`, which states the floor of each function that needs more
    than git itself, gain the 2.40 of the merge replay in the same step. Each is written under
    `skill@knowledge-architect-agent-configuration`, the installed source edited as
@@ -395,7 +397,7 @@ rewrite leaves true, and the harvest that rewrites the head reads each again.
 
 | decision | what changes, and from which thread | the texts repaired, and where |
 | --- | --- | --- |
-| `design@knowledge-architect@git-crate` | `history` joins the dependents; the write side joins the operations a tool needs that the checker does not, beside the worktree operations; the history rewriter is no longer unbuilt, so its pointer to `milestone@plans@history-commands`, which replaced the closed history issue's, goes; its weighing of the signals against a split gains why its dependents are not "many new dependencies": a crate that asks git adds one dependency, where the rival, the checker's module made public, would give each such crate a dependency on `check` with the checker's own dependencies, as the design-record auditor drafted at the plan review; and its argument that "the environment and the version floor every question needs are decided once, not by each tool that asks git" gains the floor of `merge_tree`: `git` reads git's version and its `merge_tree` refuses below 2.40 with a typed error, while every other question keeps the floor of 2.36 (`argument@history-commands@arg-61`, slice 2) | Slice 2's harvest, owed: the floor of `merge_tree` in the head, and the floor of 2.40 in "What it needs and guarantees" of `path@git@README.md`, in the crate documentation of `path@git@src/lib.rs`, which states the floor of each function that needs more than git itself, and in the opening of `path@cli@README.md`, which states "what the tool needs of git, 2.36 or newer" |
+| `design@knowledge-architect@git-crate` | its argument that "the environment and the version floor every question needs are decided once, not by each tool that asks git" gains the floor of `merge_tree`: `git` reads git's version and its `merge_tree` refuses below 2.40 with a typed error, while every other question keeps the floor of 2.36 (`argument@history-commands@arg-61`, slice 2) | Slice 2's harvest, owed: the floor of `merge_tree` in the head, and the floor of 2.40 in "What it needs and guarantees" of `path@git@README.md`, in the crate documentation of `path@git@src/lib.rs`, which states the floor of each function that needs more than git itself, and in the opening of `path@cli@README.md`, which states "what the tool needs of git, 2.36 or newer" |
 
 ## Decided design
 

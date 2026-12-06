@@ -80,6 +80,13 @@ and writes its answer in place.
 
 None: this slice is the milestone's last.
 
+## What is already decided
+
+The slice rests on `design@git@commits-rewritten-from-the-raw-object` and
+`design@git@trees-written-without-an-index`, the writes of the same-tree replay. Its harvest touches
+`design@history@taken-in-history-tasks`, the history crate's head on the command set, which it
+extends with the refusal of a commit a rewrite would empty.
+
 ## Harvest
 
 At the slice's landing, under `skill@knowledge-architect-decision-recording`:

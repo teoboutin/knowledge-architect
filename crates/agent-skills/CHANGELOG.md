@@ -20,6 +20,12 @@ Versions with no category and no class: 0.1.0.
   defaults and what exists today that concern that slice alone, and the commit that moves a slice's
   spec under `harvested/` deletes from the milestone document what the slice built, rewriting none
   of it.
+- Migration, patch: the design-conformance reviewer reads the outcome of each verdict of a
+  discussion's record search in the plan document's `deliberation.md`. In each plan document still
+  live, move each row of the table of outcomes in "What is already decided" into `deliberation.md`,
+  as an argument item that names the row's entry and states its outcome, unless an argument of that
+  file already states it, then delete the table; and move each ruled default, with its label and
+  its ruling, from "Defaults awaiting the owner" into the item of the thread it bears on.
 - Migration, patch: the setup skill asks the documentation lints, `missing_docs`,
   `clippy::missing_errors_doc` and `clippy::missing_panics_doc`, turned into failures by the clippy
   gate, only of a crate in the project's consumer interface, or partly in it, as its heads record

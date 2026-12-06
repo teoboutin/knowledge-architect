@@ -398,7 +398,7 @@ verdict enters none:
 
 - at the design grounding, `generated-lines.md`, which the commit message carries on the bounded
   path, and which the plan document commits as `search/discussion-<n>.txt` on
-  the full path, its `deliberation.md` giving the outcome of each verdict as an argument, per `design@agent-skills@search-record-kept-per-occasion`;
+  the full path, its `deliberation.md` giving the outcome of each such verdict as an argument, per `design@agent-skills@search-record-kept-per-occasion`;
 - at the design audit, `fit-lines.md`, which the audit's commit message carries and the audit's
   commit copies as `search/design-audit-<n>.txt`, per `design@agent-skills@design-audit-checks-fit`;
 - at an intake, `generated-lines.md`, which the session reads; a line `against: -` names no cluster
@@ -500,7 +500,8 @@ Where the occasion's record goes:
   `deliberation.md` gives the outcome of each such verdict as an argument of the round after the
   search, where the design skill states it, and its "What is already decided" links that file. The
   outcome is not written a second time in the `README.md`, which every agent of every slice's audit
-  reads as its work, while the outcome's one reader is the design-conformance reviewer;
+  reads as its work and none of them acts on, while the design-conformance reviewer, which checks
+  each outcome against its verdict, reads `deliberation.md`;
 - on the bounded path, the commit message carries the lines of
   `generated-lines.md`;
 - at a design audit, the record `design@agent-skills@design-audit-checks-fit` gives, `fit-lines.md`;

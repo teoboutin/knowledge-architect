@@ -881,6 +881,7 @@ choices whose option space genuinely is closed and consequence-free.
    owns which ones and their shape.
    Each round's delta is what that assembly reads.
 
+%% Rulings cited by their message: `design@agent-skills@plan-records-the-exchange`.
 The plan document is the full account of the
 discussion, assembled from its transcript: every thread with its proposer
 and final state, the arguments on each side as items, the owner's
