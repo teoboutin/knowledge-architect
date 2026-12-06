@@ -81,14 +81,66 @@ pub(crate) fn keep_and_move(
 
 /// The command that undoes the move of `branch` from `old` to `new`: the compare-and-swap back,
 /// which a later move of the branch makes fail rather than lose. Never `git reset --hard`, which
-/// would destroy the uncommitted work a reword admits.
+/// would destroy the uncommitted work a reword admits. Each argument is [`quoted`] for a POSIX
+/// shell, so a branch whose name holds `;` or `$(` runs no other command where the line is pasted.
 pub(crate) fn undo(branch: &str, old: &ObjectId, new: &ObjectId) -> String {
-    format!("git update-ref {branch} {old} {new}")
+    format!(
+        "git update-ref {} {} {}",
+        quoted(branch),
+        quoted(old.as_str()),
+        quoted(new.as_str())
+    )
+}
+
+/// `word` as one word of a POSIX shell's command line: as it is where every byte is an ASCII
+/// letter, a digit or one of `_-./:@%+,=`, which no shell reads specially inside a word that does
+/// not open the line, and otherwise between single quotes, each single quote it holds written
+/// `'\''`, since nothing is special between single quotes but the quote that ends them. An empty
+/// word is `''`.
+pub(crate) fn quoted(word: &str) -> String {
+    let plain = !word.is_empty()
+        && word
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"_-./:@%+,=".contains(&b));
+    if plain {
+        word.to_string()
+    } else {
+        format!("'{}'", word.replace('\'', "'\\''"))
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The claim: a word of the safe bytes is printed as it is; any other is single-quoted, a
+    /// single quote it holds closed, escaped and reopened, so `sh` reads each back as the one
+    /// word it was. Mutations checked, in `quoted`: `b"_-./:@%+,=".contains(&b)` made
+    /// `b"_-./:@%+,=;$()".contains(&b)`, which leaves `;`, `$` and the parentheses bare; and
+    /// `word.replace('\'', "'\\''")` made `word.to_string()`, which ends the quoting at the name's
+    /// quote; each caught.
+    #[test]
+    fn a_printed_word_is_quoted_where_a_shell_would_split_or_expand_it() {
+        assert_eq!(
+            quoted("refs/heads/feature/x-1.2"),
+            "refs/heads/feature/x-1.2"
+        );
+        assert_eq!(
+            quoted("refs/heads/x;touch$(pwned)"),
+            "'refs/heads/x;touch$(pwned)'"
+        );
+        assert_eq!(quoted("it's"), "'it'\\''s'");
+        assert_eq!(quoted(""), "''");
+        assert_eq!(quoted("a b"), "'a b'");
+        #[cfg(unix)]
+        for word in ["refs/heads/x;touch$(pwned)", "it's", "a b", "`id`|x&y*?~"] {
+            let out = std::process::Command::new("sh")
+                .args(["-c", &format!("printf %s {}", quoted(word))])
+                .output()
+                .expect("sh runs");
+            assert_eq!(String::from_utf8_lossy(&out.stdout), word, "{word}");
+        }
+    }
 
     /// The claim (C4, its name): a backup ref is named under the prefix by its command, its branch
     /// without `refs/heads/`, and its UTC stamp; its creation time reads back from the stamp, a

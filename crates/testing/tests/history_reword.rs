@@ -652,6 +652,47 @@ fn backup_refs(repo: &Repo) -> Vec<String> {
     .collect()
 }
 
+/// The claim: the undo command `reword --apply` prints, run by `sh` as printed, moves a branch whose name
+/// holds `;` and `$(` back to its old head and runs nothing else. Mutation checked, in `undo` of
+/// `path@history@src/backup.rs`, `quoted(branch),` made `branch.to_string(),`, the line of the
+/// port before the repair; caught.
+#[cfg(unix)]
+#[test]
+fn the_printed_undo_runs_as_one_command_whatever_the_branch_s_name() {
+    let (repo, [_, two, _]) = three_commits("reword-hostile-branch");
+    let branch = "x;touch$(pwned)";
+    repo.git(&["checkout", "-q", "-b", branch]);
+    let old = repo.id("HEAD");
+    let file = repo.message_file("two.msg", b"two, reworded\n");
+    let (out, err, code) = repo.run(&[
+        "history",
+        "reword",
+        &two,
+        "--message-file",
+        &file,
+        "--base",
+        "base",
+        "--apply",
+    ]);
+    assert_eq!(code, 0, "{out}{err}");
+    let undo = line(&out, "undo:   ");
+    let ran = Command::new("sh")
+        .args(["-c", undo])
+        .current_dir(&repo.dir)
+        .env_remove("GIT_DIR")
+        .env_remove("GIT_INDEX_FILE")
+        .env_remove("GIT_WORK_TREE")
+        .output()
+        .expect("sh runs");
+    assert!(
+        ran.status.success(),
+        "{undo}: {}",
+        String::from_utf8_lossy(&ran.stderr)
+    );
+    assert_eq!(repo.id(&format!("refs/heads/{branch}")), old, "{undo}");
+    assert!(!repo.dir.join("pwned").exists(), "{undo}");
+}
+
 /// The claim (C13): `backups` without `--apply` lists every backup ref, marking each that holds a
 /// commit no other ref holds, prints what `--older-than` and `--drop` select, and moves no ref; with
 /// `--apply`, `--older-than <n>d` drops exactly the old ones another ref holds, two backup refs of
