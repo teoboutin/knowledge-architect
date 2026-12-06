@@ -28,8 +28,9 @@ In this order, each step a commit or more of its own:
    - `design@model@model-facade`: "which the owner approved" removed, the choice over a second set
      of types recorded as "which no goal ranks: the session's ranking", and the head split in two:
      `design@model@model-facade` keeps where the public API is read, and a new head,
-     `public-for-a-consumer-across-a-crate-boundary`, free by `cargo klarch id` when this spec was
-     repaired, takes which items are public, with the sites the draft names re-pointed to it. The
+     `public-for-a-dependent-across-a-crate-boundary`, free by `cargo klarch id` when this spec was
+     repaired, takes which items are public, its title saying "dependent" where the draft said
+     "consumer", as step 4 rewords, with the sites the draft names re-pointed to it. The
      new head and the remainder are judged alone by the design-record auditor briefed to check,
      before the step's commit.
    - `design@query@a-function-takes-a-configured-manifest` fails on its undrafted intent, and needs
@@ -64,10 +65,16 @@ In this order, each step a commit or more of its own:
    is cited only as an observation that agrees, since `goal@serves-one-kind-of-project` rules out
    narrowing what knowledge-architect covers on what the projects that exist today need. Beside it,
    a head of its own, since its nearest rival differs, per `design@agent-skills@one-decision-per-head`,
-   states that a command's printed output is internal except the verdict line and the exit codes,
-   argued from `goal@agents-get-a-complete-workflow`: the installed text has every target project's
-   agents read the checker's exit code and its last line as the verdict, so the workflow that goal
-   needs complete reads them as the verdict, and no other printed line. Where a crate the owner wants in has no goal, a goal is drafted
+   states that a printed line is internal unless a head names it, and names the verdict line, the
+   exit codes, and each printed form the installed text instructs an agent to read and act on,
+   argued from `goal@agents-get-a-complete-workflow`: the workflow that goal needs complete acts on
+   what the installed text has agents read. The step finds those forms by a search of the installed
+   sources under `path@agent-skills@content/`, `path@agent-skills@fragments/` and
+   `path@agent-skills@snippets/`, and lists them in the head: on the tree this spec was repaired
+   against they include the finding lines, since a finding names its repair, per
+   `primer@checker-model`; the lines `cargo klarch worklist --out` prints, which the record-search
+   workflow reads; and the summary lines `checked:`, `registers:` and `references:` that
+   `agent@knowledge-architect-routing-reviewer` reports. Where a crate the owner wants in has no goal, a goal is drafted
    under `skill@knowledge-architect-goal-setting`, `argument@consumer-interface@arg-31`; none is
    known.
 3. **The versioning and changelog heads, rewritten to the consumer interface**,
@@ -91,8 +98,9 @@ In this order, each step a commit or more of its own:
    and names `check`'s kinds of consumer; `design@check@the-facade-publishes-what-a-consumer-needs`,
    two of whose five kinds of consumer fall outside the rule: a frontend that is no command line,
    which leaves the head because no goal names one, and `create`, which is internal;
-   `design@model@model-facade`, whose "an item becomes public because a consumer needs it" names a
-   dependent, or an intended consumer through `cli`'s re-export;
+   the new head of step 1, `public-for-a-dependent-across-a-crate-boundary`, which holds, after the
+   split, "an item becomes public because a consumer needs it", a consumer that names a dependent,
+   or an intended consumer through `cli`'s re-export;
    `design@query@a-function-takes-a-configured-manifest`, whose ground cites "an intent of the owner
    not yet drafted as a goal" and the issue this slice closes, re-pointed to the root head of step 2.
    `design@knowledge-architect@api-facade` is read with them: its "what its consumers meet" holds
@@ -107,9 +115,15 @@ In this order, each step a commit or more of its own:
    `skill@knowledge-architect-design`, per the backstop of `primer@design-heads`, and the step waits
    for it: no argument of this plan decides it. That rejected design's scope is restated so that no
    internal crate falls inside it: `git` and `check`, both internal, fall outside it, as `model`
-   does. `principle@integrated-test-through-public-api` has each "consumer" reworded to a caller of
-   the crate's public API, the Rust sense it means, as slice 1 rewords its installed copy, a
-   rewording that decides nothing.
+   does. `principle@integrated-test-through-public-api`'s "uses only what a consumer of the project
+   could use", and the title's "as a consumer would", are argued again under
+   `skill@knowledge-architect-design`, per the same backstop, since under the one sense "consumer"
+   keeps they would bar an integrated test of an internal crate, against the criterion
+   `criterion@consumer-interface@public-keeps-rust-meaning`; its "benefits its consumers, such as
+   those who write extensions" is the intended-consumer sense and stays. The installed copy,
+   `path@agent-skills@fragments/default-code-shape.md` lines 17 to 22, changes in the same change,
+   to the sense the principle keeps, then `cargo klarch install-agent-skills`. The step waits for
+   that discussion.
 6. **`thread@consumer-interface@xtask-reaches-internals`**: `design@knowledge-architect@internals-included-not-exported`
    and `rejected@knowledge-architect@helper-exported-from-a-published-library` are argued again. The
    ground "An export joins the library API of a published crate" falls for `agent-skills` and
@@ -339,16 +353,18 @@ the corrections of `argument@consumer-interface@arg-36`, `argument@consumer-inte
 
 `thread@consumer-interface@command-output-scope`, approved on the owner's word in R2.
 
-- **The root head names the verdict line and the exit codes** as consumer interface; every other
-  printed line is internal.
+- **A printed line is internal unless a head names it.** The head names the verdict line, the exit
+  codes, and each printed form the installed text instructs an agent to read and act on, which
+  step 2 finds by a search of the installed sources and lists.
 - **Which data gets a machine-readable form or a library function** stays with
   `issue@knowledge-architect@command-output-is-not-declared-a-contract`, narrowed to that question,
   `argument@consumer-interface@arg-43`.
 - **The decision it carries:** printed output internal; nearest rival, the incumbent reading of the
   versioning table, under which every printed change is "a command change"; defeated because the
   installed text, which `goal@agents-get-a-complete-workflow` needs complete, has every target
-  project's agents read the checker's exit code and its last line as the verdict, and no other
-  printed line, so a change to another line changes nothing a consumer acts on. The owner's take
+  project's agents read some printed forms and act on them, the verdict line, the exit codes and
+  each other form step 2 lists, while a line it names nowhere is acted on by no consumer the goals
+  name. The owner's take
   the issue records, that output is no stable interface save documented exceptions, agrees, as a
   judgement of expected use attributed to the owner.
 
@@ -396,7 +412,7 @@ knowledge-architect covers on what the projects that exist today need.
 | an item of `testing`'s library, `check`'s module `run` that it re-exports included | `testing` |
 | an item of the gates library | `gates` |
 | an item of the mutation library | `mutate` |
-| the installed text, the part of the consumer interface `agent-skills` carries while its library is internal | `agent-skills`, as today |
+| the installed text, the part of the consumer interface `agent-skills` carries while its library is internal | `agent-skills`, as today, per `design@knowledge-architect@changelog-entries`: the installed skills are the text that crate ships, and the manifest admits the Workflow category in its changelog alone |
 | where a consumer finds the entries it must act on | the changelogs the consumer's installed text reads, as `design@knowledge-architect@entry-owning-component` says |
 | an internal change that changes what a consumer meets | the interface crate the consumer meets it through, by the rows above |
 | an internal change no consumer meets | none: it sets no bump class |

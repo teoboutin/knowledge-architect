@@ -149,8 +149,7 @@ surface its consumers are meant to use.**
   version and its changelog serve; `goal@agents-work-without-drift`;
   `goal@generic-tools-and-procedures-are-shipped`; `goal@projects-add-their-own-checks`;
 - the principles: `principle@integrated-test-through-public-api`, whose "public API" keeps its
-  Rust meaning and whose "consumer" is a caller of a crate's public API, the Rust sense;
-  `principle@ask-by-reliance`;
+  Rust meaning, its "a consumer of the project" argued again in slice 2; `principle@ask-by-reliance`;
   `principle@installed-text-works-with-what-an-installing-project-holds`;
 - the heads of the installed text's record: `design@agent-skills@behaviour-additions-need-real-use`,
   which the owner's report meets, `argument@consumer-interface@arg-29`;
@@ -168,7 +167,8 @@ surface its consumers are meant to use.**
 
 **The owner reopened `design@agent-skills@thread-slug-is-entry-id`**, the rule that a thread's slug
 goes to the entry of one of its decisions, as a defect handled in a change of its own before this
-milestone's harvests. Each harvest row maps each thread to the entries it gives, each entry slug
+milestone's harvests, `issue@agent-skills@a-thread-s-slug-is-still-tied-to-an-entry-s-slug`: the
+head is to be removed, not replaced. Each harvest row maps each thread to the entries it gives, each entry slug
 naming its decision, and each harvest applies the rule on a thread's slug in force when it runs.
 
 **The decisions the work reverses or rewrites**, each with the texts its change repairs and the
@@ -187,10 +187,10 @@ slice that judges or updates each, are listed in each slice's spec: the installe
 | `design@knowledge-architect@changelog-per-published-crate` | argued again: its reader of one crate's package | 2 |
 | `design@knowledge-architect@facade-role-modules-per-kind-of-use` | argued again: `check` internal, `testing` left out | 2 |
 | `design@check@the-facade-publishes-what-a-consumer-needs` | argued again: a frontend that is no command line leaves it, since no goal names one; `create` internal | 2 |
-| `design@model@model-facade` | its wording on what makes an item public | 2 |
+| `design@model@model-facade` | split by slice 2's conforming step; its wording on what makes an item public, then in the new head `public-for-a-dependent-across-a-crate-boundary`, rewritten at step 4 | 2 |
 | `design@query@a-function-takes-a-configured-manifest` | its ground re-pointed from an undrafted intent to the root head | 2 |
 | `principle@an-operation-in-git-s-terms-is-the-library-s` | its clause "a function stays public whether or not a crate of the workspace calls it", argued again under `skill@knowledge-architect-design`; its sentence on what an integrated test uses reworded to the Rust sense of "consumer" | 2 |
-| `principle@integrated-test-through-public-api` | its "consumer" reworded to a caller of the crate's public API, a rewording that decides nothing | 2 |
+| `principle@integrated-test-through-public-api` | its "a consumer of the project" argued again under `skill@knowledge-architect-design`, keeping "benefits its consumers, such as those who write extensions" | 2 |
 | `rejected@knowledge-architect@narrowing-instead-of-documenting` | its scope restated: `git` and `check` fall outside it | 2 |
 | `design@knowledge-architect@internals-included-not-exported` | argued again, reversed if its ground falls | 2 |
 | `rejected@knowledge-architect@helper-exported-from-a-published-library` | argued again with the head above; leaves the `rejected` home if the head is reversed, since its design is then built | 2 |
@@ -223,7 +223,7 @@ discussion's search](search/discussion-1.txt):
 | `issue@knowledge-architect@no-head-states-which-public-items-a-consumer-may-rely-on` | closes, with a question on the owner's earlier word | closes in slice 2, in the commit that carries its step 8, on the owner's R5 point 1, `argument@consumer-interface@arg-31` |
 | `issue@knowledge-architect@command-output-is-not-declared-a-contract` | trigger-met | narrowed to the machine-readable forms in slice 2, `argument@consumer-interface@arg-43` |
 | `issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head` | touches | stays open, narrowed in slice 2, `argument@consumer-interface@arg-43` |
-| `issue@check@an-extension-cannot-see-which-register-a-document-belongs-to` | depends-on, with a question on `model` | stays open; `model` internal as a crate, its re-exported types interface at `cli`'s path, `argument@consumer-interface@arg-50`; slice 2 updates the issue's text on the closed option |
+| `issue@check@an-extension-cannot-see-which-register-a-document-belongs-to` | depends-on, with a question on `model` | stays open; `model` internal as a crate, since no goal names an intended consumer of it and a project's build names `knowledge-architect`, per `design@knowledge-architect@the-binary-crate-keeps-the-package-name`; its re-exported types interface at `cli`'s path; `argument@consumer-interface@arg-50`'s measurement is an observation that agrees; slice 2 updates the issue's text on the closed option |
 | `issue@agent-skills@no-audit-pass-reads-only-the-entries-a-rule-change-affects` | trigger-met | stays open: the full axis is named, on the owner's R5 point 3 |
 | `issue@agent-skills@the-first-test-for-a-losing-alternative-admits-every-rival-of-an-interface-head` | trigger-met | stays on its own re-entry point, since the fragment is not edited, `argument@consumer-interface@arg-41` |
 | `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it` | trigger-met | the heads slice 2 rewrites are listed for the design-record auditor before the work, per `skill@knowledge-architect-planning@cutting-steps-and-slices`; a bundle it finds gets a conforming step there; the issue stays open |
@@ -260,9 +260,10 @@ it, `thread@consumer-interface@consumer-interface-rule`.
 
 Binding, from `principle@integrated-test-through-public-api`. Satisfied by
 `thread@consumer-interface@interface-terms`: "public" keeps Rust's visibility, and the principle's
-"consumer", a caller of the crate's public API, is reworded to those words in its installed copy
-(slice 1, step 2) and in the principle (slice 2, step 5), so the one sense "consumer" keeps in the
-installed text bars no integrated test of an internal crate.
+"a consumer of the project" is argued again in slice 2, step 5, under
+`skill@knowledge-architect-design`, so that the one sense "consumer" keeps in the installed text bars
+no integrated test of an internal crate; the principle's installed copy changes with it, in that
+step, so the two texts never disagree at a merge.
 
 ### Marking costs few lines and does not go stale as items are added `##marking-stays-current`
 
@@ -286,6 +287,14 @@ dependent               a Component that depends on another (replaces "consumer"
                         `internal-change-keeps-no-shim`, `internal-status-marked-by-scope`
 `path@knowledge-architect@docs/design/naming-and-packaging.md`   slice 2: `this-repository-s-consumer-interface`,
                         `printed-output-internal-unless-named`
+`path@agent-skills@docs/design/what-earns-a-record.md` or the home the harvest's subject judgement gives,
+                        slice 1, each only where an entry test passes:
+                        `consumer-rule-installed-before-release-procedure`, `consumer-scope-met-at-pin-move`
+`path@agent-skills@docs/design/goals.md`   slice 1, only where an entry test passes:
+                        `goal-setting-asks-the-consumer-questions`
+`path@knowledge-architect@docs/design/components.md`   slice 2, only where step 6 reverses its head:
+                        `maintenance-tool-uses-exports`
+`path@model@docs/design/the-crate.md`   slice 2, its conforming step: `public-for-a-dependent-across-a-crate-boundary`
 
 # Existing names the work uses
 FRAGMENT_HOSTS          `path@agent-skills@src/lib.rs`
@@ -443,15 +452,15 @@ corrections of `argument@consumer-interface@arg-35` and `argument@consumer-inter
 - **"Consumer interface"** names what a project's goals name an intended consumer for: items,
   commands, options, manifest keys, file formats, document grammars, and the output a head names.
   **"Internal"** names the rest. **"Public"** keeps its Rust meaning of visibility, so
-  `principle@integrated-test-through-public-api` is unchanged: an internal crate's integrated tests
-  still drive its public API.
+  the "public API" of `principle@integrated-test-through-public-api` is unchanged: an internal
+  crate's integrated tests still drive its public API.
 - **The term is defined in the head-entry-tests fragment**, which the primer delivers, so every
   session holds it; the primer's coined terms gain no entry, per
   `design@agent-skills@term-defined-at-first-load`, `argument@consumer-interface@arg-40`.
 - **"Consumer" keeps one sense in the installed text**: an intended consumer. A passage that calls a
-  depending Component "a consumer" says "dependent", and a passage that means a caller of a crate's
-  public API, as the installed copy of `principle@integrated-test-through-public-api` does, says
-  "a caller of its public API".
+  depending Component "a consumer" says "dependent". The installed copy of
+  `principle@integrated-test-through-public-api` follows the principle as slice 2, step 5, argues it
+  again.
 - **The decisions it carries:** "consumer interface" and "internal"; nearest rivals,
   external/internal and stable/unstable, which the owner doubted in R1, "unstable" implying the item
   will stabilize, `argument@consumer-interface@arg-5`, "external" being also, by the session's
@@ -576,14 +585,14 @@ Each slice is one branch and one pull request, merged before the next begins.
    that still reads "consumer" or "others consume" in the old sense, or a host of the fragment that
    no longer reads whole.
 2. [Slice 2: this repository's conformance](klarch-conformance/README.md): the root head listing
-   the consumer interface, the versioning and changelog heads rewritten to it, the status lines of
-   the internal crates, the heads argued again, `thread@consumer-interface@xtask-reaches-internals`
+   the consumer interface, the versioning and changelog heads rewritten to it, the status line of
+   every crate, the heads argued again, `thread@consumer-interface@xtask-reaches-internals`
    among them, and the three issues; it carries
    `thread@consumer-interface@changelog-scope-by-interface`,
    `thread@consumer-interface@command-output-scope` and
    `thread@consumer-interface@xtask-reaches-internals`. Fails alone on: a head of this repository
    still arguing from an outside consumer of an internal crate, or a changelog rule that still
-   sends an entry to an internal crate.
+   sends an entry to an internal crate for a change no consumer meets.
 
 ## Order rationale
 

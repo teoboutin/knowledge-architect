@@ -90,11 +90,11 @@ edit found to need more goes to `skill@knowledge-architect-design` and the step 
    source line 301; the decision-recording skill's description; the component-creation skill's
    source lines 111 and 127; the design skill's source lines 99, 185, 237 and 944; the code-shape
    reviewer's source line 3, "public API" in Rust's sense, kept; the planning skill's source line
-   415, "The last step consumes", a verb, kept. In `path@agent-skills@fragments/default-code-shape.md`
-   lines 17 to 22, the installed copy of `principle@integrated-test-through-public-api`, "as a
-   consumer would" and each "consumer" there mean a caller of the crate's public API, the Rust
-   sense the principle means: they are reworded to "a caller of its public API", and slice 2 rewords
-   the principle the same way, a rewording that decides nothing. The fragment of losing
+   415, "The last step consumes", a verb, kept. `path@agent-skills@fragments/default-code-shape.md`
+   lines 17 to 22, the installed copy of `principle@integrated-test-through-public-api`, are left as
+   they are here: slice 2, step 5, argues the principle's "a consumer of the project" again under
+   `skill@knowledge-architect-design` and changes this copy with the principle in the same change,
+   so the two texts never disagree at a merge. The fragment of losing
    alternatives, line 24, is not edited, since it reads "as entry test 1 … defines it" and test 1
    keeps the words it defers to, `argument@consumer-interface@arg-41`. **From a target
    project's side**: a session of a project that reads "consumer" in two senses in one loaded text
@@ -110,13 +110,14 @@ edit found to need more goes to `skill@knowledge-architect-design` and the step 
    its callers in the same change; the documentation lints the asks list keeps still require that
    such items be documented.
 4. **Component-creation counts the intended consumers**, `thread@consumer-interface@consumer-interface-rule`.
-   Line 44 of its source, "the consumers outside it that the project's record names", reads the
-   intended consumers of the project's consumer interface, as its heads name them. Its `%%` lines 34
-   to 37 keep the ranking they record, the owner's over the publication table as the session scoped
-   it, and are reworded only to keep the senses of "consumer" apart: an intended consumer the heads
-   name counts at the weight of a default criterion, and an outside user the record does not name
-   keeps its minor weight. **From a target project's side**: a use outside the intended scope,
-   admitted and never owed, counts at that minor weight only, never as a default criterion.
+   Line 44 of its source keeps its words, "the consumers outside it that the project's record
+   names", read under the term the fragment defines, and its `%%` lines 34 to 37 keep the ranking
+   they record unchanged, "a named consumer's use at the weight of a default criterion over an
+   unnamed one's minor weight, which no goal ranks: the session's ranking, which scoped the owner's
+   ranking over the publication table to consumers the record does not name, on the owner's word".
+   No word of the line or of the ranking changes in this slice. **From a target project's side**:
+   the count reads the consumers the project's record names, which the record of step 5 now
+   states.
 5. **The record, in the decision-recording skill**,
    `thread@consumer-interface@consumer-interface-record`. A paragraph or a section of its own, at the
    step's judgement, states where the consumer interface is recorded: one head in the root's design
