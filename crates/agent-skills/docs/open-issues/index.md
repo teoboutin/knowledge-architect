@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-96 entries
+97 entries
 
 | kind | title |
 | --- | --- |
@@ -52,6 +52,7 @@
 | design | [The labels head and the primer give two answers for a label that reaches a branch's commit messages](the-labels-head-and-the-primer-differ-on-a-label-in-a-branch-s-messages.md) |
 | design | [The source of the planning skill is past one read](the-planning-skill-source-is-past-one-read.md) |
 | design | [The installed review names neither of two questions of meaning that a passing check leaves open](the-review-does-not-ask-whether-items-are-cited-where-they-bear.md) |
+| design | [The split scout weighs the size of a changelog, which no split can divide and no session reads whole](the-split-scout-weighs-the-size-of-a-changelog.md) |
 | design | [The record of a whole-set goal review must hold reviewers' material that is not in checked forms](the-whole-set-record-cannot-hold-its-reviewers-material-in-checked-forms.md) |
 | design | [The workflow assumes one owner, unnamed, which a project with several contributors does not have](the-workflow-assumes-one-unnamed-owner.md) |
 | observation | [A dispatched agent can hand back while agents it dispatched in the background still run](a-dispatched-agent-can-hand-back-while-its-own-agents-run.md) |
