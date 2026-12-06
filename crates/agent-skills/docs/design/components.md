@@ -332,13 +332,12 @@ their obligation.
 
 ### A decision about how Components depend on each other belongs to the one Component it constrains, or to the root where it constrains more than one `##dependency-decision-home`
 
-Which Components exist, and a decision that constrains the code of more than one Component, other
-than one the principle standard of `design@agent-skills@principle-standard` admits, such as one
-depending on another, are the root's design home's; a dependency decision stays a head, since which
-Components exist and how they depend on each other describes the project's built layout, one shape. A rule that one Component does not depend on
-another constrains that Component's code alone, and is that Component's. Points 1 and 4 of the
-decision-recording skill's rule on the owning Component state it, and the component-creation skill
-restates it in one sentence. The test is what the decision constrains: a dependency of one
+Which Components exist, and a decision about how Components depend on each other that constrains
+more than one of them, such as one depending on another, are the root's design home's; a dependency
+decision stays a head, never a principle under the principle standard of
+`design@agent-skills@principle-standard`, since which Components exist and how they depend on each
+other describes the project's built layout, one shape. A rule that one Component does not depend on
+another constrains that Component's code alone, and is that Component's. The test is what the decision constrains: a dependency of one
 Component on another gives the second a consumer of its interface and bars it from depending on the
 first, while a rule against a dependency leaves the other Component free.
 

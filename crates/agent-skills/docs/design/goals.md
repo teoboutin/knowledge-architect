@@ -173,19 +173,19 @@ project would still be for what the owner intends, and an outcome when the chang
 something else.
 
 A goal that names a part as built binds the part, so a redesign rewrites goals only the owner may
-change, against `goal@agents-work-without-drift`. The owner argued that a goal
+change, against `goal@agents-work-without-drift`. A goal
 keeps its sense in a project emptied of its design and its implementation, since goals are set
 before both, and the sources of `path@agent-skills@docs/grounding/goal-standard.md` place stability
-in a goal's level, a requirement being one way of achieving a goal. The nearest rival, the owner's
-other wording, every word under the goal replaced with the same function, follows from the skeleton
+in a goal's level, a requirement being one way of achieving a goal. The nearest rival, a wording
+with every word under the goal replaced by the same function, follows from the skeleton
 test, which a reviewer applies directly by deleting the project and reading the sentence.
 
 The outcome test reads against the owner's intent: a project whose purpose is to provide a command
 line is for something else without one, so a kind of interface is an outcome where it passes the
 purpose test of `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`; renaming a command
 leaves the project for what the owner intends, so its exact form is a decision, which an interface
-others consume makes a head. An absolute list of what a goal never names, the rival, ruled out a
-kind of interface the owner intended to provide.
+others consume makes a head. An absolute list of what a goal never names, the rival, rules out a
+kind of interface that passes the purpose test.
 
 ### A goal's rule of one direction judges ambiguity, never breadth, and leaves a question of when, how much or by what means to design `##goal-one-meaning-any-breadth`
 

@@ -2,8 +2,9 @@
 The project is partitioned into Components, which its manifest declares. The project's root is a
 Component too.
 
-%% Point 1 and the rule of one Component in point 4 are `design@agent-skills@dependency-decision-home`;
-%% point 3 is
+%% Which Components exist and how they depend on each other, in point 1, and the rule of one
+%% Component in point 4 are `design@agent-skills@dependency-decision-home`; how several are shaped
+%% or packaged, in point 1, and point 3 are
 %% `design@agent-skills@shared-code-decisions-go-to-the-lowest-enclosing-component`.
 1. Does the decision shape the layout of the project: which Components exist, how they depend on
    each other, constraining more than one of them, or how several of them are shaped or packaged? One Component depending on another constrains

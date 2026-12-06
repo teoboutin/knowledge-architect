@@ -154,7 +154,8 @@ tool through a Cargo `[patch]` waits for a first real need, `issue@agent-skills@
 The setup asks a crate a target project publishes to warn on `missing_docs`,
 `clippy::missing_errors_doc` and `clippy::missing_panics_doc`, which its clippy gate, denying
 warnings, turns into failures. A lint answers whether an item is documented with no reading, and
-what its documentation says is the code-claims axis's, per `design@agent-skills@code-claims-scope`;
+what its documentation says is the code-claims axis's, per
+`design@agent-skills@code-claims-reads-documentation-completeness`;
 a documentation axis of its own would duplicate that method. The code-claims axis does not judge
 whether an item is documented, so the review relies on the lints turned into failures, which makes
 them an ask of every target project, per `principle@ask-by-reliance`, held on this
@@ -167,7 +168,7 @@ denying warnings asks nothing more.
 
 **Relies on:**
 
-- `design@agent-skills@code-claims-scope`
+- `design@agent-skills@code-claims-reads-documentation-completeness`
 - `principle@ask-by-reliance`
 
 ## Splitting code and the design record

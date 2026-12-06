@@ -32,12 +32,12 @@ fourth brings:
   handled"; and its reading of each entry test, each of which loses to a nearest rival of its
   own, per `design@agent-skills@one-decision-per-head`, cut out into one head per test, each
   citing the gate head: test 1 covers every kind of interface, not only a type or a signature,
-  against a strict test 1, `entry-test-1-covers-every-kind-of-interface`; test 2 counts the sites
+  against a strict test 1, `design@agent-skills@entry-test-1-covers-every-kind-of-interface`; test 2 counts the sites
   of one reason, a name or a path repeated being none, each text that states an agent-facing
   instruction being one site, a restating head included, and a text not yet written none,
   against the earlier wordings of test 2 and the reading of installed text as a policy with no
-  code, `entry-test-2-counts-the-sites-of-one-reason`; test 3 counts a tool's behaviour measured
-  as well as documented, against a documented-only test 3, `entry-test-3-counts-measured-behaviour`.
+  code, `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`; test 3 counts a tool's behaviour measured
+  as well as documented, against a documented-only test 3, `design@agent-skills@entry-test-3-counts-measured-behaviour`.
   The gate head keeps the three tests, the owner's intent earning no head, the trade-off with its
   nearest rival and the owner's report on it, and the case of
   `design@agent-skills@instruction-record-is-minimal`. Each slug was free by `cargo klarch id`
@@ -54,7 +54,7 @@ fourth brings:
   `path@elsewhere@crates/agent-skills/docs/open-issues/the-code-claims-axis-reads-plan-documents-only.md`,
   deleted by the commit "[review] Repairs of the review before the merge: slice 0's harvest
   completed, the issues the milestone schedules closed, a fired tripwire", read at that commit's
-  parent. A new head, `code-claims-reads-documentation-completeness`, free by `cargo klarch id`
+  parent. A new head, `design@agent-skills@code-claims-reads-documentation-completeness`, free by `cargo klarch id`
   at the design audit, holds the question on the documentation of each public item a changed
   public interface adds or changes, its nearest rival a reviewer of its own, which the same method
   makes a dispatch for nothing. The citing sites are re-pointed to the head whose part each cites:
@@ -350,7 +350,7 @@ development, goal-setting and setup skills, each `SKILL.md` in the directory of 
 `cargo klarch show` and by a grep of their wording, and what judges or updates each:
 
 - The reading of entry test 1 that the conforming step cuts out of
-  `design@agent-skills@a-head-is-owed-by-an-entry-test`, `entry-test-1-covers-every-kind-of-interface`,
+  `design@agent-skills@a-head-is-owed-by-an-entry-test`, `design@agent-skills@entry-test-1-covers-every-kind-of-interface`,
   restated over the consumer interface, at the harvest. Cited, at the design audit, as the head it
   is cut out of: the agent-skills design subdocuments components.md:319,
   design-skill-and-heads.md:348 and :354, owner-and-intent.md:117 and :128, shipped-set.md:182 and
@@ -365,7 +365,7 @@ development, goal-setting and setup skills, each `SKILL.md` in the directory of 
   `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis` the entries of the list
   that D1 of the milestone document holds, those whose interface is one between crates now
   internal, and no other.
-- `code-claims-reads-documentation-completeness`, which the conforming step cuts out of
+- `design@agent-skills@code-claims-reads-documentation-completeness`, which the conforming step cuts out of
   `design@agent-skills@code-claims-scope`, rewritten by the harvest to the reviewer's narrowed check.
   Cited, once the conforming step re-points them, at: the reviewer's source lines 7 and 8, a `%%`
   comment, updated by step 3; the agent-skills design subdocument development.md:157 and :170, read
@@ -527,15 +527,15 @@ heads re-points the head-entry-tests fragment's `%%` lines to them and installs 
 - `thread@consumer-interface@head-test-reads-the-interface`: writes the narrowed reading of test 1,
   that an interface between two internal Components earns no head by test 1 while test 2 may admit
   it, citing the new head above, nearest rival test 1 read literally: in
-  `entry-test-1-covers-every-kind-of-interface` where it loses to that head's rival, or, as its
+  `design@agent-skills@entry-test-1-covers-every-kind-of-interface` where it loses to that head's rival, or, as its
   rival differs, in a head of its own, `entry-test-1-reads-the-consumer-interface`, free by
   `cargo klarch id` at the design audit, by `design@agent-skills@one-decision-per-head`; the
   cut-out head's "others consume" is reworded to the consumer interface. Rewrites
-  `code-claims-reads-documentation-completeness` to the reviewer's narrowed check. The Migration entry is
+  `design@agent-skills@code-claims-reads-documentation-completeness` to the reviewer's narrowed check. The Migration entry is
   the changelog's. The incumbent, test 1 read literally, is judged by the recording tests for a
   `rejected` entry, as the reversal check moves an incumbent that meets one.
   `#head-test-reads-the-interface → entry-test-1-reads-the-consumer-interface, code-claims-reads-documentation-completeness`,
-  with `entry-test-1-covers-every-kind-of-interface` in place of the first slug where the reading
+  with `design@agent-skills@entry-test-1-covers-every-kind-of-interface` in place of the first slug where the reading
   lands there. Per D1 of
   the milestone document, the harvest adds to
   `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis`, under its What and its
