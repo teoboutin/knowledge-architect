@@ -22,7 +22,7 @@
 | design | [A quotation beside a reference is not checked against the entry it cites](a-quotation-beside-a-reference-is-not-checked-against-its-entry.md) |
 | design | [The head on the per-commit gate says a stricter checker fails every earlier commit of the branch, where it fails only a commit whose tree breaks the new rule](a-stricter-checker-is-said-to-fail-every-earlier-commit.md) |
 | design | [`commands/mod.rs` is past one read](commands-mod-rs-is-past-one-read.md) |
-| design | [Heads of `check` and `create` bundle decisions that lose to different rivals, and each has many citing sites](core-heads-bundle-decisions-with-many-citing-sites.md) |
+| design | [Heads of `check` and `create` bundle decisions, and each has many citing sites](core-heads-bundle-decisions-with-many-citing-sites.md) |
 | design | [After `index --staged` and the commit, the working tree's generated file is stale](index-staged-leaves-the-working-tree-s-generated-file-stale.md) |
 | design | [No checked form cites a level-three subsection or a numbered point inside a section of a skill, an agent or the primer](no-checked-form-cites-a-point-inside-a-section.md) |
 | design | [No command applies the repair a finding on a commit message names](no-command-applies-the-repair-a-message-finding-names.md) |

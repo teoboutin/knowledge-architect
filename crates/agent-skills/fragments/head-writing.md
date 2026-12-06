@@ -62,6 +62,12 @@ defeated it, and owes no other: a plan document's decided design, and a bounded 
 message. A decision with no head keeps its line in the commit that implements it. The mapping of a
 thread to its entries' slugs is kept, as the rule on the slug of a thread's decision says.
 
+%% The final check and the claim check restated at it are stated by this fragment alone, one
+%% site, so they earn no head; the reading of entry test 2 for a fragment's hosts is
+%% `issue@agent-skills@whether-a-fragment-s-hosts-are-separate-sites-for-entry-test-2`. The rival,
+%% present tense alone at the finish, lost to the re-review findings on repair text; the rival of the
+%% restatement, the primer's statement alone, to the false or unchecked claims among the findings on
+%% commit lines, both counted in the milestone on review rounds.
 **The final check.** Before the commit that writes a head, run every binding rule on what a head
 stands on and on what else a head holds and how it is shaped on each head as committed; the advice
 on a title false of the nearest rival it beat binds no one, and is not run. Then check each factual

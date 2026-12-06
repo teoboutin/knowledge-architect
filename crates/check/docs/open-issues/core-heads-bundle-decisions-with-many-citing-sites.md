@@ -1,14 +1,18 @@
 ---
 kind: design
 ---
-# Heads of `check` and `create` bundle decisions that lose to different rivals, and each has many citing sites
+# Heads of `check` and `create` bundle decisions, and each has many citing sites
 
 ## Summary
 
-Two heads, one of `register@check@design` and one of `register@create@design`, each hold two or more decisions whose nearest rivals
-differ, against `design@agent-skills@one-decision-per-head`. The first run of the design-record axis on this repository and a branch's review found them among others, which have since been split with every citing site re-pointed; each listed one was left unsplit because
-a split must first read every site that cites the head, 6 to 39 sites per head, to re-point each
-one to the part it cites.
+Two heads, one of `register@check@design` and one of `register@create@design`, each hold two or more
+decisions whose nearest rivals differ, as found by the test of one decision that split such
+statements, against `design@agent-skills@one-decision-per-head`; that head's test has since changed,
+and whether each part still separates, its rival defeated only by a premise of its own, is not
+established. The first run of the design-record axis on this repository and a branch's review found
+them among others, which have since been split with every citing site re-pointed; each listed one
+was left unsplit because a split must first read every site that cites the head, 6 to 39 sites per
+head, to re-point each one to the part it cites.
 
 ## Details
 

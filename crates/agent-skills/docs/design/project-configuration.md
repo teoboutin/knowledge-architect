@@ -530,17 +530,23 @@ every session applies them, to tell during any task whether a decision needs a h
 design skill or belongs in a comment, and to read a head at every grounding. The third is held by
 the decision-recording skill's section `skill@knowledge-architect-decision-recording@head-shape`,
 beside the first two, and by the texts that judge a head, the rules of a `**Relies on:**` list of
-`design@model@relies-on-list` among its rules; the hosts test of
-`path@agent-skills@src/lib.rs` holds the lists. The decision-recording skill keeps the procedures
-of writing a head. A text whose act applies a rule on design heads, a text that writes or judges a
-head among them, hosts the fragment that holds the rule rather than pointing to it, and a new rule
-on heads joins a fragment whose every host applies it whole, an existing one or a new one. Every
-other text points to the rules, or restates one sentence of them with its pointer, per
-`design@agent-skills@restatement-size-test`. The fragments are also the home of two
-rules on heads that have no head of their own: present tense, and a decision worth a slug has its
-own level-three heading; and of fidelity to the position
-the owner was shown, read by its direction, whose head is
-`design@agent-skills@ruling-read-by-its-direction`.
+`design@model@relies-on-list` among its rules; the hosts test of `path@agent-skills@src/lib.rs`
+holds the lists. The test of one decision, run as the partition step, is a fourth fragment,
+`path@agent-skills@fragments/decision-partition.md`, hosted by the design skill at a thread's
+closure, by the decision-recording skill's section
+`skill@knowledge-architect-decision-recording@head-writing` and by the reviewer and the auditor; the
+procedure of writing a head, in its order through its final check, is a fifth,
+`path@agent-skills@fragments/head-writing.md`, hosted by that section, the reviewer and the auditor,
+which judge a writer's work against it. head-shape.md holds only properties of a finished head,
+since the final check runs every binding rule of it on each head as committed, and a step of a
+procedure held there would be run as a property. A text whose act applies a rule on design heads, a
+text that writes or judges a head among them, hosts the fragment that holds the rule rather than
+pointing to it, and a new rule on heads joins a fragment whose every host applies it whole, an
+existing one or a new one. Every other text points to the rules, or restates one sentence of them
+with its pointer, per `design@agent-skills@restatement-size-test`. The fragments are also the home
+of two rules on heads that have no head of their own: present tense, and a decision worth a slug has
+its own level-three heading; and of fidelity to the position the owner was shown, read by its
+direction, whose head is `design@agent-skills@ruling-read-by-its-direction`.
 
 The rules on what a design head records and how are kept consistent with each other and
 applicable, and are read whole where they are needed: one home per rule, one file the build copies
@@ -552,20 +558,22 @@ inventory of the installed text at commit eee5176f, re-taken by a fresh read-onl
 each statement of a rule on heads outside its home at that commit, finds about ten texts restating
 parts of the decision-recording skill, with nine inconsistencies between them and it.
 
-The split by act delivers each rule right before the act it shapes: the primer is loaded once at
-the start of a session and can dilute in a long one, a pointer costs a lookup the session may skip,
-and the shape rules are applied only by a writer or a judge of a head.
+The split by act delivers each rule right before the act it shapes, and a rule goes to the fragment
+whose every host applies it whole: the design skill keeping its own text of the closure beside a
+fragment would leave two texts stating the partition, which drift; the primer is loaded once at the
+start of a session and can dilute in a long one, a pointer costs a lookup the session may skip, and
+the shape rules are applied only by a writer or a judge of a head.
 `issue@agent-skills@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`
 records that mechanism in real use for another rule of the primer. What stays in the primer stands
-on the arguments that the rules are useful to interpret recorded design and to identify in
-advance what kind of decision may need to enter a design home, and that nearly every piece of work
-adds or rewrites recorded design. Reading a head loads no skill, and every subagent holds the
-primer in its initial context, which a probe measures in one harness, re-taken by dispatching a
-subagent of each type, with no file read and no tool, and asking it to quote a sentence of the
-primer from its initial context; a subagent that cannot reopens this decision. The cost is the
-primer's share of the rules, the two fragments it hosts, in every session of every installing
-project, re-taken with `wc -w` over them, which `design@agent-skills@primer-limit` admits for what
-every session applies and no skill delivers at the moment it is needed.
+on the arguments that the rules are useful to interpret recorded design and to identify in advance
+what kind of decision may need to enter a design home, and that nearly every piece of work adds or
+rewrites recorded design. Reading a head loads no skill, and every subagent holds the primer in its
+initial context, which a probe measures in one harness, re-taken by dispatching a subagent of each
+type, with no file read and no tool, and asking it to quote a sentence of the primer from its
+initial context; a subagent that cannot reopens this decision. The cost is the primer's share of the
+rules, the two fragments it hosts, in every session of every installing project, re-taken with
+`wc -w` over them, which `design@agent-skills@primer-limit` admits for what every session applies
+and no skill delivers at the moment it is needed.
 
 The rival that keeps the whole section in the primer, read again before recording,
 `rejected@agent-skills@head-rules-whole-in-primer`, delivers the rules at the act only through a

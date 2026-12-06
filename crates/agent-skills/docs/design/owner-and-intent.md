@@ -322,9 +322,9 @@ path commits no transcript, per `design@agent-skills@transcript-of-a-design-disc
 its commit message's attributions are the owner's only record of it. An attribution keeps the scope
 and the hedges of the owner's words, and is checked against the question it answered, per
 `design@agent-skills@attribution-keeps-the-hedges-and-is-checked`. A quotation already in a head is
-converted when planned work touches the head, or where a change no plan document plans writes that
-statement, per `design@agent-skills@existing-heads-on-touch`; the reference a rename sets beside a
-quotation does not count, per `design@agent-skills@a-past-sentence-is-rewritten`.
+converted when a plan document lists the head as one its work touches, or where any other change
+writes that statement, per `design@agent-skills@existing-heads-on-touch`; the reference a rename
+sets beside a quotation does not count, per `design@agent-skills@a-past-sentence-is-rewritten`.
 
 It serves `goal@design-is-recorded-with-its-arguments`, whose text asks a recorded decision for its
 intent, its argument and the alternatives that lost, which an attribution keeps. The owner reported

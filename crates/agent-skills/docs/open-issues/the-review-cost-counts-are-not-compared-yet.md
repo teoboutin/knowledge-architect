@@ -126,6 +126,39 @@ word: `design@agent-skills@search-reads-a-selection` turns on the owner's rankin
 below the cost of reading the whole record at every search, a cost the owner knew, and not on a
 measured review cost, so the comparison was not run.
 
+The decision-record rounds of fifteen pull requests of this repository, counted for the milestone
+on review rounds and re-taken at the harvest of its first slice by reading each pull request's
+commits on the main branch: the first review before the merge that ran the decision-record axis
+counts 1, and each later commit whose subject names a re-review of the record or its repair adds 1;
+in brackets, the count that adds a round recorded inside another commit's body or a checkpoint or
+plan-document review that ran the axis. The milestone's averages, 2.0 and 3.4, match neither count
+whole. Repair commits and the owner's corrections were not counted.
+
+- #61, 2026-11-11: 2 rounds.
+- #64, 2026-11-12: 1 [2, a review of the plan document].
+- #66, 2026-11-12: 1 [2, a round recorded in the repair commit's body].
+- #71, 2026-11-14: 3.
+- #72, 2026-11-14: 2.
+- #103, 2026-12-05: 2 [3, a round recorded in a commit's body].
+- #104, 2026-12-05: 2.
+- #106, 2026-12-05: 4.
+- #108, 2026-12-05: 5, or 6 by the branch's own numbering, which skips a round no commit records.
+- #111, 2026-12-05: 2.
+- #113, 2026-12-06: 1 [2, a review of the plan document].
+- #114, 2026-12-06: 6.
+- #115, 2026-12-06: 3.
+- #117, 2026-12-06: 3 [5, the checkpoint review of the slice's work in two rounds]; 4 [6] by the
+  branch's own numbering.
+- #118, 2026-12-06: 2.
+
+Averages: before 2026-11-15, 1.8 [2.2]; 2026-12-05 and 2026-12-06, 3.0 [3.4].
+
+A second occasion met and judged none: the milestone on review rounds, which cut workflow text to
+lower the decision-record rounds per branch, met the trigger's wording. It was judged no occasion,
+the owner told and taking the default: no shape of that milestone turned on whether the workflow
+lowers the cost of a change across branches; its shapes turned on where re-review findings land,
+measured within branches, and the cost it addressed is the one the owner reported.
+
 ### Why it matters
 
 Until the counts are compared across branches, whether the workflow lowers the review rounds, the

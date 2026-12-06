@@ -22,6 +22,7 @@
 | deferred | [The head on the committed audit report quotes the owner's words](the-committed-audit-report-head-quotes-the-owner.md) |
 | deferred | [The cross-check pick of the head on one run per audit pass names no rival](the-cross-check-pick-of-one-run-pass-names-no-rival.md) |
 | deferred | [The review-cost counts that retrospectives report are not compared across branches yet](the-review-cost-counts-are-not-compared-yet.md) |
+| deferred | [The head on a shared text fragment holds three older debts](the-shared-text-fragment-head-holds-three-older-debts.md) |
 | deferred | [The head on reading a goal in three layers bundles the rule on a goal's reach](the-three-layers-head-bundles-the-rule-on-reach.md) |
 | deferred | [The head on a title that states the rule rests on a measurement no reader can run](the-title-states-the-rule-head-holds-an-unrunnable-measurement.md) |
 | design | [A commit or a push chained after a failing check recurs, in compound commands that run it whatever the check found](a-command-chained-after-a-failing-check-recurs.md) |
@@ -33,10 +34,9 @@
 | design | [A one-time technical setup that every target project would gain from has no worked-out place from which a project gets it](a-one-time-technical-setup-has-no-place-a-project-gets-it-from.md) |
 | design | [A record search misses what bears on a part of the work added after it ran](a-record-search-misses-what-is-added-after-it.md) |
 | design | [A repair of the last transcript review can meet another axis's condition, and the review skill reads two ways on whether that axis is owed](a-repair-of-the-last-transcript-review-can-make-another-axis-owed.md) |
-| design | [Heads written as repairs of a review reach their re-review unchecked against the head shape standard, so the re-reviews chain](a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain.md) |
+| design | [The rules a head is checked against before its commit ask nothing about a weighed cost that the rival does not change](a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain.md) |
 | design | [A record searcher grades `unrelated` or `constrains` an entry the work contradicts](a-searcher-misjudges-an-entry-the-work-contradicts.md) |
 | design | [A slice audit's record search takes the whole milestone document as its work, which holds what the search does not need and grows with every slice](a-slice-audit-s-work-holds-what-the-search-does-not-need.md) |
-| design | [A head planned work touches owes its whole conformance, older debts included, at any edit](a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it.md) |
 | design | [A tripwire on agent behaviour under the workflow fires in sessions this project does not see](a-tripwire-on-agent-behaviour-fires-where-this-project-cannot-see.md) |
 | design | [An entry added to the record after a search ran is neither graded by it nor listed as left out](an-entry-added-to-the-record-after-a-search-is-neither-graded-nor-left-out.md) |
 | design | [Whether an instruction that asks for a code change owes the failures it can cause, as a class of admission of its own](an-instruction-that-asks-for-a-code-change-may-owe-the-failures-it-can-cause.md) |
@@ -51,7 +51,7 @@
 | design | [Pointers written as bare plain text to clear a finding reach no check, and the rule against them is reopened](pointers-written-bare-to-clear-a-finding-reach-no-check.md) |
 | design | [An item re-exported into the consumer interface is hard to see from the crate that defines it, and a fine split into crates makes such chains common](re-exported-interface-items-are-hard-to-see-from-the-defining-crate.md) |
 | design | [Sessions misread when a spec on the full path merges apart from its work](sessions-misread-which-course-a-design-discussion-takes.md) |
-| design | [The claim check of a commit message is read at the session's start and needed at each commit](the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit.md) |
+| design | [The claim check of a commit message is read at the session's start and needed at each commit that writes no head](the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit.md) |
 | design | [The first test for a losing alternative admits every rival of a head that earned its place as an interface](the-first-test-for-a-losing-alternative-admits-every-rival-of-an-interface-head.md) |
 | design | [A retrospective intake handles many unrelated findings at once, so its grounding may still load one session beyond one reading](the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session.md) |
 | design | [The labels head and the primer give two answers for a label that reaches a branch's commit messages](the-labels-head-and-the-primer-differ-on-a-label-in-a-branch-s-messages.md) |

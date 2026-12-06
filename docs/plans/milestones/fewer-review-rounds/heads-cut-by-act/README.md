@@ -19,7 +19,7 @@ In this order, each step a commit or more of its own:
    `skill@knowledge-architect-planning@cutting-steps-and-slices`, for each head of "What is already
    decided" below that the design audit's auditor finds non-conformant and that a later step writes
    into. The three points of `design@agent-skills@shared-text-fragment` that
-   `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it` records
+   `a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it` records
    as deferred on the owner's word are not conformed here: the owner's deferral holds, and the
    harvest moves them to an older-debt issue of their own, which keeps that deferral and the point
    that needs the owner.
@@ -477,7 +477,7 @@ a `rejected` entry, and recorded where one holds.
   `#finish-check-runs-shape-tests → final-check-runs-the-shape-rules`,
   `#claim-check-at-head-commit → claim-check-restated-at-the-final-step`, where each takes a head.
 - `thread@fewer-review-rounds@commit-lines-judged`:
-  `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head` reversed, judged by the
+  `rejected@agent-skills@decision-lined-in-the-commit-that-writes-its-head` reversed, judged by the
   recording tests for a `rejected` entry; `design@agent-skills@decision-recorded-in-one-line`
   rewritten to hold what stays: a line in a deliberation record, a line in a commit message for a
   decision with no head, and the reviewer judging a line only there; cause P5 judged.
@@ -506,7 +506,7 @@ a `rejected` entry, and recorded where one holds.
   `#migration-on-failing-content → audit-triggers, changelog-entries`.
 - The issues: an older-debt issue opened for the three points of
   `design@agent-skills@shared-text-fragment` deferred in
-  `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`; then
+  `a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`; then
   that issue closed, and `issue@agent-skills@a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain`
   narrowed to its second question, whether the tests need a row for a weighed cost that the rival
   does not change, which no thread of the milestone rules; `design@agent-skills@one-decision-per-head` rewritten without the account of its change

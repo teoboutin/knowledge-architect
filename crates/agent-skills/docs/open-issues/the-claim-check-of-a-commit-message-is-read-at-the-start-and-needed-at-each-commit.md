@@ -1,14 +1,16 @@
 ---
 kind: design
 ---
-# The claim check of a commit message is read at the session's start and needed at each commit
+# The claim check of a commit message is read at the session's start and needed at each commit that writes no head
 
 ## Summary
 
 `primer@verify-before-relying` asks that every factual claim of a commit message be listed and
 checked before the commit. The primer is read at the session's start; the act happens at each
-commit, and only the development skill's commit step restates it, for a commit of Rust code: a
-commit made outside that skill meets no text that restates it. Eleven of the twelve workflow files of one intake
+commit, and two texts restate it at the commit: the development skill's commit step, for a commit
+of Rust code, and the final check of `skill@knowledge-architect-decision-recording@head-writing`,
+for a commit that writes a design head. A commit made outside both meets no text that restates it;
+this entry stands for those commits. Eleven of the twelve workflow files of one intake
 report the rule acted on as if absent, in three projects, and twenty-one of the 23 of a later one,
 nine of this repository's ten begun after the restatement among them.
 
@@ -117,6 +119,11 @@ before the merge of slice 2, and D3 ruled" to the commit "[intake] The owner's r
 pending outcomes, and the thaum rule widened to every document", for "before each commit", "after
 each commit" and "--staged", returns no commit. The next such change meets the
 re-entry point again.
+
+The final check of the writing procedure restates the claim check before each commit that writes a
+head, as the milestone on review rounds decided on the false or unchecked claims among the findings
+on commit lines; it reaches neither a commit of an issue entry nor one of a plan document, a
+retrospective analysis or a fix of agent-facing text that writes no head.
 
 The same mechanism, for the rule against a commit or a push chained after a failing check, is
 `issue@agent-skills@a-command-chained-after-a-failing-check-recurs`, whose re-entry point is this

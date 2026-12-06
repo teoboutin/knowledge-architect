@@ -1,16 +1,16 @@
 ---
 kind: design
 ---
-# Heads written as repairs of a review reach their re-review unchecked against the head shape standard, so the re-reviews chain
+# The rules a head is checked against before its commit ask nothing about a weighed cost that the rival does not change
 
 ## Summary
 
 On the branch of slice 1 of `milestone@plans@history-commands`, the repairs after the review before
-the merge added and split design heads in five rounds, each re-reviewed by the decision-record axis,
-and each re-review found defects that the head shape tests of
-`skill@knowledge-architect-decision-recording@head-shape` name directly. The writers of the heads,
-the session and the repairers it briefed, did not run those tests on the heads before committing
-them.
+the merge added and split design heads in five rounds, each re-reviewed by the decision-record axis.
+The final check of `skill@knowledge-architect-decision-recording@head-writing` now runs every
+binding rule on each head as committed before its commit. One kind of finding those re-reviews
+reported is named by no rule the check runs: a weighed cost that the head's nearest rival does not
+change.
 
 ## Details
 
@@ -25,31 +25,29 @@ four kinds:
 - a rival named and not defeated, or a cost that the rival does not change;
 - a title listing members rather than stating the rule.
 
-Suspected mechanism, in one sentence: a repair brief gave each finding its outcome ("split into
-three heads", "takes the weak form") and pointed at the skill, but asked no writer to answer the
-head shape tests on each head as committed, so the tests ran only at the re-review, which then found
-the defects the repair had added. Once the brief asked for one table per head, each test answered
-from the committed text, and the dispatching session checked those tables against the heads before
-the re-review, the re-review found no bundle; it still found a weighed cost the rival does not
-change, which no table row asks about.
+Once the repair brief asked for one table per head, each test answered from the committed text, and
+the dispatching session checked those tables against the heads before the re-review, the re-review
+found no bundle; it still found a weighed cost the rival does not change, which no table row asked
+about. The rules of `skill@knowledge-architect-decision-recording@head-shape` and of
+`primer@design-heads` that the final check runs ask that the standing argument hold the fact that
+defeated the nearest rival; none asks whether each cost the head weighs is one the rival changes.
 
-Nothing in `skill@knowledge-architect-review@what-review-leaves` says that a repair which writes a
-head is shaped by its writer under the head shape section before the re-review it owes; the
-decision-recording skill is loaded "before writing into a design home", which the writers did.
+Suspected mechanism, in one sentence: a cost that holds under the head and under its rival alike
+argues for neither, and no rule names that, so a writer running every rule still writes it.
+
+Re-entry point: the next change to `skill@knowledge-architect-decision-recording@head-shape` or to
+the standing argument of `primer@design-heads`, or the retrospective of a session whose review
+rounds report such a cost again.
 
 ### Why it matters
 
 Each re-review round costs a reviewer and a repairer, and a repair that adds a head owes another
-round, so unchecked heads make the rounds chain, against `goal@session-orchestrates-the-work`,
-whose agents carry the work at a cost the owner pays. The owner observed the chain on that branch
-and named its cause as the writers not applying the checks of the design standard before writing
-heads.
+round, against `goal@agents-get-a-complete-workflow`. A head that weighs a cost the rival shares
+gives a later session a false reason for the decision, against
+`goal@design-is-recorded-with-its-arguments`.
 
 ### What would close it
 
-A ruling, at a design discussion opened at the next change to `skill@knowledge-architect-review@what-review-leaves` or to
-`skill@knowledge-architect-decision-recording@head-shape`, or at the retrospective of a session whose
-review rounds chain again: whether a repair that writes a head owes its writer's answer to each
-head shape test, as a table of the head's statements, their nearest rivals with the sentences that
-defeat them, and its title, before the re-review; and whether the tests need a row for a weighed
-cost that the rival does not change.
+A ruling, at a design discussion under `skill@knowledge-architect-design`: whether the rules on what
+a head stands on gain one that a weighed cost is one the rival changes, or the final check is left
+as it is, with the reason.

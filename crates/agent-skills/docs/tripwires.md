@@ -21,17 +21,19 @@ intake of a retrospective file; and each pass of a project audit.
 main branch whose commit message states a class of the bounded path with its quotations, counted
 from the commit that writes this line.
 
-## Guarding `design@agent-skills@one-decision-per-head`: a split that separates a rule from its own exception `##split-rule-from-exception`
+## Guarding `design@agent-skills@one-decision-per-head`: the premise test reads one way `##split-rule-from-exception`
 
-The decision rests on the premise that the nearest-rival test keeps a rule's exception with the
-rule.
+The decision rests on the premise that two sessions applying the test to one head agree on what
+counts as a premise the head's argument states, and so on its groups, and that the test keeps a
+rule's exception with the rule.
 
 **Fires when:** a commit on the main branch merges back two heads that another branch split under
-the decision, on the ground that they were one decision when split, such as a rule and its own
-exception; or an audit, or the review of a branch that did not write the head, finds on the main
-branch an exception split from its rule.
-**Response:** reopen `design@agent-skills@one-decision-per-head`, with the reversal test among the
-candidates.
+the decision, on the ground that the argument of the head they came from already stated the premise
+that defeats each rival, or that one is the other's exception, parameter or delivery; or an audit,
+or the review of a branch that did not write the head, finds on the main branch an exception split
+from its rule.
+**Response:** reopen `design@agent-skills@one-decision-per-head`, with the definition of a premise
+the head's argument states among what is argued.
 **Re-entry:** each pass of the design-record axis of a project audit, the decision-record review of
 a change that touches a head it did not write, and the standing-state review, for a commit that
 merges back two heads that another branch split, on that ground.

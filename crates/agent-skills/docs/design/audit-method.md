@@ -389,11 +389,12 @@ reason to wait: it records the owner's deferral; its trigger, or a `design` issu
 names an occasion other than a pass of the axis that has not occurred; or a pass of the audit opened
 it for a finding it did not repair. Otherwise the finding takes the outcome its axis gives it, per
 `design@agent-skills@audit-outcomes`, and its repair closes the issue in the commit that applies it;
-a finding put to the owner keeps its issue open until the ruling. So an older debt that a change no
-plan document plans opened as an issue, its trigger the next pass of the design-record axis, per
-`design@agent-skills@existing-heads-on-touch`, is repaired by that pass. The rival, no action on
-every recorded finding, leaves each such debt until someone works its issue; the reasons to wait
-keep an audit from repairing an issue that waits on purpose, a later discussion included.
+a finding put to the owner keeps its issue open until the ruling. So an older debt that a change
+opened as an issue, one no plan document plans or one that touches a head a plan's list missed, its
+trigger the next pass of the design-record axis, per `design@agent-skills@existing-heads-on-touch`,
+is repaired by that pass. The rival, no action on every recorded finding, leaves each such debt
+until someone works its issue; the reasons to wait keep an audit from repairing an issue that waits
+on purpose, a later discussion included.
 
 ### A finding of an audit on the installed text is sent upstream, in one file per audit in the shape of the retrospective's workflow file, and never edited in the installing project `##installed-text-finding-sent-upstream-per-audit`
 
@@ -476,6 +477,14 @@ occasion is one whose own work needs the record read under the rules. The rival,
 has no evidence for a period, and `design@agent-skills@behaviour-additions-need-real-use` asks for
 one.
 
+A change under which every record that met the old rules still meets the new ones names no section,
+since an audit at the pin move would find nothing to bring into line; any other change of those
+rules names it, however rare the case it makes fail, since no other occasion brings an adopting
+project's record to the new rules, per `rejected@agent-skills@head-repaired-only-when-touched`. The
+rival, an exception for any change with no recorded content that fails it, loses because the record
+an adopting project holds is not this repository's, and no occasion but the entry brings it to the
+rules; the exception stands on the owner's argument that a looser rule owes no audit.
+
 A change to the default criteria of a Component names no section, since no project's work needs its
 record read under them at the pin move. A head's reasoning over the criteria, per
 `design@agent-skills@component-head-reasons-over-each-criterion`, is read when a split or a merge of
@@ -518,11 +527,12 @@ The design this decision did not keep: `rejected@agent-skills@one-generic-audito
 Beside the repair of a head a change touches, `design@agent-skills@existing-heads-on-touch`, a
 project audit brings every head and every rejected alternative to the rules at once, under
 `design@agent-skills@audit-method`, a change that relaxes or turns a ranking or a report a head
-attributes to the owner going to the owner on one list, on the occasions of `design@agent-skills@audit-triggers`. Its premise is the
-owner's: with the changes then made to the conditions and the shapes of decision records, the owner
-predicted that projects migrating at the next pin would need to bring their design homes to them, a
-need each later change of those rules renews. A repair on touch never reaches a head no change
-touches. The rival, the repair on touch alone, leaves a project's record under the old rules after
-its migration.
+attributes to the owner going to the owner on one list, on the occasions of
+`design@agent-skills@audit-triggers`. Its premise is the owner's: with the changes then made to the
+conditions and the shapes of decision records, the owner predicted that projects migrating at the
+next pin would need to bring their design homes to them, a need each later change under which
+recorded content that met the old rules can fail the new ones renews. A repair on touch never
+reaches a head no change touches. The rival, the repair on touch alone, leaves a project's record
+under the old rules after its migration.
 
 The design this decision did not keep: `rejected@agent-skills@head-repaired-only-when-touched`.

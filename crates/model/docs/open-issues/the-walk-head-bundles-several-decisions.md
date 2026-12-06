@@ -9,7 +9,7 @@ kind: deferred
 its own, under the title "Git supplies the walk, and the manifest declares only what git tracks".
 The change that named the empty segment in its statement on a declared path's spelling neither
 wrote, moved nor made false the bundle, so it owes it as an older debt, per
-`skill@knowledge-architect-decision-recording@head-shape`, the third case of a touched head.
+`skill@knowledge-architect-decision-recording@head-writing`, the third case of a touched head.
 
 ## Details
 
@@ -26,9 +26,12 @@ rival:
 | 4 | a tracked path absent from the working tree stays in the walk and is reported | dropping it from the walk |
 | 5 | the summary block prints the walked-file count | no count, a disagreement inferred from the findings |
 
-Statements 1 to 5 lose to different rivals, so by the test of one decision per head of
-`skill@knowledge-architect-decision-recording@head-shape` they are five decisions, and the title's
-"and" joins two of them. Not established: whether statement 2's paragraph on generated indexes,
+Statements 1 to 5 lose to different rivals. By the test of one decision of
+`skill@knowledge-architect-decision-recording@head-writing`, each is a decision of its own where the
+argument that defeats its rival needs a premise the head's argument does not state; statement 3 is
+a parameter of statement 1's rule, the spelling of a declared path, unless its rival is defeated by
+a premise of its own. Not established: which of the five that test separates, and the title's "and"
+joins two of them; whether statement 2's paragraph on generated indexes,
 "A generated index is outside the walk by construction", is a sixth decision or a delivery of
 statement 2, and whether each of the five passes an entry test of `primer@design-heads` on its own,
 or some belong in a comment at the code.

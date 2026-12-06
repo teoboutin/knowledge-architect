@@ -21,6 +21,13 @@ start, and only a reviewer reading by hand found them.
 - Citations in words in the installed text, for example: "conditions 1, 3 and 4" of the tripwire
   standard in `skill@knowledge-architect-planning@acceptance-criteria`; "A load-bearing gap of point 2" in
   `skill@knowledge-architect-planning@working-a-slice`; and "loop step" numbers across the design skill, citing the steps of `skill@knowledge-architect-design@discussion-loop`; and the goal standard's eight rules cited by number in the goal reviewer: "Rule 4", "rules 1 to 3 and 5 to 8" and "rules 1 to 3 or 5 to 8" in `agent@knowledge-architect-goal-reviewer@the-modes`, the rule column of the table of findings and "a citation rule 8 refuses" in `agent@knowledge-architect-goal-reviewer@what-to-report`, and "rule 1", "rule 2" and "rule 6" inside `agent@knowledge-architect-goal-reviewer@the-goal-standard` itself.
+- Citations by a rule's opening words, in `path@agent-skills@fragments/head-writing.md`, which
+  points to a rule of `path@agent-skills@fragments/head-shape.md` hosted in the same texts, in
+  another section of each: "as the rule that opens "The slug and the title do not mislead" says" and
+  "by the rule that opens "Give the decision a slug anchor""; and in the slice on the rules on heads
+  of the milestone on review rounds, the term "the test of one decision of the partition step" and
+  the rules "on what a head stands on and on what else a head holds", named by their words because
+  the section that hosts each differs per host and a fragment holds no slug.
 - The case, this repository's agent-configuration-entities milestone: three citations in words
   went stale or were wrong from the start; a fidelity reviewer reading by hand found them.
 - `check`'s rejected design on register entries at level three,
