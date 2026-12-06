@@ -729,9 +729,9 @@ design the gap defeats or on the ruling the documents reserve to the owner.
    alternative decide whether each decision and each alternative earns an entry, the rules on a head's shape
    decide how the decisions are cut into heads, and they govern where the two disagree: an item of the row the tests exclude is named in the harvest's commit,
    with the test it fails. Where a design home is a directory, a new subdocument is
-   linked from its README. A head the harvest touches that the plan's list did not name is brought to
-   the rules in the harvest, as `skill@knowledge-architect-decision-recording@head-writing` says, and
-   named in the harvest's commit as missed by the list. **The harvest's review is the review before the merge**, as
+   linked from its README. A head the harvest touches that the plan's list did not name owes, in the
+   harvest, what `skill@knowledge-architect-decision-recording@head-writing` says a head that list
+   missed owes, and is named in the harvest's commit as missed by the list. **The harvest's review is the review before the merge**, as
    `skill@knowledge-architect-review@review-axes` defines it and says what it owes: the harvest
    writes the record the decision-record, routing and standing-state axes judge, so the review of
    point 4 cannot see it.

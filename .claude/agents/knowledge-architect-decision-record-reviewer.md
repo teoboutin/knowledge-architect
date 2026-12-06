@@ -351,12 +351,12 @@ cases:
   rewriting its decision is listed in the plan and brought to the rules before the change that
   touches it, a head the harvest writes into by a step before the harvest, as the section
   `skill@knowledge-architect-planning@cutting-steps-and-slices` of the planning skill says.
-- **A head that list missed** is brought to the rules in the change that touches it, a step's or
-  the harvest's, and named in that change's commit message as missed by the list.
+- **A head that list missed** owes what the third case says, in the change that touches it, a
+  step's or the harvest's, and is named in that change's commit message as missed by the list.
 - **In every change no plan document plans**, the bounded path of `skill@knowledge-architect-design`
   included, a head the change touches owes only the statements the change writes, moves or makes
   false. Each **older debt** of the head, a defect the change neither wrote, moved nor made false,
-  is opened in the same change as an **older-debt issue** under
+  is opened, by whoever meets it, in the change that meets it as an **older-debt issue** under
   `skill@knowledge-architect-issue-tracking`: of kind `deferred`, naming the head and the defect,
   its trigger the next pass of the design-record axis of
   `skill@knowledge-architect-project-audit`, which acts on it. Whoever meets the head finds its
