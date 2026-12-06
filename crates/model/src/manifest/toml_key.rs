@@ -45,19 +45,92 @@ mod tests {
     use super::*;
 
     /// The claim: a key that is no bare key is spelled as a TOML basic string, its `"`, its `\` and
-    /// its control characters escaped, the empty key included, so the spelling reads back as the key.
-    /// Mutations checked, each caught: in `toml_key`, `'"' => out.push_str("\\\""),` made
-    /// `'"' => out.push('"'),`; `'\\' => out.push_str("\\\\"),` made `'\\' => out.push('\\'),`;
-    /// and `c if c.is_control() =>` made `c if false =>`.
+    /// its control characters escaped, the empty key included, so the spelling reads back as the key;
+    /// a letter outside ASCII makes a key no bare key, and a backspace, a line feed, a form feed and
+    /// a carriage return take TOML's short escapes. Mutations checked, each caught: in `toml_key`,
+    /// `'"' => out.push_str("\\\""),` made `'"' => out.push('"'),`;
+    /// `'\\' => out.push_str("\\\\"),` made `'\\' => out.push('\\'),`;
+    /// `c if c.is_control() =>` made `c if false =>`; `.all(|c| c.is_ascii_alphanumeric()` made
+    /// `.all(|c| c.is_alphanumeric()`; and each of the arms `'\u{8}' => out.push_str("\\b"),`,
+    /// `'\n' => out.push_str("\\n"),`, `'\u{c}' => out.push_str("\\f"),` and
+    /// `'\r' => out.push_str("\\r"),` removed.
     #[test]
     fn a_key_that_is_no_bare_key_is_spelled_as_a_basic_string() {
         assert_eq!(toml_key("a-B_9"), "a-B_9");
         assert_eq!(toml_key(""), "\"\"");
-        let key = "q\"b\\t\td\u{1}e\u{7f}";
-        let spelled = toml_key(key);
-        assert_eq!(spelled, "\"q\\\"b\\\\t\\td\\u0001e\\u007F\"");
-        let read: toml::Table =
-            toml::from_str(&format!("{spelled} = 1")).expect("the spelling is a key TOML reads");
-        assert!(read.contains_key(key), "{read:?}");
+        for (key, expected) in [
+            (
+                "q\"b\\t\td\u{1}e\u{7f}",
+                "\"q\\\"b\\\\t\\td\\u0001e\\u007F\"",
+            ),
+            ("\u{e9}t\u{e9}", "\"\u{e9}t\u{e9}\""),
+            ("a\u{8}b\nc\u{c}d\re", "\"a\\bb\\nc\\fd\\re\""),
+        ] {
+            let spelled = toml_key(key);
+            assert_eq!(spelled, expected, "{key:?}");
+            let read: toml::Table = toml::from_str(&format!("{spelled} = 1"))
+                .expect("the spelling is a key TOML reads");
+            assert!(read.contains_key(key), "{read:?}");
+        }
+    }
+
+    /// Every complaint of a manifest declaring `extra` between its project and its walk, as its
+    /// statement and its repair joined by ` → `.
+    fn complaints_of(extra: &str) -> Vec<String> {
+        let text = format!(
+            "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+             {extra}[walk]\nskip-dirs = []\nskip-files = []\n"
+        );
+        crate::manifest::Manifest::parse(std::path::Path::new("/nowhere"), &text)
+            .expect("a declaration")
+            .complaints()
+            .iter()
+            .map(|f| format!("{} → {}", f.what, f.action))
+            .collect()
+    }
+
+    /// The claim: a location's path refused for its spelling names the location's table with its
+    /// key as TOML writes it. Mutation checked: in `normalise_paths`,
+    /// `&format!("{} path", keyed_table("locations", name)),` made
+    /// `&format!("[locations.{name}] path"),`; caught.
+    #[test]
+    fn a_refused_location_path_names_the_table_as_toml_writes_it() {
+        let found = complaints_of("[locations.\"a b\"]\npath = \"x/../y\"\nregisters = []\n\n");
+        assert!(
+            found.iter().any(
+                |c| c.starts_with("`x/../y` in [locations.\"a b\"] path spells a `..` segment")
+            ),
+            "{found:#?}"
+        );
+    }
+
+    /// The claim: a complaint of a register's declaration names its table with its key as TOML
+    /// writes it, a name the id grammar refuses later included. Mutation checked: in
+    /// `build_registers`, `let table = keyed_table("registers", name);` made
+    /// `let table = format!("[registers.{name}]");`; caught.
+    #[test]
+    fn a_register_declaration_s_complaint_names_the_table_as_toml_writes_it() {
+        let found = complaints_of("[registers.\"odd name\"]\nshape = \"file\"\n\n");
+        assert!(
+            found
+                .iter()
+                .any(|c| c.starts_with("[registers.\"odd name\"] declares scope nothing")),
+            "{found:#?}"
+        );
+    }
+
+    /// The claim: the repair of a location carrying a name that is no register names the table
+    /// that would declare it as TOML writes it. Mutation checked: in `resolve_anchors`,
+    /// `keyed_table("registers", register),` made `format!("[registers.{register}]"),`; caught.
+    #[test]
+    fn the_repair_of_an_unknown_carried_register_names_its_table_as_toml_writes_it() {
+        let found = complaints_of("[locations.plain]\npath = \"one\"\nregisters = [\"a b\"]\n\n");
+        assert!(
+            found.iter().any(|c| c.starts_with(
+                "[locations.plain] carries `a b`, which is no register → declare it in \
+                 [registers.\"a b\"], or name one of"
+            )),
+            "{found:#?}"
+        );
     }
 }
