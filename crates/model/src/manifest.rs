@@ -27,10 +27,12 @@ use crate::citation_free::CitationFree;
 use crate::finding::{slashed, Finding};
 
 mod registers;
+mod toml_key;
 
 pub(crate) use registers::RegisterDecl;
 use registers::{build_registers, resolve_registers};
 pub use registers::{PlanKind, Register, Registers, Scope, Shape};
+pub(crate) use toml_key::{keyed_table, toml_key};
 
 /// The file that both marks a project root and declares its conformance surface.
 pub const MANIFEST_NAME: &str = "knowledge-architect.toml";
@@ -899,45 +901,6 @@ pub fn normalise_one(list: &str, path: &mut PathBuf, complaints: &mut Vec<Findin
     }
     *path = out;
     true
-}
-
-/// The header of the table `[<table>.<key>]`, its key spelled as [`toml_key`] spells it.
-pub(crate) fn keyed_table(table: &str, key: &str) -> String {
-    format!("[{table}.{}]", toml_key(key))
-}
-
-/// A key as TOML writes it: bare where it is a bare key of TOML, one or more ASCII letters, digits,
-/// `-` and `_`, and otherwise a basic string, its `"`, its `\` and its control characters escaped.
-///
-/// A complaint that names a keyed table prints its key so, since the parsed key holds no quotes:
-/// `[locations.a b]` is a header the manifest does not hold and TOML does not read, and
-/// `[locations.a.b]` reads as a nested table. The key is the one the manifest wrote, a literal
-/// string respelled as a basic string included, so a refused row is still found as written, per
-/// `principle@printed-paths-with-slashes`.
-pub(crate) fn toml_key(key: &str) -> String {
-    let bare = !key.is_empty()
-        && key
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
-    if bare {
-        return key.to_string();
-    }
-    let mut out = String::from("\"");
-    for c in key.chars() {
-        match c {
-            '"' => out.push_str("\\\""),
-            '\\' => out.push_str("\\\\"),
-            '\u{8}' => out.push_str("\\b"),
-            '\t' => out.push_str("\\t"),
-            '\n' => out.push_str("\\n"),
-            '\u{c}' => out.push_str("\\f"),
-            '\r' => out.push_str("\\r"),
-            c if c.is_control() => out.push_str(&format!("\\u{:04X}", u32::from(c))),
-            c => out.push(c),
-        }
-    }
-    out.push('"');
-    out
 }
 
 /// The name of every Component, the root's first, then the declared ones in declaration order.
