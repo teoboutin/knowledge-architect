@@ -1053,14 +1053,15 @@ decisions in new heads and of misleading slugs; that this rule caused them is no
 public item under semver, with the classes of breaking change a minor release may still make
 declared in its RFCs. Not kept for a target project: a promise on items no goal needs costs
 compatibility shims, deprecated aliases and changelog entries for code no intended consumer uses,
-and design heads that might not be warranted, which the owner reported agents still keep in
-sessions in target projects, the workflow reducing most of this behaviour but not all of it; in a
-project split into many crates, a refactor would make every public item it touches a promise to
+which the owner reported agents still keep in sessions in target projects, the workflow reducing
+most of this behaviour but not all of it, and design heads: the owner reported thinking that, in
+projects following the workflow, various interfaces gain design heads that might not be warranted;
+in a project split into many crates, a refactor would make every public item it touches a promise to
 keep; and Rust's exceptions are classes of change, never a class of items left outside the promise.
 It is kept here because a doubt remains that the design kept serves
 `goal@every-target-project-can-adopt-it`: a target project whose real consumers rely on items its
-goals do not name, as one that serves many different users does, would see those items change
-with no entry in a changelog.
+goals do not name, as one that serves many different users does, would see those items change with
+no entry in a changelog.
 
 ### A check of the consumer scope in the review of the whole goal set `##consumer-scope-check-in-whole-set-goal-review`
 
