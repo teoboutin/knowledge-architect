@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-28 entries
+29 entries
 
 | kind | title |
 | --- | --- |
@@ -16,6 +16,7 @@
 | question | [Do the heads that argue a Component's existence argue its interface by a second reason to change, which the criteria do not admit?](component-heads-may-argue-a-criterion-by-a-second-reason-to-change.md) |
 | question | [Does a command find each test's recorded mutation whose quoted code has left the source?](no-command-finds-a-recorded-mutation-whose-code-left-the-source.md) |
 | question | [Nothing compares a project's pins of the checker, the gates library and the mutation library, and whether a drift between them fails loudly is not established](nothing-compares-the-pins-of-the-checker-and-its-two-libraries.md) |
+| question | [Does the milestone on review rounds still hold now that the milestone of the consumer interface has landed?](the-fewer-review-rounds-milestone-still-holds-after-the-consumer-interface-landed.md) |
 | todo | [A pull request's first CI run starts with no build cache, since nothing runs on main to fill one](a-pull-request-s-first-ci-run-starts-with-no-cache.md) |
 | todo | [A session cannot discard its own uncommitted draft of a path by restoring the path](a-session-cannot-discard-its-own-draft-by-a-restore.md) |
 | todo | [A typed command prints and can end the process, rather than returning its data](a-typed-command-prints-and-exits-rather-than-returning-data.md) |

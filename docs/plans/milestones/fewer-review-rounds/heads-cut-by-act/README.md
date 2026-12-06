@@ -492,8 +492,7 @@ a `rejected` entry, and recorded where one holds.
   that issue and `issue@agent-skills@a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain`
   closed, `design@agent-skills@one-decision-per-head` rewritten without the account of its change
   and the measurement re-taken by a procedure that the closed entry
-  `the-one-decision-per-head-head-holds-an-account-and-an-unrunnable-measurement` recorded, each citing text repaired, the two plan documents of `milestone@plans@consumer-interface`
-  that cite the first included; the round counts of the fifteen pull requests, re-taken by the
+  `the-one-decision-per-head-head-holds-an-account-and-an-unrunnable-measurement` recorded, each citing text repaired; the round counts of the fifteen pull requests, re-taken by the
   method of the milestone's "What the work is", added to the series of
   `issue@agent-skills@the-review-cost-counts-are-not-compared-yet`, with this milestone recorded
   there as an occasion judged none on the milestone document's ground, the owner told in R16;
