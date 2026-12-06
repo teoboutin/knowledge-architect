@@ -489,8 +489,10 @@ grouped into decisions by the test of one decision. A rule's exception (a case t
 cover), its parameter (a value the rule takes) and its delivery (where the rule is stated or
 applied) belong to its head. Any other choice belongs to the head when the argument that defeats its
 nearest rival uses only premises the head's argument states; a choice whose rival is defeated only
-by a premise of its own is a decision of its own. Each takes a head of its own when it passes an
-entry test, and a comment at its code when it passes none.
+by a premise of its own is a decision of its own. Each group is then given its entry verdict, the
+entry test it passes or "a comment at its code", by the entry tests of `primer@design-heads`: a
+group takes a head of its own when it passes an entry test, and a comment at its code when it passes
+none.
 
 State the groups with the closure, since the record is assembled from what the discussion states.
 The thread stays one thread in the ledger. Each decision that earns an entry takes its slug when

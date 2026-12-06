@@ -159,8 +159,10 @@ One file per entry in your scratch directory, named as your brief says, holding:
 - **the proposed edit**: the text before and after, for each failure; a split, a merge, a rename
   or a move names each head it creates, with its full text, and a retitle the head's new title;
 %% The rule and its rival: `design@agent-skills@reviewer-reports-the-partition`.
-- **for a head judged to hold more than one decision**: every statement it holds, each with its
-  nearest rival and its group, not only the bundle you noticed first;
+- **for a head judged to hold more than one decision**: the partition step's output whole, each
+  choice it holds, its nearest rival and its group, and each group's entry verdict, not only the
+  bundle you noticed first; a group whose verdict is a comment at its code is proposed as an edit
+  applied in the branch, its text moved to that comment, never put to the owner for its verdict;
 - **the proposed outcome**: one of those `agent@knowledge-architect-design-record-auditor@outcome-table` and
   `skill@knowledge-architect-project-audit@design-record-axis` give, with its reason.
 

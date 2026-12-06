@@ -314,8 +314,10 @@ grouped into decisions by the test of one decision. A rule's exception (a case t
 cover), its parameter (a value the rule takes) and its delivery (where the rule is stated or
 applied) belong to its head. Any other choice belongs to the head when the argument that defeats its
 nearest rival uses only premises the head's argument states; a choice whose rival is defeated only
-by a premise of its own is a decision of its own. Each takes a head of its own when it passes an
-entry test, and a comment at its code when it passes none.
+by a premise of its own is a decision of its own. Each group is then given its entry verdict, the
+entry test it passes or "a comment at its code", by the entry tests of `primer@design-heads`: a
+group takes a head of its own when it passes an entry test, and a comment at its code when it passes
+none.
 
 **A new entry's slug is checked with `cargo klarch id <slug>...` before it is used.** It lists every
 entity the project defines under each candidate, and a design or a `rejected` entry of the Component
@@ -332,12 +334,13 @@ the deliberation states the mapping from the thread to the slug of each entry it
 bounded path. `git log --grep` on any of the names then finds a commit message that states the
 mapping, and `git log -G` a plan document's diff that does.
 
-A split does the partition step for every head it leaves, the original head included, before the
-repair goes back to review. A decision the record of its thread gives no line of its own, whether
-one from no thread such as one met during work, a split answering a review or an audit's conversion,
-one a harvest cuts otherwise than the closure grouped it, or one of a plan document whose decided
-design holds no line per decision, is recorded in the message of the commit that writes its head,
-one line per decision: its statements, its nearest rival and the fact that defeated it.
+The writer of a split applies each group's entry verdict, and does the partition step again for
+every head the split leaves, the original head included, before the repair goes back to review. A
+decision the record of its thread gives no line of its own, whether one from no thread such as one
+met during work, a split answering a review or an audit's conversion, one a harvest cuts otherwise
+than the closure grouped it, or one of a plan document whose decided design holds no line per
+decision, is recorded in the message of the commit that writes its head, one line per decision: its
+statements, its nearest rival and the fact that defeated it.
 
 **A head that a change touches is brought to the rules on design heads**, its title to the rule it
 argues, each decision it bundles to a head of its own, its ground to its argument, in one of three
@@ -632,8 +635,9 @@ argument and the ground; the
 title tests; one decision per head; the slug, its level and whether it misleads; present
 tense; fidelity to the position the owner was shown, read by its direction; and the backstop, for a decision that should have gone
 to the design skill.
-A head you judge to hold more than one decision is reported with every statement it holds, each with
-its nearest rival and its group, not only the bundle you noticed first.
+A head you judge to hold more than one decision is reported with the partition step's output whole:
+each choice it holds, its nearest rival and its group, and each group's entry verdict, not only the
+bundle you noticed first, so that the writer of the repair applies each verdict.
 For each commit of the range whose message records decisions one line each, a split's included,
 judge its lines row by row against the heads the commit writes: a statement in no line, a rival
 that is not the nearest, a statement in the wrong group.
