@@ -79,9 +79,9 @@ pub enum RewordError {
         /// Why.
         error: MessageError,
     },
-    /// `commit` does not have exactly one parent, the commit before it, or, for the first, any
-    /// one parent: a merge, a root commit, or a list that is no chain. `parents` is what its own
-    /// object names, whatever a replace ref or a grafts file says.
+    /// `commit` does not have exactly one parent, the commit before it, or, for the first, the
+    /// base: a merge, a root commit, or a list that is no chain. `parents` is what its own object
+    /// names, whatever a replace ref or a grafts file says.
     NotLinear {
         /// The commit.
         commit: ObjectId,
@@ -113,14 +113,60 @@ impl fmt::Display for RewordError {
 
 impl std::error::Error for RewordError {}
 
-/// Replay `commits`, oldest first, each with the message `messages` gives it or its own, every
-/// tree kept, and give the new head with each commit whose signature was dropped.
+/// Every reason [`reword`] refuses to replay `commits`, oldest first, each with its raw object, over
+/// `base`, with `messages`, in the order found; empty where the replay may run. Pure: it runs no git,
+/// so a caller that plans a reword and writes nothing makes the same checks over objects it read.
 ///
-/// **Nothing is written until every check has passed**: each message goes through
-/// [`check_message`]; each commit of `messages` is one of `commits`; and each commit's raw object,
-/// read by [`read_commit_object`], names exactly one parent, the commit before it in `commits`, or
-/// for the first any one. The parents are read from the objects themselves, so a merge stays a
-/// merge where a replace ref or a grafts file shows it with one parent.
+/// The checks, each reported as the variant of [`RewordError`] it names:
+///
+/// - [`RewordError::EmptyRange`]: `commits` is empty;
+/// - [`RewordError::NotLinear`]: a commit whose object does not name exactly one parent, the
+///   commit before it, or `base` for the first; the parents are read from the objects themselves,
+///   so a merge stays a merge where a replace ref or a grafts file shows it with one parent;
+/// - [`RewordError::Message`]: a message [`check_message`] refuses;
+/// - [`RewordError::NotInRange`]: a commit of `messages` that is not one of `commits`.
+///
+/// It never gives [`RewordError::Git`].
+pub fn reword_refusals(
+    base: &ObjectId,
+    commits: &[(ObjectId, CommitObject)],
+    messages: &BTreeMap<ObjectId, Vec<u8>>,
+) -> Vec<RewordError> {
+    let mut refusals = Vec::new();
+    if commits.is_empty() {
+        refusals.push(RewordError::EmptyRange);
+    }
+    let mut previous = base;
+    for (commit, object) in commits {
+        let parents = object.parents();
+        if !matches!(&parents[..], [one] if one == previous) {
+            refusals.push(RewordError::NotLinear {
+                commit: commit.clone(),
+                parents,
+            });
+        }
+        previous = commit;
+    }
+    for (commit, message) in messages {
+        if let Err(error) = check_message(message) {
+            refusals.push(RewordError::Message {
+                commit: commit.clone(),
+                error,
+            });
+        }
+        if !commits.iter().any(|(c, _)| c == commit) {
+            refusals.push(RewordError::NotInRange(commit.clone()));
+        }
+    }
+    refusals
+}
+
+/// Replay `commits`, oldest first, over `base`, each with the message `messages` gives it or its
+/// own, every tree kept, and give the new head with each commit whose signature was dropped.
+///
+/// **Nothing is written until every check has passed**: each commit's raw object is read by
+/// [`read_commit_object`], and [`reword_refusals`] makes every check over the objects; the first
+/// refusal it finds is the error.
 ///
 /// Then each commit is written again by [`CommitObject::rewritten`] with its tree, its new
 /// parent and its message: the commits before the first one `messages` names change in nothing
@@ -130,9 +176,8 @@ impl std::error::Error for RewordError {}
 ///
 /// # Errors
 ///
-/// - before any write: [`RewordError::EmptyRange`], [`RewordError::Message`],
-///   [`RewordError::NotInRange`] and [`RewordError::NotLinear`], and [`RewordError::Git`] where
-///   git fails to read a commit;
+/// - before any write: each refusal of [`reword_refusals`], and [`RewordError::Git`] where git
+///   fails to read a commit;
 /// - [`RewordError::Git`] where git fails to write a commit, with git's reason.
 ///
 /// # Panics
@@ -141,41 +186,21 @@ impl std::error::Error for RewordError {}
 /// [`crate::Invocation::output`] says.
 pub fn reword(
     root: &Path,
+    base: &ObjectId,
     commits: &[ObjectId],
     messages: &BTreeMap<ObjectId, Vec<u8>>,
 ) -> Result<Rewritten, RewordError> {
-    if commits.is_empty() {
-        return Err(RewordError::EmptyRange);
-    }
-    for (commit, message) in messages {
-        check_message(message).map_err(|error| RewordError::Message {
-            commit: commit.clone(),
-            error,
-        })?;
-        if !commits.contains(commit) {
-            return Err(RewordError::NotInRange(commit.clone()));
-        }
-    }
-    let mut objects: Vec<CommitObject> = Vec::with_capacity(commits.len());
-    for (i, commit) in commits.iter().enumerate() {
+    let mut objects: Vec<(ObjectId, CommitObject)> = Vec::with_capacity(commits.len());
+    for commit in commits {
         let object = read_commit_object(root, commit).map_err(RewordError::Git)?;
-        let parents = object.parents();
-        let linear = match (&parents[..], i) {
-            ([_], 0) => true,
-            ([parent], _) => *parent == commits[i - 1],
-            _ => false,
-        };
-        if !linear {
-            return Err(RewordError::NotLinear {
-                commit: commit.clone(),
-                parents,
-            });
-        }
-        objects.push(object);
+        objects.push((commit.clone(), object));
     }
-    let mut parent = objects[0].parents().remove(0);
+    if let Some(refused) = reword_refusals(base, &objects, messages).into_iter().next() {
+        return Err(refused);
+    }
+    let mut parent = base.clone();
     let mut signatures_dropped = Vec::new();
-    for (commit, object) in commits.iter().zip(&objects) {
+    for (commit, object) in &objects {
         let message = messages.get(commit).map_or(object.message(), Vec::as_slice);
         let new = object.rewritten(&object.tree(), std::slice::from_ref(&parent), message);
         parent = if new == *object {
@@ -273,6 +298,7 @@ mod tests {
 
         let done = reword(
             repo,
+            &base,
             &[one.clone(), two.clone(), three.clone(), four],
             &messages,
         )
@@ -304,7 +330,7 @@ mod tests {
     /// `check_message`, which writes nothing, and `reword` refuses it naming the commit before it
     /// writes any object, on every git version. Mutations checked: `Some(offset) =>
     /// Err(MessageError { offset })` made `Some(_) => Ok(())` in `check_message`, caught by the
-    /// pure assertion; and the call of `check_message` removed from `reword`, caught, since git
+    /// pure assertion; and the call of `check_message` removed from `reword_refusals`, caught, since git
     /// 2.40 or newer refuses the message only as it writes it, an `Err` of another variant.
     #[test]
     fn a_message_holding_a_nul_byte_is_refused_before_any_write() {
@@ -312,13 +338,13 @@ mod tests {
         assert_eq!(check_message(b"subject\n\n# body\n"), Ok(()));
         let scratch = isolated_repository("reword-nul");
         let repo = scratch.path();
-        commit_all(repo, "base");
+        let base = commit_all(repo, "base");
         write(repo, "a.md", "a\n");
         let one = commit_all(repo, "one");
         let two = commit_all(repo, "two");
         let before = object_counts(repo);
         let messages = BTreeMap::from([(one.clone(), b"bad\0message\n".to_vec())]);
-        match reword(repo, &[one.clone(), two], &messages) {
+        match reword(repo, &base, &[one.clone(), two], &messages) {
             Err(RewordError::Message { commit, error }) => {
                 assert_eq!(commit, one);
                 assert_eq!(error.offset(), 3);
@@ -331,10 +357,11 @@ mod tests {
     /// The claim (C15, `git`'s part): `reword` writes nothing for a range holding a merge, nor
     /// where a replace ref or a `.git/info/grafts` line makes the merge look single-parent, since
     /// it reads each commit's parents from its raw object; nor for a list that is no chain.
-    /// Mutations checked: `"--no-replace-objects",` removed from `read_commit_object`, which the
-    /// replace case sees as a merge accepted; `let parents = object.parents();` in `reword` made a
-    /// read of `git --no-replace-objects rev-list --parents -n 1`, which the grafts case sees as a
-    /// merge accepted; each caught.
+    /// Mutation checked: `"--no-replace-objects",` removed from `read_commit_object`, which the
+    /// replace case sees as a merge accepted; caught. The grafts case is a regression guard: the
+    /// parents are read from the object's bytes, which no grafts line changes, and a read of
+    /// `git --no-replace-objects rev-list --parents -n 1` in their place was caught by it when the
+    /// check sat in `reword` itself.
     #[test]
     fn a_reword_writes_nothing_over_a_merge_whatever_hides_its_parents() {
         let scratch = isolated_repository("reword-merge");
@@ -366,7 +393,7 @@ mod tests {
         let messages = BTreeMap::from([(after.clone(), b"new\n".to_vec())]);
         let refused = |what: &str| {
             let before = object_counts(repo);
-            match reword(repo, &range, &messages) {
+            match reword(repo, &x, &range, &messages) {
                 Err(RewordError::NotLinear { commit, parents }) => {
                     assert_eq!(commit, merge, "{what}");
                     assert_eq!(parents, [x.clone(), base.clone()], "{what}");
@@ -392,17 +419,96 @@ mod tests {
         refused("a grafts line");
         std::fs::remove_file(repo.join(".git/info/grafts")).expect("grafts removed");
 
-        match reword(repo, &[x.clone(), after.clone()], &messages) {
+        match reword(repo, &base, &[x.clone(), after.clone()], &messages) {
             Err(RewordError::NotLinear { commit, .. }) => assert_eq!(commit, after),
             other => panic!("no chain: {other:?}"),
         }
         assert!(matches!(
-            reword(repo, std::slice::from_ref(&x), &messages),
+            reword(repo, &base, std::slice::from_ref(&x), &messages),
             Err(RewordError::NotInRange(c)) if c == after
         ));
         assert!(matches!(
-            reword(repo, &[], &BTreeMap::new()),
+            reword(repo, &base, &[], &BTreeMap::new()),
             Err(RewordError::EmptyRange)
         ));
+    }
+
+    /// A commit object over the empty tree, `n` in its dates, with `parents` and `message`, built
+    /// from its bytes with no git.
+    fn object(parents: &[&ObjectId], n: u32, message: &str) -> CommitObject {
+        let mut raw = format!("tree {}\n", "4b825dc642cb6eb9a060e54bf8d69288fbee4904");
+        for p in parents {
+            raw.push_str(&format!("parent {p}\n"));
+        }
+        raw.push_str(&format!(
+            "author A <a@x> {n} +0000\ncommitter C <c@x> {n} +0000\n\n{message}"
+        ));
+        CommitObject::parse(raw.into_bytes()).expect("a commit object")
+    }
+
+    /// The claim (C15, the checks of the replay, built once): `reword_refusals` gives nothing for
+    /// a chain over the base with messages for its commits, and otherwise each refusal: an empty
+    /// range; a first commit whose one parent is not the base, the stricter rule the plan of the
+    /// history crate made; a commit whose one parent is not the commit before it; a merge; a
+    /// message holding a NUL byte; a message for a commit outside the range. Mutations checked, in
+    /// `reword_refusals`: `let mut previous = base;` made
+    /// `let mut previous = commits.first().map_or(base, |(c, _)| c);`,
+    /// which no longer reads the first parent against the base; `if commits.is_empty() {` made
+    /// `if false {`; `if !commits.iter().any(|(c, _)| c == commit) {` made `if false {`; and
+    /// `if let Err(error) = check_message(message) {` made `if let Err(error) =
+    /// check_message(b"") {`; each caught.
+    #[test]
+    fn the_refusals_of_a_reword_are_read_from_the_objects_alone() {
+        let id = |n: u8| ObjectId::from_hex(&format!("{n:02x}").repeat(20)).expect("an id");
+        let (base, other) = (id(1), id(9));
+        let (a, b) = (id(2), id(3));
+        let chain = vec![
+            (a.clone(), object(&[&base], 1, "a\n")),
+            (b.clone(), object(&[&a], 2, "b\n")),
+        ];
+        let named = BTreeMap::from([(b.clone(), b"new\n".to_vec())]);
+        assert!(reword_refusals(&base, &chain, &named).is_empty());
+
+        let kinds = |refusals: Vec<RewordError>| -> Vec<String> {
+            refusals
+                .iter()
+                .map(|r| match r {
+                    RewordError::EmptyRange => "empty".to_string(),
+                    RewordError::NotLinear { commit, parents } => {
+                        format!("linear {commit} {}", parents.len())
+                    }
+                    RewordError::Message { commit, .. } => format!("message {commit}"),
+                    RewordError::NotInRange(commit) => format!("outside {commit}"),
+                    RewordError::Git(e) => format!("git {e}"),
+                })
+                .collect()
+        };
+        assert_eq!(
+            kinds(reword_refusals(&other, &chain, &named)),
+            [format!("linear {a} 1")],
+            "the first parent is not the base"
+        );
+        let unchained = vec![
+            (a.clone(), object(&[&base], 1, "a\n")),
+            (b.clone(), object(&[&base], 2, "b\n")),
+        ];
+        assert_eq!(
+            kinds(reword_refusals(&base, &unchained, &named)),
+            [format!("linear {b} 1")]
+        );
+        let merged = vec![(a.clone(), object(&[&base, &other], 1, "a\n"))];
+        assert_eq!(
+            kinds(reword_refusals(&base, &merged, &BTreeMap::new())),
+            [format!("linear {a} 2")]
+        );
+        assert_eq!(
+            kinds(reword_refusals(&base, &[], &named)),
+            ["empty".to_string(), format!("outside {b}")]
+        );
+        let bad = BTreeMap::from([(a.clone(), b"x\0y\n".to_vec())]);
+        assert_eq!(
+            kinds(reword_refusals(&base, &chain, &bad)),
+            [format!("message {a}")]
+        );
     }
 }

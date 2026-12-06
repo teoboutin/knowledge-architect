@@ -446,7 +446,8 @@ fn the_plan_prints_when_a_remote_tracking_base_last_moved() {
 /// merge; in `commits` of `path@history@src/reword.rs`, each object rewritten with the parents
 /// `commits_with_parents` lists, `.map(|(id, listed)|` and
 /// `Ok((id, object.rewritten(&object.tree(), &listed, object.message())))`, which the grafts case
-/// sees as no merge; and in `plan`, `if branch.is_none() {` made `if false {`; each caught.
+/// sees as no merge; and in `plan`, the arm `(None, None) => refusals.push(` made
+/// `(None, None) => {}` with its message removed; each caught.
 #[test]
 fn a_merge_in_the_range_and_a_detached_head_are_refused() {
     let repo = Repo::new("reword-merge");
@@ -1109,10 +1110,44 @@ fn a_commit_named_twice_is_refused() {
     assert_eq!(repo.state(), before, "written");
 }
 
+/// The claim (G8 of slice 1's inventory of the triocfd tool, kept as R19): a range with no commit,
+/// the base at HEAD, is refused, exit 1 in the plan run and with `--apply`, nothing written,
+/// naming the empty range and the named commit outside it. Mutation checked, in `reword_refusals`
+/// of `path@git@src/rewrite.rs`, `if commits.is_empty() {` made `if false {`; caught.
+#[test]
+fn an_empty_range_is_refused() {
+    let (repo, [.., three]) = three_commits("reword-empty-range");
+    let file = repo.message_file("three.msg", b"three, reworded\n");
+    let before = repo.state();
+    for apply in [false, true] {
+        let mut args = vec![
+            "history",
+            "reword",
+            &three,
+            "--message-file",
+            &file,
+            "--base",
+            "main",
+        ];
+        if apply {
+            args.push("--apply");
+        }
+        let (out, err, code) = repo.run(&args);
+        assert_eq!(code, 1, "--apply {apply}: {out}{err}");
+        assert!(out.contains("refused: the range holds no commit"), "{out}");
+        assert!(
+            out.contains(&format!("refused: commit {three} is not in the range")),
+            "{out}"
+        );
+        assert_eq!(repo.state(), before, "written");
+    }
+}
+
 /// The claim (R7 of the adversarial review of `reword`): a commit whose stored parent is not the
 /// commit before it in the range, as a grafts line makes the range read, is refused, exit 1 in the
-/// plan run. Mutation checked, in `plan` of `path@history@src/reword.rs`:
-/// `[one] if one == previous => {}` made `[_] => {}`; caught.
+/// plan run. Mutation checked, in `reword_refusals` of `path@git@src/rewrite.rs`, which the plan
+/// calls: `if !matches!(&parents[..], [one] if one == previous) {` made
+/// `if !matches!(&parents[..], [_]) {`; caught.
 #[test]
 fn a_parent_that_is_not_the_commit_before_it_is_refused() {
     let (repo, [one, _, three]) = three_commits("reword-grafted");
