@@ -114,11 +114,13 @@ git switch -q t; echo 4 > d; git add d; git commit -q -m d; git rebase -q f 2>/d
 git log --format=%s main..t | tr '\n' ' '; echo                   # d old-e new-e new-a
 ```
 
-No refusal over refusal: the session ranked the cost of the refusal, a reword refused, until it is
-run again with the rival's `--allow-other-refs`, whenever another local branch, tag, worktree's HEAD
-or stash has its tip on a commit of the range, above the cost of no refusal, for such a ref alone, an
-old commit of the range that changes no file brought back with its old message by the ref's later
-rebase onto the rewritten branch, which no goal ranks. Whether the plan names such a ref is open in
+The refusal loses on the use the command serves: a slot of the pool of
+`design@knowledge-architect@pool-component`, taken at a commit of the branch for a reviewer, stays
+detached at that commit after its release, so a refusal that counts other worktrees' HEADs refuses
+every reword of a branch reviewed in the pool, an occasion `reword` exists for: the repair
+of a message after a review. Measured on this repository with git 2.53.0, after the review of the
+branch that built `reword`: `git worktree list --porcelain` shows a released slot detached at a
+commit of `merge-base(origin/main, HEAD)..HEAD`. Whether the plan names such a ref is open in
 `issue@history@the-dropped-options-of-reword-wait-for-triage`, which lists the triocfd tool's
 `--allow-other-refs`.
 
