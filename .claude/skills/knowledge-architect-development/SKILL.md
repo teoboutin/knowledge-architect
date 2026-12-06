@@ -210,8 +210,9 @@ says:
 - `#[doc(hidden)]` is not the marking: it hides an item from the documentation and says nothing of
   its status.
 
-An item re-exported at a public path is in the consumer interface at the path the consumer uses,
-with every public method of its type, whatever crate holds its code, as
+An item a crate in the consumer interface re-exports is in the consumer interface at the
+re-exporting path, the one its consumer uses, with every public method of its type, whatever crate
+holds its code, as
 `skill@knowledge-architect-decision-recording@consumer-interface-record` says.
 
 **A change to an internal item updates every caller in the same change**, and keeps no
