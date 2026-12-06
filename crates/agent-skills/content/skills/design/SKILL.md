@@ -341,7 +341,7 @@ In the plan document the
 thread becomes an item, which the plan document cites by its checked form,
 from inside its own plan only, per `skill@knowledge-architect-planning`;
 the plain form stays there only in the harvest row's mapping of a thread to
-its entries' slugs, which `skill@knowledge-architect-decision-recording@head-shape` states. When the natural name is a
+its entries' slugs, which `skill@knowledge-architect-decision-recording@head-writing` states. When the natural name is a
 common prose word, choose a two-word slug so references stay unambiguous.
 
 **Granularity.** Every proposal either party made is a thread. A
@@ -361,18 +361,17 @@ closed on purpose: convergence is computed from it.
 %% The rule and its rival: `design@agent-skills@thread-yields-its-decisions-at-closure`; the line
 %% per decision: `design@agent-skills@decision-recorded-in-one-line`.
 **A thread is a shape, and it can carry several decisions**, when the rivals it beat lost on
-different axes. When a thread closes `approved` or `argued`, give each statement of its decided
-shape its nearest rival, a rival argued in the discussion where there was one, otherwise one you
-name then, and group the statements by the test of one decision per head of
-`skill@knowledge-architect-decision-recording@head-shape`, read whole: each group is one decision,
-which earns an entry or not by the entry tests of `primer@design-heads`. State the groups with the
-closure, since the record is assembled from what the discussion states.
+different axes.
+
+{{fragment:decision-partition.md}}
+
+State the groups with the closure, since the record is assembled from what the discussion states.
 %% The rival, one thread per decision once its rivals fall on different axes, lost: every earlier
 %% delta carries the thread's slug, and the assembly that reads the deltas from the transcript, per
 %% `design@agent-skills@ledger-from-transcript`, would read one thread as two.
 The thread stays one thread in the ledger. Each decision that earns an entry takes its slug when
 its entry is written, by the rule on a new entry's slug of
-`skill@knowledge-architect-decision-recording@head-shape`, and the text that keeps the deliberation
+`skill@knowledge-architect-decision-recording@head-writing`, and the text that keeps the deliberation
 maps the thread to those slugs.
 %% The mapping: `design@agent-skills@thread-mapped-to-the-entries-it-gave`.
 Each decision is recorded in one line, its statements, its nearest rival and the fact that defeated
