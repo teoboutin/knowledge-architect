@@ -1,7 +1,7 @@
 # Fewer review rounds: deliberation
 
 The threads and the arguments of the design discussion that produced
-`milestone@plans@fewer-review-rounds`. Rounds R1 to R13 are named in the milestone document's
+`milestone@plans@fewer-review-rounds`. Rounds R1 to R14 are named in the milestone document's
 section "Status and audience". The owner's words are attributed, with their round; the verbatim
 words are in the discussion's transcript, beside this file. "The reply to Rn" is every message of
 the session between Rn and the next round. Every thread lives here, since the milestone document and
@@ -190,7 +190,8 @@ both slice specs cite them.
 - **Final state**: argued, on `argument@fewer-review-rounds@arg-59`, the last argument brought
   before convergence; no rival stood after the search. Confirmed with the table in R11. D1, the
   question whether a Migration entry names the design-record axis for this change, was ruled by the
-  owner in R10: none does, `argument@fewer-review-rounds@arg-67`.
+  owner in R10: none does, `argument@fewer-review-rounds@arg-67`; reversed by the owner in R14: the
+  entry names the axis, `argument@fewer-review-rounds@arg-76`.
 - **Arguments that moved it**: `argument@fewer-review-rounds@arg-1`,
   `argument@fewer-review-rounds@arg-6`, `argument@fewer-review-rounds@arg-9`,
   `argument@fewer-review-rounds@arg-15`, `argument@fewer-review-rounds@arg-25`,
@@ -374,22 +375,31 @@ both slice specs cite them.
 - **Relations**: follows `thread@fewer-review-rounds@orchestration-goal`; the file is tracked in the
   owner's dotfiles, so its change follows the owner's rules on them.
 
-### A Migration entry names an audit section only for a change under which recorded content that met the old rules can fail the new ones, and the record shows such content `##migration-on-failing-content`
+### A Migration entry names no audit section for a change under which every record that met the old rules still meets the new ones `##migration-on-failing-content`
 
 - **Proposed by** the session, in the reply to R12, after the design-conformance review of the plan
   found D1 against `design@agent-skills@audit-triggers` and `design@knowledge-architect@changelog-entries`,
   both of which require the entry for any change of the rules recorded content must meet, and the
   session's premise for D1, that the head "lets" the entry name the axis, false.
-- **Final state**: approved, on the owner's word in R13 on D2, `argument@fewer-review-rounds@arg-73`.
+- **Final state**: approved, on the owner's word in R14 on Q6, `argument@fewer-review-rounds@arg-76`.
+  It was first approved in R13 on D2, `argument@fewer-review-rounds@arg-73`, with a wider exception
+  that also covered a stricter case with no recorded instance; the re-read of the plan and the
+  second record search defeated that half, `argument@fewer-review-rounds@arg-74`, and the thread
+  reopened.
 - **Arguments that moved it**: `argument@fewer-review-rounds@arg-70`,
   `argument@fewer-review-rounds@arg-71`, `argument@fewer-review-rounds@arg-72`,
-  `argument@fewer-review-rounds@arg-73`.
-- **Rival weighed**: an exception for a looser change alone; slice 1's test is stricter in one case,
-  so the entry would still be owed, against D1, `argument@fewer-review-rounds@arg-72`.
+  `argument@fewer-review-rounds@arg-73`, `argument@fewer-review-rounds@arg-74`,
+  `argument@fewer-review-rounds@arg-75`, `argument@fewer-review-rounds@arg-76`,
+  `argument@fewer-review-rounds@arg-77`.
+- **Rivals weighed**: D2's wider exception, defeated by `argument@fewer-review-rounds@arg-74`; a
+  test made looser in every case so that D1 holds, the session's default in Q6, set aside by the
+  owner's pick in R14, `argument@fewer-review-rounds@arg-75`; a Migration entry naming a pass
+  narrowed to the heads the change affects, defeated for this change,
+  `argument@fewer-review-rounds@arg-77`.
 - **Its shape**: `spec@fewer-review-rounds@heads-cut-by-act`, "Decided design".
 - **Relations**: rewrites `design@agent-skills@audit-triggers` and
-  `design@knowledge-architect@changelog-entries`; D1 of `thread@fewer-review-rounds@criterion-consistency`
-  rests on it.
+  `design@knowledge-architect@changelog-entries`; reverses D1 of
+  `thread@fewer-review-rounds@criterion-consistency`.
 
 ## Arguments
 
@@ -1051,3 +1061,48 @@ would owe the entry.
 
 R13, the owner. Bears on `thread@fewer-review-rounds@migration-on-failing-content`. The owner agreed
 on D2.
+
+### D2's stricter half is defeated: no occasion brings the audit, and "the record" is every target project's `##arg-74`
+
+Reply to the re-read of the plan, the session. Bears on
+`thread@fewer-review-rounds@migration-on-failing-content`. "D2 rested on a premise I supplied, and
+that premise is false." The half "a stricter case with no recorded instance also names none,
+because the next audit of that axis applies the new rule" fails on two counts: no occasion brings
+such an audit, and `rejected@agent-skills@head-repaired-only-when-touched` records that cost,
+"without the Migration entry, an adopting project's record stays under the old rules"; and "the
+record shows such content" was read as this repository's record, while an adopting project's heads
+can still fail the stricter case, against `goal@serves-one-kind-of-project`. "So with only the
+looser half left, slice 1's test is still stricter in one case, owes the Migration entry, and D1
+falls."
+
+### Q6: keep the test as drafted, or make it looser in every case `##arg-75`
+
+Reply to the re-read of the plan, the session. Bears on
+`thread@fewer-review-rounds@migration-on-failing-content` and
+`thread@fewer-review-rounds@criterion-consistency`. "A: keep the test as drafted. Slice 1's
+Migration entry names the design-record axis, and D1 is reversed. Cost: every adopting project runs
+one design-record audit at its pin move." "B, my default: make the new test looser in every case,
+so D1 holds. B adds one rule: two choices that share their nearest rival are always one decision."
+"B gives up the one stricter case: two choices with one rival, where one needs a premise of its
+own, stay one decision."
+
+### The owner's ruling on Q6: A `##arg-76`
+
+R14, the owner. Bears on `thread@fewer-review-rounds@migration-on-failing-content` and
+`thread@fewer-review-rounds@criterion-consistency`. The owner agreed on A against the session's
+default: D1 reverted, slice 1's Migration entry names the design-record axis, and judged it the
+better framing. The test as drafted over a test looser in every case: the owner ranked the stricter
+case the test keeps above one design-record audit per adopting project at its pin move, which no
+goal ranks.
+
+### No narrowed pass for this change: its stricter case is found only by partitioning every head `##arg-77`
+
+After R14, the session. Bears on `thread@fewer-review-rounds@migration-on-failing-content`. The
+second record search found the trigger of
+`issue@agent-skills@no-audit-pass-reads-only-the-entries-a-rule-change-affects` met, since this
+discussion is that of a change whose Migration entry names an audit axis. The rival it asks about,
+a Migration entry naming a pass narrowed to the entries a change affects, does not apply here: the
+test of one decision is a rule every head meets, and the heads its stricter case splits are found
+only by giving each head's statements their nearest rivals and premises, which is the whole pass's
+own work. A selection stated before that work would select every head. The issue stays open for a
+change of the rules that affects fewer entries.
