@@ -294,6 +294,26 @@ which lists its members, per `design@agent-skills@title-states-the-rule`.
 - `design@agent-skills@title-misleads-bar`
 - `design@agent-skills@title-states-the-rule`
 
+### A new design or `rejected` entry's slug is checked with `klarch id` before it is used, and a design or a `rejected` entry of its Component refuses it `##new-slug-refused-by-design-or-rejected-entry`
+
+Before a new entry of a design home or of a `rejected` home takes its slug, `klarch id` lists every
+entity the project defines under the candidate, per `design@query@id-lookup-command`, which leaves
+to its reader the rule on which collision refuses an id. For such a slug the rule is that a design
+entry or a `rejected` entry of the same Component refuses it, whatever the decision's origin, a
+thread of a design discussion or none. The text is the shape fragment,
+`path@agent-skills@fragments/head-shape.md`, and `design@query@id-lookup-command` restates the
+rule as the first use it gives `id`, so the rule has two sites and earns its head by entry test 2.
+
+The nearest rival refuses only a slug the design home already holds, as the uniqueness of an id in
+its home and the checker's duplicates, keyed on the kind, do. It lost: an entry moves between the
+two homes, as a reversal moves a head into the `rejected` home, per the reversal check of the
+decision-recording skill, and `git log -G` on a slug that a design entry and a `rejected` entry of
+one Component both hold mixes the history of a design kept with that of one not kept, against
+`goal@records-reach-their-reader`, under which a session changing a recorded item can list what to
+read again. The rival that checks only the slug of a thread's decision lost: a head written from no
+thread meets the same collision. The refusal stays inside the Component: a slug unique across the
+whole project is `rejected@model@project-wide-unique-slug`.
+
 ### A head holds one decision, and parts that lose to different nearest rivals are separate heads `##one-decision-per-head`
 
 Two statements are one decision when they answer one question and lose to the same nearest rival.

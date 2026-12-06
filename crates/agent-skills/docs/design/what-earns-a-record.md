@@ -271,8 +271,11 @@ repair: a head planned under the slug of a thread that carried three decisions, 
 thread given to a head deciding something the slug does not name. The rule that gave a thread's slug
 to one decision's entry is the design not kept, `rejected@agent-skills@thread-slug-is-entry-id`.
 
-This decision is about an absence, and no installed text states it, so it earns its head by entry
-test 2 at none.
+Two installed texts state it, so it earns its head by entry test 2: the rules on a head's shape,
+under which an entry from a thread takes its slug by the rule on every new slug, and the design
+skill's closure of a thread, under which each decision takes its slug when its entry is written, by
+that rule. What is built in place of the tie is that rule,
+`design@agent-skills@new-slug-refused-by-design-or-rejected-entry`.
 
 **Relies on:**
 
