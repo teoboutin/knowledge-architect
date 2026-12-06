@@ -53,7 +53,8 @@ pub struct ListOptions {
     pub since: Option<String>,
     /// Read the sessions of every project, not only this one's.
     pub all_projects: bool,
-    /// One JSON object per line, the header first. No contract.
+    /// One JSON object per line, the header first, a form that is internal, per
+    /// `design@knowledge-architect@printed-output-internal-unless-named`.
     pub json: bool,
 }
 
@@ -75,7 +76,8 @@ pub struct ShowOptions {
     pub full: bool,
     /// Resolve the session among the sessions of every project.
     pub all_projects: bool,
-    /// One JSON object per line, the header first. No contract.
+    /// One JSON object per line, the header first, a form that is internal, per
+    /// `design@knowledge-architect@printed-output-internal-unless-named`.
     pub json: bool,
     /// Replace the machine's private data in every string printed, the header, the session's and
     /// the subagents' lines and a refusal's message included: the project's roots,
@@ -143,7 +145,8 @@ pub struct SearchOptions {
     pub all_projects: bool,
     /// Search the attached subagent files too.
     pub subagents: bool,
-    /// One JSON object per line, the header first. No contract.
+    /// One JSON object per line, the header first, a form that is internal, per
+    /// `design@knowledge-architect@printed-output-internal-unless-named`.
     pub json: bool,
 }
 

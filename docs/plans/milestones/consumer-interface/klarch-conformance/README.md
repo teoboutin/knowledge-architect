@@ -120,7 +120,7 @@ In this order, each step a commit or more of its own:
      concise plain lines with no colour, its rival, "the triocfd tool's coloured, longer report,
      served a human reader", attributed "as the owner reported"; a new head,
      `design@history@history-prints-text-alone`, takes text alone with no JSON form against a JSON output,
-     `rejected@history@json-output`, which step 8 then rewrites;
+     `json-output`, which step 8 then rewrites;
    - `design@knowledge-architect@cause-text-by-fragment-unless-absence`: "the owner approved it" removed and its
      ground written in the weak form with the costs the head already names, "the session ranked a
      test edit at every rewording of any of the causes above a rewording that drops a repair's
@@ -328,7 +328,7 @@ In this order, each step a commit or more of its own:
    `design@knowledge-architect@changelog-entries`, which step 10 writes. The step waits for that
    discussion.
 6. **`thread@consumer-interface@xtask-reaches-internals`**: `design@knowledge-architect@internals-included-not-exported`
-   and `rejected@knowledge-architect@helper-exported-from-a-published-library` are argued again. The
+   and `helper-exported-from-a-published-library` are argued again. The
    ground "An export joins the library API of a published crate" falls for `agent-skills` and
    `transcript`, both internal, `argument@consumer-interface@arg-45`. Where the remaining ground,
    that nothing becomes public for a dependent outside the facade's purpose, holds, the head is
@@ -337,7 +337,7 @@ In this order, each step a commit or more of its own:
    the reversal check of `skill@knowledge-architect-decision-recording`, and the code then follows in
    this step, the includes of `path@xtask@src/skill.rs` and `path@xtask@src/main.rs` replaced by the
    exports, with its claims and gates per `skill@knowledge-architect-development`; the design that
-   `rejected@knowledge-architect@helper-exported-from-a-published-library` records is then built, so
+   `helper-exported-from-a-published-library` records is then built, so
    that entry leaves the `rejected` home in the same change. A reversal goes to the owner only where
    it is a fork. The texts that change with a reversal include, beside the citing sites "What is
    already decided" lists, the sentences of `design@knowledge-architect@xtask-crate` that say it
@@ -631,7 +631,7 @@ taken again at its step, as the opening of this spec says:
   the lint table of the root `path@knowledge-architect@Cargo.toml`, and
   `rejected@knowledge-architect@lint-table-per-published-crate`, each read at step 2.
 - `design@knowledge-architect@internals-included-not-exported` and
-  `rejected@knowledge-architect@helper-exported-from-a-published-library`, step 6. Cited at:
+  `helper-exported-from-a-published-library`, step 6. Cited at:
   `path@transcript@src/kinds.rs`, `path@transcript@src/lib.rs`, components.md, inside
   `design@knowledge-architect@xtask-crate`,
   `issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills`,
@@ -824,7 +824,7 @@ checks it again; no rule ties a thread's slug to an entry's, the design not kept
   `#xtask-reaches-internals → internals-included-not-exported` where it is rewritten, or
   `#xtask-reaches-internals → maintenance-tool-uses-exports` where it is reversed, the reversed
   decision moving to the `rejected` home where a recording test admits it, and
-  `rejected@knowledge-architect@helper-exported-from-a-published-library` leaving that home in the
+  `helper-exported-from-a-published-library` leaving that home in the
   same change.
 - The `deferred` issue of the manifest key with a check, opened in `register@check@issue` under
   `skill@knowledge-architect-issue-tracking`: whether a manifest key declaring a Component internal,

@@ -18,7 +18,7 @@ of its own once its last slice has landed and every default it lists is ruled, c
 - Every name it uses is defined in it, under Names or New names, in one place, or exists in the
   tree.
 - Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
-  waits. No default awaits the owner: D1 to D11 of "Defaults awaiting the owner" are ruled.
+  waits. D1 to D13 of "Defaults awaiting the owner" are ruled.
 - It was assembled from the transcript of one session. The discussion begins at the owner's message
   that opens "I want to discuss the definition of public API in a project following the klarch
   workflow", a pasted text, and ends at the owner's word on the last checkpoint, the message that
@@ -197,7 +197,7 @@ slice that judges or updates each, are listed in each slice's spec: the installe
 | `principle@integrated-test-through-public-api` | its "a consumer of the project" argued again under `skill@knowledge-architect-design`, keeping "benefits its consumers, such as those who write extensions" | 2 |
 | `rejected@knowledge-architect@narrowing-instead-of-documenting` | its scope restated by item: an item of the consumer interface stays inside it wherever it is defined, and an internal item of `git`, `check` or `model` falls outside it; cited afterwards by the head whose argument decides its question, or leaving the `rejected` home where none does | 2 |
 | `design@knowledge-architect@internals-included-not-exported` | argued again, reversed if its ground falls | 2 |
-| `rejected@knowledge-architect@helper-exported-from-a-published-library` | argued again with the head above; leaves the `rejected` home if the head is reversed, since its design is then built | 2 |
+| `helper-exported-from-a-published-library` | argued again with the head above; leaves the `rejected` home if the head is reversed, since its design is then built | 2 |
 
 **The verdicts of the discussion's record search whose outcome changed the design, a thread or the
 work**, with that outcome; the other verdicts, and which entry was a seed or a pull-in, are [the
@@ -211,7 +211,7 @@ discussion's search](search/discussion-1.txt):
 | `design@knowledge-architect@changelog-per-published-crate` | conflicts, check-reversal | argued again in slice 2 |
 | `design@knowledge-architect@the-binary-crate-keeps-the-package-name` | conflicts, check-reversal | the session's example corrected, `argument@consumer-interface@arg-36`; `check` internal, `argument@consumer-interface@arg-35`; the head is kept unchanged |
 | `design@knowledge-architect@internals-included-not-exported` | conflicts, check-reversal | new thread `thread@consumer-interface@xtask-reaches-internals` |
-| `rejected@knowledge-architect@helper-exported-from-a-published-library` | brings-back, new-argument-needed | argued again with the head above, in slice 2 |
+| `helper-exported-from-a-published-library` | brings-back, new-argument-needed | argued again with the head above, in slice 2 |
 | `rejected@knowledge-architect@narrowing-instead-of-documenting` | brings-back, new-argument-needed | its scope restated in slice 2 |
 | `principle@an-operation-in-git-s-terms-is-the-library-s` | conflicts, check-reversal | its clause argued again in slice 2, under `skill@knowledge-architect-design` |
 | `design@check@the-facade-publishes-what-a-consumer-needs` | conflicts, with a question on a frontend that is no command line | argued again in slice 2: no goal names a frontend that is no command line, so it leaves the head under the rule; Q1 of the reply to R1 asked about other crates, `argument@consumer-interface@arg-21`, and answers nothing here |
@@ -694,7 +694,7 @@ Each slice is one branch and one pull request, merged before the next begins.
 ## Defaults awaiting the owner
 
 Every default the discussion put to the owner was ruled before the convergence, in R2 to R5. The
-assembly and its reviews found two more, D1 and D2, which the owner ruled after the assembly:
+assembly, its reviews, and the audits, the work and the reviews of the slices found more, D1 to D13:
 
 - **D1**, ruled. Bears on `thread@consumer-interface@head-test-reads-the-interface`.
   The narrowed entry test 1 changes a rule every recorded head and every `rejected` entry that cites
@@ -816,13 +816,27 @@ that writes it:
   crate the test drives, as a dependent would, in the principle and in its installed copies, with an
   `agent-skills` changelog entry; "benefits its consumers" stays. **Ruling**: the default.
 - **D11**, ruled to its default. `design@knowledge-architect@internals-included-not-exported` and
-  `rejected@knowledge-architect@helper-exported-from-a-published-library`, whose ground, an export
+  `helper-exported-from-a-published-library`, whose ground, an export
   joining the library API of a published crate, falls for the internal `agent-skills` and
   `transcript`. **Default**: the includes stay, the head and the entry rewritten on the ground that
   remains, nothing public for a dependent outside its facade's purpose, and on the code-split
   scout's fact that an export from the agent-skills library would move again at the split
   `issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills` expects; no
   code changes. **Ruling**: the default.
+- **D12**, ruled to its default. Bears on `thread@consumer-interface@xtask-reaches-internals`.
+  `helper-exported-from-a-published-library`, rewritten under D11, meets no recording test of
+  `skill@knowledge-architect-decision-recording@losing-alternatives` once both libraries are
+  internal: no interface others consume, no external specification, a reason any reader rebuilds,
+  and no doubt stated. An entry leaves the `rejected` home on the owner's ruling that it fails every
+  test. **Default**: the entry leaves, and
+  `design@knowledge-architect@internals-included-not-exported` keeps its argument against the
+  export; built by the review's repairs of slice 2. **Ruling**: the default.
+- **D13**, ruled to its default. Bears on `thread@consumer-interface@command-output-scope`.
+  `json-output`, history's JSON output, meets no recording test once
+  `design@knowledge-architect@printed-output-internal-unless-named` names none of history's output:
+  that fact is derived inside the project. **Default**: the entry leaves, and
+  `design@history@history-prints-text-alone` keeps the reason, a second form of the same lines no
+  reader asks for; built by the review's repairs of slice 2. **Ruling**: the default.
 
 ## Harvest
 

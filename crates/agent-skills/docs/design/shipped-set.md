@@ -36,8 +36,8 @@ consumer interface, per `design@knowledge-architect@this-repository-s-consumer-i
 project's agents act on the text, and its own text cites the text's skill names, agent names and
 section slugs, per `goal@agents-get-a-complete-workflow`. A change of the text is entered in this
 crate's changelog, per `design@knowledge-architect@entry-owning-component`. The crate's library, the
-build of the shipped set and the functions that write it, is internal: `cli` and the maintenance tool
-call it, and no goal names an intended consumer of it.
+shipped files and snippets its build embeds, is internal: `check`, `create` and `cli` read it, and
+the tests of `model` and `testing`, and no goal names an intended consumer of it.
 
 The nearest rival records the crate whole in the consumer interface, since it is published and ships
 the text. It loses because no goal names an intended consumer of the library, so its items would

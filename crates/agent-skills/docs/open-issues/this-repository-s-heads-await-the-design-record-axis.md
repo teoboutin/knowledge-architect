@@ -129,8 +129,7 @@ Its other hits stay off the list, each because its interface is consumer interfa
 - `rejected@knowledge-architect@history-crate-named-rewrite`, a command name beside a package name;
 - `rejected@history@base-always-required`, `rejected@history@origin-head-as-the-default-base`,
   `rejected@history@apply-by-default` and `rejected@history@a-backup-dropped-whatever-it-holds`,
-  the command line, its defaults and the manifest's grammar;
-- `rejected@history@json-output`, a command's output.
+  the command line, its defaults and the manifest's grammar.
 
 The same search over the design homes, the phrase widened to "entry test 1" and "by test 1":
 
@@ -141,8 +140,7 @@ perl -0ne 'while(/^### .*?\x60##([a-z0-9-]+)\x60\n(.*?)(?=^### |\z)/gms){my ($s,
 ```
 
 returns heads of the installed rule itself, which name test 1 because they state or apply the
-rule, and `design@history@history-prints-text-alone`, which names an interface others consume as the
-cost of its rival; none names test 1 as what admitted it, so none goes on the list.
+rule; none names test 1 as what admitted it, so none goes on the list.
 
 ### Why it matters
 

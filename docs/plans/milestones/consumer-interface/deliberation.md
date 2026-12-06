@@ -175,7 +175,7 @@ document cites each one.
 
 - **Proposed by** the session in the reply to R4, from the record search's verdicts on
   `design@knowledge-architect@internals-included-not-exported` and
-  `rejected@knowledge-architect@helper-exported-from-a-published-library`.
+  `helper-exported-from-a-published-library`.
 - **Final state**: approved, on the owner's word in R5, approving that the two entries are argued again.
 - **Arguments that moved it**: `argument@consumer-interface@arg-45`.
 - **Its shape**: `spec@consumer-interface@klarch-conformance`, "Decided design".
@@ -601,7 +601,7 @@ the git principle's clause; the scope of
 
 Reply to R4, the session. Bears on `thread@consumer-interface@xtask-reaches-internals`.
 `design@knowledge-architect@internals-included-not-exported` and
-`rejected@knowledge-architect@helper-exported-from-a-published-library` argue against exporting a
+`helper-exported-from-a-published-library` argue against exporting a
 helper for the maintenance tool on the ground that "An export joins the library API of a published
 crate, a surface whose every change" costs an entry and a bump. Under the new rule an export from an
 internal crate costs neither, so that ground falls. Default: the conformance slice argues the

@@ -28,7 +28,7 @@ use knowledge_architect::{
     component_dir, Document, FindError, Finding, Manifest, Model, CHECKER_VERSION, MANIFEST_NAME,
 };
 
-/// The claim: the types `model` holds are one type across the two crates, so a consumer of either
+/// The claim: the types `model` holds are one type across the two crates, so a dependent of either
 /// passes them to the other.
 #[test]
 fn a_type_the_model_crate_holds_is_one_type_across_the_crates() {

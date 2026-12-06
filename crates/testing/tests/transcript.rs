@@ -239,8 +239,9 @@ fn transcript_exit_codes_follow_the_ladder() {
 }
 
 /// The claim: a `--since` date that is no day of the calendar and a pattern that does not parse are
-/// refused while parsing, per `design@cli@command-parsing-home`: exit 2 with clap's refusal of the
-/// value, before the transcript directory is looked for, which would refuse with its own reason.
+/// refused while parsing, per `design@knowledge-architect@a-value-alone-is-checked-while-parsing`:
+/// exit 2 with clap's refusal of the value, before the transcript directory is looked for, which
+/// would refuse with its own reason.
 /// Mutation checked: each `value_parser` removed from the declaration in `path@cli@src/cli/transcript.rs`;
 /// each caught.
 #[test]

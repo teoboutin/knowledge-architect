@@ -221,8 +221,8 @@ printed form `design@knowledge-architect@printed-output-internal-unless-named` n
 names it with, `cli` for what `klarch` prints, `gates` for what the gates runner prints and `mutate`
 for what the hand mutation prints; a change of an item at `knowledge_architect::…`, or of a method a
 consumer can call there on a re-exported type, in `cli`, wherever its code lands, in `check`,
-`model` or `git`; an item of `testing`'s library, `check`'s module `run` that it re-exports
-included, in `testing`; an item of the gates library in `gates`, and of the mutation library in
+`model` or `git`; an item of `testing`'s library, the items of `check`'s module `run` that it
+re-exports included, in `testing`; an item of the gates library in `gates`, and of the mutation library in
 `mutate`. An internal change that changes what a consumer meets, such as a change of `git` that
 alters a check's verdict, is entered in the interface crate the consumer meets it through; an
 internal change no consumer meets has no entry. A change that a consumer meets through several

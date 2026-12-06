@@ -23,25 +23,19 @@ Versions with no category and no class: 0.1.0.
   the work touches, every goal, and every principle whose `**Constrains:**` list names `*` or a
   Component the work touches, or that is a seed or a pull-in. A run with no seed and no pull-in
   grades the goals, those principles and the entries of the registers a `search-whole-for` rule
-  selects alone. `--verify` and `--left-out` refuse a work list whose
+  selects alone; a run that needs every entry graded gives each as a `--pull-in`. `--verify` and
+  `--left-out` refuse a work list whose
   snapshot opens with no account of the search, one an earlier version wrote: run `--out` again.
 - Migration, major: `WorklistArgs` gains the fields `titles`, `left_out`, `pull_ins`, `planned` and
   `components`, and `Command::Worklist` holds it boxed, `Command::Worklist(Box<WorklistArgs>)`; a
   program that builds the value names the fields and boxes it.
-- Migration, patch: `index`, `index --staged` and `check --fix`, refusing over an entry of a
-  crate's changelog that the assembled changelog would omit, state its case with the repair of
-  that case, in the words of the `changelog` check's finding on the entry: an entry with no
-  category and no class in a version `[changelog] unclassed` does not list; a category
-  `[changelog] categories` does not declare, the repair naming the declared categories; or a
-  category `[changelog.category-components]` does not admit for the crate, naming the Components
-  its row admits, or saying that the row admits none. The refusal said the category was not
-  declared for the crate in each case, and sent the reader to the changelog check. A consumer
-  whose tests pin that refusal's text changes them.
 - New features, minor: `worklist --out` takes `--pull-in <ref>`, an entry selected alone,
   `--planned <path>`, a file the work will change or create, which touches its Component and every
   Component enclosing it, the project's root given as `.`, and `--component <name>`, a Component the
   work touches at an intake; a seed and a pull-in are read with the backticks and the whitespace
-  around them dropped; it prints the selection's size against the whole record's, and its snapshot
+  around them dropped; the principles in scope are graded by principle agents, and an entry cited
+  outside the selection is given by its title line; it prints the selection's size against the
+  whole record's, and its snapshot
   lists the planned files, the Components named, the seeds, the pull-ins and the selection.
   `worklist --titles <dir>` writes the title listing a seed review reads, cut by search unit above
   the bound less the words of the `--work` files, and `worklist --left-out <dir>` prints the entries a
@@ -94,11 +88,6 @@ Versions with no category and no class: 0.1.0.
   no longer receives it: every run reports "[history] is missing, and an extension this binary
   registers reads it", and a `[history]` holding a key other than `base` fails the parse of the
   manifest. Rename the extension's table.
-- Migration, patch: each finding of the manifest that names a keyed table, `[locations.<key>]`,
-  `[registers.<key>]` or an extension's top-level table, prints its key as TOML writes it: bare
-  where it is a bare key, ASCII letters, digits, `-` and `_`, and otherwise a basic string with
-  its `"`, `\` and control characters escaped, so a key such as `"a b"` or `"a.b"` is shown quoted where it
-  was shown bare. A consumer whose tests pin those findings' texts changes them.
 - Migration, major: `check` reports a `[changelog] assembled` path and a `[changelog]
   assembled-url` holding a line break, findings of the manifest in its first phase that stop the
   run: write the value on one line, in the project and in every project the consumer's tests build.
@@ -110,11 +99,6 @@ Versions with no category and no class: 0.1.0.
   nothing, nor a line in another case than the name's, whatever case folding the clone declares.
   `commits` reports it on each commit it judges while the working tree's `.gitignore` files do not
   cover the file, and reports each judged commit whose tree holds the file.
-- Migration, patch: the repair of a path-shaped span that names no anchor names the anchored form
-  for a path of this project its ignore rules cover too, a directory with its trailing slash, which
-  resolves whether or not the path exists, and the escape for any other path this tree does not
-  hold, a file of another project included. A consumer whose tests pin that repair's text changes
-  them.
 - Migration, major: every project carries the home of the built-in register `principle` at its
   root, docs/principles.md or a docs/principles/ directory behind a `README.md` that links
   every subdocument, a heading register whose entries are level-three headings; a project creates
@@ -127,28 +111,6 @@ Versions with no category and no class: 0.1.0.
 - Migration, patch: a `rejected` entry cited by a principle is no longer reported as cited by no
   design entry, and the finding on one cited by neither reads "is cited by no design entry and no
   principle". A consumer whose tests pin that finding's text changes them.
-- Migration, patch: a goals home in a Component other than the root that holds a slugged heading at
-  another level than two is told to have each entry moved, where it was told to be deleted as
-  holding no entry. A consumer whose tests pin that repair text changes them.
-- Migration, patch: each finding that names a `[project] components` row, as the declaration of
-  an anchor, shows the row as the manifest writes it, such as `./x` or `x/`, where it showed the
-  row as git lists the path, and `""` for the empty string. An anchor given no name is said to
-  have none, in words, where the name showed as an empty span: a row that spells the project's
-  root, such as `.`, "spells the project's root", an empty `[project] name` "is empty", and an
-  empty location key, shown as `[locations.""]`, "is an empty key". A consumer whose tests pin
-  those findings' texts changes them.
-- Migration, patch: under the lockstep, where every changelog crate inherits its version from the
-  workspace, the finding on a version that does not follow the next lower one by its highest class
-  reads "the highest class of its entries over every changelog crate, <class>, in `<component>`",
-  naming the first crate in the manifest's order whose entry carries that class, where it read
-  "the highest class of its entries, <class>" at a file that could hold a lower one. The finding
-  sits where it sat, and its text outside the lockstep is unchanged. A consumer whose tests pin
-  that finding's text changes them.
-- Migration, patch: the finding on an entry whose category's `[changelog.category-components]` row
-  names no Component reads "the category `<category>` is admitted for no Component by
-  [changelog.category-components]", with the repair "add this Component to the category's row",
-  where it named the Components as an empty list and offered to move the entry to the changelog of
-  a Component the category admits. A consumer whose tests pin that finding's text changes them.
 - New features, minor: a principle is cited `principle@<id>`, and the principles home by a
   `register` reference that names the register `principle` and no anchor; either reference written
   with an anchor is malformed.
@@ -168,7 +130,10 @@ Versions with no category and no class: 0.1.0.
   the register where the work touches a Component it names. An empty list, a name that is no
   Component, and the key on a built-in register are each a finding on the manifest.
 - New features, minor: on types re-exported by this crate, `Manifest::find_typed`, the walk up to
-  the nearest manifest with its error typed as `FindError`; `Manifest::history_base`, the revision
+  the nearest manifest with its error typed as `FindError`, `FindError::NotFound` where no
+  directory at or above the start holds one and `FindError::Unreadable` where one found cannot be
+  loaded or a directory's entry for it cannot be read for a reason other than its absence, its text
+  the text `Manifest::find` gives; `Manifest::history_base`, the revision
   `[history] base` names; and `Manifest::components`, every Component, the root first, each with its
   name and its path, whose `owning` gives the deepest Component holding a project-relative path,
   whether or not the tree holds it.
