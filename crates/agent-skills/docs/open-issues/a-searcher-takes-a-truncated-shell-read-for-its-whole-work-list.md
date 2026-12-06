@@ -56,8 +56,7 @@ and a run of the measurement above showing each list read whole. Leads, not deci
 - the searchers driven by a program of the project rather than by a saved workflow, each run as a
   non-interactive session of the harness, `claude -p`, its work list written into its prompt by
   that program: no model between the file and the agent, at the cost of a larger change to how the
-  search is dispatched; the owner noted that such a driver could also serve harnesses other than
-  `claude`.
+  search is dispatched, and such a driver could also serve harnesses other than `claude`.
 
 The size of the work, which `issue@agent-skills@a-slice-audit-s-work-holds-what-the-search-does-not-need`
 records, is a separate cause of the searchers' context and does not close this.
