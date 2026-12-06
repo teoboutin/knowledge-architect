@@ -8,6 +8,11 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, patch: the setup skill asks the documentation lints, `missing_docs`,
+  `clippy::missing_errors_doc` and `clippy::missing_panics_doc`, turned into failures by the clippy
+  gate, only of a crate in the project's consumer interface, or partly in it, as its heads record
+  it, and recommends them on every other published crate: a project may drop the three lints from a
+  published crate outside its consumer interface, or keep them as the recommendation.
 - Migration, patch: the maintenance crate's main that the setup skill shows and `init --rust` writes
   writes its messages to stderr with `writeln!` on `std::io::stderr()`, its error ignored, so
   `cargo x gates`, `cargo x klarch` and `cargo x mutate` exit 2, not 101, where they cannot run
