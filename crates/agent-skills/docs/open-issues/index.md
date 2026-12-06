@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-101 entries
+102 entries
 
 | kind | title |
 | --- | --- |
@@ -47,6 +47,7 @@
 | design | [No design head argues where the rule against structure the work does not need applies, nor the repair of an instruction for a case judgement handles](no-head-argues-where-the-rule-against-unneeded-structure-applies.md) |
 | design | [No review compares the readings that several design heads take of one goal](no-review-compares-the-readings-heads-take-of-one-goal.md) |
 | design | [Pointers written as bare plain text to clear a finding reach no check, and the rule against them is reopened](pointers-written-bare-to-clear-a-finding-reach-no-check.md) |
+| design | [An item re-exported into the consumer interface is hard to see from the crate that defines it, and a fine split into crates makes such chains common](re-exported-interface-items-are-hard-to-see-from-the-defining-crate.md) |
 | design | [Sessions misread when a spec on the full path merges apart from its work](sessions-misread-which-course-a-design-discussion-takes.md) |
 | design | [The claim check of a commit message is read at the session's start and needed at each commit](the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit.md) |
 | design | [The first test for a losing alternative admits every rival of a head that earned its place as an interface](the-first-test-for-a-losing-alternative-admits-every-rival-of-an-interface-head.md) |
