@@ -3,14 +3,15 @@
 //! the ignore rules a path reference is asked against, whether the `.gitignore` files alone cover
 //! a path, the dates of a listing's last change, the revisions of a range, the paths a commit and
 //! the work tree differ by, and the trees, blobs and messages of a commit or of the tree git's
-//! index would commit; and the operations a pool of linked worktrees needs: the repository's common
-//! directory, a directory's path from its worktree's top, a detached worktree added, detached at a commit, asked whether its tracked files
+//! index would commit; and the operations the linked worktrees knowledge-architect's tools keep need:
+//! the repository's common directory, a directory's path from its worktree's top, a detached worktree
+//! added, a worktree added on a new branch, detached at a commit, asked whether its tracked files
 //! differ from HEAD, a commit its HEAD reaches past a given one that no ref reaches, cleaned of the untracked files no ignore rule
 //! covers, a path named in its git directory, locked and unlocked by its `locked` file, removed,
 //! and the worktree records pruned. Its write side reads and writes commit objects raw and trees
 //! with no index, moves, creates and deletes refs by compare-and-swap, and rewords the messages of
 //! a range, [`reword`]; beside it, the reads a rewrite needs: the refs under a prefix, the full name of the ref a
-//! revision names, a revision resolved once to its commit and the full name of its ref, the objects a notes ref annotates, the branch HEAD is on, when a ref last moved, the merge base of two commits, the blobs a range adds, the
+//! revision names, whether a name is a valid branch name, a revision resolved once to its commit and the full name of its ref, the objects a notes ref annotates, the branch HEAD is on, when a ref last moved, the merge base of two commits, the blobs a range adds, the
 //! commits of a range with their parents, the commits only one tip reaches, the top of a work
 //! tree, and whether the clone is shallow. Every invocation of the write side that writes an object
 //! or a ref runs with `gc.auto=0`; `stage_generated` and the worktree operations are no part of it.
@@ -83,8 +84,8 @@ pub use objects::{
     CommitObject, ObjectId, ObjectKind, TreeChange, TreeEntry,
 };
 pub use refs::{
-    create_ref, create_unique_ref, current_branch, delete_ref, full_ref_name, list_refs, move_ref,
-    noted_objects, ref_last_moved, ListedRef,
+    create_ref, create_unique_ref, current_branch, delete_ref, full_ref_name, is_branch_name,
+    list_refs, move_ref, noted_objects, ref_last_moved, ListedRef,
 };
 pub use repository::{
     commit_of, init_repository, inside_work_tree, is_shallow, main_worktree_path, resolve_revision,
@@ -99,8 +100,8 @@ pub use snapshot::{
     unmerged, SnapshotEntry, Source,
 };
 pub use worktree::{
-    add_detached_worktree, clean_untracked, common_dir, detach_at, git_path, lock_worktree,
-    prune_worktrees, remove_worktree, tracked_differs_from_head, unlock_worktree,
+    add_branch_worktree, add_detached_worktree, clean_untracked, common_dir, detach_at, git_path,
+    lock_worktree, prune_worktrees, remove_worktree, tracked_differs_from_head, unlock_worktree,
     unreached_commit_since, worktree_lock_holder,
 };
 

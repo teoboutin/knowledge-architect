@@ -1,7 +1,8 @@
-//! The linked worktrees of a repository: its common directory, a detached worktree added, detached
-//! at a commit, asked whether its tracked files differ from HEAD, cleaned of its untracked files,
-//! a path named in its git directory, locked and unlocked, removed, and the records of worktrees
-//! pruned. These are the operations a pool of worktrees needs.
+//! The linked worktrees of a repository: its common directory, a detached worktree added, a
+//! worktree added on a new branch, detached at a commit, asked whether its tracked files differ
+//! from HEAD, cleaned of its untracked files, a path named in its git directory, locked and
+//! unlocked, removed, and the records of worktrees pruned. These are the operations the worktrees
+//! knowledge-architect's tools keep under the common directory need.
 //!
 //! Why the operations sit in modules by domain, each asking git through `Invocation`:
 //! `design@git@operations-in-modules-by-domain`. The lock is a file this module creates, in the
@@ -103,6 +104,34 @@ pub fn add_detached_worktree(root: &Path, path: &Path, commit: &str) -> io::Resu
     refuse_index_file("adding a worktree")?;
     git(root)
         .args(["worktree", "add", "--quiet", "--detach", "--"])
+        .args([path.as_os_str()])
+        .args([commit])
+        .output()
+        .map(|_| ())
+}
+
+/// Add a linked worktree at `path`, on a new branch `branch` made at `commit`, from the repository
+/// `root` lies in: `git worktree add -b`. git creates `path` and its missing parents, and accepts a
+/// `path` that is an existing empty directory, as a caller that creates the directory itself, so
+/// that two callers never share one, relies on.
+///
+/// git refuses a `branch` that already exists, writing nothing. It creates the branch before it
+/// adds the worktree, so a refusal of `path`, such as a non-empty directory there, leaves the new
+/// branch behind, measured with git 2.53.0: a caller that must write nothing on a refusal checks
+/// `path` first. `path` and `commit` follow `--`, so each is read as what it is, never as an
+/// option; `branch` is the value of `-b`, which git checks as a branch name. A caller that means
+/// one commit hands a full object name it resolved, such as [`crate::commit_of`] gives.
+///
+/// # Errors
+///
+/// - `GIT_INDEX_FILE` is set, before anything runs;
+/// - git refuses: `root` in no repository, `branch` existing or no valid branch name, `path`
+///   already a worktree or a non-empty directory, `commit` naming no commit; an `Err` carrying
+///   git's reason, as [`Invocation::output`] says.
+pub fn add_branch_worktree(root: &Path, path: &Path, branch: &str, commit: &str) -> io::Result<()> {
+    refuse_index_file("adding a worktree")?;
+    git(root)
+        .args(["worktree", "add", "--quiet", "-b", branch, "--"])
         .args([path.as_os_str()])
         .args([commit])
         .output()
@@ -494,6 +523,45 @@ mod tests {
             .output()
             .expect("status");
         assert!(status.is_empty(), "{}", String::from_utf8_lossy(&status));
+    }
+
+    /// The claim: `add_branch_worktree` adds a worktree on a new branch at the commit given, into
+    /// an existing empty directory too, and refuses an existing branch with git's reason, writing
+    /// no worktree. Mutation checked, in `add_branch_worktree`: `"-b", branch` made
+    /// `"--detach"`, which adds a detached worktree; caught. And `"-b"` made `"-B"`, which resets an
+    /// existing branch; caught.
+    #[test]
+    fn a_worktree_on_a_new_branch_is_added_at_the_commit_and_an_existing_branch_is_refused() {
+        let scratch = scratch_repository("worktree-branch");
+        let repo = scratch.path();
+        write(repo, "a.md", "# A\n");
+        let first = commit_all(repo, "the first commit");
+        write(repo, "a.md", "# A, again\n");
+        commit_all(repo, "the second commit");
+        let features = common_dir(repo)
+            .expect("the common directory")
+            .join("klarch")
+            .join("features");
+        let path = features.join("feat+x");
+        std::fs::create_dir_all(&path).expect("an empty directory");
+        add_branch_worktree(repo, &path, "feat/x", &first).expect("a worktree on a branch");
+        assert_eq!(commit_of(&path, "HEAD").expect("its HEAD"), first);
+        let branch = git(&path)
+            .args(["symbolic-ref", "HEAD"])
+            .output()
+            .expect("HEAD on a branch");
+        assert_eq!(String::from_utf8_lossy(&branch).trim(), "refs/heads/feat/x");
+
+        let other = features.join("other");
+        let refused = add_branch_worktree(repo, &other, "feat/x", "HEAD")
+            .expect_err("an existing branch is refused");
+        assert!(refused.to_string().contains("already exists"), "{refused}");
+        assert!(!other.exists(), "no worktree was written");
+        assert_eq!(
+            commit_of(repo, "feat/x").expect("the branch"),
+            first,
+            "the existing branch is left where it was"
+        );
     }
 
     /// The claim: `common_dir` answers the main worktree's `.git` from the main worktree and from a
