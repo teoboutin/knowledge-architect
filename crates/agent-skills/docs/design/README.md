@@ -30,5 +30,6 @@ carries no decision; each decision is one level-three head below it.
 - [The design-record and tripwire axes](audit-record-axes.md): the two axes that re-apply the record's rules entry by entry
 - [The agentic-workflow axis](audit-workflow-axis.md): the axis that reads every instruction a session receives, and how its repairs are made
 - [The configuration a project holds](project-configuration.md): the primer, and what a project's own configuration holds beside it
+- [Where a session works](where-a-session-works.md): the feature worktree a session carries its branch in, how it enters and leaves it, and the copies of the skills it keeps
 - [Goals](goals.md): the shape and the lifecycle of a goal
 - [The retrospective](retrospective.md): the retrospective and its intake

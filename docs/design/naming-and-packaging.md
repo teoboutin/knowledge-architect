@@ -108,6 +108,7 @@ at each site:
     `--out` prints; the files `--titles`, `--out` and `--verify` write, by their names and their
     lines; the findings and the last line of `--check`; each finding line of `--verify`, naming
     `agent-<n>/report.md`; and the list `--left-out` prints;
+  - `worktree feature`: the path on its first line;
   - `worktree take`: its take id and, per agent, its slot's path, target directory, scratch
     directory and job count, and the JSON `--json` prints;
   - `transcript list`: each session's handle; `transcript search`: each line's number; `transcript

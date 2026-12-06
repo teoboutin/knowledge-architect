@@ -1,0 +1,42 @@
+---
+kind: design
+---
+# The job count divides the machine among the agents of one take, not among every live lease of the pool
+
+## Summary
+
+`take` gives each of its slots the machine's parallelism divided by the number of agents of that
+take. Several sessions, each in its feature worktree, run takes at once on one pool, and each
+feature worktree builds too, so the builds running at once can together exceed the machine's
+parallelism and its memory, which the count exists to bound.
+
+## Details
+
+### What
+
+Instances: the design discussion of the spec of feature worktrees, whose record search graded
+`design@worktree-pool@build-jobs-bound` as conflicting with sessions run in parallel; and, as the
+owner reported in that discussion, the same overload with several checkouts of one project before
+feature worktrees existed, each running its own takes. No overload has been measured since feature
+worktrees landed.
+
+The suspected mechanism, in one sentence: the count divides the machine by the agents of the take
+that prints it, and no take sees the leases of another take, nor the build of a feature worktree.
+
+A shared pool makes another count possible: the machine's parallelism divided by every lease the
+pool holds when the take runs. A feature worktree's own build holds no lease, so such a count still
+misses it.
+
+### Why it matters
+
+`design@worktree-pool@build-jobs-bound` is argued from a machine of 30 GB of memory and 32 logical
+CPUs run out of memory by eleven cold builds at Cargo's default job count. Two to five sessions
+taking slots at once can start that many builds again, each at the job count of its own take.
+
+### What would close it
+
+The re-entry point: the design discussion of the next work that changes how `take` computes the job
+count, or a report of a machine run out of memory, or slowed past use, by builds of several
+sessions' takes, from a retrospective file or the owner. The discussion decides between the count
+over every live lease, a count that also reads the feature worktrees, and the present count with
+this cost recorded in the head.

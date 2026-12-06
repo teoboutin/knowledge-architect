@@ -168,7 +168,9 @@ its pointer, `design@agent-skills@term-defined-at-first-load`; and when a sessio
 of its work and when it dispatches one, with the independent verification of what comes back,
 `design@agent-skills@session-carries-its-own-work` and
 `design@agent-skills@at-least-one-independent-verification`, since every session that can dispatch
-meets the question in every activity, subagents included, and no skill loads at that moment.
+meets the question in every activity, subagents included, and no skill loads at that moment; and
+where a session works, `design@agent-skills@session-works-in-a-feature-worktree`, since every
+session that changes the project meets it before its first edit.
 
 **Relies on:**
 

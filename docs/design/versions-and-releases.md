@@ -468,8 +468,9 @@ That the approval is the owner's alone is an instruction of `skill@klarch-releas
 
 ### A release's tag is created, pushed and deleted on origin by the owner, and each push read back on origin by the session `##owner-pushes-the-release-tag`
 
-At the tag of a release, `skill@klarch-release` has the session run `git checkout main && git pull
---ff-only` and the comparison of main's tree with the reviewed head's, per
+At the tag of a release, `skill@klarch-release` has the session run `git pull --ff-only` in the main
+checkout, which holds main, since git refuses to check out main in a feature worktree while the main
+checkout holds it, and the comparison of main's tree with the reviewed head's, per
 `design@knowledge-architect@publish-after-merge`, and has the owner run the creation of the
 annotated tag `v<version>` and its push to origin, which starts the release workflow. A pushed tag
 that is deleted, after a failed `verify` job, a declined approval or a run that uploaded nothing, is

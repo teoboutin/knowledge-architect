@@ -199,7 +199,10 @@ What the rule admits today:
 - the design heads recording the project's consumer interface, one in its root listing the
   Components in it, argued from goals that name its intended consumers, on which the code-claims
   axis and the status line of each crate rely, per
-  `design@agent-skills@consumer-interface-recorded-in-heads`.
+  `design@agent-skills@consumer-interface-recorded-in-heads`;
+- the main checkout holding the main branch, with no uncommitted change, moved by fast-forward
+  alone, on which the default commit of `klarch worktree feature` and the exit of a feature worktree
+  rely, per `design@agent-skills@session-works-in-a-feature-worktree`.
 
 What it leaves unasked: the shape of the gates command, the library and `cargo x gates`,
 recommended, per `design@agent-skills@gates-convention`; the `doc` gate, recommended, and `cross_clippy`, offered, per

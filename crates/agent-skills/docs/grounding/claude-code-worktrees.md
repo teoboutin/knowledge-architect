@@ -1,0 +1,51 @@
+# Claude Code worktrees: how a session enters, leaves and keeps a worktree it did not create
+
+Findings established outside this project on how the `claude` harness, Claude Code, treats a linked
+worktree that a session enters by path, the skills and agents it holds there, and the worktrees it
+sweeps. Each is read again at the source it names, or taken again by the measurement it describes.
+
+## The harness's documentation, read on 2026-12-06
+
+- **A session enters a worktree by path, and leaving keeps it.**
+  https://code.claude.com/docs/en/worktrees.md: `EnterWorktree` with `path` enters a worktree that
+  `git worktree list` lists, and `ExitWorktree` "will not remove a worktree entered this way".
+- **Entering a path outside the harness's own directory asks the owner's approval, every time.**
+  The same page: "An `EnterWorktree` permission rule or choosing "don't ask again" doesn't suppress
+  this prompt; only `bypassPermissions` mode skips it." https://code.claude.com/docs/en/tools-reference.md:
+  a `path` outside `path@agent-config@worktrees/` "prompts for your approval before entering".
+- **Entering moves the configuration with the session.** tools-reference.md: the move takes "the
+  session's working directory, write access, and project configuration such as `CLAUDE.md` and
+  settings to that location".
+- **The tools say when to call them.** The tools' own descriptions in a session of Claude Code
+  2.1.337: `EnterWorktree` is used when the user or the project's instructions direct it;
+  `ExitWorktree` takes `action`, `"keep"` or `"remove"`, and is called when the user asks.
+- **The periodic sweep leaves a worktree that `git worktree add` created outside the harness's
+  directory.** worktrees.md: the sweep "removes worktrees that Claude created for subagents and
+  background sessions once they are older than your cleanupPeriodDays setting", and leaves one
+  created with `git worktree add` outside `path@agent-config@worktrees/`.
+- **Skills load from the directory a session starts in.** https://code.claude.com/docs/en/skills.md:
+  project skills load from the project's skills directory "in the directory where you start it and
+  in every parent directory up to the repository root".
+- **Sessions spawned in one directory share its files.** https://code.claude.com/docs/en/remote-control.md:
+  the spawn mode `same-dir`, the default: "sessions share one copy of your files, so their edits can
+  conflict".
+
+## Measured
+
+- **A session keeps the skills and agents of the directory it started in, wherever it moves.**
+  Measured with Claude Code 2.1.337, by `claude -p` sessions in a scratch repository whose main
+  worktree and a linked worktree under `.git/klarch/features/` hold different copies of one skill
+  and one agent, and the linked worktree a skill the main worktree lacks:
+
+  | how the session moved into the worktree | skill copy | agent copy | a skill only in the worktree |
+  | --- | --- | --- | --- |
+  | `cd`, which reverted at the next call in one run of three | main | main | not listed |
+  | `EnterWorktree` with `path` | main | main | not listed |
+  | read and edit files there, then `cd` | main | not tried | `Unknown skill` |
+  | launched there, `cd <path> && claude` | worktree | worktree | available |
+
+  Taken again by the same four runs, each asking the session which copy of the skill and of the
+  agent it holds.
+- **`git worktree remove` keeps uncommitted work.** In a scratch repository, with git 2.53.0, it
+  refused a worktree holding an untracked file, refused one holding a modified tracked file, and
+  removed one whose only extra file was under an ignored `target/`.

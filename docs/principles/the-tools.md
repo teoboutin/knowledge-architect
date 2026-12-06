@@ -144,7 +144,10 @@ What the rule admits today:
   `design@worktree-pool@clean-keeps-ignored-paths` and
   `design@worktree-pool@take-deletes-no-scratch`; `prune`, run by the owner or on the owner's word,
   removes a free slot with its ignored files and skips the same slots, per
-  `design@worktree-pool@slot-pruning`.
+  `design@worktree-pool@slot-pruning`;
+- `worktree feature` writes only a new branch and a new worktree, in a directory it creates
+  exclusively, and refuses before any write an existing branch or path, per
+  `design@worktree-pool@feature-worktree-verb`.
 
 `goal@agents-work-without-drift` has agents carry a project's work with less
 supervision, so a command an agent runs writes with no person reading first what it would replace.

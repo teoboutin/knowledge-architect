@@ -535,8 +535,10 @@ its subject, a commit of another project or a description in words, is outside t
 
 ## Where a session works {{slug:feature-worktrees}}
 
-%% The procedure, its mandatory scope and its place in the primer are the decided design of
-%% `spec@plans@feature-worktrees`, until its harvest writes the heads of `register@agent-skills@design`.
+%% The procedure, its mandatory scope and its place in the primer are
+%% `design@agent-skills@session-works-in-a-feature-worktree`; the entry is
+%% `design@agent-skills@session-enters-by-enter-worktree`, and the exit
+%% `design@agent-skills@feature-exit-in-plain-git`.
 **Every session that changes the project carries its branch in a feature worktree of its own**: a
 linked worktree on a new branch, under git's common directory. Sessions started from one checkout
 then never share a working tree, an index or a HEAD.

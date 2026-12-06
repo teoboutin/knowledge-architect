@@ -670,7 +670,7 @@ with no exception by `design@knowledge-architect@history-edited-only-with-a-clea
 
 ## The pool of worktrees
 
-### Every installed text that tells a session or an agent to make or use a worktree names the pool's take and release, but for durable branch work and a test of the Cargo configuration `##slot-users`
+### Every installed text that tells a session or an agent to make or use a worktree names the pool's take and release, but for durable branch work, which a feature worktree carries, and a test of the Cargo configuration `##slot-users`
 
 Each text of the installed workflow that gives an agent a worktree names `klarch worktree take`,
 spelled with the project's declared command, for it and `klarch worktree release` once its findings have their outcomes: the review's
@@ -679,7 +679,8 @@ checker or of a program the project builds; the adversarial reviewers of the dev
 design-record auditor the planning skill dispatches at the commit it reads; the project-audit skill
 and its three saved workflows; and the agents those texts dispatch, each told to work in the slot
 its brief names. An agent that reads the live tree and runs nothing gets no slot. Durable branch
-work takes no slot, per `design@agent-skills@branch-work-takes-no-slot`, and a test whose result
+work takes no slot, per `design@agent-skills@branch-work-takes-no-slot`: a session carries it in a
+feature worktree, per `design@agent-skills@session-works-in-a-feature-worktree`, and a test whose result
 depends on the Cargo configuration takes none either, per
 `design@agent-skills@cargo-configuration-outside-the-pool`. It serves `goal@tasks-a-tool-does-better-are-the-tool-s`:
 a worktree made by hand costs the dispatching session the actions and the choices of making and
