@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-15 entries
+16 entries
 
 | kind | title |
 | --- | --- |
@@ -19,3 +19,4 @@
 | todo | [`show` on a register home in the directory shape prints its path and not its subdocuments](show-lists-no-subdocument-of-a-directory-home.md) |
 | todo | [Two answers of `show` that differ from what the check reads, fixed on one branch](show-s-answers-on-one-branch.md) |
 | todo | [The record search's selection could follow the `**Relies on:**` lists alone once they are complete](the-selection-could-follow-the-relies-on-lists-alone.md) |
+| todo | [`worklist` reports no slice audit's work above half its bound](worklist-reports-no-slice-audit-work-above-half-its-bound.md) |

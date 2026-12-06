@@ -112,7 +112,8 @@ own, as a scope change the owner rules on. The audit's commit message lists each
 gap, its answer and the decision it follows from, so an edit in place loses no record of what the
 audit found.
 
-The design this decision did not keep: `rejected@agent-skills@milestone-holds-every-slice-design`.
+The designs this decision did not keep: `rejected@agent-skills@milestone-holds-every-slice-design`,
+and, for the audit's work, `rejected@agent-skills@slice-spec-alone-as-audit-work`.
 
 **Relies on:**
 
@@ -135,10 +136,11 @@ per `design@agent-skills@no-progress-record`.
 The rival, amending the README in place to describe the landing, grew the README of the milestone of
 the history commands from 17661 words at the commit "[plans] The design audit of slice 1 of the history milestone: `spelled` left unpublished, every history command refusing `GIT_INDEX_FILE`, `commit_of` for the caller's revisions, the merge refusal read from raw parents, the added blobs read per commit, and the lists a new crate joins completed" to 19566 at the commit "[plans] The
 milestone on review rounds leaves: its last slice harvested and the review before the merge done",
-over the rest of its first slice, with the design that slice built still in it, counted with
+over the rest of its first slice, with the design that slice built still in it beside an account of
+review rounds that `design@agent-skills@no-progress-record` keeps out, counted with
 `git show <commit>:<that README> | wc -w`; and it left statements about the code that the landing
-made false in two milestones, which a later slice's session reads as claims. The deletion waits for
-that commit, after the review before the merge, because the review reads the README at the tip the
+made false in the milestones of the consumer interface and of fewer review rounds, which a later
+slice's session reads as claims. The deletion waits for the commit that moves the spec, after the review before the merge, because the review reads the README at the tip the
 harvest leaves: `rejected@agent-skills@plan-document-deleted-with-its-harvest`.
 
 **Relies on:**
