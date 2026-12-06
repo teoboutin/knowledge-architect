@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-104 entries
+105 entries
 
 | kind | title |
 | --- | --- |
@@ -42,6 +42,7 @@
 | design | [Whether an instruction that asks for a code change owes the failures it can cause, as a class of admission of its own](an-instruction-that-asks-for-a-code-change-may-owe-the-failures-it-can-cause.md) |
 | design | [An intake's analysis can leave before the owner's ruling in it is committed](an-intake-analysis-can-leave-before-the-owner-s-ruling-is-committed.md) |
 | design | [An intake's lines per section go in the conversation at any count](an-intake-s-lines-per-section-go-in-the-conversation-at-any-count.md) |
+| design | [Entry test 1, read literally, gives every decision on the installed text a head, which the one-site reading of test 2 denies](entry-test-1-read-literally-gives-every-decision-on-installed-text-a-head.md) |
 | design | [Decisions argued from a second agent harness, which the scope goal now asks against](heads-argued-from-another-harness.md) |
 | design | [No audit pass reads only the entries a change of the rules affects](no-audit-pass-reads-only-the-entries-a-rule-change-affects.md) |
 | design | [No design head argues that an installed instruction prevails over one the configuration adds, nor that the installed text may rely on the harness's own mechanisms](no-head-argues-an-outside-instruction-s-precedence-or-the-reliance-on-the-harness.md) |
