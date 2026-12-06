@@ -5,12 +5,16 @@
 use knowledge_architect_git::{self as git, ObjectId};
 use std::path::Path;
 
-/// A command's range, every revision resolved once to its commit, so every later question to git
-/// names a commit and never the caller's text again.
+/// A command's range, the base resolved once to its commit and the full name of the ref it names,
+/// so every later question to git names a commit or that full name and never the caller's text
+/// again.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Range {
     /// The base as the caller named it, for the output.
     pub(crate) base: String,
+    /// The full name of the ref the base names, read with its commit; `None` where it names an
+    /// object and no ref.
+    pub(crate) base_ref: Option<String>,
     /// The merge base of the base and HEAD, the range's exclusive start.
     pub(crate) merge_base: ObjectId,
     /// HEAD's commit, the range's inclusive end.
@@ -37,23 +41,22 @@ pub(crate) fn base<'a>(
 ///
 /// # Errors
 ///
-/// Each is exit 2, nothing written: `base` or HEAD names no commit, with git's reason; no merge
-/// base of the two, the refusal [`no_merge_base`] words; and any failure of git, with its reason,
-/// never read as an empty range.
+/// Each is exit 2, nothing written: `base` or HEAD names no commit, with git's reason, a `base`
+/// that starts with `-` among them; no merge base of the two, the refusal [`no_merge_base`] words;
+/// and any failure of git, with its reason, never read as an empty range.
 pub(crate) fn range(top: &Path, base: &str) -> Result<Range, String> {
-    let commit = |revision: &str| -> Result<ObjectId, String> {
-        let hex = git::commit_of(top, revision)
-            .map_err(|e| format!("`{revision}` names no commit: {e}"))?;
-        ObjectId::from_hex(&hex)
-            .ok_or_else(|| format!("git named `{hex}` for `{revision}`, which is no object name"))
-    };
-    let base_commit = commit(base)?;
-    let head = commit("HEAD")?;
+    let resolved =
+        git::resolve_revision(top, base).map_err(|e| format!("`{base}` names no commit: {e}"))?;
+    let base_commit = resolved.commit;
+    let hex = git::commit_of(top, "HEAD").map_err(|e| format!("`HEAD` names no commit: {e}"))?;
+    let head = ObjectId::from_hex(&hex)
+        .ok_or_else(|| format!("git named `{hex}` for `HEAD`, which is no object name"))?;
     let found = git::merge_base(top, &base_commit, &head)
         .map_err(|e| format!("cannot read the merge base of `{base}` and HEAD: {e}"))?;
     match found {
         Some(merge_base) => Ok(Range {
             base: base.to_string(),
+            base_ref: resolved.ref_name,
             merge_base,
             head,
         }),
@@ -65,29 +68,25 @@ pub(crate) fn range(top: &Path, base: &str) -> Result<Range, String> {
     }
 }
 
-/// The line a plan prints for the base `base`: where it names a remote-tracking ref, that ref's
-/// full name and when it last moved, read from the newest entry of its reflog, or that its reflog
-/// holds no entry, so a stale base, which would put commits already on the main branch in the
-/// range, shows before the run writes anything (P5 of the milestone).
+/// The line a plan prints for the base of `range`: where it names a remote-tracking ref, that
+/// ref's full name, as the range's resolution read it, and when it last moved, read from the
+/// newest entry of its reflog, or that its reflog holds no entry, so a stale base, which would put
+/// commits already on the main branch in the range, shows before the run writes anything, per
+/// `design@history@range-and-base`. The base is not handed to git again.
 ///
 /// # Errors
 ///
-/// git fails to name the ref or to read its reflog, with git's reason, exit 2.
-pub(crate) fn base_line(top: &Path, base: &str) -> Result<String, String> {
-    let full = git::full_ref_name(top, base)
-        .map_err(|e| format!("cannot read which ref `{base}` names: {e}"))?;
-    let remote = match full {
+/// git fails to read the reflog, with git's reason, exit 2.
+pub(crate) fn base_line(top: &Path, range: &Range) -> Result<String, String> {
+    let remote = match &range.base_ref {
         Some(name) if name.starts_with("refs/remotes/") => {
-            let moved = git::ref_last_moved(top, &name)
+            let moved = git::ref_last_moved(top, name)
                 .map_err(|e| format!("cannot read when {name} last moved: {e}"))?;
-            Some((name, moved.map(crate::utc::seconds)))
+            Some((name.as_str(), moved.map(crate::utc::seconds)))
         }
         _ => None,
     };
-    Ok(printed_base(
-        base,
-        remote.as_ref().map(|(n, m)| (n.as_str(), *m)),
-    ))
+    Ok(printed_base(&range.base, remote))
 }
 
 /// The base's line: `base` alone, or with its remote-tracking ref and when it last moved, in
