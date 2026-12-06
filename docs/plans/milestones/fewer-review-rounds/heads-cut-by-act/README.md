@@ -4,7 +4,8 @@ The spec of the first slice of `milestone@plans@fewer-review-rounds`. Read the m
 `README.md` first: its names, its additions to "How the work is done" and its premortem bind this
 slice. The threads and their arguments are in the milestone's `deliberation.md`.
 
-This slice changes installed text, its build's host table, and this repository's record; it adds
+This slice changes installed text, the table of fragment hosts its tests read, `FRAGMENT_HOSTS`,
+and this repository's record; it adds
 no logic. Each head it writes or rewrites is written under
 `skill@knowledge-architect-decision-recording` read whole, a reversal under its reversal check.
 
@@ -30,8 +31,8 @@ In this order, each step a commit or more of its own:
    the two a move needs: a sentence whose clauses go to two fragments is cut at the clause, its
    subject restated in each part; and a cross-reference to a rule that the move puts in the other
    fragment, such as "as the rule below on the slug and the title says" and "takes its slug by these
-   rules" at the slice's base, is rewritten to name that rule by its opening words and its section,
-   with no "below" or "above", since the order of the two fragments differs between hosts. Nothing
+   rules" at the slice's base, is rewritten to name that rule by its opening words alone, with no
+   section, since a fragment's sections differ between hosts, and with no "below" or "above". Nothing
    else changes, so a review diffs the step as a relocation. The design skill
    is not yet a host: the clause that moves into `decision-partition.md` keeps its pointer to
    `skill@knowledge-architect-design@threads-and-states` until step 3.
@@ -51,7 +52,11 @@ In this order, each step a commit or more of its own:
    "Decided design" states it; head-shape.md's property "a head holds one decision" names the
    partition step's test and states no test of its own; the backstop's sentence in
    `path@agent-skills@fragments/head-entry-tests.md` that opens "An addition that answers another
-   question than the head's" names the same test, and keeps no criterion of its own.
+   question than the head's" names the same test, and keeps no criterion of its own; the design
+   skill's sentence "A thread is a shape, and it can carry several decisions, when the rivals it beat
+   lost on different axes" names the test in place of different rivals; and the auditor's list of
+   the failure modes of an edit, which restates that an edit must not split a rule from its
+   exception, its parameter or its delivery, is re-read against the test and kept where it agrees.
 5. **The partition step's entry verdict, and the reviewer's and the auditor's bundle finding**:
    `thread@fewer-review-rounds@one-partition-step` and
    `thread@fewer-review-rounds@split-carries-entry-test`, in `decision-partition.md`, the
@@ -61,8 +66,8 @@ In this order, each step a commit or more of its own:
 6. **The writing procedure's order, final check and record step**: `head-writing.md` is put in the
    order "Decided design" gives, and gains the two items step 2 brought no text for: an opening
    sentence that runs the partition step, naming it by its words as head-shape.md does, and the
-   item "each head written to head-shape.md and head-ground.md", naming the two sections that host
-   them; then
+   item "each head written to the rules on its shape and its ground", naming those rules by their
+   words and no section; then
    `thread@fewer-review-rounds@finish-check-runs-shape-tests`,
    `thread@fewer-review-rounds@claim-check-at-head-commit` and
    `thread@fewer-review-rounds@commit-lines-judged`, in `head-writing.md`; in
@@ -110,8 +115,8 @@ installed copies under .claude committed with it, per `path@agent-skills@CLAUDE.
   premise", no "unless one loses to a nearest rival of its own" and no one-question criterion.**
   Test: a search of `path@agent-skills@fragments/`, `path@agent-skills@content/` and the installed
   copies under .claude for "share no premise", "nearest rival of its own", "answer one question and
-  lose" and "answers another question than the head's", matching across a line break, returning no
-  hit; and a reading of each text that states when two choices are one decision. Shown to fail: the
+  lose", "answers another question than the head's" and "when the rivals it beat lost on different
+  axes", matching across a line break, returning no hit; and a reading of each text that states when two choices are one decision. Shown to fail: the
   search at the slice's base returns the paragraph "A head holds one decision." and the backstop's
   sentence of head-entry-tests.md.
 - **C5. A bundle finding and an auditor's draft for a bundle carry an entry verdict per group.**
@@ -167,8 +172,9 @@ false:
   the shape rules and the design skill's closure, which steps 2 and 3 change.
 - `design@agent-skills@new-slug-refused-by-design-or-rejected-entry`: names head-shape.md as the
   text that states its rule, which step 2 moves.
-- `design@agent-skills@attribution-replaces-quotation` and `design@agent-skills@audit-outcomes`:
-  state when an older debt is converted or opened.
+- `design@agent-skills@attribution-replaces-quotation` states when an older attribution is
+  converted, and `design@agent-skills@audit-outcomes` that an older debt's issue is repaired by the
+  audit pass; both name the text that states the touched-head rule.
 - `design@agent-skills@thread-mapped-to-the-entries-it-gave` and
   `design@agent-skills@design-home-write-loads-recording`: name the text that delivers them.
 - `design@agent-skills@shared-text-fragment`: lists the fragments today, to which step 2 adds two.
@@ -251,6 +257,18 @@ Illustration of the shape:
 - Against the current test, the new one is less strict for an exception and for choices with
   different rivals whose defeat uses the head's premises, and stricter for two choices with one
   rival where one needs a premise of its own.
+- Decision line, on the stricter case: the test as drafted, two choices with one nearest rival
+  split where one needs a premise of its own; rival, a test looser in every case, two choices that
+  share their nearest rival always one decision, so that no Migration entry names an audit; the
+  test as drafted over the looser test: the owner ranked the stricter case the test keeps above one
+  design-record audit per adopting project at its pin move, which no goal ranks, in R14.
+- Decision line, on `rejected@agent-skills@head-split-by-independent-reversal`: different nearest
+  rivals stop being a ground to split alone; rival, a split wherever parts lose to different nearest
+  rivals, the evidence of the four audits that entry records; defeated because those audits compared
+  that split with the independent-reversal test, which stays rejected, while the new test splits two
+  parts with different rivals exactly where the argument that defeats the second rival needs a
+  premise the head does not state; where it needs none, the head's own argument already defeats both
+  rivals, and a split would leave two heads standing on one argument.
 
 ### The bundle finding: `thread@fewer-review-rounds@split-carries-entry-test`
 
@@ -274,12 +292,12 @@ Illustration of the shape:
   nearest rival binds no one and is not run. It ends with one sentence restating the claim check of
   a commit message, with its pointer to `primer@verify-before-relying`.
 - Outside a deliberation record, a decision with a head takes no line in the commit that writes it;
-  the head holds the nearest rival and the fact that defeated it. A deliberation record, below,
-  keeps its lines, and they owe no extra line. A decision with no head keeps its line in the commit that
+  the head holds the nearest rival and the fact that defeated it. A deliberation record keeps its
+  lines, and they owe no extra line: a plan document's decided design and a bounded path's commit
+  message. A decision with no head keeps its line in the commit that
   implements it, and the reviewer judges that line against the change and the comment at its code,
   as the entry tests send such a decision there. The
-  mapping of a thread to its entries' slugs is kept. A deliberation record keeps its lines: a plan
-  document's decided design and a bounded path's commit message.
+  mapping of a thread to its entries' slugs is kept.
 - The reviewer judges heads, and judges a line only for a decision with no head.
 - Decision lines:
   - every binding rule of both fragments at the final check; rival, present tense alone as now;
@@ -301,7 +319,8 @@ Illustration of the shape:
 - Case 3 unchanged, its scope still a change no plan document plans.
 - Decision lines:
   - case 2 as case 3; rival, the missed head conformed in the change; the owner's pick in R9, which
-    no goal ranks: the owner's ranking. The cost the owner named in R1 is the time a branch takes.
+    no goal ranks: the owner's ranking. The costs weighed, in the reply to R5: the time a branch
+    takes, which the owner named in R1, against how fast older defects are repaired.
   - older-debt issues opened by whoever meets the debt; rival A, no issue, the next audit finds the
     debt; defeated by the owner's report in R9 that recorded older debts let the owner handle them
     on their own without a full audit, or wait for the audit, at the owner's choice.
@@ -331,16 +350,8 @@ Illustration of the shape:
 - Decision line: the exception for a looser change; rival, an exception for any change with no
   recorded content that fails it; defeated because no occasion brings an adopting project's record
   to the rules without the entry, and that record is not this repository's; ground, the owner's
-  argument in R12 that a looser rule owes no audit, the defeat of D2's stricter half after the
-  plan's re-read, and the owner's pick of the test as drafted in R14, which no goal ranks: the
-  owner's ranking.
-- Decision line, on `rejected@agent-skills@head-split-by-independent-reversal`: different nearest
-  rivals stop being a ground to split alone; rival, a split wherever parts lose to different nearest
-  rivals, the evidence of the four audits that entry records; defeated because those audits compared
-  that split with the independent-reversal test, which stays rejected, while the new test splits two
-  parts with different rivals exactly where the argument that defeats the second rival needs a
-  premise the head does not state; where it needs none, the head's own argument already defeats both
-  rivals, and a split would leave two heads standing on one argument.
+  argument in R12 that a looser rule owes no audit, and the defeat of D2's stricter half after the
+  plan's re-read.
 
 ## Mapping tables
 
@@ -368,7 +379,7 @@ the head each names, each part going with that head's rule:
 | the clause "Before a head is written, or judged to hold one decision, each of its statements is given its nearest rival, so that one reading finds every decision the head bundles, not one per review" | decision-partition.md |
 | the clause "a split does this for every head it leaves, the original head included, before the repair goes back to review", its subject restated as the partition step | head-writing.md |
 | the clause "for a decision that comes from a thread, the thread's closure did this, as `skill@knowledge-architect-design@threads-and-states` says" | decision-partition.md, rewritten by step 3 |
-| "A decision the record of its thread gives no line of its own ... is recorded in the message of the commit that writes its head, one line per decision" | head-writing.md, narrowed by step 6 |
+| "A decision the record of its thread gives no line of its own ... is recorded in the message of the commit that writes its head, one line per decision" | head-writing.md, replaced by step 6: a decision with a head takes no line |
 | "A rule's exception, its parameter and its delivery belong to its head ... unless one loses to a nearest rival of its own." | decision-partition.md, rewritten by step 4 |
 | "Two statements that lose to different nearest rivals, or whose arguments share no premise, are two decisions." | decision-partition.md, removed by step 4 |
 | "Each takes a head of its own when it passes an entry test, and a comment at its code when it passes none." | decision-partition.md |
@@ -385,7 +396,7 @@ several decisions", each to its place:
 
 | sentence, by its opening words | place |
 | --- | --- |
-| "A thread is a shape, and it can carry several decisions, when the rivals it beat lost on different axes." | stays |
+| "A thread is a shape, and it can carry several decisions, when the rivals it beat lost on different axes." | rewritten by step 4: a thread can carry several decisions, as the test of one decision groups its choices |
 | "When a thread closes `approved` or `argued`, give each statement of its decided shape its nearest rival, a rival argued in the discussion where there was one, otherwise one you name then" | dropped: the clause of decision-partition.md on giving each choice its nearest rival states it, and the design skill hosts that fragment here |
 | "and group the statements by the test of one decision per head ... each group is one decision, which earns an entry or not by the entry tests" | dropped: decision-partition.md's grouping by the test and its entry verdict state it |
 | "State the groups with the closure, since the record is assembled from what the discussion states." | stays, after the placeholder line |
@@ -478,9 +489,10 @@ a `rejected` entry, and recorded where one holds.
 - The issues: an older-debt issue opened for the three points of
   `design@agent-skills@shared-text-fragment` deferred in
   `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`; then
-  that issue, `issue@agent-skills@a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain`
-  and `issue@agent-skills@the-one-decision-per-head-head-holds-an-account-and-an-unrunnable-measurement`
-  closed, each citing text repaired, the two plan documents of `milestone@plans@consumer-interface`
+  that issue and `issue@agent-skills@a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain`
+  closed, `design@agent-skills@one-decision-per-head` rewritten without the account of its change
+  and the measurement re-taken by a procedure that the closed entry
+  `the-one-decision-per-head-head-holds-an-account-and-an-unrunnable-measurement` recorded, each citing text repaired, the two plan documents of `milestone@plans@consumer-interface`
   that cite the first included; the round counts of the fifteen pull requests, re-taken by the
   method of the milestone's "What the work is", added to the series of
   `issue@agent-skills@the-review-cost-counts-are-not-compared-yet`;

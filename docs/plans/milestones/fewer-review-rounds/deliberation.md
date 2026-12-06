@@ -96,8 +96,8 @@ both slice specs cite them.
   older debts, under the session's default A of `thread@fewer-review-rounds@older-debt-recording`.
   In R9 the owner narrowed it: the rule was already bounded right but for one exception, a head
   touched that the plan had not anticipated. In the reply to R9 the session revised it to the
-  owner's shape: only case 2 changes, and becomes case 3 (owes only what it writes, moves or makes
-  false; each older debt opened as an older-debt issue); cases 1 and 3 are unchanged.
+  owner's shape: only case 2 changes, and takes case 3's obligation (owes only what it writes, moves
+  or makes false; each older debt opened as an older-debt issue); cases 1 and 3 are unchanged.
 - **Final state**: approved. Held presumed-settled for the search after R9, closed by the owner's
   word on the table in R11.
 - **Arguments that moved it**: `argument@fewer-review-rounds@arg-5`,
@@ -283,14 +283,15 @@ both slice specs cite them.
 ### Every dispatch an installed text fixes at a step stays, each head that cites the orchestration goal re-argued on its own ground, and the head on dividing work by judgement leaves with its two retrospective questions `##fixed-dispatches-kept`
 
 - **Proposed by** the session, in the reply to R9, from the act verdicts of the record search on the
-  twenty heads that cite `goal@session-orchestrates-the-work` or
+  sixteen heads that cite `goal@session-orchestrates-the-work` or
   `design@agent-skills@dispatch-fixed-only-on-a-step-property`.
 - **Final state**: argued, on `argument@fewer-review-rounds@arg-42` and
   `argument@fewer-review-rounds@arg-63`: the fixed dispatches rest on independence or on another
   property of the step that holds whatever the task's size, never on the goal; the size wording
   that argument gave the record search is superseded by its step property, an output whose form a command
   checks, per `design@agent-skills@dispatch-fixed-only-on-a-step-property`, as slice 2's decided
-  design states. Confirmed with the table in R11.
+  design states, and its count of independent verification among the fixed dispatches is superseded
+  too, since that verification is no fixed dispatch. Confirmed with the table in R11.
 - **Arguments that moved it**: `argument@fewer-review-rounds@arg-42`,
   `argument@fewer-review-rounds@arg-63`, `argument@fewer-review-rounds@arg-66`,
   `argument@fewer-review-rounds@arg-68`.
@@ -1098,7 +1099,7 @@ goal ranks.
 ### No narrowed pass for this change: its stricter case is found only by partitioning every head `##arg-77`
 
 After R14, the session. Bears on `thread@fewer-review-rounds@migration-on-failing-content`. The
-second record search found the trigger of
+second record search found the re-entry point of
 `issue@agent-skills@no-audit-pass-reads-only-the-entries-a-rule-change-affects` met, since this
 discussion is that of a change whose Migration entry names an audit axis. The rival it asks about,
 a Migration entry naming a pass narrowed to the entries a change affects, does not apply here: the

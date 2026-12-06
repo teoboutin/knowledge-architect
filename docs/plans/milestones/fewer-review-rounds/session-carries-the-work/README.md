@@ -59,8 +59,8 @@ installed copies under .claude committed with it.
 - **C3. Every dispatch an installed text fixes at a step is still stated where it was.** Test: a
   search of the installed skills, agents and saved workflows for the dispatch of each reviewer
   axis, the record search's workflow and its seed reviewer, the code-split scout, the design-record
-  auditor as a drafter, the goal reviewer in its draft mode, and the saved workflow of each
-  project-audit axis, at the slice's base and at its tip, returning the same sites. Shown to fail: a
+  auditor as a drafter, the goal reviewer in its draft mode, the transcript extraction at a plan's
+  assembly, and the saved workflow of each project-audit axis, at the slice's base and at its tip, returning the same sites. Shown to fail: a
   fixed dispatch removed with the primer's bullets is missing at the tip.
 - **C4. The two standing questions of the retrospective on the division of work are gone.** Test:
   the installed retrospective skill read at its standing questions. Shown to fail: the text at the
@@ -150,7 +150,18 @@ Illustration of the shape:
   a scratch directory; a conclusion that comes back gets one independent verification.
 - Removed: the five bullets that divide the work by judgement between the session and its agents.
 - Decision lines:
-  - the session carries its work by default; rival, the division by judgement; falls with the goal.
+  - the session carries its work by default; rival, the division by judgement of
+    `design@agent-skills@work-divided-by-judgement`; the goal it served is abandoned on the owner's
+    word in R7; its premise from real use, the owner's earlier report that sessions nearly never
+    dispatched where useful, gives way to the owner's report in R6: unexpected and unintended
+    behaviours since orchestration was added, and compaction now efficient, triggering on shorter
+    sessions with no loss of quality in most cases, which also lowers the weight of its reading on
+    the cost of a growing context, a reading that stays true; its relations to
+    `design@agent-skills@capabilities-not-structure` and `design@agent-skills@primer-limit` hold for
+    the new section, which is shorter. Abandoning orchestration over guidance on how an orchestrator
+    briefs its agents: the owner judged the cost and difficulty of that guidance too high, in R6,
+    and picked abandoning in R7 with its costs named in the reply to R6, longer sessions that compact
+    more often and no parallel implementation; a ranking no goal makes: the owner's ranking.
   - a brief names the governing skills and decides no governed shape; rival, a brief that dictates
     an outcome's shape, as in pull request 114; defeated by the bundle that the wording dictated
     in a brief made there, which the session reported at the time.
@@ -159,18 +170,21 @@ Illustration of the shape:
 
 - Every dispatch an installed text fixes at a step stays: each reviewer axis, the record search
   and its seed reviewer, the code-split scout, the design-record auditor as a drafter, the goal
-  reviewer in its draft mode, and the saved workflow of each project-audit axis. The independent
-  verification of a conclusion is no fixed dispatch: the dispatching session may make it itself,
-  per `design@agent-skills@dispatch-fixed-only-on-a-step-property`, and it stays in the primer's
+  reviewer in its draft mode, the transcript extraction at a plan's assembly, and the saved workflow
+  of each project-audit axis. The independent
+  verification of a conclusion is no fixed dispatch, per
+  `design@agent-skills@dispatch-fixed-only-on-a-step-property`; the dispatching session may make it
+  itself, per `primer@dispatching-work`, and it stays in the primer's
   section as a rule on a conclusion that comes back.
 - `design@agent-skills@dispatch-fixed-only-on-a-step-property` stays: the primer's new sentence
   "where a step of an installed text fixes a dispatch" rests on it; its reliance on
   `design@agent-skills@work-divided-by-judgement` is re-argued on its own text, that without the
   test the fixed dispatches become a list a later writer extends by analogy.
 - `design@agent-skills@work-divided-by-judgement` is reversed, and its place taken by a new head,
-  `session-carries-its-own-work`, which states the primer's new section and stands on the owner's
-  ruling of Q1 in R7, in the weak form of a fork's choice, with the owner's report of R6 as its
-  premise.
+  `session-carries-its-own-work`, which states the primer's new section and stands on the decision
+  line above: the goal abandoned on the owner's word in R7, the owner's ranking in the weak form of
+  a fork's choice, with its costs, and the owner's report of R6 as its premise; in R7 the
+  owner approved the session's default A, which is no ground of its own.
 - `rejected@agent-skills@dispatch-size-hint` is judged by the recording tests for a `rejected`
   entry: its one citing head leaves, and the retrospective question it names as its watch leaves
   with `design@agent-skills@retrospective-watches-the-division-of-work`.
