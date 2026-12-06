@@ -293,8 +293,7 @@ branch alone, and is turned off after 60 days with no activity in a public repos
 `live`. One Component, "the git tasks a session runs", would hold the pool of worktrees beside a
 command that rewrites a branch's history. It was not kept because that is a list of tasks, not one
 purpose: a history edit and a pool of worktrees share no type, no invariant and no failure mode, so
-neither's decisions would be read with the other's, and the published crate a consumer depends on
-for one would carry the other.
+neither's decisions would be read with the other's.
 
 ### The history commands' queries hosted in `query` `##history-queries-hosted-in-query`
 

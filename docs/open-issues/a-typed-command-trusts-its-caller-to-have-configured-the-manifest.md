@@ -24,7 +24,7 @@ project with `[bogus-table]` and `x = 1` added to its manifest, staged:
 | `klarch index` and `klarch install-agent-skills` | exit 2 |
 | `commands::index` and `commands::install_agent_skills`, on the same manifest | exit 0 |
 
-So one function gives two verdicts by its mode, and a frontend that forgets the call gets a false pass, with its writers running
+So one function gives two verdicts by its mode, and a caller that forgets the call gets a false pass, with its writers running
 over a manifest the binary refuses. `cli::run` configures for every command, so `klarch` and an extension's binary do not meet it.
 
 A lead, not a decision: a type only `extension::configure` can return, which each typed command takes in place of `&Manifest`.
@@ -35,7 +35,7 @@ Not established: what that does to `Manifest` as the facades publish it.
 
 ### Why it matters
 
-`design@knowledge-architect@a-typed-command-prints-and-returns-its-code` offers these functions to a frontend that is no command line, and
+`design@knowledge-architect@a-typed-command-prints-and-returns-its-code` offers these functions to every caller in this project, a frontend that is no command line included should one be written, and
 `goal@documentation-stays-consistent` holds that a tree the checker passes conforms. A precondition a caller can miss, with no
 refusal, gives a pass on a tree the same checker fails.
 

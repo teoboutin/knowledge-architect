@@ -83,7 +83,7 @@ file at each site could disagree with the one `Manifest::find` makes. The rival,
 This crate is the nearest the binaries among those every binary offering these commands depends on, per
 `design@agent-skills@command-parsed-nearest-the-binaries`, as `klarch` and an extension's own binary both depend on it,
 per `design@agent-skills@top-level-binary-crate`, so each command keeps one spelling. Each command's logic is a typed function of the crate that holds it, with no clap
-type in it, or is assembled here from those functions, so clap's major version stays out of those crates' interfaces and the decisions about the whole interface,
+type in it, or is assembled here from those functions, so those crates' APIs hold no type of the parser and a major version of clap changes none of them, and the decisions about the whole interface,
 `principle@exit-code-ladder` among them, have one home.
 
 The

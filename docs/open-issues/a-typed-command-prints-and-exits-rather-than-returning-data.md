@@ -7,7 +7,8 @@ kind: todo
 
 Each command's function, in `path@check@src/commands/mod.rs` and in `query`, `transcript`, `worktree-pool` and `create`, takes the domain's types and names no clap type, and still
 prints as it works, returns `Result<ExitCode, String>`, and ends the process with exit 2 on a closed stdout. A
-frontend that is no command line can call it, and receives stdout text and a process exit. On the owner's word,
+frontend of this project that is no command line, should one be written, would call it, and receive stdout text and a
+process exit. On the owner's word,
 refactoring the commands so that they return data is recorded here, to be done later.
 
 ## Details
@@ -29,8 +30,9 @@ Ruled out at the design audit of the slice that moved the binary to the top: mov
 ### Why it matters
 
 `design@knowledge-architect@a-typed-command-prints-and-returns-its-code` states the choice this entry would reverse, and
-`design@agent-skills@top-level-binary-crate` argues that a frontend that is no command line gets a typed API. Until this is
-done that holds in part: the frontend names no clap type, and gets no value it can lay out itself. A test of a command's
+`design@agent-skills@top-level-binary-crate` argues, for every project that adopts the workflow, that a frontend that is
+no command line gets a typed API. Here, where such a frontend would be a crate of this project, since no goal names one as
+an intended consumer, until this is done that holds in part: the frontend names no clap type, and gets no value it can lay out itself. A test of a command's
 outcome also reads printed text, or runs the binary, where it could read a value. The session's choice to keep the
 printing, which the owner approved, weighed a rewrite of these sites against a slice whose first step was the
 mechanism alone, and no goal ranks the two.

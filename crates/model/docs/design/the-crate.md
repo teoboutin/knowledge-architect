@@ -13,12 +13,13 @@ facade does not list it.
 
 ### An item of `model` is public because a dependent needs it across a crate boundary, never for this crate's own tests `##public-for-a-dependent-across-a-crate-boundary`
 
-Nothing is public for this crate's own tests: an item becomes public because a consumer needs it, which an integrated test can show, and a claim no consumer could observe is a unit test's, per
+Nothing is public for this crate's own tests: an item becomes public because a dependent of this project needs it across a crate boundary, such as `check` or `query`, or an intended consumer through the re-export of `cli` or `testing`, per `design@knowledge-architect@this-repository-s-consumer-interface`, which an integrated test can show, and a claim no consumer could observe is a unit test's, per
 `principle@integrated-test-through-public-api`.
 
 **Relies on:**
 
 - `principle@integrated-test-through-public-api`
+- `design@knowledge-architect@this-repository-s-consumer-interface`
 
 ### `model` publishes its entity table and its anchors as they are, not a second set of types `##model-publishes-its-entity-table-as-is`
 
