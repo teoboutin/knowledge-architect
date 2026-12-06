@@ -319,6 +319,9 @@ entry test it passes or "a comment at its code", by the entry tests of `primer@d
 group takes a head of its own when it passes an entry test, and a comment at its code when it passes
 none.
 
+**Before a head is written, run the partition step** on the decision it records, and write one head
+for each group the step gives a head.
+
 **A new entry's slug is checked with `cargo klarch id <slug>...` before it is used.** It lists every
 entity the project defines under each candidate, and a design or a `rejected` entry of the Component
 refuses the slug: an entry moves between the two homes, as a reversal moves a head into the
@@ -334,13 +337,11 @@ the deliberation states the mapping from the thread to the slug of each entry it
 bounded path. `git log --grep` on any of the names then finds a commit message that states the
 mapping, and `git log -G` a plan document's diff that does.
 
+**Each head is written to the rules on what a head stands on and on what else a head holds and how
+it is shaped.**
+
 The writer of a split applies each group's entry verdict, and does the partition step again for
-every head the split leaves, the original head included, before the repair goes back to review. A
-decision the record of its thread gives no line of its own, whether one from no thread such as one
-met during work, a split answering a review or an audit's conversion, one a harvest cuts otherwise
-than the closure grouped it, or one of a plan document whose decided design holds no line per
-decision, is recorded in the message of the commit that writes its head, one line per decision: its
-statements, its nearest rival and the fact that defeated it.
+every head the split leaves, the original head included, before the repair goes back to review.
 
 **A head that a change touches is brought to the rules on design heads**, its title to the rule it
 argues, each decision it bundles to a head of its own, its ground to its argument, in one of three
@@ -367,6 +368,19 @@ or removing one does, and that touch owes what the case it falls in owes. Adding
 the list changes no decision and no argument. Where bringing it to the rule would relax or turn a ranking or a report the head
 attributes to the owner, as a title moved from the members the owner named to a rule that admits others, the change goes to the owner as one proposal,
 as a new member does.
+
+**The record of the decisions.** Outside a deliberation record, a decision with a head takes no line
+in the commit that writes it: the head holds its nearest rival and the fact that defeated it. A
+deliberation record keeps its line per decision, its statements, its nearest rival and the fact that
+defeated it, and owes no other: a plan document's decided design, and a bounded path's commit
+message. A decision with no head keeps its line in the commit that implements it. The mapping of a
+thread to its entries' slugs is kept, as the rule on the slug of a thread's decision says.
+
+**The final check.** Before the commit that writes a head, run every binding rule on what a head
+stands on and on what else a head holds and how it is shaped on each head as committed; the advice
+on a title false of the nearest rival it beat binds no one, and is not run. Then check each factual
+claim of the commit's message against the tree the commit holds, as `primer@verify-before-relying`
+says.
 
 ### When a subject is split
 
@@ -638,9 +652,9 @@ to the design skill.
 A head you judge to hold more than one decision is reported with the partition step's output whole:
 each choice it holds, its nearest rival and its group, and each group's entry verdict, not only the
 bundle you noticed first, so that the writer of the repair applies each verdict.
-For each commit of the range whose message records decisions one line each, a split's included,
-judge its lines row by row against the heads the commit writes: a statement in no line, a rival
-that is not the nearest, a statement in the wrong group.
+A decision with a head is judged in its head, and a commit that writes the head owes it no line. For
+each commit of the range that records in one line a decision with no head, judge the line against
+the change and the comment at its code: a statement in no line, a rival that is not the nearest.
 A head that argues from a goal's words without naming the goal is the common miss of the standing
 argument. The owner's ground a head attributes is read in its source, against the question it
 answered: an answer to another question is not the owner's ground for this one.

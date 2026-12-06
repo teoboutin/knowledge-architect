@@ -1,4 +1,7 @@
 %% The split of the rules on heads by act: `design@agent-skills@one-home-for-head-rules`.
+**Before a head is written, run the partition step** on the decision it records, and write one head
+for each group the step gives a head.
+
 %% The rule and its rivals: `design@agent-skills@new-slug-refused-by-design-or-rejected-entry`.
 **A new entry's slug is checked with `{{command}} id <slug>...` before it is used.** It lists every
 entity the project defines under each candidate, and a design or a `rejected` entry of the Component
@@ -17,15 +20,11 @@ the deliberation states the mapping from the thread to the slug of each entry it
 bounded path. `git log --grep` on any of the names then finds a commit message that states the
 mapping, and `git log -G` a plan document's diff that does.
 
-%% The line per decision: `design@agent-skills@decision-recorded-in-one-line`; a decision with no line in
-%% the record of its thread: `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head`.
+**Each head is written to the rules on what a head stands on and on what else a head holds and how
+it is shaped.**
+
 The writer of a split applies each group's entry verdict, and does the partition step again for
-every head the split leaves, the original head included, before the repair goes back to review. A
-decision the record of its thread gives no line of its own, whether one from no thread such as one
-met during work, a split answering a review or an audit's conversion, one a harvest cuts otherwise
-than the closure grouped it, or one of a plan document whose decided design holds no line per
-decision, is recorded in the message of the commit that writes its head, one line per decision: its
-statements, its nearest rival and the fact that defeated it.
+every head the split leaves, the original head included, before the repair goes back to review.
 
 %% The rule: `design@agent-skills@existing-heads-on-touch`; planned before the change in planned
 %% work: `design@agent-skills@pre-harvest-conformance`.
@@ -54,3 +53,17 @@ or removing one does, and that touch owes what the case it falls in owes. Adding
 the list changes no decision and no argument. Where bringing it to the rule would relax or turn a ranking or a report the head
 attributes to the owner, as a title moved from the members the owner named to a rule that admits others, the change goes to the owner as one proposal,
 as a new member does.
+
+%% The line per decision: `design@agent-skills@decision-recorded-in-one-line`.
+**The record of the decisions.** Outside a deliberation record, a decision with a head takes no line
+in the commit that writes it: the head holds its nearest rival and the fact that defeated it. A
+deliberation record keeps its line per decision, its statements, its nearest rival and the fact that
+defeated it, and owes no other: a plan document's decided design, and a bounded path's commit
+message. A decision with no head keeps its line in the commit that implements it. The mapping of a
+thread to its entries' slugs is kept, as the rule on the slug of a thread's decision says.
+
+**The final check.** Before the commit that writes a head, run every binding rule on what a head
+stands on and on what else a head holds and how it is shaped on each head as committed; the advice
+on a title false of the nearest rival it beat binds no one, and is not run. Then check each factual
+claim of the commit's message against the tree the commit holds, as `primer@verify-before-relying`
+says.
