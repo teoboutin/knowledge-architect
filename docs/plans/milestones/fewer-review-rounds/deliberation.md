@@ -1,7 +1,7 @@
 # Fewer review rounds: deliberation
 
 The threads and the arguments of the design discussion that produced
-`milestone@plans@fewer-review-rounds`. Rounds R1 to R11 are named in the milestone document's
+`milestone@plans@fewer-review-rounds`. Rounds R1 to R13 are named in the milestone document's
 section "Status and audience". The owner's words are attributed, with their round; the verbatim
 words are in the discussion's transcript, beside this file. "The reply to Rn" is every message of
 the session between Rn and the next round. Every thread lives here, since the milestone document and
@@ -285,8 +285,11 @@ both slice specs cite them.
   twenty heads that cite `goal@session-orchestrates-the-work` or
   `design@agent-skills@dispatch-fixed-only-on-a-step-property`.
 - **Final state**: argued, on `argument@fewer-review-rounds@arg-42` and
-  `argument@fewer-review-rounds@arg-63`: the fixed dispatches rest on independence or on a size no
-  session's context holds, never on the goal. Confirmed with the table in R11.
+  `argument@fewer-review-rounds@arg-63`: the fixed dispatches rest on independence or on another
+  property of the step that holds whatever the task's size, never on the goal; the size wording
+  that argument gave the record search is superseded by its step property, an output whose form a command
+  checks, per `design@agent-skills@dispatch-fixed-only-on-a-step-property`, as slice 2's decided
+  design states. Confirmed with the table in R11.
 - **Arguments that moved it**: `argument@fewer-review-rounds@arg-42`,
   `argument@fewer-review-rounds@arg-63`, `argument@fewer-review-rounds@arg-66`,
   `argument@fewer-review-rounds@arg-68`.
