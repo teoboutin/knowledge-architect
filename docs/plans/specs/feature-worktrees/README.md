@@ -336,12 +336,21 @@ Cargo configuration file; it printed 4 lines on 2026-12-06.
 
 `EnterWorktree` asks the owner's approval each time it enters a path outside `path@agent-config@worktrees/`,
 and Claude Code's documentation says no permission rule suppresses that prompt, `bypassPermissions`
-alone skipping it (Readings). So each session approves once, at its entry, D6.
+alone skipping it (Readings). So each session approves once, at its entry, D6. The owner reported,
+ruling on D6, that this costs little in practice: a branch is created at a moment the owner is
+present, usually at a checkpoint table, and the owner would use `bypassPermissions` were the prompt
+a bother.
 
 - Decision: feature worktrees under the common directory. Nearest rival: the harness's default
   `.claude/worktrees/<name>`, on a branch `worktree-<name>`. Defeated by: an ignore rule every
   project would need, the ground of `rejected@worktree-pool@pool-in-a-project-directory-with-a-checker-rule`,
-  and a prefix on every branch. A directory outside the checkout loses on the permission prompts the
+  and, for a worktree the harness's `--worktree` makes, a prefix on every branch. The owner reported,
+  ruling on D6, that a project that uses Claude Code likely already ignores that directory, which
+  makes the ignore rule a small cost, while the rival asks no approval at the entry; so the two
+  shapes survive, and the location is a fork's choice: the common directory over
+  `path@agent-config@worktrees/`, the owner ranked one approval per session, given at a moment the owner is
+  present, below an ignore rule in projects that may lack it and a location computed apart from the
+  pool's, which no goal ranks. A directory outside the checkout loses on the permission prompts the
   harness may raise there, per `design@worktree-pool@pool-location`.
 - Decision: `/` becomes `+` in the directory name. Nearest rival: nested directories. Defeated by:
   `git worktree remove` leaves the empty parent directory behind; the verb refuses an existing path,
@@ -802,7 +811,9 @@ Per the Harvest section.
 
 ## Defaults awaiting the owner
 
-Each is built as its default, and the branch merges once the owner has ruled on each.
+Each is built as its default. The owner ruled on all six after the plan review: D1 to D5 accepted;
+D6 agreed on its default, with the two facts the owner reported recorded beside it and in the
+sections it bears on.
 
 - **D1, the reading of `goal@agents-work-without-drift`** (`thread@feature-worktrees@old-copies-on-the-branch`). The record
   search graded the goal `conflicts` and put the choice of reading to the owner. Default: reading A,
@@ -839,7 +850,11 @@ Each is built as its default, and the branch merges once the owner has ruled on 
   `path@agent-config@worktrees/`, and no permission rule suppresses it. Default: accepted, the location kept.
   Rival: feature worktrees under `path@agent-config@worktrees/`, where the entry asks nothing, at the cost of
   the ignore rule every project would need, which
-  `rejected@worktree-pool@pool-in-a-project-directory-with-a-checker-rule` covers.
+  `rejected@worktree-pool@pool-in-a-project-directory-with-a-checker-rule` covers. Ruled: the default,
+  on the owner's reports that a project that uses Claude Code likely already holds that ignore rule,
+  that a branch is created while the owner is present, usually at a checkpoint table, and that
+  `bypassPermissions` remains where the prompt bothers; the location stays a fork's choice, stated
+  in `thread@feature-worktrees@feature-worktree-home`'s section.
 
 ## Harvest
 
@@ -847,12 +862,12 @@ The slugs the harvest chooses are recorded in its commit message, beside the thr
 
 | what | threads | durable home | slugs |
 | --- | --- | --- | --- |
-| the layout widened with `features/` | `thread@feature-worktrees@feature-worktree-home`, `thread@feature-worktrees@reviewer-pool-shared` | `design@worktree-pool@pool-location`, rewritten in place; its costs name `issue@worktree-pool@a-package-created-in-a-directory-of-the-pool-joins-the-main-checkout-s-workspace` | #feature-worktree-home and #reviewer-pool-shared → `design@worktree-pool@pool-location` |
+| the layout widened with `features/` | `thread@feature-worktrees@feature-worktree-home`, `thread@feature-worktrees@reviewer-pool-shared` | `design@worktree-pool@pool-location`, rewritten in place, the location of `features/` against `path@agent-config@worktrees/` recorded as the owner's ranking at a fork, with the owner's reports of D6; its costs name `issue@worktree-pool@a-package-created-in-a-directory-of-the-pool-joins-the-main-checkout-s-workspace` | #feature-worktree-home and #reviewer-pool-shared → `design@worktree-pool@pool-location` |
 | the verb `feature`: its path, its order of writes, its refusals, its output, its default commit, its own `target/`, no `--hook`, the costs of D5 | `thread@feature-worktrees@hook-home`, `thread@feature-worktrees@feature-default-commit`, `thread@feature-worktrees@feature-path-from-branch`, `thread@feature-worktrees@feature-build-warmup` | a new head of `register@worktree-pool@design`, **Relies on** `design@worktree-pool@pool-location`, citing the rejected entries of the last row but one | each → the new head |
 | no format version in the pool | `thread@feature-worktrees@pool-version-skew` | a new head of absence of `register@worktree-pool@design` | #pool-version-skew → the new head |
 | the purpose of the pool argued again, its dependency ground corrected | `thread@feature-worktrees@feature-in-pool-or-apart` | `design@knowledge-architect@pool-component`, rewritten in place; the root `CLAUDE.md` row of `worktree-pool` | #feature-in-pool-or-apart → `design@knowledge-architect@pool-component` |
 | every session that commits works in a feature worktree, stated in the primer, and the main checkout kept on the main branch; the owner's report of expected use, per D4 | `thread@feature-worktrees@feature-mandatory-or-opt-in`, `thread@feature-worktrees@skill-placement`, `thread@feature-worktrees@main-checkout-state` | a new head of `register@agent-skills@design`, **Relies on** `design@worktree-pool@pool-location` | each → the new head |
-| a session enters with `EnterWorktree`, one approval per session per D6 | `thread@feature-worktrees@session-enters-feature` | a new head of `register@agent-skills@design`, test 3, citing the grounding file and the rejected entry of `cd` | #session-enters-feature → the new head |
+| a session enters with `EnterWorktree`, one approval per session per D6, with the owner's reports of D6 as premises attributed to the owner | `thread@feature-worktrees@session-enters-feature` | a new head of `register@agent-skills@design`, test 3, citing the grounding file and the rejected entry of `cd` | #session-enters-feature → the new head |
 | the exit | `thread@feature-worktrees@feature-exit` | a new head of `register@agent-skills@design`, test 3, citing the rejected entry of the patch-id check | #feature-exit → the new head |
 | no remedy in the installed text for the main branch's copies, on reading A per D1 | `thread@feature-worktrees@old-copies-on-the-branch` | a new head of `register@agent-skills@design`, citing the grounding file | #old-copies-on-the-branch → the new head |
 | the rename instruction not written, per D2 | `thread@feature-worktrees@spawned-branch-name` | the harvest's commit message, since no text states it | — |
