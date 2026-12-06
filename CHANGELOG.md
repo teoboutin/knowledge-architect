@@ -409,6 +409,16 @@
   unplanned change touches does; each older defect of it is opened as an older-debt issue.
 - patch: before giving an item of a review's report its outcome, the session loads the
   skill that governs it, the decision-recording skill for an item on a design home.
+- patch: the primer's section "Dispatching work" has a session carry its own work. It
+  dispatches an agent where a step of an installed text fixes a dispatch, such as a review, as that
+  text says, and where it needs a piece's result and not the reading behind it, such as a survey or
+  an investigation, alone or beside independent pieces of the same kind run in parallel; it no
+  longer divides the work between itself and its agents so that its context stays for the design.
+  A brief gives the task and names the skills that govern it, and decides no shape those skills
+  govern. Every dispatch an installed text fixes at a step stays.
+- patch: a retrospective no longer asks its two standing questions on the division of
+  work with agents: work the session carried that an agent could have carried, and an agent that
+  came back unfinished or with a report the session could not act on.
 
 ## 0.11.0
 
