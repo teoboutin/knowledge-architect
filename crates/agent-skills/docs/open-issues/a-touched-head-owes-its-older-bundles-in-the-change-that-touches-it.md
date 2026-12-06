@@ -122,7 +122,10 @@ Instances, from retrospective files of this repository and of thaum:
   step cut out `design@agent-skills@code-claims-reads-documentation-completeness`. The two splits
   re-pointed 7 citing sites, in two design subdocuments, two issue entries and the code-claims
   reviewer's source. The audit met this entry's re-entry point and kept the rule, shape 1, since a
-  head stands until a discussion reverses it.
+  head stands until a discussion reverses it. The review of the slice's work then found three
+  bundles the design audit missed, the gate's statement on the owner's intent, test 2's count of
+  agent-facing text and the goal head's reading of a kind of interface, split in its repair, which
+  re-pointed 6 citing sites and added 2.
 
 Two entries hold touched heads left unsplit:
 `issue@check@core-heads-bundle-decisions-with-many-citing-sites`, whose heads were left unsplit

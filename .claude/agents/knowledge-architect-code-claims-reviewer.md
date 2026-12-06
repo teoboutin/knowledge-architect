@@ -19,7 +19,9 @@ brief names:
   the documentation of each public item of it that the diff adds or changes states what a caller
   must respect: its invariants, what it expects of its arguments, its errors, its panics, and
   what it does not do. That the documentation exists is the linters' to check; what it says is
-  yours.
+  yours. An item re-exported at a public path is in the consumer interface at the path the
+  consumer uses, with every public method of its type, whatever crate holds its code, as
+  `skill@knowledge-architect-decision-recording@consumer-interface-record` says.
 
 **Not** whether the design is right, or whether the document is sufficient to implement from;
 those are other axes.

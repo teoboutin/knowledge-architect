@@ -35,7 +35,8 @@ it.
    and what the owner brings to it lands as `primer@design-heads` says. A statement about one part
    of the project is design too, since the part exists by a design choice: a Component's purpose is
    the statement of the design head that argues its existence.
-%% `design@agent-skills@goal-outcome-survives-empty-skeleton`. Cases: thaum's library goal stated
+%% `design@agent-skills@goal-outcome-survives-empty-skeleton`, and for a kind of interface,
+%% `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`. Cases: thaum's library goal stated
 %% "the stream shape that meets this"; thaum's fuzzing goal stated "a lower-rate second arm" and two
 %% mechanisms; knowledge-architect's goals named "the rules the core compiles in" and "an mdbook
 %% build".

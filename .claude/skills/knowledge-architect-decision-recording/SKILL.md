@@ -122,8 +122,7 @@ a purpose of the project, a scope that bounds one or a ranking between two, and 
 argument or a choice at a fork, which lands as the table of what the owner brings says; an argument
 the owner made earns a head by the tests above, like any other.
 
-**An item no goal covers is internal.** Where the owner wants it in the consumer interface, the
-route is a goal drafted under `skill@knowledge-architect-goal-setting` that names its intended
+Where the owner wants an item no goal covers in the consumer interface, the route is a goal drafted under `skill@knowledge-architect-goal-setting` that names its intended
 consumer and their use, never a head that declares the item part of the consumer interface on
 intent alone.
 
@@ -180,8 +179,6 @@ argued from its goals.**
   ruling by scope, such as "every item of this module", is admitted.
 - An item re-exported at a public path is in the consumer interface at the path the consumer uses,
   with every public method of its type, whatever crate holds its code.
-- A Component or an item no goal covers is internal; the route to offer it is the one
-  `skill@knowledge-architect-decision-recording@what-earns-a-head` states.
 - Each crate states its status in one line that cites the head, as
   `skill@knowledge-architect-development` says.
 

@@ -39,6 +39,10 @@ Versions with no category and no class: 0.1.0.
   consumer interface head, and has a change to an internal item update every caller in the same
   change, keeping no compatibility shim, deprecated alias or near-duplicate function; a re-export a
   split keeps is no shim.
+- Workflow, patch: on the design skill's bounded path, the premortem runs on a decision whose later
+  reversal would touch the project's consumer interface, an interface its intended consumers
+  already use, no longer on any interface other code consumes, so the reversal of an interface
+  between two internal Components no longer calls for it.
 - Workflow, patch: goal-setting's first step asks whom the project serves, what service it provides
   them, under which conditions it is expected to keep that promise and what it is explicitly not
   for, and which comes first where two of these compete, and explains that the answers to the first

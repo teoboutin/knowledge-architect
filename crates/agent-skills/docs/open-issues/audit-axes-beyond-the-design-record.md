@@ -44,8 +44,8 @@ proposed", carried "by one or several subagents (maybe one per component)". As r
   the owner the verdicts first. Its review found that the session had judged one criterion, a
   ruling of the owner, from the heads' text alone, when the rulings are recorded in history: commit
   messages and deleted plan documents. A second subagent then read the history behind each head.
-  This led the owner to a new entry test, recorded in
-  `design@agent-skills@a-head-is-owed-by-an-entry-test`.
+  This led the owner to a fourth entry test, since not kept,
+  `rejected@agent-skills@owner-intent-entry-test`, per `design@agent-skills@owner-intent-earns-no-head`.
 
 **Axes the owner names**, a list to be completed and refined, the design-record and
 agentic-workflow axes aside:
