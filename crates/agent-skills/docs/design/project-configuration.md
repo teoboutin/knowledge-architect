@@ -415,7 +415,8 @@ specification is the project's goal or decision, and a departure from one is a s
 project states, never inferred from an answer to a reading question.
 
 The three rules sit in one section because the second and the third are the first's two cases,
-split by the authority of the question, per `tripwire@agent-skills@split-rule-from-exception`. The
+split by the authority of the question, and a rule's exception belongs to its head, per
+`design@agent-skills@one-decision-per-head`. The
 hold derives from `goal@the-owner-s-word-is-verified`. The source rule's nearest
 rival, putting the owner's answer back to the owner with the source's reading as the default, is
 what thaum built first: it still asked, offered an option the specification forbids, and two of
@@ -530,10 +531,10 @@ every session applies them, to tell during any task whether a decision needs a h
 design skill or belongs in a comment, and to read a head at every grounding. The third is held by
 the decision-recording skill's section `skill@knowledge-architect-decision-recording@head-shape`,
 beside the first two, and by the texts that judge a head, the rules of a `**Relies on:**` list of
-`design@model@relies-on-list` among its rules; the hosts test of `path@agent-skills@src/lib.rs`
-holds the lists. The test of one decision, run as the partition step, is a fourth fragment,
-`path@agent-skills@fragments/decision-partition.md`, hosted by the design skill at a thread's
-closure, by the decision-recording skill's section
+`design@model@relies-on-list` among its rules; `FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs`
+holds the lists, which its tests read. The test of one decision, run as the partition step, is a
+fourth fragment, `path@agent-skills@fragments/decision-partition.md`, hosted by the design skill at
+a thread's closure, by the decision-recording skill's section
 `skill@knowledge-architect-decision-recording@head-writing` and by the reviewer and the auditor; the
 procedure of writing a head, in its order through its final check, is a fifth,
 `path@agent-skills@fragments/head-writing.md`, hosted by that section, the reviewer and the auditor,

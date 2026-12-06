@@ -7,9 +7,9 @@ decision that comes from a thread, this runs at the thread's closure. A choice i
 states what is built or excluded; a sentence that argues for one is no choice. The choices are then
 grouped into decisions by the test of one decision. A rule's exception (a case the rule does not
 cover), its parameter (a value the rule takes) and its delivery (where the rule is stated or
-applied) belong to its head. Any other choice belongs to the head when the argument that defeats its
-nearest rival uses only premises the head's argument states; a choice whose rival is defeated only
-by a premise of its own is a decision of its own. Each group is then given its entry verdict, the
-entry test it passes or "a comment at its code", by the entry tests of `primer@design-heads`: a
-group takes a head of its own when it passes an entry test, and a comment at its code when it passes
-none.
+applied) belong to its head, since none means anything without the rule. Any other choice belongs to
+the head when the argument that defeats its nearest rival uses only premises the head's argument
+states; a choice whose rival's defeat needs a premise the head's argument does not state is a
+decision of its own. Each group is then given its entry verdict, the entry test it passes or "a
+comment at its code", by the entry tests of `primer@design-heads`: a group takes a head of its own
+when it passes an entry test, and a comment at its code when it passes none.

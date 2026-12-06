@@ -151,11 +151,11 @@ and changes where the deliberation is kept, never how large the discussion may g
 
 A decision goes through the design skill, whatever activity met it, when it creates a design head,
 contradicts a statement of one, its argument included, or adds a member the head's argument does not
-cover. An addition that the test of one decision makes a decision of its own takes a head of its
-own, per `design@agent-skills@one-decision-per-head`. A member the head's argument covers is
-recorded directly, routed per `design@agent-skills@extension-follows-the-ground`; an approval the
-owner gave it is recorded in the commit, as the session's decision, not in the head, per
-`design@agent-skills@heads-stand-on-argument`. A change that relocates or rewords recorded
+cover. An addition that the test of one decision makes a decision of its own takes a head of its own
+where it passes an entry test, per `design@agent-skills@one-decision-per-head`. A member the head's
+argument covers is recorded directly, routed per `design@agent-skills@extension-follows-the-ground`;
+an approval the owner gave it is recorded in the commit, as the session's decision, not in the head,
+per `design@agent-skills@heads-stand-on-argument`. A change that relocates or rewords recorded
 decisions, a split of a head included, and adds or removes none, is not a decision and needs no
 design skill; the routing and fidelity-of-relocation review axes judge that it adds or removes none.
 A choice that earns no durable text stays in a code comment and a commit message.
@@ -314,46 +314,49 @@ read again. The rival that checks only the slug of a thread's decision lost: a h
 thread meets the same collision. The refusal stays inside the Component: a slug unique across the
 whole project is `rejected@model@project-wide-unique-slug`.
 
-### A head holds one decision: a choice joins its head unless the argument that defeats its nearest rival needs a premise of its own `##one-decision-per-head`
+### A head holds one decision: a rule's exception, parameter and delivery join its head, and any other choice joins it unless the argument that defeats its nearest rival needs a premise of its own `##one-decision-per-head`
 
 A choice is a sentence of a head that states what is built or excluded; a sentence that argues for
 one is no choice. Each choice is given its nearest rival, a rival argued in a discussion where there
 was one, otherwise one named then. A rule's exception (a case the rule does not cover), its
 parameter (a value the rule takes) and its delivery (where the rule is stated or applied) belong to
-its head. Any other choice belongs to the head when the argument that defeats its nearest rival uses
-only premises the head's argument states; a choice whose rival is defeated only by a premise of its
-own is a decision of its own, which takes a head of its own where it passes an entry test, and a
-comment at its code where it passes none. The installed text states this test once, as the partition
-step, and runs it before a head is written, before a head is judged to hold one decision, at a
-thread's closure and on every head a split leaves, so that one reading finds every decision a head
-bundles: a writer or a reviewer who tests a head against one rival at a time finds them over several
-passes, as the retrospectives of two sessions of thaum reported, each splitting one head over
-several decision-record passes, and a split that tests only the part it moves out can leave two
+its head, since none means anything without the rule. Any other choice belongs to the head when the
+argument that defeats its nearest rival uses only premises the head's argument states; a choice
+whose rival's defeat needs a premise the head's argument does not state is a decision of its own,
+which takes a head of its own where it passes an entry test, and a comment at its code where it
+passes none. A title joined by "and" over two decisions shows a bundle, and rewording the title to
+state both does not make them one; a member of a set the title's rule admits is no decision, so a
+member missing from a title is no finding. The installed text states this test once, as the
+partition step, and runs it before a head is written, before a head is judged to hold one decision,
+at a thread's closure and on every head a split leaves, so that one reading finds every decision a
+head bundles: a writer or a reviewer who tests a head against one rival at a time finds them over
+several passes, as the retrospectives of two sessions of thaum reported, each splitting one head
+over several decision-record passes, and a split that tests only the part it moves out can leave two
 decisions in a head it leaves, as the retrospective of slice 4 of a backend-protocol milestone of
 ventus reported of four heads.
 
-The nearest rival, the test it replaces, grouped statements that answer one question and lose to the
-same nearest rival, kept a rule's exception, parameter and delivery with the rule unless one lost to
-a nearest rival of its own, and split statements with different nearest rivals or arguments sharing
-no premise. Its words read two ways: the transcripts of pull requests 106, 114, 117 and 118 show
-seven disputes over whether a head is one decision, each side citing the rule's text, three of them
-over the exception clause, since every parameter has a rival value, and one, in pull request 114,
-over a pair with one nearest rival and no shared premise, which its two clauses classed apart. The
-disputes were read from the owner's sessions with `cargo klarch transcript show`, and are listed
-with their parties in the commit "[plans] Repairs of the transcript review of the milestone on
-review rounds: the owner's R7 words kept to their scope, the seven disputes named, and Q4 applied
-whole". The premise test keeps one decision in one head where the head's own argument defeats every
-rival, so that a split never leaves two heads standing on one argument, and admits no reading under
-which a parameter splits from its rule. The definition of a choice keeps the argument sentences out
-of the partition, which would otherwise split every head into its premises.
+The nearest rival, a test that grouped statements that answer one question and lose to the same
+nearest rival, kept a rule's exception, parameter and delivery with the rule unless one lost to a
+nearest rival of its own, and split statements with different nearest rivals or arguments sharing no
+premise. Its words read two ways: the transcripts of pull requests 106, 114, 117 and 118 show seven
+disputes over whether a head is one decision, each side citing the rule's text, three of them over
+the exception clause, since every parameter has a rival value, and one, in pull request 114, over a
+pair with one nearest rival and no shared premise, which its two clauses classed apart. The disputes
+were read from the owner's sessions with `cargo klarch transcript show`, and are listed with their
+parties in the commit "[plans] Repairs of the transcript review of the milestone on review rounds:
+the owner's R7 words kept to their scope, the seven disputes named, and Q4 applied whole". The
+premise test keeps one decision in one head where the head's own argument defeats every rival, so
+that a split never leaves two heads standing on one argument, and admits no reading under which a
+parameter splits from its rule. The definition of a choice keeps the argument sentences out of the
+partition, which would otherwise split every head into its premises.
 
-The new test is stricter than the one it replaces in one case: two choices that share a nearest
-rival, where one needs a premise of its own, are two decisions. The test as written over a test
-looser in every case, under which two choices that share their nearest rival are always one decision
-and no Migration entry names an audit: the owner ranked the stricter case above one design-record
-audit per adopting project at its pin move, which no goal ranks. The cost of a split is more heads,
-not more decisions: a split adds no content and no argument, only a slug and a head of its own for a
-part already written, and the entry tests still judge each part, per
+Against that rival the test is stricter in one case: two choices that share a nearest rival, where
+one needs a premise of its own, are two decisions. The test as written over a test looser in every
+case, under which two choices that share their nearest rival are always one decision and no
+Migration entry names an audit: the owner ranked the stricter case above one design-record audit per
+adopting project at its pin move, which no goal ranks. The cost of a split is more heads, not more
+decisions: a split adds no content and no argument, only a slug and a head of its own for a part
+already written, and the entry tests still judge each part, per
 `design@agent-skills@a-head-is-owed-by-an-entry-test`.
 
 The designs this decision did not keep: `rejected@agent-skills@head-split-by-independent-reversal`
@@ -434,9 +437,15 @@ per `design@agent-skills@audit-repairs-the-whole-record`. The rival, an older de
 audit with no issue, leaves it where no listing shows it, where the issue is listed by
 `cargo klarch issues`, and the owner reported that a recorded debt lets the owner handle it without
 a full audit, or wait for the audit, at the owner's choice; the rival, the narrow rule on the
-bounded path alone, loses to the same scope argument. A head a plan's list missed owes the third
-case's scope over being conformed in the change that touches it: the owner ranked the time a branch
-takes above how fast older defects are repaired, which no goal ranks.
+bounded path alone, loses to the same scope argument. The cost of the first case is a listed head's
+whole conformance, older debts included, before the change that touches it: removing one citation
+from a head that bundled five decisions with 26 citing sites led to nine new heads, three review
+rounds of the decision-record axis and the re-pointing of the 26 sites, as the retrospective of this
+repository's finding repairs reported; the plan sizes that work and the review reads it apart from
+the harvest, per `design@agent-skills@pre-harvest-conformance`. The rival, a bound on re-review
+rounds, lost because every round of those reviews found real defects. A head a plan's list missed
+owes the third case's scope over being conformed in the change that touches it: the owner ranked the
+time a branch takes above how fast older defects are repaired, which no goal ranks.
 
 ### In planned work, a head the plan's work or its harvest will touch is listed in the plan and conformed before the change that touches it `##pre-harvest-conformance`
 

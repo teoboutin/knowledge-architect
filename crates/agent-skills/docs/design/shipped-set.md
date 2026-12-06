@@ -74,7 +74,7 @@ whole is a file of `path@agent-skills@fragments/`, and each text that applies it
 `{{fragment:<file>}}`, indented to sit where the host needs it. The build copies it there, and the
 pass, with the grammar a fragment follows, is `render_fragments` of
 `path@agent-skills@src/render.rs`. A text is a host only where its act applies the whole fragment,
-and the test `each_fragment_has_its_hosts` of `path@agent-skills@src/lib.rs` holds the list.
+and `FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs` holds the list, which its tests read.
 
 The nearest rival, the pointer read whole, loses: a fragment is written once and still delivered
 whole wherever it applies, where a pointer costs the session a decision to fetch it, which the owner
@@ -121,7 +121,7 @@ from its split by subsection, under the host rule. The expectations are a fragme
 the four texts that apply them, per `design@agent-skills@expectation-set-bounds-scope`: a pointer to
 the retrospective's section would reach every skill's set as well, so the reader loads them all
 either way, and the fragment removes the pointer's cost, the one the primer's section on where
-knowledge goes names.  The snippet pass cannot carry prose: it runs last, so a snippet keeps its
+knowledge goes names. The snippet pass cannot carry prose: it runs last, so a snippet keeps its
 `%%` lines and its placeholders, and every snippet but the CI workflow is written into a new project
 by `klarch init --rust`, per `design@create@init-writes-no-ci-workflow`. A harness hook delivering
 pointed sections was defeated on its making the shipped workflow depend on a hook one harness runs,

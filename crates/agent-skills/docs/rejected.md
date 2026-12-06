@@ -212,16 +212,17 @@ grouped it, took a line in the commit's message, its statements, its nearest riv
 defeated it, and the reviewer judged the lines row by row. Of 37 decision-record findings on such
 lines in ten pull requests, 27 were repaired by a history edit of the branch, and 5 of the 11 that
 depended on the rule were defects of a line whose head was correct: the lines added review rounds
-over a record the head already held.
+over a record the head already held. The counts are those the commit "[plans] A milestone of two
+slices: the rules on heads cut by act, and the session carries its own work" records.
 
 ### Splitting a head where its statements lose to different nearest rivals, or share no premise `##head-split-by-different-nearest-rivals`
 
-`live`. The test grouped two statements as one decision when they answered one question and lost to
-the same nearest rival, kept a rule's exception, parameter and delivery with the rule unless one
-lost to a nearest rival of its own, and split statements with different nearest rivals or arguments
-sharing no premise. Its words read two ways: seven disputes over whether a head is one decision,
-across four branches, each side citing its text, three over the exception clause, since every
-parameter has a rival value, and one over a pair its two splitting clauses classed apart.
+`live`. Its words read two ways: seven disputes over whether a head is one decision, across pull
+requests 106, 114, 117 and 118, each side citing its text, three over its exception clause, since
+every parameter has a rival value, and one over a pair its two splitting clauses classed apart; the
+commit "[plans] Repairs of the transcript review of the milestone on review rounds: the owner's R7
+words kept to their scope, the seven disputes named, and Q4 applied whole" lists them with their
+parties.
 
 ### Splitting a head where reversing one part leaves the other standing `##head-split-by-independent-reversal`
 

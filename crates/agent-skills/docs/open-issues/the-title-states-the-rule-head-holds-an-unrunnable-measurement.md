@@ -8,9 +8,9 @@ kind: deferred
 `design@agent-skills@title-states-the-rule` defeats its nearest rival with a figure from an audit of
 the design heads, "27 of its 189 heads", whose re-take is "a fresh read-only audit of the heads at
 that commit against this rule": a procedure a session carries out, not a command a reader runs on
-the corpus it names, as the standing argument requires of a measurement. The rewrite of
-`design@agent-skills@one-decision-per-head` by the milestone on review rounds dropped the same
-defect there: its argument now rests on disputes it names with the commit that lists them.
+the corpus it names, as the standing argument requires of a measurement.
+`design@agent-skills@one-decision-per-head` holds no such measurement: its argument rests on
+disputes it names with the commit that lists them.
 
 ## Details
 

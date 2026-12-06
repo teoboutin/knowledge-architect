@@ -366,7 +366,7 @@ choices.
 {{fragment:decision-partition.md}}
 
 State the groups with the closure, since the record is assembled from what the discussion states.
-%% The rival, one thread per decision once its rivals fall on different axes, lost: every earlier
+%% The rival, one thread per decision once the test groups its choices apart, lost: every earlier
 %% delta carries the thread's slug, and the assembly that reads the deltas from the transcript, per
 %% `design@agent-skills@ledger-from-transcript`, would read one thread as two.
 The thread stays one thread in the ledger. Each decision that earns an entry takes its slug when
@@ -374,7 +374,7 @@ its entry is written, by the rule on a new entry's slug of
 `skill@knowledge-architect-decision-recording@head-writing`, and the text that keeps the deliberation
 maps the thread to those slugs.
 %% The mapping: `design@agent-skills@thread-mapped-to-the-entries-it-gave`.
-Each decision is recorded in one line, its statements, its nearest rival and the fact that defeated
+Each decision is recorded in one line, its choices, its nearest rival and the fact that defeated
 it: in the plan document's decided design on the full path, in the commit message on the bounded
 path.
 

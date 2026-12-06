@@ -73,7 +73,7 @@ later session that weighs a split or a merge of the Component then meets the arg
 defeat.
 
 %% The reading by direction: `design@agent-skills@ruling-read-by-its-direction`.
-**A head is read against the position the owner was shown before it is written.** The title and
+**A head states the position the owner was shown.** The title and
 the body state the position as the owner saw it, in a plan document's thread or in the discussion of the bounded path. The position is read by its direction: a clause
 that relaxes it, drops part of it or turns it can still meet every title test, and is still
 not the position the owner was shown: it goes to the owner, as a change of the decision. A refinement within its

@@ -28,13 +28,13 @@ rival:
 
 Statements 1 to 5 lose to different rivals. By the test of one decision of
 `skill@knowledge-architect-decision-recording@head-writing`, each is a decision of its own where the
-argument that defeats its rival needs a premise the head's argument does not state; statement 3 is
-a parameter of statement 1's rule, the spelling of a declared path, unless its rival is defeated by
-a premise of its own. Not established: which of the five that test separates, and the title's "and"
-joins two of them; whether statement 2's paragraph on generated indexes,
-"A generated index is outside the walk by construction", is a sixth decision or a delivery of
-statement 2, and whether each of the five passes an entry test of `primer@design-heads` on its own,
-or some belong in a comment at the code.
+argument that defeats its rival needs a premise the head's argument does not state; whether
+statement 3 is a parameter of statement 1's rule, the spelling of a declared path, which would keep
+it in statement 1's head, is not established either. Not established: which of the five that test
+separates, and the title's "and" joins two of them; whether statement 2's paragraph on generated
+indexes, "A generated index is outside the walk by construction", is a sixth decision or a delivery
+of statement 2, and whether each of the five passes an entry test of `primer@design-heads` on its
+own, or some belong in a comment at the code.
 
 ### Why it matters
 

@@ -366,15 +366,16 @@ issue entry, a finding the table sends there being put to the owner instead, per
 carries no instruction, moved to a `%%` comment of the installed source where only its maintainer
 reads it, and, where it is an instruction no agent performs, a decision, which the audit's outcome
 table routes: deleted where the record settles that its act is no longer wanted, and otherwise put
-to the owner. A provable gap is filled in the branch, from the fact it names, per
-`design@agent-skills@behaviour-additions-need-real-use`. Work too large for the branch and a finding
-the owner defers each become an issue. A finding outside the axis takes the first case of
-`primer@met-outside-the-task` that applies. A finding on the kept list takes no action. A finding
-that an issue entry records takes no action only where the entry holds a reason to wait, per
-`design@agent-skills@recorded-finding-waits-only-on-a-reason`. A finding on the installed text is
-sent upstream, per `design@agent-skills@installed-text-finding-sent-upstream-per-audit`, and no
-outcome leaves a confirmed finding to judgement, per
-`design@agent-skills@confirmed-finding-never-left-to-judgement`.
+to the owner. A review applies the same table, so the two judge one statement alike, and routes the
+decision by `primer@question-authority` to the same two outcomes. A provable gap is filled in the
+branch, from the fact it names, per `design@agent-skills@behaviour-additions-need-real-use`. Work
+too large for the branch and a finding the owner defers each become an issue. A finding outside the
+axis takes the first case of `primer@met-outside-the-task` that applies. A finding on the kept list
+takes no action. A finding that an issue entry records takes no action only where the entry holds a
+reason to wait, per `design@agent-skills@recorded-finding-waits-only-on-a-reason`. A finding on the
+installed text is sent upstream, per
+`design@agent-skills@installed-text-finding-sent-upstream-per-audit`, and no outcome leaves a
+confirmed finding to judgement, per `design@agent-skills@confirmed-finding-never-left-to-judgement`.
 
 Most findings of the design-record axis are text edits, so they are applied at once: the owner
 reported expecting most such findings to need no delay, since they are mostly text edits, unless
@@ -483,7 +484,7 @@ rules names it, however rare the case it makes fail, since no other occasion bri
 project's record to the new rules, per `rejected@agent-skills@head-repaired-only-when-touched`. The
 rival, an exception for any change with no recorded content that fails it, loses because the record
 an adopting project holds is not this repository's, and no occasion but the entry brings it to the
-rules; the exception stands on the owner's argument that a looser rule owes no audit.
+rules.
 
 A change to the default criteria of a Component names no section, since no project's work needs its
 record read under them at the pin move. A head's reasoning over the criteria, per

@@ -184,7 +184,7 @@ both slice specs cite them.
   In the reply to R5, after the transcript report's seven disputes, it became the premise test: a
   statement belongs to the head when the argument defeating its nearest rival uses only premises the
   head's argument states. In the reply to R9 the record search returned the tripwire
-  `tripwire@agent-skills@split-rule-from-exception`: the premise test as drafted would split a rule
+  `split-rule-from-exception`, now `tripwire@agent-skills@premise-test-read-two-ways`,: the premise test as drafted would split a rule
   from its own exception, so exceptions, parameters and deliveries always stay with the rule, and
   the clause "unless one loses to a nearest rival of its own" goes.
 - **Final state**: argued, on `argument@fewer-review-rounds@arg-59`, the last argument brought
@@ -205,7 +205,7 @@ both slice specs cite them.
   drafted, defeated by `argument@fewer-review-rounds@arg-59`.
 - **Its shape**: `spec@fewer-review-rounds@heads-cut-by-act`, "Decided design".
 - **Relations**: relaxes `design@agent-skills@one-decision-per-head`; the harvest re-aims
-  `tripwire@agent-skills@split-rule-from-exception` at the new test or removes it. Premortem cause P1
+  `split-rule-from-exception`, now `tripwire@agent-skills@premise-test-read-two-ways`, at the new test or removes it. Premortem cause P1
   stresses it.
 
 ### A statement is a sentence that states what is built or excluded; a sentence that argues is none `##statement-defined`

@@ -75,6 +75,8 @@ instead.
 
 {{fragment:head-shape.md}}
 
+### How a head is written
+
 {{fragment:decision-partition.md}}
 
 {{fragment:head-writing.md}}

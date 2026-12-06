@@ -74,9 +74,8 @@ installed copies under .claude committed with it.
   `register@query@design` that cite the goal.
 - `skill@knowledge-architect-retrospective` at its standing questions, and
   `skill@knowledge-architect-retrospective-intake`, which cites `design@agent-skills@work-divided-by-judgement`.
-- The seven issue entries that cite the goal:
-  `issue@agent-skills@a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain`, which slice
-  1 closes; `issue@agent-skills@a-slice-audit-s-work-holds-what-the-search-does-not-need`;
+- The six issue entries that cite the goal:
+  `issue@agent-skills@a-slice-audit-s-work-holds-what-the-search-does-not-need`;
   `issue@agent-skills@dispatched-agents-write-their-report-as-they-work`;
   `issue@agent-skills@how-parallel-work-is-partitioned-among-agents`;
   `issue@agent-skills@the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session`;
