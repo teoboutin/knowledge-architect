@@ -111,7 +111,7 @@ at each site:
   - `worktree take`: its take id and, per agent, its slot's path, target directory, scratch
     directory and job count, and the JSON `--json` prints;
   - `transcript list`: each session's handle; `transcript search`: each line's number; `transcript
-    show`: its lines in order with their labels, its header, and, with `--redact`, its last line
+    show`: its lines in order with their labels and each line's number, its header, and, with `--redact`, its last line
     counting the replacements;
 - through `gates`, a project's gates command: its exit code, and the complete output of each gate
   under target/gates/;

@@ -90,7 +90,7 @@ deletes it with the last slice's spec, or in the commit that records the last ru
 
 - `design@check@links-are-navigation-rows`
 
-### A milestone's design is split across its documents by lifetime, from the session that converged, and what a slice built leaves the milestone document once its slice is harvested `##milestone-split-by-lifetime`
+### A milestone's design is split across its documents by lifetime, from the session that converged `##milestone-split-by-lifetime`
 
 The design of a milestone is split across its documents from the start, by lifetime: a slice's spec
 holds what only that slice builds, with what concerns that slice alone, each row of "What is already
@@ -106,25 +106,6 @@ slice's design is read whole at every slice's grounding, and by every agent of e
 audit, and grows with every slice: the README of the structured-plans milestone held 1,624 lines
 when it left, counted with `wc -l` on `git show` of its deleting commit's parent.
 
-**What a slice built leaves the README in the commit that moves the slice's spec under
-`harvested/`, deleted and not rewritten**: its decided design, its New names lines, its rows, the
-premortem causes its harvest judged, and "What the work is" at the sites it changed. The heads its
-harvest wrote are their home from then on, per `design@agent-skills@design-home-is-built-intent`;
-a text left in the README that relied on what is deleted cites those heads, and a later slice's
-spec cites the heads it builds on in its "What is already decided", which seeds its audit. No list
-of what the slice landed is written, per `design@agent-skills@no-progress-record`. The rival,
-amending the README in place to describe the landing, grew the README of the milestone of the
-history commands from 16441 words at the commit "[plans] Repair of the transcript review of the history
-milestone: D4 ruled everywhere, the rebase mode of `move-commits` confirmed by the owner, the
-fallback (a′) given a home after the milestone, and the reading of the scope goal named beside the
-replay with no hook" to 19566 at the commit "[plans] The milestone on review rounds leaves: its
-last slice harvested and the review before the merge done", over its first slice, with no line
-removed for the design that slice built, counted with `git show <commit>:<that README> | wc -w`;
-and it left statements about the code that the landing made false in two milestones, which a later
-slice's session reads as claims. The deletion waits for that commit, after the review before the
-merge, because the review reads the README at the tip the harvest leaves:
-`rejected@agent-skills@plan-document-deleted-with-its-harvest`.
-
 The slice specs exist from the session that converged, so the audit of a slice applies its findings
 in place, in whichever document holds the shape, and a new slice found at an audit gets a spec of its
 own, as a scope change the owner rules on. The audit's commit message lists each finding with its
@@ -136,6 +117,35 @@ The design this decision did not keep: `rejected@agent-skills@milestone-holds-ev
 **Relies on:**
 
 - `design@model@a-harvested-slice-is-frozen`
+
+### What a slice built leaves the milestone document, deleted and not rewritten, in the commit that moves its spec under `harvested/` `##slice-built-design-leaves-the-milestone`
+
+In the commit that moves a slice's spec under `harvested/`, what the slice built leaves the
+milestone's README, which holds only what crosses slices, per
+`design@agent-skills@milestone-split-by-lifetime`: its decided design, its New names lines, its rows of "What is already decided",
+the premortem causes its harvest judged, and "What the work is" at the sites no remaining slice
+touches. A passage that also states what is still to be built keeps only that part, amended where
+the landing changed it. The heads the harvest wrote are the home of what was built from then on, per
+`design@agent-skills@design-home-is-built-intent`; a text left in the README that relied on what is
+deleted cites those heads, and the same commit adds to each later slice's spec, in its "What is
+already decided", the heads it builds on, since its audit takes its seeds from that section, per
+`design@query@seeds-from-the-plan-s-decided-section`. No list of what the slice landed is written,
+per `design@agent-skills@no-progress-record`.
+
+The rival, amending the README in place to describe the landing, grew the README of the milestone of
+the history commands from 17661 words at the commit "[plans] The design audit of slice 1 of the history milestone: `spelled` left unpublished, every history command refusing `GIT_INDEX_FILE`, `commit_of` for the caller's revisions, the merge refusal read from raw parents, the added blobs read per commit, and the lists a new crate joins completed" to 19566 at the commit "[plans] The
+milestone on review rounds leaves: its last slice harvested and the review before the merge done",
+over the rest of its first slice, with the design that slice built still in it, counted with
+`git show <commit>:<that README> | wc -w`; and it left statements about the code that the landing
+made false in two milestones, which a later slice's session reads as claims. The deletion waits for
+that commit, after the review before the merge, because the review reads the README at the tip the
+harvest leaves: `rejected@agent-skills@plan-document-deleted-with-its-harvest`.
+
+**Relies on:**
+
+- `design@agent-skills@milestone-split-by-lifetime`
+- `design@agent-skills@design-home-is-built-intent`
+- `design@query@seeds-from-the-plan-s-decided-section`
 
 ### The record of a discussion sits in its plan document's directory beside the document the search reads, and every condition of a decided thread is in that document `##discussion-record-apart`
 

@@ -224,7 +224,7 @@ so in one line rather than being omitted, so a reader can tell an empty section 
 | How the work is done | in a milestone document: a pointer to `skill@knowledge-architect-planning@working-a-slice`, with an instruction to read it whole before each slice, and any addition the milestone's work needs. In a spec: one line naming this skill |
 | Names | every project shorthand the document uses, expanded to the file, function or command it names |
 | What the work is | what exists today at each site the work touches; what is outside the work and why, each exclusion naming the work or the decision that owns it |
-| What is already decided | the recorded decisions the design rests on and does not argue again, as references; and each recorded decision the work reverses or rewrites, with every text the reversal will repair, as the repair bullet of `skill@knowledge-architect-decision-recording@reversal-check` finds them, those `{{command}} show` lists as referencing it and those a grep of its wording returns (a tripwire, an issue, a restatement in a `CLAUDE.md` or a skill, a README, a comment), and the step, slice or harvest that judges or updates each; the heads its work or its harvest will touch without reversing or rewriting them, as `skill@knowledge-architect-planning@cutting-steps-and-slices` lists them; and a link to each discussion's `search/discussion-<n>.txt`. The outcome of each verdict of the discussion's search is an argument, in `deliberation.md`, as the assembly below says |
+| What is already decided | the recorded decisions the design rests on and does not argue again, as references; and each recorded decision the work reverses or rewrites, with every text the reversal will repair, as the repair bullet of `skill@knowledge-architect-decision-recording@reversal-check` finds them, those `{{command}} show` lists as referencing it and those a grep of its wording returns (a tripwire, an issue, a restatement in a `CLAUDE.md` or a skill, a README, a comment), and the step, slice or harvest that judges or updates each; the heads its work or its harvest will touch without reversing or rewriting them, as `skill@knowledge-architect-planning@cutting-steps-and-slices` lists them; and a link to each discussion's `search/discussion-<n>.txt` |
 | Criteria | one item per criterion, ``### <criterion> `##<id>` ``: its kind, its source and its satisfaction |
 | Threads | in `deliberation.md`: one item per thread, ``### <resolution> `##<id>` ``: who proposed it and in which message, its final state, the arguments that moved it, the section that carries its shape, and the owner's ruling that closed it, attributed, with its message, or, for a thread closed `argued`, the argument that closed it; and each default labelled `D<n>` the owner ruled on it, with its label and the ruling |
 | Arguments | in `deliberation.md`: one item per argument of the discussion, ``### <argument> `##arg-<n>` ``: its message, who gave it, the threads it bears on, and its key words, the session's verbatim and the owner's attributed |
@@ -242,6 +242,8 @@ so in one line rather than being omitted, so a reader can tell an empty section 
 | Harvest | what lands where and when: each row names what it harvests, each thread among it, the durable home each of its decisions lands in, and the mapping of the thread to its entries' slugs that `skill@knowledge-architect-decision-recording@head-writing` asks for. In a spec, its rows; in a milestone, each slice's row in that slice's spec, and the row of the milestone document itself in it |
 | Later consequences | what each later piece of work adds or replaces, so a later reader knows what was deliberately left |
 
+%% The split, a slice's own rows in its spec, and the Names exception:
+%% `design@agent-skills@milestone-split-by-lifetime`.
 **A milestone's design is split across its documents from the start, by lifetime.** The milestone
 document and one spec per slice are written together, in the session that converged. A milestone
 document that held every slice's design would be read whole at every slice's grounding, and grows
@@ -289,8 +291,8 @@ argument. A slice's design audit searches the record with the two `README.md` fi
   when its work lands, so a log would be history in a file that keeps none. The commit says what
   was corrected.
 - **A plan document holds no history**: no account of its review rounds, its audits or the reviews
-  of its work, whose commit messages hold them, and no copy of an issue it closes, which it cites by
-  the commit that closes it, keeping only a fact its work needs. Each slice's audit gives the search
+  of its work, whose commit messages hold them, and no copy of an issue already closed, which it
+  cites by the subject of the commit that closed it, keeping only a fact its work needs. Each slice's audit gives the search
   the milestone's `README.md` as its work, so every agent of every audit reads such text again.
 
 **Items.** A thread, an argument, a criterion and an acceptance criterion are items: a
@@ -350,7 +352,8 @@ document.
 %% The verbatim words in a committed transcript: `design@agent-skills@committed-transcript` and
 %% `design@agent-skills@attribution-replaces-quotation`; attributions in the items:
 %% `design@agent-skills@only-underivable-premise-attributed`;
-%% the generated lines alone committed: `design@agent-skills@plan-commits-the-generated-lines`.
+%% the generated lines alone committed: `design@agent-skills@plan-commits-the-generated-lines`;
+%% rulings cited by their message: `design@agent-skills@plan-records-the-exchange`.
 - **The owner's words are attributed in the items**, as `primer@design-heads` says of a plan
   document's items and a commit message, each citing its message; the verbatim words of a design discussion on the full path are in its
   transcript, a file of `transcripts/`; a bounded-path discussion commits none, and its words survive
@@ -358,6 +361,8 @@ document.
 %% A discussion's search takes its transcript's number so that one number finds both; the rival,
 %% numbering the searches on their own, breaks that, and so would a second search of one discussion
 %% taking a number of its own. The numbered names: `design@model@plan-document-directory`.
+%% Verdict outcomes as arguments: `design@agent-skills@search-record-kept-per-occasion` and
+%% `design@agent-skills@verdicts-reach-the-conformance-review`.
 - **The discussion's record search** leaves, of what `{{command}} worklist` writes, only
   `generated-lines.md`, copied after `{{command}} worklist --verify` passes, as
   `search/discussion-<n>.txt` beside the `README.md` of the document whose draft the search read,
@@ -702,8 +707,7 @@ design the gap defeats or on the ruling the documents reserve to the owner.
      `git log --grep='design audit'`.
      **An answer that relaxes a ruling of the owner, or turns it from its direction, is a scope
      change even when it is the one answer the document implies.** It is applied with the
-     others, and also listed as a default awaiting the owner: in the slice's spec where it bears
-     on that slice's threads alone, in the milestone document otherwise. A premise
+     others, and also listed as a default awaiting the owner. A premise
      the session supplied to such a default is checked before the owner rules on it, per
      `primer@owner-word-premise`.
    - **A change to the slices.** An audit that finds the work needs another slice, or a slice split
@@ -765,16 +769,19 @@ design the gap defeats or on the ruling the documents reserve to the owner.
    `skill@knowledge-architect-review@review-axes` defines it and says what it owes: the harvest
    writes the record the decision-record, routing and standing-state axes judge, so the review of
    point 4 cannot see it.
+%% What the slice built leaves the milestone: `design@agent-skills@slice-built-design-leaves-the-milestone`.
 7. **The slice's spec is harvested** in a commit of its own, after the review before the merge has
    read the tip that holds it, as `skill@knowledge-architect-planning@plan-document-leaves` says. The
    same commit deletes from the milestone document what the slice built, rewriting none of it: the
    decided design the harvest row names, its lines of New names, in one place, its rows of "What is
    already decided", its premortem causes the harvest judged, and "What the work is" at the sites
-   the landing changed. Where a text left in the milestone relied on what is deleted, it cites the
-   heads the harvest wrote in its place; no list of what the slice landed is written. A later slice's
-   spec cites the heads it builds on in its own "What is already decided", which seeds its audit.
-   What crosses slices and is still to be built stays in the milestone document, amended in place
-   where the landing changed it. The deletion waits for this commit because the review before the
+   no remaining slice touches. A passage that also states what is still to be built, such as "What
+   the work is" at a site a later slice touches, or a heading that names both, keeps only that part,
+   amended in place where the landing changed it. Where a text left in the milestone relied on what
+   is deleted, it cites the heads the harvest wrote in its place; no list of what the slice landed is
+   written. The same commit adds to each later slice's spec, in its own "What is already decided",
+   the heads it builds on that the spec does not cite yet, since that section seeds its audit. The
+   deletion waits for this commit because the review before the
    merge reads the milestone document as the harvest left it.
 
 %% A spec of several steps on one branch, with no stated procedure, cannot tell which points of a

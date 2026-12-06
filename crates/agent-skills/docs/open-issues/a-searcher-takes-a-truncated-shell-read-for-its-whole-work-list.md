@@ -58,5 +58,5 @@ and a run of the measurement above showing each list read whole. Leads, not deci
   that program: no model between the file and the agent, at the cost of a larger change to how the
   search is dispatched, and such a driver could also serve harnesses other than `claude`.
 
-The size of the work, which `design@agent-skills@milestone-split-by-lifetime` bounds for a slice's
-audit, is a separate cause of the searchers' context and does not close this.
+The size of the work, which `issue@agent-skills@a-slice-audit-s-work-may-stay-above-half-the-worklist-bound`
+measures for a slice's audit, is a separate cause of the searchers' context and does not close this.

@@ -6,6 +6,12 @@
 
 #### knowledge-architect-agent-skills
 
+- patch: the design-conformance reviewer reads the outcome of each verdict of a
+  discussion's record search in the plan document's `deliberation.md`. In each plan document still
+  live, move each row of the table of outcomes in "What is already decided" into `deliberation.md`,
+  as an argument item that names the row's entry and states its outcome, unless an argument of that
+  file already states it, then delete the table; and move each ruled default, with its label and
+  its ruling, from "Defaults awaiting the owner" into the item of the thread it bears on.
 - patch: the setup skill asks the documentation lints, `missing_docs`,
   `clippy::missing_errors_doc` and `clippy::missing_panics_doc`, turned into failures by the clippy
   gate, only of a crate in the project's consumer interface, or partly in it, as its heads record
@@ -134,6 +140,9 @@
 
 #### knowledge-architect
 
+- minor: the number `transcript show` prints before each line, the line's number in
+  the session's own file, is a printed form the installed text reads: a planning item cites the
+  owner's message by it, so it changes only with an entry here.
 - minor: `worklist --out` takes `--pull-in <ref>`, an entry selected alone,
   `--planned <path>`, a file the work will change or create, which touches its Component and every
   Component enclosing it, the project's root given as `.`, and `--component <name>`, a Component the

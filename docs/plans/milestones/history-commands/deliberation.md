@@ -1178,3 +1178,14 @@ that issue's later conversion; `issue@knowledge-architect@the-target-project-and
 is respected, since the history crate's README states the conditions under which it is guaranteed,
 as every published crate's README will, and that it also runs outside a target project with no
 guarantee.
+
+### Leads 3 and 4 of the principle judges' issue stay open `##arg-85`
+
+The reply to transcript 1, L898, the session, on the search's verdicts. Threads:
+`thread@history-commands@taken-in-history-tasks`. Key words: "It decides no principle. Turning the
+pin-move fact into a principle's rule, or narrowing the git rule, would be a decision of its own,
+about all tools." The outcome:
+`issue@knowledge-architect@four-leads-for-new-decisions-from-the-principle-judges`, whose re-entry
+point is met for its leads 3 and 4, keeps both open: this work applies
+`design@knowledge-architect@one-program-for-the-tools` as it stands, and lists the history crate among `git`'s
+dependents, and turning either lead into a principle's rule is a decision about every tool.

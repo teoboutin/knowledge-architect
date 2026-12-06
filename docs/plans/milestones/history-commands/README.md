@@ -97,9 +97,12 @@ the live tree.
 | the merge replay | a rewrite that moves commits onto another parent, one `git merge-tree` per commit, by `git`'s replay function, per `thread@history-commands@replay-mechanism`: `move-commits`, `squash-scattered` |
 | the backup ref | the ref a rewrite creates for the old head before it moves the branch, per `thread@history-commands@old-head-kept` |
 | the hook | the trait that regenerates the generated files of a replayed tree, `TreeFixer`, a trait of the history crate, per `thread@history-commands@generated-files-at-replay`: `git`'s replay returns each commit's merged tree or its conflicted paths to the history crate, which decides which conflicts the hook resolves and calls it; `cli` implements it over `check` |
-| the dispatch sites | the three places that hand `init` to `cli::init`, then call `cli::locate_typed` and hand `history` to `cli::history` where it finds no manifest of the repository, as slice 1 built them under the decided design of the dispatch: `path@cli@src/main.rs`, `path@agent-skills@snippets/xtask-main.rs` and the crate documentation's example in `path@cli@src/lib.rs`, per `design@cli@init-is-handed-over-before-a-project-is-located` |
+| the dispatch sites | the three places that hand `init` to `cli::init`, then call `cli::locate_typed` and hand `history` to `cli::history` where it finds no manifest of the repository, as slice 1 built them: `path@cli@src/main.rs`, `path@agent-skills@snippets/xtask-main.rs` and the crate documentation's example in `path@cli@src/lib.rs`, per `design@cli@init-is-handed-over-before-a-project-is-located` |
 | the harvest commit | the commit of a slice that writes its harvest rows into the design homes |
+| the plan review, the plan re-review | the first and the second review of this document after the discussion, each named by the commit that records it in the opening of this milestone's `deliberation.md` |
 | the scout | `agent@knowledge-architect-code-split-scout`, dispatched on the draft in the reply to transcript 1, L600 |
+| the search | the record search of the discussion, the saved workflow `knowledge-architect-record-search`, run on the draft in the reply to transcript 1, L600, its verdicts answered in the reply to transcript 1, L898 |
+| the closed failing-message issue | `a-failing-message-waits-for-a-history-edit-while-work-is-uncommitted`, an issue of `check` that the commit "[plans, check] Repair of the first review of the history milestone: the reword, the fold and the replay in `git`, the dispatch after `locate`, `backups` that loses nothing, and the git ask at 2.40" deletes; it reads in the history as `path@elsewhere@crates/check/docs/open-issues/a-failing-message-waits-for-a-history-edit-while-work-is-uncommitted.md` at that commit's parent |
 | the worktree spec | the spec of the permanent worktree slots, which landed on the main branch, its work, its harvest and its deletion, before this branch was rebased onto it, and split `git`'s source into modules by domain; it reads in the history as `path@elsewhere@docs/plans/specs/permanent-worktree-slots/` at the parent of the commit "[plans, agent-skills, testing, knowledge-architect] The spec of the permanent worktree slots leaves, its work landed", and its harvest is the commit "[worktree-pool, knowledge-architect, git, agent-skills, check, cli, mutate, plans] The harvest of the permanent worktree slots: the pool's heads, its Component and names, the git library's owner and its lock, the writer's fourth copy, and every touched head's new member" |
 | the slot invariant | the rule of `skill@knowledge-architect-review@review-invariants` that every subagent that works in a worktree works in a slot of `cargo klarch worktree take`, in which no commit is made |
 | the closed history issue | `no-published-command-rewrites-a-branch-s-history`, which the commit "[plans, knowledge-architect, agent-skills, xtask] The milestone of the history commands: `klarch history` ports the history subcommand of the triocfd tool in three slices" deletes, since this plan schedules its work; it reads in the history as `path@elsewhere@docs/open-issues/no-published-command-rewrites-a-branch-s-history.md` at that commit's parent |
@@ -452,13 +455,12 @@ generated_list                                     crates/check/src/commands/mod
 read_tree, commit_tree                             crates/check/src/commands/history.rs (private)
 cli::init, cli::locate, cli::refuse_a_foreign_build, cli::refuse_another_version, cli::run
 Purpose::Index                                     crates/check/src/extension.rs
-Declared (private), CommitsDecl (pub(crate)), Manifest::find    crates/model/src/manifest.rs
 ObjectId, CommitObject::rewritten, write_tree (objects.rs); reword_refusals, Rewritten (rewrite.rs); top_level (repository.rs); run, refuse_index_file (crates/history/src/lib.rs): existing, built by slice 1
 ```
 
 ## Decided design
 
-### Every command of the port ships, beside the backups command
+### Every command of the port ships
 
 From `thread@history-commands@taken-in-history-tasks`. The owner took in, in transcript 1, L556, the whole
 table the session showed: `reword`, the fold of `fixup!` commits, the rebase onto a moved main with
@@ -481,13 +483,13 @@ The fold and the rebase are modes of other commands, per `thread@history-command
   Defeating fact: its message, which can carry a record, would not reach main, and no check of the
   branch says so.
 
-### `git` gains a raw commit-object reader and writer, trees by `cat-file --batch` and `mktree`, ref moves by compare-and-swap, the reword, the fold and the replay as one function each, and `gc.auto=0` on every writing invocation
+### `git` gains the fold and the replay as one function each, and `gc.auto=0` on every writing invocation
 
 From `thread@history-commands@git-write-side`, shape (b) (`argument@history-commands@arg-50`,
 `argument@history-commands@arg-51`). Conditions:
 
-- Rewording the messages of a range, folding fixup commits into their targets, and replaying a list
-  of commits onto a parent are each one function of `git`, per
+- Folding fixup commits into their targets and replaying a list of commits onto a parent are each
+  one function of `git`, as rewording the messages of a range is, per
   `principle@an-operation-in-git-s-terms-is-the-library-s`. The history crate chooses which commits,
   in which order, with which messages, and what the check after the rewrite must find. The replay
   and the fold each return, per commit, the merged tree or the conflicted paths to their caller,
@@ -668,19 +670,14 @@ From `thread@history-commands@generated-files-at-replay` and
   (`argument@history-commands@arg-33`).
 - Its premise is judged by `acceptance@history-commands@reorder-passes-commits`.
 
-### `reword` admits uncommitted changes in the working tree and the index; every history edit that checks out trees needs a clean tree
+### Every history edit that checks out trees needs a clean tree
 
 From `thread@history-commands@reword-with-dirty-tree` (`argument@history-commands@arg-59`).
 Conditions:
 
 - Every other rewriting command refuses a dirty tree, untracked files included.
-- `design@knowledge-architect@no-operation-loses-content` is split, as slice 1's harvest wrote it:
-  the rule that no operation loses content keeps the slug, and the rule that the branch's own
-  history is edited only with a clean tree is
-  `design@knowledge-architect@history-edited-only-with-a-clean-tree`, which states its argument and
-  the case of a history edit that changes no tree, run with uncommitted changes. Its rule covers
-  every other rewriting command, which checks trees out; slice 2's harvest names the tree-changing
-  commands there.
+- `design@knowledge-architect@history-edited-only-with-a-clean-tree` covers every other rewriting
+  command, which checks trees out; slice 2's harvest names the tree-changing commands there.
 
 ### The triocfd version is the reference each slice ports from, under seven rules that bind this milestone
 
@@ -700,8 +697,9 @@ From `thread@history-commands@port-reference`. The rules are "How the work is do
 
 **Outcome to exit code.** Total over the outcomes of every history command, per
 `principle@exit-code-ladder` as `design@check@fix-exit-code-after-a-write` reads it, code 2 only
-where nothing was written; each slice adds its commands' rows to the table "Exit codes" of
-`path@cli@README.md`, which holds the rows of slice 1's `reword`, `backups` and `list-large-paths`.
+where nothing was written; each slice adds its commands' outcomes to the table "Exit codes" of
+`path@cli@README.md`, one row per code, in the cells where slice 1 wrote those of `reword`, `backups`
+and `list-large-paths`.
 "Nothing written" means that no ref, no index and no file of the working tree
 changed: objects that no ref reaches may have been written, as a plan run writes them, since they
 leave the tree as it was, which is what code 2 promises in that head's reading, "since code 2 of
@@ -714,12 +712,12 @@ arguments writes no object either, per `principle@a-refusal-by-arguments-writes-
 | every command but `backups` | no merge base of the base and HEAD: the refusal names histories with no common commit and a shallow clone, told apart by `rev-parse --is-shallow-repository`, and for a shallow clone `git fetch --unshallow` | 2, nothing written |
 | a rewriting command, without `--apply` | `--apply` would succeed | 0 |
 | a rewriting command, without `--apply` | `--apply` would refuse: a merge commit in the range, its parents read from its raw object; a detached HEAD, or a HEAD that is a symbolic ref to a ref outside `refs/heads/`, such as a tag or a remote-tracking ref, named in the refusal; a dirty tree, for every command but `reword`; a conflict on a path the hook does not regenerate; a commit's tree the hook refuses, per `design@model@assembled-file-not-overwritten`; a commit the rewrite would empty; a fixup whose target is not in the range; a commit named that is not in the range; a message holding a NUL byte | 1, no ref moved |
-| a rewriting command, with `--apply` | applied: the backup ref created, the branch moved, the working tree brought to the new tip | 0 |
+| a rewriting command, with `--apply` | applied: the backup ref created, the branch moved, the working tree brought to the new tip, except by `reword`, which leaves it untouched | 0 |
 | a rewriting command, with `--apply` | any refusal of the plan run, or a verification that fails before the move | 1, no ref moved |
 | a rewriting command, with `--apply` | git fails to write an object or to create the backup ref | 2, with git's reason, no ref created or moved; the objects written before are reached by no ref, as a plan run's are |
 | a rewriting command, with `--apply` | the compare-and-swap lost, the branch having moved meanwhile | 1, the backup ref left and named, the branch as the other writer left it |
 | a rewriting command, with `--apply` | git fails to move the branch ref after the backup ref was created | 1, with git's reason, the backup ref left and named |
-| a rewriting command, with `--apply` | git fails to update the working tree after the ref moved | 1, with git's reason, naming the backup ref and the undo command |
+| a rewriting command but `reword`, with `--apply` | git fails to update the working tree after the ref moved | 1, with git's reason, naming the backup ref and the undo command |
 
 ## Losing alternatives
 
