@@ -283,31 +283,13 @@ nothing is decided: the question goes to the owner, as a contradiction does, per
 
 ## Dispatching work `##dispatching-work`
 
-**A session that can dispatch agents judges how the work is divided between itself and the agents
-it dispatches.** The main session dispatches so that its context stays for what only it can do,
-the design, the decisions and the exchange with the owner, while agents carry the rest; an agent
-that dispatches in turn weighs the same way for its own piece. No instruction of this workflow
-fixes a size or a kind of work for this; a dispatch that a skill or an agent fixes at a step is made
-as that text says, and is not judged here. The session or the agent that carries a piece of the
-work is its carrier.
-
-- **One carrier** takes two pieces that reason over the same details, so that no carrier reads
-  again what another read: verifying findings and repairing them, or writing a change and its
-  commit.
-- **Separate carriers** take two pieces when one judges the other, as a review or an independent
-  verification judges what it reads, even where the two reason over the same details; or when
-  neither needs what the other reads, and splitting them saves context.
-- **The session dispatches** a piece when a brief can carry what the piece needs of the session's
-  context and the session needs only its result, not the reading and the trials behind it: an
-  investigation, a survey, a search for another shape, a mechanical change.
-- **The session carries** a piece when it will reason later over the details the piece reads, or
-  when the brief would cost about as much as the work: a fresh agent first reloads its
-  instructions.
-- **Between the two**, as for implementing a design, the session weighs what the brief leaves out
-  against the context that carrying the piece spends. The main session's context holds the
-  exchange with the owner, which no brief rebuilds, while an agent's is rebuilt by dispatching it
-  again; and every later turn costs more as the context grows. A plan document carries most of
-  what an implementer needs.
+**A session carries its own work.** It dispatches an agent where a step of an installed text fixes a
+dispatch, such as a review, as that text says; and where it judges that a piece runs better apart: a
+piece whose result it needs and not the reading behind it, such as a survey or an investigation,
+alone or beside independent pieces of the same kind run in parallel. Work that needs the design,
+such as implementing it, needs it in the context of whoever carries it, and a brief carries it only
+in part. A brief gives the task and names the skills that govern it; a shape those skills govern is
+decided by the agent that holds them.
 
 **A dispatched piece is what its brief gives the agent, and the agent carries all of it**: the
 session does not take over a part of it while it is dispatched, such as its commit because that
