@@ -1349,6 +1349,55 @@ fn an_anchor_name_no_reference_can_spell_is_repaired_where_it_is_declared() {
     );
 }
 
+/// The claim: a key that is no bare key is spelled as a TOML basic string, its `"`, its `\` and
+/// its control characters escaped, the empty key included, so the spelling reads back as the key.
+/// Mutations checked, each caught: in `toml_key`, `'"' => out.push_str("\\\""),` made
+/// `'"' => out.push('"'),`; `'\\' => out.push_str("\\\\"),` made `'\\' => out.push('\\'),`;
+/// and `c if c.is_control() =>` made `c if false =>`.
+#[test]
+fn a_key_that_is_no_bare_key_is_spelled_as_a_basic_string() {
+    assert_eq!(toml_key("a-B_9"), "a-B_9");
+    assert_eq!(toml_key(""), "\"\"");
+    let key = "q\"b\\t\td\u{1}e\u{7f}";
+    let spelled = toml_key(key);
+    assert_eq!(spelled, "\"q\\\"b\\\\t\\td\\u0001e\\u007F\"");
+    let read: toml::Table =
+        toml::from_str(&format!("{spelled} = 1")).expect("the spelling is a key TOML reads");
+    assert!(read.contains_key(key), "{read:?}");
+}
+
+/// The claim: a complaint that names a location's table prints its key as TOML writes it, quoted
+/// where the key is no bare key, so `"a b"` is not printed `[locations.a b]`, which TOML does not
+/// read, nor `"a.b"` printed `[locations.a.b]`, a nested table; a bare key stays bare. Mutations
+/// checked, each caught: in `toml_key`, `let bare = !key.is_empty()` made
+/// `let bare = true || !key.is_empty()`; and `.all(|c| c.is_ascii_alphanumeric() || c == '-'`
+/// made `.all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-'`.
+#[test]
+fn a_location_key_is_printed_as_toml_writes_it() {
+    let m = declaring_full(
+        "",
+        "[locations.\"a b\"]\npath = \"one\"\nregisters = [\"nothing\"]\n\n\
+         [locations.\"a.b\"]\npath = \"two\"\nregisters = [\"nothing\"]\n\n\
+         [locations.plain]\npath = \"three\"\nregisters = [\"nothing\"]\n\n",
+        "[]",
+        "[]",
+        "[]",
+        "[]",
+    );
+    let carries: Vec<String> = whats(&m)
+        .into_iter()
+        .filter(|w| w.contains("carries `nothing`"))
+        .collect();
+    assert_eq!(
+        carries,
+        [
+            "[locations.\"a b\"] carries `nothing`, which is no register",
+            "[locations.\"a.b\"] carries `nothing`, which is no register",
+            "[locations.plain] carries `nothing`, which is no register",
+        ]
+    );
+}
+
 /// The claim: an empty anchor name is stated in words at each declaration site, with why that
 /// site gives none, and only a components row is told that it spells the project's root: the
 /// project's name `""` is empty, and a location's key `""`, shown as `[locations.""]`, is an empty

@@ -1054,7 +1054,8 @@ fn declarations(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inpu
             out.push(Finding::in_file(
                 MANIFEST_NAME,
                 format!(
-                    "[locations.{name}] names `{}`, which is a file",
+                    "{} names `{}`, which is a file",
+                    crate::manifest::keyed_table("locations", name),
                     slashed(&decl.path)
                 ),
                 "a location is a directory carrying register homes; point it at one",

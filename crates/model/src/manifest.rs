@@ -858,7 +858,7 @@ fn normalise_paths(declared: &mut Declared, complaints: &mut Vec<Finding>) -> Re
         .retain_mut(|row| normalise_one("[project] components", &mut row.path, complaints));
     declared.locations.retain(|name, decl| {
         normalise_one(
-            &format!("[locations.{name}] path"),
+            &format!("{} path", keyed_table("locations", name)),
             &mut decl.path,
             complaints,
         )
@@ -901,6 +901,45 @@ pub fn normalise_one(list: &str, path: &mut PathBuf, complaints: &mut Vec<Findin
     true
 }
 
+/// The header of the table `[<table>.<key>]`, its key spelled as [`toml_key`] spells it.
+pub(crate) fn keyed_table(table: &str, key: &str) -> String {
+    format!("[{table}.{}]", toml_key(key))
+}
+
+/// A key as TOML writes it: bare where it is a bare key of TOML, one or more ASCII letters, digits,
+/// `-` and `_`, and otherwise a basic string, its `"`, its `\` and its control characters escaped.
+///
+/// A complaint that names a keyed table prints its key so, since the parsed key holds no quotes:
+/// `[locations.a b]` is a header the manifest does not hold and TOML does not read, and
+/// `[locations.a.b]` reads as a nested table. The key is the one the manifest wrote, a literal
+/// string respelled as a basic string included, so a refused row is still found as written, per
+/// `principle@printed-paths-with-slashes`.
+pub(crate) fn toml_key(key: &str) -> String {
+    let bare = !key.is_empty()
+        && key
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+    if bare {
+        return key.to_string();
+    }
+    let mut out = String::from("\"");
+    for c in key.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\u{8}' => out.push_str("\\b"),
+            '\t' => out.push_str("\\t"),
+            '\n' => out.push_str("\\n"),
+            '\u{c}' => out.push_str("\\f"),
+            '\r' => out.push_str("\\r"),
+            c if c.is_control() => out.push_str(&format!("\\u{:04X}", u32::from(c))),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
 /// The name of every Component, the root's first, then the declared ones in declaration order.
 fn component_names(declared: &Declared) -> Vec<String> {
     std::iter::once(declared.project.name.clone())
@@ -924,7 +963,7 @@ fn resolve_search_whole_for(
     let root = declared.project.name.clone();
     let names = component_names(declared);
     for register in registers.0.iter_mut() {
-        let name = register.name.clone();
+        let table = keyed_table("registers", &register.name);
         register.search_whole_for.retain(|component| {
             if names.contains(component) {
                 return true;
@@ -932,7 +971,7 @@ fn resolve_search_whole_for(
             complaints.push(Finding::in_file(
                 MANIFEST_NAME,
                 format!(
-                    "[registers.{name}] search-whole-for names `{component}`, which is no \
+                    "{table} search-whole-for names `{component}`, which is no \
                      component of this project"
                 ),
                 format!(
@@ -986,6 +1025,7 @@ fn resolve_components(
     }
     for register in registers.0.iter_mut().filter(|r| !r.components.is_empty()) {
         let name = register.name.clone();
+        let table = keyed_table("registers", &name);
         let dir = register.dir.clone();
         let mut kept = Vec::new();
         for component in std::mem::take(&mut register.components) {
@@ -1032,7 +1072,7 @@ fn resolve_components(
             match why {
                 Some((why, action)) => complaints.push(Finding::in_file(
                     MANIFEST_NAME,
-                    format!("[registers.{name}] names the component `{component}`, {why}"),
+                    format!("{table} names the component `{component}`, {why}"),
                     action,
                 )),
                 None => {
@@ -1169,6 +1209,7 @@ fn resolve_anchors(
         });
     }
     for (name, decl) in &mut declared.locations {
+        let table = keyed_table("locations", name);
         // A location carries the registers it names, and a name that is no register is a
         // complaint against the row rather than a register the location silently lacks.
         let mut dirs: Vec<(String, String)> = Vec::new();
@@ -1176,9 +1217,10 @@ fn resolve_anchors(
             let Some(known) = registers.by_name(register) else {
                 complaints.push(Finding::in_file(
                     MANIFEST_NAME,
-                    format!("[locations.{name}] carries `{register}`, which is no register"),
+                    format!("{table} carries `{register}`, which is no register"),
                     format!(
-                        "declare it in [registers.{register}], or name one of {}",
+                        "declare it in {}, or name one of {}",
+                        keyed_table("registers", register),
                         registers.listed()
                     ),
                 ));
@@ -1187,7 +1229,7 @@ fn resolve_anchors(
             if Registers::is_plan_register(register) {
                 complaints.push(Finding::in_file(
                     MANIFEST_NAME,
-                    format!("[locations.{name}] carries `{register}`, a plan register"),
+                    format!("{table} carries `{register}`, a plan register"),
                     format!(
                         "remove it from the row; the plan anchors, which the tool constructs under \
                          {PLANS_DIR}/, carry it alone"
@@ -1201,7 +1243,7 @@ fn resolve_anchors(
             if known.scope == Scope::Root {
                 complaints.push(Finding::in_file(
                     MANIFEST_NAME,
-                    format!("[locations.{name}] carries `{register}`, which the project's root alone carries"),
+                    format!("{table} carries `{register}`, which the project's root alone carries"),
                     "remove it from the row; its entries go in the root's home of the register",
                 ));
                 return false;
@@ -1212,7 +1254,7 @@ fn resolve_anchors(
                 complaints.push(Finding::in_file(
                     MANIFEST_NAME,
                     format!(
-                        "[locations.{name}] carries the {} and {other} registers at one \
+                        "{table} carries the {} and {other} registers at one \
                          directory, `{}`",
                         known.name, known.dir
                     ),
@@ -1241,7 +1283,7 @@ fn resolve_anchors(
                 complaints.push(Finding::in_file(
                     MANIFEST_NAME,
                     format!(
-                        "[locations.{name}] carries the {at_path} register at its own path, and \
+                        "{table} carries the {at_path} register at its own path, and \
                          `{register}` besides"
                     ),
                     "declare another location for it; the location is the home of the register \
@@ -1260,12 +1302,7 @@ fn resolve_anchors(
                 .filter_map(|r| registers.by_name(r))
                 .map(|r| (r.name.clone(), r.home_in(&decl.path)))
                 .collect(),
-            // An empty key is shown as TOML writes it, since `[locations.]` names no table.
-            declared_at: if name.is_empty() {
-                "[locations.\"\"]".to_string()
-            } else {
-                format!("[locations.{name}]")
-            },
+            declared_at: table,
             tool_built: false,
             is_root: false,
         });

@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 
 use crate::finding::Finding;
-use crate::manifest::{Manifest, MANIFEST_NAME};
+use crate::manifest::{toml_key, Manifest, MANIFEST_NAME};
 
 /// The phase-1 contribution of every extension of a binary.
 #[derive(Debug, Default)]
@@ -40,9 +40,15 @@ pub fn contribute(manifest: &mut Manifest, contribution: Contribution) {
     for table in manifest.extension_tables() {
         if !tables.contains(&table) {
             let what = if manifest.table(table).is_some_and(toml::Value::is_table) {
-                format!("[{table}] is a table no extension of this binary reads")
+                format!(
+                    "[{}] is a table no extension of this binary reads",
+                    toml_key(table)
+                )
             } else {
-                format!("`{table}` is a top-level key no extension of this binary reads")
+                format!(
+                    "`{}` is a top-level key no extension of this binary reads",
+                    toml_key(table)
+                )
             };
             complaints.push(Finding::in_file(
                 MANIFEST_NAME,
@@ -57,7 +63,10 @@ pub fn contribute(manifest: &mut Manifest, contribution: Contribution) {
         if !present.iter().any(|p| p == table) {
             complaints.push(Finding::in_file(
                 MANIFEST_NAME,
-                format!("[{table}] is missing, and an extension this binary registers reads it"),
+                format!(
+                    "[{}] is missing, and an extension this binary registers reads it",
+                    toml_key(table)
+                ),
                 "declare it; a manifest cannot switch an extension off by leaving its table out",
             ));
         }
