@@ -173,9 +173,10 @@ Illustration of the shape:
     and picked abandoning in R7 with the cost named in the reply to R6 of longer sessions that
     compact more often, while stating that subagents stay available for tasks and parallel work, so
     no loss of parallel implementation is ranked; a ranking no goal makes: the owner's ranking.
-    The owner reported, after slice 1 landed, that slice 1, carried by its session with only the
-    fixed dispatches, went faster than most branches since orchestration was added, and that its
-    time and tokens were lost in three ways: a brief close to the work it hands on; a dispatched
+    The owner reported, during the review before slice 1's merge, that slice 1, carried by its
+    session with only the fixed dispatches, went faster than most branches since orchestration was
+    added, and judged that a good part of the time and tokens was lost in three ways: a brief likely
+    close to the work it hands on; a dispatched
     agent grounding again on each subject it touches, to meet the primer's rules on checking claims;
     and the verification a conclusion that comes back owes, which work the session carries itself
     does not. The owner argued that implementation and design work need the design in the context of

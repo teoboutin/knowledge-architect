@@ -870,8 +870,8 @@ agent's is rebuilt by dispatching it again. Its evidence of real use was the own
 main session nearly never dispatched where the owner believed it useful, on which the rival of no
 text, `primer@room-to-judge` alone, lost. The goal it served was abandoned on the owner's word,
 with no goal in its place. The owner then reported that unexpected and unintended behaviours were
-seen under it, and that a slice carried by its session went faster, its time and tokens lost under
-the division in briefs close to the work, in an agent's second grounding, and in the verification
+seen under it, and that a slice carried by its session went faster, judging that a good part of the
+time and tokens lost under the division went to briefs likely close to the work, in an agent's second grounding, and in the verification
 a returned conclusion owes; work that needs the design needs it in the context of whoever carries
 it. Kept because a doubt remains: a session that carries its work grows its context, and each later
 turn costs more. https://platform.claude.com/docs/en/build-with-claude/working-with-messages says
