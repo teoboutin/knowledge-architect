@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-102 entries
+103 entries
 
 | kind | title |
 | --- | --- |
@@ -9,6 +9,7 @@
 | defect | [A spec worked without its design audit, as the rule allows, missed a critical gap an audit would have listed](a-spec-worked-without-its-design-audit-missed-a-critical-gap.md) |
 | defect | [A wrapped `Outcome` line escapes the search for pending outcomes before an intake's merge](a-wrapped-outcome-line-escapes-the-search-for-pending-outcomes.md) |
 | defect | [In an adopting project, a finding sent upstream is counted again as a violation left on old text at every later pass](an-upstream-finding-stays-in-every-later-old-text-count.md) |
+| defect | [Some fragments of the routing and standing-state reviewers' failure tables miss a source form of the finding their row describes](some-failure-table-fragments-miss-a-source-form-of-their-finding.md) |
 | defect | [Texts of the workflow and of this repository send the owner more than the closed list of what is the owner's](texts-send-the-owner-more-than-the-closed-list.md) |
 | defect | [The agentic-workflow audit's preflight is told to fail when a listing it saves has no row, which a project with no issue or no tripwire meets](the-agentic-workflow-audit-s-preflight-fails-where-a-listing-has-no-row.md) |
 | defect | [The agentic-workflow audit takes an unknown value of `from` as a restart, and skips its preflight, drafts, verify and dedup steps](the-agentic-workflow-audit-takes-an-unknown-from-as-a-restart.md) |
