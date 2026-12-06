@@ -495,6 +495,7 @@ a `rejected` entry, and recorded where one holds.
   `the-one-decision-per-head-head-holds-an-account-and-an-unrunnable-measurement` recorded, each citing text repaired, the two plan documents of `milestone@plans@consumer-interface`
   that cite the first included; the round counts of the fifteen pull requests, re-taken by the
   method of the milestone's "What the work is", added to the series of
-  `issue@agent-skills@the-review-cost-counts-are-not-compared-yet`;
+  `issue@agent-skills@the-review-cost-counts-are-not-compared-yet`, with this milestone recorded
+  there as an occasion judged none on the owner's word, with the milestone document's ground;
   `issue@agent-skills@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`
   narrowed to commits that write no head.
