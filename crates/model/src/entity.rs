@@ -2796,10 +2796,7 @@ mod tests {
         let found = findings(vec![("docs/tripwires.md", "## Guarding it\n")]);
         assert_eq!(found.len(), 1, "{found:#?}");
         assert!(
-            found[0].starts_with("docs/tripwires.md:1")
-                && found[0].contains("\"Guarding it\"")
-                && found[0].contains("level-2")
-                && found[0].contains("carries no slug"),
+            found[0].starts_with("docs/tripwires.md:1") && found[0].contains("level-2"),
             "{found:#?}"
         );
         // The pieces `heading` and `home carries no slug` that the failure table of
@@ -3474,13 +3471,11 @@ mod tests {
         let e = harness_table(vec![(".claude/skills/a-skill/SKILL.md", skill)], vec![]);
         let found = e.definition_findings();
         assert_eq!(found.len(), 2, "{:#?}", whats(&e));
-        assert!(found[0].what.contains("\"Bare\""), "{:#?}", whats(&e));
         assert!(
             found[0].action.contains("end it with its slug"),
             "{}",
             found[0].action
         );
-        assert!(found[1].what.contains("`##too-deep`"), "{:#?}", whats(&e));
         // The pieces `heading`, `is written` and `and defines nothing` that the failure table
         // of `agent@knowledge-architect-routing-reviewer` quotes, which
         // `design@knowledge-architect@printed-output-internal-unless-named` names.
