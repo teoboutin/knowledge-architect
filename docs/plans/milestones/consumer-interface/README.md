@@ -366,7 +366,8 @@ slice that builds it: `thread@consumer-interface@head-test-reads-the-interface`,
     documented items is more natural for a project that serves a specific purpose and use case,
     while Rust serves many different users, shapes and environments and is very large, so that
     maintaining the documentation of what is public would be the harder method there,
-    `argument@consumer-interface@arg-55`; the session's link to the rule: a project of a specific
+    `argument@consumer-interface@arg-55`, and that per-crate promises cannot be kept in a
+    project split into many crates, `argument@consumer-interface@arg-56`; the session's link to the rule: a project of a specific
     purpose is one whose goals name its consumers and their use; a published crate that disclaims its API,
     `argument@consumer-interface@arg-11`, is a precedent of wording; `goal@serves-one-kind-of-project`
     covers use outside a target project alone, so it is no ground here, whatever
@@ -536,7 +537,9 @@ none.
   consumer reads, `argument@consumer-interface@arg-1`; and on the owner's argument that the second
   is more natural for a project that serves a specific purpose and use case, while for Rust, very
   large and serving many different users, shapes and environments, maintaining the documentation of
-  what is public would be the harder method, `argument@consumer-interface@arg-55`. A
+  what is public would be the harder method, `argument@consumer-interface@arg-55`; and on the
+  owner's argument that per-crate promises cannot be kept in a project split into many crates,
+  `argument@consumer-interface@arg-56`. A
   published crate that disclaims its API, `argument@consumer-interface@arg-11`, is a precedent of
   wording.
 - **Items listed in goals**: lost to `thread@consumer-interface@consumer-interface-rule`; goals stand

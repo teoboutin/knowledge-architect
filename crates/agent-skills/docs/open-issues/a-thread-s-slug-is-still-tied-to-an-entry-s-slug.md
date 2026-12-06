@@ -36,6 +36,10 @@ The texts that deliver the rule:
 - the mentions at `register@query@design` (the paragraph on `id`) and in
   `issue@agent-skills@pointers-written-bare-to-clear-a-finding-reach-no-check`.
 
+`cargo klarch id` itself stays: the fragment head-shape.md has an entry's slug checked for a
+collision with it when the entry is written. The paragraph of `register@query@design` on `id` is
+reworded, not removed: it cites the thread rule as one reason the command exists.
+
 Instances, in the review of the plan document of `milestone@plans@consumer-interface`, before its
 repair: a head planned under the rule thread's slug for three decisions, and the slug of the thread
 on the record given to a head that lists this repository's crates, a decision the slug does not
