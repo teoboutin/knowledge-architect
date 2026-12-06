@@ -469,9 +469,11 @@ pub enum FindError {
         /// The path the walk started from, in its absolute form.
         start: PathBuf,
     },
-    /// A manifest may lie at or above the start, and cannot be read: a stat that failed other than
-    /// with "not found", or a manifest found that cannot be loaded. The text names the path and
-    /// the reason.
+    /// A manifest may lie at or above the start, and cannot be read: a relative start that cannot
+    /// be made absolute, as when the working directory cannot be read; a stat that failed other
+    /// than with "not found", "not a directory", or on a symbolic link that cannot be followed,
+    /// which the walk passes over; or a manifest found that cannot be loaded. The text names the
+    /// path and the reason.
     Unreadable(String),
 }
 

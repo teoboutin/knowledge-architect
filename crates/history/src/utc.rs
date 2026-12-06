@@ -3,8 +3,9 @@
 //! the caller.
 //!
 //! The conversion between a count of days since 1970-01-01 and a civil date is the proleptic
-//! Gregorian calendar's, valid for every date from year 0 to year 9999, the range a four-digit year
-//! prints; a leap second is not counted, as Unix time counts none.
+//! Gregorian calendar's, valid for every date from 1970, the Unix epoch, before which a time reads
+//! as no date, to year 9999, the last a four-digit year prints; a leap second is not counted, as
+//! Unix time counts none.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 

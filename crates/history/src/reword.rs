@@ -1,8 +1,8 @@
 //! `reword`: the messages of named commits of the range replaced, every tree kept, by `git`'s
 //! `reword`, the same-tree replay.
 //!
-//! **It admits uncommitted changes in the working tree and the index**, per the milestone's decided
-//! design of `reword` with a dirty tree, `milestone@plans@history-commands`: every new commit keeps
+//! **It admits uncommitted changes in the working tree and the index**, per
+//! `design@history@reword-admitted-with-a-dirty-tree`: every new commit keeps
 //! its old tree and only the branch ref moves, so the index and the working tree are as valid after
 //! it as before. So it reads no `git status`, and writes neither the index nor a file of the working
 //! tree: its one write outside the object store is the backup ref and the move of the branch.

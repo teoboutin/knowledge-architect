@@ -1,6 +1,5 @@
 //! The backup ref every rewrite keeps the old head in, and the move of the branch that follows it,
-//! shared by every rewriting command, per the milestone's decided design of the backup ref,
-//! `milestone@plans@history-commands`.
+//! shared by every rewriting command, per `design@history@old-head-kept`.
 //!
 //! The ref is `refs/klarch-history/<command>/<branch>/<UTC YYYYMMDDTHHMMSSZ>`, created before the
 //! branch moves, and a name that exists takes the suffix `-<n>`, n from 2, by `git`'s create that
