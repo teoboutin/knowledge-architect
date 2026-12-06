@@ -71,6 +71,25 @@ The older debts of four heads, found by the design-record auditor at the design 
   re-export from the parent, against callers re-pointed in place of a re-export; the auditor
   proposed cutting the second out as a head of its own.
 
+Five heads that review splits cut out of larger heads, on branches merged on 2026-12-05 and
+2026-12-06, state no entry test, and a reading of each finds none it plausibly passes, against
+`design@agent-skills@a-head-is-owed-by-an-entry-test`. Not established: each is an inference of the
+measurement of `milestone@plans@fewer-review-rounds`, in the session's reply to R5 of its committed
+transcript, read from the heads and the commits that split them, never judged by an auditor. The
+milestone's first slice names them as that measurement's instances; no issue entry held the doubt
+before this one:
+
+- `design@history@a-stale-base-shows-in-the-plan`, split in pull request 114: fails test 1, since
+  `design@history@history-output-shape` declares that output no contract; test 3 at best.
+- `design@history@no-reflog-entry-holds-a-backup-ref-s-commits`, split in pull request 114: test 2
+  "at no site" at best.
+- `design@worktree-pool@clean-needs-no-owner-word`, split in pull request 108: a reading of a goal;
+  test 2 "at none" at best.
+- `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`, split in pull
+  request 117: stated at one site, one skill.
+- `design@agent-skills@documentation-lints-recommended-on-other-published-crates`, split in pull
+  request 118: its pass of any test is not argued; plausibly test 1.
+
 The `rejected` entries this repository holds that earned their place by entry test 1, as it read
 before it was narrowed to the consumer interface, per
 `design@agent-skills@entry-test-1-reads-the-consumer-interface`, on an interface between crates now
@@ -144,7 +163,7 @@ list as a goal to draft, each standing head that cites a goal stating its constr
 reference, each title judged by `design@agent-skills@title-misleads-bar`, and each head and
 `rejected` entry that still holds an older attribution converted to the form `primer@design-heads`
 gives: an argument or an approval named with no source, and a fork's choice as the ranking it made,
-with that ranking's source; and each older debt the What lists judged, and repaired where the pass
+with that ranking's source; and each older debt the What lists judged, the five split heads against the entry tests included, and repaired where the pass
 finds it a defect; and each `rejected` entry of the list on entry test 1 judged under the narrowed
 test, kept where another recording test admits it, and otherwise removed with the citation of each
 head that cites it, the hit pending the status of `history` judged once slice 2 has mapped it.

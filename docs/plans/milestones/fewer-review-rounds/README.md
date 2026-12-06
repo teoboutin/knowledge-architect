@@ -74,9 +74,9 @@ Four additions bind this milestone:
    shape. Until slice 2 removes `goal@session-orchestrates-the-work` and rewrites
    `primer@dispatching-work`, that ruling prevails, for this milestone's work, over the goal, over
    the installed section and over the section on subagents of the owner's global instruction file,
-   since it is the owner's later word on the same subject: in R7 the owner abandoned the goal ("I no
-   longer think orchestration done this way is worth it", "There is no intent to put in its
-   place"), and a goal leaves on the owner's word, per `skill@knowledge-architect-goal-setting`;
+   since it is the owner's later word on the same subject: in R7 the owner abandoned the goal,
+   judging that orchestration done this way is no longer worth it, with no intent put in its place,
+   and a goal leaves on the owner's word, per `skill@knowledge-architect-goal-setting`;
    slice 2 removes its text and repairs what cites it. A dispatch an installed text fixes at a
    step, such as each reviewer axis or the record search, is made as that text says.
 4. **A rule slice 1 builds binds from the commit that installs it**: a later step and the harvest
@@ -129,13 +129,15 @@ counts behind them are re-taken by the method above.
 - `skill@knowledge-architect-decision-recording@before-you-finish` re-reads each head for present
   tense, re-applies the entry tests, re-reads each text citing a head the change edits, checks each
   attribution of the owner against the owner's words, and re-reads a rewritten head against the one
-  it replaced; it runs no other rule of head-shape.md.
+  it replaced; of head-shape.md's rules it runs, besides these, only those `cargo klarch check`
+  enforces, such as where a slug is defined and the shape of a `**Relies on:**` list.
 - `skill@knowledge-architect-design@threads-and-states` groups a closed thread's statements into
   decisions by the test of head-shape.md.
 - the reviewer's section "The predicates" reports a bundle with each statement's nearest rival and
   group, and no entry verdict, and judges each commit's lines per decision row by row.
 - `skill@knowledge-architect-review@what-review-leaves` has the session give each finding an
-  outcome, and loads no skill for it.
+  outcome, and sends named cases to the issue-tracking, goal-setting and design skills, but loads
+  no skill for a finding on a design home.
 - `primer@dispatching-work` divides the work between the session and its agents by judgement,
   under the orchestration goal.
 
@@ -148,7 +150,8 @@ counts behind them are re-taken by the method above.
 - the owner's global instruction file, outside the project, changed after the milestone lands, on
   the owner's word Q2: `thread@fewer-review-rounds@global-claude-md`;
 - the split of the planning skill's source, `issue@agent-skills@the-planning-skill-source-is-past-one-read`:
-  this work changes two of its sentences and adds no text.
+  this work changes the sentences of that skill the steps of both slices name, the third mapping
+  table of slice 1 included, and adds only the text those steps add beside them.
 
 ## What is already decided
 
@@ -181,7 +184,7 @@ repairs them** (re-taken with `cargo klarch show <reference>`):
 | `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head` | reversed: a decision with a head takes no line in the commit that writes its head | the reviewer, design homes (2), head-shape.md | slice 1 |
 | `design@agent-skills@decision-recorded-in-one-line` | rewritten: a line is owed in a deliberation record, and in a commit message only for a decision with no head; the reviewer judges a line only there | the design skill, the planning skill, what-earns-a-record.md, a `%%` line of head-shape.md | slice 1 |
 | `design@agent-skills@thread-yields-its-decisions-at-closure` | its test, its statement and the entry verdict | the design skill, what-earns-a-record.md (4) | slice 1 |
-| `design@agent-skills@existing-heads-on-touch` | case 2 becomes case 3 | design homes (6 sites), head-shape.md, four issues of agent-skills, one of check | slice 1 |
+| `design@agent-skills@existing-heads-on-touch` | case 2 takes case 3's obligation, and stays a case of its own | design homes (6 sites), head-shape.md, four issues of agent-skills, one of check | slice 1 |
 | `design@agent-skills@pre-harvest-conformance` | its sentence on a missed head | the planning skill, design homes (5 sites), rejected.md, head-shape.md, two issues | slice 1 |
 | `design@agent-skills@audit-triggers` | an exception: a change under which every record that met the old rules still meets the new ones names no audit section, per D2 as R14 narrowed it | the project-audit and setup skills, design homes of agent-skills (9 sites), three issues of agent-skills, the root's versions-and-releases.md (2), `milestone@plans@consumer-interface` | slice 1 |
 | `design@agent-skills@audit-repairs-the-whole-record` | its premise, the owner's prediction that each later change of the rules renews the need to bring a design home to them, narrowed to a change under which recorded content can fail the new rules, per D3 | `path@agent-skills@docs/design/design-skill-and-heads.md` (1) | slice 1, its harvest |
@@ -192,28 +195,30 @@ repairs them** (re-taken with `cargo klarch show <reference>`):
 | `design@agent-skills@dispatch-fixed-only-on-a-step-property` | rewritten in place: its rule kept, its reliance on `design@agent-skills@work-divided-by-judgement` re-argued | the scout, the design and planning skills, the admission fragment, design homes (10 sites) | slice 2 |
 | `rejected@agent-skills@dispatch-size-hint` | judged by the recording tests for a `rejected` entry: its one citing head and the retrospective question it names leave | `design@agent-skills@work-divided-by-judgement` | slice 2 |
 
-**Every text that cites a decision the work reverses or rewrites**, by file, with how many times where more
-than once, from `cargo klarch show` at this document's commit. Where each is repaired: a text under
-`path@agent-skills@content/` or `path@agent-skills@fragments/` by the step of its slice that changes the rule
-it states, or the step that restates it there; the root `CLAUDE.md`, a project skill or agent under .claude, a
-design home, a tripwire, a rejected entry, an issue and another plan document by its slice's harvest, which
-re-reads each and repairs the false ones, per `skill@knowledge-architect-decision-recording@before-you-finish`.
+**Every text that cites a decision the work reverses or rewrites**, from `cargo klarch show` at this
+document's commit, with how many of its lines cite it where more than one. Where each is repaired: a
+text under `path@agent-skills@content/` or `path@agent-skills@fragments/` by the step of its slice
+that changes the rule it states, or the step that restates it there; the root `CLAUDE.md`, a project
+skill or agent, a design home, a tripwire, a rejected entry, an issue and another plan document by
+its slice's harvest, which re-reads each and repairs the false ones, per
+`skill@knowledge-architect-decision-recording@before-you-finish`.
 
-- `design@agent-skills@one-decision-per-head`, slice 1: crates/agent-skills/docs/design/design-skill-and-heads.md; crates/agent-skills/docs/design/record-search.md (2); crates/agent-skills/docs/design/reviews.md (3); crates/agent-skills/docs/design/what-earns-a-record.md (8); crates/agent-skills/docs/open-issues/a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it.md; crates/agent-skills/docs/open-issues/the-one-decision-per-head-head-holds-an-account-and-an-unrunnable-measurement.md (2); crates/agent-skills/docs/open-issues/the-title-states-the-rule-head-holds-an-unrunnable-measurement.md; crates/agent-skills/docs/tripwires.md (2); crates/agent-skills/fragments/head-shape.md; crates/check/docs/open-issues/core-heads-bundle-decisions-with-many-citing-sites.md (2); docs/plans/milestones/consumer-interface/klarch-conformance/README.md.
-- `design@agent-skills@one-home-for-head-rules`, slice 1: crates/agent-skills/docs/design/components.md; crates/agent-skills/docs/design/design-skill-and-heads.md (3); crates/agent-skills/docs/design/how-installed-text-changes.md; crates/agent-skills/docs/design/project-configuration.md (2); crates/agent-skills/docs/design/shipped-set.md; crates/agent-skills/fragments/head-entry-tests.md; crates/agent-skills/fragments/head-ground.md; crates/agent-skills/fragments/head-shape.md (2).
-- `design@agent-skills@reviewer-reports-the-partition`, slice 1: crates/agent-skills/content/agents/decision-record-reviewer.md; crates/agent-skills/content/agents/design-record-auditor.md; crates/agent-skills/docs/design/what-earns-a-record.md (2).
-- `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head`, slice 1: crates/agent-skills/content/agents/decision-record-reviewer.md; crates/agent-skills/docs/design/design-skill-and-heads.md; crates/agent-skills/docs/design/what-earns-a-record.md; crates/agent-skills/fragments/head-shape.md.
-- `design@agent-skills@decision-recorded-in-one-line`, slice 1: crates/agent-skills/content/skills/design/SKILL.md; crates/agent-skills/content/skills/planning/SKILL.md; crates/agent-skills/docs/design/what-earns-a-record.md (4); crates/agent-skills/fragments/head-shape.md.
-- `design@agent-skills@thread-yields-its-decisions-at-closure`, slice 1: crates/agent-skills/content/skills/design/SKILL.md; crates/agent-skills/docs/design/what-earns-a-record.md (4).
-- `design@agent-skills@existing-heads-on-touch`, slice 1: crates/agent-skills/docs/design/audit-method.md (2); crates/agent-skills/docs/design/design-skill-and-heads.md (3); crates/agent-skills/docs/design/owner-and-intent.md; crates/agent-skills/docs/open-issues/a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it.md (3); crates/agent-skills/docs/open-issues/the-cross-check-pick-of-one-run-pass-names-no-rival.md; crates/agent-skills/docs/open-issues/the-review-cost-counts-are-not-compared-yet.md; crates/agent-skills/docs/open-issues/the-three-layers-head-bundles-the-rule-on-reach.md; crates/agent-skills/fragments/head-shape.md; crates/check/docs/open-issues/core-heads-bundle-decisions-with-many-citing-sites.md.
-- `design@agent-skills@pre-harvest-conformance`, slice 1: crates/agent-skills/content/skills/planning/SKILL.md; crates/agent-skills/docs/design/audit-record-axes.md (2); crates/agent-skills/docs/design/design-skill-and-heads.md; crates/agent-skills/docs/design/plan-documents.md (2); crates/agent-skills/docs/open-issues/a-record-search-misses-what-is-added-after-it.md; crates/agent-skills/docs/open-issues/a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it.md (4); crates/agent-skills/docs/rejected.md; crates/agent-skills/fragments/head-shape.md.
-- `design@agent-skills@audit-triggers`, slice 1: crates/agent-skills/content/skills/project-audit/SKILL.md; crates/agent-skills/content/skills/setup/SKILL.md; crates/agent-skills/docs/design/audit-method.md; crates/agent-skills/docs/design/audit-record-axes.md (2); crates/agent-skills/docs/design/design-skill-and-heads.md; crates/agent-skills/docs/design/documents-point.md; crates/agent-skills/docs/design/goals.md (3); crates/agent-skills/docs/design/premortem-and-tripwires.md; crates/agent-skills/docs/open-issues/audit-axes-beyond-the-design-record.md; crates/agent-skills/docs/open-issues/no-audit-pass-reads-only-the-entries-a-rule-change-affects.md (4); crates/agent-skills/docs/open-issues/the-closing-audit-of-a-move-reaches-no-planning-text.md; docs/design/versions-and-releases.md (2); docs/plans/milestones/consumer-interface/deliberation.md (3); docs/plans/milestones/consumer-interface/README.md.
-- `design@knowledge-architect@changelog-entries`, slice 1: .claude/agents/klarch-changelog-reviewer.md (2); CLAUDE.md; .claude/skills/klarch-release/SKILL.md; crates/agent-skills/docs/design/audit-method.md; crates/agent-skills/docs/design/audit-record-axes.md; crates/agent-skills/docs/open-issues/a-one-time-technical-setup-has-no-place-a-project-gets-it-from.md; crates/model/docs/design/reference-lints.md; docs/design/versions-and-releases.md (4); docs/plans/milestones/consumer-interface/klarch-conformance/README.md (6); docs/plans/milestones/consumer-interface/README.md (4); docs/plans/milestones/history-commands/deliberation.md; docs/plans/milestones/history-commands/README.md; docs/plans/milestones/history-commands/replay-and-gather/README.md; docs/rejected.md.
-- `goal@session-orchestrates-the-work`, slice 2: crates/agent-skills/content/PRIMER.md; crates/agent-skills/docs/design/dispatching.md; crates/agent-skills/docs/design/record-search.md (8); crates/agent-skills/docs/open-issues/a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain.md; crates/agent-skills/docs/open-issues/a-slice-audit-s-work-holds-what-the-search-does-not-need.md; crates/agent-skills/docs/open-issues/dispatched-agents-write-their-report-as-they-work.md; crates/agent-skills/docs/open-issues/how-parallel-work-is-partitioned-among-agents.md; crates/agent-skills/docs/open-issues/the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session.md; crates/agent-skills/docs/open-issues/the-split-scout-weighs-the-size-of-a-changelog.md; crates/query/docs/design.md (2); crates/query/docs/open-issues/the-title-listing-split-by-search-unit-packs-no-unit-with-another.md.
-- `design@agent-skills@work-divided-by-judgement`, slice 2: crates/agent-skills/content/PRIMER.md (4); crates/agent-skills/content/skills/retrospective-intake/SKILL.md; crates/agent-skills/docs/design/dispatching.md (3); crates/agent-skills/docs/design/project-configuration.md; crates/agent-skills/docs/design/retrospective.md (2); crates/agent-skills/docs/open-issues/a-searcher-misjudges-an-entry-the-work-contradicts.md; crates/agent-skills/docs/open-issues/how-parallel-work-is-partitioned-among-agents.md; crates/agent-skills/docs/open-issues/the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session.md.
-- `design@agent-skills@retrospective-watches-the-division-of-work`, slice 2: crates/agent-skills/content/skills/retrospective/SKILL.md; crates/agent-skills/docs/design/dispatching.md; crates/agent-skills/docs/open-issues/a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it.md.
-- `design@agent-skills@dispatch-fixed-only-on-a-step-property`, slice 2: crates/agent-skills/content/agents/code-split-scout.md; crates/agent-skills/content/skills/design/SKILL.md; crates/agent-skills/content/skills/planning/SKILL.md; crates/agent-skills/docs/design/audit-record-axes.md (2); crates/agent-skills/docs/design/development.md (4); crates/agent-skills/docs/design/dispatching.md; crates/agent-skills/docs/design/how-installed-text-changes.md; crates/agent-skills/docs/design/record-search.md (2); crates/agent-skills/fragments/admission-evidence.md.
-- `rejected@agent-skills@dispatch-size-hint`, slice 2: crates/agent-skills/docs/design/dispatching.md.
+- `design@agent-skills@one-decision-per-head`, slice 1: `path@agent-skills@docs/design/design-skill-and-heads.md`; `path@agent-skills@docs/design/record-search.md` (2); `path@agent-skills@docs/design/reviews.md` (3); `path@agent-skills@docs/design/what-earns-a-record.md` (8); `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`; `issue@agent-skills@the-title-states-the-rule-head-holds-an-unrunnable-measurement`; `register@agent-skills@tripwire` (2); `path@agent-skills@fragments/head-shape.md`; `issue@check@core-heads-bundle-decisions-with-many-citing-sites` (2); `milestone@plans@consumer-interface`.
+- `design@agent-skills@one-home-for-head-rules`, slice 1: `path@agent-skills@docs/design/components.md`; `path@agent-skills@docs/design/design-skill-and-heads.md` (3); `path@agent-skills@docs/design/how-installed-text-changes.md`; `path@agent-skills@docs/design/project-configuration.md` (2); `path@agent-skills@docs/design/shipped-set.md`; `path@agent-skills@fragments/head-entry-tests.md`; `path@agent-skills@fragments/head-ground.md`; `path@agent-skills@fragments/head-shape.md` (2).
+- `design@agent-skills@reviewer-reports-the-partition`, slice 1: `path@agent-skills@content/agents/decision-record-reviewer.md`; `path@agent-skills@content/agents/design-record-auditor.md`; `path@agent-skills@docs/design/what-earns-a-record.md` (2).
+- `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head`, slice 1: `path@agent-skills@content/agents/decision-record-reviewer.md`; `path@agent-skills@docs/design/design-skill-and-heads.md`; `path@agent-skills@docs/design/what-earns-a-record.md`; `path@agent-skills@fragments/head-shape.md`.
+- `design@agent-skills@decision-recorded-in-one-line`, slice 1: `path@agent-skills@content/skills/design/SKILL.md`; `path@agent-skills@content/skills/planning/SKILL.md`; `path@agent-skills@docs/design/what-earns-a-record.md` (4); `path@agent-skills@fragments/head-shape.md`.
+- `design@agent-skills@thread-yields-its-decisions-at-closure`, slice 1: `path@agent-skills@content/skills/design/SKILL.md`; `path@agent-skills@docs/design/what-earns-a-record.md` (4).
+- `design@agent-skills@existing-heads-on-touch`, slice 1: `path@agent-skills@docs/design/audit-method.md` (2); `path@agent-skills@docs/design/design-skill-and-heads.md` (3); `path@agent-skills@docs/design/owner-and-intent.md`; `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it` (3); `issue@agent-skills@the-cross-check-pick-of-one-run-pass-names-no-rival`; `issue@agent-skills@the-review-cost-counts-are-not-compared-yet`; `issue@agent-skills@the-three-layers-head-bundles-the-rule-on-reach`; `path@agent-skills@fragments/head-shape.md`; `issue@check@core-heads-bundle-decisions-with-many-citing-sites`.
+- `design@agent-skills@pre-harvest-conformance`, slice 1: `path@agent-skills@content/skills/planning/SKILL.md`; `path@agent-skills@docs/design/audit-record-axes.md` (2); `path@agent-skills@docs/design/design-skill-and-heads.md`; `path@agent-skills@docs/design/plan-documents.md` (2); `issue@agent-skills@a-record-search-misses-what-is-added-after-it`; `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it` (4); `register@agent-skills@rejected`; `path@agent-skills@fragments/head-shape.md`.
+- `design@agent-skills@audit-triggers`, slice 1: `path@agent-skills@content/skills/project-audit/SKILL.md`; `path@agent-skills@content/skills/setup/SKILL.md`; `path@agent-skills@docs/design/audit-method.md`; `path@agent-skills@docs/design/audit-record-axes.md` (2); `path@agent-skills@docs/design/design-skill-and-heads.md`; `path@agent-skills@docs/design/documents-point.md`; `path@agent-skills@docs/design/goals.md` (3); `path@agent-skills@docs/design/premortem-and-tripwires.md`; `issue@agent-skills@audit-axes-beyond-the-design-record`; `issue@agent-skills@no-audit-pass-reads-only-the-entries-a-rule-change-affects` (4); `issue@agent-skills@the-closing-audit-of-a-move-reaches-no-planning-text`; `path@knowledge-architect@docs/design/versions-and-releases.md` (2); `milestone@plans@consumer-interface` (4).
+- `design@agent-skills@audit-repairs-the-whole-record`, slice 1: `path@agent-skills@docs/design/design-skill-and-heads.md`.
+- `design@knowledge-architect@changelog-entries`, slice 1: `agent@klarch-changelog-reviewer` (2); `skill@klarch-release`; `path@knowledge-architect@CLAUDE.md`; `path@agent-skills@docs/design/audit-method.md`; `path@agent-skills@docs/design/audit-record-axes.md`; `issue@agent-skills@a-one-time-technical-setup-has-no-place-a-project-gets-it-from`; `path@model@docs/design/reference-lints.md`; `path@knowledge-architect@docs/design/versions-and-releases.md` (4); `milestone@plans@consumer-interface` (10); `milestone@plans@history-commands` (3); `register@knowledge-architect@rejected`.
+- `goal@session-orchestrates-the-work`, slice 2: `path@agent-skills@content/PRIMER.md`; `path@agent-skills@docs/design/dispatching.md`; `path@agent-skills@docs/design/record-search.md` (8); `issue@agent-skills@a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain`; `issue@agent-skills@a-slice-audit-s-work-holds-what-the-search-does-not-need`; `issue@agent-skills@dispatched-agents-write-their-report-as-they-work`; `issue@agent-skills@how-parallel-work-is-partitioned-among-agents`; `issue@agent-skills@the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session`; `issue@agent-skills@the-split-scout-weighs-the-size-of-a-changelog`; `register@query@design` (2); `issue@query@the-title-listing-split-by-search-unit-packs-no-unit-with-another`.
+- `design@agent-skills@work-divided-by-judgement`, slice 2: `path@agent-skills@content/PRIMER.md` (4); `path@agent-skills@content/skills/retrospective-intake/SKILL.md`; `path@agent-skills@docs/design/dispatching.md` (3); `path@agent-skills@docs/design/project-configuration.md`; `path@agent-skills@docs/design/retrospective.md` (2); `issue@agent-skills@a-searcher-misjudges-an-entry-the-work-contradicts`; `issue@agent-skills@how-parallel-work-is-partitioned-among-agents`; `issue@agent-skills@the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session`.
+- `design@agent-skills@retrospective-watches-the-division-of-work`, slice 2: `path@agent-skills@content/skills/retrospective/SKILL.md`; `path@agent-skills@docs/design/dispatching.md`; `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`.
+- `design@agent-skills@dispatch-fixed-only-on-a-step-property`, slice 2: `path@agent-skills@content/agents/code-split-scout.md`; `path@agent-skills@content/skills/design/SKILL.md`; `path@agent-skills@content/skills/planning/SKILL.md`; `path@agent-skills@docs/design/audit-record-axes.md` (2); `path@agent-skills@docs/design/development.md` (4); `path@agent-skills@docs/design/dispatching.md`; `path@agent-skills@docs/design/how-installed-text-changes.md`; `path@agent-skills@docs/design/record-search.md` (2); `path@agent-skills@fragments/admission-evidence.md`.
+- `rejected@agent-skills@dispatch-size-hint`, slice 2: `path@agent-skills@docs/design/dispatching.md`.
 
 **The heads the work or its harvest touches without reversing them** are listed in each slice's
 spec, drawn from the search the planning skill names; each slice's design audit takes them as
@@ -248,7 +253,7 @@ seeds.
   leaves an adopting project's record under the old rules, and "the record" read as this
   repository's alone narrows what the workflow covers for every target project, against
   `goal@serves-one-kind-of-project`. In R14 the owner reversed D1: slice 1's Migration entry names
-  the design-record axis, and the exception covers a looser change alone. The issue's trigger is
+  the design-record axis, and the exception covers a looser change alone. The issue's re-entry point is
   met, since this is the discussion of a change whose Migration entry names an axis: the narrowed
   pass it asks about is answered for this change, a whole-axis pass, since the rule slice 1 changes
   is met by every head and its stricter case is found only by partitioning each head, the audit's
@@ -260,8 +265,10 @@ seeds.
 - issues closed with the work: `issue@agent-skills@a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain`,
   `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`, whose
   deferral of three points of `design@agent-skills@shared-text-fragment` moves first to an
-  older-debt issue of its own, and
-  `issue@agent-skills@the-one-decision-per-head-head-holds-an-account-and-an-unrunnable-measurement`;
+  older-debt issue of its own; and, closed in this plan's own branch since the plan schedules the
+  work it defers, `the-one-decision-per-head-head-holds-an-account-and-an-unrunnable-measurement`,
+  whose two debts of `design@agent-skills@one-decision-per-head`, an account of its change and a
+  measurement re-taken by a procedure, leave with slice 1's rewrite of that head;
   `issue@agent-skills@the-review-cost-counts-are-not-compared-yet` takes the round counts of the
   fifteen pull requests into its series.
 - judged unmet or unaffected, with the ground in the session's reply to the search:

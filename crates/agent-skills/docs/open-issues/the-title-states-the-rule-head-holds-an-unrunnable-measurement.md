@@ -9,8 +9,8 @@ kind: deferred
 the design heads, "27 of its 189 heads", whose re-take is "a fresh read-only audit of the heads at
 that commit against this rule": a procedure a session carries out, not a command a reader runs on
 the corpus it names, as the standing argument requires of a measurement. The same defect in
-`design@agent-skills@one-decision-per-head` is
-`issue@agent-skills@the-one-decision-per-head-head-holds-an-account-and-an-unrunnable-measurement`.
+`design@agent-skills@one-decision-per-head` leaves with that head's rewrite, scheduled by
+`milestone@plans@fewer-review-rounds`.
 
 ## Details
 
