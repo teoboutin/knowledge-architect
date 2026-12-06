@@ -177,8 +177,9 @@ argued from its goals.**
   Rust project the crates, each argued from the goals that name its intended consumers and their use.
 - A Component only part of which is in the consumer interface holds a head saying which part. A
   ruling by scope, such as "every item of this module", is admitted.
-- An item re-exported at a public path is in the consumer interface at the path the consumer uses,
-  with every public method of its type, whatever crate holds its code.
+- An item a crate in the consumer interface re-exports is in the consumer interface at the
+  re-exporting path, the one its consumer uses, with every public method of its type, whatever crate
+  holds its code.
 - Each crate states its status in one line that cites the head, as
   `skill@knowledge-architect-development` says.
 
