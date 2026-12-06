@@ -470,7 +470,7 @@ a `rejected` entry, and recorded where one holds.
   and `design@knowledge-architect@changelog-entries` rewritten with the exception for a looser
   change; `rejected@agent-skills@head-repaired-only-when-touched` re-read, its reason kept;
   `design@agent-skills@audit-repairs-the-whole-record`'s premise narrowed as D3 of the milestone
-  document states, once the owner rules it, and its citing sentence re-read;
+  document states, as the owner ruled in R15, and its citing sentence re-read;
   `issue@agent-skills@no-audit-pass-reads-only-the-entries-a-rule-change-affects` gains this change
   as its second instance, with the reason no narrowed pass applied; the citing heads of
   `rejected@agent-skills@head-split-by-independent-reversal` re-read against the new test.
