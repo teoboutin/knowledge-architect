@@ -1227,8 +1227,7 @@ Conditions:
   symbolic ref lists its target's commit, which that target holds, so the drop deleted the target;
   a blob reaches no commit and an annotated tag is peeled, so either read as held and was dropped.
   So no command of the crate loses content, per
-  `design@knowledge-architect@no-operation-loses-content` and
-  `principle@a-tool-s-writes-lose-nothing-the-project-wrote`; deleting such a ref stays an operation
+  `design@knowledge-architect@no-operation-loses-content`; deleting such a ref stays an operation
   by hand, which `goal@the-owner-decides` reserves to the owner as an action that cannot be undone.
   No command drops a backup ref by itself.
 - The backup ref. Rival: rely on the remote as the safety net, as tcfd does beside its own backup

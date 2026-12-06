@@ -443,7 +443,7 @@ git cat-file commit $M | grep -c '^parent'                         # 1
 git --no-replace-objects cat-file commit $M | grep -c '^parent'    # 2
 ```
 
-### The reads of git's text output the history commands make name every option their form depends on, never relying on git's default or the caller's configuration `##git-output-read-in-a-form-no-configuration-changes`
+### A read of git's text output names every option its form depends on, never relying on git's default or the caller's configuration `##git-output-read-in-a-form-no-configuration-changes`
 
 `added_blobs` asks `git log` with `-c log.showSignature=false`, `--diff-merges=first-parent`, `--no-relative`,
 `--no-renames` and `--no-abbrev`; `commits_with_parents` asks `rev-list` with `--topo-order`; `full_ref_name` asks

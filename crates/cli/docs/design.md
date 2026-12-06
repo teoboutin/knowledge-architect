@@ -63,7 +63,9 @@ refuse it with no manifest in every other binary, since each flattens the same c
 
 `cli::history_without_manifest` counts a manifest for `history` only where its root lies in the git work tree of the
 working directory, at or below its top level; one above it is another repository's, such as the project that holds a
-repository of its own, no submodule, in its directory, and the run proceeds as with no manifest. `[history] base` names
+repository of its own in its directory, a submodule included, whose work tree has its own top level,
+measured with git 2.53.0: in a submodule's directory, `git rev-parse --show-toplevel` names that
+directory. The run then proceeds as with no manifest. `[history] base` names
 a ref of the manifest's own repository, and the pin guards the outer project's records, none of which the inner
 repository holds. The rival, any manifest found governs, reads in the inner repository a base that names a ref of
 another repository, and refuses its commands for a pin of records it does not hold.
