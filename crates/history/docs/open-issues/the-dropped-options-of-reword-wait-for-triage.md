@@ -26,8 +26,9 @@ The options of tcfd's `reword`, in
 - `--replace-re`: an edit by a regular expression;
 - `--filter`: a command the caller names, run on each message;
 - `--allow-other-refs`: a rewrite of a range into which another ref points, which tcfd refuses
-  without the option. `klarch history reword` refuses no such range, since another ref that holds
-  the old commits keeps them and loses nothing, so the option has nothing to lift;
+  without the option. `klarch history reword` refuses no such range, per
+  `design@history@reword-refuses-no-range-another-ref-points-into`, so the option has nothing to
+  lift;
 - `--allow-detached-notes`: a rewrite of a commit that carries a note, which tcfd refuses without
   the option, since the note stays on the old commit, which only the backup ref keeps.
   `klarch history reword` names each such commit in its plan and refuses nothing, so the option has

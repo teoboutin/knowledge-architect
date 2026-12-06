@@ -42,14 +42,39 @@ are the table "Exit codes" of `path@cli@README.md`.
 ### `reword` takes each new message byte for byte from a file, and none of the triocfd tool's edits of a message `##reword-takes-each-message-from-a-file`
 
 `reword` takes each message byte for byte from a file, `--message-for <commit> <file>`, repeatable,
-or `<commit> --message-file <file>`, and refuses a named commit whose new message equals its message,
-an empty new message and a target whose `encoding` header is not UTF-8. The triocfd tool's literal
+or `<commit> --message-file <file>`. The messages it refuses are
+`design@history@reword-refuses-an-equal-an-empty-or-a-foreign-encoded-message`. The triocfd tool's literal
 edits of a message, `-m`, `--subject`, `--append`, `--replace`, `--all` and `--replace-re`, and its
 `--filter`, which runs a command the caller names, are not built, and wait for triage in
 `issue@history@the-dropped-options-of-reword-wait-for-triage`. Messages from files over the literal
 edits kept, which fix a tag across a range in one call: the session ranked the cost of the edits, an
 order-preserving parse of the options and about twenty tests, above a file per commit for such a
 fix, which no goal ranks.
+
+### `reword` refuses a new message that equals the commit's, that is empty, or that a commit whose `encoding` header is not UTF-8 would carry `##reword-refuses-an-equal-an-empty-or-a-foreign-encoded-message`
+
+`reword` refuses, exit 1 in the plan run, each named commit whose new message is its current
+message, a new message that is empty, no byte but ASCII whitespace, and a named commit carrying an
+`encoding` header other than UTF-8's, the names `utf-8` and `utf8` compared with ASCII case ignored.
+The nearest rival writes every new message as the file gives it, and loses on each:
+
+- a new message equal to the commit's own leaves the commit unchanged, so a run naming only such
+  commits would create a backup ref and move the branch to the commit it is on, and one naming
+  others hides that a message file was not the one meant;
+- an empty message is one `git commit` refuses without `--allow-empty-message`, measured with git
+  2.53.0: `git commit --allow-empty -m ""` and `-m " "` each print `Aborting commit due to empty
+  commit message.`, exit 1;
+- the replay keeps every header of the old commit, the `encoding` header included, so the new
+  message's bytes would be read under that encoding; re-encoding them instead needs a converter for
+  every encoding the header can name, which no command here needs otherwise.
+
+### `reword` refuses no range into which another ref points `##reword-refuses-no-range-another-ref-points-into`
+
+`reword` moves the branch HEAD is on alone, whatever other ref points to a commit of the range. The
+rival, the triocfd tool's refusal of such a range without `--allow-other-refs`, guards a loss that
+does not occur: the other ref keeps the old commits, unmoved, so a rewrite loses nothing it holds,
+per `design@knowledge-architect@no-operation-loses-content`. The cost: a branch stacked on the range
+stays on the old commits, and the plan does not name it.
 
 ### `list-large-paths` takes a size threshold alone, 512 KiB by default `##list-large-paths-takes-a-size-alone`
 
@@ -156,22 +181,8 @@ its tree, its `author`, `committer` and `encoding` headers, and every commit it 
 message. Its undo is printed as the compare-and-swap of the branch ref, never `git reset --hard`,
 which would destroy the dirty tree it admits. Why a history edit that changes no tree runs with
 uncommitted changes, over the clean-tree rule for every history edit, is the second exception of
-`design@knowledge-architect@history-edited-only-with-a-clean-tree`.
-
-It reads no `git status`, since a plain `git status` rewrites `.git/index` when its cached stat data
-is stale. Measured with git 2.53.0, the Debian package: after a `touch` of a tracked file, the index's
-bytes and its modification time are unchanged by `git --no-optional-locks status --porcelain`, and
-both change with `git status --porcelain`. The script, run in a new empty directory:
-
-```sh
-export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
-export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
-git init -q -b main st; cd st; git config commit.gpgsign false
-echo a >a; git add a; git commit -qm a; sleep 1.1; touch a
-sha1sum .git/index; stat -c %y .git/index
-git --no-optional-locks status --porcelain; sha1sum .git/index; stat -c %y .git/index   # same
-git status --porcelain; sha1sum .git/index; stat -c %y .git/index                       # changed
-```
+`design@knowledge-architect@history-edited-only-with-a-clean-tree`. It reads no `git status`, since
+it admits a dirty tree and so asks nothing of its state.
 
 **Relies on:**
 
@@ -250,10 +261,14 @@ Without `--apply`, a rewriting command prints its plan and whether `--apply` wou
 where it would and 1 where it would refuse, a negative answer about its subject per
 `principle@exit-code-ladder`, and moves no ref; a refusal by arguments is exit 2 and
 writes nothing, per `principle@a-refusal-by-arguments-writes-nothing`. A plan run of `reword` writes no
-object, since it makes every check of `reword_refusals` of `git`, the checks `git`'s `reword` makes
-before it writes, over the commits' raw objects. A new commit that git's own object check refuses to
-write, such as one whose author line names no email, passes the plan; `--apply` refuses it, exit 2,
-before any ref moves.
+object and makes every check `--apply` makes before it writes: those of `reword_refusals` of `git`
+over the commits' raw objects, and git's own object check over each new commit object, by
+`reword_object_refusal` of `git`, which hashes each with `git hash-object` without `-w`, so a new
+commit git refuses to write, such as one whose author line names no email, is refused by the plan.
+Measured with git 2.53.0: `git hash-object -t commit --stdin` without `-w` refuses an author line
+with no email and a NUL byte in the message, exit 128, and `git count-objects -v` is unchanged after
+it. The rival, the plan making the checks of `reword_refusals` alone, answers `--apply would
+succeed` for a run that `--apply` then refuses after writing.
 With `--apply`, the run writes the new commits, verifies them against the old before it moves
 anything, creates the backup ref, per `design@history@old-head-kept`, moves the branch by
 compare-and-swap, and prints the backup ref and the undo command. A refusal of the plan's checks and
@@ -301,32 +316,68 @@ n days by the time in their name, and `--drop` the refs it names, each only wher
 its commits; a `--drop` naming a backup ref that holds a commit no other ref holds refuses the whole
 run, exit 1, nothing dropped, naming the ref and each such commit. Another ref holds a backup ref's
 commits where `commits_only_reached_by` of `git`, with the prefix `refs/klarch-history/` excluded,
-finds none. Its holders are every ref whose own name, and whose target where it is a symbolic ref,
-followed to the end of its chain, lie outside the prefix, and the HEAD of every worktree, a bare
-repository's included, that names a commit and is detached or on a branch outside the prefix. A
-symbolic ref or a HEAD whose chain ends under the prefix holds nothing, since it names a backup ref's
-own commits and would make that backup ref its own holder; another backup ref holds nothing, per
-`design@history@another-backup-ref-holds-nothing`; and a grafts file holds nothing, per
+finds none, its holders being those of `design@history@a-holder-reaches-the-commits-through-no-backup-ref`;
+another backup ref holds nothing, per `design@history@another-backup-ref-holds-nothing`; and a
+grafts file holds nothing, per
 `design@git@stored-objects-read-whatever-replace-refs-and-grafts-say`. So no command of the crate
-loses content, per `design@knowledge-architect@no-operation-loses-content` and
-`principle@a-tool-s-writes-lose-nothing-the-project-wrote`; deleting a backup ref that alone holds a
+loses content, per `design@knowledge-architect@no-operation-loses-content`; deleting a backup ref that alone holds a
 commit stays an operation by hand, `git update-ref -d <ref>`, which `goal@the-owner-decides` reserves
 to the owner as an action that cannot be undone. The rivals, a drop by age or by name whatever the
 backup ref holds, lose a commit no other ref holds for a branch never pushed, or after a rewrite that
 changes trees, `rejected@history@a-backup-dropped-whatever-it-holds`.
 
-One limit stands: the HEAD of a worktree that git marks prunable, its directory gone, is a holder
-too, and `git worktree prune`, or `git gc` once the grace period of `gc.worktreePruneExpire` has
-passed, removes that worktree's record with its HEAD, per git's documentation of `git gc`. A commit
-that HEAD alone held is then reached by no ref once its backup ref is dropped and the record
-pruned. The head keeps that limit over its rival, a holder test that leaves out every worktree
-git marks prunable, since the rival gains that case alone, which the owner reported implausible in
-the current use, where the pool's worktrees are nearly never expected to hold valuable content.
-
 **Relies on:**
 
 - `design@knowledge-architect@no-operation-loses-content`
 - `design@git@stored-objects-read-whatever-replace-refs-and-grafts-say`
+- `design@history@a-holder-reaches-the-commits-through-no-backup-ref`
+
+### A holder of a backup ref's commits reaches them through no ref under the backup prefix and from no worktree git marks prunable `##a-holder-reaches-the-commits-through-no-backup-ref`
+
+The holders `commits_only_reached_by` of `git` counts, with the prefix `refs/klarch-history/`
+excluded, are every ref whose own name, and whose target where it is a symbolic ref, followed to the
+end of its chain, lie outside the prefix, and the HEAD of every worktree, a bare repository's
+included, that names a commit, is detached or on a branch outside the prefix, and whose record
+`git worktree list --porcelain` does not mark `prunable`. A holder is what still reaches the
+commits once the backup ref is dropped, so a drop it allows loses nothing, per
+`design@knowledge-architect@no-operation-loses-content`:
+
+- a symbolic ref or a HEAD whose chain ends under the prefix reaches them through a backup ref, so
+  dropping that backup ref leaves it dangling and the commits reached by nothing: counted, it
+  would make the backup ref its own holder;
+- a worktree git marks prunable, its directory removed, loses its record with its HEAD at
+  `git worktree prune`, and a locked worktree whose directory is gone is not marked prunable and
+  keeps its HEAD.
+
+The nearest rival, git's own reachability, `git rev-list <tip> --not
+--exclude=refs/klarch-history/* --all`, counts each ref by its own name and every worktree's HEAD:
+it counts a symbolic ref into the prefix, which `--exclude` does not match, and the HEAD of a
+prunable worktree, and with either as the one holder `backups --apply` drops the backup ref and the
+commits are then reached by no ref, the second once the record is pruned. Measured with git 2.53.0:
+the first, with the measurements that `%(symref)` of `for-each-ref` and the `branch` field of the
+porcelain listing name the end of a chain of two symbolic refs, in the message of the commit
+"[git, history, testing] `commits_only_reached_by` counts no symbolic ref and no HEAD whose chain
+ends under the excluded prefix as a holder"; the second, by this script, run in a new empty
+directory: its listing marks the removed worktree `prunable` and the removed locked one `locked`
+alone, and it prints `0`, `0` after `git worktree prune`, which keeps the locked record, and `1`
+once that record is unlocked and pruned too:
+
+```sh
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+git init -q -b main r; cd r; git commit -q --allow-empty -m a; git commit -q --allow-empty -m b
+O=$(git rev-parse HEAD); git update-ref refs/klarch-history/x $O; git reset -q --hard HEAD~1
+git worktree add -q --detach ../wt $O; git worktree add -q --detach ../lk $O; git worktree lock ../lk
+rm -rf ../wt ../lk; git worktree list --porcelain           # wt: prunable; lk: locked alone
+git rev-list $O --not --exclude='refs/klarch-history/*' --all | wc -l     # 0
+git worktree prune; git rev-list $O --not --exclude='refs/klarch-history/*' --all | wc -l  # 0
+git worktree unlock ../lk; git worktree prune
+git rev-list $O --not --exclude='refs/klarch-history/*' --all | wc -l     # 1
+```
+
+**Relies on:**
+
+- `design@knowledge-architect@no-operation-loses-content`
 
 ### Another backup ref is no holder of a backup ref's commits `##another-backup-ref-holds-nothing`
 

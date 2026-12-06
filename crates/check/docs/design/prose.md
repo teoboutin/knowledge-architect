@@ -148,9 +148,8 @@ calls no version refusal: no manifest exists to read a pin from, and the one it 
 every command where a manifest at or below the top level of the git work tree the working directory
 is in is found, and calls none where no manifest is found or where the one found lies above that
 top level, another repository's, as a project's manifest is over a repository of its own nested in
-its directory, per `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`: no pin governs
-that repository, `[history] base` would name a ref of the outer repository, and the outer pin
-guards records the inner repository does not hold. So a run inside a project that pins another
+its directory, a submodule included, per
+`design@cli@a-manifest-above-the-work-tree-is-another-repository-s`. So a run inside a project that pins another
 version is still refused, and no install at user scope overrides a pin; outside every project,
 `goal@serves-one-kind-of-project` admits making what knowledge-architect provides usable, doing
 there what it does for a target project. `cli::run` does not refuse, so a command

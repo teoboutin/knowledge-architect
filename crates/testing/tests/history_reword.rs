@@ -337,7 +337,24 @@ fn apply_replaces_the_named_messages_and_nothing_else() {
 
 /// The claim (C8, P4 of the milestone): `reword --apply` with staged and unstaged changes and an
 /// untracked file leaves the index, the working tree and `git status --porcelain=v2`, read with
-/// `--no-optional-locks`, byte-identical. Mutations checked, in `apply` of
+/// `--no-optional-locks`, byte-identical. The status is read with `--no-optional-locks` since a
+/// plain `git status` rewrites `.git/index` when its cached stat data is stale, which would change
+/// the index this test compares. Measured with git 2.53.0, the Debian package: after a `touch` of a
+/// tracked file, the index's bytes and its modification time are unchanged by
+/// `git --no-optional-locks status --porcelain`, and both change with `git status --porcelain`. The
+/// script, run in a new empty directory:
+///
+/// ```sh
+/// export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+/// export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+/// git init -q -b main st; cd st; git config commit.gpgsign false
+/// echo a >a; git add a; git commit -qm a; sleep 1.1; touch a
+/// sha1sum .git/index; stat -c %y .git/index
+/// git --no-optional-locks status --porcelain; sha1sum .git/index; stat -c %y .git/index   # same
+/// git status --porcelain; sha1sum .git/index; stat -c %y .git/index                       # changed
+/// ```
+///
+/// Mutations checked, in `apply` of
 /// `path@history@src/reword.rs`, put after `Moved::Done { backup } => {`:
 /// `let _ = git::git(top).args(["reset", "-q"]).output();`, a reset of the index to HEAD; and,
 /// separately, `let _ = git::git(top).args(["checkout", "-q", "--force", "main"]).output();`; each
