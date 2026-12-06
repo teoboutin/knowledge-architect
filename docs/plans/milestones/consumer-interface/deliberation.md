@@ -720,3 +720,11 @@ shapes and environments and is very large, so that maintaining the documentation
 would be the harder method there. The session links this to the rule: a project of a specific
 purpose is one whose goals name its consumers and their use, which is what the rule argues its
 consumer interface from.
+
+### Per-crate semver promises cannot be kept in a project split into many crates `##arg-56`
+
+After the assembly, the owner. Bears on `thread@consumer-interface@consumer-interface-rule`. The
+owner argued, as the owner's view, that semver for every public item cannot be followed in a project
+split into many crates, such as this one, since a refactor crosses crate boundaries and would make
+every public item it touches a promise to keep. It adds to `argument@consumer-interface@arg-55`
+against the same rival.
