@@ -5,7 +5,7 @@ kind: question
 
 ## Summary
 
-Entry test 2, as `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason` reads it, counts "each text that states
+Entry test 2, as `design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site` reads it, counts "each text that states
 the instruction" as one site. A fragment of `path@agent-skills@fragments/` is one source that the
 build copies into several installed texts. No record says whether those texts count as one site,
 the fragment, or as one each, so whether a decision stated by a fragment alone earns a head by test
@@ -34,6 +34,6 @@ two auditors can give opposite verdicts on the same head.
 
 ### What would close it
 
-A reading recorded in `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`, under
+A reading recorded in `design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site`, under
 `skill@knowledge-architect-design`, of whether a fragment's hosts are one site or several; this
 entry is deleted in that commit.

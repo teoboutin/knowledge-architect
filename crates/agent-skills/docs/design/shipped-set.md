@@ -179,7 +179,7 @@ build rather than ship. The crate's published source holds the comment lines as 
 citations of this repository: no installing project reads that source, only the text the install
 writes. It gives the installed text what a comment gives code, the reason at the
 site it explains, per `design@agent-skills@local-intent-binds`, so a decision about one instruction
-need not take a head, per `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`. The owner's
+need not take a head, per `design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site`. The owner's
 argument: it "would solve in good part the problem where the design heads of the workflow get
 bloated with details that, in a code project, would be served well by a local code comment. It
 would also allow to cite the design heads or other items without polluting installed skill

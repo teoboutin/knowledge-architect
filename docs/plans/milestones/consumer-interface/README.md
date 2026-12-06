@@ -297,8 +297,12 @@ dependent               a Component that depends on another (replaces "consumer"
                         `re-exported-item-is-interface-at-the-consumer-s-path`;
                         slice 1, its conforming step: `design@agent-skills@entry-test-1-covers-every-kind-of-interface`,
                         `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`,
-                        `design@agent-skills@entry-test-3-counts-measured-behaviour`; its harvest, where the reading
+                        `design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site`,
+                        `design@agent-skills@entry-test-3-counts-measured-behaviour`,
+                        `design@agent-skills@owner-intent-earns-no-head`; its harvest, where the reading
                         has its own head: `entry-test-1-reads-the-consumer-interface`
+`path@agent-skills@docs/design/goals.md`   slice 1, its conforming step:
+                        `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`
 `path@agent-skills@docs/design/reviews.md`   slice 1, its conforming step:
                         `design@agent-skills@code-claims-reads-documentation-completeness`
 `path@agent-skills@docs/design/development.md`           slice 1, each only where an entry test passes:

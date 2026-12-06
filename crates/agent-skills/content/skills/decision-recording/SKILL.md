@@ -49,7 +49,8 @@ ruling that picks another shape is a repair, landed as
 ## Where the consumer interface is recorded {{slug:consumer-interface-record}}
 
 %% The consumer interface lives in heads since entry test 1 reads it and a goal names consumers and
-%% their use, never items, while a status line reaches the agent editing a crate, which reads no head.
+%% their use, never items, while a status line reaches the agent editing a crate, which need not read
+%% the root's head.
 **A project records its consumer interface, as entry test 1 defines it, in design heads, each
 argued from its goals.**
 
@@ -59,8 +60,6 @@ argued from its goals.**
   ruling by scope, such as "every item of this module", is admitted.
 - An item re-exported at a public path is in the consumer interface at the path the consumer uses,
   with every public method of its type, whatever crate holds its code.
-- A Component or an item no goal covers is internal; the route to offer it is the one
-  `skill@knowledge-architect-decision-recording@what-earns-a-head` states.
 - Each crate states its status in one line that cites the head, as
   `skill@knowledge-architect-development` says.
 

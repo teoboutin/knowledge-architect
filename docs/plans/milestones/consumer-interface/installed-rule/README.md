@@ -27,18 +27,24 @@ first two bullets cut, the list of citing texts and the clause the third keeps, 
 fourth brings:
 
 - `design@agent-skills@a-head-is-owed-by-an-entry-test`: its account of a change, "and the head was
-  restored", and "an audit counted", restated in the present tense, the case pointed to by the
-  commit that recorded it, "The findings the retrospective analyses ruled to handle now are
-  handled"; and its reading of each entry test, each of which loses to a nearest rival of its
+  restored", and "an audit counted", restated in the present tense, each case pointed to by the
+  commit that records it, "The findings the retrospective analyses ruled to handle now are
+  handled" for the restored head and "The analyses of four retrospectives' findings land, with the
+  owner's ruling on each" for the audit; and its reading of each entry test, each of which loses to a nearest rival of its
   own, per `design@agent-skills@one-decision-per-head`, cut out into one head per test, each
   citing the gate head: test 1 covers every kind of interface, not only a type or a signature,
   against a strict test 1, `design@agent-skills@entry-test-1-covers-every-kind-of-interface`; test 2 counts the sites
-  of one reason, a name or a path repeated being none, each text that states an agent-facing
-  instruction being one site, a restating head included, and a text not yet written none,
-  against the earlier wordings of test 2 and the reading of installed text as a policy with no
-  code, `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`; test 3 counts a tool's behaviour measured
+  of one reason, a name or a path repeated being none and a text not yet written none, against
+  the earlier wordings of test 2, `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`;
+  test 2 counts each text that states an agent-facing instruction as one site, a restating head
+  included, against the reading of installed text as a policy with no code, a count of the skill
+  alone and test 2 pointed to the decision-recording skill's wording,
+  `design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site`; test 3 counts a tool's behaviour measured
   as well as documented, against a documented-only test 3, `design@agent-skills@entry-test-3-counts-measured-behaviour`.
-  The gate head keeps the three tests, the owner's intent earning no head, the trade-off with its
+  The owner's intent earning no head, against a fourth test, the owner's intent confirmed when
+  asked, is cut out into `design@agent-skills@owner-intent-earns-no-head`, which takes the gate's
+  citation of `rejected@agent-skills@owner-intent-entry-test` and the head-entry-tests fragment's
+  `%%` line on the owner's intent. The gate head keeps the three tests, the trade-off with its
   nearest rival and the owner's report on it, and the case of
   `design@agent-skills@instruction-record-is-minimal`. Each slug was free by `cargo klarch id`
   at the design audit, and the step checks it again. Each citing site that `cargo klarch show`
@@ -73,7 +79,20 @@ fourth brings:
 - `design@agent-skills@goal-outcome-survives-empty-skeleton`: "The owner argued that", "the owner's
   other wording" and "a kind of interface the owner intended to provide" removed, each recorded on
   the argument the paragraph already states, the purpose test, and "ruled out" brought to the
-  present tense, the rival then ruling out "a kind of interface that passes the purpose test".
+  present tense, the rival then ruling out "a kind of interface that passes the purpose test";
+  and its reading of a kind of interface as an outcome where it passes the purpose test, which
+  loses to a nearest rival of its own, an absolute list of what a goal never names, while the
+  skeleton test loses to a wording with every word replaced by the same function, cut out into
+  `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`, which cites
+  `design@agent-skills@entry-test-1-covers-every-kind-of-interface` beside "where it is part of the
+  project's consumer interface", the goal standard's `%%` line and the list of
+  `design@agent-skills@goal-standard-rules` citing both heads.
+
+The splits of the gate's owner-intent statement, of test 2's count of agent-facing text and of
+the goal head's reading of a kind of interface were found by the review of the slice's work, after
+the step's commit, and land as its repair; each new slug was free by `cargo klarch id`, and each new
+or retitled head is judged alone by the design-record auditor briefed to check, before the repair's
+commit.
 
 Each edit writes no new argument and changes no word of the owner, so it is the step's work; an
 edit found to need more goes to `skill@knowledge-architect-design` and the step waits for it.
@@ -381,8 +400,9 @@ development, goal-setting and setup skills, each `SKILL.md` in the directory of 
 `cargo klarch show` on each decision above and a grep of "interface others consume", "consumer of
 its interface" and "public interface" in every design home:
 
-- `design@agent-skills@goal-outcome-survives-empty-skeleton`: its sentence "an interface others
-  consume makes a head", at the agent-skills design subdocument goals.md lines 186 and 187, reworded as step 2
+- `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`, cut out of
+  `design@agent-skills@goal-outcome-survives-empty-skeleton`: its sentence "an interface others
+  consume makes a head", reworded as step 2
   rewords the goal standard's line 51.
 - `principle@ask-by-reliance`: its list "What the rule admits today" gains the agent-skills head
   that states the ask, at the harvest.
@@ -531,8 +551,15 @@ heads re-points the head-entry-tests fragment's `%%` lines to them and installs 
   rival differs, in a head of its own, `entry-test-1-reads-the-consumer-interface`, free by
   `cargo klarch id` at the design audit, by `design@agent-skills@one-decision-per-head`; the
   cut-out head's "others consume" is reworded to the consumer interface. Rewrites
-  `design@agent-skills@code-claims-reads-documentation-completeness` to the reviewer's narrowed check. The Migration entry is
-  the changelog's. The incumbent, test 1 read literally, is judged by the recording tests for a
+  `design@agent-skills@code-claims-reads-documentation-completeness` to the reviewer's narrowed check,
+  and gives that head the evidence that the question on documentation completeness needs asking,
+  or argues there the rival of not asking it, since its standing argument names only where the
+  question is asked. Rewrites the sentence of `design@agent-skills@documentation-presence-is-linted`
+  that gives what an item's documentation says to the code-claims axis: narrowed to the consumer
+  interface, or kept with an argument there why a public item of a published internal crate, which
+  the lints require documented, needs no reader of what its documentation says; a decision the
+  harvest makes, with its argument, against the rival of a documentation axis of its own. The
+  Migration entry is the changelog's. The incumbent, test 1 read literally, is judged by the recording tests for a
   `rejected` entry, as the reversal check moves an incumbent that meets one.
   `#head-test-reads-the-interface → entry-test-1-reads-the-consumer-interface, code-claims-reads-documentation-completeness`,
   with `design@agent-skills@entry-test-1-covers-every-kind-of-interface` in place of the first slug where the reading
@@ -548,7 +575,7 @@ heads re-points the head-entry-tests fragment's `%%` lines to them and installs 
   it is a head of its own where a test passes, test 2 being the likely one since the term is stated
   across installed texts, beside the rule head. Its sense of "consumer" rewrites
   `design@agent-skills@dependency-decision-home` to "a dependent", and touches
-  `design@agent-skills@goal-outcome-survives-empty-skeleton`.
+  `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`.
   The term defined in the head-entry-tests fragment with no coined terms entry is no new decision,
   a member of `design@agent-skills@term-defined-at-first-load`, recorded as a line of the harvest's
   commit message; "a dependent" for a depending Component is recorded in the rewritten

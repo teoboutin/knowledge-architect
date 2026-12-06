@@ -30,15 +30,14 @@ records dozens per unit of work stops being readable and stops being ranked.
    behaviour, read in its documentation or measured.
 
 %% The owner's intent lands in a goal where it is one of the three kinds, and never in a head as
-%% intent alone: `design@agent-skills@a-head-is-owed-by-an-entry-test`.
+%% intent alone: `design@agent-skills@owner-intent-earns-no-head`.
 **The owner's intent earns no head of its own.** A decision that would earn a head only as the
 owner's intent is drafted as a goal under `skill@knowledge-architect-goal-setting` where it states
 a purpose of the project, a scope that bounds one or a ranking between two, and is otherwise an
 argument or a choice at a fork, which lands as the table of what the owner brings says; an argument
 the owner made earns a head by the tests above, like any other.
 
-**An item no goal covers is internal.** Where the owner wants it in the consumer interface, the
-route is a goal drafted under `skill@knowledge-architect-goal-setting` that names its intended
+Where the owner wants an item no goal covers in the consumer interface, the route is a goal drafted under `skill@knowledge-architect-goal-setting` that names its intended
 consumer and their use, never a head that declares the item part of the consumer interface on
 intent alone.
 

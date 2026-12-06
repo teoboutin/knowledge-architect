@@ -83,7 +83,8 @@ The goal standard is `path@agent-skills@fragments/goal-standard.md`. It reads a 
 layers and as a direction, and holds eight numbered rules, each argued in a head or here:
 
 - rule 1, the three kinds, `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`;
-- rule 2, `design@agent-skills@goal-outcome-survives-empty-skeleton`;
+- rule 2, `design@agent-skills@goal-outcome-survives-empty-skeleton`, and its reading of a kind of
+  interface, `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`;
 - rule 3, `design@agent-skills@goal-one-meaning-any-breadth`;
 - rules 4 and 6 and the layers, `design@agent-skills@requires-admits-rules-out`, with rule 6's
   ranking, `design@agent-skills@ranking-only-where-no-state-meets-both`;
@@ -178,14 +179,26 @@ keeps its sense in a project emptied of its design and its implementation, since
 before both, and the sources of `path@agent-skills@docs/grounding/goal-standard.md` place stability
 in a goal's level, a requirement being one way of achieving a goal. The nearest rival, a wording
 with every word under the goal replaced by the same function, follows from the skeleton
-test, which a reviewer applies directly by deleting the project and reading the sentence.
+test, which a reviewer applies directly by deleting the project and reading the sentence. How the
+outcome test reads a kind of interface is
+`design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`.
 
-The outcome test reads against the owner's intent: a project whose purpose is to provide a command
-line is for something else without one, so a kind of interface is an outcome where it passes the
-purpose test of `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`; renaming a command
-leaves the project for what the owner intends, so its exact form is a decision, which makes a head
-where it is part of the project's consumer interface. An absolute list of what a goal never names, the rival, rules out a
-kind of interface that passes the purpose test.
+### A kind of interface is a goal's outcome where it passes the purpose test, and its exact form is a decision `##interface-kind-is-a-goal-outcome-by-the-purpose-test`
+
+The outcome test of `design@agent-skills@goal-outcome-survives-empty-skeleton` reads against the
+owner's intent: a project whose purpose is to provide a command line is for something else without
+one, so a kind of interface is an outcome where it passes the purpose test of
+`design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`; renaming a command leaves the
+project for what the owner intends, so its exact form is a decision, which makes a head where it is
+part of the project's consumer interface, as
+`design@agent-skills@entry-test-1-covers-every-kind-of-interface` reads entry test 1. The nearest
+rival, an absolute list of what a goal never names, rules out a kind of interface that passes the
+purpose test.
+
+**Relies on:**
+
+- `design@agent-skills@goal-outcome-survives-empty-skeleton`
+- `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`
 
 ### A goal's rule of one direction judges ambiguity, never breadth, and leaves a question of when, how much or by what means to design `##goal-one-meaning-any-breadth`
 

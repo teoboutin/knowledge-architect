@@ -77,16 +77,17 @@ where one is not followed.
   the line `/target` that `cargo new` writes into `.gitignore` does: `cargo klarch worktree take`
   deletes a slot's untracked files that no such rule covers, a rule of the per-user ignore file not
   counting, and refuses to run where that rule is missing, naming the rule to add.
-- Its root design home holds a head stating its consumer interface, argued from goals that name its
-  intended consumers, as `skill@knowledge-architect-decision-recording@consumer-interface-record`
-  says: entry test 1 and the development skill's status line read it, and without it the project
-  states no consumer interface for them to read.
+- Its root design home holds a head recording its consumer interface, the one its goals give by
+  naming its intended consumers, argued from them, as
+  `skill@knowledge-architect-decision-recording@consumer-interface-record` says: the code-claims
+  reviewer reads the consumer interface as its heads record it, and the development skill's status
+  line cites that head, so without it neither has a record to read.
 
 **Before the setup finishes, verify by reading each ask the check does not judge**: the version of
 `git`, the harness, the maintenance crate with its `cargo x mutate`, the gates command with its
 clippy gate denying warnings, the lints, the rule that ignores `target/`, and the head stating the
 consumer interface. The check judges the rest. That head is argued from the goals, so it waits for
-goals that name the intended consumers, and it is shown to the owner before it is written; a run
+goals that name the intended consumers; a run
 without the owner writes no goal, so it writes no such head either, and reports this ask as one the
 project does not follow yet. An ask the project does not follow yet is a change of its build or of
 its files, shown to the owner first.

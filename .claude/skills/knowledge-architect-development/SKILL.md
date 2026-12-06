@@ -199,8 +199,8 @@ says:
 - the line sits in the crate-level documentation, the `//!` lines at the top of its src/lib.rs,
   or at the top of its src/main.rs where the crate has no library target. A crate in the consumer
   interface says it is part of it; an internal crate says that it serves the project's own crates,
-  is not intended for use outside the project, and that its API may change in any release with no
-  entry in its changelog. The maintenance crate the setup skill writes carries no line, since the
+  is not intended for use outside the project, and that its API, except an item a crate in the
+  consumer interface re-exports, may change in any release with no entry in its changelog. The maintenance crate the setup skill writes carries no line, since the
   setup writes it before the head the line would cite, and it gains its line with the others;
 - an internal module of a crate in the consumer interface carries the internal wording once, in the
   module's documentation; an item's doc comment carries a status only as an exception inside an
@@ -209,6 +209,10 @@ says:
   says in words what an internal crate is, and restates no contract;
 - `#[doc(hidden)]` is not the marking: it hides an item from the documentation and says nothing of
   its status.
+
+An item re-exported at a public path is in the consumer interface at the path the consumer uses,
+with every public method of its type, whatever crate holds its code, as
+`skill@knowledge-architect-decision-recording@consumer-interface-record` says.
 
 **A change to an internal item updates every caller in the same change**, and keeps no
 compatibility shim, deprecated alias or near-duplicate function for it: no intended consumer meets

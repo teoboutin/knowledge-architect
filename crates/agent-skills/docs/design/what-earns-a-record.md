@@ -10,13 +10,8 @@ A decision earns a head in a design home only when one of the three entry tests 
 respected at more than one site, or at none, whose sites
 `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason` counts; or its argument turns on
 the behaviour of something outside the project, an external specification or a tool's behaviour,
-which `design@agent-skills@entry-test-3-counts-measured-behaviour` reads. The owner's intent earns
-no head of its own: an intent that states a purpose of the project, a scope that bounds one or a
-ranking between two is drafted as a goal, per
-`design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`, any other intent is an argument, a
-fact or a choice at a fork, and an argument the
-owner made earns a head by the three tests, per `design@agent-skills@heads-stand-on-argument`.
-Every other
+which `design@agent-skills@entry-test-3-counts-measured-behaviour` reads. The owner's intent is no
+fourth test, per `design@agent-skills@owner-intent-earns-no-head`. Every other
 decision lives in a comment at its code, a `%%` line for the installed text, and in the commit that
 argued it, where it binds as intent at that scale, per `design@agent-skills@local-intent-binds`.
 For a decision about the installed text, `design@agent-skills@instruction-record-is-minimal` reads
@@ -39,19 +34,30 @@ comments carry easily, as the owner reported.
 Whether the heads cost a session more than they save is not measured:
 `issue@agent-skills@the-review-cost-counts-are-not-compared-yet`.
 
-The rival of a fourth test, the
-owner's own intent confirmed when asked, admits nothing a goal, an argument or a fork does not
-hold: an intent that states a purpose, a scope or a ranking is a goal,
-which a goal-setting draft puts to the owner, and any other intent, a preference about a mechanism
-included, is an argument or a choice at a fork.
-Any recorded ruling of the owner as a test, a wider rival, admits nearly every head harvested from
-a discussion, since the workflow asks the owner to confirm most decisions. The design this
-decision did not keep: `rejected@agent-skills@owner-intent-entry-test`.
+**Relies on:**
+
+- `design@agent-skills@local-intent-binds`
+
+### The owner's intent earns no head of its own, and is drafted as a goal, an argument or a choice at a fork `##owner-intent-earns-no-head`
+
+The owner's intent is no fourth entry test beside the three of
+`design@agent-skills@a-head-is-owed-by-an-entry-test`: an intent that states a purpose of the
+project, a scope that bounds one or a ranking between two is drafted as a goal, per
+`design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`, any other intent is an argument, a
+fact or a choice at a fork, and an argument the owner made earns a head by the three tests, per
+`design@agent-skills@heads-stand-on-argument`.
+
+The nearest rival, a fourth test, the owner's own intent confirmed when asked, admits nothing a
+goal, an argument or a fork does not hold: an intent that states a purpose, a scope or a ranking is
+a goal, which a goal-setting draft puts to the owner, and any other intent, a preference about a
+mechanism included, is an argument or a choice at a fork. Any recorded ruling of the owner as a
+test, a wider rival, admits nearly every head harvested from a discussion, since the workflow asks
+the owner to confirm most decisions. The design this decision did not keep:
+`rejected@agent-skills@owner-intent-entry-test`.
 
 **Relies on:**
 
 - `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`
-- `design@agent-skills@local-intent-binds`
 
 ### Entry test 1 covers every kind of interface others consume, not only a type or a signature `##entry-test-1-covers-every-kind-of-interface`
 
@@ -61,24 +67,19 @@ command line. It covers every such interface, not only a type or a signature: a 
 grammar, a file format or a command binds every adopting project, and under a strict test 1, the
 nearest rival, such a head enforced in one module would pass no test.
 
-### Entry test 2 counts the sites that must respect one reason, each text stating an agent-facing instruction, other than the decision's own head, being one site `##entry-test-2-counts-the-sites-of-one-reason`
+### Entry test 2 counts the sites that must respect one reason, a name or a path repeated for consistency being no reason and a text not yet written no site `##entry-test-2-counts-the-sites-of-one-reason`
 
 Test 2 of `design@agent-skills@a-head-is-owed-by-an-entry-test` admits a decision whose reason must
 be respected at more than one site, or at none. It is where the checker's reach ends: a reason that
 several sites must respect needs a home each site can cite, and a comment cannot be cited, while a
 policy no code and no text states, or an absence, has none. It counts a reason, a name or a path
-repeated for consistency being none; for agent-facing text, each text that states the instruction
-is one site, a design head that restates it included, other than the decision's own, which would
-otherwise earn itself, so a reason stated by one text lives beside its instruction; and a text that
-a plan document will write is no site until it is written, since the design homes hold built
-intent, per `design@agent-skills@design-home-is-built-intent`.
+repeated for consistency being none; how it counts the sites of agent-facing text is
+`design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site`. A text that a plan
+document will write is no site until it is written, since the design homes hold built intent, per
+`design@agent-skills@design-home-is-built-intent`, the premise that also defeats the wider rival
+below.
 
-A head that restates an instruction is read and acted on as the skill is, so the reason must reach
-it too: a count of the skill alone moves a head to a `%%` line while a second head still states its
-rule, the case the commit "The findings the retrospective analyses ruled to handle now are handled"
-records. The rival reading, a policy with no code of its own as the case of installed text, fails:
-it counts two skills stating one decision as one site, and under it the clause admits every
-decision about installed text. Within test 2, "the same statement at more than one site" admits a path
+Within test 2, "the same statement at more than one site" admits a path
 repeated for consistency, which nothing argues for changing, its repetition being basic
 self-consistency. The wider test 2, "constrains work that has not been built", admits nearly every
 head under a wide reading and almost none under a narrow one, and the design homes hold built
@@ -89,6 +90,23 @@ The design this decision did not keep: `rejected@agent-skills@entry-test-for-unb
 **Relies on:**
 
 - `design@agent-skills@design-home-is-built-intent`
+
+### Entry test 2 counts each text that states an agent-facing instruction as one site, a head that restates it included and the decision's own excluded `##entry-test-2-counts-each-instruction-text-as-a-site`
+
+For agent-facing text, test 2 of `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`
+counts each text that states the instruction as one site, a design head that restates it included,
+other than the decision's own, which would otherwise earn itself, so a reason stated by one text
+lives beside its instruction.
+
+A head that restates an instruction is read and acted on as the skill is, so the reason must reach
+it too. The rival of no stated reading, under which an auditor counts the skill alone, moves a
+head to a `%%` line while a second head still states its rule, the case the commit "The findings the retrospective analyses
+ruled to handle now are handled" records. The rival reading, a policy with no code of its own as
+the case of installed text, counts two skills stating one decision as one site, the case the
+commit "The analyses of four retrospectives' findings land, with the owner's ruling on each"
+records, and under it the clause admits every decision about installed text. The rival of pointing
+test 2 to the decision-recording skill's wording, which counts "a restatement of the project's
+own", leaves the primer, the text every auditor judges against, with the narrower reading.
 
 ### Entry test 3 counts a tool's behaviour measured as well as documented `##entry-test-3-counts-measured-behaviour`
 

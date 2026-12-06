@@ -169,8 +169,8 @@ whether the work began before the discussion opened decides it.
 On the bounded path, the premortem runs when a later reversal of this decision would touch any of
 the four; the four never decide which path is taken.
 To decide, state what that reversal would touch, in nouns. The four: stored
-data that would have to be migrated; an interface other code or other
-people already consume; behavior users have adapted to, in the sense
+data that would have to be migrated; an interface the project's intended
+consumers already use, its consumer interface; behavior users have adapted to, in the sense
 Keep-or-change uses — a document that argues it, or observed use —
 which is not the same as any user-visible string; or a decided thread
 that would have to be REOPENED if this one changed, as opposed to one
@@ -305,8 +305,7 @@ a purpose of the project, a scope that bounds one or a ranking between two, and 
 argument or a choice at a fork, which lands as the table of what the owner brings says; an argument
 the owner made earns a head by the tests above, like any other.
 
-**An item no goal covers is internal.** Where the owner wants it in the consumer interface, the
-route is a goal drafted under `skill@knowledge-architect-goal-setting` that names its intended
+Where the owner wants an item no goal covers in the consumer interface, the route is a goal drafted under `skill@knowledge-architect-goal-setting` that names its intended
 consumer and their use, never a head that declares the item part of the consumer interface on
 intent alone.
 
