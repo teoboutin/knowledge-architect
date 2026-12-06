@@ -54,7 +54,7 @@ none. It prints as it works and returns its exit code.
   exits 1, the backup ref left and named.
 - `Command::Backups`, with `BackupsArgs`: every ref under `refs/klarch-history/` listed, each marked where it holds a commit
   that no other ref holds: no ref whose name, and whose target where it is a symbolic ref, lie outside that prefix, and no
-  worktree's HEAD that is detached or on a branch outside it, each commit's stored parents read whatever a grafts file
+  HEAD of a worktree, one git marks prunable left out, that is detached or on a branch outside it, each commit's stored parents read whatever a grafts file
   says; a ref
   there that is a symbolic ref, or whose object is no commit, is no backup ref, listed apart and never selected.
   `older_than_days`, which `parse_days` reads from `<n>d`, selects the

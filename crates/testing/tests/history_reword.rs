@@ -931,6 +931,62 @@ fn a_symbolic_ref_or_a_head_into_the_backup_refs_holds_nothing() {
     assert_eq!(repo.state(), before, "dropped");
 }
 
+/// The claim (finding F4 of the decision-record re-review of the repairs after the harvest of
+/// slice 1, finding 1 of pass A of the adversarial check before it): the HEAD of a worktree git
+/// marks prunable, its directory removed, holds nothing, so `backups --drop --apply` refuses to
+/// drop the backup ref that alone holds the old head of a reword, exit 1, nothing dropped, and
+/// the old head stays reached by a ref after `git worktree prune`. Mutation checked, in
+/// `parse_worktree_heads` of `path@git@src/history.rs`, `if prunable {` made `if false {`, which
+/// counts that HEAD as a holder, so the drop runs and the prune leaves the old head reached by no
+/// ref; caught.
+#[test]
+fn the_head_of_a_prunable_worktree_holds_nothing() {
+    let (repo, [_, _, three]) = three_commits("backups-prunable-holder");
+    let file = repo.message_file("three.msg", b"three, reworded\n");
+    let (out, err, code) = repo.run(&[
+        "history",
+        "reword",
+        &three,
+        "--message-file",
+        &file,
+        "--base",
+        "base",
+        "--apply",
+    ]);
+    assert_eq!(code, 0, "{out}{err}");
+    let backup = backup_refs(&repo).remove(0);
+    let worktree = repo
+        .dir
+        .parent()
+        .expect("the scratch")
+        .join("gone-worktree");
+    let path = worktree.to_str().expect("UTF-8");
+    repo.git(&["worktree", "add", "-q", "--detach", path, &three]);
+    std::fs::remove_dir_all(&worktree).expect("the worktree's directory removed");
+    assert!(
+        repo.git(&["worktree", "list", "--porcelain"])
+            .contains("prunable"),
+        "git marks the worktree prunable"
+    );
+
+    let before = repo.state();
+    let (out, err, code) = repo.run(&["history", "backups", "--drop", &backup, "--apply"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        out.contains(&format!(
+            "refused: {backup} holds commit(s) no other ref holds"
+        )),
+        "{out}"
+    );
+    assert!(out.contains(&three), "{out}");
+    assert_eq!(repo.state(), before, "dropped");
+    repo.git(&["worktree", "prune"]);
+    assert!(
+        repo.git(&["rev-list", "--all"]).contains(&three),
+        "the old head is reached by no ref"
+    );
+}
+
 /// The claim (the rows "the first drop failed" and "a drop failed after another ref was dropped"
 /// of the milestone's table "Outcome to exit code", B5 and B6 of the adversarial review of
 /// `backups`): where git refuses the first drop, the run exits 2, nothing dropped; where it refuses

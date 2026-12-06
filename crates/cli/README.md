@@ -727,7 +727,7 @@ undoes the move, each argument quoted for a POSIX shell.
 
 `backups` lists every backup ref, each with its age and whether another ref holds its commits, the refs whose name, and
 whose target where it is a symbolic ref, lie outside `refs/klarch-history/` and the HEAD of each worktree that is detached
-or on a branch outside it, taken together, each commit's stored parents read whatever a grafts file says; a ref under
+or on a branch outside it and that git does not mark prunable, taken together, each commit's stored parents read whatever a grafts file says; a ref under
 that prefix that is a symbolic ref, or whose object is no commit, is no backup ref: listed apart, never selected, and
 refused by `--drop`. `--older-than <n>d` selects those older than n days, by the time in their
 name, whose commits another ref holds; `--drop <ref>`, a full name, selects the ref it names whose commits another ref
