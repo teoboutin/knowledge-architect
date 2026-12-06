@@ -69,10 +69,12 @@ Four additions bind this milestone:
 2. **Snippets of proposed text in these documents are illustrations of a shape**, never authority:
    each text is written under `skill@knowledge-architect-agent-configuration` at its step, and its
    wording is the step's.
-3. **The session carries the work of both slices itself**, the repairs of their reviews included,
-   on the owner's ruling of R7, `thread@fewer-review-rounds@orchestration-goal`: the measurements
-   that motivate the milestone are of repairs written by agents from briefs that dictated their
-   shape. Until slice 2 removes `goal@session-orchestrates-the-work` and rewrites
+3. **The session carries the work of both slices itself**, the repairs of their reviews included.
+   The owner's ruling of R7, `thread@fewer-review-rounds@orchestration-goal`, has the main session
+   carry most of the work itself and leaves subagents available for tasks and parallel work; the
+   stricter rule for this milestone is the session's decision, since the measurements that motivate
+   it are of repairs written by agents from briefs that dictated their shape, and a repair of this
+   milestone written so would be one more instance of what it measures. Until slice 2 removes `goal@session-orchestrates-the-work` and rewrites
    `primer@dispatching-work`, that ruling prevails, for this milestone's work, over the goal, over
    the installed section and over the section on subagents of the owner's global instruction file,
    since it is the owner's later word on the same subject: in R7 the owner abandoned the goal,
@@ -111,7 +113,27 @@ removing a part; 37 were on commit-message lines per decision, of
 which 11 depend on the line rule, the commit line per decision of
 `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head`, and 13 were false claims. 27 of 34 splits were of heads the same
 branch had just written. The transcripts of pull requests 106, 114, 117 and 118 show seven disputes
-over whether a head is one decision, each side citing the rule's text; main sessions deciding every
+over whether a head is one decision, each side citing the rule's text, read in the owner's sessions
+722c0170, 04ad352c and b6878ddf with `cargo klarch transcript show`, each named by the pull request,
+the parties and their agents' ids as the investigator's report in the session's reply to R5 gives
+them:
+
+1. pull request 106, reviewer against reviewer: round 2 F4 grouped (a) and (b) as one rule, round 3
+   F4 reported all three;
+2. pull request 114, repairer a21903bd ("the three lose to one nearest rival") against the
+   re-review's N2 ("their arguments share no premise");
+3. pull request 114, reviewer against reviewer: the third re-review's F1 conceded a reading of (a)
+   to (d) as members of one rule, which conflicts with the "unless" clause;
+4. pull request 117, auditor a16bc0e0 and the writer ("they share a nearest rival") against
+   reviewer abe0598b F1;
+5. pull request 117, auditor aad568e6 ("conforms") against reviewer aae203b2 F2 (a bundle);
+6. pull request 117, auditor a92f72b0 (the scope a parameter) against reviewer a24115f0 F3 (two
+   decisions);
+7. pull request 118, auditor a31e0fee and the writer (S2 the ask's parameter) against reviewer
+   ae946246 F2.
+
+In 3, 6 and 7 both sides cite the clause "unless one loses to a nearest rival of its own". The
+same pull requests show main sessions deciding every
 split and every repair outcome with no load of `skill@knowledge-architect-decision-recording`; and
 repairers applying a split as the reviewer proposed it. The measurements, the classifications and
 their sources are in the session's replies to R5 and R8, in the transcript; the per-pull-request
@@ -271,8 +293,8 @@ seeds.
   whose two debts of `design@agent-skills@one-decision-per-head`, an account of its change and a
   measurement re-taken by a procedure, leave with slice 1's rewrite of that head;
   `issue@agent-skills@the-review-cost-counts-are-not-compared-yet` takes the round counts of the
-  fifteen pull requests into its series; its trigger was judged no occasion on the owner's word in
-  R16, Q8, and the comparison is not run: no shape of this milestone turns on whether the workflow
+  fifteen pull requests into its series; its trigger was judged no occasion, the owner told and
+  taking the default in R16, Q8, and the comparison is not run: no shape of this milestone turns on whether the workflow
   lowers the cost of a change across branches, the shapes turned on where re-review findings land,
   measured within branches, and the cost is the one the owner reported in R1.
 - judged unmet or unaffected, with the ground in the session's reply to the search:

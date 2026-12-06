@@ -160,8 +160,9 @@ Illustration of the shape:
     `design@agent-skills@capabilities-not-structure` and `design@agent-skills@primer-limit` hold for
     the new section, which is shorter. Abandoning orchestration over guidance on how an orchestrator
     briefs its agents: the owner judged the cost and difficulty of that guidance too high, in R6,
-    and picked abandoning in R7 with its costs named in the reply to R6, longer sessions that compact
-    more often and no parallel implementation; a ranking no goal makes: the owner's ranking.
+    and picked abandoning in R7 with the cost named in the reply to R6 of longer sessions that
+    compact more often, while stating that subagents stay available for tasks and parallel work, so
+    no loss of parallel implementation is ranked; a ranking no goal makes: the owner's ranking.
   - a brief names the governing skills and decides no governed shape; rival, a brief that dictates
     an outcome's shape, as in pull request 114; defeated by the bundle that the wording dictated
     in a brief made there, which the session reported at the time.
