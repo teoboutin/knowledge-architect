@@ -23,8 +23,9 @@ Instances, in this repository at the commit that opens this entry:
   `model` are consumer interface two crates down, by `grep -rn "pub use " crates/*/src/lib.rs`.
 - `path@testing@src/lib.rs` re-exports items of `knowledge_architect_check::run`.
 - The status line an internal crate carries, per `design@agent-skills@crate-status-line-cites-the-interface-head`,
-  excepts the items a crate of the consumer interface re-exports, without naming them; no crate of
-  this repository carries one yet, and `spec@consumer-interface@klarch-conformance` writes them.
+  excepts the items a crate of the consumer interface re-exports, without naming them, as the
+  crate-level documentation of nine crates of this repository states it, `path@check@src/lib.rs`
+  among them.
 - `design@agent-skills@documentation-lints-asked-where-the-review-relies` asks the documentation
   lints of the crate that defines a re-exported item, since a lint fires in the defining crate and
   never in the re-exporting one: the session that sets up the lints has to find those crates too.

@@ -70,6 +70,19 @@ the narrower reading, each refutation stated in
 `design@agent-skills@consumer-interface-and-internal-terms`, and recorded two rivals on tests 3 and
 4.
 
+A further instance: the harvest of the slice "this repository's conformance" of the same milestone,
+2026-12. Five rivals of interface heads, every printed line a part of a command's usage, `model` as
+a crate of the consumer interface, an entry for every change of a published crate's public items,
+an entry in the crate that defines a re-exported item, and empty sections in an internal crate's
+changelog, would each change this repository's consumer interface or its changelogs, so test 1
+admits them by its letter; the harvest left them without `rejected` entries on the narrower
+reading, each refutation stated in the head that meets it,
+`design@knowledge-architect@printed-output-internal-unless-named`,
+`design@knowledge-architect@this-repository-s-consumer-interface`,
+`design@knowledge-architect@changelog-entries`,
+`design@knowledge-architect@entry-owning-component`
+and `design@knowledge-architect@changelog-per-published-crate`, none meeting test 2, 3 or 4.
+
 ### Why it matters
 
 `rejected@agent-skills@every-losing-thread-recorded` is `live`, with the owner's judgement that the

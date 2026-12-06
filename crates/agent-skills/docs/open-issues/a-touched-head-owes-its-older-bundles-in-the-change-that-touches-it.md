@@ -137,7 +137,15 @@ Instances, from retrospective files of this repository and of thaum:
   stated by one installed text or by another head, moved beside their instructions or replaced by a
   pointer, the reply rule with no reason in the record and the trigger's four kinds not argued as a
   closed set,
-  `issue@agent-skills@the-bounded-path-s-reply-rule-and-its-premortem-kinds-are-not-argued`.
+  `issue@agent-skills@the-bounded-path-s-reply-rule-and-its-premortem-kinds-are-not-argued`;
+- slice 2 of the milestone of the consumer interface, this repository's conformance, 2026-12: its
+  conforming step, before any step that changed the heads' decisions, split six listed heads by the
+  decisions each bundled, `design@model@model-facade` and `design@cli@command-parsing-home` in
+  three each among them, and moved three to the root; the review before its merge found that one
+  head a split left, `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`,
+  states no nearest rival of its own, which no record argues, and that a later step reworded two
+  heads the plan's list missed, `design@agent-skills@shared-test-component` and
+  `design@agent-skills@default-code-shape`.
 
 Two entries hold touched heads left unsplit:
 `issue@check@core-heads-bundle-decisions-with-many-citing-sites`, whose heads were left unsplit
