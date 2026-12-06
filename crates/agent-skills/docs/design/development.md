@@ -21,41 +21,79 @@ text cannot hold what is particular to each project.
 
 - `design@agent-skills@overlay-by-separate-skills`
 
-### The development skill states a default shape of code, which binds the lines a change writes `##default-code-shape`
+### The development skill states a default shape of code, a guideline whose departures are argued at the code `##default-code-shape`
 
-The installed text states one default shape of code: one responsibility per unit, read as one
-reason to change; no fragmentation; the logic pure and its side effects in a thin layer that decides
-nothing a test of the logic should cover; the logic tested without the side effects; and an
-integrated test that drives the crate it tests through its public API, as a dependent would, per
-`principle@integrated-test-through-public-api`. It is a
-fragment, `path@agent-skills@fragments/default-code-shape.md`, hosted by the development skill and
-the code-shape reviewer, so the reviewer applies the standard it reads. A departure the review
-reports in code a change writes is restructured or argued in a comment at the code; in a unit the
-change edits, only the lines the change writes are weighed. Shaping the code a change writes, a new
-module for it included, is the writer's; moving code the change does not write, between modules or
-out of one, is a split, which the module guidelines of
-`design@agent-skills@module-split-guidelines` weigh and
-`design@agent-skills@splits-planned-before-work` plans before the work.
+The installed text states one default shape of code: one responsibility per unit, read as
+`design@agent-skills@one-responsibility-read-as-one-reason-to-change` says; no fragmentation; the
+logic pure and its side effects in a thin layer that decides nothing a test of the logic should
+cover; the logic tested without the side effects; and an integrated test that drives the crate it
+tests through its public API, as a dependent would, per
+`principle@integrated-test-through-public-api`. It is a fragment,
+`path@agent-skills@fragments/default-code-shape.md`, hosted by the development skill and the
+code-shape reviewer, so the reviewer applies the standard it reads. A departure the review reports in
+code a change writes is restructured or argued in a comment at the code; which lines the shape
+binds is `design@agent-skills@shape-binds-the-lines-a-change-writes`.
 
 `goal@the-workflow-leads-to-better-code` has what the workflow says about code
 aim at code of better quality, and states no property of it, since a property is a mechanism and no
 goal states one, per `design@agent-skills@goal-outcome-survives-empty-skeleton`: the default shape
 is how the workflow pursues that aim, and the review of `design@agent-skills@code-shape-axis`
 weighs each branch against it. The shape is a guideline, not a rule a unit fails alone: a departure
-stays where its reason is argued at the code. What makes code better is learned from use rather
+stays where its reason is argued at the code. For its first property this binds outright:
+`goal@projects-are-split-into-modular-units` makes one purpose per unit a direction, not a rule a
+unit fails alone, and fixes no rule of splitting. What makes code better is learned from use rather
 than fixed before it: the owner reported that it is hard to define before use, and that a rule or a
 guideline too strict to follow makes agents take actions misaligned with what it was meant for. So
 the retrospective asks whether a rule about code proved too hard or too strict, per
 `design@agent-skills@retrospective-asks-about-rules-on-code-and-splits`, and its findings change the shape, per
 `goal@the-workflow-improves-through-real-use`. The nearest rival, a definition
 of quality fixed as a rule every unit must meet, leaves a session whose code the definition fits
-badly no move but to break the rule or to act against the code's interest. The shape binds the lines a change writes, not every unit it touches: a rule over the
-whole unit would leave a one-line fix in a long function only two moves, both against the change's
-interest, restructuring the function or departing from the rule. For the same reason the boundary
-of what the writer reshapes stops at the lines it writes: a move of code the change does not write
-would enter the diff the review of the change reads. "One reason to change" is the reading of one
-responsibility that a test can apply: the reading "does one thing" leads to code where everything is
-a function, which the fragmentation clause names as a departure too.
+badly no move but to break the rule or to act against the code's interest.
+
+### The default shape of code binds the lines a change writes, not every unit the change touches `##shape-binds-the-lines-a-change-writes`
+
+The default shape of `design@agent-skills@default-code-shape` binds the lines a change writes: in a
+unit the change edits, only the lines the change writes are weighed.
+
+The nearest rival, the shape weighed over the whole unit a change touches, would leave a one-line
+fix in a long function only two moves, both against the change's interest: restructuring the
+function, which nobody asked for, or arguing at the code a departure the writer has no argument
+for.
+
+**Relies on:**
+
+- `design@agent-skills@default-code-shape`
+
+### Moving code a change does not write is a split, never the writer's shaping of its own code `##moving-unwritten-code-is-a-split`
+
+Shaping the code a change writes, a new module for it included, is the writer's, under the default
+shape of `design@agent-skills@default-code-shape`; moving code the change does not write, between
+modules or out of one, is a split, which the module guidelines of
+`design@agent-skills@module-split-guidelines` weigh and
+`design@agent-skills@splits-planned-before-work` plans before the work.
+
+The nearest rival, the writer moving code near the lines it writes as part of its own shaping, puts
+a move of code the change does not write into the diff the review of the change reads, against
+`goal@branch-work-shaped-for-review`, under which the work of a branch is shaped so that a person
+finds it easier to review.
+
+**Relies on:**
+
+- `design@agent-skills@splits-planned-before-work`
+
+### One responsibility per unit is read as one reason to change, a test a finding can apply `##one-responsibility-read-as-one-reason-to-change`
+
+The first property of the default shape of `design@agent-skills@default-code-shape`, one
+responsibility per unit, is read as one reason to change, the reading of one responsibility that a
+test can apply: a unit has two reasons to change when two concrete changes someone could plausibly
+ask for would each touch it independently, and the two are entangled in it, so a finding of two
+reasons names both changes, shows that each touches the unit on its own, and shows the
+entanglement. The nearest rival, the reading "does one thing", leads to code where everything is a
+function, which the fragmentation clause of the default shape names as a departure too.
+
+**Relies on:**
+
+- `design@agent-skills@default-code-shape`
 
 ### No installed instruction teaches the syntax or the basic guidelines of Rust `##the-workflow-teaches-no-rust-basics`
 
@@ -292,7 +330,7 @@ the discussion weighs and finds the work does not need is an issue, as
 `design@agent-skills@split-not-needed-is-an-issue` says. Where no plan document carries the work, a
 split of code is commits of its own before the work, on the same branch, committed as
 `design@agent-skills@move-lands-in-move-only-commits` says. The boundary with the writer's own
-shaping is `design@agent-skills@default-code-shape`'s: moving code the change does not write is a
+shaping is `design@agent-skills@moving-unwritten-code-is-a-split`'s: moving code the change does not write is a
 split.
 
 A signal met outside the work's area, by the scout, by the code-shape reviewer or while the work is

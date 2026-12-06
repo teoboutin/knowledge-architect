@@ -49,7 +49,7 @@ missing: its claim, or, for a test of logic, its recorded mutation. A performanc
 commit and the missing figures.
 %% A module split is planned before the work, per `design@agent-skills@splits-planned-before-work`, so a
 %% signal a diff meets is routed by the dispatcher, never repaired inside the branch; the boundary
-%% with the writer's own shaping is `design@agent-skills@default-code-shape`'s; an issue the routing
+%% with the writer's own shaping is `design@agent-skills@moving-unwritten-code-is-a-split`'s; an issue the routing
 %% opens takes the shape of `design@agent-skills@split-issue-reenters-at-planning`.
 **Shaping the code the range writes, a new module for it included, is no split**: a signal of the
 module guidelines over that code is a departure, reported as any other. **One over code the range

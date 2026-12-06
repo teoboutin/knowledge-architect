@@ -1,4 +1,6 @@
-%% The default shape and its force are `design@agent-skills@default-code-shape`; test economy is
+%% The default shape and its force are `design@agent-skills@default-code-shape`, the lines it binds
+%% `design@agent-skills@shape-binds-the-lines-a-change-writes`, and the reading of one responsibility
+%% `design@agent-skills@one-responsibility-read-as-one-reason-to-change`; test economy is
 %% `design@agent-skills@test-economy`. One fragment, hosted by the development skill and the
 %% code-shape reviewer, per `design@agent-skills@shared-text-fragment`.
 **The default shape of the code a change writes or edits** holds five properties:
