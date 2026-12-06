@@ -59,7 +59,9 @@ impl ChangelogTable {
         &self.assembled
     }
 
-    /// The link the preamble gives for the assembled file, where `assembled-url` sets one.
+    /// The link the preamble gives for the assembled file, where `assembled-url` sets one; `None`
+    /// also where the value holds a line break, which the manifest's complaints then report, since
+    /// a refused value declares nothing.
     pub fn assembled_url(&self) -> Option<&str> {
         self.assembled_url.as_deref()
     }
@@ -202,9 +204,10 @@ pub(crate) fn resolve(
     }
 
     // The preamble writes `assembled` and `assembled-url` into one sentence and is read back line
-    // by line, so a line break in either would write a line of its own, which the read takes by
-    // its shape, per `design@model@preamble-values-hold-no-line-break`. The complaint shows the
-    // value as written, its line break escaped by `Finding`.
+    // by line, so a line feed in either would write a line of its own, which the read takes by
+    // its shape, and a lone carriage return one that a CommonMark renderer shows, per
+    // `design@model@preamble-values-hold-no-line-break`. The complaint shows the value as
+    // written, its line break escaped by `Finding`.
     let mut one_line = |key: &str, value: &str, what: &str| {
         let holds = value.contains(['\n', '\r']);
         if holds {
@@ -359,6 +362,42 @@ mod tests {
               would read the text after the line break as a line of its own, and the key declares \
               nothing until then"]
         );
+    }
+
+    /// The claim: an `assembled-url` holding a lone carriage return, with no line feed, is refused
+    /// as one holding a line feed is, since a CommonMark renderer ends a line there. Mutation
+    /// checked: in `resolve`, `let holds = value.contains(['\n', '\r']);` made
+    /// `let holds = value.contains('\n');`; caught.
+    #[test]
+    fn an_assembled_url_holding_a_lone_carriage_return_is_refused() {
+        let (table, complaints) =
+            resolved("categories = [\"A\"]\nassembled-url = \"https://x\\rY\"\n");
+        assert_eq!(table.assembled_url(), None);
+        let found: Vec<&str> = complaints.iter().map(|f| f.what.as_str()).collect();
+        assert_eq!(
+            found,
+            ["`https://x\rY` in [changelog] assembled-url holds a line break"]
+        );
+    }
+
+    /// The claim: a category holding a `:`, a line feed or a lone carriage return is a complaint
+    /// saying so, and declares nothing, a `,` being the case of `each_key_is_resolved_or_refused`.
+    /// Mutations checked, each caught: in `resolve`, `category.contains([',', ':', '\n', '\r'])`
+    /// made `category.contains([',', '\n', '\r'])`, made `category.contains([',', ':', '\r'])`
+    /// and made `category.contains([',', ':', '\n'])`.
+    #[test]
+    fn a_category_holding_a_colon_or_a_line_break_is_refused() {
+        for category in ["A: B", "A\\nB", "A\\rB"] {
+            let (table, complaints) = resolved(&format!("categories = [\"{category}\"]\n"));
+            assert!(table.categories().is_empty(), "{category:?}: {table:?}");
+            assert_eq!(complaints.len(), 1, "{category:?}: {complaints:?}");
+            assert!(
+                complaints[0]
+                    .what
+                    .ends_with("holds a `,`, a `:` or a line break"),
+                "{category:?}: {complaints:?}"
+            );
+        }
     }
 
     /// The claim: an `assembled` path holding a line break is a complaint that shows the path as
