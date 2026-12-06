@@ -401,7 +401,8 @@ feature worktree, which the tool took in on the owner's word.
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one
 purpose, keeping the worktrees under the common directory, pays because their location is decided once, in
-`design@worktree-pool@pool-location`, and computed once, and the decisions of a slot's life, from its take to its prune,
+`design@worktree-pool@pool-location` and, for the feature worktrees,
+`design@worktree-pool@feature-worktrees-under-the-common-directory`, and computed once, and the decisions of a slot's life, from its take to its prune,
 change together and apart from every other crate's. It is cut out on the domain ground: no existing Component's purpose covers the pool,
 `check`, `query` and `create` taking decisions about a project's documents and `git` holding no function that decides for a
 tool's matter, per `principle@an-operation-in-git-s-terms-is-the-library-s`, which keeps the worktree operations the pool

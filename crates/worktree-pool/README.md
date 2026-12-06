@@ -58,8 +58,9 @@ Call one function per verb with the project's root and its arguments; each print
   then `branch <branch> at commit <sha>`. It refuses, writing nothing, a name `git check-ref-format --branch` refuses or
   whose directory would be `@`, a branch that exists, a path that exists, and a `target/` no rule ignores, since
   `git worktree remove` refuses a worktree that holds an untracked build. Where `target/` is ignored in the worktree it runs
-  in but not in the new worktree at its commit, or where its output cannot be written, it removes the worktree and the
-  branch it made. No verb removes a feature worktree, nor lists, prunes or leases one: `git worktree remove`
+  in but not in the new worktree at its commit, where git fails after its checkout, as a failing `post-checkout` hook makes
+  it, or where its output cannot be written, it removes the worktree, and the branch while it still points at its commit,
+  and names anything a removal left. No verb removes a feature worktree, nor lists, prunes or leases one: `git worktree remove`
   and `git branch -D` do, once its branch has landed.
 
 No verb deletes a scratch directory but `prune`. Every path printed is absolute, as the system writes it.

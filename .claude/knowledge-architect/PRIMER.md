@@ -535,7 +535,8 @@ then never share a working tree, an index or a HEAD.
    - `git worktree remove <path>`, which refuses a worktree holding a modified or an untracked file,
      and removes the ignored ones, its build among them;
    - `git branch -D <branch>`: after a rebase merge, the branch's commits carry other object names on
-     the main branch, so `git branch -d` refuses a branch whose upstream does not hold them.
+     the main branch, so `git branch -d` refuses the branch where its upstream, or HEAD where it has
+     none, does not hold them.
 
 ## Every commit of a branch is judged by the checker at its tip `##branch-commits`
 

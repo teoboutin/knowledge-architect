@@ -45,7 +45,7 @@ wait on the build lock, where every target is tied to its checkout.
 
 Slots are `<common>/klarch/worktrees/<n>`, the scratch directories `<common>/klarch/scratch/`, the
 pool's own state `<common>/klarch/slots/` and `<common>/klarch/takes/`, and the feature worktrees
-`<common>/klarch/features/<name>`, per `design@worktree-pool@feature-worktree-verb`, `<common>` being the
+`<common>/klarch/features/<name>`, per `design@worktree-pool@feature-worktrees-under-the-common-directory`, `<common>` being the
 directory `common_dir` of the `git` library answers, from the main worktree or a linked one alike.
 `common_dir` fails with git's reason where git cannot say, per `design@git@failed-git-is-an-error`,
 since a pool made elsewhere is a write in the wrong place. git walks no file of its common
@@ -69,7 +69,7 @@ the test `the_pool_is_shared_from_a_feature_worktree_and_never_counts_one_as_a_s
 `path@worktree-pool@src/feature.rs` takes slots from a feature worktree and lists them from the main
 checkout.
 
-The cost of the location: a slot or a feature worktree lies inside the main checkout's directory, so
+The cost of the location: a slot lies inside the main checkout's directory, so
 a cargo started there also reads the Cargo configuration files of the main checkout's directories above it, per
 Cargo's documentation of its hierarchical configuration: a slot taken at a commit whose own Cargo
 configuration file lacks a key the main checkout's file holds builds with the main checkout's
@@ -441,7 +441,8 @@ Feature worktrees lie at `<common>/klarch/features/<name>`, under the directory
 and a take run in a feature worktree leases a slot of the one pool.
 
 The nearest rival is the harness's own directory, `path@agent-config@worktrees/`, where Claude
-Code's `--worktree` makes a worktree on a branch `worktree-<name>`. It costs an ignore rule in every
+Code's `--worktree` makes a worktree on a branch `worktree-<name>`, per
+`path@agent-skills@docs/grounding/claude-code-worktrees.md`. It costs an ignore rule in every
 project that lacks one, the ground of `rejected@worktree-pool@pool-in-a-project-directory-with-a-checker-rule`,
 a location computed apart from the pool's, and, for a worktree `--worktree` makes, a prefix on every
 branch. The location chosen costs one approval of the owner at each entry: `EnterWorktree` asks
@@ -456,17 +457,18 @@ lack it above one approval per session at its entry, which no goal ranks. A dire
 checkout loses on the permission prompts the harness may raise there, as
 `design@worktree-pool@pool-location` says of the pool.
 
-Its other cost, the session's ranking: a cargo run in a feature worktree reads the main checkout's
-Cargo configuration files, so a key the branch removes from its own is restored for its gates, per
+Its other cost, accepted over a location outside the main checkout, which loses on the permission
+prompts above: a cargo run in a feature worktree reads the main checkout's Cargo configuration files, so a key the branch removes from its own is restored for its gates, per
 `design@agent-skills@cargo-configuration-outside-the-pool`, which the blocking CI, run from a clean
 checkout, still catches. `git log --oneline main -- .cargo/config.toml` counts the commits of this
-repository that change that file; the more there are, the more branches meet the cost.
+repository that change that file; the more there are, the more branches meet the cost. The session
+ranked the prompts avoided above that cost, which no goal ranks.
 
 **Relies on:**
 
 - `design@worktree-pool@pool-location`
 
-### `klarch worktree feature` makes a feature worktree on a new branch, and refuses every run it cannot complete before it writes into the worktree's place `##feature-worktree-verb`
+### `klarch worktree feature` makes a feature worktree on a new branch, refuses before its write a run it can tell it cannot complete, and removes what it made where one fails after `##feature-worktree-verb`
 
 `klarch worktree feature <branch> [--at <commit>]` makes a linked worktree at
 `<common>/klarch/features/<name>`, per `design@worktree-pool@feature-worktrees-under-the-common-directory`,
@@ -474,11 +476,22 @@ repository that change that file; the more there are, the more branches meet the
 the worktree it runs in. It refuses, exit 2, since the command cannot run on those arguments, per
 `principle@exit-code-ladder`, as `take`'s refusals before its first write are: a name
 `git check-ref-format --branch` refuses, asked before any path is computed from it, so no name
-reaches outside `features/`; a `target/` no rule ignores; an `--at` that names no commit; a branch
-that exists; a path that exists. Each refusal but the last comes before any write. The last is
-found by the exclusive create of the worktree's directory, after the pool's own directory
-`<common>/klarch/features/` is created where it is missing. It then runs `git worktree add -b`, and
-removes that directory, still empty, where git refuses. It prints the absolute path alone on its
+reaches outside `features/`; the branch `@`, whose directory git fails to add after it has made the
+branch, measured with git 2.53.0; `GIT_INDEX_FILE` set, under which the new worktree's checkout
+would run against another index; a `target/` no rule ignores in the worktree it runs in; an `--at`
+that names no commit; a branch that exists; a path that exists. Each refusal but the last comes
+before any write. The last is found by the exclusive create of the worktree's directory, after the
+pool's own directory `<common>/klarch/features/` is created where it is missing. It then runs
+`git worktree add -b`, and removes that directory, still empty, where git refuses. Three failures
+come after git made the worktree and the branch: git failing after its checkout, as a failing
+`post-checkout` hook makes it, measured with git 2.53.0; a `target/` no rule ignores in the new
+worktree, at its commit, which an `--at` commit or a rule held uncommitted in the worktree it runs
+in leaves unignored, and which git cannot tell before the checkout exists; and a stdout that cannot
+be written. On each it removes the worktree, and the branch while it still points at the commit it
+made it at, exits 2, and names anything a removal left. The rival, keeping what git made and
+naming it in the error, loses: the next run under the same name is refused by the branch and the
+path it left, and a session would then need `git worktree remove` and `git branch -D`, which the
+installed text gives it only for a branch that has landed. It prints the absolute path alone on its
 first line, then `branch <branch> at commit <sha>`, the path being a form the installed text has an
 agent act on, per `design@knowledge-architect@printed-output-internal-unless-named`. No other verb
 reads `features/`: a feature worktree holds no lease, no slot state and no take record.
@@ -498,8 +511,8 @@ later change of `design@worktree-pool@pool-location` breaks with no check report
 - **HEAD of the worktree it runs in** by default, as `take` does: from the main checkout, which holds
   the main branch per `skill@knowledge-architect-setup@asks-of-a-project`, that is the main branch's
   head.
-- **The refusal of an unignored `target/`**: `git worktree remove` refuses a worktree holding an
-  untracked file, so a build no rule ignores would block the removal.
+- **The refusal of an unignored `target/`**, asked in both worktrees: `git worktree remove` refuses a
+  worktree holding an untracked file, so a build no rule ignores would block the removal.
 - **No mode reads a harness's hook input**, per `design@worktree-pool@feature-worktree-takes-no-hook-input`,
   and **the worktree builds in its own `target/`**, per
   `design@worktree-pool@feature-worktree-builds-in-its-own-target`.
@@ -515,27 +528,31 @@ later change of `design@worktree-pool@pool-location` breaks with no check report
 
 The verb has no mode that reads the JSON of Claude Code's `WorktreeCreate` hook on stdin, which would
 make the feature worktree of a session the harness spawns in a worktree of its own:
-`rejected@worktree-pool@feature-hook-mode`. The owner reported that the owner would probably not use
-the harness's automatic worktrees, and that another project might use its spawn mode later; no
+`rejected@worktree-pool@feature-hook-mode`. The owner reported that, with remote control, the owner
+would probably not use the harness's automatic worktrees, and that the owner or another target
+project could want to use its spawn mode later; no
 project is known to use it, and a project that comes to use it reopens this head.
 
 ### A feature worktree builds in its own `target/`, which nothing seeds `##feature-worktree-builds-in-its-own-target`
 
 Each feature worktree builds in its own `target/`, from cold at the branch's first build. One cold
-build per branch is small next to the 10 to 15 cold builds per branch that reviews needed before the
+build per branch is small next to the usually 10 to 15 cold builds per branch that reviews needed before the
 pool, as the owner reported. A target seeded from a slot loses, a build being tied to its checkout,
 per `design@knowledge-architect@a-build-is-tied-to-its-checkout`:
 `rejected@worktree-pool@feature-target-seeded-from-a-slot`. A slot reserved for the branch loses too:
 it would add to the pool a lease held for a branch's life, a second kind of lease that `take`,
 `release`, `list` and `prune` would each tell from a reviewer's, to save that one cold build, while
-a slot is reset by its next take, per `design@agent-skills@branch-work-takes-no-slot`. Its cost, the
-session's ranking: a user-level `CARGO_TARGET_DIR` sends every feature worktree's builds to one
-directory, as `design@agent-skills@target-dir-sentence` says of slots.
+a slot is reset by its next take, per `design@agent-skills@branch-work-takes-no-slot`. Its cost: a
+user-level `CARGO_TARGET_DIR` sends every feature worktree's builds to one directory, as
+`design@agent-skills@target-dir-sentence` says of slots; the rival, an instruction at each build to
+set the target directory, loses: the session ranked one build command in every checkout above
+keeping the builds of a user who sets that variable apart, which no goal ranks.
 
 **Relies on:**
 
 - `design@knowledge-architect@a-build-is-tied-to-its-checkout`
 - `design@agent-skills@branch-work-takes-no-slot`
+
 ### The pool's files carry no format version `##pool-holds-no-format-version`
 
 No file of the pool states the version of the format it was written in, and no binary checks one,

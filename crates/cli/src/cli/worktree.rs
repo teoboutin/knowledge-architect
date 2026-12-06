@@ -36,10 +36,12 @@ pub enum WorktreeVerb {
     Prune(WorktreePruneArgs),
     /// Make a feature worktree for a session's branch: a linked worktree under
     /// `<common>/klarch/features/`, on a new branch, no slot of the pool. Print its absolute path
-    /// alone on the first line, then the branch and its commit. Exit 2, the worktree not made, where
-    /// `target/` is not ignored, in the worktree it runs in or in the new one, where the branch or
-    /// the path exists, two branches differing only by `/` and `+` sharing one path, or where
-    /// `GIT_INDEX_FILE` is set.
+    /// alone on the first line, then the branch and its commit. Exit 2 where it cannot make the
+    /// worktree, having removed whatever it made, the error naming anything a removal left: a name
+    /// git refuses as a branch's, or the branch `@`; `GIT_INDEX_FILE` set; `target/` not ignored, in
+    /// the worktree it runs in or in the new one; an `--at` naming no commit; the branch or the path
+    /// existing, two branches differing only by `/` and `+` sharing one path; git refusing or
+    /// failing; or its output not written.
     Feature(WorktreeFeatureArgs),
 }
 

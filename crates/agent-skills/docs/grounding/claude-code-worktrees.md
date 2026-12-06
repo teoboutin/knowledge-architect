@@ -30,6 +30,10 @@ sweeps. Each is read again at the source it names, or taken again by the measure
   the spawn mode `same-dir`, the default: "sessions share one copy of your files, so their edits can
   conflict".
 
+- **The harness's own worktrees sit under its directory, on a branch it names.**
+  https://code.claude.com/docs/en/worktrees.md: a worktree `--worktree <name>` makes is
+  `.claude/worktrees/<name>/`, "on a new branch named `worktree-<name>`".
+
 ## Measured
 
 - **A session keeps the skills and agents of the directory it started in, wherever it moves.**

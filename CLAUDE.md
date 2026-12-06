@@ -168,7 +168,7 @@ subagent, per
 `skill@knowledge-architect-review`, but for the agent the next paragraph names.
 
 **A session whose branch changes or adds a skill or an agent under .claude, which
-`git diff --name-only origin/main -- .claude/` lists, follows the branch's copy, not the one the
+`git diff --name-only origin/main...HEAD -- .claude/` lists, follows the branch's copy, not the one the
 harness loaded.** The harness loads the skills and the agents from the directory a session starts
 in, the main checkout, and keeps them after `EnterWorktree`, so the Skill tool, under a skill's own
 name, and a dispatch by agent type give the main branch's copy, per

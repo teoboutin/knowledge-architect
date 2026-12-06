@@ -138,7 +138,7 @@ pub fn add_branch_worktree(root: &Path, path: &Path, branch: &str, commit: &str)
     if !crate::is_branch_name(root, branch)? {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
-            format!("`{branch}` is no valid branch name: nothing was run"),
+            format!("`{branch}` is no valid branch name: no worktree was added"),
         ));
     }
     git(root)

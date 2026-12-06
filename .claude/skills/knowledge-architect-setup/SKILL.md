@@ -84,9 +84,9 @@ where one is not followed.
   uncommitted change, and moves by fast-forward alone: `cargo klarch worktree feature` starts a
   session's branch from its HEAD, and the exit of `primer@feature-worktrees` lands each branch
   there. The setup's own work at adoption runs in the main checkout, since no feature worktree can
-  be made before the pinned command and a first commit exist, and its commit lands on the main
-  branch as the project lands any branch; the sessions after it follow
-  `primer@feature-worktrees`.
+  be made before the pinned command and a first commit exist: on a branch checked out there where
+  the project lands its work through branches, the main checkout returning to the main branch once
+  that branch has landed. The sessions after it follow `primer@feature-worktrees`.
 - Its root design home holds a head recording its consumer interface, the one its goals give by
   naming its intended consumers, argued from them, as
   `skill@knowledge-architect-decision-recording@consumer-interface-record` says: the code-claims
@@ -97,7 +97,7 @@ where one is not followed.
 `git`, the harness, the maintenance crate with its `cargo x mutate`, the gates command with its
 clippy gate denying warnings, the lints, the rule that ignores `target/`, and the head stating the
 consumer interface; the main checkout's ask is verified once the setup's commit is on the main
-branch, as "Finish" says. The check judges the rest. That head is argued from the goals, so it waits for
+branch, as `skill@knowledge-architect-setup@finish-setup` says. The check judges the rest. That head is argued from the goals, so it waits for
 goals that name the intended consumers; a run
 without the owner writes no goal, so it writes no such head either, and reports this ask as one the
 project does not follow yet, and the documentation lints' ask with it, since it reads the crates that

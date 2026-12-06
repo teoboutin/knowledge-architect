@@ -240,6 +240,11 @@ fn a_feature_prints_its_path_first_and_is_refused_under_the_index_variable() {
     assert_eq!(code, 2, "{out}{err}");
     assert!(err.contains("run `feature` without the variable"), "{err}");
     assert!(!pool(&sandbox).exists(), "nothing was written: {err}");
+    let refused = sandbox
+        .git_command(&["rev-parse", "--verify", "--quiet", "refs/heads/refused"])
+        .output()
+        .expect("git runs");
+    assert!(!refused.status.success(), "no branch was made: {err}");
 
     let (out, err, code) = sandbox.run(&["worktree", "feature", "feat/x", "--at", &first]);
     assert_eq!(code, 0, "{out}{err}");

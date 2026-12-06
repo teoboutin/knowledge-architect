@@ -71,6 +71,7 @@ mod pool;
 mod prune;
 mod release;
 mod take;
+mod target_rule;
 #[cfg(test)]
 mod test_support;
 mod time;
