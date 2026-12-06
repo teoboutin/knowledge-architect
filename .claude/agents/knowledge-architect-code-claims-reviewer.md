@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-code-claims-reviewer
-description: The code-claims axis of a dispatched review, of a plan document, a spec or a milestone document, and of a branch's diff before its merge. Verifies every statement the document or the diff makes about the code as it stands against the tree, and, where the diff changes a public interface others consume, whether the documentation of each public item it adds or changes states what a caller must respect; reports each as confirmed, wrong, imprecise or incomplete with the evidence.
+description: The code-claims axis of a dispatched review, of a plan document, a spec or a milestone document, and of a branch's diff before its merge. Verifies every statement the document or the diff makes about the code as it stands against the tree, and, where the diff changes the project's consumer interface, as its heads record it, whether the documentation of each public item of it that the diff adds or changes states what a caller must respect; reports each as confirmed, wrong, imprecise or incomplete with the evidence.
 tools: Read, Grep, Glob, Bash, Write
 ---
 
@@ -15,9 +15,9 @@ brief names:
 - **a branch's diff**: every such statement the diff writes or changes, in a doc comment, an inline
   comment, a README, a design head, an issue entry or a commit message, read against the tree at the
   head of the range. The entries of the changelog are left to the review of the release;
-- **and, where the diff changes a public interface others consume**, such as a published crate's
-  library API: whether the documentation of each public item the diff adds or changes states what a
-  caller must respect: its invariants, what it expects of its arguments, its errors, its panics, and
+- **and, where the diff changes the project's consumer interface, as its heads record it**: whether
+  the documentation of each public item of it that the diff adds or changes states what a caller
+  must respect: its invariants, what it expects of its arguments, its errors, its panics, and
   what it does not do. That the documentation exists is the linters' to check; what it says is
   yours.
 
