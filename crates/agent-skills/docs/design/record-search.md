@@ -315,7 +315,7 @@ into several files reopens the seed review's load.
 
 The seed review and a pass over the titles left outside the selection hold the same input, the work,
 the seeds and the titles, and make the same judgement, whether an entry bears on the work, so one
-carrier takes both, per `primer@dispatching-work`. Reading every trigger, re-entry point and firing
+agent takes both: two would each read the same input for the same judgement. Reading every trigger, re-entry point and firing
 clause is the design of `rejected@agent-skills@one-agent-reads-every-standing-entry`: that entry's
 reason, one agent's load growing with the project, is answered by the cut of the listing by search
 unit above the bound, and it stays `live` for its own design, one agent reading every standing entry

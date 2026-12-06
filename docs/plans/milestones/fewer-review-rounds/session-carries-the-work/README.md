@@ -37,9 +37,9 @@ In this order, each step a commit or more of its own:
    `issue@agent-skills@a-dispatched-agent-can-hand-back-while-its-own-agents-run`, read again, each
    reference repaired where its sentence leaves.
 4. **The fixed dispatches**, `thread@fewer-review-rounds@fixed-dispatches-kept`:
-   `design@agent-skills@work-divided-by-judgement` removed;
+   `rejected@agent-skills@work-divided-by-judgement` removed;
    `design@agent-skills@dispatch-fixed-only-on-a-step-property` re-argued without it;
-   `design@agent-skills@retrospective-watches-the-division-of-work` removed with the two standing
+   `retrospective-watches-the-division-of-work` removed with the two standing
    questions of `skill@knowledge-architect-retrospective` it argues, as its own text says;
    `issue@agent-skills@dispatched-agents-write-their-report-as-they-work`, whose trigger is the
    second of those questions, given another trigger that passes the trigger test, or closed where
@@ -79,7 +79,7 @@ installed copies under .claude committed with it.
 - The record-search heads of `path@agent-skills@docs/design/record-search.md` and the two heads of
   `register@query@design` that cite the goal.
 - `skill@knowledge-architect-retrospective` at its standing questions, and
-  `skill@knowledge-architect-retrospective-intake`, which cites `design@agent-skills@work-divided-by-judgement`.
+  `skill@knowledge-architect-retrospective-intake`, which cites `rejected@agent-skills@work-divided-by-judgement`.
 - The six issue entries that cite the goal:
   `issue@agent-skills@a-slice-audit-s-work-holds-what-the-search-does-not-need`;
   `issue@agent-skills@dispatched-agents-write-their-report-as-they-work`;
@@ -87,7 +87,7 @@ installed copies under .claude committed with it.
   `issue@agent-skills@the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session`;
   `issue@agent-skills@the-split-scout-weighs-the-size-of-a-changelog`;
   `issue@query@the-title-listing-split-by-search-unit-packs-no-unit-with-another`.
-- `rejected@agent-skills@dispatch-size-hint`, whose one citing head step 4 removes.
+- `dispatch-size-hint`, whose one citing head step 4 removes.
 
 ## Fails alone on
 
@@ -107,7 +107,7 @@ milestone document's "What is already decided"; slice 2 repairs the rows marked 
 **The heads this slice's work touches without reversing them**, drawn from the heads
 `cargo klarch show` lists as citing the goal `session-orchestrates-the-work`,
 `design@agent-skills@dispatch-fixed-only-on-a-step-property` and
-`design@agent-skills@work-divided-by-judgement`, each kept because step 2, 3 or 4 rewrites its
+`rejected@agent-skills@work-divided-by-judgement`, each kept because step 2, 3 or 4 rewrites its
 ground:
 
 - `design@agent-skills@a-seed-and-its-citers-are-never-unrelated`,
@@ -161,7 +161,7 @@ Illustration of the shape:
 - Removed: the five bullets that divide the work by judgement between the session and its agents.
 - Decision lines:
   - the session carries its work by default; rival, the division by judgement of
-    `design@agent-skills@work-divided-by-judgement`; the goal it served is abandoned on the owner's
+    `rejected@agent-skills@work-divided-by-judgement`; the goal it served is abandoned on the owner's
     word in R7; its premise from real use, the owner's earlier report that sessions nearly never
     dispatched where useful, gives way to the owner's report in R6: unexpected and unintended
     behaviours since orchestration was added, and compaction now efficient, triggering on shorter
@@ -199,17 +199,17 @@ Illustration of the shape:
   section as a rule on a conclusion that comes back.
 - `design@agent-skills@dispatch-fixed-only-on-a-step-property` stays: the primer's new sentence
   "where a step of an installed text fixes a dispatch" rests on it; its reliance on
-  `design@agent-skills@work-divided-by-judgement` is re-argued on its own text, that without the
+  `rejected@agent-skills@work-divided-by-judgement` is re-argued on its own text, that without the
   test the fixed dispatches become a list a later writer extends by analogy.
-- `design@agent-skills@work-divided-by-judgement` is reversed, and its place taken by a new head,
-  `session-carries-its-own-work`, which states the primer's new section and stands on the decision
+- `rejected@agent-skills@work-divided-by-judgement` is reversed, and its place taken by a new head,
+  `design@agent-skills@session-carries-its-own-work`, which states the primer's new section and stands on the decision
   line above: the goal abandoned on the owner's word in R7, the owner's ranking in the weak form of
   a fork's choice, with its costs, and the owner's report of R6 as its premise; in R7 the
   owner approved the session's default A, which is no ground of its own.
-- `rejected@agent-skills@dispatch-size-hint` is judged by the recording tests for a `rejected`
+- `dispatch-size-hint` is judged by the recording tests for a `rejected`
   entry: its one citing head leaves, and the retrospective question it names as its watch leaves
-  with `design@agent-skills@retrospective-watches-the-division-of-work`.
-- `design@agent-skills@retrospective-watches-the-division-of-work` and its two standing questions
+  with `retrospective-watches-the-division-of-work`.
+- `retrospective-watches-the-division-of-work` and its two standing questions
   leave with it.
 - Decision line: the fixed dispatches kept; rival, every dispatch left to the session's judgement
   with the goal; defeated by the grounds the record gives each fixed dispatch apart from the goal,
@@ -232,15 +232,15 @@ At the end of the slice, under `skill@knowledge-architect-decision-recording`.
   of step 2; each head re-argued keeps its slug; shape B judged by the recording tests for a
   `rejected` entry; cause P3 judged, against the new head, which it would guard.
 - `thread@fewer-review-rounds@primer-dispatch-section` and
-  `thread@fewer-review-rounds@brief-carries-no-shape`: the new head `session-carries-its-own-work`
+  `thread@fewer-review-rounds@brief-carries-no-shape`: the new head `design@agent-skills@session-carries-its-own-work`
   in `path@agent-skills@docs/design/dispatching.md`, its slug checked with `cargo klarch id`, the
   brief rule in it or in a head of its own as the partition step of slice 1 groups them;
   `design@agent-skills@at-least-one-independent-verification` re-read at its sentence that cites
   the removed head. `#primer-dispatch-section → session-carries-its-own-work`,
   `#brief-carries-no-shape → session-carries-its-own-work`, or its own slug where it takes a head.
-- `thread@fewer-review-rounds@fixed-dispatches-kept`: `design@agent-skills@work-divided-by-judgement`
-  and `design@agent-skills@retrospective-watches-the-division-of-work` reversed, each judged by the
-  recording tests for a `rejected` entry; `rejected@agent-skills@dispatch-size-hint` judged;
+- `thread@fewer-review-rounds@fixed-dispatches-kept`: `rejected@agent-skills@work-divided-by-judgement`
+  and `retrospective-watches-the-division-of-work` reversed, each judged by the
+  recording tests for a `rejected` entry; `dispatch-size-hint` judged;
   `design@agent-skills@dispatch-fixed-only-on-a-step-property` rewritten; cause P4 judged.
   `#fixed-dispatches-kept → dispatch-fixed-only-on-a-step-property`.
 - The issues that cite the goal, read again in step 2: each closed, rewritten or left with its

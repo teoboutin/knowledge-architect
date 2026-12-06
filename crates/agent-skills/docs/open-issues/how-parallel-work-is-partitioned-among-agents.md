@@ -5,8 +5,9 @@ kind: todo
 
 ## Summary
 
-`design@agent-skills@work-divided-by-judgement` lets a session split independent pieces of the work
-among agents and leaves the partition to each brief. How a plan document partitions work among
+`design@agent-skills@session-carries-its-own-work` lets a session dispatch independent pieces in
+parallel, and implementation where a plan document carries the design whole for each piece, and
+leaves the partition to each brief. How a plan document partitions work among
 agents dispatched in parallel, in a shared tree or in a worktree each, who commits, and how the
 parts are merged, is decided by no text. The owner suggested that the question could be left to design and
 planning, in a later discussion.

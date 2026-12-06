@@ -291,11 +291,10 @@ nothing is decided: the question goes to the owner, as a contradiction does, per
 
 ## Dispatching work {{slug:dispatching-work}}
 
-%% The session carries its own work, and dispatches where a step fixes it or where a piece runs
-%% better apart: `spec@fewer-review-rounds@session-carries-the-work`, until its harvest writes the
-%% head. A dispatch fixed at a step stands on `design@agent-skills@dispatch-fixed-only-on-a-step-property`.
-%% The primer is the home since every activity meets the question and no skill loads at that moment,
-%% per `design@agent-skills@primer-limit`.
+%% The decision: `design@agent-skills@session-carries-its-own-work`. A dispatch fixed at a step stands
+%% on `design@agent-skills@dispatch-fixed-only-on-a-step-property`. The brief rule: a brief that
+%% dictated an outcome's shape bundled two decisions into one head, which the skill governing it
+%% would have kept apart; it is stated here alone, so its reason is this comment.
 **A session carries its own work.** It dispatches an agent where a step of an installed text fixes a
 dispatch, such as a review, as that text says; and where it judges that a piece runs better apart: a
 piece whose result it needs and not the reading behind it, such as a survey or an investigation,
@@ -304,8 +303,10 @@ such as implementing it, needs it in the context of whoever carries it, and a br
 in part. A brief gives the task and names the skills that govern it; a shape those skills govern is
 decided by the agent that holds them.
 
-%% Why the unit is the brief's piece: the bullet "A dispatched piece is carried whole" of
-%% `design@agent-skills@work-divided-by-judgement`. The scratch directories:
+%% The unit is the brief's piece: read at the size of one step, the session's own work would take
+%% over a dispatched agent's commit, while a brief that tells its agents not to commit leaves the
+%% commit outside their pieces; how parallel work is partitioned is
+%% `issue@agent-skills@how-parallel-work-is-partitioned-among-agents`. The scratch directories:
 %% `design@agent-skills@a-scratch-directory-per-subagent`.
 **A dispatched piece is what its brief gives the agent, and the agent carries all of it**: the
 session does not take over a part of it while it is dispatched, such as its commit because that

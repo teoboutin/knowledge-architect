@@ -29,7 +29,7 @@ The instances, from this repository's retrospective workflow files:
   `path@check@src/check/references.rs` cites it beside a whole comparison today; that this is the
   head the searcher graded is an assumption, since an `unrelated` verdict writes no generated line;
 - the branch that built the record search's saved workflow, 2026-11-16, its standing answer on
-  missed entries: `design@agent-skills@work-divided-by-judgement`,
+  missed entries: `rejected@agent-skills@work-divided-by-judgement`, a head then,
   `design@agent-skills@design-audit-checks-fit` and `goal@serves-one-kind-of-project`, graded
   `constrains, respect`, were refuted to `conflicts` by the cross-checkers of a stage tried as an
   experiment and rejected. The session missed them because its compact light lines left out the

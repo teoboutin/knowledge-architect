@@ -2,86 +2,58 @@
 
 ## Dispatching work
 
-### A session divides the work between itself and the agents it dispatches by a judgement on how the pieces relate `##work-divided-by-judgement`
+### A session carries its own work, and dispatches an agent only where a step fixes the dispatch or where it needs a piece's result and not its reading `##session-carries-its-own-work`
 
-`primer@dispatching-work` states the judgement and the purpose it weighs toward: the main session
-dispatches so that its context stays for what only it can do, the design, the decisions and the
-exchange with the owner, while agents carry the rest, and an agent that dispatches weighs the same
-way for its own piece. The judgement is built on two relations between pieces of the
-work: one carrier, the session or one agent, takes two pieces that reason over the same details;
-separate carriers take two pieces when one judges the other, or when neither needs what the other
-reads and splitting them saves context. The question whether the session or an agent carries a
-piece is the case of the first piece the session holds: the session dispatches a piece whose brief
-can carry what it needs and whose result alone the session needs, carries one whose details it will
-reason over later or whose brief would cost about as much as the work, and weighs what lies
-between, as implementing a design does. A dispatched piece is what its brief gives the agent, and
-the agent carries all of it. Point 3 of `skill@knowledge-architect-planning@working-a-slice` points
-to the section, where implementation starts.
-
-The section judges no dispatch that a skill or an agent fixes at a step, which
-`design@agent-skills@dispatch-fixed-only-on-a-step-property` admits.
+`primer@dispatching-work` states it: a session carries its own work; it dispatches an agent where a
+step of an installed text fixes a dispatch, as that text says, and where it judges that a piece
+runs better apart, a piece whose result it needs and not the reading behind it, such as a survey or
+an investigation, alone or beside independent pieces of the same kind run in parallel. Work that
+needs the design, such as implementing it, needs the design in the context of whoever carries it.
+Point 3 of `skill@knowledge-architect-planning@working-a-slice` points to the section, where
+implementation starts. A dispatch fixed at a step is admitted by
+`design@agent-skills@dispatch-fixed-only-on-a-step-property`, and the section does not judge it.
 
 The standing argument:
 
-- **The section states the purpose of a division**, the main session's context kept for what only
-  it can do, since a session judges a division better knowing what it serves; the bullet on the two
-  contexts below weighs that purpose.
-- **A judgement, not a threshold of size or kind.** Size varies without bound, and a threshold is
-  a rule per interaction, which `design@agent-skills@capabilities-not-structure` argues against. A
-  relation between pieces, not a list of cases, judges a pairing nobody anticipated, as
-  `goal@only-needed-instructions` asks: a case that judgement handles gets no instruction.
-- **The harness's default, in doubt, is not to dispatch.** Claude Code's Agent tool description
-  weighs both sides, read in the tool list of a session running 2.1.321 and found again in the
-  2.1.322 binary: "Reach for this when you have independent work to run in parallel,
-  when the user asks for a side quest that shouldn't block your main thread, or when answering would
-  mean reading across several files", and "Do the work yourself when it is a handful of tool calls …
-  When in doubt, don't spawn."; `claude --version` names the version a
-  session runs. No installed text weighed toward dispatching. The section is a weighing beside that
-  default, not a precedence over it. The owner reports that the main session nearly never dispatched where the owner believes it
-  could have been useful, and spent context that should probably have been kept for the design
-  discussion; that in the session that drafted the goal, the
-  owner's leads were applied and the session ended with context to spare; and that since, dispatch
-  happens occasionally, not reliably. That report is the evidence of real use
-  `design@agent-skills@behaviour-additions-need-real-use` asks. The nearest rival, no text and
-  `primer@room-to-judge` alone, loses on it.
+- **The work carried by the session over the work divided between it and its agents**,
+  `rejected@agent-skills@work-divided-by-judgement`. The owner reported that unexpected and
+  unintended behaviours were seen since that division was added, which in the owner's opinion
+  creates more issues than it helps, and that compaction now triggers on shorter sessions with no
+  loss of quality in most cases. The owner reported that a slice carried by its session, with only
+  the fixed dispatches, went faster than most branches under the division, and that its time and
+  tokens were lost in three ways: a brief close to the work it hands on; a dispatched agent
+  grounding again on each subject it touches, to meet the primer's rules on checking claims; and
+  the verification a conclusion that comes back owes, which work the session carries itself does
+  not. Work that needs the design needs it in the context of whoever carries it, and a brief carries
+  it only in part; a piece whose result alone the session needs, as a survey's or an
+  investigation's, needs none of it, so dispatch fits that piece, and a conclusion that comes back,
+  still verified once, comes less often. The cost accepted: a session that carries its work grows
+  its context, every later turn costs more since the Messages API is stateless and each request
+  carries the whole conversation, and a long session compacts more often. The work carried over
+  guidance on how an orchestrator briefs its agents: the owner ranked the cost and difficulty of
+  that guidance above longer sessions that compact more often, which no goal ranks, while
+  subagents stay available for a task and for parallel work. A session may still dispatch
+  implementation where a plan document carries the design whole for each piece, at its judgement,
+  which the section does not name.
+- **The harness's default agrees.** Claude Code's Agent tool description, read in the tool list of
+  a session running 2.1.321 and found again in the 2.1.322 binary, says "Do the work yourself when
+  it is a handful of tool calls … When in doubt, don't spawn.", beside "Reach for this when you
+  have independent work to run in parallel, when the user asks for a side quest that shouldn't
+  block your main thread, or when answering would mean reading across several files";
+  `claude --version` names the version a session runs.
+- **A judgement, not a threshold of size or kind**, decides the piece that runs apart. Size varies
+  without bound, and a threshold is a rule per interaction, which
+  `design@agent-skills@capabilities-not-structure` argues against.
 - **The primer is its home**, since a session meets the question in every activity and no skill
-  loads at that moment, per `design@agent-skills@primer-limit`. The rival, guidance in each
-  activity's skill, the development skill's included, restates the judgement in each and reaches
-  only the sessions that load it. A dispatched developer loads the development skill through the
-  primer's list of installed skills, and sends that skill's checkpoint reviews itself. The primer
-  can dilute in a long session, per `rejected@agent-skills@head-rules-whole-in-primer`; the case
-  the owner saw fail, implementation, starts at a known point, which gets one sentence and its
-  pointer, per `design@agent-skills@restatement-size-test`.
-- **The two contexts are not worth the same.** The main session's context holds the exchange with
-  the owner, which no brief rebuilds, while an agent's is rebuilt by dispatching it again. Every
-  later turn costs more as the context grows: the Messages API is stateless, and each request
-  carries, and is billed for, the whole conversation, cached or not. The readings:
-  https://platform.claude.com/docs/en/build-with-claude/working-with-messages says "The Messages API
-  is stateless, which means that you always send the full conversational history to the API.",
-  beside message threads, a beta in which the API keeps the conversation; and
-  https://platform.claude.com/docs/en/build-with-claude/prompt-caching prices a cache read at "10
-  percent of base input token price", with per-model exceptions. A fresh agent first reloads its
-  instructions, measured at about 36,000 tokens over 40 searchers' transcripts in
-  `rejected@query@one-search-agent-per-anchor`, which grounds the clause on a brief that costs as
-  much as the work.
-- **A dispatched piece is carried whole.** Read at the size of one step, the bullet on what the
-  session carries, and the harness's own default, would have the session take over a dispatched
-  agent's commit. Fixing the unit at the brief's piece leaves a partition between agents possible:
-  a brief that tells its agents not to commit leaves the commit outside their pieces. What an agent
-  returns unfinished is a new piece. How parallel work is partitioned among agents is
-  `issue@agent-skills@how-parallel-work-is-partitioned-among-agents`.
-- **The facts on the harness** are measured in Claude Code 2.1.321, once each: a general-purpose
-  subagent holds `Agent` and can dispatch a nested agent; and the primer reaches a nested agent. The
-  probe that takes each again: one general-purpose agent asked to list its tools and to dispatch one
-  nested agent that quotes a sentence of the primer from its initial context, with no file read.
-
-The retrospective watches this decision with two of its standing questions, per
-`design@agent-skills@retrospective-watches-the-division-of-work`: work the session carried that an agent could have
-carried, and an agent that came back unfinished or with a report the session could not act on.
-A token bound per agent in the primer lost: `rejected@agent-skills@dispatch-size-hint`.
+  loads at that moment, per `design@agent-skills@primer-limit`. Claude Code 2.1.321, measured once,
+  gives a general-purpose subagent the `Agent` tool, and the primer reaches the nested agent it
+  dispatches, so the section binds an agent that dispatches in turn. The probe that takes each
+  again: one general-purpose agent asked to list its tools and to dispatch one nested agent that
+  quotes a sentence of the primer from its initial context, with no file read.
 
 **Relies on:**
 
+- `design@agent-skills@dispatch-fixed-only-on-a-step-property`
 - `design@agent-skills@capabilities-not-structure`
 - `design@agent-skills@primer-limit`
 
@@ -107,13 +79,14 @@ would admit any dispatch, and a cross-check stage of the record search's workflo
 `rejected@agent-skills@verdicts-verified-in-the-workflow`. Any other "always dispatch X" is a size claim in disguise.
 
 The rule on fixed dispatches tests a property of the step. Without the test, the fixed dispatches
-are a list, which a later writer extends by analogy, and the threshold of size comes back, which
-`design@agent-skills@work-divided-by-judgement` argues against. Every fixed dispatch of the
+are a list, which a later writer extends by analogy: each extension takes from the session a piece
+it would otherwise carry, on a claim of size, a rule per interaction that
+`design@agent-skills@capabilities-not-structure` argues against. Every fixed dispatch of the
 installed text fits one of the properties above.
 
 **Relies on:**
 
-- `design@agent-skills@work-divided-by-judgement`
+- `design@agent-skills@capabilities-not-structure`
 
 ### A claim the work acts on gets at least one independent verification before it is acted on, by a session other than its author, against the evidence its report carries, and one is enough `##at-least-one-independent-verification`
 
@@ -153,8 +126,9 @@ The standing argument:
   or none, in 7 of 12 sessions, per `design@agent-skills@reviewer-writes-its-report`.
 - **One verification weighs the same whoever makes it.** The owner holds that no more trust is due
   to the main session than to a subagent, so one verification by a session other than the author is
-  enough. A verification may therefore be dispatched; where its reading serves the repair, as for
-  review findings, one carrier takes both, by the relations of `design@agent-skills@work-divided-by-judgement`.
+  enough. A verification may therefore be dispatched, or made by the dispatching session; where its
+  reading serves the repair, as for review findings, the session or the agent that verifies a
+  finding also repairs it, since the repair reasons over what the verification read.
 - **It earns a head by test 2**: the same reason is respected at the sites listed above and in the
   primer section.
 - **The boundary is a claim the work acts on.** A claim whose effect is that nothing is done, a
