@@ -5,6 +5,9 @@
 //! `knowledge-architect-transcript`, `knowledge-architect-create`,
 //! `knowledge-architect-worktree-pool` or `knowledge-architect-history`.
 //!
+//! Part of knowledge-architect's consumer interface, per
+//! `design@knowledge-architect@this-repository-s-consumer-interface`.
+//!
 //! The checker reads a project's documents once, through git's listing, into one model. Every
 //! check is then a pure function over that model: it touches no file and spawns no process.
 //! The project's `knowledge-architect.toml` declares what is checked, and nothing about a

@@ -15,6 +15,11 @@
 //! tree, and whether the clone is shallow. Every invocation of the write side that writes an object
 //! or a ref runs with `gc.auto=0`; `stage_generated` and the worktree operations are no part of it.
 //!
+//! Internal: knowledge-architect's own crates use this library, and it is not intended for use
+//! outside knowledge-architect. Its API, except an item a crate in the consumer interface
+//! re-exports, may change in any release, with no entry in its changelog, per
+//! `design@knowledge-architect@this-repository-s-consumer-interface`.
+//!
 //! Every function that asks git runs it as a child process, with the directory it is given as its
 //! working directory; [`ignore_query`] and [`object_name`] only build an argument. Every question
 //! but [`inside_work_tree`] and [`init_repository`] needs that directory inside a git worktree,

@@ -3,6 +3,8 @@
 The text that the knowledge-architect checker installs into a project's agent configuration:
 skills, subagent definitions, and a primer the project's root CLAUDE.md imports.
 
+As a library, this crate is one of the crates knowledge-architect's own tools are built from.
+
 A project does not depend on this crate directly. It uses the checker's install command, which
 embeds this text and writes it into the project:
 

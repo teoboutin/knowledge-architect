@@ -1,6 +1,12 @@
 //! The files `knowledge-architect` installs into a project's agent configuration: skills,
 //! subagent definitions and the primer.
 //!
+//! Internal as a library: knowledge-architect's own crates use it, and it is not intended for use
+//! outside knowledge-architect; its API may change in any release, with no entry in its changelog.
+//! The text it installs is part of knowledge-architect's consumer interface, whose changes this
+//! crate's changelog enters, per `design@knowledge-architect@this-repository-s-consumer-interface` and
+//! `design@agent-skills@installed-text-is-the-crate-s-consumer-interface`.
+//!
 //! Each entry is the path the file is installed at, relative to the project root, and its text.
 //! The list is generated from this crate's content/ directory by its build script, each file
 //! rendered with the snippets of snippets/ that its placeholder lines name.

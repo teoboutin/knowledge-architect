@@ -4,6 +4,11 @@
 //! `changelog`, the changelogs of the project's dependencies through `cargo metadata`, run no check,
 //! and depend on nothing of the checks.
 //!
+//! Internal: knowledge-architect's own crates use this library, and it is not intended for use
+//! outside knowledge-architect. Its API, except an item a crate in the consumer interface
+//! re-exports, may change in any release, with no entry in its changelog, per
+//! `design@knowledge-architect@this-repository-s-consumer-interface`.
+//!
 //! Each command's function takes a manifest, and, but `changelog`, which builds no model, the directories of
 //! the running binary's own source, and prints as it works, per `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`, so
 //! a closed stdout ends the process with exit 2. **Its exit code says whether it ran before it says
@@ -16,12 +21,13 @@
 //! it calls one: a file an extension generates is outside every walk, and `id` and `worklist` refuse a
 //! table no extension claims, per `design@query@a-function-takes-a-configured-manifest`. Nothing here enforces that, per
 //! `issue@knowledge-architect@a-typed-command-trusts-its-caller-to-have-configured-the-manifest`, and a
-//! program that links this crate and no check reads a project with an extension as the example below does.
+//! caller that configures no extension, as the example below, reads a project with an extension
+//! through an unconfigured manifest.
 //! None of these functions refuses a project pinned to another version: a binary does that before it
 //! dispatches.
 //!
 //! **A project does not name this package**: it pins `knowledge-architect`, whose binary offers these
-//! commands. A Rust program that consults a record the same way depends on it directly.
+//! commands, and `knowledge-architect`'s library depends on this one, as the example below calls it.
 //!
 //! ```no_run
 //! use knowledge_architect_query::{issues, IssuesFilter};

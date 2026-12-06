@@ -1,6 +1,11 @@
 //! A pool of permanent detached worktrees per clone, as a library: the logic of the command
 //! `klarch worktree`, behind one typed function per verb with no argument parser in it.
 //!
+//! Internal: knowledge-architect's own crates use this library, and it is not intended for use
+//! outside knowledge-architect. Its API, except an item a crate in the consumer interface
+//! re-exports, may change in any release, with no entry in its changelog, per
+//! `design@knowledge-architect@this-repository-s-consumer-interface`.
+//!
 //! The pool sits under git's common directory, `<common>/klarch/`: each slot is a linked worktree,
 //! `worktrees/<n>`, `<n>` a number from 1; each slot's own state is `slots/<n>`; each take's record
 //! is `takes/<take id>`; and each agent of a take gets the scratch directory
@@ -30,7 +35,7 @@
 //! `target/`. [`take`] refuses otherwise, since its clean would delete a slot's build.
 //!
 //! **A project does not name this package**: it pins `knowledge-architect`, whose binary offers the
-//! command. A Rust program that keeps such a pool depends on it directly.
+//! command, and `knowledge-architect`'s library depends on this one, as the example below calls it.
 //!
 //! ```no_run
 //! use knowledge_architect_worktree_pool::{parse_agent, take, TakeArgs};

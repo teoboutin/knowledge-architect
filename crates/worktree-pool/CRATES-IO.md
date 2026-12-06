@@ -4,6 +4,8 @@ A pool of permanent detached git worktrees per clone, under git's common directo
 one commit, with a scratch directory, a target directory and a build job count, the slot kept between leases so its next build
 is incremental.
 
+This crate is one of the crates knowledge-architect's own tools are built from.
+
 A project names the package [knowledge-architect](https://crates.io/crates/knowledge-architect) alone, whose binary offers
 the command `worktree` and whose page says how to install and run it.
 

@@ -4,6 +4,8 @@ The checks of [knowledge-architect](https://crates.io/crates/knowledge-architect
 project's documents, and the logic of the commands of the binary `klarch` that run them or install the workflow, behind
 typed functions.
 
+This crate is one of the crates knowledge-architect's own tools are built from.
+
 A project does not name this package. It pins `knowledge-architect`, whose binary and library are built on this
 one, and whose page says how to install and run them.
 
