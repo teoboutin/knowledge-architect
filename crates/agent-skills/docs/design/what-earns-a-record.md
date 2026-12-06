@@ -5,8 +5,9 @@
 ### A decision earns a design head only when an entry test passes `##a-head-is-owed-by-an-entry-test`
 
 A decision earns a head in a design home only when one of the three entry tests of
-`primer@design-heads` passes: reversing it would change an interface others consume, which
-`design@agent-skills@entry-test-1-covers-every-kind-of-interface` reads; the same reason must be
+`primer@design-heads` passes: reversing it would change the project's consumer interface, which
+`design@agent-skills@entry-test-1-reads-the-consumer-interface` and
+`design@agent-skills@entry-test-1-covers-every-kind-of-interface` read; the same reason must be
 respected at more than one site, or at none, whose sites
 `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason` counts; or its argument turns on
 the behaviour of something outside the project, an external specification or a tool's behaviour,
@@ -59,13 +60,43 @@ the owner to confirm most decisions. The design this decision did not keep:
 
 - `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`
 
-### Entry test 1 covers every kind of interface others consume, not only a type or a signature `##entry-test-1-covers-every-kind-of-interface`
+### Entry test 1 covers every kind of interface in the consumer interface, not only a type or a signature `##entry-test-1-covers-every-kind-of-interface`
 
-Test 1 of `design@agent-skills@a-head-is-owed-by-an-entry-test` counts an interface others consume:
-a type or a signature crossing a separately built unit, a file format, a document grammar or a
-command line. It covers every such interface, not only a type or a signature: a head about a
-grammar, a file format or a command binds every adopting project, and under a strict test 1, the
-nearest rival, such a head enforced in one module would pass no test.
+Test 1 of `design@agent-skills@a-head-is-owed-by-an-entry-test` counts a change to the project's
+consumer interface, which `design@agent-skills@entry-test-1-reads-the-consumer-interface` reads: a
+type or a signature crossing a separately built unit, a file format, a document grammar or a
+command line that an intended consumer uses. It covers every such kind, not only a type or a
+signature: a grammar, a file format or a command an intended consumer uses changes for that
+consumer as a type does, and under a strict test 1, the nearest rival, a head on such an interface
+enforced in one module would pass no test.
+The head-entry-tests fragment states the reading, in each of its hosts; whether those hosts are
+separate sites for entry test 2 is
+`issue@agent-skills@whether-a-fragment-s-hosts-are-separate-sites-for-entry-test-2`.
+
+### Entry test 1 admits no interface between two internal Components, which test 2 may still admit `##entry-test-1-reads-the-consumer-interface`
+
+Test 1 of `design@agent-skills@a-head-is-owed-by-an-entry-test`, "an interface others consume",
+reads the project's consumer interface, as `design@agent-skills@consumer-interface-argued-from-goals`
+defines it: reversing the decision would change what an intended consumer uses. A type or a
+signature that crosses the boundary between two internal Components passes no test 1, since its
+reversal is a mechanical migration made in the same change, every caller being in the project, and
+no consumer adapts to it; test 2 still admits it where one reason must be respected at more than
+one site. The head-entry-tests fragment states the reading, and the same reason, a reversal no
+consumer meets, narrows to the consumer interface the design skill's premortem trigger on the
+bounded path, in `skill@knowledge-architect-design@decision-authority`: two texts, so the reading earns
+its head by entry test 2.
+
+The nearest rival reads test 1 literally: every item the language makes public crosses the boundary
+of a separately built unit, so in a workspace of several crates every public item of every crate
+passes. It lost: a head on an interface between internal Components records a decision whose
+reversal no consumer meets, and costs every later grounding and review the reading that
+`design@agent-skills@a-head-is-owed-by-an-entry-test` keeps few, for nothing a reader must
+respect beyond what test 2 already admits. The owner reported that, in sessions in target
+projects, various interfaces gain design heads that might not be warranted.
+
+**Relies on:**
+
+- `design@agent-skills@consumer-interface-argued-from-goals`
 
 ### Entry test 2 counts the sites that must respect one reason, a name or a path repeated for consistency being no reason and a text not yet written no site `##entry-test-2-counts-the-sites-of-one-reason`
 
@@ -415,3 +446,137 @@ names what that repair changes. The heads that repairs left holding two decision
 **Relies on:**
 
 - `design@agent-skills@decision-recorded-in-one-line`
+
+## The consumer interface
+
+### A project's consumer interface is what its goals name an intended consumer for, and everything else it exposes is internal `##consumer-interface-argued-from-goals`
+
+The installed text defines a project's consumer interface as what its goals name an intended
+consumer for: an item, a command, an option, a file format or a document grammar is in it where a
+goal needs it there, or where the goals support an intended consumer of it, and it enters when a
+goal that supports it enters the project. Everything else the project exposes is internal: it earns
+no head by entry test 1, per `design@agent-skills@entry-test-1-reads-the-consumer-interface`. A goal names the consumers and their use, never the items,
+per `design@agent-skills@goal-outcome-survives-empty-skeleton`; the heads that record the interface
+name the items, per `design@agent-skills@consumer-interface-recorded-in-heads`. The head-entry-tests
+fragment defines the term, and the decision-recording, development, goal-setting and setup skills,
+the review skill and the code-claims reviewer act on it, so the rule earns its head by entry test 2.
+
+It serves `goal@agents-work-without-drift`, which asks that an agent tell what it may change from
+the recorded design rather than by guessing: here, whether an item is promised to a consumer is read
+in the goals and the heads, not guessed from what the language makes reachable. It serves
+`goal@projects-are-split-into-modular-units` too, which leads a project to split into units: a
+split into crates makes items public in Rust's sense that no consumer is meant to use, and the rule
+keeps such items free to change with their callers.
+
+The nearest rival is semver for every public item, with documented exceptions, the shape Rust
+follows, whose RFCs declare classes of breaking change allowed in a minor release, read in
+`path@agent-skills@docs/grounding/rust-compatibility-policy.md`. It lost on three grounds:
+
+- a promise on items no goal needs costs compatibility shims, deprecated aliases, near-duplicate
+  functions, changelog entries and design heads that no intended consumer reads. The owner reported
+  that agents in sessions in target projects keep such shims and entries for code no intended
+  consumer uses, and that the workflow reduces most of this behaviour but does not remove all of it.
+  The session assumed the mechanism: agents treat every item the language makes reachable as
+  consumed, since no text says which items intended consumers use;
+- a promise on the documented items alone fits a project that serves a specific purpose and use
+  case, whose goals name its consumers and their use, while for a project as large as Rust, serving
+  many different users, shapes and environments, documenting what is public would be the harder
+  method; Rust's exceptions are classes of change, never a class of items left outside the promise;
+- in a project split into many crates a refactor crosses crate boundaries, and a promise on every
+  public item would make every item it touches a promise to keep.
+
+The design this decision did not keep: `rejected@agent-skills@semver-for-every-public-item`.
+
+### "Consumer interface" names what an intended consumer is meant to use, "internal" the rest, and "public" keeps Rust's meaning of visibility `##consumer-interface-and-internal-terms`
+
+The installed text calls the part of what a project exposes that its goals name an intended consumer
+for its consumer interface, and the rest internal, as
+`design@agent-skills@consumer-interface-argued-from-goals` defines them; "public" keeps its Rust
+meaning of visibility, so an internal crate still has a public API, through which its integrated
+tests drive it, per `principle@integrated-test-through-public-api`. The head-entry-tests fragment defines the term, and each source of the installed
+text that `grep -rl 'consumer interface' crates/agent-skills/content crates/agent-skills/fragments`
+lists uses it; a writer who rewords one of them meets the same rivals, so the choice earns its head
+by entry test 2.
+
+The rivals lost:
+
+- **external and internal**: "external" also names a crate the project depends on;
+- **stable and unstable**: "unstable" says the item will become stable, which an internal item need
+  not;
+- **the public API**: "public" already names Rust's visibility, which an internal crate's items
+  keep;
+- **supported**: it suggests a support service the project offers;
+- **contract**: it already names what a caller must respect to use a type or a function, and what
+  a README states a user must respect, in the primer's knowledge table.
+
+"Consumer interface" also covers what "API" does not: commands, options, manifest keys, file
+formats and the output a head names.
+
+### A project records its consumer interface in design heads argued from its goals, an ask of every target project `##consumer-interface-recorded-in-heads`
+
+The decision-recording skill has a project record its consumer interface in design heads, each
+argued from its goals: the root's design home holds one head listing the Components in it, and in a
+Rust project the crates, each argued from the goals that name its intended consumers and their use,
+and a Component only part of which is in it holds a head saying which part. Entry test 1 reads the
+consumer interface, and the code-claims reviewer and the development skill's status line read it as
+those heads record it, so the decision-recording, development and setup skills and the code-claims
+reviewer state it: it earns its head by entry test 2.
+
+Without such a head a project's consumer interface is empty under
+`design@agent-skills@consumer-interface-argued-from-goals`, and knowledge-architect ships no other
+mode for that state. So the head is an ask of every target project, which this head states and
+holds on its argument, per `principle@ask-by-reliance`: the setup skill lists it with the other
+asks, per `design@agent-skills@asks-stated-in-installed-text`, and the release that ships the rule
+names it in a Migration entry, so a project meets it at its pin move.
+
+The nearest rival declares a Component internal by a key of the manifest, with a check that refuses
+a changelog entry in it. It is a feature of the checker that every project would carry, and heads
+alone rank above it while no entry is seen leaking into an internal Component's changelog, which no
+goal ranks: the session's ranking.
+
+**Relies on:**
+
+- `design@agent-skills@consumer-interface-argued-from-goals`
+- `principle@ask-by-reliance`
+
+### Each crate states its status in one line of its crate-level documentation, which cites the head recording the consumer interface `##crate-status-line-cites-the-interface-head`
+
+The development skill has each crate state its status in one line in its crate-level documentation,
+the `//!` lines at the top of its src/lib.rs, or of its src/main.rs where it has no library target,
+citing the head of `design@agent-skills@consumer-interface-recorded-in-heads`: a crate in the
+consumer interface says it is part of it, and an internal crate says that it serves the project's
+own crates, is not intended for use outside the project, and that its API, but an item a crate in
+the consumer interface re-exports, may change in any release with no entry in its changelog. The
+maintenance crate the setup skill writes carries no line when the setup writes it, since it is
+written before the head the line cites, and it gains its line with the other crates once the
+project writes that head. The decision-recording skill restates the line where it says how the interface is
+recorded, so the decision earns its head by entry test 2.
+
+It serves `goal@agents-work-without-drift`, under which an agent tells whether an item is promised
+to a consumer by reading a recorded statement. The nearest rival keeps the status in the heads
+alone. It lost: an agent editing a crate reads the crate's documentation where it edits, and need
+not read the root's design home where the head lists the crate; Rust edits made inside another task
+are made without the development skill's grounding, as
+`issue@agent-config@a-rust-edit-inside-another-task-is-made-without-the-development-skills` records,
+and such an edit still meets the line at the top of the crate.
+
+**Relies on:**
+
+- `design@agent-skills@consumer-interface-recorded-in-heads`
+
+### An item a crate in the consumer interface re-exports is in the consumer interface at the re-exporting path, with every public method of its type `##re-exported-item-is-interface-at-the-consumer-s-path`
+
+Where a crate in the consumer interface re-exports an item another crate defines, the item is in the
+consumer interface, as `design@agent-skills@consumer-interface-argued-from-goals` defines it, at the
+re-exporting path, with every public method of its type, whatever crate holds its code; the crate
+that defines it may stay internal. The decision-recording and development
+skills state it, so it earns its head by entry test 2.
+
+The nearest rival makes the crate that defines the item an interface crate. It lost: a consumer
+names in its build and in its imports the crate it depends on, not the crate that holds the code,
+so the re-exporting crate's path and its changelog are what the consumer meets; and every public
+method of the type is callable at that path, whichever crate defines it.
+
+**Relies on:**
+
+- `design@agent-skills@consumer-interface-argued-from-goals`

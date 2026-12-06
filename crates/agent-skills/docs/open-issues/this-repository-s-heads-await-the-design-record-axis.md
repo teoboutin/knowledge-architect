@@ -1,7 +1,7 @@
 ---
 kind: todo
 ---
-# This repository's design heads await a pass of the design-record axis: those that cite the owner's words, under the rule on what a head stands on, and the older debts named here
+# This repository's design heads await a pass of the design-record axis: those that cite the owner's words, under the rule on what a head stands on, the older debts named here, and the `rejected` entries on entry test 1 named here
 
 ## Summary
 
@@ -13,7 +13,9 @@ audit that re-grounds its heads: several still name the owner's intent, or the r
 test, as their ground, and many cite a goal with no constraint stated beside the reference. The
 same pass judges the older debts of four heads that the design-record auditor found at the design
 audit of the slice "the rule in the installed text" of the milestone of the consumer interface,
-which that slice reads and does not touch, so it owes them nothing.
+which that slice reads and does not touch, so it owes them nothing; and the `rejected` entries that
+earned their place by entry test 1 on an interface between crates that the rule of the consumer
+interface makes internal.
 
 ## Details
 
@@ -69,6 +71,29 @@ The older debts of four heads, found by the design-record auditor at the design 
   re-export from the parent, against callers re-pointed in place of a re-export; the auditor
   proposed cutting the second out as a head of its own.
 
+The `rejected` entries this repository holds that earned their place by entry test 1, as it read
+before it was narrowed to the consumer interface, per
+`design@agent-skills@entry-test-1-reads-the-consumer-interface`, on an interface between crates now
+internal, which the pass judges under the narrowed test; the list is the one the milestone of the
+consumer interface ruled, and no head is on it:
+
+- `rejected@knowledge-architect@model-inside-the-checker`, between `model` and `check`;
+- `rejected@knowledge-architect@single-crate`, the binary's crate and the crates of the commands it
+  depends on, all internal but `cli`;
+- `rejected@model@cause-words-in-the-lints`, `rejected@model@ignore-batch-in-the-checks` and
+  `rejected@model@path-spelling-in-git`, between `model`, `check` and `git`;
+- `rejected@cli@each-crate-parses-its-commands`, the domain crates' parsing types.
+
+They were found among the entries whose body says "It would change an interface others consume" or
+its like, by this command, run at the repository's root; its other hits stay off the list, since
+their interface is consumer interface under the rule:
+
+```sh
+perl -0ne 'while(/^### .*?\x60##([a-z0-9-]+)\x60\n(.*?)(?=^### |\z)/gms){my ($s,$b)=($1,$2);
+  $b=~s/\s+/ /g; print "$ARGV $s\n" if $b=~/interface\s+others\s+consume/i}' \
+  docs/rejected.md crates/*/docs/rejected.md
+```
+
 ### Why it matters
 
 A head whose ground names an intent no goal states reads, under the new rule, as a goal to draft
@@ -87,7 +112,9 @@ reference, each title judged by `design@agent-skills@title-misleads-bar`, and ea
 `rejected` entry that still holds an older attribution converted to the form `primer@design-heads`
 gives: an argument or an approval named with no source, and a fork's choice as the ranking it made,
 with that ranking's source; and each older debt the What lists judged, and repaired where the pass
-finds it a defect.
+finds it a defect; and each `rejected` entry of the list on entry test 1 judged under the narrowed
+test, kept where another recording test admits it, and otherwise removed with the citation of each
+head that cites it.
 
 ### Leads
 

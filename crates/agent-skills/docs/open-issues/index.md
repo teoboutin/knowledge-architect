@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-99 entries
+101 entries
 
 | kind | title |
 | --- | --- |
@@ -71,7 +71,9 @@
 | question | [An issue's re-entry point is read by no review, for a design issue or any kind that carries one](an-issue-s-re-entry-point-is-read-by-no-review.md) |
 | question | [After a version upgrade, nothing re-reads a project's restatements of installed directives, a project skill whose activity an installed skill now covers, or the session's own copy of the new text, nor the agent types it adds](an-upgrade-re-reads-no-root-restatement.md) |
 | question | [The application judge's reading of tripwires names no fact against the standing-state review as the catch](the-application-judge-s-tripwire-reading-names-no-fact-against-the-standing-state-review.md) |
+| question | [The bounded path's rule on a reply that brings an argument carries no recorded reason, and its premortem trigger's four kinds are not argued as a closed set](the-bounded-path-s-reply-rule-and-its-premortem-kinds-are-not-argued.md) |
 | question | [The audit that ends the move of an adopting project's documents is stated where the move's sessions do not read](the-closing-audit-of-a-move-reaches-no-planning-text.md) |
+| question | [The documentation lints are asked of every published crate, while the review relies on them for the crates of the consumer interface alone](the-documentation-lints-are-asked-of-published-crates-no-review-relies-on.md) |
 | question | [The retrospective intake's searches of the history assume a full clone](the-intake-s-history-searches-assume-a-full-clone.md) |
 | question | [The set of what a finding sends upstream names the installed text and the checker, and no published library](the-upstream-set-omits-the-published-libraries.md) |
 | question | [Whether the texts that include one fragment count as separate sites for entry test 2](whether-a-fragment-s-hosts-are-separate-sites-for-entry-test-2.md) |
@@ -101,5 +103,5 @@
 | todo | [The design skill's duty to bring back a material finding has no design head](the-material-finding-duty-has-no-head.md) |
 | todo | [The head on the roadmap's order names two edits that need no word, where the planning skill names three](the-roadmap-head-names-two-edits-where-the-skill-names-three.md) |
 | todo | [The workflow shapes no branch's work for a person's review](the-workflow-shapes-no-branch-s-work-for-review.md) |
-| todo | [This repository's design heads await a pass of the design-record axis: those that cite the owner's words, under the rule on what a head stands on, and the older debts named here](this-repository-s-heads-await-the-design-record-axis.md) |
+| todo | [This repository's design heads await a pass of the design-record axis: those that cite the owner's words, under the rule on what a head stands on, the older debts named here, and the `rejected` entries on entry test 1 named here](this-repository-s-heads-await-the-design-record-axis.md) |
 | todo | [What a project audit puts on the owner's list, narrowed to the closed list, on one branch](what-the-audit-sends-the-owner-on-one-branch.md) |

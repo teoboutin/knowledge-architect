@@ -338,7 +338,7 @@ decision stays a head, never a principle under the principle standard of
 `design@agent-skills@principle-standard`, since which Components exist and how they depend on each
 other describes the project's built layout, one shape. A rule that one Component does not depend on
 another constrains that Component's code alone, and is that Component's. The test is what the decision constrains: a dependency of one
-Component on another gives the second a consumer of its interface and bars it from depending on the
+Component on another gives the second a dependent and bars it from depending on the
 first, while a rule against a dependency leaves the other Component free.
 
 The rivals lost:

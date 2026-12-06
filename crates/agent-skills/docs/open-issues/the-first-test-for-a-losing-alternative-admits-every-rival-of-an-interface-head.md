@@ -61,6 +61,15 @@ consume, so test 1 admits them by its letter; its harvest left them without `rej
 the same narrower reading, each refutation stated in the head that meets it, and recorded two
 rivals on tests 3 and 4 alone.
 
+A further instance: the harvest of the slice "the rule in the installed text" of the milestone of
+the consumer interface, 2026-12. The rivals of the terms "consumer interface" and "internal",
+"external", "stable", "public API", "supported" and "contract", would each change a term the
+installed text's section slugs and instructions carry, which is this repository's consumer
+interface, so test 1 admits them by its letter; the harvest left them without `rejected` entries on
+the narrower reading, each refutation stated in
+`design@agent-skills@consumer-interface-and-internal-terms`, and recorded two rivals on tests 3 and
+4.
+
 ### Why it matters
 
 `rejected@agent-skills@every-losing-thread-recorded` is `live`, with the owner's judgement that the

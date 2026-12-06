@@ -4,8 +4,8 @@ records dozens per unit of work stops being readable and stops being ranked.
 
 **A decision earns an entry in a design home only if at least one of these holds:**
 
-%% Test 1 reads the consumer interface, argued from the goals, since a promise on items no goal needs
-%% costs shims, changelog entries and heads that no intended consumer reads.
+%% Test 1 reads the consumer interface, `design@agent-skills@entry-test-1-reads-the-consumer-interface`,
+%% which `design@agent-skills@consumer-interface-argued-from-goals` argues from the goals.
 1. reversing it would change **an interface others consume**, the project's **consumer
    interface**: what its goals name an intended consumer for, such as a type or a signature that
    crosses the boundary of a separately built unit (a crate, a package, a library, a module others

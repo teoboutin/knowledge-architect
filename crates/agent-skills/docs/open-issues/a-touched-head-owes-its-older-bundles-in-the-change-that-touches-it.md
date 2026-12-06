@@ -126,6 +126,18 @@ Instances, from retrospective files of this repository and of thaum:
   bundles the design audit missed, the gate's statement on the owner's intent, test 2's count of
   agent-facing text and the goal head's reading of a kind of interface, split in its repair, which
   re-pointed 6 citing sites and added 2.
+  Its harvest found three more. `design@agent-skills@code-claims-reads-documentation-completeness`
+  held the question beside the reviewer that asks it, and the question was cut out as
+  `design@agent-skills@consumer-interface-documentation-completeness-is-reviewed`. Two heads the
+  plan's list of touched heads missed bundled decisions:
+  `design@agent-skills@documentation-presence-is-linted`, which held the delivery of its lints
+  through the clippy gate, cut out as
+  `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`; and
+  `design@agent-skills@bounded-path-records-in-the-commit-message`, which held five statements each
+  stated by one installed text or by another head, moved beside their instructions or replaced by a
+  pointer, the reply rule with no reason in the record and the trigger's four kinds not argued as a
+  closed set,
+  `issue@agent-skills@the-bounded-path-s-reply-rule-and-its-premortem-kinds-are-not-argued`.
 
 Two entries hold touched heads left unsplit:
 `issue@check@core-heads-bundle-decisions-with-many-citing-sites`, whose heads were left unsplit

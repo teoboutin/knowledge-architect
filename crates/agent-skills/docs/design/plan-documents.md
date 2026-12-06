@@ -226,13 +226,8 @@ opened. The full path hands off to the planning skill, per
 takes. A decision no work implements takes the bounded path whatever the test says, since a plan
 document carries work.
 
-- **The loop runs as long as it needs**, threads and rounds unbounded. Where after the record search
-  no thread has a surviving rival, the session sends one message with the default, which it builds,
-  per `design@agent-skills@derived-decision-proceeds-on-default`; a reply that brings an argument
-  keeps the work on the bounded path, unless the argument shows the test fails.
-- **The draft the record search reads** holds what the planning skill's draft holds, what the work
-  is, what is decided, the threads as they stand, the design as proposed and the losing
-  alternatives, and not the arguments, per `rejected@agent-skills@deliberation-in-the-searched-document`.
+- **The draft the record search reads** on the bounded path is the draft of the commit message, per
+  `design@agent-skills@search-reads-the-draft`.
 - **The record is in the commit message**: every thread with its proposer, its final state and its
   ground, the arguments on each side, the owner's rulings attributed per
   `design@agent-skills@only-underivable-premise-attributed`, the rivals that lost with their reasons,
@@ -241,27 +236,18 @@ document carries work.
   message of the commit that writes the decision's design entry, or, for a decision that earns none,
   of the commit that implements it, or, where neither exists, where the review skill puts a record
   carried by a message.
-- **No plan document, no code-split scout, no plan reviews and no committed transcript.** The
-  decisions are recorded at the landing, and the review before the merge reviews them, its
-  design-conformance axis included. The bounded path builds right after convergence, so decided and
-  unbuilt design has no other home than the change that builds it, per
-  `design@agent-skills@design-home-is-built-intent`.
-- **The premortem runs** when a later reversal of the decision would touch any of four things:
-  stored data, a consumed interface, behaviour users have adapted to, and a decided thread that would
-  reopen. The four never decide the path.
+- **No plan document, no code-split scout and no plan reviews**, and no committed transcript, per
+  `design@agent-skills@transcript-of-a-design-discussion-alone`. The decisions are recorded at the
+  landing, and the review before the merge reviews them, its design-conformance axis included. The
+  bounded path builds right after convergence, so decided and unbuilt design has no other home than
+  the change that builds it, per `design@agent-skills@design-home-is-built-intent`.
 
 A plan document exists to carry a decision from convergence to a landing that comes later, across
 branches, and to be reviewed before its work is built. Work that passes the test keeps its effect
 inside the function of the Components it writes into and needs no dependent to decide anything, so
 its review before the merge judges it whole, and a plan document's reviews, harvest and deletion
 would cost each such change rounds the workflow can spare, against the efficiency that
-`goal@agents-get-a-complete-workflow` is there to raise. The loop is bounded in neither threads nor
-rounds, since a discussion's size depends on what grounding, investigation and experiment bring,
-which nobody knows in advance, and a bound would bound the discussion, against
-`design@agent-skills@structure-the-flow`; the cost is a long commit message when the discussion grows.
-With no committed transcript, the commit message's attributions are the owner's only record of the
-discussion; the test keeps the effect inside one Component's function, so a lost verbatim word costs
-little, the session's ranking of that cost, which no goal ranks.
+`goal@agents-get-a-complete-workflow` is there to raise.
 
 The nearest rival kept two short courses, bounded work by three conditions and an in-change path
 open when the work began before the discussion; sessions misread which
@@ -272,7 +258,6 @@ course applied, and timing does not measure the scope of a change,
 
 - `design@agent-skills@bounded-path-in-design`
 - `design@agent-skills@design-home-is-built-intent`
-- `design@agent-skills@structure-the-flow`
 
 ### Bounded work found unbounded moves to the full path, with a record search of its own and a plan document for the whole work `##bounded-work-found-unbounded-moves-to-the-full-path`
 
@@ -401,7 +386,8 @@ elsewhere, an implementation and a design audit included, the owner mostly appro
 for detail. The nearest rival, an excerpt for every reopened thread, brings back those approvals and
 has no clear end. A bounded-path discussion's words need none: the test of
 `design@agent-skills@bounded-path-in-design` keeps its effect inside the function of the Components
-it writes into, so a lost verbatim word costs little, and its rounds are unbounded, so a transcript
+it writes into, so a lost verbatim word costs little, the session's ranking of that cost, which no
+goal ranks, and its rounds are unbounded, so a transcript
 would be as long as the full path's for a change whose review judges it whole.
 
 ### A committed transcript ends at the owner's word on the discussion's last convergence checkpoint, which `--to` reaches `##transcript-ends-at-the-last-checkpoint`

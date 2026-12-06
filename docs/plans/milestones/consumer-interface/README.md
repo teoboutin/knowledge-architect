@@ -290,17 +290,17 @@ dependent               a Component that depends on another (replaces "consumer"
 
 # New design heads, each slug naming its decision, checked free with `cargo klarch id` when this
 # document was repaired, and checked again at its harvest; the harvest rows map each thread to them
-`path@agent-skills@docs/design/what-earns-a-record.md`   slice 1: `consumer-interface-argued-from-goals`,
-                        `consumer-interface-and-internal-terms`, `consumer-interface-recorded-in-heads`;
+`path@agent-skills@docs/design/what-earns-a-record.md`   slice 1: `design@agent-skills@consumer-interface-argued-from-goals`,
+                        `design@agent-skills@consumer-interface-and-internal-terms`, `design@agent-skills@consumer-interface-recorded-in-heads`;
                         each only where an entry test passes:
-                        `crate-status-line-cites-the-interface-head`,
-                        `re-exported-item-is-interface-at-the-consumer-s-path`;
+                        `design@agent-skills@crate-status-line-cites-the-interface-head`,
+                        `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`;
                         slice 1, its conforming step: `design@agent-skills@entry-test-1-covers-every-kind-of-interface`,
                         `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`,
                         `design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site`,
                         `design@agent-skills@entry-test-3-counts-measured-behaviour`,
                         `design@agent-skills@owner-intent-earns-no-head`; its harvest, where the reading
-                        has its own head: `entry-test-1-reads-the-consumer-interface`
+                        has its own head: `design@agent-skills@entry-test-1-reads-the-consumer-interface`
 `path@agent-skills@docs/design/goals.md`   slice 1, its conforming step:
                         `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`
 `path@agent-skills@docs/design/reviews.md`   slice 1, its conforming step:
@@ -311,7 +311,7 @@ dependent               a Component that depends on another (replaces "consumer"
                         `printed-output-internal-unless-named`
 `path@agent-skills@docs/design/what-earns-a-record.md` or the home the harvest's subject judgement gives,
                         slice 1, each only where an entry test passes:
-                        `consumer-rule-installed-before-release-procedure`, `consumer-scope-met-at-pin-move`
+                        `consumer-rule-installed-before-release-procedure`, `design@agent-skills@consumer-scope-met-at-pin-move`
 `path@agent-skills@docs/design/goals.md`   slice 1, each only where an entry test passes:
                         `goal-setting-asks-the-consumer-questions`,
                         `consumer-questions-are-guidance-not-rules`

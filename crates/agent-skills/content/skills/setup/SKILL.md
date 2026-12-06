@@ -521,7 +521,8 @@ into a pipe outside GitHub Actions, and exits non-zero when any gate fails: read
 a file.
 
 %% The three lints are `design@agent-skills@documentation-presence-is-linted`: that a public item
-%% is documented is a lint's, and what its documentation says is the code-claims axis's. A crate's
+%% is documented is a lint's, and what its documentation says is the code-claims axis's; the gate
+%% that fails on them is `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`. A crate's
 %% own lint keys beside `[lints] workspace = true` are refused by cargo, measured for this
 %% repository's `design@knowledge-architect@doc-lints-table`.
 **A crate the project publishes warns on three lints**, which the clippy gate, denying warnings,
