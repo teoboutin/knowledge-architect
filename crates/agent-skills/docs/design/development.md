@@ -164,8 +164,9 @@ the review relies on the lints turned into failures, which makes them an ask of 
 project, per `principle@ask-by-reliance`, held on this head's argument; how they are turned into
 failures is `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`. The ask covers
 every crate a project publishes, where the review's reliance covers the crates of the consumer
-interface: the narrowing of the ask to those crates is decided on `principle@ask-by-reliance` and
-not yet built, `issue@agent-skills@the-documentation-lints-are-asked-of-published-crates-no-review-relies-on`.
+interface, a gap with `principle@ask-by-reliance` that
+`issue@agent-skills@the-documentation-lints-are-asked-of-published-crates-no-review-relies-on`
+records as a defect.
 
 **Relies on:**
 

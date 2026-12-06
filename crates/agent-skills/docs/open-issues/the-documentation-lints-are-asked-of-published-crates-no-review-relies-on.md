@@ -8,8 +8,8 @@ kind: todo
 The setup asks every crate a target project publishes to warn on three documentation lints, which
 the clippy gate turns into failures. Under `principle@ask-by-reliance` that ask holds because the
 review relies on the lints. Since the code-claims reviewer asks its question on documentation for
-the consumer interface alone, nothing relies on the lints in a published internal crate. The ask
-narrows to the crates in the consumer interface, or partly in it: decided, not yet built.
+the consumer interface alone, nothing relies on the lints in a published internal crate, so the ask
+is wider than the reliance.
 
 ## Details
 
@@ -18,7 +18,7 @@ narrows to the crates in the consumer interface, or partly in it: decided, not y
 - `design@agent-skills@documentation-presence-is-linted`: the code-claims axis does not judge
   whether an item is documented, so the review relies on the lints, which makes them an ask; the
   head states that the ask covers every published crate while the reliance covers the crates of the
-  consumer interface, and that the narrowing is decided and not yet built.
+  consumer interface, the defect this entry records.
 - `design@agent-skills@documentation-completeness-read-on-the-consumer-interface-alone`: the
   question on documentation reads the consumer interface alone, since an internal item's callers
   are all in the project and change with it in the same change. The code-claims reviewer reads that
@@ -31,12 +31,13 @@ narrows to the crates in the consumer interface, or partly in it: decided, not y
   every published crate, and so do this repository's `design@knowledge-architect@doc-lints-table`
   and `path@knowledge-architect@docs/design/build-and-tests.md`.
 
-The decision: the ask narrows to the crates in the consumer interface, or partly in it, as its heads
-record them, and the lints on any other published crate become a recommendation listed under what
-the principle leaves unasked. It is the session's derivation from `principle@ask-by-reliance`,
-since no instruction of the installed text reads the documentation of an internal item for its
-completeness, and the owner agreed to it. It changes an ask every target project meets, so it is
-built in a change of its own, after the merge of the slice that narrowed the reliance.
+What `principle@ask-by-reliance` requires: the workflow asks nothing it does not rely on, so the
+ask covers no more than the crates the review relies on the lints for, those in the consumer
+interface, or partly in it, as its heads record them; no instruction of the installed text reads
+the documentation of an internal item for its completeness. The repair changes an ask every target
+project meets, so it is built in a change of its own, after the merge of the slice that narrowed the
+reliance, and that change decides its shape, such as what it says of the lints on any other
+published crate.
 
 ### Why it matters
 
@@ -45,7 +46,8 @@ internal crates that no instruction needs, against `principle@ask-by-reliance`.
 
 ### What would close it
 
-The change that builds the narrowing: the setup skill's ask and its verification, the principle's
+The change that brings the ask to the reliance, its shape decided there, on the design skill's
+bounded path or in a plan document: the setup skill's ask and its verification, the principle's
 list, `design@agent-skills@documentation-presence-is-linted` and
 `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`, the gates library's rule on
 a project's gate list where it names the lints' gate, this repository's lint table brought to it,

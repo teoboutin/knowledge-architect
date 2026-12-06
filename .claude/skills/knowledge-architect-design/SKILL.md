@@ -169,8 +169,8 @@ whether the work began before the discussion opened decides it.
 On the bounded path, the premortem runs when a later reversal of this decision would touch any of
 the four; the four never decide which path is taken.
 To decide, state what that reversal would touch, in nouns. The four: stored
-data that would have to be migrated; an interface the project's intended
-consumers already use, its consumer interface; behavior users have adapted to, in the sense
+data that would have to be migrated; an interface other code or other
+people already consume; behavior users have adapted to, in the sense
 Keep-or-change uses — a document that argues it, or observed use —
 which is not the same as any user-visible string; or a decided thread
 that would have to be REOPENED if this one changed, as opposed to one

@@ -414,9 +414,15 @@ corrections of `argument@consumer-interface@arg-35` and `argument@consumer-inter
   pin move, per `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`,
   `argument@consumer-interface@arg-42`. Slice 1 states it, and its harvest writes the agent-skills
   head that states the ask, as the principle requires of the head that creates the reliance.
-- **A re-exported item is consumer interface at the path the consumer uses, with every public
-  method of its type**, whatever crate holds its code, `argument@consumer-interface@arg-50`. A
-  narrower ruling on part of a re-exported type is a later decision, outside the work.
+- **A re-exported item is consumer interface at the path the consumer uses, with every method a
+  consumer can call on it there**, whatever crate holds the method's code, except the methods of a
+  trait only an internal crate makes nameable, `argument@consumer-interface@arg-50`, as
+  `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path` says. The position
+  first read "with every public method of its type"; a measurement corrected it, a method of a
+  trait being callable only where the trait is in scope, so a trait only an internal crate makes
+  nameable is out of a consumer's reach, and the session applied the correction, per
+  `primer@owner-word-premise`. A narrower ruling on part of a re-exported type is a later decision,
+  outside the work.
 - **The installed text's skill names, agent names and section slugs**, which a project's own text
   cites, are part of this repository's consumer interface, `argument@consumer-interface@arg-35`.
 - **This repository's list**, which slice 2's root head argues from the goals: the consumer interface crates are

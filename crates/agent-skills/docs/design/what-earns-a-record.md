@@ -81,17 +81,15 @@ defines it: reversing the decision would change what an intended consumer uses. 
 signature that crosses the boundary between two internal Components passes no test 1, since its
 reversal is a mechanical migration made in the same change, every caller being in the project, and
 no consumer adapts to it; test 2 still admits it where one reason must be respected at more than
-one site. The same reason, a reversal no consumer meets, narrows to the consumer interface the
-design skill's premortem trigger on the bounded path, in
-`skill@knowledge-architect-design@decision-authority`.
+one site.
 
 The nearest rival reads test 1 literally: every item the language makes reachable crosses the boundary
 of a separately built unit, so in a workspace of several crates every public item of every crate
 passes. It lost: a head on an interface between internal Components records a decision whose
 reversal no consumer meets, and costs every later grounding and review the reading that
 `design@agent-skills@a-head-is-owed-by-an-entry-test` keeps few, for nothing a reader must
-respect beyond what test 2 already admits. The owner reported that, in sessions in target
-projects, various interfaces gain design heads that might not be warranted.
+respect beyond what test 2 already admits. The owner reported thinking that, in projects
+following the workflow, various interfaces gain design heads that might not be warranted.
 
 **Relies on:**
 

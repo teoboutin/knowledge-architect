@@ -67,7 +67,8 @@ In this order, each step a commit or more of its own:
    whose build fails when a path leaves the facade: the root head and `cli`'s status line cite that
    list rather than copy it, and step 9 rewords its "consumer" where it needs the coined sense. It
    states that a re-exported item is interface
-   at the path the consumer uses, with every public method of its type, `Model`, `Manifest`,
+   at the path the consumer uses, with every method a consumer can call on it there, as
+   `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path` says, `Model`, `Manifest`,
    `Finding` and `Document` at `knowledge_architect::…` being the case,
    `argument@consumer-interface@arg-50`; and that each other crate is internal, argued from the
    goals, no goal naming an intended consumer of it, and for `check` and `model` also from
@@ -389,7 +390,7 @@ the corrections of `argument@consumer-interface@arg-36`, `argument@consumer-inte
 
 - **An entry and a bump class come only from a change of the consumer interface.**
 - **A change is entered at the path the consumer uses**, whatever crate holds its code: a change to
-  `Model`, `Manifest`, `Finding` or `Document`, or to any public method they carry, in `model` or
+  `Model`, `Manifest`, `Finding` or `Document`, or to any method a consumer can call on them there, in `model` or
   `check`, is entered in `cli`'s changelog.
 - **An internal change that changes what a consumer meets is entered in the interface crate**, such
   as a change of `git` that alters a check's verdict: `design@knowledge-architect@entry-owning-component`'s
@@ -465,7 +466,7 @@ knowledge-architect covers on what the projects that exist today need.
 | a finding of a check, a check made stricter or looser, wherever its code lands | `cli` |
 | a manifest key | `cli` |
 | a command, an option, or a printed form the printed-output head of step 2 names: the verdict line, an exit code, a finding line's shape, a line `worklist --out` prints, a summary line the routing reviewer reports | `cli` |
-| an item at `knowledge_architect::…`, or a public method of a type re-exported there, wherever its code lands | `cli` |
+| an item at `knowledge_architect::…`, or a method a consumer can call there on a type re-exported there, per `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`, wherever its code lands | `cli` |
 | an item of `testing`'s library, `check`'s module `run` that it re-exports included | `testing` |
 | an item of the gates library | `gates` |
 | an item of the mutation library | `mutate` |
