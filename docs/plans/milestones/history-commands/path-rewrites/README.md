@@ -7,7 +7,8 @@ slice has no thread of its own.
 ## Builds
 
 1. **`split-by-path`**: split commits of the range into one commit per group of paths, by the
-   same-tree replay of the milestone's decided design, the hook run on each new commit's tree.
+   same-tree replay, whose writes are `design@git@commits-rewritten-from-the-raw-object` and
+   `design@git@trees-written-without-an-index`, the hook run on each new commit's tree.
 2. **`prune-dead-paths`**: remove from every commit of the range the paths the range adds and
    deletes, by the same-tree replay, the hook run on each new commit's tree.
 3. Their arguments, their plan and their checks follow tcfd's commands of the same names, adapted at

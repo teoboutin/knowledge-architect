@@ -291,11 +291,42 @@ merge found them; none is decided here. The audit sorts each as a gap, as
 - **Slice 3's rewrites change trees**, so they run the hook this slice lands; a change of the hook's
   shape here is read again at slice 3's design audit.
 
+## What the work is
+
+**What exists today, at the sites only this slice touches:**
+
+- **The generated files of a tree**: one list, `generated_list` in `path@check@src/commands/mod.rs`,
+  private, per `design@model@one-list-of-generated-files`; the tree read from git objects is
+  assembled by `read_tree` and `commit_tree` of `path@check@src/commands/history.rs`, both private.
+  Each of the two files is past one Read, the size signal slice 2's step 1 weighs: a Read of
+  `path@check@src/commands/mod.rs` with no range returned its lines 1 to 1317 of 1562, at 25194
+  tokens over the cap of 25000, taken at the plan re-review over the file as the main branch held
+  it at 35aa4282, the commit that repairs that review; step 1 holds the same kind of measurement of
+  `path@check@src/commands/history.rs`, from the two issues of `check` that the commit repairing
+  the plan review closed into it. A Read with no range takes the measurement again. Slice 2 splits
+  the part of the two files the hook writes into, as its step 1 says.
+- **The history tasks today**: this repository's root `CLAUDE.md`, `instructions@git-workflow`
+  point 2, runs the reword by `cargo klarch history reword`, admitted while uncommitted changes
+  exist, and the fold by `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash --keep-base origin/main`,
+  with hand checks, and bars every other history operation while uncommitted changes exist. The
+  installed text asks for a history edit in these sentences of `path@agent-skills@content/`:
+  - the primer, `primer@branch-commits`: a repair folded "by a history edit with no uncommitted
+    work in the tree";
+  - the project-audit skill, `path@agent-skills@content/skills/project-audit/SKILL.md`, twice: the
+    session "folds the repairs into the pass's commit, with no uncommitted work in the tree";
+  - the design skill, `path@agent-skills@content/skills/design/SKILL.md`: the work's branch is
+    "rebased onto" a plan document's branch.
+
+  The setup skill, `path@agent-skills@content/skills/setup/SKILL.md`, lists among the asks that a
+  project's machines run `git` 2.36 or newer, "a means of this ask, which a version of
+  knowledge-architect may raise, its changelog saying so". No command of the history crate folds,
+  moves or gathers commits, or changes a tree.
+
 ## What is already decided
 
 The milestone's "What is already decided" holds the decisions the work rests on. This slice
 reverses no recorded decision; its harvest rewrites the floor of `merge_tree` into
-`design@knowledge-architect@git-crate`, a row of the milestone's table. The heads the slice's work
+`design@knowledge-architect@git-crate`, the row of the table below. The heads the slice's work
 or its harvest touches, each gaining a member that its argument covers or that the argument cited
 beside it adds, drawn from `cargo klarch show` on `design@model@one-list-of-generated-files` and
 `design@git@git-floor-for-commit-trees`, a grep of "generated" and "floor" over the design homes of
@@ -353,6 +384,19 @@ out at slice 1's harvest:
   a statement no head holds while no tree-changing command is built, since
   `design@history@reword-admitted-with-a-dirty-tree` states `reword`'s case alone.
 
+**The decisions the work rewrites**, each with the texts its rewrite repairs. Each is a rewrite
+that follows from a thread the discussion closed or from the reworded goal, none a reversal of a
+decision's ground. The texts are those `cargo klarch show <head>` lists as referencing it whose
+wording the rewrite makes partial or false, and those a grep of its changed wording returns
+(`grep -rn "but \`init\`"`, `"the one exception"`, `"only with a clean tree"`,
+`"Three other crates print"`, `"Its one exception"`, `"2.36 or newer"`, over the tree but the
+plans directory); every other site `show` lists cites the head for what the
+rewrite leaves true, and the harvest that rewrites the head reads each again.
+
+| decision | what changes, and from which thread | the texts repaired, and where |
+| --- | --- | --- |
+| `design@knowledge-architect@git-crate` | `history` joins the dependents; the write side joins the operations a tool needs that the checker does not, beside the worktree operations; the history rewriter is no longer unbuilt, so its pointer to `milestone@plans@history-commands`, which replaced the closed history issue's, goes; its weighing of the signals against a split gains why its dependents are not "many new dependencies": a crate that asks git adds one dependency, where the rival, the checker's module made public, would give each such crate a dependency on `check` with the checker's own dependencies, as the design-record auditor drafted at the plan review; and its argument that "the environment and the version floor every question needs are decided once, not by each tool that asks git" gains the floor of `merge_tree`: `git` reads git's version and its `merge_tree` refuses below 2.40 with a typed error, while every other question keeps the floor of 2.36 (`argument@history-commands@arg-61`, slice 2) | Slice 2's harvest, owed: the floor of `merge_tree` in the head, and the floor of 2.40 in "What it needs and guarantees" of `path@git@README.md`, in the crate documentation of `path@git@src/lib.rs`, which states the floor of each function that needs more than git itself, and in the opening of `path@cli@README.md`, which states "what the tool needs of git, 2.36 or newer" |
+
 ## Decided design
 
 ### The fold is `squash-scattered --fixups`, and the rebase onto a moved main is a mode of `move-commits`
@@ -367,12 +411,14 @@ From `thread@history-commands@fold-shape`. Conditions:
 - The mode of `move-commits` moves every commit of the range onto a new base, with the check that
   every commit carried over and a backup ref, and leaves no stopped rebase.
 - Taken, over dropping the task: the one-liner
-  `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash --keep-base origin/main` lacks four things the reply to round 5 showed: the harness
+  `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash --keep-base origin/main` lacks four things the reply to transcript 1, L556 showed: the harness
   refuses it in places; it checks nothing, and git before 2.44 folds nothing and exits 0 without
   `-i`; a conflict leaves a stopped rebase, with hooks run; an `amend!` or `squash!` message passes
-  the editor's cleanup, which deletes lines opening with `#`. The owner took it in round 6 on those
-  four. The owner confirmed the rebase mode at the transcript review, which the milestone's "Status
-  and audience" names, and expects it to be rarely useful (`argument@history-commands@arg-81`). Two
+  the editor's cleanup, which deletes lines opening with `#`. The owner took it in transcript 1, L600 on those
+  four. The owner confirmed the rebase mode at the transcript review, recorded in the commit "[plans]
+  Repair of the transcript review of the history milestone: D4 ruled everywhere, the rebase mode of
+  `move-commits` confirmed by the owner, the fallback (a′) given a home after the milestone, and
+  the reading of the scope goal named beside the replay with no hook", and expects it to be rarely useful (`argument@history-commands@arg-81`). Two
   of them are claims on git's behaviour the session read and did not run: that git before
   2.44 folds nothing and exits 0 without `-i`, which release notes 2.44.0 bear on, and that the
   cleanup deletes the `#` lines of an `amend!` message; each is measured again at this slice, per
@@ -389,6 +435,23 @@ From `thread@history-commands@fold-shape`. Conditions:
 From `thread@history-commands@replay-mechanism`, `thread@history-commands@generated-files-at-replay`
 and `thread@history-commands@tree-fixer-home`, whose decided design is in the milestone's `README.md`
 and holds whole here. The slice adds no condition to them.
+
+### The installed text, and this repository's root, name the commands where they ask for a history edit today
+
+From `thread@history-commands@installed-text-names-history`. Conditions:
+
+- Slice 2 changes, for the fold and the rebase: `primer@branch-commits`, "by a history edit with no
+  uncommitted work in the tree"; the project-audit skill's two sentences that fold the repairs into
+  the pass's commit, and the design skill's sentence that rebases a work's branch onto a plan
+  document's, each judged there; this root's point 2 fold procedure, and the rebase of point 3,
+  whose procedure for a conflict in a generated file stays for a hand rebase; and the setup skill's
+  ask of git, raised to 2.40, with its Migration entry.
+- No new skill; each text is written under `skill@knowledge-architect-agent-configuration` when it
+  lands, edited in its source as `path@agent-skills@CLAUDE.md` says under "Editing an installed
+  skill or agent", and the installed text names the command as `{{command}} history <subcommand>`.
+- The changed sentences, over a new branch-work skill. Defeating fact: that skill does not exist
+  (`issue@knowledge-architect@the-workflow-has-no-skill-for-branch-work-or-releasing`), and the
+  sentences that ask for a history edit today are where a session meets the task.
 
 ## Mapping tables
 
@@ -412,6 +475,7 @@ this table, the convention wins and the table is corrected in place.
 - A separate `fold` command: lost to the selection mode.
 - Plain `git rebase` for the rebase onto a moved main: lost to the mode of `move-commits`, which adds
   no stop state, the check that every commit carried over, and the backup ref.
+- A new branch-work skill now: lost to `thread@history-commands@installed-text-names-history`.
 
 ## Acceptance criteria
 
@@ -426,13 +490,13 @@ At the slice's landing, under `skill@knowledge-architect-decision-recording`:
 | what | thread | home | mapping |
 | --- | --- | --- | --- |
 | the merge replay, the working tree brought to the new tip, the history commands' floor of 2.40 and the git ask raised to it | `thread@history-commands@replay-mechanism` | a head in the history crate's design home; heads on the replay, the working-tree update and the floor of `merge_tree` in `register@git@design`; the scripted `git rebase -i`, `git replay`, the history crate composing the replay from primitives and the ask kept at 2.36 judged for the rejected homes | `#replay-mechanism → <slugs>` |
-| the hook, a trait of the history crate, the replay returning each commit's tree to it, and the regeneration of a conflict confined to generated files | `thread@history-commands@generated-files-at-replay` | a head in the history crate's design home, and the replay's step API in `register@git@design`; leaving it out, a `klarch index` from PATH, a separate fixing command, `--exec <command>` and a callback type of `git` judged for the rejected homes; the command that resolves a stopped `git rebase` or cherry-pick whose only conflicts are in generated files, which the owner declined in round 9, judged for a head of absence in the history crate's design home | `#generated-files-at-replay → <slug>` |
+| the hook, a trait of the history crate, the replay returning each commit's tree to it, and the regeneration of a conflict confined to generated files | `thread@history-commands@generated-files-at-replay` | a head in the history crate's design home, and the replay's step API in `register@git@design`; leaving it out, a `klarch index` from PATH, a separate fixing command, `--exec <command>` and a callback type of `git` judged for the rejected homes; the command that resolves a stopped `git rebase` or cherry-pick whose only conflicts are in generated files, which the owner declined in transcript 1, L993, judged for a head of absence in the history crate's design home | `#generated-files-at-replay → <slug>` |
 | `check` publishes the generated files of a tree, `cli` holds the adapter | `thread@history-commands@tree-fixer-home` | a head in `register@check@design`, and the adapter's place in `register@cli@design` or cited from it; `check` implementing the trait judged for `register@check@rejected` | `#tree-fixer-home → <slug>` |
 | the fold and the rebase as modes, the fold a function of `git` | `thread@history-commands@fold-shape` | a head in the history crate's design home, and the fold's in `register@git@design`; a separate `fold` command judged for its rejected home | `#fold-shape → <slug>` |
 | the installed sentences on the fold and the rebase | `thread@history-commands@installed-text-names-history` | the installed text itself, by step 6 | none |
 | the hook among the writers that refuse, and its `Purpose` | `thread@history-commands@generated-files-at-replay` | `design@model@assembled-file-not-overwritten` and `design@check@an-extension-reads-a-snapshot`, each gaining the hook | unchanged slugs |
 | `update_worktree` refusing `GIT_INDEX_FILE` | `thread@history-commands@replay-mechanism` | `design@git@index-file-variable-kept`, gaining `update_worktree` among the members of its rule, the history commands being named there by slice 1's harvest; the crate documentation of `path@git@src/lib.rs` and "What it needs and guarantees" of `path@git@README.md`, which name the worktree operations as those that refuse it, gaining `update_worktree` | unchanged slug |
-| the floor of `merge_tree` decided in `git` | `thread@history-commands@replay-mechanism` | `design@knowledge-architect@git-crate`, per the milestone's table | unchanged slug |
+| the floor of `merge_tree` decided in `git` | `thread@history-commands@replay-mechanism` | `design@knowledge-architect@git-crate`, per the table of "What is already decided" | unchanged slug |
 | the replay and the fold written from the raw object, answering `Rewritten`, reading the stored parents, their writing invocations with automatic gc off | `thread@history-commands@git-write-side`, `thread@history-commands@replay-mechanism` | `design@git@commits-rewritten-from-the-raw-object`, `design@git@a-rewritten-commit-drops-its-signature` and `design@git@stored-objects-read-whatever-replace-refs-and-grafts-say`, each gaining `replay` and `fold`; `design@git@writes-turn-automatic-gc-off`, gaining `merge-tree --write-tree` and `read-tree -u -m` among its writing invocations, with its measurement taken again for them | unchanged slugs |
 | `move-commits` and `squash-scattered` among the commands, refusing a merge read from the stored parents, the commits they name resolved by `commit_of` | `thread@history-commands@taken-in-history-tasks` | `design@history@taken-in-history-tasks`, `design@history@a-rewrite-refuses-a-merge-read-from-the-stored-parents` and `design@history@a-revision-is-resolved-once`, each gaining the two commands; their outcomes in the table "Exit codes" of `path@cli@README.md` | unchanged slugs |
 | a plan run of a tree-changing command writes the objects `merge-tree` and `mktree` compute, which no ref reaches | `thread@history-commands@report-before-apply` | `design@history@report-before-apply` | unchanged slug |
