@@ -205,7 +205,10 @@ lost unless a later review finds it.
 **Every item of a report gets an outcome, not only its numbered findings**: a note outside the
 reviewer's axis, an observation it declined to call a finding, a remark that a defect predates the
 change. Each is a claim about the work like any finding. So is a repair the dispatcher promised the
-owner while answering a review. The record of the review lists each item with its outcome. The
+owner while answering a review. Before giving an item its outcome, load the skill that governs what
+the item is about, as the primer's list of installed skills names it: for an item on a design home,
+`skill@knowledge-architect-decision-recording`, since choosing a split or a repair of a head is
+writing into that home. The record of the review lists each item with its outcome. The
 dispatcher builds the record from the report files the reviewers wrote, and restates none: a
 compaction of the conversation keeps neither the reports nor their items. Where a reviewer's write
 was refused, the dispatcher writes the report it returned as text into the file the brief named,
