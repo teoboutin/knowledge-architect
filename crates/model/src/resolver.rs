@@ -1894,8 +1894,11 @@ mod tests {
         )
         .expect_err("the anchor carries no design register");
         let (what, action) = cause.texts("design@bare@a-decision");
+        // The whole fragment, `names` … `which carries no` … `register`, that the failure table
+        // of `agent@knowledge-architect-routing-reviewer` quotes, which
+        // `design@knowledge-architect@printed-output-internal-unless-named` names.
         assert!(
-            what.contains("`bare`, which carries no design register"),
+            what.contains("names `bare`, which carries no design register"),
             "{what}"
         );
         assert!(

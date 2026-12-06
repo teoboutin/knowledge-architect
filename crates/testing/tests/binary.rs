@@ -2182,6 +2182,14 @@ fn a_message_naming_an_id_two_trees_define_apart_lists_both() {
         .collect();
     assert_eq!(lines.len(), 1, "{stdout}");
     assert!(lines[0].contains("2 entries define it"), "{stdout}");
+    // The whole fragment `is written as a plain word` that the failure table of
+    // `agent@knowledge-architect-routing-reviewer` quotes, which
+    // `design@knowledge-architect@printed-output-internal-unless-named` names, in the form of
+    // an id two entries define.
+    assert!(
+        lines[0].contains("`second-way` is written as a plain word, and 2 entries define it"),
+        "{stdout}"
+    );
 }
 
 /// The claim: a commit whose message alone carries findings is counted failed, and its line
