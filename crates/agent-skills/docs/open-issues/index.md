@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-102 entries
+103 entries
 
 | kind | title |
 | --- | --- |
@@ -15,6 +15,7 @@
 | deferred | [The slips that reviews, checks and sessions catch before the merge are tallied by instruction until one recurs](caught-slips-are-tallied-by-instruction.md) |
 | deferred | [A project cannot use an unreleased change to a shipped tool through a Cargo patch](co-development-through-a-cargo-patch.md) |
 | deferred | [A dispatched agent writes its report once, at the end, where a file written as it works and annotated by its verifier could fill the gaps](dispatched-agents-write-their-report-as-they-work.md) |
+| deferred | [Five heads cut out by review splits may pass no entry test](five-split-parts-may-pass-no-entry-test.md) |
 | deferred | [No mechanical check reads that a change to a declared performance path records its figures](no-mechanical-check-reads-a-declared-path-s-figures.md) |
 | deferred | [The head on the committed audit report quotes the owner's words](the-committed-audit-report-head-quotes-the-owner.md) |
 | deferred | [The cross-check pick of the head on one run per audit pass names no rival](the-cross-check-pick-of-one-run-pass-names-no-rival.md) |
