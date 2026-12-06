@@ -28,7 +28,7 @@ can depend on it directly to run git with the same environment; its interface is
   reaches past a given commit that no ref reaches, and cleaned of the untracked files no ignore rule covers; a path in its git directory; its lock, an exclusive create of the
   `locked` file git reads, in the directory git names, its holder and its removal; a worktree
   removed without `--force`, and the records of removed worktrees pruned.
-- **Objects**: a commit object read raw, every header and the message kept, its parents read from
+- **Objects**: a commit object read raw, or built from bytes the caller holds, every header and the message kept, its parents read from
   the object whatever a replace ref or a grafts file says; a commit written back, its signature
   headers dropped once its bytes change; a tree's own entries; a tree written level by level over
   a base tree, with no index.
@@ -36,14 +36,19 @@ can depend on it directly to run git with the same environment; its interface is
   `-<n>` suffix where asked, or deleted at an expected value, each writing the ref it names and
   never a symbolic ref's target; the refs under a prefix, with each one's object type and the
   target of a symbolic ref; the branch HEAD is on, or none where it is detached or a symbolic ref
-  to a ref outside `refs/heads/`; when a ref last moved, from its reflog.
-- **Rewrites**: the messages of a linear range of commits replaced, every tree kept, nothing written
-  for a range holding a merge or a message holding a NUL byte, with the new head and each commit
-  whose signature was dropped. No ref moves: the caller moves the branch.
+  to a ref outside `refs/heads/`; the full name of the ref a revision names; when a ref last moved,
+  from its reflog; the objects a notes ref annotates.
+- **Rewrites**: every refusal of a reword read from the commit objects alone, with no git: a range
+  with no commit, a commit whose one stored parent is not the commit before it, the base for the
+  first, a message holding a NUL byte, a named commit outside the range; the messages of such a
+  range replaced over its base, every tree kept, nothing written while any refusal holds, with the
+  new head and each commit whose signature was dropped. No ref moves: the caller moves the branch.
 - **More history**: the merge base of two commits, or none; the blobs a range adds, with their
   sizes, each path and the commits that write them there; the commits of a range with their
   parents; the commits only one tip reaches, read from the stored parents whatever a replace ref or
-  a grafts file says; the top of the work tree a directory lies in.
+  a grafts file says, every ref and worktree HEAD outside a prefix counted as a holder; the top of
+  the work tree a directory lies in, and whether the clone is shallow; a revision resolved once, to
+  its commit and the full name of the ref it names.
 
 ## What it needs and guarantees
 

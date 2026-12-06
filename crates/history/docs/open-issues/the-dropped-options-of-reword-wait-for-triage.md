@@ -7,8 +7,9 @@ kind: todo
 
 `klarch history reword` takes each new message whole, from a file: `--message-for <commit> <file>`,
 repeatable, or `--message-file <file>` with one named commit. The port drops every other way tcfd's
-`reword` has to say a message, the default D5 of `milestone@plans@history-commands`, which the owner
-approved. Each dropped option waits here for a triage of whether a caller needs it.
+`reword` has to say a message, per `design@history@reword-takes-each-message-from-a-file`, and the two
+options that lift a refusal `klarch history reword` does not make. Each dropped option waits here
+for a triage of whether a caller needs it.
 
 ## Details
 
@@ -23,7 +24,14 @@ The options of tcfd's `reword`, in
 - `--replace`: a literal edit of the message, one match required;
 - `--all`: the one-match rule of the `--replace` or `--replace-re` before it lifted;
 - `--replace-re`: an edit by a regular expression;
-- `--filter`: a command the caller names, run on each message.
+- `--filter`: a command the caller names, run on each message;
+- `--allow-other-refs`: a rewrite of a range into which another ref points, which tcfd refuses
+  without the option. `klarch history reword` refuses no such range, since another ref that holds
+  the old commits keeps them and loses nothing, so the option has nothing to lift;
+- `--allow-detached-notes`: a rewrite of a commit that carries a note, which tcfd refuses without
+  the option, since the note stays on the old commit, which only the backup ref keeps.
+  `klarch history reword` names each such commit in its plan and refuses nothing, so the option has
+  nothing to lift.
 
 The owner holds that at least `--filter` and `--replace` would be useful to agents, since tcfd's
 shape was designed for agents. `--filter` runs a command the caller names, which the milestone

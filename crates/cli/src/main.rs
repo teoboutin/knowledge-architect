@@ -112,7 +112,8 @@ fn main() -> ExitCode {
     ];
     // `init` makes the project the other commands locate, so it is dispatched first, and
     // `history` runs where no manifest of the repository is found, so it goes to `cli::history`
-    // there, per `design@cli@init-is-handed-over-before-a-project-is-located`.
+    // there, per `design@cli@init-is-handed-over-before-a-project-is-located` and
+    // `design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`.
     let outcome = match cli.command {
         knowledge_architect::cli::Command::Init(args) => {
             knowledge_architect::cli::init(args, &libraries, &packages, &dirs, &mut [])

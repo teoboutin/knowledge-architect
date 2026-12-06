@@ -144,7 +144,11 @@ What the rule admits today:
   `design@worktree-pool@clean-keeps-ignored-paths` and
   `design@worktree-pool@take-deletes-no-scratch`; `prune`, run by the owner or on the owner's word,
   removes a free slot with its ignored files and skips the same slots, per
-  `design@worktree-pool@slot-pruning`.
+  `design@worktree-pool@slot-pruning`;
+- a rewrite of `history` moves a branch, whose old commits the project wrote, only after it keeps
+  the old head in a backup ref, and `backups` drops a backup ref only where another ref holds its
+  commits, per `design@history@old-head-kept` and
+  `design@history@backups-drop-only-what-another-ref-holds`.
 
 `goal@agents-work-without-drift` has agents carry a project's work with less
 supervision, so a command an agent runs writes with no person reading first what it would replace.

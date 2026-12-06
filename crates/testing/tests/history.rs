@@ -1,6 +1,6 @@
 //! `klarch history`, run as a caller runs it: in a git repository with no manifest, where `check`
 //! is refused, and in a project whose manifest the binary refuses, per
-//! `design@cli@init-is-handed-over-before-a-project-is-located`.
+//! `design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`.
 //!
 //! A repository with no manifest is built by each test with git, in a directory of its own; a
 //! project with a manifest is a copy of the mock `minimal`.

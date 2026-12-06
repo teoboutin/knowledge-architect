@@ -485,9 +485,10 @@ two modes, which apply one mutation, run a command against it and restore the fi
 each mutation with `cargo x mutate run`. **Every binary that dispatches a command of the
 checker calls `cli::refuse_another_version` before it dispatches any command but `init`**, which
 it hands to `cli::init` before it locates a project, and `history` where
-`cli::history_without_manifest` answers `true` for what `cli::locate_typed` found, no manifest or
-one above the git work tree's top level, another repository's, which it hands to `cli::history`,
-since no pin of the repository exists there to enforce, as the
+`cli::history_without_manifest` answers `true` for what `cli::locate_typed` found, which it hands
+to `cli::history`: no manifest or one above the git work tree's top level, another repository's,
+since no pin of the repository exists there to enforce, and a working directory in no work tree or
+a `GIT_INDEX_FILE` set, which `cli::history` refuses with its reason, as the
 `klarch` arm below does; without the call, that binary enforces no pin. Where the `cargo klarch` alias runs an extension's
 binary instead, that binary calls it, and a maintenance crate that dispatches no command of the
 checker, using the library only for `MANIFEST_NAME`, does not.

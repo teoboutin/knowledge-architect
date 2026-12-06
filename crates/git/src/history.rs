@@ -190,7 +190,9 @@ pub struct AddedPath {
 /// **Read per commit, by `git log --raw`**, along the first parent, each commit compared with its
 /// first parent, a merge included: a blob copied to a second path, then deleted at the first, is
 /// reported under both paths. `git rev-list --objects` would name it once, under one path, with no
-/// commit. A gitlink is no blob and is not reported; a symbolic link's target is. `log.*` and
+/// commit: with git 2.53.0, a blob added as `big1`, copied to `big2`, then `big1` deleted, is named
+/// once, under `big2`, which `a_copied_blob_is_reported_under_both_paths_the_deleted_one_dead` of
+/// `path@testing@tests/history.rs` shows, its mutant reading `rev-list --objects` caught. A gitlink is no blob and is not reported; a symbolic link's target is. `log.*` and
 /// `diff.*` configuration reach nothing here: the signature lines are turned off, a merge is
 /// compared with its first parent whatever `log.diffMerges` says, and renames, which would hide
 /// the path a blob is added under, are not detected. Run from the repository's top, or from any

@@ -122,13 +122,8 @@ index it names is another's. `init` refuses it, in `path@create@src/command.rs`:
 set git would list and stage the project it writes through an index no commit of that project
 records. So does each worktree operation of `path@git@src/worktree.rs`: under a commit hook the
 variable names the index of the commit being made, against which a `checkout` and a `clean` in
-another worktree would run. So does every command of `klarch history`, refused by
-`refuse_index_file` of `path@history@src/lib.rs`, which the history crate's entry `run` calls before
-it runs git and `cli` calls before it asks git for the top level: none judges a commit's tree, and
-the update of the working tree that a tree-changing rewrite makes once the branch has moved would
-write the index the variable names, another index than the repository's, while the repository's own
-index stayed at the old tip. The refusal sits at the entry every history command shares, as `init`'s
-sits in `create`, so a command added later is refused with the others.
+another worktree would run. So does every command of `klarch history`, at the history crate's
+entry, per `design@history@every-command-refuses-the-index-file-variable-at-the-entry`.
 
 For the worktree operations, refusing over dropping the variable for them, as the repository
 variables are dropped, which no goal ranks: the session ranked a loud refusal of a run under a
@@ -198,8 +193,22 @@ where git answers nothing the column shows `-`; and `main_worktree_path`, which 
 `Ok(None)` where `git merge-base` exits 1 with no common commit, `current_branch` answers `Ok(None)`
 on a detached HEAD, and `top_level` answers `Ok(None)` outside a work tree, a bare repository
 included, by asking `inside_work_tree` first, since `rev-parse --show-toplevel` exits 128 in a bare
-repository and outside any repository alike, as `path@git@docs/grounding/git.md` measures; every
-other exit stays an error carrying git's reason.
+repository and outside any repository alike; every other exit stays an error carrying git's reason.
+Measured with git 2.53.0, the Debian package: `git rev-parse --show-toplevel` exits 128 in a bare
+repository, "fatal: this operation must be run in a work tree", and outside any repository, "fatal:
+not a git repository (or any of the parent directories): .git"; `git rev-parse
+--is-inside-work-tree` prints `false` in a bare repository, exit 0, and outside any repository exits
+128 with the second message. The script, run in a new empty directory:
+
+```sh
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+fresh() { git init -q -b main "$1" && cd "$1" && git config commit.gpgsign false; }
+git init -q --bare bare.git; mkdir out
+(cd bare.git; git rev-parse --show-toplevel; echo $?; git rev-parse --is-inside-work-tree)
+(cd out; export GIT_CEILING_DIRECTORIES=$PWD/..
+ git rev-parse --show-toplevel; echo $?; git rev-parse --is-inside-work-tree; echo $?)
+```
 
 **Relies on:**
 
@@ -257,8 +266,22 @@ byte. `write_commit_object` writes the object by `git hash-object -t commit -w`.
 do not change comes back as itself, and keeps its id and its signature. The nearest rival, `git commit-tree`, takes a
 tree, parents and a message, per its documentation, and writes the other headers from the environment and the
 configuration, so a rewrite through it would drop or change the headers the old commit held. A commit's message is read
-from the raw object, never through `%B`, which appends a newline and transcodes from the `encoding` header, as
-`path@git@docs/grounding/git.md` measures.
+from the raw object, never through `%B`, which appends a newline and transcodes from the `encoding` header. Measured with
+git 2.53.0, the Debian package: a message `base` prints `base\n\n` through `%B`, and a message `caf\xe9` under
+`encoding ISO-8859-1` prints `caf\xc3\xa9\n\n`, where `git cat-file commit` gives the stored bytes. The script, run in a
+new empty directory:
+
+```sh
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+fresh() { git init -q -b main "$1" && cd "$1" && git config commit.gpgsign false; }
+fresh d; echo x >x; git add x; git commit -qm base
+T=$(git rev-parse HEAD^{tree}); P=$(git rev-parse HEAD)
+git log -1 --format=%B $P | od -c                                       # b a s e \n \n
+E=$(printf 'tree %s\nauthor t <t@e> 1 +0000\ncommitter t <t@e> 1 +0000\nencoding ISO-8859-1\n\ncaf\xe9\n' \
+  $T | git hash-object -t commit -w --stdin)
+git log -1 --format=%B $E | od -c                                       # c a f 303 251 \n \n
+```
 
 ### A rewritten commit drops its signature headers, and the rewrite names each commit whose signature it dropped `##a-rewritten-commit-drops-its-signature`
 
@@ -271,12 +294,23 @@ nearest rival's cost; a commit that is not rewritten keeps its signature, per
 ### A commit message holding a NUL byte is refused by the library before any object is written, whatever git's version `##a-message-holding-a-nul-is-refused-before-any-write`
 
 `check_message` of `path@git@src/rewrite.rs`, a pure function, refuses a message holding a NUL byte, naming its offset;
-`reword` calls it for every new message before any write, and the history crate's plan run calls it, so the plan, which
-writes nothing, refuses the message too. On git 2.53.0 `git hash-object -t commit -w` refuses such a message with its
-fsck code `nulInCommit`, as `path@git@docs/grounding/git.md` measures; the release notes of 2.40.0 say `hash-object` checks
-an object with the code of `git fsck` from that version, so a git between the floor of 2.36 and 2.40 is taken to write it,
-an inference not measured. The rival, leaving the refusal to git, writes such a commit below 2.40 and refuses it only
-during the write at or above it.
+`reword_refusals` calls it for every new message, and both `reword`, before any write, and the history crate's plan run
+call `reword_refusals`, so the plan, which writes nothing, refuses the message too. On git 2.53.0, the Debian package,
+`git hash-object -t commit -w` refuses such a message, exit 128, "error: object fails fsck: nulInCommit: NUL byte in the
+commit object body", then "fatal: refusing to create malformed object", and with `--literally` writes it; the release
+notes of 2.40.0, read in `path@git@docs/grounding/git.md`, say `hash-object` checks an object with the code of `git fsck`
+from that version, so a git between the floor of 2.36 and 2.40 is taken to write it, an inference not measured. The
+rival, leaving the refusal to git, writes such a commit below 2.40 and refuses it only during the write at or above it.
+The script, run in a new empty directory:
+
+```sh
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+fresh() { git init -q -b main "$1" && cd "$1" && git config commit.gpgsign false; }
+fresh e; echo x >x; git add x; git commit -qm base; T=$(git rev-parse HEAD^{tree})
+printf 'tree %s\nauthor t <t@e> 1 +0000\ncommitter t <t@e> 1 +0000\n\nbefore\0after\n' $T \
+  | git hash-object -t commit -w --stdin; echo $?                       # 128
+```
 
 ### A tree is written level by level by `mktree`, never through an index `##trees-written-without-an-index`
 
@@ -310,44 +344,195 @@ open between the two.
 ### A ref write acts on the ref it names, never on a symbolic ref's target `##a-ref-write-never-reaches-a-symbolic-ref-s-target`
 
 Every write of `path@git@src/refs.rs`, `move_ref`, `create_ref` and `delete_ref`, passes `--no-deref`. Measured with git
-2.53.0 in `path@git@docs/grounding/git.md`: without it, `update-ref -d` of a symbolic ref deletes its target, and a create
-through a dangling symbolic ref creates the target; with it, the delete removes the symbolic ref alone and the create is
-refused. So a symbolic ref under a prefix a caller lists can never make a write reach another ref, and `list_refs` gives
-each ref's object type and a symbolic ref's target, so the caller can tell such a ref apart. A caller that moves the
-branch HEAD names reads it by `current_branch`, which follows a chain of symbolic refs to its end and answers a branch
-under `refs/heads/` alone, so `--no-deref` moves that branch.
+2.53.0, the Debian package: without it, `update-ref -d` of a symbolic ref deletes its target and leaves the symbolic ref
+dangling, and a create through a dangling symbolic ref, `update-ref refs/heads/d <id> ""` with `refs/heads/d` pointing to
+a missing `refs/heads/nothere`, exits 0 and creates the target; with it, the delete removes the symbolic ref alone and
+the create is refused, exit 128, "cannot lock ref 'refs/heads/d2': dangling symref already exists", nothing created. So
+a symbolic ref under a prefix a caller lists can never make a write reach another ref, and `list_refs` gives each ref's
+object type and a symbolic ref's target, so the caller can tell such a ref apart. A caller that moves the branch HEAD
+names reads it by `current_branch`, which follows a chain of symbolic refs to its end and answers a branch under
+`refs/heads/` alone, so `--no-deref` moves that branch: `git symbolic-ref HEAD` over HEAD to `refs/heads/link` to
+`refs/heads/main` prints `refs/heads/main`, and `--no-recurse` prints `refs/heads/link`; `git symbolic-ref --quiet HEAD`
+exits 1 on a detached HEAD, printing nothing, and 128 without `--quiet`. The scripts, each run in a new empty directory:
+
+```sh
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+fresh() { git init -q -b main "$1" && cd "$1" && git config commit.gpgsign false; }
+fresh h; git commit -q --allow-empty -m a; C=$(git rev-parse HEAD)
+git update-ref refs/heads/t $C; git symbolic-ref refs/heads/s refs/heads/t
+git update-ref --no-deref -d refs/heads/s; git show-ref       # main, t
+git symbolic-ref refs/heads/s refs/heads/t; git update-ref -d refs/heads/s
+git show-ref; git symbolic-ref refs/heads/s                   # main; s still names refs/heads/t
+git symbolic-ref refs/heads/d refs/heads/nothere; git update-ref refs/heads/d $C ""
+git show-ref                                                  # d, main, nothere
+git symbolic-ref refs/heads/d2 refs/heads/nothere2
+git update-ref --no-deref refs/heads/d2 $C ""; echo $?        # 128
+```
+
+```sh
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+fresh() { git init -q -b main "$1" && cd "$1" && git config commit.gpgsign false; }
+fresh n; git commit -q --allow-empty -m a
+git symbolic-ref refs/heads/link refs/heads/main; git symbolic-ref HEAD refs/heads/link
+git symbolic-ref HEAD                                  # refs/heads/main
+git checkout -q --detach main; git symbolic-ref --quiet HEAD; echo $?    # 1
+```
 
 ### Every writing invocation of the write side turns automatic gc off `##writes-turn-automatic-gc-off`
 
 Every invocation of the write side that writes an object, or creates, moves or deletes a ref, runs with `-c gc.auto=0`,
 built unrun by a private function of its module so that a unit test reads its arguments. A rewriter may write objects
-and may not reorganise its caller's repository, the reason the triocfd tool gives. On git 2.53.0 `hash-object`, `mktree`
-and `update-ref` run no automatic gc, as `path@git@docs/grounding/git.md` measures, so the option changes nothing there;
-it is kept because nothing in git's documentation promises that plumbing never starts it. `stage_generated`'s
-`hash-object -w` is no function of the write side.
+and may not reorganise its caller's repository, the reason the triocfd tool gives. On git 2.53.0, the Debian package,
+`hash-object -w`, `mktree` and `update-ref` run no automatic gc, in a repository with `gc.auto=1` and 2000 loose objects:
+`GIT_TRACE=1` shows no `git maintenance run --auto` and no `git gc --auto`, and the objects stay loose, while `git commit`
+in the same repository runs `git maintenance run --auto`, which runs `git gc --auto` and packs them. So the option
+changes nothing there; it is kept because nothing in git's documentation promises that plumbing never starts it, and
+this measurement does not exclude it for another version. `stage_generated`'s `hash-object -w` is no function of the
+write side. The script, run in a new empty directory:
 
-### A read of stored objects answers what the objects hold, whatever replace refs and a grafts file say `##stored-objects-read-whatever-replace-refs-and-grafts-say`
+```sh
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+fresh() { git init -q -b main "$1" && cd "$1" && git config commit.gpgsign false; }
+fresh f; git config gc.auto 1; git config gc.autoDetach false; git config maintenance.autoDetach false
+for i in $(seq 1 2000); do echo $i >f$i; done; git add .
+echo zz | GIT_TRACE=1 git hash-object -w --stdin 2>&1 | grep -E 'maintenance|gc'    # nothing
+T=$(printf '100644 blob %s\tq\n' $(git rev-parse :f1) | GIT_TRACE=1 git mktree 2>err)
+grep -E 'maintenance|gc' err                                                       # nothing
+GIT_TRACE=1 git update-ref refs/heads/x $(echo m | git commit-tree $T) 2>&1 | grep -E 'maintenance|gc'
+git count-objects -v | grep -E '^(count|packs)'                    # count: 2003, packs: 0
+GIT_TRACE=1 git commit -qm c 2>&1 | grep -E 'maintenance|gc'       # maintenance run, gc --auto
+```
+
+### The objects a rewrite judges are read as stored, whatever replace refs say, and its parents and the holders of its commits whatever a grafts file says `##stored-objects-read-whatever-replace-refs-and-grafts-say`
 
 `read_commit_object`, `read_tree_entries`, `added_blobs` and `commits_with_parents` ask with `--no-replace-objects`, and
-`commits_only_reached_by` also sets `GIT_GRAFT_FILE` to the null device through the invocation's environment. Measured
-with git 2.53.0 in `path@git@docs/grounding/git.md`: a `git replace --graft` hides a commit's parents from `cat-file
-commit` and `rev-list` unless `--no-replace-objects` is passed; a `.git/info/grafts` line hides a merge's parent from
-`rev-list --parents` even with `--no-replace-objects`, and is ignored with `GIT_GRAFT_FILE` naming the null device, while
-`cat-file commit` shows the stored parents either way. A rewrite reads, writes and replaces the stored objects, so a read
-through a replacement would describe objects the rewrite never touches: a merge would read as a linear commit and pass
-the merge refusal, and a commit a grafts line alone makes reachable would read as held by another ref. So the parents a
-rewrite judges are read from the raw object, and `reword` checks again that each commit it replays has the previous one
-as its one stored parent, writing nothing otherwise.
+`commits_only_reached_by` also sets `GIT_GRAFT_FILE` to the null device through the invocation's environment. A
+`.git/info/grafts` line hides a merge's parent from `rev-list --parents` even with `--no-replace-objects`, so
+`commits_with_parents` still lists the parents a grafts file gives, while `read_commit_object` reads the stored ones. A
+rewrite reads, writes and replaces the stored objects, so a read through a replacement would describe objects the rewrite
+never touches: a merge would read as a linear commit and pass the merge refusal, and a commit a grafts line alone makes
+reachable would read as held by another ref. So the parents a rewrite judges are read from the raw object: `reword_refusals`,
+which the history crate's plan and `reword` both make over the objects `read_commit_object` read, refuses a commit whose one
+stored parent is not the previous commit, the base for the first, and `reword` writes nothing otherwise.
 
-### A read of git's text output names every option its form depends on, never relying on git's default or the caller's configuration `##git-output-read-in-a-form-no-configuration-changes`
+Measured with git 2.53.0, the Debian package: a `git replace --graft` hides a commit's parents from `cat-file commit` and
+`rev-list --parents` unless `--no-replace-objects` is passed; a `.git/info/grafts` line hides a merge's second parent from
+`rev-list --parents`, with or without `--no-replace-objects`, while `cat-file commit` shows both parents, and each command
+that reads the file prints on its standard error a hint that the file is deprecated; `GIT_GRAFT_FILE` naming `/dev/null`
+or an empty file makes `rev-list` ignore the file, the merge listed with both parents, the hint still printed. The
+script, run in a new empty directory:
+
+```sh
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+fresh() { git init -q -b main "$1" && cd "$1" && git config commit.gpgsign false; }
+fresh ab; echo a >a; git add a; git commit -qm base
+git checkout -qb side; echo s >s; git add s; git commit -qm side
+git checkout -q main; echo m >m; git add m; git commit -qm main; git merge -q --no-edit side
+M=$(git rev-parse HEAD); P1=$(git rev-parse HEAD^1)
+echo "$M $P1" >.git/info/grafts
+git rev-list --parents -n1 $M | wc -w                          # 2: one parent
+git --no-replace-objects rev-list --parents -n1 $M | wc -w     # 2: one parent
+git cat-file commit $M | grep -c '^parent'                     # 2
+GIT_GRAFT_FILE=/dev/null git --no-replace-objects rev-list --parents -n1 $M | wc -w   # 3
+rm .git/info/grafts; git replace --graft $M $P1
+git cat-file commit $M | grep -c '^parent'                         # 1
+git --no-replace-objects cat-file commit $M | grep -c '^parent'    # 2
+```
+
+### The reads of git's text output the history commands make name every option their form depends on, never relying on git's default or the caller's configuration `##git-output-read-in-a-form-no-configuration-changes`
 
 `added_blobs` asks `git log` with `-c log.showSignature=false`, `--diff-merges=first-parent`, `--no-relative`,
 `--no-renames` and `--no-abbrev`; `commits_with_parents` asks `rev-list` with `--topo-order`; `full_ref_name` asks
-`rev-parse --symbolic-full-name` with `--verify`. Measured with git 2.53.0 in `path@git@docs/grounding/git.md`: under
-`log.showSignature=true` gpg's lines enter `git log`'s stdout before a signed commit's record; under `log.diffMerges`
-values other than the default, `first-parent` and `separate`, `-m` prints no record of a blob a merge brings along its
-first parent; under `diff.relative=true` from a subdirectory, paths are named from it and the others dropped; without
-`--topo-order` a commit dated before its parent is listed before it; and without `--verify` git prints
-`--end-of-options` as a line of the answer. The nearest rival, git's defaults, reads an answer whose form a user's
-configuration or git's own default changes, so a list would lose or misname entries with no error.
+`rev-parse --symbolic-full-name` with `--verify`. The nearest rival, git's defaults, reads an answer whose form a user's
+configuration or git's own default changes, so a list would lose or misname entries with no error. `commit_message`,
+which the checker reads through `git log`, names no such option, a defect recorded in
+`issue@git@a-commit-message-is-read-through-git-log-which-a-configuration-rewrites`.
 
+Measured with git 2.53.0, the Debian package, each by the script below it, run in a new empty directory:
+
+- under `log.showSignature=true`, `git log` prints gpg's lines on its standard output before the record of a commit that
+  carries a `gpgsig` header, then the record as the format asks, exit 0, while `git rev-list` prints the commit's id
+  alone; measured with a fake signature header written raw, under gpg 2.4.8, whose verification fails, and a real
+  signature not measured:
+
+```sh
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+fresh() { git init -q -b main "$1" && cd "$1" && git config commit.gpgsign false; }
+fresh d; echo x >x; git add x; git commit -qm base
+T=$(git rev-parse HEAD^{tree}); P=$(git rev-parse HEAD)
+C=$(printf 'tree %s\nparent %s\nauthor t <t@e> 1700000000 +0000\ncommitter t <t@e> 1700000000 +0000\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n iQEzBAABCAAdFiEEfake\n -----END PGP SIGNATURE-----\n\nsigned\n' \
+  $T $P | git hash-object -t commit -w --stdin)
+git -c log.showSignature=true log -1 --format='%H %s' $C 2>/dev/null   # gpg's lines, then the record
+git -c log.showSignature=true rev-list -n1 $C                           # the id alone
+```
+
+- `git log -m` takes its format from `log.diffMerges`: under `combined`, `dense-combined`, `remerge` and `off` it prints
+  no record of a blob that a merge brings along its first parent, with or without `--first-parent`, while under the
+  default, `first-parent` and `separate` it prints it; `--diff-merges=first-parent` prints it under each of those values:
+
+```sh
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+fresh() { git init -q -b main "$1" && cd "$1" && git config commit.gpgsign false; }
+fresh j; echo a >a; git add a; git commit -qm base
+git checkout -qb side; echo s >sideblob; git add sideblob; git commit -qm side
+git checkout -q main; echo m >m; git add m; git commit -qm main; git merge -q --no-edit side
+M=$(git rev-parse HEAD); SB=$(git rev-parse HEAD:sideblob)
+for v in first-parent separate combined dense-combined remerge off; do
+  echo "$v: $(git -c log.diffMerges=$v log -m --raw --no-abbrev --format=%H -1 $M | grep -c $SB)" \
+    "$(git -c log.diffMerges=$v log --diff-merges=first-parent --raw --no-abbrev --format=%H -1 $M \
+       | grep -c $SB)"
+done
+```
+
+- run from a subdirectory under `diff.relative=true`, `git log --raw` names the paths from that subdirectory and drops
+  the others, and `--no-relative` names every path from the top:
+
+```sh
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+fresh() { git init -q -b main "$1" && cd "$1" && git config commit.gpgsign false; }
+fresh k; git commit -q --allow-empty -m base
+mkdir sub; echo a >sub/in; echo b >out; git add .; git commit -qm two; cd sub
+git -c diff.relative=true log --raw --format=%s -1                # in
+git -c diff.relative=true log --raw --no-relative --format=%s -1  # out, sub/in
+```
+
+- `git rev-list --parents --reverse` over a commit dated before its parent, reached by two paths, lists the child before
+  its parent without `--topo-order`, and in parent order with it: over `base`, `b` dated 400, `a` dated 101 and `c`
+  dated 300 both on `b`, and a merge `m` of `a` and `c`, the list opens with `a`, then `b`, without it, and with `b`
+  with it:
+
+```sh
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+fresh() { git init -q -b main "$1" && cd "$1" && git config commit.gpgsign false; }
+fresh m; T=$(git mktree </dev/null)
+rc() { t=$1; shift; p=; for x in "$@"; do p="${p}parent $x
+"; done; printf 'tree %s\n%sauthor A <a@x> %s +0000\ncommitter C <c@x> %s +0000\n\nc %s\n' \
+  $T "$p" $t $t $t | git hash-object -t commit -w --stdin; }
+base=$(rc 100); b=$(rc 400 $base); a=$(rc 101 $b); c=$(rc 300 $b); m=$(rc 500 $a $c)
+git rev-list --parents --reverse $base..$m
+git rev-list --parents --reverse --topo-order $base..$m
+```
+
+- `git rev-parse --symbolic-full-name --end-of-options <rev>` without `--verify` prints `--end-of-options` itself as a
+  first line, for `main`, `HEAD` and `HEAD~1`; with `--verify` it prints the ref's full name alone, `refs/heads/main` for
+  `main` and for `HEAD` on main, and nothing for `HEAD~1`, exit 0; on a detached HEAD it prints `HEAD`:
+
+```sh
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+fresh() { git init -q -b main "$1" && cd "$1" && git config commit.gpgsign false; }
+fresh l; git commit -q --allow-empty -m a; git commit -q --allow-empty -m b
+for r in main HEAD HEAD~1; do
+  git rev-parse --symbolic-full-name --end-of-options $r
+  git rev-parse --verify --symbolic-full-name --end-of-options $r
+done
+git checkout -q --detach; git rev-parse --verify --symbolic-full-name --end-of-options HEAD
+```

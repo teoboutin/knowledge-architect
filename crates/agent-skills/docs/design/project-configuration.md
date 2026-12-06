@@ -756,9 +756,9 @@ binary under a name of its own, per `design@check@declared-command`. Two runs ar
 each where no pin exists to run. The binary that runs `klarch init` runs before any pin exists,
 from whatever install its user keeps, and writes its own version as the pin, per
 `design@create@init-command`. And `klarch history` runs from whatever install its user keeps in a
-repository no manifest governs, per `design@check@installed-binary-version-check`: inside a project
-with a manifest, `history` still meets the version refusal, so no install at user scope overrides
-a pin, which is what this head's argument guards.
+repository no manifest governs, per `design@check@installed-binary-version-check`: in a repository
+whose manifest lies at or below its top level, `history` still meets the version refusal, so no
+install at user scope overrides a pin, which is what this head's argument guards.
 
 **Relies on:**
 

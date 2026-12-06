@@ -30,10 +30,12 @@ In this order, each step a commit or more of its own:
    introduce them, by `log --raw` as New names says, `commits_with_parents`,
    `commits_only_reached_by`, the holder test of `backups`, and `top_level`, which asks
    `inside_work_tree` first and answers `Ok(None)` outside a work tree, a bare repository included.
-   A revision the caller names is resolved by the existing `commit_of`, and no function is added
-   for it. `named` stays `pub(crate)`: the history crate prints each path as git names it, from
-   git's own output. They sit in modules by
-   domain, per `design@git@operations-in-modules-by-domain` and the decided design below: the
+   The base is resolved once by `resolve_revision`, with `Resolved`, one run of `git rev-parse`
+   that gives its commit and the full name of the ref it names, added to
+   `path@git@src/repository.rs` by a repair of the review before the merge; each commit named is
+   resolved by the existing `commit_of`, per `design@history@a-revision-is-resolved-once`. `named`
+   stays `pub(crate)`: the history crate prints each path as git names it, from git's own output.
+   They sit in modules by domain, per `design@git@operations-in-modules-by-domain` and the decided design below: the
    objects in `path@git@src/objects.rs`, the refs in `path@git@src/refs.rs` and the rewrites in
    `path@git@src/rewrite.rs`, three new modules; `merge_base`, `added_blobs`,
    `commits_with_parents` and `commits_only_reached_by` in `path@git@src/history.rs` and
@@ -149,10 +151,13 @@ In this order, each step a commit or more of its own:
    the replay. No command of slice 1 reads `git status`: `reword` admits a dirty tree, and `backups`
    and `list-large-paths` need no clean tree; C8's test reads it with `--no-optional-locks`. The
    refusal of a merge commit reads each commit's parents from its raw object, by
-   `read_commit_object`, which asks with `--no-replace-objects`, as tcfd's guards do, and `git`'s
-   `reword` checks it again. A revision the caller names is resolved by `commit_of`, and a revision
-   that names nothing is the refusal of an argument, exit 2; every later invocation takes the
-   resolved hex ids, and a name given to `--drop` is matched against `list_refs` first. With no
+   `read_commit_object`, which asks with `--no-replace-objects`, as tcfd's guards do, by
+   `reword_refusals` of `git`, which the plan run and `git`'s `reword` both call over the same
+   objects. The base is resolved once by `resolve_revision`, one run giving its commit and the full
+   name of the ref it names, and `base_line` of `path@history@src/range.rs` takes the resolved name;
+   each commit named is resolved by `commit_of`; a revision that names nothing is the refusal of an
+   argument, exit 2; every later invocation takes the resolved hex ids or the resolved full name,
+   and a name given to `--drop` is matched against `list_refs` first. With no
    merge base of the base and HEAD, the run is refused, exit 2, naming histories with no common
    commit and a shallow clone, told apart by `rev-parse --is-shallow-repository`, with
    `git fetch --unshallow` for the second. `backups` tells which commits of a backup ref no other
@@ -273,9 +278,9 @@ by `cargo x mutate`, the mutation named in the commit.
   separately, read the parents from `commits_with_parents`, which the grafts test sees as a merge
   accepted; separately, read a detached HEAD as a branch.
 - **C16 (P6). Each tcfd trap a decision of this slice leans on is measured again on the git of the
-  machine the slice runs on, in the grounding file named after the tool, in the grounding directory
-  of the Component the decision belongs to**, per rule 5 of "How the work is done". Its instrument
-  is the command written in the grounding file beside each measurement; it is refuted where the
+  machine the slice runs on, the measurement with the design head it serves, with the command
+  that takes it again**, per rule 5 of "How the work is done". Its instrument is that command,
+  written beside the measurement; it is refuted where the
   measurement differs from tcfd's statement, and the decision that leans on the trap is then argued
   again before the step that builds it.
 - **C17. The installed text and this root name the command**: `cargo klarch check` passes, and a
@@ -471,8 +476,8 @@ every command:
   `--drop` refusing a backup ref that holds a commit no other ref holds, the default D4; it takes no
   `--base`.
 - `list-large-paths` reads the range and needs none of the rewriting refusals, and no `--apply`;
-  `added_blobs` reads it with `--first-parent -m`, so a merge in the range is answered with no
-  refusal.
+  `added_blobs` reads it with `--first-parent --diff-merges=first-parent`, so a merge in the range
+  is answered with no refusal.
 
 ## Mapping tables
 
@@ -481,11 +486,11 @@ slice 1; an illustration the design audit may adjust, per the decided design abo
 
 | items | module |
 | --- | --- |
-| `ObjectId`, `TreeEntry`, `read_commit_object`, `write_commit_object`, `read_tree_entries`, `make_tree`, `write_tree` | `path@git@src/objects.rs`, new |
-| `move_ref`, `create_ref`, `delete_ref`, `list_refs`, `current_branch`, `ref_last_moved` | `path@git@src/refs.rs`, new |
-| `check_message`, `reword`, `Rewritten` | `path@git@src/rewrite.rs`, new; slice 2 adds `fold`, `replay`, `merge_tree` and `update_worktree` |
-| `merge_base`, `added_blobs`, `commits_with_parents`, `commits_only_reached_by` | `path@git@src/history.rs` |
-| `top_level` | `path@git@src/repository.rs`; slice 2 adds `version` and `worktree_clean` |
+| `ObjectId`, `ObjectKind`, `TreeEntry`, `CommitObject`, `TreeChange`, `read_commit_object`, `write_commit_object`, `read_tree_entries`, `make_tree`, `write_tree` | `path@git@src/objects.rs`, new |
+| `move_ref`, `create_ref`, `create_unique_ref`, `delete_ref`, `list_refs`, `ListedRef`, `current_branch`, `ref_last_moved`, `full_ref_name`, `noted_objects` | `path@git@src/refs.rs`, new |
+| `check_message`, `MessageError`, `reword_refusals`, `reword`, `RewordError`, `Rewritten` | `path@git@src/rewrite.rs`, new; slice 2 adds `fold`, `replay`, `merge_tree` and `update_worktree` |
+| `merge_base`, `added_blobs`, `AddedBlob`, `AddedPath`, `commits_with_parents`, `commits_only_reached_by` | `path@git@src/history.rs` |
+| `top_level`, `is_shallow`, `resolve_revision`, `Resolved` | `path@git@src/repository.rs`; slice 2 adds `version` and `worktree_clean` |
 | `Invocation::arguments`, `#[cfg(test)] pub(crate)` | `path@git@src/invocation.rs` |
 
 The outcomes of `reword`, `backups` and `list-large-paths`: the milestone's table "Outcome to exit

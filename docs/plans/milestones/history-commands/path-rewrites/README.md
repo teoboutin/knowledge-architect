@@ -37,9 +37,10 @@ by `cargo x mutate`, the mutation named in the commit.
   before and after, is unchanged; the objects a plan run writes are reached by no ref, left to
   git's gc.
 - **C5 (P6). Each tcfd trap a decision of this slice leans on is measured again on the git of the
-  machine the slice runs on, in the grounding file named after the tool, in the grounding
-  directory of the Component the decision belongs to**, the findings on `git filter-repo` among
-  them, in a file named after it, where a decision leans on one.
+  machine the slice runs on, the measurement with the design head it serves, with the command
+  that takes it again, per rule 5 of "How the work is done"**, the findings on `git filter-repo`
+  among them where a decision leans on one, a reading of its documentation going to a grounding
+  file named after it.
 - **C6. A commit that a prune or a split would leave changing no file is named by the plan run, and
   `--apply` refuses while one exists.** Fixture: a commit whose only change adds a path the range
   later deletes. Mutation: write the empty commit.

@@ -8,8 +8,9 @@ kind: todo
 The merge predicate of the root `CLAUDE.md`, section `## Git`, needs no judgement, takes several
 steps and comes at a recurring moment, and has no command: a session runs it by hand, step by step.
 It is a procedure this repository's own instructions fix, so its command is this tool's, per
-`design@xtask@a-local-task-is-the-maintenance-tool-s`. The reword of an older commit and the fold of
-a repair are scheduled by `milestone@plans@history-commands`, as commands of `klarch history`.
+`design@xtask@a-local-task-is-the-maintenance-tool-s`. The reword of an older commit is
+`klarch history reword`, and the fold of a repair is scheduled by `milestone@plans@history-commands`,
+as a command of `klarch history`.
 
 ## Details
 
