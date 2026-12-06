@@ -641,8 +641,9 @@ None admitted. None of the five causes is both silent and checkable only on the 
 
 Each slice is one branch and one pull request, merged before the next begins.
 
-1. [Slice 1: the rule in the installed text](installed-rule/README.md): the definition and entry
-   test 1 in the head-entry-tests fragment, "dependent" where a passage means a depending
+1. [Slice 1: the rule in the installed text](harvested/installed-rule/README.md):
+   the definition and entry test 1 in the head-entry-tests fragment, "dependent" where a passage
+   means a depending
    Component, the code-claims reviewer's check, the route of an item no
    goal covers in the head-entry-tests fragment, the record in the decision-recording skill,
    pointing to that route, the marking and the instruction
