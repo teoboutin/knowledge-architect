@@ -137,22 +137,6 @@ guidelines and the subject standard that serve them are learned from use, per
 
 - `design@agent-skills@premortem-as-watch-points`
 
-### A retrospective watches the division of work with agents from both sides: work the session carried that an agent could have, and an agent that came back unfinished or with a report the session could not act on `##retrospective-watches-the-division-of-work`
-
-Every retrospective asks whether the session carried work an agent could have carried, and whether
-a dispatched agent came back unfinished or with a report the session could not act on without
-redoing the work. The two questions watch `design@agent-skills@work-divided-by-judgement`, whose
-failure would be seen in real sessions before any check could see it, per
-`design@agent-skills@premortem-as-watch-points`; the second also brings the evidence
-`issue@agent-skills@dispatched-agents-write-their-report-as-they-work` waits for. The set is these
-two, since each watches one direction of that head's failure, and both leave together if it is
-reversed.
-
-**Relies on:**
-
-- `design@agent-skills@work-divided-by-judgement`
-- `design@agent-skills@premortem-as-watch-points`
-
 ### A retrospective asks whether a returned conclusion proved wrong after its independent verification, or was verified again where no skill asked `##retrospective-asks-about-verified-conclusions`
 
 Every retrospective asks whether a returned conclusion proved wrong after its independent

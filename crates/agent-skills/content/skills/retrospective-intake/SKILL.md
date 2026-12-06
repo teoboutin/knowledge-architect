@@ -208,8 +208,8 @@ not search the registers again for it; the search for a proposed fix on a subjec
 raise is the session's. The session itself reads the goal each finding serves or threatens, whichever
 agent establishes e. No subagent replays the reported session or builds a scenario of agent
 behaviour.
-%% No item is fixed to a carrier, per `design@agent-skills@work-divided-by-judgement`: an intake takes
-%% any number of files, so a mapping of items to the session has no bound. An agent loads the whole
+%% No item is fixed to an agent or to the session, per `design@agent-skills@session-carries-its-own-work`:
+%% an intake takes any number of files, so a fixed mapping of items has no bound. An agent loads the whole
 %% skill, since the items apply most of its sections, the admission standard it hosts among them, per
 %% `design@agent-skills@admission-rules-home`. An agent's verdict gets its independent verification as
 %% the primer says, per `design@agent-skills@at-least-one-independent-verification`. The session's own

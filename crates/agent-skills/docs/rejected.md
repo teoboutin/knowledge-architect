@@ -861,16 +861,18 @@ discussion's own searchers, or more agents at a lower bound; and a raw transcrip
 the discussion later dropped, which a searcher would have to tell apart. The owner judged the cost
 somewhat too high, and doubted that it is worth it.
 
-### A token bound per dispatched agent in the primer, as a hint that pieces are cut too coarse `##dispatch-size-hint`
+### The work divided by a judgement between the session and the agents it dispatches, so that the main session's context stays for the design `##work-divided-by-judgement`
 
-`live`. The one figure a session sees per agent, the harness's count of a subagent's tokens, has a
-meaning no measurement has established; context windows differ by model, so one bound fits none of
-them alike; and the act a bound would change is cutting pieces finer the next time, a lesson from a
-finished session, whose occasion is the retrospective, not the moment of dispatch. A number in the
-primer that cut a coherent piece would also bring back `rejected@agent-skills@subject-groups-bounded-at-sixty`.
-It is kept here because a doubt remains whether a session notices a piece too large for its agent
-without a figure: the retrospective's question on an agent that came back unfinished is where that
-shows.
+`live`. The main session judges, by how pieces of the work relate, which pieces it carries and which
+it hands to agents, so that its context stays for the design, the decisions and the exchange with
+the owner. The owner reported that unexpected and unintended behaviours were seen under it, and that a slice carried by its session went faster, its time and tokens
+lost under the division in briefs close to the work, in an agent's second grounding, and in the
+verification a returned conclusion owes; work that needs the design needs it in the context of
+whoever carries it. Kept because a doubt remains: a session that carries its work grows its
+context, each later turn carries the whole conversation, per the stateless Messages API,
+https://platform.claude.com/docs/en/build-with-claude/working-with-messages, and a fresh agent
+first reloads about 36,000 tokens of instructions, per `rejected@query@one-search-agent-per-anchor`,
+so where long sessions lose the design to compaction, this division is where a later design starts.
 
 ### "A check is not checked again", a ceiling on the verification of a returned conclusion `##a-check-is-not-checked-again`
 

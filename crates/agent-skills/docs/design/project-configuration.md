@@ -164,9 +164,9 @@ every intermediate Component enclosing it, `design@agent-skills@enclosing-design
 reading of a design home, in any activity, meets it; the paragraph that opens the list of installed
 skills, on loading each skill whole at its moment, whose second sentence is
 `design@agent-skills@installed-skill-takes-precedence`; and the terms the primer uses, each restated with
-its pointer, `design@agent-skills@term-defined-at-first-load`; and the division of the work
-between a session and the agents it dispatches, with the independent verification of what comes
-back, `design@agent-skills@work-divided-by-judgement` and
+its pointer, `design@agent-skills@term-defined-at-first-load`; and when a session carries a piece
+of its work and when it dispatches one, with the independent verification of what comes back,
+`design@agent-skills@session-carries-its-own-work` and
 `design@agent-skills@at-least-one-independent-verification`, since every session that can dispatch
 meets the question in every activity, subagents included, and no skill loads at that moment.
 

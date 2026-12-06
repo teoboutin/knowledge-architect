@@ -44,8 +44,8 @@ and that the session's context bore every agent's report.
 
 The partition that the intake's text gives: agents may establish any of the items a to h of
 `skill@knowledge-architect-retrospective-intake@what-to-establish`, briefed as
-`skill@knowledge-architect-retrospective-intake@intake-subagents` says, on the judgement of
-`design@agent-skills@work-divided-by-judgement`, and the session decides each outcome, per
+`skill@knowledge-architect-retrospective-intake@intake-subagents` says, on the session's judgement of
+`design@agent-skills@session-carries-its-own-work`, and the session decides each outcome, per
 `design@agent-skills@intake-outcome-authority`. Not observed: an intake run under that text, its
 brief included. The search itself is not partitioned: every received file is the work of every
 searcher.
