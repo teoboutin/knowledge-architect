@@ -10,6 +10,7 @@
 use crate::invocation::Invocation;
 use crate::invocation::{git, nul_separated};
 use crate::objects::{printed_id, ObjectId};
+use crate::refs::ListedRef;
 use crate::repository::commit_of;
 use std::collections::{BTreeMap, BTreeSet};
 use std::io;
@@ -414,23 +415,33 @@ pub fn commits_with_parents(
         .collect()
 }
 
-/// The commits `tip` reaches that no ref outside `excluded_prefix` reaches, nor any worktree's
-/// HEAD: `git rev-list <tip> --not --exclude=<excluded_prefix>* --all`, every commit's parents read
-/// from its stored object.
+/// The commits `tip` reaches that no holder reaches, every commit's parents read from its stored
+/// object. A holder is a ref, or a HEAD, whose own name and the end of whose chain of symbolic
+/// refs both lie outside `excluded_prefix`: every ref outside the prefix that is not a symbolic
+/// ref, every symbolic ref there whose chain ends outside it, and the HEAD of every worktree, a
+/// bare repository's HEAD included, that is detached or whose chain ends outside it.
 ///
-/// `excluded_prefix` is a part of a full ref name, such as `refs/klarch-history/`; the `*` matches
-/// across `/`, measured with git 2.53.0, so every ref under it is excluded from the holders. A
-/// ref's reflog holds nothing here, nor a grafts file, nor a replacement a replace ref names in
-/// place of an object; a replace ref is a ref, so the commits its own object reaches are held. An
-/// empty answer means another ref holds every commit `tip` reaches. `tip` is a commit: a blob
-/// reaches no commit, and an annotated tag is peeled, so a caller that must tell another holder
-/// from no commit at all reads the type first, as [`crate::list_refs`] gives it.
+/// `excluded_prefix` is a part of a full ref name, such as `refs/klarch-history/`. A ref or a HEAD
+/// whose chain of symbolic refs ends under it holds nothing, as a ref under it holds nothing: it
+/// reaches the commits through a ref under the prefix, so a caller that deletes that ref leaves the
+/// symbolic ref dangling and the commits reached by nothing. A ref's reflog holds nothing here, nor
+/// a grafts file, nor a replacement a replace ref names in place of an object; a replace ref is a
+/// ref, so the commits its own object reaches are held. An empty answer means a holder reaches
+/// every commit `tip` reaches. `tip` is a commit: a blob reaches no commit, and an annotated tag is
+/// peeled, so a caller that must tell a holder from no commit at all reads the type first, as
+/// [`crate::list_refs`] gives it.
 ///
 /// # Errors
 ///
 /// - `excluded_prefix` does not open with `refs/`, before git runs;
-/// - git fails, with git's reason, as [`Invocation::output`] says: never an empty list, which
-///   would read as a tip whose commits another ref holds.
+/// - git fails, listing the refs or the worktrees or walking the commits, with git's reason, as
+///   [`Invocation::output`] says, or prints a line this cannot read: never an empty list, which
+///   would read as a tip whose commits a holder reaches.
+///
+/// # Panics
+///
+/// When the operating system cannot create the thread that writes git's input, the holders, as
+/// [`Invocation::output`] says.
 pub fn commits_only_reached_by(
     root: &Path,
     tip: &ObjectId,
@@ -441,21 +452,143 @@ pub fn commits_only_reached_by(
             "`{excluded_prefix}` is no part of a full ref name: a ref is named from `refs/`"
         )));
     }
-    // `--no-replace-objects` reads each commit's stored parents, as `commits_with_parents` does;
-    // it leaves a grafts file honoured, measured with git 2.53.0, and `GIT_GRAFT_FILE` naming an
-    // empty file disables that file, measured with the same git: a commit only a grafts line
-    // makes reachable is then no other ref's.
+    let refs = crate::list_refs(root, "refs/")?;
+    let heads = worktree_heads(root)?;
+    let mut input = format!("{tip}\n");
+    for holder in holders(&refs, &heads, excluded_prefix) {
+        input.push_str(&format!("^{holder}\n"));
+    }
+    // The holders are named on stdin, one `^<id>` a line, rather than as arguments, since a
+    // repository can hold more refs than a command line takes. `--no-replace-objects` reads each
+    // commit's stored parents, as `commits_with_parents` does; it leaves a grafts file honoured,
+    // measured with git 2.53.0, and `GIT_GRAFT_FILE` naming the null device disables that file,
+    // measured with the same git: a commit only a grafts line makes reachable is then held by no
+    // holder. On Windows git is taken to read `/dev/null` as the null device, an assumption the
+    // grafts case of `the_commits_only_a_tip_reaches_are_those_no_holder_reaches` measures there,
+    // since the gates run on Windows in `path@knowledge-architect@.github/workflows/platforms.yml`.
     let out = git(root)
         .env("GIT_GRAFT_FILE", "/dev/null")
-        .args(["--no-replace-objects", "rev-list", tip.as_str(), "--not"])
-        .args([format!("--exclude={excluded_prefix}*"), "--all".to_string()])
-        .args(["--"])
+        .args(["--no-replace-objects", "rev-list", "--stdin"])
+        .stdin(input.into_bytes())
         .output()?;
     String::from_utf8_lossy(&out)
         .lines()
         .filter(|l| !l.is_empty())
         .map(|id| printed_id(id.as_bytes(), "`git rev-list`"))
         .collect()
+}
+
+/// One worktree's HEAD, as `git worktree list --porcelain -z` names it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum WorktreeHead {
+    /// HEAD names a commit, `branch` the end of its chain of symbolic refs, or `None` where it is
+    /// detached.
+    At {
+        commit: ObjectId,
+        branch: Option<String>,
+    },
+    /// HEAD is on a branch with no commit yet, which holds nothing.
+    Unborn,
+    /// The main worktree of a bare repository, for which the listing names no HEAD.
+    Bare,
+}
+
+/// The HEAD of every worktree of the repository `root` lies in, a bare repository's read by the
+/// name `main-worktree/HEAD`, which git resolves to the main worktree's HEAD from any worktree.
+fn worktree_heads(root: &Path) -> io::Result<Vec<WorktreeHead>> {
+    let out = git(root)
+        .args(["worktree", "list", "--porcelain", "-z"])
+        .output()?;
+    let mut heads = Vec::new();
+    for head in parse_worktree_heads(&out)? {
+        if head != WorktreeHead::Bare {
+            heads.push(head);
+            continue;
+        }
+        // `symbolic-ref -q` prints the end of the chain and exits 1 for a detached HEAD;
+        // `rev-parse -q --verify` prints nothing and exits 1 for an unborn one.
+        let (code, branch) = git(root)
+            .args(["symbolic-ref", "-q", "main-worktree/HEAD"])
+            .accept(1)
+            .code_and_output()?;
+        let branch = (code == 0).then(|| String::from_utf8_lossy(&branch).trim().to_string());
+        let (code, commit) = git(root)
+            .args(["rev-parse", "-q", "--verify", "main-worktree/HEAD"])
+            .accept(1)
+            .code_and_output()?;
+        heads.push(if code == 0 {
+            WorktreeHead::At {
+                commit: printed_id(&commit, "`git rev-parse main-worktree/HEAD`")?,
+                branch,
+            }
+        } else {
+            WorktreeHead::Unborn
+        });
+    }
+    Ok(heads)
+}
+
+/// The HEADs `git worktree list --porcelain -z` prints in `out`: one record per worktree, its
+/// fields each ended by a NUL, the record by one more. A `HEAD <id>` field names its commit, all
+/// zeros for an unborn branch; a `branch <ref>` field the end of HEAD's chain of symbolic refs,
+/// measured with git 2.53.0 over a chain of two; `detached` a detached HEAD; `bare` the main
+/// worktree of a bare repository, which carries no `HEAD` field.
+fn parse_worktree_heads(out: &[u8]) -> io::Result<Vec<WorktreeHead>> {
+    let mut heads = Vec::new();
+    for record in out
+        .split(|b| *b == 0)
+        .collect::<Vec<_>>()
+        .split(|f| f.is_empty())
+    {
+        if record.is_empty() {
+            continue;
+        }
+        let mut commit = None;
+        let mut branch = None;
+        let mut bare = false;
+        for field in record {
+            if let Some(id) = field.strip_prefix(b"HEAD ") {
+                commit = Some(printed_id(id, "`git worktree list`")?);
+            } else if let Some(name) = field.strip_prefix(b"branch ") {
+                branch = Some(String::from_utf8_lossy(name).into_owned());
+            } else if *field == b"bare" {
+                bare = true;
+            }
+        }
+        heads.push(match commit {
+            _ if bare => WorktreeHead::Bare,
+            Some(id) if id.as_str().bytes().all(|b| b == b'0') => WorktreeHead::Unborn,
+            Some(commit) => WorktreeHead::At { commit, branch },
+            None => {
+                return Err(io::Error::other(
+                    "`git worktree list` printed a worktree with no HEAD and that is not bare",
+                ))
+            }
+        });
+    }
+    Ok(heads)
+}
+
+/// The objects the holders name, each once: of `refs`, those whose name, and whose symbolic ref's
+/// target where it is one, lie outside `excluded_prefix`; of `heads`, each that names a commit and
+/// is detached or on a branch outside it. A symbolic ref's target, as [`crate::list_refs`] gives
+/// it, and a HEAD's branch are already the end of their chains, measured with git 2.53.0, a chain
+/// through `HEAD` included; a target outside `refs/`, such as `ORIG_HEAD`, lies outside the
+/// prefix, and holds what it names, as a ref outside it does.
+fn holders(refs: &[ListedRef], heads: &[WorktreeHead], excluded_prefix: &str) -> Vec<ObjectId> {
+    let outside = |name: &str| !name.starts_with(excluded_prefix);
+    let from_refs = refs
+        .iter()
+        .filter(|r| outside(&r.name) && r.symref.as_deref().is_none_or(outside))
+        .map(|r| &r.id);
+    let from_heads = heads.iter().filter_map(|h| match h {
+        WorktreeHead::At { commit, branch } if branch.as_deref().is_none_or(outside) => {
+            Some(commit)
+        }
+        _ => None,
+    });
+    let unique: BTreeSet<&ObjectId> = from_refs.chain(from_heads).collect();
+    unique.into_iter().cloned().collect()
 }
 
 #[cfg(test)]
@@ -1011,18 +1144,23 @@ mod tests {
         );
     }
 
-    /// The claim: the commits only a tip reaches are those no ref outside the excluded prefix, and
-    /// no HEAD, reaches; a second ref under the prefix at the same commits holds nothing; a tag, a
-    /// remote-tracking ref, the stash and a detached HEAD each hold, alone, what they reach (B8 of
-    /// the adversarial review of `backups`); a commit a grafts line alone makes reachable is held
-    /// by none (B3), and a commit replaced by another is read with its stored parents. Mutations
-    /// checked, in `commits_only_reached_by`: `format!("--exclude={excluded_prefix}*")` made
-    /// `format!("--exclude={excluded_prefix}none/*")`, which counts the refs under the prefix
-    /// among the holders; `"--all".to_string()` made `"--branches".to_string()`;
-    /// `.env("GIT_GRAFT_FILE", "/dev/null")` removed; and `"--no-replace-objects", ` removed;
-    /// each caught.
+    /// The claim: the commits only a tip reaches are those no holder reaches; a second ref under
+    /// the prefix at the same commits holds nothing; a tag, a remote-tracking ref, the stash and a
+    /// detached HEAD each hold, alone, what they reach (B8 of the adversarial review of
+    /// `backups`); a symbolic ref outside the prefix whose chain ends under it, the HEAD of the
+    /// main worktree and that of a linked one pointing under it, hold nothing (finding 1 of the
+    /// adversarial review of the repairs of step 5), while a linked worktree's detached HEAD
+    /// holds; a commit a grafts line alone makes
+    /// reachable is held by none (B3), and a commit replaced by another is read with its stored
+    /// parents. Mutations checked: in `commits_only_reached_by`, `.env("GIT_GRAFT_FILE",
+    /// "/dev/null")` removed, and `"--no-replace-objects", ` removed; in `holders`,
+    /// `outside(&r.name) && r.symref.as_deref().is_none_or(outside)` made `outside(&r.name)`, and
+    /// the guard `if branch.as_deref().is_none_or(outside)` removed; in `worktree_heads`,
+    /// `for head in parse_worktree_heads(&out)? {` made
+    /// `for head in parse_worktree_heads(&out)?.into_iter().take(1) {`, which drops every linked
+    /// worktree's HEAD; each caught.
     #[test]
-    fn the_commits_only_a_tip_reaches_are_those_no_other_ref_holds() {
+    fn the_commits_only_a_tip_reaches_are_those_no_holder_reaches() {
         let scratch = isolated_repository("only-reached");
         let repo = scratch.path();
         write(repo, "a.md", "a\n");
@@ -1081,6 +1219,75 @@ mod tests {
             [third.clone(), second.clone()]
         );
 
+        // A symbolic ref outside the prefix whose chain ends under it holds nothing, a chain of
+        // two included.
+        let backup = format!("{prefix}reword/main/a");
+        let only = [third.clone(), second.clone()];
+        git(repo)
+            .args(["symbolic-ref", "refs/heads/keep", &backup])
+            .output()
+            .expect("a symbolic ref to the backup");
+        git(repo)
+            .args(["symbolic-ref", "refs/heads/alias", "refs/heads/keep"])
+            .output()
+            .expect("a chain of two");
+        assert_eq!(
+            commits_only_reached_by(repo, &third, prefix).expect("the commits"),
+            only,
+            "a symbolic ref into the prefix"
+        );
+        // The HEAD of the main worktree pointing into the prefix holds nothing.
+        git(repo)
+            .args(["symbolic-ref", "HEAD", &backup])
+            .output()
+            .expect("HEAD on the backup");
+        assert_eq!(
+            commits_only_reached_by(repo, &third, prefix).expect("the commits"),
+            only,
+            "HEAD into the prefix"
+        );
+        git(repo)
+            .args(["symbolic-ref", "HEAD", "refs/heads/main"])
+            .output()
+            .expect("HEAD back on main");
+        for name in ["refs/heads/alias", "refs/heads/keep"] {
+            git(repo)
+                .args(["symbolic-ref", "-d", name])
+                .output()
+                .expect("the symbolic ref removed");
+        }
+        // A linked worktree: its HEAD pointing into the prefix holds nothing; detached at
+        // `third`, it holds.
+        let linked_dir = tempfile::TempDir::with_prefix("klarch-git-linked-").expect("a directory");
+        let linked = linked_dir.path().join("w");
+        git(repo)
+            .args(["worktree", "add", "-q", "--detach"])
+            .args([linked.as_os_str(), std::ffi::OsStr::new(first.as_str())])
+            .output()
+            .expect("a linked worktree");
+        git(&linked)
+            .args(["symbolic-ref", "HEAD", &backup])
+            .output()
+            .expect("the linked HEAD on the backup");
+        assert_eq!(
+            commits_only_reached_by(repo, &third, prefix).expect("the commits"),
+            only,
+            "a linked HEAD into the prefix"
+        );
+        git(&linked)
+            .args(["update-ref", "--no-deref", "HEAD", third.as_str()])
+            .output()
+            .expect("the linked HEAD detached at third");
+        assert_eq!(
+            commits_only_reached_by(repo, &third, prefix).expect("the commits"),
+            [],
+            "a detached linked HEAD"
+        );
+        git(&linked)
+            .args(["update-ref", "--no-deref", "HEAD", first.as_str()])
+            .output()
+            .expect("the linked HEAD detached at first");
+
         // A grafts line that gives `first`, which `main` holds, `third` as its parent.
         let grafts = repo.join(".git/info/grafts");
         std::fs::create_dir_all(grafts.parent().expect("a parent")).expect("info");
@@ -1100,6 +1307,128 @@ mod tests {
         assert_eq!(
             commits_only_reached_by(repo, &third, prefix).expect("the commits"),
             [third.clone(), second.clone()]
+        );
+    }
+
+    /// The claim: the listing of the worktrees reads a HEAD on a branch with its commit and the
+    /// end of its chain, a detached HEAD with its commit and no branch, an unborn branch's all-zero
+    /// id as no commit, and a bare main worktree as one whose HEAD is read apart; and the holders
+    /// are each ref outside the prefix whose target, where it is symbolic, lies outside it too,
+    /// and each HEAD naming a commit that is detached or on a branch outside it, each object once.
+    /// Mutations checked: in `parse_worktree_heads`, `Some(id) if id.as_str().bytes().all(|b| b ==
+    /// b'0') => WorktreeHead::Unborn,` removed, which reads the unborn branch as at the all-zero
+    /// commit; `_ if bare => WorktreeHead::Bare,` removed, which refuses the bare record; in
+    /// `holders`, `let unique: BTreeSet<&ObjectId> =` made `let unique: Vec<&ObjectId> =`, which
+    /// names one object twice; each caught.
+    #[test]
+    fn the_worktrees_heads_and_the_holders_are_read_from_the_listings() {
+        let id = |n: u8| ObjectId::from_hex(&format!("{n:02x}").repeat(20)).expect("an id");
+        let listing = format!(
+            "worktree /b\0bare\0\0\
+             worktree /m\0HEAD {}\0branch refs/heads/main\0\0\
+             worktree /d\0HEAD {}\0detached\0\0\
+             worktree /u\0HEAD {}\0branch refs/heads/new\0\0",
+            id(1),
+            id(2),
+            "0".repeat(40)
+        );
+        let heads = parse_worktree_heads(listing.as_bytes()).expect("the heads");
+        assert_eq!(
+            heads,
+            [
+                WorktreeHead::Bare,
+                WorktreeHead::At {
+                    commit: id(1),
+                    branch: Some("refs/heads/main".to_string())
+                },
+                WorktreeHead::At {
+                    commit: id(2),
+                    branch: None
+                },
+                WorktreeHead::Unborn,
+            ]
+        );
+        assert!(parse_worktree_heads(b"worktree /x\0detached\0\0").is_err());
+
+        let listed = |name: &str, n: u8, symref: Option<&str>| ListedRef {
+            name: name.to_string(),
+            id: id(n),
+            object_type: "commit".to_string(),
+            symref: symref.map(str::to_string),
+        };
+        let prefix = "refs/klarch-history/";
+        let refs = [
+            listed("refs/heads/main", 1, None),
+            listed("refs/heads/keep", 3, Some("refs/klarch-history/a")),
+            listed("refs/heads/to-main", 1, Some("refs/heads/main")),
+            listed("refs/klarch-history/a", 3, None),
+            listed("refs/tags/t", 4, None),
+        ];
+        let heads = [
+            WorktreeHead::At {
+                commit: id(3),
+                branch: Some("refs/klarch-history/a".to_string()),
+            },
+            WorktreeHead::At {
+                commit: id(5),
+                branch: None,
+            },
+            WorktreeHead::At {
+                commit: id(1),
+                branch: Some("refs/heads/main".to_string()),
+            },
+            WorktreeHead::Unborn,
+            WorktreeHead::Bare,
+        ];
+        assert_eq!(holders(&refs, &heads, prefix), [id(1), id(4), id(5)]);
+    }
+
+    /// The claim: the HEAD of a bare repository, which the listing of the worktrees names no HEAD
+    /// for, holds what it reaches where it is detached, read from a linked worktree, and nothing
+    /// where it points into the prefix. Mutation checked, in `worktree_heads`, the arm that reads
+    /// the bare HEAD, `heads.push(if code == 0 {` made `heads.push(if false {`, which reads it as
+    /// unborn; caught.
+    #[test]
+    fn a_bare_repository_s_head_holds_what_it_reaches() {
+        let scratch = isolated_repository("only-reached-bare");
+        let repo = scratch.path();
+        write(repo, "a.md", "a\n");
+        let first = commit_all(repo, "first");
+        write(repo, "a.md", "b\n");
+        let second = commit_all(repo, "second");
+        let bare = repo.join("bare.git");
+        git(repo)
+            .args(["clone", "-q", "--bare", "."])
+            .args([&bare])
+            .output()
+            .expect("a bare clone");
+        let linked = repo.join("linked");
+        git(&bare)
+            .args(["worktree", "add", "-q", "--detach"])
+            .args([linked.as_os_str(), std::ffi::OsStr::new(first.as_str())])
+            .output()
+            .expect("a linked worktree of the bare clone");
+        let prefix = "refs/klarch-test/";
+        git(&bare)
+            .args(["update-ref", "refs/heads/main", first.as_str()])
+            .output()
+            .expect("main moved back");
+        crate::create_ref(&bare, &format!("{prefix}a"), &second).expect("a ref");
+        git(&bare)
+            .args(["update-ref", "--no-deref", "HEAD", second.as_str()])
+            .output()
+            .expect("the bare HEAD detached at second");
+        assert_eq!(
+            commits_only_reached_by(&linked, &second, prefix).expect("the commits"),
+            []
+        );
+        git(&bare)
+            .args(["symbolic-ref", "HEAD", &format!("{prefix}a")])
+            .output()
+            .expect("the bare HEAD into the prefix");
+        assert_eq!(
+            commits_only_reached_by(&linked, &second, prefix).expect("the commits"),
+            [second]
         );
     }
 

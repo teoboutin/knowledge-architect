@@ -176,7 +176,9 @@ pub struct ListedRef {
     /// The type of that object, as git names it: `commit`, `tree`, `blob` or `tag`, an annotated
     /// tag being `tag` and never peeled.
     pub object_type: String,
-    /// The full name of the ref it points to, where it is a symbolic ref; `None` otherwise.
+    /// The full name of the ref at the end of its chain of symbolic refs, where it is a symbolic
+    /// ref, as `%(symref)` of `git for-each-ref` prints it, measured with git 2.53.0 over a chain
+    /// of two; `None` otherwise.
     pub symref: Option<String>,
 }
 
