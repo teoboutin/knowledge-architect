@@ -232,7 +232,9 @@ In this order, each step a commit or more of its own:
   in the rejected entries that earned their place by test 1, the agent-skills rejected home line
   453, docs/rejected.md lines 70 and 77, the rejected homes of gates (lines 58, 65), model (lines
   307 to 350) and cli (line 16): each is judged by the design-record axis the Migration entry names,
-  not by this slice, as D1 of the milestone document says for this repository.
+  not by this slice; for this repository, the harvest adds them to
+  `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis`, as D1 of the milestone
+  document rules.
 - `design@agent-skills@code-claims-scope`, rewritten by the harvest to the reviewer's narrowed check.
   Cited at: the reviewer's source line 7, a `%%` line, updated by step 3; the agent-skills design
   subdocuments development.md:157 and :170 and reviews.md:28, read by the harvest.
@@ -363,7 +365,11 @@ decide what earns an entry:
   takes.
 - `thread@consumer-interface@head-test-reads-the-interface`: rewrites
   `design@agent-skills@a-head-is-owed-by-an-entry-test` and `design@agent-skills@code-claims-scope`;
-  the Migration entry is the changelog's.
+  the Migration entry is the changelog's. Per D1 of the milestone document, the harvest adds to
+  `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis`, under its What and its
+  What would close it, the heads and the `rejected` entries of this repository that earned their
+  place by test 1 on an interface between crates now internal, which its pass judges under the
+  narrowed test.
 - `thread@consumer-interface@internal-change-no-shim` and
   `thread@consumer-interface@internal-item-marking`: each earns a head in the agent-skills design
   subdocument development.md only where an entry test passes, since an instruction stated in one
