@@ -85,7 +85,10 @@ pub use repository::{
     commit_of, init_repository, inside_work_tree, is_shallow, main_worktree_path, resolve_revision,
     rev_parse, top_level, worktree_prefix, Resolved,
 };
-pub use rewrite::{check_message, reword, reword_refusals, MessageError, RewordError, Rewritten};
+pub use rewrite::{
+    check_message, reword, reword_object_refusal, reword_refusals, MessageError, RewordError,
+    Rewritten,
+};
 pub use snapshot::{
     blob_bytes, blobs, index_differs_from_head, object_name, snapshot_entries, stage_generated,
     unmerged, SnapshotEntry, Source,

@@ -40,7 +40,8 @@ can depend on it directly to run git with the same environment; its interface is
   from its reflog; the objects a notes ref annotates.
 - **Rewrites**: every refusal of a reword read from the commit objects alone, with no git: a range
   with no commit, a commit whose one stored parent is not the commit before it, the base for the
-  first, a message holding a NUL byte, a named commit outside the range; the messages of such a
+  first, a message holding a NUL byte, a named commit outside the range; the first commit whose
+  new object git's own object check refuses, each new object hashed and none written; the messages of such a
   range replaced over its base, every tree kept, nothing written while any refusal holds, with the
   new head and each commit whose signature was dropped. No ref moves: the caller moves the branch.
 - **More history**: the merge base of two commits, or none; the blobs a range adds, with their

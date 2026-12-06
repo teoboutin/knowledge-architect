@@ -342,6 +342,53 @@ pub fn write_commit_object(root: &Path, commit: &CommitObject) -> io::Result<Obj
     printed_id(&out, "`git hash-object`")
 }
 
+/// What git's own object check answers of a commit object it is asked to hash and not to write.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum CommitCheck {
+    /// git accepts the object: its id, the one [`write_commit_object`] would give it.
+    Accepted(ObjectId),
+    /// git refuses the object, with git's reason.
+    Refused(String),
+}
+
+/// What [`write_commit_object`] would answer of `commit`, with nothing written: `git hash-object
+/// -t commit --stdin` without `-w` makes the same object check, measured with git 2.53.0, which
+/// refuses an author line with no email and a NUL byte in the message, exit 128, and leaves the
+/// counts of `git count-objects -v` unchanged. Writing nothing, it needs no `gc.auto=0`.
+///
+/// A refusal and a failed git both exit 128, so a failure is told apart by the same bytes hashed
+/// with `--literally`, which skips the object check alone: where that run succeeds, git refused
+/// the object; where it fails too, git failed.
+///
+/// # Errors
+///
+/// An `Err` carrying git's reason where git fails, both runs failing.
+///
+/// # Panics
+///
+/// When the operating system cannot create the thread that writes git's input, as
+/// [`Invocation::output`] says.
+pub(crate) fn check_commit_object(root: &Path, commit: &CommitObject) -> io::Result<CommitCheck> {
+    let hashed = |literally: bool| {
+        git(root)
+            .args(["hash-object", "-t", "commit"])
+            .args(literally.then_some("--literally"))
+            .args(["--stdin"])
+            .stdin(commit.raw.clone())
+            .output()
+    };
+    match hashed(false) {
+        Ok(out) => Ok(CommitCheck::Accepted(printed_id(
+            &out,
+            "`git hash-object`",
+        )?)),
+        Err(refused) => {
+            hashed(true)?;
+            Ok(CommitCheck::Refused(refused.to_string()))
+        }
+    }
+}
+
 /// The entries of the one tree `tree` names, its own level alone, in the order the tree object
 /// stores them, read by one `git cat-file --batch`.
 ///

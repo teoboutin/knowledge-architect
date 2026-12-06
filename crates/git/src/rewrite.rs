@@ -6,7 +6,10 @@
 //! `path@git@src/objects.rs`, whose writing invocations carry `-c gc.auto=0`, and moves no ref:
 //! which ref moves, and when, is its caller's.
 
-use crate::objects::{read_commit_object, write_commit_object, CommitObject, ObjectId};
+use crate::objects::{
+    check_commit_object, read_commit_object, write_commit_object, CommitCheck, CommitObject,
+    ObjectId,
+};
 use std::collections::BTreeMap;
 use std::fmt;
 use std::io;
@@ -198,9 +201,73 @@ pub fn reword(
     if let Some(refused) = reword_refusals(base, &objects, messages).into_iter().next() {
         return Err(refused);
     }
+    replay(base, &objects, messages, |_, new| {
+        write_commit_object(root, new).map_err(RewordError::Git)
+    })
+}
+
+/// The first commit of `commits`, oldest first, each with its raw object, whose new object, as
+/// [`reword`] would write it over `base` with `messages`, git's own object check refuses, with
+/// git's reason; `None` where git accepts every one. Nothing is written: each new object is hashed
+/// without `-w`, which makes the check [`write_commit_object`] makes, and its id is the next
+/// commit's parent, as in the replay, so the check runs over the objects [`reword`] would write.
+/// The commits after a refused one are not checked, since their parent has no id; [`reword`]
+/// stops at the same commit.
+///
+/// The caller has found no refusal of [`reword_refusals`] over the same arguments, which
+/// [`reword`] makes before it writes; over a range those refuse, the answer is that of a replay
+/// [`reword`] never runs. The check is git's: from git 2.40 it refuses, among others, an author or
+/// committer line with no email and a message holding a NUL byte.
+///
+/// # Errors
+///
+/// An `Err` carrying git's reason where git fails, as distinct from refusing an object.
+///
+/// # Panics
+///
+/// When the operating system cannot create the thread that writes git's input, as
+/// [`crate::Invocation::output`] says.
+pub fn reword_object_refusal(
+    root: &Path,
+    base: &ObjectId,
+    commits: &[(ObjectId, CommitObject)],
+    messages: &BTreeMap<ObjectId, Vec<u8>>,
+) -> io::Result<Option<(ObjectId, String)>> {
+    let stopped = replay(
+        base,
+        commits,
+        messages,
+        |commit, new| match check_commit_object(root, new).map_err(Stop::Git)? {
+            CommitCheck::Accepted(id) => Ok(id),
+            CommitCheck::Refused(reason) => Err(Stop::Refused(commit.clone(), reason)),
+        },
+    );
+    match stopped {
+        Ok(_) => Ok(None),
+        Err(Stop::Refused(commit, reason)) => Ok(Some((commit, reason))),
+        Err(Stop::Git(e)) => Err(e),
+    }
+}
+
+/// Why [`reword_object_refusal`] stopped its replay.
+enum Stop {
+    Refused(ObjectId, String),
+    Git(io::Error),
+}
+
+/// Each of `commits`, oldest first, written again over `base` by [`CommitObject::rewritten`] with
+/// its tree, its new parent and the message `messages` gives it or its own, `hash` giving the id
+/// of each object that differs from the old, its old commit beside it; a commit that does not
+/// differ keeps its id. The one replay [`reword`] writes and [`reword_object_refusal`] checks.
+fn replay<E>(
+    base: &ObjectId,
+    commits: &[(ObjectId, CommitObject)],
+    messages: &BTreeMap<ObjectId, Vec<u8>>,
+    mut hash: impl FnMut(&ObjectId, &CommitObject) -> Result<ObjectId, E>,
+) -> Result<Rewritten, E> {
     let mut parent = base.clone();
     let mut signatures_dropped = Vec::new();
-    for (commit, object) in &objects {
+    for (commit, object) in commits {
         let message = messages.get(commit).map_or(object.message(), Vec::as_slice);
         let new = object.rewritten(&object.tree(), std::slice::from_ref(&parent), message);
         parent = if new == *object {
@@ -209,7 +276,7 @@ pub fn reword(
             if object.is_signed() {
                 signatures_dropped.push(commit.clone());
             }
-            write_commit_object(root, &new).map_err(RewordError::Git)?
+            hash(commit, &new)?
         };
     }
     Ok(Rewritten {
@@ -509,6 +576,79 @@ mod tests {
         assert_eq!(
             kinds(reword_refusals(&base, &chain, &bad)),
             [format!("message {a}")]
+        );
+    }
+
+    /// The claim (finding F5 of the decision-record re-review of the repairs after the harvest of
+    /// slice 1): `reword_object_refusal` names the first commit whose new object git's own object
+    /// check refuses, with git's reason, here a commit after the one reworded whose author line
+    /// names no email, written with `--literally`; it answers `None` where git accepts every new
+    /// object, a commit before the one reworded not hashed since it does not change; it writes no
+    /// object either way; and a failed git, a root that is no directory, is an `Err`, never a
+    /// refusal. Mutations checked: in `check_commit_object` of `path@git@src/objects.rs`,
+    /// `hashed(true)?;` removed, which reads every failure as a refusal; in
+    /// `reword_object_refusal`, `CommitCheck::Refused(reason) => Err(Stop::Refused(commit.clone(),
+    /// reason)),` made `CommitCheck::Refused(_) => Ok(commit.clone()),`; each caught.
+    #[test]
+    fn git_s_object_check_is_made_over_the_new_objects_with_nothing_written() {
+        let scratch = isolated_repository("object-check");
+        let repo = scratch.path();
+        write(repo, "a.md", "base\n");
+        let base = commit_all(repo, "base");
+        write(repo, "a.md", "one\n");
+        let one = commit_all(repo, "one");
+        let tree = crate::read_commit_object(repo, &one).expect("one").tree();
+        let raw = format!(
+            "tree {tree}\nparent {one}\nauthor no-email 1000000000 +0000\n\
+             committer C <c@x> 1000000000 +0000\n\nbad\n"
+        );
+        let out = git(repo)
+            .args([
+                "hash-object",
+                "-t",
+                "commit",
+                "-w",
+                "--literally",
+                "--stdin",
+            ])
+            .stdin(raw.into_bytes())
+            .output()
+            .expect("a malformed commit written");
+        let bad = ObjectId::from_hex(String::from_utf8_lossy(&out).trim()).expect("an id");
+        let objects = |ids: &[&ObjectId]| -> Vec<(ObjectId, CommitObject)> {
+            ids.iter()
+                .map(|id| {
+                    let object = crate::read_commit_object(repo, id).expect("a commit");
+                    ((*id).clone(), object)
+                })
+                .collect()
+        };
+        let chain = objects(&[&one, &bad]);
+        let counts = object_counts(repo);
+
+        let reworded = BTreeMap::from([(one.clone(), b"one, reworded\n".to_vec())]);
+        let (refused, reason) = reword_object_refusal(repo, &base, &chain, &reworded)
+            .expect("checked")
+            .expect("a refusal");
+        assert_eq!(refused, bad);
+        assert!(reason.contains("missingEmail"), "{reason}");
+
+        let good = objects(&[&one]);
+        assert_eq!(
+            reword_object_refusal(repo, &base, &good, &reworded).expect("checked"),
+            None
+        );
+        let unchanged = BTreeMap::from([(bad.clone(), b"bad\n".to_vec())]);
+        assert_eq!(
+            reword_object_refusal(repo, &base, &chain, &unchanged).expect("checked"),
+            None,
+            "a commit that does not change is not hashed"
+        );
+        assert_eq!(object_counts(repo), counts, "an object was written");
+
+        assert!(
+            reword_object_refusal(&repo.join("no-such-directory"), &base, &chain, &reworded)
+                .is_err()
         );
     }
 }

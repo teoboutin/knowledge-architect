@@ -14,9 +14,9 @@
 //!   nothing dropped.
 //!
 //! **A rewriting command, and `backups`, prints its plan and writes nothing without `apply`**: it
-//! exits 1 where it finds a refusal, and 0 otherwise, where `apply` refuses none of the plan's checks;
-//! a commit git's object check refuses to write is refused by `apply` alone, exit 2, before any
-//! ref moves. With `apply`, a rewrite
+//! exits 1 where it finds a refusal, and 0 otherwise, where `apply` would succeed: it makes every
+//! check `apply` makes before it writes, git's object check over each new commit included, which
+//! hashes the commit without writing it. With `apply`, a rewrite
 //! verifies its result, keeps the old head in a backup ref,
 //! `refs/klarch-history/<command>/<branch>/<UTC YYYYMMDDTHHMMSSZ>`, a name that exists taking the
 //! suffix `-<n>`, n from 2, then moves the branch by compare-and-swap from the old head, and prints

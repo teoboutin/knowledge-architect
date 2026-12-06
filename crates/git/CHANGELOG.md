@@ -24,7 +24,7 @@ Versions with no category and no class: 0.1.0.
   overwrites, with or without a free `-<n>` suffix, and the delete, `move_ref`, `create_ref`,
   `create_unique_ref` and `delete_ref`, each writing the ref it names and never a symbolic ref's
   target; and `reword`, the messages of a range replaced over its base, every tree
-  kept, a merge refused, with `reword_refusals`, every check of the replay made over the commit objects alone, `check_message`, `MessageError`, `RewordError` and `Rewritten`.
+  kept, a merge refused, with `reword_refusals`, every check of the replay made over the commit objects alone, `reword_object_refusal`, git's own object check over each commit the replay would write, nothing written, `check_message`, `MessageError`, `RewordError` and `Rewritten`.
 - New features, minor: reads of refs and history, each a failed git an error: `list_refs` with
   `ListedRef`, each ref with its object's type and the target of a symbolic ref, `full_ref_name`, the full name of the ref a revision names, `resolve_revision` with `Resolved`, a revision resolved in one run of git to its commit and the full name of the ref it names, `noted_objects`, the objects a notes
   ref annotates, `current_branch`, `ref_last_moved`, `merge_base`, `added_blobs` with `AddedBlob` and
