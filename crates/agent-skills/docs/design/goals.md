@@ -183,8 +183,8 @@ test, which a reviewer applies directly by deleting the project and reading the 
 The outcome test reads against the owner's intent: a project whose purpose is to provide a command
 line is for something else without one, so a kind of interface is an outcome where it passes the
 purpose test of `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`; renaming a command
-leaves the project for what the owner intends, so its exact form is a decision, which an interface
-others consume makes a head. An absolute list of what a goal never names, the rival, rules out a
+leaves the project for what the owner intends, so its exact form is a decision, which makes a head
+where it is part of the project's consumer interface. An absolute list of what a goal never names, the rival, rules out a
 kind of interface that passes the purpose test.
 
 ### A goal's rule of one direction judges ambiguity, never breadth, and leaves a question of when, how much or by what means to design `##goal-one-meaning-any-breadth`

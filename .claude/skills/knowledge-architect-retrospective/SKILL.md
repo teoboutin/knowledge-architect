@@ -216,7 +216,7 @@ check that neither name exists in the directory: a file is never overwritten, an
 retrospectives of one project on one day differ by their subject.
 
 **The second file may become public.** It holds nothing of the project beyond what a finding needs
-to be understood: no code, no names of the project's internals, no content of its documents beyond
+to be understood: no code, no names of the project's code items, no content of its documents beyond
 the instruction quoted.
 
 **Where the files go**: a directory outside the project, chosen by the owner. If the owner's
