@@ -138,11 +138,13 @@ and its refusal is assumed from the push's, not seen.
 endpoint of a crate's trusted-publisher configuration, so a session cannot read which publisher a
 new crate names.
 
-### A table of the documentation lints in each published crate's manifest `##lint-table-per-published-crate`
+### A table of the documentation lints in the manifest of each crate that warns on them `##lint-table-per-published-crate`
 
 `live`. cargo refuses a crate manifest that sets `[lints] workspace = true` beside lints of its own,
-with "cannot override `workspace.lints` in `lints`", observed on cargo 1.98.0, so each published
-crate would repeat every lint of the workspace's table, `unsafe_code` included, in its own manifest.
+with "cannot override `workspace.lints` in `lints`", observed on cargo 1.98.0, so each crate that
+warns on them would repeat every lint of the workspace's table, `unsafe_code` included, in its own
+manifest, whatever set those crates are: every published crate, or the crates of the consumer
+interface alone.
 The run that shows it is the one `design@knowledge-architect@doc-lints-table` names.
 
 ### Narrowing a public item to `pub(crate)` instead of documenting it, where no crate of the workspace uses it `##narrowing-instead-of-documenting`

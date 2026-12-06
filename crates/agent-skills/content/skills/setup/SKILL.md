@@ -71,8 +71,8 @@ where one is not followed.
   run as `cargo x <command>`, the hand mutation `cargo x mutate` among them.
 - It has one gates command, whose exit code says whether every gate the project owes passes, as
   `skill@knowledge-architect-setup@setup-gates` says.
-- A crate in its consumer interface, or partly in it, as its heads record it, warns on
-  `missing_docs`, `clippy::missing_errors_doc` and `clippy::missing_panics_doc`, as
+- A crate in its consumer interface, or partly in it, as its heads record it, and the crate that
+  defines an item a crate of it re-exports, warns on `missing_docs`, `clippy::missing_errors_doc` and `clippy::missing_panics_doc`, as
   `skill@knowledge-architect-setup@rust-project` says, and the gates command runs clippy with
   warnings denied, which turns them into failures.
 - Every crate forbids `unsafe` code, or denies it and warns on `undocumented_unsafe_blocks`, which
@@ -95,7 +95,7 @@ consumer interface. The check judges the rest. That head is argued from the goal
 goals that name the intended consumers; a run
 without the owner writes no goal, so it writes no such head either, and reports this ask as one the
 project does not follow yet, and the documentation lints' ask with it, since it reads the crates that
-head lists. An ask the project does not follow yet is a change of its build or of
+head lists and the crates that define what they re-export. An ask the project does not follow yet is a change of its build or of
 its files, shown to the owner first.
 
 ## Pin the checker, and decide how it runs {{slug:pin-the-checker}}
@@ -523,9 +523,9 @@ into a pipe outside GitHub Actions, and exits non-zero when any gate fails: read
 a file.
 
 %% The three lints are `design@agent-skills@documentation-presence-is-linted`: that a public item
-%% is documented is a lint's, and what its documentation says is the code-claims axis's, asked on
-%% the consumer interface alone, per
-%% `design@agent-skills@documentation-completeness-read-on-the-consumer-interface-alone`; the gate
+%% is documented is a lint's, and what its documentation says is the code-claims axis's. The crates
+%% they are asked of are `design@agent-skills@documentation-lints-asked-where-the-review-relies`, and
+%% the recommendation is `design@agent-skills@documentation-lints-recommended-on-other-published-crates`; the gate
 %% that fails on them is `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`. A crate's
 %% own lint keys beside `[lints] workspace = true` are refused by cargo, measured for this
 %% repository's `design@knowledge-architect@doc-lints-table`.
@@ -533,14 +533,17 @@ a file.
 three lints**, which the clippy gate, denying warnings, turns into failures: `missing_docs` in the
 `rust` table of the lints the crate takes, and `missing_errors_doc` and `missing_panics_doc` in its
 `clippy` table, each at `"warn"`. The code-claims reviewer reads what the documentation of an item
-of the consumer interface states, and relies on these lints for whether it exists. On any other
-crate the project publishes, the same lints are recommended, not asked: no reviewer reads its
-documentation for what it leaves out, so nothing relies on them there. A crate that
+of the consumer interface states, and relies on these lints for whether it exists. A crate that
+defines an item a crate of the consumer interface re-exports warns on them too, whatever its status
+line says: the item is in the consumer interface at the re-exporting path, and a lint reports an
+undocumented item in the crate that defines it, never in a crate that re-exports it. On any other crate the project publishes, the same lints are
+recommended, not asked: no reviewer reads its documentation for what it leaves out, so nothing
+relies on them there. A crate that
 takes the workspace's lints, with `[lints] workspace = true`, takes them from the workspace's
 `[workspace.lints.rust]` and `[workspace.lints.clippy]`, since cargo refuses a crate's own lint keys
-beside that line, and the lints then reach every crate that takes the table, as the recommendation
-has it; a crate that does not take that table declares them in its own `[lints.rust]` and
-`[lints.clippy]`, with every other lint it owes, `unsafe_code` among them. They apply to every
+beside that line, and the lints then reach every crate that takes the table, those neither asked
+nor recommended included; a crate that does not take that table, and takes the lints, declares
+them in its own `[lints.rust]` and `[lints.clippy]`. They apply to every
 target of the crate: a binary, an example or an integration test then needs its own crate-level
 documentation too.
 
