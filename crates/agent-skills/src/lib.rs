@@ -272,6 +272,22 @@ mod tests {
             ],
         ),
         (
+            "decision-partition.md",
+            &[
+                ".claude/agents/knowledge-architect-decision-record-reviewer.md",
+                ".claude/agents/knowledge-architect-design-record-auditor.md",
+                ".claude/skills/knowledge-architect-decision-recording/SKILL.md",
+            ],
+        ),
+        (
+            "head-writing.md",
+            &[
+                ".claude/agents/knowledge-architect-decision-record-reviewer.md",
+                ".claude/agents/knowledge-architect-design-record-auditor.md",
+                ".claude/skills/knowledge-architect-decision-recording/SKILL.md",
+            ],
+        ),
+        (
             "goal-standard.md",
             &[
                 ".claude/agents/knowledge-architect-goal-reviewer.md",

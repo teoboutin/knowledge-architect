@@ -236,19 +236,6 @@ Outside a fenced block, `cargo klarch check` reports it as a misplaced definitio
 resolves to nothing.
 The slug is an id, unique in the design home.
 
-**A new entry's slug is checked with `cargo klarch id <slug>...` before it is used.** It lists every
-entity the project defines under each candidate, and a design or a `rejected` entry of the
-Component refuses the slug: an entry moves between the two homes, as a reversal moves a head into
-the `rejected` home, per `skill@knowledge-architect-decision-recording@reversal-check`, and
-`git log -G` on a slug both hold would mix the history of a design kept with that of one not kept.
-The slug names the decision and does not mislead, as the rule below on the slug and the title says.
-
-**When the decision comes from a thread of a design discussion, its entry takes its slug by these
-rules**, and the text that keeps the deliberation states the mapping from the thread to the slug of
-each entry it gave, `#<thread> → <slug-1>, <slug-2>`: the plan document's harvest row, or the
-commit message on the bounded path. `git log --grep` on any of the names then finds a commit
-message that states the mapping, and `git log -G` a plan document's diff that does.
-
 **A list item is not a definition site either**, so a decision written as one bullet among several
 carries no anchor and cannot be cited or found by `git log -G`. This is a constraint on the
 document rather than a gap in the checker: **a decision worth a slug is worth its own level-three
@@ -278,23 +265,9 @@ argue. A title that leaves something out misleads only where what it leaves out 
 title admits, as an exception or a limit does. A title states the core of the decision, and the
 conditions that do not narrow it are in the body.
 
-**A head holds one decision.** Two statements are one decision when they answer one question and
-lose to the same nearest rival. Before a head is written, or judged to hold one decision, each of
-its statements is given its nearest rival, so that one reading finds every decision the head
-bundles, not one per review; a split does this for every head it leaves, the original head
-included, before the repair goes back to review; for a decision that comes from a thread, the
-thread's closure did this, as `skill@knowledge-architect-design@threads-and-states` says. A decision
-the record of its thread gives no line of its own, whether one from no thread such as one met during
-work, a split answering a review or an audit's conversion, one a harvest cuts otherwise than the
-closure grouped it, or one of a plan document whose decided design holds no line per decision, is
-recorded in the message of the commit that writes its head, one line per decision: its statements,
-its nearest rival and the fact that defeated it. A rule's exception, its parameter and its delivery belong to its
-head, since none means anything without the rule, unless one loses to a nearest rival of its own. Two statements that lose to different nearest
-rivals, or whose arguments share no premise, are two decisions. Each takes a head of its own when
-it passes an entry test, and a comment at its code when it passes none. A title joined by "and"
-over two decisions shows a bundle. Rewording the title to state both does not make them one. A
-member of a set the title's rule admits is no decision, so a member missing from a title is no
-finding.
+**A head holds one decision.** A title joined by "and" over two decisions shows a bundle. Rewording
+the title to state both does not make them one. A member of a set the title's rule admits is no
+decision, so a member missing from a title is no finding.
 
 **The head that argues a Component's existence reasons over each default criterion and over the
 signals against a split**, for a Component the default criteria of
@@ -330,6 +303,38 @@ revisit when its entry changes. The list is optional, and no other entry carries
 `cargo klarch check` reports an item that is not one reference to a design head or a principle, an
 item the body does not cite, a list with no item, a list that is not the entry's last block, and a
 list on any other entry.
+
+Two statements are one decision when they answer one question and lose to the same nearest rival.
+Before a head is written, or judged to hold one decision, each of its statements is given its
+nearest rival, so that one reading finds every decision the head bundles, not one per review; for a
+decision that comes from a thread, the thread's closure did this, as
+`skill@knowledge-architect-design@threads-and-states` says. A rule's exception, its parameter and
+its delivery belong to its head, since none means anything without the rule, unless one loses to a
+nearest rival of its own. Two statements that lose to different nearest rivals, or whose arguments
+share no premise, are two decisions. Each takes a head of its own when it passes an entry test, and
+a comment at its code when it passes none.
+
+**A new entry's slug is checked with `cargo klarch id <slug>...` before it is used.** It lists every
+entity the project defines under each candidate, and a design or a `rejected` entry of the Component
+refuses the slug: an entry moves between the two homes, as a reversal moves a head into the
+`rejected` home, per `skill@knowledge-architect-decision-recording@reversal-check`, and `git log -G`
+on a slug both hold would mix the history of a design kept with that of one not kept. The slug names
+the decision and does not mislead, as the rule that opens "The slug and the title do not mislead"
+says.
+
+**When the decision comes from a thread of a design discussion, its entry takes its slug by the rule
+that opens "Give the decision a slug anchor" and the check of a new slug**, and the text that keeps
+the deliberation states the mapping from the thread to the slug of each entry it gave,
+`#<thread> → <slug-1>, <slug-2>`: the plan document's harvest row, or the commit message on the
+bounded path. `git log --grep` on any of the names then finds a commit message that states the
+mapping, and `git log -G` a plan document's diff that does.
+
+A split does the partition step for every head it leaves, the original head included, before the
+repair goes back to review. A decision the record of its thread gives no line of its own, whether
+one from no thread such as one met during work, a split answering a review or an audit's conversion,
+one a harvest cuts otherwise than the closure grouped it, or one of a plan document whose decided
+design holds no line per decision, is recorded in the message of the commit that writes its head,
+one line per decision: its statements, its nearest rival and the fact that defeated it.
 
 **A head that a change touches is brought to the rules on design heads**, its title to the rule it
 argues, each decision it bundles to a head of its own, its ground to its argument, in one of three
