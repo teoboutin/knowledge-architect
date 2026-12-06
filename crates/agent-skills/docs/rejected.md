@@ -1130,3 +1130,11 @@ criteria that cross slices live in the milestone's README, and cannot live in a 
 is frozen once its slice lands, without a second home that drifts. It is kept here because a doubt
 remains that the kept design keeps the audit's work small:
 `issue@agent-skills@a-slice-audit-s-work-may-stay-above-half-the-worklist-bound`.
+
+### A session that enters its feature worktree by `cd` `##session-enters-by-cd`
+
+`live`. A session would move into its feature worktree by `cd` in its shell. It was not kept because
+the move does not hold: measured with Claude Code 2.1.337, the working directory reverted at the
+next call in one run of three, as `path@agent-skills@docs/grounding/claude-code-worktrees.md`
+records; the harness's `EnterWorktree` moves the working directory, the write access and the
+project configuration together.

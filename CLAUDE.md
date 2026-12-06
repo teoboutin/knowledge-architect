@@ -18,7 +18,7 @@ The repository is a virtual workspace with Components:
 | `model` | crates/model | package `knowledge-architect-model`: the library of what knowledge-architect reads of a project: the manifest, the walk, the parse, the entity table, phases 1 to 3 and the resolver |
 | `query` | crates/query | package `knowledge-architect-query`: the library of the commands that read a project's record, or the changelogs of its dependencies, and run no check, behind a typed API |
 | `transcript` | crates/transcript | package `knowledge-architect-transcript`: the library that reads an agent harness's session transcripts, behind a typed API |
-| `worktree-pool` | crates/worktree-pool | package `knowledge-architect-worktree-pool`: the library that keeps a pool of permanent detached worktrees per clone and leases one to each agent of a batch, behind a typed API |
+| `worktree-pool` | crates/worktree-pool | package `knowledge-architect-worktree-pool`: the library that keeps the worktrees a clone holds under git's common directory, a pool of permanent detached slots, one leased to each agent of a batch, and the feature worktrees of sessions, behind a typed API |
 | `history` | crates/history | package `knowledge-architect-history`: the library of the commands that rewrite a branch's history and answer queries over it, behind a typed API |
 | `create` | crates/create | package `knowledge-architect-create`: the library that creates a project and adds a Component to one, behind a typed API |
 | `agent-skills` | crates/agent-skills | package `knowledge-architect-agent-skills`: the text the checker installs into a project |

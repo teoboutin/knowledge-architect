@@ -292,7 +292,8 @@ mutation, keeps the rule's letter at the cost of a full build per mutation.
 
 A slot is within that scope: its next `take` deletes the untracked files that no ignore rule covers,
 bytes that `principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project
-wrote. Why, against a `take` that skips such a slot, what reusing a slot after throwaway work gains,
+wrote. A feature worktree is outside that scope, and inside every Git rule: it carries a branch's
+durable work, per `design@agent-skills@session-works-in-a-feature-worktree`. Why, against a `take` that skips such a slot, what reusing a slot after throwaway work gains,
 and at what cost, is `design@worktree-pool@take-deletes-unignored-untracked-files`.
 
 ### A commit is pushed only after the commits check passed on it `##push-after-the-commits-check`
