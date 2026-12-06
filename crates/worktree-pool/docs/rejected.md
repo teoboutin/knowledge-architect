@@ -43,10 +43,11 @@ reports in one place, found later by its take id.
 feature worktree under the name it gives, and print the path, for a session the harness spawns in
 a worktree of its own. It was measured to work, a hook placing a session's worktree at
 `.git/klarch/features/hooked-x`. It was not kept because the owner reported that, with remote control, the owner would
-probably not use the harness's automatic worktrees, and that the owner or another target project
-could want to use it later; no project is known to use the spawn mode it serves, and its settings
+probably not use the harness's automatic worktrees, and no project is known to use the spawn mode it
+serves, and its settings
 entry is a one-time setup with no place a project gets it from,
-`issue@agent-skills@a-one-time-technical-setup-has-no-place-a-project-gets-it-from`.
+`issue@agent-skills@a-one-time-technical-setup-has-no-place-a-project-gets-it-from`. The owner also reported that the owner or another target project could want that spawn mode
+later: a project that comes to use it reopens this entry.
 
 ### A feature worktree's `target/` seeded from a slot's `##feature-target-seeded-from-a-slot`
 
