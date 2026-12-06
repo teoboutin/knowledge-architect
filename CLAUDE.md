@@ -165,7 +165,17 @@ commits them under .claude. The harness lists each installed skill with its desc
 session finds which applies there. An axis of a review named by an agent, installed or the
 project's own, is dispatched as that agent, and any other axis as a fresh general-purpose
 subagent, per
-`skill@knowledge-architect-review`.
+`skill@knowledge-architect-review`, but for the agent the next paragraph names.
+
+**A session whose branch changes or adds a skill or an agent under .claude follows the branch's
+copy, not the one the harness loaded.** The harness loads the skills and the agents from the
+directory a session starts in, the main checkout, and keeps them after `EnterWorktree`, so the
+Skill tool and a dispatch by agent type give the main branch's copy. Such a skill is read whole
+from the feature worktree's file with Read, in place of the Skill tool. Such an agent, dispatched at
+any step, goes out as a general-purpose agent whose brief opens with the feature worktree's agent
+file, body included, in place of the dispatch as that agent that the paragraph above and
+`skill@knowledge-architect-review` give: this repository's branches often rewrite the installed
+reviewers, and a branch that rewrites one would otherwise be judged by the copy it replaces.
 
 **A finding of the level `entries` of `[walk.citation-free]` names an installed copy under .claude,
 which is never edited: its repair is in the copy's source under `path@agent-skills@content/`,
@@ -218,7 +228,8 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
 
 1. **All work happens on a branch.**
 
-- No exception by size or kind.
+- No exception by size or kind, and the branch is carried in its feature worktree, per
+  `primer@feature-worktrees`.
 - Once it holds a first commit, the branch is pushed, `git push -u origin <branch>`, and has no
   pull request until its work is ready, at point 4, per `design@knowledge-architect@ci-trigger-shape`.
 - **A commit is pushed only after `cargo klarch commits` has passed on it**: in a command of its
@@ -274,8 +285,8 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
 - **main's history is never rewritten**: the ruleset of
   `design@knowledge-architect@main-is-guarded-by-a-ruleset` blocks force pushes to main. It is the
   shared trunk. A pushed branch of your own may
-  be rewritten and force-pushed, since origin holds the old head until then. A branch that a live
-  worktree has checked out is rewritten only after that worktree is removed.
+  be rewritten and force-pushed, since origin holds the old head until then. A branch checked out in a
+  worktree other than the one that rewrites it is rewritten only after that worktree is removed.
 - To test a previous state of the project, take a slot of the pool at its commit,
   `cargo klarch worktree take --at <commit> --agent <name>`, and run
   `cargo klarch worktree release <take id>` once done. The session enters the slot by no `cd` and
@@ -353,9 +364,13 @@ gh pr view <branch> --json headRefOid             # equal to `git rev-parse HEAD
 gh pr view <branch> --json statusCheckRollup -q '.statusCheckRollup[] | select(.workflowName == "ci" and .name == "check") | .conclusion'
                                                  # SUCCESS: the check `check` of the latest run of
                                                  # ci.yml on that head
-gh pr merge <branch> --rebase --delete-branch
-git checkout main && git pull --ff-only
+gh pr merge <branch> --rebase                    # no `--delete-branch`: the exit deletes the local
+                                                 # branch, and what `gh` does in a feature worktree
+                                                 # while the main checkout holds main is unmeasured
 ```
+
+Then the exit of `primer@feature-worktrees`, the pull in the main checkout included, and the remote
+branch deleted: `git push origin --delete <branch>`.
 
 - The check `check` of the pull request's head is read, rather than `gh run list --commit`, which
   can list no run for minutes after the run exists, the exit code of `gh pr checks`, or any run of
@@ -373,8 +388,6 @@ git checkout main && git pull --ff-only
   `design@check@branch-shas-are-refused`. Its homes are
   `design@knowledge-architect@no-branch-sha-is-cited` and
   `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`.
-- A local branch that `--delete-branch` left, as one another worktree has checked out, is deleted
-  with `git branch -D <branch>`: its commits are not ancestors of main, since their SHAs differ.
 - A merge to main publishes nothing. A release is a separate procedure, per
   `design@knowledge-architect@publish-after-merge`.
 - **A merge that adds a published crate, or removes one whose only version on crates.io is its

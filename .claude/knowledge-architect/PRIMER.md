@@ -512,6 +512,31 @@ A gap of the checker itself gets that entry in this project's own register, sinc
 cannot reach another project. Text that is not in the checker's syntax, such as a commit named by
 its subject, a commit of another project or a description in words, is outside this rule.
 
+## Where a session works `##feature-worktrees`
+
+**Every session that changes the project carries its branch in a feature worktree of its own**: a
+linked worktree on a new branch, under git's common directory. Sessions started from one checkout
+then never share a working tree, an index or a HEAD.
+
+1. **The main checkout holds the main branch, with no uncommitted change, and moves by
+   fast-forward alone.** A feature worktree starts from its HEAD, and the exit below moves it.
+2. **Before its first edit**, a session started in the main checkout runs there
+   `git pull --ff-only`, where the project has a remote, then `cargo klarch worktree feature <branch>`,
+   `<branch>` naming its task. The command prints the new worktree's path alone on its first line.
+   The session enters that path with the `EnterWorktree` tool, its `path` argument, which asks the
+   owner's approval. Every edit, commit, gate and dispatch of the session happens there; a
+   `cargo klarch worktree take` run there leases slots of the same pool as from the main checkout.
+3. **Once the branch is ready to land and the project's checks before a merge hold**:
+   - `ExitWorktree` with `action: "keep"`, which returns the session to the main checkout and
+     leaves the worktree in place;
+   - the main branch takes the branch's commits by fast-forward, in the main checkout: after a merge
+     made on the remote, `git pull --ff-only`; where the project merges locally,
+     `git merge --ff-only <branch>`, which is the merge;
+   - `git worktree remove <path>`, which refuses a worktree holding a modified or an untracked file,
+     and removes the ignored ones, its build among them;
+   - `git branch -D <branch>`: after a rebase merge, the branch's commits carry other object names on
+     the main branch, so `git branch -d` refuses.
+
 ## Every commit of a branch is judged by the checker at its tip `##branch-commits`
 
 Where the project's gates run `cargo klarch commits` over a branch, as

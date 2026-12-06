@@ -78,6 +78,10 @@ where one is not followed.
   the line `/target` that `cargo new` writes into `.gitignore` does: `cargo klarch worktree take`
   deletes a slot's untracked files that no such rule covers, a rule of the per-user ignore file not
   counting, and refuses to run where that rule is missing, naming the rule to add.
+- Its main checkout, the first worktree `git worktree list` prints, holds the main branch with no
+  uncommitted change, and moves by fast-forward alone: `cargo klarch worktree feature` starts a
+  session's branch from its HEAD, and the exit of `primer@feature-worktrees` lands each branch
+  there.
 - Its root design home holds a head recording its consumer interface, the one its goals give by
   naming its intended consumers, argued from them, as
   `skill@knowledge-architect-decision-recording@consumer-interface-record` says: the code-claims
@@ -86,7 +90,8 @@ where one is not followed.
 
 **Before the setup finishes, verify by reading each ask the check does not judge**: the version of
 `git`, the harness, the maintenance crate with its `cargo x mutate`, the gates command with its
-clippy gate denying warnings, the lints, the rule that ignores `target/`, and the head stating the
+clippy gate denying warnings, the lints, the rule that ignores `target/`, the main checkout on the
+main branch with no uncommitted change, which `git status` there shows, and the head stating the
 consumer interface. The check judges the rest. That head is argued from the goals, so it waits for
 goals that name the intended consumers; a run
 without the owner writes no goal, so it writes no such head either, and reports this ask as one the
