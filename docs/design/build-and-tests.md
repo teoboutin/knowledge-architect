@@ -120,7 +120,7 @@ their verdict is a property of the toolchain as much as of the tree: on floating
 adding a clippy lint fails CI on a tree that passes locally, or the reverse, with no change in the
 diff. An upgrade is a one-line commit of that file, and the gates judge it like any other change.
 
-### Every crate takes the documentation lints from the workspace's one lint table, the maintenance tool included `##doc-lints-table`
+### Every crate takes its lints from the workspace's one lint table, the maintenance tool included `##doc-lints-table`
 
 The lint table of the root `path@knowledge-architect@Cargo.toml`, `[workspace.lints.rust]` and
 `[workspace.lints.clippy]`, holds the lint on `unsafe` code, per

@@ -139,15 +139,23 @@ The preamble is read back line by line, each line by its shape, per
 `design@check@category-order-in-preamble`, so a value holding a line feed writes a line of its own,
 which the read takes by its shape: a URL ending in a line that opens `Categories, in order: ` gives
 every crate a list of categories the manifest does not declare, and the preamble check accepts it,
-since the file equals the text the manifest determines. A lone carriage return injects no line for
-that read, which splits on the line feed alone; it is refused all the same, since CommonMark counts
-it as a line ending, per `path@model@docs/grounding/commonmark-line-endings.md`, so a renderer of the
-changelog shows the text after it as a line of its own, which the check, reading the file as text,
-never sees. Each such value is a complaint of the manifest's resolve that shows the value as written, its line break
-escaped as every finding escapes one, and the value declares nothing, per
-`design@model@a-wrong-declaration-is-a-finding`. The constraint derives from
+since the file equals the text the manifest determines. The refusal of the line feed derives from
 `goal@documentation-has-a-structure-and-a-model`: a tool of knowledge-architect can tell whether
 what it read is right, which a consumer reading a preamble cannot where a line of it is injected.
+
+A lone carriage return injects no line for that read, which splits on the line feed alone, and it is
+refused all the same. Each crate's file states what a reader needs to read it, per
+`design@check@category-order-in-preamble`, and a person reading the changelog rendered is such a
+reader. CommonMark counts a lone carriage return as a line ending, per
+`path@model@docs/grounding/commonmark-line-endings.md`, so a renderer of the changelog shows the
+text after it as a line of its own, which the check, reading the file by line feeds, never judged.
+The nearest rival for the carriage return accepts it, since no read of the tool splits on it. It
+loses on that same fact: the line the renderer shows is one no read of the tool, and so no check,
+ever judges.
+
+Each such value, holding a line feed or a carriage return, is a complaint of the manifest's resolve
+that shows the value as written, its line break escaped as every finding escapes one, and the value
+declares nothing, per `design@model@a-wrong-declaration-is-a-finding`.
 
 The refusal of the `,` and the `:` in a category stands on another ground, an entry's tag read back
 as another category or class, per `design@model@changelog-entry-categories`; and

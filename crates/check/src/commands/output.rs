@@ -4,19 +4,14 @@
 //! Every write to stdout goes through `out!` and `outln!`, so a reader that closes the pipe
 //! early ends the run quietly instead of with a panic.
 //!
-//! Rust ignores `SIGPIPE` before `main`, so a write to a closed pipe returns
-//! `ErrorKind::BrokenPipe`, and the standard `print!` macros turn that into a panic whose
-//! message lands on stderr of whoever piped the output into `head`. A closed stdout means the
-//! run could not deliver its output, which is the ladder's exit 2 per
-//! `principle@exit-code-ladder`; it is never a verdict, so neither 0 nor 1 may be reported
-//! for it. Nothing is printed to stderr for it either: the reader closed the pipe on purpose.
-//!
-//! The `SIGPIPE` default disposition is not restored instead, because that would also kill the
-//! process on a write to a git child that exited early, where `path@git@src/invocation.rs` reads the error and
-//! reports git's own message.
-//!
-//! A message to stderr is written with `writeln!`, its error ignored, per
-//! `design@knowledge-architect@stderr-written-with-its-error-ignored`.
+//! The runtime's `SIGPIPE` stays ignored, so a write to a closed pipe returns
+//! `ErrorKind::BrokenPipe`, and a message to stderr is written with `writeln!`, its error ignored,
+//! per `design@knowledge-architect@stderr-written-with-its-error-ignored`. The standard `print!`
+//! macros turn that error into a panic whose message lands on stderr of whoever piped the output
+//! into `head`. A closed stdout means the run could not deliver its output, which is the ladder's
+//! exit 2 per `principle@exit-code-ladder`; it is never a verdict, so neither 0 nor 1 may be
+//! reported for it. Nothing is printed to stderr for it either: the reader closed the pipe on
+//! purpose.
 
 use std::io::{ErrorKind, Write};
 

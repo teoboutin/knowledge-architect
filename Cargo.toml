@@ -39,8 +39,11 @@ missing_docs = "warn"
 [workspace.lints.clippy]
 missing_errors_doc = "warn"
 missing_panics_doc = "warn"
-# `eprintln!` panics on a closed stderr, so a write to stderr ignores its error instead, per
-# `design@knowledge-architect@stderr-written-with-its-error-ignored`.
+# Refuses `eprintln!` and `eprint!`, which panic on a closed stderr, since a write to stderr ignores
+# its error instead, per `design@knowledge-architect@stderr-written-with-its-error-ignored`. The
+# lint reaches every site, where a test of a closed stderr runs one path of one binary and passes
+# when a write on any other path goes back to `eprintln!`. Test code, where no command's exit code
+# is at stake, states its reason at the site, in `#[expect(clippy::print_stderr, reason = ...)]`.
 print_stderr = "deny"
 
 # One version for every crate, so the installed skills always match the checker that installed
