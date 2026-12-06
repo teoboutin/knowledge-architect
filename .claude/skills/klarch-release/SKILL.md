@@ -145,11 +145,14 @@ On a branch of its own, `release-<version>`, under the Git rules of the root `CL
     harness's auto mode refused the push to the session in a release, per
     `design@knowledge-architect@owner-pushes-the-release-tag`.
 
+    `<main checkout>` is the first path `git worktree list` prints: git refuses to check out main in
+    a feature worktree while the main checkout holds it, and the tag is made on main's head there.
+
     ```sh
-    git checkout main && git pull --ff-only
-    test "$(git rev-parse HEAD^{tree})" = "$(git rev-parse <the head recorded at step 10>^{tree})"
-    git tag -a v<version> -m "Release <version>"
-    git push origin v<version>
+    git -C <main checkout> pull --ff-only
+    test "$(git -C <main checkout> rev-parse HEAD^{tree})" = "$(git rev-parse <the head recorded at step 10>^{tree})"
+    git -C <main checkout> tag -a v<version> -m "Release <version>"
+    git -C <main checkout> push origin v<version>
     ```
 
     Once the owner says the push ran, run `git ls-remote origin refs/tags/v<version>`, and go on

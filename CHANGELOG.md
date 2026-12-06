@@ -12,6 +12,14 @@
   as an argument item that names the row's entry and states its outcome, unless an argument of that
   file already states it, then delete the table; and move each ruled default, with its label and
   its ruling, from "Defaults awaiting the owner" into the item of the thread it bears on.
+- patch: knowledge-architect asks every target project that its main checkout, the
+  first worktree `git worktree list` prints, hold the main branch with no uncommitted change and
+  move by fast-forward alone, as the setup skill's section "What knowledge-architect asks of a
+  project" lists. A project whose main checkout holds another branch, or uncommitted work, moves
+  that work to a branch of its own and checks out the main branch there. A project whose root
+  `CLAUDE.md` says where its sessions work, such as on a branch checked out in the main checkout,
+  removes that instruction, or brings it into line with the primer's section "Where a session
+  works".
 - patch: the setup skill asks the documentation lints, `missing_docs`,
   `clippy::missing_errors_doc` and `clippy::missing_panics_doc`, turned into failures by the clippy
   gate, only of a crate in the project's consumer interface, or partly in it, as its heads record
@@ -249,6 +257,13 @@
   defaults and what exists today that concern that slice alone, and the commit that moves a slice's
   spec under `harvested/` deletes from the milestone document what the slice built, rewriting none
   of it.
+- patch: every session that changes the project carries its branch in a feature worktree:
+  before its first edit, in the main checkout, it runs `git pull --ff-only` where the project has a
+  remote, then `worktree feature <branch>`, and enters the printed path with `EnterWorktree`, which
+  asks the owner's approval. Once the branch is ready to land, it leaves with `ExitWorktree`, brings
+  the main branch to the branch's commits by fast-forward in the main checkout, and removes the
+  worktree and the branch with `git worktree remove` and `git branch -D`, as the primer's section
+  "Where a session works" says.
 - patch: the code-claims reviewer asks whether the documentation of each public item states
   what a caller must respect only for the items of the project's consumer interface that the diff
   adds or changes, as its heads record it, no longer for every item of a changed public interface;
