@@ -171,11 +171,16 @@ counts behind them are re-taken by the method above.
   states the one-question criterion, is rewritten by slice 1 to name the test of one decision;
 - the stop rule of re-reviews, `design@agent-skills@only-a-head-changing-repair-is-reviewed-again`,
   unchanged;
+- a delivery of the staged check and of the push rule at the commit,
+  `issue@agent-skills@a-command-chained-after-a-failing-check-recurs`: the claim check is delivered at
+  the last step of `head-writing.md` on the 13 false or unchecked claims among the 37 commit-line
+  findings measured, and no lapse of a chained command was counted in those pull requests;
 - the owner's global instruction file, outside the project, changed after the milestone lands, on
   the owner's word Q2: `thread@fewer-review-rounds@global-claude-md`;
 - the split of the planning skill's source, `issue@agent-skills@the-planning-skill-source-is-past-one-read`:
   this work changes the sentences of that skill the steps of both slices name, the third mapping
-  table of slice 1 included, and adds only the text those steps add beside them.
+  table of slice 1 included, and adds only the text those steps add beside them; the issue's
+  trigger is met by this work, and D4 puts the decision that no split pays to the owner.
 
 ## What is already decided
 
@@ -212,7 +217,7 @@ repairs them** (re-taken with `cargo klarch show <reference>`):
 | `design@agent-skills@pre-harvest-conformance` | its sentence on a missed head | the planning skill, design homes (5 sites), rejected.md, head-shape.md, two issues | slice 1 |
 | `design@agent-skills@audit-triggers` | an exception: a change under which every record that met the old rules still meets the new ones names no audit section, per D2 as R14 narrowed it | the project-audit and setup skills, design homes of agent-skills (9 sites), three issues of agent-skills, the root's versions-and-releases.md (2) | slice 1 |
 | `design@agent-skills@audit-repairs-the-whole-record` | its premise, the owner's prediction that each later change of the rules renews the need to bring a design home to them, narrowed to a change under which recorded content can fail the new rules, per D3 | `path@agent-skills@docs/design/design-skill-and-heads.md` (1) | slice 1, its harvest |
-| `design@knowledge-architect@changelog-entries` | the same exception, in its sentence on an entry for a change of the rules | `agent@klarch-changelog-reviewer`, `skill@klarch-release`, the root `CLAUDE.md`, design homes of agent-skills (2), model (1) and the root (4), one issue of agent-skills, the root's rejected home and `milestone@plans@history-commands` | slice 1 |
+| `design@knowledge-architect@changelog-entries` | the same exception, in its sentence on an entry for a change of the rules | `agent@klarch-changelog-reviewer`, `skill@klarch-release`, the root `CLAUDE.md`, design homes of agent-skills (2), model (1) and the root (4), two issues of agent-skills, one of model and `milestone@plans@history-commands` | slice 1 |
 | `goal@session-orchestrates-the-work` | removed, on the owner's word | the primer, record-search.md (8 heads), dispatching.md, two heads of query, six issues of agent-skills and one of query | slice 2 |
 | `design@agent-skills@work-divided-by-judgement` | reversed: replaced by `session-carries-its-own-work`, as slice 2 states | the primer (4), the retrospective-intake skill, design homes (6 sites), three issues | slice 2 |
 | `design@agent-skills@retrospective-watches-the-division-of-work` | removed with the head it watches, as its own text says | the retrospective skill, dispatching.md, one issue | slice 2 |
@@ -286,13 +291,14 @@ seeds.
   its evidence compares the independent-reversal test with a split by different nearest rivals;
   the independent-reversal test stays rejected, and the new test answers the evidence, as slice 1's
   "Decided design" argues.
-- issues closed with the work: `issue@agent-skills@a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain`,
-  `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`, whose
+- issues closed with the work: `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`, whose
   deferral of three points of `design@agent-skills@shared-text-fragment` moves first to an
   older-debt issue of its own; and, closed in this plan's own branch since the plan schedules the
   work it defers, `the-one-decision-per-head-head-holds-an-account-and-an-unrunnable-measurement`,
   whose two debts of `design@agent-skills@one-decision-per-head`, an account of its change and a
   measurement re-taken by a procedure, leave with slice 1's rewrite of that head;
+  `issue@agent-skills@a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain` is narrowed
+  to its second question, which no thread rules, its first answered by the final check;
   `issue@agent-skills@the-review-cost-counts-are-not-compared-yet` takes the round counts of the
   fifteen pull requests into its series; its trigger was judged no occasion, the owner told and
   taking the default in R16, Q8, and the comparison is not run: no shape of this milestone turns on whether the workflow
@@ -408,8 +414,8 @@ Assume the milestone shipped and branches still take three decision-record round
 
 | # | cause | thread it stresses | verdict |
 | --- | --- | --- | --- |
-| P1 | reviewers disagree on what counts as "a premise the head's argument states", so the premise test moves the dispute | `thread@fewer-review-rounds@criterion-consistency` | named as a cause for slice 1's harvest to judge as a tripwire; its evidence lands in review-repair commits that split a head and later merge it back on that ground |
-| P2 | writers run the final check, but repairs written late in a long session skip it, and re-review findings stay on the repairs' own text | `thread@fewer-review-rounds@finish-check-runs-shape-tests`, `thread@fewer-review-rounds@outcome-step-loads-the-skill` | named as a cause for slice 1's harvest to judge; its evidence lands in the series of `issue@agent-skills@the-review-cost-counts-are-not-compared-yet` |
+| P1 | reviewers disagree on what counts as "a premise the head's argument states", so the premise test moves the dispute | `thread@fewer-review-rounds@criterion-consistency` | named as a cause for slice 1's harvest to judge as a tripwire; its evidence lands in review-repair commits that split a head and later merge it back on that ground; judged against `design@agent-skills@slip-is-no-firing`: a clause counting what a branch's own reviews report is `rejected@agent-skills@recurrence-of-slips-fires`, so only a later procedure's report, such as an audit pass or a later branch's review splitting a merged head, can fire it |
+| P2 | writers run the final check, but repairs written late in a long session skip it, and re-review findings stay on the repairs' own text | `thread@fewer-review-rounds@finish-check-runs-shape-tests`, `thread@fewer-review-rounds@outcome-step-loads-the-skill` | named as a cause for slice 1's harvest to judge; its evidence lands in the series of `issue@agent-skills@the-review-cost-counts-are-not-compared-yet`; judged against `design@agent-skills@slip-is-no-firing`, since a repair that skips the final check is a slip its own re-review reports, and `rejected@agent-skills@recurrence-of-slips-fires` refuses a clause that counts those |
 | P3 | without the orchestration goal, long sessions compact more often, and a ruling given before a compaction is lost or reversed after it | `thread@fewer-review-rounds@orchestration-goal` | named as a cause for slice 2's harvest to judge; its evidence lands in the transcript reviewer's findings, in review-repair commits |
 | P4 | with the goal gone, sessions carry a fixed dispatch themselves, such as a review of their own work | `thread@fewer-review-rounds@fixed-dispatches-kept` | expected dropped at slice 2's harvest: a session that carries a dispatch an installed text fixes slips on that text's instruction, and a slip is no firing, per the tripwire standard |
 | P5 | without the extra commit line, a later session cannot tell why a head was split | `thread@fewer-review-rounds@commit-lines-judged` | expected dropped at slice 1's harvest: the standing argument requires the rival and the fact in the head, and the reviewer reports a head without them |
@@ -452,6 +458,19 @@ on repair text, and slice 2 rests on nothing it builds.
   it", on the owner's argument in R12 that a looser rule owes no audit. A report the head attributes
   to the owner is narrowed only on the owner's word, per
   `design@agent-skills@existing-heads-on-touch`. Ruled by the owner in R15, Q7: agreed.
+- **D4.** Slice 1's design audit found the trigger of
+  `issue@agent-skills@the-planning-skill-source-is-past-one-read` met: steps 3 and 7 of slice 1
+  change that skill's source, and the issue closes on a split planned before that work, or on its
+  argued decision that no split pays, of which the milestone held neither. Default: no split in this
+  milestone, the issue kept open with its re-entry point narrowed to the next work that adds a
+  procedure to the skill, since the issue's suspected mechanism is a procedure added to the one skill
+  that owns the activity, and this work adds none: its edits re-point references and rewrite one
+  sentence of the harvest point. A split is into two skills, which changes what activity a skill
+  covers, a design question of its own; a fragment is no shape for it, since a fragment holds text
+  that several hosts apply whole. The rival: a slice before slice 1 that splits the skill, after a
+  design discussion of where the activity is cut. The cost the default leaves: a review of slice 1
+  reads the source in parts, as the scout measured at 932 lines, refused one read; the installed copy
+  is shorter by its `%%` lines. Awaiting the owner.
 
 ## Harvest
 

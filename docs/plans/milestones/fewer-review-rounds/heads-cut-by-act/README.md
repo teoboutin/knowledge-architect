@@ -6,7 +6,9 @@ slice. The threads and their arguments are in the milestone's `deliberation.md`.
 
 This slice changes installed text, the table of fragment hosts its tests read, `FRAGMENT_HOSTS`,
 and this repository's record; it adds
-no logic. Each head it writes or rewrites is written under
+no logic. The edits to `FRAGMENT_HOSTS` are Rust, made after loading `skill@klarch-development` and
+`skill@knowledge-architect-development`, per
+`issue@agent-config@a-rust-edit-inside-another-task-is-made-without-the-development-skills`. Each head it writes or rewrites is written under
 `skill@knowledge-architect-decision-recording` read whole, a reversal under its reversal check.
 
 ## Builds
@@ -57,12 +59,16 @@ In this order, each step a commit or more of its own:
    lost on different axes" names the test in place of different rivals; and the auditor's list of
    the failure modes of an edit, which restates that an edit must not split a rule from its
    exception, its parameter or its delivery, is re-read against the test and kept where it agrees.
+   Since the primer hosts that backstop, the test's name carries its pointer there, or a line of the
+   primer's coined terms gives it, per `design@agent-skills@term-defined-at-first-load`.
 5. **The partition step's entry verdict, and the reviewer's and the auditor's bundle finding**:
    `thread@fewer-review-rounds@one-partition-step` and
    `thread@fewer-review-rounds@split-carries-entry-test`, in `decision-partition.md`, the
    reviewer's section `agent@knowledge-architect-decision-record-reviewer@record-predicates` and the
    auditor's bullet "for a head judged to hold more than one decision" of
-   `agent@knowledge-architect-design-record-auditor@write-a-draft`.
+   `agent@knowledge-architect-design-record-auditor@write-a-draft`. A group whose entry verdict is
+   that it earns no head is proposed as the conforming edit's own, never routed to the owner, per
+   `issue@agent-skills@texts-send-the-owner-more-than-the-closed-list`.
 6. **The writing procedure's order, final check and record step**: `head-writing.md` is put in the
    order "Decided design" gives, and gains the two items step 2 brought no text for: an opening
    sentence that runs the partition step, naming it by its words as head-shape.md does, and the
@@ -107,7 +113,9 @@ installed copies under .claude committed with it, per `path@agent-skills@CLAUDE.
 - **C2. Each fragment ships in exactly the texts its row of `FRAGMENT_HOSTS` names.** Test: the
   crate's tests, `cargo test -p knowledge-architect-agent-skills`. Shown to fail: with the design
   skill removed from the host list of the row of `decision-partition.md`, staged first, the test
-  fails, as `cargo x mutate` shows.
+  fails, as `cargo x mutate` shows; a `caught` verdict counts once the failing test is seen to be
+  the fragment-host test, not a failure of the environment, per
+  `issue@mutate@an-environment-failure-reads-as-caught`.
 - **C3. head-shape.md states no step of a procedure.** Test: each of its sentences read and
   classed as a property of a finished head, in the commit message of step 2. Shown to fail: the
   slug check with `klarch id`, which head-shape.md holds at the slice's base.
@@ -174,7 +182,10 @@ false:
   text that states its rule, which step 2 moves.
 - `design@agent-skills@attribution-replaces-quotation` states when an older attribution is
   converted, and `design@agent-skills@audit-outcomes` that an older debt's issue is repaired by the
-  audit pass; both name the text that states the touched-head rule.
+  audit pass: the first names the text that states the touched-head rule, and the second, citing
+  `design@agent-skills@existing-heads-on-touch`, names as an older debt's occasion only a change no
+  plan document plans, which step 7 leaves true and no longer complete, since a head a plan's list
+  missed opens such an issue too.
 - `design@agent-skills@thread-mapped-to-the-entries-it-gave` and
   `design@agent-skills@design-home-write-loads-recording`: name the text that delivers them.
 - `design@agent-skills@shared-text-fragment`: lists the fragments today, to which step 2 adds two.
@@ -184,7 +195,10 @@ Dropped from the list, each read at its citing sentence: `design@agent-skills@re
 `design@agent-skills@bounded-work-found-unbounded-moves-to-the-full-path`,
 `design@agent-skills@seed-review` and `design@agent-skills@term-defined-at-first-load`, whose
 citing sentences stay true; `design@agent-skills@primer-limit` and
-`design@agent-skills@scoped-auditor-on-touched-heads`, which slice 2 lists.
+`design@agent-skills@scoped-auditor-on-touched-heads`, which slice 2 lists;
+`design@agent-skills@design-record-axis` and `design@agent-skills@created-heads-checked-in-the-run`,
+which name `skill@knowledge-architect-decision-recording@head-shape` as the rules an auditor applies, and stay true, since that section
+keeps the property that a head holds one decision and names the partition step's test.
 
 ## Decided design
 
@@ -277,7 +291,8 @@ Illustration of the shape:
   verdict. The writer of the repair applies each verdict, and runs the partition step again on every
   head it leaves.
 - Decision line: the entry verdict in the finding; rival, the finding as it stands, choices, rivals
-  and groups; defeated by five parts of splits on main that plausibly pass no entry test, named in
+  and groups; defeated by five parts of splits on main whose heads state no entry test and pass one
+  at best weakly, as `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis` says of each, named in
   the session's reply to R5 by count and here by slug: `design@history@a-stale-base-shows-in-the-plan`,
   `design@history@no-reflog-entry-holds-a-backup-ref-s-commits`,
   `design@worktree-pool@clean-needs-no-owner-word`,
@@ -435,7 +450,9 @@ At the end of the slice, under `skill@knowledge-architect-decision-recording`. E
 checked with `cargo klarch id` before it is used. The entry tests decide whether each decision
 earns a head; a rule stated by one fragment alone meets
 `issue@agent-skills@whether-a-fragment-s-hosts-are-separate-sites-for-entry-test-2`, and the
-harvest names the reading it takes. Each rival this spec names is judged by the recording tests for
+harvest names the reading it takes in its commit; the issue stays open, since its close needs the
+reading recorded in `design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site` under
+`skill@knowledge-architect-design`, which this slice does not plan. Each rival this spec names is judged by the recording tests for
 a `rejected` entry, and recorded where one holds.
 
 - `thread@fewer-review-rounds@criterion-consistency` and
@@ -489,12 +506,18 @@ a `rejected` entry, and recorded where one holds.
 - The issues: an older-debt issue opened for the three points of
   `design@agent-skills@shared-text-fragment` deferred in
   `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`; then
-  that issue and `issue@agent-skills@a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain`
-  closed, `design@agent-skills@one-decision-per-head` rewritten without the account of its change
+  that issue closed, and `issue@agent-skills@a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain`
+  narrowed to its second question, whether the tests need a row for a weighed cost that the rival
+  does not change, which no thread of the milestone rules; `design@agent-skills@one-decision-per-head` rewritten without the account of its change
   and the measurement re-taken by a procedure that the closed entry
   `the-one-decision-per-head-head-holds-an-account-and-an-unrunnable-measurement` recorded, each citing text repaired; the round counts of the fifteen pull requests, re-taken by the
   method of the milestone's "What the work is", added to the series of
   `issue@agent-skills@the-review-cost-counts-are-not-compared-yet`, with this milestone recorded
   there as an occasion judged none on the milestone document's ground, the owner told in R16;
   `issue@agent-skills@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`
-  narrowed to commits that write no head.
+  narrowed to commits that write no head; `issue@check@no-checked-form-cites-a-point-inside-a-section`
+  given this slice's cross-references by a rule's opening words as instances; and
+  `issue@model@the-walk-head-bundles-several-decisions`, whose diagnosis rests on the test step 4
+  replaces and on `skill@knowledge-architect-decision-recording@head-shape`, which steps 2 and 7 empty, re-read and repaired, with
+  `issue@check@core-heads-bundle-decisions-with-many-citing-sites` and
+  `issue@agent-skills@the-three-layers-head-bundles-the-rule-on-reach`.
