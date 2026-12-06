@@ -133,6 +133,11 @@ pub(crate) fn backups(top: &Path, args: &BackupsArgs) -> Result<ExitCode, String
         git::list_refs(top, PREFIX).map_err(|e| format!("cannot list the backup refs: {e}"))?;
     let (others, refs): (Vec<ListedRef>, Vec<ListedRef>) =
         refs.into_iter().partition(|r| not_a_backup(r).is_some());
+    // The check of each `--drop` name, and below the code of a failed drop, decide in this
+    // function rather than in a pure one beside `select`: the check reads only the two listings
+    // made here, and the code turns on how many drops git made, a fact of the loop of writes; each
+    // is a few lines whose cases the tests through the binary in
+    // `path@testing@tests/history_reword.rs` drive, with a recorded mutation of each.
     for name in &args.drop {
         if let Some(why) = others
             .iter()

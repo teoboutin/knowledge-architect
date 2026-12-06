@@ -256,34 +256,7 @@ pub fn added_blobs(root: &Path, base: &ObjectId, head: &ObjectId) -> io::Result<
         ])
         .args([format!("{base}..{head}"), "--".to_string()])
         .output()?;
-    let mut blobs: Vec<AddedBlob> = Vec::new();
-    for (commit, id, path) in log_raw_additions(&raw)? {
-        if held.contains(&id) {
-            continue;
-        }
-        let blob = match blobs.iter_mut().position(|b| b.id == id) {
-            Some(i) => &mut blobs[i],
-            None => {
-                blobs.push(AddedBlob {
-                    id,
-                    size: 0,
-                    paths: Vec::new(),
-                });
-                blobs.last_mut().expect("just pushed")
-            }
-        };
-        match blob.paths.iter_mut().find(|p| p.path == path) {
-            Some(p) => {
-                if !p.commits.contains(&commit) {
-                    p.commits.push(commit);
-                }
-            }
-            None => blob.paths.push(AddedPath {
-                path,
-                commits: vec![commit],
-            }),
-        }
-    }
+    let mut blobs = grouped(log_raw_additions(&raw)?, &held);
     if blobs.is_empty() {
         return Ok(blobs);
     }
@@ -313,6 +286,44 @@ pub fn added_blobs(root: &Path, base: &ObjectId, head: &ObjectId) -> io::Result<
         })?;
     }
     Ok(blobs)
+}
+
+/// `additions`, each commit with the blob it writes and the path, grouped by blob in the order
+/// first met, each blob's paths in that order, each path's commits once, in the order met; a blob
+/// `held` names, which the base holds, is left out. The sizes are left at 0 for the caller.
+fn grouped(
+    additions: Vec<(ObjectId, ObjectId, Vec<u8>)>,
+    held: &BTreeSet<ObjectId>,
+) -> Vec<AddedBlob> {
+    let mut blobs: Vec<AddedBlob> = Vec::new();
+    for (commit, id, path) in additions {
+        if held.contains(&id) {
+            continue;
+        }
+        let blob = match blobs.iter_mut().position(|b| b.id == id) {
+            Some(i) => &mut blobs[i],
+            None => {
+                blobs.push(AddedBlob {
+                    id,
+                    size: 0,
+                    paths: Vec::new(),
+                });
+                blobs.last_mut().expect("just pushed")
+            }
+        };
+        match blob.paths.iter_mut().find(|p| p.path == path) {
+            Some(p) => {
+                if !p.commits.contains(&commit) {
+                    p.commits.push(commit);
+                }
+            }
+            None => blob.paths.push(AddedPath {
+                path,
+                commits: vec![commit],
+            }),
+        }
+    }
+    blobs
 }
 
 /// The additions of `git log --raw -z --format=%H` output: each commit, the blob it writes and the
@@ -1307,6 +1318,84 @@ mod tests {
         assert_eq!(
             commits_only_reached_by(repo, &third, prefix).expect("the commits"),
             [third.clone(), second.clone()]
+        );
+    }
+
+    /// The claim: the parser of `git log --raw -z` reads each record's path by its position after
+    /// the header, so a path that opens with `:`, one that opens with a newline and one that holds
+    /// a newline are read whole; it keeps an addition, a modification and a type change to a blob,
+    /// and drops a deletion, a directory and a gitlink. Mutations checked, in
+    /// `log_raw_additions`: `let path = fields.next().ok_or_else(|| {` made
+    /// `let path = fields.clone().next().ok_or_else(|| {`, which reads the path again as a field;
+    /// `path.to_vec(),` made `trim_newlines(path).to_vec(),`; `matches!(status, "A" | "M" | "T")`
+    /// made `matches!(status, "A" | "M")`; each caught.
+    #[test]
+    fn the_additions_of_a_raw_log_are_read_with_every_path_whole() {
+        let hex = |n: u8| format!("{n:02x}").repeat(20);
+        let zero = "0".repeat(40);
+        let raw = format!(
+            "{c1}\0\n:000000 100644 {zero} {b1} A\0:odd\0\
+             :100644 100644 {b1} {b2} M\0\nlead\0\
+             :100644 100644 {b2} {b3} M\0with\nnewline\0\
+             {c2}\0\n:120000 100644 {b3} {b4} T\0link\0\
+             :100644 000000 {b4} {zero} D\0gone\0\
+             :000000 040000 {zero} {b1} A\0dir\0\
+             :000000 160000 {zero} {b2} A\0module\0",
+            c1 = hex(0xc1),
+            c2 = hex(0xc2),
+            b1 = hex(1),
+            b2 = hex(2),
+            b3 = hex(3),
+            b4 = hex(4),
+        );
+        let id = |n: u8| ObjectId::from_hex(&hex(n)).expect("an id");
+        assert_eq!(
+            log_raw_additions(raw.as_bytes()).expect("the additions"),
+            [
+                (id(0xc1), id(1), b":odd".to_vec()),
+                (id(0xc1), id(2), b"\nlead".to_vec()),
+                (id(0xc1), id(3), b"with\nnewline".to_vec()),
+                (id(0xc2), id(4), b"link".to_vec()),
+            ]
+        );
+    }
+
+    /// The claim: the additions are grouped by blob in the order first met, each blob's paths in
+    /// that order, each path's commits once, and a blob the base holds is left out. Mutations
+    /// checked, in `grouped`: `held.contains(&id)` made `false`; `.position(|b| b.id == id)` made
+    /// `.position(|_| false)`; `.find(|p| p.path == path)` made `.find(|_| false)`; and
+    /// `if !p.commits.contains(&commit) {` made `if true {`; each caught.
+    #[test]
+    fn the_additions_are_grouped_by_blob_then_path_each_commit_once() {
+        let id = |n: u8| ObjectId::from_hex(&format!("{n:02x}").repeat(20)).expect("an id");
+        let (c1, c2) = (id(0xc1), id(0xc2));
+        let additions = vec![
+            (c1.clone(), id(1), b"a".to_vec()),
+            (c1.clone(), id(2), b"b".to_vec()),
+            (c2.clone(), id(1), b"a".to_vec()),
+            (c2.clone(), id(1), b"copy".to_vec()),
+            (c2.clone(), id(1), b"a".to_vec()),
+            (c2.clone(), id(9), b"held".to_vec()),
+        ];
+        let held = BTreeSet::from([id(9)]);
+        let path = |p: &[u8], commits: &[&ObjectId]| AddedPath {
+            path: p.to_vec(),
+            commits: commits.iter().map(|c| (*c).clone()).collect(),
+        };
+        assert_eq!(
+            grouped(additions, &held),
+            [
+                AddedBlob {
+                    id: id(1),
+                    size: 0,
+                    paths: vec![path(b"a", &[&c1, &c2]), path(b"copy", &[&c2])],
+                },
+                AddedBlob {
+                    id: id(2),
+                    size: 0,
+                    paths: vec![path(b"b", &[&c1])],
+                },
+            ]
         );
     }
 
