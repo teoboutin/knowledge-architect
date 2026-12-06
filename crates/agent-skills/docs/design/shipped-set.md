@@ -86,7 +86,7 @@ standard leaves: its work has landed". The owner ruled that fragments become the
 standards and similar large blocks read whole at several places. One file copied by the build also
 leaves no two statements of a standard to contradict, per
 `design@agent-skills@no-two-installed-instructions-contradict`. The fragments today are the tripwire
-standard and its lifecycle, the rules on design heads, per
+standard and its lifecycle, the rules on design heads, five fragments by act, per
 `design@agent-skills@one-home-for-head-rules`, the admission standard, per
 `design@agent-skills@admission-rules-home`, the retrospective's file format and kinds of defect, the
 decision-recording skill's rules on the Component, rejected designs, the deliberation and a

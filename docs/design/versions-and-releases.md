@@ -177,8 +177,9 @@ three tests, and its category names that test:
   An entry for a change of the rules a project's recorded content must meet names the section that
   brings that content to them by its title, verbatim: an audit axis's section of
   `skill@knowledge-architect-project-audit`, or the review of the whole goal set,
-  `skill@knowledge-architect-goal-setting@whole-set-review`, except a change to the default
-  criteria of a Component, per `design@agent-skills@audit-triggers`. It cites none, since a changelog holds
+  `skill@knowledge-architect-goal-setting@whole-set-review`, except a change under which every
+  record that met the old rules still meets the new ones, and a change to the default criteria of a
+  Component, per `design@agent-skills@audit-triggers`. It cites none, since a changelog holds
   no reference, per `design@knowledge-architect@changelogs-hold-no-citation`, and the move of the pin
   lists each entry that names such a section and runs it. Why the title is verbatim, and why
   neither a category nor a field of its own carries the trigger, is

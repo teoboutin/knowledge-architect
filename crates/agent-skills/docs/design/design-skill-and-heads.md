@@ -150,15 +150,15 @@ and changes where the deliberation is kept, never how large the discussion may g
 ### A decision met in any activity goes to the design skill only when it creates a head, contradicts one, or adds a member its argument does not cover `##new-or-reshaped-head-needs-design`
 
 A decision goes through the design skill, whatever activity met it, when it creates a design head,
-contradicts a statement of one, its argument included, or adds a member the head's argument does
-not cover. An addition that answers another question than the head's takes a head of its own, per
-`design@agent-skills@one-decision-per-head`. A member the head's argument covers is recorded
-directly, routed per `design@agent-skills@extension-follows-the-ground`; an approval the owner gave
-it is recorded in the commit, as the session's decision, not in the head, per
-`design@agent-skills@heads-stand-on-argument`. A change that relocates or rewords recorded decisions, a split of a head included, and adds or
-removes none, is not a decision and needs no design skill; the routing and fidelity-of-relocation
-review axes judge that it adds or removes none. A choice that earns no durable text stays in a code
-comment and a commit message.
+contradicts a statement of one, its argument included, or adds a member the head's argument does not
+cover. An addition that the test of one decision makes a decision of its own takes a head of its
+own, per `design@agent-skills@one-decision-per-head`. A member the head's argument covers is
+recorded directly, routed per `design@agent-skills@extension-follows-the-ground`; an approval the
+owner gave it is recorded in the commit, as the session's decision, not in the head, per
+`design@agent-skills@heads-stand-on-argument`. A change that relocates or rewords recorded
+decisions, a split of a head included, and adds or removes none, is not a decision and needs no
+design skill; the routing and fidelity-of-relocation review axes judge that it adds or removes none.
+A choice that earns no durable text stays in a code comment and a commit message.
 
 The decision-recording skill triggers once a decision has been made, or at the latest when its
 text is about to be written, so a new decision met during an issue fix or a review repair otherwise
@@ -300,8 +300,8 @@ Before a new entry of a design home or of a `rejected` home takes its slug, `kla
 entity the project defines under the candidate, per `design@query@id-lookup-command`, which leaves
 to its reader the rule on which collision refuses an id. For such a slug the rule is that a design
 entry or a `rejected` entry of the same Component refuses it, whatever the decision's origin, a
-thread of a design discussion or none. The text is the shape fragment,
-`path@agent-skills@fragments/head-shape.md`, and `design@query@id-lookup-command` restates the
+thread of a design discussion or none. The text is the writing procedure's fragment,
+`path@agent-skills@fragments/head-writing.md`, and `design@query@id-lookup-command` restates the
 rule as the first use it gives `id`, so the rule has two sites and earns its head by entry test 2.
 
 The nearest rival refuses only a slug the design home already holds, as the uniqueness of an id in
@@ -314,40 +314,50 @@ read again. The rival that checks only the slug of a thread's decision lost: a h
 thread meets the same collision. The refusal stays inside the Component: a slug unique across the
 whole project is `rejected@model@project-wide-unique-slug`.
 
-### A head holds one decision, and parts that lose to different nearest rivals are separate heads `##one-decision-per-head`
+### A head holds one decision: a choice joins its head unless the argument that defeats its nearest rival needs a premise of its own `##one-decision-per-head`
 
-Two statements are one decision when they answer one question and lose to the same nearest rival.
-A rule's exception, its parameter and its delivery belong to its head, since none means anything
-without the rule, unless one loses to a nearest rival of its own. Two statements that lose to different nearest rivals, or whose arguments share no
-premise, are two decisions, and each takes a head of its own when it passes an entry test, and a
-comment at its code when it passes none. A title joined by "and" over two decisions shows a bundle,
-and rewording the title to state both does not make them one. A member of a set the title's rule
-admits is no decision, so a member missing from a title is no finding. Each statement of a head is
-given its nearest rival before the head is written or judged one decision: a writer or a reviewer
-who tests the head against one rival at a time finds the decisions a head bundles over several
-passes, not in one, as the retrospectives of two sessions of thaum reported, each splitting one head
-over several decision-record passes. A split gives every statement of every head it leaves its
-nearest rival, what stays in the original head included, before the repair goes back to review, and
-its commit message records each decision in one line, per
-`design@agent-skills@decision-lined-in-the-commit-that-writes-its-head`: a split that tests only the part it moves out
-can leave two decisions in a head it leaves, as the retrospective of slice 4 of a backend-protocol
-milestone of ventus reported of four heads, each holding two decisions after a split.
+A choice is a sentence of a head that states what is built or excluded; a sentence that argues for
+one is no choice. Each choice is given its nearest rival, a rival argued in a discussion where there
+was one, otherwise one named then. A rule's exception (a case the rule does not cover), its
+parameter (a value the rule takes) and its delivery (where the rule is stated or applied) belong to
+its head. Any other choice belongs to the head when the argument that defeats its nearest rival uses
+only premises the head's argument states; a choice whose rival is defeated only by a premise of its
+own is a decision of its own, which takes a head of its own where it passes an entry test, and a
+comment at its code where it passes none. The installed text states this test once, as the partition
+step, and runs it before a head is written, before a head is judged to hold one decision, at a
+thread's closure and on every head a split leaves, so that one reading finds every decision a head
+bundles: a writer or a reviewer who tests a head against one rival at a time finds them over several
+passes, as the retrospectives of two sessions of thaum reported, each splitting one head over
+several decision-record passes, and a split that tests only the part it moves out can leave two
+decisions in a head it leaves, as the retrospective of slice 4 of a backend-protocol milestone of
+ventus reported of four heads.
 
-The owner raised the question, doubting that the decision-recording skill gave any criterion for
-splitting a design head. A rule that only asks a head carrying several decisions
-to pass "the test for each one, or is split", and rewords a title to state an addition beyond it,
-gives no test: an audit of the design heads at commit eee5176f, re-taken by a fresh read-only audit
-of the heads at that commit against this rule, finds about one head in five holding two or more
-decisions, and every split in this repository's history up to that commit is one a title false of
-part of its body triggered, none a criterion.
-The nearest rival, the test
-"would reversing one part leave the other standing?", splits a rule from its exception, which always
-passes it. The cost is
-more heads, not more decisions: a split adds no content and no argument, only a slug and a head of
-its own for a part already written, and the entry tests still judge each part, so the decisions
-recorded stay few, per `design@agent-skills@a-head-is-owed-by-an-entry-test`.
+The nearest rival, the test it replaces, grouped statements that answer one question and lose to the
+same nearest rival, kept a rule's exception, parameter and delivery with the rule unless one lost to
+a nearest rival of its own, and split statements with different nearest rivals or arguments sharing
+no premise. Its words read two ways: the transcripts of pull requests 106, 114, 117 and 118 show
+seven disputes over whether a head is one decision, each side citing the rule's text, three of them
+over the exception clause, since every parameter has a rival value, and one, in pull request 114,
+over a pair with one nearest rival and no shared premise, which its two clauses classed apart. The
+disputes were read from the owner's sessions with `cargo klarch transcript show`, and are listed
+with their parties in the commit "[plans] Repairs of the transcript review of the milestone on
+review rounds: the owner's R7 words kept to their scope, the seven disputes named, and Q4 applied
+whole". The premise test keeps one decision in one head where the head's own argument defeats every
+rival, so that a split never leaves two heads standing on one argument, and admits no reading under
+which a parameter splits from its rule. The definition of a choice keeps the argument sentences out
+of the partition, which would otherwise split every head into its premises.
 
-The design this decision did not keep: `rejected@agent-skills@head-split-by-independent-reversal`.
+The new test is stricter than the one it replaces in one case: two choices that share a nearest
+rival, where one needs a premise of its own, are two decisions. The test as written over a test
+looser in every case, under which two choices that share their nearest rival are always one decision
+and no Migration entry names an audit: the owner ranked the stricter case above one design-record
+audit per adopting project at its pin move, which no goal ranks. The cost of a split is more heads,
+not more decisions: a split adds no content and no argument, only a slug and a head of its own for a
+part already written, and the entry tests still judge each part, per
+`design@agent-skills@a-head-is-owed-by-an-entry-test`.
+
+The designs this decision did not keep: `rejected@agent-skills@head-split-by-independent-reversal`
+and `rejected@agent-skills@head-split-by-different-nearest-rivals`.
 
 **Relies on:**
 
@@ -378,22 +388,25 @@ The design this decision did not keep: `rejected@agent-skills@member-routed-by-a
 
 - `design@agent-skills@heads-stand-on-argument`
 
-### A head that planned work touches is brought to the rules before the change lands, and a head that a change no plan document plans touches owes only what the change writes, moves or makes false, each older debt opened as an issue `##existing-heads-on-touch`
+### A head a plan document lists is brought to the rules before the change that touches it, and any other head a change touches owes only what the change writes, moves or makes false, each older debt opened as an issue by whoever meets it `##existing-heads-on-touch`
 
-A head that a change touches is held to the rules of `primer@design-heads` and
-`skill@knowledge-architect-decision-recording@head-shape`, its title to the rule it argues, each
+A head that a change touches is held to the rules of `primer@design-heads`,
+`skill@knowledge-architect-decision-recording@head-shape` and
+`skill@knowledge-architect-decision-recording@head-writing`, its title to the rule it argues, each
 decision it bundles to a head of its own, its ground to its argument, in three cases:
 
 - **In work a plan document plans**, the head is brought to the rules before the change that
   touches it, a head the harvest writes into by a step before the harvest, per
   `design@agent-skills@pre-harvest-conformance`.
-- **A head that a plan's list missed** is brought to them in the change that touches it.
+- **A head that a plan's list missed** owes what the third case owes, in the change that touches it,
+  and the change's commit names it as missed by the list, so the list's gap stays visible.
 - **In every change no plan document plans**, the bounded path's included, the head owes only the
   statements the change writes, moves or makes false. Each older debt of it, a defect the change
-  neither wrote, moved nor made false, is opened in the same change as an issue entry of kind
-  `deferred` naming the head and the defect, its trigger the next pass of the design-record axis of
-  a project audit, which acts on it, per `design@agent-skills@recorded-finding-waits-only-on-a-reason`. Older debts are found
-  by whoever meets the head, the session or a reviewer; no dispatch of an auditor is owed.
+  neither wrote, moved nor made false, is opened, by whoever meets it, in the change that meets it as
+  an issue entry of kind `deferred` naming the head and the defect, its trigger the next pass of the
+  design-record axis of a project audit, which acts on it, per
+  `design@agent-skills@recorded-finding-waits-only-on-a-reason`. Whoever meets the head finds its
+  older debts, the session or a reviewer; no dispatch of an auditor is owed.
 
 Where bringing a head to the rules would relax or turn a ranking or a report the head attributes to
 the owner, as a title moved from the members the owner named to a rule that admits others,
@@ -418,8 +431,12 @@ change that decides nothing would owe more than one that writes into a head. The
 debt where `cargo klarch issues` lists it and the next audit acts on it. The whole record is
 repaired at once only by a project audit, on the occasions of `design@agent-skills@audit-triggers`,
 per `design@agent-skills@audit-repairs-the-whole-record`. The rival, an older debt left to the next
-audit with no issue, leaves it where no listing shows it, and an audit that does not reach the head
-never meets it, where the issue is listed by `cargo klarch issues` and acted on by the next pass; the rival, the narrow rule on the bounded path alone, loses to the same scope argument.
+audit with no issue, leaves it where no listing shows it, where the issue is listed by
+`cargo klarch issues`, and the owner reported that a recorded debt lets the owner handle it without
+a full audit, or wait for the audit, at the owner's choice; the rival, the narrow rule on the
+bounded path alone, loses to the same scope argument. A head a plan's list missed owes the third
+case's scope over being conformed in the change that touches it: the owner ranked the time a branch
+takes above how fast older defects are repaired, which no goal ranks.
 
 ### In planned work, a head the plan's work or its harvest will touch is listed in the plan and conformed before the change that touches it `##pre-harvest-conformance`
 
@@ -433,12 +450,12 @@ non-conformant is `design@agent-skills@scoped-auditor-on-touched-heads`. Each co
 routed by the authority that settles it, per `primer@question-authority`, never by the outcome table
 of an audit: an edit that must write what a head's argument does not hold is a decision, and goes to
 the design skill, per `primer@design-heads`, and a move to the Component the record settles is the
-step's work. A head the list missed is conformed in the change that touches it, a step's or the
-harvest's, per `design@agent-skills@existing-heads-on-touch`, and named in that change's commit as
-missed by the list.
+step's work. A head the list missed owes, in the change that touches it, a step's or the harvest's, only
+what that change writes, moves or makes false, per `design@agent-skills@existing-heads-on-touch`,
+and is named in that change's commit as missed by the list.
 
-It serves `goal@design-is-recorded-with-its-arguments`: a head the work or the harvest edits states its decision
-and the argument for it when the review before the merge reads it. The step comes
+It serves `goal@design-is-recorded-with-its-arguments`: a head the work or the harvest edits states
+its decision and the argument for it when the review before the merge reads it. The step comes
 before the harvest: the design-record review cannot judge fairly a head the harvest changed without
 conforming it, and conforming it in the harvest brings into the harvest work nobody planned, which
 the owner reported is often hard to do properly there. The record shows such work sitting undone:
@@ -448,8 +465,8 @@ Listed, their conformance is a step the plan sizes and the review reads apart fr
 head a step of the work edits is touched by a change as much as one the harvest edits, per
 `design@agent-skills@existing-heads-on-touch`, so the list holds it too: a list of the harvest's
 heads alone leaves a step's edit to conform a head no plan sized, the same unplanned work in a step
-instead of the harvest. The nearest rival, conformance in the harvest as for a head a plan's
-list missed, is `rejected@agent-skills@conformance-in-the-harvest`.
+instead of the harvest. The nearest rival, conformance in the harvest, is
+`rejected@agent-skills@conformance-in-the-harvest`.
 
 **Relies on:**
 
@@ -461,12 +478,15 @@ A session loads the decision-recording skill before it writes into a design home
 activity. A session editing agent-facing text, a skill, an agent or a `CLAUDE.md`, also loads it
 before an edit of a text whose behaviour a head describes. The skill, with `primer@design-heads`,
 then judges whether the edit contradicts a head, adds a member its argument does not cover, or
-records a decision at all. The skill's description
-states the first trigger, and reaches every session.
-`skill@knowledge-architect-agent-configuration@admission-standard` states both, and reaches a
-session editing agent-facing text, the one activity that asks for a search of the design homes before an edit
-of text; before a change to code, the reading of `design@agent-skills@code-change-reads-its-record` asks for
-the heads on that code's subject.
+records a decision at all. The skill's description states the first trigger, and reaches every
+session. `skill@knowledge-architect-agent-configuration@admission-standard` states both, and reaches
+a session editing agent-facing text, the one activity that asks for a search of the design homes
+before an edit of text; before a change to code, the reading of
+`design@agent-skills@code-change-reads-its-record` asks for the heads on that code's subject. The
+review skill's outcome step, `skill@knowledge-architect-review@what-review-leaves`, states the load
+before a finding on a design home is given its outcome, since choosing a split or a repair of a head
+decides what is written there: the main sessions of pull requests 106 and 114 decided splits and
+repair outcomes, and in 114 edited heads, with no load of the skill.
 
 A session can see both conditions without any standard: the file it is about to edit, and the result
 of that search. A load conditioned on whether an edit contradicts a head or adds a member fires only

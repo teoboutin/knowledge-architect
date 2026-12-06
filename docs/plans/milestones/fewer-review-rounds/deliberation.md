@@ -107,7 +107,7 @@ both slice specs cite them.
 - **Its shape**: `spec@fewer-review-rounds@heads-cut-by-act`, "Decided design".
 - **Relations**: absorbs `thread@fewer-review-rounds@touched-heads-fragment`; changes the case 2
   bullet of `design@agent-skills@existing-heads-on-touch`, whose rejected rival stays rejected on the
-  ground that still holds, that no listing shows the debt, as slice 1's harvest says; closes `issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`;
+  ground that still holds, that no listing shows the debt, as slice 1's harvest says; closes `a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`;
   `design@agent-skills@pre-harvest-conformance`, which carries case 1, stays.
 
 ### An older debt met in a head is opened as an older-debt issue by whoever meets it, as now `##older-debt-recording`
@@ -172,7 +172,7 @@ both slice specs cite them.
 - **Its shape**: `spec@fewer-review-rounds@heads-cut-by-act`, "Decided design".
 - **Relations**: serves `thread@fewer-review-rounds@criterion-consistency` and
   `thread@fewer-review-rounds@split-carries-entry-test`; answers the argument of
-  `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head` that
+  `rejected@agent-skills@decision-lined-in-the-commit-that-writes-its-head` that
   `thread@fewer-review-rounds@commit-lines-judged` reverses.
 
 ### A rule's exception, parameter and delivery always belong to its head; any other statement is a decision of its own only when defeating its nearest rival needs a premise the head's argument does not state `##criterion-consistency`
@@ -277,7 +277,7 @@ both slice specs cite them.
 - **Rival weighed**: keep the lines and narrow the review to lines that contradict their head,
   `argument@fewer-review-rounds@arg-55`.
 - **Its shape**: `spec@fewer-review-rounds@heads-cut-by-act`, "Decided design".
-- **Relations**: reverses `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head`;
+- **Relations**: reverses `rejected@agent-skills@decision-lined-in-the-commit-that-writes-its-head`;
   premortem cause P5 stresses it.
 
 ### Every dispatch an installed text fixes at a step stays, each head that cites the orchestration goal re-argued on its own ground, and the head on dividing work by judgement leaves with its two retrospective questions `##fixed-dispatches-kept`
@@ -447,7 +447,7 @@ found no more bundles".
 ### The open issue on touched heads: one edited sentence caused up to four re-review rounds `##arg-5`
 
 Reply to R1, the session. Bears on `thread@fewer-review-rounds@touched-head-scope`.
-`issue@agent-skills@a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`: "in
+`a-touched-head-owes-its-older-bundles-in-the-change-that-touches-it`: "in
 planned work, any edit to an older head makes the branch split that head completely. Its recorded
 instances include up to four re-review rounds caused by a single edited sentence."
 

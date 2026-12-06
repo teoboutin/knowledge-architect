@@ -177,24 +177,36 @@ trigger leaves out still goes to the owner, per
 `skill@knowledge-architect-decision-recording@head-shape`, and the last transcript review checks it
 against the owner's rulings.
 
-### A reviewer or an auditor that judges a head to hold more than one decision reports every statement of the head with its nearest rival and its group `##reviewer-reports-the-partition`
+### A reviewer or an auditor that judges a head to hold more than one decision reports the partition step's output whole, each group with its entry verdict `##reviewer-reports-the-partition`
 
-The installed decision-record reviewer, for a head it judges to hold more than one decision,
-reports every statement the head holds, each with its nearest rival and its group, not only the
-bundle it noticed first; the design-record auditor's draft for such a head holds the same. The
-writer gives each statement of a head its nearest rival before the head is judged one decision, per
-`design@agent-skills@one-decision-per-head`, so a reviewer that applies the same test holds the
-whole grouping once it has judged one bundle.
+The installed decision-record reviewer, for a head it judges to hold more than one decision, reports
+the partition step's output whole: each choice the head holds, its nearest rival and its group, and
+each group's entry verdict, the entry test it passes or a comment at its code, not only the bundle
+it noticed first; the design-record auditor's draft for such a head holds the same, and proposes a
+group that earns no head as a comment at its code applied in the branch, never put to the owner. The
+writer of the repair applies each verdict, then runs the partition step again on every head the
+split leaves. The writer runs the same step before a head is judged one decision, per
+`design@agent-skills@one-decision-per-head`, so a reviewer that applies it holds the whole grouping
+once it has judged one bundle.
 
 The nearest rival reports the first bundle noticed. It lost on a defect of the record: a report of
 one bundle is repaired for that bundle alone, and the rest of the grouping is left to the memory of
 the writer of the repair, so a head the repair leaves can still hold two decisions, and it reaches
 the main branch wherever the re-review of the split, per
 `design@agent-skills@only-a-head-changing-repair-is-reviewed-again`, does not notice it. The
-retrospective of this repository's changelog-command slice reported three decision-record
-re-reviews in sequence, each over the previous round's repairs and each finding a head its own
-repair had just bundled, misgrounded or left without a premise; the instance of a split that left
-heads holding two decisions is the one `design@agent-skills@one-decision-per-head` records.
+retrospective of this repository's changelog-command slice reported three decision-record re-reviews
+in sequence, each over the previous round's repairs and each finding a head its own repair had just
+bundled, misgrounded or left without a premise; the instance of a split that left heads holding two
+decisions is the one `design@agent-skills@one-decision-per-head` records. The nearest rival of the
+entry verdict, a finding that gives the choices, rivals and groups alone, lost too: five parts of
+splits on the main branch state no entry test and pass one at best weakly, as
+`issue@agent-skills@this-repository-s-heads-await-the-design-record-axis` records of each,
+`design@history@a-stale-base-shows-in-the-plan`,
+`design@history@no-reflog-entry-holds-a-backup-ref-s-commits`,
+`design@worktree-pool@clean-needs-no-owner-word`,
+`design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test` and
+`design@agent-skills@documentation-lints-recommended-on-other-published-crates`, and none of the
+split findings of pull requests 108 and 114 stated an entry test per part.
 
 **Relies on:**
 

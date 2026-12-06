@@ -205,6 +205,24 @@ of the decision-recording skill, with nine inconsistencies between them and it; 
 fresh read-only subagent listing each statement of a rule on heads outside its home at that commit.
 It is kept here by test 3: its refutation is that inventory, a measurement that cost work.
 
+### A head's decision lined in the message of the commit that writes the head, judged row by row by the decision-record review `##decision-lined-in-the-commit-that-writes-its-head`
+
+`live`. Each decision a commit wrote a head for, from no thread or cut otherwise than its closure
+grouped it, took a line in the commit's message, its statements, its nearest rival and the fact that
+defeated it, and the reviewer judged the lines row by row. Of 37 decision-record findings on such
+lines in ten pull requests, 27 were repaired by a history edit of the branch, and 5 of the 11 that
+depended on the rule were defects of a line whose head was correct: the lines added review rounds
+over a record the head already held.
+
+### Splitting a head where its statements lose to different nearest rivals, or share no premise `##head-split-by-different-nearest-rivals`
+
+`live`. The test grouped two statements as one decision when they answered one question and lost to
+the same nearest rival, kept a rule's exception, parameter and delivery with the rule unless one
+lost to a nearest rival of its own, and split statements with different nearest rivals or arguments
+sharing no premise. Its words read two ways: seven disputes over whether a head is one decision,
+across four branches, each side citing its text, three over the exception clause, since every
+parameter has a rival value, and one over a pair its two splitting clauses classed apart.
+
 ### Splitting a head where reversing one part leaves the other standing `##head-split-by-independent-reversal`
 
 `live`. Four audits of the design heads, run apart, found that the test splits a rule from its own
@@ -226,14 +244,14 @@ it, where the head's ground is read from the head itself. It is kept here becaus
 `issue@agent-skills@a-member-recorded-directly-lies-beyond-its-head-s-argument` reopens the routing
 of a new member, with this alternative among the candidates.
 
-### Conformance of the heads a harvest touches done in the harvest, as for a head a plan's list missed `##conformance-in-the-harvest`
+### Conformance of the heads a harvest touches done in the harvest `##conformance-in-the-harvest`
 
 `live`. The design-record review cannot judge fairly a head the harvest changed without conforming
 it, and conforming it in the harvest brings into the harvest work nobody planned, often hard to do
 properly there, on the owner's report. It is kept here because a doubt remains: a plan's list may
-miss heads its work or its harvest touches, each of which is then conformed in the change that
-touches it, a step's or the harvest's, as this alternative does, as
-`design@agent-skills@pre-harvest-conformance` admits.
+miss heads its work or its harvest touches, each of which then owes only what the change that
+touches it writes, moves or makes false, as `design@agent-skills@existing-heads-on-touch` says, so
+the conformance the list exists for reaches only the heads it names.
 
 ### A head's title stating the instance built, the members or the mechanism that exist `##title-states-built-instance`
 

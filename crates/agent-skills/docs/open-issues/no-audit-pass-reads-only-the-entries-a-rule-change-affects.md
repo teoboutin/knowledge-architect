@@ -22,6 +22,12 @@ few paragraphs of the Component heads. The change took an exception of
 `design@agent-skills@audit-triggers` instead, argued on the occasion that reads those heads. The
 next change of the rules may have no such occasion.
 
+The second instance: the test of one decision of `design@agent-skills@one-decision-per-head`,
+stricter than the test it replaced in one case, two choices that share a nearest rival where one
+needs a premise of its own. Its Migration entry names "The design-record axis", the whole pass. No
+narrowed pass applied: the heads that case splits are found only by running the partition step on
+every head, the pass's own work, so a pass narrowed to the affected entries would select every head.
+
 The suspected mechanism, in one sentence: an audit axis's method selects its corpus by the kind of
 entry, never by the rule a change touched, so a Migration entry can trigger only a whole axis.
 

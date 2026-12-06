@@ -294,23 +294,24 @@ run without; the split is what keeps the workflow working, so the goal does not 
 - `design@query@worklist-bound-is-40000-words`
 - `design@agent-skills@shared-text-fragment`
 
-### A thread's closure gives each statement of its decided shape its nearest rival and groups the statements by the test of one decision per head, each group one decision `##thread-yields-its-decisions-at-closure`
+### A thread's closure runs the partition step on its decided shape, each group one decision `##thread-yields-its-decisions-at-closure`
 
-When a thread of a design discussion closes `approved` or `argued`, each statement of its decided
-shape is given its nearest rival, a rival argued in the discussion where there was one, otherwise
-one named at the closure, and the statements are grouped by the test of one decision per head,
-applied whole, per `design@agent-skills@one-decision-per-head`. Each group is one decision, which
-earns an entry or not by the entry tests, per `design@agent-skills@a-head-is-owed-by-an-entry-test`.
-The installed design skill states the closure at its threads and their states, and the rules on a
-head's shape name the closure as the place where a thread's decisions were found.
+When a thread of a design discussion closes `approved` or `argued`, the partition step of
+`design@agent-skills@one-decision-per-head` runs on its decided shape: each choice is given its
+nearest rival, a rival argued in the discussion where there was one, otherwise one named at the
+closure, and the choices are grouped by the test of one decision. Each group is one decision, given
+its entry verdict by the entry tests, per `design@agent-skills@a-head-is-owed-by-an-entry-test`. The
+installed design skill hosts the partition step at its threads and their states, the same text the
+decision-recording skill, the reviewer and the auditor host, per
+`design@agent-skills@one-home-for-head-rules`.
 
 A thread is one proposal, a shape, one action to take, since every proposal either party made is a
-thread, and a shape whose rivals lost to it on different axes carries several decisions by the test
-of `design@agent-skills@one-decision-per-head`. At the closure the rivals are those the discussion
-argued, read where they were argued, so each decision is recorded with the argument that defeated
-its own rival, as `goal@design-is-recorded-with-its-arguments` asks. A statement with no argued
-rival is given one named at the closure, since the test groups statements by their nearest rival
-and by the premises of their arguments, and a statement left in another group for want of an argued
+thread, and a shape carries several decisions where the test of
+`design@agent-skills@one-decision-per-head` groups its choices apart. At the closure the rivals are
+those the discussion argued, read where they were argued, so each decision is recorded with the
+argument that defeated its own rival, as `goal@design-is-recorded-with-its-arguments` asks. A choice
+with no argued rival is given one named at the closure, since the test groups choices by the
+premises that defeat their nearest rivals, and a choice left in another group for want of an argued
 rival is the bundle the harvest would receive.
 
 The nearest rival leaves the rivals to the harvest: the thread is taken as one decision, and the
@@ -321,32 +322,33 @@ versions reported a head restating a delivery that was a second decision; the in
 and of a repair that left a head holding two decisions are those
 `design@agent-skills@one-decision-per-head` and `design@agent-skills@reviewer-reports-the-partition`
 record. The rival that maps one thread to one decision contradicts
-`design@agent-skills@one-decision-per-head` for every thread whose rivals lost on different axes.
+`design@agent-skills@one-decision-per-head` for every thread whose choices the test groups apart.
 
 **Relies on:**
 
 - `design@agent-skills@one-decision-per-head`
+- `design@agent-skills@one-home-for-head-rules`
 
 ### No rule ties an entry's slug to the slug of the thread that gave its decision `##entry-slug-unrelated-to-its-thread`
 
 An entry that records a decision of a design discussion takes its slug as every new entry does,
-under the rules on a head's shape, and the slug of the thread the decision came from is no input to
-it. A thread's slug is minted when the thread opens, before its decided shape is known, and it
+under the writing procedure of a head, and the slug of the thread the decision came from is no input
+to it. A thread's slug is minted when the thread opens, before its decided shape is known, and it
 names a shape that can carry several decisions, per
-`design@agent-skills@thread-yields-its-decisions-at-closure`, so it names more than any one of
-them. Given to one decision's entry, it pulls the writer toward one head for the whole shape,
-against `design@agent-skills@one-decision-per-head`, or toward a slug broader than the decision its
-head takes, which misleads by `design@agent-skills@title-misleads-bar`. The review of the plan
-document of the milestone of the consumer interface found one instance of each before that plan's
-repair: a head planned under the slug of a thread that carried three decisions, and the slug of a
-thread given to a head deciding something the slug does not name. The rule that gives a thread's
-slug to one decision's entry is the design not kept, `rejected@agent-skills@thread-slug-is-entry-id`.
+`design@agent-skills@thread-yields-its-decisions-at-closure`, so it names more than any one of them.
+Given to one decision's entry, it pulls the writer toward one head for the whole shape, against
+`design@agent-skills@one-decision-per-head`, or toward a slug broader than the decision its head
+takes, which misleads by `design@agent-skills@title-misleads-bar`. The review of the plan document
+of the milestone of the consumer interface found one instance of each before that plan's repair: a
+head planned under the slug of a thread that carried three decisions, and the slug of a thread given
+to a head deciding something the slug does not name. The rule that gives a thread's slug to one
+decision's entry is the design not kept, `rejected@agent-skills@thread-slug-is-entry-id`.
 
-Two installed texts state it, so it earns its head by entry test 2: the rules on a head's shape,
-under which an entry from a thread takes its slug by the rule on every new slug, and the design
-skill's closure of a thread, under which each decision takes its slug when its entry is written, by
-that rule. What is built in place of the tie is that rule,
-`design@agent-skills@new-slug-refused-by-design-or-rejected-entry`.
+Two installed texts state it, so it earns its head by entry test 2: the writing procedure of a head,
+`path@agent-skills@fragments/head-writing.md`, under which an entry from a thread takes its slug by
+the rule on every new slug, and the design skill's closure of a thread, under which each decision
+takes its slug when its entry is written, by that rule. What is built in place of the tie is that
+rule, `design@agent-skills@new-slug-refused-by-design-or-rejected-entry`.
 
 **Relies on:**
 
@@ -361,10 +363,10 @@ When a thread of a design discussion closes `approved` or `argued`, each decisio
 that keeps the deliberation states the mapping from the thread to the slug of each entry it gave,
 `#<thread> → <slug-1>, <slug-2>`: the plan document's harvest row on the full path, or the commit
 message on the bounded path. `git log --grep` on the thread's name then finds a commit message that
-states the mapping, and `git log -G` a plan document's diff that does. The installed rules on a
-head's shape state the mapping, the design skill names the harvest row's mapping as the one place a
-plan document keeps a thread's plain name, and the planning skill's table of a plan document's
-sections gives the mapping to the Harvest row.
+states the mapping, and `git log -G` a plan document's diff that does. The installed writing
+procedure of a head, `path@agent-skills@fragments/head-writing.md`, states the mapping, the design
+skill names the harvest row's mapping as the one place a plan document keeps a thread's plain name,
+and the planning skill's table of a plan document's sections gives the mapping to the Harvest row.
 
 An entry's slug owes nothing to the slug of its thread, per
 `design@agent-skills@entry-slug-unrelated-to-its-thread`, so the mapping is the only link from a
@@ -393,9 +395,14 @@ rival and the fact that defeated it. On the full path the lines are in the threa
 the decided design of the plan document's `README.md`, which holds every condition of a decided
 thread, per `design@agent-skills@discussion-record-apart`; on the bounded path, in the commit
 message, among the rivals that lost with their reasons, per
-`design@agent-skills@bounded-path-records-in-the-commit-message`. A decision those records give no
-line of its own is recorded as `design@agent-skills@decision-lined-in-the-commit-that-writes-its-head`
-says. The installed planning skill's table of a plan document's sections and the design skill's
+`design@agent-skills@bounded-path-records-in-the-commit-message`. Outside those two records, a
+decision with a head takes no line in the commit that writes the head, since the head holds its
+nearest rival and the fact that defeated it, per `design@agent-skills@standing-argument-in-head`; a
+decision with no head keeps its line in the message of the commit that implements it, the one record
+of its rival, and the decision-record reviewer judges such a line against the change and the comment
+at its code, as the entry tests send such a decision there. The installed writing procedure of
+`path@agent-skills@fragments/head-writing.md` states the record, and the installed reviewer the
+judgement. The installed planning skill's table of a plan document's sections and the design skill's
 threads and their states state it.
 
 The harvest writes each head's standing argument, which holds the fact that defeated the head's
@@ -412,41 +419,20 @@ tree contains and that at least one reviewer is briefed blind, as
 `skill@knowledge-architect-review@review-invariants` says: the lines would reach no blind
 reviewer and no later reader.
 
+The rival that also lines a decision with a head in the commit that writes it, and has the reviewer
+judge those lines row by row, lost: of 37 decision-record findings on commit-message lines in ten
+pull requests, 27 were repaired by a history edit of the branch, and 5 of the 11 that depended on
+the line rule were defects of a line whose head was correct; the counts are those the commit
+"[plans] A milestone of two slices: the rules on heads cut by act, and the session carries its own
+work" records, re-taken by reading the commits on the main branch of pull requests 103, 104, 106,
+108, 111, 113, 114, 115, 117 and 118 whose subject names a review or a re-review of the record. The
+rival is `rejected@agent-skills@decision-lined-in-the-commit-that-writes-its-head`.
+
 **Relies on:**
 
 - `design@agent-skills@discussion-record-apart`
 - `design@agent-skills@bounded-path-records-in-the-commit-message`
 - `design@agent-skills@standing-argument-in-head`
-
-### A decision with no line of its own in the record of its thread is recorded one line per decision in the message of the commit that writes its head, which the decision-record review judges row by row `##decision-lined-in-the-commit-that-writes-its-head`
-
-A decision that neither a plan document's decided design nor a bounded path's commit message gives
-a line of its own, per `design@agent-skills@decision-recorded-in-one-line`, is recorded in that
-head's form, one line per decision, its statements, its nearest rival and the fact that defeated
-it, in the message of the commit that writes its head. Such a decision is one from no thread, met
-during work, a split answering a review or an audit's conversion; one a harvest cuts otherwise than
-the thread's closure grouped it; or one of a plan document whose decided design holds no line per
-decision. The decision-record reviewer judges row by row the lines of every commit of the range it
-reviews whose message records decisions one line each, a split's included: a statement in no line,
-a rival that is not the nearest, a statement in the wrong group. Each commit that writes such a
-head is in the range of the review before its merge, and a split's is in the range of the
-re-review the split triggers, per
-`design@agent-skills@only-a-head-changing-repair-is-reviewed-again`; the judgement changes what a
-review reads, not when one runs or when the re-review ends. The rules on a head's shape state the
-lines, and the installed decision-record reviewer states the judgement.
-
-The nearest rival records no lines: the writer gives each statement its nearest rival, as
-`design@agent-skills@one-decision-per-head` orders, the commit records nothing, and the reviewer
-groups the statements afresh. It lost: a grouping of the reviewer's own leaves the writer of the
-next repair rebuilding the rivals from memory, while a finding tied to one of the writer's lines
-names what that repair changes. The heads that repairs left holding two decisions are the instances
-`design@agent-skills@reviewer-reports-the-partition` records.
-
-**Relies on:**
-
-- `design@agent-skills@decision-recorded-in-one-line`
-
-## The consumer interface
 
 ### A project's consumer interface is what its goals name an intended consumer for, and everything else it exposes is internal `##consumer-interface-argued-from-goals`
 
