@@ -33,8 +33,9 @@ key generates nothing, per `design@model@assembled-changelog-from-two-crates`: t
 walked as any other, so a file at it inherits nothing from the key, and one that opens with the
 generated header is a finding, per `design@check@generated-header-at-an-unassembled-path`. Every other path in the manifest is one
 git tracks, and `tree` asserts each one exists. **A declared path is spelled the way git lists
-it**, with no `.` segment, no `..` segment and no leading `/`: a `.` segment is dropped when
-the manifest loads, so two spellings of one directory are one declaration, and a row holding
+it**, with no `.` segment, no empty segment, no `..` segment and no leading `/`: a `.` segment
+and an empty segment, as in `a//b`, are dropped when the manifest loads, so two spellings of one
+directory are one declaration, and a row holding
 `..` or an absolute path is refused as a finding and acted on by nothing, because what it
 names depends on where the manifest sits rather than on the tree.
 

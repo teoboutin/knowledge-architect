@@ -587,6 +587,28 @@ fn two_anchors_sharing_a_name_keep_the_first_declared() {
     assert_eq!(paths, vec![Path::new(""), Path::new("a/widget")]);
 }
 
+/// The claim: an empty segment of a declared path is dropped with no complaint, as a `.` segment
+/// is, so `a//b` and `a/b` are one declaration, per `design@model@git-supplies-the-walk`.
+/// Mutations checked, each caught: in `normalise_one`, `    *path = out;` made
+/// `    if !path.to_string_lossy().contains("//") { *path = out; }`, which keeps the segment; and
+/// made `    if path.to_string_lossy().contains("//") { return false; } *path = out;`, which
+/// refuses the row with no complaint.
+#[test]
+fn an_empty_segment_of_a_declared_path_is_dropped_with_no_complaint() {
+    let mut complaints = Vec::new();
+    let mut path = PathBuf::from("a//b");
+    assert!(normalise_one(
+        "[walk] skip-dirs",
+        &mut path,
+        &mut complaints
+    ));
+    // Compared as text: `Path` equality compares components, which hold no empty segment, so
+    // `Path::new("a//b") == Path::new("a/b")` holds whether or not the segment was dropped. The
+    // text is spelled with `/`, since the path is built again with the system's separator.
+    assert_eq!(crate::finding::slashed(&path), "a/b");
+    assert!(complaints.is_empty(), "{complaints:?}");
+}
+
 #[test]
 fn a_parent_segment_or_an_absolute_path_is_a_complaint_and_the_row_is_dropped() {
     // What such a row names depends on where the manifest sits, not on the tree, and

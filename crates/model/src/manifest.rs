@@ -846,10 +846,11 @@ impl Manifest {
 /// segment, no `..` segment and no leading `/`.** A row spelled otherwise matched nothing, so
 /// a location declared with `path = "./docs"` was reported absent while `docs` existed, and
 /// a `..` segment was read by the nesting check as one more component of the path. A `.`
-/// segment is dropped, so a dot-spelled and a plain `docs` are one declaration; a `..`
-/// segment and an absolute path are refused, because what they name depends on where the
-/// manifest sits rather than on the tree. A refused row leaves its list and is reported, so it
-/// is acted on by nothing.
+/// segment and an empty segment are dropped, so a dot-spelled and a plain `docs` are one
+/// declaration, as are a path spelled with a doubled `/` and the same path with a single one; a
+/// `..` segment and an absolute path are refused, because what they name depends on where the
+/// manifest sits rather than on the tree. A refused row leaves its list and is reported, so it is
+/// acted on by nothing.
 fn normalise_paths(declared: &mut Declared, complaints: &mut Vec<Finding>) -> Result<(), String> {
     declared
         .project
