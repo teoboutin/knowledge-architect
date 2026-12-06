@@ -64,13 +64,13 @@ fourth brings:
   at the design audit, holds the question on the documentation of each public item a changed
   public interface adds or changes, its nearest rival a reviewer of its own, which the same method
   makes a dispatch for nothing. The citing sites are re-pointed to the head whose part each cites:
-  development.md:157 and :170 to the new head, reviews.md:28 kept, and the reviewer's `%%` lines
+  development.md to the new head, reviews.md kept, and the reviewer's `%%` lines
   7 and 8, which step 3 rewrites, to both. Both heads are judged alone by the design-record
   auditor briefed to check, before the step's commit;
 - `design@agent-skills@dependency-decision-home`: its first sentence narrowed to a decision about
   how Components depend on each other, as its title and the sibling head
   `design@agent-skills@shared-code-decisions-go-to-the-lowest-enclosing-component` have it,
-  keeping "Which Components exist", which the sibling cites it for at components.md:231, and its
+  keeping "Which Components exist", which the sibling cites it for at components.md, and its
   clause that a dependency decision stays a head rather than a principle; its sentence "Points 1
   and 4 of the decision-recording skill's rule on the owning Component state it, and the
   component-creation skill restates it in one sentence" removed, since a head never lists what
@@ -373,9 +373,9 @@ development, goal-setting and setup skills, each `SKILL.md` in the directory of 
 - The reading of entry test 1 that the conforming step cuts out of
   `design@agent-skills@a-head-is-owed-by-an-entry-test`, `design@agent-skills@entry-test-1-covers-every-kind-of-interface`,
   restated over the consumer interface, at the harvest. Cited, at the design audit, as the head it
-  is cut out of: the agent-skills design subdocuments components.md:319,
-  design-skill-and-heads.md:348 and :354, owner-and-intent.md:117 and :128, shipped-set.md:182 and
-  what-earns-a-record.md:157 and :232, each read by the harvest and kept where it cites the head
+  is cut out of: the agent-skills design subdocuments components.md,
+  design-skill-and-heads.md, owner-and-intent.md, shipped-set.md and
+  what-earns-a-record.md, each read by the harvest and kept where it cites the head
   without restating test 1; the issues `issue@agent-skills@a-light-verdict-s-demand-can-be-left-unanswered`,
   `issue@agent-skills@audit-axes-beyond-the-design-record`,
   `issue@agent-skills@the-material-finding-duty-has-no-head` and
@@ -389,13 +389,13 @@ development, goal-setting and setup skills, each `SKILL.md` in the directory of 
 - `design@agent-skills@code-claims-reads-documentation-completeness`, which the conforming step cuts out of
   `design@agent-skills@code-claims-scope`, rewritten by the harvest to the reviewer's narrowed check.
   Cited, once the conforming step re-points them, at: the reviewer's source lines 7 and 8, a `%%`
-  comment, updated by step 3; the agent-skills design subdocument development.md:157 and :170, read
+  comment, updated by step 3; the agent-skills design subdocument development.md, read
   by the harvest. `design@agent-skills@code-claims-scope`, kept for the reading of every statement
-  about code a diff writes, is cited at reviews.md:28 and by the reviewer's `%%` comment, and is
+  about code a diff writes, is cited at reviews.md and by the reviewer's `%%` comment, and is
   not rewritten.
 - `design@agent-skills@dependency-decision-home`, "gives the second a consumer of its interface"
   rewritten to "a dependent" by the harvest. Cited at: the component-creation skill's source line 74,
-  a `%%` line, the agent-skills design subdocuments components.md:231 and goals.md:331, and the
+  a `%%` line, the agent-skills design subdocuments components.md and goals.md, and the
   fragment of the owning Component line 5, a `%%` line, each read by step 2.
 
 **The heads this slice's work or harvest touches without reversing or rewriting them**, drawn from
@@ -409,7 +409,7 @@ its interface" and "public interface" in every design home:
   that states the ask, at the harvest.
 
 The same grep, matched across a line break, also returns
-`design@agent-skills@shared-code-decisions-go-to-the-lowest-enclosing-component`, components.md:261,
+`design@agent-skills@shared-code-decisions-go-to-the-lowest-enclosing-component`, components.md,
 `design@cli@arguments-parse-through-clap`, the cli design home line 71, and
 `design@transcript@transcript-command-reads-any-project`, the transcript design home line 15: each
 says "public interface" in Rust's sense of visibility, which `thread@consumer-interface@interface-terms`
@@ -568,7 +568,7 @@ heads re-points the head-entry-tests fragment's `%%` lines to them and installs 
   such work bounded; the rival, the premortem for any interface some other code consumes, runs it
   where nothing outside the change can fail. The Migration entry is the changelog's. The incumbent, test 1 read literally, is judged by the recording tests for a
   `rejected` entry, as the reversal check moves an incumbent that meets one.
-  `#head-test-reads-the-interface → entry-test-1-reads-the-consumer-interface, consumer-interface-documentation-completeness-is-reviewed, code-claims-reads-documentation-completeness`,
+  `#head-test-reads-the-interface → entry-test-1-reads-the-consumer-interface, consumer-interface-documentation-completeness-is-reviewed, documentation-completeness-read-on-the-consumer-interface-alone, code-claims-reads-documentation-completeness`,
   with `design@agent-skills@entry-test-1-covers-every-kind-of-interface` in place of the first slug where the reading
   lands there. Per D1 of
   the milestone document, the harvest adds to

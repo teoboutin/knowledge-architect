@@ -183,7 +183,7 @@ slice that judges or updates each, are listed in each slice's spec: the installe
 | decision | change | slice |
 | --- | --- | --- |
 | `design@agent-skills@a-head-is-owed-by-an-entry-test` | test 1 restated over the consumer interface, in the head of its reading of test 1 that slice 1's conforming step cuts out of it | 1 |
-| `design@agent-skills@code-claims-scope` | the reviewer's check reads the consumer interface, in the head on documentation completeness that slice 1's conforming step cuts out of it | 1 |
+| `design@agent-skills@code-claims-scope` | the reviewer's check reads the consumer interface, in `design@agent-skills@documentation-completeness-read-on-the-consumer-interface-alone`, cut out of it by slice 1's conforming step and harvest | 1 |
 | `design@agent-skills@dependency-decision-home` | "a consumer of its interface" becomes "a dependent" | 1 |
 | `design@knowledge-architect@versioning-policy` | the table classes what the consumer interface does | 2 |
 | `design@knowledge-architect@changelog-entries` | entries only for changes of the consumer interface | 2 |
@@ -304,16 +304,21 @@ dependent               a Component that depends on another (replaces "consumer"
 `path@agent-skills@docs/design/goals.md`   slice 1, its conforming step:
                         `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`
 `path@agent-skills@docs/design/reviews.md`   slice 1, its conforming step:
-                        `design@agent-skills@code-claims-reads-documentation-completeness`
-`path@agent-skills@docs/design/development.md`           slice 1, each only where an entry test passes:
-                        `internal-change-keeps-no-shim`, `internal-status-marked-by-scope`
+                        `design@agent-skills@code-claims-reads-documentation-completeness`; its
+                        harvest: `design@agent-skills@consumer-interface-documentation-completeness-is-reviewed`,
+                        `design@agent-skills@documentation-completeness-read-on-the-consumer-interface-alone`
+`path@agent-skills@docs/design/development.md`           slice 1, its harvest:
+                        `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`;
+                        not written, each stated by the development skill alone, so entry test 2
+                        fails: `internal-change-keeps-no-shim`, `internal-status-marked-by-scope`
 `path@knowledge-architect@docs/design/naming-and-packaging.md`   slice 2: `this-repository-s-consumer-interface`,
                         `printed-output-internal-unless-named`
 `path@agent-skills@docs/design/what-earns-a-record.md` or the home the harvest's subject judgement gives,
-                        slice 1, each only where an entry test passes:
-                        `consumer-rule-installed-before-release-procedure`, `design@agent-skills@consumer-scope-met-at-pin-move`
-`path@agent-skills@docs/design/goals.md`   slice 1, each only where an entry test passes:
-                        `goal-setting-asks-the-consumer-questions`,
+                        slice 1: `design@agent-skills@consumer-scope-met-at-pin-move`; not written, a
+                        choice of the work's order that no text applies, so no test passes:
+                        `consumer-rule-installed-before-release-procedure`
+`path@agent-skills@docs/design/goals.md`   slice 1, not written, each stated by goal-setting alone, so
+                        entry test 2 fails: `goal-setting-asks-the-consumer-questions`,
                         `consumer-questions-are-guidance-not-rules`
 `path@knowledge-architect@docs/design/components.md`   slice 2, only where step 6 reverses its head:
                         `maintenance-tool-uses-exports`

@@ -76,19 +76,20 @@ rule of this skill.
 %% per `design@agent-skills@goal-batch-ruled-in-the-tree`. Step 1 gains no discussion of a draft's
 %% consequences before the draft: the two recorded cases of an intent the owner did not hold yet
 %% were goals of a new Component, which no Component states any longer. Its questions follow the
-%% three kinds of rule 1, the first three asking whom the project serves and for what, the purpose
-%% and scope the consumer interface is argued from, as guidance and no binding rule.
-%% The questions are here rather than in setup, which runs once and hands the goals to this skill,
-%% and are guidance, since a rule on goals that only this skill states is the rival
-%% `design@agent-skills@goal-standard-rules` rejects.
+%% three kinds of rule 1.
+%% The questions are here rather than in setup, whose paragraphs would be a second list of
+%% overlapping questions that drifts from this one, and are guidance, since a rule in this skill
+%% alone is the rival `design@agent-skills@goal-standard-rules` rejects, and a rule in the goal
+%% standard would have the goal reviewer check what the Migration entry carries, the check
+%% `rejected@agent-skills@consumer-scope-check-in-whole-set-goal-review` records.
 1. **Ask the owner to state their intent** for the project, and any goals they already have, in
    their own words. These questions help: whom does the project serve; what service does it provide
    them; under which conditions is it expected to keep that promise, and what is it explicitly not
    for; which comes first where two of these compete. The answers to the first three are what the
    project's consumer interface is argued from: what its intended consumers meet, which the project
-   records and keeps compatible. A goal names the consumers and the use, never the items. Where the
-   goals leave them out, agents judge the interface too large: they keep compatibility shims, and
-   write changelog entries and design heads, for code no intended consumer uses.
+   records and keeps compatible. A goal names the consumers and the use. Where the goals leave them
+   out, agents judge the interface too large: they keep compatibility shims, and write changelog
+   entries and design heads, for code no intended consumer uses.
 2. **Refine the wording** of what the owner stated. **Propose further goals** from the existing
    documentation, or from the code and content when the documentation does not say enough.
 3. **Write a draft that goes into the goals home verbatim if it is approved**.

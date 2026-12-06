@@ -97,9 +97,9 @@ a purpose of the project, a scope that bounds one or a ranking between two, and 
 argument or a choice at a fork, which lands as the table of what the owner brings says; an argument
 the owner made earns a head by the tests above, like any other.
 
-Where the owner wants an item no goal covers in the consumer interface, the route is a goal drafted under `skill@knowledge-architect-goal-setting` that names its intended
-consumer and their use, never a head that declares the item part of the consumer interface on
-intent alone.
+Where the owner wants an item no goal covers in the consumer interface, the route is a goal drafted
+under `skill@knowledge-architect-goal-setting` that names its intended consumer and their use, never
+a head that declares the item part of the consumer interface on intent alone.
 
 A choice that turns on what the specification means, or on how the tool behaves, is expensive to
 get wrong and expensive to derive again, and it is visible: the argument quotes the specification

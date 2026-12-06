@@ -81,12 +81,11 @@ defines it: reversing the decision would change what an intended consumer uses. 
 signature that crosses the boundary between two internal Components passes no test 1, since its
 reversal is a mechanical migration made in the same change, every caller being in the project, and
 no consumer adapts to it; test 2 still admits it where one reason must be respected at more than
-one site. The head-entry-tests fragment states the reading, and the same reason, a reversal no
-consumer meets, narrows to the consumer interface the design skill's premortem trigger on the
-bounded path, in `skill@knowledge-architect-design@decision-authority`: two texts, so the reading earns
-its head by entry test 2.
+one site. The same reason, a reversal no consumer meets, narrows to the consumer interface the
+design skill's premortem trigger on the bounded path, in
+`skill@knowledge-architect-design@decision-authority`.
 
-The nearest rival reads test 1 literally: every item the language makes public crosses the boundary
+The nearest rival reads test 1 literally: every item the language makes reachable crosses the boundary
 of a separately built unit, so in a workspace of several crates every public item of every crate
 passes. It lost: a head on an interface between internal Components records a decision whose
 reversal no consumer meets, and costs every later grounding and review the reading that
@@ -457,9 +456,7 @@ goal needs it there, or where the goals support an intended consumer of it, and 
 goal that supports it enters the project. Everything else the project exposes is internal: it earns
 no head by entry test 1, per `design@agent-skills@entry-test-1-reads-the-consumer-interface`. A goal names the consumers and their use, never the items,
 per `design@agent-skills@goal-outcome-survives-empty-skeleton`; the heads that record the interface
-name the items, per `design@agent-skills@consumer-interface-recorded-in-heads`. The head-entry-tests
-fragment defines the term, and the decision-recording, development, goal-setting and setup skills,
-the review skill and the code-claims reviewer act on it, so the rule earns its head by entry test 2.
+name the items, per `design@agent-skills@consumer-interface-recorded-in-heads`.
 
 It serves `goal@agents-work-without-drift`, which asks that an agent tell what it may change from
 the recorded design rather than by guessing: here, whether an item is promised to a consumer is read
@@ -493,10 +490,7 @@ The installed text calls the part of what a project exposes that its goals name 
 for its consumer interface, and the rest internal, as
 `design@agent-skills@consumer-interface-argued-from-goals` defines them; "public" keeps its Rust
 meaning of visibility, so an internal crate still has a public API, through which its integrated
-tests drive it, per `principle@integrated-test-through-public-api`. The head-entry-tests fragment defines the term, and each source of the installed
-text that `grep -rl 'consumer interface' crates/agent-skills/content crates/agent-skills/fragments`
-lists uses it; a writer who rewords one of them meets the same rivals, so the choice earns its head
-by entry test 2.
+tests drive it, per `principle@integrated-test-through-public-api`.
 
 The rivals lost:
 
@@ -517,15 +511,15 @@ formats and the output a head names.
 The decision-recording skill has a project record its consumer interface in design heads, each
 argued from its goals: the root's design home holds one head listing the Components in it, and in a
 Rust project the crates, each argued from the goals that name its intended consumers and their use,
-and a Component only part of which is in it holds a head saying which part. Entry test 1 reads the
-consumer interface, and the code-claims reviewer and the development skill's status line read it as
-those heads record it, so the decision-recording, development and setup skills and the code-claims
-reviewer state it: it earns its head by entry test 2.
+and a Component only part of which is in it holds a head saying which part. The interface itself
+comes from the goals, per `design@agent-skills@consumer-interface-argued-from-goals`; the
+code-claims reviewer and the development skill's status line read it as those heads record it, so
+without such a head neither has a record to read.
 
-Without such a head a project's consumer interface is empty under
-`design@agent-skills@consumer-interface-argued-from-goals`, and knowledge-architect ships no other
-mode for that state. So the head is an ask of every target project, which this head states and
-holds on its argument, per `principle@ask-by-reliance`: the setup skill lists it with the other
+Knowledge-architect ships no mode for a project without such a head, which would be the ask's
+rival, since the code-claims reviewer and the status line rely on the head and a property an
+instruction relies on is an ask. So the head is an ask of every target project, which this head
+states and holds on its argument, per `principle@ask-by-reliance`: the setup skill lists it with the other
 asks, per `design@agent-skills@asks-stated-in-installed-text`, and the release that ships the rule
 names it in a Migration entry, so a project meets it at its pin move.
 
@@ -542,15 +536,14 @@ goal ranks: the session's ranking.
 ### Each crate states its status in one line of its crate-level documentation, which cites the head recording the consumer interface `##crate-status-line-cites-the-interface-head`
 
 The development skill has each crate state its status in one line in its crate-level documentation,
-the `//!` lines at the top of its src/lib.rs, or of its src/main.rs where it has no library target,
-citing the head of `design@agent-skills@consumer-interface-recorded-in-heads`: a crate in the
-consumer interface says it is part of it, and an internal crate says that it serves the project's
-own crates, is not intended for use outside the project, and that its API, but an item a crate in
-the consumer interface re-exports, may change in any release with no entry in its changelog. The
-maintenance crate the setup skill writes carries no line when the setup writes it, since it is
-written before the head the line cites, and it gains its line with the other crates once the
-project writes that head. The decision-recording skill restates the line where it says how the interface is
-recorded, so the decision earns its head by entry test 2.
+the `//!` lines at the top of its library's crate root, or, in a package with no library target, of
+each binary's crate root, citing the head of
+`design@agent-skills@consumer-interface-recorded-in-heads`: a crate in the consumer interface says
+it is part of it, and an internal crate says that it serves the project's own crates and is not
+intended for use outside the project, with what `skill@knowledge-architect-development` has it say
+of its changes. The maintenance crate the setup skill writes carries no line when the setup writes
+it, since it is written before the head the line cites, and it gains its line with the other crates
+once the project writes that head.
 
 It serves `goal@agents-work-without-drift`, under which an agent tells whether an item is promised
 to a consumer by reading a recorded statement. The nearest rival keeps the status in the heads
@@ -564,18 +557,20 @@ and such an edit still meets the line at the top of the crate.
 
 - `design@agent-skills@consumer-interface-recorded-in-heads`
 
-### An item a crate in the consumer interface re-exports is in the consumer interface at the re-exporting path, with every public method of its type `##re-exported-item-is-interface-at-the-consumer-s-path`
+### An item a crate in the consumer interface re-exports is in the consumer interface at the re-exporting path, with the methods a consumer can call there `##re-exported-item-is-interface-at-the-consumer-s-path`
 
 Where a crate in the consumer interface re-exports an item another crate defines, the item is in the
 consumer interface, as `design@agent-skills@consumer-interface-argued-from-goals` defines it, at the
-re-exporting path, with every public method of its type, whatever crate holds its code; the crate
-that defines it may stay internal. The decision-recording and development
-skills state it, so it earns its head by entry test 2.
+re-exporting path, with every method a consumer can call on it at that path, whatever crate holds
+the method's code, except the methods of a trait that only an internal crate of the project makes
+nameable; the crate that defines it may stay internal.
 
 The nearest rival makes the crate that defines the item an interface crate. It lost: a consumer
 names in its build and in its imports the crate it depends on, not the crate that holds the code,
-so the re-exporting crate's path and its changelog are what the consumer meets; and every public
-method of the type is callable at that path, whichever crate defines it.
+so the re-exporting crate's path and its changelog are what the consumer meets; and those methods
+are callable at that path, whichever crate defines them, while a method of a trait that only an
+internal crate makes nameable is callable only where that trait is in scope, which a consumer
+reaches only by depending on an internal crate, which no intended consumer does.
 
 **Relies on:**
 

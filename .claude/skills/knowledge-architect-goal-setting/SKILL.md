@@ -122,9 +122,9 @@ rule of this skill.
    them; under which conditions is it expected to keep that promise, and what is it explicitly not
    for; which comes first where two of these compete. The answers to the first three are what the
    project's consumer interface is argued from: what its intended consumers meet, which the project
-   records and keeps compatible. A goal names the consumers and the use, never the items. Where the
-   goals leave them out, agents judge the interface too large: they keep compatibility shims, and
-   write changelog entries and design heads, for code no intended consumer uses.
+   records and keeps compatible. A goal names the consumers and the use. Where the goals leave them
+   out, agents judge the interface too large: they keep compatibility shims, and write changelog
+   entries and design heads, for code no intended consumer uses.
 2. **Refine the wording** of what the owner stated. **Propose further goals** from the existing
    documentation, or from the code and content when the documentation does not say enough.
 3. **Write a draft that goes into the goals home verbatim if it is approved**.

@@ -156,16 +156,16 @@ The setup asks a crate a target project publishes to warn on `missing_docs`,
 documented with no reading. What an item's documentation says is the code-claims axis's: read for
 truth wherever a diff writes it, per `design@agent-skills@code-claims-scope`, and, for an item of the
 consumer interface, read for what it leaves out, per
-`design@agent-skills@consumer-interface-documentation-completeness-is-reviewed`, by the method
+`design@agent-skills@consumer-interface-documentation-completeness-is-reviewed` and
+`design@agent-skills@documentation-completeness-read-on-the-consumer-interface-alone`, by the method
 `design@agent-skills@code-claims-reads-documentation-completeness` argues against a reviewer of its
 own. The code-claims axis does not judge whether an item is documented, so on the consumer interface
 the review relies on the lints turned into failures, which makes them an ask of every target
 project, per `principle@ask-by-reliance`, held on this head's argument; how they are turned into
 failures is `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`. The ask covers
 every crate a project publishes, where the review's reliance covers the crates of the consumer
-interface, a departure from `principle@ask-by-reliance` held until the owner rules on narrowing the
-ask, since the narrowing changes an ask every target project meets:
-`issue@agent-skills@the-documentation-lints-are-asked-of-published-crates-no-review-relies-on`.
+interface: the narrowing of the ask to those crates is decided on `principle@ask-by-reliance` and
+not yet built, `issue@agent-skills@the-documentation-lints-are-asked-of-published-crates-no-review-relies-on`.
 
 **Relies on:**
 
@@ -180,8 +180,7 @@ with warnings denied, turns them into failures; the gate is part of the ask, so 
 such gate from its list, the one exception of `design@gates@a-project-holds-its-gate-list`. The
 rival, the lints at `"deny"` with no gate asked, fails: `missing_errors_doc` and
 `missing_panics_doc` are clippy's lints, so clippy runs either way, and a gate asked to run it
-denying warnings asks nothing more. The setup skill's asks and the gates library's rule on a
-project's gate list state it, so it earns its head by entry test 2.
+denying warnings asks nothing more.
 
 **Relies on:**
 

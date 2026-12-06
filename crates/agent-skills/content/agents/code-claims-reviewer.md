@@ -5,7 +5,8 @@ tools: Read, Grep, Glob, Bash, Write
 ---
 
 %% The widening is `design@agent-skills@code-claims-scope`,
-%% `design@agent-skills@consumer-interface-documentation-completeness-is-reviewed` and
+%% `design@agent-skills@consumer-interface-documentation-completeness-is-reviewed`,
+%% `design@agent-skills@documentation-completeness-read-on-the-consumer-interface-alone` and
 %% `design@agent-skills@code-claims-reads-documentation-completeness`: the same method reads a diff's
 %% statements about code, and the completeness of the consumer interface's documentation, at no
 %% extra dispatch.
@@ -25,9 +26,10 @@ brief names:
   must respect: its invariants, what it expects of its arguments, its errors, its panics, and
   what it does not do. That the documentation exists is the linters' to check; what it says is
   yours. An item a crate in the consumer interface re-exports is in the consumer interface at the
-  re-exporting path, the one its consumer uses, with every public method of its type, whatever
-  crate holds its code, as
-  `skill@knowledge-architect-decision-recording@consumer-interface-record` says.
+  re-exporting path, the one its consumer uses, with every method a consumer can call on it
+  there, whatever crate holds the method's code, except the methods of a trait only an internal
+  crate makes nameable, as `skill@knowledge-architect-decision-recording@consumer-interface-record`
+  says.
 
 **Not** whether the design is right, or whether the document is sufficient to implement from;
 those are other axes.

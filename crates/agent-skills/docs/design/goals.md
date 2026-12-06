@@ -642,8 +642,9 @@ step asks. An existing project, whose goals were drafted before that step asked 
 its pin move: the release that ships the consumer interface rule carries a Migration entry asking
 each project to write its consumer interface head, or heads, from its goals, and writing that head
 reads the goals for the consumers they name; where they name none, the work goes to goal-setting,
-where the first step asks the questions. Without that head the project's consumer interface is
-empty, per `design@agent-skills@consumer-interface-recorded-in-heads`, so the entry is owed anyway,
+where the first step asks the questions. Without that head the code-claims reviewer and the status
+line have no record to read, per `design@agent-skills@consumer-interface-recorded-in-heads`, so the
+entry is owed anyway,
 and it is an occasion whose own work needs the goals read, as `design@agent-skills@audit-triggers`
 admits. It is a decision about an absence, which no text states, so it earns its head by entry
 test 2.

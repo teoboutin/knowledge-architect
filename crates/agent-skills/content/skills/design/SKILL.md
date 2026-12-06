@@ -179,11 +179,9 @@ whether the work began before the discussion opened decides it.
   at the owner's ruling, with no premortem.
 
 %% The premortem runs where a reversal would be costly, depth being proportionate to the cost of
-%% being wrong, and the four name the costly reversals, as the fork of designing-together had them.
-%% The interface is the consumer interface alone, since the reversal of an interface between two
-%% internal Components is a mechanical migration made in the same change, which no consumer adapts
-%% to, per `design@agent-skills@entry-test-1-reads-the-consumer-interface`; the rival, a premortem for
-%% any interface some other code consumes, runs it where nothing outside the change can fail.
+%% being wrong, and its interface is the consumer interface alone, since the reversal of an
+%% interface between two internal Components is a mechanical migration made in the same change,
+%% which no consumer adapts to, per `design@agent-skills@entry-test-1-reads-the-consumer-interface`.
 On the bounded path, the premortem runs when a later reversal of this decision would touch any of
 the four; the four never decide which path is taken.
 To decide, state what that reversal would touch, in nouns. The four: stored
@@ -280,8 +278,8 @@ every suite depends on that every suite must adapt to, are not.
 
 %% The loop is bounded in neither threads nor rounds, since a discussion's size depends on what
 %% grounding, investigation and experiment bring, which nobody knows in advance, and a bound would
-%% bound the discussion, against `design@agent-skills@structure-the-flow`; the cost is a long commit
-%% message when the discussion grows. The one message on a default is
+%% bound the discussion, against `design@agent-skills@structure-the-flow`, at the cost of a long
+%% commit message when the discussion grows, and the one message on a default is
 %% `design@agent-skills@derived-decision-proceeds-on-default`.
 **The loop runs as long as it needs**, threads and rounds unbounded. Where after the search no
 thread has a surviving rival, send **one message**: what the grounding found, the class with the
