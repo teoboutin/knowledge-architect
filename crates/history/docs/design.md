@@ -90,29 +90,37 @@ commit of the range, each stash taken on such a commit, and no remote-tracking r
 `path@elsewhere@triocfd/tools/triocfd-cli/src/triocfd_cli/common/guards.py`. Its reason is not a
 loss: the other ref keeps the old commits, unmoved, so neither shape loses content, per
 `design@knowledge-architect@no-operation-loses-content`. It is that the old commits come back, with
-their old messages, when a branch stacked on the range lands. Under the linear history of
-`goal@serves-one-kind-of-project`, such a branch lands by a rebase onto the rewritten branch, and
-`git rebase` drops each old commit that changes a file, since `reword` keeps every tree, and keeps
-each old commit that changes none, with its old message. Measured with git 2.53.0 by this script,
-run in a new empty directory:
+their old messages, when a branch stacked on the range is rebased onto the rewritten branch, the way
+a branch reaches a linear main under `goal@serves-one-kind-of-project` where it is not squashed; a
+squash merge brings back no old message. `git rebase` drops each old commit that changes a file,
+since `reword` keeps every tree, and keeps each old commit that changes none, with its old message.
+The rival's check counts only a ref whose tip is a commit of the range: a branch already stacked on
+the range with a commit of its own, `s` below, is not counted, and brings the old commit back under
+both shapes. The refusal changes the outcome only for a ref whose tip is a commit of the range when
+`reword` runs, `t` below, a branch given its own commits later. Measured with git 2.53.0 by this
+script, run in a new empty directory:
 
 ```sh
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
 git init -q -b main r; cd r; git commit -q --allow-empty -m base
 git switch -q -c f; echo 1 > a; git add a; git commit -q -m old-a; git commit -q --allow-empty -m old-e
-git switch -q -c s; echo 3 > c; git add c; git commit -q -m c; git switch -q f
+git branch t; git switch -q -c s; echo 3 > c; git add c; git commit -q -m c; git switch -q f
+git for-each-ref --format='%(refname:short)' --points-at f refs/heads/ | tr '\n' ' '; echo   # f t
 A=$(git commit-tree f~1^{tree} -p main -m new-a); E=$(git commit-tree f^{tree} -p $A -m new-e)
 git reset -q --hard $E; git switch -q s; git rebase -q f 2>/dev/null
 git log --format=%s main..s | tr '\n' ' '; echo                   # c old-e new-e new-a
+git switch -q t; echo 4 > d; git add d; git commit -q -m d; git rebase -q f 2>/dev/null
+git log --format=%s main..t | tr '\n' ' '; echo                   # d old-e new-e new-a
 ```
 
-No refusal over refusal: the session ranked the cost of the refusal, a reword refused whenever
-another local branch, tag, worktree's HEAD or stash sits on a commit of the range, above the cost of
-no refusal, an old commit of the range that changes no file brought back with its old message by the
-rebase of a branch stacked on the range, which no goal ranks. Whether the plan names such a ref is
-open in `issue@history@the-dropped-options-of-reword-wait-for-triage`, which lists the triocfd
-tool's `--allow-other-refs`.
+No refusal over refusal: the session ranked the cost of the refusal, a reword refused, until it is
+run again with the rival's `--allow-other-refs`, whenever another local branch, tag, worktree's HEAD
+or stash has its tip on a commit of the range, above the cost of no refusal, for such a ref alone, an
+old commit of the range that changes no file brought back with its old message by the ref's later
+rebase onto the rewritten branch, which no goal ranks. Whether the plan names such a ref is open in
+`issue@history@the-dropped-options-of-reword-wait-for-triage`, which lists the triocfd tool's
+`--allow-other-refs`.
 
 ### `list-large-paths` takes a size threshold alone, 512 KiB by default `##list-large-paths-takes-a-size-alone`
 
@@ -349,7 +357,7 @@ the old head, after its verification and before the branch moves, by `create_uni
 the suffix `-<n>` where the name exists, and prints its name with the undo command. No command drops
 a backup ref by itself. The rival, relying on the remote as the safety net, as the triocfd tool does,
 leaves a branch not yet pushed with no copy on origin, and the reflog, the only other place that
-keeps the old head after the rewrite, counts as a loss under
+keeps the old head after the rewrite where no other ref holds it, counts as a loss under
 `design@knowledge-architect@no-operation-loses-content`; the owner reported that agents kept losing
 commits in history edits, and that recovering from the reflog was painful.
 
