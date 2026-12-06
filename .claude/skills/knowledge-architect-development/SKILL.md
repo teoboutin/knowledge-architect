@@ -130,7 +130,7 @@ writer picks the evidence, and the table says what each form tells:
 | pure logic | a recorded mutation, named | does it map to a claim |
 | golden or snapshot | a mutation of the code that produces the output: it fails, which tells little | does another golden test already cover the same claim |
 | heavy mocks | a mutation of the logic under test, never of the mock | a test that only checks a pass-through to the mock tests the side-effect layer, which needs no test of its own: that is usually the finding |
-| integrated, through the public API | a mutation of the logic it drives | does it observe the claim in what the API returns, or reach for an internal |
+| integrated, through the public API | a mutation of the logic it drives | does it observe the claim in what the API returns, or reach for a private item |
 | nondeterministic or external | none is reliable | the writer's judgement |
 
 An integrated test also has the kind of what it exercises: an integrated test of logic owes the

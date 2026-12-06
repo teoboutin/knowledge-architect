@@ -8,7 +8,7 @@ Component too.
 %% `design@agent-skills@shared-code-decisions-go-to-the-lowest-enclosing-component`.
 1. Does the decision shape the layout of the project: which Components exist, how they depend on
    each other, constraining more than one of them, or how several of them are shaped or packaged? One Component depending on another constrains
-   both: the second gains a consumer of its interface and cannot depend on the first. Then it
+   both: the second gains a dependent and cannot depend on the first. Then it
    belongs in the root Component's design home.
 2. Does it shape how every Component is implemented, or every Component of a kind: a rule each of
    them follows? Then it belongs in the root Component's design home. A kind is a

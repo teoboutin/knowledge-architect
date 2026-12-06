@@ -58,8 +58,9 @@ it.
    part whose existence comes from a design choice, a Component included. A kind of interface, a
    command line, a library API or a check, is an outcome only where it passes the purpose test of
    rule 1, and the drafter asks the owner where the statements do not say. Its exact form, a
-   command's name, a flag or a signature, is a decision: an interface others consume earns a design
-   head. The argument that a design follows from a goal goes in that design's head, which cites it.
+   command's name, a flag or a signature, is a decision, which earns a design head where it is part
+   of the project's consumer interface, as entry test 1 of `primer@design-heads` defines it. The
+   argument that a design follows from a goal goes in that design's head, which cites it.
 3. **It states one direction.** Every term has one meaning in the project; a word the project
    already uses in another sense is defined or replaced. A goal reads two ways when two agents in
    the same situation, reading it, would move in different directions. A goal that admits many
