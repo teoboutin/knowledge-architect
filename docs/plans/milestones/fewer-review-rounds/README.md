@@ -24,8 +24,8 @@ lists is ruled, cited as `milestone@plans@fewer-review-rounds`.
 - It was assembled from the transcript of one session. The discussion begins at the owner's message
   that opens "I'd like to discuss the design record standard rrule about entries needing to hold
   only one decision", and ends at the owner's word on the last checkpoint, the message "agreed on
-  the table". Four later rounds, R12 to R15, answer the plan's reviews in the same session, and the
-  transcript runs to the last. Find the session by that opening message. It holds fifteen rounds,
+  the table". Five later rounds, R12 to R16, answer the plan's reviews in the same session, and the
+  transcript runs to the last. Find the session by that opening message. It holds sixteen rounds,
   below, each named
   by the opening words of the owner's message; R7 was sent twice in the same minute, and its first
   copy, cut after "agreed on outcome-step-loads-the-skill and", is superseded by the complete
@@ -49,6 +49,7 @@ lists is ruled, cited as `milestone@plans@fewer-review-rounds`.
 | R13 | "D2 agreed" |
 | R14 | "q6 agreed to revert D1, name a migration entry." |
 | R15 | "q7 agreed" |
+| R16 | "q8 default" |
 
 The threads and the arguments are in [deliberation](deliberation.md), those of both slices
 included, since this document cites each thread, per
@@ -270,7 +271,10 @@ seeds.
   whose two debts of `design@agent-skills@one-decision-per-head`, an account of its change and a
   measurement re-taken by a procedure, leave with slice 1's rewrite of that head;
   `issue@agent-skills@the-review-cost-counts-are-not-compared-yet` takes the round counts of the
-  fifteen pull requests into its series.
+  fifteen pull requests into its series; its trigger was judged no occasion on the owner's word in
+  R16, Q8, and the comparison is not run: no shape of this milestone turns on whether the workflow
+  lowers the cost of a change across branches, the shapes turned on where re-review findings land,
+  measured within branches, and the cost is the one the owner reported in R1.
 - judged unmet or unaffected, with the ground in the session's reply to the search:
   `issue@agent-skills@a-light-verdict-s-demand-can-be-left-unanswered`,
   `issue@agent-skills@the-repairs-the-re-review-rule-exempts-held-every-record-defect-of-one-review`,
