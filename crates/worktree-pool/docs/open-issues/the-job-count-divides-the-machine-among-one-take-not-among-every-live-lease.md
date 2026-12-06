@@ -17,8 +17,8 @@ parallelism and its memory, which the count exists to bound.
 Instances: the design discussion of the spec of feature worktrees, whose record search graded
 `design@worktree-pool@build-jobs-bound` as conflicting with sessions run in parallel. The owner
 reported in that discussion using several checkouts of one project before feature worktrees
-existed, each running its own takes; the session assumed that those takes met the same bound, which
-nobody measured. No overload has been measured since feature worktrees landed either.
+existed; the session assumed that each ran its own takes and that those takes met the same bound,
+which nobody measured. No overload has been measured since feature worktrees landed either.
 
 The suspected mechanism, in one sentence: the count divides the machine by the agents of the take
 that prints it, and no take sees the leases of another take, nor the build of a feature worktree.

@@ -177,7 +177,10 @@ from the feature worktree's file with Read, in place of the Skill tool. Such an 
 any step, goes out as a general-purpose agent whose brief opens with the feature worktree's agent
 file, body included, in place of the dispatch as that agent that the paragraph above and
 `skill@knowledge-architect-review` give: this repository's branches often rewrite the installed
-reviewers, and a branch that rewrites one would otherwise be judged by the copy it replaces.
+reviewers, and a branch that rewrites one would otherwise be judged by the copy it replaces. The
+session ranked that judgement above the reads this costs a session, over no mitigation, which no
+goal ranks; it reopens on a review that passed a branch which the branch's own new reviewer, run
+afterwards, would have failed.
 
 **A finding of the level `entries` of `[walk.citation-free]` names an installed copy under .claude,
 which is never edited: its repair is in the copy's source under `path@agent-skills@content/`,
