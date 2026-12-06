@@ -88,8 +88,11 @@ at each site:
 - through `cli`, what `klarch` prints:
   - `check`, `check --staged` and `check --fix`: the exit codes 0, 1 and 2; the last line, `PASSED:
     no findings` or `FAILED: <n> findings above`; each finding line by its shape, its location, its
-    message and its repair as lines, while the words of a cause stay internal, per
-    `design@knowledge-architect@cause-text-by-fragment-unless-absence`; the notice naming the phases
+    message and its repair as lines; of a finding's words, each fragment that the failure tables of
+    `agent@knowledge-architect-routing-reviewer` and `agent@knowledge-architect-standing-state-reviewer`
+    quote, each mapped there to what it means and to its repair, which those agents act on, while
+    the other words of a finding stay internal, those of a cause as
+    `design@knowledge-architect@cause-text-by-fragment-unless-absence` tests them; the notice naming the phases
     a stopped run did not judge; the summary lines `checked:`, `registers:` and `references:`; and the
     refusal of `check --fix` naming its two repairs;
   - `commits`: its findings by the same shape, and its exit codes;
