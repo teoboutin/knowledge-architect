@@ -251,9 +251,16 @@ fn a_feature_prints_its_path_first_and_is_refused_under_the_index_variable() {
     let mut lines = out.lines();
     let path = PathBuf::from(lines.next().expect("the path line"));
     assert!(path.is_absolute(), "{out}");
+    // Compared canonicalized, as the take's test compares its slots: the printed path spells the
+    // temporary directory as git does, `/private/var` on macOS and `C:/Users/<long name>` with
+    // mixed separators on Windows, where the sandbox spells it otherwise.
     assert_eq!(
-        path,
-        pool(&sandbox).join("features").join("feat+x"),
+        path.canonicalize().expect("the worktree exists"),
+        pool(&sandbox)
+            .join("features")
+            .join("feat+x")
+            .canonicalize()
+            .expect("the pool's worktree exists"),
         "{out}"
     );
     assert_eq!(
