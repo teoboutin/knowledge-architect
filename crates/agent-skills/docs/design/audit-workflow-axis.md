@@ -292,7 +292,7 @@ the session's reading of it, and the hold in every activity is
 `rejected@agent-skills@growth-held-in-every-activity`. The growth of a sum of instructions is a cost no goal
 ranks, since `goal@only-needed-instructions` judges each instruction. The standard
 holds the count and the report, and the audit's own text the hold, since a fragment names none of
-its hosts that routes differently by host, per `design@agent-skills@admission-rules-home`. Each pass of the agentic-workflow axis also gives the corpus's word count before and after in its
+its hosts that routes differently by host, per `design@agent-skills@admission-standard-routes-no-outcome`. Each pass of the agentic-workflow axis also gives the corpus's word count before and after in its
 commit message, for monitoring.
 
 The metric is the owner's choice: the owner judged instructions, not words, the measure of growth,

@@ -304,40 +304,35 @@ lists, run in the agent configuration's directory.
 ### Every rule on what enters agent-facing text and how a change to it is shaped lives in one section of the agent-configuration skill `##admission-rules-home`
 
 `skill@knowledge-architect-agent-configuration@admission-standard` holds the need test of
-`design@agent-skills@statement-names-an-act`, the evidence an addition needs, the lapse rule, the kind of a gap
-with the rule on a dispatch an instruction fixes, per
-`design@agent-skills@dispatch-fixed-only-on-a-step-property`,
-the shape of a repair with its instruction count and net growth, the record check, and the outcomes
-of a need-test failure. Every actor that writes or judges agent-facing text applies it at the moment it judges: a
-session writing such text, a skill that moves text into it, the review axis on agent-facing text,
-the agentic-workflow axis's auditors and repair steps, a retrospective's proposals, and an analysis
-of received findings. A session writing the text, a skill's move included, and a design discussion
-that decides what an agent-facing text will instruct reach it through the agent-configuration
-skill's trigger, the second so that the standard, the expectations included, is read before the
-instructions are chosen, not after: no design session loads the retrospective skill, and an
-adopting project's grounding reads that project's principles, not this repository's. The section is four fragments, the need test with the outcomes
-of its failure, evidence and kind, the shape of a repair, and the record check, per
-`design@agent-skills@shared-text-fragment`, with the rule on a text's size cost after the shape of
-a repair, per `design@agent-skills@context-cost-of-agent-text`, and each judging actor's text hosts those it applies
-whole, so the standard reaches it at its act; the repair steps of the agentic-workflow axis's
-saved workflow, general-purpose agents, read it by a pointer, since a prompt of the workflow can
-host no fragment. The standard holds what each outcome is; who decides it is each activity's
-own text, by `primer@question-authority`, so no fragment routes to the owner a growth of
-instructions, a provable gap's fill or an instruction no agent performs, and none routes an outcome
-differently by host: a host applies a fragment whole, per `design@agent-skills@shared-text-fragment`, and a
-routing that differed by host would make the fragment aware of where it is inserted, which the
-owner judged defeats the mechanism. None restates more than one sentence of it, per
-`design@agent-skills@restatement-size-test`.
+`design@agent-skills@statement-names-an-act`, the evidence an addition needs, the lapse rule, the
+kind of a gap with the rule on a dispatch an instruction fixes, per
+`design@agent-skills@dispatch-fixed-only-on-a-step-property`, the shape of a repair with its
+instruction count and net growth, the record check, and the outcomes of a need-test failure. Every
+actor that writes or judges agent-facing text applies it at the moment it judges: a session writing
+such text, a skill that moves text into it, the review axis on agent-facing text, the
+agentic-workflow axis's auditors and repair steps, a retrospective's proposals, and an analysis of
+received findings. A session writing the text, a skill's move included, and a design discussion that
+decides what an agent-facing text will instruct reach it through the agent-configuration skill's
+trigger, the second so that the standard, the expectations included, is read before the instructions
+are chosen, not after: no design session loads the retrospective skill, and an adopting project's
+grounding reads that project's principles, not this repository's. The section is four fragments, the
+need test with the outcomes of its failure, evidence and kind, the shape of a repair, and the record
+check, per `design@agent-skills@shared-text-fragment`, with the rule on a text's size cost after the
+shape of a repair, per `design@agent-skills@context-cost-of-agent-text`, and each judging actor's
+text hosts those it applies whole, so the standard reaches it at its act; the repair steps of the
+agentic-workflow axis's saved workflow, general-purpose agents, read it by a pointer, since a prompt
+of the workflow can host no fragment. Who decides each outcome the standard names is
+`design@agent-skills@admission-standard-routes-no-outcome`. No text restates more than one sentence
+of the standard, per `design@agent-skills@restatement-size-test`.
 
-The centralization is the owner's proposal, made so that the audit, the reviewers, an intake of
-received findings and the installed skills cannot produce an addition that another of them would
-refuse or reshape, the agreement `principle@reviews-judge-by-the-writer-s-criteria` states
-of the reviews and the audits. The home in the agent-configuration skill is the owner's proposal too,
-and it stands on the argument below. Maintaining the configuration is the activity whose skill
-governs what enters it, per `design@agent-skills@one-skill-per-activity` and the knowledge table's row
-"how to perform an activity → the owning skill"; the audit, the reviews and an intake judge that
-text and do not own its standard. Where the section lives does not decide when it is read: each
-actor's copy of a fragment is read at that actor's own moment.
+One home keeps the audit, the reviewers, an intake of received findings and the installed skills
+from producing an addition that another of them would refuse or reshape, the agreement
+`principle@reviews-judge-by-the-writer-s-criteria` states of the reviews and the audits. The home in
+the agent-configuration skill stands on the argument below. Maintaining the configuration is the
+activity whose skill governs what enters it, per `design@agent-skills@one-skill-per-activity` and
+the knowledge table's row "how to perform an activity → the owning skill"; the audit, the reviews
+and an intake judge that text and do not own its standard. Where the section lives does not decide
+when it is read: each actor's copy of a fragment is read at that actor's own moment.
 
 The nearest rival, the standard kept in the audit skill with the agent-configuration skill pointing
 to it, loses on that row; under it, the writer of a project's configuration, the most frequent producer,
@@ -352,3 +347,21 @@ The design this decision did not keep: `rejected@agent-skills@admission-standard
 
 - `design@agent-skills@shared-text-fragment`
 - `design@agent-skills@one-skill-per-activity`
+
+### The admission standard states what each outcome is, and leaves who decides it to the text of each activity that applies it `##admission-standard-routes-no-outcome`
+
+`skill@knowledge-architect-agent-configuration@admission-standard`, the home
+`design@agent-skills@admission-rules-home` gives it, holds what each outcome is; who decides it is
+each activity's own text, by `primer@question-authority`. So no fragment of the standard routes to
+the owner a growth of instructions, a provable gap's fill or an instruction no agent performs, and
+none routes an outcome differently by host.
+
+A host applies a fragment whole, per `design@agent-skills@shared-text-fragment`, and a routing that
+differed by host would make the fragment name its hosts, so that no host would apply it whole. The
+nearest rival, a fragment that routes an outcome to the owner, routes it so in every host, whatever
+authority answers that outcome in the host's activity, against `primer@question-authority`.
+
+**Relies on:**
+
+- `design@agent-skills@admission-rules-home`
+- `design@agent-skills@shared-text-fragment`

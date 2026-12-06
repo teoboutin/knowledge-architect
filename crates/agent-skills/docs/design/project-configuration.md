@@ -126,18 +126,16 @@ worktree's, as the same grounding file measures.
 
 The root `CLAUDE.md` imports the primer, which the checker requires of every project serving the
 `claude` harness, so the primer reaches every session of every installing project, every subagent
-included. The owner set how it can be read: as an extension of every adopting project's root
-`CLAUDE.md`. Its content test follows from that, and is the bound, not a count of lines: it holds
-what every session needs and no installed skill delivers at the moment it is needed. A statement
-that the setup skill would have every root `CLAUDE.md` write alike belongs in the primer, the
-import line aside, which the primer cannot carry. What one project's root alone would say does not
-go in it, and neither does a procedure a skill delivers when it loads. On the owner's proposal,
-the agent-configuration skill states the framing where a root `CLAUDE.md` is written, in
-`skill@knowledge-architect-agent-configuration@where-text-goes`: the root never restates an
-instruction of the primer. The workflow targets
-frontier-tier models, which the design skill's work requires, per
-`design@agent-skills@frontier-tier-only`, so a size limit would protect a reader the workflow does
-not serve.
+included. It is therefore read as an extension of every adopting project's root `CLAUDE.md`. Its
+content test follows from that, and is the bound, not a count of lines: it holds what every session
+needs and no installed skill delivers at the moment it is needed. A statement that the setup skill
+would have every root `CLAUDE.md` write alike belongs in the primer, the import line aside, which
+the primer cannot carry. What one project's root alone would say does not go in it, and neither does
+a procedure a skill delivers when it loads. The agent-configuration skill states the framing where a
+root `CLAUDE.md` is written, in `skill@knowledge-architect-agent-configuration@where-text-goes`: the
+root never restates an instruction of the primer. The workflow targets frontier-tier models, which
+the design skill's work requires, per `design@agent-skills@frontier-tier-only`, so a size limit
+would protect a reader the workflow does not serve.
 
 Its members today, beside the knowledge table and the list of installed skills, each with the head
 that argues it where one does: the rule on when to write a reference,
