@@ -799,6 +799,13 @@ pub fn history(
 /// run with git's reason.
 pub fn history_without_manifest(found: &Result<Manifest, FindError>) -> bool {
     match found {
+    // The decision reads the process's environment, its working directory and git's top level
+    // in its arms, with no pure core tested apart: each arm's input is a fact of the process a
+    // pure core would take as an argument, and the only logic left beside the match is the
+    // comparison in `in_the_work_tree`, which needs both paths canonicalised on the file system.
+    // A unit test would build a `Manifest` from a file and a work tree, the setup of the tests
+    // through the binary in `path@testing@tests/history.rs`, which drive each arm as a consumer
+    // sees it, which way `history` goes, and record a mutation of each.
         Err(FindError::NotFound { .. }) => true,
         Err(FindError::Unreadable(_)) => false,
         Ok(_) if knowledge_architect_history::refuse_index_file().is_err() => true,

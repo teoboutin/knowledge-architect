@@ -256,9 +256,13 @@ fn the_manifest_s_base_serves_and_the_argument_overrides_it() {
 /// path it is added under with the commits that add it there, alive or dead at HEAD, and leaves
 /// out a blob below the size and one the base already holds; a blob added as `big1`, copied to
 /// `big2`, then `big1` deleted, is reported under both paths, `big1` dead; with no blob at or above
-/// the size it exits 1. It writes nothing: the refs and the object count are unchanged. Mutation
-/// checked, in `list_large_paths` of `path@history@src/large_paths.rs`: the exit code
-/// `ExitCode::from(1)` made `ExitCode::SUCCESS`; caught.
+/// the size it exits 1. It writes nothing: the refs and the object count are unchanged. Mutations
+/// checked: in `list_large_paths` of `path@history@src/large_paths.rs`, the exit code
+/// `ExitCode::from(1)` made `ExitCode::SUCCESS`; the two C14 names, alive read as the blob itself
+/// among HEAD's tree's entries, `holds_file(&head_tree, &added.path, &mut read)` made
+/// `read(&head_tree).map(|entries| entries.iter().any(|e| e.id == blob.id))`; and in `added_blobs`
+/// of `path@git@src/history.rs`, the blobs read by `rev-list --objects <base>..<head>` in place of
+/// `git log --raw`, which names `big2` alone and, naming no commit, HEAD for each; each caught.
 #[test]
 fn a_copied_blob_is_reported_under_both_paths_the_deleted_one_dead() {
     let repo = Repo::new("copied");

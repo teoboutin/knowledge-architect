@@ -966,6 +966,11 @@ mod tests {
         );
     }
 
+    /// The claim: `ObjectId::from_hex` takes 40 or 64 lowercase hexadecimal digits and nothing
+    /// else, a revision, an option, an abbreviation, uppercase digits and a letter past `f`
+    /// refused, so an `ObjectId` reaches git as an object name and never as an option. Mutations
+    /// checked, in `from_hex`: `b'0'..=b'9' | b'a'..=b'f'` made `b'0'..=b'9' | b'a'..=b'f' |
+    /// b'A'..=b'F'`, and `matches!(text.len(), 40 | 64)` made `text.len() >= 39`; each caught.
     #[test]
     fn an_object_id_is_a_full_lowercase_hexadecimal_name() {
         assert!(ObjectId::from_hex(&"a".repeat(40)).is_some());
