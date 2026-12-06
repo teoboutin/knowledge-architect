@@ -1,7 +1,7 @@
 ---
 kind: todo
 ---
-# This repository's design heads that cite the owner's words await a pass of the design-record axis under the rule on what a head stands on
+# This repository's design heads await a pass of the design-record axis: those that cite the owner's words, under the rule on what a head stands on, and the older debts named here
 
 ## Summary
 
@@ -10,7 +10,10 @@ choice in its weak form, and an intent as a goal to draft only where it states a
 a ranking; and a head that cites a goal states, in one sentence beside the reference, the constraint
 it derives from that goal. This repository pins the checker it builds, so no pin move opens the
 audit that re-grounds its heads: several still name the owner's intent, or the removed fourth entry
-test, as their ground, and many cite a goal with no constraint stated beside the reference.
+test, as their ground, and many cite a goal with no constraint stated beside the reference. The
+same pass judges the older debts of four heads that the design-record auditor found at the design
+audit of the slice "the rule in the installed text" of the milestone of the consumer interface,
+which that slice reads and does not touch, so it owes them nothing.
 
 ## Details
 
@@ -31,6 +34,41 @@ test that a slug and a title stay aligned with the full scope of the decision. A
 grew by a clause that does not narrow what the title admits may then be shortened, each as a change
 of its head's wording.
 
+The older debts of four heads, found by the design-record auditor at the design audit of the slice
+"the rule in the installed text", each read and not touched by that slice:
+
+- `design@agent-skills@goal-standard-rules`:
+  - its measurement, "In rootpoint's goal history, 9 changes over 7 commits, which
+    `git log --follow -p -- docs/goals.md` in rootpoint lists", names no state of rootpoint and
+    drops the qualifier of its source, the spec the commit "[review] Repairs of the goal-standard
+    spec's four plan reviews: the reviewer's brief restored, the pin move reaches the whole-set
+    review, and two defaults put to the owner" wrote: "9 changes of an existing goal over 7
+    commits, ... a goal added after the first draft not counted". Run in `../rootpoint` on
+    2026-12-06, `git log --follow --format='%h %ad %s' --date=short -- docs/goals.md` lists 8
+    commits, the newest "Say that the goal of authoring with no language concerns the editor"
+    (2026-10-25), the oldest "Set up the knowledge-architect workflow"; so a reader's run counts
+    something else than the head's figure;
+  - a possible bundle: the hosting of the standard as one fragment, against the standard written
+    in goal-setting alone, beside the paragraph on the outcome the standard's rules pursue and
+    rootpoint's evidence, whose rival differs. The review repairs of the goal-standard branch, "the
+    heads one decision each", read the head as one decision that keeps the hosting; whether the
+    paragraph is a second one is for the pass to argue.
+- `design@agent-skills@asks-stated-in-installed-text`: whether "the checker's rules counted as one
+  ask", which loses to its own rival, an enumeration of the checker's rules in the skill, is a
+  decision of its own or the definition of a member of the list the title's rule admits. The
+  auditor leaned to the second reading, under which the head conforms.
+- `design@agent-skills@bounded-path-in-design`:
+  - a bundle: where and when the class is judged, against a separate installed skill for bounded
+    problems, and the test that classes, against
+    `rejected@agent-skills@bounded-by-three-conditions`, both called "the nearest rival" in the
+    body;
+  - the tense of "The nearest rival classed the work as bounded when it reversed no recorded
+    decision", which narrates the rival as a past state of the design.
+- `design@agent-skills@split-reach-rule`: a bundle, a split keeping each item's reach, against the
+  child shape as the rule itself, and a split keeping each path named outside the module by a
+  re-export from the parent, against callers re-pointed in place of a re-export; the auditor
+  proposed cutting the second out as a head of its own.
+
 ### Why it matters
 
 A head whose ground names an intent no goal states reads, under the new rule, as a goal to draft
@@ -48,7 +86,8 @@ list as a goal to draft, each standing head that cites a goal stating its constr
 reference, each title judged by `design@agent-skills@title-misleads-bar`, and each head and
 `rejected` entry that still holds an older attribution converted to the form `primer@design-heads`
 gives: an argument or an approval named with no source, and a fork's choice as the ranking it made,
-with that ranking's source.
+with that ranking's source; and each older debt the What lists judged, and repaired where the pass
+finds it a defect.
 
 ### Leads
 
