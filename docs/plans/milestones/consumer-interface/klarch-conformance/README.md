@@ -477,8 +477,8 @@ knowledge-architect covers on what the projects that exist today need.
 
 At the end of the slice, under `skill@knowledge-architect-decision-recording`. Each new slug below
 names its decision and was free by `cargo klarch id` when this spec was repaired; the harvest checks
-it again, and applies the rule on a thread's slug in force when it runs, since the owner reopened
-`design@agent-skills@thread-slug-is-entry-id` in a change of its own.
+it again; no rule ties a thread's slug to an entry's, the design not kept
+`rejected@agent-skills@thread-slug-is-entry-id`.
 
 - `thread@consumer-interface@consumer-interface-record`, this repository's part: the root head of
   step 2, citing the agent-skills head slice 1's harvest wrote.

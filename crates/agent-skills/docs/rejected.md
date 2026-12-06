@@ -1034,3 +1034,13 @@ session taking the in-change path for an issue whose fix needed a full-path disc
 examples, "an issue fix or a review repair already under way", read as kinds of work, and that
 whether an issue is being solved is close to uncorrelated with the path; the owner also reported
 having seen the in-change path chosen wrongly before, with dates and branches not established.
+
+### Giving a design thread's slug to the entry of one of its decisions `##thread-slug-is-entry-id`
+
+`live`. A thread's slug is minted when the thread opens, before its decided shape is known, and it
+names a shape that can carry several decisions, so it names more than any one of them. Given to
+one decision's entry, it pulls the writer toward one head for the whole shape, against the test of
+one decision per head, or toward a slug broader than the decision its head takes. The review of the
+plan document of the milestone of the consumer interface found both, before that plan's repair: a
+head planned under the slug of a thread that carried three decisions, and the slug of a thread
+given to a head that lists this repository's crates, a decision the slug does not name.

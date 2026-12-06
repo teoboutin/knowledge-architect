@@ -44,7 +44,7 @@ it was not kept. Do not describe how it would work: an entry detailed enough to 
 one a grep turns into a specification.
 
 One entry per design, keyed by **the design**, not by date. Flat, unordered, and **edited in
-place**. Where it was a thread of a design discussion, its slug is the thread's name.
+place**.
 
 ```markdown
 ### <The design not kept, named in a few words> `##<slug>`
