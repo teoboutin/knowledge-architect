@@ -250,7 +250,10 @@ Without `--apply`, a rewriting command prints its plan and whether `--apply` wou
 where it would and 1 where it would refuse, a negative answer about its subject per
 `principle@exit-code-ladder`, and moves no ref; a refusal by arguments is exit 2 and
 writes nothing, per `principle@a-refusal-by-arguments-writes-nothing`. A plan run of `reword` writes no
-object, since it makes every check of `git`'s `reword` over the commits' raw objects.
+object, since it makes every check of `reword_refusals` of `git`, the checks `git`'s `reword` makes
+before it writes, over the commits' raw objects. A new commit that git's own object check refuses to
+write, such as one whose author line names no email, passes the plan; `--apply` refuses it, exit 2,
+before any ref moves.
 With `--apply`, the run writes the new commits, verifies them against the old before it moves
 anything, creates the backup ref, per `design@history@old-head-kept`, moves the branch by
 compare-and-swap, and prints the backup ref and the undo command. A refusal of the plan's checks and
