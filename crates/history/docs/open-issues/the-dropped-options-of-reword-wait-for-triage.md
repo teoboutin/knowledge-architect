@@ -38,8 +38,8 @@ The options of tcfd's `reword`, in
   `klarch history reword` names each such commit in its plan and refuses nothing, so the option has
   nothing to lift.
 
-The owner holds that at least `--filter` and `--replace` would be useful to agents, since tcfd's
-shape was designed for agents. `--filter` runs a command the caller names, which the milestone
+The owner reported that at least `--filter` and `--replace` would be useful to agents; tcfd's shape
+was designed for agents. `--filter` runs a command the caller names, which the milestone
 holds outside its work, so its triage meets that decision. The rival D5 weighed: the literal edits
 kept, for a tag fixed across a range in one call, at the cost of an order-preserving parse of the
 options and about twenty tests.

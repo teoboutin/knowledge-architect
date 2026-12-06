@@ -10,10 +10,10 @@ work, and every agent of the search reads the work whole, its words taken out of
 The milestone's `README.md` holds every item more than one slice cites and the provenance of its
 discussion, so it grows with the milestone and charges every agent of every slice's audit. At the
 audit of slice 1 of `milestone@plans@history-commands`, the work held 21879 words of the 40000-word
-bound, and about a quarter of the milestone's `README.md` served no part of that audit. The owner's
-direction for the discussion: split the document into more files, give the content the search needs
-a file of its own rather than emptying the `README.md`, and keep out of the search's work what
-accumulates over slices.
+bound, and about a quarter of the milestone's `README.md` served no part of that audit. Leads for
+the discussion: split the document into more files, give the content the search needs a file of its
+own rather than emptying the `README.md`, and keep out of the search's work what accumulates over
+slices.
 
 ## Details
 
@@ -89,6 +89,6 @@ over the milestone share one file.
 
 A design discussion the owner opens on it, or the next change to
 `skill@knowledge-architect-planning@spec-contents` or to the work a design audit gives the search,
-whichever comes first. The owner's direction, given when the issue was opened: the plan document's
+whichever comes first. Its leads: the plan document's
 `README.md` split into more files, the exact content the search needs in a file of its own rather
 than the `README.md` emptied, and what accumulates over slices kept out of the search's work.
