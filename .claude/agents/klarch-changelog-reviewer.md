@@ -36,16 +36,20 @@ sections, and `design@knowledge-architect@versioning-policy` for its bump table.
 ## The predicates `##changelog-predicates`
 
 **Is an entry missing?** Walk the range commit by commit: `git log --format='%h %s'
-v<previous>..<commit under review>` and each commit's diff. For every change to a published crate (its source, its
-manifest, the shipped text under crates/agent-skills/content/), decide which tests it passes. A
+v<previous>..<commit under review>` and each commit's diff. For every change of the consumer interface, as
+`design@knowledge-architect@this-repository-s-consumer-interface` lists it, wherever its code lands
+(a crate's source, its manifest, the shipped text under crates/agent-skills/content/), decide which
+tests it passes. A
 change that passes one and has no entry is a finding. **A minor or major change under the bump table
 always passes the migration or the new-feature test**, so one with no entry is a finding whatever
-else you conclude. The table classes only what the published crates do in a consuming project: a
-test, a gate or an xtask subcommand of this repository, and a file a crate ships for reading alone,
-such as its changelog, are at most a patch.
+else you conclude. The table classes only what the consumer interface does in a consuming project: a
+test, a gate or an xtask subcommand of this repository, a change to an internal crate's API that no
+consumer meets, and a file a crate ships for reading alone, such as its changelog, are at most a
+patch, and owe no entry.
 
 **Is an entry wrong?** For each entry: its category matches the test it passes; it is written in
-the crate whose public surface its consumer meets the change through, and in each such crate where
+the crate whose interface its consumer meets the change through, never in an internal crate for a
+change of its own items no consumer meets, and in each such crate where
 the change concerns several, per `design@knowledge-architect@entry-owning-component`, a change
 of where the entries are included; its class is the one the bump table gives; a migration entry says what
 the consumer changes; an entry describes the release's net effect, so a change reversed inside the
