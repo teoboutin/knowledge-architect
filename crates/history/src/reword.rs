@@ -285,7 +285,7 @@ pub(crate) fn reword(
         }
         named.push((id, bytes));
     }
-    let base_line = range::base_line(top, base)?;
+    let base_line = range::base_line(top, &range)?;
     let branch =
         git::current_branch(top).map_err(|e| format!("cannot read the branch HEAD is on: {e}"))?;
     // HEAD on no branch: a detached HEAD names no ref, and a symbolic HEAD names the tag or the

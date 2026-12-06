@@ -305,6 +305,7 @@ mod tests {
     fn the_report_names_each_blob_s_paths_alive_or_dead_with_their_commits() {
         let range = Range {
             base: "origin/main".to_string(),
+            base_ref: Some("refs/remotes/origin/main".to_string()),
             merge_base: id(1),
             head: id(2),
         };

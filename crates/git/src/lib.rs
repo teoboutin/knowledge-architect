@@ -10,7 +10,7 @@
 //! and the worktree records pruned. Its write side reads and writes commit objects raw and trees
 //! with no index, moves, creates and deletes refs by compare-and-swap, and rewords the messages of
 //! a range, [`reword`]; beside it, the reads a rewrite needs: the refs under a prefix, the full name of the ref a
-//! revision names, the objects a notes ref annotates, the branch HEAD is on, when a ref last moved, the merge base of two commits, the blobs a range adds, the
+//! revision names, a revision resolved once to its commit and the full name of its ref, the objects a notes ref annotates, the branch HEAD is on, when a ref last moved, the merge base of two commits, the blobs a range adds, the
 //! commits of a range with their parents, the commits only one tip reaches, the top of a work
 //! tree, and whether the clone is shallow. Every invocation that writes an object or a ref runs with `gc.auto=0`.
 //!
@@ -81,8 +81,8 @@ pub use refs::{
     noted_objects, ref_last_moved, ListedRef,
 };
 pub use repository::{
-    commit_of, init_repository, inside_work_tree, is_shallow, main_worktree_path, rev_parse,
-    top_level, worktree_prefix,
+    commit_of, init_repository, inside_work_tree, is_shallow, main_worktree_path, resolve_revision,
+    rev_parse, top_level, worktree_prefix, Resolved,
 };
 pub use rewrite::{check_message, reword, MessageError, RewordError, Rewritten};
 pub use snapshot::{

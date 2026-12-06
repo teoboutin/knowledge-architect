@@ -1,6 +1,7 @@
 //! What git says of the repository a directory lies in: whether the directory is inside a work
 //! tree, the top of that work tree, the repository's creation, the directory's path from its worktree's top, the main
-//! worktree's path, the commit a revision names, and whether the clone is shallow.
+//! worktree's path, the commit a revision names, alone or with the full name of the ref it names,
+//! and whether the clone is shallow.
 //!
 //! Why the operations sit in modules by domain, each asking git through `Invocation`:
 //! `design@git@operations-in-modules-by-domain`.
@@ -8,6 +9,7 @@
 use crate::invocation::git;
 #[cfg(doc)]
 use crate::invocation::Invocation;
+use crate::objects::{printed_id, ObjectId};
 use std::io;
 use std::path::{Path, PathBuf};
 
@@ -112,6 +114,95 @@ pub fn commit_of(root: &Path, revision: &str) -> io::Result<String> {
     };
     let object = ask(revision)?;
     ask(&format!("{object}^{{commit}}"))
+}
+
+/// A revision resolved once, by [`resolve_revision`]: the commit it names and the full name of the
+/// ref it names, read from one run of git.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Resolved {
+    /// The commit the revision names, a tag peeled to it.
+    pub commit: ObjectId,
+    /// The full name of the ref the revision names, such as `refs/remotes/origin/main` for
+    /// `origin/main` and the branch HEAD is on for `HEAD`, a symbolic ref followed to the end of
+    /// its chain; `None` where it names an object and no ref, such as a hex object name, `HEAD~1`
+    /// or a detached HEAD, where it names a pseudo-ref outside `refs/`, such as `ORIG_HEAD`, and
+    /// where it names more than one ref, which git reports on stderr.
+    pub ref_name: Option<String>,
+}
+
+/// Resolve `revision` once, to the commit it names and the full name of the ref it names, so a
+/// caller that needs both never hands git the revision a second time, and a ref moved between two
+/// readings cannot give it the commit of one state and the name of another.
+///
+/// One run of `git rev-parse <revision> --symbolic-full-name <revision> --` gives the object and
+/// the name, then the object, a full object name, is peeled to its commit. A revision that starts
+/// with `-` is refused before git runs, since the first mention stands before any option and would
+/// be read as one: a ref whose short name starts with `-` is named by its full name.
+///
+/// # Errors
+///
+/// A revision that starts with `-` or is empty, before git runs; a revision naming no object, a
+/// range, and one whose object is no commit, such as a tree, each an `Err` carrying git's reason
+/// where git gives one, per `design@git@failed-git-is-an-error`; and any other failure of
+/// `git rev-parse`, as [`Invocation::output`] says.
+pub fn resolve_revision(root: &Path, revision: &str) -> io::Result<Resolved> {
+    if revision.is_empty() || revision.starts_with('-') {
+        return Err(io::Error::other(format!(
+            "`{revision}` is no revision this resolves: a revision does not start with `-` and is \
+             not empty; name a ref whose short name starts with `-` by its full name"
+        )));
+    }
+    // `--` after the revisions makes git refuse a word that names no revision rather than read it
+    // as a path; git echoes it as the last line.
+    let out = git(root)
+        .args([
+            "rev-parse",
+            revision,
+            "--symbolic-full-name",
+            revision,
+            "--",
+        ])
+        .output()?;
+    let (object, name) = resolved_lines(&String::from_utf8_lossy(&out)).ok_or_else(|| {
+        io::Error::other(format!(
+            "`{revision}` names no single revision: `git rev-parse` printed `{}`",
+            String::from_utf8_lossy(&out).trim()
+        ))
+    })?;
+    let peeled = git(root)
+        .args([
+            "rev-parse",
+            "--verify",
+            "--end-of-options",
+            &format!("{object}^{{commit}}"),
+        ])
+        .output()?;
+    Ok(Resolved {
+        commit: printed_id(&peeled, "`git rev-parse`")?,
+        ref_name: name,
+    })
+}
+
+/// The object and the full ref name `git rev-parse <revision> --symbolic-full-name <revision> --`
+/// printed in `printed`: one full object name, then at most one name, then `--`. The name is kept
+/// where it opens with `refs/`; a pseudo-ref's own name, such as `HEAD` for a detached HEAD, is no
+/// ref. `None` for any other shape, such as a range, which prints a second object opening with `^`.
+fn resolved_lines(printed: &str) -> Option<(ObjectId, Option<String>)> {
+    let mut lines: Vec<&str> = printed.lines().collect();
+    if lines.last() != Some(&"--") {
+        return None;
+    }
+    lines.pop();
+    let (first, rest) = lines.split_first()?;
+    let object = ObjectId::from_hex(first)?;
+    match rest {
+        [] => Some((object, None)),
+        [name] if !name.starts_with('^') && ObjectId::from_hex(name).is_none() => Some((
+            object,
+            name.starts_with("refs/").then(|| (*name).to_string()),
+        )),
+        _ => None,
+    }
 }
 
 /// Where `dir` sits in the worktree it lies in: its path from the worktree's top, as git spells it,
@@ -231,6 +322,87 @@ mod tests {
             assert!(e.contains("Needed a single revision"), "{refused}: {e}");
         }
     }
+    /// The claim: `resolve_revision` gives, from one run, the commit a revision names, a tag
+    /// peeled, and the full name of the ref it names, or none for an object that is no ref, a
+    /// detached HEAD and an expression; it refuses a range, a name of nothing and a tree with
+    /// git's reason, and a revision that starts with `-` before git runs. Mutations checked, in
+    /// `resolved_lines`: `name.starts_with("refs/").then(|| (*name).to_string())` made
+    /// `Some((*name).to_string())`, which names `HEAD` as a ref; the arm `[] => Some((object,
+    /// None)),` removed, which refuses a revision that names no ref; in `resolve_revision`, the
+    /// peel made `Ok(Resolved { commit: object, ref_name: name })`, which gives the tag's object;
+    /// and `revision.is_empty() || revision.starts_with('-')` made `revision.is_empty()`, which
+    /// hands `-q` to git; each caught.
+    #[test]
+    fn a_revision_resolves_once_to_its_commit_and_the_ref_it_names() {
+        let scratch = scratch_repository("resolve");
+        let repo = scratch.path();
+        write(repo, "a.md", "# A\n");
+        git(repo).args(["add", "-A"]).output().expect("staged");
+        for subject in ["first", "second"] {
+            git(repo)
+                .args(["commit", "-q", "--allow-empty", "-m", subject])
+                .output()
+                .expect("a commit");
+        }
+        let id =
+            |r: &str| ObjectId::from_hex(&commit_of(repo, r).expect("a commit")).expect("an id");
+        let (head, first) = (id("HEAD"), id("HEAD~1"));
+        git(repo)
+            .args(["update-ref", "refs/remotes/origin/main", first.as_str()])
+            .output()
+            .expect("a remote-tracking ref");
+        git(repo)
+            .args(["tag", "-a", "-m", "a tag", "v1", first.as_str()])
+            .output()
+            .expect("an annotated tag");
+        let branch = String::from_utf8_lossy(
+            &git(repo)
+                .args(["symbolic-ref", "HEAD"])
+                .output()
+                .expect("the branch"),
+        )
+        .trim()
+        .to_string();
+        for (revision, commit, name) in [
+            ("origin/main", &first, Some("refs/remotes/origin/main")),
+            ("v1", &first, Some("refs/tags/v1")),
+            ("HEAD", &head, Some(branch.as_str())),
+            ("HEAD~1", &first, None),
+            (head.as_str(), &head, None),
+            (":/first", &first, None),
+        ] {
+            assert_eq!(
+                resolve_revision(repo, revision).expect(revision),
+                Resolved {
+                    commit: commit.clone(),
+                    ref_name: name.map(str::to_string)
+                },
+                "{revision}"
+            );
+        }
+        git(repo)
+            .args(["checkout", "-q", "--detach"])
+            .output()
+            .expect("a detached HEAD");
+        assert_eq!(
+            resolve_revision(repo, "HEAD").expect("HEAD"),
+            Resolved {
+                commit: head.clone(),
+                ref_name: None
+            }
+        );
+        for refused in ["HEAD~1..HEAD", "nowhere-at-all", "HEAD^{tree}"] {
+            assert!(resolve_revision(repo, refused).is_err(), "{refused}");
+        }
+        let outside = tempfile::TempDir::with_prefix("klarch-git-resolve-").expect("a directory");
+        for refused in ["-q", ""] {
+            let e = resolve_revision(outside.path(), refused)
+                .expect_err(refused)
+                .to_string();
+            assert!(e.contains("does not start with `-`"), "{refused}: {e}");
+        }
+    }
+
     /// The claim: the top level of the work tree a directory lies in is answered from a
     /// subdirectory, and `None` outside every repository and in a bare one, where
     /// `--show-toplevel` fails. Mutation checked, in `top_level`: the `inside_work_tree` question

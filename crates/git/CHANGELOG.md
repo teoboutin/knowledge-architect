@@ -26,7 +26,7 @@ Versions with no category and no class: 0.1.0.
   target; and `reword`, the messages of a range replaced, every tree
   kept, a merge refused, with `check_message`, `MessageError`, `RewordError` and `Rewritten`.
 - New features, minor: reads of refs and history, each a failed git an error: `list_refs` with
-  `ListedRef`, each ref with its object's type and the target of a symbolic ref, `full_ref_name`, the full name of the ref a revision names, `noted_objects`, the objects a notes
+  `ListedRef`, each ref with its object's type and the target of a symbolic ref, `full_ref_name`, the full name of the ref a revision names, `resolve_revision` with `Resolved`, a revision resolved in one run of git to its commit and the full name of the ref it names, `noted_objects`, the objects a notes
   ref annotates, `current_branch`, `ref_last_moved`, `merge_base`, `added_blobs` with `AddedBlob` and
   `AddedPath`, read from the stored objects whatever a replace ref says, `commits_with_parents`, `commits_only_reached_by`, `top_level`, the top of the
   work tree a directory lies in, and `is_shallow`, whether the clone is shallow.
