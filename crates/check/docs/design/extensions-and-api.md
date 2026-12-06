@@ -127,7 +127,7 @@ the refusal in its own suite. Its facade is shaped as `design@knowledge-architec
   as a `Manifest`, a `Model` or a `Finding`, keeps its public constructors.
 - **Nothing becomes public for `check`'s own tests.** An item becomes public because a dependent of this project
   needs it, or an intended consumer through `cli`'s or `testing`'s re-export, which an integrated test can show, per
-  `principle@integrated-test-through-public-api`: where what the test needs has an effect a consumer could see, the
+  `principle@integrated-test-through-public-api`: where what the test needs has an effect a dependent could see, the
   facade is what is fixed, and where it has none, the claim is a unit test's. For the same reason an item that `cli`
   or `testing` re-exports stays public while an intended consumer may need it, which no search of the
   workspace shows, so a documentation lint that warns on it is never answered by narrowing it,

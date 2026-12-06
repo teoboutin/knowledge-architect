@@ -217,9 +217,7 @@ a tool folds.
 
 The crate's interface changes for reasons of its own, a git question that another tool needs and the
 checker does not among them, per `design@knowledge-architect@git-crate`; so what admits a function
-is what it says of a repository, never which tool calls it. So a function stays public whether or
-not a crate of the workspace calls it, `rejected@knowledge-architect@narrowing-instead-of-documenting`.
-The nearest rival, an operation that
+is what it says of a repository, never which tool calls it. The nearest rival, an operation that
 enters the library once a second tool needs it, loses to this: under a count of tools the same
 operation changes its home when a tool is added, with no change to the operation, so the design and
 the code move after the fact.
@@ -266,13 +264,14 @@ The invocations of git this covers are `design@git@failed-git-is-an-error`, and 
 
 ## How code is tested
 
-### An integrated test drives the project through its public API, as a consumer would, and what it cannot observe there is fixed in the API or belongs to a unit test `##integrated-test-through-public-api`
+### An integrated test drives the crate it tests through its public API, as a dependent would, and what it cannot observe there is fixed in the API or belongs to a unit test `##integrated-test-through-public-api`
 
-An integrated test, in a mock environment or not, uses only what a consumer of the project could
-use. Where what it needs has an effect a consumer could see and it cannot observe it in what the
-public API returns, the API hides it from consumers too, and the API is what is fixed; where what it
-would observe has no effect a consumer could see, the claim is a unit test's. Code that no
-integrated test can reach and no consumer can observe is suspect, and its comment and the commit
+An integrated test, in a mock environment or not, uses only the public API of the crate it tests,
+as a dependent of that crate would, whether the crate is in the consumer interface or internal.
+Where what it needs has an effect a dependent could see and it cannot observe it in what the public
+API returns, the API hides it from dependents too, and the API is what is fixed; where what it would
+observe has no effect a dependent could see, the claim is a unit test's. Code that no integrated
+test can reach and no dependent can observe is suspect, and its comment and the commit
 that added it are read before any of it is removed, per `design@agent-skills@local-intent-binds`.
 The statement is a property of the default shape of `design@agent-skills@default-code-shape`, a
 guideline as that head argues, and the
@@ -281,7 +280,7 @@ Component holds.
 
 Testing through the public API drives the improvement of that API, shows where it lacks, benefits
 its consumers, such as those who write extensions, and shows code that is unreachable or has effects
-a consumer cannot observe, which a unit test inside the crate cannot test either, probably a sign of
+a dependent cannot observe, which a unit test inside the crate cannot test either, probably a sign of
 a defect in the design or of dead code. The rule is scoped to the integrated test, and to no mock
 environment in particular, since not every project uses mocks or serves other projects. Its nearest rival, every test through the public API, is
 `rejected@check@unit-tests-moved-under-tests`: as its measurement shows, a unit test often runs over

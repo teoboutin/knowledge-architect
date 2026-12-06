@@ -147,17 +147,19 @@ manifest, whatever set those crates are: every published crate, or the crates of
 interface alone.
 The run that shows it is the one `design@knowledge-architect@doc-lints-table` names.
 
-### Narrowing a public item to `pub(crate)` instead of documenting it, where no crate of the workspace uses it `##narrowing-instead-of-documenting`
+### Narrowing an item of the consumer interface to `pub(crate)` instead of documenting it, where no crate of the workspace uses it `##narrowing-instead-of-documenting`
 
-`live`. Narrowing a public item of a published crate removes it from the crate's public API, an
-interface its consumers use, to answer a documentation lint. Its test, that no crate of the
-workspace uses the item, is the wrong one: an item is public because a consumer needs it,
-extensions outside the workspace included, which no search of the workspace sees. Whether an item
-stays public is the facade's decision, made for a consumer, not a lint pass's. It holds for a
-crate whose public items serve consumers outside the workspace, as
-`design@check@the-facade-publishes-what-a-consumer-needs` and
-`principle@an-operation-in-git-s-terms-is-the-library-s` argue; a crate whose public items serve
-the workspace's own tools, as `design@model@public-for-a-dependent-across-a-crate-boundary` says of `model`, is outside it.
+`live`. Narrowing an item of the consumer interface removes it from an interface its intended
+consumers use, to answer a documentation lint. The scope is the item, wherever it is defined: an
+item a crate of the consumer interface publishes or re-exports, at the path its consumer uses, and
+each public field or method a consumer can call on it there, such as a type of `check`, `model` or
+`git` that `cli` re-exports, per
+`design@knowledge-architect@this-repository-s-consumer-interface`. Its test, that no crate of the
+workspace uses the item, is the wrong one: an extension outside the workspace may use it, and no
+search of the workspace sees that. Whether such an item stays public is the facade's decision, made
+for an intended consumer, as `design@check@the-facade-publishes-what-a-consumer-needs` argues, not a
+lint pass's. An internal item, in `git`, `check`, `model` or any other crate, is outside it: every
+caller of an internal item is a crate of the workspace, which a search sees.
 
 ### The crate mod-tempdir in place of `tempfile`, for its sweep of a killed run's files `##mod-tempdir-for-its-sweep`
 

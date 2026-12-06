@@ -88,7 +88,7 @@ the project's policy on publishing; it never sets it.
 
 - **A shared test Component**, offered, not required: a Component that depends on the Components it
   tests, never the reverse, and holds the integrated tests that cross them, tests that drive the
-  project through its public API as a consumer would, as
+  crates they test through their public API as a dependent would, as
   `skill@knowledge-architect-development@discriminating-tests` says, with their fixtures and
   oracles. The tested Components' own unit tests use none of those fixtures, so no Component
   dev-depends on the shared test Component. It serves, among others, a crate A whose tests need a

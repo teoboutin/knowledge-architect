@@ -151,10 +151,18 @@ the documentation lints of the crates
 every other published crate, per
 `design@agent-skills@documentation-lints-recommended-on-other-published-crates`; this
 repository puts them on every crate, meeting the ask and the recommendation alike, `xtask` included
-as `design@knowledge-architect@doc-lints-table` says. The rival, the documentation lints on the crates the setup's ask covers alone, needs a
-head of the root listing the crates of its consumer interface, which the root's design home does
-not hold, and takes one of two placements: the workspace's table without the documentation lints
-and a table in each covered crate's manifest, the nearest rival of
+as `design@knowledge-architect@doc-lints-table` says. A public item's doc comment states what a
+caller must respect, per `skill@knowledge-architect-development@comment-species`, and an internal
+crate's public items have callers too: the crates of this workspace that depend on it, whose
+developers read that statement as an extension's author reads it on an item of the consumer
+interface, so the lints report each undocumented public item in every crate alike.
+
+The rival puts the documentation lints on the crates the setup's ask covers alone: `cli`,
+`testing`, `gates` and `mutate`, the crates whose library
+`design@knowledge-architect@this-repository-s-consumer-interface` puts in the consumer interface, with `check`, `model` and
+`git`, which define the items `cli` and `testing` re-export. It leaves the public items of the
+other crates undocumented, and takes one of two placements: the workspace's table without the
+documentation lints and a table in each covered crate's manifest, the nearest rival of
 `design@knowledge-architect@doc-lints-table`, which cargo's refusal of a crate's `[lints]` that
 takes the workspace's table and adds lints of its own makes repeat every lint of the table there; or the workspace's table with them
 and, in each crate the ask does not cover, a table of its own without them and without
