@@ -432,10 +432,11 @@ pub fn commits_with_parents(
 /// object. A holder is a ref, or a HEAD, whose own name and the end of whose chain of symbolic
 /// refs both lie outside `excluded_prefix`: every ref outside the prefix that is not a symbolic
 /// ref, every symbolic ref there whose chain ends outside it, and the HEAD of every worktree, a
-/// bare repository's HEAD included, that is detached or whose chain ends outside it. That counts
-/// the HEAD of a worktree git marks prunable, whose directory is gone: `git worktree prune`, or
-/// `git gc` past the grace period of `gc.worktreePruneExpire`, removes its record with its HEAD,
-/// so what that HEAD alone held is held by nothing after.
+/// bare repository's HEAD included, that is detached or whose chain ends outside it, and whose
+/// record `git worktree list --porcelain` does not mark `prunable`. A worktree git marks prunable,
+/// its directory gone, holds nothing: `git worktree prune` removes its record with its HEAD, so
+/// what that HEAD alone held would be held by nothing after. A locked worktree whose directory is
+/// gone is not marked prunable, and its HEAD holds.
 ///
 /// `excluded_prefix` is a part of a full ref name, such as `refs/klarch-history/`. A ref or a HEAD
 /// whose chain of symbolic refs ends under it holds nothing, as a ref under it holds nothing: it
@@ -548,7 +549,11 @@ fn worktree_heads(root: &Path) -> io::Result<Vec<WorktreeHead>> {
 /// fields each ended by a NUL, the record by one more. A `HEAD <id>` field names its commit, all
 /// zeros for an unborn branch; a `branch <ref>` field the end of HEAD's chain of symbolic refs,
 /// measured with git 2.53.0 over a chain of two; `detached` a detached HEAD; `bare` the main
-/// worktree of a bare repository, which carries no `HEAD` field.
+/// worktree of a bare repository, which carries no `HEAD` field. A record carrying a `prunable`
+/// field, `prunable <reason>`, is left out, as [`commits_only_reached_by`] says: measured with git
+/// 2.53.0, a linked worktree whose directory was removed carries `prunable gitdir file points to
+/// non-existent location`, and one locked before its directory was removed carries `locked` and
+/// no `prunable`.
 fn parse_worktree_heads(out: &[u8]) -> io::Result<Vec<WorktreeHead>> {
     let mut heads = Vec::new();
     for record in out
@@ -562,6 +567,7 @@ fn parse_worktree_heads(out: &[u8]) -> io::Result<Vec<WorktreeHead>> {
         let mut commit = None;
         let mut branch = None;
         let mut bare = false;
+        let mut prunable = false;
         for field in record {
             if let Some(id) = field.strip_prefix(b"HEAD ") {
                 commit = Some(printed_id(id, "`git worktree list`")?);
@@ -569,7 +575,12 @@ fn parse_worktree_heads(out: &[u8]) -> io::Result<Vec<WorktreeHead>> {
                 branch = Some(String::from_utf8_lossy(name).into_owned());
             } else if *field == b"bare" {
                 bare = true;
+            } else if *field == b"prunable" || field.starts_with(b"prunable ") {
+                prunable = true;
             }
+        }
+        if prunable {
+            continue;
         }
         heads.push(match commit {
             _ if bare => WorktreeHead::Bare,
@@ -1406,14 +1417,16 @@ mod tests {
 
     /// The claim: the listing of the worktrees reads a HEAD on a branch with its commit and the
     /// end of its chain, a detached HEAD with its commit and no branch, an unborn branch's all-zero
-    /// id as no commit, and a bare main worktree as one whose HEAD is read apart; and the holders
+    /// id as no commit, and a bare main worktree as one whose HEAD is read apart; it leaves out a
+    /// record git marks `prunable` and keeps one marked `locked` alone; and the holders
     /// are each ref outside the prefix whose target, where it is symbolic, lies outside it too,
     /// and each HEAD naming a commit that is detached or on a branch outside it, each object once.
     /// Mutations checked: in `parse_worktree_heads`, `Some(id) if id.as_str().bytes().all(|b| b ==
     /// b'0') => WorktreeHead::Unborn,` removed, which reads the unborn branch as at the all-zero
     /// commit; `_ if bare => WorktreeHead::Bare,` removed, which refuses the bare record; in
     /// `holders`, `let unique: BTreeSet<&ObjectId> =` made `let unique: Vec<&ObjectId> =`, which
-    /// names one object twice; each caught.
+    /// names one object twice; in `parse_worktree_heads`, `if prunable {` made `if false {`, which
+    /// reads the prunable record's HEAD; each caught.
     #[test]
     fn the_worktrees_heads_and_the_holders_are_read_from_the_listings() {
         let id = |n: u8| ObjectId::from_hex(&format!("{n:02x}").repeat(20)).expect("an id");
@@ -1421,10 +1434,14 @@ mod tests {
             "worktree /b\0bare\0\0\
              worktree /m\0HEAD {}\0branch refs/heads/main\0\0\
              worktree /d\0HEAD {}\0detached\0\0\
-             worktree /u\0HEAD {}\0branch refs/heads/new\0\0",
+             worktree /u\0HEAD {}\0branch refs/heads/new\0\0\
+             worktree /p\0HEAD {}\0detached\0prunable gitdir file points to non-existent location\0\0\
+             worktree /l\0HEAD {}\0detached\0locked\0\0",
             id(1),
             id(2),
-            "0".repeat(40)
+            "0".repeat(40),
+            id(6),
+            id(7)
         );
         let heads = parse_worktree_heads(listing.as_bytes()).expect("the heads");
         assert_eq!(
@@ -1440,6 +1457,10 @@ mod tests {
                     branch: None
                 },
                 WorktreeHead::Unborn,
+                WorktreeHead::At {
+                    commit: id(7),
+                    branch: None
+                },
             ]
         );
         assert!(parse_worktree_heads(b"worktree /x\0detached\0\0").is_err());

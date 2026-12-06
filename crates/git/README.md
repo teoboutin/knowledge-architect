@@ -46,7 +46,8 @@ can depend on it directly to run git with the same environment; its interface is
 - **More history**: the merge base of two commits, or none; the blobs a range adds, with their
   sizes, each path and the commits that write them there; the commits of a range with their
   parents; the commits only one tip reaches, read from the stored parents whatever a replace ref or
-  a grafts file says, every ref and worktree HEAD outside a prefix counted as a holder; the top of
+  a grafts file says, every ref and worktree HEAD outside a prefix counted as a holder, the HEAD
+  of a worktree git marks prunable left out; the top of
   the work tree a directory lies in, and whether the clone is shallow; a revision resolved once, to
   its commit and the full name of the ref it names.
 

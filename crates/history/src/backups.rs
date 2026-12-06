@@ -4,11 +4,12 @@
 //!
 //! "Another ref holds its commits" means every commit the backup ref reaches is reached by the
 //! holders taken together, by `git`'s `commits_only_reached_by`: the refs, and the HEAD of every
-//! worktree, whose own name and the end of whose chain of symbolic refs both lie outside
-//! `refs/klarch-history/`. Another backup ref holds nothing here, or two backup refs of the same
+//! worktree that git does not mark prunable, whose own name and the end of whose chain of symbolic
+//! refs both lie outside `refs/klarch-history/`. Another backup ref holds nothing here, or two backup refs of the same
 //! commits, which no other ref holds, would each count as the other's holder and one run would drop
 //! both; nor does a symbolic ref or a HEAD pointing to a backup ref, which a drop of that backup
-//! ref would leave dangling, its commits reached by nothing. A `--drop` that names a backup ref holding a commit no other ref holds refuses the whole
+//! ref would leave dangling, its commits reached by nothing; nor the HEAD of a worktree git marks
+//! prunable, whose record `git worktree prune` removes with its HEAD. A `--drop` that names a backup ref holding a commit no other ref holds refuses the whole
 //! run, nothing dropped, with or without `--apply` (D4): deleting such a ref is an operation by
 //! hand, which the owner reserves.
 //!
