@@ -570,10 +570,11 @@ mod tests {
     }
 
     /// The claim: the verification reports a changed count, a changed tree, a changed `author`,
-    /// `committer` or `encoding` header, a named commit whose message is not its new one and an
-    /// unnamed commit whose message changed, and nothing where only the parent and a named
-    /// message differ. Mutations checked, in `verify`: `if was.tree() != now.tree() {` made
-    /// `if false {`; `["author", "committer", "encoding"]` made `["author", "encoding"]`; and
+    /// `committer` or `encoding` header, each alone, a named commit whose message is not its new
+    /// one and an unnamed commit whose message changed, and nothing where only the parent and a
+    /// named message differ. Mutations checked, in `verify`: `if was.tree() != now.tree() {` made
+    /// `if false {`; `["author", "committer", "encoding"]` made `["author", "encoding"]`, made
+    /// `["committer", "encoding"]`, made `["author", "committer"]` and made `["committer"]`; and
     /// `messages.get(old_id).map_or(was.message(), Vec::as_slice)` made
     /// `messages.get(old_id).map_or(now.message(), Vec::as_slice)`; each caught.
     #[test]
@@ -624,6 +625,24 @@ mod tests {
         for (case, now) in [
             ("tree", commit(&other, "", "c <c@x>", "reworded\n")),
             ("committer", commit(&empty, "", "d <d@x>", "reworded\n")),
+            (
+                "author",
+                object(
+                    top,
+                    &format!(
+                        "tree {empty}\nauthor b <b@x> 1 +0000\ncommitter c <c@x> 2 +0000\n\nreworded\n"
+                    ),
+                ),
+            ),
+            (
+                "encoding",
+                object(
+                    top,
+                    &format!(
+                        "tree {empty}\nauthor a <a@x> 1 +0000\ncommitter c <c@x> 2 +0000\nencoding ISO-8859-1\n\nreworded\n"
+                    ),
+                ),
+            ),
             ("message", commit(&empty, "", "c <c@x>", "named\n")),
         ] {
             let problems = verify(&old, &[now], &messages);
