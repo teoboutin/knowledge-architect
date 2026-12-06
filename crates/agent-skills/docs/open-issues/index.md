@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-105 entries
+104 entries
 
 | kind | title |
 | --- | --- |
@@ -36,7 +36,6 @@
 | design | [A repair of the last transcript review can meet another axis's condition, and the review skill reads two ways on whether that axis is owed](a-repair-of-the-last-transcript-review-can-make-another-axis-owed.md) |
 | design | [The rules a head is checked against before its commit ask nothing about a weighed cost that the rival does not change](a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain.md) |
 | design | [A record searcher grades `unrelated` or `constrains` an entry the work contradicts](a-searcher-misjudges-an-entry-the-work-contradicts.md) |
-| design | [A slice audit's record search takes the whole milestone document as its work, which holds what the search does not need and grows with every slice](a-slice-audit-s-work-holds-what-the-search-does-not-need.md) |
 | design | [A tripwire on agent behaviour under the workflow fires in sessions this project does not see](a-tripwire-on-agent-behaviour-fires-where-this-project-cannot-see.md) |
 | design | [An entry added to the record after a search ran is neither graded by it nor listed as left out](an-entry-added-to-the-record-after-a-search-is-neither-graded-nor-left-out.md) |
 | design | [Whether an instruction that asks for a code change owes the failures it can cause, as a class of admission of its own](an-instruction-that-asks-for-a-code-change-may-owe-the-failures-it-can-cause.md) |

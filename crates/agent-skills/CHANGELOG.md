@@ -8,6 +8,18 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: the planning skill writes no history into a plan document, no account of its
+  review rounds, audits or reviews and no copy of an issue it closes, and no table of the rounds: an
+  item cites a message of the owner by the committed transcript and the line number
+  `klarch transcript show` prints for it, as "transcript 1, L7".
+- Workflow, patch: the outcome of each verdict of a design discussion's record search is an argument
+  in the plan document's `deliberation.md`, no longer a table in its "What is already decided"; the
+  design-conformance reviewer reads it there. A ruled default leaves "Defaults awaiting the owner"
+  for the item of its thread, with its label.
+- Workflow, patch: a milestone's slice spec holds the rows of "What is already decided", the
+  defaults and what exists today that concern that slice alone, and the commit that moves a slice's
+  spec under `harvested/` deletes from the milestone document what the slice built, rewriting none
+  of it.
 - Migration, patch: the setup skill asks the documentation lints, `missing_docs`,
   `clippy::missing_errors_doc` and `clippy::missing_panics_doc`, turned into failures by the clippy
   gate, only of a crate in the project's consumer interface, or partly in it, as its heads record

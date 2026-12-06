@@ -90,16 +90,41 @@ deletes it with the last slice's spec, or in the commit that records the last ru
 
 - `design@check@links-are-navigation-rows`
 
-### A milestone's design is split across its documents by lifetime, from the session that converged `##milestone-split-by-lifetime`
+### A milestone's design is split across its documents by lifetime, from the session that converged, and what a slice built leaves the milestone document once its slice is harvested `##milestone-split-by-lifetime`
 
-The design of a milestone is split across its documents from the start, by lifetime: a slice's spec holds what
-only that slice builds, and the README holds what crosses slices or outlives one, every item cited
-from more than one slice's document included: a slice's spec is frozen once its slice lands, per
-`design@model@a-harvested-slice-is-frozen`, so an item another slice cites could no longer be
-amended in place when a later landing changes it. Each document keeps its threads and arguments in
-its own `deliberation.md`, per `design@agent-skills@discussion-record-apart`. A README holding every slice's design is read whole
-at every slice's grounding and grows with every slice: the README of the structured-plans milestone
-held 1,624 lines when it left, counted with `wc -l` on `git show` of its deleting commit's parent.
+The design of a milestone is split across its documents from the start, by lifetime: a slice's spec
+holds what only that slice builds, with what concerns that slice alone, each row of "What is already
+decided" whose repair it carries, each default raised on its own threads and what exists today at
+the sites only it touches; and the README holds what crosses slices or outlives one, every item
+cited from more than one slice's document included: a slice's spec is frozen once its slice lands,
+per `design@model@a-harvested-slice-is-frozen`, so an item another slice cites could no longer be
+amended in place when a later landing changes it. A citation from the README's own Names or New
+names counts for none, since a name follows its design: counted, it would keep every slice's design
+in the README, whose Names list it. Each document keeps its threads and arguments in its own
+`deliberation.md`, per `design@agent-skills@discussion-record-apart`. A README holding every
+slice's design is read whole at every slice's grounding, and by every agent of every slice's
+audit, and grows with every slice: the README of the structured-plans milestone held 1,624 lines
+when it left, counted with `wc -l` on `git show` of its deleting commit's parent.
+
+**What a slice built leaves the README in the commit that moves the slice's spec under
+`harvested/`, deleted and not rewritten**: its decided design, its New names lines, its rows, the
+premortem causes its harvest judged, and "What the work is" at the sites it changed. The heads its
+harvest wrote are their home from then on, per `design@agent-skills@design-home-is-built-intent`;
+a text left in the README that relied on what is deleted cites those heads, and a later slice's
+spec cites the heads it builds on in its "What is already decided", which seeds its audit. No list
+of what the slice landed is written, per `design@agent-skills@no-progress-record`. The rival,
+amending the README in place to describe the landing, grew the README of the milestone of the
+history commands from 16441 words at the commit "[plans] Repair of the transcript review of the history
+milestone: D4 ruled everywhere, the rebase mode of `move-commits` confirmed by the owner, the
+fallback (a′) given a home after the milestone, and the reading of the scope goal named beside the
+replay with no hook" to 19566 at the commit "[plans] The milestone on review rounds leaves: its
+last slice harvested and the review before the merge done", over its first slice, with no line
+removed for the design that slice built, counted with `git show <commit>:<that README> | wc -w`;
+and it left statements about the code that the landing made false in two milestones, which a later
+slice's session reads as claims. The deletion waits for that commit, after the review before the
+merge, because the review reads the README at the tip the harvest leaves:
+`rejected@agent-skills@plan-document-deleted-with-its-harvest`.
+
 The slice specs exist from the session that converged, so the audit of a slice applies its findings
 in place, in whichever document holds the shape, and a new slice found at an audit gets a spec of its
 own, as a scope change the owner rules on. The audit's commit message lists each finding with its
@@ -365,7 +390,7 @@ rewrites several slices or the milestone's `README.md` under the milestone.
 
 Being a `.txt` file, a transcript is never parsed, so a reference, a slug or a commit SHA in it is a
 quotation, not a citation, per `design@model@a-harvested-slice-is-frozen`. It holds the owner's
-words verbatim, so the items of `deliberation.md` attribute them and cite the round, per
+words verbatim, so the items of `deliberation.md` attribute them and cite the message by the transcript and the line number `klarch transcript show` prints for it, the message's line in the harness's session file, which another extraction prints again, per
 `design@agent-skills@attribution-replaces-quotation`, and an attribution is checked against the
 words in the tree rather than in a transcript on one machine. The rival, committing no transcript,
 kept the owner's words verbatim only in the items, where out of the context they answered they have
@@ -653,9 +678,7 @@ file would be a third document about the same work, with a lifetime of its own, 
 
 ### The plan documents of a discussion record the whole of it, each thread with every argument it uses `##plan-records-the-exchange`
 
-A plan document assembled from a discussion records, in its `deliberation.md`, every thread it
-carries with its proposer and round, its final state, the arguments on each side, the owner's
-rulings attributed with their round, and its relations; the owner's words verbatim in its design
+A plan document assembled from a discussion records, in its `deliberation.md`, every thread it carries with its proposer and the message it opened in, its final state, the arguments on each side, the owner's rulings attributed with the message each answers, and its relations; the owner's words verbatim in its design
 discussions are in its `transcripts/`, per `design@agent-skills@committed-transcript`. Where one discussion converges on
 two plan documents, such as a spec and a milestone, each thread is in the document that carries it,
 with every argument that thread uses, so an argument two threads in two documents use is in both:

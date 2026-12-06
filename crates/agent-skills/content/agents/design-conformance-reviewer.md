@@ -107,8 +107,8 @@ Report each of these:
   shape breaks, a
   head reversed or a goal changed without the procedure its action names, a rejected design
   proposed again without a new argument, or a firing, a trigger or a dependency it builds on that
-  nothing rules; and, in a plan document, a verdict the work answers by a change that its "What is
-  already decided" does not record with that outcome.
+  nothing rules; and, in a plan document, a verdict the work answers by a change that no argument
+  of its `deliberation.md` records with that outcome.
 
 A conflict you find in the record itself, two heads that disagree, is reported as such, beside the
 document's passage that meets it.
