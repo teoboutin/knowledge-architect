@@ -47,9 +47,9 @@ for the minutes between `--out` and `--verify`.
 ### A slug test of the design and `rejected` entries of one named anchor `##slug-test-of-one-anchor`
 
 `live`. It would have changed the command line `id` takes. It answers for a design entry's slug
-alone, while a session also mints the id of an issue, a tripwire, a plan item or a label, each with
-its own rule on which collision refuses it; listing every kind and anchor answers every one of
-them, and leaves each rule to its reader.
+alone, while a new issue's, tripwire's or plan item's id raises the same question, each with its
+own rule on which collision refuses it; listing every kind and anchor answers every one of them,
+and leaves each rule to its reader.
 
 ### Every goal a cluster's entries cite copied into that cluster, with the goals it refines `##goals-copied-into-every-cluster`
 

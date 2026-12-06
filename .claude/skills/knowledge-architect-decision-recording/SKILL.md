@@ -379,13 +379,18 @@ Outside a fenced block, `cargo klarch check` reports it as a misplaced definitio
 resolves to nothing.
 The slug is an id, unique in the design home.
 
-**When the decision comes from a thread of a design discussion, its entry's slug is chosen as any
-other slug is**: from the written entry, aligned with its title, and checked for a collision with
-`cargo klarch id` before it is used. The thread's name puts no constraint on it. The text that keeps
-the deliberation states the mapping from the thread to the slug of each entry it gave,
-`#<thread> → <slug-1>, <slug-2>`: the plan document's harvest row, or the commit message on the
-bounded path. `git log --grep` on any of the names then finds a commit message that states the
-mapping, and `git log -G` a plan document's diff that does.
+**A new entry's slug is checked with `cargo klarch id <slug>...` before it is used.** It lists every
+entity the project defines under each candidate, and a design or a `rejected` entry of the
+Component refuses the slug: an entry moves between the two homes, as a reversal moves a head into
+the `rejected` home, per `skill@knowledge-architect-decision-recording@reversal-check`, and
+`git log -G` on a slug both hold would mix the history of a design kept with that of one not kept.
+The slug names the decision and does not mislead, as the rule below on the slug and the title says.
+
+**When the decision comes from a thread of a design discussion, its entry takes its slug by these
+rules**, and the text that keeps the deliberation states the mapping from the thread to the slug of
+each entry it gave, `#<thread> → <slug-1>, <slug-2>`: the plan document's harvest row, or the
+commit message on the bounded path. `git log --grep` on any of the names then finds a commit
+message that states the mapping, and `git log -G` a plan document's diff that does.
 
 **A list item is not a definition site either**, so a decision written as one bullet among several
 carries no anchor and cannot be cited or found by `git log -G`. This is a constraint on the

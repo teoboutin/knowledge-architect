@@ -278,12 +278,12 @@
 #### knowledge-architect-agent-skills
 
 - patch: a thread's slug and an entry's slug are unrelated. An entry that records a
-  decision of a design discussion takes a slug chosen from the written entry, aligned with its
-  title, and checked for a collision with `id` when the entry is written, as any slug is; no entry
-  takes a thread's slug, and a `rejected` entry made from a thread no longer takes the thread's
-  name. The design skill no longer asks that a thread be named by what it would decide, nor that a
-  thread's slug be checked for a collision when the thread is named. The mapping from a thread to
-  its entries' slugs stays in the harvest row or the bounded path's commit message.
+  decision of a design discussion takes its slug as every new entry does, and the thread's slug is
+  no input to it; the mapping from a thread to its entries' slugs stays in the harvest row or the
+  bounded path's commit message. Every new entry's slug, not only one from a thread, is checked
+  with `id` before it is used, and a design or a `rejected` entry of its Component refuses it. The
+  design skill no longer asks that a thread be named by what it would decide, nor that a thread's
+  slug be checked for a collision when the thread is named.
 - patch: in goal-setting, a goal's wording answers a case the goal reaches by its layer
   alone, required, admitted or ruled out, in the goal's outcome words, and never states how the
   project handles the case: what the owner says of that handling goes as leads to the issue entry
@@ -340,11 +340,11 @@
   whose decided design holds no line per decision), in the message of the commit that writes its
   head. The bounded path's one message to the owner names the nearest rival of each decision the
   proposal carries. The harvest row or the bounded path's commit message states the mapping from
-  the thread to the slug of each entry it gave, `#<thread> → <slug-1>, <slug-2>`. A split of a head gives every statement of every head it leaves
-  its nearest rival; the decision-record reviewer and the design-record auditor report every
-  statement of a head that holds more than one decision with its nearest rival and its group, and
-  the reviewer judges row by row the lines of each commit message of its range that records
-  decisions one line each, a split's included.
+  the thread to the slug of each entry it gave, `#<thread> → <slug-1>, <slug-2>`. A split of a
+  head gives every statement of every head it leaves its nearest rival; the decision-record reviewer
+  and the design-record auditor report every statement of a head that holds more than one decision
+  with its nearest rival and its group, and the reviewer judges row by row the lines of each commit
+  message of its range that records decisions one line each, a split's included.
 - patch: a retrospective reports no finding in the project's file on an item that an
   issue entry of the project already records, or whose fix the session already made, as the
   retrospective skill's section "What it examines" says; a new occurrence of a recorded defect is
