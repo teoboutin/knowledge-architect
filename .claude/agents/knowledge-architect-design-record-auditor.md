@@ -288,11 +288,11 @@ criterion named with no reason, or a fact stated with no reason it pays, is not 
 later session that weighs a split or a merge of the Component then meets the argument it has to
 defeat.
 
-**A head states the position the owner was shown.** The title and
-the body state the position as the owner saw it, in a plan document's thread or in the discussion of the bounded path. The position is read by its direction: a clause
-that relaxes it, drops part of it or turns it can still meet every title test, and is still
-not the position the owner was shown: it goes to the owner, as a change of the decision. A refinement within its
-direction, stricter, more detailed or reworded, is the head's to state.
+**The title and the body state the position the owner was shown**, as the owner saw it, in a plan
+document's thread or in the discussion of the bounded path. The position is read by its direction: a
+clause that relaxes it, drops part of it or turns it can still meet every title test, and is still
+not the position the owner was shown: it goes to the owner, as a change of the decision. A
+refinement within its direction, stricter, more detailed or reworded, is the head's to state.
 
 **The slug and the title do not mislead about the decision**: the slug is often the only part a
 reader sees, in a citing document or in code, and the title is what a document outline shows. A
@@ -328,9 +328,9 @@ decision of its own. Each group is then given its entry verdict, the entry test 
 comment at its code", by the entry tests of `primer@design-heads`: a group takes a head of its own
 when it passes an entry test, and a comment at its code when it passes none.
 
-**The partition step comes first**, when it says it runs: before the head is written, or, for a
-decision that comes from a thread, at the thread's closure, whose groups the writer of the head
-applies. Write one head for each group the step gives a head.
+**The partition step comes first, at the moment it states**; for a decision that comes from a
+thread, the writer of the head applies the groups stated at the thread's closure. Write one head for
+each group the step gives a head.
 
 **A new entry's slug is checked with `cargo klarch id <slug>...` before it is used.** It lists every
 entity the project defines under each candidate, and a design or a `rejected` entry of the Component

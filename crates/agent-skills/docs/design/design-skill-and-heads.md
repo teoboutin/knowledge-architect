@@ -440,12 +440,14 @@ a full audit, or wait for the audit, at the owner's choice; the rival, the narro
 bounded path alone, loses to the same scope argument. The cost of the first case is a listed head's
 whole conformance, older debts included, before the change that touches it: removing one citation
 from a head that bundled five decisions with 26 citing sites led to nine new heads, three review
-rounds of the decision-record axis and the re-pointing of the 26 sites, as the retrospective of this
-repository's finding repairs reported; the plan sizes that work and the review reads it apart from
-the harvest, per `design@agent-skills@pre-harvest-conformance`. The rival, a bound on re-review
-rounds, lost because every round of those reviews found real defects. A head a plan's list missed
-owes the third case's scope over being conformed in the change that touches it: the owner ranked the
-time a branch takes above how fast older defects are repaired, which no goal ranks.
+rounds of the decision-record axis and the re-pointing of the 26 sites, as the analysis of the
+retrospective file on finding repairs reports, in the commit "[intake] The analyses of forty-seven
+received retrospective files, five outcomes for the owner"; the plan sizes that work and the review
+reads it apart from the harvest, per `design@agent-skills@pre-harvest-conformance`. The rival, a
+bound on re-review rounds, lost because every round of the three sessions the same commit analyses
+on unbounded re-reviews found real defects. A head a plan's list missed owes the third case's scope
+over being conformed in the change that touches it: the owner ranked the time a branch takes above
+how fast older defects are repaired, which no goal ranks.
 
 ### In planned work, a head the plan's work or its harvest will touch is listed in the plan and conformed before the change that touches it `##pre-harvest-conformance`
 
