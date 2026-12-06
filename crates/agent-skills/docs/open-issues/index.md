@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-97 entries
+98 entries
 
 | kind | title |
 | --- | --- |
@@ -79,6 +79,7 @@
 | todo | [A review dispatched by a workflow keeps no reviewer's report in the session's transcript](a-review-run-by-a-workflow-keeps-no-report-in-the-transcript.md) |
 | todo | [No saved workflow runs the review before a merge, which the owner takes in](a-saved-workflow-runs-the-review-before-a-merge.md) |
 | todo | [A target project whose goal is judged in use collects no feedback from that use](a-target-project-collects-no-feedback-from-use.md) |
+| todo | [A thread's slug is still tied to an entry's slug, after a thread stopped mapping to one decision](a-thread-s-slug-is-still-tied-to-an-entry-s-slug.md) |
 | todo | [Rules of the installed text that no head argues, each given its argument or refused, on one branch](agent-skills-heads-owing-an-argument-on-one-branch.md) |
 | todo | [The project audit has three axes, and the other axes the owner named have none](audit-axes-beyond-the-design-record.md) |
 | todo | [Only the design and setup skills state what they expect of the owner](expectation-sets-for-the-installed-skills.md) |
