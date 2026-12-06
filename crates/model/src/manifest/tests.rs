@@ -1387,7 +1387,8 @@ fn a_location_key_is_printed_as_toml_writes_it() {
 /// key. Mutations checked, each caught: in `resolve_anchors`, the empty name's
 /// `let why = if candidate.is_root {` made `let why = if false {`, its
 /// `} else if candidate.is_component {` made `} else if true {`, and the location's
-/// `"[locations.\"\"]".to_string()` made `format!("[locations.{name}]")`.
+/// `let table = keyed_table("locations", name);` made
+/// `let table = format!("[locations.{name}]");`.
 #[test]
 fn an_empty_anchor_name_is_stated_in_words_where_it_is_declared() {
     let spelled = |name: &str, extra: &str| -> Vec<String> {
