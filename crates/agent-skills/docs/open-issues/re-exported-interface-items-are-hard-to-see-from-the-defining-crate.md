@@ -22,8 +22,9 @@ Instances, in this repository at the commit that opens this entry:
   `knowledge_architect_check`, which re-exports them from `path@model@src/lib.rs`: four types of
   `model` are consumer interface two crates down, by `grep -rn "pub use " crates/*/src/lib.rs`.
 - `path@testing@src/lib.rs` re-exports items of `knowledge_architect_check::run`.
-- The status line of an internal crate, per `design@agent-skills@crate-status-line-cites-the-interface-head`,
-  excepts the items a crate of the consumer interface re-exports, without naming them.
+- The status line an internal crate carries, per `design@agent-skills@crate-status-line-cites-the-interface-head`,
+  excepts the items a crate of the consumer interface re-exports, without naming them; no crate of
+  this repository carries one yet, and `spec@consumer-interface@klarch-conformance` writes them.
 - `design@agent-skills@documentation-lints-asked-where-the-review-relies` asks the documentation
   lints of the crate that defines a re-exported item, since a lint fires in the defining crate and
   never in the re-exporting one: the session that sets up the lints has to find those crates too.
@@ -36,11 +37,13 @@ The owner reported thinking that the wider cause may be guidance that leads a pr
 crates too finely, and that this repository could hold the `klarch` binary as one crate of layered
 modules, with crates for `mutate` and `gates`; that concentrating the design in one Component may
 matter less now that the record search packs its units by subject; and that merging this
-repository's crates is too large a change to take now. The installed criteria of a Component,
-`skill@knowledge-architect-component-creation`, already refuse a second reason to change as a
-ground for a split; whether the crates of this repository each meet a ground they admit is not
+repository's crates is not taken now, judging it too large a change. The installed criteria of a
+Component, `skill@knowledge-architect-component-creation`, decided in
+`design@agent-skills@component-cut-grounds`, already refuse a second reason to change as a ground
+for a split; whether the crates of this repository each meet a ground they admit is not
 judged. Two premises to measure before any decision: the size of the design home a merged
-Component would hold against the 40000-word bound of a unit of `cargo klarch worklist`, and the
+Component would hold against the 40000-word bound of a unit of `cargo klarch worklist`,
+`design@query@worklist-bound-is-40000-words`, and the
 number of re-export chains each layout gives.
 
 Options named, none weighed: the status line naming the items or paths it excepts; a command or a
@@ -51,9 +54,12 @@ fewer crates, so that fewer chains exist.
 ### Why it matters
 
 A session that edits an internal crate and misses a re-export changes the consumer interface while
-the crate's status line tells it the API may change in any release: a break an intended consumer
-meets, against `goal@agents-work-without-drift`, which the reviews and the heads catch only where
-they list the item.
+the crate's status line, per `design@agent-skills@crate-status-line-cites-the-interface-head`, tells
+it the API may change in any release: a break an intended consumer meets, which strains
+`design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path` and goes against
+`goal@agents-work-without-drift`, and which the reviews and the heads catch only where they list
+the item. If the wider cause is a split too fine, it bears on
+`design@agent-skills@component-cut-grounds`.
 
 ### What would close it
 
@@ -66,3 +72,9 @@ change; or the owner's ruling that the reviews and the heads suffice.
 A design discussion under `skill@knowledge-architect-design` on the split of a project into crates,
 or on how the consumer interface is found from the crate that defines an item, opened on the
 owner's word; or a break of the consumer interface traced to a missed re-export.
+
+### Leads
+
+- `issue@knowledge-architect@component-heads-may-argue-a-criterion-by-a-second-reason-to-change`
+  asks whether heads of this repository argue its Components on a ground the criteria refuse, the
+  question this entry leaves not judged.
