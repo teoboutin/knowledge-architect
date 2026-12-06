@@ -8,17 +8,18 @@ kind: question
 The design skill's rule that a reply bringing an argument keeps the work on the bounded path,
 unless the argument shows the test fails, states no reason anywhere in the record. Its premortem
 trigger, a later reversal touching any of four things, has a reason, depth proportionate to the cost
-of being wrong, and one member argued, the consumer interface; whether the four kinds are a closed
-set is not argued.
+of being wrong; whether the four kinds are a closed set is not argued.
 
 ## Details
 
 ### What
 
 - The design skill, `skill@knowledge-architect-design@decision-authority`, states the premortem
-  trigger: stored data that would have to be migrated, the project's consumer interface, behaviour
-  users have adapted to, and a decided thread that would reopen; the four never decide which path
-  is taken. The `%%` line beside it argues the consumer interface member alone.
+  trigger: stored data that would have to be migrated, an interface other code or other people
+  already consume, behaviour users have adapted to, and a decided thread that would reopen; the
+  four never decide which path is taken. The `%%` line beside it gives the reason of the whole
+  trigger alone. Whether its interface member reads the consumer interface is
+  `issue@agent-skills@whether-the-bounded-path-premortem-trigger-reads-the-consumer-interface`.
 - `skill@knowledge-architect-design@bounded-work` states that a reply that brings an argument keeps
   the work on the bounded path, unless the argument shows the test fails.
 - Both were stated in `design@agent-skills@bounded-path-records-in-the-commit-message` until the

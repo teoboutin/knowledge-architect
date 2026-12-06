@@ -559,14 +559,12 @@ heads re-points the head-entry-tests fragment's `%%` lines to them and installs 
   that gives what an item's documentation says to the code-claims axis: narrowed to the consumer
   interface, or kept with an argument there why a public item of a published internal crate, which
   the lints require documented, needs no reader of what its documentation says; a decision the
-  harvest makes, with its argument, against the rival of a documentation axis of its own. Brings
-  the member "a consumed interface" of `design@agent-skills@bounded-path-records-in-the-commit-message`
-  to "the consumer interface", as the design skill's premortem trigger reads since the review's
-  repair, arguing it: the reversal of an interface between two internal Components is a mechanical
-  migration made in the same change, so no consumer adapts,
-  `argument@consumer-interface@arg-17`, as the contract clause of the test of bounded work keeps
-  such work bounded; the rival, the premortem for any interface some other code consumes, runs it
-  where nothing outside the change can fail. The Migration entry is the changelog's. The incumbent, test 1 read literally, is judged by the recording tests for a
+  harvest makes, with its argument, against the rival of a documentation axis of its own. Reversed: the member "a consumed interface" of
+  `design@agent-skills@bounded-path-records-in-the-commit-message` is not brought to the consumer
+  interface, since the narrowing of the design skill's premortem trigger that a review repair made
+  is reverted by the repairs of the decision-record re-review before the merge, no thread of the
+  plan deciding it; the question is
+  `issue@agent-skills@whether-the-bounded-path-premortem-trigger-reads-the-consumer-interface`. The Migration entry is the changelog's. The incumbent, test 1 read literally, is judged by the recording tests for a
   `rejected` entry, as the reversal check moves an incumbent that meets one.
   `#head-test-reads-the-interface → entry-test-1-reads-the-consumer-interface, consumer-interface-documentation-completeness-is-reviewed, documentation-completeness-read-on-the-consumer-interface-alone, code-claims-reads-documentation-completeness`,
   with `design@agent-skills@entry-test-1-covers-every-kind-of-interface` in place of the first slug where the reading
