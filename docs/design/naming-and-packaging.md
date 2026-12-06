@@ -77,7 +77,7 @@ is written against `knowledge_architect::…`, the package a project's build nam
 - `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`
 - `design@knowledge-architect@the-binary-crate-keeps-the-package-name`
 
-### A printed form of a tool knowledge-architect ships is internal unless this head names it `##printed-output-internal-unless-named`
+### A printed form of a tool knowledge-architect ships is internal unless the installed text has an agent read it and act on it, each such form named here `##printed-output-internal-unless-named`
 
 What a command prints is internal, so its wording changes with no changelog entry and no bump,
 except the forms this head names: the verdict line and the exit codes, and each printed form the

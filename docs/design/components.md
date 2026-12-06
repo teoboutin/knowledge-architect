@@ -426,8 +426,8 @@ of tasks, not one purpose, `rejected@knowledge-architect@pool-shared-with-the-hi
 ### The pool's crate is `worktree-pool` and its command `klarch worktree` `##worktree-pool-and-klarch-worktree-names`
 
 The Component, its directory crates/worktree-pool and its package `knowledge-architect-worktree-pool` are named
-`worktree-pool`, and the command `cli` declares for it is `klarch worktree`, with the verbs `take`, `release`, `list` and
-`prune`. Both names meet every criterion of `skill@knowledge-architect-component-creation@component-naming`, as their
+`worktree-pool`, and the command `cli` declares for it is `klarch worktree`, whose verbs the heads of
+`register@worktree-pool@design` decide. Both names meet every criterion of `skill@knowledge-architect-component-creation@component-naming`, as their
 rival does: `worktrees` for the crate and `klarch worktrees` for the command.
 
 `worktree-pool` and `klarch worktree` over `worktrees` and `klarch worktrees`: the owner ranked a crate's name that sets
