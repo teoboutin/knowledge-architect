@@ -4,17 +4,19 @@
 //! Every refusal of the arguments comes before the first write to the worktree's place, the
 //! exclusive create of its directory, the pool's directories `<common>/klarch/features/` being
 //! created before it where missing; a refusal of git after it removes that directory, still empty.
-//! A run that fails once git has made the worktree, its `target/` not ignored at the commit or its
-//! output not written, removes the worktree and the branch it made, so a refused run leaves neither.
+//! A run that fails once git has made the worktree, git failing after the checkout, its `target/`
+//! not ignored at the commit or its output not written, removes the worktree, and the branch while
+//! it still points at the commit it was made at, so a failed run leaves neither, but where a
+//! removal fails, which its error names.
 
 use crate::output::{exit_on, try_write};
 use crate::pool::Pool;
-use crate::take::{require_target_ignored, target_refusal};
+use crate::target_rule::{require_target_ignored, target_refusal};
 use knowledge_architect_git::{
     add_branch_worktree, commit_of, delete_ref, ignores, is_branch_name, list_refs,
     remove_worktree, ObjectId,
 };
-use std::io;
+use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -50,18 +52,26 @@ pub(crate) struct Made {
 ///   `.git/info/exclude`, since `git worktree remove` refuses a worktree holding an untracked
 ///   `target/`;
 /// - `args.at`, or HEAD, names no commit;
-/// - the branch exists, or the worktree's path exists;
-/// - `root` lies in no repository, or git refuses the worktree, whose reason the error carries, and
-///   the directory made for it is removed;
-/// - `target/` is not ignored in the new worktree, at the commit, and the worktree and its branch
-///   are removed.
+/// - the branch exists, or the worktree's path exists.
 ///
-/// Where its output cannot be written, it removes the worktree and its branch, whose path its
-/// caller never received, then ends the process with exit 2, as `take` ends its leases.
+/// An `Err` too where it wrote, having removed what it made, the error saying what is left:
+///
+/// - `root` lies in no repository, or git refuses the worktree before writing into its directory,
+///   whose reason the error carries: the directory made for it is removed;
+/// - git fails after it made the worktree, as a failing `post-checkout` hook makes it, or `target/`
+///   is not ignored in the new worktree, at the commit: the worktree is removed, and the branch
+///   while it still points at the commit it was made at.
+///
+/// Where its output cannot be written, it removes the worktree and its branch so, whose path its
+/// caller never received, says on stderr what is left, then ends the process with exit 2, as `take`
+/// ends its leases.
 pub fn feature(root: &Path, args: &FeatureArgs) -> Result<ExitCode, String> {
     let made = feature_worktree(root, args)?;
     if let Err(e) = try_write(format_args!("{}\n", made_text(&made, &args.branch))) {
-        let _ = undo(root, &made, &args.branch);
+        // What the undo left is said on stderr, the one channel left; a failure to write it there
+        // changes nothing the exit can still do.
+        let left = undo(root, &made, &args.branch);
+        let _ = writeln!(io::stderr(), "{left}");
         exit_on(&e);
     }
     Ok(ExitCode::SUCCESS)
@@ -173,6 +183,21 @@ pub(crate) fn feature_worktree(root: &Path, args: &FeatureArgs) -> Result<Made, 
         Err(e) => return Err(format!("cannot create {}: {e}", path.display())),
     }
     if let Err(e) = add_branch_worktree(root, &path, branch, &commit) {
+        // git can fail after it made the worktree and the branch: a `post-checkout` hook that
+        // fails does so, measured with git 2.53.0. A linked worktree holds a `.git` file.
+        if path.join(".git").exists() {
+            let left = undo(
+                root,
+                &Made {
+                    path,
+                    commit: commit.clone(),
+                },
+                branch,
+            );
+            return Err(format!(
+                "git failed after it made the feature worktree of `{branch}`: {e}. {left}"
+            ));
+        }
         // Still empty: git refused before it wrote into it. A failure to remove it is named, since
         // the directory then blocks the next run for that name.
         let left = match std::fs::remove_dir(&path) {
@@ -279,11 +304,13 @@ mod tests {
         assert_eq!(commit_of(&at.path, "HEAD").expect("its HEAD"), first);
     }
 
-    /// The claim: a branch that exists, a name git refuses as a branch's, and a `target/` no rule
-    /// ignores are each refused, writing no directory and no branch; the second of two runs naming
-    /// one branch is refused. Mutations checked, in `feature_worktree`: `if !valid {` made
-    /// `if false {`; caught. `existing.iter().any(|r| r.name == full)` made `false`; caught.
-    /// `if !ignored {` made `if false {`; caught.
+    /// The claim: a branch that exists, a name git refuses as a branch's, the branch `@`, whose
+    /// directory git cannot add, and a `target/` no rule ignores are each refused, writing no
+    /// directory and no branch; the second of two runs naming one branch is refused. Mutations
+    /// checked, in `feature_worktree`: `if !valid {` made `if false {`; caught.
+    /// `existing.iter().any(|r| r.name == full)` made `false`; caught. `if dir_name(branch) == "@" {`
+    /// made `if false {`; caught. And in `require_target_ignored` of the module `target_rule`:
+    /// `if !ignored {` made `if false {`; caught, as the take's refusal test catches it.
     #[test]
     fn a_refused_feature_writes_nothing() {
         let repo = Repo::new("feature-refused");
@@ -341,6 +368,98 @@ mod tests {
         let why = feature_worktree(&uncommitted.root(), &args("f2", None)).expect_err("refused");
         assert!(why.contains("in the new worktree"), "{why}");
         assert!(!branch_exists(&uncommitted, "f2"), "the branch was removed");
+    }
+
+    /// The claim: where git fails after it made the worktree and the branch, as a `post-checkout`
+    /// hook that exits 1 makes it, the run is refused and removes both, so a run with the hook gone
+    /// succeeds under the same name. Mutation checked, in `feature_worktree`: the test
+    /// `if path.join(".git").exists() {` made `if false {`; caught.
+    #[cfg(unix)]
+    #[test]
+    fn a_failure_of_git_after_it_made_the_worktree_removes_it_with_its_branch() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let repo = Repo::new("feature-hook-fails");
+        let hooks = repo.root().join(".git").join("failing-hooks");
+        std::fs::create_dir_all(&hooks).expect("a hooks directory");
+        let hook = hooks.join("post-checkout");
+        std::fs::write(&hook, "#!/bin/sh\nexit 1\n").expect("a hook");
+        std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755))
+            .expect("executable");
+        let set_hooks = |dir: &Path| {
+            git(&repo.root())
+                .args([
+                    "config",
+                    "core.hooksPath",
+                    dir.to_str().expect("a UTF-8 path"),
+                ])
+                .output()
+                .expect("configured")
+        };
+        set_hooks(&hooks);
+        let path = repo.pool_dir().join("features").join("f");
+        let why = feature_worktree(&repo.root(), &args("f", None)).expect_err("refused");
+        assert!(why.contains("git failed after it made"), "{why}");
+        assert!(why.contains("its branch were removed"), "{why}");
+        assert!(!path.exists(), "the worktree was removed");
+        assert!(!branch_exists(&repo, "f"), "the branch was removed");
+        set_hooks(&repo.root().join(".git").join("no-hooks"));
+        feature_worktree(&repo.root(), &args("f", None)).expect("the same name, no hook");
+    }
+
+    /// The claim: for a project in a subdirectory of its repository, the question in the new
+    /// worktree names the project's `target/` under its prefix, so a run from that project, whose
+    /// rule ignores it there, makes the worktree. Mutation checked, in `feature_worktree`: the
+    /// question `ignores(&made.path, &format!("{prefix}target/"))` made `ignores(&made.path,
+    /// "target/")`; caught.
+    #[test]
+    fn a_project_in_a_subdirectory_is_asked_under_its_prefix() {
+        let repo = Repo::with_files(
+            "feature-subdirectory",
+            &[
+                ("proj/.gitignore", "/target/\n"),
+                ("proj/README.md", "# P\n"),
+            ],
+        );
+        let made = feature_worktree(&repo.root().join("proj"), &args("f", None)).expect("made");
+        assert!(made.path.join("proj").join("README.md").is_file());
+    }
+
+    /// The claim: where git cannot answer in the new worktree whether `target/` is ignored, the run
+    /// is refused and removes the worktree and its branch: at a commit where the project's
+    /// directory is a symbolic link, git refuses a path beyond it. Mutation checked, in
+    /// `feature_worktree`: the `undo` of the arm `Err(e) =>` of that question made
+    /// `String::new()`; caught.
+    #[cfg(unix)]
+    #[test]
+    fn a_question_git_cannot_answer_in_the_new_worktree_removes_it_with_its_branch() {
+        let repo = Repo::with_files("feature-symlink", &[("other/README.md", "# O\n")]);
+        std::os::unix::fs::symlink("other", repo.root().join("proj")).expect("a link");
+        let linked = repo.commit_files(&[], "proj is a link");
+        std::fs::remove_file(repo.root().join("proj")).expect("the link removed");
+        repo.commit_files(&[("proj/.gitignore", "/target/\n")], "proj is a directory");
+        let why = feature_worktree(&repo.root().join("proj"), &args("f", Some(&linked)))
+            .expect_err("refused");
+        assert!(
+            why.contains("cannot ask git whether `target/` is ignored"),
+            "{why}"
+        );
+        assert!(why.contains("its branch were removed"), "{why}");
+        assert!(!repo.pool_dir().join("features").join("f").exists());
+        assert!(!branch_exists(&repo, "f"), "the branch was removed");
+    }
+
+    /// The claim: where `git worktree remove` refuses, `undo` keeps the branch, which the worktree
+    /// still holds, and says that neither was removed. Mutation checked, in `undo`: its
+    /// `return format!(` on that refusal made `let _ = format!(`; caught.
+    #[test]
+    fn an_undo_whose_removal_is_refused_keeps_the_branch() {
+        let repo = Repo::new("feature-undo-refused");
+        let made = feature_worktree(&repo.root(), &args("f", None)).expect("made");
+        std::fs::write(made.path.join("untracked.txt"), "x\n").expect("an untracked file");
+        let left = undo(&repo.root(), &made, "f");
+        assert!(left.contains("could not be removed"), "{left}");
+        assert!(made.path.is_dir(), "the worktree stays");
+        assert!(branch_exists(&repo, "f"), "the branch stays");
     }
 
     /// The claim: the worktree's directory is created exclusively, so a directory already at the

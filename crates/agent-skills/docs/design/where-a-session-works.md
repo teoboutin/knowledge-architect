@@ -36,6 +36,25 @@ its own, and still reaches the one pool, per `design@worktree-pool@pool-location
 - `design@worktree-pool@pool-location`
 - `principle@ask-by-reliance`
 
+### The installed text gives no instruction for a session the harness spawned in a worktree of its own `##no-instruction-for-a-spawned-session`
+
+A session Claude Code spawns in a worktree of its own, with `--worktree`, works in
+`path@agent-config@worktrees/` on a branch `worktree-<name>`, per
+`path@agent-skills@docs/grounding/claude-code-worktrees.md`, which neither the creation nor the exit
+of `primer@feature-worktrees` covers. No installed text tells such a session what to do, such as
+renaming the generated branch.
+
+The rival, an instruction for that case in the primer, loses on `goal@only-needed-instructions`,
+which gives no instruction to a case its projects do not meet: no project is known to spawn sessions
+so, and the owner reported that, with remote control, the owner would probably not use the
+harness's automatic worktrees. The owner also reported that the owner or another target project
+could want to use them later; a project that comes to spawn sessions so reopens this head, as it
+reopens `design@worktree-pool@feature-worktree-takes-no-hook-input`.
+
+**Relies on:**
+
+- `design@worktree-pool@feature-worktree-takes-no-hook-input`
+
 ### A session enters its feature worktree with `EnterWorktree` and its `path` argument, at the cost of one approval of the owner `##session-enters-by-enter-worktree`
 
 A session started in the main checkout enters the path `klarch worktree feature` printed alone on
@@ -66,8 +85,8 @@ main checkout, `git pull --ff-only` after a merge made on the remote, `git merge
 where the project merges locally, so the exit serves a project with no remote and no pull request,
 per `design@agent-skills@installed-text-requires-no-ci-and-no-pull-request`; then runs
 `git worktree remove <path>` and `git branch -D <branch>`, `-D` since after a rebase merge the
-branch's commits carry other object names on the main branch, so `-d` refuses a branch whose
-upstream does not hold them.
+branch's commits carry other object names on the main branch, so `-d` refuses the branch where its
+upstream, or HEAD where it has none, does not hold them.
 
 It loses no work: `git worktree remove` refused a worktree holding an untracked or a modified file
 and removed one whose only extra file was ignored, its build, measured, per
@@ -75,10 +94,8 @@ and removed one whose only extra file was ignored, its build, measured, per
 establish that every commit landed. Claude Code's periodic sweep leaves a worktree that
 `git worktree add` created outside its own directory, per the same file, so the exit is the only
 removal. The nearest rival, a verb that removes the worktree once a patch check shows every commit
-landed, loses, `rejected@worktree-pool@feature-removal-verb-with-a-patch-check`: the checks before a
-merge already establish that every commit landed, and git's refusal keeps any uncommitted work, so
-the verb would add a command to keep whose check, `git cherry`, reports as not landed a commit whose
-patch a rebase merge changed in resolving a conflict.
+landed, loses on the checks before a merge, which already establish it, and on its patch check,
+which a rebase merge's conflict resolution misleads: `rejected@worktree-pool@feature-removal-verb-with-a-patch-check`.
 
 **Relies on:**
 
@@ -101,5 +118,5 @@ words permit. Under the rival, every target project's installed text would carry
 that makes a session follow its branch's copies, a read of the branch's skill file in place of the
 Skill tool or a dispatch that opens with the branch's agent file, also loses: it holds conditions of
 use, which copies the branch changed and at which step each is read, that every target project's
-installed text would carry for a case most of their branches never meet. A project whose branches
+installed text would carry for a case the session assumed most of their branches never meet. A project whose branches
 often rewrite its own reviewers states its own mitigation in its root `CLAUDE.md`.

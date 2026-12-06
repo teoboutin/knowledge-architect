@@ -42,8 +42,9 @@ reports in one place, found later by its take id.
 `live`. A `--hook` mode would read the JSON of Claude Code's `WorktreeCreate` hook on stdin, make the
 feature worktree under the name it gives, and print the path, for a session the harness spawns in
 a worktree of its own. It was measured to work, a hook placing a session's worktree at
-`.git/klarch/features/hooked-x`. It was not kept because the owner reported that the owner would probably not use the
-harness's automatic worktrees, no project is known to use the spawn mode it serves, and its settings
+`.git/klarch/features/hooked-x`. It was not kept because the owner reported that, with remote control, the owner would
+probably not use the harness's automatic worktrees, and that the owner or another target project
+could want to use it later; no project is known to use the spawn mode it serves, and its settings
 entry is a one-time setup with no place a project gets it from,
 `issue@agent-skills@a-one-time-technical-setup-has-no-place-a-project-gets-it-from`.
 
@@ -61,5 +62,9 @@ with no reflink, which `stat -f -c %T .git` names and `du -sh <slot>/target` siz
 that every commit of the branch has an equivalent patch on the main branch. It was not kept because
 git refuses to remove a worktree holding uncommitted content, and the project's checks before a
 merge establish that every commit landed, so plain git after those checks loses nothing, as
-`primer@feature-worktrees` has a session do.
+`primer@feature-worktrees` has a session do; and its check would be wrong where it matters most:
+`git cherry` reports as not landed a commit whose patch a rebase merge changed in resolving a
+conflict, since it compares patch identifiers, measured with git 2.53.0 in a scratch repository, a
+branch's commit rebased with a conflict resolved and fast-forwarded onto the main branch, which
+`git cherry main <branch>` printed with `+`.
 

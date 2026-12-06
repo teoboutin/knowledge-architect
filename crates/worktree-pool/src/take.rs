@@ -25,11 +25,12 @@ use crate::output::{exit_on, try_write};
 use crate::pool::{
     check_entry, AgentEntry, Holder, Lease, Pool, SlotState, TakeRecord, STALE_LEASE_SECONDS,
 };
+use crate::target_rule::{require_target_ignored, target_refusal};
 use crate::time::{now, take_id_base};
 use crate::unrecorded::unrecorded_work;
 use knowledge_architect_git::{
     add_detached_worktree, clean_untracked, commit_of, detach_at, ignores, lock_worktree,
-    prune_worktrees, unlock_worktree, worktree_prefix,
+    prune_worktrees, unlock_worktree,
 };
 use serde_json::{json, Value};
 use std::collections::HashSet;
@@ -179,40 +180,8 @@ fn taken_json(taken: &Taken) -> Value {
     json!({"take": taken.take, "commit": taken.commit, "slots": slots})
 }
 
-/// The message of a `target/` that the rules that count do not ignore, in `where_`, for a project
-/// at `prefix` in its worktree, as [`worktree_prefix`] spells it, `why` saying what that would
-/// break: the `.gitignore` named is the project's own, in that directory. `feature` refuses with it
-/// too.
-pub(crate) fn target_refusal(where_: &str, prefix: &str, why: &str, after: &str) -> String {
-    format!(
-        "`{prefix}target/` is not ignored {where_} by the project's ignore files or the clone's \
-         .git/info/exclude, so {why}: add the rule `/target/` to the project's {prefix}.gitignore, \
-         or the rule `/{prefix}target/` to the clone's .git/info/exclude. {after}"
-    )
-}
-
 /// What a `target/` left unignored breaks for a take.
 const SLOT_CLEAN_WOULD_DELETE: &str = "the clean of a slot would delete its build";
-
-/// The prefix of the project at `root` in its worktree, as [`worktree_prefix`] spells it, once git
-/// says that `target/` is ignored there under the rules that count; otherwise the refusal of
-/// [`target_refusal`], `why` saying what an unignored `target/` breaks for the verb asking. `take`
-/// and `feature` ask it in `root` before any write.
-pub(crate) fn require_target_ignored(root: &Path, why: &str) -> Result<String, String> {
-    let prefix = worktree_prefix(root)
-        .map_err(|e| format!("cannot ask git where {} lies: {e}", root.display()))?;
-    let ignored = ignores(root, "target/")
-        .map_err(|e| format!("cannot ask git whether `target/` is ignored: {e}"))?;
-    if !ignored {
-        return Err(target_refusal(
-            &format!("in {}", root.display()),
-            &prefix,
-            why,
-            "Nothing was written.",
-        ));
-    }
-    Ok(prefix)
-}
 
 /// The take itself, at `now`, with `parallelism` the machine's: what [`take`] prints, and each
 /// warning pushed onto `warnings`, those before a refusal included.
@@ -871,8 +840,8 @@ mod tests {
 
     /// The claim: where the rules that count do not ignore `target/` in the worktree the take runs
     /// in, the take refuses, names the rule to add, and writes nothing: no pool directory, no
-    /// slot, no scratch. Mutation checked, in `take_slots`: `if !ignored {` made `if false {`;
-    /// caught.
+    /// slot, no scratch. Mutation checked, in `require_target_ignored` of the module `target_rule`:
+    /// `if !ignored {` made `if false {`; caught, as `a_refused_feature_writes_nothing` catches it.
     #[test]
     fn an_unignored_target_is_refused_naming_the_rule_and_nothing_is_written() {
         let repo = Repo::with_files("unignored", &[("README.md", "# R\n")]);
