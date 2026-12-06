@@ -32,13 +32,19 @@ In this order, each step a commit or more of its own:
    divides the work between a session and its agents brought to it. Each sentence removed is
    weighed in the commit message against every occasion it serves, per
    `design@agent-skills@one-session-cost-weighed-before-removal`, and moved to the text whose act
-   applies it where one does.
+   applies it where one does. The two issue entries that cite a sentence of the section,
+   `issue@agent-skills@a-session-whose-agents-work-in-slots-lists-every-skill-again` and
+   `issue@agent-skills@a-dispatched-agent-can-hand-back-while-its-own-agents-run`, read again, each
+   reference repaired where its sentence leaves.
 4. **The fixed dispatches**, `thread@fewer-review-rounds@fixed-dispatches-kept`:
    `design@agent-skills@work-divided-by-judgement` removed;
    `design@agent-skills@dispatch-fixed-only-on-a-step-property` re-argued without it;
    `design@agent-skills@retrospective-watches-the-division-of-work` removed with the two standing
-   questions of `skill@knowledge-architect-retrospective` it argues, as its own text says; each head
-   relying on `design@agent-skills@dispatch-fixed-only-on-a-step-property` read again.
+   questions of `skill@knowledge-architect-retrospective` it argues, as its own text says;
+   `issue@agent-skills@dispatched-agents-write-their-report-as-they-work`, whose trigger is the
+   second of those questions, given another trigger that passes the trigger test, or closed where
+   none does; each head relying on `design@agent-skills@dispatch-fixed-only-on-a-step-property`
+   read again.
 5. **The changelog entry** of `knowledge-architect-agent-skills`, in its `Next release` section,
    after reading `design@knowledge-architect@changelog-entries`,
    `design@knowledge-architect@entry-owning-component` and
@@ -117,6 +123,9 @@ ground:
   `design@agent-skills@dispatch-fixed-only-on-a-step-property`.
 - `design@agent-skills@primer-limit` and `design@agent-skills@at-least-one-independent-verification`:
   each names the primer's division of the work.
+- `design@agent-skills@seed-review`: its sentence that one carrier takes the seed review and a pass
+  over the titles left outside the selection argues from a bullet of `primer@dispatching-work` that
+  step 3 removes; its own reason, the same input and the same judgement, stays.
 
 ## Decided design
 
@@ -146,8 +155,9 @@ Illustration of the shape:
 > the task and names the skills that govern it; a shape those skills govern is decided by the agent
 > that holds them.
 
-- Kept as they stand: an agent carries the whole of its piece; agents dispatched together each get
-  a scratch directory; a conclusion that comes back gets one independent verification.
+- Kept as they stand: an agent carries the whole of its piece, and reports what it acted on and
+  what it did not, with why; agents dispatched together each get a scratch directory; a conclusion
+  that comes back gets one independent verification.
 - Removed: the five bullets that divide the work by judgement between the session and its agents.
 - Decision lines:
   - the session carries its work by default; rival, the division by judgement of
