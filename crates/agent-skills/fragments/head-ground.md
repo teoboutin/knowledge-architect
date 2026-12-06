@@ -44,6 +44,8 @@ purpose, a scope or a ranking is a goal to draft.
 %% transcript on the full path, the commit message's attributions alone on the bounded path:
 %% `design@agent-skills@attribution-replaces-quotation` and
 %% `design@agent-skills@transcript-of-a-design-discussion-alone`.
+%% An attribution keeps the owner's scope and hedges, checked against its question:
+%% `design@agent-skills@attribution-keeps-the-hedges-and-is-checked`.
 %% Provenance routes a defeated premise, per `primer@owner-word-premise`, and a new member, per
 %% `design@agent-skills@extension-follows-the-ground`; a choice and an argument need none.
 **A design head, a `rejected` entry, a tripwire and an issue entry name no one as the source of an

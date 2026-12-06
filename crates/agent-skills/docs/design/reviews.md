@@ -368,16 +368,16 @@ weaker, turned from its direction, or attributed to the owner where the owner di
 that a design head, a `rejected` entry, a tripwire or an issue entry names no one as the source of
 an argument or of an approval, per `design@agent-skills@only-underivable-premise-attributed`: only
 the transcript shows whether the owner's words were an argument, an approval, a pick at a fork or a
-fact the owner holds, which the record alone does not show. A
-refinement within the ruling's direction is no finding, per
-`design@agent-skills@ruling-read-by-its-direction`. An attribution still keeps
-the owner's scope and hedges, per `design@agent-skills@attribution-replaces-quotation`: a hedge
-dropped records a firmer ruling than the owner gave, minor on a detail that is not load-bearing and
-major otherwise, per `design@agent-skills@misstated-ruling-rated-by-what-it-changes`. The owner
-ranked where the reviewer's weight goes, which no goal ranks: more on whether something from the transcript was
+fact the owner holds, which the record alone does not show. A refinement within the ruling's
+direction is no finding, per `design@agent-skills@ruling-read-by-its-direction`. An attribution
+still keeps the owner's scope and hedges, per
+`design@agent-skills@attribution-keeps-the-hedges-and-is-checked`: a hedge dropped records a firmer
+ruling than the owner gave, minor on a detail that is not load-bearing and major otherwise, per
+`design@agent-skills@misstated-ruling-rated-by-what-it-changes`. The owner ranked where the
+reviewer's weight goes, which no goal ranks: more on whether something from the transcript was
 forgotten or not handled durably than on flagging every small addition as a finding, even a clearly
-sane deviation. A ruling is a word of the owner on a question `primer@question-authority` reserves to the owner; an
-answer on a reading or a fact is checked against its source, per
+sane deviation. A ruling is a word of the owner on a question `primer@question-authority` reserves
+to the owner; an answer on a reading or a fact is checked against its source, per
 `design@agent-skills@answer-keeps-its-authority`. The reviewer assumes no shape of the work: a plan
 document is one home among the others.
 

@@ -55,7 +55,7 @@ commit message counts it on old text.
 
 `design@agent-skills@audit-passes-repeat-while-the-count-falls` makes the fall of the count on old
 text the convergence signal that decides whether a pass follows, and
-`design@agent-skills@audit-outcomes` routes a finding on the installed text upstream, never to an
+`design@agent-skills@installed-text-finding-sent-upstream-per-audit` routes a finding on the installed text upstream, never to an
 edit in the project. Together they let a pass fail to converge on findings the project cannot
 repair, so the owner is asked about a non-convergence that the method itself produced, and may stop
 an audit that was converging on the project's own text.

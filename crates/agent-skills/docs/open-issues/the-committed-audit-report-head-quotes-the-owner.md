@@ -29,4 +29,4 @@ session may send to the owner a question the argument answers, against
 ### Trigger
 
 The next pass of the design-record axis of a project audit over this repository, which acts on it,
-per `design@agent-skills@audit-outcomes`.
+per `design@agent-skills@recorded-finding-waits-only-on-a-reason`.

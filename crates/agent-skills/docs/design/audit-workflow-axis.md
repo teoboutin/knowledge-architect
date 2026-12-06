@@ -121,7 +121,7 @@ the checker enforces, a name or a path, not a choice an agent could make; diverg
 restatement or a pointer its home does not allow; and an unneeded statement, the statement and the
 act tried, per `design@agent-skills@statement-names-an-act`. A predicted gap, "an agent might misjudge X", leads to no edit:
 on the project's own text it is an issue that states what a real session would have to show, and
-on the installed text it is sent upstream, per `design@agent-skills@audit-outcomes`. A case no instruction covers, where judgement can
+on the installed text it is sent upstream, per `design@agent-skills@installed-text-finding-sent-upstream-per-audit`. A case no instruction covers, where judgement can
 decide, is no finding, per `primer@room-to-judge`. A finding about how the owner works is outside
 the axis: the retrospective judges it against an expectation set.
 `agent@knowledge-architect-workflow-auditor@what-a-finding-is` is the one home of the classes.
@@ -139,7 +139,7 @@ The nearest rival, every gap a finding to fill, fails
 `goal@only-needed-instructions`.
 
 A confirmed finding of two readings is repaired even where both acts it allows are acceptable, as
-`design@agent-skills@audit-outcomes` says. The rival that left it to judgement where no text rules
+`design@agent-skills@confirmed-finding-never-left-to-judgement` says. The rival that left it to judgement where no text rules
 either act out would have left 6 of the 14 findings of two readings the session kept at the fifth
 pass, by a reading of each against the corpus, the design homes and the goals at the commit that
 pass audited. The spec of that work,
@@ -213,7 +213,7 @@ text loaded at those moments, weighed as
 and says why. One repair is proposed per cause, never one per finding, and each finding takes the
 outcome of its cause's repair. Outside the project that publishes the workflow, a cause whose
 findings are on both sides, the installed text and the project's own, is repaired in two parts: its
-findings on the installed text are sent upstream, per `design@agent-skills@audit-outcomes`, and
+findings on the installed text are sent upstream, per `design@agent-skills@installed-text-finding-sent-upstream-per-audit`, and
 those on the project's own text take the outcome of its repair's edits on that text.
 `skill@knowledge-architect-agent-configuration@admission-standard` is the one home of the standard,
 per `design@agent-skills@admission-rules-home`, and the audit and each text that names it read it

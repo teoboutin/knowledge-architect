@@ -14,7 +14,7 @@ in an external tracker beside the registers, against
 against `goal@records-reach-their-reader`, under which each recorded item has one home.
 
 A project audit sends its findings on the installed text upstream, in a file of the shape of the
-retrospective's workflow file, per `design@agent-skills@audit-outcomes`. Here the upstream is this
+retrospective's workflow file, per `design@agent-skills@installed-text-finding-sent-upstream-per-audit`. Here the upstream is this
 repository, so such a finding is edited at its source, under `path@agent-skills@content/`, with the
 outcomes of a finding on the project's own text, and no upstream file is written: the file would
 only carry the findings back to the session that found them. Each repair of such a finding, its
@@ -46,7 +46,7 @@ the rule admits all four.
 
 - `design@agent-skills@retrospective-destination`
 - `principle@the-record-lives-in-the-repository`
-- `design@agent-skills@audit-outcomes`
+- `design@agent-skills@installed-text-finding-sent-upstream-per-audit`
 - `design@agent-skills@installed-fix-goes-upstream`
 
 ### Each finding of a workflow file this repository receives, and of its own retrospective project file, gets one of three outcomes, in a committed analysis that leaves when its last outcome is carried out `##committed-findings-analysis`

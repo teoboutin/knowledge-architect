@@ -414,7 +414,7 @@ finding: handled now, it has
 nothing the project can edit; as an issue, it sits in the project's register, where it cannot
 close and which the upstream cannot cite, per `design@agent-skills@retrospective-asks-about-pointers-without-backticks`; as
 no change, it is dropped. The audit sends its findings on the installed text upstream for the same
-reason, per `design@agent-skills@audit-outcomes`. Adding a finding to a workflow file not yet sent
+reason, per `design@agent-skills@installed-text-finding-sent-upstream-per-audit`. Adding a finding to a workflow file not yet sent
 is the session's, since the file stays on the machine and the owner reads it whole before it leaves;
 editing the issue that carries it, or opening a new one, is a publication, the owner's, per
 `goal@the-owner-decides`.

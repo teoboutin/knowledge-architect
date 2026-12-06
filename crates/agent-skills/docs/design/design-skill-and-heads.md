@@ -392,7 +392,7 @@ decision it bundles to a head of its own, its ground to its argument, in three c
   statements the change writes, moves or makes false. Each older debt of it, a defect the change
   neither wrote, moved nor made false, is opened in the same change as an issue entry of kind
   `deferred` naming the head and the defect, its trigger the next pass of the design-record axis of
-  a project audit, which acts on it, per `design@agent-skills@audit-outcomes`. Older debts are found
+  a project audit, which acts on it, per `design@agent-skills@recorded-finding-waits-only-on-a-reason`. Older debts are found
   by whoever meets the head, the session or a reviewer; no dispatch of an auditor is owed.
 
 Where bringing a head to the rules would relax or turn a ranking or a report the head attributes to
@@ -468,13 +468,17 @@ session editing agent-facing text, the one activity that asks for a search of th
 of text; before a change to code, the reading of `design@agent-skills@code-change-reads-its-record` asks for
 the heads on that code's subject.
 
-A session can see both conditions without any standard: the file it is about to edit, and the
-result of that search. A load conditioned on whether an edit contradicts a head or adds a member
-fires only in a session that already applies those tests at the moment of writing; the skill holds
-the tests, in `skill@knowledge-architect-decision-recording@what-earns-a-head`, beside the
-recording procedures, so they reach the session at the moment of writing, per
-`design@agent-skills@one-home-for-head-rules`. This serves `goal@the-owner-decides`
-and `goal@design-is-recorded-with-its-arguments`.
+A session can see both conditions without any standard: the file it is about to edit, and the result
+of that search. A load conditioned on whether an edit contradicts a head or adds a member fires only
+in a session that already applies those tests at the moment of writing; the skill holds the tests,
+in `skill@knowledge-architect-decision-recording@what-earns-a-head`, beside the recording
+procedures, so they reach the session at the moment of writing, per
+`design@agent-skills@one-home-for-head-rules`. A head written without those tests can record a
+decision with no argument and no rival weighed, against
+`goal@design-is-recorded-with-its-arguments`, under which each recorded decision carries its
+argument and the alternatives that lost, and can settle a question that is the owner's without its
+reaching the owner, against `goal@the-owner-decides`, under which each choice the agents make on a
+question that is the owner's reaches the owner.
 
 The nearest rival restates the backstop's tests beside the condition at each site. Its copies are
 written by hand and drift, where the skill's are a fragment the build writes, and it reaches only a session editing agent-facing
