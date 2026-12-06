@@ -67,9 +67,10 @@ where one is not followed.
   run as `cargo x <command>`, the hand mutation `cargo x mutate` among them.
 - It has one gates command, whose exit code says whether every gate the project owes passes, as
   `skill@knowledge-architect-setup@setup-gates` says.
-- A crate it publishes warns on `missing_docs`, `clippy::missing_errors_doc` and
-  `clippy::missing_panics_doc`, as `skill@knowledge-architect-setup@rust-project` says, and the
-  gates command runs clippy with warnings denied, which turns them into failures.
+- A crate in its consumer interface, or partly in it, as its heads record it, warns on
+  `missing_docs`, `clippy::missing_errors_doc` and `clippy::missing_panics_doc`, as
+  `skill@knowledge-architect-setup@rust-project` says, and the gates command runs clippy with
+  warnings denied, which turns them into failures.
 - Every crate forbids `unsafe` code, or denies it and warns on `undocumented_unsafe_blocks`, which
   the gates command's clippy gate denying warnings turns into a failure, as
   `skill@knowledge-architect-setup@rust-project` says.
@@ -89,7 +90,8 @@ clippy gate denying warnings, the lints, the rule that ignores `target/`, and th
 consumer interface. The check judges the rest. That head is argued from the goals, so it waits for
 goals that name the intended consumers; a run
 without the owner writes no goal, so it writes no such head either, and reports this ask as one the
-project does not follow yet. An ask the project does not follow yet is a change of its build or of
+project does not follow yet, and the documentation lints' ask with it, since it reads the crates that
+head lists. An ask the project does not follow yet is a change of its build or of
 its files, shown to the owner first.
 
 ## Pin the checker, and decide how it runs `##pin-the-checker`
@@ -600,19 +602,25 @@ fn main() -> ExitCode {
 `check`, `commits` over the branch's own commits, `clippy` with warnings denied, `doc`, the
 documentation build with rustdoc's warnings denied, and `test`. Add
 a gate the project owes by pushing a `Gate` to that list, with the distiller that shows its failure;
-remove one only on the owner's word, and never `clippy`, which the documentation lints and `undocumented_unsafe_blocks` need. Pass the main branch as git names it, such as `origin/main`.
+remove one only on the owner's word, and never `clippy` while a crate needs it for the documentation lints or `undocumented_unsafe_blocks`. Pass the main branch as git names it, such as `origin/main`.
 The tool writes every gate's complete output under `target/gates/`, refuses to write its report
 into a pipe outside GitHub Actions, and exits non-zero when any gate fails: read a run in the terminal, or redirect it to
 a file.
 
-**A crate the project publishes warns on three lints**, which the clippy gate, denying warnings,
-turns into failures: `missing_docs` in the `rust` table of the lints the crate takes, and
-`missing_errors_doc` and `missing_panics_doc` in its `clippy` table, each at `"warn"`. A crate that
+**A crate in the project's consumer interface, or partly in it, as its heads record it, warns on
+three lints**, which the clippy gate, denying warnings, turns into failures: `missing_docs` in the
+`rust` table of the lints the crate takes, and `missing_errors_doc` and `missing_panics_doc` in its
+`clippy` table, each at `"warn"`. The code-claims reviewer reads what the documentation of an item
+of the consumer interface states, and relies on these lints for whether it exists. On any other
+crate the project publishes, the same lints are recommended, not asked: no reviewer reads its
+documentation for what it leaves out, so nothing relies on them there. A crate that
 takes the workspace's lints, with `[lints] workspace = true`, takes them from the workspace's
 `[workspace.lints.rust]` and `[workspace.lints.clippy]`, since cargo refuses a crate's own lint keys
-beside that line, and the lints then reach every crate that takes the table; any other crate
-declares them in its own `[lints.rust]` and `[lints.clippy]`. They apply to every target of the
-crate: a binary, an example or an integration test then needs its own crate-level documentation too.
+beside that line, and the lints then reach every crate that takes the table, as the recommendation
+has it; a crate that does not take that table declares them in its own `[lints.rust]` and
+`[lints.clippy]`, with every other lint it owes, `unsafe_code` among them. They apply to every
+target of the crate: a binary, an example or an integration test then needs its own crate-level
+documentation too.
 
 **Every crate of the project forbids `unsafe` code**, with `unsafe_code = "forbid"` in the `rust`
 table of the lints it takes, so the clippy gate refuses it. A crate that needs `unsafe` sets the

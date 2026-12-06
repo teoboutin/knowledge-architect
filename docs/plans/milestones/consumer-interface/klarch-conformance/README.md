@@ -380,6 +380,9 @@ the coined sense, which `grep -rn "its consumers meet" docs/design` returns. The
 returns `design@knowledge-architect@versioning-policy`, rewritten at step 3, the titles of check's
 design subdocument on extensions and the library API, and line 308 of the root design subdocument
 build-and-tests.md, about a build profile, no head on this subject: it keeps no other head.
+`design@knowledge-architect@doc-lints-table` is touched at step 2: its argument against the
+documentation lints on the crates of the consumer interface alone rests on the root's design home
+holding no head that lists them, which step 2 writes, so the head is argued again there.
 
 ## Decided design
 

@@ -186,9 +186,9 @@ What the rule admits today:
 - one gates command whose exit code says whether every gate the project owes passes, which
   `skill@knowledge-architect-development` runs before each commit, per
   `design@agent-skills@one-gates-command-ask`;
-- the documentation lints of a published crate, turned into failures by that command's clippy gate
-  with warnings denied, on which the code-claims axis relies for the crates of the consumer
-  interface, per `design@agent-skills@documentation-presence-is-linted` and
+- the documentation lints of a crate in the consumer interface, or partly in it, as its heads
+  record it, turned into failures by that command's clippy gate with warnings denied, on which the
+  code-claims axis relies, per `design@agent-skills@documentation-presence-is-linted` and
   `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`;
 - the lint on `unsafe` code, and in a crate that denies it rather than forbidding it,
   `clippy::undocumented_unsafe_blocks`, turned into a failure by the same clippy gate, on which the
@@ -202,7 +202,9 @@ What the rule admits today:
 
 What it leaves unasked: the shape of the gates command, the library and `cargo x gates`,
 recommended, per `design@agent-skills@gates-convention`; the `doc` gate, recommended, and `cross_clippy`, offered, per
-`design@gates@recommended-gate-list` and `design@gates@cross-clippy-gate`; and the diff mutation
+`design@gates@recommended-gate-list` and `design@gates@cross-clippy-gate`; the documentation lints
+of a published crate outside the consumer interface, recommended, per
+`design@agent-skills@documentation-presence-is-linted`; and the diff mutation
 sweep, per `design@agent-skills@diff-mutation-sweep`, since nothing relies on them; and a state
 that a head serves by a mode it ships, such as the by-hand line of
 `design@agent-skills@standing-authorization-is-a-workflow-opt-in` and the report returned as text of

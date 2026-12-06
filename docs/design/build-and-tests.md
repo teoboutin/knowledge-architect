@@ -124,9 +124,14 @@ diff. An upgrade is a one-line commit of that file, and the gates judge it like 
 
 The lint table of the root `path@knowledge-architect@Cargo.toml`, `[workspace.lints.rust]` and
 `[workspace.lints.clippy]`, holds the lint on `unsafe` code, per
-`design@agent-skills@no-security-axis`, the documentation lints the setup asks of a published
-crate, per `design@agent-skills@documentation-presence-is-linted`, and the lint that refuses
-`eprintln!`, per `design@knowledge-architect@stderr-written-with-its-error-ignored`. Every crate
+`design@agent-skills@no-security-axis`, the documentation lints, and the lint that refuses
+`eprintln!`, per `design@knowledge-architect@stderr-written-with-its-error-ignored`. The setup asks
+the documentation lints of a crate in the consumer interface, or partly in it, and recommends them
+on every other published crate, per `design@agent-skills@documentation-presence-is-linted`; this
+repository puts them on every crate, meeting the ask and the recommendation alike, `xtask` included
+as below. The rival, the documentation lints on the crates of the consumer interface alone, needs a
+head of the root listing those crates, which the root's design home does not hold, and is the
+nearest rival of the last paragraph, which cargo refuses. Every crate
 takes the table whole, with `[lints] workspace = true`, so `xtask`, which is never published, warns on the
 documentation lints too, and its public items are documented as a published crate's are: that is
 the cost accepted. One table is what every crate shares, so a lint the table gains reaches every
@@ -135,9 +140,9 @@ of the documentation lints, at the cost of a second copy of `unsafe_code`, which
 `design@agent-skills@no-security-axis` asks of every crate, and of a lint the workspace's table
 gains later not reaching it unless that copy is edited too.
 
-The nearest rival, a table of the documentation lints in each published crate's manifest, is
-refused by cargo: a crate's `[lints]` cannot take the workspace's table and add lints of its own,
-so each published crate would repeat every lint of the table, `unsafe_code` included, and the
+The nearest rival, a table of the documentation lints in the manifest of each crate the setup asks
+them of or recommends them on, is refused by cargo: a crate's `[lints]` cannot take the workspace's table and add lints of its own,
+so each such crate would repeat every lint of the table, `unsafe_code` included, and the
 crates would stop sharing one table, `rejected@knowledge-architect@lint-table-per-published-crate`.
 Observed on cargo 1.98.0, and re-taken by a workspace whose one member declares
 `[lints] workspace = true` and, beside it, `[lints.rust] missing_docs = "warn"`: `cargo check` fails
