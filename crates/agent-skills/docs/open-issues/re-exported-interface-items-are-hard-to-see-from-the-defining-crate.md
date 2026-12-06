@@ -43,10 +43,13 @@ depends on, while the code, its edits and its lints live in the crate that defin
 mechanical maps one to the other.
 
 The owner reported thinking that the wider cause may be guidance that leads a project to split into
-crates too finely, and that this repository could hold the `klarch` binary as one crate of layered
-modules, with crates for `mutate` and `gates`; that concentrating the design in one Component may
-matter less now that the record search packs its units by subject; and that merging this
-repository's crates is not taken now, judging it too large a change. The installed criteria of a
+crates too finely; that this repository could hold the `klarch` binary as one crate of layered
+modules, with crates for `mutate` and `gates`, which would be easier to manage; and that the design
+concentrated in one Component this way might no longer matter much, now that the design search
+procedures and other parts of the workflow are narrowed. The session's hypothesis for the last
+point, not measured: the record search packs its units by subject, not by Component. Merging this
+repository's crates is not taken now, on the owner's word, the owner judging it too large a change.
+The installed criteria of a
 Component, `skill@knowledge-architect-component-creation`, decided in
 `design@agent-skills@component-cut-grounds`, already refuse a second reason to change as a ground
 for a split; whether the crates of this repository each meet a ground they admit is not
