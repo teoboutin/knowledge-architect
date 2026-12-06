@@ -8,7 +8,8 @@
 //! tree: its one write outside the object store is the backup ref and the move of the branch.
 //!
 //! Without `--apply` it prints its plan and whether `--apply` would succeed, and writes nothing, no
-//! object included: every check the replay makes is made here first, over the commits' raw objects.
+//! object included: every check the replay makes, `git`'s `reword_refusals`, is made here first,
+//! over the commits' raw objects.
 //! With `--apply` it replays, verifies the result, keeps the old head in a backup ref, and moves the
 //! branch by compare-and-swap.
 
@@ -55,13 +56,15 @@ const UTF8_NAMES: [&str; 2] = ["utf-8", "utf8"];
 /// `head_ref` then the ref outside `refs/heads/` HEAD points to, or `None` for a detached HEAD, and
 /// `named` each commit named with its new message, in the order given.
 ///
-/// Each check the replay makes is made here, so a plan run writes nothing: HEAD on a branch, never
-/// on a tag or a remote-tracking ref, which a rewrite would move as it moves a branch; each
-/// commit's own object naming exactly one parent, the commit before it, a merge refused whatever a
-/// replace ref or a grafts file shows; each named commit in the range, its new message holding no
-/// NUL byte, not empty, which is no byte but ASCII whitespace, not its current message, and the
-/// commit carrying no `encoding` header but UTF-8's, which the replay keeps and under which the
-/// new bytes would be read.
+/// Every check the replay makes is `git`'s `reword_refusals`, made here over the same objects, so a
+/// plan run writes nothing and `--apply` refuses nothing the plan accepted: a range with no commit;
+/// each commit's own object naming exactly one parent, the commit before it, the merge base for
+/// the first, a merge refused whatever a replace ref or a grafts file shows; each named commit in
+/// the range; its new message holding no NUL byte. The plan adds what a reword of the history
+/// crate refuses beyond them: HEAD on no branch, such as on a tag or a remote-tracking ref, which a
+/// rewrite would move as it moves a branch; and a new message that is empty, which is no byte but
+/// ASCII whitespace, that is its commit's current message, or for a commit carrying an `encoding`
+/// header but UTF-8's, which the replay keeps and under which the new bytes would be read.
 fn plan(
     commits: &[(ObjectId, CommitObject)],
     parent: &ObjectId,
@@ -81,31 +84,21 @@ fn plan(
                 .to_string(),
         ),
     }
-    let mut previous = parent;
-    for (id, object) in commits {
-        let parents = object.parents();
-        match &parents[..] {
-            [one] if one == previous => {}
-            [_] => refusals.push(format!(
-                "commit {id}: its parent is not the commit before it in the range"
-            )),
-            _ => refusals.push(format!(
-                "commit {id} names {} parents: a rewrite replays only a range with no merge commit",
-                parents.len()
-            )),
-        }
-        previous = id;
-    }
+    let all: BTreeMap<ObjectId, Vec<u8>> = named.iter().cloned().collect();
+    refusals.extend(
+        git::reword_refusals(parent, commits, &all)
+            .iter()
+            .map(worded),
+    );
     let mut messages = BTreeMap::new();
     let mut first = commits.len();
     for (commit, message) in named {
         let Some(at) = commits.iter().position(|(c, _)| c == commit) else {
-            refusals.push(format!("commit {commit} is not in the range"));
             continue;
         };
         let object = &commits[at].1;
-        if let Err(e) = git::check_message(message) {
-            refusals.push(format!("commit {commit}: {e}"));
+        if git::check_message(message).is_err() {
+            // Refused by `reword_refusals` above.
         } else if message.iter().all(u8::is_ascii_whitespace) {
             refusals.push(format!("commit {commit}: its new message is empty"));
         } else if message == object.message() {
@@ -130,6 +123,25 @@ fn plan(
         refusals,
         messages,
         first,
+    }
+}
+
+/// A refusal of `git`'s `reword_refusals` in the words of the plan.
+fn worded(refusal: &RewordError) -> String {
+    match refusal {
+        RewordError::EmptyRange => {
+            "the range holds no commit: HEAD is the merge base of the base and HEAD".to_string()
+        }
+        RewordError::NotInRange(commit) => format!("commit {commit} is not in the range"),
+        RewordError::Message { commit, error } => format!("commit {commit}: {error}"),
+        RewordError::NotLinear { commit, parents } if parents.len() == 1 => {
+            format!("commit {commit}: its parent is not the commit before it in the range")
+        }
+        RewordError::NotLinear { commit, parents } => format!(
+            "commit {commit} names {} parents: a rewrite replays only a range with no merge commit",
+            parents.len()
+        ),
+        RewordError::Git(e) => format!("git failed: {e}"),
     }
 }
 
@@ -344,7 +356,7 @@ fn apply(
     plan: &Plan,
 ) -> Result<ExitCode, String> {
     let ids: Vec<ObjectId> = old.iter().map(|(id, _)| id.clone()).collect();
-    let rewritten = match git::reword(top, &ids, &plan.messages) {
+    let rewritten = match git::reword(top, &range.merge_base, &ids, &plan.messages) {
         Ok(rewritten) => rewritten,
         Err(RewordError::Git(e)) => {
             return Err(format!(
@@ -413,6 +425,119 @@ mod tests {
         let id = ObjectId::from_hex(String::from_utf8_lossy(&out).trim()).expect("an id");
         let object = git::read_commit_object(top, &id).expect("read");
         (id, object)
+    }
+
+    /// A commit object over the empty tree, `n` in its dates, with `parents`, `extra` headers and
+    /// `message`, built from its bytes with no git.
+    fn built(parents: &[&ObjectId], n: u32, extra: &str, message: &str) -> CommitObject {
+        let mut raw = "tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904\n".to_string();
+        for p in parents {
+            raw.push_str(&format!("parent {p}\n"));
+        }
+        raw.push_str(&format!(
+            "author A <a@x> {n} +0000\ncommitter C <c@x> {n} +0000\n{extra}\n{message}"
+        ));
+        CommitObject::parse(raw.into_bytes()).expect("a commit object")
+    }
+
+    fn id(n: u8) -> ObjectId {
+        ObjectId::from_hex(&format!("{n:02x}").repeat(20)).expect("an id")
+    }
+
+    /// The claim (finding 1 of the code-shape axis of the review before the merge, the plan tested
+    /// without git): over a chain on a branch the plan refuses nothing, keeps each named message
+    /// and counts from the first named commit; it refuses a detached HEAD and a HEAD on a tag,
+    /// naming the tag; a range with no commit, where the named commit is outside it too; a commit
+    /// whose parent is not the one before it and a merge, in `git`'s checks; a new message that
+    /// holds a NUL byte, that is empty, that is the current one, and one for a commit carrying an
+    /// `encoding` header but UTF-8's, a header spelled `UTF-8` passing. Mutations checked, in
+    /// `plan`: the arm `(None, None) => refusals.push(` made `(None, None) => {}` with its message
+    /// removed; the `refusals.extend(` of `git::reword_refusals` removed; `} else if
+    /// message.iter().all(u8::is_ascii_whitespace) {` made `} else if false {`; `} else if
+    /// message == object.message() {` made `} else if false {`; `first = first.min(at);` made
+    /// `first = 0;`; `!UTF8_NAMES` made `UTF8_NAMES`; and in `worded`, the guard `if
+    /// parents.len() == 1` removed, which words a wrong parent as a merge; each caught.
+    #[test]
+    fn the_plan_refuses_each_case_from_the_objects_alone() {
+        let base = id(1);
+        let (a, b) = (id(2), id(3));
+        let chain = vec![
+            (a.clone(), built(&[&base], 1, "", "a\n")),
+            (b.clone(), built(&[&a], 2, "", "b\n")),
+        ];
+        let branch = Some("refs/heads/main");
+        let new_b = vec![(b.clone(), b"new b\n".to_vec())];
+
+        let fine = plan(&chain, &base, branch, None, &new_b);
+        assert_eq!(fine.refusals, Vec::<String>::new());
+        assert_eq!(fine.first, 1);
+        assert_eq!(fine.messages.get(&b), Some(&b"new b\n".to_vec()));
+
+        let refused = |p: Plan, wanted: &str| {
+            assert!(
+                p.refusals.iter().any(|r| r.contains(wanted)),
+                "{wanted}: {:?}",
+                p.refusals
+            );
+        };
+        refused(plan(&chain, &base, None, None, &new_b), "HEAD is detached");
+        refused(
+            plan(&chain, &base, None, Some("refs/tags/t"), &new_b),
+            "HEAD is on refs/tags/t, which is no branch",
+        );
+        let empty = plan(&[], &base, branch, None, &new_b);
+        refused(empty.clone(), "the range holds no commit");
+        refused(empty, &format!("commit {b} is not in the range"));
+        let unchained = vec![
+            (a.clone(), built(&[&base], 1, "", "a\n")),
+            (b.clone(), built(&[&base], 2, "", "b\n")),
+        ];
+        let p = plan(&unchained, &base, branch, None, &new_b);
+        refused(
+            p.clone(),
+            &format!("commit {b}: its parent is not the commit before it in the range"),
+        );
+        assert_eq!(p.refusals.len(), 1, "{:?}", p.refusals);
+        refused(
+            plan(
+                &[(a.clone(), built(&[&base, &b], 1, "", "a\n"))],
+                &base,
+                branch,
+                None,
+                &[(a.clone(), b"new\n".to_vec())],
+            ),
+            &format!("commit {a} names 2 parents"),
+        );
+        for (message, wanted) in [
+            (&b"x\0y\n"[..], "NUL byte"),
+            (b" \n\t", "its new message is empty"),
+            (b"b\n", "its new message is its current message"),
+        ] {
+            refused(
+                plan(
+                    &chain,
+                    &base,
+                    branch,
+                    None,
+                    &[(b.clone(), message.to_vec())],
+                ),
+                wanted,
+            );
+        }
+        let latin = vec![(
+            a.clone(),
+            built(&[&base], 1, "encoding ISO-8859-1\n", "a\n"),
+        )];
+        let to_a = vec![(a.clone(), b"new a\n".to_vec())];
+        refused(
+            plan(&latin, &base, branch, None, &to_a),
+            "carries the encoding header `ISO-8859-1`",
+        );
+        let utf8 = vec![(a.clone(), built(&[&base], 1, "encoding UTF-8\n", "a\n"))];
+        assert_eq!(
+            plan(&utf8, &base, branch, None, &to_a).refusals,
+            Vec::<String>::new()
+        );
     }
 
     /// The claim: the verification reports a changed count, a changed tree, a changed `author`,

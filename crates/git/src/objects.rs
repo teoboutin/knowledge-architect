@@ -110,8 +110,8 @@ pub struct TreeEntry {
 /// One commit object, its bytes as git stores them: every header, the signature headers among
 /// them, and the message, kept byte for byte.
 ///
-/// It comes from [`read_commit_object`] or from [`CommitObject::rewritten`], and
-/// [`write_commit_object`] writes it.
+/// It comes from [`read_commit_object`], from [`CommitObject::rewritten`] or from
+/// [`CommitObject::parse`], and [`write_commit_object`] writes it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CommitObject {
     raw: Vec<u8>,
@@ -124,8 +124,15 @@ pub struct CommitObject {
 const SIGNATURE_HEADERS: [&[u8]; 2] = [b"gpgsig", b"gpgsig-sha256"];
 
 impl CommitObject {
-    /// The bytes read as a commit object, or an error where its first header is no `tree` line.
-    fn parse(raw: Vec<u8>) -> io::Result<CommitObject> {
+    /// The bytes `raw` read as a commit object, as git stores one, with no git run: a caller that
+    /// holds an object's bytes from elsewhere, such as a test of a check over objects, builds it
+    /// here. Nothing but the first header is checked: [`write_commit_object`] has git refuse an
+    /// object it cannot store.
+    ///
+    /// # Errors
+    ///
+    /// The first header is no `tree` line naming a full object name.
+    pub fn parse(raw: Vec<u8>) -> io::Result<CommitObject> {
         let first = raw.split(|b| *b == b'\n').next().unwrap_or_default();
         let tree = first
             .strip_prefix(b"tree ")
