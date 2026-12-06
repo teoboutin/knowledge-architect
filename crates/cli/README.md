@@ -686,8 +686,10 @@ that is unset or empty, or on Windows an unset or empty `APPDATA`.
 **The harness deletes transcripts after 30 days by default**: the setting `cleanupPeriodDays` of
 Claude Code's own settings keeps them longer.
 
-Every verb takes `--json`, which prints one JSON object per row or line instead, the header first. The output is for a
-reader and is no contract, text and JSON alike.
+Every verb takes `--json`, which prints one JSON object per row or line instead, the header first. Of the output, a
+session's handle that `list` prints, a line's number that `search` prints, and `show`'s lines with their labels, its header
+and its last line under `--redact` are stable, per `design@knowledge-architect@printed-output-internal-unless-named`; the
+rest, the JSON included, may change in any release with no changelog entry.
 
 ## `worktree`
 
@@ -735,7 +737,8 @@ holds, whatever its age, and refuses the whole run where the ref holds a commit 
 selects only with `--apply`. Deleting a backup ref that holds a commit no other ref holds is left to a hand command,
 `git update-ref -d <ref>`.
 
-What each command does is `path@history@README.md`; the text it prints is for a reader and is no contract.
+What each command does is `path@history@README.md`; the text it prints is for a reader, and may change in any release
+with no changelog entry, per `design@knowledge-architect@printed-output-internal-unless-named`.
 
 ## What to respect
 

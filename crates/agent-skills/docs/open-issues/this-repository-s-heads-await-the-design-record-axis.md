@@ -93,8 +93,8 @@ before this one:
 The `rejected` entries this repository holds that earned their place by entry test 1, as it read
 before it was narrowed to the consumer interface, per
 `design@agent-skills@entry-test-1-reads-the-consumer-interface`, on an interface between crates now
-internal, which the pass judges under the narrowed test; the crates' statuses are the milestone of
-the consumer interface's list, which slice 2 records as heads, and no head is on it:
+internal, which the pass judges under the narrowed test; the crates' statuses are
+`design@knowledge-architect@this-repository-s-consumer-interface`, and no head is on it:
 
 - `rejected@knowledge-architect@model-inside-the-checker`, between `model` and `check`;
 - `rejected@knowledge-architect@single-crate`, the binary's crate and the crates of the commands it
@@ -103,11 +103,9 @@ the consumer interface's list, which slice 2 records as heads, and no head is on
   `rejected@model@path-spelling-in-git`, between `model`, `check` and `git`;
 - `rejected@cli@each-crate-parses-its-commands`, the domain crates' parsing types;
 - `rejected@git@index-named-by-the-caller`, the signatures of the `git` library's operations that
-  read an index.
-
-One more hit turns on the status of the crate `history`, which the milestone's list does not map,
-and is pending slice 2's mapping: `rejected@knowledge-architect@history-queries-hosted-in-query`,
-the packages that host the history commands, `query` internal and `history` unmapped.
+  read an index;
+- `rejected@knowledge-architect@history-queries-hosted-in-query`, the packages that host the history
+  commands, `query` and `history` both internal.
 
 They were found among the entries whose body says "It would change an interface others consume" or
 its like, by this command, run at the repository's root:
@@ -166,7 +164,7 @@ gives: an argument or an approval named with no source, and a fork's choice as t
 with that ranking's source; and each older debt the What lists judged, the five split heads against the entry tests included, and repaired where the pass
 finds it a defect; and each `rejected` entry of the list on entry test 1 judged under the narrowed
 test, kept where another recording test admits it, and otherwise removed with the citation of each
-head that cites it, the hit pending the status of `history` judged once slice 2 has mapped it.
+head that cites it.
 
 ### Leads
 

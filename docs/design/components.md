@@ -213,8 +213,10 @@ worktree operations `worktree-pool` composes, and the write side `history` compo
 and trees written raw, refs moved by compare-and-swap and the reword of a range's messages. It
 takes decisions of its own, `register@git@design`. It is one unit with one purpose, the
 direction `goal@projects-are-split-into-modular-units` gives the parts of a
-project. Whom the crate serves beyond these crates, and that no tool needs a wrapper of git of its
-own, are argued by no head, which
+project. The crate is internal, what `cli` re-exports of it being interface at `cli`'s path, per
+`design@knowledge-architect@this-repository-s-consumer-interface`; which code of the project beyond
+these crates asks git through it, and that no tool needs a wrapper of git of its own, are argued by
+no head, which
 `issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head` holds. The nearest rival, the checker's git
 module made public, puts the checker's own dependencies into the build of every tool that needs
 git: `rejected@knowledge-architect@git-module-made-public`.

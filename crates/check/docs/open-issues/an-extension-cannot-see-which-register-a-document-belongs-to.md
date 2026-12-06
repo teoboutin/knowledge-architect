@@ -16,9 +16,10 @@ narrow read-only view as the direction, and scheduled no work for it yet.
 
 What `Prepared::check` receives is `Model`, `Manifest` and `Inputs`, each through the facade of
 `design@check@the-facade-publishes-what-a-consumer-needs`. That facade offers no anchor, no register and no `Entities`; `model` publishes
-them for the tools over the record, so an extension that adds that crate to its own dependencies can
-name them as they are, though `Inputs::tree` is `check`'s own, so it gathers again through
-`foundation::Gathered` to hand the resolver what it reads. So an extension through the public API of this library cannot ask which Component
+them for the crates of this workspace that read the record, and is internal, per
+`design@knowledge-architect@this-repository-s-consumer-interface`, so an extension that named them
+through a dependency on `knowledge-architect-model` would rely on items that may change in any
+release with no changelog entry. So an extension through the public API of this library cannot ask which Component
 or location owns a document, whether a document is an entry of a register or a design home, which
 entries exist, or what a reference resolves to.
 
@@ -54,8 +55,9 @@ Three smaller gaps came out of the same trial:
 Thaum's rules extension, a consumer of the library outside this workspace, was not examined: whether it meets the
 same need, and how it works around it, is `not established`.
 
-This entry records an instance of a consumer outside this workspace needing an item that is
-private behind the facade, the premise of `design@check@the-facade-publishes-what-a-consumer-needs`.
+This entry records an instance of an intended consumer, an extension's author, needing what the
+facade of `design@check@the-facade-publishes-what-a-consumer-needs`, re-exported by `cli`, does not
+publish.
 
 ### Why it matters
 
@@ -67,9 +69,8 @@ quietly breaks where the manifest says something else. For a project that runs o
 
 ### What would close it
 
-The owner's later view, once the model became a public crate, unargued as yet and hedged: the view may no longer be necessary, unless the
-cost of recommending that an extension depend on `knowledge-architect-model` is too high. A design discussion weighs it, the cost of a view and of a
-narrower documented API against accepting use of more public API, which `goal@projects-add-their-own-checks` leaves free.
+An extension depending on `knowledge-architect-model` is no option: that crate is internal, per
+`design@knowledge-architect@this-repository-s-consumer-interface`.
 
 The direction the owner chose: a narrow read-only view in the `extension` module, borrowing the
 entity table and the anchors, with an owner of a path, the entry at a site, the entries of a

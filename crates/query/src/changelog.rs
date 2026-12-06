@@ -110,8 +110,8 @@ pub struct ChangelogRequest {
 /// leaves its entries in the section above it; and, in a section of the range, each entry its
 /// preamble gives no place, of a category it does not list or with no tag in a classed version.
 ///
-/// The output is for a reader, not a contract, per
-/// `issue@knowledge-architect@command-output-is-not-declared-a-contract`. Exit 0 when it reports
+/// Each version's entries, and its Migration entries under one heading, are printed forms
+/// `design@knowledge-architect@printed-output-internal-unless-named` names; the rest of the output is internal. Exit 0 when it reports
 /// nothing after the layout, 1 when it reports a line it cannot hold, per
 /// `principle@exit-code-ladder`.
 ///
