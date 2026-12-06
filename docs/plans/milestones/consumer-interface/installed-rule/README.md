@@ -26,9 +26,10 @@ design heads before the step or the harvest that writes into it, with each head'
   commit that recorded it, "The findings the retrospective analyses ruled to handle now are
   handled";
 - `design@agent-skills@code-claims-scope`: retitled to the limit its body states, the changelog's
-  entries excluded, and its thaum case given its source, the issue deleted by the commit "[review]
-  Repairs of the review before the merge: slice 0's harvest completed, the issues the milestone
-  schedules closed, a fired tripwire", read at that commit's parent, with its nearest rival named,
+  entries excluded, and its thaum case given its source, the issue file
+  crates/agent-skills/docs/open-issues/the-code-claims-axis-reads-plan-documents-only.md, deleted by
+  the commit "[review] Repairs of the review before the merge: slice 0's harvest completed, the
+  issues the milestone schedules closed, a fired tripwire", read at that commit's parent, with its nearest rival named,
   a reviewer of its own; the retitled head is judged alone by the design-record auditor briefed to
   check, before the step's commit;
 - `design@agent-skills@dependency-decision-home`: its first sentence narrowed to a decision about
@@ -47,23 +48,25 @@ edit found to need more goes to `skill@knowledge-architect-design` and the step 
    `thread@consumer-interface@head-test-reads-the-interface`. Test 1 keeps its words "an interface
    others consume" and defines them there as the project's consumer interface, since the fragment of
    losing alternatives defers to those words "as entry test 1 … defines it",
-   `argument@consumer-interface@arg-41`: the examples stay, a type or a signature that crosses a
-   separately built unit, a file format, a document grammar, a command line, each a member where an
-   intended consumer uses it. The fragment defines the consumer interface, what the
+   `argument@consumer-interface@arg-41`: the examples stay, a type or a signature that crosses the
+   boundary of a separately built unit, with its parenthetical "(a crate, a package, a library, a
+   module others import)", a file format, a document grammar, a command line, each a member where an
+   intended consumer uses it; the parenthetical's "others" is read by the new definition, as test
+   1's own is, so it needs no word of its own. The fragment defines the consumer interface, what the
    project's goals name an intended consumer for, and "internal", the rest; it states that an
    interface between two internal Components earns no head by test 1, since reversing it is a
    mechanical migration made in the same change, while test 2 may still admit it; and that an item
    no goal covers is internal, the owner's wish to offer it going to
    `skill@knowledge-architect-goal-setting`, never to a head on intent alone, beside the paragraph
    "The owner's intent earns no head of its own": this is the route's one home in the installed
-   text, and every other text that needs it points here. Its `%%` lines name the rule's reason in
-   the comment until the harvest, whose commit re-points them to the new heads and installs the
-   text again. An illustration of the shape of test 1:
+   text, and every other text that needs it points here. Its `%%` lines state the rule's reason in
+   words, the narrowed test argued from the goals, until the heads exist: the harvest's commit
+   replaces those words by citations of the new heads and installs the text again. An illustration of the shape of test 1:
 
    ```markdown
    1. reversing it would change **an interface others consume**, the project's consumer interface,
-      what its goals name an intended consumer for: a type or a signature that crosses the boundary of a separately built
-      unit, a file format, a document grammar or a command line that an intended consumer uses.
+      what its goals name an intended consumer for: a type or a signature that crosses the boundary
+      of a separately built unit (a crate, a package, a library, a module others import), a file format, a document grammar or a command line that an intended consumer uses.
       Everything else the project exposes is internal, and an interface between two internal
       Components earns no head by this test, since its reversal is a mechanical migration made in
       the same change;
@@ -88,13 +91,16 @@ edit found to need more goes to `skill@knowledge-architect-design` and the step 
    `path@agent-skills@fragments/tripwire-standard.md` line 66; `path@agent-skills@fragments/default-code-shape.md`
    lines 17 to 22 and 38; `path@agent-skills@fragments/head-shape.md` line 55; the setup skill's
    source line 301; the decision-recording skill's description; the component-creation skill's
-   source lines 111 and 127; the design skill's source lines 99, 185, 237 and 944; the code-shape
+   source lines 111 and 127; the code-claims reviewer's source line 8, the second line of the `%%`
+   comment at lines 7 and 8, which step 3 updates; the design skill's source lines 99, 185, 237 and 944; the code-shape
    reviewer's source line 3, "public API" in Rust's sense, kept; the planning skill's source line
    415, "The last step consumes", a verb, kept. `path@agent-skills@fragments/default-code-shape.md`
-   lines 17 to 22, the installed copy of `principle@integrated-test-through-public-api`, are left as
+   lines 17 to 22, the installed copy of `principle@integrated-test-through-public-api`, and the
+   component-creation skill's source line 127, "project through its public API as a consumer
+   would", the principle's own wording, which the principle names as a copy of its words, are left as
    they are here: slice 2, step 5, argues the principle's "a consumer of the project" again under
-   `skill@knowledge-architect-design` and changes this copy with the principle in the same change,
-   so the two texts never disagree at a merge. The fragment of losing
+   `skill@knowledge-architect-design` and changes both copies with the principle in the same
+   change, so no copy disagrees with the principle at a merge. The fragment of losing
    alternatives, line 24, is not edited, since it reads "as entry test 1 … defines it" and test 1
    keeps the words it defers to, `argument@consumer-interface@arg-41`. **From a target
    project's side**: a session of a project that reads "consumer" in two senses in one loaded text
@@ -104,31 +110,29 @@ edit found to need more goes to `skill@knowledge-architect-design` and the step 
    `agent@knowledge-architect-code-claims-reviewer`, its description and its scope bullet, line 20
    of its source, "where the diff changes a public interface others consume, such as a published
    crate's library API", read "where the diff changes the project's consumer interface, as its
-   heads record it"; the review skill's table of axes, its code-claims row, says the same. **From a
+   heads record it", and its `%%` comment at lines 7 and 8, "the completeness of a public interface's
+   documentation", says the same of the consumer interface. In the review skill's table of axes, the
+   code-claims row changes in two of its three cells: in the second, after the agent's name, its
+   question "does the documentation of each public item a changed public interface adds or changes
+   state what a caller must respect" reads the consumer interface in place of "a changed public
+   interface"; and the third, the moment, "where the diff writes a statement about code or changes a
+   public interface others consume", reads "changes the project's consumer interface"; the first,
+   the axis's name, is unchanged. **From a
    target project's side**: the reviewer then asks for a caller's contract on the items an intended
    consumer uses, and not on every `pub` item of an internal crate, which the project changes with
    its callers in the same change; the documentation lints the asks list keeps still require that
    such items be documented.
-4. **Component-creation counts the intended consumers**, `thread@consumer-interface@consumer-interface-rule`.
-   Line 44 of its source keeps its words, "the consumers outside it that the project's record
-   names", read under the term the fragment defines, and its `%%` lines 34 to 37 keep the ranking
-   they record unchanged, "a named consumer's use at the weight of a default criterion over an
-   unnamed one's minor weight, which no goal ranks: the session's ranking, which scoped the owner's
-   ranking over the publication table to consumers the record does not name, on the owner's word".
-   No word of the line or of the ranking changes in this slice. **From a target project's side**:
-   the count reads the consumers the project's record names, which the record of step 5 now
-   states.
-5. **The record, in the decision-recording skill**,
+4. **The record, in the decision-recording skill**,
    `thread@consumer-interface@consumer-interface-record`. A paragraph or a section of its own, at the
    step's judgement, states where the consumer interface is recorded: one head in the root's design
    home listing the Components, and the crates of a Rust project, in it, each argued from the goals;
    one head in a Component where only part of it is; a ruling by scope admitted; a pointer to the
    route of a Component or an item no goal covers, which the head-entry-tests fragment states, step
-   1; the status line of each crate, step 6; and a re-exported item in the consumer interface at the path the consumer uses, with every public
+   1; the status line of each crate, step 5; and a re-exported item in the consumer interface at the path the consumer uses, with every public
    method of its type. A new section's slug becomes part of the consumer interface of the installed
    text, so its title and slug are chosen as such. **From a target project's side**: the rule of
    step 1 points at a head the project can write from its own goals alone.
-6. **The marking and the instruction against shims, in the development skill**,
+5. **The marking and the instruction against shims, in the development skill**,
    `thread@consumer-interface@internal-item-marking` and
    `thread@consumer-interface@internal-change-no-shim`. One section, placed at the step's judgement
    beside the module guidelines and the fragment of a split's reach, states:
@@ -143,12 +147,15 @@ edit found to need more goes to `skill@knowledge-architect-design` and the step 
      fragment of a split's reach is no shim, since it keeps the move in commits that hold the move
      alone, `argument@consumer-interface@arg-39`.
 
-   Its `%%` line names the evidence, the owner's report of the behaviour, with the mechanism
-   sentence of `argument@consumer-interface@arg-29`, per
-   `design@agent-skills@behaviour-additions-need-real-use`. **From a target project's side**: an
+   Its `%%` line names the evidence, the owner's report that in sessions in target projects they
+   regularly had to stop agents from building shims and backward compatibility for interfaces used
+   only internally, `argument@consumer-interface@arg-53`, with the report of R1,
+   `argument@consumer-interface@arg-1`, and the mechanism sentence of
+   `argument@consumer-interface@arg-29`, per `design@agent-skills@behaviour-additions-need-real-use`,
+   in words, since an installed text cites no entry of this repository. **From a target project's side**: an
    agent editing an internal crate of the project reads the status line where it edits, and the
    development skill it loads before any change to Rust code says what the line permits.
-7. **Goal-setting's step 1**, `thread@consumer-interface@consumer-goals-asked-at-goal-setting`. The
+6. **Goal-setting's step 1**, `thread@consumer-interface@consumer-goals-asked-at-goal-setting`. The
    step's questions become: whom does the project serve; what service does it provide them; under
    which conditions is it expected to keep that promise, and what is it explicitly not for; which
    comes first where two of these compete. An explanation follows, with no binding "must": the
@@ -174,15 +181,20 @@ edit found to need more goes to `skill@knowledge-architect-design` and the step 
    **From a target project's side**: a new project, and each later goal such as one that brings a
    new consumer, meets the questions at the moment its goals are drafted; the goal reviewer applies
    no new rule, since the goal standard is unchanged.
-8. **The ask, in the setup skill**, `thread@consumer-interface@consumer-interface-record`. The asks
+7. **The ask, in the setup skill**, `thread@consumer-interface@consumer-interface-record`. The asks
    list gains one bullet: the project's root design home holds a head stating its consumer
    interface, argued from goals that name its intended consumers; and the paragraph "Before the setup
-   finishes, verify by reading each ask the check does not judge" names it. Setup's hand-off to
-   goal-setting is unchanged. **From a target project's side**: the rule of step 1 makes a project
+   finishes, verify by reading each ask the check does not judge" names it. Setup treats it as it
+   treats every ask that rests on a statement only the owner gives: the head is argued from the
+   goals, and a run without the owner writes no goal, so such a run writes no head either; the ask
+   then stays unmet, and the verification at setup's end reports it as an ask the project does not
+   follow yet, as that paragraph says of every ask. With the owner, the head is written once the
+   goals name the intended consumers, shown to the owner first. Setup's hand-off to goal-setting is
+   unchanged. **From a target project's side**: the rule of step 1 makes a project
    without that head one whose consumer interface is empty, so the property is relied on with no
    other mode shipped, per `principle@ask-by-reliance`, and the project reads it at adoption and at
    each pin move.
-9. **The changelog entries**, `thread@consumer-interface@consumer-scope-in-goal-review` and
+8. **The changelog entries**, `thread@consumer-interface@consumer-scope-in-goal-review` and
    `thread@consumer-interface@head-test-reads-the-interface`, in the `Next release` section of
    `path@agent-skills@CHANGELOG.md`, under `design@knowledge-architect@changelog-entries` read
    whole:
@@ -201,9 +213,12 @@ edit found to need more goes to `skill@knowledge-architect-design` and the step 
 ## Claims
 
 - **C1. Every host of the head-entry-tests fragment carries the new test 1 and the definition.**
-  Test: `cargo test -p knowledge-architect-agent-skills`, whose tests on `FRAGMENT_HOSTS` fail while
-  a fragment ships in texts other than its row names, and `cargo klarch check`, which fails while an
-  installed copy differs from its source. Shown to fail: edit the fragment without
+  Test: `cargo klarch check`, whose comparison of each installed copy with its source fails while a
+  host's copy lacks the new text; this comparison is what refutes the claim. The tests on
+  `FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs`, `each_fragment_has_its_hosts` among them, run
+  by `cargo test -p knowledge-architect-agent-skills`, match only a fragment's first line that is no
+  `%%` line, which step 1 does not change, so they cannot refute it: they show only that the
+  fragment still ships in the hosts its row names. Shown to fail: edit the fragment without
   `cargo klarch install-agent-skills`, and the check reports the five installed copies.
 - **C2. No installed text uses "consumer" for a depending Component, or "others consume" undefined.**
   Test: the search of step 2, run again on the installed copies under .claude, matching across a
@@ -268,6 +283,18 @@ development, goal-setting and setup skills, each `SKILL.md` in the directory of 
 - Slice 2 writes this repository's consumer interface head, which slice 1's ask requires of every
   project, this one included: until slice 2 merges, this repository does not follow its own new ask.
   Slice 2's order after slice 1 guards it.
+- This slice starts after the branch of
+  `issue@agent-skills@a-thread-s-slug-is-still-tied-to-an-entry-s-slug` has merged, in the order
+  `path@knowledge-architect@docs/roadmap.md` gives, so its harvest runs with
+  `design@agent-skills@thread-slug-is-entry-id` removed, and the harvest rows' mappings, each thread
+  to the entries it gives, apply the rule in force then. Guard: before the slice starts,
+  `cargo klarch show design@agent-skills@thread-slug-is-entry-id` reports no such entry; where it
+  still reports one, the slice waits for that branch.
+- Until slice 2 merges, "consumer" keeps its old sense in two installed texts, the copy of
+  `principle@integrated-test-through-public-api` in `path@agent-skills@fragments/default-code-shape.md`
+  lines 17 to 22 and the component-creation skill's source line 127, while the rest of the installed
+  text gives it the one sense of an intended consumer. Guard: slice 2's step 5 changes both with the
+  principle, and slice 2 follows this slice.
 
 ## What is already decided
 
@@ -283,14 +310,13 @@ development, goal-setting and setup skills, each `SKILL.md` in the directory of 
   `issue@agent-skills@the-material-finding-duty-has-no-head` and
   `issue@agent-skills@whether-a-fragment-s-hosts-are-separate-sites-for-entry-test-2`, read by the
   harvest; the fragment, rewritten by step 1. Its wording, "an interface others consume", is also
-  in the rejected entries that earned their place by test 1, the agent-skills rejected home line
-  453, `register@knowledge-architect@rejected` lines 70 and 77, the rejected homes of gates (lines 58, 65), model (lines
-  307 to 350) and cli (line 16): each is judged by the design-record axis the Migration entry names,
-  not by this slice; for this repository, the harvest adds them to
-  `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis`, as D1 of the milestone
-  document rules.
+  in `rejected` entries that earned their place by test 1: each is judged by the design-record axis
+  the Migration entry names, not by this slice; for this repository, the harvest adds to
+  `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis` the entries of the list
+  that D1 of the milestone document holds, those whose interface is one between crates now
+  internal, and no other.
 - `design@agent-skills@code-claims-scope`, rewritten by the harvest to the reviewer's narrowed check.
-  Cited at: the reviewer's source line 7, a `%%` line, updated by step 3; the agent-skills design
+  Cited at: the reviewer's source lines 7 and 8, a `%%` comment, updated by step 3; the agent-skills design
   subdocuments development.md:157 and :170 and reviews.md:28, read by the harvest.
 - `design@agent-skills@dependency-decision-home`, "gives the second a consumer of its interface"
   rewritten to "a dependent" by the harvest. Cited at: the component-creation skill's source line 74,
@@ -305,7 +331,7 @@ its interface" and "public interface" in every design home:
   of a public path" read in the coined sense, at the harvest that writes the head of the instruction
   against shims.
 - `design@agent-skills@goal-outcome-survives-empty-skeleton`: its sentence "an interface others
-  consume makes a head", at the agent-skills design subdocument goals.md:187, reworded as step 2
+  consume makes a head", at the agent-skills design subdocument goals.md lines 186 and 187, reworded as step 2
   rewords the goal standard's line 51.
 - `principle@ask-by-reliance`: its list "What the rule admits today" gains the agent-skills head
   that states the ask, at the harvest.
@@ -318,9 +344,15 @@ says "public interface" in Rust's sense of visibility, which `thread@consumer-in
 keeps, so each is read and not changed.
 
 **Read and not changed**: `design@agent-skills@losing-alternatives-filter`, whose words defer to
-entry test 1 as the fragment's do; `design@agent-skills@goal-standard-rules`, which step 7 respects
-by asking no binding rule; `design@agent-skills@asks-stated-in-installed-text`, which step 8
-applies; `design@agent-skills@bounded-path-in-design`.
+entry test 1 as the fragment's do; `design@agent-skills@goal-standard-rules`, which step 6 respects
+by asking no binding rule; `design@agent-skills@asks-stated-in-installed-text`, which step 7
+applies; `design@agent-skills@bounded-path-in-design`. **Component-creation's count is read and not
+changed**: line 44 of its source keeps its words, "the consumers outside it that the project's
+record names", read under the term the fragment defines, and its `%%` lines 34 to 37 keep the
+ranking they record, "a named consumer's use at the weight of a default criterion over an unnamed
+one's minor weight, which no goal ranks: the session's ranking, which scoped the owner's ranking
+over the publication table to consumers the record does not name, on the owner's word"; the count
+reads the consumers the project's record names, which the record of step 4 now states.
 
 ## Decided design
 
@@ -418,17 +450,25 @@ its wording in R5 point 4.
 
 At the end of the slice, under `skill@knowledge-architect-decision-recording`, whose entry tests
 decide what earns an entry. Each new slug below names its decision and was free by
-`cargo klarch id` when this spec was repaired; the harvest checks it again, and applies the rule on
-a thread's slug in force when it runs, since the owner reopened
-`design@agent-skills@thread-slug-is-entry-id` in a change of its own. The commit that writes these
+`cargo klarch id` when this spec was repaired; the harvest checks it again. The mapping lines
+`#<thread> → <entry slug>` below apply the rule on a thread's slug in force when the harvest runs,
+which this slice's premise on `design@agent-skills@thread-slug-is-entry-id` fixes: that head is
+removed by then. The commit that writes these
 heads re-points the head-entry-tests fragment's `%%` lines to them and installs the text again.
 
 - `thread@consumer-interface@consumer-interface-rule`: a new head in the agent-skills design
-  subdocument what-earns-a-record.md states that entry test 1 reads the consumer interface, defined
-  from the goals as what they name an intended consumer for; nearest rival, the Rust convention.
-  "Goals never list items" is cited from `design@agent-skills@goal-outcome-survives-empty-skeleton`,
-  not restated; the route of an item no goal covers is no new decision, `argument@consumer-interface@arg-25`,
-  and its text is the fragment's alone.
+  subdocument what-earns-a-record.md states its closure, that a project's consumer interface is
+  argued from its goals, what they name an intended consumer for, and everything else is internal;
+  nearest rival, semver for every public item with documented exceptions, Rust's shape,
+  `argument@consumer-interface@arg-54`, defeated as the milestone document's decided design says,
+  `argument@consumer-interface@arg-1` and `argument@consumer-interface@arg-55`. The reading of
+  entry test 1 is not this head's: it is the rewritten `design@agent-skills@a-head-is-owed-by-an-entry-test`'s
+  alone, in the next row. "Goals never list items" is cited from
+  `design@agent-skills@goal-outcome-survives-empty-skeleton`, not restated; the route of an item no
+  goal covers is no new decision, `argument@consumer-interface@arg-25`, and its text is the
+  fragment's alone. Where the head cites the RFCs of `argument@consumer-interface@arg-54`, their
+  quotations go to a file under `path@agent-skills@docs/grounding/`, per the root `CLAUDE.md`'s row on a
+  finding read outside this project.
   `#consumer-interface-rule → consumer-interface-argued-from-goals`.
 - `thread@consumer-interface@head-test-reads-the-interface`: rewrites
   `design@agent-skills@a-head-is-owed-by-an-entry-test`, whose reading of test 1 becomes that an
@@ -450,16 +490,31 @@ heads re-points the head-entry-tests fragment's `%%` lines to them and installs 
   across installed texts, beside the rule head. Its sense of "consumer" rewrites
   `design@agent-skills@dependency-decision-home` to "a dependent", and touches
   `design@agent-skills@goal-outcome-survives-empty-skeleton`.
+  The term defined in the head-entry-tests fragment with no coined terms entry is no new decision,
+  a member of `design@agent-skills@term-defined-at-first-load`, recorded as a line of the harvest's
+  commit message; "a dependent" for a depending Component is recorded in the rewritten
+  `design@agent-skills@dependency-decision-home`.
   `#interface-terms → consumer-interface-and-internal-terms, dependency-decision-home`.
-- `thread@consumer-interface@consumer-interface-record`, its installed part: a new head in
-  what-earns-a-record.md states where a project records its consumer interface, the root head, a
-  head per Component where only part of it is, scope rulings, the status line of each crate and a
-  re-exported item at the consumer's path, and that it is an ask, which
-  `principle@ask-by-reliance` requires that head to state; the principle's list "What the rule
-  admits today" gains it as a member its argument covers. Its rivals: a manifest key with a check,
-  whose question slice 2's issue keeps; the item-by-item opt-in; the heads alone, without a status
-  line. `#consumer-interface-record → consumer-interface-recorded-in-heads`; slice 2's root head is
-  another of its entries.
+- `thread@consumer-interface@consumer-interface-record`, its installed part, cut by
+  `design@agent-skills@one-decision-per-head` into the three decisions whose nearest rivals differ,
+  as the milestone document's decided design lists them:
+  - a new head in what-earns-a-record.md states that a project records its consumer interface in
+    heads, the root head and a head per Component where only part of it is, scope rulings admitted,
+    and that this is an ask, which `principle@ask-by-reliance` requires the head that creates the
+    reliance to state; the principle's list "What the rule admits today" gains it as a member its
+    argument covers. Nearest rival, a manifest key with a check, whose question slice 2's issue
+    keeps; the item-by-item opt-in is judged with it;
+  - the status line of each crate, citing the head; nearest rival, the heads alone, which an agent
+    editing a crate does not read, `argument@consumer-interface@arg-13`: a head of its own where an
+    entry test passes, otherwise a line of the harvest's commit message;
+  - a re-exported item is consumer interface at the path the consumer uses, with every public method
+    of its type; nearest rival, the crate that defines it as the interface crate,
+    `argument@consumer-interface@arg-50`: a head of its own where an entry test passes, otherwise a
+    line of the harvest's commit message.
+
+  `#consumer-interface-record → consumer-interface-recorded-in-heads, crate-status-line-cites-the-interface-head, re-exported-item-is-interface-at-the-consumer-s-path`,
+  each of the last two only where its head is written; slice 2's root head is another of its
+  entries.
 - `thread@consumer-interface@internal-change-no-shim` and
   `thread@consumer-interface@internal-item-marking`: each earns a head in the agent-skills design
   subdocument development.md only where an entry test passes, since an instruction stated in one
@@ -477,11 +532,14 @@ heads re-points the head-entry-tests fragment's `%%` lines to them and installs 
   records, and the versioning and publishing policy stays with each project, per
   `issue@knowledge-architect@the-workflow-has-no-skill-for-branch-work-or-releasing`. Its losing
   alternative, waiting for a shipped procedure, is judged by the recording tests.
-- `thread@consumer-interface@consumer-goals-asked-at-goal-setting`: stated in one skill, so its
-  reason is the `%%` line above step 1, unless an entry test passes;
-  `#consumer-goals-asked-at-goal-setting → goal-setting-asks-the-consumer-questions` where a head
-  is written, no entry otherwise. Its losing alternatives, setup paragraphs and a binding "must",
-  are judged by the recording tests.
+- `thread@consumer-interface@consumer-goals-asked-at-goal-setting`: two decisions, whose nearest
+  rivals differ: the questions in goal-setting's step 1 over setup, rival paragraphs in the setup
+  skill; and guidance over a rule, rival a binding "must". Each is stated in one skill, so its reason
+  is the `%%` line above step 1, unless an entry test passes, and otherwise it is a line of the
+  harvest's commit message;
+  `#consumer-goals-asked-at-goal-setting → goal-setting-asks-the-consumer-questions, consumer-questions-are-guidance-not-rules`,
+  each only where its head is written. Its losing alternatives, setup paragraphs and a binding
+  "must", are judged by the recording tests.
 - `thread@consumer-interface@consumer-scope-in-goal-review`: the Migration entry, no head unless an
   entry test passes, `#consumer-scope-in-goal-review → consumer-scope-met-at-pin-move` where one is
   written; the losing B is judged by the tests for a losing alternative.

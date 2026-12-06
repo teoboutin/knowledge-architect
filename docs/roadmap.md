@@ -5,10 +5,12 @@ document; the procedure that edits it is `skill@knowledge-architect-planning@spe
 
 ## In order
 
-1. `issue@create@init-accepts-a-destination-git-ignores`
-2. `milestone@plans@history-commands`
-3. `issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills`
-4. `issue@knowledge-architect@the-documents-do-not-render-as-a-site`
+1. `issue@agent-skills@a-thread-s-slug-is-still-tied-to-an-entry-s-slug`
+2. `milestone@plans@consumer-interface`
+3. `issue@create@init-accepts-a-destination-git-ignores`
+4. `milestone@plans@history-commands`
+5. `issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills`
+6. `issue@knowledge-architect@the-documents-do-not-render-as-a-site`
 
 ## Unordered
 

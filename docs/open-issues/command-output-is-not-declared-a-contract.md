@@ -91,10 +91,17 @@ no statement telling it not to.
 
 ### What would close it
 
-A design discussion under `skill@knowledge-architect-design` whose outcome is recorded: which parts
-of a command's output are stable, where users are told so, which data gets a machine-readable form
-or a library function, and the row of the versioning table each kind of change takes. That includes
-a line added to a command's output.
+Which parts of a command's printed output are stable, and the row of the versioning table a change
+to them takes, are scheduled by `milestone@plans@consumer-interface`: under its thread on command
+output, a printed line is internal unless a head names it, and its second slice writes that head,
+which names the verdict line, the exit codes and each printed form the installed text has agents
+read, and rewrites the versioning table. That slice then narrows this entry to what is left, or
+closes it.
+
+What is left here: a design discussion under `skill@knowledge-architect-design` whose outcome is
+recorded, deciding which data gets a machine-readable form or a library function, such as the JSON
+of `klarch transcript` and of `klarch worktree take --json`, where users are told so, and the row of
+the versioning table a change to such a form takes.
 
 ### Re-entry point
 

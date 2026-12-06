@@ -30,7 +30,14 @@ In this order, each step a commit or more of its own:
      `design@model@model-facade` keeps where the public API is read, and a new head,
      `public-for-a-dependent-across-a-crate-boundary`, free by `cargo klarch id` when this spec was
      repaired, takes which items are public, its title saying "dependent" where the draft said
-     "consumer", as step 4 rewords, with the sites the draft names re-pointed to it. The
+     "consumer", as step 4 rewords. The sites that cite `design@model@model-facade` for which items
+     are public move to the new head: `path@model@src/tree.rs` line 1386, the root design
+     subdocument components.md lines 49 and 53, and `register@knowledge-architect@rejected` line 157,
+     in `rejected@knowledge-architect@narrowing-instead-of-documenting`; the sites that cite the
+     facade's shape keep `design@model@model-facade`: the model `CLAUDE.md` line 8, components.md
+     line 127, naming-and-packaging.md line 43 and the check design subdocument
+     extensions-and-api.md line 115, each list read against
+     `cargo klarch show design@model@model-facade` when this spec was repaired. The
      new head and the remainder are judged alone by the design-record auditor briefed to check,
      before the step's commit.
    - `design@query@a-function-takes-a-configured-manifest` fails on its undrafted intent, and needs
@@ -55,7 +62,11 @@ In this order, each step a commit or more of its own:
    `goal@documentation-has-a-structure-and-a-model`, under which a project declares its manifest,
    and `goal@tasks-a-tool-does-better-are-the-tool-s`, for the commands that do a recurring task; and
    `goal@agents-get-a-complete-workflow` for the installed text's skill names, agent names and
-   section slugs, which a project's own text cites. It states that a re-exported item is interface
+   section slugs, which a project's own text cites. The library at `knowledge_architect::…` is the
+   list `path@cli@tests/public_paths.rs` holds, "Every public path of the library a consumer names",
+   whose build fails when a path leaves the facade: the root head and `cli`'s status line cite that
+   list rather than copy it, and step 9 rewords its "consumer" where it needs the coined sense. It
+   states that a re-exported item is interface
    at the path the consumer uses, with every public method of its type, `Model`, `Manifest`,
    `Finding` and `Document` at `knowledge_architect::…` being the case,
    `argument@consumer-interface@arg-50`; and that each other crate is internal, argued from the
@@ -87,7 +98,9 @@ In this order, each step a commit or more of its own:
    - `design@knowledge-architect@changelog-entries`: an entry exists only for a change of the
      consumer interface; its rule on a Migration entry that names a section by its title stands;
    - `design@knowledge-architect@entry-owning-component`: its rule kept, an entry goes to the crate
-     whose interface the consumer meets the change through, wherever the code lands; its examples
+     whose interface the consumer meets the change through, wherever the code lands, and a change of
+     the installed text to `agent-skills`, the crate that ships that text, per
+     `design@knowledge-architect@changelog-entries`, though its library is internal; its examples
      follow the second mapping table below;
    - `design@knowledge-architect@changelog-per-published-crate`: argued again, since its reader of
      one crate's package by hand is "a tool of its own, that depends on `git` or on `gates`", and
@@ -105,7 +118,15 @@ In this order, each step a commit or more of its own:
    not yet drafted as a goal" and the issue this slice closes, re-pointed to the root head of step 2.
    `design@knowledge-architect@api-facade` is read with them: its "what its consumers meet" holds
    for a dependent and an intended consumer alike under Rust's "public", per
-   `thread@consumer-interface@interface-terms`.
+   `thread@consumer-interface@interface-terms`. The same premise, a frontend that is no command
+   line, is judged in each head that weighs it, which C1's search for "consumer" does not find:
+   `design@knowledge-architect@cli-crate`, the root design subdocument components.md lines 470 and
+   477; `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`, components.md lines
+   608 and 609; `rejected@cli@each-crate-parses-its-commands`, the cli rejected home line 15; and
+   `design@agent-skills@top-level-binary-crate`, the agent-skills design subdocument components.md
+   line 206. Each keeps the premise where such a frontend is a dependent of this project, a reason of
+   layout, and drops it where it stands for an intended consumer no goal names. Found by
+   `grep -rn "frontend" docs/design crates/*/docs/design* crates/*/docs/rejected.md docs/rejected.md`.
 5. **The git principle's clause, the rejected design it cites, and the integrated-test principle's
    wording**: the clause of `principle@an-operation-in-git-s-terms-is-the-library-s`, "So a
    function stays public whether or not a crate of the workspace calls it", loses the ground it
@@ -121,7 +142,9 @@ In this order, each step a commit or more of its own:
    keeps they would bar an integrated test of an internal crate, against the criterion
    `criterion@consumer-interface@public-keeps-rust-meaning`; its "benefits its consumers, such as
    those who write extensions" is the intended-consumer sense and stays. The installed copy,
-   `path@agent-skills@fragments/default-code-shape.md` lines 17 to 22, changes in the same change,
+   `path@agent-skills@fragments/default-code-shape.md` lines 17 to 22, and the component-creation
+   skill's source line 127, "project through its public API as a consumer would", which the
+   principle names as defining the integrated test in the same words, change in the same change,
    to the sense the principle keeps, then `cargo klarch install-agent-skills`. The step waits for
    that discussion.
 6. **`thread@consumer-interface@xtask-reaches-internals`**: `design@knowledge-architect@internals-included-not-exported`
@@ -142,12 +165,12 @@ In this order, each step a commit or more of its own:
    `cargo-reader`, `query`, `transcript`, `worktree-pool`, `create` and `agent-skills`, and the
    wording of the consumer interface in `cli`, `testing`, `gates` and `mutate`. Each internal crate's
    crates.io page gains one sentence in words, citing nothing, saying what the crate is, a crate of
-   knowledge-architect's own tools, not intended for use outside them, which
-   `design@knowledge-architect@crates-io-page-file` admits; the statement that its API may change
-   with no changelog entry stays in the crate-level doc alone. `agent-skills`'s line says the
-   library is internal while the text it installs is part of the consumer interface through the
-   binary.
-8. **The three issues, and the texts that cite them**, `thread@consumer-interface@consumer-interface-rule`
+   knowledge-architect's own tools, which `design@knowledge-architect@crates-io-page-file` admits;
+   that it is not intended for use outside those tools, and that its API may change with no
+   changelog entry, stay in the crate-level doc alone. `agent-skills`'s line says the library is
+   internal while the text it installs is part of the consumer interface, whose changes its own
+   changelog enters.
+8. **The four issues, and the texts that cite them**, `thread@consumer-interface@consumer-interface-rule`
    and `thread@consumer-interface@command-output-scope`:
    - `no-head-states-which-public-items-a-consumer-may-rely-on` was closed in the branch that adds
      the milestone document, by the commit "[knowledge-architect] The issue on which public items a
@@ -158,14 +181,18 @@ In this order, each step a commit or more of its own:
      it is, since a search file is the generated record of its discussion and the checker reads no
      `.txt`;
    - `issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head` stays
-     open, narrowed: `git` is internal, per the root head, and statements 1 and 2 and the workflow
-     part stay its question; its citing texts, the root design subdocument components.md lines 67
+     open; the branch that adds the milestone document narrowed it, its part on whom the crate serves
+     as a consumer pointing to the milestone document; this step finishes the narrowing once the
+     root head exists: `git` is internal, per the root head, and statements 1 and 2 and the workflow
+     part stay its question, or it closes where nothing is left; its citing texts, the root design subdocument components.md lines 67
      and 218, the git design home line 201, `issue@git@tools-run-git-past-the-wrapper` lines 49 and
      60, `issue@knowledge-architect@four-leads-for-new-decisions-from-the-principle-judges` line 52
      and `issue@agent-skills@a-record-search-misses-what-is-added-after-it` line 41, are read and
      kept where narrowing leaves them true;
-   - `issue@knowledge-architect@command-output-is-not-declared-a-contract` is narrowed to which data
-     gets a machine-readable form or a library function; its citing texts that say a printed output
+   - `issue@knowledge-architect@command-output-is-not-declared-a-contract`, narrowed in the branch
+     that adds the milestone document, its part on which printed output is stable pointing to the
+     milestone document, is narrowed here to which data gets a machine-readable form or a library
+     function, once the head of step 2 exists, or closed where nothing is left; its citing texts that say a printed output
      is no contract, the query design home lines 41, 365 and 489, `path@query@src/anchors.rs` line
      16, `path@query@src/changelog.rs` line 114, `path@query@src/worklist/format.rs` line 48,
      `path@query@src/worklist.rs` line 7, the transcript design home line 53,
@@ -181,15 +208,21 @@ In this order, each step a commit or more of its own:
    row on what a consumer must change and its section on the branch's changelog entries;
    `agent@klarch-changelog-reviewer`, whose predicates say "For every change to a published crate"
    and "the crate whose public surface its consumer meets the change through";
-   `skill@klarch-release`; each read under `skill@knowledge-architect-agent-configuration` and
-   brought to the rewritten heads where it restates them. The lines of
+   `skill@klarch-release`; the scoped `CLAUDE.md` files that say "consumer" and cite no head,
+   crates/check/CLAUDE.md line 37 and crates/cli/CLAUDE.md lines 3 and 15, found by
+   `grep -n "consumer" crates/*/CLAUDE.md`, beside those that cite a head step 4 rewrites; each read
+   under `skill@knowledge-architect-agent-configuration` and brought to the rewritten heads where it
+   restates them, "consumer" kept where it means an intended consumer and "dependent" written where
+   it means a depending crate. The lines of
    `milestone@plans@history-commands` that enter its library items in `model` and `check` and its
    `[history] base` key in `model`, its README lines 778 to 783, are corrected in place where the
    file is not yet deleted, since under the rewritten heads those entries go to `cli`.
 10. **The changelog entries.** The entries already in the `Next release` sections of the internal
     crates, 27 on the tree this spec was repaired against (10 in `check`, 7 in `model`, 2 in `git`,
-    3 in `query`, 1 in `worktree-pool`, 4 in `create`, none in `cargo-reader` and `transcript`, by
-    awk over each `## Next release` section), are each judged again under the rewritten heads:
+    3 in `query`, 1 in `worktree-pool`, 4 in `create`, none in `cargo-reader` and `transcript`,
+    counted by
+    `for c in check model git query worktree-pool create cargo-reader transcript; do printf '%s ' $c; awk '/^## /{n=($0 ~ /^## Next release/)} n && /^- /' crates/$c/CHANGELOG.md | wc -l; done`),
+    are each judged again under the rewritten heads:
     moved to `cli`, or to the interface crate the second mapping table names, where a consumer meets
     the change, and removed where none does. Then the entries the rewritten
     `design@knowledge-architect@changelog-entries` owes for this slice's changes, if any; then
@@ -305,6 +338,16 @@ In this order, each step a commit or more of its own:
   634, `register@knowledge-architect@rejected` lines 156 and 302, the comment at
   `path@worktree-pool@Cargo.toml` line 18, and `milestone@plans@history-commands`: each cites the
   principle's main rule, which stands, and is read at step 5 for the clause alone.
+- `principle@integrated-test-through-public-api`, step 5, its "a consumer of the project" argued
+  again. Cited at, by `cargo klarch show principle@integrated-test-through-public-api` when this
+  spec was repaired: the agent-skills design subdocuments components.md line 362 and development.md
+  line 30; `path@agent-skills@fragments/default-code-shape.md` line 16, the `%%` line over its
+  installed copy, changed at step 5; the check design subdocument extensions-and-api.md lines 125
+  and 139; the model design subdocument the-crate.md lines 16 and 20; and the root design
+  subdocument components.md lines 593 and 598. Besides, the component-creation skill's source line
+  127 holds the principle's words with no citation, the principle naming it, changed at step 5.
+  Each citing site is read at step 5 and kept where it cites the principle's rule on a test through
+  the public API, which stands.
 - `rejected@knowledge-architect@narrowing-instead-of-documenting`, step 5. Cited at:
   extensions-and-api.md line 129 and the principle, line 212 of the root principles subdocument
   the-tools.md, step 5; line 126 of the search file of `milestone@plans@history-commands`, left as it is.
@@ -384,11 +427,11 @@ the corrections of `argument@consumer-interface@arg-36`, `argument@consumer-inte
 
 | crate (directory) | package | status | ground |
 | --- | --- | --- | --- |
-| crates/cli | `knowledge-architect` | consumer interface: every command, option and manifest key; the verdict line and the exit codes; the library at `knowledge_architect::…`, its root and its modules `extension`, `document` and `cli` | `goal@agents-get-a-complete-workflow`, `goal@documentation-stays-consistent`, `goal@documentation-has-a-structure-and-a-model` and `goal@tasks-a-tool-does-better-are-the-tool-s`, as step 2 names them; `goal@projects-add-their-own-checks` |
+| crates/cli | `knowledge-architect` | consumer interface: every command, option and manifest key; the printed forms the printed-output head of step 2 names, the verdict line, the exit codes and each form the installed text has agents read; the library at `knowledge_architect::…`, its root and its modules `extension`, `document` and `cli` | `goal@agents-get-a-complete-workflow`, `goal@documentation-stays-consistent`, `goal@documentation-has-a-structure-and-a-model` and `goal@tasks-a-tool-does-better-are-the-tool-s`, as step 2 names them; `goal@projects-add-their-own-checks` |
 | crates/testing | `knowledge-architect-testing` | consumer interface | `goal@projects-add-their-own-checks`: an extension's tests |
 | crates/gates | `knowledge-architect-gates` | consumer interface | `goal@generic-tools-and-procedures-are-shipped` |
 | crates/mutate | `knowledge-architect-mutate` | consumer interface | `goal@generic-tools-and-procedures-are-shipped` |
-| crates/agent-skills | `knowledge-architect-agent-skills` | internal as a library; the installed text's skill names, agent names and section slugs are consumer interface, installed through the binary | no goal names an intended consumer of the library; `goal@agents-get-a-complete-workflow` for the installed text; `argument@consumer-interface@arg-35` |
+| crates/agent-skills | `knowledge-architect-agent-skills` | internal as a library; the installed text's skill names, agent names and section slugs are consumer interface, whose changes its own changelog enters | no goal names an intended consumer of the library; `goal@agents-get-a-complete-workflow` for the installed text; `argument@consumer-interface@arg-35` |
 | crates/check | `knowledge-architect-check` | internal; what `cli` and `testing` re-export of it is interface at their paths | no goal names an intended consumer of the crate; `design@knowledge-architect@the-binary-crate-keeps-the-package-name`, a project's build names no crate of the checks; `argument@consumer-interface@arg-35` |
 | crates/model | `knowledge-architect-model` | internal; what `cli` re-exports of it is interface at `cli`'s path | the same as `check`; `argument@consumer-interface@arg-50` |
 | crates/git | `knowledge-architect-git` | internal | no goal names an intended consumer of it; the owner's example of an internal crate, `argument@consumer-interface@arg-2` |
@@ -409,7 +452,7 @@ knowledge-architect covers on what the projects that exist today need.
 | --- | --- |
 | a finding of a check, a check made stricter or looser, wherever its code lands | `cli` |
 | a manifest key | `cli` |
-| a command, an option, the verdict line or an exit code | `cli` |
+| a command, an option, or a printed form the printed-output head of step 2 names: the verdict line, an exit code, a finding line's shape, a line `worklist --out` prints, a summary line the routing reviewer reports | `cli` |
 | an item at `knowledge_architect::…`, or a public method of a type re-exported there, wherever its code lands | `cli` |
 | an item of `testing`'s library, `check`'s module `run` that it re-exports included | `testing` |
 | an item of the gates library | `gates` |
@@ -456,9 +499,10 @@ it again, and applies the rule on a thread's slug in force when it runs, since t
   same change.
 - The `deferred` issue of the manifest key with a check, opened in `register@check@issue` under
   `skill@knowledge-architect-issue-tracking`: whether a manifest key declaring a Component internal,
-  with a check refusing a changelog entry in it, is built for every project; its trigger, a
-  release's changelog review finding an entry for an internal crate's change no consumer meets,
-  whose own work judges that entry. The rival stays in the plan and in the issue while its question
+  with a check refusing a changelog entry in it, is built for every project; its trigger, the design
+  discussion of `issue@knowledge-architect@no-release-procedure-is-shipped-to-a-consuming-project`,
+  whose own work decides what a shipped changelog procedure checks, and so whether such a key and
+  check are part of it. The rival stays in the plan and in the issue while its question
   is open, per `design@agent-skills@losing-shape-test`.
 - `model` as a consumer interface crate, a losing alternative of the milestone document, judged by
   the recording tests for a `rejected` entry.
