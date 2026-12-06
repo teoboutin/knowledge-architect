@@ -468,7 +468,7 @@ ranked the prompts avoided above that cost, which no goal ranks.
 
 - `design@worktree-pool@pool-location`
 
-### `klarch worktree feature` makes a feature worktree on a new branch, refuses before its write a run it can tell it cannot complete, and removes what it made where one fails after `##feature-worktree-verb`
+### `klarch worktree feature` makes a feature worktree on a new branch, and a run it cannot complete leaves no worktree and no branch of its own, but a branch that has moved `##feature-worktree-verb`
 
 `klarch worktree feature <branch> [--at <commit>]` makes a linked worktree at
 `<common>/klarch/features/<name>`, per `design@worktree-pool@feature-worktrees-under-the-common-directory`,
@@ -477,18 +477,23 @@ the worktree it runs in. It refuses, exit 2, since the command cannot run on tho
 `principle@exit-code-ladder`, as `take`'s refusals before its first write are: a name
 `git check-ref-format --branch` refuses, asked before any path is computed from it, so no name
 reaches outside `features/`; the branch `@`, whose directory git fails to add after it has made the
-branch, measured with git 2.53.0; `GIT_INDEX_FILE` set, under which the new worktree's checkout
+branch, measured with git 2.53.0 by `git worktree add -b x -- <dir>/@ HEAD` in a scratch repository,
+which exited 255 with `refs/heads/x` made; `GIT_INDEX_FILE` set, under which the new worktree's checkout
 would run against another index; a `target/` no rule ignores in the worktree it runs in; an `--at`
 that names no commit; a branch that exists; a path that exists. Each refusal but the last comes
 before any write. The last is found by the exclusive create of the worktree's directory, after the
 pool's own directory `<common>/klarch/features/` is created where it is missing. It then runs
 `git worktree add -b`, and removes that directory, still empty, where git refuses. Three failures
 come after git made the worktree and the branch: git failing after its checkout, as a failing
-`post-checkout` hook makes it, measured with git 2.53.0; a `target/` no rule ignores in the new
+`post-checkout` hook makes it, measured with git 2.53.0 and taken again by the test
+`a_failure_of_git_after_it_made_the_worktree_removes_it_with_its_branch` of
+`path@worktree-pool@src/feature.rs`; a `target/` no rule ignores in the new
 worktree, at its commit, which an `--at` commit or a rule held uncommitted in the worktree it runs
 in leaves unignored, and which git cannot tell before the checkout exists; and a stdout that cannot
 be written. On each it removes the worktree, and the branch while it still points at the commit it
-made it at, exits 2, and names anything a removal left. The rival, keeping what git made and
+made it at, since a branch moved since then holds commits the run did not write, per
+`principle@a-tool-s-writes-lose-nothing-the-project-wrote`; it exits 2, and names anything a
+removal left. The rival, keeping what git made and
 naming it in the error, loses: the next run under the same name is refused by the branch and the
 path it left, and a session would then need `git worktree remove` and `git branch -D`, which the
 installed text gives it only for a branch that has landed. It prints the absolute path alone on its
