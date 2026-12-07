@@ -15,6 +15,7 @@ use crate::model::changelog::Refused;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
+use super::finding::{GitRead, Link, Unloadable};
 use crate::check::{self, Inputs};
 use crate::extension::{Extension, Prepared, Purpose, Snapshot, Tree};
 use crate::git::Source;
@@ -125,95 +126,22 @@ fn judged_of(source: Source) -> check::Judged {
 // One commit's tree
 // ---------------------------------------------------------------------------------------
 
-/// Why a commit's tree could not be assembled at all, and the repair that fits that cause.
-///
-/// Distinct from a tree that assembled and failed its checks: the first is reported as
-/// `its tree does not load`, which is what a commit whose manifest the tip checker refuses
-/// produces, and the second names its finding count. **The repair is chosen where the cause is
-/// known**, since the causes need different ones, per `principle@finding-names-the-repair`: a
-/// manifest the index lacks is staged, one a commit lacks is a history edit, and a git read
-/// that fails is repaired as git's reason says.
-pub(super) struct Unloadable {
-    pub(super) why: String,
-    pub(super) repair: String,
-}
-
-/// A tree whose generated files cannot be written, as `generated_list` refuses it.
-impl From<crate::model::changelog::Refused> for Unloadable {
-    fn from(refused: crate::model::changelog::Refused) -> Self {
-        Unloadable {
-            why: refused.why,
-            repair: refused.repair,
-        }
-    }
-}
-
-/// The repair of a git read that fails: git's reason names what failed, a missing object, a
-/// lock, a corrupt index or a git too old, and nothing in the project is the cause.
-const GIT_REPAIR: &str = "repair what git's reason names, and run again";
-
 /// The repair of a refused staging of the generated files, whose reason is git's or names the
 /// change to the index that lifts it.
 const STAGE_REPAIR: &str = "repair what the reason names, and run again";
 
 impl Unloadable {
-    fn git(why: String) -> Self {
-        Unloadable {
-            why,
-            repair: GIT_REPAIR.into(),
-        }
-    }
-
-    /// The error of a command that cannot run over the staged tree: the statement on the
-    /// first line, the repair under it, indented under the `error: ` its caller prints.
-    fn refusal(&self, lead: &str) -> String {
-        format!("{lead}: {}\n       {}", self.why, self.repair)
+    /// The error of a command that cannot run over a snapshot of the tree `judged`: the statement
+    /// on the first line, the repair under it, indented under the `error: ` its caller prints.
+    fn refusal(&self, lead: &str, judged: check::Judged) -> String {
+        format!("{lead}: {}\n       {}", self.why(), self.repair(judged))
     }
 }
 
-/// What is wrong with a snapshot's manifest, as far as its repair depends on it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum ManifestFault {
-    /// The snapshot holds no entry at the manifest's path, or only an intent-to-add one.
-    Absent,
-    /// The snapshot holds a symbolic link or a gitlink at the manifest's path, which is read as
-    /// no document: the file is there on disk, so staging it is no repair.
-    Linked,
-    /// The manifest is there and the tip checker refuses it.
-    Refused,
-}
-
-/// The repair of a manifest a snapshot lacks, holds as a link, or holds in a form the tip checker
-/// refuses.
-///
-/// The index's is staged, replaced by the file itself, or corrected. A commit's is a history edit,
-/// per `design@check@every-commit-judged-by-the-tip-checker`, unless the range reaches back before
-/// the commit that gave the manifest its present form, where the range is what is wrong.
-fn manifest_repair(source: Source, fault: ManifestFault) -> &'static str {
-    match (source, fault) {
-        (Source::Index, ManifestFault::Absent) => "stage knowledge-architect.toml",
-        (Source::Index, ManifestFault::Linked) => {
-            "replace the link with the manifest file itself, and stage it"
-        }
-        (Source::Index, ManifestFault::Refused) => {
-            "correct knowledge-architect.toml as the reason says, and stage it"
-        }
-        (Source::Commit(_), ManifestFault::Absent) => {
-            "where the range reaches back before the commit that adds the manifest, start it \
-             after that commit; otherwise put the manifest in the branch's first commit, or \
-             squash the branch"
-        }
-        (Source::Commit(_), ManifestFault::Linked) => {
-            "where the range reaches back before the commit that replaces the link with the \
-             manifest file itself, start it after that commit; otherwise put that replacement in \
-             the branch's first commit, or squash the branch"
-        }
-        (Source::Commit(_), ManifestFault::Refused) => {
-            "where the range reaches back before the commit that gives the manifest a form the \
-             tip checker reads, start it after that commit; otherwise put that change in the \
-             branch's first commit, or squash the branch"
-        }
-    }
+/// The error of a command whose generated files cannot be computed over a snapshot, as
+/// [`Unloadable`]'s refusal is shaped.
+fn generated_refusal(lead: &str, refused: Refused) -> String {
+    format!("{lead}: {}\n       {}", refused.why, refused.repair)
 }
 
 /// Everything read from one snapshot, before the checks run over it.
@@ -248,23 +176,14 @@ fn read_tree(
     // git refuses `commit` there. Asked before the listing, which would meet the same paths as
     // `U` rows and name only the first.
     if source == Source::Index {
-        let unmerged = crate::git::unmerged(root)
-            .map_err(|e| Unloadable::git(format!("its unmerged paths could not be listed: {e}")))?;
+        let unmerged =
+            crate::git::unmerged(root).map_err(|e| Unloadable::git(GitRead::UnmergedPaths, e))?;
         if !unmerged.is_empty() {
-            let names: Vec<String> = unmerged
-                .iter()
-                .map(|p| crate::model::escaped(&slashed(p)))
-                .collect();
-            return Err(Unloadable {
-                why: format!("the index holds unmerged paths: {}", names.join(", ")),
-                repair: "resolve each conflict and stage the result, or abort the merge or the \
-                         rebase that left them"
-                    .into(),
-            });
+            return Err(Unloadable::Unmerged { paths: unmerged });
         }
     }
     let entries: Vec<crate::git::Entry> = crate::git::snapshot_entries(root, source)
-        .map_err(|e| Unloadable::git(format!("its tree could not be listed: {e}")))?
+        .map_err(|e| Unloadable::git(GitRead::Listing, e))?
         .iter()
         .map(crate::git::SnapshotEntry::entry)
         .collect();
@@ -283,35 +202,24 @@ fn read_tree(
     // A manifest held as a link is told apart from an absent one: the file is on disk, and on the
     // working tree `check` follows the link, so "stage it" would name a repair already done.
     if let Some(link) = links.iter().find(|e| e.rel == manifest_rel) {
-        let what = match link.kind {
-            crate::git::EntryKind::Gitlink => "a submodule",
-            _ => "a symbolic link",
+        let link = match link.kind {
+            crate::git::EntryKind::Gitlink => Link::Submodule,
+            _ => Link::Symbolic,
         };
-        return Err(Unloadable {
-            why: format!("its tree holds {MANIFEST_NAME} as {what}"),
-            repair: manifest_repair(source, ManifestFault::Linked).into(),
-        });
+        return Err(Unloadable::ManifestLinked { link });
     }
     // Asked of the listing first: git names a blob for a path the snapshot does not hold, the
     // empty blob for an intent-to-add entry, and a manifest read from it would be an empty one.
     if !files.contains(&manifest_rel) {
-        return Err(Unloadable {
-            why: format!("its tree holds no {MANIFEST_NAME}"),
-            repair: manifest_repair(source, ManifestFault::Absent).into(),
-        });
+        return Err(Unloadable::ManifestAbsent);
     }
     let declaration = crate::git::blobs(root, source, std::slice::from_ref(&manifest_rel))
-        .map_err(|e| Unloadable::git(format!("its {MANIFEST_NAME} could not be read: {e}")))?;
+        .map_err(|e| Unloadable::git(GitRead::Manifest, e))?;
     let Some(text) = declaration.get(&manifest_rel) else {
-        return Err(Unloadable {
-            why: format!("its tree holds no {MANIFEST_NAME}"),
-            repair: manifest_repair(source, ManifestFault::Absent).into(),
-        });
+        return Err(Unloadable::ManifestAbsent);
     };
-    let mut manifest = Manifest::parse(root, text).map_err(|e| Unloadable {
-        why: format!("its {MANIFEST_NAME} does not parse: {e}"),
-        repair: manifest_repair(source, ManifestFault::Refused).into(),
-    })?;
+    let mut manifest =
+        Manifest::parse(root, text).map_err(|reason| Unloadable::ManifestRefused { reason })?;
     // Configured against this commit's own manifest, so the files its extensions generate
     // are left out of its walk and read as committed, and a table it refuses is its phase 1.
     crate::extension::configure(&mut manifest, extensions);
@@ -360,7 +268,7 @@ fn read_tree(
     let mut blobs = std::collections::BTreeMap::new();
     let mut not_text = std::collections::BTreeMap::new();
     for (rel, bytes) in crate::git::blob_bytes(root, source, &wanted)
-        .map_err(|e| Unloadable::git(format!("its blobs could not be read: {e}")))?
+        .map_err(|e| Unloadable::git(GitRead::Blobs, e))?
     {
         match String::from_utf8(bytes) {
             Ok(text) => {
@@ -531,7 +439,7 @@ pub(super) fn commit_tree(
     // one, rather than read as absent: a register's options read as absent would declare no
     // group.
     for (rel, bytes) in crate::git::blob_bytes(root, source, &extra)
-        .map_err(|e| Unloadable::git(format!("its generated files could not be read: {e}")))?
+        .map_err(|e| Unloadable::git(GitRead::GeneratedFiles, e))?
     {
         match String::from_utf8(bytes) {
             Ok(text) => {
@@ -625,19 +533,14 @@ pub(super) fn commit_tree(
     // rather than a silence, which fails the range; a branch that changes its ignore rules
     // orders its commits for it, per `design@check@a-commit-message-is-a-document`.
     let queries = crate::model::resolve::ignore_queries(&model, &anchors);
-    let ignored = crate::git::ignored(root, &queries).map_err(|e| Unloadable {
-        why: format!("its ignore rules could not be asked: {e}"),
-        repair: super::IGNORE_REPAIR.into(),
+    let ignored = crate::git::ignored(root, &queries).map_err(|e| Unloadable::IgnoreUnasked {
+        reason: e.to_string(),
     })?;
     // Asked of the working tree's rules, as the batch above is and for the same reason, so every
     // tree of a run gets the verdict `check` gives on the working tree, and the one repair, a
     // line in the working tree's `.gitignore`, clears it for all of them.
     let local_document_ignored = crate::model::foundation::local_document_ignored(&manifest)
-        .map_err(|e| {
-            Unloadable::git(format!(
-                "whether its ignore rules cover the local instruction file could not be asked: {e}"
-            ))
-        })?;
+        .map_err(|e| Unloadable::git(GitRead::LocalDocumentIgnored, e))?;
     // A commit holds no index, so a file it holds under rules that cover it is no tracked and
     // ignored file, and the rules alone would pass it: whether its tree holds the file is asked of
     // the tree itself. The index and the working tree are answered through the rules.
@@ -650,11 +553,8 @@ pub(super) fn commit_tree(
     // A commit holds no index, so nothing is both tracked and ignored in a tree; the index's
     // snapshot is the index, and the question is asked of it as `check` asks it.
     let tracked_and_ignored = if staged {
-        crate::git::tracked_and_ignored(root).map_err(|e| {
-            Unloadable::git(format!(
-                "its tracked and ignored files could not be listed: {e}"
-            ))
-        })?
+        crate::git::tracked_and_ignored(root)
+            .map_err(|e| Unloadable::git(GitRead::TrackedAndIgnored, e))?
     } else {
         Vec::new()
     };
@@ -711,10 +611,7 @@ pub(super) fn commit_tree(
                         Tree::Snapshot(&snapshot),
                         purpose,
                     )
-                    .map_err(|why| Unloadable {
-                        why,
-                        repair: crate::commands::EXTENSION_REPAIR.into(),
-                    })?;
+                    .map_err(|reason| Unloadable::ExtensionUnprepared { reason })?;
                 assembly.prepared.push((extension.checks(), prepared));
             }
             assembly.snapshot = Some(snapshot);
@@ -757,7 +654,7 @@ pub(in crate::commands) fn check_staged(
         Depth::Judged,
         Purpose::Check,
     )
-    .map_err(|e| e.refusal("the staged tree cannot be judged"))?;
+    .map_err(|e| e.refusal("the staged tree cannot be judged", check::Judged::Index))?;
     let mut report = assembly
         .report
         .expect("a tree assembled at `Depth::Judged` carries its report");
@@ -806,7 +703,7 @@ pub(in crate::commands) fn index_staged(
         Depth::Gated,
         Purpose::Index,
     )
-    .map_err(|e| e.refusal("the staged tree cannot be read"))?;
+    .map_err(|e| e.refusal("the staged tree cannot be read", check::Judged::Index))?;
     if let Some(report) = assembly
         .report
         .as_ref()
@@ -830,9 +727,7 @@ pub(in crate::commands) fn index_staged(
         Tree::Snapshot(snapshot),
         extensions,
     )
-    .map_err(|r| {
-        Unloadable::from(r).refusal("the staged tree's generated files cannot be computed")
-    })?;
+    .map_err(|r| generated_refusal("the staged tree's generated files cannot be computed", r))?;
     // A generated path the index holds as a symlink or a gitlink needs no refusal here: phase 2
     // reports every such entry no walk row keeps, so the gate above has stopped, and one a row
     // keeps is refused by `git::stage_generated`, which asks the index itself.
@@ -919,8 +814,8 @@ pub(in crate::commands) fn staged_generated(
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<Option<Vec<(PathBuf, String)>>, String> {
     let unmerged = crate::git::unmerged(root).map_err(|e| {
-        Unloadable::git(format!("its unmerged paths could not be listed: {e}"))
-            .refusal("the staged tree cannot be read")
+        Unloadable::git(GitRead::UnmergedPaths, e)
+            .refusal("the staged tree cannot be read", check::Judged::Index)
     })?;
     if !unmerged.is_empty() {
         return Ok(None);
@@ -929,8 +824,8 @@ pub(in crate::commands) fn staged_generated(
     // of it carries no generated file to get wrong. `init` over a repository with staged changes
     // meets it, as does a manifest written and not yet staged.
     let listed = crate::git::snapshot_entries(root, crate::git::Source::Index).map_err(|e| {
-        Unloadable::git(format!("its tree could not be listed: {e}"))
-            .refusal("the staged tree cannot be read")
+        Unloadable::git(GitRead::Listing, e)
+            .refusal("the staged tree cannot be read", check::Judged::Index)
     })?;
     if !listed.iter().any(|e| {
         let entry = e.entry();
@@ -949,7 +844,7 @@ pub(in crate::commands) fn staged_generated(
         Depth::Gated,
         Purpose::Index,
     )
-    .map_err(|e| e.refusal("the staged tree cannot be read"))?;
+    .map_err(|e| e.refusal("the staged tree cannot be read", check::Judged::Index))?;
     if assembly.stopped.is_some() {
         return Ok(None);
     }
@@ -965,9 +860,7 @@ pub(in crate::commands) fn staged_generated(
         extensions,
     )
     .map(Some)
-    .map_err(|r| {
-        Unloadable::from(r).refusal("the staged tree's generated files cannot be computed")
-    })
+    .map_err(|r| generated_refusal("the staged tree's generated files cannot be computed", r))
 }
 
 /// Why [`generated_files_of_commit`] gave no list of generated files.
@@ -1036,8 +929,8 @@ pub fn generated_files_of_commit(
     .map_err(|e| {
         // A git read that failed is git's to repair, and no fault of the tree; every other cause
         // is a tree the tip checker refuses, which no writer writes over.
-        let refusal = e.refusal(&lead);
-        if e.repair == GIT_REPAIR {
+        let refusal = e.refusal(&lead, check::Judged::Commit);
+        if matches!(e, Unloadable::Git { .. }) {
             NotGenerated::Failed(refusal)
         } else {
             NotGenerated::Refused(refusal)
@@ -1067,9 +960,10 @@ pub fn generated_files_of_commit(
         extensions,
     )
     .map_err(|r| {
-        NotGenerated::Refused(
-            Unloadable::from(r).refusal(&format!("{lead}'s generated files cannot be computed")),
-        )
+        NotGenerated::Refused(generated_refusal(
+            &format!("{lead}'s generated files cannot be computed"),
+            r,
+        ))
     })
 }
 
@@ -1184,8 +1078,12 @@ mod tests {
         let refused = read_tree(repo, Source::Index, &[], &mut [])
             .err()
             .expect("no manifest is staged");
-        assert_eq!(refused.why, format!("its tree holds no {MANIFEST_NAME}"));
-        assert_eq!(refused.repair, "stage knowledge-architect.toml");
+        assert_eq!(refused, Unloadable::ManifestAbsent);
+        assert_eq!(refused.why(), format!("its tree holds no {MANIFEST_NAME}"));
+        assert_eq!(
+            refused.repair(check::Judged::Index),
+            "stage knowledge-architect.toml"
+        );
     }
 
     /// A repository under the temporary directory, configured to commit, with nothing in it,
@@ -1230,23 +1128,30 @@ mod tests {
             .err()
             .expect("a linked manifest is refused");
         assert_eq!(
-            staged.why,
+            staged,
+            Unloadable::ManifestLinked {
+                link: Link::Symbolic
+            }
+        );
+        assert_eq!(
+            staged.why(),
             format!("its tree holds {MANIFEST_NAME} as a symbolic link")
         );
         assert_eq!(
-            staged.repair,
+            staged.repair(check::Judged::Index),
             "replace the link with the manifest file itself, and stage it"
         );
         let committed = read_tree(repo, Source::Commit(&head), &[], &mut [])
             .err()
             .expect("a linked manifest is refused");
+        assert_eq!(committed, staged);
+        let repair = committed.repair(check::Judged::Commit);
         assert!(
-            committed.repair.starts_with(
+            repair.starts_with(
                 "where the range reaches back before the commit that replaces the link with the \
                  manifest file itself"
             ),
-            "{}",
-            committed.repair
+            "{repair}"
         );
 
         run(&["rm", "-q", "--cached", MANIFEST_NAME]);
@@ -1256,7 +1161,13 @@ mod tests {
             .err()
             .expect("a gitlink manifest is refused");
         assert_eq!(
-            submodule.why,
+            submodule,
+            Unloadable::ManifestLinked {
+                link: Link::Submodule
+            }
+        );
+        assert_eq!(
+            submodule.why(),
             format!("its tree holds {MANIFEST_NAME} as a submodule")
         );
     }
@@ -1277,14 +1188,18 @@ mod tests {
             .err()
             .expect("the manifest is refused");
         assert!(
+            matches!(refused, Unloadable::ManifestRefused { .. }),
+            "{refused:?}"
+        );
+        assert!(
             refused
-                .why
+                .why()
                 .starts_with(&format!("its {MANIFEST_NAME} does not parse: ")),
             "{}",
-            refused.why
+            refused.why()
         );
         assert_eq!(
-            refused.repair,
+            refused.repair(check::Judged::Index),
             "correct knowledge-architect.toml as the reason says, and stage it"
         );
     }
@@ -1409,8 +1324,9 @@ mod tests {
     /// The claim: an extension that cannot prepare over a snapshot is refused with its reason and
     /// the extension's repair, at each site that prepares one: `check --staged`, `index --staged`,
     /// the staged side `check --fix` compares, and a commit of `commits`. Mutations checked, each
-    /// failing its cases: `repair: crate::commands::EXTENSION_REPAIR.into(),` made `repair: GIT_REPAIR,` at the site
-    /// in this file that prepares an extension for `check --staged` and `commits`, and
+    /// failing its cases: `Unloadable::ExtensionUnprepared { reason }` made
+    /// `Unloadable::git(GitRead::Blobs, reason)` at the site in this file that prepares an
+    /// extension for `check --staged` and `commits`, and
     /// `repair: EXTENSION_REPAIR,` made `repair: "",` at the site in `generated_list` that
     /// `index --staged` and the staged side of `check --fix` share.
     #[test]
@@ -1456,8 +1372,16 @@ mod tests {
         )
         .err()
         .expect("the commit's tree does not load");
-        assert_eq!(refused.why, "the extension's own reason");
-        assert_eq!(refused.repair, crate::commands::EXTENSION_REPAIR);
+        assert_eq!(
+            refused,
+            Unloadable::ExtensionUnprepared {
+                reason: "the extension's own reason".to_string()
+            }
+        );
+        assert_eq!(
+            refused.repair(check::Judged::Commit),
+            crate::commands::EXTENSION_REPAIR
+        );
     }
 
     /// The claim, a regression guard: an extension's generated file outside the walk whose
@@ -1482,7 +1406,6 @@ mod tests {
             Depth::Judged,
             Purpose::Commit,
         )
-        .ok()
         .expect("the commit's tree loads");
         let on: Vec<String> = tree
             .trouble
@@ -1622,7 +1545,15 @@ mod tests {
         let refused = read_tree(repo, Source::Index, &[], &mut [])
             .err()
             .expect("an unmerged index is refused");
-        assert_eq!(refused.why, "the index holds unmerged paths: c.md, d.md");
-        assert!(refused.repair.starts_with("resolve each conflict"));
+        assert_eq!(
+            refused,
+            Unloadable::Unmerged {
+                paths: vec![PathBuf::from("c.md"), PathBuf::from("d.md")]
+            }
+        );
+        assert_eq!(refused.why(), "the index holds unmerged paths: c.md, d.md");
+        assert!(refused
+            .repair(check::Judged::Index)
+            .starts_with("resolve each conflict"));
     }
 }
