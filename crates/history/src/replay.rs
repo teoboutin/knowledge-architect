@@ -208,21 +208,30 @@ pub(crate) fn run(
         );
         return Ok(ExitCode::from(1));
     }
-    if !apply {
-        outln!("--apply would succeed");
-        return Ok(ExitCode::SUCCESS);
-    }
     let (Some(branch), Some(new_head)) = (branch, outcome.head.clone()) else {
         unreachable!("a HEAD on no branch, and a replay that stopped, are refusals of the plan");
     };
+    // The plan run verifies too, since it wrote the same commits `--apply` writes: an exit 0 of
+    // the plan promises an `--apply` that moves the branch, per `design@history@report-before-apply`.
     let new = rewrite::commits(top, &rewrite.onto, &new_head)?;
     let problems = verify(top, rewrite, &old, &new, &outcome, hook)?;
     if !problems.is_empty() {
         for problem in &problems {
             outln!("verification failed: {problem}");
         }
-        outln!("no ref moved");
+        outln!(
+            "{}",
+            if apply {
+                "no ref moved"
+            } else {
+                "--apply would refuse"
+            }
+        );
         return Ok(ExitCode::from(1));
+    }
+    if !apply {
+        outln!("--apply would succeed");
+        return Ok(ExitCode::SUCCESS);
     }
     let moved = backup::keep_and_move(top, rewrite.command, &branch, &range.head, &new_head)?;
     if let backup::Moved::Done { backup } = &moved {
@@ -365,6 +374,17 @@ fn verify(
     outcome: &Outcome,
     hook: Option<&dyn TreeFixer>,
 ) -> Result<Vec<String>, String> {
+    // The order is checked against the range, not against itself, so an order that drops or
+    // repeats a commit cannot certify the result it planned.
+    let mut ordered: Vec<&ObjectId> = rewrite.order.iter().collect();
+    let mut ranged: Vec<&ObjectId> = old.iter().map(|(id, _)| id).collect();
+    ordered.sort();
+    ranged.sort();
+    if ordered != ranged {
+        return Ok(vec![
+            "the plan's order does not hold each commit of the range exactly once".to_string(),
+        ]);
+    }
     let fixups: BTreeSet<&ObjectId> = rewrite.folds.iter().flat_map(|f| &f.fixups).collect();
     let planned: Vec<&ObjectId> = rewrite
         .order
@@ -530,6 +550,15 @@ mod tests {
         assert!(
             fewer[0].contains("holds 1 commit(s) where the plan writes 2"),
             "{fewer:?}"
+        );
+        let dropped = Rewrite {
+            order: vec![old[0].0.clone()],
+            ..rewrite.clone()
+        };
+        let lost = verify(top, &dropped, &old, &old[..1], &outcome, None).expect("verified");
+        assert!(
+            lost[0].contains("does not hold each commit of the range exactly once"),
+            "{lost:?}"
         );
     }
 }

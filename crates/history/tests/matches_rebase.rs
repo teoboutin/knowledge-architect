@@ -159,8 +159,7 @@ enum Expect {
     /// Both stop.
     Stops,
     /// The rebase completes with another tree at HEAD, which the replay's verification refuses,
-    /// since a gather keeps the tree at HEAD: the plan run must meet no conflict, `--apply` must
-    /// refuse, and the loop the gather runs, the fold of `git` with the target and the fixups given
+    /// since a gather keeps the tree at HEAD: the plan run and `--apply` must each refuse, and the loop the gather runs, the fold of `git` with the target and the fixups given
     /// by their indices in the history, must give the rebase's trees.
     HeadTreeChanged { target: usize, fixups: Vec<usize> },
 }
@@ -219,7 +218,11 @@ fn case(
                 args.apply = false;
             }
             let code = run(repo, &plan_run, Some("base"), None).expect("the run answers");
-            assert_eq!(code, ExitCode::SUCCESS, "{tag}: the plan meets no conflict");
+            assert_eq!(
+                code,
+                ExitCode::from(1),
+                "{tag}: the plan's verification refuses"
+            );
             assert_eq!(replayed(repo, &command), Outcome::Stopped, "{tag}: --apply");
             let fold = Fold {
                 target: commits[target].clone(),
