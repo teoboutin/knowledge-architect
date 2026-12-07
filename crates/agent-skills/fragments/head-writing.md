@@ -14,10 +14,11 @@ on a slug both hold would mix the history of a design kept with that of one not 
 %% other link: `design@agent-skills@entry-slug-unrelated-to-its-thread`.
 **When the decision comes from a thread of a design discussion, its entry takes its slug by the rule
 that opens "Give the decision a slug anchor" and the check of a new slug**, and the text that keeps
-the deliberation states the mapping from the thread to the slug of each entry it gave,
-`#<thread> → <slug-1>, <slug-2>`: the plan document's harvest row, or the commit message on the
-bounded path. `git log --grep` on any of the names then finds a commit message that states the
-mapping, and `git log -G` a plan document's diff that does.
+the deliberation states the mapping from the thread to each entry it gave, in the plan document's
+harvest row, or in the commit message on the bounded path: `#<thread> →` followed by each entry's
+reference, or by its bare slug in backticks while the tree does not hold the entry yet, as
+`primer@where-knowledge-goes` says. `git log --grep` on any of the names then finds a commit
+message that states the mapping, and `git log -G` a plan document's diff that does.
 
 **Each head is written to the rules on what a head stands on and on what else a head holds and how
 it is shaped.**

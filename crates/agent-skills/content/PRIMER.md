@@ -307,12 +307,17 @@ decided by the agent that holds them.
 %% over a dispatched agent's commit, while a brief that tells its agents not to commit leaves the
 %% commit outside their pieces; how parallel work is partitioned is
 %% `issue@agent-skills@how-parallel-work-is-partitioned-among-agents`. The scratch directories:
-%% `design@agent-skills@a-scratch-directory-per-subagent`.
+%% `design@agent-skills@a-scratch-directory-per-subagent`. The report file's shell write:
+%% `design@agent-skills@report-written-through-the-shell`.
 **A dispatched piece is what its brief gives the agent, and the agent carries all of it**: the
 session does not take over a part of it while it is dispatched, such as its commit because that
 part alone is small. What an agent returns unfinished is a new piece, which the session judges. An
 agent reports what it acted on and what it did not, with why. Agents dispatched together each get
-a scratch directory of their own.
+a scratch directory of their own. A brief that asks the agent for a report file names its path, in
+the agent's scratch directory, and asks the agent to write the report whole there with a shell
+redirect, `cat > <path> <<'EOF'`, and to return the same report whole as text: the harness can
+refuse a report file a subagent writes with its file tool, by the file's name, and lets a shell
+redirect write it.
 
 %% A session's verification of its own claims lapses often, so a claim the work acts on gets a
 %% verification by another session; one is a minimum, which forbids no further verification a skill
@@ -702,3 +707,7 @@ that text.
   pin crosses that version, per `skill@knowledge-architect-setup@moving-the-pin`.
 - **horizon**: the occasions after which a tripwire that has not fired leaves its home, which its
   `**Watches until:**` line names, per `skill@knowledge-architect-issue-tracking@tripwire-entry`.
+- **crate**: a crate is the package one `Cargo.toml` declares, and a Component that holds Rust code
+  in its own files is one, per `skill@knowledge-architect-component-creation@component-crates`; in
+  "crate root" and "crate-level", and in Rust's syntax such as `pub(crate)`, the word keeps Rust's
+  own sense, one library or binary target of a package, compiled as one unit.

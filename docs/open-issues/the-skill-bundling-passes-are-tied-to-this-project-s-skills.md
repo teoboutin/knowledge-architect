@@ -15,7 +15,7 @@ a skill-bundling utility and the skills themselves.
 ### What
 
 This project delivers its agent text through a binary of a pinned version, which writes the text
-into a project and checks the installed copies byte for byte, per
+into a project and checks the installed copies against the text it ships, line endings apart, per
 `design@knowledge-architect@binary-bundles-workflow`. The owner observes that the usual harness
 plugin marketplaces do not offer this. It is the delivery that text telling an agent how to use a
 tool needs, since that text must match the version the project pins. Any project that ships a tool

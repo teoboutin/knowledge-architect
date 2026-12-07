@@ -371,7 +371,4 @@ if (args.seedsFrom !== undefined) {
   outputs.generatedLines = at(searchDir, 'generated-lines.md')
 }
 outputs.closingSections = at(searchDir, 'closing-sections.md')
-outputs.statement = 'The searchers read the tree as it stood when each read it: the session edits ' +
-  'nothing in the tree until the workflow returns, since an edit made meanwhile is read by some ' +
-  'verdicts and missed by others.'
 return outputs

@@ -220,11 +220,12 @@ and are not written.
    gates pass, no work is stopped by it, no review reports it as a defect of the decision, and no
    request names it. A failure that fails a test or a check, stops the work that meets it, or
    arrives as a request for what the decision refused reaches the decision without a tripwire.
-   Where a script could compute the firing, write that check instead. A check of the work being
+   Where a script could compute the firing, write that check instead: in the work, where its scope
+   admits the check, and otherwise as a `todo` issue that names it. A check of the work being
    built is no tripwire: it is that work's acceptance criterion where its firing would show a
    decision wrong and it meets conditions 1, 3 and 4, and otherwise a claim of the step that builds
-   it. A check that can be written only after another event,
-   such as the end of a migration, is a `deferred` issue whose trigger is that event.
+   it. A check that can be written only after another event, such as the end of a migration, is a
+   `deferred` issue whose trigger is that event.
 2. **The evidence lands where tripwires are read.** It is in the tree, the history, an audit
    report, or a retrospective file the intake receives. Evidence that exists only in a session's
    transcript, or only in what the owner sees while driving a session, reaches no occasion that
@@ -359,7 +360,9 @@ before you delete.
 **A sentence about the past whose reference dangles is rewritten to state the present, or
 removed**: what an earlier step wrote, what an entry once said. Its history stays in the commit
 messages. It is never retargeted to the new name, which would make it false, and never turned into
-plain text, which takes it out of the check. A verbatim quotation of the owner that names a renamed
+plain text, which takes it out of the check. A sentence about a design, rather than about a name as
+it was written, is rewritten to the present when it cites the design where it now stands, such as a
+head reversed into `register@*@rejected` under its own slug, cited by that kind. A verbatim quotation of the owner that names a renamed
 entry is left as it is, with a reference to the current entry beside it. A record of a deliberation
 names the entry as `primer@where-knowledge-goes` says instead.
 

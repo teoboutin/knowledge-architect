@@ -145,9 +145,9 @@ design skill, as the backstop says.
 
 ### What a head stands on
 
-**The standing argument** is every premise whose failure would reopen the decision: the goal it
-derives a constraint from, as a reference with that constraint stated in one sentence beside it,
-and a decision of another Component it depends on, as a reference; the
+**The standing argument** is every premise whose failure would reopen the decision: where it
+derives a constraint from a goal, that goal, as a reference with that constraint stated in one
+sentence beside it, and a decision of another Component it depends on, as a reference; the
 measurement it rests on, with the command that takes it again, one a reader can run on the corpus
 it names: a script that no tree holds is replaced by such a command, or kept in the message of the
 commit that took it, which the head names by its subject; the fact that defeated its nearest
@@ -165,9 +165,9 @@ rivals in its body or in the `rejected` entries it cites. What the owner brings 
 | a judgement of what is plausible or of expected use | a premise, attributed as the owner's report and open to challenge |
 | an intent that states a purpose of the project, a scope that bounds one or a ranking between two, as `skill@knowledge-architect-goal-setting@goal-or-not` tests them, and that no goal and no recorded decision already serves against every rival it is cited to defeat | a goal, drafted under `skill@knowledge-architect-goal-setting`, which the head cites |
 | an argument, one that weighs a cost included | argued, and recorded on its merits |
-| an approval of the session's default, threshold or weighing, whatever its words ("approved", "agreed", "all defaults approved", "accepted the cost") | no ground: the session's decision, kept in a plan document's items and the commit message; at a fork, the session's ranking, in the weak form below |
+| an approval of the session's default, threshold or weighing, whatever its words ("approved", "agreed", "all defaults approved", "accepted the cost") | no ground of a head: the session's decision, kept in a plan document's items and the commit message; at a fork, the session's ranking, in the weak form below. It is still the owner's word on what the owner was shown, for a text that reserves a question to the owner or protects a ruling of the owner from a later change |
 | a reading of a source | the source |
-| a choice the argument leaves open, made by the owner: a pick at a fork against the session's default or with none offered, a threshold the owner sets, a local cost the owner accepts | first, ask whether the choice shows a ranking between two purposes that holds across decisions, which is then a goal to draft; otherwise, the weak form: "X over Y: the owner ranked <cost> above <cost>, which no goal ranks" |
+| a choice the argument leaves open, made by the owner against the session's default or with none offered: a pick at a fork, a threshold the owner sets, a local cost the owner accepts | first, ask whether the choice shows a ranking between two purposes that holds across decisions, which is then a goal to draft; otherwise, the weak form: "X over Y: the owner ranked <cost> above <cost>, which no goal ranks" |
 
 A preference about a mechanism, or an intent that is none of those three, is no case of its own:
 it is an argument, or a choice at a fork.
@@ -340,10 +340,11 @@ on a slug both hold would mix the history of a design kept with that of one not 
 
 **When the decision comes from a thread of a design discussion, its entry takes its slug by the rule
 that opens "Give the decision a slug anchor" and the check of a new slug**, and the text that keeps
-the deliberation states the mapping from the thread to the slug of each entry it gave,
-`#<thread> → <slug-1>, <slug-2>`: the plan document's harvest row, or the commit message on the
-bounded path. `git log --grep` on any of the names then finds a commit message that states the
-mapping, and `git log -G` a plan document's diff that does.
+the deliberation states the mapping from the thread to each entry it gave, in the plan document's
+harvest row, or in the commit message on the bounded path: `#<thread> →` followed by each entry's
+reference, or by its bare slug in backticks while the tree does not hold the entry yet, as
+`primer@where-knowledge-goes` says. `git log --grep` on any of the names then finds a commit
+message that states the mapping, and `git log -G` a plan document's diff that does.
 
 **Each head is written to the rules on what a head stands on and on what else a head holds and how
 it is shaped.**
@@ -517,7 +518,7 @@ question is whether **a shape lost to an argument**.
 | superseded, when the absorbing thread carries its shape whole | the deliberation only |
 | superseded, when a distinct shape lost | judged by the tests below, as a ruled-out thread |
 | a shape rejected with nothing built in its place | judged by the tests below; the decision not to build it is a head of absence, "we do not do X", which entry test 2 of `primer@design-heads` admits, and which cites the entry |
-| a shape that lost while the question stays open | the deliberation only, and the question is an issue under `skill@knowledge-architect-issue-tracking` |
+| a shape that lost while the question it answers stays open | the deliberation only, and the question is an issue under `skill@knowledge-architect-issue-tracking` |
 
 **A design earns an entry only if at least one of these holds:**
 

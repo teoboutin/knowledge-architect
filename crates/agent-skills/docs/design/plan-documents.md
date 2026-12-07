@@ -54,8 +54,10 @@ The design this decision did not keep: `rejected@agent-skills@spec-plus-detailed
 ### No untested code snippet in a plan document is authority `##no-untested-snippet-is-authority`
 
 A plan document is detailed about the design and concise about the implementation sequence, and no
-untested code snippet in it is presented as authority: a snippet is labelled as an illustration of
-a shape. The rule is the owner's: "a detailed design/spec document, with a concise implementation
+untested code snippet in it is presented as authority: a snippet of code is labelled as an
+illustration of a shape, while an interface the work decides, such as a command line, its flags or
+an output format, is stated as text in the decided design, since it is design and an implementer
+forces no untested code into the tree to meet it. The rule is the owner's: "a detailed design/spec document, with a concise implementation
 sequencing plan, is much better than a very detailed plan", from what the owner saw of detailed
 plans: "an implementer that is only given the resulting plan often takes it as absolute truth, and
 does anything to make the code snippets work, at all costs (sometimes breaking everything else

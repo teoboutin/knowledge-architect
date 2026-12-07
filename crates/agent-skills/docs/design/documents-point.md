@@ -61,7 +61,10 @@ Why this repository's changelogs are at that level is
 When an entry is deleted or renamed, a sentence that recorded its past, such as what an earlier step
 wrote, is rewritten to state the present, or removed, and its history stays in the commit messages.
 Retargeting it to the new name would make it false, and plain text would take it out of the check,
-per `principle@plain-text-is-no-repair`. A verbatim quotation of the owner that names a renamed
+per `principle@plain-text-is-no-repair`. A sentence about a design that cites the design where it
+now stands, such as a head reversed into a `rejected` home under its own slug, cited by that kind,
+is rewritten to the present: it stays true and checked. A verbatim quotation of the owner that
+names a renamed
 entry is left as it is, with a reference to the current entry beside it, since rewriting it at a
 rename, with no change to what it decides, risks misstating the owner, the risk
 `design@agent-skills@attribution-keeps-the-hedges-and-is-checked` names. In a record of a

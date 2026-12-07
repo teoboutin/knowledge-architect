@@ -38,9 +38,10 @@ The brief names the files of the work, a draft in the session's scratch space or
   weighed per source file;
 - a Rust module, a source file or a `mod` block inside one, since a module is the boundary of
   visibility: the other signals of the module guidelines are weighed per module;
-- a crate, meaning the package one `Cargo.toml` declares. A Component that holds Rust code in its
-  own files is one crate, so the criteria of a Component and the signals against its split are
-  weighed over its crate; a Component that holds no Rust code in its own files is no unit.
+- a crate, meaning the package one `Cargo.toml` declares, per `primer@coined-terms`. A Component
+  that holds Rust code in its own files is one crate, so the criteria of a Component and the
+  signals against its split are weighed over its crate; a Component that holds no Rust code in its
+  own files is no unit.
 
 Every other file the work writes into, such as a document, a design home, a changelog, a skill, an
 agent or a manifest, is no unit: weigh none of them, and report none of them as a unit.

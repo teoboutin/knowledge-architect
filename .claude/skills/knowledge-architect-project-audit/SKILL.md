@@ -456,7 +456,7 @@ pass's commit, with no uncommitted work in the tree.
 | --- | --- | --- |
 | kept | it meets the standard | applied in the branch: a horizon is written, and a `T<n>` label or a ground "on the owner's word" is reworded to the entry's own premise |
 | reworded | a slip struck, a response brought to the shape, a number given its basis or replaced by the event | applied in the branch |
-| converted | a script could compute its firing | applied in the branch: the entry leaves once the check exists, the check written in the branch where it is small, else a `todo` issue |
+| converted | a script could compute its firing | applied in the branch: the entry leaves, its check written or its `todo` issue opened as condition 1 of the standard says |
 | absorbed | another entry guards the same premise | applied in the branch: the entry leaves, its clause folded into the other |
 | removed | it fails condition 1, 2 or 3; or no condition clearly excludes it and the owner would see its failure anyway, the doubt's weight | applied in the branch on a condition; put to the owner, on the owner list, on the doubt's weight |
 | its decision is gone | the entry it guards no longer exists, or was reversed | applied in the branch |

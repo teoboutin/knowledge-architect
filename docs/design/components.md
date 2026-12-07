@@ -188,7 +188,7 @@ split of the install would add a crate that depends on `model` and `agent-skills
 ### The install of the workflow sits in `check`, beside the check of the installed files `##install-beside-the-installed-file-check`
 
 The logic of `install-agent-skills` sits in `check` because it writes exactly the files the last
-phase compares byte for byte with what the build ships, per
+phase compares with what the build ships, line endings apart, per
 `design@check@installed-files-compared-by-bytes`. Both take that set from one function,
 `shipped(manifest)` in `path@check@src/agents.rs`, so the files written and the files compared
 cannot differ. The rival, the install inside `agent-skills`, makes

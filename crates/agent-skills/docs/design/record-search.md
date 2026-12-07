@@ -164,8 +164,8 @@ the loop recurs at every search, and the owner took in the workflow, as
 
 ### The session edits nothing in the tree while the record search's workflow runs `##session-edits-nothing-while-the-search-runs`
 
-The workflow's `meta` description, the `statement` of its result and the searcher's description
-state it. A searcher reads the tree as it goes, and its body tells it that nobody edits the
+The workflow's `meta` description and the searcher's description state it, both read before the
+run. A searcher reads the tree as it goes, and its body tells it that nobody edits the
 session's tree while it searches. A saved workflow runs in the background, where the session can
 edit meanwhile, and an edit made then is read by some verdicts and missed by others.
 

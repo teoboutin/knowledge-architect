@@ -347,10 +347,12 @@ plain `--continue` deletes every line of the message opening with `#`. The range
 - **After the pull request is opened, and after each push to it, wait for CI with the watch of the
   head's run**, never of the branch's latest run, per `design@knowledge-architect@watch-the-head-run`,
   run as one background command, which re-invokes the session when it exits. It reads the run from
-  the pull request's check `check` once GitHub's head of the pull request is `HEAD`:
+  the pull request's check `check` once GitHub's head of the pull request is `HEAD`; it exits 3
+  while the pull request conflicts with main, on which GitHub starts no run, and runs the watch
+  again while a watch ends on an error of `gh` before its run completes:
 
 ```sh
-until id=$(gh pr view --json headRefOid,statusCheckRollup -q "select(.headRefOid == \"$(git rev-parse HEAD)\") | .statusCheckRollup[] | select(.workflowName == \"ci\" and .name == \"check\") | .detailsUrl | capture(\"/runs/(?<id>[0-9]+)/\").id") && [ -n "$id" ]; do sleep 10; done; gh run watch "$id" --exit-status
+until id=$(gh pr view --json headRefOid,statusCheckRollup -q "select(.headRefOid == \"$(git rev-parse HEAD)\") | .statusCheckRollup[] | select(.workflowName == \"ci\" and .name == \"check\") | .detailsUrl | capture(\"/runs/(?<id>[0-9]+)/\").id") && [ -n "$id" ]; do [ "$(gh pr view --json mergeable -q .mergeable)" != CONFLICTING ] || { echo "the pull request conflicts with main: rebase, per point 3"; exit 3; }; sleep 10; done; until gh run watch "$id" --exit-status; do [ "$(gh run view "$id" --json status -q .status)" != completed ] || exit 1; sleep 10; done
 ```
 
 5. **When CI passed on the current head, merge the pull request through GitHub.** main accepts
@@ -381,9 +383,11 @@ Then the exit of `primer@feature-worktrees`, and the remote branch deleted:
   another workflow, per `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`:
   a run of `platforms.yml` is no merge verdict.
 - **After the merge, read the run of `platforms.yml` on the pull request's last head, once it has
-  finished**, per `design@knowledge-architect@post-merge-platform-read`, read whole. The command
-  reads the checks of the merged pull request's last head itself:
-  `gh pr view <number> --json statusCheckRollup -q '.statusCheckRollup[] | select(.workflowName == "platforms") | [.name, .status, .conclusion] | @tsv'`.
+  finished**, per `design@knowledge-architect@post-merge-platform-read`, read whole. The command,
+  run as one background command, reads the checks of the merged pull request's last head itself,
+  waits until each of `platforms.yml` reports `COMPLETED`, its test computed in the query with no
+  pipe, then prints them:
+  `until n=$(gh pr view <number> --json statusCheckRollup -q '[.statusCheckRollup[] | select(.workflowName == "platforms" and .status != "COMPLETED")] | length') && [ "$n" = 0 ]; do sleep 30; done; gh pr view <number> --json statusCheckRollup -q '.statusCheckRollup[] | select(.workflowName == "platforms") | [.name, .status, .conclusion] | @tsv'`.
 - GitHub's rebase merge gives main the branch's commits with the same trees and messages, and new
   SHAs, **except a commit that changes no file, which it drops**:
   a record carried by a message alone rides on a commit that changes a file. So **neither a commit message nor a document cites the

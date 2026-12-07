@@ -35,9 +35,10 @@ defeated the nearest rival; none asks whether each cost the head weighs is one t
 Suspected mechanism, in one sentence: a cost that holds under the head and under its rival alike
 argues for neither, and no rule names that, so a writer running every rule still writes it.
 
-Re-entry point: the next change to `skill@knowledge-architect-decision-recording@head-shape` or to
-the standing argument of `primer@design-heads`, or the retrospective of a session whose review
-rounds report such a cost again.
+Re-entry point: the next change that adds or changes a rule of
+`skill@knowledge-architect-decision-recording@head-shape` or of the standing argument of
+`primer@design-heads`, a rewording that changes no rule excluded, or the retrospective of a session
+whose review rounds report such a cost again.
 
 ### Why it matters
 

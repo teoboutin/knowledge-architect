@@ -466,16 +466,17 @@ That the approval is the owner's alone is an instruction of `skill@klarch-releas
 
 - `design@knowledge-architect@publish-credential`
 
-### A release's tag is created, pushed and deleted on origin by the owner, and each push read back on origin by the session `##owner-pushes-the-release-tag`
+### A release's tag is created, pushed and deleted on origin by the owner, or by the session where the owner asks it to, and each push read back on origin by the session `##owner-pushes-the-release-tag`
 
 At the tag of a release, `skill@klarch-release` has the session run `git pull --ff-only` in the main
 checkout, which holds main, since git refuses to check out main in a feature worktree while the main
 checkout holds it, and the comparison of main's tree with the reviewed head's, per
 `design@knowledge-architect@publish-after-merge`, and has the owner run the creation of the
-annotated tag `v<version>` and its push to origin, which starts the release workflow. A pushed tag
-that is deleted, after a failed `verify` job, a declined approval or a run that uploaded nothing, is
-deleted on origin by the owner, `git push origin :refs/tags/v<version>`. Once the owner says a push
-ran, the session reads `git ls-remote origin refs/tags/v<version>` before it goes on: the tag must
+annotated tag `v<version>` and its push to origin, which starts the release workflow, or run them
+itself where the owner asks it to in the conversation. A pushed tag that is deleted, after a failed
+`verify` job, a declined approval or a run that uploaded nothing, is deleted on origin
+the same way, `git push origin :refs/tags/v<version>`. Once a push has run, the session reads
+`git ls-remote origin refs/tags/v<version>` before it goes on: the tag must
 be listed after its push, and absent after its deletion, and the session deletes the local tag,
 `git tag -d v<version>`, only once it is absent. The command exits 0 in both cases, and prints one
 line for a tag origin holds and nothing for one it does not, as it does for `v0.10.0`, which origin
@@ -488,13 +489,18 @@ It stands on a behaviour of the harness: **its auto mode refused the tag push to
 the release of 0.10.0, by the retrospective report of that release, which the message of the commit
 "[agent-config] The release's tag push and its deletion are the owner's, its changelog axis is
 split at judgement, and its dry-run warnings are counted by name" carries out. It was seen once and
-is not reproduced here. Under this head the session runs no push, so the observation is taken again
-only where the session's push is argued again. The refusal came before `git tag` ran, by that
-report, so which of the creation and the push the harness refuses alone is not established, and the
-two stay together with the owner. The deletion pushes the same ref, and its refusal is assumed from
-the push's, not seen.
+is not reproduced here. The session had run the commands because the skill then gave them, and
+that report does not say whether the owner had asked. In the release of 0.11.0 the owner asked the
+session to create and push the tag, and the push ran with no refusal, by the retrospective report
+of that release. A refusal of a push the owner asks for costs one refused command, after which the
+owner runs it as before, and nothing else argues for refusing that request: the push is no word to
+publish, and `goal@the-owner-decides` reserves no push to the owner. The session runs no push the
+owner did not ask for. The refusal came before `git tag` ran, by the report of 0.10.0, so which
+of the creation and the push the harness refuses alone is not established, and the two stay
+together, with the owner or with the session the owner asks. The deletion pushes the same ref, and
+its refusal is assumed from the push's, not seen.
 
-The nearest rival, the session creating, pushing and deleting the tag itself, loses on that
+The nearest rival, the session creating, pushing and deleting the tag unasked, loses on that
 refusal, as `rejected@knowledge-architect@session-pushes-the-release-tag` records. The other rival,
 a permission rule of the project's settings under which the session pushes and deletes the tag,
 spares the owner the two commands only at a release that adds no crate, since

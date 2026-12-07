@@ -159,7 +159,9 @@ them in the primer; the outcomes of something met outside the task,
 `design@agent-skills@one-home-for-head-rules`; how a size cost of agent-facing text is
 weighed, `design@agent-skills@context-cost-of-agent-text`, since every session weighs where a text
 goes; the reading of the record of code before changing it,
-`design@agent-skills@code-change-reads-its-record`; the binding of a Component by the design of
+`design@agent-skills@code-change-reads-its-record`; the shell write of a report file a brief
+asks, `design@agent-skills@report-written-through-the-shell`, since a dispatch that no skill fixes
+loads no skill that states it; the binding of a Component by the design of
 every intermediate Component enclosing it, `design@agent-skills@enclosing-design-read-at-grounding`, since every
 reading of a design home, in any activity, meets it; the paragraph that opens the list of installed
 skills, on loading each skill whole at its moment, whose second sentence is
@@ -684,8 +686,9 @@ The design this decision did not keep: `rejected@agent-skills@root-routing-table
 ### A project adds to the workflow through skills of its own, never by editing an installed one `##overlay-by-separate-skills`
 
 An installed skill is complete on its own. A project adds its conventions through its own skills,
-agents and root `CLAUDE.md`, under its own names. An installed file is compared byte for byte with
-the pinned version and overwritten by the install, per `design@check@installed-files-compared-by-bytes`, so an
+agents and root `CLAUDE.md`, under its own names. An installed file is compared with the text the
+pinned version ships, rendered for the project and line endings apart, and overwritten by the
+install, per `design@check@installed-files-compared-by-bytes`, so an
 edit to it fails the check and is lost at the next install; a project skill with the same base
 name as an installed one would load beside it, not replace it. Where a project skill would have to
 contradict an installed one, the installed text is wrong for that project, and the owner reports

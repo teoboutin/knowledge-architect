@@ -108,7 +108,9 @@ one does would take the repeated runs this rule refuses.
   statements a session then reads and judges; no count of it, nor the agreement of two of its
   agents, chooses a shape or refines the instruction, since a count reads an agent's silence on a
   statement as a verdict on it. The owner chose this reading of the goal, over admitting the census
-  as real use and over refusing it outright.
+  as real use and over refusing it outright. A count drawn from a run done for the work, of what it
+  found against what another run gave, is admitted as a lead too: what the work acts on is real
+  use, and the count is a sample of one that reads the agent's silence as a verdict.
 
 The rule derives from `goal@the-workflow-improves-through-real-use`, under
 which real use is the test of how an agent behaves under the workflow: a run built to observe an

@@ -8,6 +8,31 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: a plan document's "Status and audience" cites the planning skill's section
+  "When a plan document leaves" for when it leaves, rather than restating the rule.
+- Workflow, patch: a harvest judges each item of its row against when a decision is recorded, as
+  well as the entry tests, and the decision-record reviewer reports a missing harvest row only where
+  its work landed, so a row written ahead of its work is not recorded as built intent.
+- Workflow, patch: a load-bearing gap found at a slice's design audit stops only the part of the
+  slice that rests on what the gap defeats; the rest of the slice is built.
+- Workflow, patch: a pin move whose Migration entries name an audit axis whose corpus is empty in
+  the project, such as the tripwire axis with no tripwire, neither runs that axis nor opens an
+  issue for it; the pin move's commit message names the axis with the empty listing.
+- Workflow, patch: a premortem cause whose firing a script could compute, and whose check the work
+  cannot write within its scope, is opened as a `todo` issue that names the check; the tripwire
+  axis's outcome "converted" follows the same rule.
+- Workflow, patch: every brief that asks a dispatched agent for a report file, not only a
+  reviewer's, asks for it written with a shell redirect and returned whole as text.
+- Workflow, patch: the record of a review round may go in a repair commit of that round or in a
+  later commit of the branch that names the round, so no record needs a history edit to be placed.
+- Workflow, patch: the mapping of a thread to the entries it gave names each entry by its reference,
+  or by its bare slug while the tree does not hold the entry yet.
+- Workflow, patch: the record search's saved workflow no longer returns `statement`; its `meta`
+  description and the searcher's description, read before the run, state that the session edits
+  nothing in the tree while the search runs.
+- Workflow, patch: a plan document states an interface its work decides, such as a command line, its
+  flags or an output format, as text in the decided design; only a snippet of code is labelled as an
+  illustration of a shape.
 - Workflow, patch: the code-split scout weighs the project's Rust code alone, each Rust source file,
   module and crate the planned work writes into, a crate being the package one `Cargo.toml`
   declares: it reports no signal over a document, a design home, a changelog, a skill or another

@@ -188,7 +188,14 @@ run, follows a run of another commit. The rival lookup of the head's run,
 that head records of pull request 97, and a watch that waits on it waits for the filter, not for
 the run. `gh run watch` with no run id prints "run ID required when not running interactively" and
 exits 1 in a shell with no terminal, as `gh run watch </dev/null` shows. The harness this repository
-runs in refuses a foreground `sleep`, so the session runs the watch as a background command.
+runs in refuses a foreground `sleep`, so the session runs the watch as a background command. Two
+states give no verdict, and the watch leaves each by its own exit: a pull request that conflicts
+with main gets no run, since "Workflows will not run on `pull_request` activity if the pull request
+has a merge conflict", as GitHub's documentation of the events that trigger workflows says, so a
+wait for the check stops while `mergeable` reads `CONFLICTING`, where one session's wait polled for
+22 minutes; and `gh run watch` exits 1 on an HTTP error of GitHub's
+API while the run goes on, as one session saw with an HTTP 502 on pull request 127, so a non-zero
+exit is a verdict only once the run's status is `completed`.
 
 **Relies on:**
 
