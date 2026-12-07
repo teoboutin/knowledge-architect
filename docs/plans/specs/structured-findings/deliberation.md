@@ -72,7 +72,7 @@ of that discussion, in this spec's `transcripts/`, not a line of the file. An ar
   an extension building a variant, made the variants consumer interface. Q2, put at L2707: can an
   extension build the checker's variants, with the default no: it raises `Custom` only, and the
   family enums are internal. The owner ruled no at L2710, `Custom` only. Internal variants over
-  one text per kind for an extension: the owner ranked a variant free to change with its check
+  one text per kind for an extension: the session ranked a variant free to change with its check
   above an extension's reuse of the checker's text, which no goal ranks. Arguments
   `argument@structured-findings@arg-142` to `argument@structured-findings@arg-144`.
 

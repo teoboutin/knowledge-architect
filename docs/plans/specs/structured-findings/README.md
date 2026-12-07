@@ -417,8 +417,8 @@ read are in `Report.structure`, which `CheckOutcome` holds.
   variant whose bricks change, changes no consumer interface, and
   `design@knowledge-architect@versioning-policy` applies as it stands. The rival lets an extension
   build the checker's variants and get the checker's text, so the variants and their bricks are
-  consumer interface; the owner ranked internal variants above one text per kind for an
-  extension, which no goal ranks, Q2 of `thread@structured-findings@finding-shape`. `Finding` keeps
+  consumer interface; the session ranked internal variants above one text per kind for an
+  extension, which no goal ranks, and the owner approved it in Q2 of `thread@structured-findings@finding-shape`. `Finding` keeps
   a `Display`, which prints the finding's two lines as `render` does, so a consumer's test that
   compares `to_string()` still compiles, and reads text the documentation calls internal.
 - A variant's phase is never a label: the phase is where the finding is produced, `Stop::phase` or
@@ -611,8 +611,8 @@ variant's bricks are read off its site, but for the two overrides the table name
 - A `Kind` enum beside text built at the site, shape B: lost to the same thread, since a kind can
   disagree with its text.
 - An extension that builds the checker's variants and gets their text: lost to
-  `thread@structured-findings@finding-shape`, Q2: the owner ranked internal variants above one text
-  per kind for an extension, which no goal ranks; it would make every variant's bricks consumer
+  `thread@structured-findings@finding-shape`, Q2: the session ranked internal variants above one
+  text per kind for an extension, which no goal ranks, and the owner approved it; it would make every variant's bricks consumer
   interface, and a check's removal a breaking change of the library.
 - A fix as a trait object: lost to `thread@structured-findings@fix-as-data`.
 - The repairs computed apart from the findings: lost to the same thread.

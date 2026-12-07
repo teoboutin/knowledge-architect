@@ -24,7 +24,7 @@ and parked, since no consumer of it exists.
   `design@check@fix-scope` lists, which need no choice, and no editor integration or agent text
   reads a finding as data. The owner reported that the quick fixes of paths, whose spec was deleted
   unbuilt by the commit "The spec of the path quick fixes leaves unbuilt, on the owner's word, with
-  the issues on it", are on hold and not ruled out, and that an extension might want quick fixes of
+  the issues on it", are on hold and not yet fully ruled out, and that an extension might want quick fixes of
   its own.
 - **What a design would decide.** Whether a suggestion is a variant of `Fix` that `--fix` never
   applies, or a field of its own; which consumer reads it; and whether

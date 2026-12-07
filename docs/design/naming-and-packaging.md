@@ -119,8 +119,8 @@ names each form the installed text has an agent read and act on, from
 do. It loses because the form and the text ship in one version, so that change reaches a project
 only with the text that reads it, and the changelog entry the goal needs is owed under the row of
 what agents do differently. The owner reported, as a judgement of expected use, that a command's
-output is usually no stable interface, with documented exceptions left open, such as the verdict,
-which agrees.
+output is usually no stable interface, with documented exceptions left open, which agrees; the
+verdict line is one such exception.
 
 ### The crates of the checker's tools are facades, every module but a role module private `##api-facade`
 
