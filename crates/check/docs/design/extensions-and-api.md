@@ -2,7 +2,7 @@
 
 ## Extensions and the library API
 
-### A domain's checks plug in as an extension compiled into the binary, and `klarch` registers none `##an-extension-plugs-in-through-phased-hooks`
+### A domain's checks plug in as an extension compiled into the binary, and `klarch` registers none `##extensions-compiled-into-the-binary`
 
 The checker, `check` over `model`, checks what every project carries: the walk, the parse, the
 entity table, references, registers, generated indexes and commit messages. A subject that belongs to one project, such as
@@ -15,8 +15,11 @@ compile time. `klarch` registers none, and a project that needs an extension bui
 binary that registers it. There is no loading at run time, because Rust has no stable ABI a
 plugin could be built against.
 
-`check` calls an extension at fixed points of the run, and each call sits in the phase its output
-belongs to, per `design@check@phases-gate-the-report`:
+### `check` calls an extension at fixed points of the run, each call in the phase its output belongs to `##an-extension-plugs-in-through-phased-hooks`
+
+`check` calls an extension, per `design@check@extensions-compiled-into-the-binary`, at fixed points
+of the run, and each call sits in the phase its output belongs to, per
+`design@knowledge-architect@phases-gate-the-report`:
 
 | call | when | what the extension does |
 | ---- | ---- | -------------------- |
@@ -37,7 +40,7 @@ performed names `check`'s checks, then each extension's.
 
 **Relies on:**
 
-- `design@check@phases-gate-the-report`
+- `design@knowledge-architect@phases-gate-the-report`
 
 ### An extension is handed one variant, `Tree::Snapshot`, for every tree read from git objects, a commit's and the one git's index would commit alike `##an-extension-reads-a-snapshot`
 
@@ -54,7 +57,7 @@ the root, because a subject such as a vendored corpus is filesystem state, per
 
 The index is not a third kind of tree for an extension: it is read through the same git objects as
 a commit, so a third variant would make every extension write an arm reading the same objects as
-the second. That departs from what `design@check@ne-minimal` asks of a new tree, that every
+the second. That departs from what `design@knowledge-architect@ne-minimal` asks of a new tree, that every
 extension say how it reads it, and `design@check@trait-defaults` records the cost: an extension
 that maps a snapshot to its commit-mode handling runs, under `--staged`, only what it runs for a
 commit. thaum's rules extension lists its `changes` and `corpus` checks as not run there, and an
@@ -159,58 +162,17 @@ commands that write files into the working tree (through `complete_working_tree`
 over an incomplete model), and an extension's tests all build on it. `check --staged` and
 `index --staged` read a snapshot instead, and build their `Inputs` from it, per
 `design@check@staged-tree-source`. So no caller outside the crate assembles
-`Inputs`, which `design@check@ne-minimal` makes impossible for a literal. A new input is then a
+`Inputs`, which `design@knowledge-architect@ne-minimal` makes impossible for a literal. A new input is then a
 change inside the gathering that reads it. A test that wants an input to differ from the tree's makes that state in a copy of a mock project.
 
 The design this decision did not keep: `rejected@check@inputs-struct-literal`.
-
-### A public type is non-exhaustive only where no consumer can usefully match or build it `##ne-minimal`
-
-`#[non_exhaustive]` sits on `cli::Command`, `extension::Inputs`, `extension::ExtensionReport`
-and `extension::Resolution`. Every other public enum and struct is exhaustive on purpose.
-
-| | consumer matches exhaustively | consumer uses `if let`, `==`, `matches!` or `_` |
-| --- | --- | --- |
-| enum without the attribute, variant added | compile error at the match | compiles, nothing changes |
-| enum with the attribute, variant added | impossible: the attribute forced `_` | compiles, nothing changes |
-
-- **Without the attribute, a new variant breaks only a consumer who chose an exhaustive match**,
-  which is a consumer asking to be told. The attribute takes that choice from every consumer. The
-  lint that would warn on a wildcard hiding a new variant, `non_exhaustive_omitted_patterns`, is
-  unstable on the pinned toolchain.
-- **For an enum `check` hands an extension, the compile error is wanted.** A third
-  `extension::Tree` must make every extension say how it reads it. A wildcard would read the
-  working tree while the run judges another tree: a wrong verdict, with exit 0. The tree git's
-  index would commit is no third kind, since it is read from the same git objects as a commit, per
-  `design@check@an-extension-reads-a-snapshot`, which records the cost.
-- **The attribute's gain is the library's:** a variant added to an enum without it is a breaking
-  change under Rust's semver rules. Under 0.x that gain is nil, because major and minor both
-  bump 0.MINOR, per `design@knowledge-architect@zero-x-minor-takes-the-second-number`. Every variant now foreseen
-  comes with a change that already bumps 0.MINOR: a stricter or added check, a new command, a
-  new run mode.
-- So the attribute goes only where no consumer can usefully match or build a literal: a binary
-  hands a `Command` to `cli::run` unmatched, `Inputs` comes from `Gathered`, and an extension
-  fills the two reports from `Default`, which the attribute allows.
-- `Generated`, `DumpRow` and `Library` stay constructible by literal. A new field there is a new
-  obligation on the extension or the binary that builds the value, and the compile error says
-  so.
-
-After 1.0 the attribute decides minor against major for every added variant, so this decision is
-re-examined before the project leaves 0.x. When it leaves is
-`design@knowledge-architect@stays-at-zero-x`.
-
-The design this decision did not keep: `rejected@check@non-exhaustive-on-growing-enums`.
-
-**Relies on:**
-
-- `design@knowledge-architect@zero-x-minor-takes-the-second-number`
 
 ### A hook added to `Extension` or `Prepared` has a default body only when doing nothing is a correct answer `##trait-defaults`
 
 The two traits have no default method. A hook added later gets a default body only when an
 extension that does not know the hook is still right to do nothing, such as a new dump. A hook
 whose absence would make a verdict wrong is added without a default, and adding it is a breaking
-change. The argument is the one of `design@check@ne-minimal`: suppose a pre-commit mode adds
+change. The argument is the one of `design@knowledge-architect@ne-minimal`: suppose a pre-commit mode adds
 `Prepared::check_staged` with a default that returns no findings. Every existing extension
 compiles unchanged, its checks silently do not run in the new mode, and the run reports success.
 `check --staged` adds no hook: it hands an extension a snapshot, as `commits` does, and what an
@@ -221,4 +183,4 @@ The design this decision did not keep: `rejected@check@no-op-hook-defaults`.
 
 **Relies on:**
 
-- `design@check@ne-minimal`
+- `design@knowledge-architect@ne-minimal`

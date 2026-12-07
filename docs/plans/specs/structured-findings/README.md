@@ -158,10 +158,10 @@ What exists today at each site the work touches, at the base:
 ## What is already decided
 
 The design rests on, and does not argue again: `design@check@model-then-checks` (a check is a pure
-function over the model), `design@check@phases-gate-the-report` (the phase is the place a finding
+function over the model), `design@knowledge-architect@phases-gate-the-report` (the phase is the place a finding
 is produced), `design@check@an-extension-plugs-in-through-phased-hooks`,
 `design@check@an-extension-reads-a-snapshot`, `design@check@the-facade-publishes-what-a-consumer-needs`,
-`design@check@ne-minimal`, `design@check@trait-defaults`, `design@check@fix-scope`,
+`design@knowledge-architect@ne-minimal`, `design@check@trait-defaults`, `design@check@fix-scope`,
 `design@check@the-regime-has-no-opt-out`, `design@check@declared-command`,
 `design@model@cause-words-in-the-resolver`, `design@model@model-facade`,
 `design@knowledge-architect@testing-crate`, `principle@finding-names-the-repair`,
@@ -178,7 +178,7 @@ harvest records only the new entries and the members it names:
 | --- | --- | --- |
 | `design@knowledge-architect@a-typed-command-prints-and-returns-its-code` | reversed for every crate: a typed command returns its outcome, which a renderer prints. Its argument, a ranking of the session over a rewrite inside the write loops, falls with the write loops of the checker's commands, and its defeat, that a test reads printed text and a frontend that is no command line receives stdout, holds for every crate; the commands of `query`, `transcript`, `worktree-pool`, `create` and `history` that still print are the divergence `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` records | the sites listed, the comment of `path@check@src/commands/mod.rs`, `register@testing@design` and `design@testing@nested-cargo-builds-the-binary` among them, and the issue it cites; the citations in `milestone@plans@history-commands`, which cite the part kept for `history`, are read and left; step 3 |
 | `design@knowledge-architect@a-copy-of-the-writer-per-crate` | `check`'s copy becomes the renderer's writer; `create` keeps its macro over it | the sites listed; only `path@check@src/commands/output.rs` and `path@create@src/output.rs` change; step 3 |
-| `design@check@fix-before-the-checks` | the fixes come from the findings of a full check, so no installed file is repaired before the gate | the sites listed, the claim of `fix_refuses_after_the_installed_repairs_with_exit_one` in `path@testing@tests/binary.rs` and the comment of `path@check@src/commands/mod.rs` that state the order it removes, the sentence on `check --fix` of the Finish step of `path@agent-skills@content/skills/setup/SKILL.md`, which installed text cannot cite, and the sentences on `--fix` of `design@check@model-then-checks`, `design@check@a-writer-refuses-over-an-incomplete-model`, `design@check@fix-refusal-mixed-state` and `design@create@init-command`; step 5 |
+| `design@check@fix-before-the-checks` | the fixes come from the findings of a full check, so no installed file is repaired before the gate | the sites listed, the claim of `fix_refuses_after_the_installed_repairs_with_exit_one` in `path@testing@tests/binary.rs` and the comment of `path@check@src/commands/mod.rs` that state the order it removes, the sentence on `check --fix` of the Finish step of `path@agent-skills@content/skills/setup/SKILL.md`, which installed text cannot cite, and the sentences on `--fix` of `design@check@model-then-checks`, `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`, `design@check@fix-refusal-mixed-state` and `design@create@init-command`; step 5 |
 | `design@knowledge-architect@printed-output-internal-unless-named` | what `klarch` prints is internal but its exit codes and its verdict line; the forms the head names of the gates runner and of `cargo x mutate` stay as they are, since their libraries are pinned apart from the binary and the argument below does not hold for them | the sites listed, `design@knowledge-architect@entry-owning-component` and the `gates` row of `design@knowledge-architect@this-repository-s-consumer-interface` read against that scope; the sentences that call a form named in `design@query@anchors-listing-command`, `design@query@worklist-writes-and-verifies-the-reports`, `design@query@occasion-shaped-output`, `design@worktree-pool@feature-worktree-verb`, `design@transcript@transcript-query-verbs` and `design@knowledge-architect@cause-text-by-fragment-unless-absence`; step 9 |
 
 **Issues** the commit that adds this spec closes, since this spec schedules their work:
@@ -219,7 +219,7 @@ is respected: every new type `cli` re-exports is named in `path@cli@tests/public
 
 - `design@model@no-check-below-the-model`: `Judged` moves to `model` as data, which names a tree
   and judges nothing, so `model` still depends on no code that judges a document's content.
-- `design@check@ne-minimal`: the finding enums stay exhaustive, a member its argument covers, since
+- `design@knowledge-architect@ne-minimal`: the finding enums stay exhaustive, a member its argument covers, since
   this repository's tests match them; no consumer matches them, since they are internal, so a
   variant added or removed changes no consumer interface.
 - `design@knowledge-architect@entry-owning-component`: the changelog entries of the new items go in
@@ -227,10 +227,10 @@ is respected: every new type `cli` re-exports is named in `path@cli@tests/public
 
 **Heads the work or its harvest touches** without reversing them, from the heads `cargo klarch show`
 lists as citing each reversed decision and a grep of the design homes for `Finding`, `print_report`
-and `--fix`: `design@check@model-then-checks`, `design@check@phases-gate-the-report`,
-`design@check@a-writer-refuses-over-an-incomplete-model`, `design@check@fix-refusal-mixed-state`, `design@check@fix-scope`,
+and `--fix`: `design@check@model-then-checks`, `design@knowledge-architect@phases-gate-the-report`,
+`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`, `design@check@fix-refusal-mixed-state`, `design@check@fix-scope`,
 `design@check@an-extension-plugs-in-through-phased-hooks`,
-`design@check@the-facade-publishes-what-a-consumer-needs`, `design@check@ne-minimal`,
+`design@check@the-facade-publishes-what-a-consumer-needs`, `design@knowledge-architect@ne-minimal`,
 `design@create@init-command`, `design@check@index-staged-write`, whose argument step 5 restates
 over `apply`, `design@model@cause-words-in-the-resolver`,
 `design@testing@nested-cargo-builds-the-binary`, `design@query@anchors-listing-command`,
@@ -249,7 +249,7 @@ Binding, from `goal@projects-add-their-own-checks`. Met by
 
 ### Phases 1 to 3 stop the run, and a finding's phase is the place it is produced `##phases-stop-the-run`
 
-Binding, from `design@check@phases-gate-the-report`. Met: no variant carries a phase.
+Binding, from `design@knowledge-architect@phases-gate-the-report`. Met: no variant carries a phase.
 
 ### `--fix` applies only the repair kinds `design@check@fix-scope` lists, each passing the safe-fix test `##fix-only-listed-safe-kinds`
 
@@ -420,7 +420,7 @@ read are in `Report.structure`, which `CheckOutcome` holds.
   a `Display`, which prints the finding's two lines as `render` does, so a consumer's test that
   compares `to_string()` still compiles, and reads text the documentation calls internal.
 - A variant's phase is never a label: the phase is where the finding is produced, `Stop::phase` or
-  the last phase, per `design@check@phases-gate-the-report`.
+  the last phase, per `design@knowledge-architect@phases-gate-the-report`.
 
 Decisions: (1) a finding is an enum of kinds whose text is built from bricks; nearest rival, a
 `Kind` enum beside text built at the site; defeated: under it a kind can disagree with its text,
@@ -565,7 +565,7 @@ meets a failing tree only after a slip, which the gates before the merge catch.
   `design@check@index-staged-write` holds: `apply` keeps its one locked write and its refusals of a
   symbolic link, a gitlink or a directory in the index. The writes of the generated files of each
   new commit's tree, by the hook of `history` that
-  `design@check@a-writer-refuses-over-an-incomplete-model` names, write a commit's tree, no
+  `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model` names, write a commit's tree, no
   destination of `apply`, and stay outside it. The rival keeps `install_into` of
   `path@check@src/agents.rs` and `index_working` of `path@check@src/commands/mod.rs` as writers
   beside `apply`, so the refusal of a symbolic link and of an unlisted kind would be held at two
@@ -667,26 +667,26 @@ installed text, the section "Editing an installed skill or agent" of `path@agent
 
    | head | defect | outcome |
    | --- | --- | --- |
-   | `design@check@phases-gate-the-report` | names a tripwire guarding its choice and the event a tripwire names, where `register@check@tripwire` holds none; restates `goal@documentation-has-a-structure-and-a-model` without citing it; sits in `check` while `model`'s heads stand on it | the two tripwire clauses removed; moved to `register@knowledge-architect@design` with its slug, its two `rejected` entries with it, its citing sites re-pointed; the goal's citation with its constraint goes to `skill@knowledge-architect-design` first |
-   | `design@check@a-writer-refuses-over-an-incomplete-model` | binds the writers of `check`, `create`, `query` and `history`; argues against `rejected@check@installed-files-before-the-last-phase` without citing it | moved to `register@knowledge-architect@design` beside the head above; the citation added. Its sentence on `--fix` is step 5's |
+   | `design@knowledge-architect@phases-gate-the-report` | names a tripwire guarding its choice and the event a tripwire names, where `register@check@tripwire` holds none; restates `goal@documentation-has-a-structure-and-a-model` without citing it; sits in `check` while `model`'s heads stand on it | the two tripwire clauses removed; moved to `register@knowledge-architect@design` with its slug, its two `rejected` entries with it, its citing sites re-pointed; the goal's citation with its constraint goes to `skill@knowledge-architect-design` first |
+   | `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model` | binds the writers of `check`, `create`, `query` and `history`; argues against `rejected@knowledge-architect@installed-files-before-the-last-phase` without citing it | moved to `register@knowledge-architect@design` beside the head above; the citation added. Its sentence on `--fix` is step 5's |
    | `design@check@fix-refusal-mixed-state` | restates the ground of `design@check@fix-exit-code-after-a-write` without citing it | the citation added |
    | `design@check@fix-scope` | attributes an argument to the owner; tells the history of its old title | the argument recorded on its merits, with its hedge; the history removed |
    | `design@check@an-extension-plugs-in-through-phased-hooks` | holds two decisions: a domain's checks compiled in, and the phased calls | split: the phased calls keep the slug, the compiled-in decision takes a new one |
-   | `design@check@ne-minimal` | rules types of `cli` and `check` | moved to `register@knowledge-architect@design` with its slug and its `rejected` entry |
+   | `design@knowledge-architect@ne-minimal` | rules types of `cli` and `check` | moved to `register@knowledge-architect@design` with its slug and its `rejected` entry |
    | `design@create@init-command` | its title omits the `--vcs none` exception outside a git worktree | retitled |
-   | `design@query@anchors-listing-command` | "It runs no phase" cites no head | `design@check@a-writer-refuses-over-an-incomplete-model` cited, or its new place |
+   | `design@query@anchors-listing-command` | "It runs no phase" cites no head | `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model` cited, or its new place |
    | `design@query@worklist-writes-and-verifies-the-reports` | cites `goal@records-reach-their-reader` with no constraint beside it | the constraint goes to `skill@knowledge-architect-design` first |
    | `design@worktree-pool@feature-worktree-verb` | holds two decisions: the verb, and what a failed run removes; a measurement with no command | split: what a failed run removes takes a new head; the two `git worktree add` commands added |
    | `design@transcript@transcript-query-verbs` | holds two decisions: the verbs, and how `--branch` finds a branch's sessions | split: `--branch` takes a new head |
 
-   The other listed heads conform. `rejected@check@per-document-phase-gate`, which moves with its
+   The other listed heads conform. `rejected@knowledge-architect@per-document-phase-gate`, which moves with its
    head, ends on the tripwire that no longer exists: the step reads it against the recording tests,
    and rewrites or removes it. Each head a split, a move or a retitle creates is judged by the
    auditor briefed to check, before the step's commit.
 
    The two goal constraints are decided under `skill@knowledge-architect-design`, on its bounded
    path in this branch, before the step's commit, and recorded in its message. The session proposes,
-   for `design@check@phases-gate-the-report`, from `goal@documentation-has-a-structure-and-a-model`:
+   for `design@knowledge-architect@phases-gate-the-report`, from `goal@documentation-has-a-structure-and-a-model`:
    a check of the last phase reads a model that phases 1 to 3 found complete; and for
    `design@query@worklist-writes-and-verifies-the-reports`, from `goal@records-reach-their-reader`:
    a searcher's verdicts reach the session only once its report passes the check.

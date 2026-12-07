@@ -47,7 +47,8 @@ It answers a question no other command answers, per `principle@one-question-one-
 register's homes. The rival, each project's root `CLAUDE.md` listing its anchors by hand, goes stale
 when the manifest changes, and no check reports the stale list; the command is computed from what
 it describes. The primer names it, so every installing project's sessions learn its anchors from
-it. It runs no phase, as `show`, `issues` and `tripwires` run none.
+it. It runs no phase, as `show`, `issues` and `tripwires` run none, per
+`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`.
 
 ### `id` answers whether an id is free with every entity the table defines under it, of every kind and every anchor, and leaves to its reader which collision matters `##id-lookup-command`
 
@@ -58,7 +59,7 @@ argument is outside the grammar of `design@model@two-segment-ids`. It reads the 
 every argument is free and 1 otherwise, a malformed argument being a negative answer about the
 candidate, per `principle@exit-code-ladder`, since the run answers every other argument; and 2
 over an incomplete model, since a `free` there is the finding computed over an incomplete model that
-`design@check@a-writer-refuses-over-an-incomplete-model` refuses.
+`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model` refuses.
 
 It answers a question no other command answers, per `principle@one-question-one-command`: `show`
 takes a whole reference, and the lints compute the set only to report a span. A new design entry's
@@ -76,13 +77,13 @@ an id of every kind: `rejected@query@slug-test-of-one-anchor`.
 
 `id` answers over the tree as it is, so its `free` for a section of a missing installed copy holds
 until the install writes the copy, which `check` reports meanwhile, per
-`design@check@phases-gate-the-report`: an id belongs to its anchor, so one minted then collides
+`design@knowledge-architect@phases-gate-the-report`: an id belongs to its anchor, so one minted then collides
 only inside that copy. The rival, `id` consulting the shipped set, answers from another source than
 the table `check` judges the tree by.
 
 **Relies on:**
 
-- `design@check@a-writer-refuses-over-an-incomplete-model`
+- `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
 - `principle@one-question-one-command`
 
 ### A tripwire guards no `rejected` entry `##tripwire-guards-no-rejected-entry`
@@ -352,7 +353,7 @@ seed review reads, per `design@agent-skills@seed-review`, one file, or, where th
 exceeds the bound less the work's words, one per search unit that holds an entry; `--left-out <dir>` prints, from the snapshot alone, the entries of the whole record
 the search's selection did not hold, per
 `design@agent-skills@verdicts-reach-the-conformance-review`.
-It is a writer, so it refuses over an incomplete model, per `design@check@a-writer-refuses-over-an-incomplete-model`,
+It is a writer, so it refuses over an incomplete model, per `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`,
 and it refuses a directory inside the project, whose files the walk would read, a directory that
 holds anything, a seed or a pull-in that names no entry, a Component named that is none, a planned
 file outside the project, a `--seeds-from` that is no plan document or is a harvested slice, a
@@ -367,8 +368,9 @@ closing sections; a line it cannot parse stops it. The verdicts and their action
 `design@agent-skills@verdict-report`'s. When every report passes, it writes the files of
 `design@query@occasion-shaped-output`.
 
-It serves `goal@records-reach-their-reader` and `goal@tasks-a-tool-does-better-are-the-tool-s`,
-under which, on the owner's word, the owner took the record search's tasks in: an instruction to
+It serves `goal@records-reach-their-reader`, from which the constraint derives that each entry the
+search selects reaches the session once, with one verdict, and
+`goal@tasks-a-tool-does-better-are-the-tool-s`, under which, on the owner's word, the owner took the record search's tasks in: an instruction to
 give every entry one verdict, with a quotation of its text, is kept by a command,
 not by a reader. The nearest rival, each searcher deriving its group from the listings and writing
 its report by hand, listed one entry under two lists in the discussion that produced the `rejected`
@@ -379,7 +381,7 @@ session, and the forms they read are those
 
 **Relies on:**
 
-- `design@check@a-writer-refuses-over-an-incomplete-model`
+- `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
 
 ### Each line of a report skeleton names the verdicts its entry's register admits `##skeleton-names-the-admitted-verdicts`
 

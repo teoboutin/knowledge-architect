@@ -15,7 +15,7 @@
 //! **The last phase, since nothing else reads these findings and the model is complete without
 //! them.** The installed bytes are read from the survey and the model holds the copies for
 //! definitions alone, so a stale copy leaves it right, and a missing one leaves it right about the
-//! tree as it is, per `design@check@phases-gate-the-report`.
+//! tree as it is, per `design@knowledge-architect@phases-gate-the-report`.
 
 use std::path::{Path, PathBuf};
 

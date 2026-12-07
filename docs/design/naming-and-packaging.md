@@ -179,6 +179,47 @@ for f in crates/check/src/{commands/mod,document,extension,run}.rs; do perl -0ne
 The ranking reopens if a name comes to sit in two role modules, or if `extension` comes to hold most of the names of
 the four, since then a flat root costs its author little.
 
+### A public type is non-exhaustive only where no consumer can usefully match or build it `##ne-minimal`
+
+`#[non_exhaustive]` sits on `cli::Command`, `extension::Inputs`, `extension::ExtensionReport`
+and `extension::Resolution`. Every other public enum and struct is exhaustive on purpose.
+
+| | consumer matches exhaustively | consumer uses `if let`, `==`, `matches!` or `_` |
+| --- | --- | --- |
+| enum without the attribute, variant added | compile error at the match | compiles, nothing changes |
+| enum with the attribute, variant added | impossible: the attribute forced `_` | compiles, nothing changes |
+
+- **Without the attribute, a new variant breaks only a consumer who chose an exhaustive match**,
+  which is a consumer asking to be told. The attribute takes that choice from every consumer. The
+  lint that would warn on a wildcard hiding a new variant, `non_exhaustive_omitted_patterns`, is
+  unstable on the pinned toolchain.
+- **For an enum `check` hands an extension, the compile error is wanted.** A third
+  `extension::Tree` must make every extension say how it reads it. A wildcard would read the
+  working tree while the run judges another tree: a wrong verdict, with exit 0. The tree git's
+  index would commit is no third kind, since it is read from the same git objects as a commit, per
+  `design@check@an-extension-reads-a-snapshot`, which records the cost.
+- **The attribute's gain is the library's:** a variant added to an enum without it is a breaking
+  change under Rust's semver rules. Under 0.x that gain is nil, because major and minor both
+  bump 0.MINOR, per `design@knowledge-architect@zero-x-minor-takes-the-second-number`. Every variant now foreseen
+  comes with a change that already bumps 0.MINOR: a stricter or added check, a new command, a
+  new run mode.
+- So the attribute goes only where no consumer can usefully match or build a literal: a binary
+  hands a `Command` to `cli::run` unmatched, `Inputs` comes from `Gathered`, and an extension
+  fills the two reports from `Default`, which the attribute allows.
+- `Generated`, `DumpRow` and `Library` stay constructible by literal. A new field there is a new
+  obligation on the extension or the binary that builds the value, and the compile error says
+  so.
+
+After 1.0 the attribute decides minor against major for every added variant, so this decision is
+re-examined before the project leaves 0.x. When it leaves is
+`design@knowledge-architect@stays-at-zero-x`.
+
+The design this decision did not keep: `rejected@knowledge-architect@non-exhaustive-on-growing-enums`.
+
+**Relies on:**
+
+- `design@knowledge-architect@zero-x-minor-takes-the-second-number`
+
 ### Each published crate ships a whitelist of files `##package-include-whitelist`
 
 Each crate under crates/ declares `include` in its Cargo.toml, listing its sources, its Cargo.toml,

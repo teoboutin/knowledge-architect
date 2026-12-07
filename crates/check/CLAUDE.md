@@ -26,7 +26,7 @@ index's changes, or one commit's tree, per `design@check@staged-tree-source`.
 What each mock project exercises, and where a defect is planted, is `path@testing@CLAUDE.md`.
 
 **A check that produces something another check reads is a phase, not a check.** A run is
-four phases, per `design@check@phases-gate-the-report`, and every check of the last phase
+four phases, per `design@knowledge-architect@phases-gate-the-report`, and every check of the last phase
 consumes the entity table and produces nothing another check reads; that is what lets a
 finding be classified by where it is produced. A new check whose findings another check would
 read goes before its consumers, in `model`'s `foundation`, per `path@model@CLAUDE.md`.

@@ -314,3 +314,24 @@ head covers another domain: `check`, `query` and `create` take decisions about a
 documents, and `git` holds operations stated in git's own terms, never a step that decides for a
 tool's matter, such as which slot a take leases, per
 `principle@an-operation-in-git-s-terms-is-the-library-s`.
+
+### A per-document phase gate, hiding only what an unread file could have defined `##per-document-phase-gate`
+
+`live`. It would let a citation finding in one file print while another file is unreadable, at the
+cost of tracing which entities the unread file could have defined and hiding only the findings that
+name them, roughly three times the machinery of the whole-report stop. It lost on that cost, and
+because the tree-level facts of phase 2 — a home that is not there, a refused declaration — have no
+per-file scope to trace.
+
+### The findings on the installed agent files kept before the last phase `##installed-files-before-the-last-phase`
+
+`live`. It would change what a command does over a stale install: every writer refused, and a run reporting no
+reference beside the install finding. No check reads these findings, and the model is complete without them,
+whichever crate held the check and whichever of the files was missing: over a missing one the model is built
+of the tree as it is, and a reference to what it defined is reported as unresolved.
+
+### `#[non_exhaustive]` on every public enum expected to grow `##non-exhaustive-on-growing-enums`
+
+`live`. It assumed the attribute prevents breakage. It relabels a break that hits only the consumers
+who opted into an exhaustive match, and removes that option from every consumer. Under 0.x it buys
+no version number, because major and minor both bump 0.MINOR.

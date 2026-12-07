@@ -199,7 +199,7 @@
 //!   when doing nothing is correct for an extension that does not know it. A hook whose absence
 //!   would make a verdict wrong has none, and adding it is a breaking change.
 
-// The compatibility rules above restate `design@check@ne-minimal` and
+// The compatibility rules above restate `design@knowledge-architect@ne-minimal` and
 // `design@check@trait-defaults`. The paragraph on `cli::refuse_another_version` restates
 // `design@check@installed-binary-version-check` and `design@check@checked-sentinel-values`.
 

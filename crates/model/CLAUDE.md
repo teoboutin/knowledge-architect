@@ -24,7 +24,7 @@ refused by `cargo-reader` or unusable. No finding of phases 1 to 3 depends on th
 recorded for the last phase, per `design@knowledge-architect@model-crate`; which of them stops the
 writers of the assembled changelog is `design@model@assembled-file-not-overwritten`. A new check
 whose findings another check would read goes before its consumers, in `foundation`, and stops the
-run when it finds anything, per `design@check@phases-gate-the-report`.
+run when it finds anything, per `design@knowledge-architect@phases-gate-the-report`.
 
 **A test over a mock project is `testing`'s**, through this crate's facade, per
 `design@knowledge-architect@testing-crate`. What each mock is for is `path@testing@CLAUDE.md`.

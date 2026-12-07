@@ -9,13 +9,13 @@ kind: defect
 that shares the main checkout with the next one carries, in its last lines, the branch the next
 session checked out, and is listed on it though it did no work there. Three transcript reviewers
 had to read such a session to rule it out. The fix changes what
-`design@transcript@transcript-query-verbs` says `--branch` computes.
+`design@transcript@branch-sessions-by-git-branch-or-worktree` says `--branch` computes.
 
 ## Details
 
 ### What
 
-- `design@transcript@transcript-query-verbs`: "`list --branch`, and `search --branch` alike,
+- `design@transcript@branch-sessions-by-git-branch-or-worktree`: "`list --branch`, and `search --branch` alike,
   computes the sessions that worked on a branch from the `gitBranch` field every chain line carries,
   or from a `cwd` inside the branch's feature worktree". The reader keeps each distinct
   value of that field as a session's branches, in `Corpus::cut` of `path@transcript@src/reader.rs`.
@@ -73,7 +73,7 @@ branch's.
 ### What would close it
 
 The design discussion of `issue@transcript@list-branch-misses-a-session-that-worked-in-a-worktree`,
-under `skill@knowledge-architect-design`, rewriting what `design@transcript@transcript-query-verbs`
+under `skill@knowledge-architect-design`, rewriting what `design@transcript@branch-sessions-by-git-branch-or-worktree`
 says `--branch` computes, on a measurement of which lines carry which branch in sessions whose
 checkout moved; then the rule built, with a test over a fixture of a session whose last lines carry
 the next branch, which `list --branch` of that branch does not list.

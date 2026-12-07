@@ -45,7 +45,8 @@ under `claude`, and a second harness waits for a change of that ask, per
 
 Three verbs are built. `list` prints one row per session of the project, oldest first, with its handle, its first and last
 time, its git branches, its count of lines the owner typed, of compactions and of subagents, and its
-first message from the owner; `--branch`, `--containing` and `--since` filter. `show` prints one
+first message from the owner; `--branch`, `--containing` and `--since` filter, `--branch` as
+`design@transcript@branch-sessions-by-git-branch-or-worktree` says. `show` prints one
 session's kept lines in file order, each with its line number and its label, from `--from` a text
 the owner typed or from `--from-line` a line number it prints, which excludes `--from`, to `--to` a
 text the owner typed after the first line printed or to `--to-line` a line number, which excludes
@@ -67,13 +68,7 @@ directory, a file, a regular expression or a date cannot be read, or `--redact` 
 directory, on Windows no `APPDATA`, or a `redact.toml` it cannot read or refuses, per
 `design@transcript@redaction-refuses-before-printing`.
 
-`list --branch`, and `search --branch` alike, computes the sessions that worked on a branch from the `gitBranch` field every chain
-line carries, or from a `cwd` inside the branch's feature worktree, whose path the caller computes
-through worktree-pool and hands in, per `design@worktree-pool@feature-worktree-verb`, since this
-crate depends on git alone, per `design@knowledge-architect@transcript-crate`: a session that
-moved there by `cd`, per `design@agent-skills@session-moves-in-by-cd`, can carry on its lines a
-`gitBranch` that does not name the branch, `HEAD` until the branch's first push, measured, per
-`path@agent-skills@docs/grounding/claude-code-worktrees.md`. The review before a merge needs the
+The review before a merge needs the
 sessions of a branch, and `list --containing` computes the session holding the message where a
 piece of work begins. The
 nearest rival, one verb that prints a whole extraction, leaves those two lists and every survey to a
@@ -83,6 +78,16 @@ owner took the transcript commands' tasks in. The inventory of the transcripts' 
 format is classed, is no list for a survey of past sessions: it serves the reader's maintainers
 alone, so it is `cargo x transcript-kinds`, per `design@xtask@a-local-task-is-the-maintenance-tool-s`,
 and not a verb, `rejected@xtask@line-kinds-a-verb-of-transcript`.
+
+### `list --branch` and `search --branch` find a branch's sessions by the `gitBranch` field of their lines, or by a `cwd` inside the branch's feature worktree `##branch-sessions-by-git-branch-or-worktree`
+
+`list --branch`, and `search --branch` alike, computes the sessions that worked on a branch from the `gitBranch` field every chain
+line carries, or from a `cwd` inside the branch's feature worktree, whose path the caller computes
+through worktree-pool and hands in, per `design@worktree-pool@feature-worktree-verb`, since this
+crate depends on git alone, per `design@knowledge-architect@transcript-crate`: a session that
+moved there by `cd`, per `design@agent-skills@session-moves-in-by-cd`, can carry on its lines a
+`gitBranch` that does not name the branch, `HEAD` until the branch's first push, measured, per
+`path@agent-skills@docs/grounding/claude-code-worktrees.md`.
 
 ### `show` starts and ends at a text the owner typed, or at a line number where the line is none the owner typed `##show-bounds-by-the-owner-s-typed-text`
 

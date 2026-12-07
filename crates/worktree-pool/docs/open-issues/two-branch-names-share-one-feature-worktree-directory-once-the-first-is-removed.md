@@ -27,7 +27,7 @@ can then take one branch's work for the other's.
 ### Why it matters
 
 `klarch transcript list --branch` keeps a session whose `cwd` lies in the branch's feature worktree,
-per `design@transcript@transcript-query-verbs`. With a shared directory, `--branch feat+x` keeps
+per `design@transcript@branch-sessions-by-git-branch-or-worktree`. With a shared directory, `--branch feat+x` keeps
 the sessions that worked in the worktree of `feat/x`, as
 `issue@transcript@list-branch-lists-a-session-that-did-no-work-on-the-branch` records. The
 transcript review finds a branch's sessions by that listing.

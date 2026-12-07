@@ -44,7 +44,7 @@ name. A `path` reference does not dangle in this case, since the file stays. Its
 that each item named in a table column a project declares, beside a `path` reference, occurs in
 the target, is a shape for this discussion: under `design@model@one-entity-table` the names resolve
 through the one table, and a shape one project declares is that project's own check, per
-`design@check@an-extension-plugs-in-through-phased-hooks`.
+`design@check@extensions-compiled-into-the-binary`.
 
 ### Why it matters
 

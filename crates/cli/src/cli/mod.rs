@@ -63,10 +63,11 @@ const DEFAULT_WORKLIST_BOUND: usize = 40000;
 ///
 /// Non-exhaustive: a binary hands a parsed command to [`run`] without matching it, so a new
 /// command is not a breaking change for any binary.
-// Non-exhaustive per `design@check@ne-minimal`. clap reads the doc comment above as the about and
-// long-about text of the binary that flattens this enum; the binary's own attributes win over
-// them, but a binary that sets an about and no long-about showed this text under `--help`. The
-// attribute clears both, so `--help` shows only what the binary says of itself.
+// Non-exhaustive per `design@knowledge-architect@ne-minimal`. clap reads the doc comment above
+// as the about and long-about text of the binary that flattens this enum; the binary's own
+// attributes win over them, but a binary that sets an about and no long-about showed this text
+// under `--help`. The attribute clears both, so `--help` shows only what the binary says of
+// itself.
 #[derive(Subcommand)]
 #[command(about = None, long_about = None)]
 #[non_exhaustive]
@@ -515,7 +516,7 @@ pub struct TripwiresArgs {
 /// `checker` is every directory of the running binary's own source, compiled into it, per
 /// `design@check@checker-directories-are-compiled-in`. The exit code is
 /// `principle@exit-code-ladder`. `extensions` is every extension the binary registers, per
-/// `design@check@an-extension-plugs-in-through-phased-hooks`; `klarch` passes none. The command
+/// `design@check@extensions-compiled-into-the-binary`; `klarch` passes none. The command
 /// prints, so a closed stdout ends the process with exit 2, and `index` and `check --fix` can return
 /// exit 2 themselves, having printed why.
 ///
@@ -639,9 +640,9 @@ fn check_mode(args: &CheckArgs) -> Result<CheckMode, String> {
 
 /// The verb of `transcript`, with the path of the feature worktree of its `--branch`, which
 /// worktree-pool computes, so a session that moved there by `cd` is kept, per
-/// `design@transcript@transcript-query-verbs`. Where worktree-pool gives no path, for a name no
-/// feature worktree can have or where git cannot answer, as while `GIT_INDEX_FILE` is set, the
-/// branch is matched on `gitBranch` alone.
+/// `design@transcript@branch-sessions-by-git-branch-or-worktree`. Where worktree-pool gives no
+/// path, for a name no feature worktree can have or where git cannot answer, as while
+/// `GIT_INDEX_FILE` is set, the branch is matched on `gitBranch` alone.
 fn with_branch_worktree(
     root: &std::path::Path,
     mut verb: knowledge_architect_transcript::TranscriptVerb,

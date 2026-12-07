@@ -40,7 +40,7 @@ machine no commit holds, per `design@agent-skills@local-file-machine-facts`; whe
 check reports it and names the repair, the line `CLAUDE.local.md` in `.gitignore`. How git is asked
 is `design@check@local-file-asked-of-gitignore-files`. The finding is the last phase's: a missing
 ignore line leaves the model right, since a present file is walked like any untracked document, and
-phase 2 reports what leaves the model unreliable, per `design@check@phases-gate-the-report`. A file
+phase 2 reports what leaves the model unreliable, per `design@knowledge-architect@phases-gate-the-report`. A file
 the index holds under a rule that covers it is the phase-2 finding of
 `design@model@tracked-and-ignored-is-a-finding`. `commits` asks the working tree's rules, as it asks
 every ignore question, so each tree it judges gets the working tree's verdict. `check --fix` does not
@@ -171,7 +171,7 @@ Under `claude`, the family `agents` of the last phase reports each shipped file 
 from its rendered template, line endings normalised, per
 `design@check@generated-text-compared-without-line-endings`, and each file of the namespace the version does not ship.
 No check reads these findings, and a model built over a stale copy or a missing one is complete, per
-`design@check@phases-gate-the-report`. The binary holds the text, so the rival, a digest, would add a dependency
+`design@knowledge-architect@phases-gate-the-report`. The binary holds the text, so the rival, a digest, would add a dependency
 and nothing else. Only `check` compares, per `design@check@only-check-compares-installed-files`.
 
 ### Only `check` compares the installed files, and `commits` does not `##only-check-compares-installed-files`

@@ -150,7 +150,7 @@ configuration. A manifest that will not load reports nothing at all, and nothing
 session reads as conformance, against `goal@documentation-stays-consistent`: a tree that passes the
 checker conforms to what its manifest states. So `Manifest::parse` resolves the declaration into a
 configuration and a list of complaints, each in the shape a finding takes, and every complaint is
-the first phase of a run, per `design@check@phases-gate-the-report`. What a complaint is about is not
+the first phase of a run, per `design@knowledge-architect@phases-gate-the-report`. What a complaint is about is not
 in the configuration: a refused register is no register, a refused anchor is no anchor, a refused
 row is not in its list, so nothing acts on it and its consequences are never reported as defects of
 the tree. An extension's tables follow the same rule, per

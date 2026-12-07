@@ -194,5 +194,5 @@ The two states contradict each other and the contradiction is otherwise silent: 
 file, and `git check-ignore` skips what the index holds so a reference to it is asserted too — the
 reverse of what the ignore rule says. It is reported in phase 2, by `tree`, with the other findings
 that judge what the tree holds against what the project declares. The run stops there, as for
-every phase-2 finding, per `design@check@phases-gate-the-report`: the model holds a file the
+every phase-2 finding, per `design@knowledge-architect@phases-gate-the-report`: the model holds a file the
 project says is out of it, so a finding computed from that model is unreliable.

@@ -60,7 +60,7 @@ path from the project's directory and its bytes, over the one list, per
 `path@check@src/commands/history/tree.rs`, the binary's extensions prepared with `Purpose::Index`,
 per `design@check@an-extension-reads-a-snapshot`. A tree that holds no manifest has none. It refuses,
 `NotGenerated::Refused`, where any writer refuses the tree, over an incomplete model, per
-`design@check@a-writer-refuses-over-an-incomplete-model`, and per
+`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`, and per
 `design@model@assembled-file-not-overwritten`; a failure of git is `NotGenerated::Failed`. The
 history commands write each merged tree as a commit no ref reaches before they ask, so an extension
 reads `Revision::Commit` as under `commits`, and no tree variant of `Source` is added. `check`
@@ -75,7 +75,7 @@ and maps a path between the repository's top level and a project below it. Why t
 **Relies on:**
 
 - `design@check@one-list-of-generated-files`
-- `design@check@a-writer-refuses-over-an-incomplete-model`
+- `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
 - `design@model@assembled-file-not-overwritten`
 
 ### `index` takes no dry-run flag, since writing a generated file destroys nothing `##index-takes-no-dry-run`
@@ -126,7 +126,7 @@ of part of the working tree when an unstaged change touches the same register: t
 commit needs then differs from what `index` writes, and without this command the repairs are a
 hand edit of a generated file or moving the unstaged file away.
 
-- It gates the staged tree on phases 1 to 3, per `design@check@a-writer-refuses-over-an-incomplete-model`, and refuses,
+- It gates the staged tree on phases 1 to 3, per `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`, and refuses,
   having staged nothing, a destination the index holds as a symlink, a gitlink or a directory, asked
   of the index itself so that no walk row hides it, or whose directory the staged tree does not
   hold. A symlink's or a gitlink's mode would carry the generated text, and `--index-info` would
@@ -180,7 +180,7 @@ phases 1 to 3, nothing is compared and the fix runs. Any other failure to comput
 side refuses, naming it, such as an extension that cannot prepare over a snapshot: a comparison
 skipped in silence lets the partial commit through, per `design@model@a-failed-parse-is-loud`. The
 refusal is exit 2, or 1 where agent files were installed before it, since 2 promises an untouched
-tree.
+tree, per `design@check@fix-exit-code-after-a-write`.
 
 A refusal wherever the tree holds both staged and unstaged changes loses: it also fires where
 the unstaged changes touch no input of a generated file and the fix is correct for both trees,
@@ -211,10 +211,9 @@ per that head.
 
 `--fix` applies a repair only when it passes `principle@safe-fix-definition`. Passing the test
 makes a repair admissible, not owed: each kind of repair `--fix` applies is a member added on
-purpose. The direction of the rule is the owner's, given against a title stating that `--fix`
-repairs every finding whose repair passes the test: the owner put the rule the other way round,
-`--fix` admitting a repair only when it passes the safe-fix test, since otherwise it becomes a
-source of defects where the project may never have meant to cover some repairs.
+purpose. The rival, `--fix` repairing every finding whose repair passes the test, loses: `--fix`
+would then become a source of defects where the project may never have meant to cover some
+repairs.
 
 `--fix` applies two kinds of repair today: an installed file missing, differing or no longer
 shipped, and a stale or missing generated file. Every other repair touches git, such as staging a
@@ -240,7 +239,7 @@ with nothing more written; a partial commit's mismatch is refused, per
 both trees, and after the gate, whose model the comparison reads; the generated files are
 written, from the list `index` reads, after every destination is checked; the full check runs. The
 installed files' bytes do not depend on the model, so they are repaired before the gate, while a
-generated file is never written over an incomplete model, per `design@check@a-writer-refuses-over-an-incomplete-model`.
+generated file is never written over an incomplete model, per `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`.
 Among the refusals checked before the first generated file is written are the assembled
 changelog's: the run writes no generated file while the assembled changelog would omit what a
 changelog crate holds, per `design@model@assembled-file-not-overwritten`. A deletion the install made is left as `design@check@fix-leaves-its-deletion-unstaged` says, and a
@@ -251,7 +250,7 @@ own format, `rejected@check@index-diff-with-write-flag`, is not reopened.
 
 **Relies on:**
 
-- `design@check@a-writer-refuses-over-an-incomplete-model`
+- `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
 
 ### A fix run leaves a deletion its own install made unstaged, for the last phase to report `##fix-leaves-its-deletion-unstaged`
 

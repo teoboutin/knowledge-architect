@@ -12,9 +12,10 @@ use crate::Manifest;
 /// the id alone.
 ///
 /// **A `free` is an answer over the whole table**, so it is given only over a complete model: the
-/// run asks the first three phases as a writer does, per `design@check@a-writer-refuses-over-an-incomplete-model`,
-/// where an entity an unread file defines would make the answer false. `show` needs no such gate,
-/// since what it prints exists whatever else the model misses.
+/// run asks the first three phases as a writer does, per
+/// `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`, where an entity an
+/// unread file defines would make the answer false. `show` needs no such gate, since what it
+/// prints exists whatever else the model misses.
 ///
 /// **The exit codes**, per `principle@exit-code-ladder`: 0 when every argument is an id nothing
 /// defines; 1 otherwise, an argument outside the grammar included, since that is a negative

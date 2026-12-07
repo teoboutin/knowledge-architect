@@ -7,7 +7,7 @@ kind: design
 
 The root `CLAUDE.md`, point 3 of `instructions@git-workflow`, resolves a rebase's conflict in a
 generated file by regenerating it with `cargo klarch index`. Where the rebased commit's model is
-incomplete, `index` writes nothing, per `design@check@a-writer-refuses-over-an-incomplete-model`, so the procedure
+incomplete, `index` writes nothing, per `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`, so the procedure
 cannot run and the conflict is resolved by hand. Where it can run, a session still regenerates and
 amends at each stop by a script of its own.
 
@@ -46,11 +46,11 @@ The shapes the files propose, each with what it changes:
 
 - `index` writes each generated file whose inputs are complete once phases 1 and 2 pass, and refuses
   only those that read resolution: it reverses
-  `design@check@a-writer-refuses-over-an-incomplete-model` for `index`, and, for the generated files of a `--fix` run,
+  `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model` for `index`, and, for the generated files of a `--fix` run,
   the sentence of `design@check@fix-before-the-checks` that "a generated file is never written over
   an incomplete model"; it must meet the first head's argument, that an index generated over such a
   model "lists rows nobody asked for", such as for an id defined twice; it keeps phase 2 as a whole
-  gate, so `rejected@check@per-document-phase-gate` stays out;
+  gate, so `rejected@knowledge-architect@per-document-phase-gate` stays out;
 - a form usable as a rebase step or a merge driver, such as an `index` that regenerates, stages and
   amends where the file changed, named in one sentence of the primer: a new printed form and
   instruction; it still refuses over the model the history branch met, and it must keep the stopped
@@ -66,7 +66,7 @@ word, for a design discussion under `skill@knowledge-architect-design`.
 
 A conflict whose resolution follows from the tree is resolved by hand, and a hand resolution took a
 wrong count that only the per-commit gate found, after the rebase. It strains
-`design@check@a-writer-refuses-over-an-incomplete-model`, and `goal@tasks-a-tool-does-better-are-the-tool-s` where the
+`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`, and `goal@tasks-a-tool-does-better-are-the-tool-s` where the
 regeneration at each stop recurs.
 
 ### What would close it

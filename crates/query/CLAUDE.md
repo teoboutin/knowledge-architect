@@ -11,7 +11,7 @@ check's output, or an extension's hook, is no command of this crate: the command
 `path@query@src/lib.rs`. It holds no clap type.
 
 **`id`, `worklist --out` and `worklist --titles` call `foundation::complete_working_tree` of `model` before they answer**, per
-`design@check@a-writer-refuses-over-an-incomplete-model`; `show`, `issues`, `tripwires`, `anchors`, `worklist --verify`, `worklist --check` and
+`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`; `show`, `issues`, `tripwires`, `anchors`, `worklist --verify`, `worklist --check` and
 `worklist --left-out` run no phase, the last three reading the work list `--out` wrote, and `changelog` builds no model.
 
 **`path@query@src/output.rs` is a copy of the writer**, per `design@knowledge-architect@a-copy-of-the-writer-per-crate`: every write to stdout goes through it, and a closed stdout ends the command

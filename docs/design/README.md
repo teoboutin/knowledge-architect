@@ -15,9 +15,10 @@ The heads are grouped by subject, one subdocument per subject, listed below. A s
 carries no decision; each decision is one level-three head below it.
 
 - [The Components and how they depend on each other](components.md): which crates exist, what each is for, and which depends on which
-- [Naming, facades and what a package ships](naming-and-packaging.md): the names of the directories and the packages, the facades, and the files each published crate ships
+- [Naming, facades and what a package ships](naming-and-packaging.md): the names of the directories and the packages, the facades, which public types are non-exhaustive, and the files each published crate ships
 - [Versions and releases](versions-and-releases.md): the versions, the changelogs, and how a version is published
 - [How work reaches main](reaching-main.md): the branch, the ruleset, the merge, CI, and the Git rules that keep content and history
 - [How the workspace builds and is tested](build-and-tests.md): the systems, the toolchain, the lints, the line endings, and the tests' scratch directories
 - [This repository's agent configuration](agent-configuration.md): where the findings on the workflow that this repository's own use produces go
 - [What the tools and the workflow hold to together](tools-and-workflow.md): where a printed path is spelled, and when an ask the checker does not check is read
+- [The phases of a run](run-phases.md): how the phases of a run gate a check's report, and which commands refuse over an incomplete model

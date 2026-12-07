@@ -503,7 +503,7 @@ ranked the prompts avoided above that cost, which no goal ranks.
 
 - `design@worktree-pool@pool-location`
 
-### `klarch worktree feature` makes a feature worktree on a new branch, and a run it cannot complete leaves no worktree and no branch of its own, but a branch that has moved `##feature-worktree-verb`
+### `klarch worktree feature` makes a feature worktree on a new branch `##feature-worktree-verb`
 
 `klarch worktree feature <branch> [--at <commit>]` makes a linked worktree at
 `<common>/klarch/features/<name>`, per `design@worktree-pool@feature-worktrees-under-the-common-directory`,
@@ -518,20 +518,8 @@ would run against another index; a `target/` no rule ignores in the worktree it 
 that names no commit; a branch that exists; a path that exists. Each refusal but the last comes
 before any write. The last is found by the exclusive create of the worktree's directory, after the
 pool's own directory `<common>/klarch/features/` is created where it is missing. It then runs
-`git worktree add -b`, and removes that directory, still empty, where git refuses. Three failures
-come after git made the worktree and the branch: git failing after its checkout, as a failing
-`post-checkout` hook makes it, measured with git 2.53.0 and taken again by the test
-`a_failure_of_git_after_it_made_the_worktree_removes_it_with_its_branch` of
-`path@worktree-pool@src/feature.rs`; a `target/` no rule ignores in the new
-worktree, at its commit, which an `--at` commit or a rule held uncommitted in the worktree it runs
-in leaves unignored, and which git cannot tell before the checkout exists; and a stdout that cannot
-be written. On each it removes the worktree, and the branch while it still points at the commit it
-made it at, since a branch moved since then holds commits the run did not write, per
-`principle@a-tool-s-writes-lose-nothing-the-project-wrote`; it exits 2, and names anything a
-removal left. The rival, keeping what git made and
-naming it in the error, loses: the next run under the same name is refused by the branch and the
-path it left, and a session would then need `git worktree remove` and `git branch -D`, which the
-installed text gives it only for a branch that has landed. It prints the absolute path alone on its
+`git worktree add -b`; what a run that fails from there removes is
+`design@worktree-pool@a-failed-feature-run-leaves-nothing-of-its-own`. It prints the absolute path alone on its
 first line, then `branch <branch> at commit <sha>`, the path being a form the installed text has an
 agent act on, per `design@knowledge-architect@printed-output-internal-unless-named`. No other verb
 reads `features/`: a feature worktree holds no lease, no slot state and no take record.
@@ -544,8 +532,11 @@ later change of `design@worktree-pool@pool-location` breaks with no check report
 
 - **The exclusive create before the add**, as `design@worktree-pool@slot-naming` has `take` create a
   slot's directory: git accepts an existing empty directory, and creates the branch before it
-  refuses a path, measured with git 2.53.0 in a scratch repository, so a check that the path is
-  free lets two runs naming `a/b` and `a+b` share one directory.
+  refuses a path, measured with git 2.53.0 in a scratch repository, where
+  `git worktree add -b a -- <empty> HEAD` over an existing empty directory exited 0, and
+  `git worktree add -b b -- <full> HEAD` over a directory holding a file exited 128 with
+  `refs/heads/b` made, so a check that the path is free lets two runs naming `a/b` and `a+b` share
+  one directory.
 - **`+` for `/`**: a nested directory would be left empty by `git worktree remove` of its last
   worktree, and the exclusive create refuses the second of `a/b` and `a+b`.
 - **HEAD of the worktree it runs in** by default, as `take` does: from the main checkout, which holds
@@ -563,6 +554,24 @@ later change of `design@worktree-pool@pool-location` breaks with no check report
 
 - `design@worktree-pool@feature-worktrees-under-the-common-directory`
 - `design@worktree-pool@slot-naming`
+
+### A run of `klarch worktree feature` that it cannot complete leaves no worktree and no branch of its own, but a branch that has moved `##a-failed-feature-run-leaves-nothing-of-its-own`
+
+Where git refuses the `git worktree add -b` of `design@worktree-pool@feature-worktree-verb`, the run
+removes the worktree's directory it created, still empty. Three failures
+come after git made the worktree and the branch: git failing after its checkout, as a failing
+`post-checkout` hook makes it, measured with git 2.53.0 and taken again by the test
+`a_failure_of_git_after_it_made_the_worktree_removes_it_with_its_branch` of
+`path@worktree-pool@src/feature.rs`; a `target/` no rule ignores in the new
+worktree, at its commit, which an `--at` commit or a rule held uncommitted in the worktree it runs
+in leaves unignored, and which git cannot tell before the checkout exists; and a stdout that cannot
+be written. On each it removes the worktree, and the branch while it still points at the commit it
+made it at, since a branch moved since then holds commits the run did not write, per
+`principle@a-tool-s-writes-lose-nothing-the-project-wrote`; it exits 2, and names anything a
+removal left. The rival, keeping what git made and
+naming it in the error, loses: the next run under the same name is refused by the branch and the
+path it left, and a session would then need `git worktree remove` and `git branch -D`, which the
+installed text gives it only for a branch that has landed.
 
 ### `klarch worktree feature` reads no harness's worktree hook input `##feature-worktree-takes-no-hook-input`
 

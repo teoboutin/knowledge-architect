@@ -16,7 +16,7 @@ review can miss the session that did the work.
 
 ### What
 
-`design@transcript@transcript-query-verbs`: "`list --branch` computes the sessions that worked on a
+`design@transcript@branch-sessions-by-git-branch-or-worktree`: "`list --branch` computes the sessions that worked on a
 branch from the `gitBranch` field every chain line carries, or from a `cwd` inside the branch's
 feature worktree". The reader collects that field in
 `path@transcript@src/reader.rs`, in `Corpus::cut`, which cuts a top-level file into sessions and
@@ -78,13 +78,13 @@ feature worktree, which `--branch` matches, tested in `path@testing@tests/transc
 The head's premise, that the field or a `cwd` in the branch's feature worktree names the branch a
 session worked on, can fail for work in another linked worktree, as in the thaum instance. The review skill, `path@agent-skills@content/skills/review/SKILL.md`, has the
 dispatcher find the sessions of a branch with `--branch`, so the transcript review can miss the
-session that did the work, where `design@transcript@transcript-query-verbs` has `list --branch`
+session that did the work, where `design@transcript@branch-sessions-by-git-branch-or-worktree` has `list --branch`
 compute the sessions that worked on a branch for that review.
 
 ### What would close it
 
 A discussion under `skill@knowledge-architect-design`, since a fix changes what
-`design@transcript@transcript-query-verbs` says `--branch` computes, that measures the field over
+`design@transcript@branch-sessions-by-git-branch-or-worktree` says `--branch` computes, that measures the field over
 sessions in linked worktrees other than feature worktrees and either widens what `--branch` matches,
 for instance a line whose `cwd` is a worktree that had the branch checked out, which git cannot tell
 once the worktree is removed, or has the review skill name `--containing` for that case; with a test

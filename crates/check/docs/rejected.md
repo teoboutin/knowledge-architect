@@ -51,15 +51,6 @@ references-only one, with the GNU time command, and the figures are in the messa
 that removed the selection. A full run of `cargo klarch check` over thaum's tree growing past a few
 seconds is what would reopen it.
 
-### A per-document phase gate, hiding only what an unread file could have defined `##per-document-phase-gate`
-
-`live`. It would let a citation finding in one file print while another file is unreadable, at the
-cost of tracing which entities the unread file could have defined and hiding only the findings that
-name them, roughly three times the machinery of the whole-report stop. It lost on that cost, and
-because the tree-level facts of phase 2 — a home that is not there, a refused declaration — have no
-per-file scope to trace. It is the form the tripwire on the whole-report stop reopens with, which is
-why it is here.
-
 ### `cargo klarch index` prints the diff it would apply, and `--write` applies it `##index-diff-with-write-flag`
 
 `live`. This is the `cargo fmt` / `cargo fmt --check` shape, and it lost to a prior-art survey
@@ -236,12 +227,6 @@ the declaration that removes it removes nothing else, so every other document is
 and checked. Doubt remains on the second half of the argument, and
 `issue@check@a-home-for-developer-contracts-outside-agent-configuration` records it.
 
-### `#[non_exhaustive]` on every public enum expected to grow `##non-exhaustive-on-growing-enums`
-
-`live`. It assumed the attribute prevents breakage. It relabels a break that hits only the consumers
-who opted into an exhaustive match, and removes that option from every consumer. Under 0.x it buys
-no version number, because major and minor both bump 0.MINOR.
-
 ### A struct literal of `Inputs` in each caller, accepting a break per new input `##inputs-struct-literal`
 
 `live`. `design@check@inputs-are-gathered` gathers the inputs instead. The checker surface of v0.1
@@ -294,7 +279,7 @@ listed both, `git diff --cached` and `git write-tree` the empty file alone.
 ### A third `extension::Tree` variant for the index `##third-tree-variant-for-index`
 
 `live`. The index is read through the same git objects as a commit, so the third arm reads what the
-second reads. It is what `design@check@ne-minimal` would ask of a new tree, and `design@check@an-extension-reads-a-snapshot` records the cost of not taking it: an extension's commit-mode handling runs under `check --staged` without
+second reads. It is what `design@knowledge-architect@ne-minimal` would ask of a new tree, and `design@check@an-extension-reads-a-snapshot` records the cost of not taking it: an extension's commit-mode handling runs under `check --staged` without
 the extension deciding anything.
 
 ### `index --staged` writing the staged rows into the working-tree file `##index-staged-writes-working-file`
@@ -388,13 +373,6 @@ counted with the scripts the message of the commit "[review] Repairs of the tran
 `live`. The bound rests on the loads agents read with no strain reported, not on a measurement of
 recall, so a gate on it would fail a tree on a number with no basis; the notice of `klarch worklist`
 and a split as a fix of its own carry the incentive instead.
-
-### The findings on the installed agent files kept before the last phase `##installed-files-before-the-last-phase`
-
-`live`. It would change what a command does over a stale install: every writer refused, and a run reporting no
-reference beside the install finding. No check reads these findings, and the model is complete without them,
-whichever crate held the check and whichever of the files was missing: over a missing one the model is built
-of the tree as it is, and a reference to what it defined is reported as unresolved.
 
 ### `commits` refusing a change of a file under harvested/ other than the freezing move and a deletion `##commits-refuses-a-change-under-harvested`
 
