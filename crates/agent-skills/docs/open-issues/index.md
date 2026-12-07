@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-103 entries
+115 entries
 
 | kind | title |
 | --- | --- |
@@ -35,22 +35,31 @@
 | design | [A record search misses what bears on a part of the work added after it ran](a-record-search-misses-what-is-added-after-it.md) |
 | design | [A repair of the last transcript review can meet another axis's condition, and the review skill reads two ways on whether that axis is owed](a-repair-of-the-last-transcript-review-can-make-another-axis-owed.md) |
 | design | [The rules a head is checked against before its commit ask nothing about a weighed cost that the rival does not change](a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain.md) |
+| design | [An issue whose work a plan document schedules is left open beside the plan, in several sessions](a-scheduled-issue-is-left-open-beside-its-plan-in-several-sessions.md) |
 | design | [A record searcher grades `unrelated` or `constrains` an entry the work contradicts](a-searcher-misjudges-an-entry-the-work-contradicts.md) |
 | design | [A tripwire on agent behaviour under the workflow fires in sessions this project does not see](a-tripwire-on-agent-behaviour-fires-where-this-project-cannot-see.md) |
+| design | [Slips against the admission standard recur in edits of agent-facing text](admission-standard-slips-recur-in-edits-of-agent-facing-text.md) |
 | design | [An entry added to the record after a search ran is neither graded by it nor listed as left out](an-entry-added-to-the-record-after-a-search-is-neither-graded-nor-left-out.md) |
 | design | [Whether an instruction that asks for a code change owes the failures it can cause, as a class of admission of its own](an-instruction-that-asks-for-a-code-change-may-owe-the-failures-it-can-cause.md) |
 | design | [An intake's analysis can leave before the owner's ruling in it is committed](an-intake-analysis-can-leave-before-the-owner-s-ruling-is-committed.md) |
 | design | [An intake's lines per section go in the conversation at any count](an-intake-s-lines-per-section-go-in-the-conversation-at-any-count.md) |
+| design | [Slips against the primer's section on design heads recur as caught slips, its attributions most often](attributions-to-the-owner-recur-as-caught-slips.md) |
+| design | [A caught slip is still reported under a finding's id, in a workflow file whose version ships the slip rule](caught-slips-are-still-reported-under-a-finding-id.md) |
 | design | [Entry test 1, read literally, gives every decision on the installed text a head, which the one-site reading of test 2 denies](entry-test-1-read-literally-gives-every-decision-on-installed-text-a-head.md) |
 | design | [Decisions argued from a second agent harness, which the scope goal now asks against](heads-argued-from-another-harness.md) |
+| design | [Heads written with more than one decision, or telling their past, recur as caught slips](heads-bundling-decisions-recur-as-caught-slips.md) |
 | design | [No audit pass reads only the entries a change of the rules affects](no-audit-pass-reads-only-the-entries-a-rule-change-affects.md) |
 | design | [No design head argues that an installed instruction prevails over one the configuration adds, nor that the installed text may rely on the harness's own mechanisms](no-head-argues-an-outside-instruction-s-precedence-or-the-reliance-on-the-harness.md) |
 | design | [No design head argues the expectation that a target project records little of its own about its agent-facing text](no-head-argues-that-a-target-project-records-little-about-its-agent-facing-text.md) |
 | design | [No design head argues where the rule against structure the work does not need applies, nor the repair of an instruction for a case judgement handles](no-head-argues-where-the-rule-against-unneeded-structure-applies.md) |
 | design | [No review compares the readings that several design heads take of one goal](no-review-compares-the-readings-heads-take-of-one-goal.md) |
 | design | [Pointers written as bare plain text to clear a finding reach no check, and the rule against them is reopened](pointers-written-bare-to-clear-a-finding-reach-no-check.md) |
+| design | [A question or a default put to the owner is recorded as decided by the session, in several sessions](questions-of-the-owner-are-decided-by-the-session-in-several-sessions.md) |
 | design | [An item re-exported into the consumer interface is hard to see from the crate that defines it, and a fine split into crates makes such chains common](re-exported-interface-items-are-hard-to-see-from-the-defining-crate.md) |
+| design | [A reversal's repair misses texts that restate or depend on the old decision, in several sessions](reversal-repairs-miss-texts-in-several-sessions.md) |
+| design | [Review briefs recur against the review skill's invariants](review-briefs-recur-against-the-review-invariants.md) |
 | design | [Sessions misread when a spec on the full path merges apart from its work](sessions-misread-which-course-a-design-discussion-takes.md) |
+| design | [The bounded path's flag is written without the sentences that admit each observable change, in several sessions](the-bounded-path-flag-is-written-incomplete-in-several-sessions.md) |
 | design | [The claim check of a commit message is read at the session's start and needed at each commit that writes no head](the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit.md) |
 | design | [The first test for a losing alternative admits every rival of a head that earned its place as an interface](the-first-test-for-a-losing-alternative-admits-every-rival-of-an-interface-head.md) |
 | design | [A retrospective intake handles many unrelated findings at once, so its grounding may still load one session beyond one reading](the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session.md) |
@@ -58,6 +67,9 @@
 | design | [The installed review names neither of two questions of meaning that a passing check leaves open](the-review-does-not-ask-whether-items-are-cited-where-they-bear.md) |
 | design | [The record of a whole-set goal review must hold reviewers' material that is not in checked forms](the-whole-set-record-cannot-hold-its-reviewers-material-in-checked-forms.md) |
 | design | [The workflow assumes one owner, unnamed, which a project with several contributors does not have](the-workflow-assumes-one-unnamed-owner.md) |
+| design | [Turns omit the "Decided" section, or misstate what the owner was told, in several sessions](turns-omit-the-decided-section-in-several-sessions.md) |
+| design | [Lapses of the primer's rules on verifying before relying recur outside the claim check](verify-before-relying-lapses-recur-beyond-the-claim-check.md) |
+| design | [Slips against the primer's section on where knowledge goes recur, most in the reference forms of commit messages](where-knowledge-goes-slips-recur-in-commit-messages-and-heads.md) |
 | observation | [A dispatched agent can hand back while agents it dispatched in the background still run](a-dispatched-agent-can-hand-back-while-its-own-agents-run.md) |
 | observation | [A session whose agents work in slots of the pool is offered every project skill again, once per slot](a-session-whose-agents-work-in-slots-lists-every-skill-again.md) |
 | observation | [A subagent hung for 53 minutes on a shell command that read stdin with nothing feeding it](a-subagent-hung-on-a-command-reading-stdin-with-nothing-feeding-it.md) |

@@ -297,23 +297,6 @@ the standing-state review.
 `path@knowledge-architect@docs/retrospective-reports/`, counted from the commit that writes this
 line.
 
-## Guarding `design@agent-skills@caught-slip-is-no-finding`: sessions keep reporting a caught slip as a finding, so the volume each intake reads does not fall `##caught-slip-reported-as-finding`
-
-A retrospective's read-back and the defect kind **wrong** still let a session report a slip it
-caught as a finding with an id. The intake rules such a finding "no change", a lapse, which every
-procedure counts as success, and no procedure of the reporting session reads its own retrospective.
-
-**Fires when:** an analysis under `path@knowledge-architect@docs/retrospective-reports/` of a
-workflow file whose version ships the slip rule meets a finding with an id on a failure that the
-file's own text says a review, a check or the session itself caught before the merge, and that no
-text makes a finding.
-**Response:** open an issue of kind `design` on the delivery of the slip rule, with the instance.
-**Re-entry:** the intake of a retrospective workflow file, `skill@klarch-retrospective-intake`, and
-the standing-state review.
-**Watches until:** three commits on the main branch that add an analysis under
-`path@knowledge-architect@docs/retrospective-reports/` of a workflow file whose version ships the
-slip rule, counted from the commit that writes this line.
-
 ## Guarding `design@agent-skills@expectation-set-bounds-scope`: an expectation that constrains too few Components `##expectation-constrains-too-few-components`
 
 The decision rests on the premise that each expectation's principle names in its `**Constrains:**`

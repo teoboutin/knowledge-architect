@@ -33,6 +33,12 @@ searching the plan's files by hand. No command lists the highest number in use p
   retrospective file 2026-11-25-knowledge-architect-windows-and-macos-gates-klarch-workflow. The
   labels were given in the conversation before the plan document existed, so a command over the
   plan's files would list them only once its transcript is committed.
+- A further instance: 2026-11-27-knowledge-architect-changelog-command-slice-klarch-workflow,
+  v0.10.0-424-g863ad964, names under `primer@labelled-items` Q1 to Q3 reused beside D15 to D17 in a
+  milestone whose record already held Q1 and Q2; the self-consistency review caught it before the
+  merge.
+- A further instance, in ventus: 2026-12-04-ventus-shared-service-rescope-klarch-workflow, version
+  0.11.0, names under `primer@labelled-items` a label number reused, caught before the merge.
 
 ### Why it matters
 
