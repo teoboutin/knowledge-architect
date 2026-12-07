@@ -20,7 +20,7 @@ project with `[bogus-table]` and `x = 1` added to its manifest, staged:
 | --- | --- |
 | `klarch check` | `[bogus-table] is a table no extension of this binary reads`, exit 1 |
 | `commands::check` with `CheckMode::Working` or `CheckMode::Fix`, on `Manifest::load` | `PASSED: no findings`, exit 0 |
-| `commands::check` with `CheckMode::Staged`, on the same manifest | exit 1, since `path@check@src/commands/history.rs` configures its own snapshot's manifest |
+| `commands::check` with `CheckMode::Staged`, on the same manifest | exit 1, since `path@check@src/commands/history/tree.rs` configures its own snapshot's manifest |
 | `klarch index` and `klarch install-agent-skills` | exit 2 |
 | `commands::index` and `commands::install_agent_skills`, on the same manifest | exit 0 |
 

@@ -374,7 +374,7 @@ fn every_writer_refuses_while_the_preamble_holds_a_line_the_manifest_s_lacks() {
 
 /// The claim: each writer refuses while a `[walk]` row keeps out a changelog the tree holds, naming
 /// the row, and writes no byte, since the assembled file would omit that crate's entries.
-/// Mutation checked, caught: in `generated_list` of `path@check@src/commands/mod.rs`, the
+/// Mutation checked, caught: in `generated_list` of `path@check@src/commands/history/tree.rs`, the
 /// argument `inputs.present,` of `refusal` made `&Default::default(),`.
 #[test]
 fn every_writer_refuses_while_a_changelog_is_kept_out() {
@@ -567,7 +567,7 @@ fn check_fix_over_a_staged_defect_the_working_tree_repaired() {
 /// The claim: a `Cargo.toml` held as a symlink, which a `[walk]` row keeps, is read alike by
 /// `check` and `check --staged`: the files alone are listed for the changelog crates in both, so
 /// neither names the row as keeping a changelog crate's manifest out. Mutation checked, caught: in
-/// `commit_tree` of `path@check@src/commands/history.rs`, the listing `&files` handed to
+/// `commit_tree` of `path@check@src/commands/history/tree.rs`, the listing `&files` handed to
 /// `changelog_crates` made `&read.listing`.
 #[test]
 fn a_symlinked_cargo_toml_is_read_alike_in_the_working_tree_and_the_index() {

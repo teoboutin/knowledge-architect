@@ -472,8 +472,7 @@ stage_generated, Source, SnapshotEntry             crates/git/src/snapshot.rs
 init_repository, main_worktree_path, commit_of, inside_work_tree
                                                    crates/git/src/repository.rs
 Entry                                              crates/git/src/listing.rs
-generated_list                                     crates/check/src/commands/mod.rs (private)
-read_tree, commit_tree                             crates/check/src/commands/history.rs (private)
+generated_list, read_tree, commit_tree            crates/check/src/commands/history/tree.rs (private)
 cli::init, cli::locate, cli::refuse_a_foreign_build, cli::refuse_another_version, cli::run
 Purpose::Index                                     crates/check/src/extension.rs
 ObjectId, CommitObject::rewritten, write_tree (objects.rs); reword_refusals, Rewritten (rewrite.rs); top_level (repository.rs); run, refuse_index_file (crates/history/src/lib.rs): existing, built by slice 1
@@ -656,7 +655,7 @@ From `thread@history-commands@generated-files-at-replay` and
   runs none.
 - `check` publishes one function: the generated files of a tree read from git objects, with the
   binary's extensions, over `generated_list` and the tree assembly of
-  `path@check@src/commands/history.rs`, so the regeneration takes the one list
+  `path@check@src/commands/history/tree.rs`, so the regeneration takes the one list
   `design@model@one-list-of-generated-files` requires. `cli` holds only the adapter that implements
   the hook with that function, so `check` does not depend on the history crate.
 - The hook covers the replays the history commands drive, and no stopped `git rebase` or cherry-pick
