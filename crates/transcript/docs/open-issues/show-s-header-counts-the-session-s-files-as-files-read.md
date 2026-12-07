@@ -6,8 +6,9 @@ kind: defect
 ## Summary
 
 Every verb of `transcript` prints a header that opens "# files read: <n>". `show` reads every
-top-level file of the project to resolve the handle, then reads the session's own file again, and
-prints the header of that second read: its count is the shown session's files, not the files read.
+top-level file whose first chain line has a `cwd` in the project to resolve the handle, then reads
+the session's own file again, and prints the header of that second read: its count is the shown
+session's files, not the files read.
 A session took the line as evidence that `show` reads one file, and a premise put to the owner was
 false.
 
@@ -38,12 +39,36 @@ false.
 A reader of the header, a session or a reviewer, takes the line as a statement of what the command
 read, and a claim built on it is false, as the instance shows. The header of `show` is a printed
 form the installed text reads, per `design@transcript@transcript-query-verbs` and
-`design@knowledge-architect@printed-output-internal-unless-named`, so a new label owes a changelog
-entry of the `transcript` crate.
+`design@knowledge-architect@printed-output-internal-unless-named`, met through `cli`, and
+`path@cli@README.md` calls it stable, so a new label owes a changelog entry of the `cli` crate, per
+`design@knowledge-architect@entry-owning-component`, with the class
+`design@knowledge-architect@versioning-policy` gives a command change that breaks a reader of the
+old label.
+
+A fix is no bounded work of `skill@knowledge-architect-design`: no sentence of a stated contract
+admits a change to the label, since `design@transcript@transcript-query-verbs` says only "Each
+prints a header first" and the README calls the header stable. A fix built as bounded work, which
+printed "# files of the session: <n>" and, under `--json`, `"header": "session-files"`, was
+dropped at its review before the merge on that ground.
+
+That review found two more facts a fix must weigh, each reproduced over the fixture `gaps` of
+`path@testing@tests/transcripts/`:
+
+- the header of a shown session holds lines about files that are not the session's: `show` passes
+  every file of the project whose first chain line has no `cwd` to `note_no_cwd` after its second
+  read, so `show 9a9a9a9a#2` prints "# unrecognised first chain line "no cwd": 1, first at
+  -proj/7b7b7b7b-0000-0000-0000-000000000022.jsonl:2" under a count of 1; under `--redact`, the
+  header also holds the notes of the redaction. A label that names the count for the session's
+  files alone reads as the scope of those lines too;
+- no test reads the label of the header of `search`: in that review, changing its argument to the
+  session's label survived every test of `knowledge-architect-testing`,
+  `knowledge-architect-transcript`, `knowledge-architect` and `xtask`.
 
 ### What would close it
 
 The header of a shown session names its count for what it covers, such as "# files of the
 session: 1", or prints both counts, the choice made in the fix; with a test through the binary over
 a transcript directory of two sessions in two files, in which `show` of one prints its new label
-with the count 1, and `list` still prints "# files read: 2".
+with the count 1, and `list` and `search` still print "# files read: 2"; with the changelog entry
+of `cli`; and with the scope of the lines about files the session does not hold stated, whatever
+the label.
