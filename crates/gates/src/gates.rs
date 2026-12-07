@@ -50,7 +50,9 @@ pub enum Distiller {
     Whole,
     /// The output without cargo's build-progress lines, such as a linter's.
     WithoutProgress,
-    /// libtest's output reduced to each failing binary's failures block, and cargo's rerun hint.
+    /// libtest's output reduced to each failing binary's failures block, and each of cargo's
+    /// `error:` lines with the lines that continue it: the rerun hint, the cause of a binary that
+    /// died, such as by a signal, and the list of failed targets.
     /// An output with no failures block, such as a compile failure, passes through whole, minus
     /// cargo's progress lines, as [`Distiller::WithoutProgress`] shows it.
     Tests,
