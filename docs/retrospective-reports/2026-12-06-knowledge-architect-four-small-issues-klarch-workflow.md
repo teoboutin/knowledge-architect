@@ -93,7 +93,7 @@ Members: 2026-12-06-knowledge-architect-four-small-issues-klarch-workflow W2.
   meets the re-entry point's words.
 
 Default: open an issue: the re-entry point of `issue@agent-skills@a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain` rewritten to a change that adds or changes a rule.
-Outcome: for the owner (a scope no goal ranks: whether the intake takes up the issue's question in its own change, or leaves it with its re-entry point rewritten): pending
+Outcome: for the owner (a scope no goal ranks: whether the intake takes up the issue's question in its own change, or leaves it with its re-entry point rewritten): open an issue: the re-entry point of `issue@agent-skills@a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain` rewritten to a change that adds or changes a rule. The owner: "Agreed on the others."
 
 ## installed-file-change-answers: the answers on an installed file changed
 

@@ -78,7 +78,7 @@ Members: 2026-12-06-knowledge-architect-four-small-issues P1, 2026-12-06-knowled
   landed.
 
 Default: no change: `principle@owner-brings-a-design-question` and `design@agent-skills@settled-means-recorded` stand, and a dictated instruction keeps its grounding on the bounded path.
-Outcome: for the owner (a reading of `goal@the-owner-s-word-is-verified` and the scope of `principle@owner-brings-a-design-question`, which no argument of the record ranks): pending
+Outcome: for the owner (a reading of `goal@the-owner-s-word-is-verified` and the scope of `principle@owner-brings-a-design-question`, which no argument of the record ranks): no change: `principle@owner-brings-a-design-question` and `design@agent-skills@settled-means-recorded` stand, and a dictated instruction keeps its grounding on the bounded path. The owner: "Agreed on the others."
 
 ## caught-slips-tally: the answers on caught slips of the received files, tallied by instruction
 

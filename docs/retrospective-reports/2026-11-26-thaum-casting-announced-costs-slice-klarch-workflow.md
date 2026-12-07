@@ -153,7 +153,7 @@ S-agent-unfinished.
   of `report-file-redirect-for-every-dispatch`.
 
 Default: open an issue: the three sessions added as instances of `issue@agent-skills@a-dispatched-agent-can-hand-back-while-its-own-agents-run`, widened to background commands, and no instruction added.
-Outcome: for the owner (a fact only the owner holds: what these sessions would have lacked without an instruction on background work): pending
+Outcome: for the owner (a fact only the owner holds: what these sessions would have lacked without an instruction on background work): open an issue: the three sessions added as instances of `issue@agent-skills@a-dispatched-agent-can-hand-back-while-its-own-agents-run`, widened to background commands, and no instruction added. The owner: "Agreed on the others."
 
 ## tripwire-horizon-counted-by-hand: a tripwire's horizon is counted by hand
 

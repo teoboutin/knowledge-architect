@@ -172,7 +172,7 @@ Members: 2026-12-04-ventus-backend-protocol-slice-4-klarch-workflow C3,
   if taken in, the todo issue written in the edits file.
 
 Default: no change, the task not taken in; the rewrite half no change, served by `klarch history reword`.
-Outcome: for the owner (whether the owner takes in the task, per `goal@tasks-a-tool-does-better-are-the-tool-s`): pending
+Outcome: for the owner (whether the owner takes in the task, per `goal@tasks-a-tool-does-better-are-the-tool-s`): no change, the task not taken in; the rewrite half no change, served by `klarch history reword`. The owner: "Agreed on the others."
 
 ## installed-file-change-answers: the answers on an installed file changed
 

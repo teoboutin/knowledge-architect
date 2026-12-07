@@ -158,7 +158,7 @@ Members: 2026-12-02-knowledge-architect-dev-profile-and-ci-klarch-workflow C6, 2
   `rejected@agent-skills@checked-commit-form-by-subject`, with no new argument.
 
 Default: open an issue, a new entry of kind `todo` in `history` on a warning of `history reword` naming the messages and files that quote a subject it rewrites; the `commits` check stays rejected.
-Outcome: for the owner (whether the owner takes the task in, which `goal@tasks-a-tool-does-better-are-the-tool-s` reserves to the owner): pending
+Outcome: for the owner (whether the owner takes the task in, which `goal@tasks-a-tool-does-better-are-the-tool-s` reserves to the owner): open an issue, a new entry of kind `todo` in `history` on a warning of `history reword` naming the messages and files that quote a subject it rewrites; the `commits` check stays rejected. The owner: "Agreed on the others."
 
 ## relocation-comparison-by-script: reviewers of relocation compared moved text with its origin by scripts
 

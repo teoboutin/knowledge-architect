@@ -1277,7 +1277,7 @@ Members: 2026-11-26-knowledge-architect-citation-free-slice-klarch-workflow S-to
   its text: that is the admission standard's question, asked when a part is taken in.
 
 Default: none is taken in at this intake; the reports stay in this analysis and in history, and a part the owner takes in opens an issue in the Component that would ship it.
-Outcome: for the owner (a choice `goal@generic-tools-and-procedures-are-shipped` reserves to the owner: which generic parts to take in): pending
+Outcome: for the owner (a choice `goal@generic-tools-and-procedures-are-shipped` reserves to the owner: which generic parts to take in): none is taken in at this intake; the reports stay in this analysis and in history, and a part the owner takes in opens an issue in the Component that would ship it. The owner: "Agreed on the others."
 
 ## reword-has-no-command: rewording an older commit's message is carried by a hand-written script
 

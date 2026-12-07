@@ -211,7 +211,7 @@ Members: 2026-12-06-knowledge-architect-plan-documents-thinning-klarch-workflow 
   document adds is read where its attribution is checked.
 
 Default: no change: the task is not taken in, a citation's line being read where its attribution is checked.
-Outcome: for the owner (whether the owner takes a task in, which `goal@tasks-a-tool-does-better-are-the-tool-s` reserves to the owner): pending
+Outcome: for the owner (whether the owner takes a task in, which `goal@tasks-a-tool-does-better-are-the-tool-s` reserves to the owner): no change: the task is not taken in, a citation's line being read where its attribution is checked. The owner: "Agreed on the others."
 
 ## installed-file-change-answers: the answers on an installed file changed
 
