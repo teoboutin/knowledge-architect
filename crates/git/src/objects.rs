@@ -305,6 +305,27 @@ pub fn read_commit_object(root: &Path, id: &ObjectId) -> io::Result<CommitObject
     CommitObject::parse(raw)
 }
 
+/// Write `bytes` into the object store as a blob, and give its id; no ref, no index and no
+/// working-tree file is touched, so a blob no tree names is removed by `git gc`.
+///
+/// # Errors
+///
+/// An `Err` carrying git's reason where `git hash-object` fails, as [`Invocation::output`] says.
+///
+/// # Panics
+///
+/// When the operating system cannot create the thread that writes git's input, as
+/// [`Invocation::output`] says.
+pub fn write_blob(root: &Path, bytes: &[u8]) -> io::Result<ObjectId> {
+    let out = write_blob_invocation(root).stdin(bytes.to_vec()).output()?;
+    printed_id(&out, "`git hash-object`")
+}
+
+/// `git hash-object -w --stdin`, unrun, with `gc.auto=0`.
+fn write_blob_invocation(root: &Path) -> Invocation {
+    git(root).args(["-c", "gc.auto=0", "hash-object", "-w", "--stdin"])
+}
+
 /// `git hash-object -w -t commit --stdin`, unrun, with `gc.auto=0`.
 fn write_commit_invocation(root: &Path) -> Invocation {
     git(root).args([
@@ -918,7 +939,12 @@ mod tests {
     #[test]
     fn every_writing_invocation_of_the_objects_turns_automatic_gc_off() {
         let root = Path::new(".");
-        let expected: [(&str, Invocation, &[&str]); 2] = [
+        let expected: [(&str, Invocation, &[&str]); 3] = [
+            (
+                "write_blob",
+                write_blob_invocation(root),
+                &["-c", "gc.auto=0", "hash-object", "-w", "--stdin"],
+            ),
             (
                 "write_commit_object",
                 write_commit_invocation(root),

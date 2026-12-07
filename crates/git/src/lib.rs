@@ -84,7 +84,7 @@ pub use listing::{
     EntryKind,
 };
 pub use objects::{
-    make_tree, read_commit_object, read_tree_entries, write_commit_object, write_tree,
+    make_tree, read_commit_object, read_tree_entries, write_blob, write_commit_object, write_tree,
     CommitObject, ObjectId, ObjectKind, TreeChange, TreeEntry,
 };
 pub use refs::{

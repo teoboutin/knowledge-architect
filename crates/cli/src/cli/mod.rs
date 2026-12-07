@@ -26,9 +26,11 @@ use crate::check::commands::{self, CheckMode, IndexMode};
 use crate::extension::Extension;
 use crate::{FindError, Manifest};
 
+mod generated_files;
 mod history;
 pub use history::{
-    HistoryArgs, HistoryBackupsArgs, HistoryListLargePathsArgs, HistoryRewordArgs, HistoryVerb,
+    HistoryArgs, HistoryBackupsArgs, HistoryListLargePathsArgs, HistoryMoveCommitsArgs,
+    HistoryRewordArgs, HistorySquashScatteredArgs, HistoryVerb,
 };
 mod transcript;
 pub use transcript::{
@@ -604,12 +606,12 @@ pub fn run(
         Command::History(args) => {
             // Before the top level is asked of git, as the history crate refuses before git runs.
             knowledge_architect_history::refuse_index_file()?;
-            knowledge_architect_history::run(
-                &work_tree_top()?,
-                &args.verb.typed()?,
-                manifest.history_base(),
-                None,
-            )
+            let top = work_tree_top()?;
+            let command = args.verb.typed()?;
+            // The hook, built where the manifest is found, runs on each new commit's tree of a
+            // rewrite that changes trees.
+            let hook = generated_files::GeneratedFiles::new(manifest.root(), checker, extensions)?;
+            knowledge_architect_history::run(&top, &command, manifest.history_base(), Some(&hook))
         }
         // A binary hands `init` to [`init`] before it locates a project, since `init` is what
         // makes one, per `design@cli@init-is-handed-over-before-a-project-is-located`; reaching

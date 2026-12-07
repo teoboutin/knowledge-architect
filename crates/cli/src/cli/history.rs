@@ -7,7 +7,9 @@ use std::ffi::OsString;
 use std::path::PathBuf;
 
 use knowledge_architect_history::{
-    parse_days, parse_size, BackupsArgs, Command, ListLargePathsArgs, RewordArgs, DEFAULT_MIN_BYTES,
+    parse_days, parse_size, Anchor, BackupsArgs, Command, Destination, GatherMessage,
+    ListLargePathsArgs, MoveCommitsArgs, RewordArgs, Selection, SquashScatteredArgs,
+    DEFAULT_MIN_BYTES,
 };
 
 /// The arguments of `history`.
@@ -34,6 +36,13 @@ pub enum HistoryVerb {
     /// List every backup ref a rewrite left, each marked where it holds a commit no other ref
     /// holds, and drop, with `--apply`, only those whose commits another ref holds.
     Backups(HistoryBackupsArgs),
+    /// Move named commits of the branch right after a destination, or, with `--onto`, every
+    /// commit of the branch onto a new base; trees are merged, a conflict in a generated file
+    /// resolved by writing it again; the plan alone without `--apply`.
+    MoveCommits(HistoryMoveCommitsArgs),
+    /// Gather named commits of the branch into one at an anchor, or, with `--fixups`, fold each
+    /// `fixup!`, `amend!` and `squash!` commit into its target; the plan alone without `--apply`.
+    SquashScattered(HistorySquashScatteredArgs),
 }
 
 /// The arguments of `history list-large-paths`.
@@ -98,6 +107,78 @@ pub struct HistoryBackupsArgs {
     pub apply: bool,
 }
 
+/// The arguments of `history move-commits`: commits named with `--after`, or none with `--onto`.
+/// The group `destination` takes one of its two arguments.
+#[derive(Args)]
+#[command(group(clap::ArgGroup::new("destination").required(true).args(["after", "onto"])))]
+pub struct HistoryMoveCommitsArgs {
+    /// The commits of the branch to move, kept in their order on the branch.
+    #[arg(value_name = "COMMIT", conflicts_with = "onto")]
+    pub commits: Vec<String>,
+    /// The commit the named commits are placed right after: a commit of the branch not named, or
+    /// the branch's merge base, which puts them first.
+    #[arg(long, value_name = "REV", requires = "commits")]
+    pub after: Option<String>,
+    /// The new base every commit of the branch is moved onto, in its order: the rebase onto a
+    /// moved main branch. It takes no commit named.
+    #[arg(long, value_name = "REV")]
+    pub onto: Option<String>,
+    /// The revision the branch was cut from: the range is `merge-base(<base>, HEAD)..HEAD`. It
+    /// overrides the manifest's `[history] base`, and is needed where no manifest declares one.
+    #[arg(long, value_name = "REV")]
+    pub base: Option<String>,
+    /// Write: replay, verify, keep the old head in a backup ref, move the branch and bring the
+    /// index and the working tree to the new tip; without it, the plan alone.
+    #[arg(long)]
+    pub apply: bool,
+}
+
+/// The arguments of `history squash-scattered`: commits named, or `--fixups`, which takes none of
+/// the options of a gather. The group `selection` takes one of its two arguments.
+#[derive(Args)]
+#[command(group(clap::ArgGroup::new("selection").required(true).args(["commits", "fixups"])))]
+pub struct HistorySquashScatteredArgs {
+    /// The commits of the branch to gather into one, two or more.
+    #[arg(value_name = "COMMIT")]
+    pub commits: Vec<String>,
+    /// Fold each `fixup!`, `amend!` and `squash!` commit of the branch into its target, as git's
+    /// autosquash does.
+    #[arg(long, conflicts_with_all = ["anchor", "message_file", "keep_anchor_message"])]
+    pub fixups: bool,
+    /// Where the gathered commit sits: `oldest` or `newest` of the named commits, or one of them
+    /// named as a revision.
+    #[arg(long, value_name = "ANCHOR", default_value = "oldest")]
+    pub anchor: String,
+    /// The file the gathered commit's message is read from, byte for byte, in place of the named
+    /// messages joined oldest first.
+    #[arg(
+        long = "message-file",
+        value_name = "FILE",
+        conflicts_with = "keep_anchor_message"
+    )]
+    pub message_file: Option<PathBuf>,
+    /// Keep the anchor's message, in place of the named messages joined oldest first.
+    #[arg(long = "keep-anchor-message")]
+    pub keep_anchor_message: bool,
+    /// The revision the branch was cut from: the range is `merge-base(<base>, HEAD)..HEAD`. It
+    /// overrides the manifest's `[history] base`, and is needed where no manifest declares one.
+    #[arg(long, value_name = "REV")]
+    pub base: Option<String>,
+    /// Write: replay, verify, keep the old head in a backup ref, move the branch and bring the
+    /// index and the working tree to the new tip; without it, the plan alone.
+    #[arg(long)]
+    pub apply: bool,
+}
+
+/// The anchor `--anchor` names: `oldest`, `newest`, or a revision of one of the named commits.
+fn anchor(value: &str) -> Anchor {
+    match value {
+        "oldest" => Anchor::Oldest,
+        "newest" => Anchor::Newest,
+        revision => Anchor::Commit(revision.to_string()),
+    }
+}
+
 impl HistoryVerb {
     /// The subcommand as the history crate's type holds it.
     ///
@@ -136,6 +217,37 @@ impl HistoryVerb {
             HistoryVerb::Backups(a) => Command::Backups(BackupsArgs {
                 older_than_days: a.older_than,
                 drop: a.drop.clone(),
+                apply: a.apply,
+            }),
+            HistoryVerb::MoveCommits(a) => Command::MoveCommits(MoveCommitsArgs {
+                commits: a.commits.clone(),
+                destination: match (&a.after, &a.onto) {
+                    (_, Some(onto)) => Destination::Onto(onto.clone()),
+                    (Some(after), None) => Destination::After(after.clone()),
+                    (None, None) => {
+                        return Err("`move-commits` takes `--after <REV>` or `--onto <REV>`; \
+                             nothing was written"
+                            .to_string())
+                    }
+                },
+                base: a.base.clone(),
+                apply: a.apply,
+            }),
+            HistoryVerb::SquashScattered(a) => Command::SquashScattered(SquashScatteredArgs {
+                selection: if a.fixups {
+                    Selection::Fixups
+                } else {
+                    Selection::Named {
+                        commits: a.commits.clone(),
+                        anchor: anchor(&a.anchor),
+                        message: match (&a.message_file, a.keep_anchor_message) {
+                            (Some(file), _) => GatherMessage::File(file.clone()),
+                            (None, true) => GatherMessage::KeepAnchor,
+                            (None, false) => GatherMessage::Joined,
+                        },
+                    }
+                },
+                base: a.base.clone(),
                 apply: a.apply,
             }),
         })
@@ -217,6 +329,86 @@ mod tests {
                 drop: vec!["r".to_string()],
                 apply: true,
             })
+        );
+    }
+
+    /// The claim: the conversion of `move-commits` carries the commits, `--after` or `--onto`,
+    /// the base and `--apply`; that of `squash-scattered` carries `--fixups`, or the commits, the
+    /// anchor read as `oldest`, `newest` or a revision, and the message, a file over the anchor's,
+    /// the named messages joined by default. Mutations checked, in `typed`:
+    /// `(_, Some(onto)) => Destination::Onto(onto.clone()),` made
+    /// `(_, Some(onto)) => Destination::After(onto.clone()),`; `(None, true) =>
+    /// GatherMessage::KeepAnchor,` made `(None, true) => GatherMessage::Joined,`; in `anchor`,
+    /// `"newest" => Anchor::Newest,` removed; each caught.
+    #[test]
+    fn move_commits_and_squash_scattered_convert_their_fields() {
+        let moved = |after: Option<&str>, onto: Option<&str>, commits: &[&str]| {
+            HistoryVerb::MoveCommits(HistoryMoveCommitsArgs {
+                commits: commits.iter().map(|c| c.to_string()).collect(),
+                after: after.map(str::to_string),
+                onto: onto.map(str::to_string),
+                base: Some("main".to_string()),
+                apply: true,
+            })
+            .typed()
+            .expect("a command")
+        };
+        assert_eq!(
+            moved(Some("d"), None, &["a", "b"]),
+            Command::MoveCommits(MoveCommitsArgs {
+                commits: vec!["a".to_string(), "b".to_string()],
+                destination: Destination::After("d".to_string()),
+                base: Some("main".to_string()),
+                apply: true,
+            })
+        );
+        assert_eq!(
+            moved(None, Some("origin/main"), &[]),
+            Command::MoveCommits(MoveCommitsArgs {
+                commits: Vec::new(),
+                destination: Destination::Onto("origin/main".to_string()),
+                base: Some("main".to_string()),
+                apply: true,
+            })
+        );
+        let gathered = |fixups: bool, anchor: &str, file: Option<&str>, keep: bool| {
+            let Command::SquashScattered(args) =
+                HistoryVerb::SquashScattered(HistorySquashScatteredArgs {
+                    commits: vec!["a".to_string(), "b".to_string()],
+                    fixups,
+                    anchor: anchor.to_string(),
+                    message_file: file.map(PathBuf::from),
+                    keep_anchor_message: keep,
+                    base: None,
+                    apply: false,
+                })
+                .typed()
+                .expect("a command")
+            else {
+                panic!("not squash-scattered");
+            };
+            args.selection
+        };
+        assert_eq!(gathered(true, "oldest", None, false), Selection::Fixups);
+        let named = |anchor, message| Selection::Named {
+            commits: vec!["a".to_string(), "b".to_string()],
+            anchor,
+            message,
+        };
+        assert_eq!(
+            gathered(false, "oldest", None, false),
+            named(Anchor::Oldest, GatherMessage::Joined)
+        );
+        assert_eq!(
+            gathered(false, "newest", None, true),
+            named(Anchor::Newest, GatherMessage::KeepAnchor)
+        );
+        assert_eq!(
+            gathered(false, "b", Some("m.txt"), false),
+            named(
+                Anchor::Commit("b".to_string()),
+                GatherMessage::File(PathBuf::from("m.txt"))
+            )
         );
     }
 

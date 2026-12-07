@@ -86,13 +86,23 @@ Versions with no category and no class: 0.1.0.
   alone without `--apply`, and with it the old head kept in a backup ref under
   `refs/klarch-history/` and the branch moved by compare-and-swap; the command
   `history backups [--older-than <n>d] [--drop <ref>...] [--apply]`, the backup refs listed and
-  dropped only where another ref holds their commits; `history` also runs in a git repository
+  dropped only where another ref holds their commits; the command
+  `history move-commits <commit>... --after <rev>` or `history move-commits --onto <rev>`, named
+  commits moved right after a destination, or every commit of the branch moved onto a new base;
+  the command `history squash-scattered <commit>... [--anchor oldest|newest|<commit>]
+  [--message-file <file> | --keep-anchor-message]` or `history squash-scattered --fixups`, named
+  commits gathered into one, or each `fixup!`, `amend!` and `squash!` commit folded into its
+  target; both with `[--base <rev>] [--apply]`, merging each commit onto its new parent with
+  `git merge-tree`, which needs git 2.40 or newer, refusing a dirty tree, writing again the
+  generated files of each new commit where a manifest of the repository is found, so a conflict
+  confined to them is resolved, and with `--apply` bringing the index and the working tree to the
+  new tip; `history` also runs in a git repository
   where no manifest of the repository is found, none at or above the working directory or one above
   the top level of its work tree, where it refuses a binary built from another checkout and meets no
   version refusal. A binary hands it to `cli::history` where `cli::history_without_manifest` answers
   `true` for what `cli::locate_typed` found, as the setup skill's snippet shows; `Command::History`,
   `HistoryArgs`, `HistoryVerb`, `HistoryListLargePathsArgs`, `HistoryRewordArgs`,
-  `HistoryBackupsArgs`, `cli::history`,
+  `HistoryBackupsArgs`, `HistoryMoveCommitsArgs`, `HistorySquashScatteredArgs`, `cli::history`,
   `cli::history_without_manifest`, `cli::locate_typed`, and `FindError` re-exported at the crate's
   root. `Manifest::find`, re-exported at the crate's root, now stops at a directory's
   entry for the manifest that cannot be read for a reason other than its absence, such as a
