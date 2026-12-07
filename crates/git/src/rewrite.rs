@@ -1,19 +1,23 @@
-//! The rewrites of a range of commits, composed of the objects and refs of the library: today the
-//! reword, which replaces the messages of commits and keeps every tree.
+//! The rewrites of a range of commits, composed of the objects and refs of the library: the reword,
+//! which replaces the messages of commits and keeps every tree, and the merge replay, which writes
+//! each commit again onto a new parent, by [`replay`], or folds commits into others, by [`fold`],
+//! each step merged by [`merge_tree`].
 //!
 //! Why the operations sit in modules by domain, each asking git through `Invocation`:
 //! `design@git@operations-in-modules-by-domain`. A rewrite writes objects through
 //! `path@git@src/objects.rs`, whose writing invocations carry `-c gc.auto=0`, and moves no ref:
 //! which ref moves, and when, is its caller's.
 
+use crate::invocation::git;
 use crate::objects::{
     check_commit_object, read_commit_object, write_commit_object, CommitCheck, CommitObject,
     ObjectId,
 };
-use std::collections::BTreeMap;
+use crate::repository::{version, GitVersion};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt;
 use std::io;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// Why a message cannot be a commit's: it holds a NUL byte, which a commit object cannot carry,
 /// since git reads the message as text ending at the first NUL.
@@ -201,7 +205,7 @@ pub fn reword(
     if let Some(refused) = reword_refusals(base, &objects, messages).into_iter().next() {
         return Err(refused);
     }
-    replay(base, &objects, messages, |_, new| {
+    rewrite_each(base, &objects, messages, |_, new| {
         write_commit_object(root, new).map_err(RewordError::Git)
     })
 }
@@ -233,7 +237,7 @@ pub fn reword_object_refusal(
     commits: &[(ObjectId, CommitObject)],
     messages: &BTreeMap<ObjectId, Vec<u8>>,
 ) -> io::Result<Option<(ObjectId, String)>> {
-    let stopped = replay(
+    let stopped = rewrite_each(
         base,
         commits,
         messages,
@@ -259,7 +263,7 @@ enum Stop {
 /// its tree, its new parent and the message `messages` gives it or its own, `hash` giving the id
 /// of each object that differs from the old, its old commit beside it; a commit that does not
 /// differ keeps its id. The one replay [`reword`] writes and [`reword_object_refusal`] checks.
-fn replay<E>(
+fn rewrite_each<E>(
     base: &ObjectId,
     commits: &[(ObjectId, CommitObject)],
     messages: &BTreeMap<ObjectId, Vec<u8>>,
@@ -285,10 +289,524 @@ fn replay<E>(
     })
 }
 
+/// The first version of git whose `merge-tree` takes `--merge-base`, which every step of the merge
+/// replay passes, per the release notes of git 2.40.0.
+pub const MERGE_TREE_FLOOR: GitVersion = GitVersion {
+    major: 2,
+    minor: 40,
+    patch: 0,
+};
+
+/// What [`merge_tree`] wrote: the merged tree, or a tree holding git's conflict markers with the
+/// paths in conflict.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Merged {
+    /// The merge met no conflict.
+    Clean(ObjectId),
+    /// The merge met a conflict at each of `paths`, as git spells them from the top of the
+    /// repository, in git's order, each once; `tree` holds the conflicted files with git's markers.
+    Conflicted {
+        /// The tree git wrote.
+        tree: ObjectId,
+        /// The paths in conflict.
+        paths: Vec<Vec<u8>>,
+    },
+}
+
+impl Merged {
+    /// The tree written, clean or with conflict markers.
+    pub fn tree(&self) -> &ObjectId {
+        match self {
+            Merged::Clean(tree) | Merged::Conflicted { tree, .. } => tree,
+        }
+    }
+}
+
+/// Why [`merge_tree`] merged nothing.
+#[derive(Debug)]
+pub enum MergeTreeError {
+    /// The git that serves the repository is older than [`MERGE_TREE_FLOOR`]; the version found.
+    GitTooOld(GitVersion),
+    /// git failed, with its reason.
+    Git(io::Error),
+}
+
+impl fmt::Display for MergeTreeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            MergeTreeError::GitTooOld(found) => write!(
+                f,
+                "git {found} serves the repository, and the merge replay needs git \
+                 {MERGE_TREE_FLOOR} or newer, whose `merge-tree` takes `--merge-base`"
+            ),
+            MergeTreeError::Git(e) => e.fmt(f),
+        }
+    }
+}
+
+impl std::error::Error for MergeTreeError {}
+
+/// `Ok` where `found` is [`MERGE_TREE_FLOOR`] or newer, [`MergeTreeError::GitTooOld`] otherwise.
+/// Pure, so the floor is tested over any version.
+fn check_floor(found: GitVersion) -> Result<(), MergeTreeError> {
+    if found < MERGE_TREE_FLOOR {
+        return Err(MergeTreeError::GitTooOld(found));
+    }
+    Ok(())
+}
+
+/// Merge the commits `ours` and `theirs` over the commit `base`, as
+/// `git merge-tree --write-tree --merge-base=<base> <ours> <theirs>` does, and give the tree it
+/// writes: [`Merged::Clean`], or [`Merged::Conflicted`] with the paths in conflict. Applying the
+/// change of a commit `C` onto `N` is the merge of `N` and `C` over `C`'s parent. Nothing is
+/// written but objects, which no ref reaches; the index and the working tree are not read.
+///
+/// The version of git is asked first, by [`version`]: `--merge-base` needs [`MERGE_TREE_FLOOR`].
+///
+/// # Errors
+///
+/// - [`MergeTreeError::GitTooOld`] below [`MERGE_TREE_FLOOR`], before any merge runs;
+/// - [`MergeTreeError::Git`] where git fails, as distinct from meeting a conflict, with git's
+///   reason, as [`crate::Invocation::output`] says.
+pub fn merge_tree(
+    root: &Path,
+    base: &ObjectId,
+    ours: &ObjectId,
+    theirs: &ObjectId,
+) -> Result<Merged, MergeTreeError> {
+    check_floor(version(root).map_err(MergeTreeError::Git)?)?;
+    merge_tree_unchecked(root, base, ours, theirs).map_err(MergeTreeError::Git)
+}
+
+/// [`merge_tree`] without its version check, for a caller that made it once.
+fn merge_tree_unchecked(
+    root: &Path,
+    base: &ObjectId,
+    ours: &ObjectId,
+    theirs: &ObjectId,
+) -> io::Result<Merged> {
+    let invocation = git(root)
+        .args(["-c", "gc.auto=0", "merge-tree", "--write-tree", "-z"])
+        .args(["--name-only", "--no-messages"])
+        .args([format!("--merge-base={base}")])
+        .args([ours.as_str(), theirs.as_str()])
+        // git exits 1 where the merge met a conflict, having written its tree.
+        .accept(1);
+    let (code, out) = invocation.code_and_output()?;
+    parse_merge_tree(code, &out)
+}
+
+/// The output of `git merge-tree --write-tree -z --name-only --no-messages`, which exited `code`:
+/// the tree's id ending in a NUL byte, then, after a conflict, each conflicted path ending in one,
+/// a path named once per stage it holds.
+fn parse_merge_tree(code: i32, out: &[u8]) -> io::Result<Merged> {
+    let mut fields = out.split(|b| *b == 0).filter(|f| !f.is_empty());
+    let tree = fields
+        .next()
+        .and_then(|f| std::str::from_utf8(f).ok())
+        .and_then(ObjectId::from_hex)
+        .ok_or_else(|| {
+            io::Error::other(format!(
+                "`git merge-tree` printed `{}`, which names no tree",
+                String::from_utf8_lossy(out)
+            ))
+        })?;
+    if code == 0 {
+        return Ok(Merged::Clean(tree));
+    }
+    let mut paths: Vec<Vec<u8>> = Vec::new();
+    for path in fields {
+        if paths.last().map(Vec::as_slice) != Some(path) {
+            paths.push(path.to_vec());
+        }
+    }
+    Ok(Merged::Conflicted { tree, paths })
+}
+
+/// One fold of [`fold`]: the commits `fixups`, in the order given, folded into the commit
+/// `target`, which takes the message `message`, byte for byte.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Fold {
+    /// The commit the fixups are folded into, which keeps its place in the range.
+    pub target: ObjectId,
+    /// The commits folded into it, in the order their changes are applied.
+    pub fixups: Vec<ObjectId>,
+    /// The message of the commit written in the target's place.
+    pub message: Vec<u8>,
+}
+
+/// Why [`replay`] or [`fold`] wrote nothing.
+#[derive(Debug)]
+pub enum ReplayError {
+    /// The git that serves the repository is older than [`MERGE_TREE_FLOOR`]; the version found.
+    GitTooOld(GitVersion),
+    /// `commit` does not have exactly one parent: a merge, or a root commit. `parents` is what its
+    /// own object names, whatever a replace ref or a grafts file says.
+    NotOneParent {
+        /// The commit.
+        commit: ObjectId,
+        /// The parents its object names.
+        parents: Vec<ObjectId>,
+    },
+    /// A fold names `commit`, as a target or a fixup, and it is not among the commits replayed.
+    NotInRange(ObjectId),
+    /// `commit` is named twice across the folds, as a target or a fixup.
+    NamedTwice(ObjectId),
+    /// The message of the fold of `target` cannot be a commit's.
+    Message {
+        /// The target of the fold.
+        target: ObjectId,
+        /// Why.
+        error: MessageError,
+    },
+    /// git failed, with its reason; objects written before the failure are reached by no ref.
+    Git(io::Error),
+}
+
+impl fmt::Display for ReplayError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ReplayError::GitTooOld(found) => MergeTreeError::GitTooOld(*found).fmt(f),
+            ReplayError::NotOneParent { commit, parents } => write!(
+                f,
+                "commit {commit} names {} parent(s), and the merge replay replays only commits \
+                 with one parent",
+                parents.len()
+            ),
+            ReplayError::NotInRange(commit) => {
+                write!(f, "commit {commit} is not among the commits replayed")
+            }
+            ReplayError::NamedTwice(commit) => {
+                write!(f, "commit {commit} is named by more than one fold")
+            }
+            ReplayError::Message { target, error } => write!(f, "commit {target}: {error}"),
+            ReplayError::Git(e) => e.fmt(f),
+        }
+    }
+}
+
+impl std::error::Error for ReplayError {}
+
+/// One step of a [`Replay`]: the change of `commit` merged onto the commit written last.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Step {
+    /// The commit of the range whose change this step applies.
+    pub commit: ObjectId,
+    /// The tree of the commit the commit this step closes will name as its parent: the commit
+    /// written last for a commit replayed alone, the commit written before the target for a fold.
+    /// A closing tree equal to it is a commit the rewrite empties.
+    pub parent_tree: ObjectId,
+    /// The tree the merge wrote, or the paths in conflict.
+    pub merged: Merged,
+    /// Whether [`Replay::write`] for this step writes a commit of the new history: a commit
+    /// replayed alone, or the last step of a fold. A step that does not close writes a provisional
+    /// commit, which the next step of its fold merges onto and no ref or later commit reaches.
+    pub closes: bool,
+}
+
+/// What [`Replay::write`] wrote.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Written {
+    /// The commit written.
+    pub id: ObjectId,
+    /// Whether it is provisional, as [`Step::closes`] says.
+    pub provisional: bool,
+}
+
+/// How the commit of one change is written.
+#[derive(Debug)]
+enum Finish {
+    /// Alone, with its own message.
+    Own,
+    /// A step of a fold before its last: a provisional commit.
+    Provisional,
+    /// The last step of a fold: the target, given by its object, with the fold's message.
+    Fold {
+        target: ObjectId,
+        object: CommitObject,
+        message: Vec<u8>,
+    },
+}
+
+/// One commit of the range, as the replay applies it.
+#[derive(Debug)]
+struct Change {
+    commit: ObjectId,
+    object: CommitObject,
+    /// The one parent its object names, the base of its merge.
+    parent: ObjectId,
+    finish: Finish,
+}
+
+/// A merge replay under way, which [`replay`] and [`fold`] give: one step per commit of the range,
+/// the caller asking each step's merge with [`Replay::step`], deciding which conflicts it accepts,
+/// changing the tree where it chooses, and writing it with [`Replay::write`]; then
+/// [`Replay::finish`] gives the new head. A commit replayed alone whose parent is the commit
+/// written last is kept as it is, with no step: the start of the range the rewrite leaves alone
+/// keeps its ids and its signatures. No ref moves, and the index and the working tree are not read.
+#[derive(Debug)]
+pub struct Replay {
+    root: PathBuf,
+    changes: VecDeque<Change>,
+    /// The commit written last, or kept, and its tree.
+    tip: ObjectId,
+    tip_tree: ObjectId,
+    /// The commit the fold under way will name as its parent, and its tree.
+    fold_parent: Option<(ObjectId, ObjectId)>,
+    /// The change of the step given and not yet written.
+    pending: Option<Change>,
+    signatures_dropped: Vec<ObjectId>,
+}
+
+/// Replay `commits`, oldest first, onto the commit `onto`: each commit's change, the difference
+/// from the one parent its object names to it, is merged onto the commit written before it, `onto`
+/// for the first, as [`Replay`] says. Every commit keeps its message, its author and its committer
+/// headers byte for byte; the replay of a list in another order than the range's moves commits, and
+/// the replay of the range onto another base moves the range.
+///
+/// # Errors
+///
+/// Before any write: [`ReplayError::GitTooOld`], as [`merge_tree`] refuses;
+/// [`ReplayError::NotOneParent`] for a merge or a root commit; [`ReplayError::Git`] where git fails
+/// to read a commit or its version.
+pub fn replay(root: &Path, onto: &ObjectId, commits: &[ObjectId]) -> Result<Replay, ReplayError> {
+    fold(root, onto, commits, &[])
+}
+
+/// Replay `commits`, oldest first, onto the commit `onto`, as [`replay`] does, each fold of `folds`
+/// applied: at its target's place, the target's change is merged, then each of its fixups' in the
+/// order the fold gives, and one commit is written, the target's object with the merged tree and
+/// the fold's message; a fixup writes no commit of its own. The commits named by no fold are
+/// replayed as [`replay`] replays them.
+///
+/// # Errors
+///
+/// Before any write: each refusal of [`replay`]; [`ReplayError::NotInRange`] for a target or a
+/// fixup that is not one of `commits`; [`ReplayError::NamedTwice`] for a commit two folds name, or
+/// one fold twice; [`ReplayError::Message`] for a message [`check_message`] refuses.
+pub fn fold(
+    root: &Path,
+    onto: &ObjectId,
+    commits: &[ObjectId],
+    folds: &[Fold],
+) -> Result<Replay, ReplayError> {
+    let in_range: BTreeSet<&ObjectId> = commits.iter().collect();
+    let mut named = BTreeSet::new();
+    for f in folds {
+        for commit in std::iter::once(&f.target).chain(&f.fixups) {
+            if !in_range.contains(commit) {
+                return Err(ReplayError::NotInRange(commit.clone()));
+            }
+            if !named.insert(commit) {
+                return Err(ReplayError::NamedTwice(commit.clone()));
+            }
+        }
+        check_message(&f.message).map_err(|error| ReplayError::Message {
+            target: f.target.clone(),
+            error,
+        })?;
+    }
+    let found = version(root).map_err(ReplayError::Git)?;
+    check_floor(found).map_err(|_| ReplayError::GitTooOld(found))?;
+    let read = |commit: &ObjectId| -> Result<(CommitObject, ObjectId), ReplayError> {
+        let object = read_commit_object(root, commit).map_err(ReplayError::Git)?;
+        match &object.parents()[..] {
+            [parent] => {
+                let parent = parent.clone();
+                Ok((object, parent))
+            }
+            _ => Err(ReplayError::NotOneParent {
+                commit: commit.clone(),
+                parents: object.parents(),
+            }),
+        }
+    };
+    let fixups: BTreeSet<&ObjectId> = folds.iter().flat_map(|f| &f.fixups).collect();
+    let mut changes = VecDeque::new();
+    for commit in commits {
+        if fixups.contains(commit) {
+            continue;
+        }
+        let (object, parent) = read(commit)?;
+        let Some(f) = folds.iter().find(|f| f.target == *commit) else {
+            changes.push_back(Change {
+                commit: commit.clone(),
+                object,
+                parent,
+                finish: Finish::Own,
+            });
+            continue;
+        };
+        let mut group = vec![(commit.clone(), object.clone(), parent)];
+        for fixup in &f.fixups {
+            let (o, p) = read(fixup)?;
+            group.push((fixup.clone(), o, p));
+        }
+        let last = group.len() - 1;
+        for (i, (c, o, p)) in group.into_iter().enumerate() {
+            let finish = if i == last {
+                Finish::Fold {
+                    target: commit.clone(),
+                    object: object.clone(),
+                    message: f.message.clone(),
+                }
+            } else {
+                Finish::Provisional
+            };
+            changes.push_back(Change {
+                commit: c,
+                object: o,
+                parent: p,
+                finish,
+            });
+        }
+    }
+    let tip_tree = read_commit_object(root, onto)
+        .map_err(ReplayError::Git)?
+        .tree();
+    Ok(Replay {
+        root: root.to_path_buf(),
+        changes,
+        tip: onto.clone(),
+        tip_tree,
+        fold_parent: None,
+        pending: None,
+        signatures_dropped: Vec::new(),
+    })
+}
+
+impl Replay {
+    /// The next step, its merge run; `None` once every commit is written or kept.
+    ///
+    /// # Errors
+    ///
+    /// git fails to merge, as distinct from meeting a conflict, with git's reason.
+    ///
+    /// # Panics
+    ///
+    /// When the step given last is not written yet.
+    pub fn step(&mut self) -> Option<io::Result<Step>> {
+        assert!(
+            self.pending.is_none(),
+            "a step of the replay was given and not written"
+        );
+        loop {
+            let change = self.changes.pop_front()?;
+            let onto_tip = change.parent == self.tip;
+            if onto_tip && matches!(change.finish, Finish::Own) {
+                // Its change already sits on the tip: the commit stays as it is.
+                self.tip_tree = change.object.tree();
+                self.tip = change.commit;
+                continue;
+            }
+            let merged = if onto_tip {
+                Merged::Clean(change.object.tree())
+            } else {
+                match merge_tree_unchecked(&self.root, &change.parent, &self.tip, &change.commit) {
+                    Ok(merged) => merged,
+                    Err(e) => return Some(Err(e)),
+                }
+            };
+            if self.fold_parent.is_none() && !matches!(change.finish, Finish::Own) {
+                self.fold_parent = Some((self.tip.clone(), self.tip_tree.clone()));
+            }
+            let parent_tree = match &self.fold_parent {
+                Some((_, tree)) => tree.clone(),
+                None => self.tip_tree.clone(),
+            };
+            let step = Step {
+                commit: change.commit.clone(),
+                parent_tree,
+                merged,
+                closes: !matches!(change.finish, Finish::Provisional),
+            };
+            self.pending = Some(change);
+            return Some(Ok(step));
+        }
+    }
+
+    /// Write the commit of the step given last, with `tree`, the merged tree or the tree its caller
+    /// made from it: a commit replayed alone or a fold's provisional commit is its own object with
+    /// `tree` and the tip as parent; the last step of a fold writes the target's object with `tree`,
+    /// the commit before the fold as parent, and the fold's message. Every other header is kept, as
+    /// [`CommitObject::rewritten`] says, which drops the signature of an object it changes.
+    ///
+    /// # Errors
+    ///
+    /// git fails to write the commit, with git's reason.
+    ///
+    /// # Panics
+    ///
+    /// When no step is given and unwritten.
+    pub fn write(&mut self, tree: &ObjectId) -> io::Result<Written> {
+        let change = self
+            .pending
+            .take()
+            .expect("a step of the replay was given and not written");
+        let (commit, object, parent, message, provisional) = match &change.finish {
+            Finish::Own => (
+                &change.commit,
+                &change.object,
+                self.tip.clone(),
+                change.object.message(),
+                false,
+            ),
+            Finish::Provisional => (
+                &change.commit,
+                &change.object,
+                self.tip.clone(),
+                change.object.message(),
+                true,
+            ),
+            Finish::Fold {
+                target,
+                object,
+                message,
+            } => {
+                let (parent, _) = self.fold_parent.clone().expect("a fold under way");
+                (target, object, parent, message.as_slice(), false)
+            }
+        };
+        let new = object.rewritten(tree, std::slice::from_ref(&parent), message);
+        let id = match write_commit_object(&self.root, &new) {
+            Ok(id) => id,
+            Err(e) => {
+                self.pending = Some(change);
+                return Err(e);
+            }
+        };
+        if !provisional && new != *object && object.is_signed() {
+            self.signatures_dropped.push(commit.clone());
+        }
+        if matches!(change.finish, Finish::Fold { .. }) {
+            self.fold_parent = None;
+        }
+        self.tip = id.clone();
+        self.tip_tree = tree.clone();
+        Ok(Written { id, provisional })
+    }
+
+    /// The new head, the commit written or kept last, `onto` for an empty range, and each commit,
+    /// by its old id, whose rewrite dropped its signature, oldest first.
+    ///
+    /// # Panics
+    ///
+    /// When a step remains, or was given and not written.
+    pub fn finish(self) -> Rewritten {
+        assert!(
+            self.pending.is_none() && self.changes.is_empty(),
+            "the replay finished before its last step was written"
+        );
+        Rewritten {
+            head: self.tip,
+            signatures_dropped: self.signatures_dropped,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::invocation::git;
     use crate::invocation::tests::{
         commit_all, hash_raw, isolated_repository, object_counts, write,
     };
@@ -650,5 +1168,294 @@ mod tests {
             reword_object_refusal(&repo.join("no-such-directory"), &base, &chain, &reworded)
                 .is_err()
         );
+    }
+
+    /// Write `text` into `file` of `repo` and commit every change with `message`.
+    fn change(repo: &Path, file: &str, text: &str, message: &str) -> ObjectId {
+        write(repo, file, text);
+        commit_all(repo, message)
+    }
+
+    /// Run `replay` to its end, writing each step's merged tree as it is: the steps, and the result.
+    fn drive(mut replay: Replay) -> (Vec<Step>, Vec<Written>, Rewritten) {
+        let (mut steps, mut written) = (Vec::new(), Vec::new());
+        while let Some(step) = replay.step() {
+            let step = step.expect("a step");
+            written.push(replay.write(step.merged.tree()).expect("written"));
+            steps.push(step);
+        }
+        (steps, written, replay.finish())
+    }
+
+    fn object_of(repo: &Path, id: &ObjectId) -> CommitObject {
+        read_commit_object(repo, id).expect("a commit")
+    }
+
+    /// The claim (C2, the floor): every version below 2.40.0 is refused, naming the version found,
+    /// and 2.40.0 and every later one pass. Mutation checked: `found < MERGE_TREE_FLOOR` made
+    /// `found <= MERGE_TREE_FLOOR`; caught.
+    #[test]
+    fn the_merge_replay_needs_git_2_40() {
+        let v = |major, minor, patch| GitVersion {
+            major,
+            minor,
+            patch,
+        };
+        assert!(matches!(
+            check_floor(v(2, 39, 9)),
+            Err(MergeTreeError::GitTooOld(found)) if found == v(2, 39, 9)
+        ));
+        assert!(check_floor(v(1, 99, 0)).is_err());
+        assert!(check_floor(v(2, 40, 0)).is_ok());
+        assert!(check_floor(v(3, 0, 0)).is_ok());
+    }
+
+    /// The claim (C2, the answer): a clean merge is its tree, and a conflict is its tree with each
+    /// conflicted path once, whatever number of stages git names it with. Mutation checked: the
+    /// check against the last path pushed removed, which keeps each stage's line; caught.
+    #[test]
+    fn the_output_of_merge_tree_is_a_tree_or_the_conflicted_paths() {
+        let tree = "1234567890123456789012345678901234567890";
+        let id = ObjectId::from_hex(tree).expect("an id");
+        assert_eq!(
+            parse_merge_tree(0, format!("{tree}\0").as_bytes()).expect("clean"),
+            Merged::Clean(id.clone())
+        );
+        assert_eq!(
+            parse_merge_tree(1, format!("{tree}\0a.md\0a.md\0a.md\0b.md\0").as_bytes())
+                .expect("conflicted"),
+            Merged::Conflicted {
+                tree: id,
+                paths: vec![b"a.md".to_vec(), b"b.md".to_vec()],
+            }
+        );
+        assert!(parse_merge_tree(0, b"no tree\0").is_err());
+    }
+
+    /// The claim (C2, the merge): `merge_tree` applies a commit's change onto another commit, and
+    /// names the path where both changed the same lines.
+    #[test]
+    fn a_merge_is_clean_or_names_its_conflicted_paths() {
+        let scratch = isolated_repository("merge-tree");
+        let repo = scratch.path();
+        let base = change(repo, "a.md", "a\n", "base");
+        let ours = change(repo, "b.md", "b\n", "ours");
+        git(repo)
+            .args(["checkout", "-q", "-b", "side", base.as_str()])
+            .output()
+            .expect("a side branch");
+        let theirs = change(repo, "c.md", "c\n", "theirs");
+        let Merged::Clean(tree) = merge_tree(repo, &base, &ours, &theirs).expect("merged") else {
+            panic!("a clean merge");
+        };
+        let names: Vec<Vec<u8>> = crate::read_tree_entries(repo, &tree)
+            .expect("entries")
+            .into_iter()
+            .map(|e| e.name)
+            .collect();
+        assert_eq!(
+            names,
+            [b"a.md".to_vec(), b"b.md".to_vec(), b"c.md".to_vec()]
+        );
+        let clash = change(repo, "b.md", "other\n", "clash");
+        let merged = merge_tree(repo, &base, &ours, &clash).expect("merged");
+        assert!(
+            matches!(&merged, Merged::Conflicted { paths, .. } if paths == &[b"b.md".to_vec()]),
+            "{merged:?}"
+        );
+    }
+
+    /// The claim: replayed onto another base, each commit is written again onto the commit written
+    /// before it, with its change, its message and its author and committer headers; a commit whose
+    /// parent is the tip already is kept with no step. Mutation checked: in `Replay::write`, the
+    /// parent `self.tip.clone()` of a commit replayed alone made `change.parent.clone()`, which
+    /// writes it onto its old parent; caught.
+    #[test]
+    fn a_replay_onto_another_base_carries_every_change() {
+        let scratch = isolated_repository("replay-onto");
+        let repo = scratch.path();
+        let base = change(repo, "a.md", "a\n", "base");
+        let first = change(repo, "b.md", "b\n", "first");
+        let second = change(repo, "c.md", "c\n", "second");
+        git(repo)
+            .args(["checkout", "-q", "-b", "main2", base.as_str()])
+            .output()
+            .expect("a new base");
+        let onto = change(repo, "d.md", "d\n", "onto");
+
+        let kept = replay(repo, &base, &[first.clone(), second.clone()]).expect("a replay");
+        let (steps, _, rewritten) = drive(kept);
+        assert!(steps.is_empty(), "a range on its own base takes no step");
+        assert_eq!(rewritten.head, second);
+
+        let moved = replay(repo, &onto, &[first.clone(), second.clone()]).expect("a replay");
+        let (steps, written, rewritten) = drive(moved);
+        assert_eq!(steps.len(), 2);
+        assert!(steps.iter().all(|s| s.closes));
+        assert!(written.iter().all(|w| !w.provisional));
+        let head = object_of(repo, &rewritten.head);
+        let names: Vec<Vec<u8>> = crate::read_tree_entries(repo, &head.tree())
+            .expect("entries")
+            .into_iter()
+            .map(|e| e.name)
+            .collect();
+        assert_eq!(
+            names,
+            [
+                b"a.md".to_vec(),
+                b"b.md".to_vec(),
+                b"c.md".to_vec(),
+                b"d.md".to_vec()
+            ]
+        );
+        let new_first = head.parents()[0].clone();
+        assert_eq!(object_of(repo, &new_first).parents(), vec![onto]);
+        for (old, new) in [(&first, &new_first), (&second, &rewritten.head)] {
+            let (old, new) = (object_of(repo, old), object_of(repo, new));
+            assert_eq!(old.message(), new.message());
+            assert_eq!(old.header("author"), new.header("author"));
+            assert_eq!(old.header("committer"), new.header("committer"));
+        }
+        assert!(rewritten.signatures_dropped.is_empty());
+    }
+
+    /// The claim: a replay in another order moves commits, and a change that clashes with the tip
+    /// is a step naming its conflicted path, with the tree of the commit it would close onto.
+    #[test]
+    fn a_replay_in_another_order_moves_commits_and_names_a_conflict() {
+        let scratch = isolated_repository("replay-order");
+        let repo = scratch.path();
+        let base = change(repo, "a.md", "a\n", "base");
+        let first = change(repo, "b.md", "b\n", "first");
+        let second = change(repo, "c.md", "c\n", "second");
+        let (steps, _, rewritten) =
+            drive(replay(repo, &base, &[second.clone(), first.clone()]).expect("a replay"));
+        assert_eq!(steps.len(), 2);
+        assert_eq!(steps[0].parent_tree, object_of(repo, &base).tree());
+        let head = object_of(repo, &rewritten.head);
+        assert_eq!(head.tree(), object_of(repo, &second).tree());
+        assert_eq!(head.message(), object_of(repo, &first).message());
+
+        let third = change(repo, "b.md", "changed\n", "third");
+        let mut clash = replay(repo, &base, std::slice::from_ref(&third)).expect("a replay");
+        let step = clash.step().expect("a step").expect("merged");
+        assert_eq!(step.commit, third);
+        assert!(
+            matches!(&step.merged, Merged::Conflicted { paths, .. } if paths == &[b"b.md".to_vec()]),
+            "{step:?}"
+        );
+    }
+
+    /// The claim: a fold writes its target with the merged change of each fixup and the fold's
+    /// message, in the target's place, its steps before the last provisional; the commits after it
+    /// are replayed, so the head keeps its tree with one commit fewer per fixup. Mutation checked: in
+    /// `Replay::write`, the fold's parent `self.fold_parent` made the tip, which writes the target
+    /// onto its own provisional commit; caught.
+    #[test]
+    fn a_fold_writes_its_target_once_with_each_fixup_and_its_message() {
+        let scratch = isolated_repository("fold");
+        let repo = scratch.path();
+        let base = change(repo, "a.md", "a\n", "base");
+        let target = change(repo, "b.md", "b\n", "target");
+        let other = change(repo, "c.md", "c\n", "other");
+        let fixup = change(repo, "b.md", "b fixed\n", "fixup! target");
+        let range = [target.clone(), other.clone(), fixup.clone()];
+        let folds = [Fold {
+            target: target.clone(),
+            fixups: vec![fixup.clone()],
+            message: b"target\n\n# kept\n".to_vec(),
+        }];
+        let (steps, written, rewritten) = drive(fold(repo, &base, &range, &folds).expect("a fold"));
+        let closes: Vec<bool> = steps.iter().map(|s| s.closes).collect();
+        assert_eq!(closes, [false, true, true]);
+        assert_eq!(steps[1].parent_tree, object_of(repo, &base).tree());
+        assert!(written[0].provisional);
+        let head = object_of(repo, &rewritten.head);
+        assert_eq!(head.tree(), object_of(repo, &fixup).tree());
+        assert_eq!(head.message(), b"other\n");
+        let folded = object_of(repo, &head.parents()[0]);
+        assert_eq!(folded.message(), b"target\n\n# kept\n");
+        assert_eq!(folded.parents(), vec![base]);
+        assert_eq!(
+            folded.header("author"),
+            object_of(repo, &target).header("author")
+        );
+    }
+
+    /// The claim: a fold naming a commit out of the range, a commit named twice, or a message
+    /// holding a NUL byte, and a replay over a merge, are refused before any write.
+    #[test]
+    fn a_replay_refuses_a_bad_fold_and_a_merge_before_any_write() {
+        let scratch = isolated_repository("replay-refusals");
+        let repo = scratch.path();
+        let base = change(repo, "a.md", "a\n", "base");
+        let one = change(repo, "b.md", "b\n", "one");
+        let two = change(repo, "c.md", "c\n", "two");
+        let fold_of = |target: &ObjectId, fixups: &[&ObjectId], message: &[u8]| Fold {
+            target: target.clone(),
+            fixups: fixups.iter().map(|f| (*f).clone()).collect(),
+            message: message.to_vec(),
+        };
+        let range = [one.clone(), two.clone()];
+        let before = object_counts(repo);
+        let refused = |folds: &[Fold]| fold(repo, &base, &range, folds).expect_err("refused");
+        assert!(matches!(
+            refused(&[fold_of(&one, &[&base], b"m")]),
+            ReplayError::NotInRange(c) if c == base
+        ));
+        assert!(matches!(
+            refused(&[fold_of(&one, &[&two], b"m"), fold_of(&two, &[], b"m")]),
+            ReplayError::NamedTwice(c) if c == two
+        ));
+        assert!(matches!(
+            refused(&[fold_of(&one, &[&two], b"m\0")]),
+            ReplayError::Message { target, .. } if target == one
+        ));
+        assert_eq!(object_counts(repo), before, "a refused fold writes nothing");
+        git(repo)
+            .args(["checkout", "-q", "-b", "side", base.as_str()])
+            .output()
+            .expect("a side branch");
+        change(repo, "d.md", "d\n", "side");
+        git(repo)
+            .args(["merge", "-q", "--no-edit", "main"])
+            .output()
+            .expect("a merge");
+        let merge = crate::ObjectId::from_hex(&crate::commit_of(repo, "HEAD").expect("HEAD"))
+            .expect("an id");
+        let before_merge = object_counts(repo);
+        assert!(matches!(
+            replay(repo, &base, std::slice::from_ref(&merge)).expect_err("refused"),
+            ReplayError::NotOneParent { commit, parents } if commit == merge && parents.len() == 2
+        ));
+        assert_eq!(object_counts(repo), before_merge);
+    }
+
+    /// The claim: a signed commit written again is named among the signatures dropped, oldest
+    /// first; a signed commit kept as it is, folded as a fixup or written as a provisional commit,
+    /// is not. Mutation checked: in `Replay::write`, `!provisional &&` removed from the test of a
+    /// dropped signature, which names the target twice; caught.
+    #[test]
+    fn a_replay_names_each_signed_commit_it_writes_again() {
+        let scratch = isolated_repository("replay-signed");
+        let repo = scratch.path();
+        let base = change(repo, "z.md", "z\n", "base");
+        let (one, _) = signed(repo, &tree_of(repo, "1"), &base, 1);
+        let (two, _) = signed(repo, &tree_of(repo, "2"), &one, 2);
+        let (_, _, kept) = drive(replay(repo, &base, &[one.clone(), two.clone()]).expect("a"));
+        assert!(kept.signatures_dropped.is_empty());
+        let (_, _, reordered) =
+            drive(replay(repo, &base, &[two.clone(), one.clone()]).expect("a replay"));
+        assert_eq!(reordered.signatures_dropped, vec![two.clone(), one.clone()]);
+        // Onto another base, so the fold's provisional commit differs from the target too.
+        let elsewhere = change(repo, "y.md", "y\n", "elsewhere");
+        let folds = [Fold {
+            target: one.clone(),
+            fixups: vec![two.clone()],
+            message: b"one\n".to_vec(),
+        }];
+        let (_, _, folded) =
+            drive(fold(repo, &elsewhere, &[one.clone(), two], &folds).expect("a fold"));
+        assert_eq!(folded.signatures_dropped, vec![one]);
     }
 }

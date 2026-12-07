@@ -1,6 +1,6 @@
 //! The linked worktrees of a repository: its common directory, a detached worktree added, a
-//! worktree added on a new branch, detached at a commit, asked whether its tracked files differ
-//! from HEAD, cleaned of its untracked files, a path named in its git directory, locked and
+//! worktree added on a new branch, detached at a commit, brought from one commit's tree to
+//! another's, asked whether its tracked files differ from HEAD, cleaned of its untracked files, a path named in its git directory, locked and
 //! unlocked, removed, and the records of worktrees pruned. These are the operations the worktrees
 //! knowledge-architect's tools keep under the common directory need.
 //!
@@ -23,6 +23,7 @@
 #[cfg(doc)]
 use crate::invocation::Invocation;
 use crate::invocation::{as_path, git};
+use crate::objects::ObjectId;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
@@ -31,7 +32,7 @@ use std::path::{Path, PathBuf};
 const LOCK_FILE: &str = "locked";
 
 /// Refuse a worktree operation while `GIT_INDEX_FILE` is set, naming the operation.
-fn refuse_index_file(operation: &str) -> io::Result<()> {
+pub(crate) fn refuse_index_file(operation: &str) -> io::Result<()> {
     if std::env::var_os("GIT_INDEX_FILE").is_some() {
         return Err(io::Error::other(format!(
             "GIT_INDEX_FILE is set, so {operation} would run against an index no commit of the \
@@ -177,6 +178,31 @@ pub fn detach_at(worktree: &Path, commit: &str) -> io::Result<()> {
             "--end-of-options",
             commit,
         ])
+        .output()
+        .map(|_| ())
+}
+
+/// Bring the index and the working tree of the repository `root` lies in from the tree of `old` to
+/// the tree of `new`, as `git read-tree -u -m <old> <new>` does, once its caller has moved the
+/// branch from `old` to `new`: a file that differs between the two trees is written or deleted, and
+/// every other file is left as it is. git refuses, changing nothing, where a file it would write
+/// differs from `old`'s in the index or in the working tree.
+///
+/// **It refuses while `GIT_INDEX_FILE` is set, before it runs anything**: `read-tree` writes the
+/// index that variable names, which every invocation keeps, per
+/// `design@git@index-file-variable-kept`, so it would bring another index to `new` while the
+/// repository's own stays at `old`.
+///
+/// # Errors
+///
+/// - `GIT_INDEX_FILE` is set, before anything runs;
+/// - `git read-tree` refuses or fails: an `Err` carrying git's reason, as [`Invocation::output`]
+///   says.
+pub fn update_worktree(root: &Path, old: &ObjectId, new: &ObjectId) -> io::Result<()> {
+    refuse_index_file("bringing the working tree to a new commit")?;
+    git(root)
+        .args(["-c", "gc.auto=0", "read-tree", "-u", "-m"])
+        .args([old.as_str(), new.as_str()])
         .output()
         .map(|_| ())
 }
@@ -447,7 +473,7 @@ pub fn prune_worktrees(root: &Path) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::invocation::tests::{scratch_repository, write};
+    use crate::invocation::tests::{isolated_repository, scratch_repository, write};
     use crate::repository::{commit_of, main_worktree_path};
 
     /// Commit every change of `repo` with `message`, and give the commit's full object name.
@@ -726,6 +752,42 @@ mod tests {
     /// or only in the index, and not for an untracked file, ignored or not. Mutation checked, in
     /// `tracked_differs_from_head`: `"--untracked-files=no"` made `"--untracked-files=all"`, which
     /// answers `true` for the untracked file; caught.
+    /// The claim (C11, `git`'s half): once the branch has moved from `old` to `new`,
+    /// `update_worktree` brings the index and the working tree to `new`'s tree: a changed file is
+    /// rewritten, an added one written, a deleted one removed, an untracked file kept, and
+    /// `git status` then names no tracked path. Mutation checked: `"-u"` dropped from the
+    /// arguments, which updates the index alone; caught.
+    #[test]
+    fn the_working_tree_is_brought_to_the_new_tip() {
+        let scratch = isolated_repository("update-worktree");
+        let repo = scratch.path();
+        write(repo, "a.md", "old\n");
+        write(repo, "gone.md", "gone\n");
+        let old = crate::invocation::tests::commit_all(repo, "old");
+        write(repo, "a.md", "new\n");
+        write(repo, "added.md", "added\n");
+        std::fs::remove_file(repo.join("gone.md")).expect("removed");
+        let new = crate::invocation::tests::commit_all(repo, "new");
+        git(repo)
+            .args(["reset", "-q", "--hard", old.as_str()])
+            .output()
+            .expect("back at the old tip");
+        git(repo)
+            .args(["update-ref", "refs/heads/main", new.as_str(), old.as_str()])
+            .output()
+            .expect("the branch moved");
+        write(repo, "untracked.md", "kept\n");
+        update_worktree(repo, &old, &new).expect("updated");
+        assert_eq!(
+            std::fs::read_to_string(repo.join("a.md")).expect("a"),
+            "new\n"
+        );
+        assert!(repo.join("added.md").is_file());
+        assert!(!repo.join("gone.md").exists());
+        assert!(repo.join("untracked.md").is_file());
+        assert!(!tracked_differs_from_head(repo).expect("status"));
+    }
+
     #[test]
     fn tracked_files_differ_for_a_modified_file_and_not_for_an_untracked_one() {
         let (_scratch, slot) = repository_with_slot(

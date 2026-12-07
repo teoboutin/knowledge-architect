@@ -5,15 +5,17 @@
 //! the work tree differ by, and the trees, blobs and messages of a commit or of the tree git's
 //! index would commit; and the operations the linked worktrees knowledge-architect's tools keep need:
 //! the repository's common directory, a directory's path from its worktree's top, a detached worktree
-//! added, a worktree added on a new branch, detached at a commit, asked whether its tracked files
-//! differ from HEAD, a commit its HEAD reaches past a given one that no ref reaches, cleaned of the untracked files no ignore rule
+//! added, a worktree added on a new branch, detached at a commit, brought from one commit's tree to
+//! another's, asked whether its tracked files differ from HEAD, a commit its HEAD reaches past a given one that no ref reaches, cleaned of the untracked files no ignore rule
 //! covers, a path named in its git directory, locked and unlocked by its `locked` file, removed,
 //! and the worktree records pruned. Its write side reads and writes commit objects raw and trees
 //! with no index, moves, creates and deletes refs by compare-and-swap, and rewords the messages of
-//! a range, [`reword`]; beside it, the reads a rewrite needs: the refs under a prefix, the full name of the ref a
+//! a range, [`reword`], and replays or folds a range by one merge per commit, [`replay`] and
+//! [`fold`], each step run by [`merge_tree`]; beside it, the reads a rewrite needs: the refs under a prefix, the full name of the ref a
 //! revision names, whether a name is a valid branch name, a revision resolved once to its commit and the full name of its ref, the objects a notes ref annotates, the branch HEAD is on, when a ref last moved, the merge base of two commits, the blobs a range adds, the
 //! commits of a range with their parents, the commits only one tip reaches, the top of a work
-//! tree, and whether the clone is shallow. Every invocation of the write side that writes an object
+//! tree, whether the clone is shallow, the paths of a worktree that are not clean, and the version
+//! of git. Every invocation of the write side that writes an object
 //! or a ref runs with `gc.auto=0`; `stage_generated` and the worktree operations are no part of it.
 //!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
@@ -26,12 +28,13 @@
 //! but [`inside_work_tree`] and [`init_repository`] needs that directory inside a git worktree,
 //! whose `.git` sits at or above it; [`blobs`] and [`blob_bytes`] need `git` 2.36 or newer, and
 //! [`commit_of`] and [`paths_changed_since`] 2.30 or newer, and [`common_dir`], [`git_path`] and
-//! the lock functions 2.31 or newer.
+//! the lock functions 2.31 or newer, and [`merge_tree`], [`replay`] and [`fold`] 2.40 or newer,
+//! which they check, per [`MERGE_TREE_FLOOR`].
 //! Whatever the caller's environment names, every invocation runs with the per-user ignore file
 //! pointed at the null device and without the variables that would point git at another
 //! repository, and keeps `GIT_INDEX_FILE`, so a pre-commit hook reads the index its commit
-//! records. The worktree operations refuse to run while `GIT_INDEX_FILE` is set, since they belong
-//! to no commit; [`lock_worktree`] creates the lock file itself, in the directory git names, rather
+//! records. The worktree operations and [`worktree_clean`] refuse to run while `GIT_INDEX_FILE` is
+//! set, since they belong to no commit; [`lock_worktree`] creates the lock file itself, in the directory git names, rather
 //! than running `git worktree lock`.
 //!
 //! A failure of an invocation whose answer a verdict depends on, such as a listing, is an `Err`
@@ -89,11 +92,12 @@ pub use refs::{
 };
 pub use repository::{
     commit_of, init_repository, inside_work_tree, is_shallow, main_worktree_path, resolve_revision,
-    rev_parse, top_level, worktree_prefix, Resolved,
+    rev_parse, top_level, version, worktree_clean, worktree_prefix, GitVersion, Resolved,
 };
 pub use rewrite::{
-    check_message, reword, reword_object_refusal, reword_refusals, MessageError, RewordError,
-    Rewritten,
+    check_message, fold, merge_tree, replay, reword, reword_object_refusal, reword_refusals, Fold,
+    MergeTreeError, Merged, MessageError, Replay, ReplayError, RewordError, Rewritten, Step,
+    Written, MERGE_TREE_FLOOR,
 };
 pub use snapshot::{
     blob_bytes, blobs, index_differs_from_head, object_name, snapshot_entries, stage_generated,
@@ -102,7 +106,7 @@ pub use snapshot::{
 pub use worktree::{
     add_branch_worktree, add_detached_worktree, clean_untracked, common_dir, detach_at, git_path,
     lock_worktree, prune_worktrees, remove_worktree, tracked_differs_from_head, unlock_worktree,
-    unreached_commit_since, worktree_lock_holder,
+    unreached_commit_since, update_worktree, worktree_lock_holder,
 };
 
 /// The directory of the Component this library belongs to: its own crate directory, evaluated at
