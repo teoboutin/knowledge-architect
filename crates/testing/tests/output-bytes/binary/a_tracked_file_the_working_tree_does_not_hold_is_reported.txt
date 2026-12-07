@@ -1,0 +1,52 @@
+=== run 1: check
+--- exit 0
+--- stdout
+
+checked: generated, registers, lists, references
+walk: 20 file(s)
+NOT RUN: agents — the input it reads is not there
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+
+registers: 1 component(s), 1 location(s), 11 instance(s), 3 file entry(ies)
+references: 7 entities defined, 8 reference(s), 2 link(s)
+PASSED: no findings
+
+--- stderr
+
+--- files
+--- index
+=== run 2: check
+--- exit 1
+--- stdout
+
+phase 2: 1 finding(s); phases 3 and 4 were not judged, because their findings would be computed over a model these leave incomplete
+walk: 20 file(s)
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+notes/b.md:1  git lists this file and the working tree does not hold it
+    → stage the deletion, or restore the file
+FAILED: 1 finding above
+
+--- stderr
+
+--- files
+--- index
+=== run 3: check
+--- exit 1
+--- stdout
+
+checked: generated, registers, lists, references
+walk: 19 file(s)
+NOT RUN: agents — the input it reads is not there
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+
+registers: 1 component(s), 1 location(s), 11 instance(s), 3 file entry(ies)
+references: 7 entities defined, 8 reference(s), 2 link(s)
+
+docs/design.md:7  `path@notes@b.md` does not exist, at `notes/b.md`
+    → repair the pointer, or delete it
+FAILED: 1 finding above
+
+--- stderr
+
+--- files
+--- index

@@ -1,0 +1,18 @@
+=== run 1: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                rewritten
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+notes/readings/index.md                  rewritten
+notes/topics/index.md                    rewritten
+widget/docs/open-issues/index.md         rewritten
+
+--- stderr
+
+--- files
+~ docs/open-issues/index.md 208 5b1cac8d3eab023e
++ notes/readings/index.md 165 c6fa621a45781e61
++ notes/topics/index.md 134 ff713b464f475d9a
++ widget/docs/open-issues/index.md 125 89a4fbd8ac72e446
+--- index

@@ -1,0 +1,15 @@
+=== run 1: check --fix
+--- exit 1
+--- stdout
+
+phase 2: 1 finding(s); phases 3 and 4 were not judged, because their findings would be computed over a model these leave incomplete
+walk: 19 file(s)
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+docs/rejected.md  the anchor `minimal` carries no rejected home
+    → create `docs/rejected.md`, or `docs/rejected/` with a README.md; a heading register keeps its entries in exactly one of the two
+FAILED: 1 finding above
+
+--- stderr
+
+--- files
+--- index

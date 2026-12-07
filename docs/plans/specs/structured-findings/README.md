@@ -332,8 +332,10 @@ crates/check/src/commands/apply.rs
     apply                     applies fixes to a destination, the working tree or git's index;
                               refuses a fix outside the listed kinds and files
 crates/testing/tests/check_outcome.rs   the finding tests of the checker's commands, over the library
-crates/testing/tests/output_bytes.rs    the byte instrument of steps 3 to 8, removed at step 9
-crates/testing/tests/output-bytes/      the recorded stdout, stderr, exit code and written files
+crates/testing/tests/support/output_bytes.rs   the byte instrument of steps 3 to 8, hooked into
+                                        run_in and run_with_env, removed at step 9
+crates/testing/tests/output-bytes/      the recorded stdout, stderr, exit code, written files and
+                                        changed index entries, per test file and test
 existing: Report, Stop, Phase, Generated, ExtensionReport, Resolution, Manifest::command
 ```
 
@@ -697,13 +699,14 @@ installed text, the section "Editing an installed skill or agent" of `path@agent
    new or retitled head. Fails alone on: a head whose text the step changes beyond its
    conformance.
 3. **The byte instrument, then the outcome and the renderer, over the struct of today.** First, in
-   a commit of its own, `planned@testing@tests/output_bytes.rs`, a whole comparison, since the
+   a commit of its own, `path@testing@tests/support/output_bytes.rs`, a whole comparison, since the
    steps' claim is that no byte changes, as
    `design@knowledge-architect@cause-text-by-fragment-unless-absence` asks of a claim of absence,
    records, for each of the checker's
    commands over each mock project and copy `path@testing@tests/binary.rs` builds, the stdout, the
-   stderr, the exit code and the bytes of each file the run writes, into
-   `planned@testing@tests/output-bytes/`, and compares a later run with the record whole; its
+   stderr, the exit code, the bytes of each file the run writes and each index entry it changes,
+   into `path@testing@tests/output-bytes/`, from every run a test of `path@testing@tests/` makes
+   through `run_in` or `run_with_env`, and compares a later run with the record whole; its
    record is written at the base. Then the checker's commands, `install-agent-skills` and `model`
    included, return outcomes; `render` prints them; `cli` and `create` call it; the writer becomes
    the renderer's; `design@knowledge-architect@a-typed-command-prints-and-returns-its-code` and

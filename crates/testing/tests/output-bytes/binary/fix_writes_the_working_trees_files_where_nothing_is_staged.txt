@@ -1,0 +1,20 @@
+=== run 1: check --fix
+--- exit 0
+--- stdout
+fixed: wrote docs/open-issues/index.md (regenerated)
+
+
+checked: generated, registers, lists, references
+walk: 24 file(s)
+NOT RUN: agents — the input it reads is not there
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+
+registers: 1 component(s), 0 location(s), 17 instance(s), 7 file entry(ies)
+references: 20 entities defined, 26 reference(s), 16 link(s)
+PASSED: no findings
+
+--- stderr
+
+--- files
+~ docs/open-issues/index.md 381 10161f956ec9f052
+--- index

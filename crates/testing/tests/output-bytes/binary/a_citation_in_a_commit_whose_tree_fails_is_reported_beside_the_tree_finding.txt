@@ -1,0 +1,54 @@
+=== run 1: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                rewritten
+docs/plans/milestones/index.md           rewritten
+docs/plans/specs/index.md                rewritten
+
+--- stderr
+
+--- files
++ docs/open-issues/index.md 145 bfa64b17796bcd16
++ docs/plans/milestones/index.md 57 33910192dcf16389
++ docs/plans/specs/index.md 57 33910192dcf16389
+--- index
+=== run 2: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+
+--- stderr
+
+--- files
+--- index
+=== run 3: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+
+--- stderr
+
+--- files
+--- index
+=== run 4: commits <commit 1>..HEAD
+--- exit 1
+--- stdout
+
+commits in <commit 1>..HEAD: 2 commits, 1 passed, 1 failed
+  <commit 2> passed
+  <commit 3> failed: its tree fails 1 finding(s); it cites the range by SHA 1 time(s)
+
+commit <commit 3>: README.md:3  `design@tiny@no-such-decision` is referenced and `tiny` defines no design `no-such-decision`
+    → define it in the design home of `tiny`, or repair the reference
+commit <commit 3>:3  `<commit 2>` cites commit <commit 2>, a commit of the range <commit 1>..HEAD, by its SHA; a rebase merge gives that commit a new SHA, and the citation then names nothing
+    → name that commit by its subject; where the word cites a commit outside the range whose first digits are the same, write enough of its digits that no commit of the range starts with them
+FAILED: 2 findings above
+
+--- stderr
+
+--- files
+--- index

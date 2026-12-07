@@ -1,0 +1,62 @@
+=== run 1: check
+--- exit 0
+--- stdout
+
+checked: generated, registers, lists, references
+walk: 16 file(s)
+NOT RUN: agents — the input it reads is not there
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+
+registers: 2 component(s), 0 location(s), 12 instance(s), 0 file entry(ies)
+references: 2 entities defined, 1 reference(s), 2 link(s)
+PASSED: no findings
+
+--- stderr
+
+--- files
+--- index
+=== run 2: check
+--- exit 1
+--- stdout
+
+phase 2: 1 finding(s); phases 3 and 4 were not judged, because their findings would be computed over a model these leave incomplete
+walk: 17 file(s)
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+part/docs/goals.md  `part/docs/goals.md` is a home of the goal register in the component `part`, which the project's root alone carries
+    → delete it; it holds no entry, and the root's home is the register's one home
+FAILED: 1 finding above
+
+--- stderr
+
+--- files
+--- index
+=== run 3: check
+--- exit 1
+--- stdout
+
+phase 2: 1 finding(s); phases 3 and 4 were not judged, because their findings would be computed over a model these leave incomplete
+walk: 17 file(s)
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+part/docs/goals.md  `part/docs/goals.md` is a home of the goal register in the component `part`, which the project's root alone carries
+    → move each entry to the root's home of the register, a goal through the project's goal-setting, or turn it into a design head of `part`; then delete the home
+FAILED: 1 finding above
+
+--- stderr
+
+--- files
+--- index
+=== run 4: check
+--- exit 1
+--- stdout
+
+phase 2: 1 finding(s); phases 3 and 4 were not judged, because their findings would be computed over a model these leave incomplete
+walk: 17 file(s)
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+part/docs/goals.md  `part/docs/goals.md` is a home of the goal register in the component `part`, which the project's root alone carries
+    → delete it; it holds no entry, and the root's home is the register's one home
+FAILED: 1 finding above
+
+--- stderr
+
+--- files
+--- index

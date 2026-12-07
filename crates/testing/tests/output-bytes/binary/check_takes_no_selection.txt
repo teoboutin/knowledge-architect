@@ -1,0 +1,13 @@
+=== run 1: check --only references
+--- exit 2
+--- stdout
+
+--- stderr
+error: unexpected argument '--only' found
+
+Usage: klarch check [OPTIONS]
+
+For more information, try '--help'.
+
+--- files
+--- index

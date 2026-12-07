@@ -1,0 +1,74 @@
+=== run 1: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+lib/docs/open-issues/index.md            rewritten
+ALL-CHANGES.md                           rewritten
+
+--- stderr
+
+--- files
++ ALL-CHANGES.md 331 ff2fec543479e734
++ lib/docs/open-issues/index.md 57 33910192dcf16389
+--- index
+=== run 2: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+lib/docs/open-issues/index.md            already current
+ALL-CHANGES.md                           rewritten
+
+--- stderr
+
+--- files
++ ALL-CHANGES.md 331 ff2fec543479e734
+--- index
+=== run 3: check
+--- exit 0
+--- stdout
+
+checked: generated, registers, lists, references, changelog
+walk: 18 file(s)
+NOT RUN: agents — the input it reads is not there
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+
+registers: 2 component(s), 0 location(s), 12 instance(s), 0 file entry(ies)
+references: 2 entities defined, 1 reference(s), 2 link(s)
+PASSED: no findings
+
+--- stderr
+
+--- files
+--- index
+=== run 4: check --fix
+--- exit 0
+--- stdout
+
+checked: generated, registers, lists, references, changelog
+walk: 18 file(s)
+NOT RUN: agents — the input it reads is not there
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+
+registers: 2 component(s), 0 location(s), 12 instance(s), 0 file entry(ies)
+references: 2 entities defined, 1 reference(s), 2 link(s)
+PASSED: no findings
+
+--- stderr
+
+--- files
+--- index
+=== run 5: check --fix
+--- exit 2
+--- stdout
+
+--- stderr
+error: the generated files of the staged tree cannot be computed, so a partial commit cannot be told apart, and no generated file was written: the staged tree's generated files cannot be computed: lib/CHANGELOG.md:12: the line is no entry, no version heading and no continuation of an entry, and the assembled changelog would omit it. Nothing was written.
+       write it as an entry, `- <category>, <class>: <text>`, indent it under the entry it continues, write it as a version heading, `## Next release` or `## <major>.<minor>.<patch>` with no leading zero, no pre-release and no build metadata, or remove it; an entry's category is its first tag, so a crate's changelog holds no subsection heading, and run again
+  → where the working tree already holds the repair: stage it, and run again
+
+--- files
+--- index

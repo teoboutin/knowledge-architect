@@ -1,0 +1,10 @@
+=== run 1: install-agent-skills
+--- exit 2
+--- stdout
+
+--- stderr
+error: this binary runs knowledge-architect 0.11.0, newer than the 0.0.1 the manifest pins
+       run knowledge-architect 0.0.1, the version the manifest pins, or move the pin from 0.0.1 to 0.11.0: set [project] checker-version = "0.11.0" and the versions of the checker's crates the maintenance crate depends on, run `cargo fetch`, then run `klarch changelog knowledge-architect --from 0.0.1` and read what it prints, each version's Migration entries above all
+
+--- files
+--- index

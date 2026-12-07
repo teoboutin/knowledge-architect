@@ -1,0 +1,15 @@
+=== run 1: check
+--- exit 1
+--- stdout
+
+phase 3: 1 finding(s); phase 4 was not judged, because their findings would be computed over a model these leave incomplete
+walk: 24 file(s)
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+docs/design/misplaced.md:3  `##too-deep` is written at a level-4 heading and defines nothing
+    → a slug is defined at the end of a heading at its register's level, inside that register's home; this anchor's heading registers are design at level 3, in `design`; goal at level 2, in `goals`; principle at level 3, in `principles`; tripwire at level 2, in `tripwires`; rejected at level 3, in `rejected`; move it there, or delete it
+FAILED: 1 finding above
+
+--- stderr
+
+--- files
+--- index

@@ -1,0 +1,97 @@
+=== run 1: check --no-such-argument
+--- exit 2
+--- stdout
+
+--- stderr
+error: unexpected argument '--no-such-argument' found
+
+Usage: klarch check [OPTIONS]
+
+For more information, try '--help'.
+
+--- files
+--- index
+=== run 2: index --no-such-argument
+--- exit 2
+--- stdout
+
+--- stderr
+error: unexpected argument '--no-such-argument' found
+
+Usage: klarch index [OPTIONS]
+
+For more information, try '--help'.
+
+--- files
+--- index
+=== run 3: model --no-such-argument
+--- exit 2
+--- stdout
+
+--- stderr
+error: unexpected argument '--no-such-argument' found
+
+Usage: klarch model
+
+For more information, try '--help'.
+
+--- files
+--- index
+=== run 4: commits --no-such-argument
+--- exit 2
+--- stdout
+
+--- stderr
+error: unexpected argument '--no-such-argument' found
+
+  tip: to pass '--no-such-argument' as a value, use '-- --no-such-argument'
+
+Usage: klarch commits <RANGE>
+
+For more information, try '--help'.
+
+--- files
+--- index
+=== run 5: install-agent-skills --no-such-argument
+--- exit 2
+--- stdout
+
+--- stderr
+error: unexpected argument '--no-such-argument' found
+
+Usage: klarch install-agent-skills
+
+For more information, try '--help'.
+
+--- files
+--- index
+=== run 6: init --no-such-argument
+--- exit 2
+--- stdout
+
+--- stderr
+error: unexpected argument '--no-such-argument' found
+
+  tip: to pass '--no-such-argument' as a value, use '-- --no-such-argument'
+
+Usage: klarch init [OPTIONS] [PATH]
+
+For more information, try '--help'.
+
+--- files
+--- index
+=== run 7: new-component --no-such-argument
+--- exit 2
+--- stdout
+
+--- stderr
+error: unexpected argument '--no-such-argument' found
+
+  tip: to pass '--no-such-argument' as a value, use '-- --no-such-argument'
+
+Usage: klarch new-component <DIR>
+
+For more information, try '--help'.
+
+--- files
+--- index

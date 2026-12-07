@@ -1,0 +1,9 @@
+=== run 1: index
+--- exit 2
+--- stdout
+
+--- stderr
+error: the model is incomplete: phase 2: 20 finding(s); phases 3 and 4 were not judged, because their findings would be computed over a model these leave incomplete. `klarch check` reports them. Nothing was written.
+
+--- files
+--- index

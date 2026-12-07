@@ -1,0 +1,11 @@
+=== run 1: check --fix
+--- exit 2
+--- stdout
+
+--- stderr
+error: these generated files would differ between the working tree and the staged tree: docs/open-issues/index.md
+  → to commit the staged changes: klarch index --staged, then klarch check --staged
+  → to fix the working tree as a whole: klarch index
+
+--- files
+--- index

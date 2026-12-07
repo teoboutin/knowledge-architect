@@ -1,0 +1,11 @@
+=== run 1: check
+--- exit 2
+--- stdout
+
+--- stderr
+error: this binary was built from another checkout: its `knowledge-architect-git` was compiled at <checkout>/crates/git, and the tree being checked holds that package at <scratch>/project/crates/git
+       a target directory shared between two checkouts does this; rebuild from this one with `cargo clean -p knowledge-architect -p knowledge-architect-check -p knowledge-architect-git -p knowledge-architect-cargo-reader -p knowledge-architect-model -p knowledge-architect-create -p knowledge-architect-query -p knowledge-architect-transcript -p knowledge-architect-worktree-pool -p knowledge-architect-history -p knowledge-architect-agent-skills`
+       to prevent it, tie each build to its checkout: a cargo `[env]` variable valued at the checkout's root, read by every crate and named by every build script, as the knowledge-architect setup skill shows
+
+--- files
+--- index

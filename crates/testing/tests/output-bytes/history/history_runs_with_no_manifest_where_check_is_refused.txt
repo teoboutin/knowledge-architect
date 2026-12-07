@@ -1,0 +1,10 @@
+=== run 1: check
+--- exit 2
+--- stdout
+
+--- stderr
+error: no knowledge-architect.toml at or above <scratch>/repo
+       a project declares its conformance surface in that file; run this from inside one
+
+--- files
+--- index

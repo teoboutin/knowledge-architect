@@ -1,0 +1,39 @@
+=== run 1: index --staged
+--- exit 2
+--- stdout
+docs/plans/milestones/a-milestone/index.md already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+
+--- stderr
+error: docs/open-issues/index.md is staged as a symlink or a gitlink, mode 160000, and a generated file's text would be put under it: remove that entry from the index with `git rm --cached`. Nothing was staged.
+       repair what the reason names, and run again
+
+--- files
+--- index
+=== run 2: index --staged
+--- exit 2
+--- stdout
+docs/plans/milestones/a-milestone/index.md already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+
+--- stderr
+error: docs/open-issues/index.md is staged as a symlink or a gitlink, mode 120000, and a generated file's text would be put under it: remove that entry from the index with `git rm --cached`. Nothing was staged.
+       repair what the reason names, and run again
+
+--- files
+--- index
+=== run 3: index --staged
+--- exit 2
+--- stdout
+docs/plans/milestones/a-milestone/index.md already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+
+--- stderr
+error: docs/open-issues/index.md is a directory in the index, and staging a file there would replace its entries: move the entries under it to another path, or remove them from the index with `git rm -r --cached`. Nothing was staged.
+       repair what the reason names, and run again
+
+--- files
+--- index

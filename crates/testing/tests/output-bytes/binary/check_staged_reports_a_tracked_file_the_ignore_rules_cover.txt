@@ -1,0 +1,31 @@
+=== run 1: check
+--- exit 1
+--- stdout
+
+phase 2: 1 finding(s); phases 3 and 4 were not judged, because their findings would be computed over a model these leave incomplete
+walk: 23 file(s)
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+notes.txt  git tracks this file and the ignore rules also cover it
+    → untrack the file, or narrow the ignore rule that covers it; while both hold, the walk reads the file and a path reference to it is asserted, which is the reverse of what the ignore rule says
+FAILED: 1 finding above
+
+--- stderr
+
+--- files
+--- index
+=== run 2: check --staged
+--- exit 1
+--- stdout
+
+phase 2: 1 finding(s); phases 3 and 4 were not judged, because their findings would be computed over a model these leave incomplete
+walk: 23 file(s)
+tree: staged
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+notes.txt  git tracks this file and the ignore rules also cover it
+    → untrack the file, or narrow the ignore rule that covers it; while both hold, the walk reads the file and a path reference to it is asserted, which is the reverse of what the ignore rule says
+FAILED: 1 finding above
+
+--- stderr
+
+--- files
+--- index

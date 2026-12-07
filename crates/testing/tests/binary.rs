@@ -29,15 +29,8 @@ fn run_with_path(dir: &Path, args: &[&str], path: &Path) -> (String, String, i32
 }
 
 fn check(dir: &Path) -> (i32, String) {
-    let out = Command::new(klarch())
-        .arg("check")
-        .current_dir(dir)
-        .output()
-        .expect("the knowledge binary runs");
-    (
-        out.status.code().unwrap_or(-1),
-        String::from_utf8_lossy(&out.stdout).to_string(),
-    )
+    let (stdout, _, code) = run_in(dir, &["check"]);
+    (code, stdout)
 }
 
 /// One git command in `dir`, with the variables that would point it elsewhere removed: a suite run

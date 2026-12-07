@@ -1,0 +1,96 @@
+=== run 1: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+
+--- stderr
+
+--- files
+--- index
+=== run 2: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                rewritten
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+
+--- stderr
+
+--- files
+~ docs/open-issues/index.md 120 de60e540968c46aa
+--- index
+=== run 3: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                rewritten
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+
+--- stderr
+
+--- files
+~ docs/open-issues/index.md 153 972e377479c1e471
+--- index
+=== run 4: commits base..HEAD
+--- exit 0
+--- stdout
+
+commits in base..HEAD: 2 commits, 2 passed, 0 failed
+  <commit 2> passed
+  <commit 5> passed
+PASSED: no findings
+
+--- stderr
+
+--- files
+--- index
+=== run 5: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+
+--- stderr
+
+--- files
+--- index
+=== run 6: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                rewritten
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+
+--- stderr
+
+--- files
+~ docs/open-issues/index.md 120 de60e540968c46aa
+--- index
+=== run 7: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                rewritten
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+
+--- stderr
+
+--- files
+~ docs/open-issues/index.md 153 972e377479c1e471
+--- index
+=== run 8: commits base..HEAD
+--- exit 0
+--- stdout
+
+commits in base..HEAD: 2 commits, 2 passed, 0 failed
+  <commit 2> passed
+  <commit 5> passed
+PASSED: no findings
+
+--- stderr
+
+--- files
+--- index

@@ -1,0 +1,84 @@
+=== run 1: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                rewritten
+docs/plans/milestones/index.md           rewritten
+docs/plans/specs/index.md                rewritten
+game-design/index.md                     rewritten
+
+--- stderr
+
+--- files
++ docs/open-issues/index.md 145 bfa64b17796bcd16
++ docs/plans/milestones/index.md 57 33910192dcf16389
++ docs/plans/specs/index.md 57 33910192dcf16389
++ game-design/index.md 190 51254cb009d388e9
+--- index
+=== run 2: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+game-design/index.md                     rewritten
+
+--- stderr
+
+--- files
+~ game-design/index.md 237 fd60a36b5ff1a751
+--- index
+=== run 3: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+game-design/index.md                     rewritten
+
+--- stderr
+
+--- files
+~ game-design/index.md 190 51254cb009d388e9
+--- index
+=== run 4: commits <commit 1>..HEAD
+--- exit 0
+--- stdout
+
+commits in <commit 1>..HEAD: 2 commits, 2 passed, 0 failed
+  <commit 2> passed
+  <commit 3> passed
+PASSED: no findings
+
+--- stderr
+
+--- files
+--- index
+=== run 5: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+game-design/index.md                     already current
+
+--- stderr
+
+--- files
+--- index
+=== run 6: commits <commit 1>..HEAD
+--- exit 1
+--- stdout
+
+commits in <commit 1>..HEAD: 3 commits, 2 passed, 1 failed
+  <commit 2> passed
+  <commit 3> passed
+  <commit 4> failed: its message carries 1 finding(s)
+
+commit <commit 4>:1  `game-design@high-magic@fireball-cost` names `high-magic`, which is no anchor of this project
+    → anchor at one of tiny, gdd, plans, close-combat, war-economy; `elsewhere` serves the path kind alone, and `*` the path and register kinds
+FAILED: 1 finding above
+
+--- stderr
+
+--- files
+--- index

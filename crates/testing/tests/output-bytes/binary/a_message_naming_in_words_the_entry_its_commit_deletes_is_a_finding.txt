@@ -1,0 +1,54 @@
+=== run 1: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                rewritten
+docs/plans/milestones/index.md           rewritten
+docs/plans/specs/index.md                rewritten
+
+--- stderr
+
+--- files
++ docs/open-issues/index.md 145 bfa64b17796bcd16
++ docs/plans/milestones/index.md 57 33910192dcf16389
++ docs/plans/specs/index.md 57 33910192dcf16389
+--- index
+=== run 2: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+
+--- stderr
+
+--- files
+--- index
+=== run 3: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+
+--- stderr
+
+--- files
+--- index
+=== run 4: commits <commit 1>..HEAD
+--- exit 1
+--- stdout
+
+commits in <commit 1>..HEAD: 2 commits, 0 passed, 2 failed
+  <commit 2> failed: its message carries 1 finding(s)
+  <commit 3> failed: its message carries 1 finding(s)
+
+commit <commit 2>:3  `gone-anchor` is written as a plain word, and names `design@tiny@gone-anchor`
+    → write `design@tiny@gone-anchor`; where the word is meant as an ordinary term, rename what it names so that its slug is not an ordinary word
+commit <commit 3>:3  `gone-anchor` is written as a plain word, and names `design@tiny@gone-anchor`
+    → write `design@tiny@gone-anchor`; where the word is meant as an ordinary term, rename what it names so that its slug is not an ordinary word
+FAILED: 2 findings above
+
+--- stderr
+
+--- files
+--- index
