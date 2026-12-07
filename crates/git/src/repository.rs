@@ -1,7 +1,8 @@
 //! What git says of the repository a directory lies in: whether the directory is inside a work
 //! tree, the top of that work tree, the repository's creation, the directory's path from its worktree's top, the main
 //! worktree's path, the commit a revision names, alone or with the full name of the ref it names,
-//! and whether the clone is shallow.
+//! whether the clone is shallow, the paths of its worktree that are not clean, and the version of
+//! the git that serves it.
 //!
 //! Why the operations sit in modules by domain, each asking git through `Invocation`:
 //! `design@git@operations-in-modules-by-domain`.
@@ -10,6 +11,7 @@ use crate::invocation::git;
 #[cfg(doc)]
 use crate::invocation::Invocation;
 use crate::objects::{printed_id, ObjectId};
+use crate::worktree::refuse_index_file;
 use std::io;
 use std::path::{Path, PathBuf};
 
@@ -81,6 +83,119 @@ pub fn is_shallow(root: &Path) -> io::Result<bool> {
             "`git rev-parse --is-shallow-repository` printed `{other}`, neither `true` nor `false`"
         ))),
     }
+}
+
+/// Each path of the worktree `root` lies in that is not clean, as git spells it from the worktree's
+/// top, in git's order; empty for a clean worktree. A path is not clean where its file differs from
+/// HEAD in the index or in the working tree, or where it is untracked and no ignore rule covers it:
+/// `git --no-optional-locks status --porcelain -z --untracked-files=all`. An untracked file is named
+/// itself, never its directory. The ignore rules are those every invocation reads, the per-user
+/// ignore file it pins among them, as the crate documentation says.
+///
+/// `--no-optional-locks`, since a plain `git status` rewrites the index when its cached stat data
+/// is stale, and a question writes nothing. `--ignore-submodules=untracked`, so a submodule counts
+/// where its commit or its tracked files differ, whatever the configuration says, and an untracked
+/// file inside it does not.
+///
+/// # Errors
+///
+/// - `GIT_INDEX_FILE` is set, before anything runs: the question belongs to no commit, and under
+///   the variable git would answer of another index, per `design@git@index-file-variable-kept`;
+/// - `git status` fails: an `Err` carrying git's reason, as [`Invocation::output`] says.
+pub fn worktree_clean(root: &Path) -> io::Result<Vec<Vec<u8>>> {
+    refuse_index_file("asking which paths of the worktree are not clean")?;
+    let out = git(root)
+        .args([
+            "--no-optional-locks",
+            "status",
+            "--porcelain",
+            "-z",
+            "--untracked-files=all",
+            "--ignore-submodules=untracked",
+        ])
+        .output()?;
+    status_paths(&out)
+}
+
+/// The paths of the output of `git status --porcelain -z`: each entry is two status letters, a
+/// space and a path, and an entry whose index letter is `R` or `C` is followed by the path it was
+/// renamed or copied from, which is skipped, since the entry's own path names it.
+///
+/// # Errors
+///
+/// An entry shorter than its status, which git never prints.
+fn status_paths(out: &[u8]) -> io::Result<Vec<Vec<u8>>> {
+    let mut paths = Vec::new();
+    let mut fields = out.split(|b| *b == 0).filter(|f| !f.is_empty());
+    while let Some(entry) = fields.next() {
+        let [x, _, b' ', path @ ..] = entry else {
+            return Err(io::Error::other(format!(
+                "`git status --porcelain -z` printed the entry `{}`, which holds no status",
+                String::from_utf8_lossy(entry)
+            )));
+        };
+        paths.push(path.to_vec());
+        if matches!(x, b'R' | b'C') {
+            fields.next();
+        }
+    }
+    Ok(paths)
+}
+
+/// A version of git, its first three numbers, compared in that order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct GitVersion {
+    /// The major version.
+    pub major: u32,
+    /// The minor version.
+    pub minor: u32,
+    /// The patch version, 0 where git prints none.
+    pub patch: u32,
+}
+
+impl std::fmt::Display for GitVersion {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}.{}.{}", self.major, self.minor, self.patch)
+    }
+}
+
+/// The version of the line `git --version` prints, `git version 2.53.0` and its packagers' forms,
+/// such as `git version 2.39.5 (Apple Git-154)` and `git version 2.45.1.windows.1`: the first two
+/// numbers after `git version `, and the third where the next part is one. `None` for a line of
+/// another shape.
+pub(crate) fn parse_version(line: &str) -> Option<GitVersion> {
+    let word = line
+        .trim()
+        .strip_prefix("git version ")?
+        .split_whitespace()
+        .next()?;
+    let mut parts = word.split('.');
+    let major = parts.next()?.parse().ok()?;
+    let minor = parts.next()?.parse().ok()?;
+    // A packager's suffix sits where the third number is absent: `2.45.windows.1` has none.
+    let patch = parts.next().and_then(|p| p.parse().ok()).unwrap_or(0);
+    Some(GitVersion {
+        major,
+        minor,
+        patch,
+    })
+}
+
+/// The version of the git that serves the repository `root` lies in, as `git --version` prints it.
+///
+/// # Errors
+///
+/// git cannot start or fails, as [`Invocation::output`] says, or it prints a line
+/// [`GitVersion`] cannot be read from: an `Err` naming the line.
+pub fn version(root: &Path) -> io::Result<GitVersion> {
+    let out = git(root).args(["--version"]).output()?;
+    let line = String::from_utf8_lossy(&out);
+    parse_version(&line).ok_or_else(|| {
+        io::Error::other(format!(
+            "`git --version` printed `{}`, which names no version",
+            line.trim()
+        ))
+    })
 }
 
 /// Create a repository at `dir`, an existing directory, as `init` does where its git rule asks.
@@ -266,7 +381,69 @@ pub fn rev_parse(root: &Path, expression: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::invocation::tests::{scratch_repository, write};
+    use crate::invocation::tests::{commit_all, isolated_repository, scratch_repository, write};
+
+    /// The claim: each entry gives its path, a rename's original path is skipped, an untracked
+    /// path is given, and an entry with no status is an error. Mutation checked: the skip of the
+    /// original path removed; caught.
+    #[test]
+    fn the_status_paths_skip_a_rename_s_original() {
+        let out = b"R  new.md\0old.md\0 M a.md\0?? dir/u.md\0";
+        assert_eq!(
+            status_paths(out).expect("paths"),
+            vec![b"new.md".to_vec(), b"a.md".to_vec(), b"dir/u.md".to_vec()]
+        );
+        assert!(status_paths(b"").expect("none").is_empty());
+        assert!(status_paths(b"M\0").is_err());
+    }
+
+    /// The claim (C12, the question): a clean worktree answers no path; a modified file, a staged
+    /// one and an untracked file each answer their own path, an untracked file inside a new
+    /// directory itself; an ignored file answers nothing.
+    #[test]
+    fn the_paths_not_clean_are_the_modified_the_staged_and_the_untracked() {
+        let scratch = isolated_repository("unclean");
+        let repo = scratch.path();
+        write(repo, ".gitignore", "target/\n");
+        write(repo, "a.md", "a\n");
+        write(repo, "b.md", "b\n");
+        commit_all(repo, "c");
+        assert!(worktree_clean(repo).expect("clean").is_empty());
+        write(repo, "a.md", "changed\n");
+        write(repo, "b.md", "staged\n");
+        git(repo).args(["add", "b.md"]).output().expect("add");
+        write(repo, "new/u.md", "u\n");
+        write(repo, "target/x", "x\n");
+        assert_eq!(
+            worktree_clean(repo).expect("paths"),
+            vec![b"a.md".to_vec(), b"b.md".to_vec(), b"new/u.md".to_vec()]
+        );
+    }
+
+    /// The claim (C2, the parse): the version is the first three numbers of the line, the third
+    /// 0 where a packager's suffix takes its place, compared number by number; a line of another
+    /// shape names none. Mutation checked: `.unwrap_or(0)` made `.unwrap_or(9)`; caught.
+    #[test]
+    fn a_version_is_read_from_the_line_git_prints() {
+        let v = |major, minor, patch| GitVersion {
+            major,
+            minor,
+            patch,
+        };
+        assert_eq!(parse_version("git version 2.53.0\n"), Some(v(2, 53, 0)));
+        assert_eq!(
+            parse_version("git version 2.39.5 (Apple Git-154)"),
+            Some(v(2, 39, 5))
+        );
+        assert_eq!(
+            parse_version("git version 2.45.windows.1"),
+            Some(v(2, 45, 0))
+        );
+        assert_eq!(parse_version("git version 2.40"), Some(v(2, 40, 0)));
+        assert_eq!(parse_version("hub version 2.40.0"), None);
+        assert_eq!(parse_version("git version x.40.0"), None);
+        assert!(v(2, 39, 9) < v(2, 40, 0) && v(2, 40, 0) < v(2, 40, 1) && v(3, 0, 0) > v(2, 99, 0));
+    }
 
     /// The claim: a directory's path from its worktree's top is empty at the top and ends with `/`
     /// below it, as git spells it. Mutation checked, in `worktree_prefix`: `"--show-prefix"` made
