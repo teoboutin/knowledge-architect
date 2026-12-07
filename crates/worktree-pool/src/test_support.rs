@@ -129,11 +129,19 @@ pub(crate) fn holder(path: &Path) -> Option<Holder> {
         .and_then(|text| Holder::parse(&text))
 }
 
-pub(crate) fn is_empty_dir(path: &Path) -> bool {
-    std::fs::read_dir(path)
+/// The names of the entries of the directory at `path`, sorted.
+pub(crate) fn dir_names(path: &Path) -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(path)
         .expect("a directory")
-        .next()
-        .is_none()
+        .map(|e| {
+            e.expect("an entry")
+                .file_name()
+                .to_string_lossy()
+                .into_owned()
+        })
+        .collect();
+    names.sort();
+    names
 }
 
 pub(crate) fn write(dir: &Path, rel: &str, text: &str) {

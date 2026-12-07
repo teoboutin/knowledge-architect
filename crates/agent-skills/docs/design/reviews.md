@@ -793,11 +793,11 @@ the authoring reference.
 The workflows keep their `scratch` argument as the run's scratch root, and the review's invariants
 send an agent of a saved workflow's run to the directory under it that the run names, since the
 script names every file under that root in its prompts. The scratch directories a take makes for a
-run's agents stay empty, and leave with `prune`.
+run's agents stay unused, holding only the file the take writes, and leave with `prune`.
 
 The rival, the take's per-agent scratch directories in place of the run's root, which no goal
 ranks: the session ranked renaming every file the scripts name and the project-audit skill
-documents above an empty scratch directory per agent of each run, left until `prune`.
+documents above an unused scratch directory per agent of each run, left until `prune`.
 
 ### The dispatching session never enters a slot `##dispatcher-never-enters-a-slot`
 

@@ -93,8 +93,10 @@ pub(crate) struct Taken {
 /// where its HEAD itself is a commit no ref reaches. Every slot taken is detached at the commit and cleaned of its untracked files that no
 /// ignore rule covers, under the project's ignore files and the clone's `.git/info/exclude`; every
 /// ignored file stays, unless the commit tracks its path: the detach then writes the commit's file
-/// over it, as `git checkout` treats an ignored file as one it may overwrite. No scratch directory of
-/// any take is deleted.
+/// over it, as `git checkout` treats an ignored file as one it may overwrite. Each scratch directory
+/// is new, and holds one file, a `Cargo.toml` that holds `[workspace]` alone, so a package made under
+/// it joins that workspace rather than one Cargo finds above it. No scratch directory of any take is
+/// deleted.
 ///
 /// Exit 0 once every agent holds its slot.
 ///
@@ -180,6 +182,10 @@ fn taken_json(taken: &Taken) -> Value {
     json!({"take": taken.take, "commit": taken.commit, "slots": slots})
 }
 
+/// The `Cargo.toml` a take writes into each agent's scratch directory, per
+/// `design@worktree-pool@scratch-per-agent-of-a-take`.
+pub(crate) const SCRATCH_WORKSPACE: &str = "[workspace]\n";
+
 /// What a `target/` left unignored breaks for a take.
 const SLOT_CLEAN_WOULD_DELETE: &str = "the clean of a slot would delete its build";
 
@@ -246,6 +252,14 @@ pub(crate) fn take_slots(
             let scratch = pool.scratch_of(&take).join(&entry.name);
             std::fs::create_dir(&scratch)
                 .map_err(|e| format!("cannot create {}: {e}", scratch.display()))?;
+            // A workspace of the agent's own, so a package made under its directory joins it
+            // rather than the main checkout's, which Cargo finds above: a directory of its own per
+            // agent, since a file shared at the scratch root gains members that a `prune` of their
+            // take deletes, and then no package under it builds. Written in the directory the line
+            // above created, so it overwrites nothing.
+            let manifest = scratch.join("Cargo.toml");
+            std::fs::write(&manifest, SCRATCH_WORKSPACE)
+                .map_err(|e| format!("cannot write {}: {e}", manifest.display()))?;
             pool.write_state(
                 *n,
                 &SlotState {
@@ -587,6 +601,40 @@ mod tests {
     use crate::test_support::*;
     use knowledge_architect_git::git;
 
+    /// The claim: a package that `cargo new` makes in an agent's scratch directory joins the
+    /// workspace the take wrote there, and leaves the main checkout's manifest unchanged, where the
+    /// main checkout is a workspace whose directory holds the pool. Mutation checked, in
+    /// `take_slots`: the write of `SCRATCH_WORKSPACE` made `std::io::Result::Ok(())`, no file
+    /// written, so `cargo new` adds the package to the main checkout's `members`; caught.
+    #[test]
+    fn a_package_made_in_a_scratch_directory_leaves_the_main_workspace_unchanged() {
+        let root_manifest = "[workspace]\nresolver = \"2\"\n";
+        let repo = Repo::with_files(
+            "cargo-new",
+            &[(".gitignore", "/target/\n"), ("Cargo.toml", root_manifest)],
+        );
+        let taken = repo.take(&["a"], NOW).expect("the take");
+        let scratch = &taken.slots[0].scratch;
+        let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+        let out = std::process::Command::new(cargo)
+            .args(["new", "--vcs", "none", "--lib", "--quiet", "p"])
+            .current_dir(scratch)
+            .output()
+            .expect("cargo runs");
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert_eq!(
+            std::fs::read_to_string(repo.root().join("Cargo.toml")).expect("the root manifest"),
+            root_manifest
+        );
+        let own =
+            std::fs::read_to_string(scratch.join("Cargo.toml")).expect("the scratch manifest");
+        assert!(own.contains("\"p\""), "{own}");
+    }
+
     /// The claim: a take of N agents leases N distinct slots and N distinct scratch directories,
     /// each slot detached at the commit with its lease held by the take, and a second take while
     /// they are leased makes N new slots. Mutation checked, in `reset_slot`: `Ok(false) => return
@@ -600,7 +648,11 @@ mod tests {
         assert_eq!(scratches.len(), 3);
         for s in &first.slots {
             assert!(s.scratch.is_dir(), "{}", s.scratch.display());
-            assert!(is_empty_dir(&s.scratch));
+            assert_eq!(dir_names(&s.scratch), vec!["Cargo.toml".to_string()]);
+            assert_eq!(
+                std::fs::read_to_string(s.scratch.join("Cargo.toml")).expect("the manifest"),
+                "[workspace]\n"
+            );
             assert_eq!(commit_of(&s.path, "HEAD").expect("HEAD"), repo.head());
             assert_eq!(holder(&s.path).map(|h| h.take), Some(first.take.clone()));
         }

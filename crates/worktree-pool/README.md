@@ -65,6 +65,8 @@ Call one function per verb with the project's root and its arguments; each print
 - `feature_path`, no verb: the path a branch's feature worktree has, or would have, computed as `feature` computes it,
   printing nothing; `klarch transcript --branch` asks for it.
 
-No verb deletes a scratch directory but `prune`. Every path printed is absolute, as the system writes it.
+Each scratch directory holds, from its take, a `Cargo.toml` that holds `[workspace]` alone, so a package made there with
+`cargo new <name>` joins that workspace and leaves the main checkout's `Cargo.toml` and `Cargo.lock` as they are; `cargo init`
+in the scratch directory itself refuses, since it holds that manifest. No verb deletes a scratch directory but `prune`. Every path printed is absolute, as the system writes it.
 
 Why it is shaped this way is `register@worktree-pool@design`.
