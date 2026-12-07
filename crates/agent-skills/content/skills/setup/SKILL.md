@@ -60,7 +60,7 @@ shipped. knowledge-architect is built for a project that follows every one, and 
 where one is not followed.
 
 - The project is a git repository, which git finds from the project's directory. Its machines run
-  `git` 2.36 or newer: that floor is a means of this ask, which a version of knowledge-architect
+  `git` 2.40 or newer: that floor is a means of this ask, which a version of knowledge-architect
   may raise, its changelog saying so.
 - Its agents run under the `claude` harness.
 - It installs the workflow, and its tree passes `{{command}} check` at the version it pins. Every

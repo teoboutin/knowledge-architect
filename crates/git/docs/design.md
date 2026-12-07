@@ -107,7 +107,7 @@ subdirectory, so a project in a subdirectory of its repository reads the same in
 commit that concludes a resolved merge gets `.git/index`, as a commit of what is staged does. And
 `index --staged`, run from the hook of `commit -a`, stages into the lock file the variable names,
 and the commit records what it staged, measured with git 2.53.0 by a hook running
-`index --staged` then `check --staged` over an entry staged without its index. Git 2.36, the floor
+`index --staged` then `check --staged` over an entry staged without its index. Git 2.38, the floor
 of `design@git@git-floor-for-commit-trees`, was not measured.
 
 Dropping the variable with the others, `rejected@git@every-git-variable-dropped`, lost to that
@@ -310,7 +310,7 @@ call `reword_refusals`, so the plan, which writes nothing, refuses the message t
 `git hash-object -t commit -w` refuses such a message, exit 128, "error: object fails fsck: nulInCommit: NUL byte in the
 commit object body", then "fatal: refusing to create malformed object", and with `--literally` writes it; the release
 notes of 2.40.0, read in `path@git@docs/grounding/git.md`, say `hash-object` checks an object with the code of `git fsck`
-from that version, so a git between the floor of 2.36 and 2.40 is taken to write it, an inference not measured. The
+from that version, so a git between the floor of 2.38 and 2.40 is taken to write it, an inference not measured. The
 rival, leaving the refusal to git, writes such a commit below 2.40 and refuses it only during the write at or above it.
 The script, run in a new empty directory:
 

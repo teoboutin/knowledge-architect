@@ -30,7 +30,7 @@ single clone with no second machine: the files that
 repository holding untracked `a.md`, `b.md` and `c.md`, a `.gitignore` naming `b.md` and a
 `.git/info/exclude` naming `c.md`, each listing run with `-c core.excludesFile=/dev/null`: the
 first lists `.gitignore`, `a.md` and `c.md`, the second `.gitignore` and `a.md`, so the difference
-is `c.md` alone. Not established: the same on the other git versions from the floor, 2.36, up;
+is `c.md` alone. Not established: the same on the other git versions from the floor, 2.38, up;
 and whether the report is a finding or a line of the summary block. A check may spawn nothing, so the second listing is taken by the caller and handed in, as
 the walk is.
 

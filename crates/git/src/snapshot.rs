@@ -448,7 +448,7 @@ pub fn blobs(
 ///
 /// # Errors
 ///
-/// An `Err` carrying git's reason where `git cat-file` fails, as a git older than 2.36 refuses
+/// An `Err` carrying git's reason where `git cat-file` fails, as a git older than 2.38 refuses
 /// `-z`, as [`Invocation::output`] says. An empty `paths` spawns nothing and never fails.
 ///
 /// A [`Source::Commit`] that names no commit is no `Err`: git answers every path as missing, and
@@ -478,7 +478,7 @@ pub fn blob_bytes(
     // **`-z`, so a request is NUL-terminated.** A tracked filename may hold a newline; under
     // the newline-terminated input that name becomes two requests, git answers both, and every
     // later answer is paired with the wrong path — silently, because the map still comes back
-    // full. `-z` on `cat-file --batch` needs git 2.36 or newer, and an older git refuses the
+    // full. `-z` on `cat-file --batch` needs git 2.38 or newer, and an older git refuses the
     // flag loudly, which this module already returns as an error carrying git's reason, per
     // `design@git@git-floor-for-commit-trees`.
     let raw = git(root)

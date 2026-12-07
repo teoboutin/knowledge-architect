@@ -211,8 +211,8 @@ judges every entry whose text the application changed, a retitle and a body edit
 re-pointed reference alone left out, against every rule, the failure modes of an edit and the
 owner's rulings, with the tripwires and issues that cite it, since moving text unchanged does not
 make a head conform and the run's checks read only the drafts. The session repairs each failure of
-the report that a reading confirms and folds the repairs into the pass's commit, with no
-uncommitted work in the tree.
+the report that a reading confirms and folds the repairs into the pass's commit, as
+`primer@branch-commits` folds a repair.
 
 **Old and new text**, for a re-check: the verifier classifies each finding.
 
@@ -404,7 +404,7 @@ modes of an edit and the owner's rulings, with the entry it guards; and every tr
 application deleted, against the outcome or the ruling of the report that deletes it and what its
 outcome puts in its place. The
 session repairs each failure of the report that a reading confirms and folds the repairs into the
-pass's commit, with no uncommitted work in the tree.
+pass's commit, as `primer@branch-commits` folds a repair.
 
 **Old and new text**, for a re-check: the verifier classifies each finding.
 
