@@ -335,7 +335,7 @@ a `**Relies on:**` list of references the head's body already cites, as
 
 An acceptance criterion of a plan document names the decision it guards, the step or the slice that
 judges it, and the observable that fires it, as `skill@knowledge-architect-planning@acceptance-criteria`
-says. Firing one reopens the decision, not the step.
+says.
 
 - **At each landing**, the messages of the commits that land it report on every criterion judged
   there, one line each, naming it as #<id> beside a citation of the whole plan document, per
