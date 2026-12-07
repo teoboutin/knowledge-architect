@@ -9,6 +9,7 @@
 //! `include` patterns.
 
 mod bump;
+pub(crate) mod finding;
 mod include;
 
 use crate::model::changelog::{

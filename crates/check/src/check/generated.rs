@@ -9,6 +9,8 @@
 //! run that dies half-way leaves the tree exactly as it found it. Line endings are left out of it, per
 //! `design@check@generated-text-compared-without-line-endings`.
 
+pub(crate) mod finding;
+
 use std::path::Path;
 
 use crate::currency::{current, lf};

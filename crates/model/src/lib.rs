@@ -86,8 +86,8 @@ pub use entity::{
     EntityFinding, EntryRefusal, HarnessKind, HeadingHome, Misplacement, SectionFile,
 };
 pub use finding::{
-    escaped, slashed, sort_by_source, CommitId, Custom, Fix, Found, Judged, ModelFinding, Position,
-    Region, RenderContext, Source,
+    escaped, finding_lines, slashed, sort_by_source, CommitId, Custom, Fix, Found, Judged,
+    ModelFinding, Position, Region, RenderContext, Source,
 };
 pub use manifest::{
     Anchor, CarriedRefusal, CategoryRefusal, ChangelogList, ComponentRefusal, Declaration,
