@@ -244,6 +244,9 @@
 
 #### knowledge-architect-agent-skills
 
+- patch: the agentic-workflow audit's saved workflow stops with an error before any step
+  where `from` is set to a value other than `verify`, `cluster` and `repairs`, rather than running
+  its cluster step over files no earlier run wrote.
 - patch: a plan document's "Status and audience" cites the planning skill's section
   "When a plan document leaves" for when it leaves, rather than restating the rule.
 - patch: a harvest judges each item of its row against when a decision is recorded, as

@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-127 entries
+126 entries
 
 | kind | title |
 | --- | --- |
@@ -13,7 +13,6 @@
 | defect | [Some fragments of the routing and standing-state reviewers' failure tables miss a source form of the finding their row describes](some-failure-table-fragments-miss-a-source-form-of-their-finding.md) |
 | defect | [Texts of the workflow and of this repository send the owner more than the closed list of what is the owner's](texts-send-the-owner-more-than-the-closed-list.md) |
 | defect | [The agentic-workflow audit's preflight is told to fail when a listing it saves has no row, which a project with no issue or no tripwire meets](the-agentic-workflow-audit-s-preflight-fails-where-a-listing-has-no-row.md) |
-| defect | [The agentic-workflow audit takes an unknown value of `from` as a restart, and skips its preflight, drafts, verify and dedup steps](the-agentic-workflow-audit-takes-an-unknown-from-as-a-restart.md) |
 | defect | [The project-audit skill says a harness may list saved workflows only when a session starts, which two observations contradict](the-audit-skill-says-a-harness-lists-saved-workflows-only-at-session-start.md) |
 | deferred | [The slips that reviews, checks and sessions catch before the merge are tallied by instruction until one recurs](caught-slips-are-tallied-by-instruction.md) |
 | deferred | [A project cannot use an unreleased change to a shipped tool through a Cargo patch](co-development-through-a-cargo-patch.md) |
