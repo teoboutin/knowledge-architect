@@ -13,7 +13,8 @@
 //! a range, [`reword`], and replays or folds a range by one merge per commit, [`replay`] and
 //! [`fold`], each step run by [`merge_tree`]; beside it, the reads a rewrite needs: the refs under a prefix, the full name of the ref a
 //! revision names, whether a name is a valid branch name, a revision resolved once to its commit and the full name of its ref, the objects a notes ref annotates, the branch HEAD is on, when a ref last moved, the merge base of two commits, the blobs a range adds, the
-//! commits of a range with their parents, the commits only one tip reaches, the top of a work
+//! commits of a range with their parents, the commits only one tip reaches, the paths two trees
+//! differ by and the patch-id of their difference, the top of a work
 //! tree, whether the clone is shallow, the paths of a worktree that are not clean, and the version
 //! of git. Every invocation of the write side that writes an object
 //! or a ref runs with `gc.auto=0`; `stage_generated` and the worktree operations are no part of it.
@@ -74,8 +75,8 @@ mod snapshot;
 mod worktree;
 
 pub use history::{
-    added_blobs, commit_message, commits_only_reached_by, commits_with_parents, last_changed,
-    merge_base, paths_changed_since, rev_list, AddedBlob, AddedPath,
+    added_blobs, changed_paths, commit_message, commits_only_reached_by, commits_with_parents,
+    last_changed, merge_base, patch_id, paths_changed_since, rev_list, AddedBlob, AddedPath,
 };
 pub use invocation::{git, Invocation};
 pub use listing::{

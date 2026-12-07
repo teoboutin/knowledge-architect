@@ -1,7 +1,8 @@
 //! What git says of the history of commits: the dates of a listing's last change, the revisions
 //! of a range, the paths a commit and the work tree differ by, a commit's message, the merge base
-//! of two commits, the blobs a range adds, the commits of a range with their parents, and the
-//! commits only one tip reaches.
+//! of two commits, the blobs a range adds, the commits of a range with their parents, the
+//! commits only one tip reaches, and the paths two trees differ by with the patch-id of their
+//! difference.
 //!
 //! Why the operations sit in modules by domain, each asking git through `Invocation`:
 //! `design@git@operations-in-modules-by-domain`.
@@ -426,6 +427,77 @@ pub fn commits_with_parents(
             ))
         })
         .collect()
+}
+
+/// The diff options every comparison of two trees here passes, so no configuration changes what
+/// it reads: no rename or copy detection, which would hide a path behind another, and which
+/// `diff-tree` makes only when an option asks for it; every path from
+/// the top, whatever `diff.relative` says; no external diff and no text conversion.
+const TREE_DIFF: [&str; 5] = [
+    "-r",
+    "--no-renames",
+    "--no-relative",
+    "--no-ext-diff",
+    "--no-textconv",
+];
+
+/// The paths at which the trees `from` and `to` differ, from the repository's top, git's bytes,
+/// in git's order, each once: a file added, removed or changed, its mode included; a rename is a
+/// removal and an addition. Empty where the trees are equal.
+///
+/// # Errors
+///
+/// git fails, with git's reason, as [`Invocation::output`] says: never an empty list.
+pub fn changed_paths(root: &Path, from: &ObjectId, to: &ObjectId) -> io::Result<Vec<Vec<u8>>> {
+    let out = git(root)
+        .args(["diff-tree", "-z", "--name-only"])
+        .args(TREE_DIFF)
+        .args([from.as_str(), to.as_str(), "--"])
+        .output()?;
+    Ok(nul_separated(&out)
+        .into_iter()
+        .filter(|p| !p.is_empty())
+        .map(<[u8]>::to_vec)
+        .collect())
+}
+
+/// The patch-id of the difference from the tree `from` to the tree `to`, as
+/// `git patch-id --stable` reads the patch `git diff-tree -p` prints: equal for two differences
+/// that make the same change, whatever the lines it sits at and the order of its files; `None`
+/// where the trees are equal, which make no patch.
+///
+/// # Errors
+///
+/// git fails, with git's reason, as [`Invocation::output`] says, or `patch-id` prints a line this
+/// cannot read.
+///
+/// # Panics
+///
+/// When the operating system cannot create the thread that writes git's input, the patch, as
+/// [`Invocation::output`] says.
+pub fn patch_id(root: &Path, from: &ObjectId, to: &ObjectId) -> io::Result<Option<String>> {
+    let patch = git(root)
+        .args(["diff-tree", "-p", "--full-index", "--no-color"])
+        .args(TREE_DIFF)
+        .args([from.as_str(), to.as_str(), "--"])
+        .output()?;
+    if patch.is_empty() {
+        return Ok(None);
+    }
+    let out = git(root)
+        .args(["patch-id", "--stable"])
+        .stdin(patch)
+        .output()?;
+    let text = String::from_utf8_lossy(&out);
+    match text.split_whitespace().next() {
+        Some(id) if id.len() >= 40 && id.bytes().all(|b| b.is_ascii_hexdigit()) => {
+            Ok(Some(id.to_string()))
+        }
+        _ => Err(io::Error::other(format!(
+            "`git patch-id` printed `{}`, which holds no patch-id",
+            text.trim()
+        ))),
+    }
 }
 
 /// The commits `tip` reaches that no holder reaches, every commit's parents read from its stored
@@ -1079,6 +1151,69 @@ mod tests {
             at(&b) < at(&a) && at(&b) < at(&c) && at(&m) == 3,
             "{listed:?}"
         );
+    }
+
+    /// The claim: the paths two trees differ by are every path added, removed or changed, a moved
+    /// file at both of its paths, none for equal trees; and the patch-id of a change is the same
+    /// over another base where the change applies at another line, differs for another change, and
+    /// is none for equal trees. Mutation checked, in `patch_id`: `"-p"` made `"--stat"`, which
+    /// prints no patch; caught. `"--no-renames"` removed from `TREE_DIFF` survives with
+    /// `diff.renames` set, measured on git 2.53.0: `diff-tree` reads no `diff.renames`, so the
+    /// option guards only against a rename detection a later option would turn on.
+    #[test]
+    fn two_trees_differ_by_their_paths_and_a_change_keeps_its_patch_id_over_another_base() {
+        let scratch = isolated_repository("patch-id");
+        let repo = scratch.path();
+        let lines = |changed: &[(usize, &str)]| {
+            let mut text = String::new();
+            for n in 1..=20 {
+                let line = changed
+                    .iter()
+                    .find(|(at, _)| *at == n)
+                    .map_or_else(|| format!("line {n}"), |(_, l)| (*l).to_string());
+                text.push_str(&line);
+                text.push('\n');
+            }
+            text
+        };
+        let blob = |text: &str| hash_raw(repo, "blob", text.as_bytes());
+        let tree = |files: &[(&str, &ObjectId)]| {
+            let changes: Vec<TreeChange> = files
+                .iter()
+                .map(|(path, id)| TreeChange::Put {
+                    path: path.as_bytes().to_vec(),
+                    mode: "100644".to_string(),
+                    id: (*id).clone(),
+                })
+                .collect();
+            write_tree(repo, None, &changes).expect("a tree")
+        };
+        let base = blob(&lines(&[]));
+        let other_base = blob(&lines(&[(1, "one"), (2, "two")]));
+        let changed = blob(&lines(&[(15, "fifteen")]));
+        let changed_over_other = blob(&lines(&[(1, "one"), (2, "two"), (15, "fifteen")]));
+        let changed_otherwise = blob(&lines(&[(15, "FIFTEEN")]));
+        let t0 = tree(&[("a.md", &base)]);
+        let t1 = tree(&[("a.md", &changed)]);
+        let u0 = tree(&[("a.md", &other_base)]);
+        let u1 = tree(&[("a.md", &changed_over_other)]);
+        let v1 = tree(&[("a.md", &changed_otherwise)]);
+        let moved = tree(&[("d/b.md", &base)]);
+
+        assert_eq!(
+            changed_paths(repo, &t0, &t1).expect("read"),
+            [b"a.md".to_vec()]
+        );
+        assert_eq!(
+            changed_paths(repo, &t0, &moved).expect("read"),
+            [b"a.md".to_vec(), b"d/b.md".to_vec()]
+        );
+        assert!(changed_paths(repo, &t0, &t0).expect("read").is_empty());
+
+        let id = patch_id(repo, &t0, &t1).expect("read").expect("a patch");
+        assert_eq!(patch_id(repo, &u0, &u1).expect("read"), Some(id.clone()));
+        assert_ne!(patch_id(repo, &t0, &v1).expect("read"), Some(id));
+        assert_eq!(patch_id(repo, &t0, &t0).expect("read"), None);
     }
 
     /// The claim: the merge base of two commits is `Some`, and `None` where their histories have

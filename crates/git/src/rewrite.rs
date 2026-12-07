@@ -423,13 +423,14 @@ fn parse_merge_tree(code: i32, out: &[u8]) -> io::Result<Merged> {
     Ok(Merged::Conflicted { tree, paths })
 }
 
-/// One fold of [`fold`]: the commits `fixups`, in the order given, folded into the commit
-/// `target`, which takes the message `message`, byte for byte.
+/// One fold of [`fold`]: the commits `fixups` folded into the commit `target`, which takes the
+/// message `message`, byte for byte.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Fold {
     /// The commit the fixups are folded into, which keeps its place in the range.
     pub target: ObjectId,
-    /// The commits folded into it, in the order their changes are applied.
+    /// The commits folded into it; their changes and the target's are applied in the order the
+    /// commits replayed list them.
     pub fixups: Vec<ObjectId>,
     /// The message of the commit written in the target's place.
     pub message: Vec<u8>,
@@ -574,8 +575,8 @@ pub fn replay(root: &Path, onto: &ObjectId, commits: &[ObjectId]) -> Result<Repl
 }
 
 /// Replay `commits`, oldest first, onto the commit `onto`, as [`replay`] does, each fold of `folds`
-/// applied: at its target's place, the target's change is merged, then each of its fixups' in the
-/// order the fold gives, and one commit is written, the target's object with the merged tree and
+/// applied: at its target's place, the changes of the target and of each of its fixups are merged
+/// in the order `commits` lists them, and one commit is written, the target's object with the merged tree and
 /// the fold's message; a fixup writes no commit of its own. The commits named by no fold are
 /// replayed as [`replay`] replays them.
 ///
@@ -637,11 +638,16 @@ pub fn fold(
             });
             continue;
         };
+        // The changes of the target and its fixups in the order `commits` gives them, so a
+        // change that builds on an older one of the group is merged after it, whichever commit
+        // of the group is the target.
         let mut group = vec![(commit.clone(), object.clone(), parent)];
         for fixup in &f.fixups {
             let (o, p) = read(fixup)?;
             group.push((fixup.clone(), o, p));
         }
+        let at = |c: &ObjectId| commits.iter().position(|x| x == c);
+        group.sort_by_key(|(c, _, _)| at(c));
         let last = group.len() - 1;
         for (i, (c, o, p)) in group.into_iter().enumerate() {
             let finish = if i == last {
@@ -1380,6 +1386,35 @@ mod tests {
             folded.header("author"),
             object_of(repo, &target).header("author")
         );
+    }
+
+    /// The claim: a fold whose target is newer than its fixup merges their changes in range
+    /// order at the target's place, so a target that changes what the older fixup added merges
+    /// cleanly there. Mutation checked, in `fold`: `group.sort_by_key(|(c, _, _)| at(c));`
+    /// removed, which merges the target's change first, onto a tip that lacks the file; caught.
+    #[test]
+    fn a_fold_onto_a_newer_target_merges_its_changes_in_range_order() {
+        let scratch = isolated_repository("fold-newest");
+        let repo = scratch.path();
+        let base = change(repo, "a.md", "a\n", "base");
+        let older = change(repo, "x.md", "1\n", "older");
+        let between = change(repo, "b.md", "b\n", "between");
+        let newer = change(repo, "x.md", "2\n", "newer");
+        let range = [older.clone(), between.clone(), newer.clone()];
+        let folds = [Fold {
+            target: newer.clone(),
+            fixups: vec![older.clone()],
+            message: b"gathered\n".to_vec(),
+        }];
+        let (steps, _, rewritten) = drive(fold(repo, &base, &range, &folds).expect("a fold"));
+        assert!(
+            steps.iter().all(|s| matches!(s.merged, Merged::Clean(_))),
+            "{steps:?}"
+        );
+        let head = object_of(repo, &rewritten.head);
+        assert_eq!(head.tree(), object_of(repo, &newer).tree());
+        assert_eq!(head.message(), b"gathered\n");
+        assert_eq!(object_of(repo, &head.parents()[0]).message(), b"between\n");
     }
 
     /// The claim: a fold naming a commit out of the range, a commit named twice, or a message

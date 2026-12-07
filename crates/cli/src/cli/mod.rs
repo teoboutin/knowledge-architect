@@ -608,6 +608,7 @@ pub fn run(
                 &work_tree_top()?,
                 &args.verb.typed()?,
                 manifest.history_base(),
+                None,
             )
         }
         // A binary hands `init` to [`init`] before it locates a project, since `init` is what
@@ -807,7 +808,7 @@ pub fn history(
     knowledge_architect_history::refuse_index_file()?;
     let top = work_tree_top()?;
     refuse_a_foreign_build(&top, libraries, packages)?;
-    knowledge_architect_history::run(&top, &args.verb.typed()?, None)
+    knowledge_architect_history::run(&top, &args.verb.typed()?, None, None)
 }
 
 /// Whether a binary hands `history` to [`history`], given what [`locate_typed`] found, rather than
