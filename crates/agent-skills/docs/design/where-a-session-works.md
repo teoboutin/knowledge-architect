@@ -60,7 +60,9 @@ reopens `design@worktree-pool@feature-worktree-takes-no-hook-input`.
 A session started in the main checkout moves into the path `klarch worktree feature` printed alone
 on its first line, per `design@worktree-pool@feature-worktree-verb`, by a `cd` in its shell, and
 sends no other command in the message that holds the `cd`; at the
-exit it returns to the main checkout by a `cd`, per `design@agent-skills@feature-exit-in-plain-git`.
+exit it returns to the main checkout by a `cd`, per `design@agent-skills@feature-exit-in-plain-git`,
+under the same rule, since the exit's next command, `git pull --ff-only`, would otherwise run in the
+feature worktree.
 Measured with Claude Code 2.1.337, per `path@agent-skills@docs/grounding/claude-code-worktrees.md`:
 a `cd` into a directory inside the session's working directories carries to the calls of every
 later message; a call sent in the same message as the `cd` runs in the directory the session had before
