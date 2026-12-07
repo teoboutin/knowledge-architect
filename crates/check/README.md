@@ -143,7 +143,7 @@ with an empty id is malformed.
 register's README, index, groups and entry shapes, and a directory home's links. A check the tree
 gives no input to is printed as not run rather than counted. There is no way to select a subset:
 the checks cross the phases, and a run over a passing tree costs under a second. The argument is
-`design@check@phases-gate-the-report`.
+`design@check@no-check-selected`.
 
 **A project that keeps one changelog per published crate declares `[changelog]`**, and the check
 `changelog` judges them; a project that declares none is asked nothing:
