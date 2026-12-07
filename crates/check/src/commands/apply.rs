@@ -265,3 +265,65 @@ fn into_working_tree(
     }
     applied
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn write(path: &str, text: &str) -> Fix {
+        Fix::Write {
+            path: PathBuf::from(path),
+            text: text.to_string(),
+        }
+    }
+
+    /// The claim: two admitted fixes that do different things to one file are refused, with
+    /// nothing written, here a write of a generated file and a removal of the same path listed as
+    /// unshipped. Both refusals return before the root is read, so the root need not exist.
+    /// Mutation: the arm `Some((other, _)) if *other != *fix` made `Some((other, _)) if false`,
+    /// caught.
+    #[test]
+    fn two_fixes_that_differ_on_one_file_are_refused() {
+        let listed = Listed {
+            installed: Vec::new(),
+            unshipped: vec![PathBuf::from("a/b.md")],
+            generated: vec![(PathBuf::from("a/b.md"), "text\n".to_string())],
+        };
+        let remove = Fix::Remove {
+            path: PathBuf::from("a/b.md"),
+        };
+        let refusal = apply(
+            Path::new("no-such-root"),
+            &[&write("a/b.md", "text\n"), &remove],
+            &listed,
+            Destination::WorkingTree,
+        )
+        .expect_err("two fixes that differ are refused");
+        assert!(
+            refusal.starts_with("a/b.md: two fixes write this file differently"),
+            "{refusal}"
+        );
+    }
+
+    /// The claim: a fix of the installed set sent into git's index is refused, with nothing staged.
+    /// Mutation: `*k != Kind::Generated` made `*k == Kind::Unshipped`, caught.
+    #[test]
+    fn a_fix_of_the_installed_set_is_never_staged() {
+        let listed = Listed {
+            installed: vec![(PathBuf::from(".claude/x.md"), "shipped\n".to_string())],
+            unshipped: Vec::new(),
+            generated: Vec::new(),
+        };
+        let refusal = apply(
+            Path::new("no-such-root"),
+            &[&write(".claude/x.md", "shipped\n")],
+            &listed,
+            Destination::Index,
+        )
+        .expect_err("an installed fix is never staged");
+        assert!(
+            refusal.ends_with("a fix of the installed set is never staged; nothing was written"),
+            "{refusal}"
+        );
+    }
+}
