@@ -63,7 +63,7 @@ milestone alone, on the owner's word in transcript 1, L1021:
    grounding file, and its name, is the tool, and triocfd is only where a reading was first made:
    the readings of `git filter-repo` are grounding on `git filter-repo` itself, in a file named
    after it. A triocfd measurement was taken on another git version, and the commands that run the
-   merge replay need git 2.40, the rest the checker's 2.36.
+   merge replay need git 2.40, the rest the checker's 2.38.
 6. **A count of what a project's history holds, or of the git features a project uses, triocfd's or
    this repository's, is no ground for a decision here.** None tells what a target project will
    hold, since `goal@serves-one-kind-of-project` says "The kind is these conditions, not the
@@ -169,8 +169,9 @@ the live tree.
   an `Err` carrying git's reason; `resolve_revision` gives, from one run of
   `git rev-parse <revision> --symbolic-full-name <revision> --`, the object and the full name of
   the ref the revision names, then peels the object to its commit, refusing before git runs a
-  revision that is empty or starts with `-`. The floor is git 2.36, per
-  `design@git@git-floor-for-commit-trees`. No test lists the public items of `git`: its re-exports
+  revision that is empty or starts with `-`. The floor is git 2.38, per
+  `design@git@git-floor-for-commit-trees`, which slice 2's step 2 corrects from 2.36, since
+  `cat-file --batch` learned `-z` in 2.38, per the release notes of 2.38.0, lines 48 and 49. No test lists the public items of `git`: its re-exports
   are the `pub use` lines of `path@git@src/lib.rs`.
 - **The history crate**, `path@knowledge-architect@crates/history/`, which slice 1 built, and
   which depends on `git` alone among the crates of the workspace, per
@@ -411,10 +412,14 @@ klarch history prune-dead-paths  (3)  remove from every commit paths the range a
 # The git write side slice 2 adds, each an Invocation run by Invocation::run, every writing one
 # with -c gc.auto=0, in the module of its domain per `design@git@operations-in-modules-by-domain`
 crates/git/src/rewrite.rs                        the rewrites composed of objects and refs
-  fold(root, range, folds) -> Replay        (2)  each fixup into its target, as the same step API
+  fold(root, onto, commits, folds: &[Fold]) -> Replay
+                                            (2)  each fixup into its target, as the same step API
                                                  as replay: one merge_tree per step, the caller
                                                  deciding which conflicts it accepts and calling
                                                  the hook before each write
+    Fold { target: ObjectId, fixups: Vec<ObjectId>, message: Vec<u8> }
+                                                 fixups in range order; message the target's final
+                                                 message, which the history crate computes
   replay(root, commits, onto) -> Replay     (2)  a step API, one merge_tree per commit:
     Replay::step(&mut self) -> Option<io::Result<Step>>
     Step::Merged { commit, tree } | Step::Conflicted { commit, tree, paths }
@@ -426,24 +431,40 @@ crates/git/src/rewrite.rs                        the rewrites composed of object
   merge_tree(root, base, ours, theirs) -> Result<tree or conflicted paths, MergeTreeError>
                                             (2)  MergeTreeError::GitTooOld(found) below 2.40,
                                                  read by version; MergeTreeError::Git(io::Error)
+crates/git/src/worktree.rs                       existing: the worktree operations
   update_worktree(root, old, new)           (2)  read-tree -u -m <old> <new>, after the ref moves;
                                                  refuses while GIT_INDEX_FILE is set, as the
-                                                 worktree operations do
+                                                 worktree operations do, through their
+                                                 refuse_index_file
 crates/git/src/repository.rs                     existing: the questions about a repository
-  worktree_clean(root) -> io::Result<bool>  (2)  git --no-optional-locks status --porcelain -z,
-                                                 untracked files included; keeps GIT_INDEX_FILE;
-                                                 the clean-tree check
+  worktree_clean(root) -> io::Result<Vec<Vec<u8>>>
+                                            (2)  git --no-optional-locks status --porcelain -z,
+                                                 untracked files included: the paths that are not
+                                                 clean, none for a clean tree; refuses
+                                                 GIT_INDEX_FILE
   version(root) -> io::Result<GitVersion>   (2)  git --version, parsed: which git serves the
                                                  repository, beside top_level
+  GitVersion { major, minor, patch }        (2)  u32 each, derives Ord
+  parse_version(line) -> Option<GitVersion> (2)  pub(crate): the line git --version prints
 
 # The hook (slice 2), a trait of the history crate, called by the history crate
 pub trait TreeFixer {
     fn is_generated(&self, path: &[u8]) -> bool;
     fn regenerate(&self, root: &Path, tree: ObjectId) -> io::Result<ObjectId>;
 }
-# check publishes the generated files of a tree read from git objects, its extensions prepared
-# with Purpose::Index; how it reads a bare tree, a tree variant of Source or the tree written as a
-# commit first, is slice 2's design audit's; cli holds the adapter
+# root is the repository's top level and every path is the repository's; the history crate
+# writes each merged tree as a provisional commit before it calls regenerate
+
+# The entry gains the hook (slice 2): None where no manifest is found
+crates/history/src/lib.rs
+  run(top, command, configured_base, hook: Option<&dyn TreeFixer>) -> Result<ExitCode, String>
+
+# check publishes the generated files of a commit's tree read from git objects, its extensions
+# prepared with Purpose::Index, beside staged_generated where slice 2's step 1 moves it
+generated_files_of_commit(root: &Path, commit: &ObjectId, extensions: &[Box<dyn Extension>])
+    -> Result<Vec<(PathBuf, Vec<u8>)>, String>
+# cli holds the adapter, which maps a repository path to the project's and back where the
+# manifest lies below the top level, and answers is_generated false outside the project
 
 # Existing names the work uses
 Invocation, Invocation::run, named                 crates/git/src/invocation.rs
@@ -548,8 +569,8 @@ all done → verify → backup ref → swap the branch ref → bring the index a
   (`argument@history-commands@arg-68`, `argument@history-commands@arg-72`). The clean-tree check,
   `git`'s `worktree_clean` of slice 2, reads `git status` with `--no-optional-locks`, which tcfd's
   guards pass since a plain `git status` rewrites `.git/index` when its cached stat data is stale,
-  and keeps the variable, unlike `tracked_differs_from_head`, which refuses it and lists no
-  untracked file.
+  and refuses the variable as `tracked_differs_from_head` does, since it belongs to no commit, per
+  `design@git@index-file-variable-kept`; unlike it, it lists untracked files.
 - The floor: `git merge-tree --merge-base` appeared in git 2.40, per the release notes of 2.40.0,
   line 6 of `/usr/share/doc/git/RelNotes/2.40.0.adoc` on the machine of the discussion: "merge-tree"
   learns a new `--merge-base` option, read in the reply to transcript 1, L556. The loop passes three commits,
@@ -558,8 +579,8 @@ all done → verify → backup ref → swap the branch ref → bring the index a
   crate reports, exit 2, so a second caller of `merge_tree` meets the same refusal: per
   `design@knowledge-architect@git-crate`, "the environment and the version floor every question
   needs are decided once, not by each tool that asks git" (`argument@history-commands@arg-61`).
-  The checker's floor stays 2.36: the commands that run the merge replay need git 2.40, the rest
-  the checker's 2.36.
+  The checker's floor stays 2.38: the commands that run the merge replay need git 2.40, the rest
+  the checker's 2.38.
 - The ask: slice 2 raises the setup skill's ask from git 2.36 to git 2.40, and writes a Migration
   entry in the changelog of the crate that ships the installed text, per
   `design@agent-skills@asks-stated-in-installed-text` and
@@ -605,6 +626,7 @@ $ klarch history move-commits 3f2a1c9 --after b81e004 --apply
 applied: 4 commits rewritten; tree at HEAD unchanged; messages and authors kept
 backup: refs/klarch-history/move-commits/feature/20261205T143002Z
 undo:   git update-ref refs/heads/feature <old> <new>
+        git read-tree -u -m <new> <old>
 ```
 
 ### Each tree-changing rewrite regenerates the generated files of each new commit through a hook, which `cli` implements over `check`; a conflict confined to generated files is resolved by the regeneration
@@ -803,7 +825,25 @@ Each slice is one branch and one pull request, merged before the next begins.
 
 ## Defaults awaiting the owner
 
-None awaits the owner.
+- **D7. Where `squash-scattered` without `--fixups` places the gathered commit, and its message.**
+  Slice 2's design audit met it: no thread decided it, and tcfd's choice is one of several shapes
+  that each meet every binding constraint; which serves better weighs the reader of the gathered
+  commit against the length of its command line, which no goal ranks. The default, built by
+  slice 2, follows tcfd's `squash` at the reference, its option names adapted:
+  - `--anchor oldest|newest|<commit>`, `oldest` by default: the gathered commit sits where the
+    anchor sat, and the anchor is one of the named commits;
+  - its message: the named commits' messages, oldest first, joined by one blank line, byte for
+    byte; `--message-file <file>` gives it instead, and `--keep-anchor-message` keeps the anchor's,
+    tcfd's `--fixup` renamed, since `--fixups` names the fold; no `-m`, as for `reword`;
+  - tcfd's deduplicated trailer block, and its `--no-trailer-block`, dropped: the messages are kept
+    byte for byte, as every rewrite of the crate keeps them;
+  - tcfd's `--confined-to`, `--allow-detached-notes` and `--allow-other-refs` dropped, as for
+    `reword`, `issue@history@the-dropped-options-of-reword-wait-for-triage`.
+
+  The rivals: `newest` by default, which keeps the gathered commit where the last change landed;
+  tcfd's trailer block, which merges the trailers of every message into one. Each would change only
+  the default of an option and one function of the history crate. The slice merges once the owner
+  has ruled, per `primer@question-authority`.
 
 ## Harvest
 
