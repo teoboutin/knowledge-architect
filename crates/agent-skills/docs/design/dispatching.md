@@ -11,7 +11,7 @@ an investigation, alone or beside independent pieces of the same kind run in par
 needs the design, such as implementing it, needs the design in the context of whoever carries it.
 A piece of implementation runs better apart only where a plan document carries the design whole for
 it, which the section leaves to the session's judgement without naming it. Point 3 of
-`skill@knowledge-architect-planning@working-a-slice` points to the section, where implementation
+`skill@knowledge-architect-plan-execution@working-a-slice` points to the section, where implementation
 starts. A dispatch fixed at a step is admitted by
 `design@agent-skills@dispatch-fixed-only-on-a-step-property`, and the section does not judge it.
 

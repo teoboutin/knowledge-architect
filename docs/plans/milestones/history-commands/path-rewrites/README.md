@@ -60,7 +60,7 @@ in the vocabulary the testing crate has.
 ### Questions this slice's design audit settles
 
 The plan leaves this open, as the review before slice 1's merge found it; nothing is decided here.
-The audit sorts it as a gap, as `skill@knowledge-architect-planning@working-a-slice` point 2 says,
+The audit sorts it as a gap, as `skill@knowledge-architect-plan-execution@working-a-slice` point 2 says,
 and writes its answer in place.
 
 1. **The head a commit this slice would empty joins.** Slice 2's harvest row on a commit a rewrite

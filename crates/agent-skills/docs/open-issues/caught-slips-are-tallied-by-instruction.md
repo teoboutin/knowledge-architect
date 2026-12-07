@@ -123,7 +123,7 @@ The rows, one bullet per instruction, its rows as bullets under it:
 - `skill@knowledge-architect-issue-tracking@trigger-test`:
   - 2026-12-06-knowledge-architect-consumer-interface-and-thread-slug-klarch-workflow,
     v0.11.0-190-g2c3e6b7a
-- `skill@knowledge-architect-planning@working-a-slice`:
+- `skill@knowledge-architect-plan-execution@working-a-slice`:
   - 2026-12-05-knowledge-architect-permanent-worktree-slots-klarch-workflow, v0.11.0-117-g4d339962,
     named by its file as the planning skill's harvest, point 6 of this section
   - 2026-12-06-knowledge-architect-history-slice-1-klarch-workflow, v0.11.0-182-g62bdf2a9

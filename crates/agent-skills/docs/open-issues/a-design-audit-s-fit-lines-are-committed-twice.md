@@ -15,7 +15,7 @@ words of a head.
 
 ### What
 
-The instruction, `skill@knowledge-architect-planning@working-a-slice`, point 2: "The audit's record
+The instruction, `skill@knowledge-architect-plan-execution@working-a-slice`, point 2: "The audit's record
 is `fit-lines.md`, whole, the line of each entry given a verdict other than `unrelated`: in the
 message of the audit's commit, or, where the audit applies nothing in place, in the message of the
 slice's first commit; and, in that same commit, copied as `search/design-audit-<n>.txt` beside the

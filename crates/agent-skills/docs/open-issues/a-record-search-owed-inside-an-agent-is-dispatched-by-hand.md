@@ -23,7 +23,7 @@ search, or the agent hand it back, is not decided.
   holds no `Workflow` tool.
 - The instance: this repository's session on the dev profile and CI, 2026-12-02, W4 of its workflow
   file. The implementing agent of the spec on CI for ready pull requests carried the spec's design
-  audit, point 2 of `skill@knowledge-architect-planning@working-a-slice`, and dispatched the search's
+  audit, point 2 of `skill@knowledge-architect-plan-execution@working-a-slice`, and dispatched the search's
   32 searchers by hand. The search ran, and the work went on to its implementation; the cost was
   the agent's steps and context. Not measured: its tokens or time against a run of the workflow by the session.
 - The file's proposal: the searcher's description says that a dispatched agent returns to the

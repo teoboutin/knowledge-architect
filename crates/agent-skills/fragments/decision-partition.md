@@ -3,7 +3,8 @@
 **The partition step.** Before a head is written, or judged to hold one decision, each choice of its
 decision is given its nearest rival, a rival argued in a discussion where there was one, otherwise
 one named then, so that one reading finds every decision the head bundles, not one per review; for a
-decision that comes from a thread, this runs at the thread's closure. A choice is a sentence that
+decision that comes from a design discussion, this runs when the record of its deliberation is
+written: the plan document's assembly on the full path, the commit message on the bounded path. A choice is a sentence that
 states what is built or excluded; a sentence that argues for one is no choice. The choices are then
 grouped into decisions by the test of one decision. A rule's exception (a case the rule does not
 cover), its parameter (a value the rule takes) and its delivery (where the rule is stated or

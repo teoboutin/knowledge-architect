@@ -294,48 +294,63 @@ run without; the split is what keeps the workflow working, so the goal does not 
 - `design@query@worklist-bound-is-40000-words`
 - `design@agent-skills@shared-text-fragment`
 
-### A thread's closure runs the partition step on its decided shape, each group one decision `##thread-yields-its-decisions-at-closure`
+### A design discussion's decisions are partitioned when the record of its deliberation is written, at the plan document's assembly or in the bounded path's commit message `##decisions-partitioned-where-the-deliberation-is-recorded`
 
-When a thread of a design discussion closes `approved` or `argued`, the partition step of
-`design@agent-skills@one-decision-per-head` runs on its decided shape: each choice is given its
-nearest rival, a rival argued in the discussion where there was one, otherwise one named at the
-closure, and the choices are grouped by the test of one decision. Each group is one decision, given
-its entry verdict by the entry tests, per `design@agent-skills@a-head-is-owed-by-an-entry-test`. The
-installed design skill hosts the partition step at its threads and their states, the same text the
-decision-recording skill, the reviewer and the auditor host, per
-`design@agent-skills@one-home-for-head-rules`.
+The decisions a design discussion gave are partitioned by the partition step of
+`design@agent-skills@one-decision-per-head` when the record of its deliberation is written: on the
+full path, by the planning skill's assembly of the plan document; on the bounded path, in the commit
+message, as the decision-recording skill's section on the three homes states the record. Each
+choice of a decided shape is given its nearest rival, a rival argued in the discussion where there
+was one, otherwise one named then, and the choices are grouped by the test of one decision. Each
+group is one decision, given its entry verdict by the entry tests, per
+`design@agent-skills@a-head-is-owed-by-an-entry-test`. The planning skill and the decision-recording
+skill host the partition step, the same text the reviewer and the auditor host, per
+`design@agent-skills@one-home-for-head-rules`; the design skill hosts none of it.
 
-A thread is one proposal, a shape, one action to take, since every proposal either party made is a
-thread, and a shape carries several decisions where the test of
-`design@agent-skills@one-decision-per-head` groups its choices apart. At the closure the rivals are
-those the discussion argued, read where they were argued, so each decision is recorded with the
-argument that defeated its own rival, as `goal@design-is-recorded-with-its-arguments` asks. A choice
-with no argued rival is given one named at the closure, since the test groups choices by the
-premises that defeat their nearest rivals, and a choice left in another group for want of an argued
-rival is the bundle the harvest would receive.
+A thread is a subject of the discussion, and it can carry no decision, one or several. The rivals
+are those the discussion argued, read where they were argued: the assembly runs in the converging
+session and reads the discussion from its transcript, per
+`design@agent-skills@plan-written-in-the-converging-session` and
+`design@agent-skills@ledger-from-transcript`, and the bounded path's commit message is written by the
+session that held the discussion. So each decision is recorded with the argument that defeated its
+own rival, as `goal@design-is-recorded-with-its-arguments` asks. A choice with no argued rival is
+given one named then, since the test groups choices by the premises that defeat their nearest
+rivals, and a choice left in another group for want of an argued rival is the bundle the harvest
+would receive.
 
-The nearest rival leaves the rivals to the harvest: the thread is taken as one decision, and the
-writer of each head gives its statements their nearest rivals when it writes the head. It lost: that
-writer rebuilds the rivals from memory, after the discussion that argued them, and hands the record
-heads that bundle decisions. The retrospective of this repository's session on the lockstep of
-versions reported a head restating a delivery that was a second decision; the instances of a split
-and of a repair that left a head holding two decisions are those
-`design@agent-skills@one-decision-per-head` and `design@agent-skills@reviewer-reports-the-partition`
-record. The rival that maps one thread to one decision contradicts
-`design@agent-skills@one-decision-per-head` for every thread whose choices the test groups apart.
+The nearest rival runs the partition at each thread's closure, in the design skill. It lost: the
+partition is a procedure of the record written after the discussion, and the design skill's act is
+the discussion, so hosting it loads the procedure, with the entry tests its verdict needs, into
+every design session at every closure, a skill holding the procedure of another activity, against
+`design@agent-skills@one-skill-per-activity`, at the cost
+`design@agent-skills@context-cost-of-agent-text` counts. The partition at the record's writing
+still reads the argued rivals, since that record is written in the session that argued them.
+
+The rival that leaves the rivals to the harvest, the thread taken as one decision and the writer
+of each head giving its statements their nearest rivals when it writes the head, lost: that writer
+rebuilds the rivals from memory, after the discussion that argued them, and hands the record heads
+that bundle decisions. The retrospective of this repository's session on the lockstep of versions
+reported a head restating a delivery that was a second decision; the instances of a split and of a
+repair that left a head holding two decisions are those `design@agent-skills@one-decision-per-head`
+and `design@agent-skills@reviewer-reports-the-partition` record. The rival that maps one thread to
+one decision contradicts `design@agent-skills@one-decision-per-head` for every thread whose choices
+the test groups apart.
 
 **Relies on:**
 
 - `design@agent-skills@one-decision-per-head`
 - `design@agent-skills@one-home-for-head-rules`
+- `design@agent-skills@plan-written-in-the-converging-session`
+- `design@agent-skills@one-skill-per-activity`
 
 ### No rule ties an entry's slug to the slug of the thread that gave its decision `##entry-slug-unrelated-to-its-thread`
 
 An entry that records a decision of a design discussion takes its slug as every new entry does,
 under the writing procedure of a head, and the slug of the thread the decision came from is no input
 to it. A thread's slug is minted when the thread opens, before its decided shape is known, and it
-names a shape that can carry several decisions, per
-`design@agent-skills@thread-yields-its-decisions-at-closure`, so it names more than any one of them.
+names a subject that can carry several decisions, per
+`design@agent-skills@decisions-partitioned-where-the-deliberation-is-recorded`, so it names more
+than any one of them.
 Given to one decision's entry, it pulls the writer toward one head for the whole shape, against
 `design@agent-skills@one-decision-per-head`, or toward a slug broader than the decision its head
 takes, which misleads by `design@agent-skills@title-misleads-bar`. The review of the plan document
@@ -344,22 +359,22 @@ head planned under the slug of a thread that carried three decisions, and the sl
 to a head deciding something the slug does not name. The rule that gives a thread's slug to one
 decision's entry is the design not kept, `rejected@agent-skills@thread-slug-is-entry-id`.
 
-Two installed texts state it, so it earns its head by entry test 2: the writing procedure of a head,
-`path@agent-skills@fragments/head-writing.md`, under which an entry from a thread takes its slug by
-the rule on every new slug, and the design skill's closure of a thread, under which each decision
-takes its slug when its entry is written, by that rule. What is built in place of the tie is that
+It earns its head by entry test 2, as a decision about an absence: no installed text ties an
+entry's slug to its thread's, and the writing procedure of a head,
+`path@agent-skills@fragments/head-writing.md`, gives an entry from a thread its slug by the rule on
+every new slug. What is built in place of the tie is that
 rule, `design@agent-skills@new-slug-refused-by-design-or-rejected-entry`.
 
 **Relies on:**
 
-- `design@agent-skills@thread-yields-its-decisions-at-closure`
+- `design@agent-skills@decisions-partitioned-where-the-deliberation-is-recorded`
 - `design@agent-skills@one-decision-per-head`
 - `design@agent-skills@title-misleads-bar`
 
 ### The text that keeps a thread's deliberation maps the thread to the slug of each entry it gave `##thread-mapped-to-the-entries-it-gave`
 
-When a thread of a design discussion closes `approved` or `argued`, each decision it carries, per
-`design@agent-skills@thread-yields-its-decisions-at-closure`, earns an entry or none, and the text
+Each decision a thread of a design discussion gave, partitioned per
+`design@agent-skills@decisions-partitioned-where-the-deliberation-is-recorded`, earns an entry or none, and the text
 that keeps the deliberation states the mapping from the thread to each entry it gave, in the plan
 document's harvest row on the full path, or in the commit message on the bounded path:
 `#<thread> →` followed by each entry's reference, or its bare slug while the tree does not hold
@@ -385,7 +400,7 @@ which `git log -G` on the pair the harvest row states reaches in one command.
 
 **Relies on:**
 
-- `design@agent-skills@thread-yields-its-decisions-at-closure`
+- `design@agent-skills@decisions-partitioned-where-the-deliberation-is-recorded`
 - `design@agent-skills@entry-slug-unrelated-to-its-thread`
 - `design@agent-skills@decision-recorded-in-one-line`
 
@@ -401,7 +416,7 @@ line in the message of the commit that implements it, the one record of its riva
 at its code, as the entry tests send such a decision there. Outside those records no line is owed,
 per `design@agent-skills@no-line-for-a-decision-with-a-head`. The installed writing procedure of
 `path@agent-skills@fragments/head-writing.md`, the planning skill's table of a plan document's
-sections and the design skill's threads and their states state it.
+sections and the decision-recording skill's record of the bounded path state it.
 
 The harvest writes each head's standing argument, which holds the fact that defeated the head's
 nearest rival, per `design@agent-skills@standing-argument-in-head`. A thread that carries several

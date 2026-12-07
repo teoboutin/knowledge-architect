@@ -52,7 +52,7 @@ audit. The searcher's description keeps what the session needs: what the agent d
 name and its `args`, the work files, the subjects, the seeds, the planned files, the Components the
 received findings name at an intake, which plans no file, and at an audit `since` and `seedsFrom`,
 which the session chooses; the act on each result; what each output is for; and the
-acts of `design@agent-skills@session-acts-on-the-verdicts`. The design, planning and
+acts of `design@agent-skills@session-acts-on-the-verdicts`. The design, plan-execution and
 retrospective-intake skills name the workflow where they dispatch the search, each with the `args`
 of its occasion.
 
@@ -680,8 +680,8 @@ read included, since the first search judged them against the first draft, so an
 only on the new subject may stand `unrelated` there, the miss four instances of
 `issue@agent-skills@a-record-search-misses-what-is-added-after-it` record. No verdict of the first
 search stands for the second. The plan-document review of `design@agent-skills@plan-read-against-the-record` stays
-the backstop. The installed planning skill dispatches it at the design audit of a milestone slice,
-point 2 of `skill@knowledge-architect-planning@working-a-slice`, with the milestone's `README.md`
+the backstop. The installed plan-execution skill dispatches it at the design audit of a milestone slice,
+point 2 of `skill@knowledge-architect-plan-execution@working-a-slice`, with the milestone's `README.md`
 and the slice's `README.md` as the work and no other file, never a `deliberation.md`, per
 `design@agent-skills@discussion-record-apart`, `slice-audit` as its subject, the seeds of the slice's
 `README.md`, and `--since` the commit that last changed the slice's `README.md`, and at the design
@@ -751,7 +751,7 @@ planned code meets, and an issue of any kind the slice's code touches, closes, m
 depends on. A cause of the milestone document's premortem whose firing condition the planned code
 meets is listed with them: it enters a tripwires home only at the harvest, if the standard admits
 it, so the search cannot return it, and the audit reads it in the milestone document. The slice's
-grounding, point 1 of `skill@knowledge-architect-planning@working-a-slice`, reads no issues and no
+grounding, point 1 of `skill@knowledge-architect-plan-execution@working-a-slice`, reads no issues and no
 tripwires, since the audit's seed review reads, in every anchor, each issue's trigger and re-entry
 point and each tripwire's firing clause, and pulls in each the work meets, per
 `design@agent-skills@seed-review`.
@@ -805,7 +805,7 @@ fits the record and the code as they stand, and fixes the spec where it does not
 the work again. The search's check writes `gaps.md`, every verdict other than `constrains` and
 `unrelated` with its entry's text, and `fit-lines.md`, the generated lines under the spec's citation.
 A `constrains` verdict is a fit, which the audit records and does not read again; every other verdict
-but `unrelated` is a gap, which the session reads in `gaps.md` and sorts into the planning skill's
+but `unrelated` is a gap, which the session reads in `gaps.md` and sorts into the plan-execution skill's
 sorts, applying in place the gaps the spec's decisions already answer; `fit-lines.md` is the audit's
 record, in its commit message, and copied in the same commit as `search/design-audit-<n>.txt`, `<n>`
 the audit's number, beside the
@@ -819,7 +819,7 @@ audit's commit message: a split the decided design implies is applied in place, 
 work, and any other goes to the owner or to a design session, as the sorts say. The audit designs no
 split of its own, as it designs no other part of the work.
 
-The audit runs before every slice, point 2 of `skill@knowledge-architect-planning@working-a-slice`,
+The audit runs before every slice, point 2 of `skill@knowledge-architect-plan-execution@working-a-slice`,
 so its cost recurs at each slice: the session spends its context on the gaps, the part of the audit
 that may need a decision, while the reading of the record is the searchers', per
 `design@agent-skills@dispatch-fixed-only-on-a-step-property`. A fit needs no act, since a

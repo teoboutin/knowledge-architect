@@ -535,8 +535,8 @@ the decision-recording skill's section `skill@knowledge-architect-decision-recor
 beside the first two, and by the texts that judge a head, the rules of a `**Relies on:**` list of
 `design@model@relies-on-list` among its rules; `FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs`
 holds the lists, which its tests read. The test of one decision, run as the partition step, is a
-fourth fragment, `path@agent-skills@fragments/decision-partition.md`, hosted by the design skill at
-a thread's closure, by the decision-recording skill's section
+fourth fragment, `path@agent-skills@fragments/decision-partition.md`, hosted by the planning skill at
+the assembly of a plan document, by the decision-recording skill's section
 `skill@knowledge-architect-decision-recording@head-writing` and by the reviewer and the auditor; the
 procedure of writing a head, in its order through its final check, is a fifth,
 `path@agent-skills@fragments/head-writing.md`, hosted by that section, the reviewer and the auditor,
@@ -562,8 +562,8 @@ each statement of a rule on heads outside its home at that commit, finds about t
 parts of the decision-recording skill, with nine inconsistencies between them and it.
 
 The split by act delivers each rule right before the act it shapes, and a rule goes to the fragment
-whose every host applies it whole: the design skill keeping its own text of the closure beside a
-fragment would leave two texts stating the partition, which drift; the primer is loaded once at the
+whose every host applies it whole: a host keeping its own text of the partition beside the fragment
+would leave two texts stating it, which drift; the primer is loaded once at the
 start of a session and can dilute in a long one, a pointer costs a lookup the session may skip, and
 the shape rules are applied only by a writer or a judge of a head.
 `issue@agent-skills@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`
@@ -597,10 +597,11 @@ leave the parts every session applies unread at a grounding.
 A directive is restated at its point of delivery only when the restatement is no longer than a
 pointer to it: a path, a file name, a command, a value, or one sentence, a sentence carrying its
 pointer beside it. A longer directive is delivered by a pointer to its home, read whole at that
-moment, and more than one sentence of it is never restated. In the shipped workflow, a standard, or
-a similar large block of coherent instructions, read whole at several places is instead a fragment
-that the build copies into every text that applies it, per `design@agent-skills@shared-text-fragment`:
-no copy can drift from its one file, so the primer counts it no restatement. For installed text, the home a pointer names is
+moment, and more than one sentence of it is never restated. In the shipped workflow, a block that the texts
+of two separate activities apply whole, whatever its length, is instead a fragment that the build
+copies into every text that applies it, per `design@agent-skills@shared-text-fragment`: no copy can
+drift from its one file, so the primer counts it no restatement and the one-sentence bound does not
+apply to it. For installed text, the home a pointer names is
 installed text, since installed text cites no entry of the project, per
 `design@agent-skills@shipped-text-cites-no-entry`. The rule governs new text and text a change
 touches: an existing longer restatement is converted when a change edits what it says, and no sweep
@@ -617,7 +618,7 @@ read the home whole is itself about one sentence. A partial copy drifts, and its
 the whole: the rival, a directive restated wherever it is delivered, gives the partial restatements that
 `design@agent-skills@one-home-for-head-rules` measures. That rival's own reason, that a reader who cannot reach a statement at the moment
 of acting is not served by a pointer, stays answered for a short directive, which is still restated,
-and for a standard by the fragment, whose copy is written by the build and not by hand.
+and for a block applied whole at several places by the fragment, whose copy is written by the build and not by hand.
 
 The design this decision did not keep: `rejected@agent-skills@directive-restated-everywhere`.
 

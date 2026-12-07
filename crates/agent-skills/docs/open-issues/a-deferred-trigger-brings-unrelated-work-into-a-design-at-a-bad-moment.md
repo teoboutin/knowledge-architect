@@ -56,7 +56,7 @@ file proposed naming the event: a change to the commit step of an installed skil
 
 A further instance, at a slice's design audit: in the slice on splits planned before the work, the
 audit graded an issue `trigger-met`, `rule-before-work`, its re-entry met by the slice's change to
-one head. The planning skill's sorts at a design audit name no verdict action, so the
+one head. The plan-execution skill's sorts at a design audit name no verdict action, so the
 session had two readings, arguing the instance in the slice or ruling its re-entry. A harvest agent
 took the first and closed the thread with no search of its own, against
 `design@agent-skills@no-thread-closes-before-the-search`; the review before the merge withdrew the

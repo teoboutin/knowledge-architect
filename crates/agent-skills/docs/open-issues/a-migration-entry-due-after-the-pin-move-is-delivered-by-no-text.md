@@ -22,7 +22,7 @@ them, each as a reference, before its next design audit, which dispatches the de
 over them".
 
 The texts at the two moments: step 4 of `skill@knowledge-architect-setup@moving-the-pin`, above; and
-point 2 of `skill@knowledge-architect-planning@working-a-slice`, "Dispatch
+point 2 of `skill@knowledge-architect-plan-execution@working-a-slice`, "Dispatch
 `agent@knowledge-architect-design-record-auditor` over the heads the slice's or the spec's work or
 harvest touches, as `skill@knowledge-architect-planning@cutting-steps-and-slices` says", where the
 list is drawn at planning.

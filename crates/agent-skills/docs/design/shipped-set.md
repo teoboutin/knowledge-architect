@@ -67,26 +67,35 @@ The nearest rival is `design@knowledge-architect@line-endings-of-this-repository
 checks every file out with LF: a checkout made by another tool than git, or a later edit of that file,
 undoes it, and the text shipped then differs in every project that installs it.
 
-### A standard, or a similar large block of instructions, that several installed texts apply whole is one file the build copies into each of them `##shared-text-fragment`
+### A block that the texts of two separate activities apply whole, whatever its length, is one file the build copies into each of them `##shared-text-fragment`
 
-A standard, or a similar large block of coherent instructions, that several installed texts apply
-whole is a file of `path@agent-skills@fragments/`, and each text that applies it names it by a line
-`{{fragment:<file>}}`, indented to sit where the host needs it. The build copies it there, and the
+A block of instructions, information or knowledge that the installed texts of two or more separate
+activities apply whole, whatever its length, is a file of `path@agent-skills@fragments/`, and each
+text that applies it names it by a line `{{fragment:<file>}}`, indented to sit where the host needs
+it. The build copies it there, and the
 pass, with the grammar a fragment follows, is `render_fragments` of
 `path@agent-skills@src/render.rs`. A text is a host only where its act applies the whole fragment,
 and `FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs` holds the list, which its tests read.
 
-The nearest rival, the pointer read whole, loses: a fragment is written once and still delivered
+Two activities that need the same block have three ways to receive it: the block written in each
+text, a pointer to one home, or a fragment. Written twice, it drifts, as
+`rejected@agent-skills@directive-restated-everywhere` measured. The nearest rival, the pointer read
+whole, loses: a fragment is written once and still delivered
 whole wherever it applies, where a pointer costs the session a decision to fetch it, which the owner
 reported sessions are likely to skip on the ground that they read the target earlier. Where a
 pointer stood in the tripwire standard's place, the writers of about 35 tripwires of this repository
 and of thaum broke a rule of the standard that the pointer's text never sent them to read, a count
 taken in the spec of the tripwire standard, deleted in the commit "[plans] The spec of the tripwire
-standard leaves: its work has landed". The owner ruled that fragments become the main delivery for
-standards and similar large blocks read whole at several places. One file copied by the build also
+standard leaves: its work has landed". Neither cost depends on the block's length, so no bound on
+length admits a fragment: a bound such as "a block as large as a standard" names no unit a block
+can be measured against, and it refuses a block, such as a table of terms, that two activities apply
+whole. What a fragment costs is counted by the host rule: a host loads the whole block, so a text
+whose act applies only part of it is no host, per
+`design@agent-skills@context-cost-of-agent-text`. One file copied by the build also
 leaves no two statements of a standard to contradict, per
 `design@agent-skills@no-two-installed-instructions-contradict`. The fragments today are the tripwire
-standard and its lifecycle, the rules on design heads, five fragments by act, per
+standard, in two fragments, its four conditions of admission and the rest, per
+`design@agent-skills@tripwire-admission-test`, and its lifecycle, the rules on design heads, five fragments by act, per
 `design@agent-skills@one-home-for-head-rules`, the admission standard, per
 `design@agent-skills@admission-rules-home`, the retrospective's file format and kinds of defect, the
 decision-recording skill's rules on the Component, rejected designs, the deliberation and a
@@ -99,13 +108,15 @@ text, per `design@agent-skills@context-cost-of-agent-text`; the default shape of
 reviewer and the code-split scout; the rule on a split's reach, per
 `design@agent-skills@split-reach-rule`, hosted by the development skill and the code-shape reviewer;
 the rule on when a subject of a design home splits; the warning that a shallow history miscounts a
-tripwire's horizon; and two blocks smaller than a standard, per
+tripwire's horizon; three blocks the planning and the plan-execution skills apply whole, per
+`design@agent-skills@plan-carried-out-by-a-skill-of-its-own`: the terms of a plan document, the
+rules of its layout the work meets, and the splits and the heads the work needs; and two blocks on
+Components, per
 `design@agent-skills@component-skill-delivery`: the occasion of a Component's creation or split,
 hosted by the design skill, the development skill and the code-split scout, and how to split, the
 load of the component-creation skill with the signals of a wrong cut, hosted by the two skills
-alone. The occasion is a fragment because the owner proposed a fragment on when to split for the
-design skill; the rule admits no other block smaller than a standard, and the session extended it to
-the development skill. How to split is a fragment of its own, at the cost of one more fragment,
+alone. The occasion is a fragment because the design skill, the development skill and the scout
+apply it whole. How to split is a fragment of its own, at the cost of one more fragment,
 since a fragment named for when to split holds no content on how to split. Its two rivals each leave
 content on how to split in the fragment on when to split: the session's default, the scout dropped
 from the fragment's hosts, and the scout kept a host of the whole, which besides loads into every

@@ -631,8 +631,10 @@ never takes their place.
   discussion is reverting to multiple-choice menus, minimal-solution defaults, or approval-seeking
   closers.
 - `skill@knowledge-architect-planning`: the shapes of a design discussion that expects its full path
-  settle, before its record search; a design discussion converged on its full path; a slice of a
-  milestone starts or lands; the work of a spec starts or lands; before editing the roadmap.
+  settle, before its record search; a design discussion converged on its full path; a converged
+  design is written into an existing plan document; before editing the roadmap.
+- `skill@knowledge-architect-plan-execution`: a slice of a milestone starts or lands; the work of a
+  spec starts or lands.
 - `skill@knowledge-architect-development`: before starting or iterating on a change to the
   project's Rust code.
 - `skill@knowledge-architect-component-creation`: new work may belong to no existing Component;

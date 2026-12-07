@@ -15,7 +15,7 @@ project, not a verdict on one branch.
 - **A review of a diff**, the work of one branch or one plan document:
   `skill@knowledge-architect-review`.
 - **The design audit** of a slice or a spec before its work is built:
-  `skill@knowledge-architect-planning`.
+  `skill@knowledge-architect-plan-execution`.
 - **A retrospective's findings**: `skill@knowledge-architect-retrospective` writes them, and
   `skill@knowledge-architect-retrospective-intake` analyses a project's own.
 - **Recording** what an audit changes: `skill@knowledge-architect-decision-recording` for a design

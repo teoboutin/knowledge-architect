@@ -1,15 +1,15 @@
 ---
 name: knowledge-architect-planning
-description: MUST use when the shapes of a design discussion that expects its full path settle, before its record search, to write the draft the search reads, and when a design discussion has converged and its work needs a spec or a milestone, in the same session as the convergence; whenever a slice of a milestone is about to be implemented or lands; when the work of a spec starts or lands; and before editing the roadmap. Covers the draft the design grounding's search reads, the plan document vocabulary (spec, milestone, plans directory, roadmap), choosing between a spec and a milestone, the roadmap, the directory layout, what each file of a plan document's directory holds and the fixed sections, plan items and their citations, assembly from the discussion's transcript and the committed transcript with its removal step, cutting the work into steps and slices, acceptance criteria, the design audit, the reviews of a plan document, the harvest, the move of a landed slice's spec under its milestone's harvested/, and the deletion that ends a plan document's life.
+description: MUST use when the shapes of a design discussion that expects its full path settle, before its record search, to write the draft the search reads, and when a design discussion has converged and its work needs a spec or a milestone, in the same session as the convergence; when a converged design is written into an existing plan document; and before editing the roadmap. Covers the draft the design grounding's search reads, the plan document vocabulary (spec, milestone, plans directory, roadmap), choosing between a spec and a milestone, the roadmap, the directory layout, what each file of a plan document's directory holds and the fixed sections, plan items and their citations, assembly from the discussion's transcript with the partition of its decisions, and the committed transcript with its removal step, cutting the work into steps and slices, the splits and the heads the work needs, the admission of acceptance criteria, and the reviews of a plan document. Not for carrying a plan document out — a slice's or a spec's work, its design audit, the harvest and the leaving — which `skill@knowledge-architect-plan-execution` covers.
 ---
 
 # Planning
 
 %% This skill is one activity.
 Scope: turning the converged design of a discussion into a plan document that a later session
-implements, then carrying that document through each landing until it leaves the repository. It
-begins in the session of a discussion on its full path, once its shapes settle, with the draft its record search
-reads, and it re-enters at each slice's audit and at each landing.
+implements. It begins in the session of a discussion on its full path, once its shapes settle, with
+the draft its record search reads, and it re-enters where a converged design is written into an
+existing plan document, such as at a slice's design audit.
 
 **Not covered here**, each named where it lives:
 
@@ -17,41 +17,18 @@ reads, and it re-enters at each slice's audit and at each landing.
   `skill@knowledge-architect-design`. On its full path, it ends at convergence and the premortem,
   its causes named and its acceptance criteria written, and hands off to this skill; its
   bounded path writes no plan document.
+- **Carrying a plan document out**: a slice's or a spec's work, from its grounding and its design
+  audit to its harvest, and the move or the deletion that ends the document's life:
+  `skill@knowledge-architect-plan-execution`.
 - **Writing the code** of a step, its claims and its tests: `skill@knowledge-architect-development`
   for the project's Rust code, and the project's own development procedure for any other code.
 - **Dispatching the reviewers**: `skill@knowledge-architect-review`.
 - **Auditing one aspect of the whole project**, which the design audit of a slice or a spec is
   not: `skill@knowledge-architect-project-audit`.
-- **Recording** what a landing establishes. The procedure is
-  `skill@knowledge-architect-decision-recording` for the decisions and the rejected designs, and
-  `skill@knowledge-architect-issue-tracking` for the tripwires and the issues.
 
 ## Terms {{slug:planning-terms}}
 
-| word | meaning |
-| --- | --- |
-| **plan document** | a spec, a milestone document, or the spec of a slice, each a directory (`skill@knowledge-architect-planning@plans-layout`). Temporary: a spec and a milestone leave when their work lands; a slice's spec is harvested when its slice lands, and leaves with its milestone |
-| **plans directory** | docs/plans/ at the project's root, the one directory where a project keeps its plan documents. The checker fixes the path (`skill@knowledge-architect-planning@plans-layout`) |
-| **spec** | the plan document of work done in one branch and one PR: the converged design and a concise implementation sequence. Cited `spec@plans@<id>` |
-| **step** | one item of an implementation sequence, in a spec or in a slice |
-| **slice** | a part of a milestone that is one branch and one PR, with its own spec, a directory inside the milestone's, cited `spec@<milestone>@<slice>` |
-| **milestone** | work across several PRs, with design sessions between them. Its plan documents are one directory: the **milestone document**, its `README.md` with the files beside it, and one spec directory per slice. Cited `milestone@plans@<id>` |
-| **harvested** | the state of a slice's spec once its slice has landed: its directory moved under its milestone's `harvested/`, frozen there, until the milestone's directory leaves (`skill@knowledge-architect-planning@plan-document-leaves`) |
-| **frozen** | no commit modifies the file |
-| **item** | a thread, an argument, a criterion or an acceptance criterion, defined in a plan document as a level-three heading ending with its slug, under the section of its kind (`skill@knowledge-architect-planning@spec-contents`) |
-| **roadmap** | docs/roadmap.md at the project's root, optional: the order in which the owner wants known work done (`skill@knowledge-architect-planning@spec-or-milestone`) |
-| **transcript** | the harness's log of a session, on disk. It keeps the records from before a compaction. A plan document's committed copy of a design discussion's sessions is a file of its `transcripts/` |
-| **assembly** | writing a plan document from the discussion's transcript (`skill@knowledge-architect-planning@spec-contents`) |
-| **converged** | convergence holds, as loop step 6 of `skill@knowledge-architect-design@discussion-loop` defines it |
-| **thread** | one open question or proposal of a design discussion, the unit that carries a state, as `skill@knowledge-architect-design@discussion-overview` defines it; a thread closed `approved` or `argued` carries one decision or more, as `skill@knowledge-architect-design@threads-and-states` says |
-| **criterion** | what proposals were judged against: **binding** rules a proposal out, **weighed** makes failing it a cost the owner rules on |
-| **acceptance criterion** | a check on a decision of the plan document, one a thread closed `approved` or `argued` carries, that only the work's built code can apply, and whose firing would show the decision wrong |
-| **material** | a finding made after a thread closed that defeats a reason the closure gave, a premise it rested on, or a criterion it claimed to meet, as `skill@knowledge-architect-design@decision-authority` defines it, which says how one is answered |
-| **audit** | the reading of a slice's entry, or of a spec, against the tree and the design homes before its work is implemented |
-| **harvest** | the recording of what a landing established into the project's durable homes |
-
-**The owner** is the person whose word closes a fork, and every question `primer@question-authority` reserves to the owner.
-The word "plan" alone never names a document: say spec, milestone document, or plan document.
+{{fragment:plan-terms.md}}
 
 ## When this skill starts {{slug:when-planning-starts}}
 
@@ -157,7 +134,7 @@ docs/plans/
 | `README.md` | the document the searches read: every section of `skill@knowledge-architect-planning@spec-contents` but Threads and Arguments | always |
 | `deliberation.md` | the sections Threads and Arguments, whose items record the argument of the discussion | where the document has a thread or an argument |
 | `search/discussion-<n>.txt` | the generated lines of the record search of its n-th design discussion, as `skill@knowledge-architect-planning@spec-contents` says | where that search ran for this document |
-| `search/design-audit-<n>.txt` | the fit lines of its n-th design audit, as `skill@knowledge-architect-planning@working-a-slice` says | where that audit ran |
+| `search/design-audit-<n>.txt` | the fit lines of its n-th design audit, as `skill@knowledge-architect-plan-execution@working-a-slice` says | where that audit ran |
 | `transcripts/<n>.txt` | the trimmed transcript of its n-th design discussion, as `skill@knowledge-architect-planning@spec-contents` says | where that discussion reached a convergence checkpoint on the full path for this document and the harness kept its transcript |
 
 `<n>` is a number counted from 1, with no leading zero: a discussion's search file and its
@@ -170,37 +147,11 @@ transcript take the same number, and the design audits are numbered apart.
 - The checker reads `README.md` and `deliberation.md`. It never parses a `.txt` file, so a
   reference, a slug or a commit SHA in `transcripts/` or in `search/` is no citation and raises no
   finding.
-- **Every file under a milestone's `harvested/` is frozen, and out of the walk**: the checker reads
-  it for the items it defines alone, so an item it defines still resolves from inside its
-  milestone, and a live item that reuses one of its ids is reported. **No commit modifies a frozen
-  file, or adds one other than by the move that harvests a slice**, which adds each of its files
-  unchanged; a commit may delete one. No check reports such a commit: the review before a merge
-  does, by its standing-state axis.
-- The checker constructs the anchor `plans` at docs/plans/, one anchor per spec directory and one
-  per milestone directory. A slice's directory is no anchor: its milestone is the anchor of every
-  file under the milestone's directory. A file or a directory directly under docs/plans/ outside
-  this layout is a finding, and so is a directory under milestones/ with no `README.md`.
-  `{{command}} index` writes every `index.md`, and `{{command}} check --fix` writes them once the
-  first three phases of the check find nothing, then runs every check. For a commit of part of the
-  working tree, `{{command}} index --staged` writes them into git's index from what is staged, and
-  `{{command}} check --staged` checks what the commit will record.
-- **A `README.md` reaches the files beside it by relative navigation links**, such as
-  `[deliberation](deliberation.md)` and `[the discussion's search](search/discussion-1.txt)`, and an
-  item of `deliberation.md` by its item reference. The milestone document links each live slice's
-  spec as a navigation row, `[<slice title>](<slice>/README.md)`. The checker resolves a relative
-  link only in a `README.md` or an `index.md`, to a target under its own directory, so a slice's
-  `README.md` reaches its milestone's `deliberation.md` through item references alone. No file of a
-  plan document's directory is cited by a `path` reference.
+{{fragment:plan-layout-rules.md}}
 - **The plans directory holds plan documents and nothing else**, except its `README.md` files and
   generated indexes, which keep its homes in the tree while no plan document is open. A document with
   another lifetime, such as a record of how far a subject is implemented or a survey that outlives
   its work, has its own home. If none fits, ask the owner before writing it anywhere.
-- **A plan document is cited by its kind**, never by its path: `spec@plans@<id>`,
-  `milestone@plans@<id>`, `spec@<milestone>@<slice>`. A `path` citation of one is refused. A whole
-  plan document may be cited from anywhere but a goals home, and its citations dangle when it leaves
-  (`skill@knowledge-architect-planning@plan-document-leaves`). **A harvested slice is cited from
-  inside its milestone's directory only**: a citation of it, or of an item it defines, from
-  anywhere else is refused, and its repair names the milestone.
 - **A plan document defines items, and no design entry** (`skill@knowledge-architect-planning@spec-contents`). A plan's name is the anchor of its
   items, so it is not the name of a Component, of a location or of a reserved anchor, `plans`,
   `elsewhere` or `*`, and one name is not used under both homes.
@@ -220,8 +171,8 @@ so in one line rather than being omitted, so a reader can tell an empty section 
 
 | section | holds |
 | --- | --- |
-| Status and audience | what the document is for; when it leaves, citing `skill@knowledge-architect-planning@plan-document-leaves` rather than restating it; that where it and a design home disagree on a point its section "What is already decided" does not list as reversed or rewritten, the design home wins; that every name it uses is defined in it or exists in the code; that where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what waits; and the message where the discussion begins in each session it spans, as the assembly below says |
-| How the work is done | in a milestone document: a pointer to `skill@knowledge-architect-planning@working-a-slice`, with an instruction to read it whole before each slice, and any addition the milestone's work needs. In a spec: one line naming this skill |
+| Status and audience | what the document is for; when it leaves, citing `skill@knowledge-architect-plan-execution@plan-document-leaves` rather than restating it; that where it and a design home disagree on a point its section "What is already decided" does not list as reversed or rewritten, the design home wins; that every name it uses is defined in it or exists in the code; that where the owner's word is awaited, `skill@knowledge-architect-plan-execution@working-a-slice` says what waits; and the message where the discussion begins in each session it spans, as the assembly below says |
+| How the work is done | in a milestone document: a pointer to `skill@knowledge-architect-plan-execution@working-a-slice`, with an instruction to read it whole before each slice, and any addition the milestone's work needs. In a spec: one line naming `skill@knowledge-architect-plan-execution` |
 | Names | every project shorthand the document uses, expanded to the file, function or command it names |
 | What the work is | what exists today at each site the work touches; what is outside the work and why, each exclusion naming the work or the decision that owns it |
 | What is already decided | the recorded decisions the design rests on and does not argue again, as references; and each recorded decision the work reverses or rewrites, with every text the reversal will repair, as the repair bullet of `skill@knowledge-architect-decision-recording@reversal-check` finds them, those `{{command}} show` lists as referencing it and those a grep of its wording returns (a tripwire, an issue, a restatement in a `CLAUDE.md` or a skill, a README, a comment), and the step, slice or harvest that judges or updates each; the heads its work or its harvest will touch without reversing or rewriting them, as `skill@knowledge-architect-planning@cutting-steps-and-slices` lists them; and a link to each discussion's `search/discussion-<n>.txt` |
@@ -273,7 +224,7 @@ with every slice the milestone has.
 **Every condition of a decided thread is in the decided design of a document the search reads**,
 the `README.md` of the spec, of the milestone or of the slice; `deliberation.md` holds only the
 argument. A slice's design audit searches the record with the two `README.md` files as its work
-(`skill@knowledge-architect-planning@working-a-slice`), so a condition written only in
+(`skill@knowledge-architect-plan-execution@working-a-slice`), so a condition written only in
 `deliberation.md` is one that no search checks the record against.
 
 **Content rules.**
@@ -350,6 +301,14 @@ last checkpoint, is cited by the subject of the commit that records it. No table
 written: the transcript holds every message whole. Where the harness keeps no
 transcript, assemble from the conversation, and say so, and why, in the commit that adds the
 document.
+
+%% Where the decisions are partitioned, and its rival:
+%% `design@agent-skills@decisions-partitioned-where-the-deliberation-is-recorded`.
+**The decisions each thread gave are partitioned at the assembly**, by the step below, with the
+rivals the discussion argued, read in the extraction: each decision takes its line in the decided
+design, as its row says, and its home and the thread's mapping to its entries in the harvest row.
+
+{{fragment:decision-partition.md}}
 
 %% The verbatim words in a committed transcript: `design@agent-skills@committed-transcript` and
 %% `design@agent-skills@attribution-replaces-quotation`; attributions in the items:
@@ -445,99 +404,7 @@ failure.** Every other test here serves that one.
   commits the branch carries, such as the commit of its own a fix met outside the task takes, is the
   implementing session's to judge.
 
-%% Splits planned before the work: `design@agent-skills@splits-planned-before-work`; a signal the
-%% work does not need, an issue, per `design@agent-skills@split-not-needed-is-an-issue`, of kind
-%% `design`, per `design@agent-skills@split-issue-reenters-at-planning`; the code side
-%% found by `design@agent-skills@code-split-scout`, the move committed as
-%% `design@agent-skills@move-lands-in-move-only-commits` says, the record side
-%% `design@agent-skills@subject-split-standard`, a command with no point of view apart, so no agent,
-%% per `design@agent-skills@dispatch-fixed-only-on-a-step-property`. The notice's threshold is the bound less the
-%% work's words, per `design@query@clusters-packed-under-a-word-bound`; a remainder's and a goals
-%% group's notices, per `design@query@residual-grouped-by-search-unit`, are no subject the harvest
-%% writes into. No CI and no pull request named, per
-%% `design@agent-skills@installed-text-requires-no-ci-and-no-pull-request`. The search for old paths
-%% is a lead, per `issue@model@a-rust-item-named-in-prose-has-no-checked-form`, since no command
-%% performs a move, per `issue@knowledge-architect@no-command-renames-or-moves-an-entry-or-a-component`;
-%% it leaves a quotation as quoted.
-**A split the work needs is a step before the work or the harvest that needs it**, or, in a
-milestone, a slice of its own where the move is large: never left to the implementer. A split
-signal over code the work does not write, which the discussion weighs and the work does not take,
-becomes an issue or none as loop step 1 of `skill@knowledge-architect-design@discussion-loop` says.
-
-- **The record side.** Run `{{command}} worklist --out <dir>`, `<dir>` a new directory of your
-  scratch space outside the project, with `--work` each `README.md` of the plan document that its
-  design audits will take, since the threshold of its notices is the bound less the words of the
-  work, and `--seed` each head the harvest names, and one head of each subject the harvest only adds
-  heads to, since the command weighs a subject's notice only where its selection holds one of the
-  subject's heads, and then over the whole subject. Of the notices it prints, keep each one on the cluster of a design subject the harvest
-  writes into, a subject holding a head the harvest names; a notice on a remainder or on the goals
-  of a cluster names no subject of the harvest. Each subject so kept, and each subject whose heads
-  the harvest will make answer questions about parts that change apart, is split by the subject
-  standard of `skill@knowledge-architect-decision-recording@current-design`, in a step before the
-  harvest that writes into it.
-- **The code side.** A split of a module or of a Component that the discussion decided is a step
-  before the work that needs it.
-- **A move lands in commits that hold the move alone**, each of which builds and passes the
-  project's checks before it is pushed, since a commit before a branch's tip may be built by no
-  other run. Then search the prose of the tree for each old path of a module the move changes, matching
-  across a line break, and re-point what names it: the search is a lead, since a path named in
-  other words escapes it. Leave
-  a quotation as it was quoted.
-
-%% Conformance planned before the harvest: `design@agent-skills@pre-harvest-conformance`; the
-%% scoped auditor, its bound, its sample and its check: `design@agent-skills@scoped-auditor-on-touched-heads`.
-%% A move to the Component the record settles is no question for the owner, per
-%% `primer@question-authority`.
-%% The list is drawn from a search because an empty list written from memory read as a result and
-%% dispatched no drafter, twice in one session, and a third list fell short at the same point: the
-%% claim check of `primer@verify-before-relying` is read at the start and needed here, so the lapse
-%% rule of `skill@knowledge-architect-agent-configuration@admission-standard` delivers it here.
-**A head the plan's work or its harvest touches is brought to the rules on design heads before the
-change that touches it**, so that the change writes into a head that already conforms, and the
-review judges the change rather than the head's older defects. A head is touched where a step or the harvest changes its text without
-reversing or rewriting its decision; re-pointing a reference does not touch a head, nor does adding
-a `**Relies on:**` list of references the head's body already cites, as
-`skill@knowledge-architect-decision-recording@head-writing` says.
-
-- **The list.** The section "What is already decided" of a spec lists the heads its work or its
-  harvest will touch, each as a reference, apart from the decisions it reverses or rewrites; the list is drawn
-  from a search, not from memory, per `primer@verify-before-relying`: of the heads that
-  `{{command}} show` lists as citing each decision the work changes, and those a grep of the changed
-  rule's wording returns in the design homes of every Component, it keeps each whose text a step or
-  the harvest will change, and a list that keeps none names the search it ran; in a milestone, each
-  slice's spec lists those its own work or harvest will touch, since its design audit takes them as
-  seeds.
-- **The judgement.** Once the list exists, dispatch `agent@knowledge-architect-design-record-auditor`
-  as a drafter, never the design-record axis's saved workflow, which audits the whole record, since
-  the auditor reads the heads from a point of view apart from yours. Its brief names the commit it is
-  dispatched at and its slot, taken at that commit with `{{command}} worktree take` and released
-  once the drafts have their outcomes, as `skill@knowledge-architect-review@review-invariants` says,
-  its group, the listed heads one by one, a group label and a draft file named by each head's slug,
-  and the scratch directory `take` printed for it; a list of more than 60 heads is cut into groups of consecutive heads whose sizes differ by at
-  most one, none above 60, one auditor each, and a shared sample of about five listed heads, from
-  different Components where the list spans several, is added to every group; once every group has returned, one auditor briefed to
-  calibrate compares the sample's verdicts and proposes each reading, which you confirm before
-  acting on a draft it bears on; a rule whose text admits both verdicts, where no argument from the
-  goals and the record ranks the two readings, goes to the owner, per `primer@question-authority`. Where the list holds a single group, its sample is none.
-  Verify each draft that proposes a change against the head's text, then route it as the next
-  bullet says, whatever outcome the draft proposes.
-- **The conforming step.** Each head a verified draft finds non-conformant gets a step that brings it
-  to the rules of `primer@design-heads`,
-  `skill@knowledge-architect-decision-recording@head-shape` and `skill@knowledge-architect-decision-recording@head-writing`, read whole, before the harvest, or,
-  for a head a step writes into, before that step's commit or in that step, or, in a milestone, a
-  slice of its own where the work is large, such as a head bundling many decisions,
-  each with its citing sites to read. An edit that writes no
-  new argument and changes no word of the owner, a move to the Component that
-  `skill@knowledge-architect-decision-recording@owning-component` settles included, is the step's
-  work. An edit that must write what the head's argument does not hold, a missing argument, the
-  constraint it takes from a goal, or a member or a citation its argument does not cover, is a
-  decision: it goes to `skill@knowledge-architect-design`, and the step waits for it. An
-  edit that would relax or turn a ranking or a report the head attributes to the owner
-  goes to the owner as one proposal, as `skill@knowledge-architect-decision-recording@head-writing`
-  says. Each head a split, a merge, a rename, a move or a retitle of the step creates is judged
-  alone, by the auditor briefed to check, before the step's commit: its brief names, in place of a
-  group's verdicts and drafts, the text of each such head as the step writes it, and a check file in
-  a scratch directory of its own.
+{{fragment:plan-splits-and-heads.md}}
 
 A slice's entry is five level-two sections of its `README.md`, with these titles, in this order, and
 `{{command}} check` reports one missing or out of order. Fixtures, where it applies, sits between
@@ -603,224 +470,15 @@ fork: the session lists its value under the defaults awaiting the owner, and
 `primer@design-heads` records the value with the provenance of its ranking: the session's where the
 owner approved it, the owner's where the owner set it.
 
-- **At each landing**, the messages of the commits that land it report on every criterion judged
-  there, one line each, naming it as #<id> beside a citation of the whole plan document, per
-  `skill@knowledge-architect-planning@spec-contents`: the decision guarded, fired or not, and the evidence.
-- **A criterion that fires** leaves the document at once, as a reopened decision: its firing opens
-  a design discussion with the owner on the decision it guards, under
-  `skill@knowledge-architect-design`. There, the measurement says whether the decision failed, the
-  argument settles the shape that replaces it where it can, and the owner rules its forks. The part
-  of the work that rests on that decision waits for the discussion, and the rest goes on. A
-  criterion is judged by its observable,
-  wherever the observation was made: one that a later review or test shows firing after a landing
-  reported it as not fired is reported as fired in the next landing commit, which names the earlier
-  report as superseded.
-- **When the document leaves**, the landing that deletes it reports on every criterion once more.
-  One that did not fire and recurs at later work is judged as a cause by the standard below, and
-  written as `skill@knowledge-architect-decision-recording@ruled-tripwires` says, or, where an
-  entry already guards the same premise, folded into it. One that is spent, or that the standard
-  drops, is deleted with the document.
+The four conditions of the standard:
 
-The standard a recurring criterion is judged by:
-
-{{fragment:tripwire-standard.md}}
-
-## Working a slice, and the work of a spec {{slug:working-a-slice}}
-
-The work of a spec follows this procedure too, as its last paragraph says.
-
-**Where the owner's word is awaited.** A default the plan documents list as awaiting the owner is
-built as they write it until the owner rules on it, and its branch merges once the owner has, per
-`primer@question-authority`. A scope change listed there does not start
-before its ruling. A load-bearing gap of point 2 is not such a default, even where the message
-that puts it to the owner names one: it stops the part of the slice point 2 says.
-
-1. **Ground**: the Component's `CLAUDE.md`, its design home, its `rejected` home; then the
-   milestone's `README.md` entire, then the slice's `README.md`, and the items of a
-   `deliberation.md` that either cites where a shape's argument is needed. The issues and the
-   tripwires, of every anchor, reach the audit through its search, whose seed review reads every
-   trigger and every firing clause.
-%% The fit lines, one per entry given a verdict other than `unrelated`: a judgement that an entry
-%% bears on nothing is the claim a later reader cannot check without it, and an entry that did bear
-%% and was dismissed is the failure the search exists to prevent. The rival, no record of such an
-%% entry, sent the transcript reviewer to report every unrecorded judgement as an item with no
-%% outcome. The command writes them, per `design@agent-skills@record-searched-before-the-work`.
-%% A fit and a gap, and what the audit reads: `design@agent-skills@design-audit-checks-fit`.
-2. **The design audit.** Read the slice's entry and every decided shape it depends on against the
-   code as it stands and against the design homes. List every gap: a shape the code refutes, a
-   passage of a specification the entry did not read, a name the entry uses that the code does not
-   have, a consequence the entry did not see, and **a standing entry the slice's planned code bears on**:
-   a tripwire whose firing condition, or a `deferred` issue whose trigger, the planned code meets, and an issue of any kind the slice's code touches, closes, makes worse or depends on. A cause of the milestone document's premortem whose firing condition the planned
-   code meets bears on it too: read it in the milestone document, since no register holds it before
-   the harvest. Run the
-   record search, the saved workflow `knowledge-architect-record-search`, as the
-   description of `agent@knowledge-architect-record-searcher` says, with `work` the milestone's
-   `README.md` and the slice's `README.md`, and no other file, `subjects` `slice-audit`,
-   `seedsFrom` the slice's `README.md`, `planned` the files of the project that the slice's Builds
-   name, the files its work will change or create, and `since` the commit that last changed the slice's
-   `README.md`, `git log -1 --format=%H -- <slice>/README.md`; for a spec, `work` and `seedsFrom`
-   the spec's `README.md`, `subjects` `spec-audit`, `planned` the files of the project that its
-   steps' Builds name, and `since` the commit that last changed it. `deliberation.md`, `search/` and `transcripts/` are never the
-   search's work: the decided design carries every condition the search checks. `seedsFrom` takes as
-   seeds the design entries and the declared-register entries the `README.md`'s section "What is already
-   decided" cites. The search's check writes, beside the verdict file of its subject, `gaps.md`, each verdict other than `constrains` and
-   `unrelated`, with its entry's text: read it, and sort each verdict into the sorts below as a gap;
-   a `constrains` verdict is a fit. A gap whose entry `gaps.md` marks `changed-since` is on an entry
-   the spec's design could not have read in its current text, since its file changed after the
-   spec did. The audit's record is `fit-lines.md`, whole, the line of each
-   entry given a verdict other than `unrelated`: in the message of the audit's commit, or, where the
-   audit applies nothing in place, in the message of the slice's first commit; and, in that same
-   commit, copied as `search/design-audit-<n>.txt` beside the audited `README.md`, the slice's or the
-   spec's, `<n>` the next number of the design audits that `search/` holds. Nothing else the search wrote is committed, `gaps.md` included. A firing found at the audit is
-   ruled before the code is written, where one found only by the review of the harvest reopens the
-   harvest.
-%% The scout and the notice again at each audit, since the code and the record move between the
-%% plan's writing and its work: `design@agent-skills@design-audit-checks-fit` and
-%% `design@agent-skills@code-split-scout`; the report is no file
-%% of a plan document's directory, per `design@model@plan-document-directory`.
-   Dispatch `agent@knowledge-architect-code-split-scout`, as its description says, with the
-   `README.md` of the slice or of the spec as its work, since it reads the code from a point of view
-   apart from yours: it judges the units that work writes into. Read the
-   notices of the search's own `{{command}} worklist` run as the record side of
-   `skill@knowledge-architect-planning@cutting-steps-and-slices` reads them, over the audit's area.
-   The scout reports signals and decides nothing: weigh each signal and each notice, and decide
-   whether and how to split as the sorts below decide any gap, since each one the planned steps do
-   not take is a gap, listed with the other gaps in the audit's commit message. The scout's report
-   stays in your scratch space.
-%% The scoped auditor again at each audit, against the rival of one run at planning alone: the
-%% record moves between the plan's writing and each slice's work, so a head that conformed at
-%% planning may not at the slice. This text alone states it, so it earns no head; the dispatch it
-%% repeats is `design@agent-skills@scoped-auditor-on-touched-heads`.
-   Dispatch `agent@knowledge-architect-design-record-auditor` over the
-   heads the slice's or the spec's work or harvest touches, as
-   `skill@knowledge-architect-planning@cutting-steps-and-slices` says, since the record moves
-   between the plan's writing and its work: each head it finds non-conformant that no planned step
-   conforms is a gap. Sort each gap:
-   - **Applied in place.** The gap has one answer the document's decisions already imply, or is a
-     choice among shapes the document rules out all but one of. Apply the answer in place, in the
-     milestone document or the slice's spec, wherever the shape it changes is written. Commit the
-     amended documents and `search/design-audit-<n>.txt` alone, with a subject that names the slice's design audit in those words,
-     and a message listing each finding: the gap, the answer and the decision it follows from, and
-     the lines of `fit-lines.md`. Where the slice's first change sets what the per-commit gate
-     requires, the amended documents end in that change's commit, committed with it or folded into
-     it before the review, per `primer@branch-commits`, and its message carries the audit's subject
-     and list. Earlier audits are found with
-     `git log --grep='design audit'`.
-     **An answer that relaxes a ruling of the owner, or turns it from its direction, is a scope
-     change even when it is the one answer the document implies.** It is applied with the
-     others, and also listed as a default awaiting the owner. A premise
-     the session supplied to such a default is checked before the owner rules on it, per
-     `primer@owner-word-premise`.
-   - **A change to the slices.** An audit that finds the work needs another slice, or a slice split
-     or reordered, writes each new slice's spec with its harvest row, adds the slice to the
-     implementation sequence and the order rationale, and moves into its spec the design it takes
-     from other slices, so that each shape keeps one home. It changes a sequence the owner ruled on, so it is a scope
-     change, listed and ruled as above.
-   - **A choice between shapes.** The gap is a choice between two or more shapes, none of which the
-     document rules out, and it defeats no decided design: the rest of the slice does not rest on
-     it. It is put to the owner in the form of the paragraph after these sorts, as a default
-     awaiting the owner, built as written, and the branch merges once the owner rules, per
-     `primer@question-authority`.
-   - **Load-bearing.** The gap is material, or needs a ruling the document marks as the owner's.
-     Record it in the slice's spec as open at the audit, with the discriminating fact, stop the
-     part of the slice that rests on the decided design the gap defeats or on the ruling the
-     documents reserve to the owner, and open a design session with the owner under
-     `skill@knowledge-architect-design`. The rest of the slice is built on the decided design as
-     it stands.
-     - A gap whose ruling the document marks as the owner's, and whose shapes can be stated in
-       full, each with its consequence, takes the form of the paragraph after these sorts, and waits
-       for the ruling.
-     - A gap that defeats a reason, a premise or a criterion a thread closed `approved` or `argued` rests on needs the
-       full session. Its converged design goes into the milestone's documents by the rule of `skill@knowledge-architect-planning@spec-contents`,
-       and owes the reviews of `skill@knowledge-architect-planning@plan-reviews`.
-
-     The part that stopped resumes from the ruling or the converged design.
-
-   A choice among shapes that can be stated in full, each with its consequence, is put to the owner
-   in one message, with a default; several such gaps go in one question, each under a label,
-   `Q<n>`, since each is written in place as a thread with its slug. The slice's documents exist, so
-   the ruling is not left to a commit message as the bounded path would leave it: it is written in
-   place in the milestone's documents by the rule of
-   `skill@knowledge-architect-planning@spec-contents`, as a thread attributing the owner's ruling,
-   like the audit's other answers, and the audit's commit lists it among its gaps. It is no
-   converged design session, so it owes no new review of
-   `skill@knowledge-architect-planning@plan-reviews`.
-%% The pointer to the primer's section answers its dilution in a long session, per
-%% `rejected@agent-skills@head-rules-whole-in-primer`: implementation starts at this point.
-3. **Claims, tests, implementation, gates, commits**, per the project's development procedure. The
-   commits name each claim of the spec with its test and its outcome, how the test was shown to fail
-   against a wrong implementation, and of any claim whose test cannot yet do so, why not. A claim
-   that holds over every site of a corpus is tested by reading the corpus: a phrase search is a lead,
-   which misses a phrase split over a line break and a site written in other words. Who carries
-   the implementation, the session or an agent it dispatches, is judged as
-   `primer@dispatching-work` says.
-4. **Review of the work at its checkpoints**, per `skill@knowledge-architect-review`, at the
-   moments the skill of the activity that produced it names, such as each checkpoint of
-   `skill@knowledge-architect-development` for code. It is not the review before the merge, which
-   point 6 holds. A repair lands as `skill@knowledge-architect-review@what-review-leaves` says.
-5. **The report** on each acceptance criterion judged at this slice, as
-   `skill@knowledge-architect-planning@acceptance-criteria` says.
-6. **The harvest**, per the harvest row of the slice's spec, and, at the milestone's last slice, the
-   harvest row of the milestone document itself, which this harvest completes before the
-   milestone leaves: the decisions and the losing
-   alternatives under `skill@knowledge-architect-decision-recording`, then the premortem's causes, judged and
-   written as `skill@knowledge-architect-decision-recording@ruled-tripwires` says, and the issues under
-   `skill@knowledge-architect-issue-tracking`. `skill@knowledge-architect-decision-recording`, which
-   the harvest loads, delivers what earns a head and how it is shaped, the thread's slug and its
-   mapping included. The row names what is judged; the entry tests and the tests for a losing
-   alternative decide whether each decision and each alternative earns an entry,
-   `skill@knowledge-architect-decision-recording@when-recording-happens` whether its work has landed,
-   the rules on a head's shape
-   decide how the decisions are cut into heads, and they govern where the two disagree: an item of the row the tests or that section exclude is named in the harvest's commit,
-   with the test or the rule it fails. Where a design home is a directory, a new subdocument is
-   linked from its README. A head the harvest touches that the plan's list did not name owes, in the
-   harvest, what `skill@knowledge-architect-decision-recording@head-writing` says a head that list
-   missed owes, and is named in the harvest's commit as missed by the list. **The harvest's review is the review before the merge**, as
-   `skill@knowledge-architect-review@review-axes` defines it and says what it owes: the harvest
-   writes the record the decision-record, routing and standing-state axes judge, so the review of
-   point 4 cannot see it.
-%% What the slice built leaves the milestone: `design@agent-skills@slice-built-design-leaves-the-milestone`.
-7. **The slice's spec is harvested** in a commit of its own, after the review before the merge has
-   read the tip that holds it, as `skill@knowledge-architect-planning@plan-document-leaves` says. The
-   same commit deletes from the milestone document what the slice built, rewriting none of it: the
-   decided design the harvest row names, its lines of New names, in one place, its rows of "What is
-   already decided", its premortem causes the harvest judged, and "What the work is" at the sites
-   no remaining slice touches. A passage that also states what is still to be built, such as "What
-   the work is" at a site a later slice touches, or a heading that names both, keeps only that part,
-   amended in place where the landing changed it. Where a text left in the milestone relied on what
-   is deleted, it cites the heads the harvest wrote in its place; no list of what the slice landed is
-   written. The same commit adds to each later slice's spec, in its own "What is already decided",
-   the heads it builds on that the spec does not cite yet, since that section seeds its audit. The
-   deletion waits for this commit because the review before the
-   merge reads the milestone document as the harvest left it.
-
-%% A spec of several steps on one branch, with no stated procedure, cannot tell which points of a
-%% slice's procedure apply to which part of its work. Its audit reads the design against the tree as
-%% it stands and recovers what a session that did not witness the discussion lacks, so a spec
-%% implemented by the session that wrote it, on an unmoved main branch, likely gives it nothing to
-%% find. The rival, an audit for every spec as for every slice, costs a reading with nothing to find;
-%% it is the first candidate of `issue@agent-skills@a-spec-worked-without-its-design-audit-missed-a-critical-gap`,
-%% which reopens this condition.
-**The work of a spec** takes the same points once, for the whole spec, on its one branch:
-
-- point 1, the grounding;
-- point 2, the design audit, only when the work does not start in the session where the discussion
-  converged, or when commits other than those of the branch that wrote the spec have landed on the
-  main branch since the spec was written. Otherwise the session goes straight to the work, since the
-  design was read against the tree as it stands;
-- point 3, the claims and checks of each step;
-- point 4, the reviews at the checkpoints of its steps;
-- points 5 and 6, the report and the harvest, in the commits that land the work;
-- point 7, the deletion of the spec's directory, in a commit of its own after the review before the
-  merge, as in `skill@knowledge-architect-planning@plan-document-leaves`.
-
-Where a point names the milestone's or the slice's `README.md`, the work of a spec reads the spec's:
-its defaults, its threads, its harvest row, and the design audit its commit subject names.
+{{fragment:tripwire-admission.md}}
 
 ## Reviews of a plan document {{slug:plan-reviews}}
 
 A plan document is committed first, on a branch of its own or on its work's branch, and that
-commit is what the reviewers read; a repair lands as
+commit is what the reviewers read; it closes each issue the document schedules, as
+`skill@knowledge-architect-planning@spec-or-milestone` says; a repair lands as
 `skill@knowledge-architect-review@what-review-leaves` says. **It may be merged on its own,
 whatever the time of its work**: a plan document on the main branch keeps the work done meanwhile
 from drifting from it.
@@ -890,7 +548,7 @@ This list is their one home; the reviewer reads it here.
 - every condition of a decided thread is in the decided design of a `README.md`, never in
   `deliberation.md` alone;
 - every fixture is expressible in the vocabulary that exists, or names its addition;
-- a milestone document points to `skill@knowledge-architect-planning@working-a-slice`;
+- a milestone document points to `skill@knowledge-architect-plan-execution@working-a-slice`;
 - every number is a measurement with its instrument, or a default marked as the owner's;
 - every premise a later step or change ends is stated with its guard;
 - every statement about the code names the file and the function, and its truth is the code-claims
@@ -902,75 +560,3 @@ This list is their one home; the reviewer reads it here.
   harvest that judges or updates it;
 - every section the document owes by `skill@knowledge-architect-planning@spec-contents` is
   present, and an empty one says so.
-
-## When a plan document leaves {{slug:plan-document-leaves}}
-
-%% A slice harvested rather than deleted: `design@agent-skills@harvested-slice-kept`; a spec and the
-%% milestone's directory leaving whole: `design@agent-skills@spec-or-milestone-leaves-at-landing`.
-**A spec or a milestone is deleted, its whole directory, in a commit of its own, once its last
-harvest is complete and the review before the merge has read the tip that holds it, and that
-commit's message cites it by its kind**, `spec@plans@<id>` or `milestone@plans@<id>`, which
-resolves against the commit's parent. The reviewers of that review, the transcript reviewer's
-search included, read the document in the tree they judge, and a mapping a harvest row states is in a
-tree `git log -G` reads.
-
-**A slice's spec is harvested when its slice lands**: its directory is moved under its milestone's
-`harvested/`, `git mv <milestone>/<slice> <milestone>/harvested/<slice>`, in a commit of its own
-after the review before the merge has read the tip that holds it, whose message cites it as
-`spec@<milestone>@<slice>`, which resolves against the commit's parent. The move changes nothing in
-the slice's files: from that commit on they are frozen, and they leave with the milestone's
-directory. The same commit re-points the milestone document's link to the slice, to
-`harvested/<slice>/README.md`, writes the milestone's `index.md` again with
-`{{command}} index`, which lists the slice as harvested, and repairs each citation of the slice, or of an item it defines,
-from outside the milestone's directory, as the paragraphs below say of a leaving document's
-citations, since the checker refuses them once the slice is harvested.
-
-The milestone leaves once its last slice has landed and every default it lists is ruled: in a
-commit that deletes its directory, the last slice's spec with it, or, where a default is still
-unruled then, after the last slice is harvested, in the commit that records the last ruling.
-
-Before deleting a plan document or harvesting a slice:
-
-- every harvest row of the document is done;
-- every acceptance criterion has been reported on, and has become a tripwire or left (`skill@knowledge-architect-planning@acceptance-criteria`);
-- what the document established is in the design homes and the registers; what stayed a guess
-  leaves with it;
-%% Later consequences: the work they hand on is neither a decision built nor a guess, so neither of
-%% the two bullets above carries it, and deleting the document would take it out of every tree.
-- each of its later consequences is in the issue entry or the plan document of the later work it
-  names, or in a `todo` issue opened for it where that work has neither, or a `deferred` one if an
-  event gates it;
-- every default the document lists as awaiting the owner is ruled, since a choice the owner has not
-  made must not stay on the main branch, per `primer@question-authority`;
-- its row of the roadmap, if it has one, is removed (`skill@knowledge-architect-planning@spec-or-milestone`).
-
-**A citation of the leaving document from another plan document dangles**, and so does a
-citation of a harvested slice from outside its milestone. The session that meets
-it, the one deleting the document or harvesting the slice, or the one rebasing the citing
-document's branch onto that commit, does two things in one commit:
-
-- it removes the citation from the citing document;
-- it opens a `question` issue in the root's issue register, under
-  `skill@knowledge-architect-issue-tracking`: does the citing document still hold now that the
-  leaving document's work is built, accounting for deviations or other unplanned happenings? It is
-  answered by reading the citing document against what the leaving document harvested. The
-  issue cites the citing document, so it cannot outlive it, and its `Why it matters` cites the
-  leaving document's harvested design entries, since the leaving document no longer exists. For a
-  milestone, its next slice's audit reads the issue.
-
-A milestone's own documents count as one plan document: a harvested slice's spec still resolves
-from inside its milestone's directory, so its milestone document and its sibling specs keep their
-citations of it, and no `question` issue is opened.
-
-Any other citation of the leaving document, from an issue, a design head or a `CLAUDE.md`, dangles
-too, and `{{command}} check` reports it: the deleting or harvesting commit repairs each, as
-`skill@knowledge-architect-issue-tracking` says of a sentence whose reference dangles, and an issue whose
-subject was the leaving document closes with it.
-
-A reader who needs the deliberation later finds a harvested slice's under its milestone's
-`harvested/` while the milestone is open, and every deleted document's in history:
-
-```sh
-git log --diff-filter=D --name-only -- docs/plans/         # every deleted plan document's files, with their commit
-git show <commit>^:<path of the file>                       # a file as it stood before deletion
-```

@@ -172,6 +172,8 @@ condition it fails, no commit message of the range states is a finding: the reco
 or the bounded path's commit message, since a plan document leaves when its work lands, and a slice's
 spec is frozen then.
 
+{{fragment:tripwire-admission.md}}
+
 {{fragment:tripwire-standard.md}}
 
 **Does the commit cite anything that does not exist, or claim what it did not do?** Slugs, paths,

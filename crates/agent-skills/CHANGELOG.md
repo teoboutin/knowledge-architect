@@ -31,7 +31,7 @@ Versions with no category and no class: 0.1.0.
   `--apply`, in the primer and in the project audit's application; a work's branch whose plan
   document merged on a branch of its own is moved onto the main branch by
   `history move-commits --onto`.
-- Workflow, patch: a plan document's "Status and audience" cites the planning skill's section
+- Workflow, patch: a plan document's "Status and audience" cites the plan-execution skill's section
   "When a plan document leaves" for when it leaves, rather than restating the rule.
 - Workflow, patch: a harvest judges each item of its row against when a decision is recorded, as
   well as the entry tests, and the decision-record reviewer reports a missing harvest row only where
@@ -341,7 +341,8 @@ Versions with no category and no class: 0.1.0.
   procedure, in order: the partition step, the slug check, a thread's slugs, the head written to the
   rules, a split's re-run, the scope of a touched head, the record of the decisions and a final
   check that runs every binding rule on each head as committed, then the claim check of the commit
-  message. The design skill runs the same partition step at a thread's closure.
+  message. The planning skill runs the same partition step when it assembles a plan document, and the
+  decision-recording skill when it writes the record of the bounded path.
 - Workflow, patch: a decision-record reviewer's finding, and a design-record auditor's draft, on a
   head that holds more than one decision give each group its entry verdict; a group that earns no
   head is proposed as a comment at its code, applied in the branch, never put to the owner.
@@ -360,6 +361,24 @@ Versions with no category and no class: 0.1.0.
 - Workflow, patch: a retrospective no longer asks its two standing questions on the division of
   work with agents: work the session carried that an agent could have carried, and an agent that
   came back unfinished or with a report the session could not act on.
+- Migration, patch: the planning skill's sections "Working a slice" and "When a plan document
+  leaves", and the part of its section "Acceptance criteria" on a criterion at its work's landing,
+  move to the new plan-execution skill, under the same slugs, and the design skill's section "What
+  earns a head" leaves it for the decision-recording skill's section of the same slug. A project
+  whose own files cite either of the two planning sections that moved cites the plan-execution
+  skill's section of the same slug in its place; one that cites the planning skill's section
+  "Acceptance criteria" for what a landing reports on a criterion, or for a criterion that fires,
+  cites the plan-execution skill's; and one that cites the design skill's section "What earns a
+  head" cites the decision-recording skill's.
+- Workflow, patch: a new skill, plan-execution, carries a plan document out: the grounding and the
+  design audit of a slice or of a spec, the work's claims and reviews, the report on each acceptance
+  criterion, the harvest, the move of a landed slice's spec under `harvested/` and the deletion of
+  the document. The planning skill writes and reviews the plan document alone, and the primer's
+  list of installed skills loads the new skill when a slice or a spec's work starts or lands.
+- Workflow, patch: the session loads the decision-recording skill before it writes the record of the
+  bounded path or any design entry, and before a harvest writes into a design home; that skill's
+  section "Three homes" states what the bounded path's commit message holds. The design skill no
+  longer proposes to the owner where a decision lands: the decision-recording skill decides it.
 
 ## 0.11.0
 

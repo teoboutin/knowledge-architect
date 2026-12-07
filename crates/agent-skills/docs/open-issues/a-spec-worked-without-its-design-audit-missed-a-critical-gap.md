@@ -5,7 +5,7 @@ kind: defect
 
 ## Summary
 
-The planning skill runs a spec's design audit only when a fresh session starts its work or the main
+The plan-execution skill runs a spec's design audit only when a fresh session starts its work or the main
 branch has moved. The work of the spec of the graded entries' assembly and of `klarch id`, deleted at its landing in
 the commit "[plans] The spec of the graded entries' assembly and of `klarch id` leaves: its work has landed, and every default is ruled", skipped it, as the rule
 allows, and its review before the merge found a critical gap an audit would have listed: a shape
@@ -17,7 +17,7 @@ the tree refuted. The tripwire that watched this premise fired and left its home
 
 The spec decided that the assembly of the record search gives a goal by its grades alone, "since the
 session reads every goals home whole". The tree the spec was written against refuted that for one
-of the assembly's readers: the design audit of `skill@knowledge-architect-planning@working-a-slice`,
+of the assembly's readers: the design audit of `skill@knowledge-architect-plan-execution@working-a-slice`,
 point 1, reads the Component's `CLAUDE.md`, its design home and its `rejected` home, and no goals
 home; and the head on the searcher's goals, `design@agent-skills@searcher-grades-goals`, named in
 that tree only the design grounding and the intake as readings of every goals home. So, as built, the design audit would act on a goal graded `bears`
@@ -41,7 +41,7 @@ the code and the design homes, where the installed planning skill is code of thi
 
 ### Why it matters
 
-It strains the instruction of `skill@knowledge-architect-planning@working-a-slice` that skips a
+It strains the instruction of `skill@knowledge-architect-plan-execution@working-a-slice` that skips a
 spec's design audit when the converging session works it on an unmoved main branch, argued in the
 `%%` line beside it, against `goal@agents-work-without-drift`, under which what
 agents build stays within the recorded design: here a review caught the departure, after the work

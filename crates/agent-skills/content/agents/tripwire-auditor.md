@@ -70,6 +70,8 @@ the hedges of the owner's words, per `primer@design-heads`.
 
 The standard every entry is judged by:
 
+{{fragment:tripwire-admission.md}}
+
 {{fragment:tripwire-standard.md}}
 
 {{fragment:tripwire-lifecycle.md}}

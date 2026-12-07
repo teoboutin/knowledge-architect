@@ -328,7 +328,7 @@ passes none. A title joined by "and" over two decisions shows a bundle, and rewo
 state both does not make them one; a member of a set the title's rule admits is no decision, so a
 member missing from a title is no finding. The installed text states this test once, as the
 partition step, and runs it before a head is written, before a head is judged to hold one decision,
-at a thread's closure and on every head a split leaves, so that one reading finds every decision a
+when the record of a design discussion's deliberation is written, and on every head a split leaves, so that one reading finds every decision a
 head bundles: a writer or a reviewer who tests a head against one rival at a time finds them over
 several passes, as the retrospectives of two sessions of thaum reported, each splitting one head
 over several decision-record passes, and a split that tests only the part it moves out can leave two
@@ -497,7 +497,12 @@ before an edit of text; before a change to code, the reading of
 review skill's outcome step, `skill@knowledge-architect-review@what-review-leaves`, states the load
 before a finding on a design home is given its outcome, since choosing a split or a repair of a head
 decides what is written there: the main sessions of pull requests 106 and 114 decided splits and
-repair outcomes, and in 114 edited heads, with no load of the skill.
+repair outcomes, and in 114 edited heads, with no load of the skill. The design skill's bounded path
+states the load before the record and the design entries are written, and the plan-execution
+skill's harvest before it writes into a design home, since both write a head inside a task that is
+not recording, where a load named at the session's start goes unrecalled, as
+`issue@agent-skills@a-write-into-a-design-home-is-made-without-the-decision-recording-skill`
+records of the end of a discussion and of a harvest.
 
 A session can see both conditions without any standard: the file it is about to edit, and the result
 of that search. A load conditioned on whether an edit contradicts a head or adds a member fires only

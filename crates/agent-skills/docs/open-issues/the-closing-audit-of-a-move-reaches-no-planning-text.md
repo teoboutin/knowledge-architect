@@ -8,8 +8,8 @@ kind: question
 The setup skill says the work that moves an adopting project's existing documents ends by
 running the design-record axis of the project audit. That obligation is written in the setup skill
 and in the audit skill's description. The `todo` issue the setup opens for the move holds the
-inventory and the rulings, not the audit, and the planning skill names no project audit. A session
-that lands the move's last slice under the planning skill may delete the move's last plan document with no audit
+inventory and the rulings, not the audit, and neither the planning skill nor the plan-execution skill names a project audit. A
+session that lands the move's last slice under the plan-execution skill may delete the move's last plan document with no audit
 run. This is a prediction about agent behaviour: no real session has shown it.
 
 ## Details
@@ -21,8 +21,8 @@ Texts read, in the installed set at the commit the first agentic-workflow audit 
 - `skill@knowledge-architect-setup@existing-documentation`: "Open one `todo` issue for the move, in
   the root Component, holding the inventory and the rulings" and that the move's work ends by
   running the design-record axis.
-- `skill@knowledge-architect-planning`: its sections, the procedure of a slice and the deletion of
-  a plan document name no project audit.
+- `skill@knowledge-architect-planning` and `skill@knowledge-architect-plan-execution`: their
+  sections, the procedure of a slice and the deletion of a plan document name no project audit.
 - `skill@knowledge-architect-project-audit`: its description and
   `skill@knowledge-architect-project-audit@when-an-audit-runs` name the occasion.
 

@@ -104,7 +104,7 @@ decides nothing against an argument.
   completed and never silently dropped. And at the design audit of a
   slice or a spec, a load-bearing gap stops the part of the work that
   rests on what the gap defeats, as
-  `skill@knowledge-architect-planning@working-a-slice` says, whatever
+  `skill@knowledge-architect-plan-execution@working-a-slice` says, whatever
   the other cases would hold or let proceed. Presenting the finding reopens
   the thread, with the finding noted on its ledger line; it closes again
   as any thread does, on its argument or, at a fork, on the owner's
@@ -155,28 +155,17 @@ whether the work began before the discussion opened decides it.
   `skill@knowledge-architect-decision-recording@when-recording-happens` records when it is made,
   whatever the test says, since a plan document carries work. No plan document is written, no
   code-split scout is dispatched, no plan review runs, and no transcript is committed. The session
-  builds the design right after convergence, in the change that decided it. The record goes in the
-  message of the commit that writes the decision's design entry, or, for a decision that earns
-  none, of the commit that implements it, or, where neither exists, where
-  `skill@knowledge-architect-review@what-review-leaves` puts a record carried by a message: every
-  thread with its proposer, its final state and the ground of its closure: its argument, or the
-  owner's word recorded by what it brings, as `skill@knowledge-architect-design@what-earns-a-head`
-  says; the arguments on each side; the owner's rulings, attributed; the rivals that lost with their
-  reasons; every premortem cause with its outcome; its acceptance criteria; the test's quotations,
-  migration instructions and readings; and the lines of `generated-lines.md` that the grounding's
-  record search wrote, which the review before the merge reads. The decisions are recorded at that
-  landing like any other, under `skill@knowledge-architect-decision-recording`:
-  `skill@knowledge-architect-decision-recording@reversal-check` decides the Component of a decision
-  that reverses a recorded one, and `skill@knowledge-architect-design@what-earns-a-head` decides
-  whether any other decision earns a design head at all. Apply both before proposing to the owner
-  where a decision lands. The review before the merge reviews them, its design-conformance axis
-  included. Where the premortem runs, nothing of the decision is implemented or committed before it
+  builds the design right after convergence, in the change that decided it. Before it writes the
+  record or any design entry, it loads `skill@knowledge-architect-decision-recording`, and it
+  records the deliberation in that change's commit message, as
+  `skill@knowledge-architect-decision-recording@three-homes` says. The
+  review before the merge reviews the record, its design-conformance axis included. Where the premortem runs, nothing of the decision is implemented or committed before it
   has run, so the record carries its causes and its criteria.
 - **The full path.** Taken by work the test does not class bounded: the hand-off to planning of
   loop step 8. A design session opened at a design audit under
-  `skill@knowledge-architect-planning@working-a-slice` takes the full path, and that skill says
+  `skill@knowledge-architect-plan-execution@working-a-slice` takes the full path, and that skill says
   which plan documents its converged design is written into. A choice among shapes stated in full,
-  which `skill@knowledge-architect-planning@working-a-slice` puts to the owner in one message, ends
+  which `skill@knowledge-architect-plan-execution@working-a-slice` puts to the owner in one message, ends
   at the owner's ruling, with no premortem.
 
 %% The premortem runs where a reversal would be costly, depth being proportionate to the cost of
@@ -194,7 +183,7 @@ that merely reads it.
 ### A decision met during work
 
 - **Inside work a plan document plans**, it lands in that work, as
-  `skill@knowledge-architect-planning@working-a-slice` says; the test is not applied, since the
+  `skill@knowledge-architect-plan-execution@working-a-slice` says; the test is not applied, since the
   plan's review covered that work's scope.
 - **Inside bounded work, a decision the work needs, where the work with that decision fails the
   test**: the classification was wrong. Stop, and report it at the top of the turn as a material
@@ -216,7 +205,7 @@ that merely reads it.
     `skill@knowledge-architect-planning@cutting-steps-and-slices` says, since the work is then
     planned;
   - it gets no separate design audit when the work continues in the session that wrote it, per
-    the last paragraph of `skill@knowledge-architect-planning@working-a-slice`; otherwise point 2
+    the last paragraph of `skill@knowledge-architect-plan-execution@working-a-slice`; otherwise point 2
     of that section applies.
 - **A decision the work does not need** goes where `primer@met-outside-the-task` sends it.
 - **A decision no work implements** takes the bounded path.
@@ -296,14 +285,6 @@ Misclassifying costs in both directions: a bounded problem does not need a plan 
 that changes a Component's function or contract needs one. Territory that looks technical is often
 not bounded (error handling can turn out to be user-communication design).
 
-## What earns a head {{slug:what-earns-a-head}}
-
-{{fragment:head-entry-tests.md}}
-
-### What a head stands on
-
-{{fragment:head-ground.md}}
-
 ## Language {{slug:discussion-language}}
 
 The discussion, and every text it produces, is working prose: it follows `primer@working-prose`,
@@ -362,25 +343,16 @@ re-entry point), `superseded` (absorbed by a named other thread),
 `withdrawn` (retracted by its own proposer). The set is
 closed on purpose: convergence is computed from it.
 
-%% The rule and its rival: `design@agent-skills@thread-yields-its-decisions-at-closure`; the line
-%% per decision: `design@agent-skills@decision-recorded-in-one-line`.
-**A thread is a shape, and it can carry several decisions**, as the test of one decision groups its
-choices.
-
-{{fragment:decision-partition.md}}
-
-State the groups with the closure, since the record is assembled from what the discussion states.
+%% Where the decisions are partitioned, and its rival:
+%% `design@agent-skills@decisions-partitioned-where-the-deliberation-is-recorded`.
+**A thread is a subject of the discussion, and it can carry no decision, one or several.** The
+decisions it gave are partitioned when the record of the deliberation is written, by the planning
+skill's assembly on the full path and in the commit message on the bounded path, as
+`skill@knowledge-architect-decision-recording@three-homes` says.
 %% The rival, one thread per decision once the test groups its choices apart, lost: every earlier
 %% delta carries the thread's slug, and the assembly that reads the deltas from the transcript, per
 %% `design@agent-skills@ledger-from-transcript`, would read one thread as two.
-The thread stays one thread in the ledger. Each decision that earns an entry takes its slug when
-its entry is written, by the rule on a new entry's slug of
-`skill@knowledge-architect-decision-recording@head-writing`, and the text that keeps the deliberation
-maps the thread to those entries.
-%% The mapping: `design@agent-skills@thread-mapped-to-the-entries-it-gave`.
-Each decision is recorded in one line, its choices, its nearest rival and the fact that defeated
-it: in the plan document's decided design on the full path, in the commit message on the bounded
-path.
+The thread stays one thread in the ledger.
 
 **Summaries and checkpoints.** When a round changed any state or any
 note, end the turn with a delta: thread / state / one-line position /
@@ -672,7 +644,7 @@ choices whose option space genuinely is closed and consequence-free.
 
    - `respect`: the shapes keep within the quoted sentence;
    - `check-reversal`: `skill@knowledge-architect-decision-recording@reversal-check`,
-     and the backstop of `skill@knowledge-architect-design@what-earns-a-head`,
+     and the backstop of `skill@knowledge-architect-decision-recording@what-earns-a-head`,
      before a proposal that would change the entry;
    - `goal-setting`: `skill@knowledge-architect-goal-setting`, for the goal;
    - `new-argument-needed`: the design is proposed again only with a new
@@ -864,12 +836,12 @@ choices whose option space genuinely is closed and consequence-free.
    **No acceptance criterion is put to the owner.** The standard ranks it, as
    it ranks a cause. A criterion names the decision its firing reopens. Its
    firing opens a design discussion with the owner on that decision, per
-   `skill@knowledge-architect-planning@acceptance-criteria`. You may reword its
+   `skill@knowledge-architect-plan-execution@acceptance-criteria`. You may reword its
    observable when it is written, on a review finding or at a later change,
    listing each change in the turn's "Decided" section, per
    `primer@decided-section`.
 
-   {{fragment:tripwire-standard.md}}
+   {{fragment:tripwire-admission.md}}
 
 8. **On the full path, hand off to `skill@knowledge-architect-planning`, in this
    session.** On the bounded path there is no hand-off: the work
@@ -884,23 +856,6 @@ choices whose option space genuinely is closed and consequence-free.
    `skill@knowledge-architect-planning@when-planning-starts` gives, and
    owns which ones and their shape.
    Each round's delta is what that assembly reads.
-
-%% Rulings cited by their message: `design@agent-skills@plan-records-the-exchange`.
-The plan document is the full account of the
-discussion, assembled from its transcript: every thread with its proposer
-and final state, the arguments on each side as items, the owner's
-rulings attributed with the message each answers, the verbatim words of its design
-discussions in its committed transcripts, the losing alternatives with their reasons, and the
-causes the premortem named, each with its outcome once the work has judged it.
-The decision record is the durable harvest of that account, written when
-the work that implements each decision lands, under
-`skill@knowledge-architect-decision-recording`: each decision a decided
-thread carries becomes a design entry when it earns one, and a shape that lost
-to an argument earns a `rejected` entry only when that skill's
-tests say so. Open state goes to the issue register and the tripwires
-homes, under `skill@knowledge-architect-issue-tracking`. A decision that no
-work implements and that is not part of any spec is recorded when it is made, per
-`skill@knowledge-architect-decision-recording@when-recording-happens`.
 
 ## Work that may need a Component of its own {{slug:when-to-split}}
 
@@ -957,7 +912,7 @@ the same exchange, plus:
   owner before deciding anything on its behalf. Do not treat
   "undocumented" as "disposable" in a project that documents nothing.
 
-Verdict record — the account step 8 hands off on the full path, or
+Verdict record — what step 8 hands off on the full path, or
 the commit message carries on the bounded path, specialized for a
 verdict on an incumbent. Fill every slot. A decision that evaluates no
 incumbent design hands off under step 8 alone: it has no recurring

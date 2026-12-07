@@ -22,10 +22,10 @@ An agent finds each skill by its description, which names the moment it applies;
 human reader. A node in brackets is no skill.
 
 ```text
-design ──(full path)──▶ planning ──▶ [the work] ──▶ review ──▶ [merge] ──▶ retrospective
-  │                                      ▲                                (offered once)
-  └──(bounded path)───────────────────────┘                                      │
-                                                    on the owner's word: retrospective-intake
+design ──(full path)──▶ planning ──▶ plan-execution ──▶ review ──▶ [merge] ──▶ retrospective
+  │                                                       ▲                    (offered once)
+  └──(bounded path: [the work])───────────────────────────┘                          │
+                                                                on the owner's word: retrospective-intake
 ```
 
 - `skill@knowledge-architect-design` grounds a design question, or a change the owner asks for or
@@ -33,8 +33,9 @@ design ──(full path)──▶ planning ──▶ [the work] ──▶ review
   a design head or a failing test already states it, or the change decides nothing. On its full path it hands off to `skill@knowledge-architect-planning`, which
   writes a spec or a milestone; on its bounded path, chosen by a test on the scope of the change, the
   work is built in the change that decides it.
-- `skill@knowledge-architect-planning` carries the plan document through the work, the review and
-  the harvest, and deletes it when its work lands.
+- `skill@knowledge-architect-planning` writes the spec or the milestone, and reviews it.
+- `skill@knowledge-architect-plan-execution` carries the plan document through the work, the review
+  and the harvest, and deletes it when its work lands.
 - `skill@knowledge-architect-review` runs before every merge to the main branch, and whenever an
   activity's skill says its work is ready.
 - `skill@knowledge-architect-retrospective` is offered once per session, when a branch the session

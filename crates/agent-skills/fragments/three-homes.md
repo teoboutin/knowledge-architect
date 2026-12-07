@@ -10,7 +10,8 @@
 **The deliberation is not copied into the head**, and, where a plan document carries it, not into
 the harvest's commit message either.
 A spec or a milestone is deleted when its work lands, and a slice's spec is moved under its
-milestone's `harvested/`, which leaves with the milestone, per `skill@knowledge-architect-planning`;
+milestone's `harvested/`, which leaves with the milestone, per
+`skill@knowledge-architect-plan-execution@plan-document-leaves`;
 the commit that deletes or moves it cites it by its kind. A reader who needs the deliberation finds
 it there:
 
@@ -24,4 +25,4 @@ git show <commit>^:<path of the file>                      # a file as it stood 
 it occurs, so it misses every revision.**
 
 When a decision was taken with no spec, on the bounded path of `skill@knowledge-architect-design`,
-the deliberation is where that path puts it.
+the deliberation is in a commit message.

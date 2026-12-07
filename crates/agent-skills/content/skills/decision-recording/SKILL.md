@@ -33,7 +33,7 @@ recorded when it is made: there is no implementing change to wait for. The secon
 
 %% Its reason: `design@agent-skills@unruled-default-recorded-at-the-harvest`.
 **A default awaiting the owner is built as written, per
-`skill@knowledge-architect-planning@working-a-slice`, and recorded at the harvest like any other
+`skill@knowledge-architect-plan-execution@working-a-slice`, and recorded at the harvest like any other
 decision**: a head's text does not depend on the owner's ruling, since an approval is no ground. A
 ruling that picks another shape is a repair, landed as
 `skill@knowledge-architect-review@what-review-leaves` says.
@@ -90,6 +90,27 @@ fork's choice, per `skill@knowledge-architect-decision-recording@head-shape`.
 ## Three homes, split by function {{slug:three-homes}}
 
 {{fragment:three-homes.md}}
+
+%% The record and its rival, the record's contents stated in the design skill, read when the path
+%% is chosen and needed at the commit: `design@agent-skills@bounded-path-records-in-the-commit-message`.
+**The record of the bounded path** goes in the message of the commit that writes the decision's
+design entry, or, for a decision that earns none, of the commit that implements it, or, where
+neither exists, where `skill@knowledge-architect-review@what-review-leaves` puts a record carried by
+a message. It holds:
+
+- every thread with its proposer, its final state and the ground of its closure: its argument, or
+  the owner's word recorded by what it brings, per
+  `skill@knowledge-architect-decision-recording@head-shape`;
+- the arguments on each side, and the owner's rulings, attributed;
+- each decision the threads gave, partitioned and recorded in its line, with the mapping of each
+  thread to its entries, per `skill@knowledge-architect-decision-recording@head-writing`;
+- the rivals that lost, with their reasons;
+- every premortem cause with its outcome, and the acceptance criteria;
+- the class of `skill@knowledge-architect-design@bounded-work`: for each change a user or a
+  dependent can observe, the sentence that admits it, each migration instruction, and each reading
+  of a contract or a function stated as the session's own;
+- the lines of `generated-lines.md` that the grounding's record search wrote, which the review
+  before the merge reads.
 
 ## What a head holds and how it is shaped {{slug:head-shape}}
 
@@ -158,6 +179,8 @@ condition excludes it, the commit naming the condition. A removal on the doubt's
 owner's, since it rests on the owner's own weighing of what the owner would see. A parked thread
 whose question the owner deferred records no decision: its cause is the trigger of a `deferred`
 issue instead. The entry's lifecycle is `skill@knowledge-architect-issue-tracking`.
+
+{{fragment:tripwire-admission.md}}
 
 {{fragment:tripwire-standard.md}}
 

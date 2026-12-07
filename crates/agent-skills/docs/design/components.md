@@ -290,7 +290,7 @@ homes of the intermediate Components enclosing it, as it includes the root's. Th
 on the project's documents states it, in one paragraph. Without it, the design an intermediate
 Component holds binds code that no reading reaches: the texts that list the design homes a reading
 names, the primer's subsection on the record of code, the development skill's grounding, the design
-skill's loop step 1, the planning skill's grounding of a slice and the design-conformance reviewer,
+skill's loop step 1, the plan-execution skill's grounding of a slice and the design-conformance reviewer,
 name the design home of the Component touched, and some the root's, and none of them would otherwise
 name an intermediate Component's. An intermediate Component's heads bind the Components nested under
 it as the root's bind the Components they concern, per
