@@ -70,7 +70,10 @@ undoes it, and the text shipped then differs in every project that installs it.
 ### A block that the texts of two separate activities apply whole, whatever its length, is one file the build copies into each of them `##shared-text-fragment`
 
 A block of instructions, information or knowledge that the installed texts of two or more separate
-activities apply whole, whatever its length, is a file of `path@agent-skills@fragments/`, and each
+activities apply whole, whatever its length, is a file of `path@agent-skills@fragments/`. A skill
+and an agent it dispatches are two separate activities for this rule: the agent carries its work
+out in a context of its own, from its own text alone, and never loads the skill, so the block
+reaches two readers that no session holds together, the case the rule serves. Each
 text that applies it names it by a line `{{fragment:<file>}}`, indented to sit where the host needs
 it. The build copies it there, and the
 pass, with the grammar a fragment follows, is `render_fragments` of

@@ -515,11 +515,12 @@ mod tests {
         }
     }
 
-    /// No line of a fragment's prose ships outside its hosts, so a paragraph a move left behind in a
-    /// former home is found: the test above reads a fragment's first line only. A line is compared
-    /// when it is long enough to be the fragment's own, more than 60 characters trimmed, holds no
-    /// build placeholder, which ships rendered, and stands outside a fenced block, whose commands
-    /// other texts show too.
+    /// No line of a fragment's prose ships outside its hosts, and a host ships it as many times as the
+    /// fragment holds it, so a paragraph a move left behind in a former home is found, whether or not
+    /// that home hosts the fragment: the test above reads a fragment's first line only. A line is
+    /// compared when it is long enough to be the fragment's own, more than 60 characters trimmed,
+    /// holds no build placeholder, which ships rendered, and stands outside a fenced block, whose
+    /// commands other texts show too.
     #[test]
     fn no_fragment_line_ships_outside_its_hosts() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -540,15 +541,56 @@ mod tests {
                 {
                     continue;
                 }
+                let in_fragment = text.lines().filter(|l| l.trim() == line).count();
                 for (path, shipped) in FILES {
+                    let shipped_count = shipped.lines().filter(|l| l.trim() == line).count();
                     if hosts.contains(path) {
+                        assert_eq!(
+                            shipped_count, in_fragment,
+                            "{path} ships a line of fragments/{fragment} another number of times than the fragment holds it: `{line}`"
+                        );
                         continue;
                     }
-                    assert!(
-                        !shipped.lines().any(|l| l.trim() == line),
+                    assert_eq!(
+                        shipped_count, 0,
                         "{path} ships a line of fragments/{fragment}, which it does not host: `{line}`"
                     );
                 }
+            }
+        }
+    }
+
+    /// Each host of `tripwire-standard.md` ships `tripwire-admission.md` before it, since the
+    /// standard's first sentence judges a cause by the conditions the admission fragment states.
+    #[test]
+    fn the_tripwire_standard_follows_its_admission_in_every_host() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let first_line = |fragment: &str| {
+            std::fs::read_to_string(root.join("fragments").join(fragment))
+                .expect("the fragment is readable")
+                .lines()
+                .find(|l| !l.trim().is_empty() && !l.starts_with("%%"))
+                .expect("a fragment holds a line")
+                .trim()
+                .to_string()
+        };
+        let admission = first_line("tripwire-admission.md");
+        let standard = first_line("tripwire-standard.md");
+        let (_, hosts) = FRAGMENT_HOSTS
+            .iter()
+            .find(|(f, _)| *f == "tripwire-standard.md")
+            .expect("the standard has a row");
+        for host in *hosts {
+            let (_, shipped) = FILES
+                .iter()
+                .find(|(path, _)| path == host)
+                .expect("the host ships");
+            let at = |wanted: &str| shipped.lines().position(|l| l.trim() == wanted);
+            match (at(&admission), at(&standard)) {
+                (Some(a), Some(s)) => {
+                    assert!(a < s, "{host} ships the standard before its admission")
+                }
+                _ => panic!("{host} ships the standard without its admission"),
             }
         }
     }

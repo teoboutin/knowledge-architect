@@ -21,6 +21,8 @@ work of a spec, through its landing, to the move or the deletion that ends the d
 - **Recording** what a landing establishes: `skill@knowledge-architect-decision-recording` for the
   decisions and the rejected designs, and `skill@knowledge-architect-issue-tracking` for the
   tripwires and the issues.
+- **Auditing one aspect of the whole project**, which the design audit of a slice or a spec is
+  not: `skill@knowledge-architect-project-audit`.
 
 ## Terms {{slug:plan-execution-terms}}
 
@@ -35,7 +37,7 @@ The layout of a plan document's directory, and what each of its files holds, is
 
 ## Working a slice, and the work of a spec {{slug:working-a-slice}}
 
-The work of a spec follows this procedure too, as its last paragraph says.
+The work of a spec follows this procedure too, as its paragraph "The work of a spec" says.
 
 **Where the owner's word is awaited.** A default the plan documents list as awaiting the owner is
 built as they write it until the owner rules on it, and its branch merges once the owner has, per
@@ -238,6 +240,8 @@ that carry it.
 
 ## Acceptance criteria at the work {{slug:acceptance-criteria}}
 
+%% A firing: `design@agent-skills@criterion-ruled-at-reopening`; a recurring criterion at the
+%% leaving: `design@agent-skills@acceptance-criteria-in-the-document`.
 An acceptance criterion of a plan document names the decision it guards, the step or the slice that
 judges it, and the observable that fires it, as `skill@knowledge-architect-planning@acceptance-criteria`
 says. Firing one reopens the decision, not the step.

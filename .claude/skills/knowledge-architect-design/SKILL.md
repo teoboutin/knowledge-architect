@@ -146,8 +146,7 @@ whether the work began before the discussion opened decides it.
   builds the design right after convergence, in the change that decided it. Before it writes the
   record or any design entry, it loads `skill@knowledge-architect-decision-recording`, and it
   records the deliberation in that change's commit message, as
-  `skill@knowledge-architect-decision-recording@three-homes` says. The
-  review before the merge reviews the record, its design-conformance axis included. Where the premortem runs, nothing of the decision is implemented or committed before it
+  `skill@knowledge-architect-decision-recording@three-homes` says. Where the premortem runs, nothing of the decision is implemented or committed before it
   has run, so the record carries its causes and its criteria.
 - **The full path.** Taken by work the test does not class bounded: the hand-off to planning of
   loop step 8. A design session opened at a design audit under
@@ -190,7 +189,7 @@ that merely reads it.
     `skill@knowledge-architect-planning@cutting-steps-and-slices` says, since the work is then
     planned;
   - it gets no separate design audit when the work continues in the session that wrote it, per
-    the last paragraph of `skill@knowledge-architect-plan-execution@working-a-slice`; otherwise point 2
+    the paragraph "The work of a spec" of `skill@knowledge-architect-plan-execution@working-a-slice`; otherwise point 2
     of that section applies.
 - **A decision the work does not need** goes where `primer@met-outside-the-task` sends it.
 - **A decision no work implements** takes the bounded path.
@@ -316,8 +315,8 @@ closed on purpose: convergence is computed from it.
 
 **A thread is a subject of the discussion, and it can carry no decision, one or several.** The
 decisions it gave are partitioned when the record of the deliberation is written, by the planning
-skill's assembly on the full path and in the commit message on the bounded path, as
-`skill@knowledge-architect-decision-recording@three-homes` says.
+skill's assembly on the full path and in the commit message on the bounded path, as the
+decision-recording skill's section `skill@knowledge-architect-decision-recording@head-writing` says.
 The thread stays one thread in the ledger.
 
 **Summaries and checkpoints.** When a round changed any state or any
@@ -598,8 +597,8 @@ choices whose option space genuinely is closed and consequence-free.
 
    - `respect`: the shapes keep within the quoted sentence;
    - `check-reversal`: `skill@knowledge-architect-decision-recording@reversal-check`,
-     and the backstop of `skill@knowledge-architect-decision-recording@what-earns-a-head`,
-     before a proposal that would change the entry;
+     and the backstop of `primer@design-heads`, before a proposal that would
+     change the entry;
    - `goal-setting`: `skill@knowledge-architect-goal-setting`, for the goal;
    - `new-argument-needed`: the design is proposed again only with a new
      argument, by the Reopening rule;
@@ -776,7 +775,7 @@ choices whose option space genuinely is closed and consequence-free.
      where it meets conditions 1, 3 and 4 of the standard below.
      `skill@knowledge-architect-planning` writes it into the plan document, or,
      on the bounded path, the change applies it as a test.
-   **A cause is named, not ruled.** It is judged by the standard below at the end of the work
+   **A cause is named, not ruled.** It is judged by the standard, whose four conditions are below, at the end of the work
    that implements the decision, on its wording then, as
    `skill@knowledge-architect-decision-recording@ruled-tripwires` says, and
    no cause is put to the owner.

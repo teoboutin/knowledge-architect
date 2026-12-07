@@ -23,8 +23,6 @@ existing plan document, such as at a slice's design audit.
 - **Writing the code** of a step, its claims and its tests: `skill@knowledge-architect-development`
   for the project's Rust code, and the project's own development procedure for any other code.
 - **Dispatching the reviewers**: `skill@knowledge-architect-review`.
-- **Auditing one aspect of the whole project**, which the design audit of a slice or a spec is
-  not: `skill@knowledge-architect-project-audit`.
 
 ## Terms {{slug:planning-terms}}
 
@@ -430,7 +428,7 @@ An acceptance criterion is a bet about a decision the work is built on, where a 
 the work itself: firing a criterion reopens the decision, not the step. It lives in the plan
 document of the work that can judge it, in its acceptance criteria section, and in no file of its
 own. One of the bounded path, which has no plan document, is in its commit message, per
-`skill@knowledge-architect-design@discussion-loop` step 7. Each acceptance criterion of a plan
+`skill@knowledge-architect-decision-recording@three-homes`. Each acceptance criterion of a plan
 document names:
 
 - the decision it guards, as a reference to the thread that carries it, with the decision named

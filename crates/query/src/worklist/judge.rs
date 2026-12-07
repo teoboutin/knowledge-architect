@@ -469,7 +469,7 @@ pub(super) fn is_act(verdict: &Verdict) -> bool {
 /// place of `generated-lines.md`. `gaps.md` holds every verdict but `constrains` and `unrelated`,
 /// whatever subjects its `against` names, each whole, as a verdict file gives an act verdict, a
 /// light `touches` verdict included, since the audit reads every gap, whatever subject it names:
-/// each is sorted by the planning skill's four sorts. `fit-lines.md` holds the
+/// each is sorted by the plan-execution skill's four sorts. `fit-lines.md` holds the
 /// generated lines under one line citing the plan document whole and naming the `--since` commit
 /// by its subject, where `work` gives one, so the audit's message carries them as written.
 ///

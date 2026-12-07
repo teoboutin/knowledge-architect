@@ -27,8 +27,9 @@ knowing that it needs no ruling of the owner.
 ### Why it matters
 
 A head that bundles decisions gives a later session no argument to weigh before reversing a part
-of it, against `goal@design-is-recorded-with-its-arguments`. The head is cited by every text that
-ships a fragment.
+of it, against `goal@design-is-recorded-with-its-arguments`. The head is cited by the doc comment
+of `FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs` and by the `%%` comments of most fragment
+sources, so a reader reaches it from the fragment it edits.
 
 ### Trigger
 

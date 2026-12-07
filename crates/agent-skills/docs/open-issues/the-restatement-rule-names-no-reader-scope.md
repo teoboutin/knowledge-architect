@@ -61,8 +61,11 @@ The shapes, none ranked by the record:
 directive restated wherever it is delivered.
 
 Re-entry point: the next change to `design@agent-skills@restatement-size-test` or to the
-restatement rule of `primer@where-knowledge-goes`, or the next review or retrospective that meets
-a document for readers outside the repository under that rule.
+restatement rule of `primer@where-knowledge-goes` that changes which texts it binds or what counts
+as a restatement, or the next review or retrospective that meets a document for readers outside the
+repository under that rule. A change that bounds only the length of a restatement, as the one that
+gave the head its bound by the context of the sessions that load the text did, decides neither
+question.
 
 ### Why it matters
 

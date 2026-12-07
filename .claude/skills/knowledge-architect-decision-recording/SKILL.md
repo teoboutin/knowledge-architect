@@ -303,9 +303,6 @@ git show <commit>^:<path of the file>                      # a file as it stood 
 **`-G` matches any commit whose diff touches the slug. `-S` matches only a change in how many times
 it occurs, so it misses every revision.**
 
-When a decision was taken with no spec, on the bounded path of `skill@knowledge-architect-design`,
-the deliberation is in a commit message.
-
 **The record of the bounded path** goes in the message of the commit that writes the decision's
 design entry, or, for a decision that earns none, of the commit that implements it, or, where
 neither exists, where `skill@knowledge-architect-review@what-review-leaves` puts a record carried by

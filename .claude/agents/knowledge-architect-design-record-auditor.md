@@ -620,9 +620,6 @@ git show <commit>^:<path of the file>                      # a file as it stood 
 **`-G` matches any commit whose diff touches the slug. `-S` matches only a change in how many times
 it occurs, so it misses every revision.**
 
-When a decision was taken with no spec, on the bounded path of `skill@knowledge-architect-design`,
-the deliberation is in a commit message.
-
 ## Take your group `##take-your-group`
 
 A Component's entries are ordered: its design home first, a directory-shaped home's subdocuments

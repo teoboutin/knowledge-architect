@@ -15,7 +15,9 @@ the audit's search as their grounding, each flagging it as a departure.
 
 ### What
 
-The texts, in `path@agent-skills@content/skills/planning/SKILL.md`: "An edit that must write what
+The texts, in `path@agent-skills@fragments/plan-splits-and-heads.md`, which
+`skill@knowledge-architect-planning@cutting-steps-and-slices` and
+`skill@knowledge-architect-plan-execution@splits-and-heads` host: "An edit that must write what
 the head's argument does not hold, a missing argument, the constraint it takes from a goal, or a
 member or a citation its argument does not cover, is a decision: it goes to
 `skill@knowledge-architect-design`, and the step waits for it." The design skill runs its search at

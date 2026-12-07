@@ -62,9 +62,10 @@ The rivals, none ranked by the record:
   before the merge and changes the two checks `design@agent-skills@transcript-reviewer-agent`
   fixes;
 - a delivery at the write: a sentence where the other tasks that write heads are delivered, beside
-  the review skill's outcome step that already holds one, such as the plan-execution skill's harvest and
-  the design skill's bounded path, which widens
-  `design@agent-skills@new-or-reshaped-head-needs-design`;
+  the review skill's outcome step that already holds one, which widens
+  `design@agent-skills@new-or-reshaped-head-needs-design`; built at two moments, the plan-execution
+  skill's harvest and the design skill's bounded path, which now load the decision-recording skill,
+  and still open at the other writes, such as a head moved between homes or a ruling recorded;
 - no change, the review catching the content; the second and third instances defeat it, a head
   merged unflagged in each.
 

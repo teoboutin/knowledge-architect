@@ -378,7 +378,11 @@ procedure of a slice's work, its audit, its harvest and the leaving, and every s
 slice loads the assembly from a transcript and the committed transcript's removal step, a size cost
 in each, per `design@agent-skills@context-cost-of-agent-text`. A second rival names the new skill
 "implementation": the development skill already covers writing the code, so the name would read as
-that skill's activity, against `design@agent-skills@naming-rule`.
+that skill's activity, against `design@agent-skills@naming-rule`. The name keeps the word "plan"
+alone, which `design@agent-skills@document-vocabulary` keeps from naming a document because it
+would name the directory, a document and a kind of document at once: a skill's name names its
+activity, as the planning skill's does, and the activity's object is the kind, any plan document,
+never the directory; the skill's title and its description name the plan document in full.
 
 **Relies on:**
 
@@ -386,6 +390,7 @@ that skill's activity, against `design@agent-skills@naming-rule`.
 - `design@agent-skills@context-cost-of-agent-text`
 - `design@agent-skills@plan-written-in-the-converging-session`
 - `design@agent-skills@shared-text-fragment`
+- `design@agent-skills@document-vocabulary`
 
 ### A plan document is written in the session where its discussion converged `##plan-written-in-the-converging-session`
 
@@ -781,7 +786,7 @@ already reads the milestone against what landed. The retiring session revisits n
 revisit at that moment would redesign the citing plan at a time chosen by another plan's landing,
 rather than at its own audit, where the owner rules on it as `goal@the-owner-decides` asks.
 
-The decision is recorded here because two installed skills apply it, the planning skill where a
+The decision is recorded here because two installed skills apply it, the plan-execution skill where a
 plan document leaves and the issue-tracking skill among the issue kinds, and both act on the
 dangling citation the checker reports: the same reason at two sites, and a procedure the installed
 text and the checker must keep consistent, per `design@agent-skills@instruction-record-is-minimal`.

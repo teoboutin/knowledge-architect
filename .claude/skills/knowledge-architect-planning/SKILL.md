@@ -22,8 +22,6 @@ existing plan document, such as at a slice's design audit.
 - **Writing the code** of a step, its claims and its tests: `skill@knowledge-architect-development`
   for the project's Rust code, and the project's own development procedure for any other code.
 - **Dispatching the reviewers**: `skill@knowledge-architect-review`.
-- **Auditing one aspect of the whole project**, which the design audit of a slice or a spec is
-  not: `skill@knowledge-architect-project-audit`.
 
 ## Terms `##planning-terms`
 
@@ -45,7 +43,7 @@ The word "plan" alone never names a document: say spec, milestone document, or p
 | **transcript** | the harness's log of a session, on disk. It keeps the records from before a compaction. A plan document's committed copy of a design discussion's sessions is a file of its `transcripts/` |
 | **assembly** | writing a plan document from the discussion's transcript (`skill@knowledge-architect-planning@spec-contents`) |
 | **converged** | convergence holds, as loop step 6 of `skill@knowledge-architect-design@discussion-loop` defines it |
-| **thread** | one open question or proposal of a design discussion, the unit that carries a state, as `skill@knowledge-architect-design@discussion-overview` defines it; a thread closed `approved` or `argued` carries one decision or more, as `skill@knowledge-architect-design@threads-and-states` says |
+| **thread** | one open question or proposal of a design discussion, the unit that carries a state, as `skill@knowledge-architect-design@discussion-overview` defines it; a thread can carry no decision, one or several, as `skill@knowledge-architect-design@threads-and-states` says |
 | **criterion** | what proposals were judged against: **binding** rules a proposal out, **weighed** makes failing it a cost the owner rules on |
 | **acceptance criterion** | a check on a decision of the plan document, one a thread closed `approved` or `argued` carries, that only the work's built code can apply, and whose firing would show the decision wrong |
 | **material** | a finding made after a thread closed that defeats a reason the closure gave, a premise it rested on, or a criterion it claimed to meet, as `skill@knowledge-architect-design@decision-authority` defines it, which says how one is answered |
@@ -519,7 +517,7 @@ An acceptance criterion is a bet about a decision the work is built on, where a 
 the work itself: firing a criterion reopens the decision, not the step. It lives in the plan
 document of the work that can judge it, in its acceptance criteria section, and in no file of its
 own. One of the bounded path, which has no plan document, is in its commit message, per
-`skill@knowledge-architect-design@discussion-loop` step 7. Each acceptance criterion of a plan
+`skill@knowledge-architect-decision-recording@three-homes`. Each acceptance criterion of a plan
 document names:
 
 - the decision it guards, as a reference to the thread that carries it, with the decision named

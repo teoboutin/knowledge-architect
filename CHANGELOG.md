@@ -84,8 +84,8 @@
   earns a head" leaves it for the decision-recording skill's section of the same slug. A project
   whose own files cite either of the two planning sections that moved cites the plan-execution
   skill's section of the same slug in its place; one that cites the planning skill's section
-  "Acceptance criteria" for what a landing reports on a criterion, or for a criterion that fires,
-  cites the plan-execution skill's; and one that cites the design skill's section "What earns a
+  "Acceptance criteria" cites, beside it, the plan-execution skill's section of the same slug; and
+  one that cites the design skill's section "What earns a
   head" cites the decision-recording skill's.
 
 #### knowledge-architect

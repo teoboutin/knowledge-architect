@@ -242,7 +242,7 @@ leaves that test nothing to read.
 
 The weak form rests on the argument that an intent about a mechanism is always settled by an argument
 or is a fork, whose free choice is stated with no strong ruling, so that a new argument found later
-can reopen it freely. The guard against reversals back and forth is the planning skill's test of a
+can reopen it freely. The guard against reversals back and forth is the design skill's test of a
 material finding, applied to a fork's choice: two sessions could otherwise flip a choice on
 arguments of equal weight, each costing a rebuild. It serves `goal@the-owner-decides`, under which
 the owner rules only on what the argument leaves open.
@@ -527,7 +527,7 @@ approves stays the session's, per `design@agent-skills@fork-choice-names-whose-r
 picks another shape reverses the head, or the part of it that records the default, so it is a
 repair after the harvest, reviewed again per `design@agent-skills@only-a-head-changing-repair-is-reviewed-again`. The
 decision-recording skill states it at the moment of recording, the rules on a head's shape read a
-head against the position the owner was shown, and the planning skill's check before a plan
+head against the position the owner was shown, and the plan-execution skill's check before a plan
 document leaves keeps the condition that every default is ruled, since the branch merges only once
 the owner has ruled on each.
 
