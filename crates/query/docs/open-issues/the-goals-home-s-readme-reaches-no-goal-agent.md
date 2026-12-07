@@ -38,10 +38,10 @@ grep -rl 'a tool\*\*: a program' <dir>
 The first `grep` counts six goals groups in the first agent, each headed "The goals file above its
 first goal" with the title and first paragraph of its own file; the second finds no file.
 
-The instance that showed it: the standing answer on missed entries of
+The instance that showed it: the standing answers on missed entries and on caught slips of
 2026-11-27-knowledge-architect-changelog-command-slice-klarch-workflow, received by this
-repository's intake of seventy-nine files: a reading put to the owner rested on a premise that the
-definition of "a tool" defeated, and the design-conformance review found it after the owner had been
+repository's intake of seventy-nine files: a reading put to the owner, D16, rested on a premise that
+the definition of "a tool" defeated, and the design-conformance review found it after the owner had been
 asked. Not established: whether a goal agent given the definition would have graded that work
 otherwise.
 

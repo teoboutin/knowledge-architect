@@ -22,9 +22,9 @@ hand on the owner's word, saving each diff first. The owner took in the task of 
   `path@worktree-pool@src/prune.rs` shows; `release --force` ends leases and resets nothing, per
   `design@worktree-pool@no-timeout-frees-a-lease`.
 - The instance: C3 of the workflow file of the branch on the code-split scout's units, 2026-12-06.
-  After the merge, the owner asked the session to clean three slots that takes skipped. The session
-  saved each slot's diff and ran `git reset --hard HEAD` in each slot. The same takes printed the
-  three slots' warnings once per agent; that repetition is another finding of the same file.
+  The owner asked the session to clean three slots that takes skipped, by C3; the file's summary
+  says four. The session saved each slot's diff and ran `git reset --hard HEAD` in each slot. The
+  same takes printed the three slots' warnings once per agent; that repetition is another finding of the same file.
 - The proposal there: an owner-reserved verb that saves the slot's diff to its take directory and
   resets the slot, keeping its build.
 - Constraints on the design:

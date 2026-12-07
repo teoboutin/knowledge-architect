@@ -65,10 +65,10 @@ at the intake of seventy-nine files, both on knowledge-architect 0.11.0:
   a backend's display name that a test passes to a function as a string literal; `check` reported
   the literal as the slug written as a plain word, and the session renamed the test's backend.
 - 2026-12-05-ventus-backend-protocol-slice-5-klarch-workflow, C3: a slice's slug equals the name of
-  the directory its package builds into. `check` reported a function-call argument of a test naming
-  that directory, two supervisor labels in code that equal the slugs of two heads, and the
-  directory's name written as a plain word in the slice's spec. The session renamed the literals and
-  the labels, and rewrote the spec's sentence so that it named no directory, without trying a
+  the directory of the package it creates. `check` reported a function-call argument of a test naming
+  that directory, two supervisor labels that equal the slugs of two heads, and the
+  directory's name written as a plain word in the slice's spec. The session renamed the test's literals,
+  and rewrote the spec's sentence so that it named no directory, without trying a
   `path` reference; whether that reference would have resolved there is not established.
 
 In each case the code renamed was data, not a citation. The finding's repair, "where the word is

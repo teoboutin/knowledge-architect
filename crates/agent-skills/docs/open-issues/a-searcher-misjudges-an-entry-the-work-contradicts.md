@@ -1,12 +1,13 @@
 ---
 kind: design
 ---
-# A record searcher grades `unrelated` or `constrains` an entry the work contradicts
+# A record searcher grades `unrelated`, `constrains` or `touches` an entry the work contradicts
 
 ## Summary
 
-Thirteen retrospective workflow files report entries that a searcher of the record search graded
-below what they bore on the work: six `unrelated`, one of them by inference, and fourteen
+Thirteen retrospective workflow files, and the search of one intake, report entries that a searcher
+of the record search graded below what they bore on the work: seven `unrelated`, one of them by
+inference, and fourteen
 `constrains` or `touches` with the action `respect` or `none`, where another reading found that the
 work contradicted the entry or had to rewrite it. Each was found later, by reviewers or by an
 experiment's cross-checkers. A miss by a searcher's judgement has no entry that collects it, while a miss on a
@@ -103,6 +104,11 @@ the action `respect` or `none`, that a later review found the work contradicted 
   `principle@ask-by-reliance`, graded `constrains, respect`; the searcher read the principle as
   satisfied where the shape it reviewed created a reliance, and the design-conformance reviewer
   found that the new reliance needed an ask.
+- the intake of seventy-nine files, 2026-12-07, its own search, not a received file:
+  `design@agent-skills@ruling-read-by-its-direction`, graded `unrelated` for the subject
+  approval-row-reading, with the reason that the subject is about whether an approval is a ground;
+  a verifier of that intake found that the head bears on it directly, and the fix's cell delivers
+  that head.
 
 The suspected mechanism, in one sentence, an assumption: a searcher grades an entry against the
 words of the draft, so an entry whose subject the draft does not name reads as `unrelated` or

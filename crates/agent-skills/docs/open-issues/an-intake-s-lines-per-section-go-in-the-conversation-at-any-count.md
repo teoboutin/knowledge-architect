@@ -36,7 +36,11 @@ Instances:
   to a file, gave its path, said it departed from the letter, and put only the nine owner items in
   the conversation; asked about the take-in items, the owner asked only for what functionality each
   would bring, less than the longer list held (W1 of
-  2026-11-26-knowledge-architect-intake-twenty-files-klarch-workflow).
+  2026-11-26-knowledge-architect-intake-twenty-files-klarch-workflow);
+- the intake of seventy-nine files, 2026-12-07, meets it again: 830 sections, 197 with an outcome.
+  The session put the 19 owner items in the conversation and kept the lines in the analyses; the
+  owner reported not reading a file of that many outcome lines, and asked only for the count and
+  the list of the items whose outcome is an action in the project, a record or a fix.
 
 The suspected mechanism, in one sentence: a fixed place for the lines, chosen for a batch of a few
 files, does not scale with the count of sections.

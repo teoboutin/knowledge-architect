@@ -58,7 +58,7 @@ check their outcomes against the transcript (C2 of
 saved workflow's journal, or says in its header that such reports are not shown.
 
 The same loss by another path, an agent dispatched by a subagent: in the first slice of the per-crate
-changelogs, 2026-11-26, three implementing agents each dispatched a checking auditor, as
+changelogs, 2026-11-26, three dispatched agents each dispatched a checking auditor, as
 `skill@knowledge-architect-planning@cutting-steps-and-slices` asks of a step that creates or
 retitles a head; the auditors' reports reached only their dispatchers, whose own reports summarised
 the verdicts, one leaving a verdict to the session, and the transcript reviewer reported that it

@@ -34,8 +34,8 @@ text or before a character that cannot continue a segment". It reported the brea
 lost was that draft; the previous commit held everything else, and the tree was clean after.
 
 The second case: in the slice that added `cargo-reader`, P3 of the project file
-2026-11-27-knowledge-architect-cargo-reader-slice, a review asked for a one-line repair of a claim
-in the newest commit. The repair was staged and nothing else in the tree was uncommitted, so
+2026-11-27-knowledge-architect-cargo-reader-slice, the session was repairing a one-line claim in the
+newest commit after a review. The repair was staged and nothing else in the tree was uncommitted, so
 `git commit --amend` would have recorded exactly the staged content and left the tree clean. The
 root `CLAUDE.md`, `## Git` point 2, lists `commit --amend` among the operations barred while
 uncommitted changes exist, per `design@knowledge-architect@history-edited-only-with-a-clean-tree`,

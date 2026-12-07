@@ -43,7 +43,7 @@
 | design | [A review repair that changes code is read by no code axis again](a-review-repair-that-changes-code-is-read-by-no-code-axis-again.md) |
 | design | [The rules a head is checked against before its commit ask nothing about a weighed cost that the rival does not change](a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain.md) |
 | design | [An issue whose work a plan document schedules is left open beside the plan, in several sessions](a-scheduled-issue-is-left-open-beside-its-plan-in-several-sessions.md) |
-| design | [A record searcher grades `unrelated` or `constrains` an entry the work contradicts](a-searcher-misjudges-an-entry-the-work-contradicts.md) |
+| design | [A record searcher grades `unrelated`, `constrains` or `touches` an entry the work contradicts](a-searcher-misjudges-an-entry-the-work-contradicts.md) |
 | design | [A tripwire on agent behaviour under the workflow fires in sessions this project does not see](a-tripwire-on-agent-behaviour-fires-where-this-project-cannot-see.md) |
 | design | [A write into a design home made inside another task is made without the decision-recording skill loaded](a-write-into-a-design-home-is-made-without-the-decision-recording-skill.md) |
 | design | [Slips against the admission standard recur in edits of agent-facing text](admission-standard-slips-recur-in-edits-of-agent-facing-text.md) |
