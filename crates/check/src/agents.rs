@@ -149,7 +149,14 @@ pub fn install_into(
     }
     out.written.sort();
     out.deleted.sort();
-    applied.failure.map_or(Ok(()), Err)
+    if let Some(failure) = applied.failure {
+        return Err(failure);
+    }
+    // `apply` removes the empty owned directories only after it wrote or removed a file, as a
+    // repair of `check --fix` does; an install removes them on every run, so one left by an earlier
+    // removal, or made by hand, goes even when nothing else changes.
+    remove_empty_owned_dirs(root)
+        .map_err(|e| format!("{}: {e}", slashed(Path::new(".claude/skills"))))
 }
 
 /// An error naming the path when it is a symbolic link.
