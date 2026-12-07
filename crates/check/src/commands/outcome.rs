@@ -11,6 +11,7 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 
 use crate::check::Report;
+use crate::model::RenderContext;
 use crate::Finding;
 
 /// One run's judgement of a tree: the report, and what printing it needs beside it.
@@ -23,6 +24,9 @@ pub struct Judgement {
     pub untracked: BTreeSet<PathBuf>,
     /// The tree judged, where it is not the working tree, as the `tree:` line names it.
     pub tree: Option<&'static str>,
+    /// What the findings' texts are rendered against: the project's declared command and the
+    /// tree judged.
+    pub context: RenderContext,
 }
 
 impl Judgement {
@@ -124,6 +128,9 @@ pub struct CommitsOutcome {
     pub shared_generated: Vec<(PathBuf, usize)>,
     /// Every finding of every commit, in the order they were judged.
     pub findings: Vec<Finding>,
+    /// What the findings' texts are rendered against: the project's declared command and one
+    /// commit's tree.
+    pub context: RenderContext,
 }
 
 impl CommitsOutcome {

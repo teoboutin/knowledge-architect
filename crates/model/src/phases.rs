@@ -250,6 +250,7 @@ pub fn complete_working_tree(manifest: &Manifest, model: &Model) -> Result<Gathe
 #[cfg(test)]
 mod phase_tests {
     use super::*;
+    use crate::entity::EntityFinding;
 
     fn manifest(extra: &str) -> Manifest {
         let text = format!(
@@ -312,11 +313,17 @@ mod phase_tests {
             .expect_err("the run stops");
         assert_eq!(stop.phase, Phase::Resolution);
         assert_eq!(stop.findings.len(), 1, "{:#?}", stop.findings);
-        assert!(stop.findings[0]
-            .custom()
-            .expect("a custom")
-            .what
-            .contains("spells a `..` segment"));
+        assert!(
+            matches!(
+                crate::manifest::tests::kind(&stop.findings[0]),
+                crate::ManifestFinding::PathRefused {
+                    why: crate::PathRefusal::ParentSegment,
+                    ..
+                }
+            ),
+            "{:#?}",
+            stop.findings
+        );
     }
 
     #[test]
@@ -345,11 +352,13 @@ mod phase_tests {
         assert_eq!(stop.phase, Phase::Resolution, "{:#?}", stop.findings);
         assert_eq!(stop.findings.len(), 1, "{:#?}", stop.findings);
         assert!(
-            stop.findings[0]
-                .custom()
-                .expect("a custom")
-                .what
-                .contains("holds the design, goal, principle, tripwire, rejected and issue homes"),
+            matches!(
+                crate::manifest::tests::kind(&stop.findings[0]),
+                crate::ManifestFinding::AnchorHoldsHomes { inner, registers, .. }
+                    if inner.name == "papers"
+                        && registers
+                            == ["design", "goal", "principle", "tripwire", "rejected", "issue"]
+            ),
             "{:#?}",
             stop.findings
         );
@@ -365,11 +374,11 @@ mod phase_tests {
         let stop = foundation_over(&m, complete_tree(), &model).expect_err("the run stops");
         assert_eq!(stop.phase, Phase::Definitions, "{:#?}", stop.findings);
         assert!(
-            stop.findings[0]
-                .custom()
-                .expect("a custom")
-                .what
-                .contains("`##too-deep`"),
+            matches!(
+                &stop.findings[0],
+                ModelFinding::Entities(found)
+                    if matches!(&found.kind, EntityFinding::MisplacedSlug { id, .. } if id == "too-deep")
+            ),
             "{:#?}",
             stop.findings
         );
@@ -396,6 +405,13 @@ mod phase_tests {
             );
             Manifest::parse(std::path::Path::new("/nowhere"), &text).expect("a declaration")
         };
+        let outside_the_walk = |f: &ModelFinding| {
+            matches!(
+                f,
+                ModelFinding::Tree(tree)
+                    if matches!(tree.kind, crate::TreeFinding::RootInstructionsOutsideWalk { .. })
+            )
+        };
         let says = |manifest: &Manifest| {
             foundation_over(
                 manifest,
@@ -405,12 +421,7 @@ mod phase_tests {
             .err()
             .map(|stop| {
                 assert_eq!(stop.phase, Phase::Tree, "{:#?}", stop.findings);
-                stop.findings.iter().any(|f| {
-                    f.custom()
-                        .expect("a custom")
-                        .what
-                        .contains("outside the walk")
-                })
+                stop.findings.iter().any(outside_the_walk)
             })
         };
         let skip_file = "skip-dirs = []\nskip-files = [\"CLAUDE.md\"]\nexclude = []";
@@ -432,11 +443,7 @@ mod phase_tests {
         )
         .expect_err("the required document is missing");
         assert!(
-            !stop.findings.iter().any(|f| f
-                .custom()
-                .expect("a custom")
-                .what
-                .contains("outside the walk")),
+            !stop.findings.iter().any(outside_the_walk),
             "{:#?}",
             stop.findings
         );

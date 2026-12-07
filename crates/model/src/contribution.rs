@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 
 use crate::finding::ModelFinding;
-use crate::manifest::{toml_key, Manifest, MANIFEST_NAME};
+use crate::manifest::{Manifest, ManifestFinding};
 
 /// The phase-1 contribution of every extension of a binary.
 #[derive(Debug, Default)]
@@ -39,40 +39,24 @@ pub fn contribute(manifest: &mut Manifest, contribution: Contribution) {
     let mut complaints = Vec::new();
     for table in manifest.extension_tables() {
         if !tables.contains(&table) {
-            let what = if manifest.table(table).is_some_and(toml::Value::is_table) {
-                format!(
-                    "[{}] is a table no extension of this binary reads",
-                    toml_key(table)
-                )
-            } else {
-                format!(
-                    "`{}` is a top-level key no extension of this binary reads",
-                    toml_key(table)
-                )
-            };
-            complaints.push(ModelFinding::in_file(
-                "manifest",
-                "contribute",
-                MANIFEST_NAME,
-                what,
-                "delete it, or run the binary that registers the extension it belongs to; a \
-                 declaration nothing reads looks like a check in force",
-            ));
+            complaints.push(
+                ManifestFinding::UnreadExtensionKey {
+                    key: table.to_string(),
+                    table: manifest.table(table).is_some_and(toml::Value::is_table),
+                }
+                .on_manifest(),
+            );
         }
     }
     let present: Vec<String> = manifest.extension_tables().map(str::to_string).collect();
     for table in &tables {
         if !present.iter().any(|p| p == table) {
-            complaints.push(ModelFinding::in_file(
-                "manifest",
-                "contribute",
-                MANIFEST_NAME,
-                format!(
-                    "[{}] is missing, and an extension this binary registers reads it",
-                    toml_key(table)
-                ),
-                "declare it; a manifest cannot switch an extension off by leaving its table out",
-            ));
+            complaints.push(
+                ManifestFinding::MissingExtensionTable {
+                    key: table.to_string(),
+                }
+                .on_manifest(),
+            );
         }
     }
     complaints.extend(theirs);
@@ -82,6 +66,7 @@ pub fn contribute(manifest: &mut Manifest, contribution: Contribution) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::manifest::MANIFEST_NAME;
     use std::path::Path;
 
     fn manifest(extra: &str) -> Manifest {
@@ -97,17 +82,19 @@ mod tests {
     #[test]
     fn a_contribution_is_judged_with_no_extension() {
         let mut m = manifest("[rules]\nx = 1\n\n[other]\ny = 2\n");
+        let theirs: ModelFinding = crate::Custom::in_file(
+            "an-extension",
+            "a_contribution_is_judged_with_no_extension",
+            MANIFEST_NAME,
+            "theirs",
+            "repair",
+        )
+        .into();
         contribute(
             &mut m,
             Contribution {
                 tables: vec!["rules", "absent"],
-                complaints: vec![ModelFinding::in_file(
-                    "manifest",
-                    "a_contribution_is_judged_with_no_extension",
-                    MANIFEST_NAME,
-                    "theirs",
-                    "repair",
-                )],
+                complaints: vec![theirs.clone()],
                 paths: vec![("a label".to_string(), vec![PathBuf::from("a/path")])],
                 generated: vec![PathBuf::from("gen.md")],
             },
@@ -117,34 +104,47 @@ mod tests {
             [("a label".to_string(), vec![PathBuf::from("a/path")])]
         );
         assert_eq!(m.extension_generated(), [PathBuf::from("gen.md")]);
-        let whats: Vec<&str> = m
-            .complaints()
-            .iter()
-            .map(|f| f.custom().expect("a custom").what.as_str())
-            .collect();
         assert_eq!(
-            whats,
+            m.complaints(),
             [
-                "[other] is a table no extension of this binary reads",
-                "[absent] is missing, and an extension this binary registers reads it",
-                "theirs",
+                ManifestFinding::UnreadExtensionKey {
+                    key: "other".to_string(),
+                    table: true,
+                }
+                .on_manifest(),
+                ManifestFinding::MissingExtensionTable {
+                    key: "absent".to_string(),
+                }
+                .on_manifest(),
+                theirs,
             ]
         );
     }
 
     /// The claim: an unread top-level table, and an unread top-level key that is no table, are
-    /// each named with the key as TOML writes it, quoted where it is no bare key. Mutations
-    /// checked, each caught: in `contribute`, the `toml_key(table)` of
-    /// "[{}] is a table no extension of this binary reads" made `table`, and the same of
-    /// "`{}` is a top-level key no extension of this binary reads" made `table`.
+    /// each named with the key as TOML writes it, quoted where it is no bare key: a claim of the
+    /// text its kind renders from the key the parse gives. Mutations checked, each caught: in
+    /// `ManifestFinding::texts`, the `toml_key(key)` of
+    /// "[{}] is a table no extension of this binary reads" made `key`, and the same of
+    /// "`{}` is a top-level key no extension of this binary reads" made `key`.
     #[test]
     fn an_unread_key_is_named_as_toml_writes_it() {
         let mut m = manifest("\"a.b\" = 1\n\n[\"a b\"]\nx = 1\n");
         contribute(&mut m, Contribution::default());
-        let mut whats: Vec<&str> = m
+        let mut whats: Vec<String> = m
             .complaints()
             .iter()
-            .map(|f| f.custom().expect("a custom").what.as_str())
+            .map(|f| {
+                assert!(
+                    matches!(
+                        f,
+                        ModelFinding::Manifest(found)
+                            if matches!(found.kind, ManifestFinding::UnreadExtensionKey { .. })
+                    ),
+                    "{f:?}"
+                );
+                f.texts(&crate::finding::RenderContext::default()).0
+            })
             .collect();
         whats.sort_unstable();
         assert_eq!(

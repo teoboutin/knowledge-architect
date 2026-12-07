@@ -12,7 +12,9 @@ use serde::Deserialize;
 
 use super::Version;
 use crate::finding::ModelFinding;
-use crate::manifest::{normalise_one, MANIFEST_NAME};
+use crate::manifest::{
+    normalise_one, CategoryRefusal, ChangelogList, ManifestFinding, PreambleKey,
+};
 
 /// The table as written. `categories` is required: the categories are the project's, so none is
 /// compiled in, per `design@check@changelog-opt-in`.
@@ -119,33 +121,25 @@ pub(crate) fn resolve(
     names: &[String],
     complaints: &mut Vec<ModelFinding>,
 ) -> ChangelogTable {
-    let mut complain = |what: String, action: &str| {
-        complaints.push(ModelFinding::in_file(
-            "manifest",
-            "resolve",
-            MANIFEST_NAME,
-            what,
-            action,
-        ));
-    };
-    let known = |list: &str, component: &str, complain: &mut dyn FnMut(String, &str)| {
-        let found = names.iter().any(|n| n == component);
-        if !found {
-            complain(
-                format!("`{component}` in [changelog] {list} names no Component"),
-                "name a Component the manifest declares, by the basename of its directory or the \
-                 project's name for the root; the name declares nothing until then",
-            );
-        }
-        found
-    };
+    let mut complain = |kind: ManifestFinding| complaints.push(kind.on_manifest());
+    let known =
+        |list: ChangelogList, component: &str, complain: &mut dyn FnMut(ManifestFinding)| {
+            let found = names.iter().any(|n| n == component);
+            if !found {
+                complain(ManifestFinding::ChangelogUnknownComponent {
+                    component: component.to_string(),
+                    list,
+                });
+            }
+            found
+        };
     // In the manifest's order of the Components, whatever order the list writes them in: that is
     // the order of the assembled file's crates, per
     // `design@model@assembled-crates-in-the-manifest-s-order`.
     let listed: Vec<&String> = declared
         .components
         .iter()
-        .filter(|c| known("components", c, &mut complain))
+        .filter(|c| known(ChangelogList::Components, c, &mut complain))
         .collect();
     let components: Vec<String> = names
         .iter()
@@ -160,22 +154,21 @@ pub(crate) fn resolve(
         // `design@model@changelog-entry-categories`; a line break would write a line of its own
         // into the preamble, per `design@model@preamble-values-hold-no-line-break`.
         let why = if category.trim().is_empty() {
-            Some("is empty")
+            Some(CategoryRefusal::Empty)
         } else if category.trim() != category {
-            Some("opens or ends with white space")
+            Some(CategoryRefusal::Padded)
         } else if category.contains([',', ':', '\n', '\r']) {
-            Some("holds a `,`, a `:` or a line break")
+            Some(CategoryRefusal::Separator)
         } else if categories.contains(category) {
-            Some("is declared twice")
+            Some(CategoryRefusal::Twice)
         } else {
             None
         };
         match why {
-            Some(why) => complain(
-                format!("the category `{category}` in [changelog] categories {why}"),
-                "write each category once, as words with no `,`, `:` or line break; an entry of \
-                 it is read as of no declared category until then",
-            ),
+            Some(why) => complain(ManifestFinding::BadCategory {
+                category: category.clone(),
+                why,
+            }),
             None => categories.push(category.clone()),
         }
     }
@@ -184,26 +177,27 @@ pub(crate) fn resolve(
     for text in &declared.unclassed {
         match Version::parse(text) {
             Some(version) => unclassed.push(version),
-            None => complain(
-                format!("`{text}` in [changelog] unclassed is no version"),
-                "write the version as its heading writes it, three numbers joined by `.`",
-            ),
+            None => complain(ManifestFinding::UnclassedNoVersion { text: text.clone() }),
         }
     }
 
     let mut category_components = BTreeMap::new();
     for (category, list) in &declared.category_components {
         if !categories.contains(category) {
-            complain(
-                format!("[changelog.category-components] names `{category}`, which [changelog] categories does not declare"),
-                "declare the category in [changelog] categories, or remove its row; the row \
-                 restricts nothing until then",
-            );
+            complain(ManifestFinding::UndeclaredRestrictedCategory {
+                category: category.clone(),
+            });
             continue;
         }
         let kept: Vec<String> = list
             .iter()
-            .filter(|c| known(&format!("category-components {category}"), c, &mut complain))
+            .filter(|c| {
+                known(
+                    ChangelogList::CategoryComponents(category.clone()),
+                    c,
+                    &mut complain,
+                )
+            })
             .cloned()
             .collect();
         category_components.insert(category.clone(), kept);
@@ -214,30 +208,27 @@ pub(crate) fn resolve(
     // its shape, and a lone carriage return one that a CommonMark renderer shows, per
     // `design@model@preamble-values-hold-no-line-break`. The complaint shows the value as
     // written, its line break escaped by `ModelFinding`.
-    let mut one_line = |key: &str, value: &str, what: &str| {
+    let mut one_line = |key: PreambleKey, value: &str| {
         let holds = value.contains(['\n', '\r']);
         if holds {
-            complaints.push(ModelFinding::in_file(
-                "manifest",
-                "resolve",
-                MANIFEST_NAME,
-                format!("`{value}` in [changelog] {key} holds a line break"),
-                format!(
-                    "write the {what} on one line; the preamble would read the text after the \
-                     line break as a line of its own, and the key declares nothing until then"
-                ),
-            ));
+            complaints.push(
+                ManifestFinding::PreambleLineBreak {
+                    key,
+                    value: value.to_string(),
+                }
+                .on_manifest(),
+            );
         }
         !holds
     };
     let assembled_url = declared
         .assembled_url
         .clone()
-        .filter(|url| one_line("assembled-url", url, "URL"));
+        .filter(|url| one_line(PreambleKey::AssembledUrl, url));
     let written_one_line = declared
         .assembled
         .as_ref()
-        .is_none_or(|path| one_line("assembled", &path.to_string_lossy(), "path"));
+        .is_none_or(|path| one_line(PreambleKey::Assembled, &path.to_string_lossy()));
 
     // A path refused here, per `design@model@assembled-path-taken-by-no-other-file`, is a
     // complaint of phase 1, which stops every run before a check or a writer reads the table, so
@@ -249,15 +240,7 @@ pub(crate) fn resolve(
     if !written_one_line || !normalise_one("[changelog] assembled", &mut assembled, complaints) {
         assembled = PathBuf::from(DEFAULT_ASSEMBLED);
     } else if assembled.as_os_str().is_empty() {
-        complaints.push(ModelFinding::in_file(
-            "manifest",
-            "resolve",
-            MANIFEST_NAME,
-            "[changelog] assembled names the project's root, which no file can be written at"
-                .to_string(),
-            "name the file the assembled changelog is written to, or remove the key for \
-             `CHANGELOG.md` at the root",
-        ));
+        complaints.push(ManifestFinding::AssembledAtRoot.on_manifest());
         assembled = PathBuf::from(DEFAULT_ASSEMBLED);
     }
 
@@ -274,6 +257,7 @@ pub(crate) fn resolve(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::manifest::tests::kind;
 
     fn resolved(text: &str) -> (ChangelogTable, Vec<ModelFinding>) {
         let declared: Declared = toml::from_str(text).expect("the table deserialises");
@@ -294,14 +278,12 @@ mod tests {
         let (table, complaints) =
             resolved("categories = [\"A\"]\ncomponents = [\"beta\", \"alpha\", \"gamma\"]\n");
         assert_eq!(table.components(), ["alpha", "beta"]);
-        assert_eq!(complaints.len(), 1, "{complaints:?}");
-        assert!(
-            complaints[0]
-                .custom()
-                .expect("a custom")
-                .what
-                .contains("`gamma`"),
-            "{complaints:?}"
+        assert_eq!(
+            complaints.iter().map(kind).collect::<Vec<_>>(),
+            [ManifestFinding::ChangelogUnknownComponent {
+                component: "gamma".to_string(),
+                list: ChangelogList::Components,
+            }]
         );
     }
 
@@ -323,11 +305,27 @@ mod tests {
         assert_eq!(table.unclassed(), [Version::parse("0.1.0").unwrap()]);
         assert_eq!(table.assembled(), Path::new("docs/CHANGES.md"));
         assert!(table.restricted_to("Z").is_none());
-        let found: Vec<&str> = complaints
-            .iter()
-            .map(|f| f.custom().expect("a custom").what.as_str())
-            .collect();
-        assert_eq!(found.len(), 5, "{found:#?}");
+        let undeclared = |category: &str| ManifestFinding::UndeclaredRestrictedCategory {
+            category: category.to_string(),
+        };
+        assert_eq!(
+            complaints.iter().map(kind).collect::<Vec<_>>(),
+            [
+                ManifestFinding::BadCategory {
+                    category: "B, C".to_string(),
+                    why: CategoryRefusal::Separator,
+                },
+                ManifestFinding::BadCategory {
+                    category: "A".to_string(),
+                    why: CategoryRefusal::Twice,
+                },
+                ManifestFinding::UnclassedNoVersion {
+                    text: "one".to_string(),
+                },
+                undeclared("B"),
+                undeclared("Z"),
+            ]
+        );
     }
 
     /// The claim: a category that is empty, and one that opens or ends with white space, are each
@@ -338,21 +336,20 @@ mod tests {
     #[test]
     fn an_empty_or_padded_category_is_refused() {
         for (category, why) in [
-            ("", "is empty"),
-            ("  ", "is empty"),
-            (" A", "opens or ends with white space"),
-            ("A ", "opens or ends with white space"),
+            ("", CategoryRefusal::Empty),
+            ("  ", CategoryRefusal::Empty),
+            (" A", CategoryRefusal::Padded),
+            ("A ", CategoryRefusal::Padded),
         ] {
             let (table, complaints) = resolved(&format!("categories = [\"{category}\"]\n"));
             assert!(table.categories().is_empty(), "{category:?}: {table:?}");
-            assert_eq!(complaints.len(), 1, "{category:?}: {complaints:?}");
-            assert!(
-                complaints[0]
-                    .custom()
-                    .expect("a custom")
-                    .what
-                    .ends_with(why),
-                "{category:?}: {complaints:?}"
+            assert_eq!(
+                complaints.iter().map(kind).collect::<Vec<_>>(),
+                [ManifestFinding::BadCategory {
+                    category: category.to_string(),
+                    why
+                }],
+                "{category:?}"
             );
         }
     }
@@ -397,13 +394,12 @@ mod tests {
         let (table, complaints) =
             resolved("categories = [\"A\"]\nassembled-url = \"https://x\\rY\"\n");
         assert_eq!(table.assembled_url(), None);
-        let found: Vec<&str> = complaints
-            .iter()
-            .map(|f| f.custom().expect("a custom").what.as_str())
-            .collect();
         assert_eq!(
-            found,
-            ["`https://x\rY` in [changelog] assembled-url holds a line break"]
+            complaints.iter().map(kind).collect::<Vec<_>>(),
+            [ManifestFinding::PreambleLineBreak {
+                key: PreambleKey::AssembledUrl,
+                value: "https://x\rY".to_string(),
+            }]
         );
     }
 
@@ -414,17 +410,16 @@ mod tests {
     /// and made `category.contains([',', ':', '\n'])`.
     #[test]
     fn a_category_holding_a_colon_or_a_line_break_is_refused() {
-        for category in ["A: B", "A\\nB", "A\\rB"] {
+        for (category, read) in [("A: B", "A: B"), ("A\\nB", "A\nB"), ("A\\rB", "A\rB")] {
             let (table, complaints) = resolved(&format!("categories = [\"{category}\"]\n"));
             assert!(table.categories().is_empty(), "{category:?}: {table:?}");
-            assert_eq!(complaints.len(), 1, "{category:?}: {complaints:?}");
-            assert!(
-                complaints[0]
-                    .custom()
-                    .expect("a custom")
-                    .what
-                    .ends_with("holds a `,`, a `:` or a line break"),
-                "{category:?}: {complaints:?}"
+            assert_eq!(
+                complaints.iter().map(kind).collect::<Vec<_>>(),
+                [ManifestFinding::BadCategory {
+                    category: read.to_string(),
+                    why: CategoryRefusal::Separator,
+                }],
+                "{category:?}"
             );
         }
     }

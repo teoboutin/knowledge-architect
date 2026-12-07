@@ -145,11 +145,21 @@ impl From<ModelFinding> for Finding {
     }
 }
 
+impl Finding {
+    /// The finding's two lines as the run that judged `context`'s tree prints them: its location
+    /// and its statement, then its repair. Internal, as the texts are.
+    pub fn rendered(&self, context: &RenderContext) -> String {
+        match self {
+            Finding::Model(finding) => finding.rendered(context),
+            Finding::Custom(custom) => custom.to_string(),
+        }
+    }
+}
+
+/// The finding's two lines, rendered for the working tree under the command `klarch`, as
+/// [`Finding::rendered`] gives them. Internal, as the texts are.
 impl fmt::Display for Finding {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Finding::Model(finding) => finding.fmt(f),
-            Finding::Custom(custom) => custom.fmt(f),
-        }
+        f.write_str(&self.rendered(&RenderContext::default()))
     }
 }

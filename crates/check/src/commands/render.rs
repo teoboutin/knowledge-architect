@@ -92,7 +92,7 @@ fn report(judgement: &Judgement) {
     if !report.findings.is_empty() {
         outln!();
         for finding in &report.findings {
-            outln!("{finding}");
+            outln!("{}", finding.rendered(&judgement.context));
         }
         if let Some(note) = untracked_note(&judgement.untracked) {
             outln!("{note}");
@@ -284,7 +284,7 @@ fn commits(outcome: &CommitsOutcome) -> ExitCode {
     if !outcome.findings.is_empty() {
         outln!();
         for finding in &outcome.findings {
-            outln!("{finding}");
+            outln!("{}", finding.rendered(&outcome.context));
         }
     }
     outln!("{}", verdict(outcome.findings.len()));

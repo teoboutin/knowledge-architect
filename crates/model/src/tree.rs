@@ -11,14 +11,17 @@
 use std::path::{Path, PathBuf};
 
 use crate::entity::{self, Anchor, Anchors, Constructed, Home};
-use crate::finding::{slashed, ModelFinding};
+use crate::finding::{Found, ModelFinding};
 use crate::git::EntryKind;
 use crate::manifest::{
-    Manifest, Register, Shape, MANIFEST_NAME, MILESTONE_REGISTER, PLANS_DIR, SPEC_REGISTER,
+    Manifest, Register, Shape, MANIFEST_NAME, MILESTONE_REGISTER, SPEC_REGISTER,
 };
 use crate::model::Model;
 
 use crate::phases::TreeInputs;
+
+mod finding;
+pub use finding::{NameClash, NumberedDir, TreeFinding, WalkList};
 
 pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> Vec<ModelFinding> {
     let mut out = Vec::new();
@@ -42,28 +45,13 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
         && inputs.present.contains(root_document)
         && (by_row || by_extension)
     {
-        let mut repairs = Vec::new();
-        if by_row {
-            repairs.push("remove the row of [walk] that keeps it out");
-        }
-        if by_extension {
-            repairs.push(
-                "change the table of the extension that generates it, so that it generates \
-                 another file",
-            );
-        }
-        out.push(ModelFinding::in_file(
-            "tree",
-            "check",
+        out.push(ModelFinding::from(Found::in_file(
+            TreeFinding::RootInstructionsOutsideWalk {
+                by_row,
+                by_extension,
+            },
             root_document,
-            "the root CLAUDE.md is outside the walk, so the model lacks what it defines and its \
-             import of the installed primer cannot be read",
-            format!(
-                "{}; or, where the project runs no agent under the `claude` harness, declare \
-                 `harness = []` in [agents]",
-                repairs.join(", and ")
-            ),
-        ));
+        )));
     }
 
     // A parse that could not be trusted must be LOUD. Silently it removes every citation in
@@ -71,30 +59,24 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
     // file, and the guard the premortem named for a grammar that changes under an upgrade.
     for doc in model.documents() {
         if let Some(trouble) = &doc.parsed.trouble {
-            out.push(ModelFinding::at(
-                "tree",
-                "check",
+            out.push(ModelFinding::from(Found::at(
+                TreeFinding::Unparsed {
+                    trouble: trouble.clone(),
+                },
                 &doc.rel,
                 1,
-                trouble.what.clone(),
-                trouble.action.clone(),
-            ));
+            )));
         }
         // A heading markdown shows and the scanner does not read opens a section no check
         // sees: a slug on it defines nothing, and in a plan document the items under it are
         // read under the section before it. So the model is incomplete, which is this phase's,
         // per `design@model@headings-open-with-hash-marks`.
         for line in crate::scan::unread_headings(&doc.parsed) {
-            out.push(ModelFinding::at(
-                "tree",
-                "check",
+            out.push(ModelFinding::from(Found::at(
+                TreeFinding::UnreadHeading,
                 &doc.rel,
                 line,
-                "markdown reads a heading here that the checker does not read",
-                "write it as a line that opens with `#` marks and holds text, with no list or \
-                 block-quote marker before them; where a line of `-` or `=` under it is meant \
-                 as no heading, put a blank line above that line",
-            ));
+            )));
         }
     }
 
@@ -107,31 +89,21 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
         if anchor.constructed == Some(Constructed::Plans)
             && !inputs.directories.contains(&anchor.path)
         {
-            out.push(ModelFinding::in_file(
-                "tree",
-                "check",
+            out.push(ModelFinding::from(Found::in_file(
+                TreeFinding::NoPlansDirectory {
+                    path: anchor.path.clone(),
+                },
                 &anchor.path,
-                format!(
-                    "the plans directory `{}` does not exist",
-                    slashed(&anchor.path)
-                ),
-                "create it with a README.md, specs/ and milestones/; the tool constructs the \
-                 anchor `plans` there in every project, and its two homes are where plan \
-                 documents live",
-            ));
+            )));
             continue;
         }
         if !anchor.is_root() && !inputs.present.contains(&anchor.path) {
-            out.push(ModelFinding::in_file(
-                "tree",
-                "check",
+            out.push(ModelFinding::from(Found::in_file(
+                TreeFinding::AnchorMissing {
+                    path: anchor.path.clone(),
+                },
                 &anchor.path,
-                format!(
-                    "`{}` is declared an anchor and does not exist",
-                    slashed(&anchor.path)
-                ),
-                format!("create it, or stop declaring it in {MANIFEST_NAME}"),
-            ));
+            )));
             continue;
         }
         // A location whose path is a file is `declarations`' finding, above; asserting its
@@ -143,40 +115,22 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
             for name in manifest.required_documents() {
                 let path = anchor.path.join(name);
                 if !inputs.present.contains(&path) {
-                    // The root is no member of `[project] components`, so the repair that
-                    // stops listing a Component cannot be carried out there.
-                    let repair = if anchor.is_root() {
-                        "create it; every component carries the same documents, the project's \
-                         root included"
-                            .to_string()
-                    } else {
-                        format!(
-                            "create it, or stop listing the component in {MANIFEST_NAME} \
-                             [project]; every component carries the same documents"
-                        )
-                    };
-                    out.push(ModelFinding::in_file(
-                        "tree",
-                        "check",
+                    out.push(ModelFinding::from(Found::in_file(
+                        TreeFinding::ComponentDocumentMissing {
+                            component: anchor.name.clone(),
+                            document: name.to_string(),
+                            root: anchor.is_root(),
+                        },
                         &path,
-                        format!("the component `{}` carries no {name}", anchor.name),
-                        repair,
-                    ));
+                    )));
                 } else if inputs.directories.contains(&path) {
                     // A directory wearing the document's name satisfies a presence test and is
                     // read by nothing: the walk never reads a directory as a document, so every
                     // claim that should live in it is outside every check.
-                    out.push(ModelFinding::in_file(
-                        "tree",
-                        "check",
+                    out.push(ModelFinding::from(Found::in_file(
+                        TreeFinding::DocumentIsDirectory { path: path.clone() },
                         &path,
-                        format!(
-                            "`{}` is a directory wearing the document's name",
-                            slashed(&path)
-                        ),
-                        "the component documents are files; move the directory aside and \
-                         create the file",
-                    ));
+                    )));
                 }
             }
         }
@@ -186,27 +140,18 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
         if anchor.constructed == Some(Constructed::Plans) {
             let readme = anchor.path.join("README.md");
             if !inputs.present.contains(&readme) {
-                out.push(ModelFinding::in_file(
-                    "tree",
-                    "check",
+                out.push(ModelFinding::from(Found::in_file(
+                    TreeFinding::NoPlansReadme,
                     &readme,
-                    "the plans directory has no README.md".to_string(),
-                    "create it; it says what the plans directory holds, and keeps it in git \
-                     while no plan document is open",
-                ));
+                )));
             } else if inputs.directories.contains(&readme) {
                 // The file cannot be created while the directory holds its name.
-                out.push(ModelFinding::in_file(
-                    "tree",
-                    "check",
+                out.push(ModelFinding::from(Found::in_file(
+                    TreeFinding::PlansReadmeIsDirectory {
+                        readme: readme.clone(),
+                    },
                     &readme,
-                    format!(
-                        "the plans directory has no README.md: `{}` is a directory",
-                        slashed(&readme)
-                    ),
-                    "move the directory aside and create the file; it says what the plans \
-                     directory holds",
-                ));
+                )));
             }
         }
         for name in &anchor.registers {
@@ -250,17 +195,13 @@ fn directory_home(
     inputs: &TreeInputs,
 ) {
     if !inputs.directories.contains(&home.dir) {
-        out.push(ModelFinding::in_file(
-            "tree",
-            "directory_home",
+        out.push(ModelFinding::from(Found::in_file(
+            TreeFinding::NoEntryDirectoryHome {
+                anchor: anchor.name.clone(),
+                register: register.name.clone(),
+            },
             &home.dir,
-            format!(
-                "the anchor `{}` carries no {} directory",
-                anchor.name, register.name
-            ),
-            "create it with a README.md and an index.md; each of its entries is a directory \
-             holding a README.md",
-        ));
+        )));
     }
 }
 
@@ -274,17 +215,13 @@ fn plan_home(
     inputs: &TreeInputs,
 ) {
     if anchor.constructed == Some(Constructed::Plans) && !inputs.directories.contains(&home.dir) {
-        out.push(ModelFinding::in_file(
-            "tree",
-            "plan_home",
+        out.push(ModelFinding::from(Found::in_file(
+            TreeFinding::NoPlanHome {
+                anchor: anchor.name.clone(),
+                register: register.name.clone(),
+            },
             &home.dir,
-            format!(
-                "the anchor `{}` carries no {} directory",
-                anchor.name, register.name
-            ),
-            "create it with a README.md and an index.md; each plan document is a directory \
-             holding its README.md",
-        ));
+        )));
     }
 }
 
@@ -336,21 +273,10 @@ fn plans_layout(
         if *path == plans.path.join("README.md") || *path == specs.dir || *path == milestones.dir {
             continue;
         }
-        out.push(ModelFinding::in_file(
-            "tree",
-            "plans_layout",
+        out.push(ModelFinding::from(Found::in_file(
+            TreeFinding::StrayInPlans { path: path.clone() },
             path,
-            format!(
-                "`{}` sits in the plans directory, which holds its README.md, specs/ and \
-                 milestones/ and nothing else",
-                slashed(path)
-            ),
-            format!(
-                "move a spec into a directory of {PLANS_DIR}/specs/ and a milestone into a \
-                 directory of {PLANS_DIR}/milestones/, and anything else out of the plans \
-                 directory"
-            ),
-        ));
+        )));
     }
 
     let placed = entity::milestone_dirs(inputs.present.iter());
@@ -365,28 +291,27 @@ fn plans_layout(
     // kind's, component's, location's or reserved word, and no milestone's.
     for dir in crate::plan::spec_dirs_all(inputs.present.iter()) {
         let id = &dir.name;
-        let why = if entity::is_reserved_anchor(id) {
-            Some("is a word the tool reserves")
+        let clash = if entity::is_reserved_anchor(id) {
+            Some(NameClash::Reserved)
         } else if entity::is_kind_name(id, manifest.registers()) {
-            Some("is the name of a kind")
+            Some(NameClash::Kind)
         } else if manifest.components().all().iter().any(|c| c.name == *id) {
-            Some("is the name of a component")
+            Some(NameClash::Component)
         } else if manifest.locations().contains_key(id) {
-            Some("is the name of a location")
+            Some(NameClash::Location)
         } else if placed.contains_key(id) {
-            Some("is also the name of a milestone")
+            Some(NameClash::Milestone)
         } else {
             None
         };
-        if let Some(why) = why {
-            out.push(ModelFinding::in_file(
-                "tree",
-                "plans_layout",
+        if let Some(clash) = clash {
+            out.push(ModelFinding::from(Found::in_file(
+                TreeFinding::SpecNameTaken {
+                    id: id.clone(),
+                    clash,
+                },
                 dir.readme(),
-                format!("the spec `{id}`'s name {why}"),
-                "rename the spec's directory; a plan's name is cited in an anchor's place, so it \
-                 must not read as another anchor or another plan",
-            ));
+            )));
         }
     }
 }
@@ -429,21 +354,12 @@ fn unheaded_plan(out: &mut Vec<ModelFinding>, dir: &Path, inputs: &TreeInputs) -
                 || (crate::plan::is_numbered_dir(&name) && inputs.directories.contains(path))
         });
     if plans_own {
-        out.push(ModelFinding::in_file(
-            "tree",
-            "unheaded_plan",
+        out.push(ModelFinding::from(Found::in_file(
+            TreeFinding::UnheadedSpec {
+                dir: dir.to_path_buf(),
+            },
             dir,
-            format!(
-                "`{}` holds the files of a plan document and no README.md, so it is a spec \
-                 missing its head",
-                slashed(dir)
-            ),
-            format!(
-                "create `{}` as a file, the spec document; a spec's directory holds its \
-                 README.md beside its deliberation.md, its search/ and its transcripts/",
-                slashed(&dir.join(crate::plan::README))
-            ),
-        ));
+        )));
     }
     plans_own
 }
@@ -453,41 +369,21 @@ fn unheaded_plan(out: &mut Vec<ModelFinding>, dir: &Path, inputs: &TreeInputs) -
 /// a group is declared is phase 4's, which reads the register.toml.
 fn specs_layout(out: &mut Vec<ModelFinding>, specs: &Home, inputs: &TreeInputs) {
     let spec_file = |out: &mut Vec<ModelFinding>, path: &Path| {
-        let dir = path.with_extension("");
-        out.push(ModelFinding::in_file(
-            "tree",
-            "specs_layout",
+        out.push(ModelFinding::from(Found::in_file(
+            TreeFinding::SpecFile {
+                path: path.to_path_buf(),
+            },
             path,
-            format!(
-                "`{}` is a spec file, and a spec is a directory",
-                slashed(path)
-            ),
-            format!(
-                "move it to `{}/README.md`, and its Threads and Arguments sections into `{}/{}` \
-                 beside it; a spec's directory holds its README.md and the files of its \
-                 discussion",
-                slashed(&dir),
-                slashed(&dir),
-                crate::manifest::DELIBERATION_FILE
-            ),
-        ));
+        )));
     };
-    let other = |out: &mut Vec<ModelFinding>, path: &Path, place: &str| {
-        out.push(ModelFinding::in_file(
-            "tree",
-            "specs_layout",
+    let other = |out: &mut Vec<ModelFinding>, path: &Path, in_group: bool| {
+        out.push(ModelFinding::from(Found::in_file(
+            TreeFinding::StrayInSpecs {
+                path: path.to_path_buf(),
+                in_group,
+            },
             path,
-            format!(
-                "`{}` sits in {place}, which holds {}one directory per spec",
-                slashed(path),
-                if place == "specs/" {
-                    "its README.md, its index.md, its register.toml, its groups and "
-                } else {
-                    ""
-                }
-            ),
-            "move it out; a spec is a directory holding its README.md",
-        ));
+        )));
     };
     for path in children(inputs, &specs.dir) {
         if *path == specs.readme || *path == specs.index || *path == specs.config {
@@ -497,7 +393,7 @@ fn specs_layout(out: &mut Vec<ModelFinding>, specs: &Home, inputs: &TreeInputs) 
             if path.extension().is_some_and(|e| e == "md") {
                 spec_file(out, path);
             } else {
-                other(out, path, "specs/");
+                other(out, path, false);
             }
             continue;
         }
@@ -520,22 +416,17 @@ fn specs_layout(out: &mut Vec<ModelFinding>, specs: &Home, inputs: &TreeInputs) 
                 {
                     spec_file(out, inner);
                 } else {
-                    other(out, inner, "a group of specs/");
+                    other(out, inner, true);
                 }
             } else if headed(inputs, inner) {
                 plan_directory(out, inner, crate::manifest::PlanKind::Spec, inputs);
             } else if !unheaded_plan(out, inner, inputs) {
-                out.push(ModelFinding::in_file(
-                    "tree",
-                    "specs_layout",
+                out.push(ModelFinding::from(Found::in_file(
+                    TreeFinding::NoSpecInGroup {
+                        path: inner.to_path_buf(),
+                    },
                     inner,
-                    format!(
-                        "`{}` holds no README.md, so it is no spec, and groups are one level deep",
-                        slashed(inner)
-                    ),
-                    "create its README.md, the spec document, or move its specs into a group \
-                     of their own beside this one",
-                ));
+                )));
             }
         }
     }
@@ -556,17 +447,6 @@ fn plan_directory(
 ) {
     use crate::manifest::{PlanKind, HARVESTED_DIR, SEARCH_DIR, TRANSCRIPTS_DIR};
     let milestone = kind == PlanKind::Milestone;
-    let noun = match kind {
-        PlanKind::Spec => "spec",
-        PlanKind::Milestone => "milestone",
-        PlanKind::Slice => "slice",
-    };
-    let holds = if milestone {
-        "its README.md, its index.md, its deliberation.md, its search/, its transcripts/, one \
-         directory per slice and its harvested/"
-    } else {
-        "its README.md, its deliberation.md, its search/ and its transcripts/"
-    };
     for path in children(inputs, dir) {
         let name = path
             .file_name()
@@ -583,38 +463,27 @@ fn plan_directory(
         }
         // search/ and transcripts/ each hold numbered `.txt` files, one per search or per design
         // discussion, so that a second one is added beside the first rather than over it. Each
-        // gives the test of a name, what the directory holds, and the repair of a name it refuses.
-        type Numbered = (fn(&str) -> bool, &'static str, &'static str);
+        // gives the test of a name, and the directory, whose finding names what it holds and the
+        // repair of a name it refuses.
+        type Numbered = (fn(&str) -> bool, NumberedDir);
         let numbered: Option<Numbered> = match name.as_str() {
-            SEARCH_DIR if is_dir => Some((
-                crate::plan::is_search_file,
-                "`discussion-<n>.txt` and `design-audit-<n>.txt` alone, <n> a number from 1",
-                "move it out, or name it by its occasion and its number; search/ holds the \
-                 generated lines of each search, `discussion-<n>.txt` at the grounding of the n-th \
-                 design discussion and `design-audit-<n>.txt` at the n-th design audit",
-            )),
-            TRANSCRIPTS_DIR if is_dir => Some((
-                crate::plan::is_transcript_file,
-                "`<n>.txt` alone, <n> a number from 1",
-                "move it out, or name it by the number of its discussion; transcripts/ holds the \
-                 trimmed transcript of the n-th design discussion as `<n>.txt`",
-            )),
+            SEARCH_DIR if is_dir => Some((crate::plan::is_search_file, NumberedDir::Search)),
+            TRANSCRIPTS_DIR if is_dir => {
+                Some((crate::plan::is_transcript_file, NumberedDir::Transcripts))
+            }
             _ => None,
         };
-        if let Some((admits, alone, repair)) = numbered {
+        if let Some((admits, numbered)) = numbered {
             for inner in children(inputs, path) {
                 let file = inner.file_name().unwrap_or_default().to_string_lossy();
                 if inputs.directories.contains(inner) || !admits(&file) {
-                    out.push(ModelFinding::in_file(
-                        "tree",
-                        "plan_directory",
+                    out.push(ModelFinding::from(Found::in_file(
+                        TreeFinding::StrayInNumbered {
+                            path: inner.to_path_buf(),
+                            dir: numbered,
+                        },
                         inner,
-                        format!(
-                            "`{}` sits in a {name}/ directory, which holds {alone}",
-                            slashed(inner)
-                        ),
-                        repair,
-                    ));
+                    )));
                 }
             }
             continue;
@@ -623,33 +492,21 @@ fn plan_directory(
             for inner in children(inputs, path) {
                 let slice = inner.file_name().unwrap_or_default().to_string_lossy();
                 if !inputs.directories.contains(inner) || !headed(inputs, inner) {
-                    out.push(ModelFinding::in_file(
-                        "tree",
-                        "plan_directory",
+                    out.push(ModelFinding::from(Found::in_file(
+                        TreeFinding::NotHarvestedSlice {
+                            path: inner.to_path_buf(),
+                        },
                         inner,
-                        format!(
-                            "`{}` is no harvested slice: harvested/ holds one directory per \
-                             landed slice, each holding its README.md",
-                            slashed(inner)
-                        ),
-                        "move it out of harvested/; a landed slice's whole directory is moved \
-                         there, in a commit of its own",
-                    ));
+                    )));
                 } else if !entity::is_entry_id(&slice) {
                     // Reported here, in phase 2, since a frozen file raises no finding of its
                     // own once the run reaches the entity table.
-                    out.push(ModelFinding::in_file(
-                        "tree",
-                        "plan_directory",
+                    out.push(ModelFinding::from(Found::in_file(
+                        TreeFinding::UnspellableHarvestedSlice {
+                            slice: slice.into_owned(),
+                        },
                         inner,
-                        format!(
-                            "`{slice}` cannot be an entry id of the spec register, so this \
-                             harvested slice is one nothing can cite"
-                        ),
-                        "move it back out of harvested/, rename its directory in two or more \
-                         lower-case words joined by hyphens, and move it again; the rename is a \
-                         commit of its own, before the move",
-                    ));
+                    )));
                 }
             }
             continue;
@@ -658,39 +515,23 @@ fn plan_directory(
             if headed(inputs, path) {
                 plan_directory(out, path, PlanKind::Slice, inputs);
             } else {
-                out.push(ModelFinding::in_file(
-                    "tree",
-                    "plan_directory",
+                out.push(ModelFinding::from(Found::in_file(
+                    TreeFinding::NoSliceReadme { path: path.clone() },
                     path,
-                    format!("`{}` holds no README.md, so it is no slice", slashed(path)),
-                    "create its README.md, the slice's spec, or move the directory out of the \
-                     milestone",
-                ));
+                )));
             }
             continue;
         }
         let slice_file = milestone && !is_dir && path.extension().is_some_and(|e| e == "md");
-        out.push(ModelFinding::in_file(
-            "tree",
-            "plan_directory",
-            path,
-            format!(
-                "`{}` sits in the {noun} directory `{}`, which holds {holds}, and nothing else",
-                slashed(path),
-                slashed(dir)
-            ),
-            if slice_file {
-                format!(
-                    "a slice is a directory: move it to `{}/README.md`, and its Threads and \
-                     Arguments sections into `{}/{}` beside it",
-                    slashed(&path.with_extension("")),
-                    slashed(&path.with_extension("")),
-                    crate::manifest::DELIBERATION_FILE
-                )
-            } else {
-                "move it out, or into the file the plans layout names for it".to_string()
+        out.push(ModelFinding::from(Found::in_file(
+            TreeFinding::StrayInPlan {
+                path: path.clone(),
+                dir: dir.to_path_buf(),
+                kind,
+                slice_file,
             },
-        ));
+            path,
+        )));
     }
 }
 
@@ -721,11 +562,6 @@ fn directory_layout(
         .unwrap_or_default()
         .to_string_lossy()
         .into_owned();
-    let noun = if milestone {
-        "milestone".to_string()
-    } else {
-        format!("{} entry", register.name)
-    };
     let mut children: Vec<&PathBuf> = inputs
         .present
         .iter()
@@ -745,43 +581,25 @@ fn directory_layout(
             .into_owned();
         if inputs.directories.contains(path) {
             match placed(&name) {
-                None => out.push(ModelFinding::in_file(
-                    "tree",
-                    "directory_layout",
-                    path,
-                    format!("`{}` holds no README.md, so it is no {noun}", slashed(path)),
-                    if milestone {
-                        "create its README.md, the milestone document, or move the directory \
-                         out of milestones/"
-                            .to_string()
-                    } else {
-                        format!(
-                            "create its README.md, the entry's document, or move the directory \
-                             out of {listing}/"
-                        )
+                None => out.push(ModelFinding::from(Found::in_file(
+                    TreeFinding::NoEntryReadme {
+                        path: path.clone(),
+                        register: register.name.clone(),
+                        listing: listing.clone(),
                     },
-                )),
+                    path,
+                ))),
                 Some(entry) => {
                     if let Some(why) = &entry.refusal {
-                        out.push(ModelFinding::in_file(
-                            "tree",
-                            "directory_layout",
-                            path,
-                            format!("the {noun} `{name}` is no anchor: its name {why}"),
-                            if milestone {
-                                "rename the directory; a milestone is cited \
-                                 `milestone@plans@<id>` and its slices `spec@<id>@<slice>`, so \
-                                 its name must not read as anything else"
-                                    .to_string()
-                            } else {
-                                format!(
-                                    "rename the directory; the entry is cited `{}@{}@<id>` and \
-                                     what it carries `<kind>@<id>@<entry>`, so its name must not \
-                                     read as anything else",
-                                    register.name, entry.parent
-                                )
+                        out.push(ModelFinding::from(Found::in_file(
+                            TreeFinding::EntryNotAnchor {
+                                register: register.name.clone(),
+                                name: name.clone(),
+                                why: why.clone(),
+                                parent: entry.parent.clone(),
                             },
-                        ));
+                            path,
+                        )));
                     } else if milestone {
                         plan_directory(out, path, crate::manifest::PlanKind::Milestone, inputs);
                     } else {
@@ -796,14 +614,13 @@ fn directory_layout(
                             .collect();
                         inner.sort();
                         for inner in inner {
-                            out.push(ModelFinding::in_file(
-                                "tree",
-                                "directory_layout",
+                            out.push(ModelFinding::from(Found::in_file(
+                                TreeFinding::EntrySubdirectory {
+                                    path: inner.to_path_buf(),
+                                    register: register.name.clone(),
+                                },
                                 inner,
-                                format!("`{}` is a subdirectory of a {noun}", slashed(inner)),
-                                "move its files up beside the entry's README; an entry holds \
-                                 its README and the files of what it carries, ungrouped",
-                            ));
+                            )));
                         }
                     }
                 }
@@ -811,13 +628,12 @@ fn directory_layout(
             let config = path.join("register.toml");
             // A milestone's directory is `plan_directory`'s, which names every file it refuses.
             if !milestone && inputs.present.contains(&config) {
-                out.push(ModelFinding::in_file(
-                    "tree",
-                    "directory_layout",
+                out.push(ModelFinding::from(Found::in_file(
+                    TreeFinding::EntryConfig {
+                        register: register.name.clone(),
+                    },
                     &config,
-                    format!("a {noun} directory holds no register.toml"),
-                    "delete it; what an entry carries sits beside its README, ungrouped",
-                ));
+                )));
             }
             continue;
         }
@@ -832,22 +648,14 @@ fn directory_layout(
         if name == "README.md" || name == "index.md" || beside {
             continue;
         }
-        out.push(ModelFinding::in_file(
-            "tree",
-            "directory_layout",
-            path,
-            format!(
-                "`{}` sits in {listing}/, which holds its README.md, its index.md and one \
-                 directory per {noun}",
-                slashed(path)
-            ),
-            if milestone {
-                "a milestone is a directory holding its README.md; move a single-file plan into \
-                 a directory of specs/, and anything else out"
-            } else {
-                "an entry is a directory holding its README.md; move anything else out"
+        out.push(ModelFinding::from(Found::in_file(
+            TreeFinding::StrayInEntries {
+                path: path.clone(),
+                register: register.name.clone(),
+                listing: listing.clone(),
             },
-        ));
+            path,
+        )));
     }
 }
 
@@ -866,67 +674,45 @@ fn heading_home(
     let dir_home = inputs.directories.contains(&home.dir);
     match (file_home, dir_home) {
         (true, false) => {}
-        (false, false) => out.push(ModelFinding::in_file(
-            "tree",
-            "heading_home",
+        (false, false) => out.push(ModelFinding::from(Found::in_file(
+            TreeFinding::NoHeadingHome {
+                anchor: anchor.name.clone(),
+                register: register.name.clone(),
+                file: home.file.clone(),
+                dir: home.dir.clone(),
+            },
             &home.file,
-            format!(
-                "the anchor `{}` carries no {} home",
-                anchor.name, register.name
-            ),
-            format!(
-                "create `{}`, or `{}/` with a README.md; a heading register keeps its entries \
-                 in exactly one of the two",
-                slashed(&home.file),
-                slashed(&home.dir)
-            ),
-        )),
-        (true, true) => out.push(ModelFinding::in_file(
-            "tree",
-            "heading_home",
+        ))),
+        (true, true) => out.push(ModelFinding::from(Found::in_file(
+            TreeFinding::TwoHeadingHomes {
+                anchor: anchor.name.clone(),
+                file: home.file.clone(),
+                dir: home.dir.clone(),
+            },
             &home.dir,
-            format!(
-                "the anchor `{}` carries both `{}` and `{}`",
-                anchor.name,
-                slashed(&home.file),
-                slashed(&home.dir)
-            ),
-            "keep exactly one home; with two, an entry lands in either and the reader who \
-             finds the other acts on half the register",
-        )),
+        ))),
         (false, true) => {
             // Without a head nothing can list the subdocuments, so the per-subdocument
             // findings would bury the one repair that fixes them all. A directory wearing
             // the README's name is no head either: the walk never reads a directory.
             if !inputs.present.contains(&home.readme) {
-                out.push(ModelFinding::in_file(
-                    "tree",
-                    "heading_home",
+                out.push(ModelFinding::from(Found::in_file(
+                    TreeFinding::NoHeadingReadme {
+                        register: register.name.clone(),
+                        dir: home.dir.clone(),
+                    },
                     &home.readme,
-                    format!(
-                        "the {} directory `{}` has no README.md",
-                        register.name,
-                        slashed(&home.dir)
-                    ),
-                    "create it; the README is the directory home's head — an introduction, \
-                     and a bullet list of markdown links naming every subdocument",
-                ));
+                )));
             } else if inputs.directories.contains(&home.readme) {
                 // The file cannot be created while the directory holds its name.
-                out.push(ModelFinding::in_file(
-                    "tree",
-                    "heading_home",
+                out.push(ModelFinding::from(Found::in_file(
+                    TreeFinding::HeadingReadmeIsDirectory {
+                        register: register.name.clone(),
+                        dir: home.dir.clone(),
+                        readme: home.readme.clone(),
+                    },
                     &home.readme,
-                    format!(
-                        "the {} directory `{}` has no README.md: `{}` is a directory",
-                        register.name,
-                        slashed(&home.dir),
-                        slashed(&home.readme)
-                    ),
-                    "move the directory aside and create the file; the README is the directory \
-                     home's head — an introduction, and a bullet list of markdown links naming \
-                     every subdocument",
-                ));
+                )));
             }
         }
     }
@@ -944,33 +730,23 @@ fn file_home(
     // migrating from one is exactly where the mistake is made, so it is named. A register at its
     // carrier's own path has none, and its home's directory stands in for it.
     if home.file != home.dir && inputs.present.contains(&home.file) {
-        out.push(ModelFinding::in_file(
-            "tree",
-            "file_home",
+        out.push(ModelFinding::from(Found::in_file(
+            TreeFinding::RetiredFileHome {
+                file: home.file.clone(),
+                register: register.name.clone(),
+                dir: home.dir.clone(),
+            },
             &home.file,
-            format!(
-                "`{}` is the retired file shape of the {} register",
-                slashed(&home.file),
-                register.name
-            ),
-            format!(
-                "split it into `{}/`, one file per entry, with a README.md and an index.md",
-                slashed(&home.dir)
-            ),
-        ));
+        )));
     }
     if !inputs.directories.contains(&home.dir) {
-        out.push(ModelFinding::in_file(
-            "tree",
-            "file_home",
+        out.push(ModelFinding::from(Found::in_file(
+            TreeFinding::NoFileHome {
+                anchor: anchor.name.clone(),
+                register: register.name.clone(),
+            },
             &home.dir,
-            format!(
-                "the anchor `{}` carries no {} directory",
-                anchor.name, register.name
-            ),
-            "create it with a README.md and an index.md; a file register keeps one file per \
-             entry, and the README is what keeps the directory in git",
-        ));
+        )));
     }
 }
 
@@ -994,23 +770,19 @@ fn outside_the_walk(
             .cloned()
     };
     let hit = covers(&walk.skip_dirs)
-        .map(|p| ("[walk] skip-dirs", p))
-        .or_else(|| covers(&walk.exclude).map(|p| ("[walk] exclude", p)))
-        .or_else(|| covers(&walk.skip_files).map(|p| ("[walk] skip-files", p)));
+        .map(|p| (WalkList::SkipDirs, p))
+        .or_else(|| covers(&walk.exclude).map(|p| (WalkList::Exclude, p)))
+        .or_else(|| covers(&walk.skip_files).map(|p| (WalkList::SkipFiles, p)));
     if let Some((list, path)) = hit {
-        out.push(ModelFinding::in_file(
-            "tree",
-            "outside_the_walk",
+        out.push(ModelFinding::from(Found::in_file(
+            TreeFinding::HomeOutsideWalk {
+                list,
+                path,
+                register: register.name.clone(),
+                anchor: anchor.name.clone(),
+            },
             MANIFEST_NAME,
-            format!(
-                "`{}` in {list} takes the {} register of `{}` out of the walk",
-                slashed(&path),
-                register.name,
-                anchor.name
-            ),
-            "delete the row, or move the register home out from under it; a home no \
-             document of is walked is a register every assertion passes over in silence",
-        ));
+        )));
     }
 }
 
@@ -1063,43 +835,21 @@ fn citation_free(
             continue;
         }
         if level == Level::Entries && unread.iter().any(|rel| glob.matches(rel)) {
-            out.push(ModelFinding::in_file(
-                "tree",
-                "citation_free",
+            out.push(ModelFinding::from(Found::in_file(
+                TreeFinding::GlobMatchesUnreadInstalled {
+                    glob: glob.as_str().to_string(),
+                },
                 MANIFEST_NAME,
-                format!(
-                    "`{}` in [walk.citation-free] entries matches only installed files that are \
-                     not markdown, which no level reads",
-                    glob.as_str()
-                ),
-                "delete the glob, or correct it so it matches a file the walk reads or an \
-                 installed markdown copy: the level reads the installed primer, skills and \
-                 agents, and no saved workflow",
-            ));
+            )));
             continue;
         }
-        let (what, files) = match level {
-            Level::All => ("matches no file the walk reads", "a file the walk reads"),
-            Level::Entries => (
-                "matches no file the walk reads and no installed copy",
-                "a file the walk reads or an installed markdown copy",
-            ),
-        };
-        out.push(ModelFinding::in_file(
-            "tree",
-            "citation_free",
+        out.push(ModelFinding::from(Found::in_file(
+            TreeFinding::GlobMatchesNothing {
+                glob: glob.as_str().to_string(),
+                level,
+            },
             MANIFEST_NAME,
-            format!(
-                "`{}` in [walk.citation-free] {} {what}",
-                glob.as_str(),
-                level.key()
-            ),
-            format!(
-                "delete the glob, or correct it so it matches {files}; a glob that matches \
-                 nothing declares nothing, and silently covers whatever is created at a matching \
-                 path next. An installed copy is matched by `entries` alone"
-            ),
-        ));
+        )));
     }
     for rel in walked {
         let at = |level: Level| {
@@ -1108,18 +858,13 @@ fn citation_free(
                 .map(|(_, g)| g.as_str())
         };
         if let (Some(all), Some(entries)) = (at(Level::All), at(Level::Entries)) {
-            out.push(ModelFinding::in_file(
-                "tree",
-                "citation_free",
+            out.push(ModelFinding::from(Found::in_file(
+                TreeFinding::MatchedAtBothLevels {
+                    all: all.to_string(),
+                    entries: entries.to_string(),
+                },
                 rel,
-                format!(
-                    "the file is matched by `{all}` in [walk.citation-free] all and by \
-                     `{entries}` in [walk.citation-free] entries"
-                ),
-                "narrow one of the two globs so that the file is declared at one level: `all` \
-                 refuses every reference, and `entries` admits what every installing project \
-                 holds",
-            ));
+            )));
         }
     }
 }
@@ -1135,17 +880,13 @@ fn declarations(
         if inputs.present.contains(&decl.path) && !inputs.directories.contains(&decl.path) {
             // Presence alone is satisfied by a file, and every home under it then reads as
             // absent, with a repair that says to create a directory inside a file.
-            out.push(ModelFinding::in_file(
-                "tree",
-                "declarations",
+            out.push(ModelFinding::from(Found::in_file(
+                TreeFinding::LocationIsFile {
+                    name: name.clone(),
+                    path: decl.path.clone(),
+                },
                 MANIFEST_NAME,
-                format!(
-                    "{} names `{}`, which is a file",
-                    crate::manifest::keyed_table("locations", name),
-                    slashed(&decl.path)
-                ),
-                "a location is a directory carrying register homes; point it at one",
-            ));
+            )));
         }
     }
 
@@ -1178,18 +919,13 @@ fn declarations(
             if inputs.present.contains(path) {
                 continue;
             }
-            out.push(ModelFinding::in_file(
-                "tree",
-                "declarations",
+            out.push(ModelFinding::from(Found::in_file(
+                TreeFinding::DeclaredPathMissing {
+                    list: list.to_string(),
+                    path: path.clone(),
+                },
                 MANIFEST_NAME,
-                format!(
-                    "`{}` is declared in {list} and does not exist",
-                    slashed(path)
-                ),
-                "delete the row, or restore what it names; a declaration nothing checks \
-                 silently covers whatever is created at that path next. What git ignores is \
-                 outside the listing the walk reads and is never declared here",
-            ));
+            )));
         }
     }
 
@@ -1202,15 +938,10 @@ fn declarations(
     // the file is out of the project and every check reads it in, and untracking it would flip
     // both answers at once. `design@model@tracked-and-ignored-is-a-finding` is the head.
     for path in inputs.tracked_and_ignored {
-        out.push(ModelFinding::in_file(
-            "tree",
-            "declarations",
+        out.push(ModelFinding::from(Found::in_file(
+            TreeFinding::TrackedAndIgnored,
             path,
-            "git tracks this file and the ignore rules also cover it".to_string(),
-            "untrack the file, or narrow the ignore rule that covers it; while both hold, the \
-             walk reads the file and a path reference to it is asserted, which is the reverse \
-             of what the ignore rule says",
-        ));
+        )));
     }
 
     // **A symlink and a gitlink are findings naming the entry.** The walk reads through
@@ -1240,52 +971,28 @@ fn declarations(
                 .iter()
                 .any(|g| g == assembled);
         if taken {
-            out.push(ModelFinding::in_file(
-                "tree",
-                "declarations",
+            out.push(ModelFinding::from(Found::in_file(
+                TreeFinding::AssembledPathTaken {
+                    path: assembled.to_path_buf(),
+                },
                 MANIFEST_NAME,
-                format!(
-                    "[changelog] assembled names `{}`, which another generated file takes",
-                    slashed(assembled)
-                ),
-                "name a path no register index and no extension's generated file takes",
-            ));
+            )));
         }
     }
-    let regenerate = format!(
-        "remove the link, from the index too where it is staged, then write the generated file \
-         in its place: `{command} index` writes it into the working tree, and \
-         `{command} index --staged` into the index",
-        command = manifest.command()
-    );
     for entry in inputs.links {
-        // Printed as git lists it: a link's name can be one the walk refuses.
-        let name = entry.rel.to_string_lossy();
-        let (what, action) = match entry.kind {
-            EntryKind::Symlink if generated.contains(&entry.rel) => (
-                format!("`{name}` is a symlink where a generated file belongs"),
-                regenerate.as_str(),
-            ),
-            EntryKind::Symlink => (
-                format!("`{name}` is a symlink, and the walk reads no document through one"),
-                "replace it with the file it points at, or with a reference to that file; a \
-                 checkout without symlinks holds the target's path as text here, so two readers \
-                 of this tree would judge two documents. Name it in [walk] skip-files to keep it",
-            ),
-            EntryKind::Gitlink => (
-                format!("`{name}` is a submodule, and the walk reads nothing under it"),
-                "name it in [walk] exclude to declare the silence; the tool models no \
-                 submodule, and the checker's open issues hold the question",
-            ),
+        let path = entry.rel.clone();
+        let kind = match entry.kind {
+            EntryKind::Symlink if generated.contains(&entry.rel) => {
+                TreeFinding::GeneratedSymlink { path }
+            }
+            EntryKind::Symlink => TreeFinding::Symlink { path },
+            EntryKind::Gitlink => TreeFinding::Gitlink { path },
             EntryKind::File => continue,
         };
-        out.push(ModelFinding::of_a_listed_name(
-            "tree",
-            "declarations",
-            &entry.rel,
-            what,
-            action,
-        ));
+        // Named as git lists it: a link's name can be one the walk refuses.
+        out.push(ModelFinding::from(Found::of_a_listed_name(
+            kind, &entry.rel,
+        )));
     }
 
     // **A file outside the walk that could not be read is a finding naming it.** An extension
@@ -1293,57 +1000,27 @@ fn declarations(
     // cannot judge; the run stops here rather than pass it over.
     for (path, read) in inputs.outside {
         use crate::survey::Outside;
-        let (what, action) = match read {
+        let kind = match read {
             Outside::Text(_) | Outside::Binary => continue,
-            Outside::Missing => (
-                "git lists this file and the working tree does not hold it".to_string(),
-                "stage the deletion, or restore the file",
-            ),
-            Outside::Directory => (
-                "git lists this path and the working tree holds a directory there: a repository \
-                 nested in this one, whose files no check reads, or a tracked file replaced by a \
-                 directory"
-                    .to_string(),
-                "for a nested repository, name it in an ignore rule or in [walk] skip-dirs to \
-                 declare the silence; for a replaced file, stage the change or restore the file",
-            ),
-            Outside::Unreadable(why) => (
-                format!(
-                    "this file is outside the walk and could not be read, so no check judged \
-                     what it says: {why}"
-                ),
-                // Two causes, two repairs, per `principle@finding-names-the-repair`: the
-                // working tree refuses the file, as a permission does, or, in a snapshot, git's
-                // object store lacks its blob, which only git can restore. The reason says which.
-                "where the working tree refuses the file, make it readable to the user running \
-                 the check, or name it in [walk] skip-files to keep it unchecked; where git's \
-                 object store holds no blob for it, restore the missing object, which `git fsck` \
-                 names, from a remote or another clone that holds it",
-            ),
+            Outside::Missing => TreeFinding::OutsideMissing,
+            Outside::Directory => TreeFinding::OutsideDirectory,
+            Outside::Unreadable(why) => TreeFinding::OutsideUnreadable {
+                reason: why.clone(),
+            },
         };
-        out.push(ModelFinding::in_file(
-            "tree",
-            "declarations",
-            path,
-            what,
-            action,
-        ));
+        out.push(ModelFinding::from(Found::in_file(kind, path)));
     }
 
     // **A name the walk refuses is a finding naming the file**, per `walk::refused`. The file
     // was read by no check, so a rule quote in it is verified by nothing, and a reference is
     // one backticked span, so nothing can point at it either.
     for path in inputs.refused {
-        let why = crate::walk::refusal(path).unwrap_or_else(|| "is refused".to_string());
-        out.push(ModelFinding::of_a_listed_name(
-            "tree",
-            "declarations",
+        out.push(ModelFinding::from(Found::of_a_listed_name(
+            TreeFinding::RefusedName {
+                why: crate::walk::refusal(path),
+            },
             path,
-            format!("this file's name {why}, and no check read it"),
-            "rename the file; a name with a line break in it fits on no output line and in no \
-             reference, and Windows creates no file under a name it forbids. Name it in [walk] \
-             skip-files or in an ignore rule to keep it as it is",
-        ));
+        )));
     }
 }
 
@@ -1398,37 +1075,15 @@ fn foreign_root_homes(
                         )
                     })
                 });
-            let what = format!(
-                "`{}` is a home of the {} register in the component `{}`, which the project's \
-                 root alone carries",
-                slashed(&home),
-                register.name,
-                anchor.name
-            );
-            let action = if holds_entries {
-                // The skill that moves an entry is the one its register's entries are written
-                // under: a goal is the owner's, a principle a decision like a head.
-                let through = if register.name == crate::manifest::PRINCIPLE_REGISTER {
-                    "a principle through the project's decision-recording"
-                } else {
-                    "a goal through the project's goal-setting"
-                };
-                format!(
-                    "move each entry to the root's home of the register, {through}, or turn it \
-                     into a design head of `{}`; then delete the home",
-                    anchor.name
-                )
-            } else {
-                "delete it; it holds no entry, and the root's home is the register's one home"
-                    .to_string()
-            };
-            out.push(ModelFinding::in_file(
-                "tree",
-                "foreign_root_homes",
+            out.push(ModelFinding::from(Found::in_file(
+                TreeFinding::ForeignRootHome {
+                    home: home.clone(),
+                    register: register.name.clone(),
+                    component: anchor.name.clone(),
+                    holds_entries,
+                },
                 &home,
-                what,
-                action,
-            ));
+            )));
         }
     }
 }
@@ -1436,6 +1091,13 @@ fn foreign_root_homes(
 #[cfg(test)]
 mod plans_tests {
     use super::*;
+    use crate::citation_free::Level;
+    use crate::entity::EntryRefusal;
+    use crate::finding::RenderContext;
+    use crate::manifest::PlanKind;
+    use crate::source::Trouble;
+    use crate::walk::NameRefusal;
+    use crate::ManifestFinding;
     use std::collections::HashSet;
     use std::path::PathBuf;
 
@@ -1492,7 +1154,7 @@ mod plans_tests {
             manifest.complaints()
         );
         let found = tree_findings(&manifest, &all_of(""));
-        assert_eq!(found, Vec::<String>::new());
+        assert_eq!(found, Vec::new());
     }
 
     // A copy of `check`'s helpers of the same name: a helper of a test is shared by no public item,
@@ -1538,19 +1200,31 @@ mod plans_tests {
             "[]",
             "[]",
         );
-        let complaints: Vec<String> = manifest
+        let complaints: Vec<ManifestFinding> = manifest
             .complaints()
             .iter()
-            .map(|f| f.custom().expect("a custom").what.clone())
+            .map(crate::manifest::tests::kind)
             .collect();
-        let one = |needle: &str| {
-            let hits = complaints.iter().filter(|c| c.contains(needle)).count();
-            assert_eq!(hits, 1, "{needle:?} in {complaints:#?}");
+        let one = |expected: ManifestFinding| {
+            let hits = complaints.iter().filter(|c| **c == expected).count();
+            assert_eq!(hits, 1, "{expected:?} in {complaints:#?}");
         };
-        one("gives the anchor the reserved name `plans`");
-        one("[locations.notes] carries `spec`, a plan register");
-        one("[registers.spec] declares a plan register");
-        one("[registers.milestone] declares a plan register");
+        one(ManifestFinding::ReservedAnchorName {
+            anchor: crate::Anchor {
+                name: "plans".to_string(),
+                path: PathBuf::from("x"),
+                declared: crate::Declaration::Location,
+            },
+        });
+        one(ManifestFinding::LocationPlanRegister {
+            location: "notes".to_string(),
+            register: "spec".to_string(),
+        });
+        for register in ["spec", "milestone"] {
+            one(ManifestFinding::PlanRegisterDeclared {
+                register: register.to_string(),
+            });
+        }
         assert_eq!(complaints.len(), 4, "{complaints:#?}");
         // The refused row is no anchor, and the tool's own `plans` stands.
         assert!(!manifest.locations().contains_key("plans"));
@@ -1565,10 +1239,14 @@ mod plans_tests {
             "[]",
             "[]",
         );
-        let action = &manifest.complaints()[0].custom().expect("a custom").action;
+        let ManifestFinding::LocationUnknownRegister { known, .. } =
+            crate::manifest::tests::kind(&manifest.complaints()[0])
+        else {
+            panic!("{:#?}", manifest.complaints());
+        };
         assert!(
-            action.contains("issue") && !action.contains("spec"),
-            "{action}"
+            known.iter().any(|r| r == "issue") && !known.iter().any(|r| r == "spec"),
+            "{known:?}"
         );
     }
 
@@ -1649,24 +1327,50 @@ mod plans_tests {
             present
         };
         assert!(tree_findings(&manifest, &base()).is_empty());
-        for (added, removed, at, what) in [
+        // Each expected kind names its path by `at`, the path it is reported at.
+        let p = |path: &str| PathBuf::from(path);
+        let entry_readme = |path: &str| TreeFinding::NoEntryReadme {
+            path: p(path),
+            register: MILESTONE_REGISTER.to_string(),
+            listing: "milestones".to_string(),
+        };
+        let in_plan =
+            |path: &str, dir: &str, kind: PlanKind, slice_file: bool| TreeFinding::StrayInPlan {
+                path: p(path),
+                dir: p(dir),
+                kind,
+                slice_file,
+            };
+        let numbered =
+            |path: &str, dir: NumberedDir| TreeFinding::StrayInNumbered { path: p(path), dir };
+        let not_anchor = |name: &str, why: EntryRefusal| TreeFinding::EntryNotAnchor {
+            register: MILESTONE_REGISTER.to_string(),
+            name: name.to_string(),
+            why,
+            parent: "plans".to_string(),
+        };
+        for (added, removed, at, kind) in [
             (
                 vec!["docs/plans/README.md/inner.md"],
                 vec!["docs/plans/README.md"],
                 "docs/plans/README.md",
-                "the plans directory has no README.md",
+                TreeFinding::PlansReadmeIsDirectory {
+                    readme: p("docs/plans/README.md"),
+                },
             ),
             (
                 vec!["docs/plans/milestones/m-one/README.md/inner.md"],
                 vec![],
                 "docs/plans/milestones/m-one",
-                "holds no README.md, so it is no milestone",
+                entry_readme("docs/plans/milestones/m-one"),
             ),
             (
                 vec!["docs/plans/specs.md"],
                 vec![],
                 "docs/plans/specs.md",
-                "sits in the plans directory",
+                TreeFinding::StrayInPlans {
+                    path: p("docs/plans/specs.md"),
+                },
             ),
             (
                 vec![
@@ -1675,15 +1379,19 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/milestones/m-one.md",
-                "one directory per milestone",
+                TreeFinding::StrayInEntries {
+                    path: p("docs/plans/milestones/m-one.md"),
+                    register: MILESTONE_REGISTER.to_string(),
+                    listing: "milestones".to_string(),
+                },
             ),
             (
                 vec!["docs/plans/specs/a-spec.md"],
                 vec![],
                 "docs/plans/specs/a-spec.md",
-                "is a spec file, and a spec is a directory  → move it to \
-                 `docs/plans/specs/a-spec/README.md`, and its Threads and Arguments sections into \
-                 `docs/plans/specs/a-spec/deliberation.md`",
+                TreeFinding::SpecFile {
+                    path: p("docs/plans/specs/a-spec.md"),
+                },
             ),
             (
                 vec![
@@ -1692,9 +1400,12 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/milestones/m-one/a-slice.md",
-                "a slice is a directory: move it to \
-                 `docs/plans/milestones/m-one/a-slice/README.md`, and its Threads and Arguments \
-                 sections into `docs/plans/milestones/m-one/a-slice/deliberation.md`",
+                in_plan(
+                    "docs/plans/milestones/m-one/a-slice.md",
+                    "docs/plans/milestones/m-one",
+                    PlanKind::Milestone,
+                    true,
+                ),
             ),
             (
                 vec![
@@ -1703,7 +1414,12 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/specs/a-spec/notes.md",
-                "sits in the spec directory `docs/plans/specs/a-spec`",
+                in_plan(
+                    "docs/plans/specs/a-spec/notes.md",
+                    "docs/plans/specs/a-spec",
+                    PlanKind::Spec,
+                    false,
+                ),
             ),
             (
                 vec![
@@ -1713,8 +1429,10 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/milestones/m-one/a-slice/search/discussion.md",
-                "sits in a search/ directory, which holds `discussion-<n>.txt` and \
-                 `design-audit-<n>.txt` alone",
+                numbered(
+                    "docs/plans/milestones/m-one/a-slice/search/discussion.md",
+                    NumberedDir::Search,
+                ),
             ),
             (
                 vec![
@@ -1723,19 +1441,23 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/milestones/m-one/harvested/loose.md",
-                "is no harvested slice",
+                TreeFinding::NotHarvestedSlice {
+                    path: p("docs/plans/milestones/m-one/harvested/loose.md"),
+                },
             ),
             (
                 vec!["docs/plans/specs/group/inner/deep/README.md"],
                 vec![],
                 "docs/plans/specs/group/inner",
-                "groups are one level deep",
+                TreeFinding::NoSpecInGroup {
+                    path: p("docs/plans/specs/group/inner"),
+                },
             ),
             (
                 vec!["docs/plans/milestones/side-notes/README.md"],
                 vec![],
                 "docs/plans/milestones/side-notes",
-                "is the name of a location",
+                not_anchor("side-notes", EntryRefusal::LocationName),
             ),
             (
                 vec![
@@ -1745,31 +1467,41 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/specs/a-spec",
-                "is a spec missing its head  → create `docs/plans/specs/a-spec/README.md`",
+                TreeFinding::UnheadedSpec {
+                    dir: p("docs/plans/specs/a-spec"),
+                },
             ),
             (
                 vec!["docs/plans/specs/a-group/a-spec/deliberation.md"],
                 vec![],
                 "docs/plans/specs/a-group/a-spec",
-                "is a spec missing its head",
+                TreeFinding::UnheadedSpec {
+                    dir: p("docs/plans/specs/a-group/a-spec"),
+                },
             ),
             (
                 vec!["docs/plans/specs/a-spec/search/discussion-1.txt"],
                 vec![],
                 "docs/plans/specs/a-spec",
-                "is a spec missing its head",
+                TreeFinding::UnheadedSpec {
+                    dir: p("docs/plans/specs/a-spec"),
+                },
             ),
             (
                 vec!["docs/plans/specs/a-spec/transcripts/1.txt"],
                 vec![],
                 "docs/plans/specs/a-spec",
-                "is a spec missing its head",
+                TreeFinding::UnheadedSpec {
+                    dir: p("docs/plans/specs/a-spec"),
+                },
             ),
             (
                 vec!["docs/plans/specs/a-group/a-spec/transcripts/1.txt"],
                 vec![],
                 "docs/plans/specs/a-group/a-spec",
-                "is a spec missing its head",
+                TreeFinding::UnheadedSpec {
+                    dir: p("docs/plans/specs/a-group/a-spec"),
+                },
             ),
             (
                 vec![
@@ -1778,13 +1510,18 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/specs/a-group/deliberation.md",
-                "sits in a group of specs/, which holds one directory per spec",
+                TreeFinding::StrayInSpecs {
+                    path: p("docs/plans/specs/a-group/deliberation.md"),
+                    in_group: true,
+                },
             ),
             (
                 vec!["docs/plans/specs/a-spec/README.md/x.md"],
                 vec![],
                 "docs/plans/specs/a-spec",
-                "is a spec missing its head",
+                TreeFinding::UnheadedSpec {
+                    dir: p("docs/plans/specs/a-spec"),
+                },
             ),
             (
                 vec![
@@ -1793,14 +1530,17 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/milestones/m-one/a-slice",
-                "holds no README.md, so it is no slice",
+                TreeFinding::NoSliceReadme {
+                    path: p("docs/plans/milestones/m-one/a-slice"),
+                },
             ),
             (
                 vec!["docs/plans/specs/a-group/b-spec.md"],
                 vec![],
                 "docs/plans/specs/a-group/b-spec.md",
-                "is a spec file, and a spec is a directory  → move it to \
-                 `docs/plans/specs/a-group/b-spec/README.md`",
+                TreeFinding::SpecFile {
+                    path: p("docs/plans/specs/a-group/b-spec.md"),
+                },
             ),
             (
                 vec![
@@ -1809,7 +1549,12 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/specs/a-spec/index.md",
-                "sits in the spec directory `docs/plans/specs/a-spec`",
+                in_plan(
+                    "docs/plans/specs/a-spec/index.md",
+                    "docs/plans/specs/a-spec",
+                    PlanKind::Spec,
+                    false,
+                ),
             ),
             (
                 vec![
@@ -1819,7 +1564,12 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/milestones/m-one/a-slice/index.md",
-                "sits in the slice directory",
+                in_plan(
+                    "docs/plans/milestones/m-one/a-slice/index.md",
+                    "docs/plans/milestones/m-one/a-slice",
+                    PlanKind::Slice,
+                    false,
+                ),
             ),
             (
                 vec![
@@ -1828,7 +1578,12 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/specs/a-spec/harvested",
-                "sits in the spec directory `docs/plans/specs/a-spec`",
+                in_plan(
+                    "docs/plans/specs/a-spec/harvested",
+                    "docs/plans/specs/a-spec",
+                    PlanKind::Spec,
+                    false,
+                ),
             ),
             (
                 vec![
@@ -1837,7 +1592,9 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/milestones/m-one/harvested/b-slice",
-                "is no harvested slice",
+                TreeFinding::NotHarvestedSlice {
+                    path: p("docs/plans/milestones/m-one/harvested/b-slice"),
+                },
             ),
             (
                 vec![
@@ -1846,7 +1603,9 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/milestones/m-one/harvested/A-Landed",
-                "`A-Landed` cannot be an entry id of the spec register",
+                TreeFinding::UnspellableHarvestedSlice {
+                    slice: "A-Landed".to_string(),
+                },
             ),
             (
                 vec![
@@ -1855,7 +1614,10 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/specs/a-spec/search/notes.txt",
-                "sits in a search/ directory",
+                numbered(
+                    "docs/plans/specs/a-spec/search/notes.txt",
+                    NumberedDir::Search,
+                ),
             ),
             (
                 vec![
@@ -1864,8 +1626,12 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/specs/a-spec/transcript.txt",
-                "sits in the spec directory `docs/plans/specs/a-spec`, which holds its README.md, \
-                 its deliberation.md, its search/ and its transcripts/",
+                in_plan(
+                    "docs/plans/specs/a-spec/transcript.txt",
+                    "docs/plans/specs/a-spec",
+                    PlanKind::Spec,
+                    false,
+                ),
             ),
             (
                 vec![
@@ -1874,7 +1640,10 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/specs/a-spec/search/discussion.txt",
-                "sits in a search/ directory",
+                numbered(
+                    "docs/plans/specs/a-spec/search/discussion.txt",
+                    NumberedDir::Search,
+                ),
             ),
             (
                 vec![
@@ -1883,7 +1652,10 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/milestones/m-one/search/design-audit.txt",
-                "sits in a search/ directory",
+                numbered(
+                    "docs/plans/milestones/m-one/search/design-audit.txt",
+                    NumberedDir::Search,
+                ),
             ),
             (
                 vec![
@@ -1892,7 +1664,10 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/specs/a-spec/search/discussion-x.txt",
-                "sits in a search/ directory",
+                numbered(
+                    "docs/plans/specs/a-spec/search/discussion-x.txt",
+                    NumberedDir::Search,
+                ),
             ),
             (
                 vec![
@@ -1901,8 +1676,10 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/specs/a-spec/transcripts/0.txt",
-                "sits in a transcripts/ directory, which holds `<n>.txt` alone, <n> a number \
-                 from 1  → move it out, or name it by the number of its discussion",
+                numbered(
+                    "docs/plans/specs/a-spec/transcripts/0.txt",
+                    NumberedDir::Transcripts,
+                ),
             ),
             (
                 vec![
@@ -1911,7 +1688,10 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/specs/a-spec/transcripts/a.txt",
-                "sits in a transcripts/ directory",
+                numbered(
+                    "docs/plans/specs/a-spec/transcripts/a.txt",
+                    NumberedDir::Transcripts,
+                ),
             ),
             (
                 vec![
@@ -1921,7 +1701,10 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/milestones/m-one/a-slice/transcripts/discussion-1.txt",
-                "sits in a transcripts/ directory",
+                numbered(
+                    "docs/plans/milestones/m-one/a-slice/transcripts/discussion-1.txt",
+                    NumberedDir::Transcripts,
+                ),
             ),
             (
                 vec![
@@ -1930,7 +1713,10 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/milestones/m-one/transcripts/sub",
-                "sits in a transcripts/ directory",
+                numbered(
+                    "docs/plans/milestones/m-one/transcripts/sub",
+                    NumberedDir::Transcripts,
+                ),
             ),
             (
                 vec![
@@ -1939,19 +1725,22 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/specs/a-spec/transcripts/1.txt",
-                "sits in a transcripts/ directory",
+                numbered(
+                    "docs/plans/specs/a-spec/transcripts/1.txt",
+                    NumberedDir::Transcripts,
+                ),
             ),
             (
                 vec!["docs/plans/milestones/plans/README.md"],
                 vec![],
                 "docs/plans/milestones/plans",
-                "is not two or more lower-case words",
+                not_anchor("plans", EntryRefusal::NotAnId),
             ),
             (
                 vec!["docs/plans/milestones/index/README.md"],
                 vec![],
                 "docs/plans/milestones/index",
-                "is not two or more lower-case words",
+                not_anchor("index", EntryRefusal::NotAnId),
             ),
             (
                 vec![
@@ -1960,7 +1749,9 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/milestones/m-one/sub",
-                "holds no README.md, so it is no slice",
+                TreeFinding::NoSliceReadme {
+                    path: p("docs/plans/milestones/m-one/sub"),
+                },
             ),
             (
                 vec![
@@ -1981,7 +1772,12 @@ mod plans_tests {
                 ],
                 vec![],
                 "docs/plans/milestones/m-one/stray.txt",
-                "sits in the milestone directory",
+                in_plan(
+                    "docs/plans/milestones/m-one/stray.txt",
+                    "docs/plans/milestones/m-one",
+                    PlanKind::Milestone,
+                    false,
+                ),
             ),
         ] {
             let mut present = base();
@@ -1996,11 +1792,7 @@ mod plans_tests {
                 }
             }
             let found = tree_findings(&manifest, &present);
-            assert_eq!(found.len(), 1, "{added:?}: {found:#?}");
-            assert!(
-                found[0].starts_with(at) && found[0].contains(what),
-                "{added:?}: {found:#?}"
-            );
+            assert_eq!(found, [(at.to_string(), kind)], "{added:?}");
         }
         // A milestone whose README is a directory is no anchor, so nothing defines it.
         let present: Vec<PathBuf> = ["docs/plans/milestones/m-one/README.md/inner.md"]
@@ -2021,12 +1813,14 @@ mod plans_tests {
             present.push(format!("docs/plans/specs/{name}/README.md"));
             present.push(format!("docs/plans/specs/{name}"));
             let found = tree_findings(&manifest, &present);
-            assert!(
-                found
-                    .iter()
-                    .any(|f| f.contains(&format!("the spec `{name}`'s name is the name of a kind"))),
-                "{name}: {found:#?}"
+            let named = (
+                format!("docs/plans/specs/{name}/README.md"),
+                TreeFinding::SpecNameTaken {
+                    id: name.to_string(),
+                    clash: NameClash::Kind,
+                },
             );
+            assert!(found.contains(&named), "{name}: {found:#?}");
         }
     }
 
@@ -2050,14 +1844,19 @@ mod plans_tests {
         ] {
             present.push(p.to_string());
         }
-        let found: Vec<String> = tree_findings(&manifest, &present)
+        let found: Vec<TreeFinding> = tree_findings(&manifest, &present)
             .into_iter()
-            .filter(|f| f.contains("out of the walk"))
+            .map(|(_, kind)| kind)
+            .filter(|kind| matches!(kind, TreeFinding::HomeOutsideWalk { .. }))
             .collect();
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(
-            found[0].contains("the spec register of `m-one`"),
-            "{found:#?}"
+        assert_eq!(
+            found,
+            [TreeFinding::HomeOutsideWalk {
+                list: WalkList::SkipDirs,
+                path: PathBuf::from("docs/plans/milestones/m-one"),
+                register: "spec".to_string(),
+                anchor: "m-one".to_string(),
+            }]
         );
     }
 
@@ -2073,22 +1872,36 @@ mod plans_tests {
             "[]",
             "[]",
         );
-        let complaints: Vec<&str> = manifest
+        let complaints: Vec<ManifestFinding> = manifest
             .complaints()
             .iter()
-            .map(|f| f.custom().expect("a custom").what.as_str())
+            .map(crate::manifest::tests::kind)
             .collect();
-        assert_eq!(complaints.len(), 1, "{complaints:#?}");
-        assert!(
-            complaints[0].contains("[registers.proposal]")
-                || complaints[0].contains("proposal register")
+        assert_eq!(
+            complaints,
+            [ManifestFinding::RegisterHomeAtPlans {
+                name: "proposal".to_string(),
+                dir: "plans".to_string(),
+            }]
         );
         assert!(manifest.plans());
         assert!(manifest.registers().by_name("proposal").is_none());
     }
 
+    /// Each finding of phase 2, as its location and its kind; a finding of another family fails the
+    /// test.
+    fn kinds(found: &[ModelFinding]) -> Vec<(String, TreeFinding)> {
+        found
+            .iter()
+            .map(|f| match f {
+                ModelFinding::Tree(tree) => (f.location(), tree.kind.clone()),
+                other => panic!("a finding of another family: {other:?}"),
+            })
+            .collect()
+    }
+
     /// The findings of phase 2 alone, over a listing.
-    fn tree_findings(manifest: &Manifest, present: &[String]) -> Vec<String> {
+    fn tree_findings(manifest: &Manifest, present: &[String]) -> Vec<(String, TreeFinding)> {
         let present: HashSet<PathBuf> = present.iter().map(PathBuf::from).collect();
         let directories = crate::phases::testing::implied_directories(&present);
         let inputs = TreeInputs {
@@ -2100,22 +1913,20 @@ mod plans_tests {
             refused: &[],
             links: &[],
         };
-        check(&Model::from_documents(Vec::new()), manifest, &inputs)
-            .iter()
-            .map(|f| {
-                format!(
-                    "{}  {}  → {}",
-                    f.location(),
-                    f.custom().expect("a custom").what,
-                    f.custom().expect("a custom").action
-                )
-            })
-            .collect()
+        kinds(&check(
+            &Model::from_documents(Vec::new()),
+            manifest,
+            &inputs,
+        ))
     }
 
     /// The phase-2 findings over a listing whose walked documents and installed copies are
     /// named, each empty, under a manifest declaring `[walk.citation-free]` with `table`.
-    fn citation_free_findings(table: &str, walked: &[&str], installed: &[&str]) -> Vec<String> {
+    fn citation_free_findings(
+        table: &str,
+        walked: &[&str],
+        installed: &[&str],
+    ) -> Vec<(String, TreeFinding)> {
         citation_free_over(table, walked, installed, &[])
     }
 
@@ -2126,7 +1937,7 @@ mod plans_tests {
         walked: &[&str],
         installed: &[&str],
         listed: &[&str],
-    ) -> Vec<String> {
+    ) -> Vec<(String, TreeFinding)> {
         let text = format!(
             "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n[walk.citation-free]\n{table}\n"
@@ -2159,17 +1970,7 @@ mod plans_tests {
         };
         let mut model = Model::from_documents(empty(walked));
         model.set_installed(empty(installed));
-        check(&model, &manifest, &inputs)
-            .iter()
-            .map(|f| {
-                format!(
-                    "{}  {}  → {}",
-                    f.location(),
-                    f.custom().expect("a custom").what,
-                    f.custom().expect("a custom").action
-                )
-            })
-            .collect()
+        kinds(&check(&model, &manifest, &inputs))
     }
 
     /// The claim: a glob of `[walk.citation-free]` that matches no file it is matched against is
@@ -2187,18 +1988,21 @@ mod plans_tests {
             &walked,
             &installed,
         );
-        assert_eq!(found.len(), 2, "{found:#?}");
-        assert!(
-            found[0].contains("`.claude/skills/*/SKILL.md` in [walk.citation-free] all matches no file the walk reads"),
-            "{found:#?}"
-        );
-        assert!(
-            found[1].contains("`nowhere/*.md` in [walk.citation-free] entries matches no file the walk reads and no installed copy"),
-            "{found:#?}"
-        );
-        assert!(
-            found.iter().all(|f| f.starts_with(MANIFEST_NAME)),
-            "{found:#?}"
+        let nothing = |glob: &str, level: Level| {
+            (
+                MANIFEST_NAME.to_string(),
+                TreeFinding::GlobMatchesNothing {
+                    glob: glob.to_string(),
+                    level,
+                },
+            )
+        };
+        assert_eq!(
+            found,
+            [
+                nothing(".claude/skills/*/SKILL.md", Level::All),
+                nothing("nowhere/*.md", Level::Entries),
+            ]
         );
     }
 
@@ -2223,12 +2027,11 @@ mod plans_tests {
         );
         assert_eq!(
             found,
-            vec![format!(
-                "{MANIFEST_NAME}  `.claude/workflows/knowledge-architect-*.js` in \
-                 [walk.citation-free] entries matches only installed files that are not markdown, \
-                 which no level reads  → delete the glob, or correct it so it matches a file the \
-                 walk reads or an installed markdown copy: the level reads the installed primer, \
-                 skills and agents, and no saved workflow"
+            [(
+                MANIFEST_NAME.to_string(),
+                TreeFinding::GlobMatchesUnreadInstalled {
+                    glob: ".claude/workflows/knowledge-architect-*.js".to_string(),
+                },
             )]
         );
     }
@@ -2245,13 +2048,13 @@ mod plans_tests {
         );
         assert_eq!(
             found,
-            vec![
-                "docs/both.md  the file is matched by `docs/b*.md` in [walk.citation-free] all and \
-                 by `docs/both.md` in [walk.citation-free] entries  → narrow one of the two \
-                 globs so that the file is declared at one level: `all` refuses every \
-                 reference, and `entries` admits what every installing project holds"
-                    .to_string()
-            ]
+            [(
+                "docs/both.md".to_string(),
+                TreeFinding::MatchedAtBothLevels {
+                    all: "docs/b*.md".to_string(),
+                    entries: "docs/both.md".to_string(),
+                },
+            )]
         );
     }
 
@@ -2261,36 +2064,25 @@ mod plans_tests {
     #[test]
     fn each_missing_part_of_the_plans_layout_is_one_phase_two_finding() {
         let manifest = declaring("");
-        for (gone, at, what) in [
+        let plan_home = |register: &str| TreeFinding::NoPlanHome {
+            anchor: "plans".to_string(),
+            register: register.to_string(),
+        };
+        for (gone, kind) in [
             (
                 "docs/plans",
-                "docs/plans",
-                "the plans directory `docs/plans` does not exist",
+                TreeFinding::NoPlansDirectory {
+                    path: PathBuf::from("docs/plans"),
+                },
             ),
-            (
-                "docs/plans/README.md",
-                "docs/plans/README.md",
-                "the plans directory has no README.md",
-            ),
-            (
-                "docs/plans/specs",
-                "docs/plans/specs",
-                "the anchor `plans` carries no spec directory",
-            ),
-            (
-                "docs/plans/milestones",
-                "docs/plans/milestones",
-                "the anchor `plans` carries no milestone directory",
-            ),
+            ("docs/plans/README.md", TreeFinding::NoPlansReadme),
+            ("docs/plans/specs", plan_home("spec")),
+            ("docs/plans/milestones", plan_home("milestone")),
         ] {
             let mut present = all_of("");
             present.retain(|p| p != gone && !p.starts_with(&format!("{gone}/")));
             let found = tree_findings(&manifest, &present);
-            assert_eq!(found.len(), 1, "{gone}: {found:#?}");
-            assert!(
-                found[0].starts_with(at) && found[0].contains(what),
-                "{gone}: {found:#?}"
-            );
+            assert_eq!(found, [(gone.to_string(), kind)], "{gone}");
         }
     }
 
@@ -2315,40 +2107,41 @@ mod plans_tests {
             links: &[],
         };
         let found = check(&Model::from_documents(Vec::new()), &manifest, &inputs);
-        assert_eq!(found.len(), 4, "{found:#?}");
-        for (finding, (head, why)) in found.iter().zip([
-            ("docs/a\\nb.md  ", "holds a line break"),
-            ("docs/c\\rd.md  ", "holds a line break"),
-            ("docs/e:f.md  ", "holds `:`, which Windows forbids"),
-            // Never respelled, as a path the checker joined is on Windows: the name would be another
-            // file's.
-            ("docs/g\\h.md  ", "holds `\\`, which Windows forbids"),
-        ]) {
-            assert!(
-                finding.custom().expect("a custom").what.contains(why),
-                "{found:#?}"
-            );
+        let refused = |why: NameRefusal| TreeFinding::RefusedName { why: Some(why) };
+        assert_eq!(
+            kinds(&found),
+            [
+                ("docs/a\\nb.md".to_string(), refused(NameRefusal::LineBreak)),
+                ("docs/c\\rd.md".to_string(), refused(NameRefusal::LineBreak)),
+                (
+                    "docs/e:f.md".to_string(),
+                    refused(NameRefusal::Forbidden(':'))
+                ),
+                // Never respelled, as a path the checker joined is on Windows: the name would be
+                // another file's.
+                (
+                    "docs/g\\h.md".to_string(),
+                    refused(NameRefusal::Forbidden('\\'))
+                ),
+            ]
+        );
+        for finding in &found {
             assert_eq!(finding.to_string().lines().count(), 2, "{finding}");
-            assert!(finding.to_string().starts_with(head), "{finding}");
         }
     }
 
-    /// The claim: a document whose parse cannot be trusted is reported with the repair its own
-    /// cause carries, a file outside the walk whose bytes cannot be had names the repair of
-    /// each of its two causes, and neither statement holds a repair. Mutations: the trouble's
-    /// action replaced by one text for every cause; the outside arm's second case dropped.
+    /// The claim: a document whose parse cannot be trusted is reported with the cause the parse
+    /// names, which carries its own repair, and a file outside the walk whose bytes cannot be had is
+    /// the kind whose repair names each of its two causes, with the reason it was given. Mutations:
+    /// the trouble replaced by one cause for every document; the outside arm's reason dropped.
     #[test]
     fn an_unread_file_is_told_the_repair_of_its_cause() {
         let manifest = declaring("");
         let present: HashSet<PathBuf> = all_of("").iter().map(PathBuf::from).collect();
         let directories = crate::phases::testing::implied_directories(&present);
         let mut model = Model::from_documents(Vec::new());
-        model.push_unreadable(
-            PathBuf::from("docs/a.md"),
-            "the statement".to_string(),
-            "the repair".to_string(),
-        );
-        model.push_not_utf8(PathBuf::from("docs/b.md"));
+        model.push_unreadable(PathBuf::from("docs/a.md"), Trouble::NoBlob);
+        model.push_unreadable(PathBuf::from("docs/b.md"), Trouble::NotUtf8);
         let outside = [(
             PathBuf::from("notes/c.txt"),
             crate::survey::Outside::Unreadable("git's reason".to_string()),
@@ -2362,54 +2155,20 @@ mod plans_tests {
             refused: &[],
             links: &[],
         };
-        let found = check(&model, &manifest, &inputs);
-        let at = |rel: &str| {
-            found
-                .iter()
-                .find(|f| f.path().expect("a path") == std::path::Path::new(rel))
-                .unwrap_or_else(|| panic!("no finding at {rel}: {found:#?}"))
-        };
+        let found = kinds(&check(&model, &manifest, &inputs));
+        let unparsed = |trouble: Trouble| TreeFinding::Unparsed { trouble };
         assert_eq!(
-            at("docs/a.md").custom().expect("a custom").what,
-            "the statement"
-        );
-        assert_eq!(
-            at("docs/a.md").custom().expect("a custom").action,
-            "the repair"
-        );
-        assert_eq!(
-            at("docs/b.md").custom().expect("a custom").what,
-            "this file's bytes are not UTF-8, so no check reads it"
-        );
-        assert!(
-            at("docs/b.md")
-                .custom()
-                .expect("a custom")
-                .action
-                .starts_with("re-encode it as UTF-8"),
-            "{found:#?}"
-        );
-        let outside = at("notes/c.txt");
-        assert!(
-            outside
-                .custom()
-                .expect("a custom")
-                .what
-                .ends_with(": git's reason"),
-            "{outside:#?}"
-        );
-        assert!(
-            outside
-                .custom()
-                .expect("a custom")
-                .action
-                .contains("make it readable to the user running the check")
-                && outside
-                    .custom()
-                    .expect("a custom")
-                    .action
-                    .contains("restore the missing object"),
-            "{outside:#?}"
+            found,
+            [
+                ("docs/a.md:1".to_string(), unparsed(Trouble::NoBlob)),
+                ("docs/b.md:1".to_string(), unparsed(Trouble::NotUtf8)),
+                (
+                    "notes/c.txt".to_string(),
+                    TreeFinding::OutsideUnreadable {
+                        reason: "git's reason".to_string(),
+                    },
+                ),
+            ]
         );
     }
 
@@ -2441,54 +2200,36 @@ mod plans_tests {
             refused: &[],
             links: &links,
         };
-        let found = check(&Model::from_documents(Vec::new()), &manifest, &inputs);
-        let at = |rel: &str| {
-            let hits: Vec<_> = found
-                .iter()
-                .filter(|f| f.path().expect("a path") == Path::new(rel))
-                .collect();
-            assert_eq!(hits.len(), 1, "{rel}: {found:#?}");
-            hits[0].clone()
-        };
-        let generated = at("docs/open-issues/index.md");
+        let found = kinds(&check(
+            &Model::from_documents(Vec::new()),
+            &manifest,
+            &inputs,
+        ));
         assert_eq!(
-            generated.custom().expect("a custom").what,
-            "`docs/open-issues/index.md` is a symlink where a generated file belongs"
-        );
-        assert!(
-            generated
-                .custom()
-                .expect("a custom")
-                .action
-                .starts_with("remove the link")
-                && generated
-                    .custom()
-                    .expect("a custom")
-                    .action
-                    .contains(" index` writes it into the working tree")
-                && generated
-                    .custom()
-                    .expect("a custom")
-                    .action
-                    .contains(" index --staged` into the index"),
-            "{generated:#?}"
-        );
-        let other = at("docs/notes.md");
-        assert!(
-            other
-                .custom()
-                .expect("a custom")
-                .action
-                .starts_with("replace it with the file it points at"),
-            "{other:#?}"
+            found,
+            [
+                (
+                    "docs/open-issues/index.md".to_string(),
+                    TreeFinding::GeneratedSymlink {
+                        path: PathBuf::from("docs/open-issues/index.md"),
+                    },
+                ),
+                (
+                    "docs/notes.md".to_string(),
+                    TreeFinding::Symlink {
+                        path: PathBuf::from("docs/notes.md"),
+                    },
+                ),
+            ]
         );
     }
 
-    /// The tree findings at one path, as `what  → action`.
-    fn findings_at(manifest: &Manifest, present: &[String], at: &str) -> Vec<String> {
+    /// The kinds of the tree findings at one path.
+    fn findings_at(manifest: &Manifest, present: &[String], at: &str) -> Vec<TreeFinding> {
         tree_findings(manifest, present)
             .into_iter()
-            .filter_map(|f| f.strip_prefix(&format!("{at}  ")).map(str::to_string))
+            .filter(|(location, _)| location == at)
+            .map(|(_, kind)| kind)
             .collect()
     }
 
@@ -2507,6 +2248,7 @@ mod plans_tests {
             present.extend(readme.iter().map(|p| p.to_string()));
             present
         };
+        let goals = || PathBuf::from("docs/goals");
         for (present, at, finding) in [
             (
                 {
@@ -2515,8 +2257,7 @@ mod plans_tests {
                     p
                 },
                 "docs/plans/README.md",
-                "the plans directory has no README.md  → create it; it says what the plans \
-                 directory holds, and keeps it in git while no plan document is open",
+                TreeFinding::NoPlansReadme,
             ),
             (
                 {
@@ -2525,40 +2266,41 @@ mod plans_tests {
                     p
                 },
                 "docs/plans/README.md",
-                "the plans directory has no README.md: `docs/plans/README.md` is a directory  \
-                 → move the directory aside and create the file; it says what the plans \
-                 directory holds",
+                TreeFinding::PlansReadmeIsDirectory {
+                    readme: PathBuf::from("docs/plans/README.md"),
+                },
             ),
             (
                 goals_as_dir(&[]),
                 "docs/goals/README.md",
-                "the goal directory `docs/goals` has no README.md  → create it; the README is \
-                 the directory home's head — an introduction, and a bullet list of markdown \
-                 links naming every subdocument",
+                TreeFinding::NoHeadingReadme {
+                    register: "goal".to_string(),
+                    dir: goals(),
+                },
             ),
             (
                 goals_as_dir(&["docs/goals/README.md", "docs/goals/README.md/inner.md"]),
                 "docs/goals/README.md",
-                "the goal directory `docs/goals` has no README.md: `docs/goals/README.md` is a \
-                 directory  → move the directory aside and create the file; the README is the \
-                 directory home's head — an introduction, and a bullet list of markdown links \
-                 naming every subdocument",
+                TreeFinding::HeadingReadmeIsDirectory {
+                    register: "goal".to_string(),
+                    dir: goals(),
+                    readme: PathBuf::from("docs/goals/README.md"),
+                },
             ),
         ] {
             assert_eq!(findings_at(&manifest, &present, at), [finding], "{at}");
         }
     }
 
-    /// The claim: a root CLAUDE.md kept out of the walk names the repair of each cause that holds,
-    /// a walk row's removal and a change to the generating extension's table, and the waiver of a
-    /// project that runs no agent under `claude`. Mutation checked: the extension's repair pushed
-    /// for a walk row too.
+    /// The claim: a root CLAUDE.md kept out of the walk names each cause that holds, a walk row and
+    /// the generating extension's table, and its repair is each cause's, a walk row's removal and a
+    /// change to that table, with the waiver of a project that runs no agent under `claude`.
+    /// Mutations checked: the extension's cause set for a walk row too; in the texts, the
+    /// extension's repair pushed for a walk row too.
     #[test]
     fn a_root_claude_md_outside_the_walk_names_the_repair_of_its_cause() {
         let waiver = "; or, where the project runs no agent under the `claude` harness, declare \
                       `harness = []` in [agents]";
-        let what = "the root CLAUDE.md is outside the walk, so the model lacks what it defines \
-                    and its import of the installed primer cannot be read";
         let row = "remove the row of [walk] that keeps it out";
         let extension = "change the table of the extension that generates it, so that it \
                          generates another file";
@@ -2566,27 +2308,43 @@ mod plans_tests {
             manifest.record_extensions(Vec::new(), Vec::new(), vec![PathBuf::from("CLAUDE.md")]);
             manifest
         };
-        for (manifest, repair) in [
+        for (manifest, by_row, by_extension, repair) in [
             (
                 declaring_full("", "", "[]", "[\"CLAUDE.md\"]", "[]", "[]"),
+                true,
+                false,
                 row.to_string(),
             ),
-            (generating(declaring("")), extension.to_string()),
+            (
+                generating(declaring("")),
+                false,
+                true,
+                extension.to_string(),
+            ),
             (
                 generating(declaring_full("", "", "[]", "[\"CLAUDE.md\"]", "[]", "[]")),
+                true,
+                true,
                 format!("{row}, and {extension}"),
             ),
         ] {
+            let kind = TreeFinding::RootInstructionsOutsideWalk {
+                by_row,
+                by_extension,
+            };
             assert_eq!(
                 findings_at(&manifest, &all_of(""), "CLAUDE.md"),
-                [format!("{what}  → {repair}{waiver}")],
+                std::slice::from_ref(&kind)
             );
+            // The repair each cause names is the texts' choice, from the two bricks.
+            let (_, action) = kind.texts(&RenderContext::default());
+            assert_eq!(action, format!("{repair}{waiver}"));
         }
     }
 
     /// The claim: a heading markdown reads and the checker does not names the repair for a line
-    /// meant as a heading and for a line of `-` or `=` meant as none. A regression guard on the
-    /// text: no logic chooses between the two.
+    /// meant as a heading and for a line of `-` or `=` meant as none: one kind, whose texts name
+    /// both. A regression guard: no logic chooses between the two.
     #[test]
     fn an_unread_heading_names_the_repair_for_an_underline_meant_as_none() {
         let manifest = declaring("");
@@ -2605,29 +2363,16 @@ mod plans_tests {
             PathBuf::from("notes.md"),
             "# Notes\n\nA paragraph\n---\n".to_string(),
         )]);
-        let found: Vec<String> = check(&model, &manifest, &inputs)
-            .iter()
-            .map(|f| {
-                format!(
-                    "{}  {}  → {}",
-                    f.location(),
-                    f.custom().expect("a custom").what,
-                    f.custom().expect("a custom").action
-                )
-            })
-            .collect();
+        let found = kinds(&check(&model, &manifest, &inputs));
         assert_eq!(
             found,
-            ["notes.md:3  markdown reads a heading here that the checker does not read  → write \
-              it as a line that opens with `#` marks and holds text, with no list or block-quote \
-              marker before them; where a line of `-` or `=` under it is meant as no heading, put \
-              a blank line above that line"]
+            [("notes.md:3".to_string(), TreeFinding::UnreadHeading)]
         );
     }
 
     /// The phase-2 findings over a project whose Component `part` holds, beside every home it
     /// owes, `home` with `text`.
-    fn foreign_home_findings(home: &str, text: &str) -> Vec<String> {
+    fn foreign_home_findings(home: &str, text: &str) -> Vec<(String, TreeFinding)> {
         let manifest = declaring("\"part\"");
         let mut present = all_of("");
         for name in [
@@ -2657,17 +2402,7 @@ mod plans_tests {
             links: &[],
         };
         let model = Model::from_documents(vec![(PathBuf::from(home), text.to_string())]);
-        check(&model, &manifest, &inputs)
-            .iter()
-            .map(|f| {
-                format!(
-                    "{}  {}  → {}",
-                    f.location(),
-                    f.custom().expect("a custom").what,
-                    f.custom().expect("a custom").action
-                )
-            })
-            .collect()
+        kinds(&check(&model, &manifest, &inputs))
     }
 
     /// The claim: a home, in a Component other than the root, of a register the root alone
@@ -2682,16 +2417,17 @@ mod plans_tests {
     /// level-3 goal, to be deleted.
     #[test]
     fn a_foreign_root_home_holding_a_slugged_heading_at_any_level_has_its_entries_moved() {
-        let moved =
-            |register: &str, through: &str| {
-                format!(
-                "`part/docs/{register}.md` is a home of the {} register in the component `part`, \
-                 which the project's root alone carries  → move each entry to the root's home of \
-                 the register, {through}, or turn it into a design head of `part`; then delete the \
-                 home",
-                if register == "goals" { "goal" } else { "principle" }
+        let foreign = |home: &str, register: &str, holds_entries: bool| {
+            (
+                home.to_string(),
+                TreeFinding::ForeignRootHome {
+                    home: PathBuf::from(home),
+                    register: register.to_string(),
+                    component: "part".to_string(),
+                    holds_entries,
+                },
             )
-            };
+        };
         let goal = "a goal through the project's goal-setting";
         let principle = "a principle through the project's decision-recording";
         for (register, text, through) in [
@@ -2713,10 +2449,22 @@ mod plans_tests {
             ),
         ] {
             let home = format!("part/docs/{register}.md");
+            let name = if register == "goals" {
+                "goal"
+            } else {
+                "principle"
+            };
             let found = foreign_home_findings(&home, text);
+            assert_eq!(found, [foreign(&home, name, true)], "{text}");
+            // The skill each register's entry moves through is the texts' choice, from the
+            // register's brick.
+            let (_, action) = found[0].1.texts(&RenderContext::default());
             assert_eq!(
-                found,
-                [format!("{home}  {}", moved(register, through))],
+                action,
+                format!(
+                    "move each entry to the root's home of the register, {through}, or turn it \
+                     into a design head of `part`; then delete the home"
+                ),
                 "{text}"
             );
         }
@@ -2724,12 +2472,9 @@ mod plans_tests {
             "part/docs/principles.md",
             "# Principles\n\n## No slug here\n\nIt.\n",
         );
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(
-            found[0].ends_with(
-                "→ delete it; it holds no entry, and the root's home is the register's one home"
-            ),
-            "{found:#?}"
+        assert_eq!(
+            found,
+            [foreign("part/docs/principles.md", "principle", false)]
         );
     }
 }

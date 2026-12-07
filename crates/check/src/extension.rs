@@ -288,6 +288,7 @@ pub trait Prepared {
 mod tests {
     use super::{configure, Extension, Prepared, Purpose, Resolution, Tree};
     use crate::model::Manifest;
+    use crate::model::ManifestFinding;
     use crate::model::Model;
     use std::path::Path;
 
@@ -330,15 +331,16 @@ mod tests {
         fn resolve(&mut self, _: &Manifest) -> Resolution {
             let mut resolution = Resolution::default();
             if self.complains {
-                resolution
-                    .complaints
-                    .push(crate::model::ModelFinding::in_file(
-                        "manifest",
+                resolution.complaints.push(
+                    crate::model::Custom::in_file(
+                        "resolving",
                         "resolve",
                         crate::model::MANIFEST_NAME,
                         "theirs",
                         "repair",
-                    ));
+                    )
+                    .into(),
+                );
             } else {
                 resolution
                     .paths
@@ -404,12 +406,15 @@ mod tests {
         );
         let declared = stop(false);
         assert_eq!(declared.phase, Phase::Tree);
+        let asserted = crate::model::ModelFinding::from(crate::model::Found::in_file(
+            crate::model::TreeFinding::DeclaredPathMissing {
+                list: "a label".to_string(),
+                path: "no/such".into(),
+            },
+            crate::model::MANIFEST_NAME,
+        ));
         assert!(
-            declared.findings.iter().any(|f| f
-                .custom()
-                .expect("a custom")
-                .what
-                .contains("`no/such`")),
+            declared.findings.contains(&asserted),
             "{:#?}",
             declared.findings
         );
@@ -423,24 +428,30 @@ mod tests {
         Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
     }
 
-    fn complaints(tables: &str, extensions: &mut [Box<dyn Extension>]) -> Vec<String> {
+    /// The kind of a complaint of the manifest's resolution.
+    fn kind(f: &crate::model::ModelFinding) -> ManifestFinding {
+        match f {
+            crate::model::ModelFinding::Manifest(found) => found.kind.clone(),
+            other => panic!("not a finding of the manifest's resolution: {other:?}"),
+        }
+    }
+
+    fn complaints(tables: &str, extensions: &mut [Box<dyn Extension>]) -> Vec<ManifestFinding> {
         let mut manifest = manifest_with(tables);
         configure(&mut manifest, extensions);
-        manifest
-            .complaints()
-            .iter()
-            .map(|f| f.custom().expect("a custom").what.clone())
-            .collect()
+        manifest.complaints().iter().map(kind).collect()
     }
 
     #[test]
     fn a_table_no_extension_claims_is_a_complaint() {
         // A `[lint]` table left behind, read by nothing, would look like a check in force.
         let found = complaints("[lint]\nexempt-files = []\n", &mut []);
-        assert_eq!(found.len(), 1, "{found:?}");
-        assert!(
-            found[0].contains("[lint] is a table no extension"),
-            "{found:?}"
+        assert_eq!(
+            found,
+            [ManifestFinding::UnreadExtensionKey {
+                key: "lint".to_string(),
+                table: true
+            }]
         );
         let found = complaints("[claimed]\n", &mut [Box::new(Claiming)]);
         assert!(found.is_empty(), "a claimed table is read: {found:?}");
@@ -453,20 +464,25 @@ mod tests {
         )
         .expect("a declaration");
         configure(&mut manifest, &mut []);
-        let found: Vec<String> = manifest
-            .complaints()
-            .iter()
-            .map(|f| f.custom().expect("a custom").what.clone())
-            .collect();
-        assert_eq!(found.len(), 1, "{found:?}");
-        assert!(found[0].contains("`stray` is a top-level key"), "{found:?}");
+        let found: Vec<ManifestFinding> = manifest.complaints().iter().map(kind).collect();
+        assert_eq!(
+            found,
+            [ManifestFinding::UnreadExtensionKey {
+                key: "stray".to_string(),
+                table: false
+            }]
+        );
     }
 
     #[test]
     fn a_claimed_table_the_manifest_leaves_out_is_a_complaint() {
         // Otherwise a manifest could switch an extension off by leaving its table out.
         let found = complaints("", &mut [Box::new(Claiming)]);
-        assert_eq!(found.len(), 1, "{found:?}");
-        assert!(found[0].contains("[claimed] is missing"), "{found:?}");
+        assert_eq!(
+            found,
+            [ManifestFinding::MissingExtensionTable {
+                key: "claimed".to_string()
+            }]
+        );
     }
 }

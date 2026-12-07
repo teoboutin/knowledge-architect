@@ -16,7 +16,7 @@ use std::path::Path;
 use serde::Deserialize;
 
 use crate::finding::ModelFinding;
-use crate::manifest::MANIFEST_NAME;
+use crate::manifest::{GlobRefusal, ManifestFinding};
 
 /// The table as written: two lists of globs, each empty by default.
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -29,7 +29,7 @@ pub(crate) struct Declared {
 }
 
 /// What a citation-free file may hold.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Level {
     /// No reference at all: a span that parses as one is a finding whether or not it resolves,
     /// and no span of the file is resolved. Matched against the files the walk reads.
@@ -79,20 +79,20 @@ impl Glob {
     /// match nothing, or what it matched would depend on where the manifest sits. A `[walk]` path
     /// drops its `.` and empty segments where a glob refuses them, per
     /// `design@model@citation-free-glob-spelling`.
-    fn parse(text: &str) -> Result<Self, &'static str> {
+    fn parse(text: &str) -> Result<Self, GlobRefusal> {
         if text.is_empty() {
-            return Err("is empty");
+            return Err(GlobRefusal::Empty);
         }
         if text.starts_with('/') {
-            return Err("is not project-relative");
+            return Err(GlobRefusal::NotProjectRelative);
         }
         let directory = text.ends_with('/');
         let body = text.strip_suffix('/').unwrap_or(text);
         let mut segments = Vec::new();
         for segment in body.split('/') {
             segments.push(match segment {
-                "" => return Err("holds an empty segment"),
-                "." | ".." => return Err("spells a `.` or a `..` segment"),
+                "" => return Err(GlobRefusal::EmptySegment),
+                "." | ".." => return Err(GlobRefusal::DotSegment),
                 "**" => Segment::Any,
                 pattern => Segment::Pattern(pattern.to_string()),
             });
@@ -234,15 +234,14 @@ pub(crate) fn resolve(declared: &Declared, complaints: &mut Vec<ModelFinding>) -
             .filter_map(|text| match Glob::parse(text) {
                 Ok(glob) => Some(glob),
                 Err(why) => {
-                    complaints.push(ModelFinding::in_file(
-                        "manifest",
-                        "resolve",
-                        MANIFEST_NAME,
-                        format!("`{text}` in [walk.citation-free] {} {why}", level.key()),
-                        "spell the glob the way git lists a path, relative to the manifest's \
-                         directory, with no leading `/`, no `.` or `..` segment and no empty \
-                         segment; the glob declares nothing until then",
-                    ));
+                    complaints.push(
+                        ManifestFinding::RefusedGlob {
+                            text: text.clone(),
+                            level,
+                            why,
+                        }
+                        .on_manifest(),
+                    );
                     None
                 }
             })
@@ -396,15 +395,23 @@ mod tests {
         };
         let mut complaints = Vec::new();
         let resolved = resolve(&declared, &mut complaints);
-        assert_eq!(complaints.len(), 5, "{complaints:#?}");
-        assert!(complaints.iter().all(|c| c
-            .custom()
-            .expect("a custom")
-            .what
-            .contains("in [walk.citation-free] all")));
+        let refused = |text: &str, why| ManifestFinding::RefusedGlob {
+            text: text.to_string(),
+            level: Level::All,
+            why,
+        };
         assert_eq!(
-            complaints[0].custom().expect("a custom").what,
-            "`/abs` in [walk.citation-free] all is not project-relative"
+            complaints
+                .iter()
+                .map(crate::manifest::tests::kind)
+                .collect::<Vec<_>>(),
+            [
+                refused("/abs", GlobRefusal::NotProjectRelative),
+                refused("../x", GlobRefusal::DotSegment),
+                refused("a//b", GlobRefusal::EmptySegment),
+                refused("", GlobRefusal::Empty),
+                refused("./a", GlobRefusal::DotSegment),
+            ]
         );
         let kept: Vec<&str> = resolved.globs().map(|(_, g)| g.as_str()).collect();
         assert_eq!(kept, vec!["kept/*.md"]);
@@ -451,14 +458,17 @@ mod tests {
     #[test]
     fn the_manifest_holds_a_refused_glob_as_a_complaint() {
         let manifest = parsed("all = [\"../x\", \"kept/*.md\"]").expect("a manifest");
-        let complaints: Vec<&str> = manifest
-            .complaints()
-            .iter()
-            .map(|c| c.custom().expect("a custom").what.as_str())
-            .collect();
         assert_eq!(
-            complaints,
-            vec!["`../x` in [walk.citation-free] all spells a `.` or a `..` segment"]
+            manifest
+                .complaints()
+                .iter()
+                .map(crate::manifest::tests::kind)
+                .collect::<Vec<_>>(),
+            [ManifestFinding::RefusedGlob {
+                text: "../x".to_string(),
+                level: Level::All,
+                why: GlobRefusal::DotSegment,
+            }]
         );
         let kept: Vec<&str> = manifest
             .citation_free()

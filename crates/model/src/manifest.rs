@@ -24,10 +24,16 @@ use std::path::{Path, PathBuf};
 use serde::Deserialize;
 
 use crate::citation_free::CitationFree;
-use crate::finding::{slashed, ModelFinding};
+use crate::finding::{Found, ModelFinding};
 
+mod finding;
 mod registers;
 mod toml_key;
+
+pub use finding::{
+    Anchor, CarriedRefusal, CategoryRefusal, ChangelogList, ComponentRefusal, Declaration,
+    GlobRefusal, ManifestFinding, PathRefusal, PreambleKey,
+};
 
 pub(crate) use registers::RegisterDecl;
 use registers::{build_registers, resolve_registers};
@@ -667,17 +673,9 @@ impl Manifest {
             .as_ref()
             .map(|t| t.assembled().to_path_buf());
         if let Some(path) = assembled.filter(|p| manifest.owned(p)) {
-            manifest.complaints.push(ModelFinding::in_file(
-                "manifest",
-                "parse",
-                MANIFEST_NAME,
-                format!(
-                    "[changelog] assembled names `{}`, in the installer's namespace",
-                    slashed(&path)
-                ),
-                "name a path outside the installer's namespace: the install deletes a file it \
-                 does not ship there",
-            ));
+            manifest
+                .complaints
+                .push(ManifestFinding::AssembledInNamespace { path }.on_manifest());
         }
         // The family `manifest` is collected here, so it is put in the order a run prints it.
         crate::finding::sort_by_source(&mut manifest.complaints, ModelFinding::source);
@@ -721,8 +719,13 @@ impl Manifest {
     /// Whether the complaint about `[project] checker-version` stands, and its text.
     pub fn pin_complaint(&self) -> Option<&ModelFinding> {
         self.complaints.iter().find(|f| {
-            f.custom()
-                .is_some_and(|c| c.what.starts_with("[project] checker-version"))
+            matches!(
+                f,
+                ModelFinding::Manifest(Found {
+                    kind: ManifestFinding::PinAbsent | ManifestFinding::PinNotAVersion { .. },
+                    ..
+                })
+            )
         })
     }
 
@@ -902,17 +905,17 @@ pub fn normalise_one(list: &str, path: &mut PathBuf, complaints: &mut Vec<ModelF
                 out.push(name);
                 continue;
             }
-            Segment::ParentDir => "spells a `..` segment",
-            Segment::RootDir | Segment::Prefix(_) => "is not project-relative",
+            Segment::ParentDir => PathRefusal::ParentSegment,
+            Segment::RootDir | Segment::Prefix(_) => PathRefusal::NotProjectRelative,
         };
-        complaints.push(ModelFinding::in_file(
-            "manifest",
-            "normalise_one",
-            MANIFEST_NAME,
-            format!("`{}` in {list} {why}", path.display()),
-            "spell the path the way git lists it, relative to the manifest's directory with \
-             no `..` and no leading `/`; the row is acted on by nothing until then",
-        ));
+        complaints.push(
+            ManifestFinding::PathRefused {
+                list: list.to_string(),
+                path: path.clone(),
+                why,
+            }
+            .on_manifest(),
+        );
         return false;
     }
     *path = out;
@@ -942,24 +945,19 @@ fn resolve_search_whole_for(
     let root = declared.project.name.clone();
     let names = component_names(declared);
     for register in registers.0.iter_mut() {
-        let table = keyed_table("registers", &register.name);
+        let name = register.name.clone();
         register.search_whole_for.retain(|component| {
             if names.contains(component) {
                 return true;
             }
-            complaints.push(ModelFinding::in_file(
-                "manifest",
-                "resolve_search_whole_for",
-                MANIFEST_NAME,
-                format!(
-                    "{table} search-whole-for names `{component}`, which is no \
-                     component of this project"
-                ),
-                format!(
-                    "name a component as a reference does, `{root}` or the last segment of a row \
-                     of [project] components, or remove the name"
-                ),
-            ));
+            complaints.push(
+                ManifestFinding::SearchWholeForUnknown {
+                    register: name.clone(),
+                    component: component.clone(),
+                    root: root.clone(),
+                }
+                .on_manifest(),
+            );
             false
         });
     }
@@ -1006,58 +1004,37 @@ fn resolve_components(
     }
     for register in registers.0.iter_mut().filter(|r| !r.components.is_empty()) {
         let name = register.name.clone();
-        let table = keyed_table("registers", &name);
         let dir = register.dir.clone();
         let mut kept = Vec::new();
         for component in std::mem::take(&mut register.components) {
             // Each refusal carries the repair its own cause needs: an unknown name is a
             // misspelling or a row to drop, and the other three keep the component and move the
             // home.
-            let why: Option<(String, String)> = if !names.contains(&component) {
-                Some((
-                    "which is no component of this project".to_string(),
-                    format!(
-                        "name a component as a reference does, `{root}` or the last segment of \
-                         a row of [project] components, or remove the name"
-                    ),
-                ))
+            let why = if !names.contains(&component) {
+                Some(ComponentRefusal::NoComponent { root: root.clone() })
             } else if dir == CARRIER_DIR {
-                Some((
-                    format!(
-                        "whose home would be the component's docs/ itself, with `dir = \"{CARRIER_DIR}\"`"
-                    ),
-                    "give the register a directory of its own, or remove the name and carry the \
-                     register by a location, which keeps it at the location's own path"
-                        .to_string(),
-                ))
+                Some(ComponentRefusal::AtCarrierDir)
             } else if component == root && Path::new("docs").join(&dir) == Path::new(PLANS_DIR) {
-                Some((
-                    format!("whose home would be the plans directory {PLANS_DIR}/"),
-                    "give the register another directory; the tool constructs the anchor `plans` \
-                     at that one"
-                        .to_string(),
-                ))
+                Some(ComponentRefusal::AtPlansDir)
             } else if let Some((_, _, other)) =
                 taken.iter().find(|(c, d, _)| *c == component && *d == dir)
             {
-                Some((
-                    format!("which keeps the {other} register at docs/{dir}/ already"),
-                    format!(
-                        "give the {name} register another directory; one directory answers for \
-                         one register"
-                    ),
-                ))
+                Some(ComponentRefusal::DirTaken {
+                    other: other.clone(),
+                    dir: dir.clone(),
+                })
             } else {
                 None
             };
             match why {
-                Some((why, action)) => complaints.push(ModelFinding::in_file(
-                    "manifest",
-                    "resolve_components",
-                    MANIFEST_NAME,
-                    format!("{table} names the component `{component}`, {why}"),
-                    action,
-                )),
+                Some(why) => complaints.push(
+                    ManifestFinding::ComponentRefused {
+                        register: name.clone(),
+                        component,
+                        why,
+                    }
+                    .on_manifest(),
+                ),
                 None => {
                     taken.push((component.clone(), dir.clone(), name.clone()));
                     kept.push(component);
@@ -1070,30 +1047,15 @@ fn resolve_components(
 
 /// One anchor as the declaration names it, before it is accepted.
 struct Candidate {
-    name: String,
-    path: PathBuf,
-    is_component: bool,
+    /// The anchor, as a finding on it names it.
+    anchor: Anchor,
     /// Every register directory the anchor would carry, with the register's name.
     homes: Vec<(String, PathBuf)>,
-    /// Where the declaration sits, as a complaint names it.
-    declared_at: String,
-    /// Whether this is the anchor `plans`, which the tool constructs rather than a row declares.
-    tool_built: bool,
-    /// Whether this is the project's root, named by `[project] name` rather than by a row.
-    is_root: bool,
 }
 
 impl Candidate {
     fn depth(&self) -> usize {
-        self.path.components().count()
-    }
-
-    fn kind(&self) -> &'static str {
-        if self.is_component {
-            "component"
-        } else {
-            "location"
-        }
+        self.anchor.path.components().count()
     }
 }
 
@@ -1141,30 +1103,28 @@ fn resolve_anchors(
             .collect()
     };
     let mut candidates: Vec<Candidate> = vec![Candidate {
-        name: declared.project.name.clone(),
-        path: PathBuf::new(),
-        is_component: true,
+        anchor: Anchor {
+            name: declared.project.name.clone(),
+            path: PathBuf::new(),
+            declared: Declaration::Root,
+        },
         homes: component_homes(&declared.project.name, Path::new("")),
-        declared_at: "[project] name".to_string(),
-        tool_built: false,
-        is_root: true,
     }];
     // Pushed right after the root, so the stable sort below puts it first among the anchors
     // of its depth: a declared anchor at the plans directory is then the one refused, and the
     // repair a complaint names is the declaration a project can change.
     let plans_dir = PathBuf::from(PLANS_DIR);
     candidates.push(Candidate {
-        name: crate::entity::PLANS_ANCHOR.to_string(),
         homes: [SPEC_REGISTER, MILESTONE_REGISTER]
             .iter()
             .filter_map(|r| registers.by_name(r))
             .map(|r| (r.name.clone(), plans_dir.join(&r.dir)))
             .collect(),
-        path: plans_dir,
-        is_component: false,
-        declared_at: format!("the anchor `plans` the tool constructs at {PLANS_DIR}/"),
-        tool_built: true,
-        is_root: false,
+        anchor: Anchor {
+            name: crate::entity::PLANS_ANCHOR.to_string(),
+            path: plans_dir,
+            declared: Declaration::Plans,
+        },
     });
     for row in &declared.project.components {
         let path = &row.path;
@@ -1172,86 +1132,62 @@ fn resolve_anchors(
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        // A refused row is shown as the manifest writes it, per
-        // `principle@printed-paths-with-slashes`, so the reader finds the row to edit; an empty
-        // row is shown as the TOML string `""`, since an empty span shows the reader nothing.
-        let shown = if row.written.is_empty() {
-            "\"\""
-        } else {
-            &row.written
-        };
-        let declared_at = format!("[project] components row `{shown}`");
         candidates.push(Candidate {
             homes: component_homes(&name, path),
-            name,
-            path: path.clone(),
-            is_component: true,
-            declared_at,
-            tool_built: false,
-            is_root: false,
+            anchor: Anchor {
+                name,
+                path: path.clone(),
+                declared: Declaration::ComponentRow {
+                    written: row.written.clone(),
+                },
+            },
         });
     }
     for (name, decl) in &mut declared.locations {
-        let table = keyed_table("locations", name);
         // A location carries the registers it names, and a name that is no register is a
         // complaint against the row rather than a register the location silently lacks.
         let mut dirs: Vec<(String, String)> = Vec::new();
         decl.registers.retain(|register| {
-            let Some(known) = registers.by_name(register) else {
-                complaints.push(ModelFinding::in_file(
-                    "manifest",
-                    "resolve_anchors",
-                    MANIFEST_NAME,
-                    format!("{table} carries `{register}`, which is no register"),
-                    format!(
-                        "declare it in {}, or name one of {}",
-                        keyed_table("registers", register),
-                        registers.listed()
-                    ),
-                ));
+            let location = name.clone();
+            let register = register.clone();
+            let Some(known) = registers.by_name(&register) else {
+                complaints.push(
+                    ManifestFinding::LocationUnknownRegister {
+                        location,
+                        register,
+                        known: registers.listed(),
+                    }
+                    .on_manifest(),
+                );
                 return false;
             };
-            if Registers::is_plan_register(register) {
-                complaints.push(ModelFinding::in_file(
-                    "manifest",
-                    "resolve_anchors",
-                    MANIFEST_NAME,
-                    format!("{table} carries `{register}`, a plan register"),
-                    format!(
-                        "remove it from the row; the plan anchors, which the tool constructs under \
-                         {PLANS_DIR}/, carry it alone"
-                    ),
-                ));
+            if Registers::is_plan_register(&register) {
+                complaints.push(
+                    ManifestFinding::LocationPlanRegister { location, register }.on_manifest(),
+                );
                 return false;
             }
             // The root carries a root-scoped register by a rule no declaration changes, per
             // `design@model@goal-register-carried-by-the-root-alone`, so a location naming one would hold a second
             // home of a register cited with no anchor, which no reference could tell apart.
             if known.scope == Scope::Root {
-                complaints.push(ModelFinding::in_file(
-                    "manifest",
-                    "resolve_anchors",
-                    MANIFEST_NAME,
-                    format!("{table} carries `{register}`, which the project's root alone carries"),
-                    "remove it from the row; its entries go in the root's home of the register",
-                ));
+                complaints.push(
+                    ManifestFinding::LocationRootRegister { location, register }.on_manifest(),
+                );
                 return false;
             }
             // Two of its registers at one directory: the same collision the component
             // registers are refused for, per location.
             if let Some((other, _)) = dirs.iter().find(|(_, dir)| *dir == known.dir) {
-                complaints.push(ModelFinding::in_file(
-                    "manifest",
-                    "resolve_anchors",
-                    MANIFEST_NAME,
-                    format!(
-                        "{table} carries the {} and {other} registers at one \
-                         directory, `{}`",
-                        known.name, known.dir
-                    ),
-                    "give each register a directory of its own; one home answers for one \
-                     register, and the other's references resolve to nothing",
-                ));
+                complaints.push(
+                    ManifestFinding::LocationRegistersShareDir {
+                        location,
+                        register: known.name.clone(),
+                        other: other.clone(),
+                        dir: known.dir.clone(),
+                    }
+                    .on_manifest(),
+                );
                 return false;
             }
             dirs.push((known.name.clone(), known.dir.clone()));
@@ -1271,271 +1207,146 @@ fn resolve_anchors(
                 if *register == at_path {
                     return true;
                 }
-                complaints.push(ModelFinding::in_file(
-                    "manifest",
-                    "resolve_anchors",
-                    MANIFEST_NAME,
-                    format!(
-                        "{table} carries the {at_path} register at its own path, and \
-                         `{register}` besides"
-                    ),
-                    "declare another location for it; the location is the home of the register \
-                     it carries at its own path, and every other home would sit inside that one",
-                ));
+                complaints.push(
+                    ManifestFinding::LocationRegisterBesideCarrier {
+                        location: name.clone(),
+                        carrier: at_path.clone(),
+                        register: register.clone(),
+                    }
+                    .on_manifest(),
+                );
                 false
             });
         }
         candidates.push(Candidate {
-            name: name.clone(),
-            path: decl.path.clone(),
-            is_component: false,
             homes: decl
                 .registers
                 .iter()
                 .filter_map(|r| registers.by_name(r))
                 .map(|r| (r.name.clone(), r.home_in(&decl.path)))
                 .collect(),
-            declared_at: table,
-            tool_built: false,
-            is_root: false,
+            anchor: Anchor {
+                name: name.clone(),
+                path: decl.path.clone(),
+                declared: Declaration::Location,
+            },
         });
     }
     // Stable, so among equals the order the candidates were pushed in decides: `plans` first,
     // then components in declaration order, then locations in name order.
-    candidates.sort_by_key(|c| (c.depth(), !(c.is_component || c.tool_built)));
+    candidates.sort_by_key(|c| {
+        (
+            c.depth(),
+            !(c.anchor.is_component() || c.anchor.tool_built()),
+        )
+    });
 
     let mut accepted: Vec<Candidate> = Vec::new();
     let mut plans = false;
     for candidate in candidates {
-        let mut refuse = |what: String, action: &str| {
-            complaints.push(ModelFinding::in_file(
-                "manifest",
-                "resolve_anchors",
-                MANIFEST_NAME,
-                what,
-                action,
-            ));
-        };
-        if !crate::entity::is_anchor_name(&candidate.name) {
-            // Where the name comes from decides what is edited: the project's name is a key, a
-            // component's is its directory's last segment, and a location's is its table's key.
-            // A component row with no last segment, `.` or an empty string once normalised,
-            // spells the root's path, and the root is a component already.
-            let action = if candidate.is_root {
-                "rename the project in [project] name, in letters, digits, `.`, `-` and `_`"
-            } else if candidate.is_component && candidate.name.is_empty() {
-                "delete the row; it spells the project's root, which is a component already"
-            } else if candidate.is_component {
-                "rename the directory and its row, its last segment in letters, digits, `.`, \
-                 `-` and `_`"
-            } else {
-                "rename the table, in letters, digits, `.`, `-` and `_`"
-            };
-            // The empty name is stated in words, since an empty span shows the reader nothing,
-            // with why the declaration gives none: the project's name is empty, a component row
-            // with no last segment spells the root's path, and a location's key is empty.
-            let what = if candidate.name.is_empty() {
-                let why = if candidate.is_root {
-                    "is empty"
-                } else if candidate.is_component {
-                    "spells the project's root"
-                } else {
-                    "is an empty key"
-                };
-                format!(
-                    "{} {why}, so it gives the anchor no name, which cannot be spelled in a \
-                     reference",
-                    candidate.declared_at
-                )
-            } else {
-                format!(
-                    "{} gives the anchor the name `{}`, which cannot be spelled in a reference",
-                    candidate.declared_at, candidate.name
-                )
-            };
-            refuse(what, action);
+        let mut refuse = |kind: ManifestFinding| complaints.push(kind.on_manifest());
+        let anchor = &candidate.anchor;
+        if !crate::entity::is_anchor_name(&anchor.name) {
+            refuse(ManifestFinding::UnspellableAnchorName {
+                anchor: anchor.clone(),
+            });
             continue;
         }
         // The reserved words are compiled in, so an anchor wearing one could never be the
         // target of a reference: every pointer at it would read as the reserved meaning. The
         // one candidate that wears `plans` is the anchor the tool constructs.
-        if !candidate.tool_built && crate::entity::is_reserved_anchor(&candidate.name) {
-            refuse(
-                format!(
-                    "{} gives the anchor the reserved name `{}`",
-                    candidate.declared_at, candidate.name
-                ),
-                &format!(
-                    "rename {}; this word is reserved by the tool",
-                    renamed(&candidate)
-                ),
-            );
+        if !anchor.tool_built() && crate::entity::is_reserved_anchor(&anchor.name) {
+            refuse(ManifestFinding::ReservedAnchorName {
+                anchor: anchor.clone(),
+            });
             continue;
         }
         // A reference's head is read as a kind before an anchor, so an anchor named like a kind
         // would be shadowed in every reference's head, per `crate::entity::is_kind_name`.
-        if !candidate.tool_built && crate::entity::is_kind_name(&candidate.name, registers) {
-            refuse(
-                format!(
-                    "{} gives the anchor the name `{}`, which is the name of a kind",
-                    candidate.declared_at, candidate.name
-                ),
-                &format!(
-                    "rename {}; a reference's first segment is read as a kind before an anchor, \
-                     so an anchor of this name could not be told apart from the kind",
-                    renamed(&candidate)
-                ),
-            );
+        if !anchor.tool_built() && crate::entity::is_kind_name(&anchor.name, registers) {
+            refuse(ManifestFinding::KindAnchorName {
+                anchor: anchor.clone(),
+            });
             continue;
         }
-        if let Some(other) = accepted.iter().find(|a| a.name == candidate.name) {
-            refuse(
-                format!(
-                    "`{}` names 2 anchors: {} and {}",
-                    candidate.name,
-                    place(other),
-                    place(&candidate)
-                ),
-                &format!(
-                    "rename {} or {}; a reference names its anchor by that one word, so two of \
-                     them cannot share it",
-                    renamed(other),
-                    renamed(&candidate)
-                ),
-            );
+        if let Some(other) = accepted.iter().find(|a| a.anchor.name == anchor.name) {
+            refuse(ManifestFinding::AnchorNameTaken {
+                first: other.anchor.clone(),
+                second: anchor.clone(),
+            });
             continue;
         }
-        if candidate.path.as_os_str().is_empty() && !accepted.is_empty() {
-            refuse(
-                format!("{} names the project root", candidate.declared_at),
-                "give it a directory of its own, or name the root in the `components` of each \
-                 register it carries; the root is a component, which carries the component \
-                 registers and those attached to it",
-            );
+        if anchor.path.as_os_str().is_empty() && !accepted.is_empty() {
+            refuse(ManifestFinding::AnchorAtRoot {
+                anchor: anchor.clone(),
+            });
             continue;
         }
         let collision = accepted
             .iter()
             .find_map(|outer| collides(outer, &candidate));
-        if let Some((what, action)) = collision {
-            refuse(what, action);
+        if let Some(kind) = collision {
+            refuse(kind);
             continue;
         }
-        plans |= candidate.tool_built;
+        plans |= candidate.anchor.tool_built();
         accepted.push(candidate);
     }
 
     declared.project.components.retain(|row| {
         accepted
             .iter()
-            .any(|a| a.is_component && a.path == row.path)
+            .any(|a| a.anchor.is_component() && a.anchor.path == row.path)
     });
     declared.locations.retain(|name, _| {
         accepted
             .iter()
-            .any(|a| !a.is_component && !a.tool_built && a.name == *name)
+            .any(|a| !a.anchor.is_component() && !a.anchor.tool_built() && a.anchor.name == *name)
     });
     plans
 }
 
-/// How a complaint names an anchor's place: its path, or the root.
-fn place(candidate: &Candidate) -> String {
-    if candidate.path.as_os_str().is_empty() {
-        "the project root".to_string()
-    } else {
-        format!("`{}`", slashed(&candidate.path))
-    }
-}
-
-/// What a complaint tells the project to rename so that an anchor takes another name: the name
-/// comes from the project's name, a Component's directory, whose last segment it is, or a
-/// location's table key, so each is renamed where it is declared. The anchor `plans` the tool
-/// constructs is never refused by its name, so it is never passed here.
-fn renamed(candidate: &Candidate) -> String {
-    if candidate.is_root {
-        "the project in [project] name".to_string()
-    } else if candidate.is_component {
-        format!(
-            "the directory `{}` and its row in [project] components",
-            slashed(&candidate.path)
-        )
-    } else {
-        format!("the table {}", candidate.declared_at)
-    }
-}
-
 /// Why `inner`, which is at least as deep as `outer`, cannot be an anchor beside it.
-fn collides(outer: &Candidate, inner: &Candidate) -> Option<(String, &'static str)> {
-    if !inner.path.starts_with(&outer.path) {
+fn collides(outer: &Candidate, inner: &Candidate) -> Option<ManifestFinding> {
+    let (o, i) = (&outer.anchor, &inner.anchor);
+    if !i.path.starts_with(&o.path) {
         return None;
     }
-    if inner.path == outer.path {
-        return Some((
-            format!(
-                "two anchors sit at `{}`: `{}`, `{}`",
-                slashed(&inner.path),
-                outer.name,
-                inner.name
-            ),
-            "move one; the deepest anchor owns every document under its path, and at one \
-             path nothing decides which of the two that is",
-        ));
+    if i.path == o.path {
+        return Some(ManifestFinding::AnchorsAtOnePath {
+            path: i.path.clone(),
+            outer: o.name.clone(),
+            inner: i.name.clone(),
+        });
     }
-    if inner.is_component && !outer.is_component {
-        return Some((
-            format!(
-                "the component `{}` sits inside the location `{}`",
-                inner.name, outer.name
-            ),
-            "move one out of the other; a location carries a subset of the registers and a \
-             component carries them all, so nesting gives one document two homes",
-        ));
+    if i.is_component() && !o.is_component() {
+        return Some(ManifestFinding::ComponentInLocation {
+            component: i.name.clone(),
+            location: o.name.clone(),
+        });
     }
-    let mut held: Vec<&str> = Vec::new();
+    let mut held: Vec<String> = Vec::new();
     for (register, home) in &outer.homes {
-        if inner.path.starts_with(home) {
-            return Some((
-                format!(
-                    "the {} `{}` sits inside the {register} register's directory `{}` of `{}`",
-                    inner.kind(),
-                    inner.name,
-                    slashed(home),
-                    outer.name
-                ),
-                "move it out; the directory is the register's home in one shape and reserved \
-                 in the other, and every file under the anchor would be read as an entry or a \
-                 subdocument of it",
-            ));
+        if i.path.starts_with(home) {
+            return Some(ManifestFinding::AnchorInHome {
+                inner: i.clone(),
+                register: register.clone(),
+                home: home.clone(),
+                outer: o.name.clone(),
+            });
         }
-        if home.starts_with(&inner.path) {
-            held.push(register);
+        if home.starts_with(&i.path) {
+            held.push(register.clone());
         }
     }
     if held.is_empty() {
         return None;
     }
-    Some((
-        format!(
-            "the {} `{}` at `{}` holds the {} of `{}`",
-            inner.kind(),
-            inner.name,
-            slashed(&inner.path),
-            list_homes(&held),
-            outer.name
-        ),
-        "move it out; the deepest anchor owns every document under its path, so each slug \
-         defined in those homes would be misplaced against an anchor that carries no such \
-         register",
-    ))
-}
-
-/// `design home`, `design and goal homes`, `design, goal and issue homes`.
-fn list_homes(registers: &[&str]) -> String {
-    match registers {
-        [one] => format!("{one} home"),
-        [head @ .., last] => format!("{} and {last} homes", head.join(", ")),
-        [] => String::new(),
-    }
+    Some(ManifestFinding::AnchorHoldsHomes {
+        inner: i.clone(),
+        registers: held,
+        outer: o.name.clone(),
+    })
 }
 
 /// The installer's namespace under the `claude` harness: .claude/knowledge-architect/ and
@@ -1568,13 +1379,12 @@ fn resolve_command(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) 
         return;
     };
     if command.trim().is_empty() || command.contains(['\n', '\r', '`']) {
-        complaints.push(ModelFinding::in_file(
-            "manifest",
-            "resolve_command",
-            MANIFEST_NAME,
-            format!("[project] command {command:?} cannot be printed as one command"),
-            "declare a non-empty command on one line, with no backtick",
-        ));
+        complaints.push(
+            ManifestFinding::UnprintableCommand {
+                command: command.to_string(),
+            }
+            .on_manifest(),
+        );
         declared.project.command = None;
     }
 }
@@ -1586,18 +1396,8 @@ fn resolve_command(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) 
 /// The text opens with `[project] checker-version`, which `cli::refuse_another_version` repeats
 /// when it refuses a run over such a manifest.
 fn resolve_checker(declared: &Declared, complaints: &mut Vec<ModelFinding>) -> Option<Pin> {
-    let action =
-        "write the version of the checker the project runs, \"fixture\" in a mock project \
-                  inside a library's directory, or \"self\" where the checker is built from \
-                  this tree";
     let Some(value) = declared.project.checker_version.as_deref() else {
-        complaints.push(ModelFinding::in_file(
-            "manifest",
-            "resolve_checker",
-            MANIFEST_NAME,
-            "[project] checker-version is absent".to_string(),
-            action,
-        ));
+        complaints.push(ManifestFinding::PinAbsent.on_manifest());
         return None;
     };
     match value {
@@ -1605,15 +1405,12 @@ fn resolve_checker(declared: &Declared, complaints: &mut Vec<ModelFinding>) -> O
         "self" => Some(Pin::OwnBuild),
         v if is_plain_version(v) => Some(Pin::Version(v.to_string())),
         v => {
-            complaints.push(ModelFinding::in_file(
-                "manifest",
-                "resolve_checker",
-                MANIFEST_NAME,
-                format!(
-                    "[project] checker-version {v:?} is not a version, \"fixture\" or \"self\""
-                ),
-                action,
-            ));
+            complaints.push(
+                ManifestFinding::PinNotAVersion {
+                    value: v.to_string(),
+                }
+                .on_manifest(),
+            );
             None
         }
     }
@@ -1628,16 +1425,7 @@ fn resolve_agents(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) {
     agents.harness.retain(|h| {
         let known = HARNESSES.contains(&h.as_str());
         if !known {
-            complaints.push(ModelFinding::in_file(
-                "manifest",
-                "resolve_agents",
-                MANIFEST_NAME,
-                format!("[agents] harness `{h}` is no harness this tool knows"),
-                format!(
-                    "declare one of {}, or an empty list for no agent configuration",
-                    HARNESSES.join(", ")
-                ),
-            ));
+            complaints.push(ManifestFinding::UnknownHarness { harness: h.clone() }.on_manifest());
         }
         known
     });

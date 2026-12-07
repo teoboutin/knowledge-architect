@@ -277,9 +277,12 @@ fn refuse_another_version_built_at(
         // removes a complaint.
         let complaint = manifest
             .pin_complaint()
-            .and_then(crate::ModelFinding::custom)
             .expect("a manifest with no pin holds the complaint about its key");
-        return Err(format!("{}\n       {}", complaint.what, complaint.action));
+        let (what, action) = complaint.texts(&crate::model::RenderContext {
+            command: manifest.command().to_string(),
+            judged: crate::model::Judged::WorkingTree,
+        });
+        return Err(format!("{what}\n       {action}"));
     };
     let root = manifest.root();
     match pin {
@@ -435,7 +438,7 @@ fn check_working(
     // What a check may not fetch for itself is fetched here, once.
     let gathered = Gathered::over(manifest, &model)?;
     let report = full_check(manifest, &model, &gathered, extensions)?;
-    Ok(judgement(report, &model, None))
+    Ok(judgement(report, &model, None, working_tree(manifest)))
 }
 
 /// Every phase over one model of the working tree, each extension's checks included: the report of
@@ -480,12 +483,22 @@ pub(super) fn judgement(
     report: Report,
     model: &crate::Model,
     tree: Option<&'static str>,
+    context: crate::model::RenderContext,
 ) -> Judgement {
     let untracked = render::untracked_files(&report.findings, model.untracked());
     Judgement {
         report,
         untracked,
         tree,
+        context,
+    }
+}
+
+/// The render context of a run over the working tree.
+fn working_tree(manifest: &Manifest) -> crate::model::RenderContext {
+    crate::model::RenderContext {
+        command: manifest.command().to_string(),
+        judged: crate::model::Judged::WorkingTree,
     }
 }
 
@@ -531,7 +544,12 @@ fn fix_then_check(
     let report = full_check(manifest, &model, &gathered, extensions)?;
     // A run that stopped at phases 1 to 3 writes nothing: no writer reads an incomplete model.
     if report.phase != crate::model::foundation::Phase::Content {
-        return Ok(CheckOutcome::judged(judgement(report, &model, None)));
+        return Ok(CheckOutcome::judged(judgement(
+            report,
+            &model,
+            None,
+            working_tree(manifest),
+        )));
     }
     let fixes: Vec<&crate::model::Fix> = report.findings.iter().filter_map(|f| f.fix()).collect();
 
@@ -601,7 +619,12 @@ fn fix_then_check(
     }
     // With nothing to write, the full check above is the run's: a second would judge the same tree.
     if fixes.is_empty() {
-        return Ok(CheckOutcome::judged(judgement(report, &model, None)));
+        return Ok(CheckOutcome::judged(judgement(
+            report,
+            &model,
+            None,
+            working_tree(manifest),
+        )));
     }
     let inputs = gathered.inputs();
     let listed = apply::Listed {

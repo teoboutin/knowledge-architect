@@ -75,7 +75,8 @@ mod tests {
     }
 
     /// Every complaint of a manifest declaring `extra` between its project and its walk, as its
-    /// statement and its repair joined by ` → `.
+    /// statement and its repair joined by ` → `, rendered by its kind's texts: the claims here are
+    /// how a text spells a key that a brick holds as the manifest's parse gives it.
     fn complaints_of(extra: &str) -> Vec<String> {
         let text = format!(
             "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
@@ -86,11 +87,12 @@ mod tests {
             .complaints()
             .iter()
             .map(|f| {
-                format!(
-                    "{} → {}",
-                    f.custom().expect("a custom").what,
-                    f.custom().expect("a custom").action
-                )
+                assert!(
+                    matches!(f, crate::ModelFinding::Manifest(_)),
+                    "a finding of the manifest's resolution: {f:?}"
+                );
+                let (what, action) = f.texts(&crate::RenderContext::default());
+                format!("{what} → {action}")
             })
             .collect()
     }
@@ -112,8 +114,8 @@ mod tests {
 
     /// The claim: a complaint of a register's declaration names its table with its key as TOML
     /// writes it, a name the id grammar refuses later included. Mutation checked: in
-    /// `build_registers`, `let table = keyed_table("registers", name);` made
-    /// `let table = format!("[registers.{name}]");`; caught.
+    /// `ManifestFinding::texts`, `let registers = |name: &str| keyed_table("registers", name);`
+    /// made `let registers = |name: &str| format!("[registers.{name}]");`; caught.
     #[test]
     fn a_register_declaration_s_complaint_names_the_table_as_toml_writes_it() {
         let found = complaints_of("[registers.\"odd name\"]\nshape = \"file\"\n\n");
@@ -126,8 +128,9 @@ mod tests {
     }
 
     /// The claim: the repair of a location carrying a name that is no register names the table
-    /// that would declare it as TOML writes it. Mutation checked: in `resolve_anchors`,
-    /// `keyed_table("registers", register),` made `format!("[registers.{register}]"),`; caught.
+    /// that would declare it as TOML writes it. Mutation checked: in `ManifestFinding::texts`, the
+    /// arm of `LocationUnknownRegister`, `registers(register),` made
+    /// `format!("[registers.{register}]"),`; caught.
     #[test]
     fn the_repair_of_an_unknown_carried_register_names_its_table_as_toml_writes_it() {
         let found = complaints_of("[locations.plain]\npath = \"one\"\nregisters = [\"a b\"]\n\n");
