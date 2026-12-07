@@ -27,7 +27,10 @@
 //! - [`feature`] makes a feature worktree on a new branch, for a session's branch work, and prints
 //!   its path; no other verb reads `features/`.
 //!
-//! Each prints as it works and returns its exit code, per
+//! [`feature_path`] is no verb: it returns the path a branch's feature worktree has, or would have,
+//! and prints nothing.
+//!
+//! Each verb prints as it works and returns its exit code, per
 //! `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`, so a closed stdout
 //! ends the process with exit 2; a warning goes to stderr. Its caller gives it the project's root,
 //! where it asks git; every question to git and every worktree operation goes through

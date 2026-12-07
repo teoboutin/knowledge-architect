@@ -62,6 +62,8 @@ Call one function per verb with the project's root and its arguments; each print
   it, or where its output cannot be written, it removes the worktree, and the branch while it still points at its commit,
   and names anything a removal left. No verb removes a feature worktree, nor lists, prunes or leases one: `git worktree remove`
   and `git branch -D` do, once its branch has landed.
+- `feature_path`, no verb: the path a branch's feature worktree has, or would have, computed as `feature` computes it,
+  printing nothing; `klarch transcript --branch` asks for it.
 
 No verb deletes a scratch directory but `prune`. Every path printed is absolute, as the system writes it.
 

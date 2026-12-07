@@ -1136,9 +1136,9 @@ remains that the kept design keeps the audit's work small:
 `live`. A session would enter its feature worktree with `EnterWorktree` and its `path` argument, and
 leave it with `ExitWorktree`. Not kept: measured with Claude Code 2.1.337, as
 `path@agent-skills@docs/grounding/claude-code-worktrees.md` records, the tool isolates the session
-and every subagent it dispatches to the worktree, so a reviewer is refused a command in its slot
-under `.git/` and the write of its report in its scratch directory; the session keeps the main
-checkout's skills and agents, as after a `cd`; the owner reported that the `CLAUDE.md` it loads is
-the main checkout's and that the session already writes in the worktree; and it asks the owner's
-approval at each entry outside the harness's own directory. A `cd` gives the same working directory
-with none of the refusals.
+and every subagent it dispatches to the worktree, so a reviewer is refused a `cd` into its slot, a
+command naming it, or the write of its report by its file tool, as four reviewers were; the session
+keeps the main checkout's skills and agents, as after a `cd`; the owner reported that the
+`CLAUDE.md` it loads is the main checkout's, where the harness's documentation says the tool moves
+the project configuration, and that the session already writes in the worktree; and it asks the owner's
+approval at each entry outside the harness's own directory.

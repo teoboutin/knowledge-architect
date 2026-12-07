@@ -52,13 +52,19 @@ sweeps. Each is read again at the source it names, or taken again by the measure
 
   Taken again by the same four runs, the one of `EnterWorktree` interactive, each asking the session
   which copy of the skill and of the agent it holds.
-- **A `cd` into a directory inside the session's working directories carries to every later call;
-  a call sent in the same message as the `cd` runs in the directory the session had before it.**
+- **A `cd` into a directory inside the session's working directories carries to the calls of every
+  later message; a call sent in the same message as the `cd` runs in the directory the session had
+  before it.**
   Measured with Claude Code 2.1.337 from this repository's main checkout, by `claude -p` sessions
   told to `cd` into a feature worktree under `.git/klarch/features/`: with each later call sent
   alone, `pwd` and `git rev-parse --abbrev-ref HEAD` gave the worktree and its branch in three runs
   of three; with `pwd` sent in the same message as the `cd`, that `pwd` gave the main checkout and
-  the next call, sent alone, the worktree, in three runs of three. A `cd` outside the working
+  the next call, sent alone, the worktree, in three runs of three. In the session that landed the
+  move by `cd`, after its `cd` into its feature worktree, a later message holding two calls, a file
+  write and a shell command, ran the shell command in the worktree each time, its edits found there
+  and the main checkout left clean. An earlier run of three, in which the working directory
+  reverted at the next call once, recorded no message boundaries; the session assumed that the call
+  was sent in the `cd`'s message, which the runs above show reverts. A `cd` outside the working
   directories reverts at the next call, and `--add-dir` with the directory makes it carry, one
   `claude -p` run each.
 - **A subagent's working directory is reset between its calls.** Measured the same way, two
@@ -75,10 +81,11 @@ sweeps. Each is read again at the source it names, or taken again by the measure
   a form too complex to verify that it stays inside the worktree", and four reviewers it dispatched
   were refused a `cd` into their slots, a command naming one, or a write of their report outside the
   worktree; two reports written by a shell redirect were written.
-- **After a `cd`, a transcript line's `gitBranch` no longer names the branch, and its `cwd` follows
-  the `cd`.** Read in that session's transcript file, the `gitBranch` and `cwd` fields of each line:
-  after `EnterWorktree`, `gitBranch` gave the feature worktree's branch; after a `cd` into a feature
-  worktree, `main`, then `HEAD`, while `cwd` gave the worktree.
+- **After a `cd`, a transcript line's `gitBranch` can name no branch of the worktree, and its `cwd`
+  follows the `cd`.** Read in the transcript files of the sessions that landed feature worktrees and
+  the move by `cd`, the `gitBranch` and `cwd` fields of each line: after `EnterWorktree`,
+  `gitBranch` gave the feature worktree's branch; after a `cd` into a feature worktree, `HEAD` until
+  the branch's first push and the branch's name after it, while `cwd` gave the worktree.
 - **`git worktree remove` keeps uncommitted work.** In a scratch repository, with git 2.53.0, it
   refused a worktree holding an untracked file, refused one holding a modified tracked file, and
   removed one whose only extra file was under an ignored `target/`.

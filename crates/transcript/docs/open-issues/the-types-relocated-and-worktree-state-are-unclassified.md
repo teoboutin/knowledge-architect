@@ -30,7 +30,8 @@ feature worktrees, `cargo klarch transcript show` from line 6520 names the first
 
 An unrecognised value in every header asks a reviewer to judge whether a message was lost, and asks
 a retrospective to carry a finding, per `design@transcript@transcript-format-tolerated-and-reported`;
-a header that always names one hides the next value that does matter.
+a header that names one in every run over a transcript that holds one hides the next value that
+does matter.
 
 ### What would close it
 

@@ -448,7 +448,7 @@ a location computed apart from the pool's, and, for a worktree `--worktree` make
 branch; the owner reported that a project that uses Claude Code likely ignores the harness's
 directory already, which lowers the first cost and leaves the two others. The location chosen costs
 none of them, and a session reaches it by a `cd`, per `design@agent-skills@session-moves-in-by-cd`,
-which asks no approval in either place. A directory outside the checkout loses on the permission
+where `EnterWorktree` asked the owner's approval at each entry outside the harness's directory. A directory outside the checkout loses on the permission
 prompts the harness may raise there, as `design@worktree-pool@pool-location` says of the pool, and
 on the session's `cd`, which reverts at the next call outside the session's working directories,
 measured, per `path@agent-skills@docs/grounding/claude-code-worktrees.md`.

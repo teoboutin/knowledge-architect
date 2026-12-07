@@ -70,8 +70,8 @@ The shapes, none argued yet:
 `rejected@transcript@fields-alone-place-every-line` keeps the text rows, and bounds the first
 shape.
 
-Re-entry point: a design discussion under `skill@knowledge-architect-design` on a branch of
-`transcript`, which every shape needs since each rewrites one of the two heads.
+Re-entry point: a design discussion under `skill@knowledge-architect-design` whose work rewrites one
+of the two heads, which every shape of the fix needs.
 
 ### Why it matters
 

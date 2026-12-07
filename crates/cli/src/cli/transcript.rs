@@ -28,7 +28,7 @@ pub enum TranscriptVerb {
 #[derive(Args)]
 pub struct TranscriptListArgs {
     /// Keep a session one of whose lines carries this git branch, or has its directory in the
-    /// branch's feature worktree.
+    /// branch's feature worktree, where its path can be computed.
     #[arg(long, value_name = "BRANCH")]
     pub branch: Option<String>,
     /// Keep a session holding a line the owner typed whose text contains TEXT.
@@ -113,7 +113,7 @@ pub struct TranscriptSearchArgs {
     #[arg(long)]
     pub tools: bool,
     /// Search only the sessions one of whose lines carries this git branch, or has its directory
-    /// in the branch's feature worktree.
+    /// in the branch's feature worktree, where its path can be computed.
     #[arg(long, value_name = "BRANCH")]
     pub branch: Option<String>,
     /// Search only the sessions whose last line is on or after DATE, `YYYY-MM-DD`, in UTC.

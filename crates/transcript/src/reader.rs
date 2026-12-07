@@ -421,7 +421,7 @@ pub(crate) struct Session {
     pub(crate) subagents: Vec<Subagent>,
     pub(crate) branches: Vec<String>,
     /// Each distinct `cwd` of the session's lines, in the order first met: a session that moves into
-    /// a feature worktree by `cd` keeps `gitBranch` from before the move, and `cwd` follows it.
+    /// a feature worktree by `cd` can write a `gitBranch` that does not name its branch, and `cwd` follows it.
     pub(crate) cwds: Vec<String>,
     pub(crate) first_timestamp: String,
     pub(crate) last_timestamp: String,
