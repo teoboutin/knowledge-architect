@@ -56,4 +56,5 @@ with no account of a fork.
 A decision, then its work: either `list` shows beside a session the sessions its `derived-from`
 line names and those that name it, so `--containing` leads to the continuation, or the split rule
 keeps a fork's continuation with the session it derives from. The re-entry point is the next design
-discussion that changes the filters of `transcript list` or `design@transcript@transcript-session-split`.
+discussion that changes the filter `--containing` of `transcript list` or
+`design@transcript@transcript-session-split`.

@@ -115,12 +115,20 @@ pub(crate) fn dir_name(branch: &str) -> String {
 
 /// The path of the feature worktree `branch` has, or would have, in the pool of the clone `root`
 /// lies in; nothing is read there and nothing is written. The location is computed here alone, per
-/// `design@worktree-pool@feature-worktree-verb`, so `klarch transcript list --branch` asks for it.
+/// `design@worktree-pool@feature-worktree-verb`, so `klarch transcript list --branch` and
+/// `search --branch` ask for it.
 ///
 /// # Errors
 ///
-/// When git cannot give the clone's common directory, with git's message.
+/// When `branch` is a name [`feature`] refuses, since such a name, `..` or the empty name, would
+/// give a path that is no feature worktree's, such as the pool's own directory; and when git cannot
+/// answer, with git's message.
 pub fn feature_path(root: &Path, branch: &str) -> Result<PathBuf, String> {
+    let valid = is_branch_name(root, branch)
+        .map_err(|e| format!("cannot ask git whether `{branch}` is a branch name: {e}"))?;
+    if !valid || dir_name(branch) == "@" {
+        return Err(format!("`{branch}` names no feature worktree"));
+    }
     Ok(features_path(&Pool::open(root)?, branch))
 }
 
@@ -289,6 +297,24 @@ mod tests {
             .expect("the refs")
             .iter()
             .any(|r| r.name == full)
+    }
+
+    /// The claim: `feature_path` gives the path `feature` makes for a branch, and refuses a name
+    /// `feature` refuses, whose path would be no feature worktree's: `..`, the pool's own directory,
+    /// and the empty name, `features/` itself. Mutation checked, in `feature_path`:
+    /// `if !valid || dir_name(branch) == "@" {` made `if dir_name(branch) == "@" {`; caught.
+    #[test]
+    fn feature_path_is_the_feature_worktree_s_and_refuses_a_name_feature_refuses() {
+        let repo = Repo::new("feature-path");
+        let path = feature_path(&repo.root(), "feat/x").expect("a path");
+        let common = common_dir(&repo.root()).expect("the common directory");
+        assert_eq!(path, common.join("klarch").join("features").join("feat+x"));
+        for name in ["..", "", "@"] {
+            assert!(
+                feature_path(&repo.root(), name).is_err(),
+                "{name:?} refused"
+            );
+        }
     }
 
     /// The claim: `feature` makes `<common>/klarch/features/<name>`, `/` made `+`, on a new branch

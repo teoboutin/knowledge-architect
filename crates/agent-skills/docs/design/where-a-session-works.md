@@ -55,28 +55,37 @@ reopens `design@worktree-pool@feature-worktree-takes-no-hook-input`.
 
 - `design@worktree-pool@feature-worktree-takes-no-hook-input`
 
-### A session moves into its feature worktree by `cd`, and sends every later command alone, never in the message that holds the `cd` `##session-moves-in-by-cd`
+### A session moves into its feature worktree by `cd`, and sends no other command in the message that holds the `cd` `##session-moves-in-by-cd`
 
 A session started in the main checkout moves into the path `klarch worktree feature` printed alone
 on its first line, per `design@worktree-pool@feature-worktree-verb`, by a `cd` in its shell, and
-sends each later command in a message of its own, never in the message that holds the `cd`; at the
+sends no other command in the message that holds the `cd`; at the
 exit it returns to the main checkout by a `cd`, per `design@agent-skills@feature-exit-in-plain-git`.
 Measured with Claude Code 2.1.337, per `path@agent-skills@docs/grounding/claude-code-worktrees.md`:
-a `cd` into a directory inside the session's working directories carries to every later call, in
-every run; a call sent in the same message as the `cd` runs in the directory the session had before
+a `cd` into a directory inside the session's working directories carries to the calls of every
+later message; a call sent in the same message as the `cd` runs in the directory the session had before
 it, in every run, so a command sent beside the `cd` lands in the main checkout. The feature
 worktrees lie under git's common directory, per
-`design@worktree-pool@feature-worktrees-under-the-common-directory`, which a clone holds as `.git`
-inside its main checkout, so the `cd` stays inside the session's working directories. A subagent the
+`design@worktree-pool@feature-worktrees-under-the-common-directory`, which a clone made by
+`git clone` holds as `.git` inside its main checkout, so the `cd` stays inside the session's working
+directories. The step relies on that, and on a session started at the main checkout's root, so the
+setup skill asks both of a project, `skill@knowledge-architect-setup@asks-of-a-project`, per
+`principle@ask-by-reliance`. A clone whose common directory lies outside its checkout, a
+submodule's or one made with `--separate-git-dir`, keeps its feature worktrees there, where the
+`cd` reverts at the next call, measured, unless the session's working directories include it, as
+`--add-dir` makes them; no mode is shipped for it, per `goal@only-needed-instructions`, since no
+target project is known to work so. A subagent the
 session dispatches can enter its slot in each of its commands and write its report in its scratch
 directory, measured, as `skill@knowledge-architect-review@review-invariants` has it do.
 
 The nearest rival, the harness's `EnterWorktree` with its `path` argument, loses: it isolates the
 session, and every subagent it dispatches, to the worktree, refusing a command that names a path
-under `.git/` and a write outside the worktree, so a reviewer can use neither its slot nor its
-scratch directory; and it gives the session nothing a `cd` does not, measured for the skills and the
+under `.git/` and a write outside the worktree, so a reviewer is refused a `cd` into its slot, a
+command naming it, or the write of its report by its file tool, as four reviewers were; and it gives the session nothing a `cd` does not, measured for the skills and the
 agents, which stay the main checkout's either way, and, by the owner's report, for the `CLAUDE.md`
-loaded and the write access: `rejected@agent-skills@session-enters-by-enter-worktree`. A session
+loaded and the write access, where the harness's documentation says the tool moves the project
+configuration, as the grounding file records:
+`rejected@agent-skills@session-enters-by-enter-worktree`. A session
 launched in the feature worktree, which would load the branch's skills and agents, is no rival a
 session can take: a session cannot control how it was launched.
 
@@ -84,6 +93,7 @@ session can take: a session cannot control how it was launched.
 
 - `design@worktree-pool@feature-worktree-verb`
 - `design@worktree-pool@feature-worktrees-under-the-common-directory`
+- `principle@ask-by-reliance`
 
 ### A session leaves its feature worktree with plain git once the project's checks before a merge hold `##feature-exit-in-plain-git`
 

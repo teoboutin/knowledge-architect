@@ -10,7 +10,7 @@ Versions with no category and no class: 0.1.0.
 
 - New features, minor: `transcript list --branch` and `transcript search --branch` also keep a
   session one of whose lines has its directory in the branch's feature worktree, so a session that
-  moved there with `cd`, whose lines name the branch it started on, is found.
+  moved there with `cd`, whose lines can name another branch or `HEAD`, is found.
 - Migration, patch: a command that could not run exits 2 where its stderr is a pipe whose reader
   has closed, where it panicked with exit 101, and no message of a command to stderr panics there.
   The example of a binary that registers an extension, in the crate documentation, writes its

@@ -626,7 +626,8 @@ under it, as a worktree under the root is; `--all-projects` reads every project'
 - **`search <regex>`** prints each line whose text matches, as the line of the text where the match
   starts, with `--role` keeping one role, `tool` keeping the tool lines, `--tool <name>` one tool's
   calls and their results,
-  `--tools` every tool line, and `--subagents` the subagents' lines too.
+  `--tools` every tool line, and `--subagents` the subagents' lines too; `--branch` and `--since`
+  keep the sessions `list` keeps with them.
 
 **Every line is labelled by what the harness recorded of it, never by a substring of its text.** The owner's words are the lines
 labelled `owner`, `owner-queued` (typed while the session was busy), `owner-answer` (an answer to a

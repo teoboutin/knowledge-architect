@@ -67,13 +67,15 @@ directory, a file, a regular expression or a date cannot be read, or `--redact` 
 directory, on Windows no `APPDATA`, or a `redact.toml` it cannot read or refuses, per
 `design@transcript@redaction-refuses-before-printing`.
 
-`list --branch` computes the sessions that worked on a branch from the `gitBranch` field every chain
+`list --branch`, and `search --branch` alike, computes the sessions that worked on a branch from the `gitBranch` field every chain
 line carries, or from a `cwd` inside the branch's feature worktree, whose path the caller computes
-through worktree-pool and hands in, per `design@worktree-pool@feature-worktree-verb`: a session that
-moved there by `cd`, per `design@agent-skills@session-moves-in-by-cd`, keeps on its lines the
-`gitBranch` of before the move, measured, per
-`path@agent-skills@docs/grounding/claude-code-worktrees.md`. The review before a merge needs it, and `list --containing` the session holding
-the message where a piece of work begins. The
+through worktree-pool and hands in, per `design@worktree-pool@feature-worktree-verb`, since this
+crate depends on git alone, per `design@knowledge-architect@transcript-crate`: a session that
+moved there by `cd`, per `design@agent-skills@session-moves-in-by-cd`, can carry on its lines a
+`gitBranch` that does not name the branch, `HEAD` until the branch's first push, measured, per
+`path@agent-skills@docs/grounding/claude-code-worktrees.md`. The review before a merge needs the
+sessions of a branch, and `list --containing` computes the session holding the message where a
+piece of work begins. The
 nearest rival, one verb that prints a whole extraction, leaves those two lists and every survey to a
 script each session writes again, which `goal@tasks-a-tool-does-better-are-the-tool-s` gives to a
 tool knowledge-architect provides once its owner has taken the task in: on the owner's word, the

@@ -634,8 +634,9 @@ fn check_mode(args: &CheckArgs) -> Result<CheckMode, String> {
 
 /// The verb of `transcript`, with the path of the feature worktree of its `--branch`, which
 /// worktree-pool computes, so a session that moved there by `cd` is kept, per
-/// `design@transcript@transcript-query-verbs`. A clone whose common directory git cannot give has
-/// no feature worktree, so the branch is matched on `gitBranch` alone there.
+/// `design@transcript@transcript-query-verbs`. Where worktree-pool gives no path, for a name no
+/// feature worktree can have or where git cannot answer, as while `GIT_INDEX_FILE` is set, the
+/// branch is matched on `gitBranch` alone.
 fn with_branch_worktree(
     root: &std::path::Path,
     mut verb: knowledge_architect_transcript::TranscriptVerb,

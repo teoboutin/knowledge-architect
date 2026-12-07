@@ -20,9 +20,11 @@ review can miss the session that did the work.
 branch from the `gitBranch` field every chain line carries, or from a `cwd` inside the branch's
 feature worktree". The reader collects that field in
 `path@transcript@src/reader.rs`, in `Corpus::cut`, which cuts a top-level file into sessions and
-keeps each distinct `gitBranch` value of a session's chain lines as its branches. The filter,
-`session_kept` in `path@transcript@src/command.rs`, keeps a session when any of those branches
-equals the one asked for, so a session is missed only when none of its chain lines carries it.
+keeps each distinct `gitBranch` value of a session's chain lines as its branches, and each distinct
+`cwd` value. The filter, `session_kept` in `path@transcript@src/command.rs`, keeps a session when
+any of those branches equals the one asked for, or any of those `cwd` values lies in the branch's
+feature worktree, so a session is missed only when none of its chain lines carries the branch and
+none worked in that feature worktree.
 
 The instance, reported by a retrospective of a session of thaum, a project that installs the
 workflow, 2026-11-03: the whole branch was worked on from a worktree; the session's `gitBranch`
@@ -66,14 +68,15 @@ Ruled out: a change to the field's reading since the release of 0.9.0, as
 is a different question: the session is found under the project, and the branch filter drops it.
 
 A session that moves into its feature worktree by `cd`, as `primer@feature-worktrees` has every
-session do, is not such a case: its lines keep the `gitBranch` of before the move, measured, per
+session do, is not such a case: its lines can carry a `gitBranch` that does not name the branch,
+`HEAD` until the branch's first push, measured, per
 `path@agent-skills@docs/grounding/claude-code-worktrees.md`, and their `cwd` lies in the branch's
 feature worktree, which `--branch` matches, tested in `path@testing@tests/transcript.rs`.
 
 ### Why it matters
 
-The head's premise, that the field names the branch a session worked on, can fail for work in a
-worktree, as in the thaum instance. The review skill, `path@agent-skills@content/skills/review/SKILL.md`, has the
+The head's premise, that the field or a `cwd` in the branch's feature worktree names the branch a
+session worked on, can fail for work in another linked worktree, as in the thaum instance. The review skill, `path@agent-skills@content/skills/review/SKILL.md`, has the
 dispatcher find the sessions of a branch with `--branch`, so the transcript review can miss the
 session that did the work, where `design@transcript@transcript-query-verbs` has `list --branch`
 compute the sessions that worked on a branch for that review.

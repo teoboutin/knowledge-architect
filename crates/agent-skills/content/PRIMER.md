@@ -548,12 +548,11 @@ then never share a working tree, an index or a HEAD.
 2. **Before its first edit**, a session started in the main checkout runs there
    `git pull --ff-only`, where the project has a remote, then `{{command}} worktree feature <branch>`,
    `<branch>` naming its task. The command prints the new worktree's path alone on its first line.
-   The session moves into that path with `cd`, and sends each later command in a message of its
-   own, never in the message that holds the `cd`: a command sent beside it runs in the main
-   checkout. Every edit, commit, gate and dispatch of the session happens there; a
+   The session moves into that path with `cd`, and sends no other command in the message that
+   holds the `cd`: a command sent beside it runs in the main checkout. Every edit, commit, gate and dispatch of the session happens there; a
    `{{command}} worktree take` run there leases slots of the same pool as from the main checkout.
 3. **Once the branch is ready to land and the project's checks before a merge hold**:
-   - a `cd` back to the main checkout, which leaves the worktree in place;
+   - a `cd` back to the main checkout;
    - the main branch takes the branch's commits by fast-forward, in the main checkout: after a merge
      made on the remote, `git pull --ff-only`; where the project merges locally,
      `git merge --ff-only <branch>`, which is the merge;

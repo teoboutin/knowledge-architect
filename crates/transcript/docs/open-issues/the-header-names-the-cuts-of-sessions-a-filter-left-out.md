@@ -53,8 +53,8 @@ about a session it excluded.
 The same discussion can settle `issue@transcript@a-persisted-tool-result-is-named-in-no-header`, a
 second kind of cut the head does not name.
 
-Re-entry point: a design discussion under `skill@knowledge-architect-design` on a branch of
-`transcript`.
+Re-entry point: a design discussion under `skill@knowledge-architect-design` whose work changes what
+the header of `transcript` prints.
 
 ### Why it matters
 

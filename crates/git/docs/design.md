@@ -186,10 +186,12 @@ with git's own reason.
 `principle@failed-git-or-cargo-is-an-error`: never an empty walk. **Every invocation a verdict
 depends on fails that way**: the listing, the tracked-and-ignored listing and the `check-ignore`
 batch, each carrying git's own stderr, whatever the reason. The checker's commands give that error
-the code 2, a command that could not run, per `principle@exit-code-ladder`. The two invocations that
-degrade instead are `last_changed`, which fills a listing's convenience column and moves no verdict:
-where git answers nothing the column shows `-`; and `main_worktree_path`, which adds a root to what
-`transcript` lists. An exit code by which git answers a question is no failure: `merge_base` answers
+the code 2, a command that could not run, per `principle@exit-code-ladder`. The three invocations
+that degrade instead are `last_changed`, which fills a listing's convenience column and moves no
+verdict: where git answers nothing the column shows `-`; `main_worktree_path`, which adds a root to
+what `transcript` lists; and the common directory and the branch-name check behind worktree-pool's
+`feature_path`, which add to what `transcript --branch` keeps the sessions that worked in the
+branch's feature worktree: where git answers nothing the branch is matched on `gitBranch` alone. An exit code by which git answers a question is no failure: `merge_base` answers
 `Ok(None)` where `git merge-base` exits 1 with no common commit, `current_branch` answers `Ok(None)`
 on a detached HEAD, and `top_level` answers `Ok(None)` outside a work tree, a bare repository
 included, by asking `inside_work_tree` first, since `rev-parse --show-toplevel` exits 128 in a bare

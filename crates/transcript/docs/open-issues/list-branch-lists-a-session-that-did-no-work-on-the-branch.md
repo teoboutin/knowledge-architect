@@ -15,8 +15,9 @@ had to read such a session to rule it out. The fix changes what
 
 ### What
 
-- `design@transcript@transcript-query-verbs`: "`list --branch` computes the sessions that worked on
-  a branch from the `gitBranch` field every chain line carries". The reader keeps each distinct
+- `design@transcript@transcript-query-verbs`: "`list --branch`, and `search --branch` alike,
+  computes the sessions that worked on a branch from the `gitBranch` field every chain line carries,
+  or from a `cwd` inside the branch's feature worktree". The reader keeps each distinct
   value of that field as a session's branches, in `Corpus::cut` of `path@transcript@src/reader.rs`.
 - Reproduction, at the intake of 2026-11-14 on the owner's machine:
   `cargo klarch transcript list --branch planned-splits` lists `80036d81` (2026-11-13 14:17 to
@@ -53,6 +54,13 @@ A session that follows `primer@feature-worktrees` never works in the main checko
 checkout moving to a branch under an earlier session no longer gives that later session the
 branch's name; the cause stays for a session that does not follow it, such as one whose project
 has not installed that primer.
+
+A second cause comes from the match on a `cwd` inside the branch's feature worktree: the worktree's
+directory writes each `/` of the branch as `+`, per `design@worktree-pool@feature-worktree-verb`, so
+`feat/x` and `feat+x` share one directory, and `list --branch feat+x` keeps a session that worked
+in the worktree of `feat/x`, reproduced over the fixture of `path@testing@tests/transcripts/` named
+`worktree` by the adversarial review of the branch that added the match. `worktree feature` refuses
+the second name only while the first one's directory exists.
 
 ### Why it matters
 

@@ -47,8 +47,8 @@ pub struct ListOptions {
     /// Keep a session one of whose lines carries this git branch.
     pub branch: Option<String>,
     /// With `branch`, the path of that branch's feature worktree: a session one of whose lines has a
-    /// `cwd` inside it is kept too, since a session that moved there by `cd` records the branch it
-    /// started on, per `design@transcript@transcript-query-verbs`. The caller computes it, as this
+    /// `cwd` inside it is kept too, since the lines of a session that moved there by `cd` no longer
+    /// name the branch, per `design@transcript@transcript-query-verbs`. The caller computes it, as this
     /// crate knows no layout of the pool.
     pub branch_worktree: Option<PathBuf>,
     /// Keep a session holding a line the owner typed whose text contains this.
@@ -319,16 +319,35 @@ fn session_kept(
 }
 
 /// Whether a `cwd` lies in `worktree` or below it, component by component, compared as written and,
-/// where both exist, canonicalized: the harness writes the shell's spelling, git the resolved one,
-/// as `/var` and `/private/var` differ on macOS.
+/// failing that, resolved: the harness writes the shell's spelling, git the resolved one, as `/var`
+/// and `/private/var` differ on macOS, or a checkout reached through a symbolic link. The file
+/// system is read here, and only where the spellings differ: a pure comparison would need every
+/// `cwd` of every session resolved before the filter, by the same reads, most of them for a `cwd`
+/// the comparison as written settles.
 fn cwd_inside(cwd: &str, worktree: &Path) -> bool {
     let cwd = Path::new(cwd);
     if cwd.starts_with(worktree) {
         return true;
     }
-    match (cwd.canonicalize(), worktree.canonicalize()) {
-        (Ok(c), Ok(w)) => c.starts_with(w),
+    match (resolved(cwd), resolved(worktree)) {
+        (Some(c), Some(w)) => c.starts_with(w),
         _ => false,
+    }
+}
+
+/// `path` with its longest existing ancestor canonicalized and the rest kept as written, since a
+/// feature worktree removed once its branch landed exists no more while its clone does; `None` where
+/// no ancestor exists, or a missing component is `..`.
+fn resolved(path: &Path) -> Option<PathBuf> {
+    let mut missing = Vec::new();
+    let mut at = path;
+    loop {
+        if let Ok(mut found) = at.canonicalize() {
+            found.extend(missing.iter().rev());
+            return Some(found);
+        }
+        missing.push(at.file_name()?);
+        at = at.parent()?;
     }
 }
 
@@ -880,6 +899,51 @@ mod tests {
             worktree
         ));
         assert!(!cwd_inside("/nowhere", worktree));
+    }
+
+    /// The claim: a `cwd` is inside a worktree whose spelling differs from it, when their canonical
+    /// forms are; here the worktree is spelled through `..`, so no comparison as written settles it.
+    /// Mutation checked: in `cwd_inside`, `(Some(c), Some(w)) => c.starts_with(w),` made
+    /// `(Some(_), Some(_)) => false,`; caught.
+    #[test]
+    fn a_cwd_is_inside_a_worktree_spelled_otherwise_by_their_canonical_forms() {
+        let dir = tempfile::Builder::new()
+            .prefix("klarch-")
+            .tempdir()
+            .expect("a scratch directory");
+        let root = dir.path();
+        for d in ["feat+x/crates", "a", "feat+xy"] {
+            std::fs::create_dir_all(root.join(d)).expect("a directory");
+        }
+        let worktree = root.join("a").join("..").join("feat+x");
+        let inside = root.join("feat+x").join("crates");
+        let sibling = root.join("feat+xy");
+        assert!(cwd_inside(inside.to_str().expect("UTF-8"), &worktree));
+        assert!(!cwd_inside(sibling.to_str().expect("UTF-8"), &worktree));
+    }
+
+    /// The claim: a `cwd` written through a symbolic link to the clone is inside the worktree git
+    /// spells resolved, after the worktree is removed, by their longest existing ancestors. Mutation
+    /// checked: in `resolved`, `found.extend(missing.iter().rev());` made `let _ = &missing;`;
+    /// caught.
+    #[cfg(unix)]
+    #[test]
+    fn a_cwd_through_a_link_is_inside_a_removed_worktree_by_its_existing_ancestors() {
+        let dir = tempfile::Builder::new()
+            .prefix("klarch-")
+            .tempdir()
+            .expect("a scratch directory");
+        let real = dir.path().join("real");
+        std::fs::create_dir_all(&real).expect("the clone");
+        std::os::unix::fs::symlink(&real, dir.path().join("link")).expect("a link");
+        let worktree = real
+            .canonicalize()
+            .expect("canonical")
+            .join(".git/klarch/features/feat+x");
+        let cwd = dir.path().join("link/.git/klarch/features/feat+x/crates");
+        let sibling = dir.path().join("link/.git/klarch/features/feat+xy");
+        assert!(cwd_inside(cwd.to_str().expect("UTF-8"), &worktree));
+        assert!(!cwd_inside(sibling.to_str().expect("UTF-8"), &worktree));
     }
 
     /// The claim: `list` and `search` refuse a `since` that is no date before reading anything,

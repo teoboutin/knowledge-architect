@@ -8,13 +8,6 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
-- Workflow, patch: a session moves into its feature worktree with `cd`, sending each later command
-  in a message of its own, and returns to the main checkout with `cd`, as the primer's section
-  "Where a session works" says; it no longer calls `EnterWorktree` or `ExitWorktree`, so no approval
-  is asked at the entry, and the reviewers it dispatches can use their slots.
-- Migration, patch: a project whose root `CLAUDE.md` tells its sessions to enter their feature
-  worktree with `EnterWorktree`, or to leave it with `ExitWorktree`, replaces each with a `cd` into
-  the printed path, or back to the main checkout.
 - Workflow, patch: the code-split scout weighs the project's Rust code alone, each Rust source file,
   module and crate the planned work writes into, a crate being the package one `Cargo.toml`
   declares: it reports no signal over a document, a design home, a changelog, a skill or another
@@ -47,11 +40,14 @@ Versions with no category and no class: 0.1.0.
   works".
 - Workflow, patch: every session that changes the project carries its branch in a feature worktree:
   before its first edit, in the main checkout, it runs `git pull --ff-only` where the project has a
-  remote, then `worktree feature <branch>`, and enters the printed path with `EnterWorktree`, which
-  asks the owner's approval. Once the branch is ready to land, it leaves with `ExitWorktree`, brings
+  remote, then `worktree feature <branch>`, and moves into the printed path with `cd`, sending no
+  other command in the message that holds the `cd`. Once the branch is ready to land, it returns to
+  the main checkout with `cd`, brings
   the main branch to the branch's commits by fast-forward in the main checkout, and removes the
   worktree and the branch with `git worktree remove` and `git branch -D`, as the primer's section
-  "Where a session works" says.
+  "Where a session works" says. The setup skill asks that the clone's `.git` lie inside its main checkout and that
+  sessions start at the main checkout's root, since the harness keeps a `cd` only inside the
+  directory a session started in.
 - Migration, patch: the setup skill asks the documentation lints, `missing_docs`,
   `clippy::missing_errors_doc` and `clippy::missing_panics_doc`, turned into failures by the clippy
   gate, only of a crate in the project's consumer interface, or partly in it, as its heads record

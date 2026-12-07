@@ -65,8 +65,9 @@ fn transcript_sessions_are_cut_at_a_new_id_and_a_root_that_is_no_compaction() {
 
 /// The claim: `list --branch` and `search --branch` keep a session that moved into the branch's
 /// feature worktree by `cd`, whose lines carry `gitBranch` `main`, then `HEAD`, as the harness
-/// writes them, and a `cwd` there; and not one whose `cwd` lies in the worktree of another branch
+/// can write them, and a `cwd` there; and not one whose `cwd` lies in the worktree of another branch
 /// whose directory name extends this one's, per `design@transcript@transcript-query-verbs`.
+/// The last case: with no worktree path, `gitBranch` alone decides.
 /// Mutations checked: in `session_kept` of `path@transcript@src/command.rs`, the `cwd` match
 /// `|| worktree` made `&& worktree`; caught. In `with_branch_worktree` of `path@cli@src/cli/mod.rs`,
 /// `*worktree = knowledge_architect_worktree_pool::feature_path(root, &branch).ok();` made
@@ -96,17 +97,16 @@ fn transcript_branch_keeps_a_session_that_moved_into_the_branch_s_feature_worktr
     assert!(stdout.contains("the work of feat/x"), "{stdout}");
     assert!(!stdout.contains("the work of feat/xy"), "{stdout}");
 
-    // No session: exit 1, as for any list that keeps none.
-    let (stdout, _, code) = run(&["list", "--branch", "feat/none"]);
-    assert_eq!(code, 1, "{stdout}");
-    assert_eq!(
-        stdout
-            .lines()
-            .filter(|l| !l.starts_with('#') && !l.is_empty())
-            .count(),
-        0,
-        "{stdout:?}"
+    // With no path for the worktree, as while `GIT_INDEX_FILE` is set, the branch is matched on
+    // `gitBranch` alone, so no session is kept. Mutation checked: in `session_kept`,
+    // `.is_some_and(|w| session.cwds` made `.is_none_or(|w| session.cwds`; caught.
+    let index = sandbox.path(".git/index");
+    let (stdout, _, code) = run_with_env(
+        &sandbox.dir,
+        &["transcript", "list", "--branch", "feat/x"],
+        &[("CLAUDE_CONFIG_DIR", &config), ("GIT_INDEX_FILE", &index)],
     );
+    assert_eq!(code, 1, "{stdout}");
 }
 
 /// A cleared session is listed apart, found by its first owner message, and its `/clear` is the
