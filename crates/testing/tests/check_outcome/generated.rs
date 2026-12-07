@@ -389,6 +389,36 @@ fn check_fix_refuses_a_symlinked_destination_and_writes_nothing() {
     );
 }
 
+/// The claim: `check --fix` over a tree that stops at phases 1 to 3 ends with the judgement of the
+/// stop, and refuses nothing a later step would refuse over the incomplete model, per
+/// `design@check@fix-before-the-checks`. The case is a symlink at a generated path that no walk row
+/// keeps out: it is a phase-2 finding, and the same path is one `check_destinations` refuses.
+/// Mutation checked: in `fix_then_check` of `path@check@src/commands/mod.rs`, the stop
+/// `if report.phase != crate::model::foundation::Phase::Content {` made `if false {` ends the run
+/// with the destination's refusal; caught.
+#[test]
+fn check_fix_over_a_stopped_tree_ends_with_the_stop_and_refuses_nothing() {
+    let sandbox = Sandbox::new("fix-stopped-symlink", "dirhome");
+    commit_all(&sandbox, "the base");
+    let index = sandbox.path(ISSUE_INDEX);
+    std::fs::remove_file(&index).expect("the index removed");
+    link_file("README.md", &index);
+    sandbox.stage();
+    let outcome = judged(&sandbox.dir, CheckMode::Fix);
+    assert_eq!(outcome.fixed, Vec::new());
+    let report = &judgement(&outcome).report;
+    assert_eq!(report.phase, Phase::Tree);
+    assert_eq!(
+        report.findings,
+        vec![tree(
+            TreeFinding::GeneratedSymlink {
+                path: PathBuf::from(ISSUE_INDEX)
+            },
+            ISSUE_INDEX
+        )]
+    );
+}
+
 /// The claim: `index --staged` names each generated file whose working copy is out of date for
 /// the working tree, with the command that rewrites it, and names no other. The case named is an
 /// entry removed with `git rm`, after which the working copy of the register's index still lists
