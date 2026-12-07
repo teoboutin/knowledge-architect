@@ -178,87 +178,6 @@ fn walked_count(stdout: &str) -> usize {
 // Commit messages: `commits`
 // ---------------------------------------------------------------------------------------
 
-/// The claim: a symlink at a generated path is told to leave and the file to be generated in its
-/// place, not to be replaced by its target or kept by a walk row, in both readers; and the
-/// repair it names makes each reader pass.
-#[test]
-fn a_symlink_at_a_generated_path_is_told_to_make_way_for_the_generated_file() {
-    let sandbox = Sandbox::new("symlink-generated", "dirhome");
-    commit_all(&sandbox, "the base");
-    let index = sandbox.path("docs/open-issues/index.md");
-    std::fs::remove_file(&index).expect("the index removed");
-    link_file("README.md", &index);
-    sandbox.stage();
-    for args in [&["check"][..], &["check", "--staged"][..]] {
-        let (out, _, code) = sandbox.run(args);
-        assert_eq!(code, 1, "{args:?}: {out}");
-        assert!(
-            out.contains("`docs/open-issues/index.md` is a symlink where a generated file belongs"),
-            "{args:?}: {out}"
-        );
-        assert!(
-            out.contains(
-                "→ remove the link, from the index too where it is staged, then write the \
-                 generated file in its place"
-            ),
-            "{args:?}: {out}"
-        );
-        assert!(!out.contains("skip-files"), "{args:?}: {out}");
-    }
-
-    // `-f`, since the link is staged over the committed file.
-    sandbox.git(&["rm", "-q", "-f", "docs/open-issues/index.md"]);
-    let (out, stderr, code) = sandbox.run(&["index", "--staged"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    let (out, _, code) = sandbox.run(&["check", "--staged"]);
-    assert_eq!(code, 0, "{out}");
-    let (out, stderr, code) = sandbox.run(&["index"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    let (out, _, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 0, "{out}");
-}
-
-/// The claim: a symlink at a generated path is told to make way for the file that the project's
-/// declared command writes, in each reader and in `commits`, so a finding's repair is rendered with
-/// the command of the run that prints it. Mutations checked: `render` printing a finding of `check`
-/// and one of `commits` with the default context, `klarch`, rather than the run's; each caught.
-#[test]
-fn a_symlink_at_a_generated_path_names_the_declared_command() {
-    let sandbox = Sandbox::new("symlink-generated-command", "dirhome");
-    let manifest =
-        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
-    sandbox.write(
-        "knowledge-architect.toml",
-        &manifest.replace(
-            "name = \"dirhome\"\n",
-            "name = \"dirhome\"\ncommand = \"probe klarch\"\n",
-        ),
-    );
-    commit_all(&sandbox, "the base");
-    let index = sandbox.path("docs/open-issues/index.md");
-    std::fs::remove_file(&index).expect("the index removed");
-    link_file("README.md", &index);
-    sandbox.stage();
-    for args in [&["check"][..], &["check", "--staged"][..]] {
-        let (out, _, code) = sandbox.run(args);
-        assert_eq!(code, 1, "{args:?}: {out}");
-        assert!(
-            out.contains(
-                "`probe klarch index` writes it into the working tree, and \
-                 `probe klarch index --staged` into the index"
-            ),
-            "{args:?}: {out}"
-        );
-    }
-    commit_all(&sandbox, "A symlink where the index belongs");
-    let (out, _, code) = sandbox.run(&["commits", "HEAD~1..HEAD"]);
-    assert_eq!(code, 1, "{out}");
-    assert!(
-        out.contains("`probe klarch index` writes it into the working tree"),
-        "{out}"
-    );
-}
-
 #[test]
 fn check_takes_no_selection() {
     // Every check runs on every run, in the phases; a selection would cut across them.
@@ -1420,16 +1339,15 @@ fn a_closed_stdout_ends_a_command_over_the_record_with_exit_2() {
 }
 
 /// The claim: a writer refuses over an incomplete model. `index` over `unsound`, which stops at
-/// phase 2, exits 2, says why, and writes nothing.
+/// phase 2, exits 2 and says why. That it writes nothing is the test of the same name in
+/// `path@testing@tests/check_outcome/generated.rs`.
 #[test]
 fn index_over_an_incomplete_model_refuses_and_writes_nothing() {
     let sandbox = Sandbox::new("index-refuses", "unsound");
-    let before = tree_bytes(&sandbox.dir);
     let (out, err, code) = sandbox.run(&["index"]);
     assert_eq!(code, 2, "stdout:\n{out}\nstderr:\n{err}");
     assert!(err.contains("the model is incomplete"), "{err}");
     assert!(err.contains("Nothing was written."), "{err}");
-    assert!(tree_bytes(&sandbox.dir) == before, "index changed the tree");
 }
 
 /// The claim: `--version` answers from any directory, project or not, with the version of the
@@ -1444,75 +1362,6 @@ fn the_binary_reports_its_version_from_anywhere() {
         out.trim(),
         format!("klarch {}", env!("CARGO_PKG_VERSION")),
         "{out}"
-    );
-}
-
-/// The claim: `check --fix` rewrites a stale generated index, lists it, and the run then passes,
-/// so an edit cycle is one command. Mutation checked: skipping the write of the generated list
-/// leaves the index stale, and the run exits 1.
-///
-/// The claim: the stale index's finding names the repair and no cause, per
-/// `principle@finding-names-the-repair`. The action line is asserted whole, its line
-/// break included, so a cause appended to it fails the test.
-#[test]
-fn check_fix_rewrites_a_stale_index_and_the_run_passes() {
-    let sandbox = stale_index("fix-stale");
-    let (out, _, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}");
-    assert!(
-        out.contains("the generated file is out of date\n    → run `klarch index`\n"),
-        "{out}"
-    );
-    let (out, err, code) = sandbox.run(&["check", "--fix"]);
-    assert_eq!(code, 0, "{out}{err}");
-    assert!(
-        out.contains(&format!("fixed: wrote {FIX_INDEX} (regenerated)")),
-        "{out}"
-    );
-    assert!(out.trim_end().ends_with("PASSED: no findings"), "{out}");
-    let index = std::fs::read_to_string(sandbox.path(FIX_INDEX)).expect("the index");
-    assert!(index.contains("A retitled issue"), "{index}");
-}
-
-/// The claim: the stale index's action names the command the project declares, not the
-/// default one, so a project that runs the checker through its own command is told that one.
-#[test]
-fn the_stale_index_action_names_the_declared_command() {
-    let sandbox = stale_index("stale-command");
-    let manifest =
-        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
-    sandbox.write(
-        "knowledge-architect.toml",
-        &manifest.replace(
-            "name = \"minimal\"\n",
-            "name = \"minimal\"\ncommand = \"probe klarch\"\n",
-        ),
-    );
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(
-        out.contains("the generated file is out of date\n    → run `probe klarch index`\n"),
-        "{out}"
-    );
-}
-
-/// The claim: a finding of phases 1 to 3 stops a `--fix` run before any generated file is
-/// written, so no writer writes over an incomplete model. Mutation checked: removing the gate's
-/// stop writes the index over the incomplete model.
-#[test]
-fn check_fix_writes_no_generated_file_over_an_incomplete_model() {
-    let sandbox = stale_index("fix-incomplete");
-    std::fs::remove_file(sandbox.path("docs/rejected.md")).expect("a register home is removed");
-    sandbox.stage();
-    let before = std::fs::read(sandbox.path(FIX_INDEX)).expect("the index");
-    let (out, err, code) = sandbox.run(&["check", "--fix"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(out.contains("phase 2:"), "{out}");
-    assert!(!out.contains("fixed:"), "{out}");
-    assert_eq!(
-        std::fs::read(sandbox.path(FIX_INDEX)).expect("the index"),
-        before
     );
 }
 
@@ -1559,9 +1408,10 @@ fn check_fix_exits_one_when_a_write_fails_after_a_write() {
     assert!(err.contains(parent), "{err}");
 }
 
-/// The claim: a generated destination that is a symlink is refused before anything is written,
-/// and with nothing written the run exits 2. Mutations checked: dropping the symlink refusal
-/// writes through the link, outside the project; exiting 1 whatever was written fails the code.
+/// The claim: a `--fix` run that refuses a symlinked destination, with nothing written, exits 2 and
+/// names the symlink. Mutation checked: exiting 1 whatever was written fails the code. That nothing
+/// is written through the link is the test of the same name in
+/// `path@testing@tests/check_outcome/generated.rs`.
 #[test]
 fn check_fix_refuses_a_symlinked_destination_and_writes_nothing() {
     let sandbox = stale_index("fix-symlink");
@@ -1582,10 +1432,6 @@ fn check_fix_refuses_a_symlinked_destination_and_writes_nothing() {
     let (out, err, code) = sandbox.run(&["check", "--fix"]);
     assert_eq!(code, 2, "{out}{err}");
     assert!(err.contains("symlink"), "{err}");
-    assert_eq!(
-        std::fs::read_to_string(&outside).expect("the outside file"),
-        "outside the project\n"
-    );
 }
 
 /// The claim: a finding in a file git does not track is followed by one note naming the file
@@ -2132,241 +1978,10 @@ fn check_staged_refuses_an_unmerged_index() {
     );
 }
 
-/// The claim: `index --staged` names each generated file whose working copy is out of date for
-/// the working tree, with the command that rewrites it, and names no other. The case named is an
-/// entry removed with `git rm`, after which the working copy of the register's index still lists
-/// it; the case not named is the partial commit the command serves, where the working copy holds
-/// the working tree's rows and the staged file the staged tree's.
-#[test]
-fn index_staged_names_a_working_copy_out_of_date_for_the_working_tree() {
-    let sandbox = Sandbox::new("index-staged-stale", "dirhome");
-    commit_all(&sandbox, "the base");
-    sandbox.git(&["rm", "-q", "docs/open-issues/an-ungrouped-entry.md"]);
-    let (out, stderr, code) = sandbox.run(&["index", "--staged"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    let line = out
-        .lines()
-        .find(|l| l.starts_with("docs/open-issues/index.md") && l.contains("working copy"))
-        .unwrap_or_else(|| panic!("a line on the working copy: {out}"));
-    assert!(line.contains("index` rewrites it"), "{line}");
-    assert_eq!(
-        out.lines().filter(|l| l.contains("working copy")).count(),
-        1,
-        "no other file is named: {out}"
-    );
-    // After `index`, the working copy matches, and a second run names nothing.
-    let (out, stderr, code) = sandbox.run(&["index"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    let (out, stderr, code) = sandbox.run(&["index", "--staged"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(!out.contains("working copy"), "{out}");
-
-    // A partial commit: one new entry staged, another left in the working tree, whose index
-    // lists both. The working copy is current for the working tree, so nothing is named.
-    commit_all(&sandbox, "the entry leaves");
-    sandbox.write("docs/open-issues/staged-entry.md", STAGED_ENTRY);
-    sandbox.write("docs/open-issues/working-entry.md", WORKING_ENTRY);
-    let (out, stderr, code) = sandbox.run(&["index"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    sandbox.git(&["add", "docs/open-issues/staged-entry.md"]);
-    let (out, stderr, code) = sandbox.run(&["index", "--staged"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(out.lines().any(|l| l.ends_with(" staged")), "{out}");
-    assert!(!out.contains("working copy"), "a partial commit: {out}");
-
-    // A working copy that cannot be read is out of date as well.
-    std::fs::remove_file(sandbox.path("docs/plans/specs/index.md")).expect("the specs index");
-    let (out, stderr, code) = sandbox.run(&["index", "--staged"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(
-        out.lines()
-            .any(|l| l.starts_with("docs/plans/specs/index.md") && l.contains("working copy")),
-        "a deleted copy: {out}"
-    );
-}
-
-/// The claim of `design@check@index-staged-write`: `index --staged` changes exactly the staged entries of
-/// the generated files whose staged bytes differ, a missing one included, and no working-tree
-/// file. After it the staged tree passes, while the working tree still needs its own index.
-#[test]
-fn index_staged_stages_the_generated_files_and_touches_no_working_file() {
-    let sandbox = Sandbox::new("index-staged", "dirhome");
-    commit_all(&sandbox, "the base");
-    sandbox.write("docs/open-issues/staged-entry.md", STAGED_ENTRY);
-    sandbox.git(&["add", "docs/open-issues/staged-entry.md"]);
-    sandbox.write("docs/open-issues/working-entry.md", WORKING_ENTRY);
-    // The specs index leaves the index, so it is a missing generated file of the staged tree.
-    sandbox.git(&["rm", "-q", "--cached", "docs/plans/specs/index.md"]);
-    let (out, _, code) = sandbox.run(&["check", "--staged"]);
-    assert_eq!(code, 1, "the staged tree needs its index: {out}");
-
-    let files_before = working_files(&sandbox);
-    let index_before = index_lines(&sandbox);
-    let (out, stderr, code) = sandbox.run(&["index", "--staged"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(
-        out.lines()
-            .any(|l| l.starts_with("docs/open-issues/index.md ") && l.ends_with(" staged")),
-        "{out}"
-    );
-    let changed: Vec<String> = changed_lines(&index_before, &index_lines(&sandbox))
-        .into_iter()
-        .map(|l| l.split('\t').nth(1).unwrap_or_default().to_string())
-        .collect();
-    assert_eq!(
-        changed,
-        vec![
-            "docs/open-issues/index.md".to_string(),
-            "docs/plans/specs/index.md".to_string()
-        ],
-        "exactly the generated files whose staged bytes differed"
-    );
-    assert_eq!(
-        working_files(&sandbox),
-        files_before,
-        "no working-tree file changes"
-    );
-    let (out, stderr, code) = sandbox.run(&["check", "--staged"]);
-    assert_eq!(code, 0, "the staged tree passes: {out}{stderr}");
-    let (out, stderr, code) = sandbox.run(&["index", "--staged"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(
-        !out.lines().any(|l| l.ends_with(" staged")),
-        "a second run stages nothing: {out}"
-    );
-}
-
-/// The repair each finding on a missing index names, under each tree a run judges.
-fn index_repairs(out: &str) -> Vec<&str> {
-    out.lines()
-        .skip_while(|l| !l.starts_with("docs/open-issues/index.md"))
-        .filter(|l| l.trim_start().starts_with('→'))
-        .take(2)
-        .collect()
-}
-
-/// The claim, per `principle@finding-names-the-repair`: the two findings on a missing
-/// generated index, the `generated` family's and the `registers` family's, name the one command
-/// that writes it into the tree the run judges: `index --staged` under `check --staged`, which
-/// then passes, and `index` under `check` and under `commits`, whose repair is a history edit
-/// running it.
-#[test]
-fn a_missing_index_names_the_command_that_writes_the_tree_judged() {
-    let sandbox = Sandbox::new("index-repair-per-tree", "dirhome");
-    commit_all(&sandbox, "the base");
-
-    sandbox.git(&["rm", "-q", "--cached", "docs/open-issues/index.md"]);
-    let (out, _, code) = sandbox.run(&["check", "--staged"]);
-    assert_eq!(code, 1, "{out}");
-    let repairs = index_repairs(&out);
-    assert_eq!(repairs.len(), 2, "{out}");
-    for repair in &repairs {
-        assert!(repair.ends_with(" index --staged`"), "{out}");
-    }
-    let (out, stderr, code) = sandbox.run(&["index", "--staged"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    let (out, _, code) = sandbox.run(&["check", "--staged"]);
-    assert_eq!(
-        code, 0,
-        "the repair it named repairs the staged tree: {out}"
-    );
-
-    // Gone from both trees: the `registers` family reads git's listing, so it reports no missing
-    // index while git still lists the file, and the two findings read below need both families.
-    sandbox.git(&["rm", "-q", "docs/open-issues/index.md"]);
-    let (out, _, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}");
-    let repairs = index_repairs(&out);
-    assert_eq!(repairs.len(), 2, "{out}");
-    for repair in &repairs {
-        assert!(repair.ends_with(" index`"), "{out}");
-    }
-
-    commit_all(&sandbox, "the index leaves");
-    let (out, _, code) = sandbox.run(&["commits", "HEAD~1..HEAD"]);
-    assert_eq!(code, 1, "{out}");
-    let repairs: Vec<&str> = out
-        .lines()
-        .skip_while(|l| !l.contains("docs/open-issues/index.md"))
-        .filter(|l| l.trim_start().starts_with('→'))
-        .take(2)
-        .collect();
-    assert_eq!(repairs.len(), 2, "{out}");
-    for repair in &repairs {
-        assert!(repair.ends_with(" index`"), "{out}");
-    }
-}
-
-/// The claim: an index deleted from the working tree alone, which git still lists, is reported
-/// as missing, not as a file that cannot be read as UTF-8 text: the working tree's read tells an
-/// absent file from one that does not decode, since the listing holds both.
-#[test]
-fn an_index_deleted_from_the_working_tree_alone_is_missing() {
-    let sandbox = Sandbox::new("index-deleted-unstaged", "dirhome");
-    commit_all(&sandbox, "the base");
-    std::fs::remove_file(sandbox.path("docs/open-issues/index.md")).expect("the index removed");
-    let (out, _, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}");
-    assert!(
-        out.contains("docs/open-issues/index.md  the generated file is missing"),
-        "{out}"
-    );
-    assert!(!out.contains("cannot be read as UTF-8 text"), "{out}");
-}
-
-/// Whether `out` reports exactly one finding, the one on a register's options that are not
-/// UTF-8, naming the re-encoding as its repair.
-fn only_the_options_not_utf8(out: &str) -> bool {
-    out.contains("docs/open-issues/register.toml  the issue register's options are not UTF-8 text")
-        && out.contains("→ re-encode the file as UTF-8")
-        && out.contains("FAILED: 1 finding above")
-}
-
-/// The claim: a `register.toml` whose bytes are not UTF-8 is one finding naming the
-/// re-encoding, under `check`, `check --staged`, with the file skipped by a walk row so the
-/// snapshot reads it apart from the walk, and `commits`; its group directory is not reported as
-/// undeclared, since what the file declares is unknown.
-#[test]
-fn a_register_s_options_that_are_not_utf8_are_one_finding_in_every_reader() {
-    let sandbox = Sandbox::new("options-not-utf8", "dirhome");
-    commit_all(&sandbox, "the base");
-    std::fs::write(
-        sandbox.path("docs/open-issues/register.toml"),
-        b"# caf\xe9\ngroups = [\"housekeeping\"]\n",
-    )
-    .expect("the options written");
-    let (out, _, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}");
-    assert!(only_the_options_not_utf8(&out), "{out}");
-
-    sandbox.stage();
-    let (out, _, code) = sandbox.run(&["check", "--staged"]);
-    assert_eq!(code, 1, "{out}");
-    assert!(only_the_options_not_utf8(&out), "{out}");
-
-    let manifest =
-        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
-    sandbox.write(
-        "knowledge-architect.toml",
-        &manifest.replacen(
-            "skip-files = []",
-            "skip-files = [\"docs/open-issues/register.toml\"]",
-            1,
-        ),
-    );
-    sandbox.stage();
-    let (out, _, code) = sandbox.run(&["check", "--staged"]);
-    assert_eq!(code, 1, "{out}");
-    assert!(only_the_options_not_utf8(&out), "a skipped file: {out}");
-
-    commit_all(&sandbox, "the options are not UTF-8");
-    let (out, _, code) = sandbox.run(&["commits", "HEAD~1..HEAD"]);
-    assert_eq!(code, 1, "{out}");
-    assert!(only_the_options_not_utf8(&out), "{out}");
-}
-
-/// `design@check@index-staged-write`: `index --staged` writes nothing, exit 2, when phases 1 to 3 of the staged tree find
-/// anything, and when git's index lock is held.
+/// `design@check@index-staged-write`: `index --staged` exits 2 when git's index lock is held, saying
+/// that nothing was staged, and when phases 1 to 3 of the staged tree find anything. That git's
+/// index is unchanged is the test of the same name in
+/// `path@testing@tests/check_outcome/generated.rs`.
 #[test]
 fn index_staged_refuses_with_the_index_unchanged() {
     let sandbox = Sandbox::new("index-staged-refused", "dirhome");
@@ -2376,7 +1991,6 @@ fn index_staged_refuses_with_the_index_unchanged() {
 
     let lock = sandbox.path(".git/index.lock");
     std::fs::write(&lock, "").expect("a held lock");
-    let before = index_lines(&sandbox);
     let (out, stderr, code) = sandbox.run(&["index", "--staged"]);
     assert_eq!(code, 2, "{out}{stderr}");
     assert!(
@@ -2388,7 +2002,6 @@ fn index_staged_refuses_with_the_index_unchanged() {
         "one period after git's reason: {stderr}"
     );
     std::fs::remove_file(&lock).expect("the lock released");
-    assert_eq!(index_lines(&sandbox), before, "the index is as it was");
 
     // A gitlink staged in the index stops the staged tree in phase 2, per
     // `design@model@links-are-no-documents`.
@@ -2404,32 +2017,18 @@ fn index_staged_refuses_with_the_index_unchanged() {
         "--cacheinfo",
         &format!("160000,{head},docs/sub"),
     ]);
-    let before = index_lines(&sandbox);
     let (out, stderr, code) = sandbox.run(&["index", "--staged"]);
     assert_eq!(code, 2, "{out}{stderr}");
     assert!(
         stderr.contains("the staged model is incomplete"),
         "{stderr}"
     );
-    assert_eq!(index_lines(&sandbox), before, "the index is as it was");
 }
 
-/// The claim: `check --fix` runs where the staged tree and the working tree need the
-/// same generated files, though the index differs from HEAD.
-#[test]
-fn fix_runs_where_both_trees_need_the_same_generated_files() {
-    let sandbox = Sandbox::new("fix-same", "dirhome");
-    commit_all(&sandbox, "the base");
-    let readme = std::fs::read_to_string(sandbox.path("README.md")).expect("the README");
-    sandbox.write("README.md", &format!("{readme}\nStaged.\n"));
-    sandbox.git(&["add", "README.md"]);
-    sandbox.write("README.md", &format!("{readme}\nStaged.\n\nNot staged.\n"));
-    let (out, stderr, code) = sandbox.run(&["check", "--fix"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-}
-
-/// The claim: `check --fix` refuses, exit 2 and nothing written, where the index differs from HEAD
-/// and the two trees need different generated files, naming each and both repairs.
+/// The claim: `check --fix` exits 2 where the index differs from HEAD and the two trees need
+/// different generated files, and prints the refusal naming each file and both repairs. That
+/// nothing is written is the test of the same name in
+/// `path@testing@tests/check_outcome/generated.rs`.
 #[test]
 fn fix_refuses_where_the_two_trees_need_different_generated_files() {
     let sandbox = Sandbox::new("fix-differs", "dirhome");
@@ -2437,7 +2036,6 @@ fn fix_refuses_where_the_two_trees_need_different_generated_files() {
     sandbox.write("docs/open-issues/staged-entry.md", STAGED_ENTRY);
     sandbox.git(&["add", "docs/open-issues/staged-entry.md"]);
     sandbox.write("docs/open-issues/working-entry.md", WORKING_ENTRY);
-    let before = working_files(&sandbox);
     let (out, stderr, code) = sandbox.run(&["check", "--fix"]);
     assert_eq!(code, 2, "{out}{stderr}");
     assert!(
@@ -2451,22 +2049,6 @@ fn fix_refuses_where_the_two_trees_need_different_generated_files() {
     assert!(
         stderr.contains("to fix the working tree as a whole"),
         "{stderr}"
-    );
-    assert_eq!(working_files(&sandbox), before, "nothing is written");
-}
-
-/// The claim: with the index equal to HEAD, `check --fix` compares nothing and writes the working
-/// tree's generated files as before.
-#[test]
-fn fix_writes_the_working_trees_files_where_nothing_is_staged() {
-    let sandbox = Sandbox::new("fix-unstaged", "dirhome");
-    commit_all(&sandbox, "the base");
-    sandbox.write("docs/open-issues/working-entry.md", WORKING_ENTRY);
-    let (out, stderr, code) = sandbox.run(&["check", "--fix"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(
-        out.contains("fixed: wrote docs/open-issues/index.md"),
-        "{out}"
     );
 }
 
@@ -2502,10 +2084,9 @@ fn fix_with_staged_is_refused_before_anything_is_read() {
     assert!(stderr.contains("cannot be used with"), "{stderr}");
 }
 
-/// The claim: `index --staged` refuses, exit 2 with the index unchanged, a generated path the
-/// index holds as a gitlink, a symlink or a directory, though a walk row hides the path from the
-/// survey: it never writes a generated file's text under another kind of entry, nor replaces the
-/// entries under a directory.
+/// The claim: `index --staged` exits 2 on a generated path the index holds as a gitlink, a symlink
+/// or a directory, naming which, though a walk row hides the path from the survey. That git's index
+/// is unchanged is the test of the same name in `path@testing@tests/check_outcome/generated.rs`.
 #[test]
 fn index_staged_refuses_a_destination_staged_as_another_kind_of_entry() {
     let sandbox = Sandbox::new("index-staged-kinds", "dirhome");
@@ -2534,17 +2115,11 @@ fn index_staged_refuses_a_destination_staged_as_another_kind_of_entry() {
             "--cacheinfo",
             &format!("{mode},{head},docs/open-issues/index.md"),
         ]);
-        let before = index_lines(&sandbox);
         let (out, stderr, code) = sandbox.run(&["index", "--staged"]);
         assert_eq!(code, 2, "mode {mode}: {out}{stderr}");
         assert!(
             stderr.contains("is staged as a symlink or a gitlink"),
             "{stderr}"
-        );
-        assert_eq!(
-            index_lines(&sandbox),
-            before,
-            "mode {mode}: the index is as it was"
         );
     }
 
@@ -2573,114 +2148,19 @@ fn index_staged_refuses_a_destination_staged_as_another_kind_of_entry() {
         "--cacheinfo",
         &format!("100644,{blob},docs/open-issues/index.md/note.txt"),
     ]);
-    let before = index_lines(&sandbox);
     let (out, stderr, code) = sandbox.run(&["index", "--staged"]);
     assert_eq!(code, 2, "{out}{stderr}");
     assert!(stderr.contains("is a directory in the index"), "{stderr}");
-    assert_eq!(index_lines(&sandbox), before, "the index is as it was");
-}
-
-/// The claim: `check --fix` refuses only for a generated file it would write. With the working
-/// tree's index already current, a partial stage makes it write nothing, and the repair the refusal
-/// names, `index`, leaves nothing to refuse: `--fix` runs as `check` does.
-#[test]
-fn fix_refuses_nothing_where_it_would_write_nothing() {
-    let sandbox = Sandbox::new("fix-writes-nothing", "dirhome");
-    commit_all(&sandbox, "the base");
-    sandbox.write("docs/open-issues/staged-entry.md", STAGED_ENTRY);
-    sandbox.git(&["add", "docs/open-issues/staged-entry.md"]);
-    sandbox.write("docs/open-issues/working-entry.md", WORKING_ENTRY);
-    let (out, stderr, code) = sandbox.run(&["index"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    let (out, stderr, code) = sandbox.run(&["check", "--fix"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(!out.contains("fixed:"), "{out}");
-}
-
-/// The claim: in a clone under `core.autocrlf=true`, whose every text file holds CRLF, `check`
-/// passes, `check --fix` writes no generated file and refuses nothing, over a partial commit
-/// included, and `index --staged` names no working copy out of date, since a generated file that
-/// differs by its line endings alone is current at each place that asks. `index` and what
-/// `index --staged` stages are asked to write, so they compare bytes: such a file is rewritten, and
-/// such a blob staged again. Mutations checked: in `index_working`, the comparison made
-/// `is_current(&path, &text)`; in `index_staged`, the filter on the committed text made one of
-/// `current`; each caught.
-#[test]
-fn a_clone_that_converts_line_endings_holds_current_generated_files() {
-    let source = Sandbox::new("autocrlf", "dirhome");
-    source.git(&["config", "core.autocrlf", "false"]);
-    commit_all(&source, "the base");
-    let clone = source.outside("clone");
-    let to = clone.to_str().expect("a UTF-8 path");
-    source.git(&["clone", "-q", "-c", "core.autocrlf=true", ".", to]);
-    let index = "docs/open-issues/index.md";
-    let text = std::fs::read_to_string(clone.join(index)).expect("the clone's index");
-    assert!(text.contains("\r\n"), "the clone converts: {text:?}");
-
-    let (out, stderr, code) = run_in(&clone, &["check"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    let (out, stderr, code) = run_in(&clone, &["check", "--fix"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(!out.contains("fixed:"), "{out}");
-    let (out, stderr, code) = run_in(&clone, &["index", "--staged"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(!out.contains("working copy"), "{out}");
-
-    // A partial commit: the staged tree loses an entry that the working tree keeps, so the two
-    // need different indexes, and the one on disk is current for the working tree.
-    git(
-        &clone,
-        &[
-            "rm",
-            "-q",
-            "--cached",
-            "docs/open-issues/an-ungrouped-entry.md",
-        ],
-    );
-    let (out, stderr, code) = run_in(&clone, &["check", "--fix"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(!out.contains("fixed:"), "{out}");
-    let (out, stderr, code) = run_in(&clone, &["index", "--staged"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(out.lines().any(|l| l.ends_with(" staged")), "{out}");
-    assert!(!out.contains("working copy"), "{out}");
-    let text_after = std::fs::read_to_string(clone.join(index)).expect("the clone's index");
-    assert_eq!(text_after, text, "the working copy is left as it was");
-
-    let (out, stderr, code) = run_in(&clone, &["index"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(
-        out.lines()
-            .any(|l| l.starts_with(index) && l.ends_with(" rewritten")),
-        "{out}"
-    );
-    let text_after = std::fs::read_to_string(clone.join(index)).expect("the clone's index");
-    assert_eq!(text_after, text.replace("\r\n", "\n"));
-
-    source.write(index, &text);
-    source.git(&["add", index]);
-    let (out, stderr, code) = source.run(&["check", "--staged"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    let (out, stderr, code) = source.run(&["index", "--staged"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(
-        out.lines()
-            .any(|l| l.starts_with(index) && l.ends_with(" staged")),
-        "{out}"
-    );
 }
 
 /// The claim: a declared Directory register places one anchor per entry directory, named by its
-/// basename and carrying what the register's `carries` names at its own directory, so an entry of
-/// another subject, the subject as a whole, the home and a file beside the README all resolve,
-/// and the home's index lists one row per subject.
+/// basename and carrying what the register's `carries` names at its own directory, which `anchors`
+/// lists, and through which `show` finds the citations of an entry of another subject and of the
+/// subject as a whole. That the check finds nothing and the home's index lists one row per subject
+/// is the test of the same name in `path@testing@tests/check_outcome/generated.rs`.
 #[test]
 fn a_declared_directory_register_places_one_anchor_per_entry_carrying_its_registers() {
     let sandbox = game_sandbox("directory-register");
-    let (stdout, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    assert!(stdout.ends_with("PASSED: no findings\n"), "{stdout}");
-
     let (out, stderr, code) = sandbox.run(&["anchors"]);
     assert_eq!(code, 0, "{out}{stderr}");
     for line in [
@@ -2703,143 +2183,14 @@ fn a_declared_directory_register_places_one_anchor_per_entry_carrying_its_regist
         out.contains("game-design/close-combat/ranged.md:5"),
         "{out}"
     );
-
-    let index =
-        std::fs::read_to_string(sandbox.path("game-design/index.md")).expect("the subjects' index");
-    assert!(index.contains("\n2 entries\n"), "{index}");
-    assert!(
-        index.contains("| close-combat | [Combat](close-combat/README.md) |")
-            && index.contains("| war-economy | [Economy](war-economy/README.md) |"),
-        "{index}"
-    );
-}
-
-/// The claim: a declared Directory home holds its README, its index and one directory per entry,
-/// each holding a README and no subdirectory or register.toml, as the milestones home does, and
-/// each departure is a phase-2 finding naming the register's entry.
-#[test]
-fn a_declared_directory_home_holds_its_entries_and_nothing_else() {
-    let sandbox = game_sandbox("directory-layout");
-    sandbox.write("game-design/lore/notes.md", "# Notes\n");
-    sandbox.write("game-design/stray.md", "# Stray\n");
-    sandbox.write("game-design/close-combat/extra/deep.md", "# Deep\n");
-    sandbox.write("game-design/war-economy/register.toml", "groups = []\n");
-    sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(stdout.contains("phase 2: "), "{stdout}");
-    for what in [
-        "`game-design/lore` holds no README.md, so it is no subject entry",
-        "`game-design/stray.md` sits in game-design/, which holds its README.md, its index.md and \
-         one directory per subject entry",
-        "`game-design/close-combat/extra` is a subdirectory of a subject entry",
-        "a subject entry directory holds no register.toml",
-    ] {
-        assert!(stdout.contains(what), "no finding `{what}`:\n{stdout}");
-    }
-}
-
-/// The claim: an entry's name is refused when it reads as another anchor, and of two entries of
-/// one name the anchor is decided by the order `design@model@a-placed-name-reads-as-nothing-else`
-/// states, a milestone first, then the Directory registers by name, whatever the order of the
-/// declarations: AC3 of the discussion that made the shape declarable.
-#[test]
-fn an_entry_named_like_another_anchor_is_refused_in_a_fixed_order() {
-    let sandbox = game_sandbox("directory-names");
-    // A second Directory register, declared after `subject` and named before it.
-    let manifest = GAME_MANIFEST.replace(
-        "[walk]",
-        "[locations.world]\npath = \"world\"\nregisters = [\"area\"]\n\n\
-         [registers.area]\nscope = \"opt-in\"\nshape = \"directory\"\ncarries = [\"game-design\"]\n\n\
-         [walk]",
-    );
-    sandbox.write("knowledge-architect.toml", &manifest);
-    sandbox.write("world/README.md", "# World\n");
-    sandbox.write("world/area/README.md", "# Areas\n");
-    sandbox.write("world/area/close-combat/README.md", "# Combat areas\n");
-    sandbox.write("world/area/war-economy/README.md", "# Market\n");
-    sandbox.write(
-        "docs/plans/milestones/war-economy/README.md",
-        "# A war-economy milestone\n",
-    );
-    sandbox.write(
-        "game-design/game-design/README.md",
-        "# A subject named like a kind\n",
-    );
-    sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    for what in [
-        // `area` sorts before `subject`, so its `close-combat` is the anchor.
-        "the subject entry `close-combat` is no anchor: its name is also the name of an entry of `area`",
-        // A milestone comes first of all.
-        "the area entry `war-economy` is no anchor: its name is also the name of a milestone",
-        "the subject entry `game-design` is no anchor: its name is the name of a kind",
-    ] {
-        assert!(stdout.contains(what), "no finding `{what}`:\n{stdout}");
-    }
-    assert!(
-        !stdout.contains("the area entry `close-combat`")
-            && !stdout.contains("the milestone `war-economy`"),
-        "{stdout}"
-    );
-}
-
-/// The claim: an entry's README is the head of what it carries, so a slug there defines nothing
-/// and is reported, and the slug moved into a file beside it defines the entry: AC4 of the
-/// discussion that made the shape declarable.
-#[test]
-fn a_slug_in_an_entry_s_readme_defines_nothing() {
-    let sandbox = game_sandbox("directory-readme-slug");
-    sandbox.write(
-        "game-design/close-combat/README.md",
-        "# Combat\n\n- [Melee](melee.md)\n- [Ranged](ranged.md)\n\n### Parry `##parry`\n",
-    );
-    sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(
-        stdout.contains("game-design/close-combat/README.md:6") && stdout.contains("`##parry`"),
-        "{stdout}"
-    );
-}
-
-/// The claim: what an entry carries is named by the entry's own reference, so a `register` or a
-/// `path` reference to an entry's directory or README is refused with that reference as the
-/// repair, and a path to a file beside the README resolves.
-#[test]
-fn an_entry_s_directory_is_cited_by_the_entry_and_by_nothing_else() {
-    let sandbox = game_sandbox("directory-forms");
-    sandbox.write(
-        "README.md",
-        "# core-mock\n\nSee `register@close-combat@game-design`, `path@gdd@close-combat/` and \
-         `path@close-combat@README.md`.\n",
-    );
-    sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(
-        stdout.contains("`register@close-combat@game-design` names the entry `close-combat`")
-            && stdout.contains("`path@gdd@close-combat/` cites an entry by its path")
-            && stdout.contains("`path@close-combat@README.md` cites an entry by its path"),
-        "{stdout}"
-    );
-    assert_eq!(
-        stdout
-            .matches("cite the entry as `subject@gdd@close-combat`")
-            .count()
-            + stdout
-                .matches("cite it as `subject@gdd@close-combat`")
-                .count(),
-        3,
-        "{stdout}"
-    );
 }
 
 /// The claim: an `opt-in` register the project attaches to a Component is carried by that
 /// Component at its `docs/<dir>/`, so the same game design sits under the root's docs/ with no
-/// location, its subjects cited as entries of the root, and a Component that names it and lacks
-/// its home is reported, per `design@model@a-component-carries-what-a-project-attaches`.
+/// location, its subjects listed by `anchors` as entries of the root, and `show` finds a subject's
+/// citations, per `design@model@a-component-carries-what-a-project-attaches`. That the check finds
+/// nothing, and reports a Component that lacks the home, is the test of the same name in
+/// `path@testing@tests/check_outcome/generated.rs`.
 #[test]
 fn a_component_carries_the_register_a_project_attaches_to_it() {
     let manifest = GAME_MANIFEST
@@ -2874,11 +2225,6 @@ fn a_component_carries_the_register_a_project_attaches_to_it() {
         .map(|(rel, text)| (rel.as_str(), text.as_str()))
         .collect();
     let sandbox = Sandbox::seeded("component-attached", "core", &seeded);
-    let (stdout, stderr, code) = sandbox.run(&["index"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
     let (out, stderr, code) = sandbox.run(&["anchors"]);
     assert_eq!(code, 0, "{out}{stderr}");
     for line in [
@@ -2893,178 +2239,15 @@ fn a_component_carries_the_register_a_project_attaches_to_it() {
         out.contains("docs/game-design/close-combat/ranged.md:5"),
         "{out}"
     );
-
-    for rel in [
-        "README.md",
-        "index.md",
-        "close-combat/README.md",
-        "close-combat/melee.md",
-        "close-combat/ranged.md",
-        "war-economy/README.md",
-        "war-economy/resources.md",
-    ] {
-        std::fs::remove_file(sandbox.path(&format!("docs/game-design/{rel}"))).expect("a file");
-    }
-    sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(
-        stdout.contains("the anchor `core-mock` carries no subject directory"),
-        "{stdout}"
-    );
 }
 
-/// The claim: a register at its carrier's own path has no single-file shape, so a file beside the
-/// location named like it is an ordinary document of the anchor that holds it, never a second
-/// home, for a heading register and for a file register alike, per
-/// `design@model@home-at-the-carrier-path`.
-#[test]
-fn a_register_at_its_carrier_s_path_claims_no_file_beside_it() {
-    let manifest = "[project]\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
-        components = []\n\n\
-        [locations.rules]\npath = \"rules\"\nregisters = [\"rule\"]\n\n\
-        [locations.notes]\npath = \"notes\"\nregisters = [\"note\"]\n\n\
-        [registers.rule]\nscope = \"opt-in\"\nshape = \"heading\"\nlevel = 3\ndir = \".\"\n\n\
-        [registers.note]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \".\"\n\n\
-        [walk]\nskip-dirs = []\nskip-files = []\n\n[agents]\nharness = []\n";
-    let sandbox = Sandbox::seeded(
-        "carrier-path-no-file",
-        "core",
-        &[
-            ("knowledge-architect.toml", manifest),
-            ("rules/README.md", "# Rules\n\n- [Core](core.md)\n"),
-            ("rules/core.md", "# Core\n\n### A rule `##a-rule`\n"),
-            ("notes/README.md", "# Notes\n"),
-            (
-                "rules.md",
-                "# About the rules\n\nSee `rule@rules@a-rule`.\n",
-            ),
-            ("notes.md", "# About the notes\n"),
-        ],
-    );
-    let (stdout, stderr, code) = sandbox.run(&["index"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-}
-
-/// The claim: what has no `register` form is refused with the form that names it: a register only
-/// entries carry is named by the entry, and a register attached to Components by one of them,
-/// under `register` and under a `path` through `*`; and a register at its carrier's own path is
-/// named by the repair of an undefined entry as that carrier's own directory.
-#[test]
-fn a_home_with_no_register_form_is_refused_with_the_form_that_names_it() {
-    let manifest = GAME_MANIFEST.replace(
-        "[walk]",
-        "[registers.lore]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"lore\"\n\
-         components = [\"core-mock\"]\n\n[walk]",
-    );
-    let sandbox = game_sandbox("no-register-form");
-    sandbox.write("knowledge-architect.toml", &manifest);
-    sandbox.write("docs/lore/README.md", "# Lore\n");
-    sandbox.write(
-        "README.md",
-        "# core-mock\n\nSee `register@gdd@game-design`, `register@*@lore`, `path@*@docs/lore/` \
-         and `subject@gdd@nowhere`.\n",
-    );
-    sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&["index"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    for what in [
-        "`register@gdd@game-design` names the game-design register, whose homes are the entries \
-         of the subject register",
-        "cite the entry whose home it is, as `subject@<anchor>@<entry>`",
-        "`register@*@lore` names `*`, which names a component register's homes, and the lore \
-         register is attached to core-mock",
-        "`path@*@docs/lore/` names the homes of the lore register by their path",
-        "write `register@<component>@lore` for one of core-mock",
-        "define it in the home at its own directory of `gdd`",
-    ] {
-        assert!(stdout.contains(what), "no finding `{what}`:\n{stdout}");
-    }
-}
-
-/// The claim: the order of `design@model@a-placed-name-reads-as-nothing-else` decides every
-/// clash: a spec before any declared entry, even where a refused entry of another register holds
-/// the name first; among one register's entries, the first by path, whichever home holds it; and
-/// an entry named `index` is refused, since it is no id of two segments and would read as its own
-/// home's listing.
-#[test]
-fn an_entry_s_name_gives_way_to_a_spec_and_to_an_earlier_path() {
-    let sandbox = game_sandbox("entry-name-order");
-    let manifest = two_homes_manifest().replace(
-        "[walk]",
-        "[locations.world]\npath = \"world\"\nregisters = [\"area\"]\n\n\
-         [registers.area]\nscope = \"opt-in\"\nshape = \"directory\"\ndir = \".\"\n\
-         carries = [\"game-design\"]\n\n[walk]",
-    );
-    sandbox.write("knowledge-architect.toml", &manifest);
-    sandbox.write("aa-lore/README.md", "# Lore\n");
-    sandbox.write("aa-lore/close-combat/README.md", "# Combat lore\n");
-    sandbox.write("world/README.md", "# World\n");
-    sandbox.write("world/war-economy/README.md", "# A market\n");
-    sandbox.write(
-        "docs/plans/specs/war-economy/README.md",
-        "# A spec named war-economy\n",
-    );
-    sandbox.write("game-design/index/README.md", "# An entry named index\n");
-    sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    for what in [
-        // aa-lore/close-combat sorts before game-design/close-combat.
-        "the subject entry `close-combat` is no anchor: its name is also the name of an entry of \
-         `subject`",
-        // The area entry is refused for the spec, and the subject entry too, for the spec
-        // rather than for the refused area entry.
-        "the area entry `war-economy` is no anchor: its name is also the name of a spec",
-        "the subject entry `war-economy` is no anchor: its name is also the name of a spec",
-        "the subject entry `index` is no anchor: its name is not two or more lower-case words \
-         joined by hyphens",
-    ] {
-        assert!(stdout.contains(what), "no finding `{what}`:\n{stdout}");
-    }
-    assert_eq!(
-        stdout.matches("entry `close-combat` is no anchor").count(),
-        1,
-        "{stdout}"
-    );
-    assert!(
-        stdout.contains("game-design/close-combat  the subject entry `close-combat`"),
-        "the later path is the one refused:\n{stdout}"
-    );
-}
-
-/// The claim: a Directory register kept by two homes lists in each home's index the entries of
-/// that home alone, and an entry of a component-scoped Directory register is placed under every
-/// component's `docs/<dir>/`.
+/// The claim: an entry of a component-scoped Directory register is placed under every component's
+/// `docs/<dir>/`, as `anchors` lists it. That each home of a register kept by two homes lists its own
+/// entries, and that the check finds nothing in either tree, is the test of the same name in
+/// `path@testing@tests/check_outcome/generated.rs`.
 #[test]
 fn each_home_of_a_directory_register_lists_its_own_entries() {
     let sandbox = game_sandbox("directory-two-homes");
-    sandbox.write("knowledge-architect.toml", &two_homes_manifest());
-    sandbox.write("aa-lore/README.md", "# Lore\n");
-    sandbox.write("aa-lore/high-magic/README.md", "# Magic\n");
-    sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&["index"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    let here = std::fs::read_to_string(sandbox.path("game-design/index.md")).expect("an index");
-    let there = std::fs::read_to_string(sandbox.path("aa-lore/index.md")).expect("an index");
-    assert!(
-        here.contains("\n2 entries\n") && !here.contains("high-magic"),
-        "{here}"
-    );
-    assert!(
-        there.contains("\n1 entry\n") && there.contains("| high-magic |"),
-        "{there}"
-    );
-
     let manifest = GAME_MANIFEST.replace(
         "[walk]",
         "[registers.area]\nscope = \"component\"\nshape = \"directory\"\ndir = \"areas\"\n\
@@ -3080,55 +2263,13 @@ fn each_home_of_a_directory_register_lists_its_own_entries() {
         "docs/areas/far-north/paths.md",
         "# Paths\n\n### A path `##a-path`\n",
     );
-    std::fs::remove_dir_all(sandbox.path("aa-lore")).expect("the second home");
     sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&["index"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
     let (out, stderr, code) = sandbox.run(&["anchors"]);
     assert_eq!(code, 0, "{out}{stderr}");
     assert!(
         out.lines()
             .any(|l| l == "far-north  area  docs/areas/far-north"),
         "{out}"
-    );
-}
-
-/// The claim: an entry's name is no anchor word, so a span headed by it is silent, and a path of
-/// either path kind to an entry's directory or README, through the escape anchor or as a
-/// `planned` path the tree now holds, is refused with the entry's reference as the repair.
-#[test]
-fn every_path_to_an_entry_s_directory_names_the_entry() {
-    let sandbox = game_sandbox("entry-path-forms");
-    sandbox.write(
-        "README.md",
-        "# core-mock\n\nSee `close-combat@north` and `path@elsewhere@game-design/close-combat/README.md`.\n",
-    );
-    sandbox.write(
-        "docs/plans/specs/a-plan/README.md",
-        "# A plan\n\nIt creates `planned@gdd@close-combat/`.\n",
-    );
-    sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&["index"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(!stdout.contains("close-combat@north"), "{stdout}");
-    for span in [
-        "`path@elsewhere@game-design/close-combat/README.md` cites an entry by its path",
-        "`planned@gdd@close-combat/` cites an entry by its path",
-    ] {
-        assert!(stdout.contains(span), "no finding `{span}`:\n{stdout}");
-    }
-    assert!(
-        stdout
-            .matches("cite it as `subject@gdd@close-combat`")
-            .count()
-            >= 2,
-        "{stdout}"
     );
 }
 
