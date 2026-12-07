@@ -83,9 +83,12 @@ nothing.
 `agents` comes first since a stale install explains a reference finding below it: a missing shipped
 file's entities are unresolved, and the install is the repair of both. The rival, one sort by path
 and line at the renderer, loses that order, since the findings of `agents` and of `references` on
-one file would interleave; it would also need a rank of each extension's `Custom` findings among the
-built-in families, which no type carries. `commits` keeps the same order inside each commit, its
-tree's findings before its message's, and orders the commits as the range lists them.
+one file would interleave.
+
+`commits` sorts its findings once, over the whole range: by the same families, the findings it
+raises itself after the six of the last phase and before the extensions, each extension's ranked by
+the check that raised it; inside a family, a finding with no source first, then by commit, oldest
+first, and inside one commit its message before its files.
 
 **Relies on:**
 

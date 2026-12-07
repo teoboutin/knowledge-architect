@@ -34,9 +34,10 @@ run by `commits` over two commits, then the outcome's findings read for their co
 ### Why it matters
 
 A reader of the output of `commits` over a range sees a failing finding it cannot assign to a
-commit, so it cannot tell which commit to repair. The per-commit verdicts still say which commits
-failed. It strains `design@model@finding-source-is-data`, whose `commits` names the commit of every
-finding of a commit's tree that has a source, and leaves one with none unnamed.
+commit, so it cannot tell which commit to repair. The per-commit verdicts still say which commits failed. Where such a finding reaches the
+loop, the code diverges from `design@model@finding-source-is-data`, under which `commits` sets the
+commit of every finding of a commit's tree, an extension's included: the head stands, so the code is
+the defect.
 
 ### What would close it
 
