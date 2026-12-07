@@ -315,14 +315,6 @@ documents, and `git` holds operations stated in git's own terms, never a step th
 tool's matter, such as which slot a take leases, per
 `principle@an-operation-in-git-s-terms-is-the-library-s`.
 
-### A per-document phase gate, hiding only what an unread file could have defined `##per-document-phase-gate`
-
-`live`. It would let a citation finding in one file print while another file is unreadable, at the
-cost of tracing which entities the unread file could have defined and hiding only the findings that
-name them, roughly three times the machinery of the whole-report stop. It lost on that cost, and
-because the tree-level facts of phase 2 — a home that is not there, a refused declaration — have no
-per-file scope to trace.
-
 ### The findings on the installed agent files kept before the last phase `##installed-files-before-the-last-phase`
 
 `live`. It would change what a command does over a stale install: every writer refused, and a run reporting no

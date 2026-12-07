@@ -681,7 +681,7 @@ installed text, the section "Editing an installed skill or agent" of `path@agent
    | `design@worktree-pool@feature-worktree-verb` | holds two decisions: the verb, and what a failed run removes; a measurement with no command | split: what a failed run removes takes a new head; the two `git worktree add` commands added |
    | `design@transcript@transcript-query-verbs` | holds two decisions: the verbs, and how `--branch` finds a branch's sessions | split: `--branch` takes a new head |
 
-   The other listed heads conform. `rejected@knowledge-architect@per-document-phase-gate`, which moves with its
+   The other listed heads conform. `per-document-phase-gate`, which moves with its
    head, ends on the tripwire that no longer exists: the step reads it against the recording tests,
    and rewrites or removes it. Each head a split, a move or a retitle creates is judged by the
    auditor briefed to check, before the step's commit.
@@ -805,11 +805,14 @@ installed text, the section "Editing an installed skill or agent" of `path@agent
 Put to the owner in the review before the merge, each built as its default:
 
 - the two goal constraints step 2 wrote, into `design@knowledge-architect@phases-gate-the-report`
-  and `design@query@worklist-writes-and-verifies-the-reports`: kept as written;
-- `rejected@knowledge-architect@per-document-phase-gate`, whose recording test 1 step 9 removed:
-  it leaves, and `design@knowledge-architect@phases-gate-the-report` states its rival inline;
+  and `design@query@worklist-writes-and-verifies-the-reports`: kept as written; the owner agreed;
+- `per-document-phase-gate`, whose recording test 1 step 9 removed: it leaves, and
+  `design@knowledge-architect@phases-gate-the-report` states its rival inline; the owner ruled the
+  default;
 - the order of the findings of `commits` over a range: the order "Decided design" states, family
-  first, against commit first, which the branch built before its review.
+  first, against commit first, which the branch built before its review; the owner ruled to keep
+  what is built for now, and proposed another shape, which
+  `issue@check@commits-stops-at-the-first-failing-commit` records.
 
 ## Harvest
 
