@@ -325,9 +325,9 @@ head, argued like any decision, under `skill@knowledge-architect-decision-record
 
 ## Finish `##finish-setup`
 
-- `cargo klarch check --fix` until it passes: it writes the installed files, then, once the first
-  three phases of the check find nothing, the generated `index.md` files the check would report,
-  then runs every check.
+- `cargo klarch check --fix` until it passes: once the first three phases of the check find nothing,
+  it writes the installed files and the generated `index.md` files the check reports, then runs
+  every check again.
 - Verify by reading each ask the check does not judge, as
   `skill@knowledge-architect-setup@asks-of-a-project` says.
 - Commit the manifest, the documents, the installed files, the root `CLAUDE.md` and, for the

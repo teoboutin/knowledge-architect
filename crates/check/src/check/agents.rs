@@ -24,9 +24,30 @@ use crate::agents::{imports_primer, IMPORT_LINE, PRIMER};
 use crate::currency::current;
 use crate::model::declared::{Pin, AGENT_DOCUMENT, LOCAL_AGENT_DOCUMENT, OWNED_PREFIX};
 use crate::model::listing::Outside;
-use crate::model::{Manifest, Model};
+use crate::model::{Custom, Fix, Manifest, Model};
 use crate::Finding;
 use crate::CHECKER_VERSION;
+
+/// The finding on a shipped file git does not list, with the install's write as its fix unless the
+/// working tree holds a directory in its place, which no fix replaces, or an ignored copy that
+/// already holds the shipped text, which a write would not change.
+fn unlisted(finding: Custom, inputs: &Inputs, rel: &Path, expected: &str) -> Finding {
+    let on_disk = inputs
+        .unlisted_shipped
+        .iter()
+        .find(|(p, _)| p == rel)
+        .map(|(_, state)| state);
+    match on_disk {
+        Some(Outside::Directory) => finding.into(),
+        Some(Outside::Text(text)) if current(text, expected) => finding.into(),
+        _ => finding
+            .with_fix(Fix::Write {
+                path: rel.to_path_buf(),
+                text: expected.to_string(),
+            })
+            .into(),
+    }
+}
 
 pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<Finding> {
     let mut out = Vec::new();
@@ -42,35 +63,49 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
     };
     let installed = |rel: &Path| inputs.installed.iter().find(|(p, _)| p == rel);
     for (rel, expected) in inputs.shipped {
+        // The install's repair as data, which `check --fix` applies: the shipped bytes.
+        let write = || Fix::Write {
+            path: rel.clone(),
+            text: expected.clone(),
+        };
         match installed(rel).map(|(_, state)| state) {
             // Listed and gone from the working tree: deleted by hand, with the deletion unstaged.
-            Some(Outside::Missing) => out.push(Finding::in_file(
-                "agents",
-                "check",
-                rel,
-                format!(
+            Some(Outside::Missing) => out.push(
+                Custom::in_file(
+                    "agents",
+                    "check",
+                    rel,
+                    format!(
                     "{shipper} ships this file, and git lists it while the working tree does not \
                      hold it"
                 ),
-                format!("{install}, which writes it again"),
-            )),
-            None => out.push(Finding::in_file(
-                "agents",
-                "check",
-                rel,
-                format!(
-                    "{shipper} ships this file, and git lists no installed copy: it is \
+                    format!("{install}, which writes it again"),
+                )
+                .with_fix(write())
+                .into(),
+            ),
+            None => out.push(unlisted(
+                Custom::in_file(
+                    "agents",
+                    "check",
+                    rel,
+                    format!(
+                        "{shipper} ships this file, and git lists no installed copy: it is \
                      missing, an ignore rule covers it, or an untracked directory stands in its \
                      place"
-                ),
-                // Each cause takes its own first step, since the install alone clears only the
-                // first: it writes no file over a directory, and a file it writes under an
-                // ignore rule stays out of git's listing, so the finding stays.
-                format!(
+                    ),
+                    // Each cause takes its own first step, since the install alone clears only the
+                    // first: it writes no file over a directory, and a file it writes under an
+                    // ignore rule stays out of git's listing, so the finding stays.
+                    format!(
                     "if an untracked directory stands in its place, move out what it holds, then \
                      remove it; if an ignore rule covers it, remove the rule; then {install}, and \
                      commit the file"
                 ),
+                ),
+                inputs,
+                rel,
+                expected,
             )),
             // The install and `check --fix` never replace a directory, so its repair is named:
             // the one a directory at a generated file's path takes, since removing the directory
@@ -86,19 +121,23 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
                 super::generated::directory_action(&install),
             )),
             Some(Outside::Text(text)) if current(text, expected) => {}
-            Some(_) => out.push(Finding::in_file(
-                "agents",
-                "check",
-                rel,
-                format!(
-                    "this installed file differs from what {shipper} ships for this \
+            Some(_) => out.push(
+                Custom::in_file(
+                    "agents",
+                    "check",
+                    rel,
+                    format!(
+                        "this installed file differs from what {shipper} ships for this \
                      project"
-                ),
-                format!(
-                    "{install}; a change a project needs belongs in a skill of its own, never \
+                    ),
+                    format!(
+                        "{install}; a change a project needs belongs in a skill of its own, never \
                      in an installed one"
-                ),
-            )),
+                    ),
+                )
+                .with_fix(write())
+                .into(),
+            ),
         }
     }
     for (rel, state) in inputs.installed {
@@ -117,7 +156,7 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
             ));
             continue;
         }
-        out.push(Finding::in_file(
+        let finding = Custom::in_file(
             "agents",
             "check",
             rel,
@@ -133,7 +172,15 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
                  `{OWNED_PREFIX}` under .claude/skills, .claude/agents and .claude/workflows; \
                  otherwise {install}, which removes it"
             ),
-        ));
+        );
+        // Git lists a file the install removes, so its removal is a fix; anything else in its
+        // place, a directory or a file that cannot be read, is no file the install removes.
+        out.push(match state {
+            Outside::Text(_) | Outside::Binary => {
+                finding.with_fix(Fix::Remove { path: rel.clone() }).into()
+            }
+            _ => finding.into(),
+        });
     }
     if inputs.shipped.iter().any(|(s, _)| s == Path::new(PRIMER)) {
         let root = PathBuf::from(AGENT_DOCUMENT);
@@ -224,6 +271,176 @@ mod tests {
         run_local(manifest, claude_md, installed, shipped, None, false)
     }
 
+    /// Each fix the check attaches, as the path and whether it writes, in the findings' order.
+    fn fixes_of(
+        installed: &[(&str, Outside)],
+        unlisted: &[(&str, Outside)],
+        shipped: &[(&str, &str)],
+    ) -> Vec<(String, bool)> {
+        let model =
+            Model::from_documents(vec![(PathBuf::from("CLAUDE.md"), IMPORTING.to_string())]);
+        let owned = |list: &[(&str, Outside)]| -> Vec<(PathBuf, Outside)> {
+            list.iter()
+                .map(|(p, s)| (PathBuf::from(p), s.clone()))
+                .collect()
+        };
+        let (installed, unlisted_shipped) = (owned(installed), owned(unlisted));
+        let shipped: Vec<(PathBuf, String)> = shipped
+            .iter()
+            .map(|(p, t)| (PathBuf::from(p), t.to_string()))
+            .collect();
+        let empty_set = HashSet::new();
+        let empty_map = HashMap::new();
+        let inputs = Inputs {
+            committed: &empty_map,
+            configs: &empty_map,
+            configs_not_text: &HashSet::new(),
+            generated_unreadable: &HashSet::new(),
+            present: &empty_set,
+            directories: &empty_set,
+            outside: &[],
+            ignored: &HashSet::new(),
+            tracked_and_ignored: &[],
+            refused: &[],
+            links: &[],
+            installed: &installed,
+            shipped: &shipped,
+            unlisted_shipped: &unlisted_shipped,
+            local_document_ignored: None,
+            local_document_committed: false,
+            judged: crate::check::Judged::WorkingTree,
+        };
+        check(&model, &manifest(""), &inputs)
+            .iter()
+            .filter_map(Finding::fix)
+            .map(|fix| {
+                (
+                    fix.path().to_string_lossy().into_owned(),
+                    matches!(fix, Fix::Write { .. }),
+                )
+            })
+            .collect()
+    }
+
+    /// The claim, per `design@check@fix-scope`: the fixes are what the check reports and the
+    /// install would repair, and nothing else. A shipped copy that is missing, differs or is
+    /// listed as deleted or binary is written; a copy differing only by its line endings is not;
+    /// an unshipped file git lists as text or binary is removed, and one it lists as deleted or
+    /// as a directory is not. Mutations checked: comparing raw bytes writes the CRLF copy; the
+    /// `Outside::Binary` arm dropped from the removal's match keeps the binary stray; the
+    /// `Missing` arm left without its fix keeps the deleted copy missing.
+    #[test]
+    fn the_fixes_are_what_the_check_reports_and_nothing_else() {
+        let found = fixes_of(
+            &[
+                (
+                    ".claude/agents/knowledge-architect-a.md",
+                    Outside::Text("one\r\ntwo\r\n".into()),
+                ),
+                (
+                    ".claude/agents/knowledge-architect-b.md",
+                    Outside::Text("edited\n".into()),
+                ),
+                (
+                    ".claude/agents/knowledge-architect-binary.md",
+                    Outside::Binary,
+                ),
+                (
+                    ".claude/agents/knowledge-architect-deleted.md",
+                    Outside::Missing,
+                ),
+                (
+                    ".claude/agents/knowledge-architect-directory.md",
+                    Outside::Directory,
+                ),
+                (
+                    ".claude/agents/knowledge-architect-old.md",
+                    Outside::Text("unshipped".into()),
+                ),
+                (
+                    ".claude/agents/knowledge-architect-blob.bin",
+                    Outside::Binary,
+                ),
+                (
+                    ".claude/agents/knowledge-architect-gone.md",
+                    Outside::Missing,
+                ),
+                (
+                    ".claude/agents/knowledge-architect-nested",
+                    Outside::Directory,
+                ),
+            ],
+            &[],
+            &[
+                (".claude/agents/knowledge-architect-a.md", "one\ntwo\n"),
+                (".claude/agents/knowledge-architect-b.md", "b\n"),
+                (".claude/agents/knowledge-architect-binary.md", "text\n"),
+                (".claude/agents/knowledge-architect-deleted.md", "deleted\n"),
+                (".claude/agents/knowledge-architect-directory.md", "dir\n"),
+            ],
+        );
+        let writes = |p: &str| (format!(".claude/agents/knowledge-architect-{p}"), true);
+        let removes = |p: &str| (format!(".claude/agents/knowledge-architect-{p}"), false);
+        assert_eq!(
+            found,
+            vec![
+                writes("b.md"),
+                writes("binary.md"),
+                writes("deleted.md"),
+                removes("old.md"),
+                removes("blob.bin"),
+            ]
+        );
+    }
+
+    /// The claim, per `design@check@fix-scope`: a shipped file git does not list is written where
+    /// the working tree holds nothing, a stale copy, or a symbolic link, which `apply` then refuses;
+    /// it is not written where the working tree holds a directory, or a copy that already holds the
+    /// shipped text up to its line endings. Mutations checked: the `Directory` arm of `unlisted`
+    /// made a write writes over the directory; `current` made a byte comparison rewrites the
+    /// current CRLF copy; the fall-through arm made no fix keeps the stale copy.
+    #[test]
+    fn a_shipped_file_git_does_not_list_is_written_unless_a_directory_or_its_text_stands_there() {
+        let shipped = [
+            (".claude/agents/knowledge-architect-missing.md", "m\n"),
+            (".claude/agents/knowledge-architect-current.md", "current\n"),
+            (".claude/agents/knowledge-architect-stale.md", "fresh\n"),
+            (".claude/agents/knowledge-architect-directory.md", "dir\n"),
+            (".claude/agents/knowledge-architect-link.md", "link\n"),
+        ];
+        let found = fixes_of(
+            &[],
+            &[
+                (
+                    ".claude/agents/knowledge-architect-missing.md",
+                    Outside::Missing,
+                ),
+                (
+                    ".claude/agents/knowledge-architect-current.md",
+                    Outside::Text("current\r\n".into()),
+                ),
+                (
+                    ".claude/agents/knowledge-architect-stale.md",
+                    Outside::Text("stale\n".into()),
+                ),
+                (
+                    ".claude/agents/knowledge-architect-directory.md",
+                    Outside::Directory,
+                ),
+                (
+                    ".claude/agents/knowledge-architect-link.md",
+                    Outside::Unreadable("a symbolic link".into()),
+                ),
+            ],
+            &shipped,
+        );
+        let writes = |p: &str| (format!(".claude/agents/knowledge-architect-{p}"), true);
+        assert_eq!(
+            found,
+            vec![writes("missing.md"), writes("stale.md"), writes("link.md")]
+        );
+    }
+
     fn run_local(
         manifest: &Manifest,
         claude_md: &str,
@@ -258,6 +475,7 @@ mod tests {
             links: &[],
             installed: &installed,
             shipped: &shipped,
+            unlisted_shipped: &[],
             local_document_ignored,
             local_document_committed,
             judged: crate::check::Judged::WorkingTree,

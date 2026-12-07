@@ -26,8 +26,8 @@ use knowledge_architect::extension::{
     Revision, Snapshot, Tree,
 };
 use knowledge_architect::{
-    component_dir, CommitId, Custom, Document, FindError, Finding, Manifest, Model, ModelFinding,
-    Position, Region, Source, CHECKER_VERSION, MANIFEST_NAME,
+    component_dir, CommitId, Custom, Document, FindError, Finding, Fix, Manifest, Model,
+    ModelFinding, Position, Region, Source, CHECKER_VERSION, MANIFEST_NAME,
 };
 
 /// The claim: the types `model` holds are one type across the two crates, so a dependent of either

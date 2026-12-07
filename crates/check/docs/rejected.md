@@ -419,3 +419,11 @@ none, and would have had the checker refuse a head in a principle's list. The pr
 principle can state a rule and rely on a built fact, as `principle@no-history-beyond-the-branch`,
 which passes the principle standard, argues from `design@check@check-reads-no-range-of-history`. It
 would change the grammar of the list every project writes.
+
+### The installed files repaired before the gate of phases 1 to 3, from a comparison made apart from the findings `##installed-repairs-before-the-gate`
+
+`live`. `--fix` would have two sources of fixes: the installed set compared again before the model
+is built, and the findings of the check after it, so each judgement of an installed file is made
+twice, the two can disagree, and a reader of the report cannot see which finding a write repaired.
+Its gain, an install over a tree that phases 1 to 3 stop, is the repair of a pin move whose manifest
+phase 1 refuses, which `design@check@fix-before-the-checks` gives up.

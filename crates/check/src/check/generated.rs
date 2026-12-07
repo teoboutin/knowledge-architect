@@ -16,6 +16,7 @@ use crate::extension::Generated;
 use crate::model::generated;
 use crate::model::Manifest;
 use crate::model::Model;
+use crate::model::{Custom, Fix};
 use crate::Finding;
 
 use super::{Inputs, Judged};
@@ -36,7 +37,14 @@ pub(crate) fn check(
     let mut findings = Vec::new();
 
     for file in extension_files {
-        compare(&file.rel, &file.text, inputs, file.action, &mut findings);
+        compare(
+            &file.rel,
+            &file.text,
+            inputs,
+            file.action,
+            true,
+            &mut findings,
+        );
     }
     for (rel, expected) in
         generated::file_register_indexes(model, manifest, inputs.present, inputs.directories)
@@ -46,6 +54,7 @@ pub(crate) fn check(
             &expected,
             inputs,
             &index_action(manifest, inputs.judged),
+            true,
             &mut findings,
         );
     }
@@ -68,7 +77,14 @@ pub(crate) fn check(
         } else {
             index
         };
-        compare(&rel, &expected, inputs, &action, &mut findings);
+        compare(
+            &rel,
+            &expected,
+            inputs,
+            &action,
+            !hand_written,
+            &mut findings,
+        );
     }
     findings
 }
@@ -116,8 +132,31 @@ pub(crate) fn is_generated_finding(finding: &Finding) -> bool {
 ///
 /// A file that differs by its line endings alone is current, as `current` says, and the line of one
 /// that differs otherwise is counted over the two texts with their line endings made one.
-fn compare(path: &Path, expected: &str, inputs: &Inputs, action: &str, out: &mut Vec<Finding>) {
+///
+/// Where `writable`, a finding the writers repair carries their write as its fix: a file missing,
+/// unreadable or out of date. A directory in its place carries none, since no writer replaces a
+/// directory, and neither does a file the writers refuse to replace, which the caller says.
+fn compare(
+    path: &Path,
+    expected: &str,
+    inputs: &Inputs,
+    action: &str,
+    writable: bool,
+    out: &mut Vec<Finding>,
+) {
     let committed = inputs.committed.get(path).map(String::as_str);
+    let fixed = |finding: Custom| -> Finding {
+        if writable {
+            finding
+                .with_fix(Fix::Write {
+                    path: path.to_path_buf(),
+                    text: expected.to_string(),
+                })
+                .into()
+        } else {
+            finding.into()
+        }
+    };
     match committed {
         // The caller reads the file as UTF-8 text and holds no copy where the read failed: a
         // listed directory, a file the caller found and could not read, and otherwise a file
@@ -129,30 +168,30 @@ fn compare(path: &Path, expected: &str, inputs: &Inputs, action: &str, out: &mut
             DIRECTORY,
             directory_action(action),
         )),
-        None if inputs.generated_unreadable.contains(path) => out.push(Finding::in_file(
+        None if inputs.generated_unreadable.contains(path) => out.push(fixed(Custom::in_file(
             "generated",
             "compare",
             path,
             UNREADABLE,
             action,
-        )),
-        None => out.push(Finding::in_file(
+        ))),
+        None => out.push(fixed(Custom::in_file(
             "generated",
             "compare",
             path,
             MISSING,
             action,
-        )),
+        ))),
         Some(on_disk) if !current(on_disk, expected) => {
             let line = first_difference(&lf(on_disk), &lf(expected));
-            out.push(Finding::at(
+            out.push(fixed(Custom::at(
                 "generated",
                 "compare",
                 path,
                 line,
                 OUT_OF_DATE,
                 action,
-            ));
+            )));
         }
         Some(_) => {}
     }
@@ -209,6 +248,7 @@ mod tests {
             links: &[],
             installed: &[],
             shipped: &[],
+            unlisted_shipped: &[],
             local_document_ignored: None,
             local_document_committed: false,
             judged: crate::check::Judged::WorkingTree,
@@ -254,6 +294,7 @@ mod tests {
             links: &[],
             installed: &[],
             shipped: &[],
+            unlisted_shipped: &[],
             local_document_ignored: None,
             local_document_committed: false,
             judged: crate::check::Judged::WorkingTree,
@@ -329,12 +370,13 @@ mod tests {
             links: &[],
             installed: &[],
             shipped: &[],
+            unlisted_shipped: &[],
             local_document_ignored: None,
             local_document_committed: false,
             judged: crate::check::Judged::WorkingTree,
         };
         let mut out = Vec::new();
-        compare(path, expected, &inputs, "regenerate", &mut out);
+        compare(path, expected, &inputs, "regenerate", true, &mut out);
         out
     }
 

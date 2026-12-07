@@ -62,6 +62,11 @@ impl ModelFinding {
         self.source().and_then(Source::line)
     }
 
+    /// The repair as data, where `check --fix` may apply it.
+    pub fn fix(&self) -> Option<&Fix> {
+        self.custom().and_then(|c| c.fix.as_ref())
+    }
+
     /// The [`Custom`], where it is mutable: a check that sets a brick of its own finding after it
     /// built it reaches it here, until its family is converted.
     pub(crate) fn custom_mut(&mut self) -> Option<&mut Custom> {
@@ -143,6 +148,9 @@ pub struct Custom {
     pub what: String,
     /// What to do about it: the repair.
     pub action: String,
+    /// The repair as data, where `check --fix` may apply it: one of the kinds
+    /// `design@check@fix-scope` lists, which the applier alone admits.
+    pub fix: Option<Fix>,
 }
 
 impl Custom {
@@ -160,7 +168,15 @@ impl Custom {
             source,
             what: what.into(),
             action: action.into(),
+            fix: None,
         }
+    }
+
+    /// The same finding, carrying `fix`.
+    #[must_use]
+    pub fn with_fix(mut self, fix: Fix) -> Self {
+        self.fix = Some(fix);
+        self
     }
 
     /// A finding at a one-based line of a file, spelled as [`slashed`] spells it. On Windows a `\` in a
@@ -249,6 +265,35 @@ fn write_finding(
 ) -> fmt::Result {
     let location = source.map(Source::location).unwrap_or_default();
     write!(f, "{location}  {}\n    → {action}", escaped(what))
+}
+
+/// A repair as data: the bytes a file of the project is to hold, or its removal.
+///
+/// A path is project-relative. A fix is applied by the checker's applier alone, which admits only
+/// the kinds `design@check@fix-scope` lists, on a listed file, whoever produced the fix.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum Fix {
+    /// Write `text` at `path`, creating the file where it is absent.
+    Write {
+        /// The project-relative path written.
+        path: PathBuf,
+        /// The whole text the file holds afterwards.
+        text: String,
+    },
+    /// Remove the file at `path`.
+    Remove {
+        /// The project-relative path removed.
+        path: PathBuf,
+    },
+}
+
+impl Fix {
+    /// The file the fix writes or removes.
+    pub fn path(&self) -> &Path {
+        match self {
+            Fix::Write { path, .. } | Fix::Remove { path } => path,
+        }
+    }
 }
 
 /// Where a finding is: a file of a tree, or a commit message, with the commit where the tree or the

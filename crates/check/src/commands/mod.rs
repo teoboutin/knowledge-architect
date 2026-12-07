@@ -26,6 +26,7 @@ pub use outcome::{
     InstallOutcome, Judgement, ModelDump, Outcome,
 };
 
+pub(crate) mod apply;
 mod render;
 pub use render::render;
 
@@ -80,10 +81,10 @@ pub enum IndexMode {
 /// read the run cannot do without fails, or when an extension refuses to prepare. Under
 /// `CheckMode::Staged`, also when the project root cannot be read, when the staged tree cannot be
 /// assembled, an unmerged index among the causes, or when git cannot say whether the index
-/// differs from HEAD. Under `CheckMode::Fix`, a failure is an `Err` only where no fix was tried
-/// yet: over a manifest holding refused declarations, or while the tree is read for the repairs
-/// of the installed set. Every later failure is the outcome's [`CheckEnd::Refused`] or
-/// [`CheckEnd::NotJudged`], beside the files already written.
+/// differs from HEAD. Under `CheckMode::Fix`, a failure is an `Err` only where the first full
+/// check cannot run, with nothing written. Every later failure is the outcome's
+/// [`CheckEnd::Refused`], with nothing written, or, after a write, [`CheckEnd::Refused`] or
+/// [`CheckEnd::NotJudged`] beside the files already written.
 pub fn check(
     manifest: &Manifest,
     mode: CheckMode,
@@ -431,12 +432,23 @@ fn check_working(
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<Judgement, String> {
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
-
     // What a check may not fetch for itself is fetched here, once.
     let gathered = Gathered::over(manifest, &model)?;
+    let report = full_check(manifest, &model, &gathered, extensions)?;
+    Ok(judgement(report, &model, None))
+}
+
+/// Every phase over one model of the working tree, each extension's checks included: the report of
+/// the phase that stopped the run, or of the last phase.
+fn full_check(
+    manifest: &Manifest,
+    model: &crate::Model,
+    gathered: &Gathered,
+    extensions: &mut [Box<dyn Extension>],
+) -> Result<Report, String> {
     let inputs = gathered.inputs();
-    if let Err(stop) = crate::check::foundation(&model, manifest, &inputs) {
-        return Ok(judgement(Report::stopped(stop, &model), &model, None));
+    if let Err(stop) = crate::check::foundation(model, manifest, &inputs) {
+        return Ok(Report::stopped(stop, model));
     }
 
     // The foundation has passed, so what each extension reads is needed now and by nothing
@@ -446,7 +458,7 @@ fn check_working(
         let p = extension
             .prepare(
                 manifest,
-                &model,
+                model,
                 Tree::Checkout(manifest.root()),
                 Purpose::Check,
             )
@@ -460,8 +472,7 @@ fn check_working(
     }
     let with: Vec<(&[&'static str], &dyn Prepared)> =
         prepared.iter().map(|(c, p)| (*c, p.as_ref())).collect();
-    let report = crate::check::run_with(&model, manifest, &inputs, &with);
-    Ok(judgement(report, &model, None))
+    Ok(crate::check::run_with(model, manifest, &inputs, &with))
 }
 
 /// A run's report, with the untracked files of its findings, which the walk's model knows.
@@ -487,22 +498,19 @@ pub(super) fn judgement(
 /// of the agent files, and the generated files. Every other finding's repair is a choice, or
 /// touches git or a hand-written file, and stays the reader's.
 ///
-/// **No check writes; every write happens before the model the checks read is built.** The order:
-/// a manifest that holds refused declarations writes nothing, and the check reports them; the
-/// repairs of the installed set, only what the installed-file check reports, judged from git's
-/// listing; the writer gate of phases 1 to 3 over a model rebuilt
-/// from the tree as the install left it, which stops the run and writes nothing more; the refusal
-/// of a partial commit's mismatch, where the index differs from HEAD and the staged tree needs
-/// other generated files than the working tree; the generated files; then the full check, whose
-/// report and exit code are the run's. The installed
-/// files' bytes do not depend on the model, which is why they are repaired before that gate: a writer whose output
-/// is read off the model never writes over an incomplete one.
+/// **No check writes; the fixes are those the findings of one full check carry, and `apply`
+/// writes them.** The order: a manifest that holds refused declarations writes nothing, and the
+/// check reports them; the full check, whose stop at phases 1 to 3 is reported and writes nothing;
+/// the refusal of a generated file that cannot be written, of a partial commit's mismatch, where
+/// the index differs from HEAD and the staged tree needs other generated files than the working
+/// tree, and of a destination that cannot be written safely; `apply`, which refuses the whole set
+/// before its first write; then the full check again, whose report and exit code are the run's.
 ///
 /// Each file written or removed is in the outcome, in order, which the renderer lists before the
-/// report, so a session sees what to commit. A failed write exits 2 when nothing was written yet
-/// and 1 after any write, as `index` does: here 2 promises a caller that the tree is as they left
-/// it. `worklist --out` and
-/// `install-agent-skills` make no such promise, per `path@cli@README.md`.
+/// report, so a session sees what to commit. A refusal comes before the first write and exits 2,
+/// which promises a caller that the tree is as they left it; a write that fails after another
+/// exits 1, as `index` does. `worklist --out` and `install-agent-skills` make no such promise,
+/// per `path@cli@README.md`.
 fn fix_then_check(
     manifest: &Manifest,
     checker: &[&Path],
@@ -511,54 +519,21 @@ fn fix_then_check(
     if !manifest.complaints().is_empty() {
         return check_working(manifest, checker, extensions).map(CheckOutcome::judged);
     }
-    let mut written: Vec<FixedFile> = Vec::new();
-    let failed = |written: Vec<FixedFile>, e: String| {
+    let refused = |e: String| {
         Ok(CheckOutcome {
-            fixed: written,
+            fixed: Vec::new(),
             end: CheckEnd::Refused(e),
         })
     };
 
-    // The installed set is repaired from git's listing of the namespace, judged as the check
-    // judges it, so `--fix` writes or deletes only what the check reports: never an ignored file
-    // in the namespace, which the install's filesystem walk would delete, and never a copy that
-    // differs only by its line endings.
-    if manifest.serves_claude() {
-        let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
-        let gathered = Gathered::over(manifest, &model)?;
-        let inputs = gathered.inputs();
-        let repairs = crate::agents::repairs(manifest.root(), inputs.shipped, inputs.installed);
-        if !repairs.is_empty() {
-            let mut done = crate::agents::Installed::default();
-            let outcome =
-                crate::agents::apply(manifest.root(), inputs.shipped, &repairs, &mut done);
-            written.extend(done.written.into_iter().map(FixedFile::Installed));
-            written.extend(done.deleted.into_iter().map(FixedFile::RemovedInstalled));
-            if let Err(e) = outcome {
-                return failed(written, e);
-            }
-        }
+    let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
+    let gathered = Gathered::over(manifest, &model)?;
+    let report = full_check(manifest, &model, &gathered, extensions)?;
+    // A run that stopped at phases 1 to 3 writes nothing: no writer reads an incomplete model.
+    if report.phase != crate::model::foundation::Phase::Content {
+        return Ok(CheckOutcome::judged(judgement(report, &model, None)));
     }
-
-    // The writer gate, over the tree as the install left it. A stop is reported as `check`
-    // reports it; what was installed is already listed above. A deletion the install made is
-    // unstaged, and the last phase reports it, after the generated files are written: staging
-    // touches git, which no fix does.
-    let model = match crate::Model::build(manifest, checker) {
-        Ok(model) => model,
-        Err(e) => return failed(written, e.to_string()),
-    };
-    let gathered = match Gathered::over(manifest, &model) {
-        Ok(gathered) => gathered,
-        Err(e) => return failed(written, e),
-    };
-    if let Err(stop) = crate::check::foundation(&model, manifest, &gathered.inputs()) {
-        let report = Report::stopped(stop, &model);
-        return Ok(CheckOutcome {
-            fixed: written,
-            end: CheckEnd::Judged(Box::new(judgement(report, &model, None))),
-        });
-    }
+    let fixes: Vec<&crate::model::Fix> = report.findings.iter().filter_map(|f| f.fix()).collect();
 
     let generated = match history::generated_list(
         manifest,
@@ -568,20 +543,18 @@ fn fix_then_check(
         extensions,
     ) {
         Ok(generated) => generated,
-        Err(e) => return failed(written, refused_text(&e)),
+        Err(e) => return refused(refused_text(&e)),
     };
-    // **A partial commit's mismatch is refused before any generated file is written**, per
-    // `design@check@fix-before-the-checks`: where the index differs from HEAD, the files written
+    // **A partial commit's mismatch is refused before anything is written**, per
+    // `design@check@fix-refusal-mixed-state`: where the index differs from HEAD, the files written
     // from the working tree would, staged with a partial commit, make a commit whose tree fails.
-    // It comes after the installed repairs, whose bytes are the same for both trees, and after
-    // the gate, whose model the comparison reads. Where no staged tree is there to commit, an
-    // unmerged index, a staged tree holding no manifest or one stopped in phases 1 to 3, nothing
-    // is compared; any other
-    // failure to compute the staged side refuses, since a comparison skipped in silence is the
-    // hazard it guards against.
+    // Where no staged tree is there to commit, an unmerged index, a staged tree holding no
+    // manifest or one stopped in phases 1 to 3, nothing is compared; any other failure to compute
+    // the staged side refuses, since a comparison skipped in silence is the hazard it guards
+    // against.
     let staged_differs = match crate::git::index_differs_from_head(manifest.root()) {
         Ok(differs) => differs,
-        Err(e) => return failed(written, e.to_string()),
+        Err(e) => return refused(e.to_string()),
     };
     // Only a file `--fix` would write can carry the working tree's bytes into a partial commit:
     // one already current on disk is the user's, written by `index` or by hand, and refusing over
@@ -589,59 +562,72 @@ fn fix_then_check(
     // writes no generated file, the staged side is not computed either: a staged tree whose
     // generated files cannot be computed, such as one whose changelog the working tree has
     // already repaired, refuses nothing this run would do.
-    let written_here: Vec<(PathBuf, String)> = generated
+    let written_here: Vec<&Path> = fixes
         .iter()
-        .filter(|(rel, text)| !crate::currency::is_current(&manifest.root().join(rel), text))
-        .cloned()
+        .map(|fix| fix.path())
+        .filter(|path| generated.iter().any(|(rel, _)| rel == path))
         .collect();
     if staged_differs && !written_here.is_empty() {
         let staged = match history::staged_generated(manifest.root(), checker, extensions) {
             Ok(staged) => staged,
             Err(e) => {
-                return failed(
-                    written,
-                    format!(
-                        "the generated files of the staged tree cannot be computed, so a partial \
-                         commit cannot be told apart, and no generated file was written: {e}\n  \
-                         → where the working tree already holds the repair: stage it, and run \
-                         again"
-                    ),
-                )
+                return refused(format!(
+                    "the generated files of the staged tree cannot be computed, so a partial \
+                     commit cannot be told apart, and no generated file was written: {e}\n  \
+                     → where the working tree already holds the repair: stage it, and run again"
+                ))
             }
         };
         if let Some(staged) = staged {
             let differing: Vec<String> = differing_paths(&generated, &staged)
                 .into_iter()
-                .filter(|path| written_here.iter().any(|(rel, _)| rel == path))
+                .filter(|path| written_here.contains(&path.as_path()))
                 .map(|rel| crate::model::escaped(&slashed(&rel)))
                 .collect();
             if !differing.is_empty() {
                 let command = manifest.command();
-                return failed(
-                    written,
-                    format!(
-                        "these generated files would differ between the working tree and the \
-                         staged tree: {}\n  → to commit the staged changes: {command} index \
-                         --staged, then {command} check --staged\n  → to fix the working tree as \
-                         a whole: {command} index",
-                        differing.join(", ")
-                    ),
-                );
+                return refused(format!(
+                    "these generated files would differ between the working tree and the staged \
+                     tree: {}\n  → to commit the staged changes: {command} index --staged, then \
+                     {command} check --staged\n  → to fix the working tree as a whole: {command} \
+                     index",
+                    differing.join(", ")
+                ));
             }
         }
     }
     if let Err((what, repair)) = check_destinations(manifest, &generated) {
-        return failed(written, format!("{what}\n       {repair}"));
+        return refused(format!("{what}\n       {repair}"));
     }
-    for (rel, text) in generated {
-        let path = manifest.root().join(&rel);
-        if crate::currency::is_current(&path, &text) {
-            continue;
-        }
-        if let Err(e) = std::fs::write(&path, &text) {
-            return failed(written, format!("{}: {e}", path.display()));
-        }
-        written.push(FixedFile::Regenerated(rel));
+    // With nothing to write, the full check above is the run's: a second would judge the same tree.
+    if fixes.is_empty() {
+        return Ok(CheckOutcome::judged(judgement(report, &model, None)));
+    }
+    let inputs = gathered.inputs();
+    let listed = apply::Listed {
+        installed: inputs.shipped.iter().map(|(rel, _)| rel.clone()).collect(),
+        unshipped: inputs
+            .installed
+            .iter()
+            .filter(|(rel, _)| !inputs.shipped.iter().any(|(s, _)| s == rel))
+            .map(|(rel, _)| rel.clone())
+            .collect(),
+        generated: generated.into_iter().map(|(rel, _)| rel).collect(),
+    };
+    let applied = match apply::apply(
+        manifest.root(),
+        &fixes,
+        &listed,
+        apply::Destination::WorkingTree,
+    ) {
+        Ok(applied) => applied,
+        Err(e) => return refused(e),
+    };
+    if let Some(e) = applied.failure {
+        return Ok(CheckOutcome {
+            fixed: applied.done,
+            end: CheckEnd::Refused(e),
+        });
     }
     // The final check can still fail to run: a file it reads, or an extension's preparation. With
     // files already written, that is no could-not-run, which here promises an untouched tree.
@@ -650,7 +636,7 @@ fn fix_then_check(
         Err(e) => CheckEnd::NotJudged(e),
     };
     Ok(CheckOutcome {
-        fixed: written,
+        fixed: applied.done,
         end,
     })
 }
@@ -695,27 +681,48 @@ fn index_working(
     check_destinations(manifest, &generated)
         .map_err(|(what, repair)| format!("{what} Nothing was written.\n       {repair}"))?;
 
+    // **It writes only where the bytes differ**, per `design@check@index-takes-no-dry-run`.
+    let fixes: Vec<crate::model::Fix> = generated
+        .iter()
+        .filter(|(rel, text)| {
+            std::fs::read_to_string(manifest.root().join(rel))
+                .ok()
+                .as_deref()
+                != Some(text.as_str())
+        })
+        .map(|(rel, text)| crate::model::Fix::Write {
+            path: rel.clone(),
+            text: text.clone(),
+        })
+        .collect();
+    let listed = apply::Listed {
+        generated: generated.iter().map(|(rel, _)| rel.clone()).collect(),
+        ..apply::Listed::default()
+    };
+    let applied = apply::apply(
+        manifest.root(),
+        &fixes.iter().collect::<Vec<_>>(),
+        &listed,
+        apply::Destination::WorkingTree,
+    )?;
+    // Once anything has been written the run is no longer a could-not-run, and here 2 promises a
+    // caller that the tree is as they left it. The checks above catch the reachable causes; a
+    // permission or device failure after them is what the failure is for. The files are listed in
+    // the order of the generated list, up to the one whose write failed.
     let mut outcome = IndexOutcome {
         files: Vec::new(),
         out_of_date: Vec::new(),
         command: manifest.command().to_string(),
-        failure: None,
+        failure: applied.failure,
     };
-    for (rel, text) in generated {
-        let path = manifest.root().join(&rel);
-        if std::fs::read_to_string(&path).ok().as_deref() == Some(text.as_str()) {
+    for rel in listed.generated {
+        if fixes.iter().all(|fix| fix.path() != rel) {
             outcome.files.push((rel, IndexState::Current));
-            continue;
+        } else if applied.done.contains(&FixedFile::Regenerated(rel.clone())) {
+            outcome.files.push((rel, IndexState::Rewritten));
+        } else {
+            break;
         }
-        if let Err(e) = std::fs::write(&path, &text) {
-            // Once anything has been written the run is no longer a could-not-run, and here 2
-            // promises a caller that the tree is as they left it. The checks above catch the
-            // reachable causes; a permission or device failure between them and here is what
-            // this arm is for.
-            outcome.failure = Some(format!("{}: {e}", path.display()));
-            return Ok(outcome);
-        }
-        outcome.files.push((rel, IndexState::Rewritten));
     }
     Ok(outcome)
 }

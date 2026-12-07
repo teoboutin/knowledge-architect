@@ -104,6 +104,7 @@ impl Assembly {
                 &[]
             },
             shipped: &self.shipped,
+            unlisted_shipped: &[],
             local_document_ignored: self.local_document_ignored,
             local_document_committed: self.local_document_committed,
             judged: self.judged,
@@ -860,27 +861,39 @@ pub(in crate::commands) fn index_staged(
         failure: None,
     };
     let mut stale = Vec::new();
+    let mut listed = crate::commands::apply::Listed::default();
     for (rel, text) in generated {
+        listed.generated.push(rel.clone());
         if assembly.committed.get(&rel) == Some(&text) {
             outcome.files.push((rel, IndexState::Current));
         } else {
-            stale.push((rel, text));
+            stale.push(crate::model::Fix::Write { path: rel, text });
         }
     }
+    let fixes: Vec<&crate::model::Fix> = stale.iter().collect();
+    let applied = crate::commands::apply::apply(
+        root,
+        &fixes,
+        &listed,
+        crate::commands::apply::Destination::Index,
+    )?;
     // One repair for every cause: a refusal of an entry's kind names the change to the index
     // that lifts it, and a failure of git carries git's reason, which names its own, as for a
     // held index lock. Git's reason may end with a period of its own. Nothing is staged then, so
     // the outcome holds the files already current alone.
-    if let Err(e) = crate::git::stage_generated(root, &stale) {
+    if let Some(e) = applied.failure {
         outcome.failure = Some(format!(
             "{}. Nothing was staged.\n       {STAGE_REPAIR}",
-            e.to_string().trim_end().trim_end_matches('.')
+            e.trim_end().trim_end_matches('.')
         ));
         return Ok(outcome);
     }
     outcome
         .files
-        .extend(stale.into_iter().map(|(rel, _)| (rel, IndexState::Staged)));
+        .extend(applied.done.into_iter().filter_map(|done| match done {
+            crate::commands::FixedFile::Regenerated(rel) => Some((rel, IndexState::Staged)),
+            _ => None,
+        }));
     // **A working copy out of date for the working tree is named.** No working-tree file is
     // written, per `design@check@index-staged-write`, so after an entry removed with `git rm` the
     // working copy still lists it, and a session that edits the register next works from it. The

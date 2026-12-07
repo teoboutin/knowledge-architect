@@ -62,8 +62,8 @@ pub mod run;
 
 pub use check::finding::Finding;
 pub use model::{
-    CommitId, Custom, Document, FindError, Judged, Manifest, Model, ModelFinding, Position, Region,
-    RenderContext, Source, MANIFEST_NAME,
+    CommitId, Custom, Document, FindError, Fix, Judged, Manifest, Model, ModelFinding, Position,
+    Region, RenderContext, Source, MANIFEST_NAME,
 };
 
 /// The version of this library, which is the checker's version whatever binary links it.

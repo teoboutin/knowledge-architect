@@ -5,12 +5,11 @@ kind: defect
 
 ## Summary
 
-A symbolic link at an owned path the version does not ship, or a file it cannot rewrite, stops the install
-after it has rewritten other files. It exits 2 and prints no `wrote` line, though exit 2 promises an untouched
-tree elsewhere, and the doc comment of `install` says a link on an owned path is refused before anything
-is touched. The doc comment of `install_into` states the behaviour and cites this entry. The same
-holds of a directory at a shipped path: the install fails on it with `Is a directory`, possibly after
-earlier writes.
+A file the install cannot rewrite stops it after it has rewritten other files. It exits 2 and prints no
+`wrote` line, though exit 2 promises an untouched tree elsewhere. The doc comment of `install_into` states
+the behaviour and cites this entry. The same holds of a directory at a shipped path: the install fails on
+it with `Is a directory`, possibly after earlier writes. A symbolic link at an owned path is refused before
+the first write, since the install lists the namespace before `apply` writes anything.
 
 ## Details
 
@@ -18,9 +17,6 @@ earlier writes.
 
 Reproduced by an adversarial reviewer over a project `init` made, committed:
 
-- An edited installed skill, and `ln -s /etc/hostname .claude/agents/knowledge-architect-link.md`: exit 2 naming
-  the link, and the edited skill rewritten. `install` checks the links of shipped paths before writing, and
-  finds a link at an unshipped path only through `owned_on_disk`, after the writes.
 - A stale primer and agent, and `chmod 000` on a stale skill: exit 2, the others rewritten. `install(...)?` in
   `install_agent_skills` of `path@check@src/commands/mod.rs` drops the list of what was written.
 
@@ -29,10 +25,11 @@ Reproduced by an adversarial reviewer over a project `init` made, committed:
 A session reading exit 2 takes the tree as it left it, against `principle@exit-code-ladder`, and the rewritten
 files reach its next commit unannounced, against `goal@agents-work-without-drift`.
 
-`init` outside a worktree meets the same case, through `install_into`: with a symbolic link on an unshipped owned path, it
-prints each file it wrote, then the error, exit 1, since `refuse_unwritable` covers shipped destinations only.
+`init` outside a worktree meets the same case, through `install_into`: with a file of the namespace it cannot
+rewrite, it prints each file it wrote, then the error, exit 1, since `refuse_unwritable` covers shipped
+destinations only.
 
 ### What would close it
 
-A link at any owned path refused before the first write, and the command listing what it wrote before a failure
-and exiting 1 after any write, as `check --fix` does, each with a binary test.
+The command listing what it wrote before a failure and exiting 1 after any write, as `check --fix` does, with a
+binary test.

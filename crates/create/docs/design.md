@@ -9,8 +9,8 @@ How create is built, and why.
 `klarch init` writes the manifest, pinned to the version of the binary that runs it, listing each
 `--component <DIR>`, DIR relative to PATH, as a Component, then every document the root Component,
 each Component it lists and the plans directory owe, then ends as
-`check --fix` does, through its code: it installs the shipped set, writes the indexes once phases 1
-to 3 find nothing, and runs the check, whose verdict is the run's. Outside every git worktree, under
+`check --fix` does, through its code: once phases 1 to 3 find nothing, it installs the shipped set
+and writes the indexes, and runs the check again, whose verdict is the run's. Outside every git worktree, under
 `--vcs none`, it installs the shipped set and stops there, saying what comes next: the indexes and
 the check read git's listing, per `design@git@failed-git-is-an-error`, and the install reads none.
 Under the `claude` harness, which the manifest it writes always declares, it makes `.gitignore`

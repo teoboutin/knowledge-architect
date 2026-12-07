@@ -7,9 +7,11 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::currency::{current, is_current, lf};
+use crate::commands::apply::{apply, Destination, Listed};
+use crate::commands::FixedFile;
+use crate::currency::lf;
 use crate::model::declared::owned_path;
-use crate::model::listing::Outside;
+use crate::model::Fix;
 use crate::model::{slashed, Manifest};
 
 /// What the shipped text writes where the project's declared command goes.
@@ -81,20 +83,22 @@ pub(crate) fn install(root: &Path, shipped: &[(PathBuf, String)]) -> Result<Inst
 }
 
 /// Write `shipped` under `root` and delete every file of the installer's namespace it does not hold,
-/// recording into `out` as it goes, so a caller still knows what was written or deleted when a
-/// later write fails part-way. `init` prints that record outside a worktree, either way.
+/// through `apply`, recording into `out` what was written or deleted, so a caller still knows it
+/// when a later write fails part-way. `init` prints that record outside a worktree, either way.
 ///
 /// # Errors
 ///
-/// Returns a filesystem error, naming the path, or a symbolic link on an owned path, which this
-/// refuses rather than writes or deletes through: following one would reach another directory, possibly
-/// another project's. A link met after the first write leaves the earlier writes in place, per
+/// Returns a symbolic link on an owned path, refused before the first write, since following one
+/// would reach another directory, possibly another project's; and a filesystem error naming the
+/// path, which leaves the earlier writes in place, per
 /// `issue@check@install-agent-skills-exits-two-after-writing`.
 pub fn install_into(
     root: &Path,
     shipped: &[(PathBuf, String)],
     out: &mut Installed,
 ) -> Result<(), String> {
+    // The walk of the namespace below must not follow a link out of the project, so the link is
+    // refused before the walk, as before any write.
     for rel in [
         ".claude",
         ".claude/skills",
@@ -109,139 +113,43 @@ pub fn install_into(
             refuse_link(root, ancestor)?;
         }
     }
-    let at = |rel: &Path, e: std::io::Error| format!("{}: {e}", slashed(rel));
+    // The install compares by bytes, per `design@check@installed-files-compared-by-bytes`, and
+    // removes every file of the namespace on disk that this version does not ship, tracked or not.
+    let mut fixes = Vec::new();
     for (rel, text) in shipped {
-        let path = root.join(rel);
-        if std::fs::read(&path).ok().as_deref() == Some(text.as_bytes()) {
-            continue;
-        }
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent).map_err(|e| at(rel, e))?;
-        }
-        std::fs::write(&path, text).map_err(|e| at(rel, e))?;
-        out.written.push(rel.clone());
-    }
-    for rel in owned_on_disk(root)? {
-        if !shipped.iter().any(|(s, _)| *s == rel) {
-            std::fs::remove_file(root.join(&rel)).map_err(|e| at(&rel, e))?;
-            out.deleted.push(rel);
+        if std::fs::read(root.join(rel)).ok().as_deref() != Some(text.as_bytes()) {
+            fixes.push(Fix::Write {
+                path: rel.clone(),
+                text: text.clone(),
+            });
         }
     }
-    remove_empty_owned_dirs(root).map_err(|e| at(Path::new(".claude/skills"), e))?;
+    let unshipped: Vec<PathBuf> = owned_on_disk(root)?
+        .into_iter()
+        .filter(|rel| !shipped.iter().any(|(s, _)| s == rel))
+        .collect();
+    fixes.extend(
+        unshipped
+            .iter()
+            .map(|rel| Fix::Remove { path: rel.clone() }),
+    );
+    let listed = Listed {
+        installed: shipped.iter().map(|(rel, _)| rel.clone()).collect(),
+        unshipped,
+        generated: Vec::new(),
+    };
+    let fixes: Vec<&Fix> = fixes.iter().collect();
+    let applied = apply(root, &fixes, &listed, Destination::WorkingTree)?;
+    for done in applied.done {
+        match done {
+            FixedFile::Installed(rel) => out.written.push(rel),
+            FixedFile::RemovedInstalled(rel) => out.deleted.push(rel),
+            FixedFile::Regenerated(_) => {}
+        }
+    }
     out.written.sort();
     out.deleted.sort();
-    Ok(())
-}
-
-/// What `check --fix` repairs in the installed set: what the installed-file check reports and the
-/// install would repair, and nothing else. A directory in a shipped file's place is reported and
-/// never replaced, and an ignored copy that already holds the shipped text is never rewritten.
-#[derive(Debug, Default, PartialEq, Eq)]
-pub(crate) struct Repairs {
-    /// Shipped files missing from git's listing, or listed and differing from the shipped text
-    /// once line endings are normalised.
-    pub write: Vec<PathBuf>,
-    /// Files of the namespace that git lists, the working tree holds, and this version does not
-    /// ship.
-    pub delete: Vec<PathBuf>,
-}
-
-impl Repairs {
-    pub(crate) fn is_empty(&self) -> bool {
-        self.write.is_empty() && self.delete.is_empty()
-    }
-}
-
-/// The repairs of the installed set, judged from git's listing of the namespace and compared
-/// after normalising line endings, exactly as the installed-file check judges it, per
-/// `design@check@fix-scope`.
-///
-/// **A file git does not list is never deleted.** The install walks the filesystem, so it would
-/// remove an ignored file in the namespace, such as an editor's swap file, which the check never
-/// reports and git holds no copy of. **A file differing only by its line endings is never
-/// rewritten**: the check accepts it. So a `--fix` run touches only what the check reported.
-pub(crate) fn repairs(
-    root: &Path,
-    shipped: &[(PathBuf, String)],
-    installed: &[(PathBuf, Outside)],
-) -> Repairs {
-    let mut out = Repairs::default();
-    for (rel, expected) in shipped {
-        match installed
-            .iter()
-            .find(|(p, _)| p == rel)
-            .map(|(_, state)| state)
-        {
-            Some(Outside::Text(text)) if current(text, expected) => {}
-            // A directory in the file's place is reported, and replacing it is no safe fix.
-            Some(Outside::Directory) => {}
-            // Not listed: missing, an ignore rule covers it, or an untracked directory stands in
-            // its place. The directory is left alone as the listed one above is. An ignored copy
-            // that already holds the shipped text gains nothing from a write; the check keeps
-            // reporting it. A symbolic link is no directory here: it goes to the write, which
-            // `apply` refuses.
-            None => {
-                let path = root.join(rel);
-                let directory = std::fs::symlink_metadata(&path).is_ok_and(|m| m.is_dir());
-                if !directory && !is_current(&path, expected) {
-                    out.write.push(rel.clone());
-                }
-            }
-            Some(_) => out.write.push(rel.clone()),
-        }
-    }
-    for (rel, state) in installed {
-        if shipped.iter().any(|(s, _)| s == rel) {
-            continue;
-        }
-        if matches!(state, Outside::Text(_) | Outside::Binary) {
-            out.delete.push(rel.clone());
-        }
-    }
-    out
-}
-
-/// Apply `repairs`, recording into `out` as it goes, so a caller still knows what was written or
-/// deleted when a later step fails part-way. A symbolic link on an owned path is refused before
-/// anything is touched, as `install` refuses one.
-pub(crate) fn apply(
-    root: &Path,
-    shipped: &[(PathBuf, String)],
-    repairs: &Repairs,
-    out: &mut Installed,
-) -> Result<(), String> {
-    for rel in [
-        ".claude",
-        ".claude/skills",
-        ".claude/agents",
-        ".claude/workflows",
-        ".claude/knowledge-architect",
-    ] {
-        refuse_link(root, Path::new(rel))?;
-    }
-    for rel in repairs.write.iter().chain(&repairs.delete) {
-        for ancestor in rel.ancestors() {
-            refuse_link(root, ancestor)?;
-        }
-    }
-    let at = |rel: &Path, e: std::io::Error| format!("{}: {e}", slashed(rel));
-    for rel in &repairs.write {
-        let Some((_, text)) = shipped.iter().find(|(s, _)| s == rel) else {
-            continue;
-        };
-        let path = root.join(rel);
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent).map_err(|e| at(rel, e))?;
-        }
-        std::fs::write(&path, text).map_err(|e| at(rel, e))?;
-        out.written.push(rel.clone());
-    }
-    for rel in &repairs.delete {
-        std::fs::remove_file(root.join(rel)).map_err(|e| at(rel, e))?;
-        out.deleted.push(rel.clone());
-    }
-    remove_empty_owned_dirs(root).map_err(|e| at(Path::new(".claude/skills"), e))?;
-    Ok(())
+    applied.failure.map_or(Ok(()), Err)
 }
 
 /// An error naming the path when it is a symbolic link.
@@ -301,7 +209,7 @@ fn files_under(root: &Path, rel: &Path, out: &mut Vec<PathBuf>) -> Result<(), St
 }
 
 /// Remove the owned directories a deletion left empty, so a removed skill leaves no directory.
-fn remove_empty_owned_dirs(root: &Path) -> std::io::Result<()> {
+pub(crate) fn remove_empty_owned_dirs(root: &Path) -> std::io::Result<()> {
     let skills = root.join(".claude/skills");
     if let Ok(entries) = std::fs::read_dir(&skills) {
         for entry in entries.flatten() {
@@ -344,140 +252,6 @@ mod tests {
                 "{path} is outside the namespace"
             );
         }
-    }
-
-    /// The claim: the repairs are what the installed-file check reports and nothing else: a
-    /// missing or differing shipped file, and an unshipped file git lists. A copy differing only by
-    /// line endings, and a file git does not list, such as an ignored swap file, are left alone.
-    /// Mutations checked: comparing raw bytes puts the CRLF copy in `write`; deleting from the
-    /// filesystem rather than from the listing puts the swap file in `delete`.
-    #[test]
-    fn the_repairs_are_what_the_check_reports_and_nothing_else() {
-        let scratch =
-            tempfile::TempDir::with_prefix("klarch-repairs-").expect("a scratch directory");
-        let root = scratch.path();
-        std::fs::create_dir_all(root.join(".claude/agents")).unwrap();
-        std::fs::write(root.join(".claude/agents/.swap.swp"), "unsaved").unwrap();
-        let shipped = vec![
-            (
-                PathBuf::from(".claude/agents/knowledge-architect-a.md"),
-                "one\ntwo\n".to_string(),
-            ),
-            (
-                PathBuf::from(".claude/agents/knowledge-architect-b.md"),
-                "b\n".to_string(),
-            ),
-            (
-                PathBuf::from(".claude/agents/knowledge-architect-c.md"),
-                "c\n".to_string(),
-            ),
-        ];
-        let installed = vec![
-            (
-                PathBuf::from(".claude/agents/knowledge-architect-a.md"),
-                Outside::Text("one\r\ntwo\r\n".to_string()),
-            ),
-            (
-                PathBuf::from(".claude/agents/knowledge-architect-b.md"),
-                Outside::Text("edited\n".to_string()),
-            ),
-            (
-                PathBuf::from(".claude/agents/knowledge-architect-old.md"),
-                Outside::Text("unshipped".to_string()),
-            ),
-        ];
-        let found = repairs(root, &shipped, &installed);
-        assert_eq!(
-            found,
-            Repairs {
-                write: vec![
-                    PathBuf::from(".claude/agents/knowledge-architect-b.md"),
-                    PathBuf::from(".claude/agents/knowledge-architect-c.md"),
-                ],
-                delete: vec![PathBuf::from(".claude/agents/knowledge-architect-old.md")],
-            }
-        );
-    }
-
-    /// The claim, per `design@check@fix-scope`: a shipped copy git lists as deleted or as binary
-    /// is written again; a shipped copy git does not list is written only where the disk does not already hold
-    /// the shipped text; a directory in a shipped file's place is left alone, listed by git or
-    /// not; an unshipped binary
-    /// file git lists is deleted, and an unshipped path the working tree does not hold as a file is
-    /// not. Mutations checked: `Outside::Binary` dropped from the deletion's match keeps the binary
-    /// stray; `if !current` made `if true` rewrites the current ignored copy; the `Directory` arm
-    /// made a write writes over the directory; the `Missing` state left unwritten keeps the deleted
-    /// copy missing; a `Binary` arm that writes nothing keeps the binary copy; `!directory &&`
-    /// dropped from the unlisted arm writes over the untracked directory; and, the symlink to a
-    /// directory at a shipped path left to the write, `symlink_metadata` made `metadata` takes it
-    /// for a directory and leaves it out.
-    #[test]
-    fn the_repairs_restore_a_deleted_or_binary_copy_and_leave_a_current_one_and_a_directory() {
-        let scratch =
-            tempfile::TempDir::with_prefix("klarch-repairs-states-").expect("a scratch directory");
-        let root = scratch.path();
-        std::fs::create_dir_all(root.join(".claude/agents")).unwrap();
-        let ignored_current = ".claude/agents/knowledge-architect-ignored-current.md";
-        let ignored_stale = ".claude/agents/knowledge-architect-ignored-stale.md";
-        std::fs::write(root.join(ignored_current), "current\r\n").unwrap();
-        std::fs::write(root.join(ignored_stale), "stale\n").unwrap();
-        let untracked_directory = ".claude/agents/knowledge-architect-untracked-directory.md";
-        std::fs::create_dir_all(root.join(untracked_directory)).unwrap();
-        // A link is no directory here: it goes to the write, which `apply` refuses.
-        let linked_directory = ".claude/agents/knowledge-architect-linked-directory.md";
-        std::fs::create_dir_all(root.join("elsewhere")).unwrap();
-        link_dir(root.join("elsewhere"), root.join(linked_directory));
-        let shipped: Vec<(PathBuf, String)> = [
-            (".claude/agents/knowledge-architect-binary.md", "text\n"),
-            (".claude/agents/knowledge-architect-deleted.md", "deleted\n"),
-            (".claude/agents/knowledge-architect-directory.md", "dir\n"),
-            (ignored_current, "current\n"),
-            (ignored_stale, "fresh\n"),
-            (untracked_directory, "dir\n"),
-            (linked_directory, "link\n"),
-        ]
-        .iter()
-        .map(|(p, t)| (PathBuf::from(p), t.to_string()))
-        .collect();
-        let installed = vec![
-            (
-                PathBuf::from(".claude/agents/knowledge-architect-binary.md"),
-                Outside::Binary,
-            ),
-            (
-                PathBuf::from(".claude/agents/knowledge-architect-deleted.md"),
-                Outside::Missing,
-            ),
-            (
-                PathBuf::from(".claude/agents/knowledge-architect-directory.md"),
-                Outside::Directory,
-            ),
-            (
-                PathBuf::from(".claude/agents/knowledge-architect-blob.bin"),
-                Outside::Binary,
-            ),
-            (
-                PathBuf::from(".claude/agents/knowledge-architect-gone.md"),
-                Outside::Missing,
-            ),
-            (
-                PathBuf::from(".claude/agents/knowledge-architect-nested"),
-                Outside::Directory,
-            ),
-        ];
-        let found = repairs(root, &shipped, &installed);
-        assert_eq!(
-            found,
-            Repairs {
-                write: vec![
-                    PathBuf::from(".claude/agents/knowledge-architect-binary.md"),
-                    PathBuf::from(".claude/agents/knowledge-architect-deleted.md"),
-                    PathBuf::from(ignored_stale),
-                    PathBuf::from(linked_directory),
-                ],
-                delete: vec![PathBuf::from(".claude/agents/knowledge-architect-blob.bin")],
-            }
-        );
     }
 
     /// The claim: an install writes a shipped workflow and removes a prefixed one the version does
