@@ -12,7 +12,6 @@
 //! repair a file's level of `[walk.citation-free]` gives it, which replaces its own repair where
 //! it is set: the choice needs the anchors, which the render context does not hold.
 
-use std::hash::{Hash, Hasher};
 use std::path::PathBuf;
 
 use crate::check::citation_free::{LevelRefusal, LevelRepair};
@@ -21,7 +20,7 @@ use crate::model::slashed;
 use crate::model::RenderContext;
 
 /// A finding of the family `references`, one variant per kind.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum ReferencesFinding {
     /// A reference, or a link's target, that the resolver refuses, reported in the two texts of
     /// its cause.
@@ -188,13 +187,6 @@ pub enum LinkRepair {
 /// A `Cause` has no hash of its own, so the family hashes each variant by its kind and its span,
 /// which equal findings share: two findings that differ only in a brick land in the same bucket,
 /// and `Eq` tells them apart.
-impl Hash for ReferencesFinding {
-    fn hash<H: Hasher>(&self, state: &mut H) {
-        std::mem::discriminant(self).hash(state);
-        self.site_span().hash(state);
-    }
-}
-
 /// The repair a finding names in a goals home, the citation check's and an id lint's alike, so
 /// that no finding there sends a writer to a reference the citation check refuses.
 pub(crate) const GOALS_HOME_REPAIR: &str = "cite a goal or a register's home of the root, or \
@@ -215,7 +207,7 @@ impl ReferencesFinding {
 
     /// The span or the target the statement opens with, or the id, the token or the entry that
     /// names the finding where it opens with none.
-    fn site_span(&self) -> &str {
+    pub(crate) fn site_span(&self) -> &str {
         use ReferencesFinding::*;
         match self {
             Unresolved { span, .. }

@@ -134,8 +134,8 @@ fn judge_message(
             // reasons — one because the anchor is unknown, the other because the id is not
             // defined there — and comparing the findings whole would then intersect to
             // nothing and let a reference that resolves in NEITHER tree pass. The site is the
-            // line and the span the finding opens with, which is what both arms name.
-            let refused: HashSet<(Option<u32>, String)> = theirs.iter().map(site).collect();
+            // line and the span brick, which is what both arms name.
+            let refused: HashSet<Site<'_>> = theirs.iter().map(site).collect();
             mine.into_iter()
                 .filter(|f| refused.contains(&site(f)))
                 .collect()
@@ -177,20 +177,24 @@ fn message_ignored(
     crate::git::ignored(root, &queries).map_err(|e| e.to_string())
 }
 
-/// What a reference finding is about: the line, and the span it opens with.
+/// What a reference finding is about: the line it starts at, and the span brick of its variant.
 ///
-/// Every finding the reference family writes begins with the backticked span it judged, and
-/// that span plus the line is what identifies the site across two trees that phrase their
-/// refusals differently. A finding opening with no span is its own site, spelled whole.
-fn site(finding: &Finding) -> (Option<u32>, String) {
-    let (what, _) = finding.texts(&crate::RenderContext::default());
-    let what = what.as_str();
-    let span = what
-        .strip_prefix('`')
-        .and_then(|rest| rest.split_once('`'))
-        .map(|(span, _)| span.to_string())
-        .unwrap_or_else(|| what.to_string());
-    (finding.line(), span)
+/// The span plus the line is what identifies the site across two trees that refuse it for
+/// different causes. A finding of another variant, which carries no span brick, is its own site,
+/// compared whole.
+#[derive(PartialEq, Eq, Hash)]
+enum Site<'a> {
+    /// A reference variant: its line and its span.
+    Span(Option<u32>, &'a str),
+    /// Any other finding, whole.
+    Whole(&'a Finding),
+}
+
+fn site(finding: &Finding) -> Site<'_> {
+    match finding {
+        Finding::References(found) => Site::Span(finding.line(), found.kind.site_span()),
+        _ => Site::Whole(finding),
+    }
 }
 
 /// The same findings, each a finding of the message of the commit `sha`, at the region it had in
