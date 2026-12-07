@@ -14,8 +14,9 @@ This repository's root `CLAUDE.md` keeps the magnitude out of a head; the instal
 
 ### What
 
-The rule is `path@agent-skills@fragments/head-ground.md`, which the primer and the decision-recording
-skill host, and `design@agent-skills@standing-argument-in-head` decides it.
+The rule is `path@agent-skills@fragments/head-ground.md`, which the primer hosts among the texts that
+`FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs` lists, and
+`design@agent-skills@standing-argument-in-head` decides it.
 
 First instance: W5 of the workflow file and P1 of the project file of the retrospective of the session
 that built `klarch worklist`, 2026-10-25. The harvest wrote measured magnitudes into heads, word
