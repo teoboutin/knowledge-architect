@@ -37,15 +37,11 @@ use std::path::PathBuf;
 use crate::model::declared::PRINCIPLE_REGISTER;
 use crate::model::document::Observation;
 use crate::model::table::{self, Anchors, Candidate, Entities, Kind, LabelledList, Site};
-use crate::model::{Manifest, Model};
+use crate::model::{Found, Manifest, Model};
 use crate::Finding;
 
 use super::Inputs;
-
-/// The repair of every finding on a `**Constrains:**` list: what the list holds.
-const CONSTRAINS_REPAIR: &str = "list under a line holding `**Constrains:**` alone, one bullet \
-     per Component whose design the principle constrains, each the Component's name in backticks \
-     as a reference names it, or the one item `*`, in backticks, for every Component";
+use finding::{Label, ListsFinding};
 
 pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<Finding> {
     let anchors = Anchors::of(manifest, inputs.present);
@@ -66,73 +62,51 @@ pub(crate) fn check_under(model: &Model, anchors: &Anchors) -> Vec<Finding> {
         model,
         anchors,
         &entities,
-        table::CONSTRAINS_LABEL,
+        Label::Constrains,
         &[Kind::new(PRINCIPLE_REGISTER)],
-        "a principle carries",
-        "delete the list: a principle names the Components whose design it constrains with that \
-         list, and no other entry constrains a Component's design",
     ));
     out.extend(relies_on(model, anchors, &entities));
     out.extend(stray(model, anchors, &entities));
     out
 }
 
-/// The two labels, each with the repair of a near label and of a list outside every entry.
-const LABELS: [(&str, &str); 2] = [
-    (
-        table::CONSTRAINS_LABEL,
-        "move it into the principle whose Components it names, or delete it: only a principle \
-         carries a `**Constrains:**` list",
-    ),
-    (
-        table::RELIES_ON_LABEL,
-        "move it to the end of the design head or the principle that stands on its items, or \
-         delete it: only a design head or a principle carries a `**Relies on:**` list",
-    ),
-];
+/// A finding of the family at a line of `file`.
+fn at(kind: ListsFinding, file: &std::path::Path, line: u32) -> Finding {
+    Found::at(kind, file, line).into()
+}
 
 /// The findings on a label in no place a check reads it, in every Markdown document: a line a
 /// reader takes for a label that the parse reads as none, and a list that stands outside every
 /// entry of every register, which no check of an entry would read.
 fn stray(model: &Model, anchors: &Anchors, entities: &Entities) -> Vec<Finding> {
     let mut out = Vec::new();
-    for (label, outside) in LABELS {
+    for label in [Label::Constrains, Label::ReliesOn] {
         // Every label some entry's section holds, whatever the register: the others stand
         // outside every entry.
         let mut held: BTreeSet<(PathBuf, u32)> = BTreeSet::new();
         for register in anchors.registers().all() {
             for (_, _, sites) in entities.of_kind(&Kind::new(&register.name)) {
                 let Some(site) = sites.first() else { continue };
-                for list in table::labelled_lists(model, site, label) {
+                for list in table::labelled_lists(model, site, label.text()) {
                     held.insert((site.file.clone(), list.line));
                 }
             }
         }
         for doc in model.documents().iter().filter(|d| d.is_markdown()) {
-            for line in table::near_labels(model, &doc.rel, label) {
+            for line in table::near_labels(model, &doc.rel, label.text()) {
                 let text = doc.text.lines().nth(line as usize - 1).unwrap_or_default();
-                out.push(Finding::at(
-                    "lists",
-                    "stray",
+                out.push(at(
+                    ListsFinding::NearLabel {
+                        label,
+                        text: text.trim().to_string(),
+                    },
                     &doc.rel,
                     line,
-                    format!(
-                        "`{}` reads as the label `{label}` and is none, so no check reads its list",
-                        text.trim()
-                    ),
-                    format!("write `{label}` alone on its line, its items as bullets below it"),
                 ));
             }
-            for list in table::labelled_lists_in(model, &doc.rel, label) {
+            for list in table::labelled_lists_in(model, &doc.rel, label.text()) {
                 if !held.contains(&(doc.rel.clone(), list.line)) {
-                    out.push(Finding::at(
-                        "lists",
-                        "stray",
-                        &doc.rel,
-                        list.line,
-                        format!("a `{label}` list stands outside every entry"),
-                        outside,
-                    ));
+                    out.push(at(ListsFinding::Outside { label }, &doc.rel, list.line));
                 }
             }
         }
@@ -145,39 +119,32 @@ fn constrains(model: &Model, entities: &Entities, components: &[&str]) -> Vec<Fi
     let mut out = Vec::new();
     for (_, id, sites) in entities.of_kind(&Kind::new(PRINCIPLE_REGISTER)) {
         let Some(site) = sites.first() else { continue };
+        let id = id.to_string();
         let lists = table::labelled_lists(model, site, table::CONSTRAINS_LABEL);
         if lists.is_empty() {
-            out.push(Finding::at(
-                "lists",
-                "constrains",
+            out.push(at(
+                ListsFinding::NoConstrains { id: id.clone() },
                 &site.file,
                 site.line,
-                format!("the principle `{id}` carries no `**Constrains:**` list"),
-                CONSTRAINS_REPAIR,
             ));
         }
         // A second list is reported at its label, the first standing as the principle's list.
         for list in lists.iter().skip(1) {
-            out.push(Finding::at("lists", "constrains", 
+            out.push(at(
+                ListsFinding::SecondConstrains {
+                    id: id.clone(),
+                    first: lists[0].line,
+                },
                 &site.file,
                 list.line,
-                format!(
-                    "the principle `{id}` carries a second `**Constrains:**` list, beside the one at \
-                     line {}",
-                    lists[0].line
-                ),
-                "merge the two into one list: a principle carries one `**Constrains:**` list",
             ));
         }
         for list in &lists {
             if list.items.is_empty() {
-                out.push(Finding::at(
-                    "lists",
-                    "constrains",
+                out.push(at(
+                    ListsFinding::EmptyConstrains { id: id.clone() },
                     &site.file,
                     list.line,
-                    format!("the `**Constrains:**` list of the principle `{id}` holds no item"),
-                    CONSTRAINS_REPAIR,
                 ));
             }
             for item in &list.items {
@@ -185,24 +152,14 @@ fn constrains(model: &Model, entities: &Entities, components: &[&str]) -> Vec<Fi
                     .backticked()
                     .is_some_and(|name| name == "*" || components.contains(&name));
                 if !named {
-                    out.push(Finding::at(
-                        "lists",
-                        "constrains",
+                    out.push(at(
+                        ListsFinding::NoComponent {
+                            id: id.clone(),
+                            item: item.text.clone(),
+                            components: components.iter().map(|c| c.to_string()).collect(),
+                        },
                         &site.file,
                         item.line,
-                        format!(
-                            "the `**Constrains:**` list of the principle `{id}` holds an item \
-                             that names no Component: {}",
-                            item.text
-                        ),
-                        format!(
-                            "{CONSTRAINS_REPAIR}; this project's Components are {}",
-                            components
-                                .iter()
-                                .map(|c| format!("`{c}`"))
-                                .collect::<Vec<_>>()
-                                .join(", ")
-                        ),
                     ));
                 }
             }
@@ -210,12 +167,6 @@ fn constrains(model: &Model, entities: &Entities, components: &[&str]) -> Vec<Fi
     }
     out
 }
-
-/// The repair of a finding on an item of a `**Relies on:**` list: what an item is.
-const RELIES_ON_REPAIR: &str = "list under a line holding `**Relies on:**` alone, the last block \
-     of a design head or a principle, one bullet per design head or principle the entry stands on, \
-     each its reference in backticks and nothing else, and each cited in the entry's body above \
-     the label, where its argument says why the entry stands on it";
 
 /// The findings on every `**Relies on:**` list: on a design head's or a principle's, its items and
 /// its place; on any other entry's, the list itself.
@@ -235,27 +186,21 @@ fn relies_on(model: &Model, anchors: &Anchors, entities: &Entities) -> Vec<Findi
         model,
         anchors,
         entities,
-        table::RELIES_ON_LABEL,
+        Label::ReliesOn,
         &carriers,
-        "a design head and a principle carry",
-        "delete the list, and keep in the entry's text each citation it names; a design head or a \
-         principle marks what it stands on with that list",
     ));
     out
 }
 
 /// The findings on a list labelled `label` in an entry of any register but `carriers`, each
-/// reported once at its label with `repair`, saying that only `carriers_say` such a list: an
-/// entry nested in another, a plan's item in its plan document, is the one named, as the entry
-/// whose heading is nearest above the list.
+/// reported once at its label: an entry nested in another, a plan's item in its plan document, is
+/// the one named, as the entry whose heading is nearest above the list.
 fn elsewhere(
     model: &Model,
     anchors: &Anchors,
     entities: &Entities,
-    label: &str,
+    label: Label,
     carriers: &[Kind],
-    carriers_say: &str,
-    repair: &str,
 ) -> Vec<Finding> {
     let mut found: BTreeMap<(PathBuf, u32), (u32, String)> = BTreeMap::new();
     for register in anchors.registers().all() {
@@ -265,7 +210,7 @@ fn elsewhere(
         }
         for (anchor, id, sites) in entities.of_kind(&kind) {
             let Some(site) = sites.first() else { continue };
-            for list in table::labelled_lists(model, site, label) {
+            for list in table::labelled_lists(model, site, label.text()) {
                 let entry = table::spelled(kind.name(), anchor, id);
                 let at = found
                     .entry((site.file.clone(), list.line))
@@ -278,16 +223,7 @@ fn elsewhere(
     }
     found
         .into_iter()
-        .map(|((file, line), (_, entry))| {
-            Finding::at(
-                "lists",
-                "elsewhere",
-                &file,
-                line,
-                format!("`{entry}` carries a `{label}` list, which only {carriers_say}"),
-                repair,
-            )
-        })
+        .map(|((file, line), (_, entry))| at(ListsFinding::Elsewhere { entry, label }, &file, line))
         .collect()
 }
 
@@ -303,14 +239,14 @@ fn carried(
     list: &LabelledList,
 ) -> Vec<Finding> {
     let mut out = Vec::new();
+    let entry = entry.to_string();
     if list.items.is_empty() {
-        out.push(Finding::at(
-            "lists",
-            "carried",
+        out.push(at(
+            ListsFinding::EmptyReliesOn {
+                entry: entry.clone(),
+            },
             &site.file,
             list.line,
-            format!("the `**Relies on:**` list of `{entry}` holds no item"),
-            RELIES_ON_REPAIR,
         ));
     }
     let cited = body_citations(model, anchors, site, list.line);
@@ -320,92 +256,67 @@ fn carried(
             .backticked()
             .map(|span| table::candidate(span, anchors));
         let Some(Candidate::Reference { kind, anchor, id }) = named else {
-            out.push(Finding::at(
-                "lists",
-                "carried",
+            out.push(at(
+                ListsFinding::NotAReference {
+                    entry: entry.clone(),
+                    item: item.text.clone(),
+                },
                 &site.file,
                 item.line,
-                format!(
-                    "the `**Relies on:**` list of `{entry}` holds an item that is not one \
-                     reference to a design head or a principle: {}",
-                    item.text
-                ),
-                RELIES_ON_REPAIR,
             ));
             continue;
         };
+        let named = item.text.trim_matches('`').to_string();
         if kind.name() != "design" && kind.name() != PRINCIPLE_REGISTER {
-            out.push(Finding::at(
-                "lists",
-                "carried",
+            out.push(at(
+                ListsFinding::NeitherHeadNorPrinciple {
+                    entry: entry.clone(),
+                    named,
+                },
                 &site.file,
                 item.line,
-                format!(
-                    "the `**Relies on:**` list of `{entry}` names `{}`, which is neither a design \
-                     head nor a principle",
-                    item.text.trim_matches('`')
-                ),
-                RELIES_ON_REPAIR,
             ));
             continue;
         }
         let key = (kind.name().to_string(), anchor.to_string(), id.to_string());
         if table::spelled(kind.name(), anchor, id) == entry {
-            out.push(Finding::at(
-                "lists",
-                "carried",
+            out.push(at(
+                ListsFinding::NamesItself {
+                    entry: entry.clone(),
+                },
                 &site.file,
                 item.line,
-                format!("the `**Relies on:**` list of `{entry}` names the entry itself"),
-                "remove the item: an entry stands on other entries, and its own reversal argues \
-                 it again whatever its list holds",
             ));
             continue;
         }
         if listed.contains(&key) {
-            out.push(Finding::at(
-                "lists",
-                "carried",
+            out.push(at(
+                ListsFinding::NamedTwice {
+                    entry: entry.clone(),
+                    named,
+                },
                 &site.file,
                 item.line,
-                format!(
-                    "the `**Relies on:**` list of `{entry}` names `{}` a second time",
-                    item.text.trim_matches('`')
-                ),
-                "remove the second item: a list names each entry it stands on once",
             ));
             continue;
         }
         listed.push(key.clone());
         if !cited.contains(&key) {
-            out.push(Finding::at(
-                "lists",
-                "carried",
+            out.push(at(
+                ListsFinding::Uncited {
+                    entry: entry.clone(),
+                    named,
+                },
                 &site.file,
                 item.line,
-                format!(
-                    "the `**Relies on:**` list of `{entry}` names `{}`, which the entry's body \
-                     does not cite",
-                    item.text.trim_matches('`')
-                ),
-                "cite it in the body, above the label, in the sentence of the argument that \
-                 says why the entry stands on it, or remove the item: the list only marks which \
-                 citations of the body are premises",
             ));
         }
     }
     if let Some(next) = list.followed_by {
-        out.push(Finding::at(
-            "lists",
-            "carried",
+        out.push(at(
+            ListsFinding::NotLast { entry, next },
             &site.file,
             list.line,
-            format!(
-                "the `**Relies on:**` list of `{entry}` is not the last block of the entry: line \
-                 {next} follows it"
-            ),
-            "move the list to the end of the entry, after its body, and merge a second list into \
-             it: an entry carries one `**Relies on:**` list, its last block",
         ));
     }
     out
@@ -440,7 +351,7 @@ fn body_citations(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::PathBuf;
+    use std::path::{Path, PathBuf};
 
     // Every fixture spells its text inline: the checker reads no string literal of its own
     // source, per `design@check@checker-source-literals-are-data`.
@@ -448,13 +359,13 @@ mod tests {
     /// The findings over a principles home of the root holding `text`, in a project whose root is
     /// `a-project`, with a Component `a-part` and a location `notes`, an anchor that is no
     /// Component.
-    fn found(text: &str) -> Vec<String> {
+    fn found(text: &str) -> Vec<Finding> {
         found_in(&[("docs/principles.md", text)])
     }
 
     /// The findings over the documents `docs`, each a path and its text, in the project `found`
     /// describes.
-    fn found_in(docs: &[(&str, &str)]) -> Vec<String> {
+    fn found_in(docs: &[(&str, &str)]) -> Vec<Finding> {
         let manifest = Manifest::parse(
             std::path::Path::new("/nowhere"),
             "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
@@ -471,9 +382,11 @@ mod tests {
                 .collect(),
         );
         check_under(&model, &anchors)
-            .iter()
-            .map(|f| f.to_string())
-            .collect()
+    }
+
+    /// The finding `kind` at `line` of `file`, as the family reports it.
+    fn at(kind: ListsFinding, file: &str, line: u32) -> Finding {
+        super::at(kind, Path::new(file), line)
     }
 
     /// The claim: a principle owes one `**Constrains:**` list of Components: no list, a second
@@ -493,36 +406,63 @@ mod tests {
                     ### Names no Component `##names-no-component`\n\n**Constrains:**\n\n\
                     - `notes`\n- `nowhere`\n- `a-project`\n- `a-part`\n- `*`\n";
         let found = found(text);
-        let expected = [
-            "docs/principles.md:3  the principle `no-list` carries no `**Constrains:**` list",
-            "docs/principles.md:15  the principle `two-lists` carries a second `**Constrains:**` \
-             list, beside the one at line 9",
-            "docs/principles.md:21  the `**Constrains:**` list of the principle `an-empty-list` \
-             holds no item",
-            "docs/principles.md:29  the `**Constrains:**` list of the principle \
-             `names-no-component` holds an item that names no Component: `notes`",
-            "docs/principles.md:30  the `**Constrains:**` list of the principle \
-             `names-no-component` holds an item that names no Component: `nowhere`",
-        ];
-        assert_eq!(found.len(), expected.len(), "{found:#?}");
-        for start in expected {
-            assert_eq!(
-                found.iter().filter(|f| f.starts_with(start)).count(),
-                1,
-                "{start}\n{found:#?}"
-            );
-        }
+        let file = "docs/principles.md";
+        let components = vec!["a-project".to_string(), "a-part".to_string()];
+        exactly(
+            &found,
+            &[
+                at(
+                    ListsFinding::NoConstrains {
+                        id: "no-list".into(),
+                    },
+                    file,
+                    3,
+                ),
+                at(
+                    ListsFinding::SecondConstrains {
+                        id: "two-lists".into(),
+                        first: 9,
+                    },
+                    file,
+                    15,
+                ),
+                at(
+                    ListsFinding::EmptyConstrains {
+                        id: "an-empty-list".into(),
+                    },
+                    file,
+                    21,
+                ),
+                at(
+                    ListsFinding::NoComponent {
+                        id: "names-no-component".into(),
+                        item: "`notes`".into(),
+                        components: components.clone(),
+                    },
+                    file,
+                    29,
+                ),
+                at(
+                    ListsFinding::NoComponent {
+                        id: "names-no-component".into(),
+                        item: "`nowhere`".into(),
+                        components,
+                    },
+                    file,
+                    30,
+                ),
+            ],
+        );
     }
 
-    /// Asserts that `found` holds exactly the findings that start with each of `expected`, each
-    /// once.
-    fn exactly(found: &[String], expected: &[&str]) {
+    /// Asserts that `found` holds exactly the findings of `expected`, each once.
+    fn exactly(found: &[Finding], expected: &[Finding]) {
         assert_eq!(found.len(), expected.len(), "{found:#?}");
-        for start in expected {
+        for finding in expected {
             assert_eq!(
-                found.iter().filter(|f| f.starts_with(start)).count(),
+                found.iter().filter(|f| *f == finding).count(),
                 1,
-                "{start}\n{found:#?}"
+                "{finding:#?}\n{found:#?}"
             );
         }
     }
@@ -561,14 +501,30 @@ mod tests {
         exactly(
             &found,
             &[
-                "docs/design.md:12  the `**Relies on:**` list of `design@a-project@a-decision` \
-                 names `design@a-part@third-decision`, which the entry's body does not cite",
-                "docs/design.md:18  the `**Relies on:**` list of \
-                 `design@a-project@another-decision` is not the last block of the entry: line 22 \
-                 follows it",
-                "docs/design.md:20  the `**Relies on:**` list of \
-                 `design@a-project@another-decision` names `design@a-part@first-decision`, which \
-                 the entry's body does not cite",
+                at(
+                    ListsFinding::Uncited {
+                        entry: "design@a-project@a-decision".into(),
+                        named: "design@a-part@third-decision".into(),
+                    },
+                    "docs/design.md",
+                    12,
+                ),
+                at(
+                    ListsFinding::NotLast {
+                        entry: "design@a-project@another-decision".into(),
+                        next: 22,
+                    },
+                    "docs/design.md",
+                    18,
+                ),
+                at(
+                    ListsFinding::Uncited {
+                        entry: "design@a-project@another-decision".into(),
+                        named: "design@a-part@first-decision".into(),
+                    },
+                    "docs/design.md",
+                    20,
+                ),
             ],
         );
     }
@@ -607,17 +563,38 @@ mod tests {
         exactly(
             &found,
             &[
-                "docs/design.md:10  the `**Relies on:**` list of `design@a-project@a-decision` \
-                 names `goal@a-goal`, which is neither a design head nor a principle",
-                "docs/design.md:11  the `**Relies on:**` list of `design@a-project@a-decision` \
-                 names `rejected@a-project@a-design`, which is neither a design head nor a \
-                 principle",
-                "docs/design.md:12  the `**Relies on:**` list of `design@a-project@a-decision` \
-                 holds an item that is not one reference to a design head or a principle: the \
-                 rule above",
-                "docs/design.md:13  the `**Relies on:**` list of `design@a-project@a-decision` \
-                 holds an item that is not one reference to a design head or a principle: \
-                 `principle@a-rule` `principle@a-rule`",
+                at(
+                    ListsFinding::NeitherHeadNorPrinciple {
+                        entry: "design@a-project@a-decision".into(),
+                        named: "goal@a-goal".into(),
+                    },
+                    "docs/design.md",
+                    10,
+                ),
+                at(
+                    ListsFinding::NeitherHeadNorPrinciple {
+                        entry: "design@a-project@a-decision".into(),
+                        named: "rejected@a-project@a-design".into(),
+                    },
+                    "docs/design.md",
+                    11,
+                ),
+                at(
+                    ListsFinding::NotAReference {
+                        entry: "design@a-project@a-decision".into(),
+                        item: "the rule above".into(),
+                    },
+                    "docs/design.md",
+                    12,
+                ),
+                at(
+                    ListsFinding::NotAReference {
+                        entry: "design@a-project@a-decision".into(),
+                        item: "`principle@a-rule` `principle@a-rule`".into(),
+                    },
+                    "docs/design.md",
+                    13,
+                ),
             ],
         );
     }
@@ -661,16 +638,37 @@ mod tests {
         exactly(
             &found,
             &[
-                "docs/design.md:7  the `**Relies on:**` list of \
-                 `design@a-project@followed-by-a-paragraph` is not the last block of the entry: \
-                 line 11 follows it",
-                "docs/design.md:17  the `**Relies on:**` list of \
-                 `design@a-project@followed-by-a-fence` is not the last block of the entry: line 21 \
-                 follows it",
-                "docs/design.md:29  the `**Relies on:**` list of `design@a-project@two-lists` is \
-                 not the last block of the entry: line 33 follows it",
-                "docs/design.md:41  the `**Relies on:**` list of `design@a-project@an-empty-list` \
-                 holds no item",
+                at(
+                    ListsFinding::NotLast {
+                        entry: "design@a-project@followed-by-a-paragraph".into(),
+                        next: 11,
+                    },
+                    "docs/design.md",
+                    7,
+                ),
+                at(
+                    ListsFinding::NotLast {
+                        entry: "design@a-project@followed-by-a-fence".into(),
+                        next: 21,
+                    },
+                    "docs/design.md",
+                    17,
+                ),
+                at(
+                    ListsFinding::NotLast {
+                        entry: "design@a-project@two-lists".into(),
+                        next: 33,
+                    },
+                    "docs/design.md",
+                    29,
+                ),
+                at(
+                    ListsFinding::EmptyReliesOn {
+                        entry: "design@a-project@an-empty-list".into(),
+                    },
+                    "docs/design.md",
+                    41,
+                ),
             ],
         );
     }
@@ -709,10 +707,22 @@ mod tests {
         exactly(
             &found,
             &[
-                "docs/rejected.md:7  `rejected@a-project@a-design` carries a `**Relies on:**` \
-                 list, which only a design head and a principle carry",
-                "docs/plans/specs/a-spec/README.md:9  `criterion@a-spec@a-criterion` carries a \
-                 `**Relies on:**` list, which only a design head and a principle carry",
+                at(
+                    ListsFinding::Elsewhere {
+                        entry: "rejected@a-project@a-design".into(),
+                        label: Label::ReliesOn,
+                    },
+                    "docs/rejected.md",
+                    7,
+                ),
+                at(
+                    ListsFinding::Elsewhere {
+                        entry: "criterion@a-spec@a-criterion".into(),
+                        label: Label::ReliesOn,
+                    },
+                    "docs/plans/specs/a-spec/README.md",
+                    9,
+                ),
             ],
         );
     }
@@ -720,7 +730,7 @@ mod tests {
     /// The claim: a `**Constrains:**` list on an entry of any register but `principle` is a
     /// finding at its label, reported once, as a `**Relies on:**` list elsewhere is; a principle's
     /// is none. Mutation checked: in `check_under`, the call of `elsewhere` for
-    /// `table::CONSTRAINS_LABEL` given the carriers `&[Kind::new(PRINCIPLE_REGISTER),
+    /// `Label::Constrains` given the carriers `&[Kind::new(PRINCIPLE_REGISTER),
     /// Kind::new("design")]`, which admits the head's list; caught.
     #[test]
     fn a_constrains_list_on_another_entry_is_a_finding() {
@@ -741,10 +751,22 @@ mod tests {
         exactly(
             &found,
             &[
-                "docs/design.md:7  `design@a-project@a-decision` carries a `**Constrains:**` \
-                 list, which only a principle carries",
-                "notes/open-issues/an-issue.md:10  `issue@notes@an-issue` carries a \
-                 `**Constrains:**` list, which only a principle carries",
+                at(
+                    ListsFinding::Elsewhere {
+                        entry: "design@a-project@a-decision".into(),
+                        label: Label::Constrains,
+                    },
+                    "docs/design.md",
+                    7,
+                ),
+                at(
+                    ListsFinding::Elsewhere {
+                        entry: "issue@notes@an-issue".into(),
+                        label: Label::Constrains,
+                    },
+                    "notes/open-issues/an-issue.md",
+                    10,
+                ),
             ],
         );
     }
@@ -787,10 +809,21 @@ mod tests {
         exactly(
             &found,
             &[
-                "docs/design.md:9  the `**Relies on:**` list of `design@a-project@a-decision` \
-                 names the entry itself",
-                "docs/design.md:11  the `**Relies on:**` list of `design@a-project@a-decision` \
-                 names `design@a-part@first-decision` a second time",
+                at(
+                    ListsFinding::NamesItself {
+                        entry: "design@a-project@a-decision".into(),
+                    },
+                    "docs/design.md",
+                    9,
+                ),
+                at(
+                    ListsFinding::NamedTwice {
+                        entry: "design@a-project@a-decision".into(),
+                        named: "design@a-part@first-decision".into(),
+                    },
+                    "docs/design.md",
+                    11,
+                ),
             ],
         );
     }
@@ -798,7 +831,7 @@ mod tests {
     /// The claim: a line a reader takes for either label that the parse reads as none is a finding
     /// at its line, in an entry or outside every one, so no list escapes its checks by a near
     /// spelling. Mutation checked: in `stray`, `for line in table::near_labels(model, &doc.rel,
-    /// label) {` made to read no line, `for line in Vec::<u32>::new() {`; caught.
+    /// label.text()) {` made to read no line, `for line in Vec::<u32>::new() {`; caught.
     #[test]
     fn a_near_label_is_a_finding() {
         let design = "# a-project — design\n\n\
@@ -811,10 +844,22 @@ mod tests {
         exactly(
             &found,
             &[
-                "docs/design.md:7  `**Relies on**:` reads as the label `**Relies on:**` and is \
-                 none, so no check reads its list",
-                "README.md:3  `> **Constrains:**` reads as the label `**Constrains:**` and is none, \
-                 so no check reads its list",
+                at(
+                    ListsFinding::NearLabel {
+                        label: Label::ReliesOn,
+                        text: "**Relies on**:".into(),
+                    },
+                    "docs/design.md",
+                    7,
+                ),
+                at(
+                    ListsFinding::NearLabel {
+                        label: Label::Constrains,
+                        text: "> **Constrains:**".into(),
+                    },
+                    "README.md",
+                    3,
+                ),
             ],
         );
     }
@@ -847,8 +892,20 @@ mod tests {
         exactly(
             &found,
             &[
-                "docs/design.md:5  a `**Relies on:**` list stands outside every entry",
-                "README.md:3  a `**Constrains:**` list stands outside every entry",
+                at(
+                    ListsFinding::Outside {
+                        label: Label::ReliesOn,
+                    },
+                    "docs/design.md",
+                    5,
+                ),
+                at(
+                    ListsFinding::Outside {
+                        label: Label::Constrains,
+                    },
+                    "README.md",
+                    3,
+                ),
             ],
         );
     }
