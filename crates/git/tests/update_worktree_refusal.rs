@@ -37,6 +37,12 @@ fn update_worktree_refuses_while_git_index_file_is_set_and_writes_no_index() {
         tempfile::TempDir::with_prefix("klarch-git-update-index-file-").expect("a scratch");
     let repo = scratch.path();
     init_repository(repo).expect("a repository");
+    // Line endings pinned off, so the checkout of `reset --hard` writes the bytes committed: Git for
+    // Windows sets `core.autocrlf` true, and the file would read "old\r\n".
+    git(repo)
+        .args(["config", "core.autocrlf", "false"])
+        .output()
+        .expect("autocrlf off");
     std::fs::write(repo.join("a.md"), "old\n").expect("a file");
     let old = commit(repo, "old");
     std::fs::write(repo.join("a.md"), "new\n").expect("a file");
