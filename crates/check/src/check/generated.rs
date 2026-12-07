@@ -13,12 +13,14 @@ pub(crate) mod finding;
 
 use std::path::Path;
 
+use self::finding::{GeneratedFinding, GeneratedRepair};
+
 use crate::currency::{current, lf};
 use crate::extension::Generated;
 use crate::model::generated;
 use crate::model::Manifest;
 use crate::model::Model;
-use crate::model::{Custom, Fix};
+use crate::model::{Fix, Found};
 use crate::Finding;
 
 use super::{Inputs, Judged};
@@ -43,7 +45,7 @@ pub(crate) fn check(
             &file.rel,
             &file.text,
             inputs,
-            file.action,
+            GeneratedRepair::Extension(file.action),
             true,
             &mut findings,
         );
@@ -55,7 +57,7 @@ pub(crate) fn check(
             &rel,
             &expected,
             inputs,
-            &index_action(manifest, inputs.judged),
+            GeneratedRepair::Index,
             true,
             &mut findings,
         );
@@ -65,25 +67,21 @@ pub(crate) fn check(
     // the writers refuse to replace, one with no generated header or not text, the repair moves
     // it away first, since `index` refuses until then, per `principle@finding-names-the-repair`.
     if let Some((rel, expected)) = crate::model::changelog::assembled_file(manifest, model) {
-        let index = index_action(manifest, inputs.judged);
         let hand_written = inputs.generated_unreadable.contains(&rel)
             || inputs
                 .committed
                 .get(&rel)
                 .is_some_and(|text| crate::model::changelog::hand_written(text));
-        let action = if hand_written {
-            format!(
-                "move the file away, or set `[changelog] assembled` to another path, then {index}: \
-                 a file without the generated header is not this tool's to replace"
-            )
+        let repair = if hand_written {
+            GeneratedRepair::MoveAwayThenIndex
         } else {
-            index
+            GeneratedRepair::Index
         };
         compare(
             &rel,
             &expected,
             inputs,
-            &action,
+            repair,
             !hand_written,
             &mut findings,
         );
@@ -101,9 +99,15 @@ pub(crate) fn check(
 /// would leave the finding standing, and `index --staged` is the repair there. A commit's file
 /// is repaired by a history edit, whose step is `index`.
 pub(crate) fn index_action(manifest: &Manifest, judged: Judged) -> String {
+    index_repair(manifest.command(), judged)
+}
+
+/// [`index_action`] under the declared `command`, as a finding's text builds it from the render
+/// context.
+fn index_repair(command: &str, judged: Judged) -> String {
     match judged {
-        Judged::WorkingTree | Judged::Commit => format!("run `{} index`", manifest.command()),
-        Judged::Index => format!("run `{} index --staged`", manifest.command()),
+        Judged::WorkingTree | Judged::Commit => format!("run `{command} index`"),
+        Judged::Index => format!("run `{command} index --staged`"),
     }
 }
 
@@ -117,17 +121,19 @@ pub(crate) fn directory_action(action: &str) -> String {
     format!("move out what the directory holds, then remove it, then {action}")
 }
 
-/// What this family says of a generated file that differs from what it would be generated as.
-const MISSING: &str = "the generated file is missing";
-const UNREADABLE: &str = "the generated file cannot be read as UTF-8 text";
-const DIRECTORY: &str = "a directory stands where the generated file belongs";
-const OUT_OF_DATE: &str = "the generated file is out of date";
-
 /// Whether `finding` is one this family raised on a generated file: missing, unreadable, a
 /// directory in its place, or out of date.
 pub(crate) fn is_generated_finding(finding: &Finding) -> bool {
-    [MISSING, UNREADABLE, DIRECTORY, OUT_OF_DATE]
-        .contains(&finding.custom().map_or("", |c| c.what.as_str()))
+    matches!(
+        finding,
+        Finding::Generated(Found {
+            kind: GeneratedFinding::Missing { .. }
+                | GeneratedFinding::Unreadable { .. }
+                | GeneratedFinding::Directory { .. }
+                | GeneratedFinding::OutOfDate { .. },
+            ..
+        })
+    )
 }
 
 /// Compare one generated file with `expected`, the text it would be generated as.
@@ -142,57 +148,42 @@ fn compare(
     path: &Path,
     expected: &str,
     inputs: &Inputs,
-    action: &str,
+    repair: GeneratedRepair,
     writable: bool,
     out: &mut Vec<Finding>,
 ) {
     let committed = inputs.committed.get(path).map(String::as_str);
-    let fixed = |finding: Custom| -> Finding {
-        if writable {
-            finding
-                .with_fix(Fix::Write {
-                    path: path.to_path_buf(),
-                    text: expected.to_string(),
-                })
-                .into()
-        } else {
-            finding.into()
+    let fixed = |found: Found<GeneratedFinding>| -> Finding {
+        Found {
+            fix: writable.then(|| Fix::Write {
+                path: path.to_path_buf(),
+                text: expected.to_string(),
+            }),
+            ..found
         }
+        .into()
     };
     match committed {
         // The caller reads the file as UTF-8 text and holds no copy where the read failed: a
         // listed directory, a file the caller found and could not read, and otherwise a file
         // that is absent, git listing it or not.
-        None if inputs.directories.contains(path) => out.push(Finding::in_file(
-            "generated",
-            "compare",
+        None if inputs.directories.contains(path) => {
+            out.push(Found::in_file(GeneratedFinding::Directory { repair }, path).into())
+        }
+        None if inputs.generated_unreadable.contains(path) => out.push(fixed(Found::in_file(
+            GeneratedFinding::Unreadable { repair },
             path,
-            DIRECTORY,
-            directory_action(action),
-        )),
-        None if inputs.generated_unreadable.contains(path) => out.push(fixed(Custom::in_file(
-            "generated",
-            "compare",
-            path,
-            UNREADABLE,
-            action,
         ))),
-        None => out.push(fixed(Custom::in_file(
-            "generated",
-            "compare",
+        None => out.push(fixed(Found::in_file(
+            GeneratedFinding::Missing { repair },
             path,
-            MISSING,
-            action,
         ))),
         Some(on_disk) if !current(on_disk, expected) => {
             let line = first_difference(&lf(on_disk), &lf(expected));
-            out.push(fixed(Custom::at(
-                "generated",
-                "compare",
+            out.push(fixed(Found::at(
+                GeneratedFinding::OutOfDate { repair },
                 path,
                 line,
-                OUT_OF_DATE,
-                action,
             )));
         }
         Some(_) => {}
@@ -315,18 +306,46 @@ mod tests {
     #[test]
     fn a_generated_file_not_read_is_named_by_what_the_listing_holds() {
         let index = "docs/open-issues/index.md";
+        let repair = GeneratedRepair::Index;
         let cases = [
-            (vec![], vec![], MISSING, "run `klarch index`"),
-            (vec![index], vec![], MISSING, "run `klarch index`"),
-            (vec![index], vec![index], UNREADABLE, "run `klarch index`"),
+            (
+                vec![],
+                vec![],
+                GeneratedFinding::Missing {
+                    repair: repair.clone(),
+                },
+                "the generated file is missing",
+                "run `klarch index`",
+            ),
+            (
+                vec![index],
+                vec![],
+                GeneratedFinding::Missing {
+                    repair: repair.clone(),
+                },
+                "the generated file is missing",
+                "run `klarch index`",
+            ),
+            (
+                vec![index],
+                vec![index],
+                GeneratedFinding::Unreadable {
+                    repair: repair.clone(),
+                },
+                "the generated file cannot be read as UTF-8 text",
+                "run `klarch index`",
+            ),
             (
                 vec![index, "docs/open-issues/index.md/a.md"],
                 vec![],
-                DIRECTORY,
+                GeneratedFinding::Directory {
+                    repair: repair.clone(),
+                },
+                "a directory stands where the generated file belongs",
                 "move out what the directory holds, then remove it, then run `klarch index`",
             ),
         ];
-        for (present, unreadable, what, action) in cases {
+        for (present, unreadable, kind, what, action) in cases {
             let found = on_the_index(&present, &unreadable);
             assert_eq!(found.len(), 1, "{present:?}: {found:?}");
             assert_eq!(
@@ -334,18 +353,69 @@ mod tests {
                 Path::new(index),
                 "{found:?}"
             );
+            let Finding::Generated(on) = &found[0] else {
+                panic!("not a finding of `generated`: {found:?}");
+            };
+            assert_eq!(on.kind, kind, "{present:?}");
             assert_eq!(
-                found[0].custom().expect("a custom").what,
-                what,
-                "{present:?}"
-            );
-            assert_eq!(
-                found[0].custom().expect("a custom").action,
-                action,
+                found[0].texts(&crate::model::RenderContext::default()),
+                (what.to_string(), action.to_string()),
                 "{present:?}"
             );
             assert!(is_generated_finding(&found[0]), "{found:?}");
         }
+    }
+
+    /// The claim: the repair of a generated file is what its writer gives: an extension's action as
+    /// it gave it, `index` in the form the tree judged takes under the declared command, and, over
+    /// an assembled changelog the writers refuse to replace, the file moved away before `index`; a
+    /// directory in the file's place puts its removal first. Mutations: `GeneratedRepair::Index`
+    /// rendered as `run `klarch index`` whatever the context, and the move made to follow `index`,
+    /// each fail.
+    #[test]
+    fn the_repair_is_the_writer_s_under_the_context() {
+        let staged = crate::model::RenderContext {
+            command: "cargo klarch".to_string(),
+            judged: Judged::Index,
+        };
+        let commit = crate::model::RenderContext {
+            command: "cargo klarch".to_string(),
+            judged: Judged::Commit,
+        };
+        let action = |repair: GeneratedRepair, context| {
+            GeneratedFinding::OutOfDate { repair }.texts(context).1
+        };
+        assert_eq!(
+            action(GeneratedRepair::Extension("run `rules-index`"), &staged),
+            "run `rules-index`"
+        );
+        assert_eq!(
+            action(GeneratedRepair::Index, &staged),
+            "run `cargo klarch index --staged`"
+        );
+        assert_eq!(
+            action(GeneratedRepair::Index, &commit),
+            "run `cargo klarch index`"
+        );
+        assert_eq!(
+            action(GeneratedRepair::MoveAwayThenIndex, &staged),
+            "move the file away, or set `[changelog] assembled` to another path, then run \
+             `cargo klarch index --staged`: a file without the generated header is not this \
+             tool's to replace"
+        );
+        assert_eq!(
+            GeneratedFinding::Directory {
+                repair: GeneratedRepair::Index
+            }
+            .texts(&commit)
+            .1,
+            "move out what the directory holds, then remove it, then run `cargo klarch index`"
+        );
+    }
+
+    /// The file [`compared`] compares.
+    fn path_of_compared() -> std::path::PathBuf {
+        std::path::PathBuf::from("docs/index.md")
     }
 
     /// The findings on one generated file that holds `on_disk` and would be generated as
@@ -354,7 +424,7 @@ mod tests {
         use std::collections::{HashMap, HashSet};
         use std::path::PathBuf;
 
-        let path = Path::new("docs/index.md");
+        let path = &path_of_compared();
         let committed: HashMap<PathBuf, String> = [(path.to_owned(), on_disk.to_owned())].into();
         let configs = HashMap::new();
         let present: HashSet<PathBuf> = HashSet::new();
@@ -378,7 +448,14 @@ mod tests {
             judged: crate::check::Judged::WorkingTree,
         };
         let mut out = Vec::new();
-        compare(path, expected, &inputs, "regenerate", true, &mut out);
+        compare(
+            path,
+            expected,
+            &inputs,
+            GeneratedRepair::Extension("regenerate"),
+            true,
+            &mut out,
+        );
         out
     }
 
@@ -401,7 +478,22 @@ mod tests {
         ] {
             let found = compared(on_disk, expected);
             assert_eq!(found.len(), 1, "{on_disk:?}: {found:?}");
-            assert_eq!(found[0].custom().expect("a custom").what, OUT_OF_DATE);
+            let Finding::Generated(on) = &found[0] else {
+                panic!("not a finding of `generated`: {found:?}");
+            };
+            assert_eq!(
+                on.kind,
+                GeneratedFinding::OutOfDate {
+                    repair: GeneratedRepair::Extension("regenerate")
+                }
+            );
+            assert_eq!(
+                on.fix,
+                Some(Fix::Write {
+                    path: path_of_compared(),
+                    text: expected.to_string()
+                })
+            );
             assert_eq!(found[0].line(), Some(2), "{on_disk:?} {expected:?}");
         }
     }
