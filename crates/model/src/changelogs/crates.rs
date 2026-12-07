@@ -85,6 +85,32 @@ pub enum CargoTrouble {
     },
 }
 
+impl CargoTrouble {
+    /// The repair of this trouble, which the `changelog` check's finding on the `Cargo.toml` and
+    /// the writers' refusal over it both state, per `principle@finding-names-the-repair`: a
+    /// refusal of `index` runs no check, so it names the repair itself.
+    pub fn repair(&self) -> &'static str {
+        match self {
+            CargoTrouble::Unreadable { .. } => "repair the manifest as the reason says",
+            CargoTrouble::KeptOut { .. } => {
+                "remove the row, or narrow it so it no longer covers the file"
+            }
+            CargoTrouble::Missing { .. } => {
+                "give the Component its crate's Cargo.toml, or remove it from [changelog] components"
+            }
+            CargoTrouble::NoPackage { .. } => {
+                "declare the crate's `[package]`, or remove the Component from [changelog] \
+                 components"
+            }
+        }
+    }
+}
+
+/// The repair of a crate's `CHANGELOG.md` that a `[walk]` row keeps out, which the `changelog`
+/// check's finding on it and the writers' refusal over it both state.
+pub const KEPT_OUT_CHANGELOG_REPAIR: &str = "remove the row, or narrow it so it no longer covers \
+     the file: a crate's changelog is read for its structure";
+
 /// The changelog crates of a project, and what kept a Component from being judged one.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Crates {

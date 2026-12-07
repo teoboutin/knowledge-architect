@@ -11,7 +11,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 
 use super::render::{expected_preamble, omitted, parsed, Omitted};
-use super::{CargoTrouble, GENERATED_HEADER};
+use super::{CargoTrouble, Unread, GENERATED_HEADER, KEPT_OUT_CHANGELOG_REPAIR};
 use crate::finding::slashed;
 use crate::manifest::Manifest;
 use crate::model::Model;
@@ -30,9 +30,6 @@ pub struct Refused {
 const HAND_WRITTEN_REPAIR: &str = "move the file away, or set `[changelog] assembled` to another \
      path, and run again; a file without the generated header is not this tool's to replace";
 
-/// The repair of a line the parse could not read, which the assembled file would omit.
-const OMITTED_REPAIR: &str = "repair the line as the changelog check reports it, and run again";
-
 /// The repair of a line of a crate's preamble that the preamble the manifest determines lacks.
 const PREAMBLE_REPAIR: &str =
     "move the line below its version heading, as an entry, or remove it, \
@@ -41,9 +38,6 @@ const PREAMBLE_REPAIR: &str =
 
 /// The repair of a directory at the assembled file's path, which no writer replaces.
 const DIRECTORY_REPAIR: &str = "move out what the directory holds, then remove it, and run again";
-
-/// The repair of a changelog crate's file the changelog checks cannot read.
-const UNREAD_FILE_REPAIR: &str = "repair the file as the changelog check reports it, and run again";
 
 /// What the tree a writer writes holds, as the gathering read it, which [`refusal`] judges.
 #[derive(Clone, Copy, Debug)]
@@ -134,7 +128,7 @@ pub fn refusal(manifest: &Manifest, model: &Model, tree: WrittenTree) -> Option<
                 "{why}; the assembled changelog would omit that crate's entries. Nothing was \
                  written."
             ),
-            repair: UNREAD_FILE_REPAIR.to_string(),
+            repair: format!("{}, and run again", trouble.repair()),
         });
     }
     for crate_ in model.changelog_crates().all() {
@@ -148,7 +142,7 @@ pub fn refusal(manifest: &Manifest, model: &Model, tree: WrittenTree) -> Option<
                      Nothing was written.",
                     slashed(&rel)
                 ),
-                repair: UNREAD_FILE_REPAIR.to_string(),
+                repair: format!("{KEPT_OUT_CHANGELOG_REPAIR}, and run again"),
             });
         }
     }
@@ -175,7 +169,7 @@ pub fn refusal(manifest: &Manifest, model: &Model, tree: WrittenTree) -> Option<
                          continuation of an entry, and the assembled changelog would omit it. \
                          Nothing was written."
                     ),
-                    OMITTED_REPAIR.to_string(),
+                    format!("{}, and run again", Unread::REPAIR),
                 ),
                 Omitted::Entry(line, cause) => {
                     let (what, repair) = cause.texts();
@@ -427,9 +421,11 @@ mod tests {
     }
 
     /// The claim: a changelog crate's `Cargo.toml` that the changelog checks cannot read refuses
-    /// the writers, since the assembled file would omit that crate's entries. Mutation checked: in
-    /// `refusal`, `if let Some(trouble) = model.changelog_crates().trouble().first()` made
-    /// `if let Some(trouble) = None::<&CargoTrouble>`; caught.
+    /// the writers, since the assembled file would omit that crate's entries, and the refusal
+    /// states the repair of that trouble itself, since `index` runs no check. Mutations checked,
+    /// each caught: in `refusal`, `if let Some(trouble) = model.changelog_crates().trouble().first()`
+    /// made `if let Some(trouble) = None::<&CargoTrouble>`; and in `CargoTrouble::repair`, the
+    /// repair of `Unreadable` made that of `Missing`.
     #[test]
     fn a_cargo_toml_the_checks_cannot_read_is_refused() {
         let (manifest, model) = project_with([CLEAN, CLEAN], "", Some("[package\n"));
@@ -442,12 +438,15 @@ mod tests {
         };
         let refused = refusal(&manifest, &model, tree).expect("a refusal");
         assert!(refused.why.starts_with("c/Cargo.toml: "), "{}", refused.why);
-        assert_eq!(refused.repair, UNREAD_FILE_REPAIR);
+        assert_eq!(
+            refused.repair,
+            "repair the manifest as the reason says, and run again"
+        );
     }
 
     /// The claim: a crate's `CHANGELOG.md` that the tree holds and a `[walk]` row keeps out refuses
-    /// the writers, naming the row, and one the tree does not hold is no refusal, as a missing
-    /// file omits nothing. Mutations checked, each caught: in `refusal`,
+    /// the writers, naming the row and the repair of the row, and one the tree does not hold is no
+    /// refusal, as a missing file omits nothing. Mutations checked, each caught: in `refusal`,
     /// `.filter(|_| tree.present.contains(&rel));` made `.filter(|_| true);`, and the value of
     /// `row`, `crate::walk::keeping_row(&rel, manifest.walk())` with that filter, made
     /// `None::<String>`.
@@ -473,6 +472,37 @@ mod tests {
                 .starts_with("b/CHANGELOG.md: [walk] skip-files `b/CHANGELOG.md`"),
             "{}",
             refused.why
+        );
+        assert_eq!(
+            refused.repair,
+            "remove the row, or narrow it so it no longer covers the file: a crate's changelog is \
+             read for its structure, and run again"
+        );
+    }
+
+    /// The claim: a line of a crate's changelog that is no entry, no version heading and no
+    /// continuation refuses the writers with the repair of such a line itself, which names each
+    /// form the line could take, since `index` runs no check whose finding it could point to.
+    /// Mutation checked: in `refusal`, the `Omitted::Unread` arm's repair made
+    /// `"run again".to_string()`; caught.
+    #[test]
+    fn an_unread_line_is_refused_with_the_repair_of_such_a_line() {
+        let stray = "## Next release\n\n- A, patch: a fix\n\nstray text no entry holds\n";
+        let refused = refused([stray, CLEAN], &[]).expect("a refusal");
+        assert!(
+            refused
+                .why
+                .starts_with("a/CHANGELOG.md:13: the line is no entry"),
+            "{}",
+            refused.why
+        );
+        assert_eq!(
+            refused.repair,
+            "write it as an entry, `- <category>, <class>: <text>`, indent it under the entry it \
+             continues, or remove it; an entry's category is its first tag, so a crate's \
+             changelog holds no subsection heading, and a version heading is `## Next release` \
+             or `## <major>.<minor>.<patch>`, with no pre-release and no build metadata, and run \
+             again"
         );
     }
 
