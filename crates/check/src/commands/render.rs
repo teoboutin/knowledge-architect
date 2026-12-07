@@ -503,13 +503,8 @@ mod tests {
     fn a_stop_prints_its_line_and_no_check_count() {
         let mut r = report();
         r.phase = Phase::Tree;
-        r.findings.push(crate::Finding::in_file(
-            "generated",
-            "test",
-            "a.md",
-            "what",
-            "action",
-        ));
+        r.findings
+            .push(crate::Custom::in_file("generated", "test", "a.md", "what", "action").into());
         r.structure.checker_sources = vec!["crates/check".into()];
         r.structure.checker_files = 27;
         let out = counts(&r, None);
