@@ -238,7 +238,7 @@ point of delivery is repaired by moving where the instruction is delivered.
 ### What would close it
 
 The discussion picks a delivery at the commit, or rules that none is worth its cost: a line printed
-by `check --staged` on its verdict, which changes `design@check@phases-gate-the-report`'s summary; a
+by `check --staged` on its verdict, which changes `design@knowledge-architect@phases-gate-the-report`'s summary; a
 sentence of the primer beside the staged check, read at the start as now; a line printed by
 `commits` above its verdict, after the commit, where an amend still repairs the message, which
 changes `design@check@every-commit-judged-by-the-tip-checker`'s summary; a project's commit hook,

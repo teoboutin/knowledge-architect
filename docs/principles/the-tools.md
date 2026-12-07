@@ -149,7 +149,8 @@ What the rule admits today:
   branch and a new worktree, in a directory it creates exclusively, refuses an existing branch or
   path before it writes into the worktree's place, and, where it fails after git made them, removes
   the worktree, and the branch while it still points at its commit, naming anything a removal left,
-  per `design@worktree-pool@feature-worktree-verb`.
+  per `design@worktree-pool@feature-worktree-verb` and
+  `design@worktree-pool@a-failed-feature-run-leaves-nothing-of-its-own`.
 
 `goal@agents-work-without-drift` has agents carry a project's work with less
 supervision, so a command an agent runs writes with no person reading first what it would replace.

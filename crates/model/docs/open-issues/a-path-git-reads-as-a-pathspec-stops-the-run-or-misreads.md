@@ -68,7 +68,7 @@ path the walk lists can take one of these shapes.
 
 ### Why it matters
 
-It strains `principle@finding-names-the-repair` and `design@check@phases-gate-the-report`: one prose span takes every check
+It strains `principle@finding-names-the-repair` and `design@knowledge-architect@phases-gate-the-report`: one prose span takes every check
 from a project, with a message that names no file, and the `:/` case passes a reference to nothing.
 `issue@check@a-submodule-is-a-project-of-its-own` names the `exclude` row as the declared silence, which such a span breaks.
 `model`'s `Gathered::over` fails the same way for any tool over the documents. Under `commits`, a

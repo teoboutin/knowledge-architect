@@ -371,7 +371,7 @@ conflict confined to generated files is resolved by the regeneration, since
 `principle@generated-files-are-pure` makes each a function of the rest of the tree, so the side the
 merge took is overwritten by the one the tree needs. The hook is a writer of the generated files:
 where `check` refuses the tree, as every writer does over an incomplete model, per
-`design@check@a-writer-refuses-over-an-incomplete-model`, and over a crate's changelog it cannot
+`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`, and over a crate's changelog it cannot
 read, per `design@model@assembled-file-not-overwritten`, `FixError::Refused` refuses the plan,
 exit 1, naming the commit of the range and the commit written for the hook that the reason names; a failure of git, `FixError::Failed`, is exit 2. Measured by
 `cargo test -p knowledge-architect-testing --test history_replay`: a reorder whose commits each
@@ -393,7 +393,7 @@ cases to handle.
 
 - `principle@generated-files-are-pure`
 - `design@check@check-publishes-the-generated-files-of-a-commit`
-- `design@check@a-writer-refuses-over-an-incomplete-model`
+- `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
 - `design@model@assembled-file-not-overwritten`
 
 ### A tree-changing rewrite refuses, in its plan, a commit it would leave changing no file `##a-rewrite-refuses-a-commit-it-empties`

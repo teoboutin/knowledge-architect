@@ -48,8 +48,8 @@ pub struct ListOptions {
     pub branch: Option<String>,
     /// With `branch`, the path of that branch's feature worktree: a session one of whose lines has a
     /// `cwd` inside it is kept too, since the lines of a session that moved there by `cd` no longer
-    /// name the branch, per `design@transcript@transcript-query-verbs`. The caller computes it, as this
-    /// crate knows no layout of the pool.
+    /// name the branch, per `design@transcript@branch-sessions-by-git-branch-or-worktree`. The
+    /// caller computes it, as this crate knows no layout of the pool.
     pub branch_worktree: Option<PathBuf>,
     /// Keep a session holding a line the owner typed whose text contains this.
     pub containing: Option<String>,

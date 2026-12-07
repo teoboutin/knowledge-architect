@@ -14,7 +14,7 @@ What otherwise shapes it is the module documentation at the top of each file und
 The heads are grouped by subject, one subdocument per subject, listed below. A subject heading
 carries no decision; each decision is one level-three head below it.
 
-- [The model, the phases and the findings](run-model.md): how a run is built from the manifest and a model, how its findings are classified and its exit code read
+- [The model, the phases and the findings](run-model.md): how a run is built from the manifest and a model, and which rules over documents it enforces; how its findings are classified by phase is `register@knowledge-architect@design`'s
 - [Extensions and the library API](extensions-and-api.md): how an extension plugs into the checker, and the crate's public surface and command line
 - [Git and the walk](git-and-the-walk.md): the staged tree a run reads, and how `check` differs from `commits`
 - [Registers and their homes](registers.md): which registers exist, how each shape of home holds its entries, and the built-in registers' own rules

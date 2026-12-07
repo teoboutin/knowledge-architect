@@ -2,7 +2,7 @@
 
 How a project's knowledge is checked: its documents, the references between them and the registers
 they carry. This Component is the generic part. A subject that belongs to one project is an
-extension of it, per `design@check@an-extension-plugs-in-through-phased-hooks`.
+extension of it, per `design@check@extensions-compiled-into-the-binary`.
 
 The package is `knowledge-architect-check`, and a project that runs the checker or writes an extension does not name it: it pins
 `knowledge-architect`, whose binary `klarch` and library are built on this one. Installing, the usage of each command but `check` and `commits`,

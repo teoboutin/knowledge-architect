@@ -163,7 +163,7 @@ block that markdown does not render as a heading is still read as one, per
   checker reading headings as markdown does: an entry is a heading. A heading markdown shows and
   the checker does not read is a section no check sees. A slug on it defines nothing, and in a plan
   document the items under it are read under the section before it, which changes their kind.
-- **Phase 2, because the model is incomplete**, per `design@check@phases-gate-the-report`. A
+- **Phase 2, because the model is incomplete**, per `design@knowledge-architect@phases-gate-the-report`. A
   finding of the entity table computed while such a heading stands is unreliable in both
   directions.
 - **Reported, not read.** The scanner reads one line at a time. A setext heading's level is known
@@ -175,7 +175,7 @@ block that markdown does not render as a heading is still read as one, per
 **Relies on:**
 
 - `design@model@an-entry-is-a-heading-at-the-register-level`
-- `design@check@phases-gate-the-report`
+- `design@knowledge-architect@phases-gate-the-report`
 
 ### An entity of a register belongs to its anchor and is unique inside one register instance, and a reference to it names all three, `` `<kind>@<anchor>@<id>` ``, but where the tool fixes the anchor `##an-entity-belongs-to-its-anchor`
 

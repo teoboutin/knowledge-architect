@@ -105,7 +105,7 @@ The bullets below refine the table.
   extension's, with every item re-exported there, and the libraries of `gates`, `mutate` and
   `testing`. A breaking change there makes an extension, its tests or a project's maintenance binary
   fail to compile, which is worse than a new finding, so it is major, and never a patch. Which
-  changes to the library are breaking is narrowed by `design@check@ne-minimal`.
+  changes to the library are breaking is narrowed by `design@knowledge-architect@ne-minimal`.
 - **The manifest test.** Under a minor release every manifest that was valid stays valid. Renaming
   a key is major, unless the old spelling stays accepted with a deprecation finding.
 - **Size does not make a major.** A major that sometimes means "breaking" and sometimes means

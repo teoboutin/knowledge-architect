@@ -124,7 +124,7 @@ impl Report {
 ///
 /// Non-exhaustive: a caller outside this crate gets one from [`crate::commands::Gathered`], so a new
 /// input is not a breaking change for it.
-// Non-exhaustive per `design@check@ne-minimal`.
+// Non-exhaustive per `design@knowledge-architect@ne-minimal`.
 #[non_exhaustive]
 pub struct Inputs<'a> {
     /// The generated files as committed, keyed by their project-relative path.
@@ -220,7 +220,7 @@ impl<'a> Inputs<'a> {
 /// reaches the last phase, but `changelog`, which runs where the manifest declares `[changelog]`
 /// alone and is otherwise left out of a report's checks, since a project that declares none is
 /// asked nothing. An extension adds its own, per
-/// `design@check@an-extension-plugs-in-through-phased-hooks`.
+/// `design@check@extensions-compiled-into-the-binary`.
 pub const CHECKS: [&str; 6] = [
     "agents",
     "generated",

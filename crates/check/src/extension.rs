@@ -1,4 +1,5 @@
 //! How a project's own subject plugs into `check`, per
+//! `design@check@extensions-compiled-into-the-binary`, and when `check` calls it, per
 //! `design@check@an-extension-plugs-in-through-phased-hooks`.
 //!
 //! An extension is a set of checks over a subject one project has, such as thaum's rule quotes
@@ -52,8 +53,8 @@ pub enum Purpose {
 /// The tree being judged.
 ///
 /// Exhaustive, so a new kind of tree makes every extension say how it reads it, per
-/// `design@check@ne-minimal`. The tree git's index would commit is not a new kind, per
-/// `design@check@an-extension-reads-a-snapshot`: it is a
+/// `design@knowledge-architect@ne-minimal`. The tree git's index would commit is not a new kind,
+/// per `design@check@an-extension-reads-a-snapshot`: it is a
 /// [`Snapshot`], read from git objects like a commit's, and [`Snapshot::revision`] says which.
 #[derive(Clone, Copy)]
 pub enum Tree<'a> {
@@ -177,7 +178,7 @@ pub struct Generated {
 ///
 /// Non-exhaustive: an extension starts from `ExtensionReport::default()` and writes the fields
 /// it fills, so a new field is not a breaking change for it.
-// Non-exhaustive per `design@check@ne-minimal`.
+// Non-exhaustive per `design@knowledge-architect@ne-minimal`.
 #[derive(Default)]
 #[non_exhaustive]
 pub struct ExtensionReport {
@@ -194,7 +195,7 @@ pub struct ExtensionReport {
 /// What an extension made of its tables.
 ///
 /// Non-exhaustive, for the reason [`ExtensionReport`] is.
-// Non-exhaustive per `design@check@ne-minimal`.
+// Non-exhaustive per `design@knowledge-architect@ne-minimal`.
 #[derive(Default)]
 #[non_exhaustive]
 pub struct Resolution {

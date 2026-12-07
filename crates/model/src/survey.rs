@@ -46,7 +46,7 @@ pub struct Survey {
     pub links: Vec<Entry>,
     /// The files of the installer's namespace, each with what reading it gave. They are outside
     /// the walk, and their bytes are judged by the checks of the last phase alone, per
-    /// `design@check@phases-gate-the-report`.
+    /// `design@knowledge-architect@phases-gate-the-report`.
     pub installed: Vec<(PathBuf, Outside)>,
 }
 

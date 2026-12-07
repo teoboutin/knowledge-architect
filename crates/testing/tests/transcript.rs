@@ -66,7 +66,8 @@ fn transcript_sessions_are_cut_at_a_new_id_and_a_root_that_is_no_compaction() {
 /// The claim: `list --branch` and `search --branch` keep a session that moved into the branch's
 /// feature worktree by `cd`, whose lines carry `gitBranch` `main`, then `HEAD`, as the harness
 /// can write them, and a `cwd` there; and not one whose `cwd` lies in the worktree of another branch
-/// whose directory name extends this one's, per `design@transcript@transcript-query-verbs`.
+/// whose directory name extends this one's, per
+/// `design@transcript@branch-sessions-by-git-branch-or-worktree`.
 /// The last case: with no worktree path, `gitBranch` alone decides.
 /// Mutations checked: in `session_kept` of `path@transcript@src/command.rs`, the `cwd` match
 /// `|| worktree` made `&& worktree`; caught. In `with_branch_worktree` of `path@cli@src/cli/mod.rs`,

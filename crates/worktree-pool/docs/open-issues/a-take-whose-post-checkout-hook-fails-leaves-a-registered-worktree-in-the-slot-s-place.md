@@ -21,7 +21,7 @@ returns the error, leaving a registered worktree at the slot's path with no slot
 - The site: the arm `if let Err(e) = added` of `take_slots` in `path@worktree-pool@src/take.rs`,
   which removes the directory with `remove_dir`, ignoring its failure.
 - `feature` met the same exit and now removes what git made, per
-  `design@worktree-pool@feature-worktree-verb`: it tests for the worktree's `.git` file after a
+  `design@worktree-pool@a-failed-feature-run-leaves-nothing-of-its-own`: it tests for the worktree's `.git` file after a
   failed add.
 
 ### Why it matters

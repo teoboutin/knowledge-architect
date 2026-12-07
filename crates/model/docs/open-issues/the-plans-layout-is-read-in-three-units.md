@@ -30,7 +30,7 @@ documents.
 
 A second level of groups, or another subdirectory of a milestone, is three edits; one missed is a
 plan document that one phase reads and another does not, which the phase-gated report of
-`design@check@phases-gate-the-report` would show as a finding of the wrong phase, or as none.
+`design@knowledge-architect@phases-gate-the-report` would show as a finding of the wrong phase, or as none.
 
 ### What would close it
 
