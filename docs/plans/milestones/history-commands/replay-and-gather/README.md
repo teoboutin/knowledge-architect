@@ -442,8 +442,8 @@ milestone's "New names, in one place".
   which loses both guards. The milestone's illustration and its row of "Outcome to exit code" name
   the two lines.
 - **The verification before the move**, per C17.
-- **`squash-scattered` without `--fixups`**: its anchor and its message are the owner's,
-  put as **D7** under "Defaults awaiting the owner" of the milestone; the default is built.
+- **`squash-scattered` without `--fixups`**: `thread@history-commands@gather-placement-and-message`,
+  below.
 - **`--onto <rev>`** takes a revision of its own: the range stays `merge-base(base, HEAD)..HEAD`,
   each of its commits replayed onto `--onto`; it excludes named commits and `--after`. tcfd has no
   such option; the mode is the owner's confirmed one, `argument@history-commands@arg-81`.
@@ -461,6 +461,20 @@ milestone's "New names, in one place".
   that the editor's cleanup deletes the `#` lines holds for `squash!` and not for `amend!`, whose
   message git keeps whole, measured per C9: the fold still takes three of its four points whole,
   and the fourth for `squash!`.
+
+### `squash-scattered` gathers at an anchor, its message the named messages oldest first
+
+From `thread@history-commands@gather-placement-and-message`, D7. Conditions:
+
+- `--anchor oldest|newest|<commit>`, `oldest` by default, the anchor one of the named commits: the
+  gathered commit sits where the anchor sat, a `fold` whose target is the anchor.
+- Its message: the named commits' messages, oldest first, joined by one blank line, byte for byte;
+  `--message-file <file>` gives it instead; `--keep-anchor-message` keeps the anchor's, tcfd's
+  `--fixup` renamed, since `--fixups` names the fold; no `-m`, as for `reword`.
+- No trailer block: the messages are kept byte for byte, as every rewrite of the crate keeps them.
+  tcfd's `--confined-to`, `--allow-detached-notes` and `--allow-other-refs` are dropped, as for
+  `reword`, `issue@history@the-dropped-options-of-reword-wait-for-triage`.
+- Nearest rival: `newest` by default; no goal ranks it, the session's ranking, approved.
 
 ### The installed text, and this repository's root, name the commands where they ask for a history edit today
 
