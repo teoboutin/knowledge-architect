@@ -6,8 +6,8 @@ kind: deferred
 ## Summary
 
 `design@agent-skills@shared-text-fragment` bundles members whose nearest rivals differ, a defect
-against the rules on design heads that none of the changes that touched it wrote, moved or made
-false. The owner deferred it while a branch that touched the head was under review, and this entry
+against the rules on design heads that the head held before the changes that touched it, each of
+which, those that added members to it included, left its bundling as it was. The owner deferred it while a branch that touched the head was under review, and this entry
 records it as an older debt.
 
 ## Details
