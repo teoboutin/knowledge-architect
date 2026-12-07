@@ -86,6 +86,12 @@ The slice rests on `design@git@commits-rewritten-from-the-raw-object` and
 `design@git@trees-written-without-an-index`, the writes of the same-tree replay. Its harvest touches
 `design@history@taken-in-history-tasks`, the history crate's head on the command set, which it
 extends with the refusal of a commit a rewrite would empty.
+It builds on the heads slice 2's harvest wrote on every tree-changing rewrite:
+`design@history@generated-files-regenerated-through-a-hook`,
+`design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`,
+`design@history@a-replay-is-undone-by-a-compare-and-swap-and-a-tree-update`,
+`design@history@a-rewrite-refuses-a-commit-it-empties` and
+`design@git@worktree-brought-to-the-new-tip-after-the-branch-moves`.
 
 ## Harvest
 

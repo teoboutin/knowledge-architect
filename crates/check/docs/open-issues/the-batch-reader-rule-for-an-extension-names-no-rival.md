@@ -15,7 +15,7 @@ therefore incomplete, per `primer@design-heads`.
 ### What
 
 The head was split out of `design@check@an-extension-reads-a-snapshot` by step 2 of
-`spec@history-commands@replay-and-gather`, a relocation that adds no argument, as
+the slice #replay-and-gather of `milestone@plans@history-commands`, a relocation that adds no argument, as
 `skill@knowledge-architect-planning@cutting-steps-and-slices` requires of the conforming of a
 touched head. The paragraph it holds, before and after the split, names no rival. The design-record
 auditor of that slice's design audit drafted one, an extension that reads a snapshot by its own

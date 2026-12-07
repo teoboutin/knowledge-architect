@@ -15,7 +15,7 @@ incomplete, per `primer@design-heads`.
 ### What
 
 The head was split out of `design@git@a-rewritten-commit-drops-its-signature` by step 2 of
-`spec@history-commands@replay-and-gather`, a relocation that adds no argument, as
+the slice #replay-and-gather of `milestone@plans@history-commands`, a relocation that adds no argument, as
 `skill@knowledge-architect-planning@cutting-steps-and-slices` requires of the conforming of a
 touched head. Before the split the head's argument covered the drop alone. The milestone's record,
 #arg-51 of `milestone@plans@history-commands`, holds the ruling that asked for the report and no argument for
