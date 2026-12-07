@@ -67,6 +67,12 @@ added to what the owner named a relaxation, which conflicts with
 routing of a new member by the owner's words governs a ruling held in a plan is a candidate for
 the discussion this entry asks for.
 
+A further instance, in the intake of seventy-nine retrospective files of 2026-11-26 to 2026-12-07,
+of this repository: 2026-12-05-knowledge-architect-goal-case-answer-by-layer-klarch-workflow,
+v0.11.0-187-gcde217a8, names under `primer@dispatching-work` a record searcher's "Decided" line,
+that a head covered a new member, carried into the commit message unverified; the design-conformance
+review caught it before the merge.
+
 ### Why it matters
 
 A member beyond the argument enters a head with no deliberation, against

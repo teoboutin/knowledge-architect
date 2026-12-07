@@ -102,6 +102,105 @@ nine of this repository's ten begun after the restatement among them.
   message said each public item was found by the compiler's errors. Whether that session loaded
   the development skill at the commit is an assumption: its file does not say. The six thaum files
   used 0.9.0, which ships no development skill.
+- Further instances, in the intake of seventy-nine retrospective files of 2026-11-26 to 2026-12-07:
+  36 of the 46 workflow files in the subject report the lapse, of the claim check or of
+  `primer@owner-word-premise`, 4 of them thaum's and 7 ventus's, each caught before the merge. The
+  lines of the claim check, by file:
+  - 2026-11-26-knowledge-architect-citation-free-slice-klarch-workflow, v0.10.0-346-g047ac526: a
+    commit message claiming a search not run, a subject from memory
+  - 2026-11-26-knowledge-architect-citation-free-slice-klarch-workflow, v0.10.0-346-g047ac526: an
+    implementer message calling the spec silent on a point it stated
+  - 2026-11-26-knowledge-architect-citation-free-slice-klarch-workflow, v0.10.0-346-g047ac526: a
+    count written at the harvest
+  - 2026-11-26-knowledge-architect-intake-twenty-files-klarch-workflow, v0.10.0-302-g31ea157f: an
+    implementer report giving a wrong net instruction count
+  - 2026-11-26-thaum-casting-announced-costs-slice-klarch-workflow, 0.10.0: an implementer statement
+    relayed to the owner unchecked
+  - 2026-11-26-thaum-casting-modes-slice-klarch-workflow, 0.10.0: a wrong commit range in a reviewer
+    brief
+  - 2026-11-26-thaum-casting-modes-slice-klarch-workflow, 0.10.0: a harvest commit message
+  - 2026-11-27-knowledge-architect-cargo-reader-slice-klarch-workflow, v0.10.0-384-g15d9ab75: an
+    unmeasured claim in a head, a count in a draft record, a reason naming no case
+  - 2026-11-27-knowledge-architect-cargo-reader-slice-klarch-workflow, v0.10.0-384-g15d9ab75: an
+    implementer message on what Cargo refuses
+  - 2026-11-27-knowledge-architect-changelog-checks-slice-klarch-workflow, v0.10.0-401-gedf879ce:
+    four commit messages, of the session and of three agents
+  - 2026-11-27-knowledge-architect-changelog-command-slice-klarch-workflow, v0.10.0-424-g863ad964: a
+    head written at the harvest
+  - 2026-11-27-thaum-cost-parts-klarch-workflow, 0.10.0: two commit messages of a census agent
+  - 2026-11-27-thaum-cost-parts-klarch-workflow, 0.10.0: an answer to the owner
+  - 2026-11-30-knowledge-architect-retrospective-slips-klarch-workflow, v0.10.0-465-g38c93f34: named
+    by its subsection alone
+  - 2026-11-30-knowledge-architect-transcript-redact-klarch-workflow, v0.10.0-488-g9f2abcf4: a
+    report conclusion relayed into a repair brief unverified
+  - 2026-12-01-knowledge-architect-release-0-11-0-klarch-workflow, v0.10.0-540-gf8c0066b: a claim
+    that no issue records a subject, from a grep cut by head
+  - 2026-12-01-knowledge-architect-version-lockstep-kept-klarch-workflow, v0.10.0-536-gdeac2f29: a
+    draft message and claims of past releases, pins and scaffolds
+  - 2026-12-01-knowledge-architect-what-becomes-an-ask-klarch-workflow, v0.10.0-529-gfb2cadfb: a
+    claim in the first round of a design discussion
+  - 2026-12-01-knowledge-architect-what-becomes-an-ask-klarch-workflow, v0.10.0-529-gfb2cadfb: a
+    premise put to the owner unchecked
+  - 2026-12-01-knowledge-architect-what-becomes-an-ask-klarch-workflow, v0.10.0-529-gfb2cadfb: a
+    reversal search list and a history claim in commit messages
+  - 2026-12-01-ventus-pin-move-0-11-klarch-workflow, 0.11.0: a pin commit message
+  - 2026-12-01-ventus-protocol-slice-2-klarch-workflow, 0.11.0: commit messages counting wrongly and
+    claiming code behaviour
+  - 2026-12-01-ventus-setup-to-protocol-design-klarch-workflow, 0.10.0: a count written into an
+    issue from memory
+  - 2026-12-02-knowledge-architect-dev-profile-and-ci-klarch-workflow, v0.11.0: a figure stated to
+    the owner
+  - 2026-12-02-thaum-pin-move-0-11-0-klarch-workflow, 0.11.0: a grep result stated wider than found,
+    a claim refuted by its own commit
+  - 2026-12-04-ventus-backend-protocol-slice-3-klarch-workflow, 0.11.0: a reviewer finding told from
+    memory
+  - 2026-12-04-ventus-backend-protocol-slice-4-klarch-workflow, 0.11.0: three commit messages
+  - 2026-12-04-ventus-shared-service-rescope-klarch-workflow, 0.11.0: line numbers relayed to the
+    owner, two commit messages
+  - 2026-12-05-knowledge-architect-component-cut-grounds-klarch-workflow, v0.11.0-100-gf41dbfb6: an
+    issue entry count
+  - 2026-12-05-knowledge-architect-component-cut-grounds-klarch-workflow, v0.11.0-100-gf41dbfb6: a
+    premise leaving one user of a crate out
+  - 2026-12-05-knowledge-architect-component-cut-grounds-klarch-workflow, v0.11.0-100-gf41dbfb6: a
+    count of verdicts told to the owner
+  - 2026-12-05-knowledge-architect-goal-case-answer-by-layer-klarch-workflow, v0.11.0-187-gcde217a8:
+    a source comment, a claim attributed to a record, a head paraphrased
+  - 2026-12-05-knowledge-architect-local-instruction-file-klarch-workflow, v0.11.0-108-g9130c092: an
+    answer to the owner that a head covered the file
+  - 2026-12-05-knowledge-architect-local-instruction-file-klarch-workflow, v0.11.0-108-g9130c092: a
+    claim that a reference would not resolve
+  - 2026-12-05-knowledge-architect-permanent-worktree-slots-klarch-workflow, v0.11.0-117-g4d339962:
+    code claims and counts in a question to the owner
+  - 2026-12-05-knowledge-architect-split-reach-rule-klarch-workflow, v0.11.0-169-gd97939b3: the
+    first commit message
+  - 2026-12-05-knowledge-architect-thread-decisions-at-closure-klarch-workflow,
+    v0.11.0-96-g84c64c6e: two commit messages and a brief
+  - 2026-12-05-knowledge-architect-worktree-pool-spec-klarch-workflow, v0.11.0-104-g8d389fd4: a
+    count reported twice without re-counting
+  - 2026-12-05-knowledge-architect-worktree-pool-spec-klarch-workflow, v0.11.0-104-g8d389fd4: a
+    commit message
+  - 2026-12-05-ventus-backend-protocol-slice-5-klarch-workflow, 0.11.0: a commit message, a claim on
+    a build lock
+  - 2026-12-06-knowledge-architect-consumer-interface-and-thread-slug-klarch-workflow,
+    v0.11.0-190-g2c3e6b7a: answers to the owner, a repair brief, a head of absence
+  - 2026-12-06-knowledge-architect-four-small-issues-klarch-workflow, v0.11.0-270-g1891a458: a
+    commit message count and an attribution to a head
+  - 2026-12-06-knowledge-architect-plan-documents-thinning-klarch-workflow, v0.11.0-385-gb10326fb: a
+    claim of no migration
+  - 2026-12-06-knowledge-architect-review-rounds-milestone-klarch-workflow, v0.11.0-316-g69d42514: a
+    step message and a count to the owner
+  - 2026-12-06-knowledge-architect-scout-units-klarch-workflow, v0.11.0-390-g65a3caa8: a commit
+    message on a grep result and on shipped texts
+  - 2026-12-07-knowledge-architect-feature-worktree-entry-by-cd-klarch-workflow,
+    v0.11.0-385-gb10326fb: six claims wider than their measurement, in records of the bounded path
+- The lines of `primer@owner-word-premise`, a premise the session supplied put to the owner
+  unchecked:
+  - 2026-11-26-knowledge-architect-per-crate-changelogs-klarch-workflow, v0.10.0-339-g27afc4a6
+  - 2026-11-27-knowledge-architect-changelog-command-slice-klarch-workflow, v0.10.0-424-g863ad964
+  - 2026-11-27-thaum-cost-parts-klarch-workflow, 0.10.0
+  - 2026-11-30-knowledge-architect-retrospective-slips-klarch-workflow, v0.10.0-465-g38c93f34
+  - 2026-12-04-ventus-shared-service-rescope-klarch-workflow, 0.11.0
+  - 2026-12-05-knowledge-architect-worktree-pool-spec-klarch-workflow, v0.11.0-104-g8d389fd4
 
 The suspected mechanism, in one sentence: an instruction read once at the start of a long session
 is not recalled at the moment it binds, which recurs at every commit.

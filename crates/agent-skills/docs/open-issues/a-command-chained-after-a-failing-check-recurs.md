@@ -69,6 +69,21 @@ a command chained with `;`, so a message with a bare slug reached origin, repair
 force push (the standing answers of
 2026-11-16-knowledge-architect-committed-transcripts-klarch-workflow).
 
+Further instances, from the answers on caught slips of the intake of seventy-nine retrospective
+files of 2026-11-26 to 2026-12-07, each caught before the merge. The push chained behind `tail -1`
+in the slice on changelog checks, which its workflow file also names, is the instance the subject
+push-rule-slips adds from P2 of its project file, and is not added twice:
+
+- 2026-12-01-thaum-invariant-checks-klarch-workflow, 0.10.0: two commits made with a gate failing,
+  the separator not named
+- 2026-12-02-thaum-invariant-checks-slice-2-klarch-workflow, 0.10.0: a push chained after a failing
+  commits check, twice
+- 2026-12-06-knowledge-architect-history-slice-1-klarch-workflow and
+  2026-12-06-knowledge-architect-history-slice-1, v0.11.0-182-g62bdf2a9, one commit named in both
+  files: the issues commit after a failing staged check, joined with a semicolon
+- 2026-12-06-knowledge-architect-review-rounds-milestone, v0.11.0-316-g69d42514: a push chained
+  after a failed commits check read through tail
+
 No hook is installed in this repository's checkout (its hooks directory holds samples only, and
 `git config --get core.hooksPath` exits 1), and the installed setup skill names none.
 

@@ -99,12 +99,73 @@ part of the work added after the search ran, with no search of its own:
   `design@agent-skills@report-written-through-the-shell`, bearing on a clause the premortem added
   after the search; the plan review found it.
 
+Twelve more, in the files of the intake of seventy-nine received files, 2026-11-26 to 2026-12-07,
+each a part of the work added or changed after the search ran, with no search of its own:
+
+- The standing answer of 2026-11-26-knowledge-architect-intake-twenty-files-klarch-workflow:
+  `design@agent-skills@slip-is-no-firing`, which bore on the analysis's section on a tripwire that
+  the search had returned against no subject; the section was added from the search's own output,
+  and no subject covered it. The analyst who wrote the section found the head in the tripwire's
+  history.
+- W1 and the standing answer of 2026-11-26-knowledge-architect-per-crate-changelogs-klarch-workflow:
+  `design@check@installed-files-outside-the-walk` and
+  `design@model@installed-entities-from-the-tree` bore on a second level of the citation-free
+  declaration, which the session added to a thread the first search had as a subject, so that no
+  rule asked for a search; the owner approved it on a premise those heads defeat, and the plan
+  review's design-conformance and code-claims reviewers found them. `principle@safe-fix-definition`,
+  `design@check@fix-scope` and a tripwire on fixes that make a choice bore on a fix of a preamble
+  added at assembly; the search had graded the first two `constrains`, quoting the sentence the fix
+  then went against. A declared generated path and a new reference kind, both added after the
+  search, went the same way.
+- The standing answer of 2026-11-27-thaum-cost-parts-klarch-workflow: a tripwire of thaum naming a
+  function whose role the work changed after the search, an issue on oversized tool sources whose
+  file a later repair added to, and a reading of what one event is that bore on a reading recorded
+  after the search; reviewers found them.
+- The standing answer of
+  2026-11-29-knowledge-architect-per-crate-changelogs-conversion-klarch-workflow: the head the file
+  calls "the head on the exact pin", `design@agent-skills@exact-pin` by its title, bore on the rival
+  argument of a head written after the search; the review found it.
+- The standing answer of 2026-11-30-knowledge-architect-transcript-redact-klarch-workflow:
+  `design@agent-skills@no-security-axis` bore on the choice of a crate that reads the hostname,
+  added after the search; the routing reviewer found it.
+- The standing answer of 2026-12-01-thaum-invariant-checks-klarch-workflow: two open issues of thaum
+  whose triggers the slice's new test games met, games added in answer to the code review; the
+  standing-state reviewer found them before the merge.
+- The standing answer of 2026-12-01-ventus-protocol-slice-1-klarch-workflow: leads of issue entries
+  of ventus made stale by the slice's harvest, written after the design audit's search; the routing
+  reviewer found them, and the transcript reviewer two that the repair missed.
+- The standing answer of 2026-12-01-knowledge-architect-version-lockstep-kept-klarch-workflow: the
+  head on which packages the `changelog` command reads, which bore on a reconciliation written after
+  the search, and the head that argues an exception for a commit-check step, which bore on the
+  exception argument of a release step written after the search; the design-conformance reviewer
+  found both.
+- The standing answer of 2026-12-04-ventus-backend-protocol-slice-3-klarch-workflow: two heads of
+  ventus's protocol that require several processes of one backend for parallel work bore on the
+  wording of a head written at the harvest, after the design audit's search; the design-conformance
+  reviewer found them. Whether the search graded them was not checked.
+- The standing answer of 2026-12-05-knowledge-architect-component-cut-grounds-klarch-workflow:
+  `design@knowledge-architect@changelog-entries`, which restates the trigger of an audit's Migration
+  entry, was graded against a draft that proposed a Migration entry, and bore on an exception to
+  that trigger added after the search; the decision-record re-review found it.
+- The standing answer of 2026-12-05-ventus-backend-protocol-slice-5-klarch-workflow: the
+  milestone's harvest was added to the branch after the design audit's search, and no search ran for
+  it; the second review found missing citations in two issue entries of ventus that bore on the
+  harvest.
+- The standing answer of 2026-12-06-knowledge-architect-four-small-issues-klarch-workflow: a head on
+  the exit codes of the gates runner was a premise of a new head on standard error, whose scope was
+  widened after the search; the re-review found it. Not established: whether the search returned it.
+
 The rewordings of loop step 1 the files propose: a search whenever the work gains a subject or a
 site its draft did not hold, by a new thread or a widened one (W2 of
 2026-11-11-knowledge-architect-searcher-check-reviewer-reports-klarch-workflow, the second instance
 above); whenever the draft's shape changes, by a new thread or a pick at a fork (new-crate W1); and
 when a thread opens, or a decided thread's shape changes, after the search (transcript-reader-gaps
-W2).
+W2); and "When a thread opens, or a thread's shape changes, after the search, so that the work
+reaches a site or a decision the searched draft did not hold" (W1 of
+2026-11-26-knowledge-architect-per-crate-changelogs-klarch-workflow, the second instance of the list
+above), whose rival, relying on the plan review, it rejects because that review runs after the owner
+has ruled on a premise the search would have checked; it adds that `klarch show` on the heads of the
+new site may suffice, at the cost of one sentence.
 
 The suspected mechanism, in one sentence: a search judges the draft it is given, so a thread or a
 fix added to the work after it ran is judged by no search unless the session runs one, which
