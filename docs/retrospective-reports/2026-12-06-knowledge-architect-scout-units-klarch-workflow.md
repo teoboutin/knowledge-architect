@@ -223,7 +223,7 @@ Members: 2026-12-06-knowledge-architect-scout-units-klarch-workflow C1, 2026-12-
   default is that it is not, and `take` keeps its two forms.
 
 Default: open an issue, a further instance of `issue@agent-skills@a-saved-workflow-runs-the-review-before-a-merge`, and `take` keeps its two output forms, the task beyond the review before a merge not taken in.
-Outcome: for the owner (whether the owner takes in the copy of a take's values into briefs beyond the review before a merge, which `goal@tasks-a-tool-does-better-are-the-tool-s` reserves to the owner): pending
+Outcome: for the owner (whether the owner takes in the copy of a take's values into briefs beyond the review before a merge, which `goal@tasks-a-tool-does-better-are-the-tool-s` reserves to the owner): open an issue, a further instance of `issue@agent-skills@a-saved-workflow-runs-the-review-before-a-merge`, and `take` keeps its two output forms, the task beyond the review before a merge not taken in. The owner: "Agreed on the others."
 
 ## dirty-slot-clean-command: no command cleans a free slot whose tracked files differ from its head
 
@@ -282,7 +282,7 @@ Members: 2026-12-06-knowledge-architect-scout-units-klarch-workflow C3.
   it in, no change, the slot reset by hand on the owner's word as here.
 
 Default: open an issue, a new entry of kind `design` in `worktree-pool` on a verb that cleans a free slot whose tracked files differ from its HEAD.
-Outcome: for the owner (whether the owner takes the task in, which `goal@tasks-a-tool-does-better-are-the-tool-s` reserves to the owner): pending
+Outcome: for the owner (whether the owner takes the task in, which `goal@tasks-a-tool-does-better-are-the-tool-s` reserves to the owner): open an issue, a new entry of kind `design` in `worktree-pool` on a verb that cleans a free slot whose tracked files differ from its HEAD. The owner: "Agreed on the others."
 
 ## installed-file-change-answers: the answers on an installed file changed
 

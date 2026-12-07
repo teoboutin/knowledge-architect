@@ -88,7 +88,7 @@ Members: 2026-12-01-ventus-setup-to-protocol-design-klarch-workflow W1.
   change.
 
 Default: no change, the lost term read as a lapse of the rule on a transfer of `primer@verify-before-relying`, which the same file reports.
-Outcome: for the owner (a fact only the owner holds: whether the session would have lacked the proposed sentence): pending
+Outcome: for the owner (a fact only the owner holds: whether the session would have lacked the proposed sentence): no change, the lost term read as a lapse of the rule on a transfer of `primer@verify-before-relying`, which the same file reports. The owner: "Agreed on the others."
 
 ## owning-component-not-yet-existing: no owning Component question fits a decision about a Component not yet created
 
@@ -339,7 +339,7 @@ Members: 2026-12-01-ventus-setup-to-protocol-design-klarch-workflow S-tool-set-u
   file of this subject writes, and the leads from design work not taken in.
 
 Default: open an issue, the home for prior art and the comparison with an earlier system added as leads of `issue@agent-skills@no-installed-procedure-runs-a-survey-of-prior-art`, the leads from design work not taken in.
-Outcome: for the owner (whether the owner takes in each generic part, which `goal@generic-tools-and-procedures-are-shipped` reserves to the owner): pending
+Outcome: for the owner (whether the owner takes in each generic part, which `goal@generic-tools-and-procedures-are-shipped` reserves to the owner): open an issue, the home for prior art and the comparison with an earlier system added as leads of `issue@agent-skills@no-installed-procedure-runs-a-survey-of-prior-art`, the leads from design work not taken in. The owner: "Agreed on the others."
 
 ## reword-has-no-command: rewording an older commit's message is carried by a hand-written script
 

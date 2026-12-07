@@ -81,7 +81,7 @@ Members: 2026-12-07-knowledge-architect-feature-worktree-entry-by-cd-klarch-work
   the default is that it is not, and nothing is written.
 
 Default: no change: W1 a lapse of `primer@verify-before-relying`, the probe method not taken in, `transcript --branch` already shipped in a200d93a.
-Outcome: for the owner (whether the owner takes in the probe method, which `goal@generic-tools-and-procedures-are-shipped` reserves to the owner): pending
+Outcome: for the owner (whether the owner takes in the probe method, which `goal@generic-tools-and-procedures-are-shipped` reserves to the owner): no change: W1 a lapse of `primer@verify-before-relying`, the probe method not taken in, `transcript --branch` already shipped in a200d93a. The owner: "Agreed on the others."
 
 ## installed-file-change-answers: the answers on an installed file changed
 

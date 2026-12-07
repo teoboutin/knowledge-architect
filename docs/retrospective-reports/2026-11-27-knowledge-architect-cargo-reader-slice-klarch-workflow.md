@@ -242,7 +242,7 @@ Members: 2026-11-27-knowledge-architect-cargo-reader-slice-klarch-workflow W2,
   branch meanwhile, since neither rests on the answer.
 
 Default: handle now the two rewordings of the edits file; the menu case read as the head reads it, an approval, unless the owner reports otherwise.
-Outcome: for the owner (a fact only the owner holds): pending
+Outcome: for the owner (a fact only the owner holds): handle now the two rewordings of the edits file; the menu case read as the head reads it, an approval, unless the owner reports otherwise. The owner: "Agreed on the others."
 
 ## head-split-review-cascade: a repair that splits a head owes a re-review whose own split owes another
 
@@ -572,7 +572,7 @@ Members: 2026-11-27-knowledge-architect-cargo-reader-slice-klarch-workflow C5,
   rule on; no command is built before that decision.
 
 Default: open an issue: a `todo` entry for a command that moves a landed slice under `harvested/`, built only once the owner takes the task in.
-Outcome: for the owner (an act a goal reserves to the owner: taking a task in): pending
+Outcome: for the owner (an act a goal reserves to the owner: taking a task in): no change, the task not taken in. The owner: "Item 5 no issue. This is just a git mv. What could we add to that."
 
 ## references-outside-markdown-and-rust: a reference in a TOML or a YAML comment is read by no check
 

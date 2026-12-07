@@ -119,7 +119,7 @@ Members: 2026-11-27-knowledge-architect-cargo-reader-slice P2,
   word that they do, the line goes to the machine-local instruction file.
 
 Default: no change; a line in the machine-local instruction file only if the owner wants sessions to prepare placeholders there.
-Outcome: for the owner (a fact only the owner holds): pending
+Outcome: for the owner (a fact only the owner holds): no change; a line in the machine-local instruction file only if the owner wants sessions to prepare placeholders there. The owner: "Agreed on the others."
 
 ## git-point-2-bars-own-content: the rule on uncommitted work bars operations on the session's own content alone
 

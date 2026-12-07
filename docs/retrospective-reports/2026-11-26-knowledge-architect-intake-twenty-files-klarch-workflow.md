@@ -290,7 +290,7 @@ A standing entry this intake meets, given its own section as the verdict `trigge
   doubt that one verdict file per subject is enough, which only the owner can say still holds.
 
 Default: the instances added; the discussion opens in a session of its own once this intake merges.
-Outcome: for the owner (a fact only the owner holds: whether the doubt the entry records still stands after two intakes under divided items): pending
+Outcome: for the owner (a fact only the owner holds: whether the doubt the entry records still stands after two intakes under divided items): the instances added; the discussion opens in a session of its own once this intake merges. The owner: "Agreed on the others."
 
 ## installed-file-change-answers: the answers on an installed file changed
 

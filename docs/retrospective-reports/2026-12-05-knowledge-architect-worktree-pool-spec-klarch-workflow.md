@@ -116,7 +116,7 @@ Members: 2026-12-05-knowledge-architect-worktree-pool-spec-klarch-workflow W2.
   edits are in the edits file.
 
 Default: handle now: the rule scoped to code an implementer would copy, a decided interface stated in the decided design as text, in the planning skill and in `design@agent-skills@no-untested-snippet-is-authority`.
-Outcome: for the owner (a choice among the readings the owner's own rule permits): pending
+Outcome: for the owner (a choice among the readings the owner's own rule permits): handle now: the rule scoped to code an implementer would copy, a decided interface stated in the decided design as text, in the planning skill and in `design@agent-skills@no-untested-snippet-is-authority`. The owner: "Agreed on the others."
 
 ## act-light-mark-missing: the generated lines give no mark that tells an act verdict from a light one
 

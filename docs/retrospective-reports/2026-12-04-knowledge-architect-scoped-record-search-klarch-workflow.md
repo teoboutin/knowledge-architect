@@ -78,7 +78,7 @@ Members: 2026-12-04-knowledge-architect-scoped-record-search-klarch-workflow W1.
   edits file; on the owner's word it is written in the intake's branch.
 
 Default: handle now: the head gains the sentence of reading (B), a count from a run done for the work being a lead.
-Outcome: for the owner (a new member of a choice the owner made at a fork, whose words name its members): pending
+Outcome: for the owner (a new member of a choice the owner made at a fork, whose words name its members): handle now: the head gains the sentence of reading (B), a count from a run done for the work being a lead. The owner: "Agreed on the others."
 
 ## attribution-conversion-test: converting an attribution's form against changing what it attributes
 
@@ -193,7 +193,7 @@ Members: 2026-12-04-knowledge-architect-scoped-record-search-klarch-workflow C1,
 - **h. The proposal.** Put the take-in to the owner, with the default not to take it in.
 
 Default: no change: the list-only diff check is not taken in, its per-item half already shipping.
-Outcome: for the owner (a choice the goal reserves to the owner: whether to take in a tool's generic part): pending
+Outcome: for the owner (a choice the goal reserves to the owner: whether to take in a tool's generic part): no change: the list-only diff check is not taken in, its per-item half already shipping. The owner: "Agreed on the others."
 
 ## installed-file-change-answers: the answers on an installed file changed
 
