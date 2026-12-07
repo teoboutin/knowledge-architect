@@ -19,7 +19,9 @@
 //! `design@worktree-pool@clean-keeps-ignored-paths`,
 //! `design@worktree-pool@clean-under-the-pin`,
 //! `design@worktree-pool@slot-naming`, `design@worktree-pool@kind-is-a-preference`,
-//! `design@worktree-pool@scratch-per-agent-of-a-take` and `design@worktree-pool@build-jobs-bound`.
+//! `design@worktree-pool@scratch-per-agent-of-a-take`,
+//! `design@worktree-pool@scratch-holds-a-workspace-of-its-own` and
+//! `design@worktree-pool@build-jobs-bound`.
 
 use crate::output::{exit_on, try_write};
 use crate::pool::{
@@ -94,9 +96,10 @@ pub(crate) struct Taken {
 /// ignore rule covers, under the project's ignore files and the clone's `.git/info/exclude`; every
 /// ignored file stays, unless the commit tracks its path: the detach then writes the commit's file
 /// over it, as `git checkout` treats an ignored file as one it may overwrite. Each scratch directory
-/// is new, and holds one file, a `Cargo.toml` that holds `[workspace]` alone, so a package made under
-/// it joins that workspace rather than one Cargo finds above it. No scratch directory of any take is
-/// deleted.
+/// is new, and holds one file, a `Cargo.toml` that holds `[workspace]` and `resolver = "2"` alone, so
+/// a package made under it joins that workspace rather than one Cargo finds above it, and a cargo
+/// command run there that names a package of the project refuses. No scratch directory of any take
+/// is deleted.
 ///
 /// Exit 0 once every agent holds its slot.
 ///
@@ -183,8 +186,8 @@ fn taken_json(taken: &Taken) -> Value {
 }
 
 /// The `Cargo.toml` a take writes into each agent's scratch directory, per
-/// `design@worktree-pool@scratch-per-agent-of-a-take`.
-pub(crate) const SCRATCH_WORKSPACE: &str = "[workspace]\n";
+/// `design@worktree-pool@scratch-holds-a-workspace-of-its-own`.
+const SCRATCH_WORKSPACE: &str = "[workspace]\nresolver = \"2\"\n";
 
 /// What a `target/` left unignored breaks for a take.
 const SLOT_CLEAN_WOULD_DELETE: &str = "the clean of a slot would delete its build";
@@ -253,10 +256,9 @@ pub(crate) fn take_slots(
             std::fs::create_dir(&scratch)
                 .map_err(|e| format!("cannot create {}: {e}", scratch.display()))?;
             // A workspace of the agent's own, so a package made under its directory joins it
-            // rather than the main checkout's, which Cargo finds above: a directory of its own per
-            // agent, since a file shared at the scratch root gains members that a `prune` of their
-            // take deletes, and then no package under it builds. Written in the directory the line
-            // above created, so it overwrites nothing.
+            // rather than the main checkout's, which Cargo finds above, per
+            // `design@worktree-pool@scratch-holds-a-workspace-of-its-own`. Written in the directory
+            // the line above created, so it overwrites nothing.
             let manifest = scratch.join("Cargo.toml");
             std::fs::write(&manifest, SCRATCH_WORKSPACE)
                 .map_err(|e| format!("cannot write {}: {e}", manifest.display()))?;
@@ -637,8 +639,11 @@ mod tests {
 
     /// The claim: a take of N agents leases N distinct slots and N distinct scratch directories,
     /// each slot detached at the commit with its lease held by the take, and a second take while
-    /// they are leased makes N new slots. Mutation checked, in `reset_slot`: `Ok(false) => return
-    /// Ok(Reset::Held)` made `Ok(false) => {}`, so a leased slot is taken again; caught.
+    /// they are leased makes N new slots; each scratch directory holds the workspace manifest alone,
+    /// its resolver named. Mutation checked, in `reset_slot`: `Ok(false) => return
+    /// Ok(Reset::Held)` made `Ok(false) => {}`, so a leased slot is taken again; caught. Mutation
+    /// checked, in `SCRATCH_WORKSPACE`: the `resolver` line removed, which the test of `cargo new`
+    /// lets pass; caught.
     #[test]
     fn n_agents_lease_n_distinct_slots_and_a_second_take_makes_new_ones() {
         let repo = Repo::new("distinct");
@@ -651,7 +656,7 @@ mod tests {
             assert_eq!(dir_names(&s.scratch), vec!["Cargo.toml".to_string()]);
             assert_eq!(
                 std::fs::read_to_string(s.scratch.join("Cargo.toml")).expect("the manifest"),
-                "[workspace]\n"
+                "[workspace]\nresolver = \"2\"\n"
             );
             assert_eq!(commit_of(&s.path, "HEAD").expect("HEAD"), repo.head());
             assert_eq!(holder(&s.path).map(|h| h.take), Some(first.take.clone()));

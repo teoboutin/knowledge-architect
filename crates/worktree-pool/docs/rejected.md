@@ -69,3 +69,20 @@ conflict, since it compares patch identifiers, measured with git 2.53.0 in a scr
 branch's commit rebased with a conflict resolved and fast-forwarded onto the main branch, which
 `git cherry main <branch>` printed with `+`.
 
+### One workspace file shared at the scratch root `##one-scratch-workspace-at-the-root`
+
+`live`. One `Cargo.toml` holding `[workspace]` at `<common>/klarch/scratch/` would keep every
+package made in a scratch directory out of the main checkout's workspace with one file written once.
+It was not kept because Cargo writes each package made under it into that file's `members`, as
+`<take id>/<agent>/<name>`, and once `prune` deletes a take directory listed there, every cargo
+command under any other take fails, exit 101, a member's manifest missing. Measured with cargo
+1.98.0, in a directory outside any workspace:
+
+```sh
+mkdir -p r/t1/a r/t2/b && printf '[workspace]\nresolver = "2"\n' > r/Cargo.toml
+(cd r/t1/a && cargo new -q --vcs none p) && (cd r/t2/b && cargo new -q --vcs none q)
+rm -r r/t1 && (cd r/t2/b/q && cargo build)    # exit 101: failed to load manifest for member r/t1/a/p
+```
+
+A file per agent, `design@worktree-pool@scratch-holds-a-workspace-of-its-own`, lists only that
+agent's packages, which `prune` deletes with it.

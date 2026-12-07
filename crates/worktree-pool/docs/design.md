@@ -76,8 +76,10 @@ configuration file lacks a key the main checkout's file holds builds with the ma
 key, and a test whose result depends on the Cargo configuration therefore runs in no slot, as
 `design@agent-skills@cargo-configuration-outside-the-pool` says. A package made in a directory of the
 pool that holds no `Cargo.toml` of its own would join the main checkout's workspace, which Cargo
-finds above it: a slot and a feature worktree hold the project's own, and each scratch directory
-holds a workspace of its own, per `design@worktree-pool@scratch-per-agent-of-a-take`.
+finds above it: a slot and a feature worktree hold the project's own, and each agent's scratch
+directory a take makes holds a workspace of its own, per
+`design@worktree-pool@scratch-holds-a-workspace-of-its-own`; the pool's other directories are no
+agent's working directory.
 
 The nearest rival, `.klarch/worktrees/` in the project's tree, needs an ignore rule and a rule of
 the checker requiring it: `rejected@worktree-pool@pool-in-a-project-directory-with-a-checker-rule`.
@@ -375,8 +377,8 @@ brief that copies stdout.
 One take is one batch, such as one review. A take makes its take id, the UTC time of the take as
 `YYYYMMDD-HHMMSS`, by an exclusive create of `<common>/klarch/scratch/<take id>/`, adding `-2`,
 `-3` and so on where that exists, as for two takes in one second, and creates
-`<common>/klarch/scratch/<take id>/<agent>/` for each agent it names, holding one file, a
-`Cargo.toml` that holds `[workspace]` alone. It refuses an agent
+`<common>/klarch/scratch/<take id>/<agent>/` for each agent it names, holding one file, the
+`Cargo.toml` of `design@worktree-pool@scratch-holds-a-workspace-of-its-own`. It refuses an agent
 name given twice, and a name or a kind outside ASCII letters, digits, `-` and `_`, with exit 2,
 writing nothing, so each is a directory name on every system the tools run on, and never `..`. The
 take id reads in order in `list` and by eye; an id the caller passes costs the dispatcher a choice
@@ -390,20 +392,36 @@ the scratch by the agent within a take tells whose report a directory holds with
 anonymous; the rival that names the slot by its agent for that keeps the costs of
 `rejected@worktree-pool@slots-named-by-axis`.
 
-The `Cargo.toml` makes the agent's directory the root of a workspace of its own. A scratch
-directory lies inside the main checkout's directory, per `design@worktree-pool@pool-location`, and
-Cargo searches the parent directories of a new package for a workspace root: without the file,
-`cargo new` run in a scratch directory adds the package to the main checkout's `[workspace]
-members` and its `Cargo.lock`, an edit of the live tree its agent does not see. With it, Cargo adds
-the package to the agent's file and keeps the lock file beside it. The test
+### Each agent's scratch directory holds the `Cargo.toml` of a workspace of its own `##scratch-holds-a-workspace-of-its-own`
+
+A take writes into each agent's scratch directory, as it creates it, a `Cargo.toml` that holds
+`[workspace]` and `resolver = "2"` alone, which makes the directory the root of a workspace of its
+own. A scratch directory lies inside the main checkout's directory, per
+`design@worktree-pool@pool-location`, and Cargo searches the parent directories of a new package
+for a workspace root: without the file, `cargo new` run in a scratch directory adds the package to
+the main checkout's `[workspace] members`, and the next cargo command that resolves that workspace
+writes the package into its `Cargo.lock`, an edit of the live tree its agent does not see, where the
+review's invariants forbid a reviewer any edit of the live tree. With the file, Cargo adds the
+package to the agent's file and keeps the lock file beside it. The test
 `a_package_made_in_a_scratch_directory_leaves_the_main_workspace_unchanged` of
-`path@worktree-pool@src/take.rs` takes the measurement again. `cargo init` run in the agent's
-directory itself refuses, since that directory already holds a manifest; `cargo new <name>` there
-works. The nearest rival, one such file at `<common>/klarch/scratch/`, was measured with cargo
-1.98.0: Cargo writes each package into that one file's `members`, as `<take id>/<agent>/<name>`,
-and once `prune` deletes a take directory listed there, a build of a package under any other take
-fails, exit 101, a member's manifest missing. A file per agent lists only that agent's packages,
-which `prune` deletes with it.
+`path@worktree-pool@src/take.rs` takes the measurement again.
+
+The `resolver` key keeps the feature resolution a package made today gets on its own: a virtual
+workspace that names none defaults to resolver 1, under which a feature a build dependency enables
+reaches the normal build too, measured with cargo 1.98.0, where Cargo also warns at each command.
+`"2"` is read by every cargo since 1.51; `"3"`, the default of edition 2024, adds only the choice of
+dependency versions by `rust-version`, and a cargo older than 1.84, which a project's own
+`rust-toolchain.toml` can select in a scratch directory, refuses to read it.
+
+What an agent meets in its scratch directory: `cargo new <name>` works there, and `cargo init` in
+the directory itself refuses, since it already holds a manifest; a cargo command that names a
+package of the project, such as `cargo klarch`, refuses there, exit 101, the package not found in
+the scratch workspace, where without the file it built and ran the main checkout's code against the
+main checkout rather than the commit the agent's slot holds. Such a command runs in the agent's
+slot. A directory a take made before this file existed holds none until `prune` deletes it.
+
+The nearest rival, one such file at `<common>/klarch/scratch/`, gains members that `prune` deletes:
+`rejected@worktree-pool@one-scratch-workspace-at-the-root`.
 
 ### No verb but `prune` deletes a scratch directory `##take-deletes-no-scratch`
 
