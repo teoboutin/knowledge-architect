@@ -102,7 +102,8 @@ decides nothing against an argument.
   irreversible plan is reversible, running the migration is not. Held
   work is named as held, with what it waits for; it is never silently
   completed and never silently dropped. And at the design audit of a
-  slice or a spec, a load-bearing gap stops the work, as
+  slice or a spec, a load-bearing gap stops the part of the work that
+  rests on what the gap defeats, as
   `skill@knowledge-architect-planning@working-a-slice` says, whatever
   the other cases would hold or let proceed. Presenting the finding reopens
   the thread, with the finding noted on its ledger line; it closes again
@@ -341,7 +342,7 @@ In the plan document the
 thread becomes an item, which the plan document cites by its checked form,
 from inside its own plan only, per `skill@knowledge-architect-planning`;
 the plain form stays there only in the harvest row's mapping of a thread to
-its entries' slugs, which `skill@knowledge-architect-decision-recording@head-writing` states. When the natural name is a
+its entries, which `skill@knowledge-architect-decision-recording@head-writing` states. When the natural name is a
 common prose word, choose a two-word slug so references stay unambiguous.
 
 **Granularity.** Every proposal either party made is a thread. A
@@ -372,7 +373,7 @@ State the groups with the closure, since the record is assembled from what the d
 The thread stays one thread in the ledger. Each decision that earns an entry takes its slug when
 its entry is written, by the rule on a new entry's slug of
 `skill@knowledge-architect-decision-recording@head-writing`, and the text that keeps the deliberation
-maps the thread to those slugs.
+maps the thread to those entries.
 %% The mapping: `design@agent-skills@thread-mapped-to-the-entries-it-gave`.
 Each decision is recorded in one line, its choices, its nearest rival and the fact that defeated
 it: in the plan document's decided design on the full path, in the commit message on the bounded

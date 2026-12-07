@@ -27,6 +27,10 @@ branch, on 2026-12-02. A page is named by its path in that repository, under the
   `path@elsewhere@docs/data/reusables/actions/actions-group-concurrency.md`: "if another job or workflow using the same
   concurrency group in the repository is in progress, the queued job or workflow will be
   `pending`".
+- **A pull request that conflicts with its base starts no `pull_request` workflow.**
+  `path@elsewhere@docs/content/actions/reference/workflows-and-actions/events-that-trigger-workflows.md`,
+  section `pull_request`: "Workflows will not run on `pull_request` activity if the pull request has
+  a merge conflict. The merge conflict must be resolved first."
 
 ## Which checks a ruleset counts
 

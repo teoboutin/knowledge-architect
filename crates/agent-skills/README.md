@@ -62,7 +62,8 @@ The other skills load at a moment, not in that sequence:
 ## Extending an installed skill
 
 An installed file is overwritten by every install and compared with the text the pinned version
-ships, rendered for the project and line endings apart, so a project never edits one. A project that
+ships, rendered for the project and line endings apart, per
+`design@check@installed-files-compared-by-bytes`, so a project never edits one. A project that
 needs more than an installed skill
 gives it writes a skill of its own beside it:
 

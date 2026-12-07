@@ -472,7 +472,7 @@ goal-setting skill's review of the whole goal set,
 `skill@knowledge-architect-goal-setting@whole-set-review`, per
 `design@knowledge-architect@changelog-entries`. `skill@knowledge-architect-setup@moving-the-pin`
 lists each Migration entry that names such a section and runs each in a branch of its own once the
-pin move has merged; `skill@knowledge-architect-setup@existing-documentation` runs the
+pin move has merged, but an axis whose whole corpus is empty, which would read nothing; `skill@knowledge-architect-setup@existing-documentation` runs the
 design-record axis at the end of the work that moves a project's documents into the homes. Each
 occasion is one whose own work needs the record read under the rules. The rival, a periodic audit,
 has no evidence for a period, and `design@agent-skills@behaviour-additions-need-real-use` asks for

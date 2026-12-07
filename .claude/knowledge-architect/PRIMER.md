@@ -297,9 +297,8 @@ part alone is small. What an agent returns unfinished is a new piece, which the 
 agent reports what it acted on and what it did not, with why. Agents dispatched together each get
 a scratch directory of their own. A brief that asks the agent for a report file names its path, in
 the agent's scratch directory, and asks the agent to write the report whole there with a shell
-redirect, `cat > <path> <<'EOF'`, and to return the same report whole as text: the harness can
-refuse a report file a subagent writes with its file tool, by the file's name, and lets a shell
-redirect write it.
+redirect, `cat > <path> <<'EOF'`: the harness can refuse a report file a subagent writes with
+its file tool, by the file's name, and lets a shell redirect write it.
 
 **A conclusion that comes back gets an independent verification before the session acts on it**:
 a session other than the one that reported it, the dispatching session or an agent it dispatches,
@@ -468,8 +467,8 @@ threshold it is, or else the commit message that took it.
 changed**, but in the goals home, which cites only goals and the root's homes of registers, per
 rule 8 of
 `skill@knowledge-architect-goal-setting@goal-or-not`,
-a goal stating in its own words what it needs: a design head names the goal it derives from, a decision of another Component it
-depends on, and the `rejected` entries its argument covers; an issue names the decision it strains and the goal it threatens, when it does
+a goal stating in its own words what it needs: a design head names a decision of another Component it depends on, the `rejected` entries its
+argument covers, and the goal it derives a constraint from where it derives one; an issue names the decision it strains and the goal it threatens, when it does
 directly; a guard, a
 workaround, a stub or a test that exists because of an issue names it in the comment at the site; a
 tripwire names its decision; a commit message
@@ -612,8 +611,8 @@ carries the argument. A reason that fits in one comment at one site, about that 
 fails test 2.
 
 **A head carries the intent it serves, its shape and the standing argument, not implementation.**
-How the project is arranged to reach its goals belongs here, each head citing the goal it derives a
-constraint from; what a Component is for belongs
+How the project is arranged to reach its goals belongs here, each head that derives a constraint
+from a goal citing that goal; what a Component is for belongs
 here too, and what the project is for is its goals home's. How a particular function does its
 work belongs in a comment at that function. The test: **if changing a piece of code would force a
 change to the design home, it is design; if the design home would be unaffected, it is a comment.**

@@ -233,31 +233,6 @@ the owner's word on their growth.
 **Watches until:** two audit reports of the agentic-workflow axis, counted from the commit that
 writes this line.
 
-## Guarding `design@agent-skills@default-code-shape`, `design@agent-skills@one-responsibility-read-as-one-reason-to-change` and `design@agent-skills@module-split-guidelines`: a shape finding or a signal for a module split leads a session to split code that gains nothing from the split `##shape-findings-fragment-code`
-
-The decisions rest on the premise that the fragmentation clause of the default shape, and the
-signals against a split of the module guidelines, hold a session back from splitting code to answer
-a finding of one reason to change or a signal of
-`agent@knowledge-architect-code-split-scout`. Each procedure counts such a split as success: the
-tests pass, a move-only step is built as planned, the review reports nothing left, and only a reader
-of the result sees the cost.
-
-**Fires when:** an analysis of a retrospective workflow file received under `path@knowledge-architect@docs/retrospective-reports/`
-reports, in answer to the standing question on rules about code and splitting, a split that bought
-nothing: one made to satisfy the default shape, a function with one
-caller, no test of its own and a name that says no more than its body; or a module split planned on
-a signal of the module guidelines whose parts are read against one reference and changed together
-in every later change that touched them.
-**Response:** reopen `design@agent-skills@default-code-shape` on how the fragmentation clause is
-worded and delivered, or
-`design@agent-skills@one-responsibility-read-as-one-reason-to-change` on the reading whose finding
-the split answered, or `design@agent-skills@module-split-guidelines` on its signals against a
-split, with the instance found.
-**Re-entry:** the intake of a retrospective workflow file, `skill@klarch-retrospective-intake`, and
-the standing-state review.
-**Watches until:** three commits on the main branch that add analyses of received retrospective
-workflow files, counted for the three decisions from commit 15350653.
-
 ## Guarding `design@agent-skills@what-shows-a-goal-met-is-design`: no installed instruction that a goal's measure used to name is removed as unneeded and then found missing `##a-measure-protected-instruction-is-removed-as-unneeded`
 
 A goal states no measure, so no goal names the act of an installed instruction any longer, and the
@@ -278,24 +253,6 @@ the standing-state review.
 **Watches until:** two audit reports of the agentic-workflow axis added under
 `path@knowledge-architect@docs/audit-reports/` on the main branch, counted from the commit that
 writes this line.
-
-## Guarding `design@agent-skills@one-session-cost-weighed-before-removal`: an instruction removed or narrowed on one session's needless finding is needed by other sessions `##needless-removal-found-missing`
-
-A needless finding reports one task at one moment. An intake that removes or narrows the
-instruction on it passes every procedure: the removal is a repair, and the sessions that needed the
-instruction at other moments show the gap only later.
-
-**Fires when:** an analysis of a retrospective workflow file received under
-`path@knowledge-architect@docs/retrospective-reports/`, or an audit report of the agentic-workflow
-axis, reports a session that lacked an instruction which an earlier intake removed or narrowed on a
-needless finding.
-**Response:** reopen `design@agent-skills@one-session-cost-weighed-before-removal` on how a cost one
-session met is weighed before a removal, with the instance.
-**Re-entry:** the intake of a retrospective workflow file, `skill@klarch-retrospective-intake`, and
-the standing-state review.
-**Watches until:** three commits on the main branch that add an analysis under
-`path@knowledge-architect@docs/retrospective-reports/`, counted from the commit that writes this
-line.
 
 ## Guarding `design@agent-skills@expectation-set-bounds-scope`: an expectation that constrains too few Components `##expectation-constrains-too-few-components`
 

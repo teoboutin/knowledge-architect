@@ -489,16 +489,24 @@ It stands on a behaviour of the harness: **its auto mode refused the tag push to
 the release of 0.10.0, by the retrospective report of that release, which the message of the commit
 "[agent-config] The release's tag push and its deletion are the owner's, its changelog axis is
 split at judgement, and its dry-run warnings are counted by name" carries out. It was seen once and
-is not reproduced here. The session had run the commands because the skill then gave them, and
-that report does not say whether the owner had asked. In the release of 0.11.0 the owner asked the
-session to create and push the tag, and the push ran with no refusal, by the retrospective report
-of that release. A refusal of a push the owner asks for costs one refused command, after which the
-owner runs it as before, and nothing else argues for refusing that request: the push is no word to
-publish, and `goal@the-owner-decides` reserves no push to the owner. The session runs no push the
-owner did not ask for. The refusal came before `git tag` ran, by the report of 0.10.0, so which
-of the creation and the push the harness refuses alone is not established, and the two stay
-together, with the owner or with the session the owner asks. The deletion pushes the same ref, and
-its refusal is assumed from the push's, not seen.
+is not reproduced here. The push refused was one the skill gave the session as its own step, and
+that report does not say that the owner had asked for it. In the release of 0.11.0 the owner asked
+the session to create and push the tag, and the push ran with no refusal, by the retrospective
+report of that release, which the analysis the commit "[intake] The analyses of seventy-nine
+received retrospective files, nineteen outcomes for the owner" adds quotes. Whether the auto mode
+weighs the owner's request, or the two pushes differ by some other condition, is not established: the
+session assumes the request is the difference. A refusal of a push the owner asks for costs one
+refused command, after which the owner runs it as before, and nothing else argues for refusing that
+request: the push is no word to publish, and `goal@the-owner-decides` reserves no push to the owner.
+The session runs no push the owner did not ask for, the one kind seen refused. The refusal came
+before `git tag` ran, by the report of 0.10.0, so which of the creation and the push the harness
+refuses alone is not established, and the two stay together, with the owner or with the session the
+owner asks. The deletion pushes the same ref, and its refusal is assumed from the push's, not seen.
+
+The read-back follows every push, the session's own included, so the step after the push reads
+one fact, what origin lists, whoever ran the push, and the skill states one procedure where it would
+otherwise state two. After the session's own push the read costs one command, and confirms what the
+push's exit code already says.
 
 The nearest rival, the session creating, pushing and deleting the tag unasked, loses on that
 refusal, as `rejected@knowledge-architect@session-pushes-the-release-tag` records. The other rival,
@@ -508,7 +516,7 @@ spares the owner the two commands only at a release that adds no crate, since
 whenever a crate is new, and whether such a rule lifts the auto mode's refusal is not established.
 The push can be undone, a tag deleted before the deployment is approved, so `goal@the-owner-decides`,
 under which the owner decides every action that cannot be undone, does not rank the two. The session
-chose the owner's push over the permission rule, which no goal ranks; the owner approved it.
+chose the owner's push over the permission rule, which no goal ranks.
 
 ### A new crate's trusted publisher is confirmed by the owner, and checked by the session against the crate's `trustpub_only` `##owner-confirms-the-trusted-publisher`
 

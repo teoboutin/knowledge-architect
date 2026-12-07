@@ -315,9 +315,8 @@ part alone is small. What an agent returns unfinished is a new piece, which the 
 agent reports what it acted on and what it did not, with why. Agents dispatched together each get
 a scratch directory of their own. A brief that asks the agent for a report file names its path, in
 the agent's scratch directory, and asks the agent to write the report whole there with a shell
-redirect, `cat > <path> <<'EOF'`, and to return the same report whole as text: the harness can
-refuse a report file a subagent writes with its file tool, by the file's name, and lets a shell
-redirect write it.
+redirect, `cat > <path> <<'EOF'`: the harness can refuse a report file a subagent writes with
+its file tool, by the file's name, and lets a shell redirect write it.
 
 %% A session's verification of its own claims lapses often, so a claim the work acts on gets a
 %% verification by another session; one is a minimum, which forbids no further verification a skill
@@ -488,8 +487,8 @@ threshold it is, or else the commit message that took it.
 changed**, but in the goals home, which cites only goals and the root's homes of registers, per
 rule 8 of
 `skill@knowledge-architect-goal-setting@goal-or-not`,
-a goal stating in its own words what it needs: a design head names the goal it derives from, a decision of another Component it
-depends on, and the `rejected` entries its argument covers; an issue names the decision it strains and the goal it threatens, when it does
+a goal stating in its own words what it needs: a design head names a decision of another Component it depends on, the `rejected` entries its
+argument covers, and the goal it derives a constraint from where it derives one; an issue names the decision it strains and the goal it threatens, when it does
 directly; a guard, a
 workaround, a stub or a test that exists because of an issue names it in the comment at the site; a
 tripwire names its decision; a commit message

@@ -56,8 +56,7 @@ Three cases near the trigger, which do not meet its mechanism, a report that omi
 established. Each is work claimed whose result the session or a verifier did not find, caught by a
 verification `design@agent-skills@at-least-one-independent-verification` counts:
 
-- in 2026-12-06-knowledge-architect-history-slice-1-klarch-workflow, which meets the trigger's
-  words, a repairer claimed two mutations caught and kept no recorded check, which
+- in 2026-12-06-knowledge-architect-history-slice-1-klarch-workflow, a repairer claimed two mutations caught and kept no recorded check, which
   `skill@knowledge-architect-development@discriminating-tests` asks of every claim; a re-reviewer's
   question caught it, and the session ran both again before pushing. The file counts it as a caught
   slip: the evidence missing was the recorded check, which a report file holds only where the agent
@@ -85,5 +84,7 @@ behaviour, which `design@agent-skills@behaviour-additions-need-real-use` refuses
 ### Trigger
 
 An intake of a retrospective file that names a dispatched agent's report the session could not act
-on without redoing the work: that intake is the occasion that designs the report file, from the
+on without redoing the work, because the report omits something its agent established; a report
+whose claim lacks evidence the agent never took, such as a mutation claimed caught with no check
+recorded, is not one, since no report file holds what was never taken: that intake is the occasion that designs the report file, from the
 brief and the report it names.

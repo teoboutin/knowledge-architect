@@ -59,6 +59,11 @@ them, outside the heads that slice touches:
   in its Why it matters, gives the owner's judgement that the filter is "still a little
   imperfect", quoted with no marking that the owner asked the entry to keep the words.
 
+One more, which the review before the merge of the intake of seventy-nine received files met, in a
+head beside the one that branch partly reversed: `design@knowledge-architect@placeholder-at-the-merge-of-its-crate`
+ends "the moment, the merge rather than the start of the crate's work, is the session's choice,
+which no goal ranks, and the owner approved it", an approval named in a head.
+
 Some of the 34 lines, and those reasons, may be a ranking or a report the owner gave, which the attribution table
 admits in another form; each is read against that table.
 

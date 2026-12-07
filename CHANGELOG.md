@@ -258,7 +258,7 @@
   cannot write within its scope, is opened as a `todo` issue that names the check; the tripwire
   axis's outcome "converted" follows the same rule.
 - patch: every brief that asks a dispatched agent for a report file, not only a
-  reviewer's, asks for it written with a shell redirect and returned whole as text.
+  reviewer's, asks for it written with a shell redirect.
 - patch: the record of a review round may go in a repair commit of that round or in a
   later commit of the branch that names the round, so no record needs a history edit to be placed.
 - patch: the mapping of a thread to the entries it gave names each entry by its reference,

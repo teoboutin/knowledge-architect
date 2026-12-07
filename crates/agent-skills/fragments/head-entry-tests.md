@@ -55,8 +55,8 @@ fails test 2.
 %% former sentence, "What the project is for … belongs here", sent the owner's statement of a goal
 %% into a head in the session that built `klarch init`.
 **A head carries the intent it serves, its shape and the standing argument, not implementation.**
-How the project is arranged to reach its goals belongs here, each head citing the goal it derives a
-constraint from; what a Component is for belongs
+How the project is arranged to reach its goals belongs here, each head that derives a constraint
+from a goal citing that goal; what a Component is for belongs
 here too, and what the project is for is its goals home's. How a particular function does its
 work belongs in a comment at that function. The test: **if changing a piece of code would force a
 change to the design home, it is design; if the design home would be unaffected, it is a comment.**
