@@ -51,15 +51,6 @@ shape of every entry file. The other two read the entity table and print every i
 every tripwire entry as a row; `issues <anchor>` narrows to one anchor, and
 `tripwires --guarding <ref>` to the entries naming one decision.
 
-| failure | what it actually means |
-| --- | --- |
-| `the component` … `carries no` | a Component misses a required document. Create it. |
-| `the anchor` … `carries no` … `home`; `the anchor` … `carries no` … `directory` | a register home is missing: a heading register's file or directory, or a file register's directory. An issue directory nothing declares is no register home: nothing reports it and nothing counts it. |
-| `is the retired file shape of the` … `register` | a single-file issue register where the register is a directory of entries. Split it. |
-| `the` … `directory` … `has no README.md`; `has no index.md` | the hand-written head or the generated listing of a file register is missing. |
-| `this` … `entry carries no` … `after the ones before it`; `declares no`; `is no accepted value` | an entry file misses an owed section or subsection, carries no `kind`, or carries a kind outside the closed list. |
-| `is a subdirectory of the` … `register and is no declared group`; `declares the group` … `and there is no directory` | `register.toml` and the group directories disagree. |
-
 Grepping the one issue directory or tripwires home you happen to think of is not the check.
 
 ## Re-read every tripwire and every deferred trigger `##reread-standing-entries`
