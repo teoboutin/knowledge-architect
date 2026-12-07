@@ -9,7 +9,7 @@ use std::path::Path;
 use std::process::Command;
 
 use knowledge_architect_check::commands::Gathered;
-use knowledge_architect_check::{Finding, Manifest, Model};
+use knowledge_architect_check::{Finding, Manifest, Model, RenderContext};
 use knowledge_architect_testing::run_with;
 
 fn git(dir: &Path, args: &[&str]) {
@@ -104,8 +104,8 @@ fn findings_in(manifest: &Manifest, rel: &str) -> Vec<(String, String)> {
         .filter(|f: &Finding| f.path().expect("a path") == Path::new(rel))
         .map(|f| {
             (
-                f.custom().expect("a custom").what.clone(),
-                f.custom().expect("a custom").action.clone(),
+                f.texts(&RenderContext::default()).0,
+                f.texts(&RenderContext::default()).1,
             )
         })
         .collect()

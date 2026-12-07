@@ -16,7 +16,7 @@ use std::process::Command;
 use std::sync::OnceLock;
 
 use knowledge_architect_check::commands::Gathered;
-use knowledge_architect_check::{Finding, Manifest, Model};
+use knowledge_architect_check::{Finding, Manifest, Model, RenderContext};
 use knowledge_architect_model as km;
 use knowledge_architect_testing::{foundation, run_with, CHECKS};
 
@@ -124,7 +124,7 @@ mod planted {
     fn as_lines(manifest: &Manifest) -> Vec<String> {
         super::findings(manifest)
             .iter()
-            .map(|f| format!("{}  {}", f.location(), f.custom().expect("a custom").what))
+            .map(|f| format!("{}  {}", f.location(), f.texts(&RenderContext::default()).0))
             .collect()
     }
 
@@ -527,8 +527,8 @@ mod planted {
             .map(|f| {
                 (
                     f.line().unwrap_or(0),
-                    f.custom().expect("a custom").what.clone(),
-                    f.custom().expect("a custom").action.clone(),
+                    f.texts(&RenderContext::default()).0,
+                    f.texts(&RenderContext::default()).1,
                 )
             })
             .collect();
@@ -757,7 +757,7 @@ mod planted {
                 format!(
                     "{}  {}",
                     f.line().unwrap_or(0),
-                    f.custom().expect("a custom").what
+                    f.texts(&RenderContext::default()).0
                 )
             })
             .collect()
@@ -770,7 +770,7 @@ mod planted {
             .filter(|f| f.path().expect("a path") == Path::new(rel) && f.line() == Some(line))
             .collect();
         assert_eq!(hits.len(), 1, "{rel}:{line} in {free:#?}");
-        hits[0].custom().expect("a custom").action.clone()
+        hits[0].texts(&RenderContext::default()).1
     }
 
     /// The claim: a reference in a file at the level `all` is the level's
@@ -914,37 +914,14 @@ mod planted {
         for f in &free {
             // The span with its backticks removed is the span in the repair's text outside
             // backticks: a reference the repair names in backticks keeps them.
-            let span = f
-                .custom()
-                .expect("a custom")
-                .what
-                .split('`')
-                .nth(1)
-                .expect("a finding names its span");
-            let plain: String = f
-                .custom()
-                .expect("a custom")
-                .action
-                .split('`')
-                .step_by(2)
-                .collect();
+            let (what, action) = f.texts(&RenderContext::default());
+            let span = what.split('`').nth(1).expect("a finding names its span");
+            let plain: String = action.split('`').step_by(2).collect();
             assert!(!plain.contains(span), "{f}");
             let rel = f.path().expect("a path").to_string_lossy();
             if rel.starts_with("free/all-") {
-                assert!(
-                    f.custom()
-                        .expect("a custom")
-                        .action
-                        .starts_with("rewrite the "),
-                    "{f}"
-                );
-                assert!(
-                    !f.custom()
-                        .expect("a custom")
-                        .action
-                        .contains("path@<anchor>"),
-                    "{f}"
-                );
+                assert!(action.starts_with("rewrite the "), "{f}");
+                assert!(!action.contains("path@<anchor>"), "{f}");
             }
         }
         for line in [3, 5, 9] {
