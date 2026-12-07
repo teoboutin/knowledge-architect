@@ -1342,26 +1342,34 @@ fn a_closed_stdout_ends_transcript_with_exit_2() {
 /// The claim: the values of the format classed on a measurement, the metadata types
 /// `agent-name`, `custom-title`, `data-flow-records` and `derived-from` and the attachment types
 /// `plan_mode_exit` and `pdf_reference`, measured on 2026-11-30, and the metadata types
-/// `api-request-route` and `data-flow-incomplete`, measured on 2026-12-05, are each known: a run
+/// `api-request-route` and `data-flow-incomplete`, measured on 2026-12-05, and the attachment
+/// types `dynamic_skill`, `workflow_size_guideline_change` and `session_cron_carry` and the
+/// metadata types `relocated` and `worktree-state`, measured on 2026-12-07, are each known: a run
 /// of `show` over the session that holds one, and of `list` over every session, names none of them
 /// in its header and asks for no gap to be reported, per
 /// `design@transcript@transcript-format-tolerated-and-reported`. Mutations checked in
-/// `path@transcript@src/inventory.rs`: each of the eight removed from its known set; each caught.
+/// `path@transcript@src/inventory.rs`: each of the thirteen removed from its known set; each
+/// caught.
 #[test]
 fn transcript_the_values_classed_are_named_in_no_header() {
     let classed = [
-        "agent-name",
-        "custom-title",
-        "data-flow-records",
-        "derived-from",
-        "plan_mode_exit",
-        "pdf_reference",
-        "api-request-route",
-        "data-flow-incomplete",
+        ("agent-name", "c1c1c1c1"),
+        ("custom-title", "c2c2c2c2"),
+        ("data-flow-records", "c3c3c3c3"),
+        ("derived-from", "c4c4c4c4"),
+        ("plan_mode_exit", "c5c5c5c5"),
+        ("pdf_reference", "c6c6c6c6"),
+        ("api-request-route", "c7c7c7c7"),
+        ("data-flow-incomplete", "c8c8c8c8"),
+        ("dynamic_skill", "c9c9c9c9"),
+        ("workflow_size_guideline_change", "cacacaca"),
+        ("session_cron_carry", "cbcbcbcb"),
+        ("relocated", "cccccccc"),
+        ("worktree-state", "cdcdcdcd"),
     ];
     let unnamed = |stdout: &str| {
         let header: Vec<&str> = stdout.lines().filter(|l| l.starts_with("# ")).collect();
-        for value in classed {
+        for (value, _) in classed {
             assert!(
                 !header.iter().any(|l| l.contains(value)),
                 "{value} in the header: {stdout}"
@@ -1377,10 +1385,9 @@ fn transcript_the_values_classed_are_named_in_no_header() {
         "{stdout}"
     );
     unnamed(&stdout);
-    for (n, value) in (1..).zip(classed) {
-        let handle = format!("c{n}c{n}c{n}c{n}");
+    for (n, (value, handle)) in (1..).zip(classed) {
         let (stdout, stderr, code) =
-            transcript("classed", &format!("classed-show-{n}"), &["show", &handle]);
+            transcript("classed", &format!("classed-show-{n}"), &["show", handle]);
         assert_eq!(code, 0, "{value}: {stdout}{stderr}");
         assert!(
             stdout.contains(&format!("the owner beside {value}")),
