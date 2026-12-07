@@ -27,7 +27,7 @@ code, and the second observed on a Windows runner.
   two. On Linux and macOS the two spellings are one, where the root holds no symbolic link.
 
 Ruled out: a session whose directory exists is found on Windows, its `cwd` made canonical like the root, as
-the tests of the binary over the transcripts show there. `transcript_case` of `path@testing@tests/transcript.rs`
+the tests of the binary over the transcripts show there. `transcript_case` of `path@testing@tests/transcript_fixtures/mod.rs`
 makes the worktree's directory on Windows, for this entry.
 
 ### Why it matters
