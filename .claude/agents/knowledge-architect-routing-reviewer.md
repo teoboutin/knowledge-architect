@@ -28,9 +28,7 @@ cargo klarch check
 ```
 
 Your checks are `references` and `registers`; a run that stops before its last phase ran
-neither, and says so. Three rows of the table below are findings of phase 3, which builds the
-definitions: `is written` … `and defines nothing`, `heading` … `home carries no slug`, and
-`is also defined at`. When any of them appears, references and registers were not judged. **Run the checker in the slot the
+neither, and says so. **Run the checker in the slot the
 brief names, the worktree leased to you, never in the live tree**, with any build output inside it:
 export `CARGO_TARGET_DIR` and `CARGO_BUILD_JOBS`, set to the target directory and the job count the brief
 names, as `skill@knowledge-architect-review@review-invariants` says.
@@ -40,22 +38,6 @@ defined, the references and the navigation links, and a `registers:` line counti
 locations, register instances and file entries. Report those counts as well as the findings: a
 defined count that grows while the reference count does not is an anchor nobody cites, and the
 reverse is a family of pointers about to dangle.
-
-| failure | what it actually means |
-| --- | --- |
-| `is referenced and` … `defines no` | a pointer into nothing: the anchor carries the register and no entry there has that id. Define it where the decision is made, or point at the entry that exists. |
-| `names` … `which is no anchor of this project`, or `which carries no` … `register` | the wrong segment of the reference: an anchor nobody declares, or one that does not carry that register. The finding lists the anchors that would resolve. |
-| `opens with` … `an anchor, where the kind goes` | a pointer in a retired grammar. It resolves to nothing until it is rewritten as `<kind>@<anchor>@<id>`. |
-| `is cited by no design entry and no principle` | a `rejected` entry that no design head and no principle cites: a design session reading the heads and the principles never meets it. Cite it from the head or the principle whose argument covers it, or from a head of absence. |
-| `is shaped like a path and names no anchor` | an unanchored path in prose, checked by nothing until it is anchored. |
-| `does not exist, at`; `claims a directory and names a file`; `claims a file and names a directory` | a path reference whose target moved, or whose trailing slash claims the wrong kind. |
-| `reaches inside the anchor` | a path named from an ancestor of the anchor that owns it. The deepest anchor names it. |
-| `is written` … `and defines nothing` | a slug in the definition form outside a definition site: a heading at another level than its register's, a table cell, a plain line, mid-line, a directory home's README, a file that is no register home. Either it is a pointer and takes the reference grammar, or it is a definition and moves to a heading at the register's level in the home. |
-| `heading` … `home carries no slug` | a heading at its register's entry level with no slug: an entry nothing lists and no reference can name. Either it is an entry and takes a slug, or it is section text and moves to another level. |
-| `is also defined at` | one id defined twice in one register instance; usually a rename that left one behind. A reference must resolve to exactly one entity. |
-| `is linked from a file that is not a navigation home` | a relative markdown link in prose. A pointer in prose is a reference. |
-| `is a reference written without backticks`; `is written in backticks without its kind`; `is written as a plain word` | a pointer to a live entry written outside its reference form, which no check resolves: when the entry moves or leaves, it goes stale unseen. A plain word meant as an ordinary term shows a slug wrongly chosen: the entry, of any kind, is renamed so that its slug is not an ordinary word, a goal by the owner, through `skill@knowledge-architect-goal-setting`. |
-| `is an id of one segment` | a slug of one word. Every id has two segments or more, so that no ordinary word is a defined id. |
 
 **What the checks cannot see.** Some backticked spans are silent: a bare filename named in
 prose, a heading or a section title quoted from another document, a misspelt kind. A path-shaped
