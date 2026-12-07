@@ -37,8 +37,10 @@ fn update_worktree_refuses_while_git_index_file_is_set_and_writes_no_index() {
         tempfile::TempDir::with_prefix("klarch-git-update-index-file-").expect("a scratch");
     let repo = scratch.path();
     init_repository(repo).expect("a repository");
-    // Line endings pinned off, so the checkout of `reset --hard` writes the bytes committed: Git for
-    // Windows sets `core.autocrlf` true, and the file would read "old\r\n".
+    // Line endings pinned off, so the checkout of `reset --hard` writes the bytes committed: a
+    // Windows runner of GitHub sets `core.autocrlf` true, and the file would read "old\r\n". The
+    // test reads the machine's git configuration otherwise, per
+    // `issue@check@the-tests-read-the-machine-s-git-configuration`.
     git(repo)
         .args(["config", "core.autocrlf", "false"])
         .output()

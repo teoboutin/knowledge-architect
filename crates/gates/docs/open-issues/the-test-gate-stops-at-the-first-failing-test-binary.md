@@ -24,6 +24,11 @@ complete work list.
   `error: test failed, to rerun pass -p knowledge-architect-testing --test worktree`, and no
   `Doc-tests` line: the tests of `transcript`, `worktree-pool` and `xtask`, and every doc-test, ran
   in neither job.
+- A second instance: run 47840614981, the run of `platforms.yml` on the last head of pull request
+  131. Its Windows job stopped at `path@git@tests/update_worktree_refusal.rs`, with
+  `error: test failed, to rerun pass -p knowledge-architect-git --test update_worktree_refusal`, so
+  the binaries of every package after `git` in cargo's order and every doc-test ran in no job; its
+  macOS job was cancelled.
 - `--fail-fast` of the gates stops at the first failing gate, which is the opt-in the head names;
   within the test gate, cargo's own default stops at the first failing binary, which no flag of the
   gates changes.
