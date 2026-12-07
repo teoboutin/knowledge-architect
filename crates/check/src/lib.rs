@@ -60,14 +60,15 @@ pub mod document;
 pub mod extension;
 pub mod run;
 
-pub use check::agents::finding::AgentsFinding;
-pub use check::changelog::finding::ChangelogFinding;
+pub use check::agents::finding::{AgentsFinding, Shipper};
+pub use check::changelog::finding::{ChangelogFinding, Preamble};
+pub use check::citation_free::{CitationFreeRepair, EntriesRefusal, LevelRefusal, LevelRepair};
 pub use check::finding::Finding;
-pub use check::generated::finding::GeneratedFinding;
+pub use check::generated::finding::{GeneratedFinding, GeneratedRepair};
 pub use check::lists::finding::{Label, ListsFinding};
-pub use check::references::finding::ReferencesFinding;
-pub use check::registers::finding::RegistersFinding;
-pub use commands::history::finding::CommitsFinding;
+pub use check::references::finding::{IdForm, LinkRepair, ReferencesFinding};
+pub use check::registers::finding::{Members, NavigationFile, OwedLevel, RegistersFinding};
+pub use commands::history::finding::{CommitsFinding, GitRead, Link, Unloadable};
 pub use model::{
     CommitId, Custom, Document, FindError, Fix, Found, Judged, Manifest, Model, ModelFinding,
     Position, Region, RenderContext, Source, MANIFEST_NAME,
