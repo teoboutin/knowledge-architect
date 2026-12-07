@@ -29,7 +29,6 @@
 
 pub(crate) mod finding;
 
-use crate::model::MANIFEST_NAME;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
@@ -37,11 +36,12 @@ use serde::Deserialize;
 
 use crate::model::declared::{Register, Shape};
 use crate::model::document::Observation;
-use crate::model::slashed;
 use crate::model::table::{Anchor, Anchors, Home};
+use crate::model::Found;
 use crate::model::Manifest;
 use crate::model::{Document, Model};
 use crate::Finding;
+use finding::{Members, NavigationFile, OwedLevel, RegistersFinding};
 
 use super::Inputs;
 
@@ -81,7 +81,6 @@ pub(crate) fn check_under(
         locations: manifest.locations().len(),
         ..Counts::default()
     };
-    let index = super::generated::index_action(manifest, inputs.judged);
 
     // Whether an anchor and its homes EXIST is phase 2's question, judged before this
     // phase runs; what is asserted here is the shape of what is there.
@@ -97,22 +96,20 @@ pub(crate) fn check_under(
                     heading_home(&mut out, anchor, register, &home, model, anchors, inputs)
                 }
                 Shape::File => {
-                    counts.entries += file_home(
-                        &mut out, anchor, register, &home, model, anchors, inputs, &index,
-                    );
+                    counts.entries +=
+                        file_home(&mut out, anchor, register, &home, model, anchors, inputs);
                 }
                 Shape::Directory => {
                     counts.entries +=
-                        directory_home(&mut out, register, &home, model, anchors, inputs, &index);
+                        directory_home(&mut out, register, &home, model, anchors, inputs);
                 }
                 // An item is a heading of a plan document, judged where it is defined, in the
                 // entity table; its home is the plan's documents, which the plan homes that hold
                 // them judge.
                 Shape::Section => {}
                 Shape::Plan(_) => {
-                    counts.entries += plan_home(
-                        &mut out, anchor, register, &home, model, anchors, inputs, &index,
-                    );
+                    counts.entries +=
+                        plan_home(&mut out, anchor, register, &home, model, anchors, inputs);
                 }
             }
         }
@@ -135,18 +132,16 @@ fn heading_home(
     // A heading register has no per-instance option, so a file declaring one is a grouping
     // nothing reads. Left silent it looks like configuration that took effect.
     if inputs.present.contains(&home.config) {
-        out.push(Finding::in_file(
-            "registers",
-            "heading_home",
-            &home.config,
-            format!(
-                "`{}` sits beside the {} register, which is a heading register",
-                slashed(&home.config),
-                register.name
-            ),
-            "delete it; per-instance options belong to a file register, and a heading \
-             register has none",
-        ));
+        out.push(
+            Found::in_file(
+                RegistersFinding::ConfigBesideHeadingRegister {
+                    config: home.config.clone(),
+                    register: register.name.clone(),
+                },
+                &home.config,
+            )
+            .into(),
+        );
     }
     // The directory shape with its head present is the one shape with something to assert
     // beyond existence; phase 2 has already reported a missing head.
@@ -174,18 +169,16 @@ fn heading_home(
             subdocuments.sort();
             for subdocument in subdocuments {
                 if !linked.contains(subdocument) {
-                    out.push(Finding::in_file(
-                        "registers",
-                        "heading_home",
-                        &home.readme,
-                        format!(
-                            "`{}` is not linked from its {} README",
-                            slashed(subdocument),
-                            register.name
-                        ),
-                        "link it — [title](file.md), relative to the README — or delete the \
-                         subdocument; a subdocument nobody links is a home nobody finds",
-                    ));
+                    out.push(
+                        Found::in_file(
+                            RegistersFinding::UnlinkedSubdocument {
+                                subdocument: subdocument.clone(),
+                                register: register.name.clone(),
+                            },
+                            &home.readme,
+                        )
+                        .into(),
+                    );
                 }
             }
         }
@@ -194,8 +187,7 @@ fn heading_home(
 
 /// A file register: the directory, its two navigation files, its groups, and every entry.
 ///
-/// Returns how many entries were judged. `index` is the repair of a missing index.
-#[allow(clippy::too_many_arguments)]
+/// Returns how many entries were judged.
 fn file_home(
     out: &mut Vec<Finding>,
     anchor: &Anchor,
@@ -204,13 +196,12 @@ fn file_home(
     model: &Model,
     anchors: &Anchors,
     inputs: &Inputs,
-    index: &str,
 ) -> usize {
     // A missing directory is phase 2's finding; there is no shape to assert in one.
     if !inputs.directories.contains(&home.dir) {
         return 0;
     }
-    navigation(out, register, home, inputs, index);
+    navigation(out, register, home, inputs);
 
     // `None` where the options could not be read: the declared groups are unknown, and a
     // finding that follows only from them would name a repair the file may already hold.
@@ -238,7 +229,7 @@ fn file_home(
 /// Its entries are the entry anchors directly under its home. What else the home holds, and
 /// which directories are entries, is phase 2's, in phase 2; what is asserted here
 /// is the same shape a File home owes, over the README of each entry. Returns how many entries
-/// were judged. `index` is the repair of a missing index.
+/// were judged.
 fn directory_home(
     out: &mut Vec<Finding>,
     register: &Register,
@@ -246,12 +237,11 @@ fn directory_home(
     model: &Model,
     anchors: &Anchors,
     inputs: &Inputs,
-    index: &str,
 ) -> usize {
     if !inputs.directories.contains(&home.dir) {
         return 0;
     }
-    navigation(out, register, home, inputs, index);
+    navigation(out, register, home, inputs);
     let mut judged = 0;
     for entry in anchors.all() {
         if !entry.is_entry_in(&register.name, &home.dir) {
@@ -272,8 +262,7 @@ fn directory_home(
 ///
 /// What the plans layout admits, and which directories are plan documents, is phase 2's; what is
 /// asserted here is the shape of what it left standing. A harvested slice is frozen and judged by
-/// nothing. Returns how many plan documents were judged. `index` is the repair of a missing index.
-#[allow(clippy::too_many_arguments)]
+/// nothing. Returns how many plan documents were judged.
 fn plan_home(
     out: &mut Vec<Finding>,
     anchor: &Anchor,
@@ -282,12 +271,11 @@ fn plan_home(
     model: &Model,
     anchors: &Anchors,
     inputs: &Inputs,
-    index: &str,
 ) -> usize {
     if !inputs.directories.contains(&home.dir) {
         return 0;
     }
-    navigation(out, register, home, inputs, index);
+    navigation(out, register, home, inputs);
     let headed = |dir: &Path| {
         let readme = dir.join("README.md");
         inputs.present.contains(&readme) && !inputs.directories.contains(&readme)
@@ -349,17 +337,17 @@ fn plan_home(
                 .as_ref()
                 .is_some_and(|groups| !groups.contains(&name))
             {
-                out.push(Finding::in_file(
-                    "registers",
-                    "plan_home",
-                    path,
-                    format!(
-                        "`{name}` is a subdirectory of the {} register and is no declared group",
-                        register.name
-                    ),
-                    "declare it in the instance's register.toml, or move its specs up; a \
-                     grouping nobody announced is one nobody reviewed",
-                ));
+                out.push(
+                    Found::in_file(
+                        RegistersFinding::UndeclaredGroup {
+                            name: name.clone(),
+                            register: register.name.clone(),
+                            members: Members::Specs,
+                        },
+                        path,
+                    )
+                    .into(),
+                );
             }
             dirs.extend(
                 inputs
@@ -371,21 +359,19 @@ fn plan_home(
         }
         for group in groups.into_iter().flatten() {
             if !present.contains(&group) {
-                out.push(Finding::in_file(
-                    "registers",
-                    "plan_home",
-                    home.dir.join(&group),
-                    format!(
-                        "the {} register declares the group `{group}` and there is no directory",
-                        register.name
-                    ),
-                    format!(
-                        "move or write the group's first spec under `{}/`, or remove the group \
-                         from the instance's register.toml; the declaration is the grouping, so \
-                         changing it is its own decision",
-                        slashed(&home.dir.join(&group))
-                    ),
-                ));
+                let dir = home.dir.join(&group);
+                out.push(
+                    Found::in_file(
+                        RegistersFinding::AbsentGroup {
+                            group,
+                            dir: dir.clone(),
+                            register: register.name.clone(),
+                            members: Members::Specs,
+                        },
+                        dir,
+                    )
+                    .into(),
+                );
             }
         }
     }
@@ -402,7 +388,15 @@ fn plan_home(
         }
         let file = dir.join(crate::model::declared::DELIBERATION_FILE);
         if let Some(doc) = model.documents().iter().find(|d| d.rel == file) {
-            in_order(out, doc, register, 2, &deliberation, &headings(doc), None);
+            in_order(
+                out,
+                doc,
+                register,
+                OwedLevel::Section,
+                &deliberation,
+                &headings(doc),
+                None,
+            );
         }
     }
     judged
@@ -428,22 +422,18 @@ fn deliberation_in_readme(
         let beside = doc
             .rel
             .with_file_name(crate::model::declared::DELIBERATION_FILE);
-        out.push(Finding::at(
-            "registers",
-            "deliberation_in_readme",
-            &doc.rel,
-            l.line,
-            format!(
-                "this {} entry's README.md holds the section `## {text}`, which its \
-                 deliberation.md holds",
-                register.name
-            ),
-            format!(
-                "move the section, with its items, into `{}` beside it; a plan's README.md holds \
-                 the design it decided, and its deliberation.md the threads and the arguments",
-                slashed(&beside)
-            ),
-        ));
+        out.push(
+            Found::at(
+                RegistersFinding::DeliberationInReadme {
+                    register: register.name.clone(),
+                    section: text.clone(),
+                    deliberation: beside,
+                },
+                &doc.rel,
+                l.line,
+            )
+            .into(),
+        );
     }
 }
 
@@ -458,43 +448,35 @@ fn headings(doc: &Document) -> Vec<(u8, &str)> {
         .collect()
 }
 
-/// A home's hand-written README and generated index are both there, as files. `index` is the
-/// repair of a missing index.
-fn navigation(
-    out: &mut Vec<Finding>,
-    register: &Register,
-    home: &Home,
-    inputs: &Inputs,
-    index: &str,
-) {
+/// A home's hand-written README and generated index are both there, as files.
+fn navigation(out: &mut Vec<Finding>, register: &Register, home: &Home, inputs: &Inputs) {
     // That the index is THERE is a fact about the register's shape, and it is mandatory. What it
     // holds is `check::generated`'s question, which compares the committed bytes against a
     // regeneration and reports the same missing index or directory: this finding names the
     // repair that one names, so the two findings on one file never disagree.
-    let readme = "write it by hand: the README is the register's hand-written head, which the \
-                  generated index does not replace";
-    for (path, what, repair) in [
-        (&home.readme, "README.md", readme),
-        (&home.index, "index.md", index),
+    for (path, file) in [
+        (&home.readme, NavigationFile::Readme),
+        (&home.index, NavigationFile::Index),
     ] {
-        let action = if inputs.directories.contains(path) {
-            super::generated::directory_action(repair)
+        let directory_in_place = if inputs.directories.contains(path) {
+            true
         } else if !inputs.present.contains(path) {
-            repair.to_string()
+            false
         } else {
             continue;
         };
-        out.push(Finding::in_file(
-            "registers",
-            "navigation",
-            path,
-            format!(
-                "the {} directory `{}` has no {what}",
-                register.name,
-                slashed(&home.dir)
-            ),
-            action,
-        ));
+        out.push(
+            Found::in_file(
+                RegistersFinding::NoNavigationFile {
+                    register: register.name.clone(),
+                    dir: home.dir.clone(),
+                    file,
+                    directory_in_place,
+                },
+                path,
+            )
+            .into(),
+        );
     }
 }
 
@@ -508,17 +490,15 @@ fn config(
     inputs: &Inputs,
 ) -> Option<BTreeSet<String>> {
     if inputs.configs_not_text.contains(&home.config) {
-        out.push(Finding::in_file(
-            "registers",
-            "config",
-            &home.config,
-            format!(
-                "the {} register's options are not UTF-8 text, so the groups they declare are \
-                 read by no check",
-                register.name
-            ),
-            "re-encode the file as UTF-8",
-        ));
+        out.push(
+            Found::in_file(
+                RegistersFinding::ConfigNotText {
+                    register: register.name.clone(),
+                },
+                &home.config,
+            )
+            .into(),
+        );
         return None;
     }
     let Some(text) = inputs.configs.get(&home.config) else {
@@ -527,16 +507,16 @@ fn config(
     match toml::from_str::<RegisterConfig>(text) {
         Ok(parsed) => Some(parsed.groups.into_iter().collect()),
         Err(e) => {
-            out.push(Finding::in_file(
-                "registers",
-                "config",
-                &home.config,
-                format!("the {} register's options do not parse: {e}", register.name),
-                // One repair fits every cause the parser reports, a key other than `groups`, a
-                // value of another type or the key missing: the file's one valid shape.
-                "rewrite it as the one key `groups = [\"<group>\", ...]`, naming each group \
-                 directory of the instance",
-            ));
+            out.push(
+                Found::in_file(
+                    RegistersFinding::ConfigUnparsed {
+                        register: register.name.clone(),
+                        error: e.to_string(),
+                    },
+                    &home.config,
+                )
+                .into(),
+            );
             None
         }
     }
@@ -580,22 +560,23 @@ fn directory_contents(
             if depth == 1 {
                 present.insert(name.clone());
                 if groups.is_some_and(|groups| !groups.contains(&name)) {
-                    out.push(Finding::in_file("registers", "directory_contents", 
-                        path,
-                        format!("`{name}` is a subdirectory of the {} register and is no declared group", register.name),
-                        "declare it in the instance's register.toml, or move its entries up; \
-                         a grouping nobody announced is one nobody reviewed",
-                    ));
+                    out.push(
+                        Found::in_file(
+                            RegistersFinding::UndeclaredGroup {
+                                name: name.clone(),
+                                register: register.name.clone(),
+                                members: Members::Entries,
+                            },
+                            path,
+                        )
+                        .into(),
+                    );
                 }
             } else {
-                out.push(Finding::in_file(
-                    "registers",
-                    "directory_contents",
-                    path,
-                    format!("`{}` nests a group inside a group", slashed(path)),
-                    "groups are one level deep; move the entries into a group of their own \
-                     beside this one",
-                ));
+                out.push(
+                    Found::in_file(RegistersFinding::NestedGroup { path: path.clone() }, path)
+                        .into(),
+                );
             }
             continue;
         }
@@ -603,41 +584,33 @@ fn directory_contents(
             continue;
         }
         if path.extension().is_none_or(|e| e != "md") {
-            out.push(Finding::in_file(
-                "registers",
-                "directory_contents",
-                path,
-                format!(
-                    "`{}` is not an entry of the {} register",
-                    slashed(path),
-                    register.name
-                ),
-                // An entry written with another extension is read as no entry, so its repair
-                // is a rename, where any other file's is a move.
-                "if it is an entry, rename it to end in `.md`; otherwise move it out, since an \
-                 instance holds one markdown file per entry, its README, its index and its \
-                 register.toml",
-            ));
+            out.push(
+                Found::in_file(
+                    RegistersFinding::NotAnEntry {
+                        path: path.clone(),
+                        register: register.name.clone(),
+                    },
+                    path,
+                )
+                .into(),
+            );
         }
     }
     for group in groups.into_iter().flatten() {
         if !present.contains(group) {
-            out.push(Finding::in_file(
-                "registers",
-                "directory_contents",
-                home.dir.join(group),
-                format!(
-                    "the {} register declares the group `{group}` and there is no directory",
-                    register.name
-                ),
-                // Git lists no empty directory, so the group's first entry is what creates it.
-                format!(
-                    "move or write the group's first entry under `{}/`, or remove the group from \
-                     the instance's register.toml; the declaration is the grouping, so changing \
-                     it is its own decision",
-                    slashed(&home.dir.join(group))
-                ),
-            ));
+            let dir = home.dir.join(group);
+            out.push(
+                Found::in_file(
+                    RegistersFinding::AbsentGroup {
+                        group: group.clone(),
+                        dir: dir.clone(),
+                        register: register.name.clone(),
+                        members: Members::Entries,
+                    },
+                    dir,
+                )
+                .into(),
+            );
         }
     }
 }
@@ -655,107 +628,48 @@ fn is_entry(rel: &Path, home: &Home) -> bool {
 /// `sections` are the level-two sections the entry owes at its anchor, per
 /// `Anchor::sections_of`: a register's own, or a slice's `README.md`'s.
 fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: &Document) {
-    let declared: Vec<&str> = register.metadata.iter().map(|(k, _)| k.as_str()).collect();
+    let declared: Vec<String> = register.metadata.iter().map(|(k, _)| k.clone()).collect();
     let mut values: BTreeMap<&str, &str> = BTreeMap::new();
+    let name = || register.name.clone();
+    let mut push = |kind: RegistersFinding| out.push(Found::in_file(kind, &doc.rel).into());
     // A built-in register's metadata is compiled in, and a declaration of it is refused, per
-    // `design@model@registers-are-declared`: only a declared register can be given a key.
-    let declare = |what: &str| {
-        if register.built_in {
-            String::new()
-        } else {
-            format!(
-                ", or declare {what} in {MANIFEST_NAME} under [registers.{}.metadata]",
-                register.name
-            )
-        }
-    };
-    let subset = "a block opened and closed by a line holding only `---`, at the very top of the \
-                  file, of `key: value` lines with scalar values, each key once";
-    match (&doc.parsed.frontmatter, declared.is_empty()) {
-        // Where the register declares no key, a block that parses is still refused, below, so
-        // the repair that clears both is the deletion, or the declaration of its keys.
-        (Some(Err(why)), true) => out.push(Finding::in_file(
-            "registers",
-            "entry",
-            &doc.rel,
-            format!(
-                "the frontmatter of this {} entry does not parse: {why}",
-                register.name
-            ),
-            match declare("its keys").as_str() {
-                "" => "delete the block".to_string(),
-                or_declare => format!("delete the block{or_declare}, and rewrite it as {subset}"),
-            },
-        )),
-        (Some(Err(why)), false) => out.push(Finding::in_file(
-            "registers",
-            "entry",
-            &doc.rel,
-            format!(
-                "the frontmatter of this {} entry does not parse: {why}",
-                register.name
-            ),
-            format!("rewrite it as {subset}"),
-        )),
-        (Some(Ok(_)), true) => out.push(Finding::in_file(
-            "registers",
-            "entry",
-            &doc.rel,
-            format!(
-                "this {} entry carries frontmatter and the register declares none",
-                register.name
-            ),
-            format!("delete the block{}", declare("its keys")),
-        )),
+    // `design@model@registers-are-declared`: only a declared register can be given a key, so the
+    // repair offers the declaration where `built_in` is false.
+    match &doc.parsed.frontmatter {
+        Some(Err(why)) => push(RegistersFinding::FrontmatterUnparsed {
+            register: name(),
+            why: why.clone(),
+            keys_declared: !declared.is_empty(),
+            built_in: register.built_in,
+        }),
+        // Where the register declares no key, a block that parses is refused.
+        Some(Ok(_)) if declared.is_empty() => push(RegistersFinding::FrontmatterNotDeclared {
+            register: name(),
+            built_in: register.built_in,
+        }),
         // The parser reads a block with a blank line in it, or with no closing line, as none: its
         // opening `---` is a thematic break. So the repair names the shape that is read.
-        (None, false) => out.push(Finding::in_file(
-            "registers",
-            "entry",
-            &doc.rel,
-            format!(
-                "this {} entry carries no frontmatter and the register declares {}",
-                register.name,
-                declared.join(", ")
-            ),
-            "open the file with a block: a first line `---`, one `key: value` line per declared \
-             key with no blank line between them, and a closing `---`; a block with a blank line \
-             or no closing line is read as none",
-        )),
-        (None, true) => {}
-        (Some(Ok(keys)), false) => {
+        None if !declared.is_empty() => push(RegistersFinding::NoFrontmatter {
+            register: name(),
+            keys: declared.clone(),
+        }),
+        None => {}
+        Some(Ok(keys)) => {
             for (key, value) in keys {
                 match register.metadata.iter().find(|(k, _)| k == key) {
-                    None => out.push(Finding::in_file(
-                        "registers",
-                        "entry",
-                        &doc.rel,
-                        format!(
-                            "`{key}` is no frontmatter key of the {} register",
-                            register.name
-                        ),
-                        match declare("it").as_str() {
-                            "" => format!(
-                                "rename it to a declared key ({}), or delete it",
-                                declared.join(", ")
-                            ),
-                            or_declare => format!(
-                                "rename it to a declared key ({}), delete it{or_declare}",
-                                declared.join(", ")
-                            ),
-                        },
-                    )),
+                    None => push(RegistersFinding::UnknownKey {
+                        key: key.clone(),
+                        register: name(),
+                        declared: declared.clone(),
+                        built_in: register.built_in,
+                    }),
                     Some((_, accepted)) if !accepted.iter().any(|v| v == value) => {
-                        out.push(Finding::in_file(
-                            "registers",
-                            "entry",
-                            &doc.rel,
-                            format!(
-                                "`{key}: {value}` is no accepted value of the {} register",
-                                register.name
-                            ),
-                            format!("the accepted values are {}", accepted.join(", ")),
-                        ))
+                        push(RegistersFinding::UnacceptedValue {
+                            key: key.clone(),
+                            value: value.clone(),
+                            register: name(),
+                            accepted: accepted.clone(),
+                        })
                     }
                     Some(_) => {
                         values.insert(key.as_str(), value.as_str());
@@ -764,14 +678,10 @@ fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: 
             }
             for (key, _) in &register.metadata {
                 if !keys.iter().any(|(k, _)| k == key) {
-                    out.push(Finding::in_file(
-                        "registers",
-                        "entry",
-                        &doc.rel,
-                        format!("this {} entry declares no `{key}`", register.name),
-                        "every declared metadata key is carried by every entry, so a listing \
-                         can be built without reading the bodies",
-                    ));
+                    push(RegistersFinding::MissingKey {
+                        key: key.clone(),
+                        register: name(),
+                    });
                 }
             }
         }
@@ -780,21 +690,14 @@ fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: 
     let headings = headings(doc);
     match headings.first() {
         Some((1, _)) => {}
-        _ => out.push(Finding::in_file(
-            "registers",
-            "entry",
-            &doc.rel,
-            format!("this {} entry opens with no level-one title", register.name),
-            "the first heading is the entry's title, on one line; a listing prints it and a \
-             reader reads it before the body",
-        )),
+        _ => push(RegistersFinding::NoTitle { register: name() }),
     }
 
     in_order(
         out,
         doc,
         register,
-        2,
+        OwedLevel::Section,
         &sections.iter().map(String::as_str).collect::<Vec<_>>(),
         &headings,
         None,
@@ -814,7 +717,7 @@ fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: 
             out,
             doc,
             register,
-            3,
+            OwedLevel::Subsection,
             owed,
             under_last_section(register, &headings),
             register.sections.last().map(String::as_str),
@@ -842,48 +745,46 @@ fn under_last_section<'a>(
     &rest[..to]
 }
 
-/// Every owed heading of one level, two or three, is present in the declared order, among
-/// `headings`; `under` names the section that holds them, where the caller passed only its
-/// headings.
+/// Every owed heading of one level, a section's or a subsection's, is present in the declared
+/// order, among `headings`; `under` names the section that holds them, where the caller passed
+/// only its headings.
 fn in_order(
     out: &mut Vec<Finding>,
     doc: &Document,
     register: &Register,
-    level: u8,
+    level: OwedLevel,
     owed: &[&str],
     headings: &[(u8, &str)],
     under: Option<&str>,
 ) {
-    let what = if level == 2 {
-        "level-two section"
-    } else {
-        "level-three subsection"
+    let depth = match level {
+        OwedLevel::Section => 2,
+        OwedLevel::Subsection => 3,
     };
     // A heading found under another section is reported as absent, since `headings` holds only
     // those under `under`, so the repair names where they go.
-    let place = under.map_or(String::new(), |section| format!(", under `## {section}`"));
     let present: Vec<&str> = headings
         .iter()
-        .filter(|(l, _)| *l == level)
+        .filter(|(l, _)| *l == depth)
         .map(|(_, t)| *t)
         .collect();
     let mut at = 0usize;
     for name in owed {
         match present[at..].iter().position(|t| t == name) {
             Some(i) => at += i + 1,
-            None => out.push(Finding::in_file(
-                "registers",
-                "in_order",
-                &doc.rel,
-                format!(
-                    "this {} entry carries no {what} `{name}` after the ones before it",
-                    register.name
-                ),
-                format!(
-                    "the owed {what}s, in this order{place}: {}",
-                    owed.join(", ")
-                ),
-            )),
+            None => out.push(
+                Found::in_file(
+                    RegistersFinding::HeadingMissing {
+                        register: register.name.clone(),
+                        level,
+                        name: name.to_string(),
+                        owed: owed.iter().map(|o| o.to_string()).collect(),
+                        under: under.map(str::to_string),
+                    },
+                    &doc.rel,
+                )
+                .into(),
+            ),
         }
     }
 }
@@ -969,8 +870,13 @@ mod tests {
         model: Model,
         configs: &[(&str, &str)],
     ) -> Vec<String> {
+        rendered(&found_over(manifest, present, model, configs))
+    }
+
+    /// Each finding as its location, its statement and its repair, rendered for the working tree.
+    fn rendered(found: &[Finding]) -> Vec<String> {
         // A family converted to variants renders its text from its bricks, as every finding does.
-        found_over(manifest, present, model, configs)
+        found
             .iter()
             .map(|f| {
                 let (what, action) = f.texts(&RenderContext::default());
@@ -992,6 +898,40 @@ mod tests {
                 other => panic!("a finding of another family: {other:?}"),
             })
             .collect()
+    }
+
+    /// The findings of this family over a listing, its documents and its options, each as its
+    /// location and its kind; a finding of another family fails the test.
+    fn kinds_over<S: AsRef<str>>(
+        manifest: &Manifest,
+        present: &[S],
+        model: Model,
+        configs: &[(&str, &str)],
+    ) -> Vec<(String, RegistersFinding)> {
+        let found = found_over(manifest, present, model, configs);
+        let kinds = registers_of(&found);
+        assert_eq!(
+            kinds.len(),
+            found.len(),
+            "a finding of another family: {found:#?}"
+        );
+        kinds
+    }
+
+    /// The findings of this family among `found`, each as its location and its kind.
+    fn registers_of(found: &[Finding]) -> Vec<(String, RegistersFinding)> {
+        found
+            .iter()
+            .filter_map(|f| match f {
+                Finding::Registers(found) => Some((f.location(), found.kind.clone())),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// The statement and the repair of a kind, as a run over the working tree prints them.
+    fn texts(kind: &RegistersFinding) -> (String, String) {
+        kind.texts(&RenderContext::default())
     }
 
     /// The findings themselves, for a test of a family whose findings are variants.
@@ -1026,7 +966,6 @@ mod tests {
             unlisted_shipped: &[],
             local_document_ignored: None,
             local_document_committed: false,
-            judged: crate::check::Judged::WorkingTree,
         };
         // What the first phase that finds anything reports, then the shapes: a test here asserts
         // the shapes' own findings, and `model` holds the tests of the phases before them.
@@ -1177,21 +1116,27 @@ mod tests {
     #[test]
     fn a_file_register_owes_a_readme_and_an_index_and_neither_stands_in_for_the_other() {
         let manifest = declaring("");
-        for missing in ["docs/open-issues/README.md", "docs/open-issues/index.md"] {
+        for (missing, file) in [
+            ("docs/open-issues/README.md", NavigationFile::Readme),
+            ("docs/open-issues/index.md", NavigationFile::Index),
+        ] {
             let mut present = all_of("");
             present.retain(|p| p != missing);
-            let found = findings(&manifest, &present);
-            assert_eq!(found.len(), 1, "{missing}: {found:#?}");
-            assert!(found[0].starts_with(missing), "{found:#?}");
+            let found = kinds_over(&manifest, &present, Model::from_documents(Vec::new()), &[]);
+            let kind = RegistersFinding::NoNavigationFile {
+                register: "issue".to_string(),
+                dir: PathBuf::from("docs/open-issues"),
+                file,
+                directory_in_place: false,
+            };
+            assert_eq!(found, [(missing.to_string(), kind.clone())]);
             // The pieces `the` … `directory` … `has no README.md`, and `has no index.md`, that
             // the failure table of `agent@knowledge-architect-standing-state-reviewer` quotes,
             // which `design@knowledge-architect@printed-output-internal-unless-named` names.
             let name = missing.rsplit('/').next().unwrap_or_default();
-            assert!(
-                found[0].contains(&format!(
-                    "the issue directory `docs/open-issues` has no {name}"
-                )),
-                "{found:#?}"
+            assert_eq!(
+                texts(&kind).0,
+                format!("the issue directory `docs/open-issues` has no {name}")
             );
         }
     }
@@ -1233,7 +1178,7 @@ mod tests {
         present.push("docs/design".to_string());
         present.push("docs/design/README.md".to_string());
         present.push("docs/design/register.toml".to_string());
-        let found = findings_over(
+        let found = kinds_over(
             &manifest,
             &present,
             Model::from_documents(vec![(
@@ -1242,16 +1187,21 @@ mod tests {
             )]),
             &[("docs/design/register.toml", "groups = []\n")],
         );
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(
-            found[0].contains(
-                "`docs/design/register.toml` sits beside the design register, which is a heading \
-                 register"
-            ),
-            "{found:#?}"
+        assert_eq!(
+            found,
+            [(
+                "docs/design/register.toml".to_string(),
+                RegistersFinding::ConfigBesideHeadingRegister {
+                    config: PathBuf::from("docs/design/register.toml"),
+                    register: "design".to_string(),
+                }
+            )]
         );
     }
 
+    /// The claim: a subdocument a directory home's README does not link is one finding at the
+    /// README, naming the subdocument and the register. Mutation: `RegistersFinding::texts`'
+    /// `is not linked from its {register} README` given `is not linked from its README`, caught.
     #[test]
     fn a_directory_home_readme_must_link_every_subdocument_of_any_heading_register() {
         // Generalised from design: the assertion is the register's, not one register's.
@@ -1271,11 +1221,16 @@ mod tests {
                 "## A goal `##goal-one`\n".to_string(),
             ),
         ]);
-        let found = findings_over(&manifest, &present, model, &[]);
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(
-            found[0].contains("docs/goals/goal-one.md") && found[0].contains("goal README"),
-            "{found:#?}"
+        let found = kinds_over(&manifest, &present, model, &[]);
+        let kind = RegistersFinding::UnlinkedSubdocument {
+            subdocument: PathBuf::from("docs/goals/goal-one.md"),
+            register: "goal".to_string(),
+        };
+        assert_eq!(found, [("docs/goals/README.md".to_string(), kind.clone())]);
+        // The statement names the subdocument and the register whose README owes the link.
+        assert_eq!(
+            texts(&kind).0,
+            "`docs/goals/goal-one.md` is not linked from its goal README"
         );
     }
 
@@ -1317,7 +1272,7 @@ mod tests {
         present.push("docs/open-issues/a-group".to_string());
         present.push("docs/open-issues/a-group/an-entry.md".to_string());
         // Declared and present: silent.
-        let found = findings_over(
+        let found = kinds_over(
             &manifest,
             &present,
             Model::from_documents(Vec::new()),
@@ -1325,25 +1280,31 @@ mod tests {
         );
         assert!(found.is_empty(), "{found:#?}");
         // Present and undeclared.
-        let found = findings_over(
+        let found = kinds_over(
             &manifest,
             &present,
             Model::from_documents(Vec::new()),
             &[("docs/open-issues/register.toml", "groups = []\n")],
         );
-        assert_eq!(found.len(), 1, "{found:#?}");
+        let undeclared = RegistersFinding::UndeclaredGroup {
+            name: "a-group".to_string(),
+            register: "issue".to_string(),
+            members: Members::Entries,
+        };
+        assert_eq!(
+            found,
+            [("docs/open-issues/a-group".to_string(), undeclared.clone())]
+        );
         // This finding and the next hold the whole fragments `is a subdirectory of the` …
         // `register and is no declared group` and `declares the group` … `and there is no
         // directory` that the failure table of `agent@knowledge-architect-standing-state-reviewer`
         // quotes, which `design@knowledge-architect@printed-output-internal-unless-named` names.
-        assert!(
-            found[0].contains(
-                "`a-group` is a subdirectory of the issue register and is no declared group"
-            ),
-            "{found:#?}"
+        assert_eq!(
+            texts(&undeclared).0,
+            "`a-group` is a subdirectory of the issue register and is no declared group"
         );
         // Declared and absent.
-        let found = findings_over(
+        let found = kinds_over(
             &manifest,
             &present,
             Model::from_documents(Vec::new()),
@@ -1352,10 +1313,19 @@ mod tests {
                 "groups = [\"a-group\", \"gone\"]\n",
             )],
         );
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(
-            found[0].contains("declares the group `gone` and there is no directory"),
-            "{found:#?}"
+        let absent = RegistersFinding::AbsentGroup {
+            group: "gone".to_string(),
+            dir: PathBuf::from("docs/open-issues/gone"),
+            register: "issue".to_string(),
+            members: Members::Entries,
+        };
+        assert_eq!(
+            found,
+            [("docs/open-issues/gone".to_string(), absent.clone())]
+        );
+        assert_eq!(
+            texts(&absent).0,
+            "the issue register declares the group `gone` and there is no directory"
         );
     }
 
@@ -1368,30 +1338,37 @@ mod tests {
         present.push("docs/open-issues/a-group/deeper".to_string());
         present.push("docs/open-issues/a-group/deeper/an-entry.md".to_string());
         present.push("docs/open-issues/notes.txt".to_string());
-        let found = findings_over(
+        let found = kinds_over(
             &manifest,
             &present,
             Model::from_documents(Vec::new()),
             &[("docs/open-issues/register.toml", "groups = [\"a-group\"]\n")],
         );
-        assert_eq!(found.len(), 2, "{found:#?}");
-        assert!(
-            found
-                .iter()
-                .any(|f| f.contains("nests a group inside a group")),
-            "{found:#?}"
-        );
-        assert!(
-            found
-                .iter()
-                .any(|f| f.contains("is not an entry of the issue register")),
-            "{found:#?}"
+        assert_eq!(
+            found,
+            [
+                (
+                    "docs/open-issues/a-group/deeper".to_string(),
+                    RegistersFinding::NestedGroup {
+                        path: PathBuf::from("docs/open-issues/a-group/deeper"),
+                    }
+                ),
+                (
+                    "docs/open-issues/notes.txt".to_string(),
+                    RegistersFinding::NotAnEntry {
+                        path: PathBuf::from("docs/open-issues/notes.txt"),
+                        register: "issue".to_string(),
+                    }
+                ),
+            ]
         );
     }
 
-    /// The claims: a register.toml that does not parse is one finding, whose action names the
-    /// file's one valid shape, whatever the parser's cause; and a group directory beside it gets
-    /// no finding of its own, since whether it is declared is unknown.
+    /// The claims: a register.toml that does not parse is one finding, whose statement carries the
+    /// parser's cause and whose action names the file's one valid shape, whatever the cause; and a
+    /// group directory beside it gets no finding of its own, since whether it is declared is
+    /// unknown. Mutation: `RegistersFinding::texts`' `do not parse: {error}` given `do not parse`,
+    /// caught.
     #[test]
     fn a_register_options_file_that_does_not_parse_is_reported_rather_than_ignored() {
         let manifest = declaring("");
@@ -1400,16 +1377,34 @@ mod tests {
         present.push("docs/open-issues/a-group".to_string());
         present.push("docs/open-issues/a-group/an-entry.md".to_string());
         for text in ["theme = [\"x\"]\n", "groups = 3\n", "\n"] {
-            let found = findings_over(
+            let found = kinds_over(
                 &manifest,
                 &present,
                 Model::from_documents(Vec::new()),
                 &[("docs/open-issues/register.toml", text)],
             );
-            assert_eq!(found.len(), 1, "{text:?}: {found:#?}");
-            assert!(found[0].contains("do not parse"), "{text:?}: {found:#?}");
+            let error = toml::from_str::<RegisterConfig>(text)
+                .expect_err("a text that does not parse")
+                .to_string();
+            let kind = RegistersFinding::ConfigUnparsed {
+                register: "issue".to_string(),
+                error: error.clone(),
+            };
+            // The statement carries the parser's cause.
+            assert_eq!(
+                texts(&kind).0,
+                format!("the issue register's options do not parse: {error}")
+            );
+            assert_eq!(
+                found,
+                [("docs/open-issues/register.toml".to_string(), kind.clone())],
+                "{text:?}"
+            );
+            // One repair whatever the cause.
             assert!(
-                found[0].contains("→ rewrite it as the one key `groups = [\"<group>\", ...]`"),
+                texts(&kind)
+                    .1
+                    .starts_with("rewrite it as the one key `groups = [\"<group>\", ...]`"),
                 "{text:?}: {found:#?}"
             );
         }
@@ -1426,10 +1421,47 @@ mod tests {
         (present, model)
     }
 
-    fn entry_findings(body: &str) -> Vec<String> {
+    /// The findings of the issue instance holding one entry whose text is `body`.
+    fn entry_findings(body: &str) -> Vec<(String, RegistersFinding)> {
         let manifest = declaring("");
         let (present, model) = with_entry(body);
-        findings_over(&manifest, &present, model, &[])
+        kinds_over(&manifest, &present, model, &[])
+    }
+
+    /// Where the entry of [`with_entry`] is.
+    const AT: &str = "docs/open-issues/an-entry.md";
+
+    /// The issue register, as the table of a manifest declaring nothing holds it.
+    fn issue() -> Register {
+        let table = Anchors::of(&declaring(""), &[]);
+        table
+            .registers()
+            .by_name("issue")
+            .expect("built in")
+            .clone()
+    }
+
+    /// The finding of the entry of [`with_entry`] missing the owed heading `name` of `level`.
+    fn issue_heading_missing(level: OwedLevel, name: &str) -> (String, RegistersFinding) {
+        let (owed, under) = match level {
+            OwedLevel::Section => (issue().sections, None),
+            OwedLevel::Subsection => (
+                ["What", "Why it matters", "What would close it"]
+                    .map(String::from)
+                    .to_vec(),
+                Some("Details".to_string()),
+            ),
+        };
+        (
+            AT.to_string(),
+            RegistersFinding::HeadingMissing {
+                register: "issue".to_string(),
+                level,
+                name: name.to_string(),
+                owed,
+                under,
+            },
+        )
     }
 
     /// A well-formed issue entry, which every case below breaks in exactly one way.
@@ -1448,49 +1480,69 @@ mod tests {
 
     #[test]
     fn an_entry_owes_its_declared_metadata_with_a_declared_value() {
+        let at = |kind: RegistersFinding| (AT.to_string(), kind);
+        let issue = || "issue".to_string();
         let no_block = entry_findings(&ENTRY.replace("---\nkind: defect\n---\n", ""));
-        assert_eq!(no_block.len(), 1, "{no_block:#?}");
-        assert!(
-            no_block[0].contains("carries no frontmatter"),
-            "{no_block:#?}"
+        assert_eq!(
+            no_block,
+            [at(RegistersFinding::NoFrontmatter {
+                register: issue(),
+                keys: vec!["kind".to_string()],
+            })]
         );
         let wrong = entry_findings(&ENTRY.replace("kind: defect", "kind: nonesuch"));
-        assert_eq!(wrong.len(), 1, "{wrong:#?}");
+        let unaccepted = RegistersFinding::UnacceptedValue {
+            key: "kind".to_string(),
+            value: "nonesuch".to_string(),
+            register: issue(),
+            accepted: self::issue().metadata[0].1.clone(),
+        };
+        assert_eq!(wrong, [at(unaccepted.clone())]);
+        let unknown = |key: &str| RegistersFinding::UnknownKey {
+            key: key.to_string(),
+            register: issue(),
+            declared: vec!["kind".to_string()],
+            built_in: true,
+        };
         let extra = entry_findings(&ENTRY.replace("kind: defect", "kind: defect\ntheme: x"));
-        assert_eq!(extra.len(), 1, "{extra:#?}");
-        assert!(
-            extra[0].contains("`theme` is no frontmatter key"),
-            "{extra:#?}"
-        );
+        assert_eq!(extra, [at(unknown("theme"))]);
         let other = entry_findings(&ENTRY.replace("kind: defect", "theme: x"));
-        assert_eq!(other.len(), 2, "{other:#?}");
+        let undeclared = RegistersFinding::MissingKey {
+            key: "kind".to_string(),
+            register: issue(),
+        };
+        assert_eq!(other, [at(unknown("theme")), at(undeclared.clone())]);
         // The piece `declares no`, and `is no accepted value` above, that the failure table of
         // `agent@knowledge-architect-standing-state-reviewer` quotes, which
         // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        assert_eq!(texts(&undeclared).0, "this issue entry declares no `kind`");
         assert!(
-            other
-                .iter()
-                .any(|f| f.contains("this issue entry declares no `kind`")),
-            "{other:#?}"
-        );
-        assert!(
-            wrong[0].contains("`kind: nonesuch` is no accepted value"),
-            "{wrong:#?}"
+            texts(&unaccepted)
+                .0
+                .starts_with("`kind: nonesuch` is no accepted value"),
+            "{unaccepted:?}"
         );
     }
 
+    /// The claim: an entry owes a level-one title, its sections in order and the subsections its
+    /// kind owes, each missing one a finding of its own. Mutation: `RegistersFinding::texts`'
+    /// `OwedLevel::Subsection => "level-three subsection",` given
+    /// `OwedLevel::Subsection => "level-two subsection",`, caught.
     #[test]
     fn an_entry_owes_a_level_one_title_its_sections_in_order_and_the_subsections_its_kind_owes() {
         let no_title = entry_findings(&ENTRY.replace("# The title", "## The title"));
         assert!(
-            no_title.iter().any(|f| f.contains("no level-one title")),
+            no_title.contains(&(
+                AT.to_string(),
+                RegistersFinding::NoTitle {
+                    register: "issue".to_string()
+                }
+            )),
             "{no_title:#?}"
         );
         let no_section = entry_findings(&ENTRY.replace("## Summary", "## Overview"));
         assert!(
-            no_section
-                .iter()
-                .any(|f| f.contains("no level-two section `Summary`")),
+            no_section.contains(&issue_heading_missing(OwedLevel::Section, "Summary")),
             "{no_section:#?}"
         );
         // Present, and after the section that must follow it: order is asserted, not presence.
@@ -1500,24 +1552,25 @@ mod tests {
         );
         let out_of_order = entry_findings(&swapped);
         assert!(
-            out_of_order
-                .iter()
-                .any(|f| f.contains("no level-two section `Details`")),
+            out_of_order.contains(&issue_heading_missing(OwedLevel::Section, "Details")),
             "{out_of_order:#?}"
         );
         let no_sub = entry_findings(&ENTRY.replace("### Why it matters", "### Why"));
+        let missing = issue_heading_missing(OwedLevel::Subsection, "Why it matters");
+        assert!(no_sub.contains(&missing), "{no_sub:#?}");
         // The pieces `this` … `entry carries no` … `after the ones before it` that the failure
         // table of `agent@knowledge-architect-standing-state-reviewer` quotes, which
         // `design@knowledge-architect@printed-output-internal-unless-named` names.
-        assert!(
-            no_sub.iter().any(|f| f.contains(
-                "this issue entry carries no level-three subsection `Why it matters` after the \
-                 ones before it"
-            )),
-            "{no_sub:#?}"
+        assert_eq!(
+            texts(&missing.1).0,
+            "this issue entry carries no level-three subsection `Why it matters` after the ones \
+             before it"
         );
     }
 
+    /// The claim: an issue's owed subsections are looked for under its last declared section
+    /// alone, and each one missing there is a finding naming that section. Mutation: `in_order`'s
+    /// `under: under.map(str::to_string),` given `under: None,`, caught.
     #[test]
     fn the_owed_subsections_are_asserted_under_the_last_declared_section_and_nowhere_else() {
         // All three present, all three under the summary, and the section that owes them
@@ -1527,24 +1580,16 @@ mod tests {
                          ### What\n\nOne.\n\n### Why it matters\n\nTwo.\n\n\
                          ### What would close it\n\nThree.\n\n## Details\n\nNothing here.\n";
         let found = entry_findings(misplaced);
-        assert_eq!(found.len(), 3, "{found:#?}");
-        for name in ["What", "Why it matters", "What would close it"] {
-            assert!(
-                found
-                    .iter()
-                    .any(|f| f.contains(&format!("subsection `{name}`"))),
-                "{name}: {found:#?}"
-            );
-        }
+        let subsections = ["What", "Why it matters", "What would close it"]
+            .map(|name| issue_heading_missing(OwedLevel::Subsection, name));
+        assert_eq!(found, subsections);
         // And the section itself absent: the subsections are owed and none is found, beside
         // the finding naming the missing section.
         let no_section = "---\nkind: defect\n---\n# The title\n\n## Summary\n\nWhat it is.\n";
         let found = entry_findings(no_section);
-        assert_eq!(found.len(), 4, "{found:#?}");
-        assert!(
-            found.iter().any(|f| f.contains("section `Details`")),
-            "{found:#?}"
-        );
+        let mut owed = vec![issue_heading_missing(OwedLevel::Section, "Details")];
+        owed.extend(subsections);
+        assert_eq!(found, owed);
     }
 
     #[test]
@@ -1561,14 +1606,39 @@ mod tests {
         );
         let wrong = ENTRY.replace("kind: defect", "kind: deferred");
         let found = entry_findings(&wrong);
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(found[0].contains("`Trigger`"), "{found:#?}");
+        assert_eq!(
+            found,
+            [(
+                AT.to_string(),
+                RegistersFinding::HeadingMissing {
+                    register: "issue".to_string(),
+                    level: OwedLevel::Subsection,
+                    name: "Trigger".to_string(),
+                    owed: ["What", "Why it matters", "Trigger"]
+                        .map(String::from)
+                        .to_vec(),
+                    under: Some("Details".to_string()),
+                }
+            )]
+        );
     }
 
     #[test]
     fn frontmatter_outside_the_subset_is_reported_and_a_register_declaring_none_refuses_a_block() {
         let bad = entry_findings(&ENTRY.replace("kind: defect", "kind:\n  nested: 1"));
-        assert!(bad.iter().any(|f| f.contains("does not parse")), "{bad:#?}");
+        assert!(
+            bad.iter().any(|(at, kind)| at == AT
+                && matches!(
+                    kind,
+                    RegistersFinding::FrontmatterUnparsed {
+                        register,
+                        keys_declared: true,
+                        built_in: true,
+                        ..
+                    } if register == "issue"
+                )),
+            "{bad:#?}"
+        );
         // A register with no declared metadata refuses a block: the keys would be unchecked.
         let manifest = declaring_full(
             "",
@@ -1589,24 +1659,23 @@ mod tests {
             PathBuf::from("notes/readings/a-reading.md"),
             "---\nstatus: settled\n---\n# A reading\n".to_string(),
         )]);
-        let found = findings_over(&manifest, &present, model, &[]);
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(found[0].contains("declares none"), "{found:#?}");
+        let found = kinds_over(&manifest, &present, model, &[]);
+        assert_eq!(
+            found,
+            [(
+                "notes/readings/a-reading.md".to_string(),
+                RegistersFinding::FrontmatterNotDeclared {
+                    register: "reading".to_string(),
+                    built_in: false,
+                }
+            )]
+        );
     }
 
     /// The findings of the shapes and of the generated files together, as a run over the working
     /// tree raises them, over the issue instance with `drop` left out of the listing and `add`
     /// put in.
     fn shapes_and_generated(drop: &str, add: &[&str]) -> Vec<Finding> {
-        shapes_and_generated_in(drop, add, crate::check::Judged::WorkingTree)
-    }
-
-    /// The same, as a run judging the tree `judged` raises them.
-    fn shapes_and_generated_in(
-        drop: &str,
-        add: &[&str],
-        judged: crate::check::Judged,
-    ) -> Vec<Finding> {
         let manifest = declaring("");
         let mut present: HashSet<PathBuf> = all_of("")
             .iter()
@@ -1646,7 +1715,6 @@ mod tests {
             unlisted_shipped: &[],
             local_document_ignored: None,
             local_document_committed: false,
-            judged,
         };
         let mut found = check(&model, &manifest, &inputs).0;
         found.extend(crate::check::generated::check(
@@ -1666,7 +1734,7 @@ mod tests {
     /// dropped from it, each fail a case; and `directory_contents`'s skip
     /// `if *path == home.readme || *path == home.index {` given `if *path == home.index {`,
     /// which reads the README's directory as an undeclared group, is caught by the README's
-    /// count.
+    /// count; and `navigation`'s `true` for a directory at the file's path given `false`, caught.
     #[test]
     fn a_missing_index_raises_two_findings_that_name_one_repair() {
         let index = "docs/open-issues/index.md";
@@ -1677,6 +1745,13 @@ mod tests {
                 "move out what the directory holds, then remove it, then run `klarch index`",
             ),
         ];
+        let missing = |file, directory_in_place| RegistersFinding::NoNavigationFile {
+            register: "issue".to_string(),
+            dir: PathBuf::from("docs/open-issues"),
+            file,
+            directory_in_place,
+        };
+        let repair = |f: &Finding| f.texts(&RenderContext::default()).1;
         for (add, action) in cases {
             let found = shapes_and_generated(index, &add);
             let on: Vec<&Finding> = found
@@ -1686,45 +1761,47 @@ mod tests {
             // The shapes' finding and the generated file's, and no third reading the directory
             // as a group.
             assert_eq!(on.len(), 2, "{add:?}: {found:#?}");
-            assert!(
-                on.iter()
-                    .all(|f| f.texts(&RenderContext::default()).1 == action),
-                "{add:?}: {on:#?}"
+            assert_eq!(
+                registers_of(&found),
+                [(
+                    index.to_string(),
+                    missing(NavigationFile::Index, !add.is_empty())
+                )],
+                "{add:?}"
             );
+            assert!(on.iter().all(|f| repair(f) == action), "{add:?}: {on:#?}");
         }
         let readme = "docs/open-issues/README.md";
         let found = shapes_and_generated(readme, &[]);
         assert_eq!(found.len(), 1, "{found:#?}");
+        let kind = missing(NavigationFile::Readme, false);
+        assert_eq!(registers_of(&found), [(readme.to_string(), kind.clone())]);
+        assert!(texts(&kind).1.starts_with("write it by hand"), "{kind:?}");
+        let found = shapes_and_generated(readme, &[readme, "docs/open-issues/README.md/a.md"]);
+        // The shapes' finding alone, and no second one reading the directory as a group.
+        let kind = missing(NavigationFile::Readme, true);
+        assert_eq!(registers_of(&found), [(readme.to_string(), kind.clone())]);
         assert!(
-            found[0]
-                .custom()
-                .expect("a custom")
-                .action
-                .starts_with("write it by hand"),
+            found
+                .iter()
+                .filter(|f| f.path().expect("a path") == Path::new(readme))
+                .count()
+                == 1,
             "{found:#?}"
         );
-        let found = shapes_and_generated(readme, &[readme, "docs/open-issues/README.md/a.md"]);
-        let on: Vec<&Finding> = found
-            .iter()
-            .filter(|f| f.path().expect("a path") == Path::new(readme))
-            .collect();
-        // The shapes' finding alone, and no second one reading the directory as a group.
-        assert_eq!(on.len(), 1, "{found:#?}");
         assert!(
-            on[0].custom().expect("a custom").action.starts_with(
+            texts(&kind).1.starts_with(
                 "move out what the directory holds, then remove it, then write it by hand"
             ),
-            "{found:#?}"
+            "{kind:?}"
         );
     }
 
     /// The claim: the repair both families name for a missing index, and for a directory at its
     /// path, is the command that writes the tree the run judges: `index --staged` under
     /// `check --staged`, and `index` over the working tree and under `commits`, where a history
-    /// edit runs it. Mutations, each caught: `index_action`'s `Judged::Index` arm given
-    /// `index`; and `check_under` passing `crate::check::Judged::WorkingTree` to `index_action`
-    /// in place of `inputs.judged`, which leaves the generated family's finding alone naming
-    /// `index --staged`.
+    /// edit runs it. The shapes' finding renders its repair from the run's render context, the
+    /// generated family's from the same context, through the one `index_repair`.
     #[test]
     fn the_index_repair_names_the_command_that_writes_the_tree_judged() {
         use crate::check::Judged;
@@ -1741,16 +1818,21 @@ mod tests {
                     format!("move out what the directory holds, then remove it, then {command}"),
                 ),
             ] {
-                let found = shapes_and_generated_in(index, &add, judged);
+                let found = shapes_and_generated(index, &add);
+                let context = RenderContext {
+                    command: "klarch".to_string(),
+                    judged,
+                };
                 let on: Vec<&Finding> = found
                     .iter()
                     .filter(|f| f.path().expect("a path") == Path::new(index))
                     .collect();
                 assert_eq!(on.len(), 2, "{judged:?} {add:?}: {found:#?}");
-                let context = RenderContext {
-                    command: "klarch".to_string(),
-                    judged,
-                };
+                assert_eq!(
+                    registers_of(&found).len(),
+                    1,
+                    "{judged:?} {add:?}: {found:#?}"
+                );
                 assert!(
                     on.iter().all(|f| f.texts(&context).1 == action),
                     "{judged:?} {add:?}: {on:#?}"
@@ -1798,7 +1880,6 @@ mod tests {
             unlisted_shipped: &[],
             local_document_ignored: None,
             local_document_committed: false,
-            judged: crate::check::Judged::WorkingTree,
         };
         let found = check(&Model::from_documents(Vec::new()), &manifest, &inputs).0;
         let under: Vec<&Finding> = found
@@ -1807,22 +1888,13 @@ mod tests {
             .collect();
         assert_eq!(under.len(), 1, "{found:#?}");
         assert_eq!(
-            under[0].path().expect("a path"),
-            Path::new(config),
-            "{found:#?}"
-        );
-        assert!(
-            under[0]
-                .custom()
-                .expect("a custom")
-                .what
-                .contains("are not UTF-8 text"),
-            "{found:#?}"
-        );
-        assert_eq!(
-            under[0].custom().expect("a custom").action,
-            "re-encode the file as UTF-8",
-            "{found:#?}"
+            registers_of(&found),
+            [(
+                config.to_string(),
+                RegistersFinding::ConfigNotText {
+                    register: "issue".to_string()
+                }
+            )]
         );
     }
 
@@ -1835,24 +1907,43 @@ mod tests {
         let mut present = all_of("");
         present.push("docs/open-issues/register.toml".to_string());
         present.push("docs/open-issues/an-entry.markdown".to_string());
-        let found = findings_over(
+        let found = kinds_over(
             &manifest,
             &present,
             Model::from_documents(Vec::new()),
             &[("docs/open-issues/register.toml", "groups = [\"gone\"]\n")],
         );
-        assert_eq!(found.len(), 2, "{found:#?}");
-        assert!(
-            found.iter().any(|f| f.contains("is not an entry")
-                && f.contains(
-                    "→ if it is an entry, rename it to end in `.md`; otherwise move it out"
-                )),
-            "{found:#?}"
+        let stray = RegistersFinding::NotAnEntry {
+            path: PathBuf::from("docs/open-issues/an-entry.markdown"),
+            register: "issue".to_string(),
+        };
+        let absent = RegistersFinding::AbsentGroup {
+            group: "gone".to_string(),
+            dir: PathBuf::from("docs/open-issues/gone"),
+            register: "issue".to_string(),
+            members: Members::Entries,
+        };
+        assert_eq!(
+            found,
+            [
+                (
+                    "docs/open-issues/an-entry.markdown".to_string(),
+                    stray.clone()
+                ),
+                ("docs/open-issues/gone".to_string(), absent.clone()),
+            ]
         );
         assert!(
-            found.iter().any(|f| f.contains("`gone`")
-                && f.contains("first entry under `docs/open-issues/gone/`")),
-            "{found:#?}"
+            texts(&stray)
+                .1
+                .starts_with("if it is an entry, rename it to end in `.md`; otherwise move it out"),
+            "{stray:?}"
+        );
+        assert!(
+            texts(&absent).1.starts_with(
+                "move or write the group's first entry under `docs/open-issues/gone/`"
+            ),
+            "{absent:?}"
         );
     }
 
@@ -1884,13 +1975,44 @@ mod tests {
         (manifest, present)
     }
 
-    fn reading_findings(extra: &str, body: &str) -> Vec<String> {
+    /// The findings of the location `notes` of [`a_reading`], its entry's text `body`.
+    fn reading_findings(extra: &str, body: &str) -> Vec<(String, RegistersFinding)> {
         let (manifest, present) = a_reading(extra);
         let model = Model::from_documents(vec![(
             PathBuf::from("notes/readings/a-reading.md"),
             body.to_string(),
         )]);
-        findings_over(&manifest, &present, model, &[])
+        kinds_over(&manifest, &present, model, &[])
+    }
+
+    /// The one finding of `found`, a block that does not parse in an entry of `register`, with
+    /// the bricks `keys_declared` and `built_in`; its statement names the parse's cause.
+    fn unparsed_block(
+        found: &[(String, RegistersFinding)],
+        register: &str,
+        keys_declared: bool,
+        built_in: bool,
+    ) -> RegistersFinding {
+        let blocks: Vec<&RegistersFinding> = found
+            .iter()
+            .map(|(_, kind)| kind)
+            .filter(|kind| matches!(kind, RegistersFinding::FrontmatterUnparsed { .. }))
+            .collect();
+        assert_eq!(blocks.len(), 1, "{found:#?}");
+        let RegistersFinding::FrontmatterUnparsed { why, .. } = blocks[0] else {
+            unreachable!("filtered above")
+        };
+        let expected = RegistersFinding::FrontmatterUnparsed {
+            register: register.to_string(),
+            why: why.clone(),
+            keys_declared,
+            built_in,
+        };
+        assert_eq!(*blocks[0], expected);
+        assert!(texts(&expected)
+            .0
+            .ends_with(&format!("does not parse: {why}")));
+        expected
     }
 
     /// The claims: a block that does not parse, in a register declaring no key, names the
@@ -1898,49 +2020,61 @@ mod tests {
     /// rename, its deletion, and its declaration where the register is declared, and no
     /// declaration in a built-in register, whose metadata a declaration cannot change. Mutations:
     /// the first arm's old rule text, and the declaration offered whatever the register, each
-    /// fail a case.
+    /// fail a case; and `entry`'s `keys_declared: !declared.is_empty(),` given
+    /// `keys_declared: declared.is_empty(),`, caught.
     #[test]
     fn a_frontmatter_finding_names_the_repairs_its_register_admits() {
         let found = reading_findings("", "---\nstatus:\n  nested: 1\n---\n# A reading\n");
         assert_eq!(found.len(), 1, "{found:#?}");
+        let kind = unparsed_block(&found, "reading", false, false);
+        let repair = texts(&kind).1;
         assert!(
-            found[0].contains("does not parse")
-                && found[0].contains("→ delete the block, or declare its keys in")
-                && found[0].contains("[registers.reading.metadata]"),
-            "{found:#?}"
+            repair.starts_with("delete the block, or declare its keys in")
+                && repair.contains("[registers.reading.metadata]"),
+            "{repair}"
         );
         let found = reading_findings(
             "metadata.status.values = [\"open\"]\n",
             "---\nstatus: open\ntheme: x\n---\n# A reading\n",
         );
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(
-            found[0].ends_with(
-                "→ rename it to a declared key (status), delete it, or declare it in \
-                 knowledge-architect.toml under [registers.reading.metadata]"
-            ),
-            "{found:#?}"
+        let kind = RegistersFinding::UnknownKey {
+            key: "theme".to_string(),
+            register: "reading".to_string(),
+            declared: vec!["status".to_string()],
+            built_in: false,
+        };
+        assert_eq!(
+            found,
+            [("notes/readings/a-reading.md".to_string(), kind.clone())]
+        );
+        assert_eq!(
+            texts(&kind).1,
+            "rename it to a declared key (status), delete it, or declare it in \
+             knowledge-architect.toml under [registers.reading.metadata]"
         );
         let found = entry_findings(&ENTRY.replace("kind: defect", "kind: defect\ntheme: x"));
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(
-            found[0].ends_with("→ rename it to a declared key (kind), or delete it"),
-            "{found:#?}"
+        let kind = RegistersFinding::UnknownKey {
+            key: "theme".to_string(),
+            register: "issue".to_string(),
+            declared: vec!["kind".to_string()],
+            built_in: true,
+        };
+        assert_eq!(found, [(AT.to_string(), kind.clone())]);
+        assert_eq!(
+            texts(&kind).1,
+            "rename it to a declared key (kind), or delete it"
         );
         let found = entry_findings(&ENTRY.replace("kind: defect", "kind:\n  nested: 1"));
-        assert!(
-            found
-                .iter()
-                .any(|f| f.contains("does not parse") && f.contains("→ rewrite it as")),
-            "{found:#?}"
-        );
+        let kind = unparsed_block(&found, "issue", true, true);
+        assert!(texts(&kind).1.starts_with("rewrite it as "), "{kind:?}");
     }
 
     /// The claim: a block that does not parse, in a built-in register that declares no key, names
     /// the deletion alone: a built-in register's metadata is compiled in, so no declaration is
     /// offered, and the deletion is what the finding on a parsed block would name next. A spec is
-    /// such an entry. Mutation: the arm's `"" => "delete the block".to_string(),` given
-    /// `"" => "rewrite the block".to_string(),`, caught.
+    /// such an entry. Mutation: `RegistersFinding::texts`' arm
+    /// `(false, true) => "delete the block".to_string(),` given
+    /// `(false, true) => "rewrite the block".to_string(),`, caught.
     #[test]
     fn a_frontmatter_that_does_not_parse_in_a_built_in_register_names_its_deletion() {
         let table = Anchors::of(&declaring(""), &[]);
@@ -1956,13 +2090,14 @@ mod tests {
         present.push(at.to_string());
         present.push("docs/plans/specs/a-spec".to_string());
         let model = Model::from_documents(vec![(PathBuf::from(at), text)]);
-        let found: Vec<String> = findings_over(&declaring(""), &present, model, &[])
-            .into_iter()
-            .filter(|f| f.starts_with(at))
-            .collect();
+        let found: Vec<(String, RegistersFinding)> =
+            kinds_over(&declaring(""), &present, model, &[])
+                .into_iter()
+                .filter(|(location, _)| location == at)
+                .collect();
         assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(found[0].contains("does not parse"), "{found:#?}");
-        assert!(found[0].ends_with("→ delete the block"), "{found:#?}");
+        let kind = unparsed_block(&found, "spec", false, true);
+        assert_eq!(texts(&kind).1, "delete the block");
     }
 
     /// The claims: an entry whose block holds a blank line is read as carrying none, and the
@@ -1970,23 +2105,28 @@ mod tests {
     /// the section they go under. Mutations: the old action of each fails its case.
     #[test]
     fn a_misshapen_block_and_misplaced_subsections_name_where_the_shape_fails() {
-        let found = entry_findings(&ENTRY.replace("kind: defect", "\nkind: defect"));
+        // The block's closing `---` then reads as a heading's underline, which phase 2 reports
+        // beside this family's finding.
+        let (present, model) = with_entry(&ENTRY.replace("kind: defect", "\nkind: defect"));
+        let found = registers_of(&found_over(&declaring(""), &present, model, &[]));
+        let kind = RegistersFinding::NoFrontmatter {
+            register: "issue".to_string(),
+            keys: vec!["kind".to_string()],
+        };
         assert!(
-            found
-                .iter()
-                .any(|f| f.contains("carries no frontmatter") && f.contains("no blank line")),
+            found.contains(&(AT.to_string(), kind.clone())),
             "{found:#?}"
         );
+        assert!(texts(&kind).1.contains("no blank line"), "{kind:?}");
         let misplaced = "---\nkind: defect\n---\n# The title\n\n## Summary\n\n\
                          ### What\n\nOne.\n\n### Why it matters\n\nTwo.\n\n\
                          ### What would close it\n\nThree.\n\n## Details\n\nNothing here.\n";
         let found = entry_findings(misplaced);
         assert_eq!(found.len(), 3, "{found:#?}");
         assert!(
-            found.iter().all(|f| f.contains(
-                "→ the owed level-three subsections, in this order, under `## Details`: What, \
-                 Why it matters, What would close it"
-            )),
+            found.iter().all(|(_, kind)| texts(kind).1
+                == "the owed level-three subsections, in this order, under `## Details`: What, \
+                    Why it matters, What would close it"),
             "{found:#?}"
         );
     }
@@ -2233,11 +2373,22 @@ mod tests {
                     .map(|(p, t)| (PathBuf::from(p), t))
                     .collect(),
             );
-            findings_over(&manifest, &present, model, &[])
-                .into_iter()
-                .filter(|f| !f.contains("generated"))
-                .collect::<Vec<String>>()
+            kinds_over(&manifest, &present, model, &[])
         };
+        let missing = |at: &str, name: &str, owed: &[&str]| {
+            (
+                at.to_string(),
+                RegistersFinding::HeadingMissing {
+                    register: "spec".to_string(),
+                    level: OwedLevel::Section,
+                    name: name.to_string(),
+                    owed: owed.iter().map(|s| s.to_string()).collect(),
+                    under: None,
+                },
+            )
+        };
+        let spec_readme = "docs/plans/specs/a-spec/README.md";
+        let slice_readme = "docs/plans/milestones/m-one/a-slice/README.md";
         let clean = run(docs(&plan_sections, &slice_sections));
         assert!(clean.is_empty(), "{clean:#?}");
         let without_names: Vec<&str> = plan_sections
@@ -2246,12 +2397,7 @@ mod tests {
             .filter(|s| *s != "Names")
             .collect();
         let found = run(docs(&without_names, &slice_sections));
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(
-            found[0].starts_with("docs/plans/specs/a-spec/README.md")
-                && found[0].contains("level-two section `Names`"),
-            "{found:#?}"
-        );
+        assert_eq!(found, [missing(spec_readme, "Names", &plan_sections)]);
         // The second section is titled as written here, not as the constant says: a spec that
         // keeps the title it had before the rename, or writes it in another case, owes it. The
         // literal is what a document must hold, so deleting the title from the list fails here.
@@ -2267,19 +2413,19 @@ mod tests {
                 })
                 .collect();
             let found = run(docs(&renamed, &slice_sections));
-            assert_eq!(found.len(), 1, "{written}: {found:#?}");
-            assert!(
-                found[0].starts_with("docs/plans/specs/a-spec/README.md")
-                    && found[0].contains("level-two section `How the work is done`"),
-                "{written}: {found:#?}"
+            assert_eq!(
+                found,
+                [missing(spec_readme, "How the work is done", &plan_sections)],
+                "{written}"
             );
         }
         // A slice spec holding the plan sections but none of its own owes each of its own.
         let found = run(docs(&plan_sections, &plan_sections));
-        assert_eq!(found.len(), slice_sections.len(), "{found:#?}");
-        assert!(found
+        let owed: Vec<_> = slice_sections
             .iter()
-            .all(|f| f.starts_with("docs/plans/milestones/m-one/a-slice/README.md")));
+            .map(|name| missing(slice_readme, name, &slice_sections))
+            .collect();
+        assert_eq!(found, owed);
         // A README no longer owes the Threads and the Arguments, which its deliberation.md
         // holds, in a spec's directory and in a slice's alike; a deliberation.md missing one owes
         // it there.
@@ -2303,11 +2449,16 @@ mod tests {
         assert!(clean.is_empty(), "{clean:#?}");
         let found = run(with_deliberation("Discussion"));
         assert_eq!(found.len(), 2, "{found:#?}");
-        assert!(
-            found.iter().all(|f| f.contains("deliberation.md")
-                && f.contains("level-two section `Threads`")),
-            "{found:#?}"
-        );
+        for dir in [
+            "docs/plans/specs/a-spec",
+            "docs/plans/milestones/m-one/a-slice",
+        ] {
+            let at = format!("{dir}/deliberation.md");
+            assert!(
+                found.contains(&missing(&at, "Threads", &["Threads", "Arguments"])),
+                "{dir}: {found:#?}"
+            );
+        }
         // A README.md that holds a Threads or an Arguments section, a spec's, a milestone's or a
         // slice's, is one finding per section, its repair naming the deliberation.md beside it.
         let mut held = docs(&plan_sections, &slice_sections);
@@ -2329,18 +2480,28 @@ mod tests {
         }
         let clean = run(other_levels);
         assert!(clean.is_empty(), "{clean:#?}");
-        for (dir, section) in [
-            ("docs/plans/specs/a-spec", "Threads"),
-            ("docs/plans/milestones/m-one", "Arguments"),
-            ("docs/plans/milestones/m-one/a-slice", "Arguments"),
+        for (dir, register, section) in [
+            ("docs/plans/specs/a-spec", "spec", "Threads"),
+            ("docs/plans/milestones/m-one", "milestone", "Arguments"),
+            ("docs/plans/milestones/m-one/a-slice", "spec", "Arguments"),
         ] {
+            let kind = RegistersFinding::DeliberationInReadme {
+                register: register.to_string(),
+                section: section.to_string(),
+                deliberation: PathBuf::from(format!("{dir}/deliberation.md")),
+            };
             assert!(
                 found
                     .iter()
-                    .any(|f| f.starts_with(&format!("{dir}/README.md:"))
-                        && f.contains(&format!("holds the section `## {section}`"))
-                        && f.contains(&format!("into `{dir}/deliberation.md` beside it"))),
+                    .any(|(at, found)| at.starts_with(&format!("{dir}/README.md:"))
+                        && *found == kind),
                 "{dir}: {found:#?}"
+            );
+            assert!(
+                texts(&kind)
+                    .1
+                    .contains(&format!("into `{dir}/deliberation.md` beside it")),
+                "{kind:?}"
             );
         }
     }
@@ -2350,7 +2511,8 @@ mod tests {
     /// plan sections as a spec of specs/ does. Mutations checked, in the specs/ arm of
     /// `plan_home`: the `dirs.extend` over a group's specs dropped, caught by the grouped spec's
     /// missing section; the finding of an undeclared group dropped; and the finding of a declared
-    /// group with no directory dropped; each caught.
+    /// group with no directory dropped; each caught. And `Members::singular`'s
+    /// `Members::Specs => "spec",` given `Members::Specs => "entry",`, caught.
     #[test]
     fn a_group_of_specs_is_declared_and_its_specs_owe_their_sections() {
         let table = Anchors::of(&declaring(""), &[]);
@@ -2390,7 +2552,7 @@ mod tests {
                 .map(|(p, t)| (PathBuf::from(p), t))
                 .collect(),
         );
-        let found: Vec<String> = findings_over(
+        let found = kinds_over(
             &manifest,
             &present,
             model,
@@ -2398,31 +2560,43 @@ mod tests {
                 "docs/plans/specs/register.toml",
                 "groups = [\"a-group\", \"gone\"]\n",
             )],
-        )
-        .into_iter()
-        .filter(|f| !f.contains("generated"))
-        .collect();
+        );
         assert_eq!(found.len(), 3, "{found:#?}");
-        for (at, what) in [
+        let absent = RegistersFinding::AbsentGroup {
+            group: "gone".to_string(),
+            dir: PathBuf::from("docs/plans/specs/gone"),
+            register: "spec".to_string(),
+            members: Members::Specs,
+        };
+        for (at, kind) in [
             (
                 "docs/plans/specs/a-group/b-spec/README.md",
-                "level-two section `Names`",
+                RegistersFinding::HeadingMissing {
+                    register: "spec".to_string(),
+                    level: OwedLevel::Section,
+                    name: "Names".to_string(),
+                    owed: plan_sections.iter().map(|s| s.to_string()).collect(),
+                    under: None,
+                },
             ),
             (
                 "docs/plans/specs/other",
-                "`other` is a subdirectory of the spec register and is no declared group",
+                RegistersFinding::UndeclaredGroup {
+                    name: "other".to_string(),
+                    register: "spec".to_string(),
+                    members: Members::Specs,
+                },
             ),
-            (
-                "docs/plans/specs/gone",
-                "the spec register declares the group `gone` and there is no directory  → move or \
-                 write the group's first spec under `docs/plans/specs/gone/`",
-            ),
+            ("docs/plans/specs/gone", absent.clone()),
         ] {
-            assert!(
-                found.iter().any(|f| f.starts_with(at) && f.contains(what)),
-                "{at}: {found:#?}"
-            );
+            assert!(found.contains(&(at.to_string(), kind)), "{at}: {found:#?}");
         }
+        assert!(
+            texts(&absent)
+                .1
+                .starts_with("move or write the group's first spec under `docs/plans/specs/gone/`"),
+            "{absent:?}"
+        );
     }
 
     /// The claim: the item registers are the tool's, so a declaration of one, or a location
@@ -2501,7 +2675,6 @@ mod tests {
             unlisted_shipped: &[],
             local_document_ignored: None,
             local_document_committed: false,
-            judged: crate::check::Judged::WorkingTree,
         };
         crate::check::foundation(&Model::from_documents(Vec::new()), manifest, &inputs).is_ok()
     }
@@ -2512,19 +2685,35 @@ mod tests {
     #[test]
     fn a_plans_home_without_its_readme_or_index_is_a_phase_four_finding() {
         let manifest = declaring("");
-        for gone in [
-            "docs/plans/milestones/index.md",
-            "docs/plans/milestones/README.md",
-            "docs/plans/specs/index.md",
+        for (gone, register, file) in [
+            (
+                "docs/plans/milestones/index.md",
+                "milestone",
+                NavigationFile::Index,
+            ),
+            (
+                "docs/plans/milestones/README.md",
+                "milestone",
+                NavigationFile::Readme,
+            ),
+            ("docs/plans/specs/index.md", "spec", NavigationFile::Index),
         ] {
             let mut present = all_of("");
             present.retain(|p| p != gone);
             assert!(phases_pass(&manifest, &present), "{gone}");
-            let found = findings(&manifest, &present);
-            assert_eq!(found.len(), 1, "{gone}: {found:#?}");
-            assert!(
-                found[0].starts_with(gone) && found[0].contains("has no"),
-                "{found:#?}"
+            let found = kinds_over(&manifest, &present, Model::from_documents(Vec::new()), &[]);
+            let dir = Path::new(gone).parent().expect("a home").to_path_buf();
+            assert_eq!(
+                found,
+                [(
+                    gone.to_string(),
+                    RegistersFinding::NoNavigationFile {
+                        register: register.to_string(),
+                        dir,
+                        file,
+                        directory_in_place: false,
+                    }
+                )]
             );
         }
     }
@@ -2807,7 +2996,8 @@ mod tests {
             PathBuf::from("docs/open-issues/nested/open-issues/README.md"),
             "# Nested issues\n".to_string(),
         )]);
-        let found = findings_over(&manifest, &present, model, &[]);
+        let all = found_over(&manifest, &present, model, &[]);
+        let found = rendered(&all);
         assert!(
             found[0].contains("the location `nested` sits inside the issue register's directory")
                 && found[0].contains("`docs/open-issues` of `a-project`"),
@@ -2820,9 +3010,14 @@ mod tests {
             "{found:#?}"
         );
         assert!(
-            found
-                .iter()
-                .any(|f| f.contains("`nested` is a subdirectory of the issue register")),
+            registers_of(&all).contains(&(
+                "docs/open-issues/nested".to_string(),
+                RegistersFinding::UndeclaredGroup {
+                    name: "nested".to_string(),
+                    register: "issue".to_string(),
+                    members: Members::Entries,
+                }
+            )),
             "{found:#?}"
         );
     }
@@ -2869,7 +3064,8 @@ mod tests {
         present.push("notes/open-issues/index.md".to_string());
         present.push("notes/open-issues/part".to_string());
         present.extend(all_of("notes/open-issues/part"));
-        let found = findings(&manifest, &present);
+        let all = found_over(&manifest, &present, Model::from_documents(Vec::new()), &[]);
+        let found = rendered(&all);
         let complaints: Vec<&String> = found
             .iter()
             .filter(|f| f.starts_with(MANIFEST_NAME) && f.contains("`part`"))
@@ -2882,9 +3078,14 @@ mod tests {
         // What the refused component's directory then is: a stray subdirectory of the
         // location's issue register, which is true of the tree.
         assert!(
-            found
-                .iter()
-                .any(|f| f.contains("`part` is a subdirectory of the issue register")),
+            registers_of(&all).contains(&(
+                "notes/open-issues/part".to_string(),
+                RegistersFinding::UndeclaredGroup {
+                    name: "part".to_string(),
+                    register: "issue".to_string(),
+                    members: Members::Entries,
+                }
+            )),
             "{found:#?}"
         );
     }

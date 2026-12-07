@@ -66,9 +66,6 @@ pub(super) struct Assembly {
     pub(super) compare_installed: bool,
     /// The agent files the running binary ships; empty where nothing is compared.
     pub(super) shipped: Vec<(PathBuf, String)>,
-    /// The tree assembled: the index's under `check --staged` and `index --staged`, a commit's
-    /// under `commits`.
-    pub(super) judged: check::Judged,
     /// The whole report of a judged tree, or of its stop, for a caller that prints it as `check`
     /// does; `None` for a tree assembled for its references alone.
     pub(super) report: Option<check::Report>,
@@ -109,16 +106,7 @@ impl Assembly {
             unlisted_shipped: &[],
             local_document_ignored: self.local_document_ignored,
             local_document_committed: self.local_document_committed,
-            judged: self.judged,
         }
-    }
-}
-
-/// The tree a snapshot of `source` is, as a check names its repairs for it.
-fn judged_of(source: Source) -> check::Judged {
-    match source {
-        Source::Index => check::Judged::Index,
-        Source::Commit(_) => check::Judged::Commit,
     }
 }
 
@@ -370,7 +358,6 @@ pub(super) fn commit_tree(
             stopped: Some(check::Phase::Resolution),
             compare_installed: false,
             shipped: Vec::new(),
-            judged: judged_of(source),
             report,
             snapshot: None,
         });
@@ -581,7 +568,6 @@ pub(super) fn commit_tree(
         stopped: None,
         compare_installed: staged,
         shipped,
-        judged: judged_of(source),
         report: None,
         snapshot: None,
     };

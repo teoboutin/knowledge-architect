@@ -1127,7 +1127,6 @@ mod tests {
             unlisted_shipped: &[],
             local_document_ignored: None,
             local_document_committed: false,
-            judged: crate::check::Judged::WorkingTree,
         };
         check_under(&model, &inputs, anchors, free)
     }
@@ -3223,7 +3222,6 @@ mod tests {
             unlisted_shipped: &[],
             local_document_ignored: None,
             local_document_committed: false,
-            judged: crate::check::Judged::WorkingTree,
         };
         let (found, counts) = check_under(
             &model,

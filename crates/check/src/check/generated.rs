@@ -98,14 +98,9 @@ pub(crate) fn check(
 /// `index` writes the working tree and leaves the index as it was, so under `check --staged` it
 /// would leave the finding standing, and `index --staged` is the repair there. A commit's file
 /// is repaired by a history edit, whose step is `index`.
-pub(crate) fn index_action(manifest: &Manifest, judged: Judged) -> String {
-    index_repair(manifest.command(), judged)
-}
-
-/// [`index_action`] under the declared `command`, as a finding's text builds it from the render
-/// context.
-fn index_repair(command: &str, judged: Judged) -> String {
-    match judged {
+pub(crate) fn index_repair(context: &crate::model::RenderContext) -> String {
+    let command = &context.command;
+    match context.judged {
         Judged::WorkingTree | Judged::Commit => format!("run `{command} index`"),
         Judged::Index => format!("run `{command} index --staged`"),
     }
@@ -244,7 +239,6 @@ mod tests {
             unlisted_shipped: &[],
             local_document_ignored: None,
             local_document_committed: false,
-            judged: crate::check::Judged::WorkingTree,
         };
         let found: Vec<String> = check(&model, &manifest, &inputs, &[])
             .iter()
@@ -290,7 +284,6 @@ mod tests {
             unlisted_shipped: &[],
             local_document_ignored: None,
             local_document_committed: false,
-            judged: crate::check::Judged::WorkingTree,
         };
         check(&model, &manifest, &inputs, &[])
     }
@@ -445,7 +438,6 @@ mod tests {
             unlisted_shipped: &[],
             local_document_ignored: None,
             local_document_committed: false,
-            judged: crate::check::Judged::WorkingTree,
         };
         let mut out = Vec::new();
         compare(
