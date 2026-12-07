@@ -126,9 +126,9 @@ agents do, and a consumer meets it as a change of the command. The nearest rival
 change as a command change of `design@knowledge-architect@versioning-policy`, every printed line a
 part of the command's usage. It loses because a line the installed text names nowhere is acted on by
 no consumer the goals name. The owner reported, as a judgement of expected use, that a command's
-output is usually no stable interface, with documented exceptions left open, which agrees. Which data gains a
-machine-readable form or a library function is
-`issue@knowledge-architect@command-output-is-not-declared-a-contract`.
+output is usually no stable interface, with documented exceptions left open, which agrees. Whether a command's
+data gains a machine-readable form or a library function is decided by
+`spec@plans@structured-findings`.
 
 ### The crates of the checker's tools are facades, every module but a role module private `##api-facade`
 

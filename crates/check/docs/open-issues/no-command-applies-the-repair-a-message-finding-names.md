@@ -84,8 +84,9 @@ of script, amend and run repeats per message. A repair mode for a message rewrit
 
 The re-entry point: a discussion under `skill@knowledge-architect-design` that admits or refuses a
 `commits` output of the repaired message of the newest commit it judged, the respellings alone,
-rewriting the sentence of `design@check@check-fix-flag`; held at the next design discussion that
-weighs adding a kind of fix to `design@check@fix-scope`, whose question includes this one, or earlier on
-the owner's word. If admitted,
+rewriting the sentence of `design@check@check-fix-flag`; held at the first design discussion that
+adds a fix replacing a span of a file to the kinds of `design@check@fix-scope`, whose question
+includes this one, or earlier on the owner's word. The discussion of `spec@plans@structured-findings`
+weighed such a fix and set it aside, leaving this question unruled. If admitted,
 with a test through the binary over a mock project whose commit message holds one finding of each
 class above, only the first repaired.
