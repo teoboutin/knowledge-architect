@@ -6,14 +6,17 @@
 //! extension prepared. An integration test is compiled as a separate crate, so a public item
 //! this file needs that the facade leaves private is a compile error here.
 
+mod links;
+
 use std::path::{Path, PathBuf};
 
 use knowledge_architect::document::Observation;
 use knowledge_architect::extension::{
     configure, DumpRow, Extension, ExtensionReport, Inputs, Prepared, Purpose, Resolution, Tree,
 };
-use knowledge_architect::{cli, Custom, Document, Finding, Manifest, Model};
+use knowledge_architect::{cli, Custom, Document, Finding, Fix, Manifest, Model};
 use knowledge_architect_testing::{foundation, run_with, CHECKS};
+use links::link_dir;
 
 /// The mock projects of this crate. A test here runs in process, and no command refuses a pin there.
 fn mocks() -> PathBuf {
@@ -229,9 +232,12 @@ impl Prepared for ListingPrepared {
     }
 }
 
-/// The same generated file, from an extension that cannot prepare for the check.
+/// The same generated file, from an extension that prepares for the first check of a run and
+/// cannot prepare for any later one.
 #[derive(Default)]
-struct ListingThenFails;
+struct ListingThenFails {
+    checks: usize,
+}
 
 impl Extension for ListingThenFails {
     fn tables(&self) -> &'static [&'static str] {
@@ -257,10 +263,13 @@ impl Extension for ListingThenFails {
         _: Tree<'_>,
         purpose: Purpose,
     ) -> Result<Box<dyn Prepared>, String> {
-        match purpose {
-            Purpose::Check => Err("this extension cannot prepare for the check".into()),
-            _ => Ok(Box::new(ListingPrepared)),
+        if purpose == Purpose::Check {
+            self.checks += 1;
+            if self.checks > 1 {
+                return Err("this extension cannot prepare for the check".into());
+            }
         }
+        Ok(Box::new(ListingPrepared))
     }
 }
 
@@ -332,7 +341,8 @@ fn check_fix_writes_an_extensions_generated_file_and_the_run_passes() {
 }
 
 /// The claim: once `check --fix` has written a file, a final check that cannot run exits 1, not
-/// 2, since 2 promises a caller an untouched tree. Mutation checked: passing the final check's
+/// 2, since 2 promises a caller an untouched tree. The extension prepares for the first check,
+/// whose findings carry the fix, and refuses the final one. Mutation checked: passing the final check's
 /// error through makes `cli::run` return it, which a binary exits 2 on.
 #[test]
 fn check_fix_after_a_write_never_reports_could_not_run() {
@@ -343,7 +353,7 @@ fn check_fix_after_a_write_never_reports_could_not_run() {
     git(root, &["init", "-q"]);
     git(root, &["add", "-A"]);
     let manifest = Manifest::load(root).expect("the copy's manifest");
-    let mut extensions: Vec<Box<dyn Extension>> = vec![Box::new(ListingThenFails)];
+    let mut extensions: Vec<Box<dyn Extension>> = vec![Box::<ListingThenFails>::default()];
     let outcome = cli::run(
         cli::Command::Check(cli::CheckArgs {
             fix: true,
@@ -951,4 +961,239 @@ fn run_hands_new_component_the_checker_directories() {
     };
     assert_eq!(add("covered", &[&tool]), std::process::ExitCode::SUCCESS);
     assert_eq!(add("live", &[]), std::process::ExitCode::FAILURE);
+}
+
+/// An extension that generates one file at `listed` and whose check reports one finding carrying
+/// `fix`, so a fix of an extension's `Custom` reaches `check --fix` with nothing else to refuse it.
+struct Fixing {
+    listed: PathBuf,
+    fix: Fix,
+}
+
+impl Extension for Fixing {
+    fn tables(&self) -> &'static [&'static str] {
+        &[]
+    }
+
+    fn resolve(&mut self, _: &Manifest) -> Resolution {
+        let mut resolution = Resolution::default();
+        resolution.generated.push(self.listed.clone());
+        resolution
+    }
+
+    fn checks(&self) -> &'static [&'static str] {
+        &["fixing"]
+    }
+
+    fn dump(&self, _: &Model) -> Vec<DumpRow> {
+        Vec::new()
+    }
+
+    fn prepare(
+        &mut self,
+        _: &Manifest,
+        _: &Model,
+        _: Tree<'_>,
+        _: Purpose,
+    ) -> Result<Box<dyn Prepared>, String> {
+        Ok(Box::new(FixingPrepared {
+            listed: self.listed.clone(),
+            fix: self.fix.clone(),
+        }))
+    }
+}
+
+struct FixingPrepared {
+    listed: PathBuf,
+    fix: Fix,
+}
+
+impl Prepared for FixingPrepared {
+    fn check(&self, _: &Model, _: &Manifest, _: &Inputs) -> ExtensionReport {
+        let mut report = ExtensionReport::default();
+        report.findings.push(Finding::from(
+            Custom::in_file(
+                "fixing",
+                "check",
+                Path::new("README.md"),
+                "a finding whose fix is under test",
+                "nothing",
+            )
+            .with_fix(self.fix.clone()),
+        ));
+        report
+    }
+
+    fn check_message(&self, _: &Document) -> Vec<Finding> {
+        Vec::new()
+    }
+
+    fn generated(&self, _: &Model, _: &Manifest) -> Vec<knowledge_architect::extension::Generated> {
+        vec![knowledge_architect::extension::Generated {
+            rel: self.listed.clone(),
+            text: LISTED.to_string(),
+            action: "regenerate it",
+        }]
+    }
+}
+
+/// What `Fixing` generates, and what its write fixes hold.
+const LISTED: &str = "listed\n";
+
+/// Every file under `dir`, `.git` left out, with its bytes, without following a link.
+fn files(dir: &Path) -> Vec<(PathBuf, Vec<u8>)> {
+    let mut out = Vec::new();
+    for entry in std::fs::read_dir(dir).expect("a readable directory") {
+        let entry = entry.expect("an entry");
+        let kind = entry.file_type().expect("a file type");
+        if entry.file_name() == ".git" || kind.is_symlink() {
+            continue;
+        }
+        if kind.is_dir() {
+            out.extend(files(&entry.path()));
+        } else {
+            out.push((entry.path(), std::fs::read(entry.path()).expect("a file")));
+        }
+    }
+    out.sort();
+    out
+}
+
+/// Run `check --fix` over a copy of `dirhome` beside an empty directory `outside`, with `Fixing`
+/// listing `listed` and fixing by `fix`, each given the copy's root; `prepare` shapes the copy
+/// first. The exit code, and whether any file of the copy or of `outside` changed.
+fn fix_with(
+    tag: &str,
+    listed: impl Fn(&Path) -> PathBuf,
+    fix: impl Fn(&Path) -> Fix,
+    prepare: impl Fn(&Path),
+) -> (std::process::ExitCode, bool) {
+    let scratch = tempfile::TempDir::with_prefix(format!("klarch-apply-{tag}-"))
+        .expect("a scratch directory");
+    let root = scratch.path().join("project");
+    copy_tree(&mocks().join("dirhome"), &root);
+    std::fs::create_dir_all(scratch.path().join("outside")).expect("a directory");
+    prepare(&root);
+    git(&root, &["init", "-q"]);
+    git(&root, &["add", "-A"]);
+    let before = files(scratch.path());
+    let manifest = Manifest::load(&root).expect("the copy's manifest");
+    let mut extensions: Vec<Box<dyn Extension>> = vec![Box::new(Fixing {
+        listed: listed(&root),
+        fix: fix(&root),
+    })];
+    configure(
+        &mut Manifest::load(&root).expect("the manifest"),
+        &mut extensions,
+    );
+    let code = cli::run(
+        cli::Command::Check(cli::CheckArgs {
+            fix: true,
+            staged: false,
+        }),
+        &manifest,
+        &[],
+        &mut extensions,
+    )
+    .expect("the run reaches its outcome");
+    (code, files(scratch.path()) != before)
+}
+
+fn write(path: &str) -> impl Fn(&Path) -> Fix + '_ {
+    move |_| Fix::Write {
+        path: PathBuf::from(path),
+        text: LISTED.to_string(),
+    }
+}
+
+fn plain(path: &str) -> impl Fn(&Path) -> PathBuf + '_ {
+    move |_| PathBuf::from(path)
+}
+
+/// The claim, per `design@check@fix-scope`: `check --fix` refuses, exit 2 with nothing written, a fix
+/// of an extension's `Custom` that is not a write of a listed generated file: a removal of one, and
+/// a write of a file the run does not list. The same extension with a write of its listed file
+/// writes it, exit 1 since its finding stays. Mutations checked: `holds(&listed.generated)` made
+/// `true` in `admitted` of `path@check@src/commands/apply.rs` writes the unlisted file; the
+/// `Fix::Remove` arm made to accept any path removes the generated one.
+#[test]
+fn apply_refuses_a_fix_of_an_unlisted_kind_or_file() {
+    let none = |_: &Path| {};
+    let remove = |_: &Path| Fix::Remove {
+        path: PathBuf::from("listed.md"),
+    };
+    // Current, so the generated check carries no write of it, which would refuse the set as a
+    // second fix of one file.
+    let present = |root: &Path| std::fs::write(root.join("listed.md"), LISTED).unwrap();
+    assert_eq!(
+        fix_with("remove", plain("listed.md"), remove, present),
+        (std::process::ExitCode::from(2), false)
+    );
+    assert_eq!(
+        fix_with("another", plain("listed.md"), write("README.md"), none),
+        (std::process::ExitCode::from(2), false)
+    );
+    assert_eq!(
+        fix_with("unlisted", plain("listed.md"), write("other.md"), none),
+        (std::process::ExitCode::from(2), false)
+    );
+    assert_eq!(
+        fix_with("admitted", plain("listed.md"), write("listed.md"), none),
+        (std::process::ExitCode::FAILURE, true)
+    );
+}
+
+/// The claim: `check --fix` refuses, exit 2 with nothing written, a fix whose path is not a plain
+/// path under the root, though the extension lists that very path as generated: with `..`, with
+/// `.`, and absolute. Mutation checked: the `plain` test of `admitted` made `true` writes outside
+/// the project through `..`.
+#[test]
+fn apply_refuses_a_path_that_is_not_plain() {
+    let none = |_: &Path| {};
+    for (tag, path) in [("dotdot", "../outside/listed.md"), ("dot", "./listed.md")] {
+        assert_eq!(
+            fix_with(tag, plain(path), write(path), none),
+            (std::process::ExitCode::from(2), false),
+            "{path}"
+        );
+    }
+    let absolute = |root: &Path| root.join("listed.md");
+    assert_eq!(
+        fix_with(
+            "absolute",
+            absolute,
+            |root| Fix::Write {
+                path: root.join("listed.md"),
+                text: LISTED.to_string(),
+            },
+            none
+        ),
+        (std::process::ExitCode::from(2), false)
+    );
+}
+
+/// The claim: `check --fix` refuses, exit 2 with nothing written, a fix whose path goes through a
+/// symbolic link on disk, here a directory of the project that links to one outside it. Mutation
+/// checked: the loop over `refuse_a_link` in `apply` of `path@check@src/commands/apply.rs` removed
+/// writes the file outside the project.
+#[test]
+fn apply_refuses_a_path_through_a_symbolic_link() {
+    // The walk reads no document through a link, so the manifest keeps it out, as its finding says.
+    let linked = |root: &Path| {
+        link_dir(root.join("../outside"), root.join("linked"));
+        let manifest = root.join("knowledge-architect.toml");
+        let text = std::fs::read_to_string(&manifest).expect("the manifest");
+        let kept = text.replace("skip-files = []", "skip-files = [\"linked\"]");
+        assert_ne!(kept, text, "the mock declares no skipped file");
+        std::fs::write(manifest, kept).expect("the manifest");
+    };
+    assert_eq!(
+        fix_with(
+            "link",
+            plain("linked/listed.md"),
+            write("linked/listed.md"),
+            linked
+        ),
+        (std::process::ExitCode::from(2), false)
+    );
 }

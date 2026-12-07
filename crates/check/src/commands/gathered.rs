@@ -4,6 +4,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 
 use crate::check::Inputs;
+use crate::model::listing::Outside;
 use crate::model::table::Anchors;
 use crate::model::{foundation, Manifest, Model};
 
@@ -20,6 +21,7 @@ pub struct Gathered {
     configs_not_text: HashSet<PathBuf>,
     generated_unreadable: HashSet<PathBuf>,
     shipped: Vec<(PathBuf, String)>,
+    unlisted_shipped: Vec<(PathBuf, Outside)>,
     tree: foundation::Gathered,
 }
 
@@ -87,12 +89,22 @@ impl Gathered {
                 }
             }
         }
+        let shipped = crate::agents::shipped(manifest);
+        // A shipped file git does not list is read from the working tree, so the installed-file
+        // check can tell which of them the install would write: not a directory in its place, nor
+        // an ignored copy that already holds the shipped text.
+        let unlisted_shipped = shipped
+            .iter()
+            .filter(|(rel, _)| !tree.installed().iter().any(|(p, _)| p == rel))
+            .map(|(rel, _)| (rel.clone(), on_disk(&manifest.root().join(rel))))
+            .collect();
         Gathered {
             committed,
             configs,
             configs_not_text,
             generated_unreadable,
-            shipped: crate::agents::shipped(manifest),
+            shipped,
+            unlisted_shipped,
             tree,
         }
     }
@@ -103,6 +115,7 @@ impl Gathered {
         Inputs {
             installed: self.tree.installed(),
             shipped: &self.shipped,
+            unlisted_shipped: &self.unlisted_shipped,
             local_document_ignored: self.tree.local_document_ignored(),
             local_document_committed: false,
             committed: &self.committed,
@@ -118,5 +131,46 @@ impl Gathered {
             links: tree.links,
             judged: crate::check::Judged::WorkingTree,
         }
+    }
+}
+
+/// What the working tree holds at `path`, which git does not list: nothing, a directory, a
+/// symbolic link, which is never read through, or a file's bytes.
+fn on_disk(path: &std::path::Path) -> Outside {
+    match std::fs::symlink_metadata(path) {
+        Err(_) => Outside::Missing,
+        Ok(m) if m.is_dir() => Outside::Directory,
+        Ok(m) if m.file_type().is_symlink() => Outside::Unreadable("a symbolic link".to_string()),
+        Ok(_) => match std::fs::read(path) {
+            Ok(bytes) => Outside::from_bytes(&bytes),
+            Err(e) => Outside::Unreadable(e.to_string()),
+        },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The claim: what the working tree holds at a shipped path git does not list is read without
+    /// following a link, so a link to a directory is no directory, and its fix goes to `apply`,
+    /// which refuses it. Mutations checked: `symlink_metadata` made `metadata` reads the link to a
+    /// directory as a directory.
+    #[test]
+    fn a_link_at_a_shipped_path_is_no_directory() {
+        let scratch =
+            tempfile::TempDir::with_prefix("klarch-on-disk-").expect("a scratch directory");
+        let root = scratch.path();
+        std::fs::create_dir_all(root.join("target")).unwrap();
+        std::fs::create_dir_all(root.join("directory")).unwrap();
+        std::fs::write(root.join("text"), "text\n").unwrap();
+        crate::links::link_dir(root.join("target"), root.join("link"));
+        assert_eq!(on_disk(&root.join("absent")), Outside::Missing);
+        assert_eq!(on_disk(&root.join("directory")), Outside::Directory);
+        assert_eq!(on_disk(&root.join("text")), Outside::Text("text\n".into()));
+        assert_eq!(
+            on_disk(&root.join("link")),
+            Outside::Unreadable("a symbolic link".into())
+        );
     }
 }

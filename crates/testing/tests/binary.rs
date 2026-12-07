@@ -3768,14 +3768,14 @@ fn check_fix_installs_a_differing_installed_file() {
     );
 }
 
-/// The claim: `check --fix` repairs the installed files before the gate of phases 1 to 3, per
-/// `design@check@fix-before-the-checks`: a tree that stops at phase 2 still has them repaired, since
-/// their bytes do not depend on the model, and the run reports the stop. Mutation checked: running
-/// the repair after the gate leaves the edit in place.
+/// The claim: `check --fix` over a tree that stops at phases 1 to 3 writes nothing, an installed
+/// file included, and reports the stop, per `design@check@fix-before-the-checks`: the fixes are those
+/// a full check's findings carry, and a stopped run carries none. Mutation checked: applying the
+/// fixes of the installed set computed apart from the findings, before the gate, writes the file.
 #[test]
-fn check_fix_repairs_the_installed_files_before_the_gate() {
+fn check_fix_over_a_stopped_tree_writes_nothing() {
     let sandbox = harnessed("fix-before-the-gate");
-    let (rel, shipped) = knowledge_architect_agent_skills::FILES
+    let (rel, _) = knowledge_architect_agent_skills::FILES
         .first()
         .expect("this version ships a file");
     sandbox.write(rel, "an edit\n");
@@ -3784,15 +3784,10 @@ fn check_fix_repairs_the_installed_files_before_the_gate() {
     let (out, err, code) = sandbox.run(&["check", "--fix"]);
     assert_eq!(code, 1, "{out}{err}");
     assert!(out.contains("phase 2:"), "{out}");
-    assert!(
-        out.contains(&format!("fixed: wrote {rel} (installed)")),
-        "{out}"
-    );
+    assert!(!out.contains("fixed:"), "{out}");
     assert_eq!(
         std::fs::read_to_string(sandbox.path(rel)).expect("the installed file"),
-        shipped
-            .replace("{{command}}", "klarch")
-            .replace("\r\n", "\n")
+        "an edit\n"
     );
 }
 
@@ -5571,29 +5566,32 @@ fn fix_writes_the_working_trees_files_where_nothing_is_staged() {
     );
 }
 
-/// The claim: the refusal comes after the installed repairs, per
-/// `design@check@fix-before-the-checks`: a run that repaired an installed file and then refuses
-/// exits 1 and writes no generated file.
+/// The claim: the refusal of a partial commit's mismatch comes before every write, per
+/// `design@check@fix-before-the-checks` and `design@check@fix-refusal-mixed-state`: a run with an
+/// installed file to repair that refuses exits 2, and writes neither that file nor a generated one.
+/// Mutation checked: the installed fixes applied before the refusal write the primer and exit 1.
 #[test]
-fn fix_refuses_after_the_installed_repairs_with_exit_one() {
+fn fix_refuses_before_the_installed_repairs_with_exit_two() {
     let sandbox = Sandbox::new("fix-differs-installed", "dirhome");
     sandbox.serve_claude();
     let (out, stderr, code) = sandbox.run(&["install-agent-skills"]);
     assert_eq!(code, 0, "{out}{stderr}");
     commit_all(&sandbox, "the base, installed");
     let primer = ".claude/knowledge-architect/PRIMER.md";
-    sandbox.write(primer, "A primer the version does not ship.\n");
+    let edited = "A primer the version does not ship.\n";
+    sandbox.write(primer, edited);
     sandbox.write("docs/open-issues/staged-entry.md", STAGED_ENTRY);
     sandbox.git(&["add", "docs/open-issues/staged-entry.md"]);
     sandbox.write("docs/open-issues/working-entry.md", WORKING_ENTRY);
     let index = std::fs::read(sandbox.path("docs/open-issues/index.md")).expect("the index");
     let (out, stderr, code) = sandbox.run(&["check", "--fix"]);
-    assert_eq!(code, 1, "{out}{stderr}");
-    assert!(
-        out.contains(&format!("fixed: wrote {primer} (installed)")),
-        "{out}"
-    );
+    assert_eq!(code, 2, "{out}{stderr}");
+    assert!(!out.contains("fixed:"), "{out}");
     assert!(stderr.contains("would differ"), "{stderr}");
+    assert_eq!(
+        std::fs::read_to_string(sandbox.path(primer)).expect("the primer"),
+        edited
+    );
     assert_eq!(
         std::fs::read(sandbox.path("docs/open-issues/index.md")).expect("the index"),
         index,

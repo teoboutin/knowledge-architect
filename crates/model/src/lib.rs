@@ -83,8 +83,8 @@ use knowledge_architect_git as git;
 #[cfg(test)]
 mod shipped_set;
 pub use finding::{
-    escaped, slashed, sort_by_source, CommitId, Custom, Judged, ModelFinding, Position, Region,
-    RenderContext, Source,
+    escaped, slashed, sort_by_source, CommitId, Custom, Fix, Judged, ModelFinding, Position,
+    Region, RenderContext, Source,
 };
 pub use manifest::{FindError, Manifest, MANIFEST_NAME};
 pub use model::{Document, Model};

@@ -30,7 +30,7 @@
 //!
 //! | module | for |
 //! | --- | --- |
-//! | the crate root | the nouns every consumer meets: [`Manifest`], [`Model`], [`Document`], the findings, [`Finding`] and [`ModelFinding`], built by an extension as a [`Custom`], with their [`Source`], [`CommitId`], [`Region`] and [`Position`], [`MANIFEST_NAME`], [`CHECKER_VERSION`], [`component_dir`] |
+//! | the crate root | the nouns every consumer meets: [`Manifest`], [`Model`], [`Document`], the findings, [`Finding`] and [`ModelFinding`], built by an extension as a [`Custom`], with their [`Source`], [`CommitId`], [`Region`], [`Position`] and [`Fix`], [`MANIFEST_NAME`], [`CHECKER_VERSION`], [`component_dir`] |
 //! | [`cli`] | the `main` of a binary: the commands, running one, finding the project, refusing a build from another checkout, gathering a run's inputs |
 //! | [`extension`] | writing an extension: the two traits, what `check` hands them, and what they return |
 //! | [`document`] | reading a document's parse: prose regions, scopes, code spans, observations |
@@ -220,7 +220,7 @@ pub mod cli;
 // What an extension is written against, under the paths it has always had.
 pub use check::{document, extension};
 pub use check::{
-    CommitId, Custom, Document, FindError, Finding, Manifest, Model, ModelFinding, Position,
+    CommitId, Custom, Document, FindError, Finding, Fix, Manifest, Model, ModelFinding, Position,
     Region, Source, CHECKER_VERSION, MANIFEST_NAME,
 };
 

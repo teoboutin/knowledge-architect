@@ -214,11 +214,10 @@ file. An installed or generated file that differs by its line endings alone, as 
 or touches git or a hand-written file, and stays the reader's.
 
 - The order, per `design@check@fix-before-the-checks`: a manifest holding a refused declaration
-  writes nothing; then the agent files; then
-  the first three phases, over the tree as the install left it, which stop the run and write nothing
-  more; then the refusal of a partial commit's mismatch, below; then the generated files; then the
-  full check, whose report and exit code are the run's. With nothing to fix, the output is a plain
-  `check`'s.
+  writes nothing; then the full check, whose stop at the first three phases writes nothing; then
+  every refusal, the partial commit's mismatch below among them, before the first write; then the
+  fixes the findings carry, the agent files and the generated files; then the full check again,
+  whose report and exit code are the run's. With nothing to fix, the output is a plain `check`'s.
 - **A partial commit's mismatch is refused**, per `design@check@fix-refusal-mixed-state`. Where the
   index differs from HEAD, and a generated
   file `--fix` would write differs from the one the tree git's index would commit needs, `--fix`

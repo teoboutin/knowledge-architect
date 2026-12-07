@@ -4,7 +4,7 @@
 use std::fmt;
 use std::path::Path;
 
-use crate::model::{Custom, ModelFinding, RenderContext, Source};
+use crate::model::{Custom, Fix, ModelFinding, RenderContext, Source};
 
 /// A finding of a run.
 ///
@@ -59,6 +59,11 @@ impl Finding {
     /// The file it is in, where its source is a file.
     pub fn path(&self) -> Option<&Path> {
         self.source().and_then(Source::path)
+    }
+
+    /// The repair as data, where `check --fix` may apply it.
+    pub fn fix(&self) -> Option<&Fix> {
+        self.custom().and_then(|c| c.fix.as_ref())
     }
 
     /// Its location as a run prints it, empty for a finding with no place.

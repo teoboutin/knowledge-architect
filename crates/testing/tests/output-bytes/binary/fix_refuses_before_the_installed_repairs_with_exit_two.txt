@@ -72,27 +72,20 @@ wrote    .claude/workflows/knowledge-architect-tripwire-audit.js
 + .claude/skills/knowledge-architect-retrospective-intake/SKILL.md 38985 5b276428ce2ffcd7
 + .claude/skills/knowledge-architect-retrospective/SKILL.md 23852 15625a63c8ed2a84
 + .claude/skills/knowledge-architect-review/SKILL.md 22804 668f455da6b385e9
-+ .claude/skills/knowledge-architect-setup/SKILL.md 42638 c33825b28a337474
++ .claude/skills/knowledge-architect-setup/SKILL.md 42636 1bd00e4228c1e679
 + .claude/workflows/knowledge-architect-agentic-workflow-audit.js 23725 15b40301c0155eba
 + .claude/workflows/knowledge-architect-design-record-audit.js 32835 75c93150f25c7970
 + .claude/workflows/knowledge-architect-record-search.js 18342 571a00e7695c1aac
 + .claude/workflows/knowledge-architect-tripwire-audit.js 33113 a40da255c31ae05f
 --- index
 === run 2: check --fix
---- exit 1
+--- exit 2
 --- stdout
-fixed: wrote .claude/agents/knowledge-architect-adversarial-reviewer.md (installed)
-
-
-phase 2: 1 finding(s); phases 3 and 4 were not judged, because their findings would be computed over a model these leave incomplete
-walk: 19 file(s)
-checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
-README.md  the component `minimal` carries no README.md
-    → create it; every component carries the same documents, the project's root included
-FAILED: 1 finding above
 
 --- stderr
+error: these generated files would differ between the working tree and the staged tree: docs/open-issues/index.md
+  → to commit the staged changes: klarch index --staged, then klarch check --staged
+  → to fix the working tree as a whole: klarch index
 
 --- files
-~ .claude/agents/knowledge-architect-adversarial-reviewer.md 3634 7a92ef9c3230bfcf
 --- index

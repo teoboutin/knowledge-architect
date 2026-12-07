@@ -56,9 +56,8 @@ print exists whatever else the model misses. `init` writes where
 no model exists yet: its guarantee is that it judges every destination before its first write, per
 `design@create@init-asks-no-confirmation`, and it writes the indexes, as `check --fix` does, only
 once the three phases find nothing over what it wrote. `check --fix` writes
-no generated file over such a model either; it prints the stopped report and exits 1, having
-repaired before that gate only the installed files, whose bytes do not depend on the model, per
-`design@check@fix-before-the-checks`. `commits` judges
+nothing over such a model either, an installed file included; it prints the stopped report and
+exits 1, per `design@check@fix-before-the-checks`. `commits` judges
 no message's references against a commit whose tree stops early, and says so, since a message
 judged against an incomplete entity table is judged against nothing. The scan for citations of the
 range by SHA needs no entity table, so it still reads that message, per

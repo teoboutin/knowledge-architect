@@ -731,7 +731,7 @@ installed text, the section "Editing an installed skill or agent" of `path@agent
    `apply`, as "The work's cuts" says; `agents::repairs` leaves;
    `design@check@fix-before-the-checks` is rewritten, with the texts the table of "What is already
    decided" gives it, the claim of `fix_refuses_after_the_installed_repairs_with_exit_one` among
-   them. Builds: `planned@check@src/commands/apply.rs`, `path@check@src/agents.rs`,
+   them. Builds: `path@check@src/commands/apply.rs`, `path@check@src/agents.rs`,
    `path@check@src/commands/mod.rs`, `path@check@src/commands/history/tree.rs`,
    `path@check@src/check/generated.rs`, `path@create@src/command.rs`, the setup skill's source,
    `path@testing@tests/binary.rs`, the instrument's record and the head's design home. Claims:

@@ -164,7 +164,7 @@ deleted  .claude/agents/knowledge-architect-stray.md
 + .claude/skills/knowledge-architect-retrospective-intake/SKILL.md 38985 5b276428ce2ffcd7
 + .claude/skills/knowledge-architect-retrospective/SKILL.md 23852 15625a63c8ed2a84
 + .claude/skills/knowledge-architect-review/SKILL.md 22804 668f455da6b385e9
-+ .claude/skills/knowledge-architect-setup/SKILL.md 42638 c33825b28a337474
++ .claude/skills/knowledge-architect-setup/SKILL.md 42636 1bd00e4228c1e679
 + .claude/workflows/knowledge-architect-agentic-workflow-audit.js 23725 15b40301c0155eba
 + .claude/workflows/knowledge-architect-design-record-audit.js 32835 75c93150f25c7970
 + .claude/workflows/knowledge-architect-record-search.js 18342 571a00e7695c1aac

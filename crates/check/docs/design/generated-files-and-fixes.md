@@ -134,6 +134,10 @@ hand edit of a generated file or moving the unstaged file away.
 - It stages every entry in one locked write, so the index changes for all of them or for none: a
   held lock is exit 2 with the index as it was. How, and what a refused run can leave in the object
   store, is the doc comment of `stage_generated` in `path@git@src/snapshot.rs`.
+- It writes through `apply`, the one writer of the generated files, with git's index as the
+  destination the command chooses and no fix names, so a write into the index is refused, as a
+  write of `--fix` is, where it is no write of a listed generated file, and the one locked write and
+  the refusals above hold whoever built the fix.
 
 It writes into git, where `principle@safe-fix-definition` refuses a fix that touches git. That
 test is the one `--fix` applies before a fix, and `--fix` never applies this one, per
@@ -179,8 +183,8 @@ manifest, as one where the manifest is written and not yet staged, or a staged t
 phases 1 to 3, nothing is compared and the fix runs. Any other failure to compute the staged
 side refuses, naming it, such as an extension that cannot prepare over a snapshot: a comparison
 skipped in silence lets the partial commit through, per `design@model@a-failed-parse-is-loud`. The
-refusal is exit 2, or 1 where agent files were installed before it, since 2 promises an untouched
-tree, per `design@check@fix-exit-code-after-a-write`.
+refusal comes before the first write, per `design@check@fix-before-the-checks`, so it is exit 2,
+which promises an untouched tree, per `design@check@fix-exit-code-after-a-write`.
 
 A refusal wherever the tree holds both staged and unstaged changes loses: it also fires where
 the unstaged changes touch no input of a generated file and the fix is correct for both trees,
@@ -229,22 +233,33 @@ The design this decision did not keep: `rejected@check@fix-converting-old-entrie
 
 - `principle@safe-fix-definition`
 
-### A fix run over a manifest it accepts writes before the model's gate only what does not depend on the model, and the generated files only after the gate and every refusal, then runs the full check `##fix-before-the-checks`
+### A fix run writes only the fixes its full check's findings carry, after every refusal, then runs the full check again `##fix-before-the-checks`
 
 The order of a `--fix` run: `--fix` with `--staged` is refused while parsing; a manifest holding a
-refused declaration writes nothing; the installed files are repaired; phases 1 to 3 run over the
-tree as the repairs left it, and a finding there stops the run, printed as `check` prints a stop,
-with nothing more written; a partial commit's mismatch is refused, per
-`design@check@fix-refusal-mixed-state`, after the installed repairs, whose bytes are the same for
-both trees, and after the gate, whose model the comparison reads; the generated files are
-written, from the list `index` reads, after every destination is checked; the full check runs. The
-installed files' bytes do not depend on the model, so they are repaired before the gate, while a
-generated file is never written over an incomplete model, per `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`.
-Among the refusals checked before the first generated file is written are the assembled
-changelog's: the run writes no generated file while the assembled changelog would omit what a
-changelog crate holds, per `design@model@assembled-file-not-overwritten`. A deletion the install made is left as `design@check@fix-leaves-its-deletion-unstaged` says, and a
+refused declaration writes nothing; the full check runs, and a finding of phases 1 to 3 stops the
+run, printed as `check` prints a stop, with nothing written, an installed file included, per
+`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`; then the refusals, each
+before the first write: the generated list's, the assembled changelog's among them, so the run
+writes nothing while the assembled changelog would omit what a changelog crate holds, per
+`design@model@assembled-file-not-overwritten`, a partial commit's mismatch, per
+`design@check@fix-refusal-mixed-state`, and a destination that cannot be written safely; then
+`apply` writes the fixes the findings carry, and refuses the whole set before its first write where
+one is no kind `design@check@fix-scope` lists; then the full check runs again, and its report and
+exit code are the run's. With no fix to apply, the first check is the run's.
+
+The fixes are data the findings carry, so one full check decides what is wrong and what `--fix`
+repairs: each judgement is made once, and a reader of the report sees which findings a fix repairs.
+The nearest rival repairs the installed files before the gate of phases 1 to 3, since their bytes
+do not depend on the model, from a comparison made apart from the findings,
+`rejected@check@installed-repairs-before-the-gate`. One source of fixes over that rival: the session
+ranked a single source of fixes above the repair of the installed files in a run stopped at phases 1
+to 3, which no goal ranks. The cost falls on a pin move whose manifest phase 1 refuses, after which
+`--fix` installs none of the skills that explain the migration; `install-agent-skills` still
+installs over a tree that phases 2 or 3 stop.
+
+A deletion a fix made is left as `design@check@fix-leaves-its-deletion-unstaged` says, and a
 failed write exits as `design@check@fix-exit-code-after-a-write` says. The check stays the only
-verifier: `--fix` only writes before it verifies, so the rejected design of an `index` that prints
+verifier: `--fix` only writes between two checks, so the rejected design of an `index` that prints
 a diff and a `--write` that applies it, a second command answering whether a file is current in its
 own format, `rejected@check@index-diff-with-write-flag`, is not reopened.
 

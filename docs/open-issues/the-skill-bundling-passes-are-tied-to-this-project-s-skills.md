@@ -33,9 +33,10 @@ The parts that would form a reusable utility, and where each sits now:
 - the mapping from the source layout to the install layout, `install_path` in
   `path@agent-skills@build.rs`, per `design@agent-skills@content-mirrors-the-install-layout`;
 - the generated lists `FILES` and `SNIPPETS` of `path@agent-skills@src/lib.rs`;
-- the install, the repair of the installed copies and the deletion of unshipped owned files, in
-  `path@check@src/agents.rs` (`install_into`, `repairs`, `apply`, `owned_on_disk`), which the
-  owned-namespace check of `design@check@owned-namespace-check` uses.
+- the install and the deletion of unshipped owned files, in `path@check@src/agents.rs`
+  (`install_into`, `owned_on_disk`), the fixes of the installed copies the check attaches, in
+  `path@check@src/check/agents.rs`, and their write, in `path@check@src/commands/apply.rs`, which
+  the owned-namespace check of `design@check@owned-namespace-check` uses.
 
 What ties them to this project now:
 

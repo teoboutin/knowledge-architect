@@ -340,6 +340,7 @@ mod tests {
             links: &[],
             installed: &[],
             shipped: &[],
+            unlisted_shipped: &[],
             local_document_ignored: None,
             local_document_committed: false,
             judged: crate::check::Judged::WorkingTree,
