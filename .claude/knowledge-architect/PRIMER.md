@@ -295,7 +295,11 @@ decided by the agent that holds them.
 session does not take over a part of it while it is dispatched, such as its commit because that
 part alone is small. What an agent returns unfinished is a new piece, which the session judges. An
 agent reports what it acted on and what it did not, with why. Agents dispatched together each get
-a scratch directory of their own.
+a scratch directory of their own. A brief that asks the agent for a report file names its path, in
+the agent's scratch directory, and asks the agent to write the report whole there with a shell
+redirect, `cat > <path> <<'EOF'`, and to return the same report whole as text: the harness can
+refuse a report file a subagent writes with its file tool, by the file's name, and lets a shell
+redirect write it.
 
 **A conclusion that comes back gets an independent verification before the session acts on it**:
 a session other than the one that reported it, the dispatching session or an agent it dispatches,
@@ -641,9 +645,9 @@ design skill, as the backstop says.
 
 ### What a head stands on
 
-**The standing argument** is every premise whose failure would reopen the decision: the goal it
-derives a constraint from, as a reference with that constraint stated in one sentence beside it,
-and a decision of another Component it depends on, as a reference; the
+**The standing argument** is every premise whose failure would reopen the decision: where it
+derives a constraint from a goal, that goal, as a reference with that constraint stated in one
+sentence beside it, and a decision of another Component it depends on, as a reference; the
 measurement it rests on, with the command that takes it again, one a reader can run on the corpus
 it names: a script that no tree holds is replaced by such a command, or kept in the message of the
 commit that took it, which the head names by its subject; the fact that defeated its nearest
@@ -661,9 +665,9 @@ rivals in its body or in the `rejected` entries it cites. What the owner brings 
 | a judgement of what is plausible or of expected use | a premise, attributed as the owner's report and open to challenge |
 | an intent that states a purpose of the project, a scope that bounds one or a ranking between two, as `skill@knowledge-architect-goal-setting@goal-or-not` tests them, and that no goal and no recorded decision already serves against every rival it is cited to defeat | a goal, drafted under `skill@knowledge-architect-goal-setting`, which the head cites |
 | an argument, one that weighs a cost included | argued, and recorded on its merits |
-| an approval of the session's default, threshold or weighing, whatever its words ("approved", "agreed", "all defaults approved", "accepted the cost") | no ground: the session's decision, kept in a plan document's items and the commit message; at a fork, the session's ranking, in the weak form below |
+| an approval of the session's default, threshold or weighing, whatever its words ("approved", "agreed", "all defaults approved", "accepted the cost") | no ground of a head: the session's decision, kept in a plan document's items and the commit message; at a fork, the session's ranking, in the weak form below. It is still the owner's word on what the owner was shown, for a text that reserves a question to the owner or protects a ruling of the owner from a later change |
 | a reading of a source | the source |
-| a choice the argument leaves open, made by the owner: a pick at a fork against the session's default or with none offered, a threshold the owner sets, a local cost the owner accepts | first, ask whether the choice shows a ranking between two purposes that holds across decisions, which is then a goal to draft; otherwise, the weak form: "X over Y: the owner ranked <cost> above <cost>, which no goal ranks" |
+| a choice the argument leaves open, made by the owner against the session's default or with none offered: a pick at a fork, a threshold the owner sets, a local cost the owner accepts | first, ask whether the choice shows a ranking between two purposes that holds across decisions, which is then a goal to draft; otherwise, the weak form: "X over Y: the owner ranked <cost> above <cost>, which no goal ranks" |
 
 A preference about a mechanism, or an intent that is none of those three, is no case of its own:
 it is an argument, or a choice at a fork.
@@ -810,3 +814,7 @@ that text.
   pin crosses that version, per `skill@knowledge-architect-setup@moving-the-pin`.
 - **horizon**: the occasions after which a tripwire that has not fired leaves its home, which its
   `**Watches until:**` line names, per `skill@knowledge-architect-issue-tracking@tripwire-entry`.
+- **crate**: a crate is the package one `Cargo.toml` declares, and a Component that holds Rust code
+  in its own files is one, per `skill@knowledge-architect-component-creation@component-crates`; in
+  "crate root" and "crate-level", and in Rust's syntax such as `pub(crate)`, the word keeps Rust's
+  own sense, one library or binary target of a package, compiled as one unit.

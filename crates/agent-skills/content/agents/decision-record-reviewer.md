@@ -19,8 +19,8 @@ designs, on a reversal and on where the deliberation is kept, `agent@knowledge-a
 **Establish the state of the tree yourself.** A brief that describes the change is a lead, and a
 disagreement between the brief and the tree is itself a finding. A plan document the brief hands
 you is the plan the work was built against: read it for what it said would land where. A home that
-does not carry what the plan document says landed there is a finding: a harvest row, an approved
-thread, a rejected design its recording tests admit.
+does not carry what the plan document says landed there is a finding: a harvest row whose work
+landed, an approved thread, a rejected design its recording tests admit.
 
 **Reproduce anything you assert.** Run the command, read the file, quote the output. Drop what you
 cannot reproduce.

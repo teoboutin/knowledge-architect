@@ -104,11 +104,9 @@ message of the owner the brief names.
   the session started, tell the subagent to read it from disk and to follow the disk where its
   copy differs.
 - **Every brief names a path for the reviewer's report, in its scratch directory, and asks the
-  reviewer to write the report whole there with a shell redirect, `cat > <path> <<'EOF'`, and to
-  return the same report whole as text.** The harness can refuse a report file a subagent writes
-  with its file tool, and lets a shell redirect write it; the file is the copy the record of the
-  review is built from, since a compaction of the conversation keeps no report, and the text
-  returned keeps the findings in the transcript the transcript reviewer reads.
+  reviewer to write it and return it as `primer@dispatching-work` says.** The file is the copy the
+  record of the review is built from, since a compaction of the conversation keeps no report, and
+  the text returned keeps the findings in the transcript the transcript reviewer reads.
 - **The dispatcher does not defend the work.** Findings arrive as claims to check, not as attacks to
   answer. Verify each against the tree before relaying or acting on it; a reviewer can be wrong, and
   saying so requires the same reproduction the reviewer owed.
@@ -239,8 +237,9 @@ the reviewer finds misstated is the owner's, and is put to the owner.
   reads as it did. A message is judged against its own commit: a plan it states that a later commit
   of the branch changes is no mistake when the later commit's message names the change.
 - **A paragraph in the commit message** records each round of the review, the axes dispatched
-  together and the repairs of their findings: the message of that round's last repair commit, or,
-  where the round leaves no repair commit, the message of the branch's last commit, reworded as the
+  together and the repairs of their findings: the message of a repair commit of that round, or of a
+  later commit of the branch, which names the round it records; or, where the round leaves no
+  repair commit and no commit follows it, the message of the branch's last commit, reworded as the
   bullet above repairs a message. A record stays in the commit that holds it: a later round's
   record names, by subject, each commit that holds an earlier round's record. A record carried by a message rides on a commit that
   changes a file: a commit of its own changes none, and the rebase merge drops it. Where no

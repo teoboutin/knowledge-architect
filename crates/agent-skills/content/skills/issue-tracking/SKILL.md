@@ -245,7 +245,9 @@ before you delete.
 **A sentence about the past whose reference dangles is rewritten to state the present, or
 removed**: what an earlier step wrote, what an entry once said. Its history stays in the commit
 messages. It is never retargeted to the new name, which would make it false, and never turned into
-plain text, which takes it out of the check. A verbatim quotation of the owner that names a renamed
+plain text, which takes it out of the check. A sentence about a design, rather than about a name as
+it was written, is rewritten to the present when it cites the design where it now stands, such as a
+head reversed into `register@*@rejected` under its own slug, cited by that kind. A verbatim quotation of the owner that names a renamed
 entry is left as it is, with a reference to the current entry beside it. A record of a deliberation
 names the entry as `primer@where-knowledge-goes` says instead.
 

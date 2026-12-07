@@ -220,7 +220,7 @@ so in one line rather than being omitted, so a reader can tell an empty section 
 
 | section | holds |
 | --- | --- |
-| Status and audience | what the document is for; that it leaves when its work lands; that where it and a design home disagree on a point its section "What is already decided" does not list as reversed or rewritten, the design home wins; that every name it uses is defined in it or exists in the code; that where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what waits; and the message where the discussion begins in each session it spans, as the assembly below says |
+| Status and audience | what the document is for; when it leaves, citing `skill@knowledge-architect-planning@plan-document-leaves` rather than restating it; that where it and a design home disagree on a point its section "What is already decided" does not list as reversed or rewritten, the design home wins; that every name it uses is defined in it or exists in the code; that where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what waits; and the message where the discussion begins in each session it spans, as the assembly below says |
 | How the work is done | in a milestone document: a pointer to `skill@knowledge-architect-planning@working-a-slice`, with an instruction to read it whole before each slice, and any addition the milestone's work needs. In a spec: one line naming this skill |
 | Names | every project shorthand the document uses, expanded to the file, function or command it names |
 | What the work is | what exists today at each site the work touches; what is outside the work and why, each exclusion naming the work or the decision that owns it |
@@ -279,8 +279,10 @@ argument. A slice's design audit searches the record with the two `README.md` fi
 **Content rules.**
 
 - **No untested code snippet is presented as authority.** An implementer forces an authoritative
-  snippet into the code at any cost and copies its comments verbatim. A snippet in a plan document
-  is labelled as an illustration of a shape. A detailed step-by-step implementation plan, if one is
+  snippet into the code at any cost and copies its comments verbatim. A snippet of code in a plan
+  document is labelled as an illustration of a shape. An interface the work decides, such as a
+  command line, its flags or an output format, is no snippet: it is stated as text in the decided
+  design. A detailed step-by-step implementation plan, if one is
   ever written for a less capable implementer, covers a bounded amount of work and opens by saying
   that its content rests on assumptions and may be wrong.
 - **A statement about existing code is a claim, not a hypothesis.** It is checked against the tree
@@ -631,8 +633,7 @@ The work of a spec follows this procedure too, as its last paragraph says.
 built as they write it until the owner rules on it, and its branch merges once the owner has, per
 `primer@question-authority`. A scope change listed there does not start
 before its ruling. A load-bearing gap of point 2 is not such a default, even where the message
-that puts it to the owner names one: it stops the slice, the whole of which rests on the decided
-design the gap defeats or on the ruling the documents reserve to the owner.
+that puts it to the owner names one: it stops the part of the slice point 2 says.
 
 1. **Ground**: the Component's `CLAUDE.md`, its design home, its `rejected` home; then the
    milestone's `README.md` entire, then the slice's `README.md`, and the items of a
@@ -722,7 +723,10 @@ design the gap defeats or on the ruling the documents reserve to the owner.
      `primer@question-authority`.
    - **Load-bearing.** The gap is material, or needs a ruling the document marks as the owner's.
      Record it in the slice's spec as open at the audit, with the discriminating fact, stop the
-     slice, and open a design session with the owner under `skill@knowledge-architect-design`.
+     part of the slice that rests on the decided design the gap defeats or on the ruling the
+     documents reserve to the owner, and open a design session with the owner under
+     `skill@knowledge-architect-design`. The rest of the slice is built on the decided design as
+     it stands.
      - A gap whose ruling the document marks as the owner's, and whose shapes can be stated in
        full, each with its consequence, takes the form of the paragraph after these sorts, and waits
        for the ruling.
@@ -730,7 +734,7 @@ design the gap defeats or on the ruling the documents reserve to the owner.
        full session. Its converged design goes into the milestone's documents by the rule of `skill@knowledge-architect-planning@spec-contents`,
        and owes the reviews of `skill@knowledge-architect-planning@plan-reviews`.
 
-     The slice resumes from the ruling or the converged design.
+     The part that stopped resumes from the ruling or the converged design.
 
    A choice among shapes that can be stated in full, each with its consequence, is put to the owner
    in one message, with a default; several such gaps go in one question, each under a label,
@@ -750,19 +754,25 @@ design the gap defeats or on the ruling the documents reserve to the owner.
    which misses a phrase split over a line break and a site written in other words. Who carries
    the implementation, the session or an agent it dispatches, is judged as
    `primer@dispatching-work` says.
-4. **Review of the work**, per `skill@knowledge-architect-review`. A repair lands as
-   `skill@knowledge-architect-review@what-review-leaves` says.
+4. **Review of the work at its checkpoints**, per `skill@knowledge-architect-review`, at the
+   moments the skill of the activity that produced it names, such as each checkpoint of
+   `skill@knowledge-architect-development` for code. It is not the review before the merge, which
+   point 6 holds. A repair lands as `skill@knowledge-architect-review@what-review-leaves` says.
 5. **The report** on each acceptance criterion judged at this slice, as
    `skill@knowledge-architect-planning@acceptance-criteria` says.
-6. **The harvest**, per the harvest row of the slice's spec: the decisions and the losing
+6. **The harvest**, per the harvest row of the slice's spec, and, at the milestone's last slice, the
+   harvest row of the milestone document itself, which this harvest completes before the
+   milestone leaves: the decisions and the losing
    alternatives under `skill@knowledge-architect-decision-recording`, then the premortem's causes, judged and
    written as `skill@knowledge-architect-decision-recording@ruled-tripwires` says, and the issues under
    `skill@knowledge-architect-issue-tracking`. `skill@knowledge-architect-decision-recording`, which
    the harvest loads, delivers what earns a head and how it is shaped, the thread's slug and its
    mapping included. The row names what is judged; the entry tests and the tests for a losing
-   alternative decide whether each decision and each alternative earns an entry, the rules on a head's shape
-   decide how the decisions are cut into heads, and they govern where the two disagree: an item of the row the tests exclude is named in the harvest's commit,
-   with the test it fails. Where a design home is a directory, a new subdocument is
+   alternative decide whether each decision and each alternative earns an entry,
+   `skill@knowledge-architect-decision-recording@when-recording-happens` whether its work has landed,
+   the rules on a head's shape
+   decide how the decisions are cut into heads, and they govern where the two disagree: an item of the row the tests or that section exclude is named in the harvest's commit,
+   with the test or the rule it fails. Where a design home is a directory, a new subdocument is
    linked from its README. A head the harvest touches that the plan's list did not name owes, in the
    harvest, what `skill@knowledge-architect-decision-recording@head-writing` says a head that list
    missed owes, and is named in the harvest's commit as missed by the list. **The harvest's review is the review before the merge**, as
@@ -795,11 +805,11 @@ design the gap defeats or on the ruling the documents reserve to the owner.
 
 - point 1, the grounding;
 - point 2, the design audit, only when the work does not start in the session where the discussion
-  converged, or when commits other than the spec's own have landed on the main branch since the
-  spec was written. Otherwise the session goes straight to the work, since the design was read
-  against the tree as it stands;
+  converged, or when commits other than those of the branch that wrote the spec have landed on the
+  main branch since the spec was written. Otherwise the session goes straight to the work, since the
+  design was read against the tree as it stands;
 - point 3, the claims and checks of each step;
-- point 4, the review of the work, once;
+- point 4, the reviews at the checkpoints of its steps;
 - points 5 and 6, the report and the harvest, in the commits that land the work;
 - point 7, the deletion of the spec's directory, in a commit of its own after the review before the
   merge, as in `skill@knowledge-architect-planning@plan-document-leaves`.

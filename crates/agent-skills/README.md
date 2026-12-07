@@ -61,8 +61,9 @@ The other skills load at a moment, not in that sequence:
 
 ## Extending an installed skill
 
-An installed file is overwritten by every install and compared byte for byte with the version the
-project pins, so a project never edits one. A project that needs more than an installed skill
+An installed file is overwritten by every install and compared with the text the pinned version
+ships, rendered for the project and line endings apart, so a project never edits one. A project that
+needs more than an installed skill
 gives it writes a skill of its own beside it:
 
 - named with the project's prefix and the activity of the installed skill it extends, as a

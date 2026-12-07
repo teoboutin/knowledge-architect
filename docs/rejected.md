@@ -126,7 +126,7 @@ crate whose manifest holds `knowledge-architect-agent-skills = "=0.99.0"`, packa
 `cargo publish --dry-run --no-verify` in a directory outside every repository, stops with "failed to
 select a version for the requirement `knowledge-architect-agent-skills = "=0.99.0"`", exit 101.
 
-### The session pushing a release's tag, and deleting a pushed one `##session-pushes-the-release-tag`
+### The session pushing a release's tag, and deleting a pushed one, where the owner did not ask it to `##session-pushes-the-release-tag`
 
 `live`. Refuted by an observation of an outside tool: the harness's auto mode refused the tag push
 to the session in the release of 0.10.0, before `git tag` ran. The deletion pushes the same ref,

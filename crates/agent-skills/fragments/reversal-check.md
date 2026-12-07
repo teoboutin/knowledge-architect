@@ -13,7 +13,8 @@ touches, then `git log -G'<term>'` for the argument behind them. Say in the comm
 searched and what it returned. A search that returned nothing is a finding worth one line there.
 
 **If nothing holds it, carry on to the entry tests of `primer@design-heads`.** If something does, do all of the following, in the same
-change:
+change, which for a decision a plan document carries is its harvest, per
+`skill@knowledge-architect-decision-recording@when-recording-happens`:
 
 %% Stated by this fragment alone, so no head. Its rival, the successor kept in the incumbent's
 %% Component, prevents two homes no better, since the incumbent leaves its home in the same change
@@ -27,7 +28,9 @@ change:
   this change, so no commit holds two homes for one question.
 - **It earns durable text whatever the entry tests of `primer@design-heads` say.** The
   incumbent's head now states something false, so the minimum is rewriting it, or replacing it by
-  the successor's head where the successor goes to another Component. The entry tests
+  the successor's head where the successor goes to another Component; a rewrite keeps no statement
+  whose premise the successor defeats, each kept statement argued again as a dependant's argument
+  is. The entry tests
   decide whether a _new_ decision earns an entry, not whether a false one may stand.
 - **Rewrite the head in place** where the Component is the incumbent's (`skill@knowledge-architect-decision-recording@current-design`), and give the new statement its own slug when it is a new
   statement. Keep the old slug only where it still names the same decision. The slug and the
@@ -35,7 +38,8 @@ change:
   cheap, and the checker lists every reference it leaves dangling in the files it reads, per
   `primer@where-knowledge-goes`.
 - **Move the incumbent into the `register@*@rejected` of the successor's Component** (`skill@knowledge-architect-decision-recording@losing-alternatives`) with its reason and a
-  validity marker, stated as strongly as it was originally made, if it meets one of the tests of `skill@knowledge-architect-decision-recording@losing-alternatives`, and cite it from the new head.
+  validity marker, stated as strongly as it was originally made, if it meets one of the tests of `skill@knowledge-architect-decision-recording@losing-alternatives`, and cite it from the new head,
+  or, where nothing is built in its place, from the head of absence that section's table asks for.
   Where that Component is another, the `rejected` entries the incumbent's head cited move with it
   wherever the successor's argument covers them; one it does not cover, that no other head cites
   and for which no head of absence is written, leaves its home.

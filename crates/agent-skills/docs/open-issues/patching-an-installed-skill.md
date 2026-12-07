@@ -5,7 +5,8 @@ kind: todo
 
 ## Summary
 
-An installed skill is compared byte for byte with the version the project pins, so a project
+An installed skill is compared with the text the pinned version ships, rendered for the project and
+line endings apart, so a project
 cannot edit it. A project adds to it through a skill of its own, and the installed
 agent-configuration skill says such an addition "never contradicts" the installed text. A project
 whose need is to change or remove one instruction of an installed skill has no sanctioned means.

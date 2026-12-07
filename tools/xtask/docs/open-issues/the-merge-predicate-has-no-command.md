@@ -52,6 +52,18 @@ the skipped run; the narrowing of the goals, 2026-11-01, which wrote a polling l
 stopping while a run was in progress; and the session that closed about twenty issues before a
 release, 2026-11-01.
 
+Three more failures of the commands the root's points 4 and 5 give, from the retrospective files
+received at the intake of seventy-nine files, each met by a loop its session wrote: the watch of
+point 4 polled for 22 minutes on a pull request that conflicted with main, on which GitHub started
+no run (P1 of 2026-12-06-knowledge-architect-history-slice-1); `gh run watch` exited non-zero on
+"failed to get run: HTTP 502: Server Error" while the run was in progress, which reads as a failed
+CI (P1 of 2026-12-07-knowledge-architect-feature-worktree-entry-by-cd); and point 5's read of the
+run of `platforms.yml` has no wait, and two loops written for it exited while the Windows job was
+`IN_PROGRESS` (P1 of 2026-12-05-knowledge-architect-goal-case-answer-by-layer). The commands of
+the root carry an exit on the conflict, a second watch after an error of `gh`, and a wait before
+the platforms read since the intake's branch; a command of the tool would carry the same
+conditions with tests.
+
 ### Why it matters
 
 The procedure is run by hand at each merge, and a step missed loses a check: a wait that stops on

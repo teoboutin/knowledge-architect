@@ -406,7 +406,10 @@ To move to another version:
    branch of its own started from the main branch once the pin move has merged into it, so that
    the audit's range holds the audit's work alone. The pin move's branch opens one `todo` issue per
    axis or review listed, in the root Component, which the commit of that audit or review closes, so the owed audit or review is held by
-   a register until it runs. The session that merges the pin move puts each owed audit or review
+   a register until it runs. An axis whose whole corpus is empty when the pin moves, such as the
+   tripwire axis in a project that holds no tripwire, is neither run nor opened as an issue: the
+   pin move's commit message names it, with the listing that shows its corpus empty. The session
+   that merges the pin move puts each owed audit or review
    to the owner in the message that reports the merge, its default to run it next. Such a Migration
    entry changes the rules the project's existing record must meet, and the audit brings that record
    to them.

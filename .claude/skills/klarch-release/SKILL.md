@@ -125,7 +125,10 @@ On a branch of its own, `release-<version>`, under the Git rules of the root `CL
    or several, each briefed with some of its predicates or a sub-range of that range, at your
    judgement; an entry's net effect, per `design@knowledge-architect@changelog-entries`, is judged
    by an agent given the whole range. A repair lands as `skill@knowledge-architect-review@what-review-leaves` says, and
-   each of steps 2 and 4 to 8 whose result the repair changes runs again on the head.
+   each of steps 2 and 4 to 8 whose result the repair changes runs again on the head. A tripwire
+   whose horizon passes at this release's tag is deleted on this branch, as its horizon's exit
+   says: no branch is opened between this review and the tag of step 11, made on main once this
+   branch merges.
 
 ## Merge, then publish `##merge-then-publish`
 
@@ -140,9 +143,10 @@ On a branch of its own, `release-<version>`, under the Git rules of the root `CL
     crate's `trustpub_only` field, at step 6's second address, is `true`: it verifies that trusted
     publishing is required, so that a publish with no configured publisher fails, and not the
     configuration itself, per `design@knowledge-architect@owner-confirms-the-trusted-publisher`.
-    Run the first two commands below, then give the owner the last two: the tag and its push, which
-    starts `path@knowledge-architect@.github/workflows/release.yml`, are the owner's, since the
-    harness's auto mode refused the push to the session in a release, per
+    Run the first two commands below, then give the owner the last two, which you run yourself only
+    where the owner asks you to: the tag and its push, which starts
+    `path@knowledge-architect@.github/workflows/release.yml`, are the owner's, since the harness's
+    auto mode refused the push to a session that ran it as this step's own, per
     `design@knowledge-architect@owner-pushes-the-release-tag`.
 
     `<main checkout>` is the first path `git worktree list` prints: git refuses to check out main in
@@ -155,7 +159,7 @@ On a branch of its own, `release-<version>`, under the Git rules of the root `CL
     git -C <main checkout> push origin v<version>
     ```
 
-    Once the owner says the push ran, run `git ls-remote origin refs/tags/v<version>`, and go on
+    Once the push has run, run `git ls-remote origin refs/tags/v<version>`, and go on
     only when it prints the tag's line: it exits 0 whether or not origin holds the tag.
 12. **The owner's approval.** The workflow's `verify` job checks that the tag names a commit on
     main and the version every crate carries, and its `gates` job runs the gates on Linux, Windows
@@ -215,9 +219,9 @@ The `publish` job uploads the crates one by one, in the order of its list in
 already holds. A crate it uploaded stays published.
 
 - **The `verify` job or the `gates` job failed, the owner declined, or nothing was uploaded**:
-  delete the tag, with `git push origin :refs/tags/v<version>`, which you give the owner to run, as
-  step 11's push;
-  once the owner says it ran, run `git ls-remote origin refs/tags/v<version>`, and only when it
+  delete the tag, with `git push origin :refs/tags/v<version>`, which you give the owner to run, or
+  run where the owner asks you to, as step 11's push;
+  once it has run, run `git ls-remote origin refs/tags/v<version>`, and only when it
   prints nothing, `git tag -d v<version>`; repair on a branch, run again on its head the steps that
   step 9 names for a repair, and release the same version again from step 9.
 - **Some crates were uploaded**: re-run the failed job, `gh run rerun <run id> --failed`, from the

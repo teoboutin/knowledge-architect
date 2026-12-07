@@ -360,9 +360,10 @@ rule, `design@agent-skills@new-slug-refused-by-design-or-rejected-entry`.
 
 When a thread of a design discussion closes `approved` or `argued`, each decision it carries, per
 `design@agent-skills@thread-yields-its-decisions-at-closure`, earns an entry or none, and the text
-that keeps the deliberation states the mapping from the thread to the slug of each entry it gave,
-`#<thread> → <slug-1>, <slug-2>`: the plan document's harvest row on the full path, or the commit
-message on the bounded path. `git log --grep` on the thread's name then finds a commit message that
+that keeps the deliberation states the mapping from the thread to each entry it gave, in the plan
+document's harvest row on the full path, or in the commit message on the bounded path:
+`#<thread> →` followed by each entry's reference, or its bare slug while the tree does not hold
+the entry yet, the forms of `primer@where-knowledge-goes`. `git log --grep` on the thread's name then finds a commit message that
 states the mapping, and `git log -G` a plan document's diff that does. The installed writing
 procedure of a head, `path@agent-skills@fragments/head-writing.md`, states the mapping, the design
 skill names the harvest row's mapping as the one place a plan document keeps a thread's plain name,

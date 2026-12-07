@@ -289,10 +289,11 @@ the reviewer already holds its report and a tool that writes it.
 
 ### A subagent writes a report file with a shell redirect, since the harness refuses its file tool on a report file by its name `##report-written-through-the-shell`
 
-A reviewer, a record searcher filling its `report.md`, the code-split scout, and the report step of
-an audit's saved workflow write their report file with a shell redirect, `cat > <path> <<'EOF'`, or, for the
-searcher, by `Edit` of the skeleton, never by `Write`, and fall back to returning the report as text
-where the harness refuses the write. The record search's saved workflow writes a report its
+A reviewer, a record searcher filling its `report.md`, the code-split scout, the report step of
+an audit's saved workflow, and any other dispatched agent whose brief asks a report file, as
+`primer@dispatching-work` tells every brief, write their report file with a shell redirect,
+`cat > <path> <<'EOF'`, or, for the searcher, by `Edit` of the skeleton, never by `Write`, and fall
+back to returning the report as text where the harness refuses the write. The record search's saved workflow writes a report its
 searcher returned as text into that searcher's `report.md` by a shell redirect, at the step of
 `design@agent-skills@report-loop-in-the-workflow` that writes it. An auditor writes each draft under
 the name its brief gives, and with a shell redirect where the file tool is refused: the saved
@@ -657,7 +658,8 @@ The review skill has a mistaken message that the amend of
 `design@agent-skills@a-message-repaired-by-amend-only-on-the-newest-commit-with-a-clean-tree` does
 not reach repaired by `{{command}} history reword`, which reaches every commit of the branch's range,
 the newest included, and leaves the index and the working tree as they were; the record of a round
-that leaves no repair commit rewords the branch's last commit the same way. This repository's root
+that leaves no repair commit, and that no later commit follows, rewords the branch's last commit the
+same way. This repository's root
 `CLAUDE.md`, `instructions@git-workflow` point 2, gives the same procedure. A rewrite that checks out
 no tree is the second exception of `design@knowledge-architect@history-edited-only-with-a-clean-tree`,
 so the repair needs no clean tree. The rival, a history edit only with no uncommitted work in the

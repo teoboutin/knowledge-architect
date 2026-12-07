@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-26 entries
+27 entries
 
 | kind | title |
 | --- | --- |
@@ -27,6 +27,7 @@
 | question | [Would the model's structural findings be better checked at scan time?](the-structural-findings-might-be-checked-at-scan-time.md) |
 | todo | [References are read in Markdown and Rust files only](references-are-read-in-markdown-and-rust-only.md) |
 | todo | [The questions the walk and the path check ask git about ignored paths, fixed on one branch](the-ignore-questions-of-the-walk-on-one-branch.md) |
+| todo | [The refusal of a `path` reference at a plan names no relative link, the form a plan's `README.md` uses for a file beside it](the-refusal-of-a-path-inside-a-plan-names-no-relative-link.md) |
 | todo | [The scanner's reading of a span or a heading that differs from what the text means, fixed on one branch](the-scanner-s-reading-of-spans-and-headings-on-one-branch.md) |
 | todo | [The walk does not report the untracked files git's per-clone exclude file removes from it](the-walk-does-not-report-what-the-per-clone-exclude-file-removes.md) |
 | todo | [A row of `\[walk\]` may keep out a file the model requires, and only one such case is reported](the-walk-may-exclude-a-file-the-model-requires.md) |

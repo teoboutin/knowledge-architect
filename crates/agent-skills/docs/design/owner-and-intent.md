@@ -130,8 +130,9 @@ not read, a reference in a comment is not checked, which weakens this record the
 ### A design head carries the standing argument, and history carries the deliberation `##standing-argument-in-head`
 
 A design head carries the decision and its standing argument: every premise whose failure would
-reopen it, which is the goal it derives a constraint from, as a reference with that constraint
-stated in one sentence beside it, a decision of another Component it depends on, as a reference,
+reopen it, which is, where it derives a constraint from a goal, that goal, as a reference with
+that constraint stated in one sentence beside it, a decision of another Component it depends on,
+as a reference,
 the measurement it rests on, with the command that takes it again, and
 the fact that defeated its nearest rival. The deliberation, which is what was weighed, in which
 order, what evidence was built and who ruled what, stays in the `deliberation.md` of the plan

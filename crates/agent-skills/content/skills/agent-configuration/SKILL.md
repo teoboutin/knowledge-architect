@@ -176,8 +176,9 @@ only repeats one is removed.
 
 ## Installed files are never edited {{slug:installed-files-never-edited}}
 
-An installed file is compared byte for byte with the version the project pins, and the install
-overwrites it. **A change the project needs is a project skill or agent of its own**,
+An installed file is compared with the text the pinned version ships, rendered for the project and
+line endings apart, and the install overwrites it. **A change the project needs is a project skill
+or agent of its own**,
 with its own name. It adds to the installed text: an extra step,
 an extra review axis, a convention of the project. It never contradicts it. Where it would have to
 contradict it, the installed text is wrong for this project: say so to the owner.

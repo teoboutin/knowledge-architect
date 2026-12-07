@@ -353,9 +353,9 @@ design skill, as the backstop says.
 
 ### What a head stands on
 
-**The standing argument** is every premise whose failure would reopen the decision: the goal it
-derives a constraint from, as a reference with that constraint stated in one sentence beside it,
-and a decision of another Component it depends on, as a reference; the
+**The standing argument** is every premise whose failure would reopen the decision: where it
+derives a constraint from a goal, that goal, as a reference with that constraint stated in one
+sentence beside it, and a decision of another Component it depends on, as a reference; the
 measurement it rests on, with the command that takes it again, one a reader can run on the corpus
 it names: a script that no tree holds is replaced by such a command, or kept in the message of the
 commit that took it, which the head names by its subject; the fact that defeated its nearest
@@ -373,9 +373,9 @@ rivals in its body or in the `rejected` entries it cites. What the owner brings 
 | a judgement of what is plausible or of expected use | a premise, attributed as the owner's report and open to challenge |
 | an intent that states a purpose of the project, a scope that bounds one or a ranking between two, as `skill@knowledge-architect-goal-setting@goal-or-not` tests them, and that no goal and no recorded decision already serves against every rival it is cited to defeat | a goal, drafted under `skill@knowledge-architect-goal-setting`, which the head cites |
 | an argument, one that weighs a cost included | argued, and recorded on its merits |
-| an approval of the session's default, threshold or weighing, whatever its words ("approved", "agreed", "all defaults approved", "accepted the cost") | no ground: the session's decision, kept in a plan document's items and the commit message; at a fork, the session's ranking, in the weak form below |
+| an approval of the session's default, threshold or weighing, whatever its words ("approved", "agreed", "all defaults approved", "accepted the cost") | no ground of a head: the session's decision, kept in a plan document's items and the commit message; at a fork, the session's ranking, in the weak form below. It is still the owner's word on what the owner was shown, for a text that reserves a question to the owner or protects a ruling of the owner from a later change |
 | a reading of a source | the source |
-| a choice the argument leaves open, made by the owner: a pick at a fork against the session's default or with none offered, a threshold the owner sets, a local cost the owner accepts | first, ask whether the choice shows a ranking between two purposes that holds across decisions, which is then a goal to draft; otherwise, the weak form: "X over Y: the owner ranked <cost> above <cost>, which no goal ranks" |
+| a choice the argument leaves open, made by the owner against the session's default or with none offered: a pick at a fork, a threshold the owner sets, a local cost the owner accepts | first, ask whether the choice shows a ranking between two purposes that holds across decisions, which is then a goal to draft; otherwise, the weak form: "X over Y: the owner ranked <cost> above <cost>, which no goal ranks" |
 
 A preference about a mechanism, or an intent that is none of those three, is no case of its own:
 it is an argument, or a choice at a fork.
@@ -982,11 +982,12 @@ choices whose option space genuinely is closed and consequence-free.
       gates pass, no work is stopped by it, no review reports it as a defect of the decision, and no
       request names it. A failure that fails a test or a check, stops the work that meets it, or
       arrives as a request for what the decision refused reaches the decision without a tripwire.
-      Where a script could compute the firing, write that check instead. A check of the work being
+      Where a script could compute the firing, write that check instead: in the work, where its scope
+      admits the check, and otherwise as a `todo` issue that names it. A check of the work being
       built is no tripwire: it is that work's acceptance criterion where its firing would show a
       decision wrong and it meets conditions 1, 3 and 4, and otherwise a claim of the step that builds
-      it. A check that can be written only after another event,
-      such as the end of a migration, is a `deferred` issue whose trigger is that event.
+      it. A check that can be written only after another event, such as the end of a migration, is a
+      `deferred` issue whose trigger is that event.
    2. **The evidence lands where tripwires are read.** It is in the tree, the history, an audit
       report, or a retrospective file the intake receives. Evidence that exists only in a session's
       transcript, or only in what the owner sees while driving a session, reaches no occasion that
