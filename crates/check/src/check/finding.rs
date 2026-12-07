@@ -39,8 +39,7 @@ pub enum Finding {
     Changelog(Found<ChangelogFinding>),
     /// A finding `commits` raises itself.
     Commits(Found<CommitsFinding>),
-    /// A finding whose text its producer wrote: an extension's, or one of a family not yet
-    /// converted.
+    /// A finding whose text its producer wrote: an extension's.
     Custom(Custom),
 }
 
@@ -131,45 +130,6 @@ impl Finding {
             Finding::Commits(_) => "commits",
             Finding::Custom(custom) => custom.check,
         }
-    }
-}
-
-/// The constructors of a [`Custom`] of this crate's families, each family named as its `check`,
-/// until `spec@plans@structured-findings` gives each family its variants.
-impl Finding {
-    /// [`Custom::at`], as a `Finding`.
-    pub(crate) fn at(
-        check: &'static str,
-        name: &'static str,
-        file: impl AsRef<Path>,
-        line: u32,
-        what: impl Into<String>,
-        action: impl Into<String>,
-    ) -> Self {
-        Custom::at(check, name, file, line, what, action).into()
-    }
-
-    /// [`Custom::in_file`], as a `Finding`.
-    pub(crate) fn in_file(
-        check: &'static str,
-        name: &'static str,
-        file: impl AsRef<Path>,
-        what: impl Into<String>,
-        action: impl Into<String>,
-    ) -> Self {
-        Custom::in_file(check, name, file, what, action).into()
-    }
-
-    /// [`Custom::of_a_listed_name`], as a `Finding`.
-    #[allow(dead_code)]
-    pub(crate) fn of_a_listed_name(
-        check: &'static str,
-        name: &'static str,
-        file: &Path,
-        what: impl Into<String>,
-        action: impl Into<String>,
-    ) -> Self {
-        Custom::of_a_listed_name(check, name, file, what, action).into()
     }
 }
 
