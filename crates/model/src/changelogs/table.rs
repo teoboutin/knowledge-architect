@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use serde::Deserialize;
 
 use super::Version;
-use crate::finding::Finding;
+use crate::finding::ModelFinding;
 use crate::manifest::{normalise_one, MANIFEST_NAME};
 
 /// The table as written. `categories` is required: the categories are the project's, so none is
@@ -117,10 +117,16 @@ impl ChangelogTable {
 pub(crate) fn resolve(
     declared: &Declared,
     names: &[String],
-    complaints: &mut Vec<Finding>,
+    complaints: &mut Vec<ModelFinding>,
 ) -> ChangelogTable {
     let mut complain = |what: String, action: &str| {
-        complaints.push(Finding::in_file(MANIFEST_NAME, what, action));
+        complaints.push(ModelFinding::in_file(
+            "manifest",
+            "resolve",
+            MANIFEST_NAME,
+            what,
+            action,
+        ));
     };
     let known = |list: &str, component: &str, complain: &mut dyn FnMut(String, &str)| {
         let found = names.iter().any(|n| n == component);
@@ -207,11 +213,13 @@ pub(crate) fn resolve(
     // by line, so a line feed in either would write a line of its own, which the read takes by
     // its shape, and a lone carriage return one that a CommonMark renderer shows, per
     // `design@model@preamble-values-hold-no-line-break`. The complaint shows the value as
-    // written, its line break escaped by `Finding`.
+    // written, its line break escaped by `ModelFinding`.
     let mut one_line = |key: &str, value: &str, what: &str| {
         let holds = value.contains(['\n', '\r']);
         if holds {
-            complaints.push(Finding::in_file(
+            complaints.push(ModelFinding::in_file(
+                "manifest",
+                "resolve",
                 MANIFEST_NAME,
                 format!("`{value}` in [changelog] {key} holds a line break"),
                 format!(
@@ -241,7 +249,9 @@ pub(crate) fn resolve(
     if !written_one_line || !normalise_one("[changelog] assembled", &mut assembled, complaints) {
         assembled = PathBuf::from(DEFAULT_ASSEMBLED);
     } else if assembled.as_os_str().is_empty() {
-        complaints.push(Finding::in_file(
+        complaints.push(ModelFinding::in_file(
+            "manifest",
+            "resolve",
             MANIFEST_NAME,
             "[changelog] assembled names the project's root, which no file can be written at"
                 .to_string(),
@@ -265,7 +275,7 @@ pub(crate) fn resolve(
 mod tests {
     use super::*;
 
-    fn resolved(text: &str) -> (ChangelogTable, Vec<Finding>) {
+    fn resolved(text: &str) -> (ChangelogTable, Vec<ModelFinding>) {
         let declared: Declared = toml::from_str(text).expect("the table deserialises");
         let names: Vec<String> = ["root", "alpha", "beta"]
             .iter()
@@ -285,7 +295,14 @@ mod tests {
             resolved("categories = [\"A\"]\ncomponents = [\"beta\", \"alpha\", \"gamma\"]\n");
         assert_eq!(table.components(), ["alpha", "beta"]);
         assert_eq!(complaints.len(), 1, "{complaints:?}");
-        assert!(complaints[0].what.contains("`gamma`"), "{complaints:?}");
+        assert!(
+            complaints[0]
+                .custom()
+                .expect("a custom")
+                .what
+                .contains("`gamma`"),
+            "{complaints:?}"
+        );
     }
 
     /// The claim, the defaults and the refusals of the other keys: `assembled` defaults to
@@ -306,7 +323,10 @@ mod tests {
         assert_eq!(table.unclassed(), [Version::parse("0.1.0").unwrap()]);
         assert_eq!(table.assembled(), Path::new("docs/CHANGES.md"));
         assert!(table.restricted_to("Z").is_none());
-        let found: Vec<&str> = complaints.iter().map(|f| f.what.as_str()).collect();
+        let found: Vec<&str> = complaints
+            .iter()
+            .map(|f| f.custom().expect("a custom").what.as_str())
+            .collect();
         assert_eq!(found.len(), 5, "{found:#?}");
     }
 
@@ -327,7 +347,11 @@ mod tests {
             assert!(table.categories().is_empty(), "{category:?}: {table:?}");
             assert_eq!(complaints.len(), 1, "{category:?}: {complaints:?}");
             assert!(
-                complaints[0].what.ends_with(why),
+                complaints[0]
+                    .custom()
+                    .expect("a custom")
+                    .what
+                    .ends_with(why),
                 "{category:?}: {complaints:?}"
             );
         }
@@ -373,7 +397,10 @@ mod tests {
         let (table, complaints) =
             resolved("categories = [\"A\"]\nassembled-url = \"https://x\\rY\"\n");
         assert_eq!(table.assembled_url(), None);
-        let found: Vec<&str> = complaints.iter().map(|f| f.what.as_str()).collect();
+        let found: Vec<&str> = complaints
+            .iter()
+            .map(|f| f.custom().expect("a custom").what.as_str())
+            .collect();
         assert_eq!(
             found,
             ["`https://x\rY` in [changelog] assembled-url holds a line break"]
@@ -393,6 +420,8 @@ mod tests {
             assert_eq!(complaints.len(), 1, "{category:?}: {complaints:?}");
             assert!(
                 complaints[0]
+                    .custom()
+                    .expect("a custom")
                     .what
                     .ends_with("holds a `,`, a `:` or a line break"),
                 "{category:?}: {complaints:?}"

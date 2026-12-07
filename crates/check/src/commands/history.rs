@@ -23,8 +23,8 @@ use std::path::{Path, PathBuf};
 use crate::check;
 use crate::extension::{Extension, Purpose};
 use crate::git::Source;
-use crate::model::slashed;
 use crate::model::table::Entities;
+use crate::model::{slashed, CommitId, Source as FindingSource};
 use crate::{Finding, Manifest, Model};
 
 // ---------------------------------------------------------------------------------------
@@ -149,7 +149,7 @@ fn judge_message(
         tables.push(IdTable::new(other_entities, other_anchors));
     }
     out.extend(judge_ids(model.documents(), &tables));
-    out.sort_by_key(|f| f.line);
+    out.sort_by_key(Finding::line);
     out
 }
 
@@ -204,21 +204,32 @@ const IGNORE_REPAIR: &str = "where a tree the span is judged in holds the path g
 /// that span plus the line is what identifies the site across two trees that phrase their
 /// refusals differently. A finding opening with no span is its own site, spelled whole.
 fn site(finding: &Finding) -> (Option<u32>, String) {
-    let what = &finding.what;
+    let what = finding.custom().map_or("", |c| c.what.as_str());
     let span = what
         .strip_prefix('`')
         .and_then(|rest| rest.split_once('`'))
         .map(|(span, _)| span.to_string())
-        .unwrap_or_else(|| what.clone());
-    (finding.line, span)
+        .unwrap_or_else(|| what.to_string());
+    (finding.line(), span)
 }
 
-/// The same findings, named by the commit or the file the message came from.
-fn relabelled(findings: Vec<Finding>, label: &str) -> Vec<Finding> {
+/// The same findings, each a finding of the message of the commit `sha`, at the region it had in
+/// the document the message was parsed as.
+fn relabelled(findings: Vec<Finding>, sha: &str) -> Vec<Finding> {
     findings
         .into_iter()
         .map(|mut f| {
-            f.file = PathBuf::from(label);
+            if let Some(source) = f.source_mut() {
+                let region = match source {
+                    FindingSource::File { region, .. } | FindingSource::Message { region, .. } => {
+                        *region
+                    }
+                };
+                *source = FindingSource::Message {
+                    commit: Some(CommitId(sha.to_string())),
+                    region,
+                };
+            }
             f
         })
         .collect()
@@ -290,6 +301,8 @@ pub fn commits(
                 // per `design@check@every-commit-judged-by-the-tip-checker`; a git read that failed
                 // is no fault of the branch, and its repair is git's.
                 findings.push(Finding::in_file(
+                    "commits",
+                    "commits",
                     format!("commit {short}"),
                     format!("this commit's tree does not load under the tip checker: {why}"),
                     repair,
@@ -313,7 +326,7 @@ pub fn commits(
                 .trouble
                 .iter()
                 .filter(|f| crate::check::generated::is_generated_finding(f))
-                .map(|f| f.file.clone())
+                .filter_map(|f| f.path().map(Path::to_path_buf))
                 .collect::<BTreeSet<_>>()
             {
                 *generated.entry(path).or_default() += 1;
@@ -322,7 +335,9 @@ pub fn commits(
             // findings are the run's, each named by the commit and by the file inside it.
             findings.extend(tree.trouble.iter().cloned().map(|mut f| {
                 // The file is spelled as it is printed already, and a refused name is never respelled.
-                f.file = PathBuf::from(format!("commit {short}: {}", f.file.to_string_lossy()));
+                if let Some(source) = f.source_mut() {
+                    source.set_commit(CommitId(sha.to_string()));
+                }
                 f
             }));
             if let Some(phase) = tree.stopped {
@@ -418,6 +433,8 @@ pub fn commits(
             Err(why) => {
                 causes.push("git refused the ignore question of its message".to_string());
                 findings.push(Finding::in_file(
+                    "commits",
+                    "commits",
                     format!("commit {short}"),
                     format!(
                         "git refused to say whether the paths this commit's message names are \
@@ -432,7 +449,7 @@ pub fn commits(
         if !found.is_empty() {
             causes.push(format!("its message carries {} finding(s)", found.len()));
         }
-        findings.extend(relabelled(found, &format!("commit {short}")));
+        findings.extend(relabelled(found, sha));
         // **Read from this commit's own manifest**, as everything a commit is judged against
         // is, per `design@check@a-commit-message-is-a-document`.
         let cited = if tree.manifest.refuses_branch_shas() {
@@ -510,6 +527,8 @@ fn branch_sha_findings(
 ) -> Vec<Finding> {
     let finding = |file: String, (line, word, sha): (u32, String, &str)| {
         Finding::at(
+            "commits",
+            "branch_sha_findings",
             file,
             line,
             format!(
@@ -549,10 +568,18 @@ mod tests {
     /// relabelling replaces the file and nothing else.
     #[test]
     fn relabelling_names_the_commit_and_keeps_the_line() {
-        let found = vec![Finding::at("commit-message.md", 4, "what", "action")];
-        let out = relabelled(found, "commit abc1234");
-        assert_eq!(out[0].location(), "commit abc1234:4");
-        assert_eq!(out[0].what, "what");
+        let found = vec![Finding::at(
+            "commits",
+            "relabelling_names_the_commit_and_keeps_the_line",
+            "commit-message.md",
+            4,
+            "what",
+            "action",
+        )];
+        let out = relabelled(found, "abc1234def");
+        let source = out[0].source().expect("a source");
+        assert_eq!(source.location(), "commit abc1234:4");
+        assert_eq!(out[0].custom().expect("a custom").what, "what");
     }
 
     /// The claim: a run of 7 to 64 lowercase hex digits bounded by non-word bytes is a citation

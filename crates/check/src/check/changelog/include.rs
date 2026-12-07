@@ -10,7 +10,7 @@
 use knowledge_architect_cargo_reader::{exclude_matches, include_matches};
 
 use crate::model::changelog::{Crate, CHANGELOG_FILE};
-use crate::model::Finding;
+use crate::Finding;
 
 /// A finding for each changelog crate whose package holds no `CHANGELOG.md` of its own, or whose
 /// patterns Cargo refuses.
@@ -36,6 +36,8 @@ fn finding(c: &Crate) -> Option<Finding> {
         .find_map(|r| r.as_ref().err());
     if let Some(error) = refused {
         return Some(Finding::in_file(
+            "changelog",
+            "finding",
             c.manifest(),
             format!(
                 "`cargo package` lists no file of `{}`, since {error}, which Cargo refuses",
@@ -50,6 +52,8 @@ fn finding(c: &Crate) -> Option<Finding> {
     }
     match (included, excluded) {
         (Some(Ok(false)), _) => Some(Finding::in_file(
+            "changelog",
+            "finding",
             c.manifest(),
             format!(
                 "the `include` of `{}` packages no {CHANGELOG_FILE}, so the published crate ships \
@@ -59,6 +63,8 @@ fn finding(c: &Crate) -> Option<Finding> {
             format!("add `\"/{CHANGELOG_FILE}\"` at the end of the crate's `include`"),
         )),
         (None, Some(Ok(true))) => Some(Finding::in_file(
+            "changelog",
+            "finding",
             c.manifest(),
             format!(
                 "the `exclude` of `{}` leaves out its {CHANGELOG_FILE}, so the published crate \
@@ -100,7 +106,7 @@ mod tests {
     fn found(crates: &[Crate]) -> Vec<String> {
         check(crates)
             .iter()
-            .map(|f| format!("{}  {}", f.location(), f.what))
+            .map(|f| format!("{}  {}", f.location(), f.custom().expect("a custom").what))
             .collect()
     }
 

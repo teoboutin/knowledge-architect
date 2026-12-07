@@ -14,26 +14,22 @@ docs/open-issues/index.md  the generated file is missing
     → run `klarch index`
 parts/widget/docs/open-issues/index.md:3  the generated file is out of date
     → run `klarch index`
-docs/open-issues/index.md  the issue directory `docs/open-issues` has no index.md
-    → run `klarch index`
-docs/open-issues/an-undeclared-group  `an-undeclared-group` is a subdirectory of the issue register and is no declared group
-    → declare it in the instance's register.toml, or move its entries up; a grouping nobody announced is one nobody reviewed
-docs/open-issues/nonsense.txt  `docs/open-issues/nonsense.txt` is not an entry of the issue register
-    → if it is an entry, rename it to end in `.md`; otherwise move it out, since an instance holds one markdown file per entry, its README, its index and its register.toml
 docs/open-issues/a-missing-subsection.md  this issue entry carries no level-three subsection `What would close it` after the ones before it
     → the owed level-three subsections, in this order, under `## Details`: What, Why it matters, What would close it
 docs/open-issues/a-wrong-kind.md  `kind: nonesuch` is no accepted value of the issue register
     → the accepted values are defect, observation, question, todo, deferred, design
+docs/open-issues/an-undeclared-group  `an-undeclared-group` is a subdirectory of the issue register and is no declared group
+    → declare it in the instance's register.toml, or move its entries up; a grouping nobody announced is one nobody reviewed
+docs/open-issues/index.md  the issue directory `docs/open-issues` has no index.md
+    → run `klarch index`
+docs/open-issues/nonsense.txt  `docs/open-issues/nonsense.txt` is not an entry of the issue register
+    → if it is an entry, rename it to end in `.md`; otherwise move it out, since an instance holds one markdown file per entry, its README, its index and its register.toml
 docs/open-issues/two-kinds.md  the frontmatter of this issue entry does not parse: line 3 declares `kind` a second time
     → rewrite it as a block opened and closed by a line holding only `---`, at the very top of the file, of `key: value` lines with scalar values, each key once
-docs/principles.md:17  the `**Constrains:**` list of the principle `rule-naming-no-component` holds an item that names no Component: `nowhere`
-    → list under a line holding `**Constrains:**` alone, one bullet per Component whose design the principle constrains, each the Component's name in backticks as a reference names it, or the one item `*`, in backticks, for every Component; this project's Components are `planted`, `widget`, `gizmo`
-docs/principles.md:9  the `**Constrains:**` list of the principle `rule-with-an-empty-list` holds no item
-    → list under a line holding `**Constrains:**` alone, one bullet per Component whose design the principle constrains, each the Component's name in backticks as a reference names it, or the one item `*`, in backticks, for every Component
-docs/principles.md:3  the principle `rule-with-no-list` carries no `**Constrains:**` list
-    → list under a line holding `**Constrains:**` alone, one bullet per Component whose design the principle constrains, each the Component's name in backticks as a reference names it, or the one item `*`, in backticks, for every Component
-docs/design.md:46  the `**Relies on:**` list of `design@planted@empty-list` holds no item
+docs/design.md:18  the `**Relies on:**` list of `design@planted@names-what-it-stands-on` names `goal@planted-goal`, which is neither a design head nor a principle
     → list under a line holding `**Relies on:**` alone, the last block of a design head or a principle, one bullet per design head or principle the entry stands on, each its reference in backticks and nothing else, and each cited in the entry's body above the label, where its argument says why the entry stands on it
+docs/design.md:19  the `**Relies on:**` list of `design@planted@names-what-it-stands-on` names `design@planted@list-not-last`, which the entry's body does not cite
+    → cite it in the body, above the label, in the sentence of the argument that says why the entry stands on it, or remove the item: the list only marks which citations of the body are premises
 docs/design.md:25  the `**Relies on:**` list of `design@planted@list-not-last` is not the last block of the entry: line 29 follows it
     → move the list to the end of the entry, after its body, and merge a second list into it: an entry carries one `**Relies on:**` list, its last block
 docs/design.md:37  the `**Relies on:**` list of `design@planted@malformed-list` holds an item that is not one reference to a design head or a principle: the decision above
@@ -42,18 +38,24 @@ docs/design.md:38  the `**Relies on:**` list of `design@planted@malformed-list` 
     → remove the item: an entry stands on other entries, and its own reversal argues it again whatever its list holds
 docs/design.md:40  the `**Relies on:**` list of `design@planted@malformed-list` names `design@planted@twice-defined` a second time
     → remove the second item: a list names each entry it stands on once
-docs/design.md:18  the `**Relies on:**` list of `design@planted@names-what-it-stands-on` names `goal@planted-goal`, which is neither a design head nor a principle
+docs/design.md:46  the `**Relies on:**` list of `design@planted@empty-list` holds no item
     → list under a line holding `**Relies on:**` alone, the last block of a design head or a principle, one bullet per design head or principle the entry stands on, each its reference in backticks and nothing else, and each cited in the entry's body above the label, where its argument says why the entry stands on it
-docs/design.md:19  the `**Relies on:**` list of `design@planted@names-what-it-stands-on` names `design@planted@list-not-last`, which the entry's body does not cite
-    → cite it in the body, above the label, in the sentence of the argument that says why the entry stands on it, or remove the item: the list only marks which citations of the body are premises
+docs/design.md:52  `**Relies on**:` reads as the label `**Relies on:**` and is none, so no check reads its list
+    → write `**Relies on:**` alone on its line, its items as bullets below it
+docs/principles.md:3  the principle `rule-with-no-list` carries no `**Constrains:**` list
+    → list under a line holding `**Constrains:**` alone, one bullet per Component whose design the principle constrains, each the Component's name in backticks as a reference names it, or the one item `*`, in backticks, for every Component
+docs/principles.md:9  the `**Constrains:**` list of the principle `rule-with-an-empty-list` holds no item
+    → list under a line holding `**Constrains:**` alone, one bullet per Component whose design the principle constrains, each the Component's name in backticks as a reference names it, or the one item `*`, in backticks, for every Component
+docs/principles.md:17  the `**Constrains:**` list of the principle `rule-naming-no-component` holds an item that names no Component: `nowhere`
+    → list under a line holding `**Constrains:**` alone, one bullet per Component whose design the principle constrains, each the Component's name in backticks as a reference names it, or the one item `*`, in backticks, for every Component; this project's Components are `planted`, `widget`, `gizmo`
 docs/rejected.md:7  `rejected@planted@uncited-design` carries a `**Relies on:**` list, which only a design head and a principle carry
     → delete the list, and keep in the entry's text each citation it names; a design head or a principle marks what it stands on with that list
 notes/lists.md:5  a `**Constrains:**` list stands outside every entry
     → move it into the principle whose Components it names, or delete it: only a principle carries a `**Constrains:**` list
-docs/design.md:52  `**Relies on**:` reads as the label `**Relies on:**` and is none, so no check reads its list
-    → write `**Relies on:**` alone on its line, its items as bullets below it
 docs/goals.md:7  `design@planted@twice-defined` is cited in the goals home of `planted`, which cites only a goal or a register's home of the project's root
     → cite a goal or a register's home of the root, or rewrite the sentence so it names no entry, a goal's rewording going through its project's goal-setting; a goal holds whatever it needs in its own words. Never keep the span with its backticks removed
+docs/rejected.md:3  the `rejected` entry `uncited-design` of `planted` is cited by no design entry and no principle
+    → cite it from the design head or the principle whose argument covers it, or from a head of absence that records the decision not to build it; where what it lost to is an instruction no head states, delete it and name the design and its reason beside that instruction
 free/all-dangles.md:3  `design@planted@no-such-decision` is a reference, in a file [walk.citation-free] all declares free of citations
     → rewrite the sentence in words, naming what it points at with no reference and no path in backticks, or write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`, where the sentence illustrates a form: [walk.citation-free] all declares this file free of citations. Never keep the span with its backticks removed
 free/all-forms.md:3  `design@planted` is malformed: two segments; a reference has three
@@ -160,20 +162,6 @@ notes/structure.md:39  `p.md` is linked from a file that is not a navigation hom
     → a relative link is an index row and lives in a README.md or an index.md; in prose, point with a backticked `path@<anchor>@<path>` reference
 notes/structure.md:43  `@notes/p.md` is malformed: the kind segment is empty
     → write `<kind>@<anchor>@<id>`, and for a path `path@<anchor>@<path>`
-docs/rejected.md:3  the `rejected` entry `uncited-design` of `planted` is cited by no design entry and no principle
-    → cite it from the design head or the principle whose argument covers it, or from a head of absence that records the decision not to build it; where what it lost to is an instruction no head states, delete it and name the design and its reason beside that instruction
-parts/widget/CHANGELOG.md:12  `Nonesuch` is no category [changelog] categories declares
-    → tag the entry with a declared category, Migration, New features, Workflow, or declare it in [changelog] categories
-parts/widget/CHANGELOG.md:13  the category `Workflow` is restricted to `gizmo` by [changelog.category-components], and this is the changelog of `widget`
-    → move the entry to the changelog of a Component its category admits, or add this Component to the category's row
-parts/widget/CHANGELOG.md:14  `mjor` is no class: the classes are patch, minor and major
-    → write the class as one of patch, minor and major, Cargo's semver classes
-parts/widget/CHANGELOG.md:20  the section `## 0.2.0` is out of order
-    → order the sections: `## Next release` first, then each released version once, in descending order
-parts/widget/CHANGELOG.md:23  the entry carries no category and no class, and `0.2.0` is no version [changelog] unclassed lists
-    → open it `- <category>, <class>: `, a declared category and one of patch, minor and major
-parts/widget/CHANGELOG.md:25  the section `## 0.1.5` holds no entry
-    → remove the heading: a crate's changelog holds a section for each version with an entry in that crate alone
 parts/gizmo/CHANGELOG.md:1  the preamble, the lines above the first version heading, differs from the one the manifest determines
     → replace the lines above the first version heading with these, which `check --fix` does not write, since the file is hand-written:
 
@@ -189,6 +177,18 @@ parts/gizmo/CHANGELOG.md:13  `0.4.0` follows `0.2.1`, and the highest class of i
     → give the release the version its highest class over every changelog crate implies, or correct the class of the entry that is wrong
 parts/gizmo/Cargo.toml  the `include` of `planted-gizmo` packages no CHANGELOG.md, so the published crate ships no changelog of its own
     → add `"/CHANGELOG.md"` at the end of the crate's `include`
+parts/widget/CHANGELOG.md:12  `Nonesuch` is no category [changelog] categories declares
+    → tag the entry with a declared category, Migration, New features, Workflow, or declare it in [changelog] categories
+parts/widget/CHANGELOG.md:13  the category `Workflow` is restricted to `gizmo` by [changelog.category-components], and this is the changelog of `widget`
+    → move the entry to the changelog of a Component its category admits, or add this Component to the category's row
+parts/widget/CHANGELOG.md:14  `mjor` is no class: the classes are patch, minor and major
+    → write the class as one of patch, minor and major, Cargo's semver classes
+parts/widget/CHANGELOG.md:20  the section `## 0.2.0` is out of order
+    → order the sections: `## Next release` first, then each released version once, in descending order
+parts/widget/CHANGELOG.md:23  the entry carries no category and no class, and `0.2.0` is no version [changelog] unclassed lists
+    → open it `- <category>, <class>: `, a declared category and one of patch, minor and major
+parts/widget/CHANGELOG.md:25  the section `## 0.1.5` holds no entry
+    → remove the heading: a crate's changelog holds a section for each version with an entry in that crate alone
 FAILED: 85 findings above
 
 --- stderr

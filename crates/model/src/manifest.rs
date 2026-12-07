@@ -24,7 +24,7 @@ use std::path::{Path, PathBuf};
 use serde::Deserialize;
 
 use crate::citation_free::CitationFree;
-use crate::finding::{slashed, Finding};
+use crate::finding::{slashed, ModelFinding};
 
 mod registers;
 mod toml_key;
@@ -525,7 +525,7 @@ pub struct Manifest {
     /// not in its list. Held rather than returned, because a manifest that would not load
     /// reports nothing at all, and nothing at all is what a session reads as conformance. An
     /// extension's complaints about its own tables join them when it is configured.
-    complaints: Vec<Finding>,
+    complaints: Vec<ModelFinding>,
     /// The paths each extension declares, by the label a finding names them with, asserted to
     /// exist in phase 2 with `check`'s own declared paths.
     extension_paths: Vec<(String, Vec<PathBuf>)>,
@@ -667,7 +667,9 @@ impl Manifest {
             .as_ref()
             .map(|t| t.assembled().to_path_buf());
         if let Some(path) = assembled.filter(|p| manifest.owned(p)) {
-            manifest.complaints.push(Finding::in_file(
+            manifest.complaints.push(ModelFinding::in_file(
+                "manifest",
+                "parse",
                 MANIFEST_NAME,
                 format!(
                     "[changelog] assembled names `{}`, in the installer's namespace",
@@ -677,6 +679,8 @@ impl Manifest {
                  does not ship there",
             ));
         }
+        // The family `manifest` is collected here, so it is put in the order a run prints it.
+        crate::finding::sort_by_source(&mut manifest.complaints, ModelFinding::source);
         Ok(manifest)
     }
 
@@ -715,10 +719,11 @@ impl Manifest {
     }
 
     /// Whether the complaint about `[project] checker-version` stands, and its text.
-    pub fn pin_complaint(&self) -> Option<&Finding> {
-        self.complaints
-            .iter()
-            .find(|f| f.what.starts_with("[project] checker-version"))
+    pub fn pin_complaint(&self) -> Option<&ModelFinding> {
+        self.complaints.iter().find(|f| {
+            f.custom()
+                .is_some_and(|c| c.what.starts_with("[project] checker-version"))
+        })
     }
 
     /// The command this project runs the checker by, per `design@check@declared-command`.
@@ -788,7 +793,7 @@ impl Manifest {
     /// files. Only `contribution::contribute` calls this.
     pub(crate) fn record_extensions(
         &mut self,
-        complaints: Vec<Finding>,
+        complaints: Vec<ModelFinding>,
         paths: Vec<(String, Vec<PathBuf>)>,
         generated: Vec<PathBuf>,
     ) {
@@ -809,7 +814,7 @@ impl Manifest {
     }
 
     /// Every declaration the tool refused, for `check` to report first.
-    pub fn complaints(&self) -> &[Finding] {
+    pub fn complaints(&self) -> &[ModelFinding] {
         &self.complaints
     }
 
@@ -853,7 +858,10 @@ impl Manifest {
 /// `..` segment and an absolute path are refused, because what they name depends on where the
 /// manifest sits rather than on the tree. A refused row leaves its list and is reported, so it is
 /// acted on by nothing.
-fn normalise_paths(declared: &mut Declared, complaints: &mut Vec<Finding>) -> Result<(), String> {
+fn normalise_paths(
+    declared: &mut Declared,
+    complaints: &mut Vec<ModelFinding>,
+) -> Result<(), String> {
     declared
         .project
         .components
@@ -873,7 +881,7 @@ fn normalise_paths(declared: &mut Declared, complaints: &mut Vec<Finding>) -> Re
 }
 
 /// Normalise every path of one list, dropping the rows that are refused.
-pub fn normalise_list(list: &str, paths: &mut Vec<PathBuf>, complaints: &mut Vec<Finding>) {
+pub fn normalise_list(list: &str, paths: &mut Vec<PathBuf>, complaints: &mut Vec<ModelFinding>) {
     paths.retain_mut(|path| normalise_one(list, path, complaints));
 }
 
@@ -884,7 +892,7 @@ pub fn normalise_list(list: &str, paths: &mut Vec<PathBuf>, complaints: &mut Vec
 /// the project's root. A path holding a `..` segment, or one that is not project-relative, a
 /// leading `/` or a Windows prefix, is refused: `path` is left as written, `false` is returned,
 /// and one complaint naming `list` is pushed onto `complaints`.
-pub fn normalise_one(list: &str, path: &mut PathBuf, complaints: &mut Vec<Finding>) -> bool {
+pub fn normalise_one(list: &str, path: &mut PathBuf, complaints: &mut Vec<ModelFinding>) -> bool {
     use std::path::Component as Segment;
     let mut out = PathBuf::new();
     for segment in path.components() {
@@ -897,7 +905,9 @@ pub fn normalise_one(list: &str, path: &mut PathBuf, complaints: &mut Vec<Findin
             Segment::ParentDir => "spells a `..` segment",
             Segment::RootDir | Segment::Prefix(_) => "is not project-relative",
         };
-        complaints.push(Finding::in_file(
+        complaints.push(ModelFinding::in_file(
+            "manifest",
+            "normalise_one",
             MANIFEST_NAME,
             format!("`{}` in {list} {why}", path.display()),
             "spell the path the way git lists it, relative to the manifest's directory with \
@@ -927,7 +937,7 @@ fn component_names(declared: &Declared) -> Vec<String> {
 fn resolve_search_whole_for(
     declared: &Declared,
     registers: &mut Registers,
-    complaints: &mut Vec<Finding>,
+    complaints: &mut Vec<ModelFinding>,
 ) {
     let root = declared.project.name.clone();
     let names = component_names(declared);
@@ -937,7 +947,9 @@ fn resolve_search_whole_for(
             if names.contains(component) {
                 return true;
             }
-            complaints.push(Finding::in_file(
+            complaints.push(ModelFinding::in_file(
+                "manifest",
+                "resolve_search_whole_for",
                 MANIFEST_NAME,
                 format!(
                     "{table} search-whole-for names `{component}`, which is no \
@@ -964,7 +976,7 @@ fn resolve_search_whole_for(
 fn resolve_components(
     declared: &Declared,
     registers: &mut Registers,
-    complaints: &mut Vec<Finding>,
+    complaints: &mut Vec<ModelFinding>,
 ) {
     let root = declared.project.name.clone();
     let names = component_names(declared);
@@ -1039,7 +1051,9 @@ fn resolve_components(
                 None
             };
             match why {
-                Some((why, action)) => complaints.push(Finding::in_file(
+                Some((why, action)) => complaints.push(ModelFinding::in_file(
+                    "manifest",
+                    "resolve_components",
                     MANIFEST_NAME,
                     format!("{table} names the component `{component}`, {why}"),
                     action,
@@ -1118,7 +1132,7 @@ impl Candidate {
 fn resolve_anchors(
     declared: &mut Declared,
     registers: &Registers,
-    complaints: &mut Vec<Finding>,
+    complaints: &mut Vec<ModelFinding>,
 ) -> bool {
     let component_homes = |name: &str, path: &Path| -> Vec<(String, PathBuf)> {
         registers
@@ -1184,7 +1198,9 @@ fn resolve_anchors(
         let mut dirs: Vec<(String, String)> = Vec::new();
         decl.registers.retain(|register| {
             let Some(known) = registers.by_name(register) else {
-                complaints.push(Finding::in_file(
+                complaints.push(ModelFinding::in_file(
+                    "manifest",
+                    "resolve_anchors",
                     MANIFEST_NAME,
                     format!("{table} carries `{register}`, which is no register"),
                     format!(
@@ -1196,7 +1212,9 @@ fn resolve_anchors(
                 return false;
             };
             if Registers::is_plan_register(register) {
-                complaints.push(Finding::in_file(
+                complaints.push(ModelFinding::in_file(
+                    "manifest",
+                    "resolve_anchors",
                     MANIFEST_NAME,
                     format!("{table} carries `{register}`, a plan register"),
                     format!(
@@ -1210,7 +1228,9 @@ fn resolve_anchors(
             // `design@model@goal-register-carried-by-the-root-alone`, so a location naming one would hold a second
             // home of a register cited with no anchor, which no reference could tell apart.
             if known.scope == Scope::Root {
-                complaints.push(Finding::in_file(
+                complaints.push(ModelFinding::in_file(
+                    "manifest",
+                    "resolve_anchors",
                     MANIFEST_NAME,
                     format!("{table} carries `{register}`, which the project's root alone carries"),
                     "remove it from the row; its entries go in the root's home of the register",
@@ -1220,7 +1240,9 @@ fn resolve_anchors(
             // Two of its registers at one directory: the same collision the component
             // registers are refused for, per location.
             if let Some((other, _)) = dirs.iter().find(|(_, dir)| *dir == known.dir) {
-                complaints.push(Finding::in_file(
+                complaints.push(ModelFinding::in_file(
+                    "manifest",
+                    "resolve_anchors",
                     MANIFEST_NAME,
                     format!(
                         "{table} carries the {} and {other} registers at one \
@@ -1249,7 +1271,9 @@ fn resolve_anchors(
                 if *register == at_path {
                     return true;
                 }
-                complaints.push(Finding::in_file(
+                complaints.push(ModelFinding::in_file(
+                    "manifest",
+                    "resolve_anchors",
                     MANIFEST_NAME,
                     format!(
                         "{table} carries the {at_path} register at its own path, and \
@@ -1284,7 +1308,13 @@ fn resolve_anchors(
     let mut plans = false;
     for candidate in candidates {
         let mut refuse = |what: String, action: &str| {
-            complaints.push(Finding::in_file(MANIFEST_NAME, what, action));
+            complaints.push(ModelFinding::in_file(
+                "manifest",
+                "resolve_anchors",
+                MANIFEST_NAME,
+                what,
+                action,
+            ));
         };
         if !crate::entity::is_anchor_name(&candidate.name) {
             // Where the name comes from decides what is edited: the project's name is a key, a
@@ -1533,12 +1563,14 @@ pub fn owned_path(rel: &Path) -> bool {
 /// Refuse a command that cannot be printed on one line inside a code span, and keep the default.
 /// It is printed in every repair line and generated header, so a line break would split a finding
 /// and a backtick would end its span early.
-fn resolve_command(declared: &mut Declared, complaints: &mut Vec<Finding>) {
+fn resolve_command(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) {
     let Some(command) = declared.project.command.as_deref() else {
         return;
     };
     if command.trim().is_empty() || command.contains(['\n', '\r', '`']) {
-        complaints.push(Finding::in_file(
+        complaints.push(ModelFinding::in_file(
+            "manifest",
+            "resolve_command",
             MANIFEST_NAME,
             format!("[project] command {command:?} cannot be printed as one command"),
             "declare a non-empty command on one line, with no backtick",
@@ -1553,13 +1585,15 @@ fn resolve_command(declared: &mut Declared, complaints: &mut Vec<Finding>) {
 /// repair and a historical tree that predates the key stops in phase 1 with a line naming it.
 /// The text opens with `[project] checker-version`, which `cli::refuse_another_version` repeats
 /// when it refuses a run over such a manifest.
-fn resolve_checker(declared: &Declared, complaints: &mut Vec<Finding>) -> Option<Pin> {
+fn resolve_checker(declared: &Declared, complaints: &mut Vec<ModelFinding>) -> Option<Pin> {
     let action =
         "write the version of the checker the project runs, \"fixture\" in a mock project \
                   inside a library's directory, or \"self\" where the checker is built from \
                   this tree";
     let Some(value) = declared.project.checker_version.as_deref() else {
-        complaints.push(Finding::in_file(
+        complaints.push(ModelFinding::in_file(
+            "manifest",
+            "resolve_checker",
             MANIFEST_NAME,
             "[project] checker-version is absent".to_string(),
             action,
@@ -1571,7 +1605,9 @@ fn resolve_checker(declared: &Declared, complaints: &mut Vec<Finding>) -> Option
         "self" => Some(Pin::OwnBuild),
         v if is_plain_version(v) => Some(Pin::Version(v.to_string())),
         v => {
-            complaints.push(Finding::in_file(
+            complaints.push(ModelFinding::in_file(
+                "manifest",
+                "resolve_checker",
                 MANIFEST_NAME,
                 format!(
                     "[project] checker-version {v:?} is not a version, \"fixture\" or \"self\""
@@ -1585,14 +1621,16 @@ fn resolve_checker(declared: &Declared, complaints: &mut Vec<Finding>) -> Option
 
 /// Refuse a harness this tool does not know, and keep the rest, per `design@check@agents-table`.
 /// A refused value leaves the list, so nothing acts on it.
-fn resolve_agents(declared: &mut Declared, complaints: &mut Vec<Finding>) {
+fn resolve_agents(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) {
     let Some(agents) = declared.agents.as_mut() else {
         return;
     };
     agents.harness.retain(|h| {
         let known = HARNESSES.contains(&h.as_str());
         if !known {
-            complaints.push(Finding::in_file(
+            complaints.push(ModelFinding::in_file(
+                "manifest",
+                "resolve_agents",
                 MANIFEST_NAME,
                 format!("[agents] harness `{h}` is no harness this tool knows"),
                 format!(

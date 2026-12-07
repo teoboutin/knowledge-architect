@@ -374,10 +374,10 @@ pub(crate) fn untracked_files(
 ) -> std::collections::BTreeSet<PathBuf> {
     findings
         .iter()
-        .map(|f| &f.file)
+        .filter_map(crate::Finding::path)
         .filter(|file| untracked.contains(*file))
-        .filter(|file| file.as_path() != Path::new(crate::MANIFEST_NAME))
-        .cloned()
+        .filter(|file| *file != Path::new(crate::MANIFEST_NAME))
+        .map(Path::to_path_buf)
         .collect()
 }
 
@@ -503,8 +503,13 @@ mod tests {
     fn a_stop_prints_its_line_and_no_check_count() {
         let mut r = report();
         r.phase = Phase::Tree;
-        r.findings
-            .push(crate::Finding::in_file("a.md", "what", "action"));
+        r.findings.push(crate::Finding::in_file(
+            "generated",
+            "test",
+            "a.md",
+            "what",
+            "action",
+        ));
         r.structure.checker_sources = vec!["crates/check".into()];
         r.structure.checker_files = 27;
         let out = counts(&r, None);

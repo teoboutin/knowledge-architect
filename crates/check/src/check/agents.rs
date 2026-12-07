@@ -24,7 +24,8 @@ use crate::agents::{imports_primer, IMPORT_LINE, PRIMER};
 use crate::currency::current;
 use crate::model::declared::{Pin, AGENT_DOCUMENT, LOCAL_AGENT_DOCUMENT, OWNED_PREFIX};
 use crate::model::listing::Outside;
-use crate::model::{Finding, Manifest, Model};
+use crate::model::{Manifest, Model};
+use crate::Finding;
 use crate::CHECKER_VERSION;
 
 pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<Finding> {
@@ -44,6 +45,8 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
         match installed(rel).map(|(_, state)| state) {
             // Listed and gone from the working tree: deleted by hand, with the deletion unstaged.
             Some(Outside::Missing) => out.push(Finding::in_file(
+                "agents",
+                "check",
                 rel,
                 format!(
                     "{shipper} ships this file, and git lists it while the working tree does not \
@@ -52,6 +55,8 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
                 format!("{install}, which writes it again"),
             )),
             None => out.push(Finding::in_file(
+                "agents",
+                "check",
                 rel,
                 format!(
                     "{shipper} ships this file, and git lists no installed copy: it is \
@@ -71,6 +76,8 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
             // the one a directory at a generated file's path takes, since removing the directory
             // alone would delete what it holds.
             Some(Outside::Directory) => out.push(Finding::in_file(
+                "agents",
+                "check",
                 rel,
                 format!(
                     "{shipper} ships this file, and the working tree holds a directory where \
@@ -80,6 +87,8 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
             )),
             Some(Outside::Text(text)) if current(text, expected) => {}
             Some(_) => out.push(Finding::in_file(
+                "agents",
+                "check",
                 rel,
                 format!(
                     "this installed file differs from what {shipper} ships for this \
@@ -99,6 +108,8 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
         if *state == Outside::Missing {
             // The install removed it and git still lists it: the deletion awaits staging.
             out.push(Finding::in_file(
+                "agents",
+                "check",
                 rel,
                 "this file of the installer's namespace is deleted, and the deletion is not \
                  staged",
@@ -107,6 +118,8 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
             continue;
         }
         out.push(Finding::in_file(
+            "agents",
+            "check",
             rel,
             format!(
                 "this file sits in the installer's namespace, and {shipper} does \
@@ -126,6 +139,8 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
         let root = PathBuf::from(AGENT_DOCUMENT);
         match model.documents().iter().find(|d| d.rel == root) {
             Some(doc) if !imports_primer(&doc.text) => out.push(Finding::in_file(
+                "agents",
+                "check",
                 &root,
                 "the root CLAUDE.md does not import the installed primer on its first line",
                 format!(
@@ -153,6 +168,8 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
     // `design@check@local-file-committed-is-a-finding`.
     if inputs.local_document_committed {
         out.push(Finding::in_file(
+            "agents",
+            "check",
             Path::new(LOCAL_AGENT_DOCUMENT),
             format!(
                 "this commit holds {LOCAL_AGENT_DOCUMENT} at the project's root, the \
@@ -168,6 +185,8 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
     }
     if inputs.local_document_ignored == Some(false) {
         out.push(Finding::in_file(
+            "agents",
+            "check",
             Path::new(LOCAL_AGENT_DOCUMENT),
             format!(
                 "the .gitignore files do not cover {LOCAL_AGENT_DOCUMENT} at the project's root, \
@@ -290,8 +309,14 @@ mod tests {
         let found = run(&own, IMPORTING, &installed, &shipped);
         assert_eq!(found.len(), 3, "{found:?}");
         for f in &found {
-            assert!(f.what.contains("this build"), "{f:?}");
-            assert!(!f.what.contains("version"), "{f:?}");
+            assert!(
+                f.custom().expect("a custom").what.contains("this build"),
+                "{f:?}"
+            );
+            assert!(
+                !f.custom().expect("a custom").what.contains("version"),
+                "{f:?}"
+            );
         }
         let pinned = Manifest::parse(
             Path::new("/nowhere"),
@@ -306,7 +331,10 @@ mod tests {
         assert_eq!(found.len(), 3, "{found:?}");
         for f in &found {
             assert!(
-                f.what.contains(&format!("version {}", CHECKER_VERSION)),
+                f.custom()
+                    .expect("a custom")
+                    .what
+                    .contains(&format!("version {}", CHECKER_VERSION)),
                 "a version pin: {f:?}"
             );
         }
@@ -314,7 +342,10 @@ mod tests {
         assert_eq!(found.len(), 3, "{found:?}");
         for f in &found {
             assert!(
-                f.what.contains(&format!("version {}", CHECKER_VERSION)),
+                f.custom()
+                    .expect("a custom")
+                    .what
+                    .contains(&format!("version {}", CHECKER_VERSION)),
                 "{f:?}"
             );
         }
@@ -335,8 +366,19 @@ mod tests {
         ] {
             let found = run(&m, text, &installed, &shipped);
             assert_eq!(found.len(), 1, "{text:?}: {found:?}");
-            assert_eq!(found[0].file, Path::new("CLAUDE.md"), "{text:?}");
-            assert!(found[0].what.contains("on its first line"), "{found:?}");
+            assert_eq!(
+                found[0].path().expect("a path"),
+                Path::new("CLAUDE.md"),
+                "{text:?}"
+            );
+            assert!(
+                found[0]
+                    .custom()
+                    .expect("a custom")
+                    .what
+                    .contains("on its first line"),
+                "{found:?}"
+            );
         }
     }
 
@@ -356,7 +398,10 @@ mod tests {
             ),
         ];
         let found = run(&m, "# P\n", &installed, &shipped);
-        let at: Vec<String> = found.iter().map(|f| f.file.display().to_string()).collect();
+        let at: Vec<String> = found
+            .iter()
+            .map(|f| f.path().expect("a path").display().to_string())
+            .collect();
         assert_eq!(
             at,
             [
@@ -367,15 +412,36 @@ mod tests {
             ],
             "{found:?}"
         );
-        assert!(found[0].what.contains("differs"), "{found:?}");
-        assert!(found[1].what.contains("no installed copy"), "{found:?}");
-        assert!(found[2].what.contains("does not ship"), "{found:?}");
         assert!(
-            found
-                .iter()
-                .all(|f| f.action.contains("install-agent-skills")
-                    || f.file == Path::new("CLAUDE.md"))
+            found[0]
+                .custom()
+                .expect("a custom")
+                .what
+                .contains("differs"),
+            "{found:?}"
         );
+        assert!(
+            found[1]
+                .custom()
+                .expect("a custom")
+                .what
+                .contains("no installed copy"),
+            "{found:?}"
+        );
+        assert!(
+            found[2]
+                .custom()
+                .expect("a custom")
+                .what
+                .contains("does not ship"),
+            "{found:?}"
+        );
+        assert!(found.iter().all(|f| f
+            .custom()
+            .expect("a custom")
+            .action
+            .contains("install-agent-skills")
+            || f.path().expect("a path") == Path::new("CLAUDE.md")));
     }
 
     /// The claim: a shipped file git does not list names the repair of each cause that needs a
@@ -386,7 +452,7 @@ mod tests {
     fn an_unlisted_shipped_file_names_the_step_each_cause_needs() {
         let found = run(&manifest(""), IMPORTING, &[], &[(SKILL, "x")]);
         assert_eq!(found.len(), 1, "{found:?}");
-        let action = &found[0].action;
+        let action = &found[0].custom().expect("a custom").action;
         let install = action.find("install-agent-skills").expect("the install");
         for step in ["remove it", "remove the rule"] {
             let at = action
@@ -411,13 +477,15 @@ mod tests {
         );
         assert_eq!(found.len(), 1, "{found:?}");
         assert_eq!(
-            found[0].action,
+            found[0].custom().expect("a custom").action,
             "move out what the directory holds, then remove it, then run \
              `klarch install-agent-skills`"
         );
         let found = run(&manifest(""), IMPORTING, &[], &[(SKILL, "x")]);
         assert!(
             found[0]
+                .custom()
+                .expect("a custom")
                 .action
                 .contains("stands in its place, move out what it holds, then remove it;"),
             "{found:?}"
@@ -437,7 +505,7 @@ mod tests {
             &[],
         );
         assert_eq!(found.len(), 1, "{found:?}");
-        let action = &found[0].action;
+        let action = &found[0].custom().expect("a custom").action;
         let rename = action.find("rename it").expect("the rename");
         let install = action.find("install-agent-skills").expect("the install");
         assert!(rename < install, "{action}");
@@ -452,9 +520,14 @@ mod tests {
         let m = manifest("");
         let found = run_local(&m, "# P\n", &[], &[], Some(false), false);
         assert_eq!(found.len(), 1, "{found:?}");
-        assert_eq!(found[0].file, Path::new("CLAUDE.local.md"));
+        assert_eq!(
+            found[0].path().expect("a path"),
+            Path::new("CLAUDE.local.md")
+        );
         assert!(
             found[0]
+                .custom()
+                .expect("a custom")
                 .action
                 .starts_with("add the line `CLAUDE.local.md` to the .gitignore"),
             "{found:?}"
@@ -471,9 +544,26 @@ mod tests {
         let m = manifest("");
         let found = run_local(&m, "# P\n", &[], &[], Some(true), true);
         assert_eq!(found.len(), 1, "{found:?}");
-        assert_eq!(found[0].file, Path::new("CLAUDE.local.md"));
-        assert!(found[0].what.starts_with("this commit holds"), "{found:?}");
-        assert!(found[0].action.contains("history"), "{found:?}");
+        assert_eq!(
+            found[0].path().expect("a path"),
+            Path::new("CLAUDE.local.md")
+        );
+        assert!(
+            found[0]
+                .custom()
+                .expect("a custom")
+                .what
+                .starts_with("this commit holds"),
+            "{found:?}"
+        );
+        assert!(
+            found[0]
+                .custom()
+                .expect("a custom")
+                .action
+                .contains("history"),
+            "{found:?}"
+        );
     }
 
     /// The claim: under `harness = []` nothing about the agent configuration is checked.
@@ -491,6 +581,8 @@ mod tests {
         let found = run(&m, "# P\n", &[], &[(SKILL, "x")]);
         assert!(
             found[0]
+                .custom()
+                .expect("a custom")
                 .action
                 .contains("`cargo klarch install-agent-skills`"),
             "{found:?}"
@@ -507,13 +599,24 @@ mod tests {
         let found = run(&m, "# P\n", &[(SKILL, Outside::Missing)], &[(SKILL, "x\n")]);
         assert_eq!(found.len(), 1, "{found:?}");
         assert!(
-            found[0].what.contains("the working tree does not hold it"),
+            found[0]
+                .custom()
+                .expect("a custom")
+                .what
+                .contains("the working tree does not hold it"),
             "{found:?}"
         );
         let stray = ".claude/agents/knowledge-architect-blob.md";
         let found = run(&m, "# P\n", &[(stray, Outside::Binary)], &[]);
         assert_eq!(found.len(), 1, "{found:?}");
-        assert!(found[0].what.contains("does not ship"), "{found:?}");
+        assert!(
+            found[0]
+                .custom()
+                .expect("a custom")
+                .what
+                .contains("does not ship"),
+            "{found:?}"
+        );
         let crlf = [(SKILL, Outside::Text("a\r\nb\r\n".into()))];
         assert!(run(&m, "# P\n", &crlf, &[(SKILL, "a\nb\n")]).is_empty());
     }

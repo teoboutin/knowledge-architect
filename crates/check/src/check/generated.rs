@@ -14,9 +14,9 @@ use std::path::Path;
 use crate::currency::{current, lf};
 use crate::extension::Generated;
 use crate::model::generated;
-use crate::model::Finding;
 use crate::model::Manifest;
 use crate::model::Model;
+use crate::Finding;
 
 use super::{Inputs, Judged};
 
@@ -108,7 +108,8 @@ const OUT_OF_DATE: &str = "the generated file is out of date";
 /// Whether `finding` is one this family raised on a generated file: missing, unreadable, a
 /// directory in its place, or out of date.
 pub(crate) fn is_generated_finding(finding: &Finding) -> bool {
-    [MISSING, UNREADABLE, DIRECTORY, OUT_OF_DATE].contains(&finding.what.as_str())
+    [MISSING, UNREADABLE, DIRECTORY, OUT_OF_DATE]
+        .contains(&finding.custom().map_or("", |c| c.what.as_str()))
 }
 
 /// Compare one generated file with `expected`, the text it would be generated as.
@@ -121,16 +122,37 @@ fn compare(path: &Path, expected: &str, inputs: &Inputs, action: &str, out: &mut
         // The caller reads the file as UTF-8 text and holds no copy where the read failed: a
         // listed directory, a file the caller found and could not read, and otherwise a file
         // that is absent, git listing it or not.
-        None if inputs.directories.contains(path) => {
-            out.push(Finding::in_file(path, DIRECTORY, directory_action(action)))
-        }
-        None if inputs.generated_unreadable.contains(path) => {
-            out.push(Finding::in_file(path, UNREADABLE, action))
-        }
-        None => out.push(Finding::in_file(path, MISSING, action)),
+        None if inputs.directories.contains(path) => out.push(Finding::in_file(
+            "generated",
+            "compare",
+            path,
+            DIRECTORY,
+            directory_action(action),
+        )),
+        None if inputs.generated_unreadable.contains(path) => out.push(Finding::in_file(
+            "generated",
+            "compare",
+            path,
+            UNREADABLE,
+            action,
+        )),
+        None => out.push(Finding::in_file(
+            "generated",
+            "compare",
+            path,
+            MISSING,
+            action,
+        )),
         Some(on_disk) if !current(on_disk, expected) => {
             let line = first_difference(&lf(on_disk), &lf(expected));
-            out.push(Finding::at(path, line, OUT_OF_DATE, action));
+            out.push(Finding::at(
+                "generated",
+                "compare",
+                path,
+                line,
+                OUT_OF_DATE,
+                action,
+            ));
         }
         Some(_) => {}
     }
@@ -264,9 +286,21 @@ mod tests {
         for (present, unreadable, what, action) in cases {
             let found = on_the_index(&present, &unreadable);
             assert_eq!(found.len(), 1, "{present:?}: {found:?}");
-            assert_eq!(found[0].file, Path::new(index), "{found:?}");
-            assert_eq!(found[0].what, what, "{present:?}");
-            assert_eq!(found[0].action, action, "{present:?}");
+            assert_eq!(
+                found[0].path().expect("a path"),
+                Path::new(index),
+                "{found:?}"
+            );
+            assert_eq!(
+                found[0].custom().expect("a custom").what,
+                what,
+                "{present:?}"
+            );
+            assert_eq!(
+                found[0].custom().expect("a custom").action,
+                action,
+                "{present:?}"
+            );
             assert!(is_generated_finding(&found[0]), "{found:?}");
         }
     }
@@ -323,8 +357,8 @@ mod tests {
         ] {
             let found = compared(on_disk, expected);
             assert_eq!(found.len(), 1, "{on_disk:?}: {found:?}");
-            assert_eq!(found[0].what, OUT_OF_DATE);
-            assert_eq!(found[0].line, Some(2), "{on_disk:?} {expected:?}");
+            assert_eq!(found[0].custom().expect("a custom").what, OUT_OF_DATE);
+            assert_eq!(found[0].line(), Some(2), "{on_disk:?} {expected:?}");
         }
     }
 

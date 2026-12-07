@@ -20,10 +20,10 @@ phase 2: 2 finding(s); phases 3 and 4 were not judged, because their findings wo
 walk: 13 file(s)
 tree: staged
 checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
-notes\link.md  `notes\link.md` is a symlink, and the walk reads no document through one
-    → replace it with the file it points at, or with a reference to that file; a checkout without symlinks holds the target's path as text here, so two readers of this tree would judge two documents. Name it in [walk] skip-files to keep it
 notes\b.md  this file's name holds `\`, which Windows forbids in a name, and no check read it
     → rename the file; a name with a line break in it fits on no output line and in no reference, and Windows creates no file under a name it forbids. Name it in [walk] skip-files or in an ignore rule to keep it as it is
+notes\link.md  `notes\link.md` is a symlink, and the walk reads no document through one
+    → replace it with the file it points at, or with a reference to that file; a checkout without symlinks holds the target's path as text here, so two readers of this tree would judge two documents. Name it in [walk] skip-files to keep it
 FAILED: 2 findings above
 
 --- stderr
@@ -37,10 +37,10 @@ FAILED: 2 findings above
 commits in <commit 1>..HEAD: 1 commit, 0 passed, 1 failed
   <commit 2> failed: its tree stops at phase 2 with 2 finding(s); its message was judged against nothing
 
-commit <commit 2>: notes\link.md  `notes\link.md` is a symlink, and the walk reads no document through one
-    → replace it with the file it points at, or with a reference to that file; a checkout without symlinks holds the target's path as text here, so two readers of this tree would judge two documents. Name it in [walk] skip-files to keep it
 commit <commit 2>: notes\b.md  this file's name holds `\`, which Windows forbids in a name, and no check read it
     → rename the file; a name with a line break in it fits on no output line and in no reference, and Windows creates no file under a name it forbids. Name it in [walk] skip-files or in an ignore rule to keep it as it is
+commit <commit 2>: notes\link.md  `notes\link.md` is a symlink, and the walk reads no document through one
+    → replace it with the file it points at, or with a reference to that file; a checkout without symlinks holds the target's path as text here, so two readers of this tree would judge two documents. Name it in [walk] skip-files to keep it
 FAILED: 2 findings above
 
 --- stderr

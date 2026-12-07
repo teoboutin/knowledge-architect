@@ -16,7 +16,7 @@ use std::path::PathBuf;
 
 use crate::model::changelog::{Changelog, Class, Crate, Heading, Version};
 use crate::model::declared::ChangelogTable;
-use crate::model::Finding;
+use crate::Finding;
 
 /// One version over the files judged together: its highest class with the first crate in the
 /// manifest's order whose entries there carry it, the Component's name, or `None` where no entry
@@ -106,6 +106,8 @@ pub(super) fn check(
                     format!("the highest class of its entries, {}", class.word())
                 };
                 out.push(Finding::at(
+                    "changelog",
+                    "check",
                     &released.file,
                     released.line,
                     format!("`{version}` follows `{previous}`, and {class_of}, gives {gives}"),
@@ -160,7 +162,7 @@ mod tests {
     fn found_over(crates: &[Crate], read: &[(&Crate, Changelog)]) -> Vec<String> {
         check(&table(), crates, read)
             .iter()
-            .map(|f| format!("{}  {}", f.location(), f.what))
+            .map(|f| format!("{}  {}", f.location(), f.custom().expect("a custom").what))
             .collect()
     }
 

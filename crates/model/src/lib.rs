@@ -37,7 +37,7 @@
 //!
 //! | module | for |
 //! | --- | --- |
-//! | the crate root | the nouns every consumer meets: [`Manifest`], [`Model`], [`Document`], [`Finding`], [`MANIFEST_NAME`], [`component_dir`] |
+//! | the crate root | the nouns every consumer meets: [`Manifest`], [`Model`], [`Document`], [`ModelFinding`] and [`Custom`], [`MANIFEST_NAME`], [`component_dir`] |
 //! | [`declared`] | what a manifest declares: the registers, their shapes, the names of the built-in ones, and the Components, [`Component`](declared::Component) and [`Components`](declared::Components) |
 //! | [`document`] | reading a document's parse: prose regions, scopes, code spans, observations |
 //! | [`listing`] | what the tree holds beside the walked documents, and how the walk filters it |
@@ -82,7 +82,10 @@ use knowledge_architect_git as git;
 
 #[cfg(test)]
 mod shipped_set;
-pub use finding::{escaped, slashed, Finding};
+pub use finding::{
+    escaped, slashed, sort_by_source, CommitId, Custom, Judged, ModelFinding, Position, Region,
+    RenderContext, Source,
+};
 pub use manifest::{FindError, Manifest, MANIFEST_NAME};
 pub use model::{Document, Model};
 

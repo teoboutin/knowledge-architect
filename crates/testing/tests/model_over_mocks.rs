@@ -344,11 +344,19 @@ mod unsound {
         stopped
             .findings
             .iter()
-            .map(|f| format!("{}  {}  → {}", f.location(), f.what, f.action))
+            .map(|f| {
+                format!(
+                    "{}  {}  → {}",
+                    f.location(),
+                    f.custom().expect("a custom").what,
+                    f.custom().expect("a custom").action
+                )
+            })
             .collect()
     }
 
-    /// The stop keeps the order a run prints: the structural findings of each file as phase 2 reaches them.
+    /// The stop holds the order a run prints: phase 2 is one family, `tree`, whose findings are
+    /// put in the order of their source, the file's path, then the line.
     #[test]
     fn the_stop_keeps_phase_two_s_order() {
         let found = phase_two();
@@ -357,14 +365,8 @@ mod unsound {
             .map(|f| f.split(&[':', ' '][..]).next().unwrap_or(""))
             .collect();
         let want: Vec<&str> = vec![
-            "notes/latin1.md",
-            "notes/structure.md",
-            "knowledge-architect.toml",
-            "docs/open-issues.md",
-            "parts/the-widget/docs/goals.md",
-            "parts/the-widget/docs/tripwires.md",
             "agent-config/open-issues",
-            "docs/plans/stray.md",
+            "docs/open-issues.md",
             "docs/plans/milestones/Not_An_Id",
             "docs/plans/milestones/a-defective-plan/a-slice-file.md",
             "docs/plans/milestones/a-defective-plan/search/verdicts.md",
@@ -377,6 +379,12 @@ mod unsound {
             "docs/plans/specs/a-spec-file.md",
             "docs/plans/specs/agent-config/README.md",
             "docs/plans/specs/held-twice/README.md",
+            "docs/plans/stray.md",
+            "knowledge-architect.toml",
+            "notes/latin1.md",
+            "notes/structure.md",
+            "parts/the-widget/docs/goals.md",
+            "parts/the-widget/docs/tripwires.md",
         ];
         assert_eq!(first_files, want, "{found:#?}");
     }
@@ -389,7 +397,7 @@ mod unsound {
         Entities::build(&model, &anchors)
             .definition_findings()
             .iter()
-            .map(|f| format!("{}  {}", f.location(), f.what))
+            .map(|f| format!("{}  {}", f.location(), f.custom().expect("a custom").what))
             .collect()
     }
 

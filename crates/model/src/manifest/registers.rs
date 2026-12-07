@@ -6,7 +6,7 @@
 //! its code alone. [`super`] re-exports its public items, so their paths are unchanged.
 
 use super::*;
-use crate::finding::Finding;
+use crate::finding::ModelFinding;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -323,7 +323,7 @@ pub(crate) struct MetadataDecl {
 /// that makes the root's home the plans directory gives one directory two meanings. Each is a
 /// complaint, and the register is not declared. The built-in ones are named and placed by
 /// this tool and are never refused here.
-pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<Finding>) {
+pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<ModelFinding>) {
     registers.0.retain(|register| {
         if register.built_in {
             return true;
@@ -400,7 +400,13 @@ pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<
         };
         match refusal {
             Some((what, action)) => {
-                complaints.push(Finding::in_file(MANIFEST_NAME, what, action));
+                complaints.push(ModelFinding::in_file(
+                    "manifest",
+                    "resolve_registers",
+                    MANIFEST_NAME,
+                    what,
+                    action,
+                ));
                 false
             }
             None => true,
@@ -416,7 +422,9 @@ pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<
             return true;
         }
         if let Some((other, _)) = taken.iter().find(|(_, dir)| *dir == register.dir) {
-            complaints.push(Finding::in_file(
+            complaints.push(ModelFinding::in_file(
+                "manifest",
+                "resolve_registers",
                 MANIFEST_NAME,
                 format!(
                     "the {} and {other} registers share the home directory `{}`",
@@ -441,7 +449,7 @@ pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<
 /// anchors, which nothing has asked for. A refused name leaves the list and is reported, so the
 /// entries carry what remains. Run after the refusals above, so a name that was refused as a
 /// register is reported as no register here.
-pub(super) fn resolve_carries(registers: &mut Registers, complaints: &mut Vec<Finding>) {
+pub(super) fn resolve_carries(registers: &mut Registers, complaints: &mut Vec<ModelFinding>) {
     let known: Vec<(String, Scope, Shape, bool)> = registers
         .0
         .iter()
@@ -457,7 +465,9 @@ pub(super) fn resolve_carries(registers: &mut Registers, complaints: &mut Vec<Fi
                 Some((_, _, Shape::Directory, _)) => "is a directory register",
                 Some(_) => return true,
             };
-            complaints.push(Finding::in_file(
+            complaints.push(ModelFinding::in_file(
+                "manifest",
+                "resolve_carries",
                 MANIFEST_NAME,
                 format!("{table} carries `{carried}`, which {why}"),
                 "name an `opt-in` register of the heading or file shape; each entry carries \
@@ -471,7 +481,9 @@ pub(super) fn resolve_carries(registers: &mut Registers, complaints: &mut Vec<Fi
         // named stays.
         if register.carries.len() > 1 {
             for extra in register.carries.split_off(1) {
-                complaints.push(Finding::in_file(
+                complaints.push(ModelFinding::in_file(
+                    "manifest",
+                    "resolve_carries",
                     MANIFEST_NAME,
                     format!(
                         "{table} carries `{extra}` besides `{}`",
@@ -488,7 +500,7 @@ pub(super) fn resolve_carries(registers: &mut Registers, complaints: &mut Vec<Fi
 /// Fold the declarations into the compiled-in registers, and say what each one got wrong.
 pub(super) fn build_registers(
     declared: &BTreeMap<String, RegisterDecl>,
-    complaints: &mut Vec<Finding>,
+    complaints: &mut Vec<ModelFinding>,
 ) -> Registers {
     let mut out = Registers::built_in();
     let mut complaints = Complaints(complaints);
@@ -497,7 +509,9 @@ pub(super) fn build_registers(
         // The plan registers' storage is the plans layout, which the tool fixes, so a table
         // for one changes nothing whatever it sets, and is refused as a whole.
         if Registers::is_plan_register(name) {
-            complaints.0.push(Finding::in_file(
+            complaints.0.push(ModelFinding::in_file(
+                "manifest",
+                "build_registers",
                 MANIFEST_NAME,
                 format!("{table} declares a plan register"),
                 format!(
@@ -765,10 +779,16 @@ pub(super) fn build_registers(
 }
 
 /// The register complaints, each a finding on the manifest.
-pub(super) struct Complaints<'a>(pub(super) &'a mut Vec<Finding>);
+pub(super) struct Complaints<'a>(pub(super) &'a mut Vec<ModelFinding>);
 
 impl Complaints<'_> {
     pub(super) fn push(&mut self, what: String, action: String) {
-        self.0.push(Finding::in_file(MANIFEST_NAME, what, action));
+        self.0.push(ModelFinding::in_file(
+            "manifest",
+            "push",
+            MANIFEST_NAME,
+            what,
+            action,
+        ));
     }
 }

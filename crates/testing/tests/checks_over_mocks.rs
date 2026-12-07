@@ -124,7 +124,7 @@ mod planted {
     fn as_lines(manifest: &Manifest) -> Vec<String> {
         super::findings(manifest)
             .iter()
-            .map(|f| format!("{}  {}", f.location(), f.what))
+            .map(|f| format!("{}  {}", f.location(), f.custom().expect("a custom").what))
             .collect()
     }
 
@@ -523,8 +523,14 @@ mod planted {
         let (_scratch, manifest) = current();
         let here: Vec<(u32, String, String)> = super::findings(&manifest)
             .into_iter()
-            .filter(|f| f.file == Path::new("notes/plans.md"))
-            .map(|f| (f.line.unwrap_or(0), f.what, f.action))
+            .filter(|f| f.path().expect("a path") == Path::new("notes/plans.md"))
+            .map(|f| {
+                (
+                    f.line().unwrap_or(0),
+                    f.custom().expect("a custom").what.clone(),
+                    f.custom().expect("a custom").action.clone(),
+                )
+            })
             .collect();
         let at = |line: u32| -> (String, String) {
             let hit = here.iter().find(|(l, _, _)| *l == line);
@@ -739,15 +745,21 @@ mod planted {
         let (_scratch, manifest) = current();
         super::findings(&manifest)
             .into_iter()
-            .filter(|f| f.file.starts_with("free"))
+            .filter(|f| f.path().expect("a path").starts_with("free"))
             .collect()
     }
 
     /// The findings of `free` at the file `rel`, as `line  what`.
     fn at(free: &[Finding], rel: &str) -> Vec<String> {
         free.iter()
-            .filter(|f| f.file == Path::new(rel))
-            .map(|f| format!("{}  {}", f.line.unwrap_or(0), f.what))
+            .filter(|f| f.path().expect("a path") == Path::new(rel))
+            .map(|f| {
+                format!(
+                    "{}  {}",
+                    f.line().unwrap_or(0),
+                    f.custom().expect("a custom").what
+                )
+            })
             .collect()
     }
 
@@ -755,10 +767,10 @@ mod planted {
     fn repair(free: &[Finding], rel: &str, line: u32) -> String {
         let hits: Vec<&Finding> = free
             .iter()
-            .filter(|f| f.file == Path::new(rel) && f.line == Some(line))
+            .filter(|f| f.path().expect("a path") == Path::new(rel) && f.line() == Some(line))
             .collect();
         assert_eq!(hits.len(), 1, "{rel}:{line} in {free:#?}");
-        hits[0].action.clone()
+        hits[0].custom().expect("a custom").action.clone()
     }
 
     /// The claim: a reference in a file at the level `all` is the level's
@@ -902,13 +914,37 @@ mod planted {
         for f in &free {
             // The span with its backticks removed is the span in the repair's text outside
             // backticks: a reference the repair names in backticks keeps them.
-            let span = f.what.split('`').nth(1).expect("a finding names its span");
-            let plain: String = f.action.split('`').step_by(2).collect();
+            let span = f
+                .custom()
+                .expect("a custom")
+                .what
+                .split('`')
+                .nth(1)
+                .expect("a finding names its span");
+            let plain: String = f
+                .custom()
+                .expect("a custom")
+                .action
+                .split('`')
+                .step_by(2)
+                .collect();
             assert!(!plain.contains(span), "{f}");
-            let rel = f.file.to_string_lossy();
+            let rel = f.path().expect("a path").to_string_lossy();
             if rel.starts_with("free/all-") {
-                assert!(f.action.starts_with("rewrite the "), "{f}");
-                assert!(!f.action.contains("path@<anchor>"), "{f}");
+                assert!(
+                    f.custom()
+                        .expect("a custom")
+                        .action
+                        .starts_with("rewrite the "),
+                    "{f}"
+                );
+                assert!(
+                    !f.custom()
+                        .expect("a custom")
+                        .action
+                        .contains("path@<anchor>"),
+                    "{f}"
+                );
             }
         }
         for line in [3, 5, 9] {

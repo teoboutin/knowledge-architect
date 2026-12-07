@@ -65,9 +65,9 @@ references: 7 entities defined, 8 reference(s), 2 link(s)
     → if an untracked directory stands in its place, move out what it holds, then remove it; if an ignore rule covers it, remove the rule; then run `klarch install-agent-skills`, and commit the file
 .claude/skills/knowledge-architect-project-audit/SKILL.md  version 0.11.0 ships this file, and git lists no installed copy: it is missing, an ignore rule covers it, or an untracked directory stands in its place
     → if an untracked directory stands in its place, move out what it holds, then remove it; if an ignore rule covers it, remove the rule; then run `klarch install-agent-skills`, and commit the file
-.claude/skills/knowledge-architect-retrospective-intake/SKILL.md  version 0.11.0 ships this file, and git lists no installed copy: it is missing, an ignore rule covers it, or an untracked directory stands in its place
-    → if an untracked directory stands in its place, move out what it holds, then remove it; if an ignore rule covers it, remove the rule; then run `klarch install-agent-skills`, and commit the file
 .claude/skills/knowledge-architect-retrospective/SKILL.md  version 0.11.0 ships this file, and git lists no installed copy: it is missing, an ignore rule covers it, or an untracked directory stands in its place
+    → if an untracked directory stands in its place, move out what it holds, then remove it; if an ignore rule covers it, remove the rule; then run `klarch install-agent-skills`, and commit the file
+.claude/skills/knowledge-architect-retrospective-intake/SKILL.md  version 0.11.0 ships this file, and git lists no installed copy: it is missing, an ignore rule covers it, or an untracked directory stands in its place
     → if an untracked directory stands in its place, move out what it holds, then remove it; if an ignore rule covers it, remove the rule; then run `klarch install-agent-skills`, and commit the file
 .claude/skills/knowledge-architect-review/SKILL.md  version 0.11.0 ships this file, and git lists no installed copy: it is missing, an ignore rule covers it, or an untracked directory stands in its place
     → if an untracked directory stands in its place, move out what it holds, then remove it; if an ignore rule covers it, remove the rule; then run `klarch install-agent-skills`, and commit the file

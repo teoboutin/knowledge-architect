@@ -11,7 +11,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::entity::{self, Anchor, Anchors, Constructed, Home};
-use crate::finding::{slashed, Finding};
+use crate::finding::{slashed, ModelFinding};
 use crate::git::EntryKind;
 use crate::manifest::{
     Manifest, Register, Shape, MANIFEST_NAME, MILESTONE_REGISTER, PLANS_DIR, SPEC_REGISTER,
@@ -20,7 +20,7 @@ use crate::model::Model;
 
 use crate::phases::TreeInputs;
 
-pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> Vec<Finding> {
+pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> Vec<ModelFinding> {
     let mut out = Vec::new();
 
     // A root CLAUDE.md a walk row or an extension's generated list keeps out cannot be read, so the
@@ -52,7 +52,9 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
                  another file",
             );
         }
-        out.push(Finding::in_file(
+        out.push(ModelFinding::in_file(
+            "tree",
+            "check",
             root_document,
             "the root CLAUDE.md is outside the walk, so the model lacks what it defines and its \
              import of the installed primer cannot be read",
@@ -69,7 +71,9 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
     // file, and the guard the premortem named for a grammar that changes under an upgrade.
     for doc in model.documents() {
         if let Some(trouble) = &doc.parsed.trouble {
-            out.push(Finding::at(
+            out.push(ModelFinding::at(
+                "tree",
+                "check",
                 &doc.rel,
                 1,
                 trouble.what.clone(),
@@ -81,7 +85,9 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
         // read under the section before it. So the model is incomplete, which is this phase's,
         // per `design@model@headings-open-with-hash-marks`.
         for line in crate::scan::unread_headings(&doc.parsed) {
-            out.push(Finding::at(
+            out.push(ModelFinding::at(
+                "tree",
+                "check",
                 &doc.rel,
                 line,
                 "markdown reads a heading here that the checker does not read",
@@ -101,7 +107,9 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
         if anchor.constructed == Some(Constructed::Plans)
             && !inputs.directories.contains(&anchor.path)
         {
-            out.push(Finding::in_file(
+            out.push(ModelFinding::in_file(
+                "tree",
+                "check",
                 &anchor.path,
                 format!(
                     "the plans directory `{}` does not exist",
@@ -114,7 +122,9 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
             continue;
         }
         if !anchor.is_root() && !inputs.present.contains(&anchor.path) {
-            out.push(Finding::in_file(
+            out.push(ModelFinding::in_file(
+                "tree",
+                "check",
                 &anchor.path,
                 format!(
                     "`{}` is declared an anchor and does not exist",
@@ -145,7 +155,9 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
                              [project]; every component carries the same documents"
                         )
                     };
-                    out.push(Finding::in_file(
+                    out.push(ModelFinding::in_file(
+                        "tree",
+                        "check",
                         &path,
                         format!("the component `{}` carries no {name}", anchor.name),
                         repair,
@@ -154,7 +166,9 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
                     // A directory wearing the document's name satisfies a presence test and is
                     // read by nothing: the walk never reads a directory as a document, so every
                     // claim that should live in it is outside every check.
-                    out.push(Finding::in_file(
+                    out.push(ModelFinding::in_file(
+                        "tree",
+                        "check",
                         &path,
                         format!(
                             "`{}` is a directory wearing the document's name",
@@ -172,7 +186,9 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
         if anchor.constructed == Some(Constructed::Plans) {
             let readme = anchor.path.join("README.md");
             if !inputs.present.contains(&readme) {
-                out.push(Finding::in_file(
+                out.push(ModelFinding::in_file(
+                    "tree",
+                    "check",
                     &readme,
                     "the plans directory has no README.md".to_string(),
                     "create it; it says what the plans directory holds, and keeps it in git \
@@ -180,7 +196,9 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
                 ));
             } else if inputs.directories.contains(&readme) {
                 // The file cannot be created while the directory holds its name.
-                out.push(Finding::in_file(
+                out.push(ModelFinding::in_file(
+                    "tree",
+                    "check",
                     &readme,
                     format!(
                         "the plans directory has no README.md: `{}` is a directory",
@@ -225,14 +243,16 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
 
 /// A Directory register has its directory. What it holds is `directory_layout`'s question.
 fn directory_home(
-    out: &mut Vec<Finding>,
+    out: &mut Vec<ModelFinding>,
     anchor: &Anchor,
     register: &Register,
     home: &Home,
     inputs: &TreeInputs,
 ) {
     if !inputs.directories.contains(&home.dir) {
-        out.push(Finding::in_file(
+        out.push(ModelFinding::in_file(
+            "tree",
+            "directory_home",
             &home.dir,
             format!(
                 "the anchor `{}` carries no {} directory",
@@ -247,14 +267,16 @@ fn directory_home(
 /// A plan register's home at the anchor `plans`, specs/ or milestones/, is a directory. What it
 /// holds is `plans_layout`'s question, and a milestone's own directory exists where the anchor does.
 fn plan_home(
-    out: &mut Vec<Finding>,
+    out: &mut Vec<ModelFinding>,
     anchor: &Anchor,
     register: &Register,
     home: &Home,
     inputs: &TreeInputs,
 ) {
     if anchor.constructed == Some(Constructed::Plans) && !inputs.directories.contains(&home.dir) {
-        out.push(Finding::in_file(
+        out.push(ModelFinding::in_file(
+            "tree",
+            "plan_home",
             &home.dir,
             format!(
                 "the anchor `{}` carries no {} directory",
@@ -285,7 +307,7 @@ fn plan_home(
 /// Each is phase 2: the anchors and the entries of the plans layout are read off the tree, so a
 /// later phase over a tree that breaks one would judge plan documents no anchor owns.
 fn plans_layout(
-    out: &mut Vec<Finding>,
+    out: &mut Vec<ModelFinding>,
     manifest: &Manifest,
     anchors: &Anchors,
     inputs: &TreeInputs,
@@ -314,7 +336,9 @@ fn plans_layout(
         if *path == plans.path.join("README.md") || *path == specs.dir || *path == milestones.dir {
             continue;
         }
-        out.push(Finding::in_file(
+        out.push(ModelFinding::in_file(
+            "tree",
+            "plans_layout",
             path,
             format!(
                 "`{}` sits in the plans directory, which holds its README.md, specs/ and \
@@ -355,7 +379,9 @@ fn plans_layout(
             None
         };
         if let Some(why) = why {
-            out.push(Finding::in_file(
+            out.push(ModelFinding::in_file(
+                "tree",
+                "plans_layout",
                 dir.readme(),
                 format!("the spec `{id}`'s name {why}"),
                 "rename the spec's directory; a plan's name is cited in an anchor's place, so it \
@@ -390,7 +416,7 @@ fn headed(inputs: &TreeInputs, dir: &Path) -> bool {
 /// are not judged one by one. A directory that holds a spec's directory is a group, whatever else
 /// it holds, so its stray files are judged one by one as a group's are: the repair of a missing
 /// head there would make it a spec holding a spec.
-fn unheaded_plan(out: &mut Vec<Finding>, dir: &Path, inputs: &TreeInputs) -> bool {
+fn unheaded_plan(out: &mut Vec<ModelFinding>, dir: &Path, inputs: &TreeInputs) -> bool {
     let children = children(inputs, dir);
     let holds_a_spec = children
         .iter()
@@ -403,7 +429,9 @@ fn unheaded_plan(out: &mut Vec<Finding>, dir: &Path, inputs: &TreeInputs) -> boo
                 || (crate::plan::is_numbered_dir(&name) && inputs.directories.contains(path))
         });
     if plans_own {
-        out.push(Finding::in_file(
+        out.push(ModelFinding::in_file(
+            "tree",
+            "unheaded_plan",
             dir,
             format!(
                 "`{}` holds the files of a plan document and no README.md, so it is a spec \
@@ -423,10 +451,12 @@ fn unheaded_plan(out: &mut Vec<Finding>, dir: &Path, inputs: &TreeInputs) -> boo
 /// What specs/ holds: its README.md, its index.md, its register.toml, a spec's directory, or a
 /// group holding specs' directories. A spec file is refused, its repair naming the directory; that
 /// a group is declared is phase 4's, which reads the register.toml.
-fn specs_layout(out: &mut Vec<Finding>, specs: &Home, inputs: &TreeInputs) {
-    let spec_file = |out: &mut Vec<Finding>, path: &Path| {
+fn specs_layout(out: &mut Vec<ModelFinding>, specs: &Home, inputs: &TreeInputs) {
+    let spec_file = |out: &mut Vec<ModelFinding>, path: &Path| {
         let dir = path.with_extension("");
-        out.push(Finding::in_file(
+        out.push(ModelFinding::in_file(
+            "tree",
+            "specs_layout",
             path,
             format!(
                 "`{}` is a spec file, and a spec is a directory",
@@ -442,8 +472,10 @@ fn specs_layout(out: &mut Vec<Finding>, specs: &Home, inputs: &TreeInputs) {
             ),
         ));
     };
-    let other = |out: &mut Vec<Finding>, path: &Path, place: &str| {
-        out.push(Finding::in_file(
+    let other = |out: &mut Vec<ModelFinding>, path: &Path, place: &str| {
+        out.push(ModelFinding::in_file(
+            "tree",
+            "specs_layout",
             path,
             format!(
                 "`{}` sits in {place}, which holds {}one directory per spec",
@@ -493,7 +525,9 @@ fn specs_layout(out: &mut Vec<Finding>, specs: &Home, inputs: &TreeInputs) {
             } else if headed(inputs, inner) {
                 plan_directory(out, inner, crate::manifest::PlanKind::Spec, inputs);
             } else if !unheaded_plan(out, inner, inputs) {
-                out.push(Finding::in_file(
+                out.push(ModelFinding::in_file(
+                    "tree",
+                    "specs_layout",
                     inner,
                     format!(
                         "`{}` holds no README.md, so it is no spec, and groups are one level deep",
@@ -515,7 +549,7 @@ fn specs_layout(out: &mut Vec<Finding>, specs: &Home, inputs: &TreeInputs) {
 /// all the layout asks of harvested/: what a harvested slice's directory holds is frozen, and no
 /// rule of the checker judges it, per `design@check@a-frozen-file-is-guarded-by-the-review`.
 fn plan_directory(
-    out: &mut Vec<Finding>,
+    out: &mut Vec<ModelFinding>,
     dir: &Path,
     kind: crate::manifest::PlanKind,
     inputs: &TreeInputs,
@@ -571,7 +605,9 @@ fn plan_directory(
             for inner in children(inputs, path) {
                 let file = inner.file_name().unwrap_or_default().to_string_lossy();
                 if inputs.directories.contains(inner) || !admits(&file) {
-                    out.push(Finding::in_file(
+                    out.push(ModelFinding::in_file(
+                        "tree",
+                        "plan_directory",
                         inner,
                         format!(
                             "`{}` sits in a {name}/ directory, which holds {alone}",
@@ -587,7 +623,9 @@ fn plan_directory(
             for inner in children(inputs, path) {
                 let slice = inner.file_name().unwrap_or_default().to_string_lossy();
                 if !inputs.directories.contains(inner) || !headed(inputs, inner) {
-                    out.push(Finding::in_file(
+                    out.push(ModelFinding::in_file(
+                        "tree",
+                        "plan_directory",
                         inner,
                         format!(
                             "`{}` is no harvested slice: harvested/ holds one directory per \
@@ -600,7 +638,9 @@ fn plan_directory(
                 } else if !entity::is_entry_id(&slice) {
                     // Reported here, in phase 2, since a frozen file raises no finding of its
                     // own once the run reaches the entity table.
-                    out.push(Finding::in_file(
+                    out.push(ModelFinding::in_file(
+                        "tree",
+                        "plan_directory",
                         inner,
                         format!(
                             "`{slice}` cannot be an entry id of the spec register, so this \
@@ -618,7 +658,9 @@ fn plan_directory(
             if headed(inputs, path) {
                 plan_directory(out, path, PlanKind::Slice, inputs);
             } else {
-                out.push(Finding::in_file(
+                out.push(ModelFinding::in_file(
+                    "tree",
+                    "plan_directory",
                     path,
                     format!("`{}` holds no README.md, so it is no slice", slashed(path)),
                     "create its README.md, the slice's spec, or move the directory out of the \
@@ -628,7 +670,9 @@ fn plan_directory(
             continue;
         }
         let slice_file = milestone && !is_dir && path.extension().is_some_and(|e| e == "md");
-        out.push(Finding::in_file(
+        out.push(ModelFinding::in_file(
+            "tree",
+            "plan_directory",
             path,
             format!(
                 "`{}` sits in the {noun} directory `{}`, which holds {holds}, and nothing else",
@@ -661,7 +705,7 @@ fn plan_directory(
 /// breaks one would judge documents no anchor owns. The `milestone` register keeps the wording
 /// of the plans layout, whose words its findings and the planning skill share.
 fn directory_layout(
-    out: &mut Vec<Finding>,
+    out: &mut Vec<ModelFinding>,
     register: &Register,
     home: &Home,
     entries: &[entity::PlacedEntry],
@@ -701,7 +745,9 @@ fn directory_layout(
             .into_owned();
         if inputs.directories.contains(path) {
             match placed(&name) {
-                None => out.push(Finding::in_file(
+                None => out.push(ModelFinding::in_file(
+                    "tree",
+                    "directory_layout",
                     path,
                     format!("`{}` holds no README.md, so it is no {noun}", slashed(path)),
                     if milestone {
@@ -717,7 +763,9 @@ fn directory_layout(
                 )),
                 Some(entry) => {
                     if let Some(why) = &entry.refusal {
-                        out.push(Finding::in_file(
+                        out.push(ModelFinding::in_file(
+                            "tree",
+                            "directory_layout",
                             path,
                             format!("the {noun} `{name}` is no anchor: its name {why}"),
                             if milestone {
@@ -748,7 +796,9 @@ fn directory_layout(
                             .collect();
                         inner.sort();
                         for inner in inner {
-                            out.push(Finding::in_file(
+                            out.push(ModelFinding::in_file(
+                                "tree",
+                                "directory_layout",
                                 inner,
                                 format!("`{}` is a subdirectory of a {noun}", slashed(inner)),
                                 "move its files up beside the entry's README; an entry holds \
@@ -761,7 +811,9 @@ fn directory_layout(
             let config = path.join("register.toml");
             // A milestone's directory is `plan_directory`'s, which names every file it refuses.
             if !milestone && inputs.present.contains(&config) {
-                out.push(Finding::in_file(
+                out.push(ModelFinding::in_file(
+                    "tree",
+                    "directory_layout",
                     &config,
                     format!("a {noun} directory holds no register.toml"),
                     "delete it; what an entry carries sits beside its README, ungrouped",
@@ -780,7 +832,9 @@ fn directory_layout(
         if name == "README.md" || name == "index.md" || beside {
             continue;
         }
-        out.push(Finding::in_file(
+        out.push(ModelFinding::in_file(
+            "tree",
+            "directory_layout",
             path,
             format!(
                 "`{}` sits in {listing}/, which holds its README.md, its index.md and one \
@@ -799,7 +853,7 @@ fn directory_layout(
 
 /// A heading register has exactly one home shape, and the directory shape has a head.
 fn heading_home(
-    out: &mut Vec<Finding>,
+    out: &mut Vec<ModelFinding>,
     anchor: &Anchor,
     register: &Register,
     home: &Home,
@@ -812,7 +866,9 @@ fn heading_home(
     let dir_home = inputs.directories.contains(&home.dir);
     match (file_home, dir_home) {
         (true, false) => {}
-        (false, false) => out.push(Finding::in_file(
+        (false, false) => out.push(ModelFinding::in_file(
+            "tree",
+            "heading_home",
             &home.file,
             format!(
                 "the anchor `{}` carries no {} home",
@@ -825,7 +881,9 @@ fn heading_home(
                 slashed(&home.dir)
             ),
         )),
-        (true, true) => out.push(Finding::in_file(
+        (true, true) => out.push(ModelFinding::in_file(
+            "tree",
+            "heading_home",
             &home.dir,
             format!(
                 "the anchor `{}` carries both `{}` and `{}`",
@@ -841,7 +899,9 @@ fn heading_home(
             // findings would bury the one repair that fixes them all. A directory wearing
             // the README's name is no head either: the walk never reads a directory.
             if !inputs.present.contains(&home.readme) {
-                out.push(Finding::in_file(
+                out.push(ModelFinding::in_file(
+                    "tree",
+                    "heading_home",
                     &home.readme,
                     format!(
                         "the {} directory `{}` has no README.md",
@@ -853,7 +913,9 @@ fn heading_home(
                 ));
             } else if inputs.directories.contains(&home.readme) {
                 // The file cannot be created while the directory holds its name.
-                out.push(Finding::in_file(
+                out.push(ModelFinding::in_file(
+                    "tree",
+                    "heading_home",
                     &home.readme,
                     format!(
                         "the {} directory `{}` has no README.md: `{}` is a directory",
@@ -872,7 +934,7 @@ fn heading_home(
 
 /// A file register has its directory, and not the retired single file.
 fn file_home(
-    out: &mut Vec<Finding>,
+    out: &mut Vec<ModelFinding>,
     anchor: &Anchor,
     register: &Register,
     home: &Home,
@@ -882,7 +944,9 @@ fn file_home(
     // migrating from one is exactly where the mistake is made, so it is named. A register at its
     // carrier's own path has none, and its home's directory stands in for it.
     if home.file != home.dir && inputs.present.contains(&home.file) {
-        out.push(Finding::in_file(
+        out.push(ModelFinding::in_file(
+            "tree",
+            "file_home",
             &home.file,
             format!(
                 "`{}` is the retired file shape of the {} register",
@@ -896,7 +960,9 @@ fn file_home(
         ));
     }
     if !inputs.directories.contains(&home.dir) {
-        out.push(Finding::in_file(
+        out.push(ModelFinding::in_file(
+            "tree",
+            "file_home",
             &home.dir,
             format!(
                 "the anchor `{}` carries no {} directory",
@@ -915,7 +981,7 @@ fn file_home(
 /// judges nothing and the run is green. One `[walk] skip-dirs` row would take a whole
 /// register out of the regime, which `design@check@the-regime-has-no-opt-out` refuses.
 fn outside_the_walk(
-    out: &mut Vec<Finding>,
+    out: &mut Vec<ModelFinding>,
     manifest: &Manifest,
     anchor: &Anchor,
     register: &Register,
@@ -932,7 +998,9 @@ fn outside_the_walk(
         .or_else(|| covers(&walk.exclude).map(|p| ("[walk] exclude", p)))
         .or_else(|| covers(&walk.skip_files).map(|p| ("[walk] skip-files", p)));
     if let Some((list, path)) = hit {
-        out.push(Finding::in_file(
+        out.push(ModelFinding::in_file(
+            "tree",
+            "outside_the_walk",
             MANIFEST_NAME,
             format!(
                 "`{}` in {list} takes the {} register of `{}` out of the walk",
@@ -967,7 +1035,12 @@ fn outside_the_walk(
 /// spans, so the declaration says two things of one file. `CitationFree::level` answers `all` for
 /// it, the stricter level, so a caller that reads the file past this finding reports every span
 /// either level reports, per `design@model@citation-free-levels-overlap`.
-fn citation_free(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inputs: &TreeInputs) {
+fn citation_free(
+    out: &mut Vec<ModelFinding>,
+    model: &Model,
+    manifest: &Manifest,
+    inputs: &TreeInputs,
+) {
     use crate::citation_free::Level;
     let free = manifest.citation_free();
     let walked: Vec<&Path> = model.documents().iter().map(|d| d.rel.as_path()).collect();
@@ -990,7 +1063,9 @@ fn citation_free(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inp
             continue;
         }
         if level == Level::Entries && unread.iter().any(|rel| glob.matches(rel)) {
-            out.push(Finding::in_file(
+            out.push(ModelFinding::in_file(
+                "tree",
+                "citation_free",
                 MANIFEST_NAME,
                 format!(
                     "`{}` in [walk.citation-free] entries matches only installed files that are \
@@ -1010,7 +1085,9 @@ fn citation_free(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inp
                 "a file the walk reads or an installed markdown copy",
             ),
         };
-        out.push(Finding::in_file(
+        out.push(ModelFinding::in_file(
+            "tree",
+            "citation_free",
             MANIFEST_NAME,
             format!(
                 "`{}` in [walk.citation-free] {} {what}",
@@ -1031,7 +1108,9 @@ fn citation_free(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inp
                 .map(|(_, g)| g.as_str())
         };
         if let (Some(all), Some(entries)) = (at(Level::All), at(Level::Entries)) {
-            out.push(Finding::in_file(
+            out.push(ModelFinding::in_file(
+                "tree",
+                "citation_free",
                 rel,
                 format!(
                     "the file is matched by `{all}` in [walk.citation-free] all and by \
@@ -1046,12 +1125,19 @@ fn citation_free(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inp
 }
 
 /// What the manifest declares about anchors, judged before anything is looked for on disk.
-fn declarations(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inputs: &TreeInputs) {
+fn declarations(
+    out: &mut Vec<ModelFinding>,
+    model: &Model,
+    manifest: &Manifest,
+    inputs: &TreeInputs,
+) {
     for (name, decl) in manifest.locations() {
         if inputs.present.contains(&decl.path) && !inputs.directories.contains(&decl.path) {
             // Presence alone is satisfied by a file, and every home under it then reads as
             // absent, with a repair that says to create a directory inside a file.
-            out.push(Finding::in_file(
+            out.push(ModelFinding::in_file(
+                "tree",
+                "declarations",
                 MANIFEST_NAME,
                 format!(
                     "{} names `{}`, which is a file",
@@ -1092,7 +1178,9 @@ fn declarations(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inpu
             if inputs.present.contains(path) {
                 continue;
             }
-            out.push(Finding::in_file(
+            out.push(ModelFinding::in_file(
+                "tree",
+                "declarations",
                 MANIFEST_NAME,
                 format!(
                     "`{}` is declared in {list} and does not exist",
@@ -1114,7 +1202,9 @@ fn declarations(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inpu
     // the file is out of the project and every check reads it in, and untracking it would flip
     // both answers at once. `design@model@tracked-and-ignored-is-a-finding` is the head.
     for path in inputs.tracked_and_ignored {
-        out.push(Finding::in_file(
+        out.push(ModelFinding::in_file(
+            "tree",
+            "declarations",
             path,
             "git tracks this file and the ignore rules also cover it".to_string(),
             "untrack the file, or narrow the ignore rule that covers it; while both hold, the \
@@ -1150,7 +1240,9 @@ fn declarations(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inpu
                 .iter()
                 .any(|g| g == assembled);
         if taken {
-            out.push(Finding::in_file(
+            out.push(ModelFinding::in_file(
+                "tree",
+                "declarations",
                 MANIFEST_NAME,
                 format!(
                     "[changelog] assembled names `{}`, which another generated file takes",
@@ -1187,7 +1279,13 @@ fn declarations(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inpu
             ),
             EntryKind::File => continue,
         };
-        out.push(Finding::of_a_listed_name(&entry.rel, what, action));
+        out.push(ModelFinding::of_a_listed_name(
+            "tree",
+            "declarations",
+            &entry.rel,
+            what,
+            action,
+        ));
     }
 
     // **A file outside the walk that could not be read is a finding naming it.** An extension
@@ -1223,7 +1321,13 @@ fn declarations(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inpu
                  names, from a remote or another clone that holds it",
             ),
         };
-        out.push(Finding::in_file(path, what, action));
+        out.push(ModelFinding::in_file(
+            "tree",
+            "declarations",
+            path,
+            what,
+            action,
+        ));
     }
 
     // **A name the walk refuses is a finding naming the file**, per `walk::refused`. The file
@@ -1231,7 +1335,9 @@ fn declarations(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inpu
     // one backticked span, so nothing can point at it either.
     for path in inputs.refused {
         let why = crate::walk::refusal(path).unwrap_or_else(|| "is refused".to_string());
-        out.push(Finding::of_a_listed_name(
+        out.push(ModelFinding::of_a_listed_name(
+            "tree",
+            "declarations",
             path,
             format!("this file's name {why}, and no check read it"),
             "rename the file; a name with a line break in it fits on no output line and in no \
@@ -1254,7 +1360,7 @@ fn declarations(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inpu
 /// goal-setting skill's and for `principle` the decision-recording skill's, or turned into a
 /// design head. Read over the walked set, so a commit's own listing decides under `commits`.
 fn foreign_root_homes(
-    out: &mut Vec<Finding>,
+    out: &mut Vec<ModelFinding>,
     model: &Model,
     manifest: &Manifest,
     inputs: &TreeInputs,
@@ -1316,7 +1422,13 @@ fn foreign_root_homes(
                 "delete it; it holds no entry, and the root's home is the register's one home"
                     .to_string()
             };
-            out.push(Finding::in_file(&home, what, action));
+            out.push(ModelFinding::in_file(
+                "tree",
+                "foreign_root_homes",
+                &home,
+                what,
+                action,
+            ));
         }
     }
 }
@@ -1429,7 +1541,7 @@ mod plans_tests {
         let complaints: Vec<String> = manifest
             .complaints()
             .iter()
-            .map(|f| f.what.clone())
+            .map(|f| f.custom().expect("a custom").what.clone())
             .collect();
         let one = |needle: &str| {
             let hits = complaints.iter().filter(|c| c.contains(needle)).count();
@@ -1453,7 +1565,7 @@ mod plans_tests {
             "[]",
             "[]",
         );
-        let action = &manifest.complaints()[0].action;
+        let action = &manifest.complaints()[0].custom().expect("a custom").action;
         assert!(
             action.contains("issue") && !action.contains("spec"),
             "{action}"
@@ -1964,7 +2076,7 @@ mod plans_tests {
         let complaints: Vec<&str> = manifest
             .complaints()
             .iter()
-            .map(|f| f.what.as_str())
+            .map(|f| f.custom().expect("a custom").what.as_str())
             .collect();
         assert_eq!(complaints.len(), 1, "{complaints:#?}");
         assert!(
@@ -1990,7 +2102,14 @@ mod plans_tests {
         };
         check(&Model::from_documents(Vec::new()), manifest, &inputs)
             .iter()
-            .map(|f| format!("{}  {}  → {}", f.location(), f.what, f.action))
+            .map(|f| {
+                format!(
+                    "{}  {}  → {}",
+                    f.location(),
+                    f.custom().expect("a custom").what,
+                    f.custom().expect("a custom").action
+                )
+            })
             .collect()
     }
 
@@ -2042,7 +2161,14 @@ mod plans_tests {
         model.set_installed(empty(installed));
         check(&model, &manifest, &inputs)
             .iter()
-            .map(|f| format!("{}  {}  → {}", f.location(), f.what, f.action))
+            .map(|f| {
+                format!(
+                    "{}  {}  → {}",
+                    f.location(),
+                    f.custom().expect("a custom").what,
+                    f.custom().expect("a custom").action
+                )
+            })
             .collect()
     }
 
@@ -2198,7 +2324,10 @@ mod plans_tests {
             // file's.
             ("docs/g\\h.md  ", "holds `\\`, which Windows forbids"),
         ]) {
-            assert!(finding.what.contains(why), "{found:#?}");
+            assert!(
+                finding.custom().expect("a custom").what.contains(why),
+                "{found:#?}"
+            );
             assert_eq!(finding.to_string().lines().count(), 2, "{finding}");
             assert!(finding.to_string().starts_with(head), "{finding}");
         }
@@ -2237,26 +2366,49 @@ mod plans_tests {
         let at = |rel: &str| {
             found
                 .iter()
-                .find(|f| f.file == std::path::Path::new(rel))
+                .find(|f| f.path().expect("a path") == std::path::Path::new(rel))
                 .unwrap_or_else(|| panic!("no finding at {rel}: {found:#?}"))
         };
-        assert_eq!(at("docs/a.md").what, "the statement");
-        assert_eq!(at("docs/a.md").action, "the repair");
         assert_eq!(
-            at("docs/b.md").what,
+            at("docs/a.md").custom().expect("a custom").what,
+            "the statement"
+        );
+        assert_eq!(
+            at("docs/a.md").custom().expect("a custom").action,
+            "the repair"
+        );
+        assert_eq!(
+            at("docs/b.md").custom().expect("a custom").what,
             "this file's bytes are not UTF-8, so no check reads it"
         );
         assert!(
-            at("docs/b.md").action.starts_with("re-encode it as UTF-8"),
+            at("docs/b.md")
+                .custom()
+                .expect("a custom")
+                .action
+                .starts_with("re-encode it as UTF-8"),
             "{found:#?}"
         );
         let outside = at("notes/c.txt");
-        assert!(outside.what.ends_with(": git's reason"), "{outside:#?}");
         assert!(
             outside
+                .custom()
+                .expect("a custom")
+                .what
+                .ends_with(": git's reason"),
+            "{outside:#?}"
+        );
+        assert!(
+            outside
+                .custom()
+                .expect("a custom")
                 .action
                 .contains("make it readable to the user running the check")
-                && outside.action.contains("restore the missing object"),
+                && outside
+                    .custom()
+                    .expect("a custom")
+                    .action
+                    .contains("restore the missing object"),
             "{outside:#?}"
         );
     }
@@ -2291,26 +2443,41 @@ mod plans_tests {
         };
         let found = check(&Model::from_documents(Vec::new()), &manifest, &inputs);
         let at = |rel: &str| {
-            let hits: Vec<_> = found.iter().filter(|f| f.file == Path::new(rel)).collect();
+            let hits: Vec<_> = found
+                .iter()
+                .filter(|f| f.path().expect("a path") == Path::new(rel))
+                .collect();
             assert_eq!(hits.len(), 1, "{rel}: {found:#?}");
             hits[0].clone()
         };
         let generated = at("docs/open-issues/index.md");
         assert_eq!(
-            generated.what,
+            generated.custom().expect("a custom").what,
             "`docs/open-issues/index.md` is a symlink where a generated file belongs"
         );
         assert!(
-            generated.action.starts_with("remove the link")
+            generated
+                .custom()
+                .expect("a custom")
+                .action
+                .starts_with("remove the link")
                 && generated
+                    .custom()
+                    .expect("a custom")
                     .action
                     .contains(" index` writes it into the working tree")
-                && generated.action.contains(" index --staged` into the index"),
+                && generated
+                    .custom()
+                    .expect("a custom")
+                    .action
+                    .contains(" index --staged` into the index"),
             "{generated:#?}"
         );
         let other = at("docs/notes.md");
         assert!(
             other
+                .custom()
+                .expect("a custom")
                 .action
                 .starts_with("replace it with the file it points at"),
             "{other:#?}"
@@ -2440,7 +2607,14 @@ mod plans_tests {
         )]);
         let found: Vec<String> = check(&model, &manifest, &inputs)
             .iter()
-            .map(|f| format!("{}  {}  → {}", f.location(), f.what, f.action))
+            .map(|f| {
+                format!(
+                    "{}  {}  → {}",
+                    f.location(),
+                    f.custom().expect("a custom").what,
+                    f.custom().expect("a custom").action
+                )
+            })
             .collect();
         assert_eq!(
             found,
@@ -2485,7 +2659,14 @@ mod plans_tests {
         let model = Model::from_documents(vec![(PathBuf::from(home), text.to_string())]);
         check(&model, &manifest, &inputs)
             .iter()
-            .map(|f| format!("{}  {}  → {}", f.location(), f.what, f.action))
+            .map(|f| {
+                format!(
+                    "{}  {}  → {}",
+                    f.location(),
+                    f.custom().expect("a custom").what,
+                    f.custom().expect("a custom").action
+                )
+            })
             .collect()
     }
 

@@ -85,7 +85,13 @@ mod tests {
             .expect("a declaration")
             .complaints()
             .iter()
-            .map(|f| format!("{} → {}", f.what, f.action))
+            .map(|f| {
+                format!(
+                    "{} → {}",
+                    f.custom().expect("a custom").what,
+                    f.custom().expect("a custom").action
+                )
+            })
             .collect()
     }
 

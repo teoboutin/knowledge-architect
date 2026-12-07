@@ -56,8 +56,8 @@ checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crate
 registers: 2 component(s), 0 location(s), 12 instance(s), 0 file entry(ies)
 references: 2 entities defined, 1 reference(s), 2 link(s)
 
-lib/Cargo.toml  the changelog checks cannot read `lib/Cargo.toml`: `package.name` is not a string
-    → repair the `Cargo.toml` as the reason says; until then its Component is judged no changelog crate
+ALL-CHANGES.md  the file opens with the generated header, and no changelog is assembled, since the project has fewer than two changelog crates
+    → delete the file: the assembled changelog is generated only where two changelog crates or more are read
 CHANGELOG.md:1  the preamble, the lines above the first version heading, differs from the one the manifest determines
     → replace the lines above the first version heading with these, which `check --fix` does not write, since the file is hand-written:
 
@@ -67,8 +67,8 @@ This file holds the entries of this crate only.
 
 Categories, in order: Migration, New features.
 
-ALL-CHANGES.md  the file opens with the generated header, and no changelog is assembled, since the project has fewer than two changelog crates
-    → delete the file: the assembled changelog is generated only where two changelog crates or more are read
+lib/Cargo.toml  the changelog checks cannot read `lib/Cargo.toml`: `package.name` is not a string
+    → repair the `Cargo.toml` as the reason says; until then its Component is judged no changelog crate
 FAILED: 3 findings above
 
 --- stderr

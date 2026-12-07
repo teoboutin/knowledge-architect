@@ -722,7 +722,7 @@ installed text, the section "Editing an installed skill or agent" of `path@agent
    `Custom` alone, each site constructing it as "A finding is an enum" says for the transitional
    `Custom`; `Judged` moves to `model`; `commits` sets the source's commit in place of its label;
    the order of `thread@structured-findings@order-at-render`. Builds: `path@model@src/finding.rs`,
-   `planned@check@src/check/finding.rs`, every file that holds a site, and the instrument's record.
+   `path@check@src/check/finding.rs`, every file that holds a site, and the instrument's record.
    Claims: the instrument passes, but the order where it changes, the record rewritten for each
    change and each listed in the step's commit message; `commits` prints what it prints today but
    that order. Fails alone on: a finding lost, or its text changed.

@@ -27,9 +27,10 @@ pub use crate::model::generated::{label, rel_from};
 pub use crate::model::listing::Outside;
 pub use crate::model::slashed;
 pub use crate::model::table::DumpRow;
-use crate::model::Finding;
 use crate::model::Manifest;
+use crate::model::ModelFinding;
 use crate::model::{Document, Model};
+use crate::Finding;
 
 /// What a tree is prepared for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -201,7 +202,7 @@ pub struct ExtensionReport {
 pub struct Resolution {
     /// Declarations it refused, each a finding of phase 1. A refused declaration is absent
     /// from its configuration, as `check`'s are.
-    pub complaints: Vec<Finding>,
+    pub complaints: Vec<ModelFinding>,
     /// The paths it declares, by the label a finding names them with. Phase 2 asserts that
     /// each exists, with `check`'s own declared paths.
     pub paths: Vec<(String, Vec<PathBuf>)>,
@@ -227,7 +228,10 @@ pub fn configure(manifest: &mut Manifest, extensions: &mut [Box<dyn Extension>])
     };
     for extension in extensions.iter_mut() {
         let resolution = extension.resolve(manifest);
-        contribution.complaints.extend(resolution.complaints);
+        // Each extension's complaints are one family, in the place of its registration.
+        let mut theirs = resolution.complaints;
+        crate::model::sort_by_source(&mut theirs, ModelFinding::source);
+        contribution.complaints.extend(theirs);
         contribution.paths.extend(resolution.paths);
         contribution.generated.extend(resolution.generated);
     }
@@ -326,11 +330,15 @@ mod tests {
         fn resolve(&mut self, _: &Manifest) -> Resolution {
             let mut resolution = Resolution::default();
             if self.complains {
-                resolution.complaints.push(crate::model::Finding::in_file(
-                    crate::model::MANIFEST_NAME,
-                    "theirs",
-                    "repair",
-                ));
+                resolution
+                    .complaints
+                    .push(crate::model::ModelFinding::in_file(
+                        "manifest",
+                        "resolve",
+                        crate::model::MANIFEST_NAME,
+                        "theirs",
+                        "repair",
+                    ));
             } else {
                 resolution
                     .paths
@@ -389,14 +397,18 @@ mod tests {
         };
         let refused = stop(true);
         assert_eq!(refused.phase, Phase::Resolution);
-        assert_eq!(refused.findings[0].what, "theirs");
+        assert_eq!(
+            refused.findings[0].custom().expect("a custom").what,
+            "theirs"
+        );
         let declared = stop(false);
         assert_eq!(declared.phase, Phase::Tree);
         assert!(
-            declared
-                .findings
-                .iter()
-                .any(|f| f.what.contains("`no/such`")),
+            declared.findings.iter().any(|f| f
+                .custom()
+                .expect("a custom")
+                .what
+                .contains("`no/such`")),
             "{:#?}",
             declared.findings
         );
@@ -416,7 +428,7 @@ mod tests {
         manifest
             .complaints()
             .iter()
-            .map(|f| f.what.clone())
+            .map(|f| f.custom().expect("a custom").what.clone())
             .collect()
     }
 
@@ -443,7 +455,7 @@ mod tests {
         let found: Vec<String> = manifest
             .complaints()
             .iter()
-            .map(|f| f.what.clone())
+            .map(|f| f.custom().expect("a custom").what.clone())
             .collect();
         assert_eq!(found.len(), 1, "{found:?}");
         assert!(found[0].contains("`stray` is a top-level key"), "{found:?}");
