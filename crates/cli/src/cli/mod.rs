@@ -564,7 +564,8 @@ pub fn run(
     crate::extension::configure(&mut configured, extensions);
     let manifest = &configured;
     match command {
-        Command::Check(args) => commands::check(manifest, check_mode(&args)?, checker, extensions),
+        Command::Check(args) => commands::check(manifest, check_mode(&args)?, checker, extensions)
+            .map(|o| commands::render(&o.into())),
         Command::Show(args) => query::show(manifest, &args.reference, checker),
         Command::Id(args) => query::id(manifest, &args.ids, checker),
         Command::Issues(args) => query::issues(
@@ -591,12 +592,18 @@ pub fn run(
                 IndexMode::Working
             };
             commands::index(manifest, mode, checker, extensions)
+                .map(|o| commands::render(&o.into()))
         }
-        Command::Model => commands::model(manifest, checker, extensions),
+        Command::Model => {
+            commands::model(manifest, checker, extensions).map(|o| commands::render(&o.into()))
+        }
         Command::Anchors => query::anchors(manifest, checker),
         Command::Changelog(args) => query::changelog(manifest, &changelog_request(&args)?),
-        Command::Commits(args) => commands::commits(manifest, &args.range, checker, extensions),
-        Command::InstallAgentSkills => commands::install_agent_skills(manifest),
+        Command::Commits(args) => commands::commits(manifest, &args.range, checker, extensions)
+            .map(|o| commands::render(&o.into())),
+        Command::InstallAgentSkills => {
+            commands::install_agent_skills(manifest).map(|o| commands::render(&o.into()))
+        }
         Command::NewComponent(args) => {
             knowledge_architect_create::new_component(manifest, &args.dir, checker, extensions)
         }

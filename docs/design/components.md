@@ -666,17 +666,28 @@ the unit tests, and sometimes out of the crates, test the public API, per `princ
 - `principle@integrated-test-through-public-api`
 - `design@agent-skills@shared-test-component`
 
-### A typed command prints as it works and returns its exit code, rather than data for its caller to print `##a-typed-command-prints-and-returns-its-code`
+### A typed command returns what it did as a value, which a renderer prints once and turns into the exit code `##a-typed-command-returns-its-outcome`
 
-Each command's function, in `commands` and in the crates `query`, `transcript`, `create`, `worktree-pool` and `history`, takes the domain's types,
-prints, and returns `Result<ExitCode, String>`. Printing stays where the data is defined.
-
-Printing as it works over a function that returns data for `cli` to print and map to a code, which no goal ranks: the
-session ranked the rival's cost, a rewrite of the printing sites, some inside a write loop, with the order of what
-`check --fix` lists at risk, above the choice's cost, a frontend of this project that is no command line, should one be
-written, receiving stdout, and a process that ends on a closed stdout. The rival meets such a frontend whole; under this choice it still names no clap type. A
-command can return data later, one at a time, which
+Each command's function takes the domain's types, names no clap type, prints nothing, and returns a
+value holding what it found, what it wrote and what it refused; its `Err` is a could-not-run that did
+nothing. A renderer prints the value once and returns the exit code, in the meaning
+`principle@exit-code-ladder` gives each code, and ends the process with exit 2 on a closed stdout.
+The checker's commands, in `check`'s module `commands`, return their outcomes to its `render`, which
+`cli` and `create` call. The commands of `query`, `transcript`, `worktree-pool`, `create` and
+`history` still print as they work, a divergence
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` records.
+
+The rival, a function that prints as it works and returns its exit code, loses: a test of what a
+command did then reads printed text or runs the binary, against
+`principle@integrated-test-through-public-api`, and a frontend of this project that is no command
+line, should one be written, receives stdout and a process exit. Its cost, a rewrite of the printing
+sites, some inside a write loop, with the order of what `check --fix` lists at risk, is met by an
+outcome that lists the files a command wrote in the order it wrote them.
+
+**Relies on:**
+
+- `principle@integrated-test-through-public-api`
+- `principle@exit-code-ladder`
 
 ### A combination of arguments the domain refuses is a type of the domain, refused while parsing and again by `cli::run` `##a-refused-argument-combination-is-a-domain-type`
 
@@ -698,21 +709,22 @@ holds stays in the tool's crate: the declaration spells it, as a value parser th
 
 ### A crate of commands that may not depend on the checks holds a copy of the writer to stdout, rather than a crate of its own holding it `##a-copy-of-the-writer-per-crate`
 
-A typed command prints, per `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`, so each crate of commands needs what
-ends a run with exit 2 on a closed stdout, per `principle@exit-code-ladder`. `query`, `transcript`, `worktree-pool` and `history` may depend on nothing of the checks, per `design@query@query-depends-on-no-check`, `design@knowledge-architect@transcript-crate`, `design@worktree-pool@pool-depends-on-git-alone` and `design@history@history-depends-on-git-alone`, and the one crate
-below them is `git`, which `principle@an-operation-in-git-s-terms-is-the-library-s` keeps to operations stated in git's own terms. So `check`, `query`, `transcript`, `worktree-pool` and `history` each hold the writer, with a test per copy, and `create`, which
+Whatever prints a command's output, the command as it works or a renderer, needs what ends a run
+with exit 2 on a closed stdout, per `principle@exit-code-ladder`. `query`, `transcript`, `worktree-pool` and `history` may depend on nothing of the checks, per `design@query@query-depends-on-no-check`, `design@knowledge-architect@transcript-crate`, `design@worktree-pool@pool-depends-on-git-alone` and `design@history@history-depends-on-git-alone`, and the one crate
+below them is `git`, which `principle@an-operation-in-git-s-terms-is-the-library-s` keeps to operations stated in git's own terms. So `check`, whose copy is its renderer's, `query`, `transcript`, `worktree-pool` and `history` each hold the writer, with a test per copy, and `create`, which
 depends on `check`, a macro over `check`'s.
 
 A copy per crate over a crate of its own for that one function, which no goal ranks: the session ranked the rival's
 cost, the fixed cost of a published crate, a placeholder, a changelog and a version in lockstep, for a name no plan
 proposed, and the move of every copy into it, above the choice's cost, one reason at five sites, which a test per copy
 holds. The component-creation skill's default, printing in the Component that defines the data, leans against the
-rival by a default, not a rule. The copies leave with the last command that returns data, per
-`issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
+rival by a default, not a rule. A copy that serves commands still printing as they work, per
+`issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`, becomes its crate's renderer's
+when those commands return outcomes, per `design@knowledge-architect@a-typed-command-returns-its-outcome`.
 
 **Relies on:**
 
-- `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`
+- `design@knowledge-architect@a-typed-command-returns-its-outcome`
 - `principle@exit-code-ladder`
 - `design@query@query-depends-on-no-check`
 - `design@knowledge-architect@transcript-crate`

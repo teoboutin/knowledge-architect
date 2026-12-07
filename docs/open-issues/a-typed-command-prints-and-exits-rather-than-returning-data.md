@@ -1,17 +1,16 @@
 ---
 kind: todo
 ---
-# A typed command prints and can end the process, rather than returning its data
+# A typed command of `query`, `transcript`, `worktree-pool`, `create` or `history` prints and can end the process, rather than returning its outcome
 
 ## Summary
 
 Each command's function in `query`, `transcript`, `worktree-pool`, `create` and `history` takes the domain's types and names no clap type, and still
 prints as it works, returns `Result<ExitCode, String>`, and ends the process with exit 2 on a closed stdout. A
 frontend of this project that is no command line, should one be written, would call it, and receive stdout text and a
-process exit. On the owner's word,
-refactoring the commands so that they return data is recorded here, to be done later. The checker's own
-commands, in `path@check@src/commands/mod.rs`, are outside this entry: `spec@plans@structured-findings` schedules
-them, and the crates it leaves printing are those this entry names.
+process exit. `design@knowledge-architect@a-typed-command-returns-its-outcome` states the shape these
+commands diverge from, which the checker's own commands, in `path@check@src/commands/mod.rs`, already have: they
+return outcomes, which `check`'s `render` prints.
 
 ## Details
 
@@ -32,13 +31,12 @@ Ruled out at the design audit of the slice that moved the binary to the top: mov
 
 ### Why it matters
 
-`design@knowledge-architect@a-typed-command-prints-and-returns-its-code` states the choice this entry would reverse, and
+`design@knowledge-architect@a-typed-command-returns-its-outcome` states the shape these commands diverge from, and
 `design@agent-skills@top-level-binary-crate` argues, for every project that adopts the workflow, that a frontend that is
 no command line gets a typed API. Here, where such a frontend would be a crate of this project, since no goal names one as
 an intended consumer, until this is done that holds in part: the frontend names no clap type, and gets no value it can lay out itself. A test of a command's
-outcome also reads printed text, or runs the binary, where it could read a value. The session's choice to keep the
-printing, which the owner approved, weighed a rewrite of these sites against a slice whose first step was the
-mechanism alone, and no goal ranks the two.
+outcome also reads printed text, or runs the binary, where it could read a value, against
+`principle@integrated-test-through-public-api`.
 
 The owner wants findings returned in the end, and not only printed, and rests that on the development guidelines rather than on a
 goal of its own. The default shape of `design@agent-skills@default-code-shape` supports it: "the logic pure and its side effects in a
@@ -52,5 +50,7 @@ that spec builds no machine-readable form.
 
 ### What would close it
 
-Each typed command returns a value holding what it found and what it wrote, `cli` prints it and maps it to an exit
-code, and `write`'s exit lies in `cli`. The binary's suite holds the output and the codes unchanged. It can be done one command at a time, and the copies of `write` leave with the last.
+Each typed command of these crates returns a value holding what it found and what it wrote, and a renderer prints it
+and maps it to an exit code, as `check`'s commands do. The binary's suite holds the output and the codes unchanged. It
+can be done one command at a time; each crate's copy of `write` becomes its renderer's, per
+`design@knowledge-architect@a-copy-of-the-writer-per-crate`.

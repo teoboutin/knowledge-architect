@@ -69,6 +69,7 @@ pub fn foundation(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Result
 }
 
 /// What a whole run found and counted.
+#[derive(Debug)]
 pub struct Report {
     /// The phase the findings belong to: `Content` for a run that judged everything, and
     /// the phase that stopped it otherwise, when nothing later was judged.

@@ -918,7 +918,7 @@ repositories with no manifest, and must build and run without the model; dependi
 would bring the model into its build, which
 `design@git@the-library-brings-no-parse-of-the-model-into-a-tool-s-build` keeps out of a tool's
 build for the same reason. Slice 1's harvest adds the crate to the lists of that head and of
-`design@knowledge-architect@a-typed-command-prints-and-returns-its-code`.
+`a-typed-command-prints-and-returns-its-code` (now `design@knowledge-architect@a-typed-command-returns-its-outcome`).
 
 ### A failure after the backup ref exits 1 `##arg-64`
 

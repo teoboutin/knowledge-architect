@@ -391,8 +391,10 @@ fn finish(
     }
     match crate::check::commands::check(manifest, CheckMode::Fix, checker, extensions) {
         // A 2 from `--fix` means it wrote nothing, which is not true of this run.
-        Ok(code) if code == ExitCode::from(2) => Ok(ExitCode::FAILURE),
-        Ok(code) => Ok(code),
+        Ok(outcome) => match crate::check::commands::render(&outcome.into()) {
+            code if code == ExitCode::from(2) => Ok(ExitCode::FAILURE),
+            code => Ok(code),
+        },
         Err(e) => {
             let _ = writeln!(std::io::stderr(), "error: {e}");
             Ok(ExitCode::FAILURE)

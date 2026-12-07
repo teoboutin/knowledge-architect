@@ -369,7 +369,7 @@ of that discussion, in this spec's `transcripts/`, not a line of the file. An ar
 - transcript 1, L194
 - given by: the session
 - threads: `thread@structured-findings@findings-rendered-once`
-- note: defeats the argument of `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`.
+- note: defeats the argument of `a-typed-command-prints-and-returns-its-code` (now `design@knowledge-architect@a-typed-command-returns-its-outcome`).
 - key words: "That head's argument was the risk of rewriting the print sites inside a write loop. The risk goes away if the fixes become data, applied first and listed afterwards (#fix-as-data)."
 
 ### A closed enum of kinds would stop an extension from adding its own `##arg-15`
@@ -1270,7 +1270,7 @@ of that discussion, in this spec's `transcripts/`, not a line of the file. An ar
 - transcript 1, L564
 - given by: the session, relaying the record search's verdicts
 - threads: `thread@structured-findings@findings-rendered-once`
-- note: `design@knowledge-architect@a-typed-command-prints-and-returns-its-code` reversed without the owner's further word.
+- note: `a-typed-command-prints-and-returns-its-code` (now `design@knowledge-architect@a-typed-command-returns-its-outcome`) reversed without the owner's further word.
 - key words: "Its record is the session's ranking in the weak form, and your wish for returned data is an argument it does not hold, so the reversal needs no further word from you."
 
 ### create calls check's render, so it keeps its macro over check's writer `##arg-132`

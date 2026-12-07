@@ -3391,6 +3391,29 @@ fn a_closed_stdout_ends_the_run_quietly_with_exit_2() {
     );
 }
 
+/// The claim: `check`, whose renderer prints a failing report, ends with exit 2 on a closed stdout
+/// and not with the report's 1, per `principle@exit-code-ladder`: the renderer's writer ends the
+/// run before it returns a verdict. Mutation checked: `std::process::exit(2)` made
+/// `std::process::exit(1)` on a broken pipe in `path@check@src/commands/output.rs`; caught.
+#[test]
+fn a_closed_stdout_ends_a_failing_check_with_exit_2() {
+    let project = project("planted");
+    let (reader, writer) = std::io::pipe().expect("a pipe");
+    drop(reader);
+    let out = Command::new(klarch())
+        .args(["check"])
+        .current_dir(&project.dir)
+        .stdout(writer)
+        .output()
+        .expect("the binary runs");
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(2), "stderr: {stderr}");
+    assert!(
+        stderr.is_empty(),
+        "the closed pipe is not reported: {stderr}"
+    );
+}
+
 /// The claim: a command of `query`, which holds a copy of the writer, ends the same way, per
 /// `principle@exit-code-ladder`. Mutation checked: exit 0 in that copy.
 #[test]

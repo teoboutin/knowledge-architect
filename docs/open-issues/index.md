@@ -19,7 +19,7 @@
 | question | [Nothing compares a project's pins of the checker, the gates library and the mutation library, and whether a drift between them fails loudly is not established](nothing-compares-the-pins-of-the-checker-and-its-two-libraries.md) |
 | todo | [A pull request's first CI run starts with no build cache, since nothing runs on main to fill one](a-pull-request-s-first-ci-run-starts-with-no-cache.md) |
 | todo | [A session cannot discard its own uncommitted draft of a path by restoring the path, nor amend the newest commit with its own staged repair](a-session-cannot-discard-its-own-draft-by-a-restore.md) |
-| todo | [A typed command prints and can end the process, rather than returning its data](a-typed-command-prints-and-exits-rather-than-returning-data.md) |
+| todo | [A typed command of `query`, `transcript`, `worktree-pool`, `create` or `history` prints and can end the process, rather than returning its outcome](a-typed-command-prints-and-exits-rather-than-returning-data.md) |
 | todo | [A typed command trusts its caller to have configured the manifest, and answers wrongly when it has not](a-typed-command-trusts-its-caller-to-have-configured-the-manifest.md) |
 | todo | [Design heads stand on heads they do not cite, so no list names the reliance](heads-stand-on-heads-they-do-not-cite.md) |
 | todo | [No command renames an entry or a Component, or moves entries between Components](no-command-renames-or-moves-an-entry-or-a-component.md) |

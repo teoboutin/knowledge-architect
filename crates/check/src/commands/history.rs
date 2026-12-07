@@ -16,10 +16,9 @@ pub(super) use tree::{check_staged, generated_list, index_staged, staged_generat
 use tree::{commit_tree, Assembly, Depth, Unloadable};
 pub use tree::{generated_files_of_commit, NotGenerated};
 
-use super::output::outln;
+use super::outcome::{CommitVerdict, CommitsOutcome};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
-use std::process::ExitCode;
 
 use crate::check;
 use crate::extension::{Extension, Purpose};
@@ -227,36 +226,11 @@ fn relabelled(findings: Vec<Finding>, label: &str) -> Vec<Finding> {
 
 // ---------------------------------------------------------------------------------------
 
-/// One commit's place in the run, as the summary block names it.
-enum Outcome {
-    /// Nothing of the run's findings belongs to it: its tree, its message and its citations
-    /// all passed.
-    Passed,
-    /// At least one finding of the run belongs to it. `why` names every source, joined by
-    /// `; `: its tree does not load, its tree carries findings, its message carries findings,
-    /// or it cites the range by SHA. Where its tree stopped before the last phase, `why` says
-    /// its message was judged against nothing.
-    Failed { why: String },
-}
-
-impl Outcome {
-    /// Passed when nothing failed, and failed with every cause otherwise.
-    fn of(causes: Vec<String>) -> Self {
-        if causes.is_empty() {
-            Outcome::Passed
-        } else {
-            Outcome::Failed {
-                why: causes.join("; "),
-            }
-        }
-    }
-}
-
 /// Judge every commit of a range, its tree and its message, alike.
 ///
 /// **No commit of the range is judged apart**, the last one included: a tree that fails is a
 /// finding naming the commit, whichever commit it is, per
-/// `design@check@every-commit-judged-by-the-tip-checker`. Exit 1 on a finding.
+/// `design@check@every-commit-judged-by-the-tip-checker`. The outcome fails on a finding.
 ///
 /// # Errors
 ///
@@ -268,7 +242,7 @@ pub fn commits(
     range: &str,
     checker: &[&Path],
     extensions: &mut [Box<dyn Extension>],
-) -> Result<ExitCode, String> {
+) -> Result<CommitsOutcome, String> {
     let root = manifest.root();
     let shas = crate::git::rev_list(root, range).map_err(|e| {
         format!(
@@ -277,9 +251,12 @@ pub fn commits(
         )
     })?;
     if shas.is_empty() {
-        outln!("\ncommits: no commit is in range {range}");
-        outln!("{}", verdict(0));
-        return Ok(ExitCode::SUCCESS);
+        return Ok(CommitsOutcome {
+            range: range.to_string(),
+            commits: Vec::new(),
+            shared_generated: Vec::new(),
+            findings: Vec::new(),
+        });
     }
     // The checker's own directories, project-relative, so a per-commit model reads the tool's
     // own fixtures as data the way `check` does.
@@ -289,7 +266,7 @@ pub fn commits(
         .collect();
     let checker_rel: Vec<&Path> = checker_rel.iter().map(PathBuf::as_path).collect();
 
-    let mut summary: Vec<(String, Outcome)> = Vec::new();
+    let mut summary: Vec<(String, CommitVerdict)> = Vec::new();
     let mut findings: Vec<Finding> = Vec::new();
     let mut previous: Option<(String, Assembly, Entities)> = None;
     // Each generated file a commit's tree fails on, with the commits that fail on it.
@@ -319,7 +296,7 @@ pub fn commits(
                 ));
                 summary.push((
                     short.to_string(),
-                    Outcome::Failed {
+                    CommitVerdict::Failed {
                         why: format!("its tree does not load: {why}"),
                     },
                 ));
@@ -372,7 +349,7 @@ pub fn commits(
                     }
                     findings.extend(cited);
                 }
-                summary.push((short.to_string(), Outcome::Failed { why }));
+                summary.push((short.to_string(), CommitVerdict::Failed { why }));
                 if phase == check::Phase::Resolution {
                     // Phase 1 failed and nothing of the tree was read, so it serves as no
                     // parent. An empty tree kept as a parent would not be the same: a finding
@@ -467,48 +444,17 @@ pub fn commits(
             causes.push(format!("it cites the range by SHA {} time(s)", cited.len()));
         }
         findings.extend(cited);
-        summary.push((short.to_string(), Outcome::of(causes)));
+        summary.push((short.to_string(), CommitVerdict::of(causes)));
         previous = Some((sha.clone(), tree, entities));
     }
 
-    let passed = summary
-        .iter()
-        .filter(|(_, o)| matches!(o, Outcome::Passed))
-        .count();
-    let failed = summary.len() - passed;
-    let total = match summary.len() {
-        1 => "1 commit".to_string(),
-        n => format!("{n} commits"),
-    };
-    outln!("\ncommits in {range}: {total}, {passed} passed, {failed} failed");
-    for (short, outcome) in &summary {
-        match outcome {
-            Outcome::Passed => outln!("  {short} passed"),
-            Outcome::Failed { why } => outln!("  {short} failed: {why}"),
-        }
-    }
-    // **A generated file several commits fail on is one repair**, which a finding per commit does
-    // not show: `index` at the tip rewrites the last commit's file alone. The line names the repair
-    // and no cause, per `principle@finding-names-the-repair`: a branch that changes the
-    // generator and an early commit that left the file stale need the same one.
-    for (path, count) in generated.iter().filter(|(_, n)| **n > 1) {
-        outln!(
-            "  {}: {count} commits fail on this generated file; regenerate it at each of them and \
-             fold each regeneration into its commit",
-            slashed(path)
-        );
-    }
-    if !findings.is_empty() {
-        outln!();
-        for finding in &findings {
-            outln!("{finding}");
-        }
-    }
-    outln!("{}", verdict(findings.len()));
-    Ok(if findings.is_empty() {
-        ExitCode::SUCCESS
-    } else {
-        ExitCode::FAILURE
+    Ok(CommitsOutcome {
+        range: range.to_string(),
+        commits: summary,
+        // **A generated file several commits fail on is one repair**, which a finding per commit
+        // does not show: `index` at the tip rewrites the last commit's file alone.
+        shared_generated: generated.into_iter().filter(|(_, n)| *n > 1).collect(),
+        findings,
     })
 }
 
@@ -590,14 +536,6 @@ fn branch_sha_findings(
     out
 }
 
-fn verdict(n: usize) -> String {
-    match n {
-        0 => "PASSED: no findings".to_string(),
-        1 => "FAILED: 1 finding above".to_string(),
-        n => format!("FAILED: {n} findings above"),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -658,12 +596,5 @@ mod tests {
         // A SHA-256 SHA, 64 digits, is a citation of itself.
         let long = vec!["ab".repeat(32)];
         assert_eq!(branch_sha_citations(&"ab".repeat(32), &long).len(), 1);
-    }
-
-    #[test]
-    fn the_verdict_line_counts_what_was_found() {
-        assert_eq!(verdict(0), "PASSED: no findings");
-        assert_eq!(verdict(1), "FAILED: 1 finding above");
-        assert_eq!(verdict(3), "FAILED: 3 findings above");
     }
 }
