@@ -18,6 +18,7 @@ use std::path::{Path, PathBuf};
 use crate::check::{self, Inputs};
 use crate::extension::{Extension, Prepared, Purpose, Snapshot, Tree};
 use crate::git::Source;
+use crate::model::document::Trouble;
 use crate::model::listing::Survey;
 use crate::model::table::Anchors;
 use crate::model::{slashed, MANIFEST_NAME};
@@ -146,16 +147,6 @@ impl From<crate::model::changelog::Refused> for Unloadable {
         }
     }
 }
-
-/// Why a listed file has no bytes where its blob was asked for and git answered nothing: git's
-/// object store lacks the blob, as in a repository an object was lost from, and the repair,
-/// `NO_BLOB_REPAIR`, is git's, whatever the walk would make of the file.
-const NO_BLOB: &str = "git's object store holds no blob for this tree entry";
-
-/// The repair of [`NO_BLOB`]. A file outside the walk carries the statement alone, and `tree`
-/// names this repair beside the one of a file the working tree refuses.
-const NO_BLOB_REPAIR: &str = "restore the missing object, which `git fsck` names, from a remote \
-     or another clone that holds it";
 
 /// The repair of a git read that fails: git's reason names what failed, a missing object, a
 /// lock, a corrupt index or a git too old, and nothing in the project is the cause.
@@ -590,9 +581,9 @@ pub(super) fn commit_tree(
     // the repository's to restore.
     for rel in missing {
         if not_text.contains_key(&rel) {
-            model.push_not_utf8(rel);
+            model.push_unreadable(rel, Trouble::NotUtf8);
         } else {
-            model.push_unreadable(rel, NO_BLOB.to_string(), NO_BLOB_REPAIR.to_string());
+            model.push_unreadable(rel, Trouble::NoBlob);
         }
     }
 
@@ -623,7 +614,7 @@ pub(super) fn commit_tree(
                 // that decoded may still be binary.
                 Some(text) => crate::model::listing::Outside::from_bytes(text.as_bytes()),
                 None => not_text.get(rel).cloned().unwrap_or_else(|| {
-                    crate::model::listing::Outside::Unreadable(NO_BLOB.to_string())
+                    crate::model::listing::Outside::Unreadable(Trouble::NoBlob.texts().0)
                 }),
             }
         });
@@ -782,6 +773,10 @@ pub(in crate::commands) fn check_staged(
         report,
         &assembly.model,
         Some(tree),
+        crate::model::RenderContext {
+            command: manifest.command().to_string(),
+            judged: crate::model::Judged::Index,
+        },
     ))
 }
 

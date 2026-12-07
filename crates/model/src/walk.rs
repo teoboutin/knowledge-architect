@@ -61,35 +61,64 @@ pub(crate) fn refused(rel: &Path) -> bool {
 /// break is named first. The grounds are `design@model@unportable-names-refused`. The file is
 /// not read, and the caller reports it once by name; `skip-files` or an ignore rule is how a
 /// project keeps one deliberately. A name that is not UTF-8 is judged on the bytes it has.
-pub(crate) fn refusal(rel: &Path) -> Option<String> {
+pub(crate) fn refusal(rel: &Path) -> Option<NameRefusal> {
     let bytes = rel.as_os_str().as_encoded_bytes();
     if bytes.iter().any(|b| *b == b'\n' || *b == b'\r') {
-        return Some("holds a line break".to_string());
+        return Some(NameRefusal::LineBreak);
     }
     let text = String::from_utf8_lossy(bytes);
     for component in text.split('/') {
         if let Some(c) = component.chars().find(|c| (*c as u32) < 0x20) {
-            return Some(format!(
-                "holds the control character U+{:04X}, which Windows forbids in a name",
-                c as u32
-            ));
+            return Some(NameRefusal::ControlCharacter(c));
         }
         if let Some(c) = component.chars().find(|c| "<>:\"|?*\\".contains(*c)) {
-            return Some(format!("holds `{c}`, which Windows forbids in a name"));
+            return Some(NameRefusal::Forbidden(c));
         }
         if component.ends_with(' ') || component.ends_with('.') {
-            return Some(format!(
-                "has the component `{component}`, and Windows forbids a name ending in a space \
-                 or a period"
-            ));
+            return Some(NameRefusal::TrailingSpaceOrPeriod(component.to_string()));
         }
         if is_device_name(component) {
-            return Some(format!(
-                "has the component `{component}`, which Windows reserves as a device name"
-            ));
+            return Some(NameRefusal::DeviceName(component.to_string()));
         }
     }
     None
+}
+
+/// Why the walk refuses a name for itself alone: the cause, with the character or the
+/// component of the name that carries it.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum NameRefusal {
+    /// A line break anywhere in the path.
+    LineBreak,
+    /// A control character below the space, in one component.
+    ControlCharacter(char),
+    /// A character of `<>:"|?*\`, in one component.
+    Forbidden(char),
+    /// A component ending in a space or a period.
+    TrailingSpaceOrPeriod(String),
+    /// A component Windows reads as a device.
+    DeviceName(String),
+}
+
+impl NameRefusal {
+    /// The reason, as it completes "this file's name".
+    pub fn text(&self) -> String {
+        match self {
+            NameRefusal::LineBreak => "holds a line break".to_string(),
+            NameRefusal::ControlCharacter(c) => format!(
+                "holds the control character U+{:04X}, which Windows forbids in a name",
+                *c as u32
+            ),
+            NameRefusal::Forbidden(c) => format!("holds `{c}`, which Windows forbids in a name"),
+            NameRefusal::TrailingSpaceOrPeriod(component) => format!(
+                "has the component `{component}`, and Windows forbids a name ending in a space \
+                 or a period"
+            ),
+            NameRefusal::DeviceName(component) => {
+                format!("has the component `{component}`, which Windows reserves as a device name")
+            }
+        }
+    }
 }
 
 /// Whether Windows reads this name as a device: the part before its first period is one of
@@ -257,7 +286,7 @@ mod tests {
             ("docs/lpt0", "device name"),
             ("docs/com\u{b9}.md", "device name"),
         ] {
-            let found = refusal(Path::new(path));
+            let found = refusal(Path::new(path)).map(|r| r.text());
             assert!(
                 found.as_deref().is_some_and(|f| f.contains(why)),
                 "{path:?}: {found:?}"
@@ -265,8 +294,8 @@ mod tests {
         }
         // Line breaks first, and the reason every other test asserts.
         assert_eq!(
-            refusal(Path::new("docs/a\nb:c.md")).as_deref(),
-            Some("holds a line break")
+            refusal(Path::new("docs/a\nb:c.md")),
+            Some(NameRefusal::LineBreak)
         );
         // Names that only look close.
         for path in [

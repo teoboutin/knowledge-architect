@@ -255,6 +255,10 @@ pub fn commits(
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<CommitsOutcome, String> {
     let root = manifest.root();
+    let context = crate::model::RenderContext {
+        command: manifest.command().to_string(),
+        judged: crate::model::Judged::Commit,
+    };
     let shas = crate::git::rev_list(root, range).map_err(|e| {
         format!(
             "{range} does not resolve to a range of commits: {e}\n       fetch each revision \
@@ -267,6 +271,7 @@ pub fn commits(
             commits: Vec::new(),
             shared_generated: Vec::new(),
             findings: Vec::new(),
+            context,
         });
     }
     // The checker's own directories, project-relative, so a per-commit model reads the tool's
@@ -472,6 +477,7 @@ pub fn commits(
         // does not show: `index` at the tip rewrites the last commit's file alone.
         shared_generated: generated.into_iter().filter(|(_, n)| *n > 1).collect(),
         findings,
+        context,
     })
 }
 

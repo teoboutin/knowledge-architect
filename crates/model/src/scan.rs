@@ -102,7 +102,7 @@ pub enum Observation {
 }
 
 /// Where a `` `##<id>` `` was written.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum SlugSite {
     /// At the end of a heading of this level.
     Heading(u8),

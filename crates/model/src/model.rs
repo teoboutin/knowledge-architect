@@ -500,22 +500,11 @@ impl Model {
     ///
     /// The way `build` keeps an unreadable file: in the model, so that `tree` reports
     /// it and the run stops there, rather than absent, which is the silence the walk exists
-    /// against. `commits` uses it for a tree entry that git's object store does not hold. `what`
-    /// says what is wrong and `action` its repair, the two lines of the finding `tree` reports.
-    pub fn push_unreadable(&mut self, rel: PathBuf, what: String, action: String) {
-        self.push_trouble(rel, Trouble::new(what, action));
-    }
-
-    /// The same, for a file whose bytes are not UTF-8: the finding `build` reports for such a
-    /// file in the working tree, so a commit's blob and a checkout's file are told one repair.
-    pub fn push_not_utf8(&mut self, rel: PathBuf) {
-        self.push_trouble(
-            rel,
-            Trouble::not_utf8("this file's bytes are not UTF-8, so no check reads it"),
-        );
-    }
-
-    fn push_trouble(&mut self, rel: PathBuf, trouble: Trouble) {
+    /// against. `commits` uses it for a tree entry that git's object store does not hold, as
+    /// [`Trouble::NoBlob`], and for one whose bytes are not UTF-8, as [`Trouble::NotUtf8`], the
+    /// cause `build` gives such a file in the working tree, so a commit's blob and a checkout's
+    /// file are told one repair. `trouble` is the cause of the finding `tree` reports.
+    pub fn push_unreadable(&mut self, rel: PathBuf, trouble: Trouble) {
         self.docs.push(Document {
             rel,
             text: String::new(),
@@ -589,25 +578,14 @@ impl Model {
 fn unread(e: &std::io::Error) -> Trouble {
     use std::io::ErrorKind;
     match e.kind() {
-        ErrorKind::NotFound => Trouble::new(
-            "git lists this file and the working tree does not hold it",
-            "stage the deletion, or restore the file",
-        ),
-        // The directory is moved aside first in both repairs: restoring the file over it drops
-        // what it holds, and staging the deletion leaves an empty directory, which git does not
-        // list, holding the name of a file a later repair may have to create.
-        ErrorKind::IsADirectory => Trouble::new(
-            "git lists this file and the working tree holds a directory in its place",
-            "move the directory aside, then restore the file or stage its deletion",
-        ),
-        ErrorKind::InvalidData => {
-            Trouble::not_utf8(format!("this file could not be read as text: {e}"))
-        }
-        _ => Trouble::new(
-            format!("this file could not be read: {e}"),
-            "make it readable to the user running the check, or name it in [walk] skip-files \
-             to keep it unchecked",
-        ),
+        ErrorKind::NotFound => Trouble::Missing,
+        ErrorKind::IsADirectory => Trouble::DirectoryInPlace,
+        ErrorKind::InvalidData => Trouble::NotText {
+            error: e.to_string(),
+        },
+        _ => Trouble::Unreadable {
+            error: e.to_string(),
+        },
     }
 }
 
@@ -712,33 +690,37 @@ mod tests {
         }
     }
 
-    /// The claim: a walked file the working tree will not give as text is told the repair of its
-    /// own cause, and its statement names none: a deletion not staged, a directory in its place,
-    /// bytes that are not UTF-8, and any other refusal each name a different repair. Mutation
-    /// checked: each arm of `unread` folded into the last.
+    /// The claim: a walked file the working tree will not give as text is told its own cause, each
+    /// cause a [`Trouble`] of its own, so each names its own repair: a deletion not staged, a
+    /// directory in its place, bytes that are not UTF-8, and any other refusal; and no cause's
+    /// statement names a repair, since the repair is its second text. Mutation checked: each arm of
+    /// `unread` folded into the last.
     #[test]
     fn a_file_the_working_tree_will_not_give_is_told_the_repair_of_its_cause() {
         use std::io::{Error, ErrorKind};
+        let error = |kind: ErrorKind| Error::from(kind).to_string();
         let cases = [
+            (ErrorKind::NotFound, Trouble::Missing),
+            (ErrorKind::IsADirectory, Trouble::DirectoryInPlace),
             (
-                ErrorKind::NotFound,
-                "stage the deletion, or restore the file",
+                ErrorKind::InvalidData,
+                Trouble::NotText {
+                    error: error(ErrorKind::InvalidData),
+                },
             ),
-            (
-                ErrorKind::IsADirectory,
-                "move the directory aside, then restore the file or stage its deletion",
-            ),
-            (ErrorKind::InvalidData, "re-encode it as UTF-8"),
             (
                 ErrorKind::PermissionDenied,
-                "make it readable to the user running the check",
+                Trouble::Unreadable {
+                    error: error(ErrorKind::PermissionDenied),
+                },
             ),
         ];
-        for (kind, repair) in cases {
+        for (kind, cause) in cases {
             let trouble = unread(&Error::from(kind));
-            assert!(trouble.action.starts_with(repair), "{kind:?}: {trouble:?}");
+            assert_eq!(trouble, cause, "{kind:?}");
+            let (what, _) = trouble.texts();
             for word in ["stage", "restore", "re-encode", "make it"] {
-                assert!(!trouble.what.contains(word), "{kind:?}: {trouble:?}");
+                assert!(!what.contains(word), "{kind:?}: {what}");
             }
         }
     }

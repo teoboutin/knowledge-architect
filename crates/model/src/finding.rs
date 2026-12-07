@@ -3,25 +3,82 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+use crate::entity::EntityFinding;
+use crate::manifest::ManifestFinding;
+use crate::tree::TreeFinding;
+
 /// A finding of phases 1 to 3, or of a reader of `model` that judges no tree, such as the resolver.
 ///
-/// One variant per family of `model`, each wrapping that family's enum, and `Custom`. Today every
-/// finding is a [`Custom`]: the families of `model` become variants as `spec@plans@structured-findings`
-/// converts them, and until then a [`Custom`] names its family as its `check`. The variant and its
-/// bricks are internal to knowledge-architect, as the text it renders is; a consumer reads a finding
-/// through [`ModelFinding::source`], [`ModelFinding::texts`] and [`ModelFinding::custom`], and an
-/// extension builds the variant `Custom` alone.
+/// One variant per family of `model`, each wrapping that family's enum, and `Custom`, which an
+/// extension raises in phases 1 and 2. The variants but `Custom`, and their bricks, are internal to
+/// knowledge-architect, as the text they render is; a consumer reads a finding through [`ModelFinding::source`],
+/// [`ModelFinding::texts`] and [`ModelFinding::custom`], and an extension builds the variant
+/// `Custom` alone.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum ModelFinding {
-    /// A finding whose text its producer wrote: an extension's, or one of `model`'s families not
-    /// yet converted.
+    /// A finding of the manifest's resolution, phase 1. Internal.
+    Manifest(Found<ManifestFinding>),
+    /// A finding of the tree read against the manifest, phase 2. Internal.
+    Tree(Found<TreeFinding>),
+    /// A finding of the entity table, phase 3. Internal.
+    Entities(Found<EntityFinding>),
+    /// A finding whose text its producer wrote: an extension's.
     Custom(Custom),
+}
+
+/// A finding of one family: its kind, with its bricks, where it is, and its repair as data.
+///
+/// Internal, as the family enums it wraps are.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct Found<K> {
+    /// The kind of finding, and its bricks.
+    pub kind: K,
+    /// Where the finding is, or `None` for a finding with no place.
+    pub source: Option<Source>,
+    /// The repair as data, where `check --fix` may apply it.
+    pub fix: Option<Fix>,
+}
+
+impl<K> Found<K> {
+    /// A finding at a one-based line of a file, spelled as [`Custom::at`] spells it.
+    pub fn at(kind: K, file: impl AsRef<Path>, line: u32) -> Self {
+        Found {
+            kind,
+            source: Some(Source::file(
+                spelled(file.as_ref()),
+                Some(Region::line(line)),
+            )),
+            fix: None,
+        }
+    }
+
+    /// A finding about a file as a whole, spelled as [`Custom::in_file`] spells it.
+    pub fn in_file(kind: K, file: impl AsRef<Path>) -> Self {
+        Found {
+            kind,
+            source: Some(Source::file(spelled(file.as_ref()), None)),
+            fix: None,
+        }
+    }
+
+    /// A finding about a file whose name is the subject, printed as git listed it, as
+    /// [`Custom::of_a_listed_name`] prints it.
+    pub fn of_a_listed_name(kind: K, file: &Path) -> Self {
+        Found {
+            kind,
+            source: Some(Source::file(file.to_path_buf(), None)),
+            fix: None,
+        }
+    }
 }
 
 impl ModelFinding {
     /// Where the finding is, or `None` for a finding with no place.
     pub fn source(&self) -> Option<&Source> {
         match self {
+            ModelFinding::Manifest(found) => found.source.as_ref(),
+            ModelFinding::Tree(found) => found.source.as_ref(),
+            ModelFinding::Entities(found) => found.source.as_ref(),
             ModelFinding::Custom(custom) => custom.source.as_ref(),
         }
     }
@@ -29,6 +86,9 @@ impl ModelFinding {
     /// What is wrong, and what to do about it, as the run that judged `context`'s tree prints them.
     pub fn texts(&self, context: &RenderContext) -> (String, String) {
         match self {
+            ModelFinding::Manifest(found) => found.kind.texts(context),
+            ModelFinding::Tree(found) => found.kind.texts(context),
+            ModelFinding::Entities(found) => found.kind.texts(context),
             ModelFinding::Custom(custom) => custom.texts(context),
         }
     }
@@ -37,12 +97,16 @@ impl ModelFinding {
     pub fn custom(&self) -> Option<&Custom> {
         match self {
             ModelFinding::Custom(custom) => Some(custom),
+            ModelFinding::Manifest(_) | ModelFinding::Tree(_) | ModelFinding::Entities(_) => None,
         }
     }
 
     /// The source, where it is mutable: `commits` sets the commit of each finding of a commit.
     pub fn source_mut(&mut self) -> Option<&mut Source> {
         match self {
+            ModelFinding::Manifest(found) => found.source.as_mut(),
+            ModelFinding::Tree(found) => found.source.as_mut(),
+            ModelFinding::Entities(found) => found.source.as_mut(),
             ModelFinding::Custom(custom) => custom.source.as_mut(),
         }
     }
@@ -64,53 +128,12 @@ impl ModelFinding {
 
     /// The repair as data, where `check --fix` may apply it.
     pub fn fix(&self) -> Option<&Fix> {
-        self.custom().and_then(|c| c.fix.as_ref())
-    }
-
-    /// The [`Custom`], where it is mutable: a check that sets a brick of its own finding after it
-    /// built it reaches it here, until its family is converted.
-    pub(crate) fn custom_mut(&mut self) -> Option<&mut Custom> {
         match self {
-            ModelFinding::Custom(custom) => Some(custom),
+            ModelFinding::Manifest(found) => found.fix.as_ref(),
+            ModelFinding::Tree(found) => found.fix.as_ref(),
+            ModelFinding::Entities(found) => found.fix.as_ref(),
+            ModelFinding::Custom(custom) => custom.fix.as_ref(),
         }
-    }
-}
-
-/// The constructors of a [`Custom`] of `model`'s families, each family named as its `check`,
-/// until `spec@plans@structured-findings` gives each family its variants.
-impl ModelFinding {
-    /// [`Custom::at`], as a `ModelFinding`.
-    pub fn at(
-        check: &'static str,
-        name: &'static str,
-        file: impl AsRef<Path>,
-        line: u32,
-        what: impl Into<String>,
-        action: impl Into<String>,
-    ) -> Self {
-        Custom::at(check, name, file, line, what, action).into()
-    }
-
-    /// [`Custom::in_file`], as a `ModelFinding`.
-    pub fn in_file(
-        check: &'static str,
-        name: &'static str,
-        file: impl AsRef<Path>,
-        what: impl Into<String>,
-        action: impl Into<String>,
-    ) -> Self {
-        Custom::in_file(check, name, file, what, action).into()
-    }
-
-    /// [`Custom::of_a_listed_name`], as a `ModelFinding`.
-    pub fn of_a_listed_name(
-        check: &'static str,
-        name: &'static str,
-        file: &Path,
-        what: impl Into<String>,
-        action: impl Into<String>,
-    ) -> Self {
-        Custom::of_a_listed_name(check, name, file, what, action).into()
     }
 }
 
@@ -120,11 +143,38 @@ impl From<Custom> for ModelFinding {
     }
 }
 
+impl From<Found<ManifestFinding>> for ModelFinding {
+    fn from(found: Found<ManifestFinding>) -> Self {
+        ModelFinding::Manifest(found)
+    }
+}
+
+impl From<Found<TreeFinding>> for ModelFinding {
+    fn from(found: Found<TreeFinding>) -> Self {
+        ModelFinding::Tree(found)
+    }
+}
+
+impl From<Found<EntityFinding>> for ModelFinding {
+    fn from(found: Found<EntityFinding>) -> Self {
+        ModelFinding::Entities(found)
+    }
+}
+
+impl ModelFinding {
+    /// The finding's two lines as the run that judged `context`'s tree prints them: its location
+    /// and its statement, then its repair. Internal, as the texts are.
+    pub fn rendered(&self, context: &RenderContext) -> String {
+        let (what, action) = self.texts(context);
+        lines(self.source(), &what, &action)
+    }
+}
+
+/// The finding's two lines, rendered for the working tree under the command `klarch`, as
+/// [`ModelFinding::rendered`] gives them. Internal, as the texts are.
 impl fmt::Display for ModelFinding {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            ModelFinding::Custom(custom) => custom.fmt(f),
-        }
+        f.write_str(&self.rendered(&RenderContext::default()))
     }
 }
 
@@ -248,7 +298,7 @@ impl Custom {
 
 impl fmt::Display for Custom {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write_finding(f, self.source.as_ref(), &self.what, &self.action)
+        f.write_str(&lines(self.source.as_ref(), &self.what, &self.action))
     }
 }
 
@@ -257,14 +307,9 @@ impl fmt::Display for Custom {
 /// The statement is escaped like the location: a path a check formatted into it — an anchor's path
 /// out of the manifest, a declared row — may hold a line break the walk never saw, and the first
 /// line is the one a reader takes by line.
-fn write_finding(
-    f: &mut fmt::Formatter<'_>,
-    source: Option<&Source>,
-    what: &str,
-    action: &str,
-) -> fmt::Result {
+fn lines(source: Option<&Source>, what: &str, action: &str) -> String {
     let location = source.map(Source::location).unwrap_or_default();
-    write!(f, "{location}  {}\n    → {action}", escaped(what))
+    format!("{location}  {}\n    → {action}", escaped(what))
 }
 
 /// A repair as data: the bytes a file of the project is to hold, or its removal.
@@ -457,6 +502,17 @@ pub struct RenderContext {
     pub command: String,
     /// The tree the run judged.
     pub judged: Judged,
+}
+
+impl Default for RenderContext {
+    /// The command `klarch`, over the working tree: what a finding prints where no run renders it,
+    /// as its `Display` does.
+    fn default() -> Self {
+        RenderContext {
+            command: crate::manifest::DEFAULT_COMMAND.to_string(),
+            judged: Judged::WorkingTree,
+        }
+    }
 }
 
 /// The tree a run judges.

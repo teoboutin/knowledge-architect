@@ -44,15 +44,9 @@ pub fn parse(text: &str) -> Parsed {
         fenced.sort_unstable();
         fenced.dedup();
     }
-    let trouble = a.unterminated.map(|line| {
-        super::Trouble::new(
-            format!(
-                "an HTML comment opens at line {line} and never closes, so the rest of this file \
-                 is parked"
-            ),
-            "close the comment with `-->` where the text it parks ends",
-        )
-    });
+    let trouble = a
+        .unterminated
+        .map(|line| super::Trouble::UnclosedComment { line });
     prose.code = a.code;
     Parsed {
         prose: vec![prose],
@@ -334,8 +328,7 @@ mod tests {
         let trouble = parse("# T\n\n<!-- parked\n\ntext\n")
             .trouble
             .expect("a trouble");
-        assert!(trouble.what.contains("opens at line 3"), "{trouble:?}");
-        assert!(trouble.action.contains("`-->`"), "{trouble:?}");
+        assert_eq!(trouble, crate::source::Trouble::UnclosedComment { line: 3 });
     }
 
     #[test]

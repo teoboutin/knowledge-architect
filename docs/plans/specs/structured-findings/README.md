@@ -744,8 +744,8 @@ installed text, the section "Editing an installed skill or agent" of `path@agent
 6. **The variants of `model`**, in batches by family: the manifest's resolution, the tree, the
    entity table; `pin_complaint` and `create`'s reads of `complaint.what`
    become matches or calls of `ModelFinding::texts`; `name_pointer_forms` sets its brick. Builds:
-   `planned@model@src/manifest/finding.rs`, `planned@model@src/tree/finding.rs`,
-   `planned@model@src/entity/finding.rs`, the files of
+   `path@model@src/manifest/finding.rs`, `path@model@src/tree/finding.rs`,
+   `path@model@src/entity/finding.rs`, the files of
    their sites, `path@model@src/manifest/tests.rs` and `path@create@src/command.rs`. Claims: the
    instrument passes after each batch; `show` and the writers' refusal print the same words;
    `acceptance@structured-findings@bricks-suffice`; the tests of the batch's family compare

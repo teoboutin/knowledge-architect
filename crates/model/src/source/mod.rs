@@ -232,37 +232,106 @@ pub struct Parsed {
     pub trouble: Option<Trouble>,
 }
 
-/// Why a parse cannot be trusted, and the repair of that cause.
+/// Why a parse cannot be trusted: one variant per cause, each with the bricks its texts need.
 ///
-/// The repair travels with the statement because only the code that met the cause knows which
-/// cause it is, and each needs its own repair, per `principle@finding-names-the-repair`: the
-/// phase that reports it reads both and decides neither.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Trouble {
-    /// What is wrong, naming no repair.
-    pub what: String,
-    /// The repair, naming no cause.
-    pub action: String,
+/// The cause travels with the parse because only the code that met it knows which it is, and
+/// each needs its own repair, per `principle@finding-names-the-repair`: the phase that reports
+/// it carries it as a brick of its finding, and [`Trouble::texts`] gives its two lines. The words
+/// are the parse's, so the reporting phase decides neither.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum Trouble {
+    /// A markdown HTML comment that opens and never closes, parking the rest of the file.
+    UnclosedComment {
+        /// The one-based line it opens at.
+        line: u32,
+    },
+    /// A Rust source nested deeper than the parser walks.
+    TooDeep,
+    /// A Rust source the grammar could not parse.
+    RustSyntax,
+    /// A file git lists that the working tree does not hold.
+    Missing,
+    /// A file git lists that the working tree holds as a directory.
+    DirectoryInPlace,
+    /// A file the working tree gave whose bytes could not be read as text.
+    NotText {
+        /// The reading error's text.
+        error: String,
+    },
+    /// A file whose bytes are not UTF-8, read from the working tree or from a git object.
+    NotUtf8,
+    /// A file the working tree refused for another reason, such as a permission.
+    Unreadable {
+        /// The reading error's text.
+        error: String,
+    },
+    /// A tree entry whose blob git's object store does not hold.
+    NoBlob,
 }
+
+/// The repair of a file whose bytes are not UTF-8, wherever the bytes were read.
+const NOT_UTF8_REPAIR: &str =
+    "re-encode it as UTF-8; where it is not text, name it in [walk] skip-files";
 
 impl Trouble {
-    /// A cause and its repair.
-    pub fn new(what: impl Into<String>, action: impl Into<String>) -> Self {
-        Trouble {
-            what: what.into(),
-            action: action.into(),
-        }
-    }
-
-    /// A file whose bytes are not UTF-8, which no check reads, with `what` saying so: the
-    /// repair is one wherever the bytes were read, the working tree or a git object.
-    pub(crate) fn not_utf8(what: impl Into<String>) -> Self {
-        Trouble::new(
-            what,
-            "re-encode it as UTF-8; where it is not text, name it in [walk] skip-files",
-        )
+    /// What is wrong, naming no repair, and the repair, naming no cause.
+    pub fn texts(&self) -> (String, String) {
+        let (what, action): (String, &str) = match self {
+            Trouble::UnclosedComment { line } => (
+                format!(
+                    "an HTML comment opens at line {line} and never closes, so the rest of this \
+                     file is parked"
+                ),
+                "close the comment with `-->` where the text it parks ends",
+            ),
+            Trouble::TooDeep => (
+                "the source nests deeper than the parser walks, so part of it was not read".into(),
+                "nest it less deeply, such as by moving an inner expression into a function of \
+                 its own; or name it in [walk] skip-files to keep it unchecked",
+            ),
+            Trouble::RustSyntax => (
+                "the Rust grammar could not parse this file, so what it cites may be unread".into(),
+                "correct the syntax the compiler reports; where the file compiles, or is meant \
+                 not to, name it in [walk] skip-files to keep it unchecked",
+            ),
+            Trouble::Missing => (
+                "git lists this file and the working tree does not hold it".into(),
+                "stage the deletion, or restore the file",
+            ),
+            // The directory is moved aside first in both repairs: restoring the file over it
+            // drops what it holds, and staging the deletion leaves an empty directory, which git
+            // does not list, holding the name of a file a later repair may have to create.
+            Trouble::DirectoryInPlace => (
+                "git lists this file and the working tree holds a directory in its place".into(),
+                "move the directory aside, then restore the file or stage its deletion",
+            ),
+            Trouble::NotText { error } => (
+                format!("this file could not be read as text: {error}"),
+                NOT_UTF8_REPAIR,
+            ),
+            Trouble::NotUtf8 => (
+                "this file's bytes are not UTF-8, so no check reads it".into(),
+                NOT_UTF8_REPAIR,
+            ),
+            Trouble::Unreadable { error } => (
+                format!("this file could not be read: {error}"),
+                "make it readable to the user running the check, or name it in [walk] skip-files \
+                 to keep it unchecked",
+            ),
+            Trouble::NoBlob => (
+                "git's object store holds no blob for this tree entry".into(),
+                NO_BLOB_REPAIR,
+            ),
+        };
+        (what, action.to_string())
     }
 }
+
+/// The repair of [`Trouble::NoBlob`], which is git's, whatever the walk would make of the file. A
+/// file outside the walk whose blob is missing carries the statement alone, and `tree` names this
+/// repair beside the one of a file the working tree refuses.
+pub(crate) const NO_BLOB_REPAIR: &str = "restore the missing object, which `git fsck` names, \
+     from a remote or another clone that holds it";
 
 impl Parsed {
     /// The innermost scope holding a line.

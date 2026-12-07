@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 /// Where a register keeps its entries.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Shape {
     /// Entries are headings at the register's level carrying a slug, in `<dir>.md` or in
     /// `<dir>/` behind a README.
@@ -36,7 +36,7 @@ pub enum Shape {
 ///
 /// A spec and a milestone are the entries of the two plan registers; a slice is an entry of
 /// `spec` that a milestone carries, which owes its own sections and is cited through its milestone.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PlanKind {
     /// A directory of specs/, or of a group of specs/, holding its `README.md`.
     Spec,
@@ -134,15 +134,14 @@ impl Registers {
         self.0.iter().find(|r| r.name == name)
     }
 
-    /// Every register a declaration may name, comma-separated, as a finding lists them: all
-    /// but the plan registers, which the plan anchors alone carry.
-    pub(crate) fn listed(&self) -> String {
+    /// Every register a declaration may name, as a finding lists them: all but the plan
+    /// registers, which the plan anchors alone carry.
+    pub(crate) fn listed(&self) -> Vec<String> {
         self.0
             .iter()
             .filter(|r| !Self::is_plan_register(&r.name))
-            .map(|r| r.name.as_str())
-            .collect::<Vec<_>>()
-            .join(", ")
+            .map(|r| r.name.clone())
+            .collect()
     }
 
     /// The registers every component carries.
@@ -328,85 +327,40 @@ pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<
         if register.built_in {
             return true;
         }
+        let name = register.name.clone();
         let refusal = if crate::entity::HARNESS_KINDS.contains(&register.name.as_str()) {
-            Some((
-                format!(
-                    "`{}` is a kind of the agent harness, a skill, an agent or a section of the \
-                     primer or of the root CLAUDE.md",
-                    register.name
-                ),
-                "rename the register; a reference whose kind segment is this word names the \
-                 harness's entity and never reaches the register",
-            ))
+            Some(ManifestFinding::HarnessKindRegister { name })
         } else if register.name == crate::entity::PATH_KIND
             || register.name == crate::entity::PLANNED_KIND
             || register.name == crate::entity::REGISTER_KIND
         {
-            let what = if register.name == crate::entity::REGISTER_KIND {
-                "a register's home"
-            } else {
-                "a file or directory"
-            };
-            Some((
-                format!("`{}` is the reserved kind of {what}", register.name),
-                "rename the register; a reference whose kind segment is this word resolves \
-                 against the tree and never reaches the register",
-            ))
+            Some(ManifestFinding::ReservedKindRegister { name })
         } else if !crate::entity::is_entity_id(&register.name) {
-            Some((
-                format!(
-                    "`{}` cannot be spelled in a reference's kind segment",
-                    register.name
-                ),
-                "name it in lower-case words joined by hyphens; a register nothing can point \
-                 at is one every pointer misses in silence",
-            ))
+            Some(ManifestFinding::UnspellableRegisterName { name })
         } else if register.dir == CARRIER_DIR && register.scope == Scope::Component {
             // Every component would keep the home at its own `docs/`, the directory that holds
             // its other homes, so one directory would answer for several registers.
-            Some((
-                format!(
-                    "the {} register's directory `{CARRIER_DIR}` puts its home at each \
-                     component's docs/, beside the component's other homes",
-                    register.name
-                ),
-                "give the register a directory of its own, or scope it `opt-in` and declare a \
-                 location that carries it at its own path",
-            ))
+            Some(ManifestFinding::ComponentRegisterAtCarrier { name })
         } else if register.dir != CARRIER_DIR && !crate::entity::is_entity_id(&register.dir) {
-            Some((
-                format!(
-                    "the {} register's directory `{}` is not one plain segment of lower-case \
-                     letters and digits, in words joined by hyphens",
-                    register.name, register.dir
-                ),
-                "rename it in lower-case letters and digits, as words joined by hyphens",
-            ))
+            Some(ManifestFinding::UnspellableRegisterDir {
+                name,
+                dir: register.dir.clone(),
+            })
         } else if register.scope == Scope::Component
             && Path::new("docs").join(&register.dir) == Path::new(PLANS_DIR)
         {
             // Every component carries the register, the root included, whose home would then be
             // the plans directory the tool places the anchor `plans` at.
-            Some((
-                format!(
-                    "the {} register's directory `{}` makes its home at the root {PLANS_DIR}/",
-                    register.name, register.dir
-                ),
-                "give the register another directory; the plans directory is the anchor `plans`, \
-                 which the tool constructs, and one directory answers for one anchor",
-            ))
+            Some(ManifestFinding::RegisterHomeAtPlans {
+                name,
+                dir: register.dir.clone(),
+            })
         } else {
             None
         };
         match refusal {
-            Some((what, action)) => {
-                complaints.push(ModelFinding::in_file(
-                    "manifest",
-                    "resolve_registers",
-                    MANIFEST_NAME,
-                    what,
-                    action,
-                ));
+            Some(kind) => {
+                complaints.push(kind.on_manifest());
                 false
             }
             None => true,
@@ -422,17 +376,14 @@ pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<
             return true;
         }
         if let Some((other, _)) = taken.iter().find(|(_, dir)| *dir == register.dir) {
-            complaints.push(ModelFinding::in_file(
-                "manifest",
-                "resolve_registers",
-                MANIFEST_NAME,
-                format!(
-                    "the {} and {other} registers share the home directory `{}`",
-                    register.name, register.dir
-                ),
-                "give each register a directory of its own; one home answers for one \
-                 register, and the other's references resolve to nothing",
-            ));
+            complaints.push(
+                ManifestFinding::RegistersShareDir {
+                    register: register.name.clone(),
+                    other: other.clone(),
+                    dir: register.dir.clone(),
+                }
+                .on_manifest(),
+            );
             return false;
         }
         taken.push((register.name.clone(), register.dir.clone()));
@@ -456,23 +407,23 @@ pub(super) fn resolve_carries(registers: &mut Registers, complaints: &mut Vec<Mo
         .map(|r| (r.name.clone(), r.scope, r.shape, r.built_in))
         .collect();
     for register in registers.0.iter_mut().filter(|r| !r.built_in) {
-        let table = keyed_table("registers", &register.name);
+        let name = register.name.clone();
         register.carries.retain(|carried| {
             let why = match known.iter().find(|(n, ..)| n == carried) {
-                None => "is no register",
-                Some((_, _, _, true)) => "is a built-in register",
-                Some((_, Scope::Component, ..)) => "is carried by every component already",
-                Some((_, _, Shape::Directory, _)) => "is a directory register",
+                None => CarriedRefusal::NoRegister,
+                Some((_, _, _, true)) => CarriedRefusal::BuiltIn,
+                Some((_, Scope::Component, ..)) => CarriedRefusal::ComponentScoped,
+                Some((_, _, Shape::Directory, _)) => CarriedRefusal::Directory,
                 Some(_) => return true,
             };
-            complaints.push(ModelFinding::in_file(
-                "manifest",
-                "resolve_carries",
-                MANIFEST_NAME,
-                format!("{table} carries `{carried}`, which {why}"),
-                "name an `opt-in` register of the heading or file shape; each entry carries \
-                 it at the entry's own directory",
-            ));
+            complaints.push(
+                ManifestFinding::CarriedRefused {
+                    register: name.clone(),
+                    carried: carried.clone(),
+                    why,
+                }
+                .on_manifest(),
+            );
             false
         });
         // Each register an entry carries keeps its home at the entry's own directory, so a
@@ -481,17 +432,14 @@ pub(super) fn resolve_carries(registers: &mut Registers, complaints: &mut Vec<Mo
         // named stays.
         if register.carries.len() > 1 {
             for extra in register.carries.split_off(1) {
-                complaints.push(ModelFinding::in_file(
-                    "manifest",
-                    "resolve_carries",
-                    MANIFEST_NAME,
-                    format!(
-                        "{table} carries `{extra}` besides `{}`",
-                        register.carries[0]
-                    ),
-                    "name one register; an entry keeps what it carries at its own directory, \
-                     and one directory answers for one register",
-                ));
+                complaints.push(
+                    ManifestFinding::CarriesTwo {
+                        register: name.clone(),
+                        first: register.carries[0].clone(),
+                        extra,
+                    }
+                    .on_manifest(),
+                );
             }
         }
     }
@@ -505,20 +453,13 @@ pub(super) fn build_registers(
     let mut out = Registers::built_in();
     let mut complaints = Complaints(complaints);
     for (name, decl) in declared {
-        let table = keyed_table("registers", name);
+        let register = || name.clone();
         // The plan registers' storage is the plans layout, which the tool fixes, so a table
         // for one changes nothing whatever it sets, and is refused as a whole.
         if Registers::is_plan_register(name) {
-            complaints.0.push(ModelFinding::in_file(
-                "manifest",
-                "build_registers",
-                MANIFEST_NAME,
-                format!("{table} declares a plan register"),
-                format!(
-                    "delete the table; `{name}` is carried by the plan anchors alone, which the \
-                     tool constructs under {PLANS_DIR}/ with a fixed layout"
-                ),
-            ));
+            complaints.push(ManifestFinding::PlanRegisterDeclared {
+                register: register(),
+            });
             continue;
         }
         let built_in = out.iter().position(|r| r.name == *name);
@@ -555,51 +496,36 @@ pub(super) fn build_registers(
                 wrong.push("search-whole-for");
             }
             if !wrong.is_empty() {
-                complaints.push(
-                    format!("{table} sets {} on a built-in register", wrong.join(", ")),
-                    format!(
-                        "remove {} from the table; a built-in register's storage is fixed, and a \
-                         register stored otherwise is declared under a name of its own",
-                        wrong.join(", ")
-                    ),
-                );
+                complaints.push(ManifestFinding::BuiltInSets {
+                    register: register(),
+                    keys: wrong,
+                });
             }
             match &decl.kinds {
                 Some(kinds) if *name == ISSUE_REGISTER => {
                     out[at].kinds = kinds.clone();
                     out[at].metadata = vec![("kind".to_string(), kinds.clone())];
                 }
-                Some(_) => complaints.push(
-                    format!(
-                        "{table} sets kinds, which only [registers.{ISSUE_REGISTER}] \
-                         takes"
-                    ),
-                    "remove kinds from the table".to_string(),
-                ),
+                Some(_) => complaints.push(ManifestFinding::KindsOutsideIssue {
+                    register: register(),
+                }),
                 None => {}
             }
             continue;
         }
         if decl.kinds.is_some() {
-            complaints.push(
-                format!("{table} sets kinds, which only [registers.{ISSUE_REGISTER}] takes"),
-                "remove kinds from the table".to_string(),
-            );
+            complaints.push(ManifestFinding::KindsOutsideIssue {
+                register: register(),
+            });
         }
         let scope = match decl.scope.as_deref() {
             Some("component") => Scope::Component,
             Some("opt-in") => Scope::OptIn,
             other => {
-                complaints.push(
-                    format!(
-                        "{table} declares scope {}; a declared register takes \
-                         `component` or `opt-in`",
-                        other.unwrap_or("nothing")
-                    ),
-                    "set scope to `component`, carried by every component, or to `opt-in`, \
-                     carried by the components it names and the locations that name it"
-                        .to_string(),
-                );
+                complaints.push(ManifestFinding::BadScope {
+                    register: register(),
+                    scope: other.map(str::to_string),
+                });
                 Scope::OptIn
             }
         };
@@ -608,36 +534,22 @@ pub(super) fn build_registers(
             Some("file") => Shape::File,
             Some("directory") => Shape::Directory,
             other => {
-                complaints.push(
-                    format!(
-                        "{table} declares shape {}; a declared register takes \
-                         `heading`, `file` or `directory`",
-                        other.unwrap_or("nothing")
-                    ),
-                    "set shape to `heading`, `file` or `directory`".to_string(),
-                );
+                complaints.push(ManifestFinding::BadShape {
+                    register: register(),
+                    shape: other.map(str::to_string),
+                });
                 Shape::File
             }
         };
         if shape == Shape::Heading && (!decl.sections.is_empty() || !decl.metadata.is_empty()) {
-            complaints.push(
-                format!(
-                    "{table} declares sections or metadata on a heading register, \
-                     which has neither"
-                ),
-                "remove sections and metadata, or set shape to `file`, whose entries take them"
-                    .to_string(),
-            );
+            complaints.push(ManifestFinding::SectionsOnHeading {
+                register: register(),
+            });
         }
         if shape == Shape::Directory && (!decl.sections.is_empty() || !decl.metadata.is_empty()) {
-            complaints.push(
-                format!(
-                    "{table} declares sections or metadata on a directory register, \
-                     whose entries are directories"
-                ),
-                "remove sections and metadata, or set shape to `file`, whose entries take them"
-                    .to_string(),
-            );
+            complaints.push(ManifestFinding::SectionsOnDirectory {
+                register: register(),
+            });
         }
         // What each entry of a Directory register carries is what makes the entry an anchor
         // worth naming; which names are acceptable is `resolve_carries`' question, once every
@@ -645,28 +557,16 @@ pub(super) fn build_registers(
         let carries = match (shape, &decl.carries) {
             (Shape::Directory, Some(carried)) if !carried.is_empty() => carried.clone(),
             (Shape::Directory, _) => {
-                complaints.push(
-                    format!(
-                        "{table} declares no carries; a directory register names the \
-                         registers each of its entries carries"
-                    ),
-                    "set carries to the registers each entry carries".to_string(),
-                );
+                complaints.push(ManifestFinding::NoCarries {
+                    register: register(),
+                });
                 Vec::new()
             }
             (_, Some(_)) => {
-                complaints.push(
-                    format!(
-                        "{table} declares carries on a {} register; only a directory \
-                         register's entries carry registers",
-                        if shape == Shape::Heading {
-                            "heading"
-                        } else {
-                            "file"
-                        }
-                    ),
-                    "remove carries, or set shape to `directory`".to_string(),
-                );
+                complaints.push(ManifestFinding::CarriesOnLeaf {
+                    register: register(),
+                    shape,
+                });
                 Vec::new()
             }
             (_, None) => Vec::new(),
@@ -675,15 +575,9 @@ pub(super) fn build_registers(
         // them would change nothing; which names are Components is `resolve_components`' question.
         let components = match (scope, &decl.components) {
             (Scope::Component, Some(_)) => {
-                complaints.push(
-                    format!(
-                        "{table} names components, and its scope `component` makes \
-                         every component carry it"
-                    ),
-                    "remove components, or set scope to `opt-in` to have only the components it \
-                     names carry it"
-                        .to_string(),
-                );
+                complaints.push(ManifestFinding::ComponentsOnComponentScope {
+                    register: register(),
+                });
                 Vec::new()
             }
             (_, Some(named)) => named.clone(),
@@ -694,15 +588,9 @@ pub(super) fn build_registers(
         // `resolve_search_whole_for`' question.
         let search_whole_for = match &decl.search_whole_for {
             Some(named) if named.is_empty() => {
-                complaints.push(
-                    format!(
-                        "{table} declares search-whole-for with no Component; the rule \
-                         names the Components whose touch selects the whole register"
-                    ),
-                    "name one Component or more, or remove search-whole-for to have the \
-                     register's entries selected as design heads are"
-                        .to_string(),
-                );
+                complaints.push(ManifestFinding::EmptySearchWholeFor {
+                    register: register(),
+                });
                 Vec::new()
             }
             Some(named) => named.clone(),
@@ -712,45 +600,30 @@ pub(super) fn build_registers(
             // Level one is the document's title, so no register's entries sit there.
             (Shape::Heading, Some(level @ 2..=6)) => Some(level as u8),
             (Shape::Heading, Some(level)) => {
-                complaints.push(
-                    format!(
-                        "{table} declares level {level}; a heading register's entries \
-                         sit at a heading level from 2 to 6"
-                    ),
-                    "set level to the heading level of the entries, from 2 to 6".to_string(),
-                );
+                complaints.push(ManifestFinding::LevelOutOfRange {
+                    register: register(),
+                    level,
+                });
                 None
             }
             (Shape::Heading, None) => {
-                complaints.push(
-                    format!(
-                        "{table} declares no level; a heading register declares the \
-                         heading level its entries sit at, from 2 to 6"
-                    ),
-                    "set level to the heading level of the entries, from 2 to 6".to_string(),
-                );
+                complaints.push(ManifestFinding::NoLevel {
+                    register: register(),
+                });
                 None
             }
             (Shape::Directory, Some(_)) => {
-                complaints.push(
-                    format!(
-                        "{table} declares a level on a directory register, whose \
-                         entries are directories"
-                    ),
-                    "remove level, or set shape to `heading`".to_string(),
-                );
+                complaints.push(ManifestFinding::LevelOnDirectory {
+                    register: register(),
+                });
                 None
             }
             // A declared shape is `heading`, `file` or `directory`; `Section` is the item
             // registers', and `Plan` the plan registers'.
             (Shape::File | Shape::Section | Shape::Plan(_), Some(_)) => {
-                complaints.push(
-                    format!(
-                        "{table} declares a level on a file register, whose entries \
-                         are files"
-                    ),
-                    "remove level, or set shape to `heading`".to_string(),
-                );
+                complaints.push(ManifestFinding::LevelOnFile {
+                    register: register(),
+                });
                 None
             }
             (Shape::File | Shape::Directory | Shape::Section | Shape::Plan(_), None) => None,
@@ -782,13 +655,7 @@ pub(super) fn build_registers(
 pub(super) struct Complaints<'a>(pub(super) &'a mut Vec<ModelFinding>);
 
 impl Complaints<'_> {
-    pub(super) fn push(&mut self, what: String, action: String) {
-        self.0.push(ModelFinding::in_file(
-            "manifest",
-            "push",
-            MANIFEST_NAME,
-            what,
-            action,
-        ));
+    pub(super) fn push(&mut self, kind: ManifestFinding) {
+        self.0.push(kind.on_manifest());
     }
 }

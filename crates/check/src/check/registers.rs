@@ -918,7 +918,10 @@ fn links(model: &Model, readme: &PathBuf, dir: &Path) -> HashSet<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::MANIFEST_NAME;
+    use crate::model::{
+        EntityFinding, Misplacement, ModelFinding, RenderContext, TreeFinding, WalkList,
+        MANIFEST_NAME,
+    };
     use std::collections::HashMap;
     use std::path::PathBuf;
 
@@ -964,6 +967,38 @@ mod tests {
         model: Model,
         configs: &[(&str, &str)],
     ) -> Vec<String> {
+        // A family converted to variants renders its text from its bricks, as every finding does.
+        found_over(manifest, present, model, configs)
+            .iter()
+            .map(|f| {
+                let (what, action) = f.texts(&RenderContext::default());
+                format!("{}  {what}  → {action}", f.location())
+            })
+            .collect()
+    }
+
+    /// The findings of phase 2 and of everything after it over a listing, each as its location
+    /// and its kind; a finding of another family fails the test.
+    fn tree_findings<S: AsRef<str>>(
+        manifest: &Manifest,
+        present: &[S],
+    ) -> Vec<(String, TreeFinding)> {
+        found_over(manifest, present, Model::from_documents(Vec::new()), &[])
+            .iter()
+            .map(|f| match f {
+                Finding::Model(ModelFinding::Tree(tree)) => (f.location(), tree.kind.clone()),
+                other => panic!("a finding of another family: {other:?}"),
+            })
+            .collect()
+    }
+
+    /// The findings themselves, for a test of a family whose findings are variants.
+    fn found_over<S: AsRef<str>>(
+        manifest: &Manifest,
+        present: &[S],
+        model: Model,
+        configs: &[(&str, &str)],
+    ) -> Vec<Finding> {
         let committed = HashMap::new();
         let present: HashSet<PathBuf> = present.iter().map(|p| PathBuf::from(p.as_ref())).collect();
         let directories = crate::check::testing::implied_directories(&present);
@@ -999,16 +1034,6 @@ mod tests {
         };
         found.extend(check(&model, manifest, &inputs).0);
         found
-            .iter()
-            .map(|f| {
-                format!(
-                    "{}  {}  → {}",
-                    f.location(),
-                    f.custom().expect("a custom").what,
-                    f.custom().expect("a custom").action
-                )
-            })
-            .collect()
     }
 
     /// Every path a component owes, under `dir`, with the file-shaped heading homes, the root's
@@ -1065,45 +1090,62 @@ mod tests {
     fn each_missing_home_is_reported_at_the_path_it_belongs_at() {
         let manifest = declaring("");
         // Every home but the issue directory, so exactly one finding is owed.
+        let what = |kind: &TreeFinding| kind.texts(&RenderContext::default()).0;
+        let no_heading_home = |register: &str, dir: &str| TreeFinding::NoHeadingHome {
+            anchor: "a-project".to_string(),
+            register: register.to_string(),
+            file: PathBuf::from(format!("{dir}.md")),
+            dir: PathBuf::from(dir),
+        };
         let mut present = all_of("");
         present.retain(|p| !p.starts_with("docs/open-issues"));
-        let found = findings(&manifest, &present);
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(found[0].starts_with("docs/open-issues"), "{found:#?}");
+        let found = tree_findings(&manifest, &present);
+        let kind = TreeFinding::NoFileHome {
+            anchor: "a-project".to_string(),
+            register: "issue".to_string(),
+        };
+        assert_eq!(found, [("docs/open-issues".to_string(), kind.clone())]);
         // This finding and the next hold the pieces `the anchor` … `carries no` … `directory`
         // and `the anchor` … `carries no` … `home` that the failure table of
         // `agent@knowledge-architect-standing-state-reviewer` quotes, which
         // `design@knowledge-architect@printed-output-internal-unless-named` names.
-        assert!(
-            found[0].contains("the anchor `a-project` carries no issue directory"),
-            "{found:#?}"
+        assert_eq!(
+            what(&kind),
+            "the anchor `a-project` carries no issue directory"
         );
         // The goals home is required of the root, which carries the register `goal` alone.
         let mut present = all_of("");
         present.retain(|p| p != "docs/goals.md");
-        let found = findings(&manifest, &present);
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(
-            found[0].contains("the anchor `a-project` carries no goal home"),
-            "{found:#?}"
-        );
+        let found = tree_findings(&manifest, &present);
+        let kind = no_heading_home("goal", "docs/goals");
+        assert_eq!(found, [("docs/goals.md".to_string(), kind.clone())]);
+        assert_eq!(what(&kind), "the anchor `a-project` carries no goal home");
         // A required document of a Component, whose finding holds the pieces `the component` …
         // `carries no` that the same table quotes.
         let mut present = all_of("");
         present.retain(|p| p != "README.md");
-        let found = findings(&manifest, &present);
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(
-            found[0].starts_with("README.md")
-                && found[0].contains("the component `a-project` carries no README.md"),
-            "{found:#?}"
+        let found = tree_findings(&manifest, &present);
+        let kind = TreeFinding::ComponentDocumentMissing {
+            component: "a-project".to_string(),
+            document: "README.md".to_string(),
+            root: true,
+        };
+        assert_eq!(found, [("README.md".to_string(), kind.clone())]);
+        assert_eq!(
+            what(&kind),
+            "the component `a-project` carries no README.md"
         );
         // So is the rejected home, per `design@check@rejected-register`.
         let mut present = all_of("");
         present.retain(|p| p != "docs/rejected.md");
-        let found = findings(&manifest, &present);
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(found[0].contains("no rejected home"), "{found:#?}");
+        let found = tree_findings(&manifest, &present);
+        assert_eq!(
+            found,
+            [(
+                "docs/rejected.md".to_string(),
+                no_heading_home("rejected", "docs/rejected")
+            )]
+        );
     }
 
     #[test]
@@ -1113,14 +1155,20 @@ mod tests {
         let manifest = declaring("");
         let mut present = all_of("");
         present.push("docs/open-issues.md".to_string());
-        let found = findings(&manifest, &present);
-        assert_eq!(found.len(), 1, "{found:#?}");
+        let found = tree_findings(&manifest, &present);
+        let kind = TreeFinding::RetiredFileHome {
+            file: PathBuf::from("docs/open-issues.md"),
+            register: "issue".to_string(),
+            dir: PathBuf::from("docs/open-issues"),
+        };
+        assert_eq!(found, [("docs/open-issues.md".to_string(), kind.clone())]);
         // The whole fragment `is the retired file shape of the` … `register` that the failure
         // table of `agent@knowledge-architect-standing-state-reviewer` quotes, which
         // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        let (what, _) = kind.texts(&RenderContext::default());
         assert!(
-            found[0].contains("is the retired file shape of the issue register"),
-            "{found:#?}"
+            what.contains("is the retired file shape of the issue register"),
+            "{what}"
         );
     }
 
@@ -1153,9 +1201,18 @@ mod tests {
         let mut present = all_of("");
         present.push("docs/design".to_string());
         present.push("docs/design/README.md".to_string());
-        let found = findings(&manifest, &present);
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(found[0].contains("carries both"), "{found:#?}");
+        let found = tree_findings(&manifest, &present);
+        assert_eq!(
+            found,
+            [(
+                "docs/design".to_string(),
+                TreeFinding::TwoHeadingHomes {
+                    anchor: "a-project".to_string(),
+                    file: PathBuf::from("docs/design.md"),
+                    dir: PathBuf::from("docs/design"),
+                }
+            )]
+        );
         // The directory shape alone, headed by its README: nothing is owed.
         let mut present = all_of("");
         present.retain(|p| p != "docs/tripwires.md");
@@ -1952,11 +2009,15 @@ mod tests {
         );
         // Its path is an anchor's directory, and a missing one is ONE finding rather than a
         // declared-path finding beside it.
-        let found = findings(&manifest, &all_of(""));
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(
-            found[0].contains("`.claude` is declared an anchor and does not exist"),
-            "{found:#?}"
+        let found = tree_findings(&manifest, &all_of(""));
+        assert_eq!(
+            found,
+            [(
+                ".claude".to_string(),
+                TreeFinding::AnchorMissing {
+                    path: PathBuf::from(".claude"),
+                }
+            )]
         );
     }
 
@@ -2047,17 +2108,32 @@ mod tests {
     #[test]
     fn a_declared_path_that_does_not_exist_is_reported_wherever_it_is_declared() {
         let manifest = declaring_full("", "", "[\"gone\"]", "[]", "[]", "[]");
-        let found = findings(&manifest, &all_of(""));
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(found[0].contains("[walk] skip-dirs"), "{found:#?}");
+        let found = tree_findings(&manifest, &all_of(""));
+        assert_eq!(
+            found,
+            [(
+                MANIFEST_NAME.to_string(),
+                TreeFinding::DeclaredPathMissing {
+                    list: "[walk] skip-dirs".to_string(),
+                    path: PathBuf::from("gone"),
+                }
+            )]
+        );
     }
 
     #[test]
     fn a_component_directory_that_does_not_exist_is_one_finding() {
         let manifest = declaring("\"parts/gone\"");
-        let found = findings(&manifest, &all_of(""));
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(found[0].contains("does not exist"), "{found:#?}");
+        let found = tree_findings(&manifest, &all_of(""));
+        assert_eq!(
+            found,
+            [(
+                "parts/gone".to_string(),
+                TreeFinding::AnchorMissing {
+                    path: PathBuf::from("parts/gone"),
+                }
+            )]
+        );
     }
 
     #[test]
@@ -2358,18 +2434,27 @@ mod tests {
             "[]",
             "[]",
         );
-        let complaints: Vec<String> = manifest
+        use crate::model::{ManifestFinding, ModelFinding};
+        let complaints: Vec<&ManifestFinding> = manifest
             .complaints()
             .iter()
-            .map(|f| f.custom().expect("a custom").what.clone())
+            .map(|f| match f {
+                ModelFinding::Manifest(found) => &found.kind,
+                other => panic!("not a finding of the manifest's resolution: {other:?}"),
+            })
             .collect();
         assert_eq!(complaints.len(), 2, "{complaints:#?}");
-        assert!(complaints
-            .iter()
-            .any(|c| c.contains("[registers.thread] declares a plan register")));
-        assert!(complaints
-            .iter()
-            .any(|c| c.contains("[locations.notes] carries `criterion`, a plan register")));
+        assert!(
+            complaints.contains(&&ManifestFinding::PlanRegisterDeclared {
+                register: "thread".to_string()
+            })
+        );
+        assert!(
+            complaints.contains(&&ManifestFinding::LocationPlanRegister {
+                location: "notes".to_string(),
+                register: "criterion".to_string()
+            })
+        );
     }
 
     /// The claim: over a missing part of the plans layout, the shapes add nothing to what the phases
@@ -2385,7 +2470,7 @@ mod tests {
         ] {
             let mut present = all_of("");
             present.retain(|p| p != gone && !p.starts_with(&format!("{gone}/")));
-            let found = findings(&manifest, &present);
+            let found = tree_findings(&manifest, &present);
             assert_eq!(found.len(), 1, "{gone}: {found:#?}");
         }
     }
@@ -2445,8 +2530,8 @@ mod tests {
         // is there, its entries are there, and no document under it is in the model, so
         // every entry-shape assertion judges nothing and the run is green.
         for (row, list) in [
-            ("[walk] skip-dirs", "skip_dirs"),
-            ("[walk] exclude", "exclude"),
+            (WalkList::SkipDirs, "skip_dirs"),
+            (WalkList::Exclude, "exclude"),
         ] {
             let (dirs, exclude) = if list == "skip_dirs" {
                 ("[\"docs/open-issues\"]", "[]")
@@ -2454,11 +2539,18 @@ mod tests {
                 ("[]", "[\"docs/open-issues\"]")
             };
             let manifest = declaring_full("", "", dirs, "[]", exclude, "[]");
-            let found = findings(&manifest, &all_of(""));
-            assert_eq!(found.len(), 1, "{row}: {found:#?}");
-            assert!(
-                found[0].contains(row) && found[0].contains("out of the walk"),
-                "{row}: {found:#?}"
+            let found = tree_findings(&manifest, &all_of(""));
+            assert_eq!(
+                found,
+                [(
+                    MANIFEST_NAME.to_string(),
+                    TreeFinding::HomeOutsideWalk {
+                        list: row,
+                        path: PathBuf::from("docs/open-issues"),
+                        register: "issue".to_string(),
+                        anchor: "a-project".to_string(),
+                    }
+                )]
             );
         }
     }
@@ -2504,8 +2596,8 @@ mod tests {
     }
 
     /// The claim: a location that names a file is reported with its table's key as TOML writes
-    /// it, so `"a.b"` is not printed `[locations.a.b]`, a nested table. Mutation checked: in
-    /// `declarations` of the model's tree, `crate::manifest::keyed_table("locations", name),` made
+    /// it, so `"a.b"` is not printed `[locations.a.b]`, a nested table. Mutation checked: in the
+    /// texts of the model's tree finding, `keyed_table("locations", name),` made
     /// `format!("[locations.{name}]"),`; caught.
     #[test]
     fn a_location_naming_a_file_prints_its_key_as_toml_writes_it() {
@@ -2517,12 +2609,16 @@ mod tests {
             "[]",
             "[]",
         );
-        let found = findings(&manifest, &all_of(""));
-        assert!(
-            found
-                .iter()
-                .any(|f| f.contains("[locations.\"a.b\"] names `README.md`, which is a file")),
-            "{found:#?}"
+        let kind = TreeFinding::LocationIsFile {
+            name: "a.b".to_string(),
+            path: PathBuf::from("README.md"),
+        };
+        let found = tree_findings(&manifest, &all_of(""));
+        assert_eq!(found, [(MANIFEST_NAME.to_string(), kind.clone())]);
+        let (what, _) = kind.texts(&RenderContext::default());
+        assert_eq!(
+            what,
+            "[locations.\"a.b\"] names `README.md`, which is a file"
         );
     }
 
@@ -2562,9 +2658,17 @@ mod tests {
             "[]",
             "[]",
         );
-        let found = findings(&manifest, &all_of(""));
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(found[0].contains("which is a file"), "{found:#?}");
+        let found = tree_findings(&manifest, &all_of(""));
+        assert_eq!(
+            found,
+            [(
+                MANIFEST_NAME.to_string(),
+                TreeFinding::LocationIsFile {
+                    name: "here".to_string(),
+                    path: PathBuf::from("README.md"),
+                }
+            )]
+        );
     }
 
     #[test]
@@ -2607,11 +2711,15 @@ mod tests {
         let manifest = declaring("");
         let mut present = all_of("");
         present.push("CLAUDE.md/inside.md".to_string());
-        let found = findings(&manifest, &present);
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(
-            found[0].contains("is a directory wearing the document's name"),
-            "{found:#?}"
+        let found = tree_findings(&manifest, &present);
+        assert_eq!(
+            found,
+            [(
+                "CLAUDE.md".to_string(),
+                TreeFinding::DocumentIsDirectory {
+                    path: PathBuf::from("CLAUDE.md"),
+                }
+            )]
         );
     }
 
@@ -2652,9 +2760,19 @@ mod tests {
             PathBuf::from("docs/design.md"),
             "# A title `##at-level-one`\n".to_string(),
         )]);
-        let found = findings_over(&manifest, &all_of(""), model, &[]);
+        let found = found_over(&manifest, &all_of(""), model, &[]);
         assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(found[0].contains("defines nothing"), "{found:#?}");
+        assert!(
+            matches!(
+                &found[0],
+                Finding::Model(ModelFinding::Entities(f)) if matches!(
+                    &f.kind,
+                    EntityFinding::MisplacedSlug { id, at: Misplacement::Level(1), .. }
+                        if id == "at-level-one"
+                )
+            ),
+            "{found:#?}"
+        );
     }
 
     #[test]
@@ -2899,31 +3017,54 @@ mod tests {
         present.retain(|p| p != "docs/design.md");
         present.push("docs/design.md".to_string());
         present.push("docs/design.md/inside.md".to_string());
-        let found = findings(&manifest, &present);
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(found[0].contains("carries no design home"), "{found:#?}");
+        let found = tree_findings(&manifest, &present);
+        assert_eq!(
+            found,
+            [(
+                "docs/design.md".to_string(),
+                TreeFinding::NoHeadingHome {
+                    anchor: "a-project".to_string(),
+                    register: "design".to_string(),
+                    file: PathBuf::from("docs/design.md"),
+                    dir: PathBuf::from("docs/design"),
+                }
+            )]
+        );
 
         let mut present = all_of("");
         present.retain(|p| p != "docs/goals.md");
         present.push("docs/goals".to_string());
         present.push("docs/goals/README.md".to_string());
         present.push("docs/goals/README.md/inside.md".to_string());
-        let found = findings(&manifest, &present);
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(
-            found[0].contains("`docs/goals` has no README.md"),
-            "{found:#?}"
+        let found = tree_findings(&manifest, &present);
+        assert_eq!(
+            found,
+            [(
+                "docs/goals/README.md".to_string(),
+                TreeFinding::HeadingReadmeIsDirectory {
+                    register: "goal".to_string(),
+                    dir: PathBuf::from("docs/goals"),
+                    readme: PathBuf::from("docs/goals/README.md"),
+                }
+            )]
         );
     }
 
     #[test]
     fn a_skip_files_row_over_a_file_shaped_home_takes_the_register_out_of_the_walk() {
         let manifest = declaring_full("", "", "[]", "[\"docs/design.md\"]", "[]", "[]");
-        let found = findings(&manifest, &all_of(""));
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(
-            found[0].contains("`docs/design.md` in [walk] skip-files takes the design register"),
-            "{found:#?}"
+        let found = tree_findings(&manifest, &all_of(""));
+        assert_eq!(
+            found,
+            [(
+                MANIFEST_NAME.to_string(),
+                TreeFinding::HomeOutsideWalk {
+                    list: WalkList::SkipFiles,
+                    path: PathBuf::from("docs/design.md"),
+                    register: "design".to_string(),
+                    anchor: "a-project".to_string(),
+                }
+            )]
         );
     }
 
@@ -2938,8 +3079,16 @@ mod tests {
             "[]",
             "[]",
         );
-        let found = findings(&manifest, &all_of(""));
-        assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(found[0].contains("which is a file"), "{found:#?}");
+        let found = tree_findings(&manifest, &all_of(""));
+        assert_eq!(
+            found,
+            [(
+                MANIFEST_NAME.to_string(),
+                TreeFinding::LocationIsFile {
+                    name: "here".to_string(),
+                    path: PathBuf::from("README.md"),
+                }
+            )]
+        );
     }
 }

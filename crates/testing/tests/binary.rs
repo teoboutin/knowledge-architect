@@ -590,6 +590,47 @@ fn a_gitlink_is_a_phase_two_finding_and_an_exclude_row_declares_the_silence() {
     assert_eq!(code, 0, "{stdout}{stderr}");
 }
 
+/// The claim: a symlink at a generated path is told to make way for the file that the project's
+/// declared command writes, in each reader and in `commits`, so a finding's repair is rendered with
+/// the command of the run that prints it. Mutations checked: `render` printing a finding of `check`
+/// and one of `commits` with the default context, `klarch`, rather than the run's; each caught.
+#[test]
+fn a_symlink_at_a_generated_path_names_the_declared_command() {
+    let sandbox = Sandbox::new("symlink-generated-command", "dirhome");
+    let manifest =
+        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
+    sandbox.write(
+        "knowledge-architect.toml",
+        &manifest.replace(
+            "name = \"dirhome\"\n",
+            "name = \"dirhome\"\ncommand = \"probe klarch\"\n",
+        ),
+    );
+    commit_all(&sandbox, "the base");
+    let index = sandbox.path("docs/open-issues/index.md");
+    std::fs::remove_file(&index).expect("the index removed");
+    link_file("README.md", &index);
+    sandbox.stage();
+    for args in [&["check"][..], &["check", "--staged"][..]] {
+        let (out, _, code) = sandbox.run(args);
+        assert_eq!(code, 1, "{args:?}: {out}");
+        assert!(
+            out.contains(
+                "`probe klarch index` writes it into the working tree, and \
+                 `probe klarch index --staged` into the index"
+            ),
+            "{args:?}: {out}"
+        );
+    }
+    commit_all(&sandbox, "A symlink where the index belongs");
+    let (out, _, code) = sandbox.run(&["commits", "HEAD~1..HEAD"]);
+    assert_eq!(code, 1, "{out}");
+    assert!(
+        out.contains("`probe klarch index` writes it into the working tree"),
+        "{out}"
+    );
+}
+
 /// The claim: a committed symlink at a walked name is one phase-2 finding in `commits` too,
 /// read off the tree's mode, and is walked as no document there either.
 #[test]
