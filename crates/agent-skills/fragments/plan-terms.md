@@ -17,7 +17,7 @@ The word "plan" alone never names a document: say spec, milestone document, or p
 | **transcript** | the harness's log of a session, on disk. It keeps the records from before a compaction. A plan document's committed copy of a design discussion's sessions is a file of its `transcripts/` |
 | **assembly** | writing a plan document from the discussion's transcript (`skill@knowledge-architect-planning@spec-contents`) |
 | **converged** | convergence holds, as loop step 6 of `skill@knowledge-architect-design@discussion-loop` defines it |
-| **thread** | one open question or proposal of a design discussion, the unit that carries a state, as `skill@knowledge-architect-design@discussion-overview` defines it; a thread closed `approved` or `argued` carries one decision or more, as `skill@knowledge-architect-design@threads-and-states` says |
+| **thread** | one open question or proposal of a design discussion, the unit that carries a state, as `skill@knowledge-architect-design@discussion-overview` defines it; a thread can carry no decision, one or several, as `skill@knowledge-architect-design@threads-and-states` says |
 | **criterion** | what proposals were judged against: **binding** rules a proposal out, **weighed** makes failing it a cost the owner rules on |
 | **acceptance criterion** | a check on a decision of the plan document, one a thread closed `approved` or `argued` carries, that only the work's built code can apply, and whose firing would show the decision wrong |
 | **material** | a finding made after a thread closed that defeats a reason the closure gave, a premise it rested on, or a criterion it claimed to meet, as `skill@knowledge-architect-design@decision-authority` defines it, which says how one is answered |

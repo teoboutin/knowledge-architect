@@ -105,10 +105,17 @@ the rest: the owner's word, which admits no tripwire alone; a rule that a slip i
 `design@agent-skills@slip-is-no-firing`; a doubt that keeps the cause with a short horizon, per
 `design@agent-skills@doubt-keeps-the-cause`; and the entry's shape with its horizon, per
 `design@agent-skills@tripwire-horizon`. A text that writes or judges a recorded tripwire hosts both;
-a text that names a cause or admits an acceptance criterion by the conditions alone, as the design
-and planning skills do, hosts the first, so no session loads a part of the standard its act does
-not apply, the cost `design@agent-skills@context-cost-of-agent-text` counts. The split keeps the
-conditions numbered as they are, since the texts and the record cite them by number.
+a text that names a cause or admits an acceptance criterion, as the design and planning skills do,
+hosts the first alone, so neither loads the second fragment its act does not apply, the cost
+`design@agent-skills@context-cost-of-agent-text` counts. Those two skills apply conditions 1, 3 and 4
+alone, and load condition 2 with them, about 4 lines, a departure from the host rule of
+`design@agent-skills@shared-text-fragment`. One fragment over a fragment of the three conditions,
+renumbered: the session ranked the 4 lines loaded and not applied above renumbering about 31
+citations of the condition numbers in the installed text and the record, a count taken by
+`grep -rnoE 'conditions? [1-4]( (and|,) [1-4])*'` over the agent-skills crate's content, fragments
+and design homes and the root's design home; no goal ranks the two. The rival of one fragment for the
+whole standard loses to the host rule: a design session would load the 43 lines of the second
+fragment's content that no act of it applies.
 
 A tripwire earns its reading only by delivering a fact no other procedure delivers. Condition 1,
 silence, asks in advance the question asked of past firings: whether the facts that made a tripwire

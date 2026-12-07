@@ -19,6 +19,8 @@ work of a spec, through its landing, to the move or the deletion that ends the d
 - **Recording** what a landing establishes: `skill@knowledge-architect-decision-recording` for the
   decisions and the rejected designs, and `skill@knowledge-architect-issue-tracking` for the
   tripwires and the issues.
+- **Auditing one aspect of the whole project**, which the design audit of a slice or a spec is
+  not: `skill@knowledge-architect-project-audit`.
 
 ## Terms `##plan-execution-terms`
 
@@ -40,7 +42,7 @@ The word "plan" alone never names a document: say spec, milestone document, or p
 | **transcript** | the harness's log of a session, on disk. It keeps the records from before a compaction. A plan document's committed copy of a design discussion's sessions is a file of its `transcripts/` |
 | **assembly** | writing a plan document from the discussion's transcript (`skill@knowledge-architect-planning@spec-contents`) |
 | **converged** | convergence holds, as loop step 6 of `skill@knowledge-architect-design@discussion-loop` defines it |
-| **thread** | one open question or proposal of a design discussion, the unit that carries a state, as `skill@knowledge-architect-design@discussion-overview` defines it; a thread closed `approved` or `argued` carries one decision or more, as `skill@knowledge-architect-design@threads-and-states` says |
+| **thread** | one open question or proposal of a design discussion, the unit that carries a state, as `skill@knowledge-architect-design@discussion-overview` defines it; a thread can carry no decision, one or several, as `skill@knowledge-architect-design@threads-and-states` says |
 | **criterion** | what proposals were judged against: **binding** rules a proposal out, **weighed** makes failing it a cost the owner rules on |
 | **acceptance criterion** | a check on a decision of the plan document, one a thread closed `approved` or `argued` carries, that only the work's built code can apply, and whose firing would show the decision wrong |
 | **material** | a finding made after a thread closed that defeats a reason the closure gave, a premise it rested on, or a criterion it claimed to meet, as `skill@knowledge-architect-design@decision-authority` defines it, which says how one is answered |
@@ -82,7 +84,7 @@ The layout of a plan document's directory, and what each of its files holds, is
 
 ## Working a slice, and the work of a spec `##working-a-slice`
 
-The work of a spec follows this procedure too, as its last paragraph says.
+The work of a spec follows this procedure too, as its paragraph "The work of a spec" says.
 
 **Where the owner's word is awaited.** A default the plan documents list as awaiting the owner is
 built as they write it until the owner rules on it, and its branch merges once the owner has, per
