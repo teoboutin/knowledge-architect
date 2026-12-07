@@ -53,7 +53,7 @@ ships, and the text it ships cites no entry, as content/ does, per
 `design@agent-skills@shipped-text-cites-no-entry`. The level `entries` of `[walk.citation-free]`
 reads the installed copies, which hold the snippet inlined.
 
-**A standard, or a similar large block of instructions, that several installed texts apply whole is
+**A block that the installed texts of two separate activities apply whole, whatever its length, is
 a file under `path@agent-skills@fragments/`**, which each host names by a placeholder line,
 `{{fragment:<file>}}`, per `design@agent-skills@shared-text-fragment`. Edit the fragment, never a
 host's installed copy. A fragment cites no entry, as content/ does, and the build refuses one

@@ -310,7 +310,8 @@ list on any other entry.
 **The partition step.** Before a head is written, or judged to hold one decision, each choice of its
 decision is given its nearest rival, a rival argued in a discussion where there was one, otherwise
 one named then, so that one reading finds every decision the head bundles, not one per review; for a
-decision that comes from a thread, this runs at the thread's closure. A choice is a sentence that
+decision that comes from a design discussion, this runs when the record of its deliberation is
+written: the plan document's assembly on the full path, the commit message on the bounded path. A choice is a sentence that
 states what is built or excluded; a sentence that argues for one is no choice. The choices are then
 grouped into decisions by the test of one decision. A rule's exception (a case the rule does not
 cover), its parameter (a value the rule takes) and its delivery (where the rule is stated or
@@ -322,7 +323,8 @@ comment at its code", by the entry tests of `primer@design-heads`: a group takes
 when it passes an entry test, and a comment at its code when it passes none.
 
 **The partition step comes first, at the moment it states**; for a decision that comes from a
-thread, the writer of the head applies the groups stated at the thread's closure. Write one head for
+design discussion, the writer of the head applies the groups that the record of its deliberation
+states. Write one head for
 each group the step gives a head.
 
 **A new entry's slug is checked with `cargo klarch id <slug>...` before it is used.** It lists every
@@ -618,7 +620,8 @@ change, which for a decision a plan document carries is its harvest, per
 **The deliberation is not copied into the head**, and, where a plan document carries it, not into
 the harvest's commit message either.
 A spec or a milestone is deleted when its work lands, and a slice's spec is moved under its
-milestone's `harvested/`, which leaves with the milestone, per `skill@knowledge-architect-planning`;
+milestone's `harvested/`, which leaves with the milestone, per
+`skill@knowledge-architect-plan-execution@plan-document-leaves`;
 the commit that deletes or moves it cites it by its kind. A reader who needs the deliberation finds
 it there:
 
@@ -632,7 +635,7 @@ git show <commit>^:<path of the file>                      # a file as it stood 
 it occurs, so it misses every revision.**
 
 When a decision was taken with no spec, on the bounded path of `skill@knowledge-architect-design`,
-the deliberation is where that path puts it.
+the deliberation is in a commit message.
 
 ## The predicates `##record-predicates`
 

@@ -276,7 +276,11 @@ that home for each coined term the primer uses and does not define in itself, an
 separates the senses of each word the workflow uses in more than one, such as "workflow" and
 "kind", the primer being the home of that separation. A term used only inside the texts of other
 activities takes no entry: a restatement of it elsewhere is governed by
-`primer@where-knowledge-goes`, as any restatement is, per `design@agent-skills@restatement-size-test`.
+`primer@where-knowledge-goes`, as any restatement is, per `design@agent-skills@restatement-size-test`. A
+definition that the texts of two activities apply whole, such as the terms of a plan document, which
+writing one and carrying one out both use, is a fragment both texts host, per
+`design@agent-skills@shared-text-fragment`: its one file is its one definition, which the build
+copies, so no copy drifts.
 The rule is stated for the maintainer of the installed text alone, in a `%%` line above the
 section's heading, since no installing project edits the primer, per
 `design@agent-skills@statement-names-an-act`.

@@ -29,12 +29,12 @@ necessarily one change per text. The texts left:
   where an argument from the goals and the record may still rank the two readings:
   `design@agent-skills@calibration-in-the-run`, the project-audit skill's design-record and
   tripwire axes, and the calibration sections of `agent@knowledge-architect-design-record-auditor`
-  and `agent@knowledge-architect-tripwire-auditor`. The planning skill's scoped dispatch of the
-  design-record auditor sends the owner such a reading only where no argument ranks the two;
+  and `agent@knowledge-architect-tripwire-auditor`. The scoped dispatch of the
+  design-record auditor that the planning and plan-execution skills host sends the owner such a reading only where no argument ranks the two;
 - the primer's knowledge table, whose row for docs/audit-reports/ says "the owner's ruling on each
   of its items";
-- the outcome table of `agent@knowledge-architect-design-record-auditor` where the planning skill
-  dispatches the auditor as a drafter on the heads a plan's work or its harvest touches, per
+- the outcome table of `agent@knowledge-architect-design-record-auditor` where the planning or the
+  plan-execution skill dispatches the auditor as a drafter on the heads a plan's work or its harvest touches, per
   `skill@knowledge-architect-planning@cutting-steps-and-slices`. The instance, on the branch that
   made a slip caught before the merge no finding of a retrospective, 2026-11: drafting the split of
   a bundled head before its plan's harvest, the auditor took its outcomes from the table it shares
@@ -68,7 +68,7 @@ A question the argument settles, put to the owner for a ruling, spends the owner
 is not the owner's, against `goal@the-owner-decides`, under which agents
 decide what the argument settles.
 The auditor's case is also a contradiction: two installed texts give one edit two outcomes at
-one moment, the planning skill's the step's own work and the auditor's the owner list, against
+one moment, the planning and plan-execution skills' the step's own work and the auditor's the owner list, against
 `design@agent-skills@no-two-installed-instructions-contradict`.
 
 ### What would close it
@@ -77,5 +77,5 @@ Each text above sends the owner only what the closed list holds, and has the ses
 report what the argument settles; the installed texts written under
 `skill@knowledge-architect-agent-configuration`, the heads under
 `skill@knowledge-architect-decision-recording`, each change reviewed; and
-`agent@knowledge-architect-design-record-auditor`, dispatched by the planning skill, takes its
+`agent@knowledge-architect-design-record-auditor`, dispatched by the planning and plan-execution skills, takes its
 outcomes from that skill.

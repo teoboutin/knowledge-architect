@@ -10,7 +10,8 @@ sub-activity, required as a prerequisite by every activity that produces somethi
 
 **When to dispatch is the activity's**, because the moment differs and so does the vocabulary that
 names it: `skill@knowledge-architect-development` says when a piece of code is ready,
-`skill@knowledge-architect-planning` says when a plan document is, and
+`skill@knowledge-architect-planning` says when a plan document is,
+`skill@knowledge-architect-plan-execution` when the work of a slice or a spec is, and
 `skill@knowledge-architect-agent-configuration` says when a configuration change is. Read your
 activity's skill for its moment. The one moment that belongs to no activity is **before merging
 anything to the main branch**: `skill@knowledge-architect-review@review-axes` says what that
@@ -53,7 +54,7 @@ activity whose work it reviews adds, where that axis's condition holds.** The re
 which only its own repairs land: a commit that lands after it on the owner's answer to an item it
 raised, or to meet a gate before the merge, is one of them, and so is the commit
 that deletes a plan document the review read or moves a slice's spec under its milestone's
-`harvested/`, as `skill@knowledge-architect-planning@plan-document-leaves` says. This holds whichever activity's skill dispatched it, such as the review of a
+`harvested/`, as `skill@knowledge-architect-plan-execution@plan-document-leaves` says. This holds whichever activity's skill dispatched it, such as the review of a
 plan document on a branch of its own; the work it reviews is the whole branch. **An axis named by
 an agent is dispatched as that agent. An axis with no agent is dispatched as a fresh
 general-purpose subagent**, briefed with the axis's question as this table states it, the commit range, and the files that carry the standard. **An axis that applies and was not run is said,

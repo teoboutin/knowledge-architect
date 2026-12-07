@@ -40,7 +40,7 @@ agentic-workflow audit ran:
   `skill@knowledge-architect-issue-tracking@read-before-diagnosing`: the listings.
 - `agent@knowledge-architect-record-searcher`, the search that
   `skill@knowledge-architect-design@discussion-loop` step 1 and
-  `skill@knowledge-architect-planning@working-a-slice` point 2 dispatch: it reads the entries of the
+  `skill@knowledge-architect-plan-execution@working-a-slice` point 2 dispatch: it reads the entries of the
   registers that `klarch worklist` lists, and no pending file.
 
 A search for "audit-reports" over the installed text, `grep -rn audit-reports` over

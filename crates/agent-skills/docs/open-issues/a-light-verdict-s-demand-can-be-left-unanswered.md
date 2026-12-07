@@ -98,7 +98,7 @@ its own, each found by a review or not at all before it:
   with a demand on the work, was left unanswered until the design-conformance review.
 - 2026-12-02-thaum-invariant-checks-slice-2-klarch-workflow, a standing answer, pinned at `0.10.0`:
   an entry graded `constrains` had its outcome stated in a fit row of the plan document on a false
-  premise; point 2 of `skill@knowledge-architect-planning@working-a-slice` treats a fit row as read,
+  premise; point 2 of `skill@knowledge-architect-plan-execution@working-a-slice` treats a fit row as read,
   so the audit did not read it again, and the review before the merge caught it.
 - 2026-12-06-knowledge-architect-consumer-interface-and-thread-slug-klarch-workflow, W2, built from
   main at `v0.11.0-190-g2c3e6b7a`: `design@agent-skills@losing-shape-test`, `constrains, respect`,

@@ -5,7 +5,7 @@ kind: design
 
 ## Summary
 
-The design skill sends a decision met inside work a plan document plans to the planning skill's
+The design skill sends a decision met inside work a plan document plans to the plan-execution skill's
 section on working a slice, and that section sorts a gap only at the design audit. A gap met at a
 later step that defeats a premise of an `approved` thread is load-bearing under the audit's sorts,
 which stop the slice for a full design session, while the primer's rules let the session apply a
@@ -19,8 +19,8 @@ The texts:
 
 - `path@agent-skills@content/skills/design/SKILL.md`, section "A decision met during work":
   "**Inside work a plan document plans**, it lands in that work, as
-  `skill@knowledge-architect-planning@working-a-slice` says";
-- `skill@knowledge-architect-planning@working-a-slice`, point 2, "The design audit", which ends with
+  `skill@knowledge-architect-plan-execution@working-a-slice` says";
+- `skill@knowledge-architect-plan-execution@working-a-slice`, point 2, "The design audit", which ends with
   "Sort each gap:", and whose load-bearing sort says "A gap that defeats a reason, a premise or a
   criterion a thread closed `approved` or `argued` rests on needs the full session." No later point
   of the section sorts a gap;
@@ -70,5 +70,5 @@ owner's to hold.
 ### What would close it
 
 A discussion under `skill@knowledge-architect-design` that picks a shape above, recorded in the
-head that carries it, and the planning skill's section on working a slice and the design skill's
+head that carries it, and the plan-execution skill's section on working a slice and the design skill's
 section "A decision met during work" worded so that a gap met after the audit has one route.

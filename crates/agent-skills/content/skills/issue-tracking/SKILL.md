@@ -136,7 +136,7 @@ reviewed manifest change.
 a slice's spec moved under its milestone's `harvested/`, a milestone's own documents being one plan: does the citing plan
 still hold now that the leaving plan is built? Its `Why it matters` cites what the leaving plan
 harvested, and the entry cites the citing plan, so it cannot outlive it. When it is opened is
-`skill@knowledge-architect-planning@plan-document-leaves`.
+`skill@knowledge-architect-plan-execution@plan-document-leaves`.
 
 **Groups.** A directory holding many entries may declare group subdirectories in a `register.toml`
 beside its README, `groups = ["a", "b"]`, and file entries under them. A group is not part of the
@@ -191,6 +191,8 @@ the checklist does matter.
 {{fragment:trigger-test.md}}
 
 ## A tripwire entry {{slug:tripwire-entry}}
+
+{{fragment:tripwire-admission.md}}
 
 {{fragment:tripwire-standard.md}}
 

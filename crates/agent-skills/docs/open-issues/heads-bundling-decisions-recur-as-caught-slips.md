@@ -59,8 +59,9 @@ first draft and not again at each repair that adds to a head, where the instance
 is an assumption read from the files' wording, not measured.
 
 Re-entry point: a design discussion under `skill@knowledge-architect-design` on where the
-instruction is delivered, raised by the next change to the text that delivers it, or earlier on the
-owner's word.
+instruction is delivered, raised by the next change to the section that delivers it,
+`skill@knowledge-architect-decision-recording@head-shape`, or to the review skill's repair step, or
+earlier on the owner's word.
 
 Source: the answers on caught slips of the files above, routed here, in place of
 `issue@agent-skills@caught-slips-are-tallied-by-instruction`, by the intake of seventy-nine

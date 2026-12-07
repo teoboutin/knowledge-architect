@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-design-record-auditor
-description: Drafts the verdicts of the design-record axis of a project audit for one group of entries, design heads, principles and rejected designs, against the rules on design heads and principles, on the Component a head belongs to and on rejected designs, one draft file per entry, and the same for a re-check after the audit's edits. Beside each head it reads the tripwires and the issues that cite the head, and the history of any ruling of the owner the head rests on. Briefed to calibrate, it compares the verdicts every group gave on the shared sample; briefed to verify, it tries to refute another auditor's drafts; briefed to check, it judges alone each head a proposed edit creates or retitles; briefed on an application, it judges every entry the session's application of a pass changed. The axis's saved workflow dispatches it, for its drafts, its calibration, its verify and its check steps and the judgement of an application, as `skill@knowledge-architect-project-audit@design-record-axis` says; a session without the workflow dispatches it as the workflow's steps do, a scratch directory and a worktree of its own for each, as `skill@knowledge-architect-review@review-invariants` says. The planning skill dispatches it as a drafter, to calibrate and to check, on the heads a plan's work or its harvest will touch, as `skill@knowledge-architect-planning@cutting-steps-and-slices` says.
+description: Drafts the verdicts of the design-record axis of a project audit for one group of entries, design heads, principles and rejected designs, against the rules on design heads and principles, on the Component a head belongs to and on rejected designs, one draft file per entry, and the same for a re-check after the audit's edits. Beside each head it reads the tripwires and the issues that cite the head, and the history of any ruling of the owner the head rests on. Briefed to calibrate, it compares the verdicts every group gave on the shared sample; briefed to verify, it tries to refute another auditor's drafts; briefed to check, it judges alone each head a proposed edit creates or retitles; briefed on an application, it judges every entry the session's application of a pass changed. The axis's saved workflow dispatches it, for its drafts, its calibration, its verify and its check steps and the judgement of an application, as `skill@knowledge-architect-project-audit@design-record-axis` says; a session without the workflow dispatches it as the workflow's steps do, a scratch directory and a worktree of its own for each, as `skill@knowledge-architect-review@review-invariants` says. The planning skill, at a plan's writing, and the plan-execution skill, at a design audit, dispatch it as a drafter, to calibrate and to check, on the heads a plan's work or its harvest will touch, as `skill@knowledge-architect-planning@cutting-steps-and-slices` and `skill@knowledge-architect-plan-execution@splits-and-heads` say.
 tools: Read, Grep, Glob, Bash, Write
 ---
 
@@ -317,7 +317,8 @@ list on any other entry.
 **The partition step.** Before a head is written, or judged to hold one decision, each choice of its
 decision is given its nearest rival, a rival argued in a discussion where there was one, otherwise
 one named then, so that one reading finds every decision the head bundles, not one per review; for a
-decision that comes from a thread, this runs at the thread's closure. A choice is a sentence that
+decision that comes from a design discussion, this runs when the record of its deliberation is
+written: the plan document's assembly on the full path, the commit message on the bounded path. A choice is a sentence that
 states what is built or excluded; a sentence that argues for one is no choice. The choices are then
 grouped into decisions by the test of one decision. A rule's exception (a case the rule does not
 cover), its parameter (a value the rule takes) and its delivery (where the rule is stated or
@@ -329,7 +330,8 @@ comment at its code", by the entry tests of `primer@design-heads`: a group takes
 when it passes an entry test, and a comment at its code when it passes none.
 
 **The partition step comes first, at the moment it states**; for a decision that comes from a
-thread, the writer of the head applies the groups stated at the thread's closure. Write one head for
+design discussion, the writer of the head applies the groups that the record of its deliberation
+states. Write one head for
 each group the step gives a head.
 
 **A new entry's slug is checked with `cargo klarch id <slug>...` before it is used.** It lists every
@@ -604,7 +606,8 @@ meets it.
 **The deliberation is not copied into the head**, and, where a plan document carries it, not into
 the harvest's commit message either.
 A spec or a milestone is deleted when its work lands, and a slice's spec is moved under its
-milestone's `harvested/`, which leaves with the milestone, per `skill@knowledge-architect-planning`;
+milestone's `harvested/`, which leaves with the milestone, per
+`skill@knowledge-architect-plan-execution@plan-document-leaves`;
 the commit that deletes or moves it cites it by its kind. A reader who needs the deliberation finds
 it there:
 
@@ -618,7 +621,7 @@ git show <commit>^:<path of the file>                      # a file as it stood 
 it occurs, so it misses every revision.**
 
 When a decision was taken with no spec, on the bounded path of `skill@knowledge-architect-design`,
-the deliberation is where that path puts it.
+the deliberation is in a commit message.
 
 ## Take your group `##take-your-group`
 

@@ -496,7 +496,7 @@ of its own because its rival, the wait, is another than that head's.
 
 `primer@question-authority` states it. A question the primer gives the owner, put with a default
 the session judges sensible, lets the work go on with that default, as row 1 of
-`primer@met-outside-the-task` and `skill@knowledge-architect-planning@working-a-slice` build it.
+`primer@met-outside-the-task` and `skill@knowledge-architect-plan-execution@working-a-slice` build it.
 The owner's ruling is needed before the branch that builds the default merges, so the session
 puts every default still open to the owner by the merge at the latest. A question with no default
 the work can build on, a contradiction or an action that cannot be undone, holds its part instead,
@@ -514,7 +514,7 @@ Two rivals lost. The work waiting for each answer of the owner interrupts the wo
 makes a default no default. A branch
 merging with a default unruled puts on the main branch a choice the owner has not made, against
 `goal@the-owner-decides`; the check of a plan document's deletion in
-`skill@knowledge-architect-planning@plan-document-leaves` catches it only when the document
+`skill@knowledge-architect-plan-execution@plan-document-leaves` catches it only when the document
 leaves, which for a milestone is its last slice.
 
 ### A head that records a default awaiting the owner is written at the harvest like any other, and a ruling that picks another shape is a repair `##unruled-default-recorded-at-the-harvest`
@@ -541,7 +541,7 @@ unruled: a branch's record stays incomplete until the ruling, against
 has recorded. The deferral was also not followed in three pieces of work of this repository, each
 lapse found by a review, while the condition was delivered at both acts, since
 `primer@installed-skills` loads the decision-recording skill before writing into a design home and
-the harvest of `skill@knowledge-architect-planning@working-a-slice` loads it too, so the lapses show no gap in its
+the harvest of `skill@knowledge-architect-plan-execution@working-a-slice` loads it too, so the lapses show no gap in its
 delivery: a default of a decision met during a change, written into a head in its implementing commit,
 removed by the decision-record re-review and written back after the ruling; in the slice that built
 the `model` crate, the content of its default D4 written into a head before the ruling; and in

@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-126 entries
+125 entries
 
 | kind | title |
 | --- | --- |
@@ -18,7 +18,7 @@
 | deferred | [The head on the committed audit report quotes the owner's words](the-committed-audit-report-head-quotes-the-owner.md) |
 | deferred | [The cross-check pick of the head on one run per audit pass names no rival](the-cross-check-pick-of-one-run-pass-names-no-rival.md) |
 | deferred | [The review-cost counts that retrospectives report are not compared across branches yet](the-review-cost-counts-are-not-compared-yet.md) |
-| deferred | [The head on a shared text fragment holds three older debts](the-shared-text-fragment-head-holds-three-older-debts.md) |
+| deferred | [The head on a shared text fragment bundles its members, an older debt](the-shared-text-fragment-head-bundles-its-members.md) |
 | deferred | [The head on reading a goal in three layers bundles the rule on a goal's reach](the-three-layers-head-bundles-the-rule-on-reach.md) |
 | deferred | [The head on a title that states the rule rests on a measurement no reader can run](the-title-states-the-rule-head-holds-an-unrunnable-measurement.md) |
 | design | [A commit or a push chained after a failing check recurs, in compound commands that run it whatever the check found](a-command-chained-after-a-failing-check-recurs.md) |
@@ -63,7 +63,6 @@
 | design | [A reversal's repair misses texts that restate or depend on the old decision, in several sessions](reversal-repairs-miss-texts-in-several-sessions.md) |
 | design | [Review briefs recur against the review skill's invariants](review-briefs-recur-against-the-review-invariants.md) |
 | design | [Sessions misread when a spec on the full path merges apart from its work](sessions-misread-which-course-a-design-discussion-takes.md) |
-| design | [The bounded path's flag is written without the sentences that admit each observable change, in several sessions](the-bounded-path-flag-is-written-incomplete-in-several-sessions.md) |
 | design | [The claim check of a commit message is read at the session's start and needed at each commit that writes no head](the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit.md) |
 | design | [The first test for a losing alternative admits every rival of a head that earned its place as an interface](the-first-test-for-a-losing-alternative-admits-every-rival-of-an-interface-head.md) |
 | design | [A retrospective intake handles many unrelated findings at once, so its grounding may still load one session beyond one reading](the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session.md) |

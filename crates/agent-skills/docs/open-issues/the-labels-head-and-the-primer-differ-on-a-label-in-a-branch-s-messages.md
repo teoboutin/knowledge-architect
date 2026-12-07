@@ -29,7 +29,7 @@ commits argued against a rival on that very reading, while the primer's text adm
   plan document, …; a file; or the commit messages of one branch, counting as one".
 - `skill@knowledge-architect-review@what-review-leaves` puts several review items to the owner as
   `Q<n>` and has the record of the review name each item by its content, not by the label.
-- `skill@knowledge-architect-planning`, at a gap a slice's design audit puts to the owner: "each
+- `skill@knowledge-architect-plan-execution`, at a gap a slice's design audit puts to the owner: "each
   under a label, `Q<n>`, since each is written in place as a thread with its slug". The milestone
   of split guidelines and plan directories wrote such a label, `Q16`, into its documents and into
   the messages of its second slice's branch, where the head's table gives `Q` no committed

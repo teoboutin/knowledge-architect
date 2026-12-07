@@ -99,10 +99,16 @@ with the owner brings back part of `rejected@agent-skills@owner-rules-each-tripw
 
 ### A cause becomes a tripwire only where its failure is silent, its evidence lands where tripwires are read, it is what the decision forbids, and its numbers have a basis `##tripwire-admission-test`
 
-The standard is one text, the fragment `path@agent-skills@fragments/tripwire-standard.md`: four
-conditions, all owed; a rule that a slip is no firing, per `design@agent-skills@slip-is-no-firing`;
-and a doubt that keeps the cause with a short horizon, per
-`design@agent-skills@doubt-keeps-the-cause`.
+The standard is two fragments. The first, `path@agent-skills@fragments/tripwire-admission.md`, holds
+the four conditions, all owed. The second, `path@agent-skills@fragments/tripwire-standard.md`, holds
+the rest: the owner's word, which admits no tripwire alone; a rule that a slip is no firing, per
+`design@agent-skills@slip-is-no-firing`; a doubt that keeps the cause with a short horizon, per
+`design@agent-skills@doubt-keeps-the-cause`; and the entry's shape with its horizon, per
+`design@agent-skills@tripwire-horizon`. A text that writes or judges a recorded tripwire hosts both;
+a text that names a cause or admits an acceptance criterion by the conditions alone, as the design
+and planning skills do, hosts the first, so no session loads a part of the standard its act does
+not apply, the cost `design@agent-skills@context-cost-of-agent-text` counts. The split keeps the
+conditions numbered as they are, since the texts and the record cite them by number.
 
 A tripwire earns its reading only by delivering a fact no other procedure delivers. Condition 1,
 silence, asks in advance the question asked of past firings: whether the facts that made a tripwire
@@ -140,7 +146,7 @@ admitted: that loss is within the ranking.
 
 A cause in doubt is one that no condition clearly excludes and that the conditions do not clearly
 admit. The doubt is part of the standard, the fragment
-`path@agent-skills@fragments/tripwire-standard.md`, beside the four conditions that
+`path@agent-skills@fragments/tripwire-standard.md`, hosted after the four conditions that
 `design@agent-skills@tripwire-admission-test` argues. It keeps the cause because horizons make the
 two errors unequal: a wrong keep costs reading until its horizon, a wrong drop loses the evidence
 for good. The rival, dropping a cause in doubt, makes the costlier error. Dropping over keeping a
@@ -160,7 +166,7 @@ receives: the property decides, a procedure later than the work, and the list gi
 clause that watches whether an earlier procedure catches what it exists to catch, or what a
 decision gives in real use, is outside the rule, and where a clause fires on both a slip and
 something more, the slip is struck. The text is the rule on slips of the standard,
-`path@agent-skills@fragments/tripwire-standard.md`, beside the four conditions that
+`path@agent-skills@fragments/tripwire-standard.md`, hosted after the four conditions that
 `design@agent-skills@tripwire-admission-test` argues.
 
 That one slip is no firing rests on the owner's report that an agent not following an instruction

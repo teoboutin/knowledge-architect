@@ -16,8 +16,9 @@ reverses a head.
 ### What
 
 - `skill@knowledge-architect-planning@acceptance-criteria`: "An acceptance criterion is admitted
-  only where it meets conditions 1, 3 and 4 of the standard below"; at the plan's leaving, a
-  criterion that recurs is judged by all four.
+  only where it meets conditions 1, 3 and 4 of the standard below"; at the plan's leaving,
+  `skill@knowledge-architect-plan-execution@acceptance-criteria` judges a criterion that recurs by
+  all four.
 - `design@agent-skills@criteria-test-silent-premises` rests on "Condition 2 does not apply: the
   landing's own work reports on a criterion".
 - A design audit's record is its fit lines, per `design@agent-skills@design-audit-checks-fit` and

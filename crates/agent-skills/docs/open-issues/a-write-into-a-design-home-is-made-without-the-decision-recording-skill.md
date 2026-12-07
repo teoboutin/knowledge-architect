@@ -18,12 +18,13 @@ moment of the write is a design question.
 The instruction, unchanged from before `v0.11.0` to `v0.11.0-412`:
 `path@agent-skills@content/PRIMER.md`, "`skill@knowledge-architect-decision-recording`: before
 writing into a design home; a design decision has been made or reversed." Its decision is
-`design@agent-skills@design-home-write-loads-recording`, which names a third delivery, built after
+`design@agent-skills@design-home-write-loads-recording`, which names further deliveries, built after
 the three instances below began: the review skill's outcome step,
 `skill@knowledge-architect-review@what-review-leaves`, loads the skill before an item on a design
-home is given its outcome. That delivery reaches a review repair that writes a head, and no other
-moment of a write: the end of a discussion, a head moved between homes, a ruling recorded, a
-harvest.
+home is given its outcome; the design skill's bounded path loads it before its record and its
+design entries are written; the plan-execution skill's harvest loads it before it writes into a
+design home. Those deliveries reach a review repair, the end of a bounded discussion and a harvest,
+and no other moment of a write: a head moved between homes, a ruling recorded.
 
 Instances, from received workflow files:
 
@@ -61,7 +62,7 @@ The rivals, none ranked by the record:
   before the merge and changes the two checks `design@agent-skills@transcript-reviewer-agent`
   fixes;
 - a delivery at the write: a sentence where the other tasks that write heads are delivered, beside
-  the review skill's outcome step that already holds one, such as the planning skill's harvest and
+  the review skill's outcome step that already holds one, such as the plan-execution skill's harvest and
   the design skill's bounded path, which widens
   `design@agent-skills@new-or-reshaped-head-needs-design`;
 - no change, the review catching the content; the second and third instances defeat it, a head

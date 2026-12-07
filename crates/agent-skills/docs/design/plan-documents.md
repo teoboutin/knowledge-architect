@@ -195,7 +195,7 @@ lands is a second home for every decision it carried, and it starts drifting at 
 reversal. Walked by the checker, its references break at every reversal, and someone repairs a
 document about finished work; left out of the walk, it is unchecked text that a grep finds with no
 marker that it is stale. Either breaks `goal@documentation-stays-consistent`. Leaving the
-choice to each project lost too: the installed planning skill would have nothing to say where a
+choice to each project lost too: the installed plan-execution skill would have nothing to say where a
 document's work ends, against `goal@agents-get-a-complete-workflow`.
 
 The deletion comes after the review before the merge, since four acts of that review need the
@@ -217,7 +217,7 @@ closes neither the pair's case nor the stale SHA. The design this decision did n
 
 The decisions of a plan document are written into the design homes by one harvest, at the end of
 the branch's work, once every step has settled the shape, as
-`skill@knowledge-architect-planning@working-a-slice` states in its points 4 to 7 and
+`skill@knowledge-architect-plan-execution@working-a-slice` states in its points 4 to 7 and
 `skill@knowledge-architect-decision-recording@when-recording-happens` states of the harvest, which
 happens in the change that lands the work. The rival, each head written in the commit of the step
 that builds its code, meets `design@agent-skills@design-home-is-built-intent` as well, since that
@@ -274,7 +274,10 @@ document carries work.
   migration instructions, and the generated lines of the grounding's record search. It goes in the
   message of the commit that writes the decision's design entry, or, for a decision that earns none,
   of the commit that implements it, or, where neither exists, where the review skill puts a record
-  carried by a message.
+  carried by a message. The decision-recording skill's section on the three homes states the
+  record, and the design skill points to it: the record is written at the commit, where the
+  decision-recording skill is loaded to record the decisions, and the class's quotations, read in
+  the design skill when the path is chosen, are needed there.
 - **No plan document, no code-split scout and no plan reviews**, and no committed transcript, per
   `design@agent-skills@transcript-of-a-design-discussion-alone`. The decisions are recorded at the
   landing, and the review before the merge reviews them, its design-conformance axis included. The
@@ -317,7 +320,7 @@ classification, and the work moves to the full path:
 - the plan document lists the heads the branch's commits already touched, with those its remaining
   work will touch, and conforms them per `design@agent-skills@pre-harvest-conformance`;
 - it gets no separate design audit when the work continues in the session that wrote it; otherwise
-  the planning skill's design audit applies.
+  the plan-execution skill's design audit applies.
 
 No per-case choice of the owner keeps the work on the bounded path: that choice fails the work's own
 test, so it is no fork, per `goal@the-owner-decides`. A decision met inside work a plan document
@@ -346,12 +349,43 @@ than a plan document, since the checker reads no scratch file, per
 `design@agent-skills@search-reads-the-draft`. Once the discussion converges, it writes the spec or
 the milestone, assembled from the transcript, never from the draft, per
 `design@agent-skills@ledger-from-transcript`. A discussion on the bounded path has no plan document,
-per `design@agent-skills@bounded-path-records-in-the-commit-message`, and the design skill writes
-its draft and the record in the commit message. The design skill ends at convergence and the premortem, its causes named and its
+per `design@agent-skills@bounded-path-records-in-the-commit-message`: the design skill writes its
+draft, and the record goes in the commit message, whose contents the decision-recording skill
+states. The design skill ends at convergence and the premortem, its causes named and its
 acceptance criteria written, and writes no plan document of its own. Its decisions are recorded when
 their work lands, per `design@agent-skills@design-home-is-built-intent`. One skill owns the
 document's shape, its draft's sections included: two skills describing the sections of one document
 would drift apart, against `goal@agents-get-a-complete-workflow`.
+
+### A plan document is carried out from a skill of its own, apart from the skill that writes it `##plan-carried-out-by-a-skill-of-its-own`
+
+The planning skill writes a plan document: the draft the record search reads, the spec or the
+milestone assembled from the discussion's transcript, and its reviews.
+`skill@knowledge-architect-plan-execution` carries it out: the grounding and the design audit of a
+slice or of a spec, the claims and the reviews of its work, the report on each acceptance
+criterion, the harvest, the move of a landed slice's spec under `harvested/`, and the deletion that
+ends the document's life. The text both apply whole, the terms of a plan document, the rules of its
+layout the work meets, the splits and the heads the work needs, and the admission of an acceptance
+criterion, is a fragment each hosts, per `design@agent-skills@shared-text-fragment`.
+
+The two are two activities by the test of `design@agent-skills@one-skill-per-activity`: writing a
+document from a converged discussion and carrying it out through branches have different steps, and
+they meet at different moments. A plan document is written in the session where its discussion
+converged, per `design@agent-skills@plan-written-in-the-converging-session`, and its work is carried
+out in that session or in later ones, a milestone's slices in one branch each. The nearest rival
+keeps both in the planning skill: every session that writes a plan document then loads the
+procedure of a slice's work, its audit, its harvest and the leaving, and every session that works a
+slice loads the assembly from a transcript and the committed transcript's removal step, a size cost
+in each, per `design@agent-skills@context-cost-of-agent-text`. A second rival names the new skill
+"implementation": the development skill already covers writing the code, so the name would read as
+that skill's activity, against `design@agent-skills@naming-rule`.
+
+**Relies on:**
+
+- `design@agent-skills@one-skill-per-activity`
+- `design@agent-skills@context-cost-of-agent-text`
+- `design@agent-skills@plan-written-in-the-converging-session`
+- `design@agent-skills@shared-text-fragment`
 
 ### A plan document is written in the session where its discussion converged `##plan-written-in-the-converging-session`
 
@@ -552,7 +586,7 @@ The design this decision did not keep: `rejected@agent-skills@owner-rules-each-c
 ### An acceptance criterion is admitted only where its failure is silent, its firing shows the decision wrong, and a number in it has a basis `##criteria-test-silent-premises`
 
 A criterion meets conditions 1, 3 and 4 of the tripwire standard, the fragment
-`path@agent-skills@fragments/tripwire-standard.md`: no test, gate or review reports its failure;
+`path@agent-skills@fragments/tripwire-admission.md`: no test, gate or review reports its failure;
 its firing is what the decision says must not happen, a failure of the decision and not of the
 work; and a number in it carries its basis. The planning skill's section on acceptance criteria and
 step 7 of the design skill state the three conditions where criteria are written, and condition 1

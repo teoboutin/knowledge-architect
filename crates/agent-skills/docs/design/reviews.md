@@ -694,7 +694,7 @@ Each text of the installed workflow that gives an agent a worktree names `klarch
 spelled with the project's declared command, for it and `klarch worktree release` once its findings have their outcomes: the review's
 invariants, for every subagent that judges a commit and runs tests, a mutation or a command of the
 checker or of a program the project builds; the adversarial reviewers of the development skill; the
-design-record auditor the planning skill dispatches at the commit it reads; the project-audit skill
+design-record auditor the planning and plan-execution skills dispatch at the commit it reads; the project-audit skill
 and its three saved workflows; and the agents those texts dispatch, each told to work in the slot
 its brief names. An agent that reads the live tree and runs nothing gets no slot. Durable branch
 work takes no slot, per `design@agent-skills@branch-work-takes-no-slot`: a session carries it in a

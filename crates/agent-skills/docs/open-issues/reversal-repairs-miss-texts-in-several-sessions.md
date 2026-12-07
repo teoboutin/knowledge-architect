@@ -55,8 +55,8 @@ recalls, and a restatement in other words escapes it, so the reviewers find what
 this is an assumption read from the instances.
 
 Re-entry point: a design discussion under `skill@knowledge-architect-design` on where the
-instruction is delivered, raised by the next change to the text that delivers it, or earlier on the
-owner's word.
+instruction is delivered, raised by the next change to the section that delivers it,
+`skill@knowledge-architect-decision-recording@reversal-check`, or earlier on the owner's word.
 
 Source: the answers on caught slips of the files above, routed here, in place of
 `issue@agent-skills@caught-slips-are-tallied-by-instruction`, by the intake of seventy-nine

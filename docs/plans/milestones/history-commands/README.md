@@ -15,7 +15,7 @@ own once its last slice has landed and every default it lists is ruled, cited as
   disagreement is a defect of the plan.
 - Every name it uses is defined in it, under Names or New names, in one place, or exists in the
   tree.
-- Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
+- Where the owner's word is awaited, `skill@knowledge-architect-plan-execution@working-a-slice` says what
   waits.
 - The discussion begins, in its one session, at the owner's message that opens "hey, I want to start
   working on the implementation of the planned rewrite crate".
@@ -30,7 +30,7 @@ it there, as "transcript 1, L7".
 
 ## How the work is done
 
-Read `skill@knowledge-architect-planning@working-a-slice` whole before each slice, and follow it.
+Read `skill@knowledge-architect-plan-execution@working-a-slice` whole before each slice, and follow it.
 This milestone adds the rules of `thread@history-commands@port-reference`, which bind this
 milestone alone, on the owner's word in transcript 1, L1021:
 
@@ -571,7 +571,7 @@ None awaits the owner.
 - **This document's own row**, at the commit that deletes it after slice 3's harvest: each later
   consequence below is in the issue entry or the plan document of the later work it names; P1 is
   reported on once more and judged by the standard of
-  `skill@knowledge-architect-planning@acceptance-criteria`; the rules of "How the work is done"
+  `skill@knowledge-architect-plan-execution@acceptance-criteria`; the rules of "How the work is done"
   leave with it, since they bind this milestone alone; and, on the owner's word, once that commit
   has merged into the main branch, the section on the triocfd clones leaves
   `path@knowledge-architect@CLAUDE.local.md` on each machine whose file holds one.

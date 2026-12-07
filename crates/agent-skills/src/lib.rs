@@ -218,14 +218,46 @@ mod tests {
             ],
         ),
         (
-            "tripwire-standard.md",
+            "tripwire-admission.md",
             &[
                 ".claude/agents/knowledge-architect-decision-record-reviewer.md",
                 ".claude/agents/knowledge-architect-tripwire-auditor.md",
                 ".claude/skills/knowledge-architect-decision-recording/SKILL.md",
                 ".claude/skills/knowledge-architect-design/SKILL.md",
                 ".claude/skills/knowledge-architect-issue-tracking/SKILL.md",
+                ".claude/skills/knowledge-architect-plan-execution/SKILL.md",
                 ".claude/skills/knowledge-architect-planning/SKILL.md",
+            ],
+        ),
+        (
+            "plan-terms.md",
+            &[
+                ".claude/skills/knowledge-architect-plan-execution/SKILL.md",
+                ".claude/skills/knowledge-architect-planning/SKILL.md",
+            ],
+        ),
+        (
+            "plan-layout-rules.md",
+            &[
+                ".claude/skills/knowledge-architect-plan-execution/SKILL.md",
+                ".claude/skills/knowledge-architect-planning/SKILL.md",
+            ],
+        ),
+        (
+            "plan-splits-and-heads.md",
+            &[
+                ".claude/skills/knowledge-architect-plan-execution/SKILL.md",
+                ".claude/skills/knowledge-architect-planning/SKILL.md",
+            ],
+        ),
+        (
+            "tripwire-standard.md",
+            &[
+                ".claude/agents/knowledge-architect-decision-record-reviewer.md",
+                ".claude/agents/knowledge-architect-tripwire-auditor.md",
+                ".claude/skills/knowledge-architect-decision-recording/SKILL.md",
+                ".claude/skills/knowledge-architect-issue-tracking/SKILL.md",
+                ".claude/skills/knowledge-architect-plan-execution/SKILL.md",
             ],
         ),
         (
@@ -250,7 +282,6 @@ mod tests {
                 ".claude/agents/knowledge-architect-design-record-auditor.md",
                 ".claude/knowledge-architect/PRIMER.md",
                 ".claude/skills/knowledge-architect-decision-recording/SKILL.md",
-                ".claude/skills/knowledge-architect-design/SKILL.md",
             ],
         ),
         (
@@ -260,7 +291,6 @@ mod tests {
                 ".claude/agents/knowledge-architect-design-record-auditor.md",
                 ".claude/knowledge-architect/PRIMER.md",
                 ".claude/skills/knowledge-architect-decision-recording/SKILL.md",
-                ".claude/skills/knowledge-architect-design/SKILL.md",
             ],
         ),
         (
@@ -277,7 +307,7 @@ mod tests {
                 ".claude/agents/knowledge-architect-decision-record-reviewer.md",
                 ".claude/agents/knowledge-architect-design-record-auditor.md",
                 ".claude/skills/knowledge-architect-decision-recording/SKILL.md",
-                ".claude/skills/knowledge-architect-design/SKILL.md",
+                ".claude/skills/knowledge-architect-planning/SKILL.md",
             ],
         ),
         (
