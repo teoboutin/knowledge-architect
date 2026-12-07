@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-6 entries
+5 entries
 
 | kind | title |
 | --- | --- |
@@ -9,4 +9,3 @@
 | design | [A free slot whose tracked files differ from its HEAD is never cleaned by any verb of the pool](a-free-slot-whose-tracked-files-differ-from-its-head-is-never-cleaned.md) |
 | design | [The job count divides the machine among the agents of one take, not among every live lease of the pool](the-job-count-divides-the-machine-among-one-take-not-among-every-live-lease.md) |
 | design | [The module of the pool's disk layout also holds the words of an agent's entry and the text of a lease, which change apart from it](the-pool-module-holds-an-agent-s-words-and-the-lease-text-beside-the-disk-layout.md) |
-| question | [A package created in a directory of the pool joins the main checkout's workspace, which the installed text does not tell an adopting project](a-package-created-in-a-directory-of-the-pool-joins-the-main-checkout-s-workspace.md) |

@@ -10,7 +10,8 @@
 //! The pool sits under git's common directory, `<common>/klarch/`: each slot is a linked worktree,
 //! `worktrees/<n>`, `<n>` a number from 1; each slot's own state is `slots/<n>`; each take's record
 //! is `takes/<take id>`; each agent of a take gets the scratch directory
-//! `scratch/<take id>/<agent>/`; and each feature worktree is `features/<name>`. git walks no file of its common directory, so the pool needs no
+//! `scratch/<take id>/<agent>/`, which holds a `Cargo.toml` of a workspace of its own, so a package
+//! made under it joins no workspace of the main checkout; and each feature worktree is `features/<name>`. git walks no file of its common directory, so the pool needs no
 //! ignore rule, and `cargo clean` does not reach it.
 //!
 //! - [`take`] leases one slot per agent named, at one commit, and prints for each its slot, its
