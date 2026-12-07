@@ -468,11 +468,8 @@ the check that every commit carried over, `move-commits`, `squash-scattered`, `s
 `prune-dead-paths` and `list-large-paths`. `backups` serves `thread@history-commands@old-head-kept`.
 The fold and the rebase are modes of other commands, per `thread@history-commands@fold-shape`.
 
-- Every command, read against tcfd: nearest rival, the three tasks already taken in alone; defeating
-  fact: the owner's word in transcript 1, L556, which takes the tasks in.
-- The commands are generic tools, each judged by what it does to a history: they shape nothing by
-  themselves, since shaping a branch for review needs a judgement no command has, as the owner said
-  in transcript 1, L441.
+- The commands built join `design@history@taken-in-history-tasks`, which holds the rival and the
+  commands' character as generic tools.
 - A rewrite that would leave a commit changing no file reports that commit in its plan, and
   `--apply` refuses while one exists, naming it: GitHub's rebase merge drops such a commit, and its
   message with it, per `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`.
@@ -545,19 +542,14 @@ all done → verify → backup ref → swap the branch ref → bring the index a
   index `GIT_INDEX_FILE` names, since every invocation keeps it, per
   `design@git@index-file-variable-kept`; set, it would name an index other than the repository's,
   which the update would bring to the new tip while the repository's own index stays at the old
-  one. So every history command refuses while the variable is set, exit 2, nothing written, before
-  it runs anything, as `init` and the worktree operations do. The refusal is the history crate's,
-  at the entry every command shares, as `init`'s is `create`'s, and slice 1 built it: the head's
-  rule, that an operation that belongs to no commit refuses the variable, covers `reword`, `backups`
-  and `list-large-paths` as it covers the tree-changing rewrites, since none of them judges a
-  commit's tree, and the head names the history commands with their reason, as slice 1's harvest
-  wrote it
-  (`argument@history-commands@arg-68`, `argument@history-commands@arg-72`). The clean-tree check, `git`'s `worktree_clean` of
-  slice 2, reads `git status` with `--no-optional-locks`, which tcfd's guards pass since a plain
-  `git status` rewrites `.git/index` when its cached stat data is stale, and keeps the variable,
-  unlike `tracked_differs_from_head`, which refuses it and lists no untracked file. No command of
-  slice 1 reads `git status`: `reword` admits a dirty tree, and `backups` and `list-large-paths`
-  need no clean tree; the test of slice 1's claim C8 reads status the same way.
+  one. So `update_worktree` refuses while the variable is set, before it runs anything, as the
+  worktree operations do, beside the refusal at the history crate's entry,
+  `design@history@every-command-refuses-the-index-file-variable-at-the-entry`
+  (`argument@history-commands@arg-68`, `argument@history-commands@arg-72`). The clean-tree check,
+  `git`'s `worktree_clean` of slice 2, reads `git status` with `--no-optional-locks`, which tcfd's
+  guards pass since a plain `git status` rewrites `.git/index` when its cached stat data is stale,
+  and keeps the variable, unlike `tracked_differs_from_head`, which refuses it and lists no
+  untracked file.
 - The floor: `git merge-tree --merge-base` appeared in git 2.40, per the release notes of 2.40.0,
   line 6 of `/usr/share/doc/git/RelNotes/2.40.0.adoc` on the machine of the discussion: "merge-tree"
   learns a new `--merge-base` option, read in the reply to transcript 1, L556. The loop passes three commits,
@@ -584,24 +576,22 @@ all done → verify → backup ref → swap the branch ref → bring the index a
   it "EXPERIMENTAL!", a weaker base for a published tool.
 - Its premise is judged by `acceptance@history-commands@loop-matches-rebase`.
 
-### Every command reports its plan by default, and writes only with `--apply`; a plan run writes objects and no ref; the output is concise text with no colour
+### A plan run of a tree-changing command writes objects and no ref
 
-From `thread@history-commands@report-before-apply`, which absorbed
-`thread@history-commands@history-output-shape` (`argument@history-commands@arg-53`). Conditions:
+From `thread@history-commands@report-before-apply` (`argument@history-commands@arg-53`), whose
+plan and `--apply` are `design@history@report-before-apply` and whose output is
+`design@history@history-output-shape`. Conditions:
 
-- Without `--apply`, a command prints its plan and whether `--apply` would succeed, and moves no
-  ref. A plan run of a tree-changing command writes objects, since `git merge-tree --write-tree`
+- A plan run of a tree-changing command writes objects, since `git merge-tree --write-tree`
   and `mktree` write the trees they compute, as tcfd's design states of the dry run of
   `split-by-path`, the one of its commands that builds what it reports; here every plan run of a
   tree-changing command does. The objects no ref reaches are left to git's gc. A refusal by
   arguments comes before any object is written, so
   `principle@a-refusal-by-arguments-writes-nothing` holds.
-- With `--apply`, the run verifies before it moves anything, then creates the backup ref, then moves
-  the branch by compare-and-swap, then brings the working tree to the new tip for a tree-changing
-  rewrite, and prints the checks that passed, the backup ref and the undo command.
-- The output carries what an agent needs to judge the result, and no styling and no prose: tcfd's
-  output is more verbose than the owner wants (transcript 1, L556), and its colour served human users. An
-  illustration of the shape the reply to transcript 1, L556 showed:
+- With `--apply`, a tree-changing rewrite brings the working tree to the new tip once the branch
+  has moved, as the merge replay's decided design says.
+- An illustration of the output of `move-commits`, the shape the reply to transcript 1, L556
+  showed:
 
 ```text
 $ klarch history move-commits 3f2a1c9 --after b81e004
