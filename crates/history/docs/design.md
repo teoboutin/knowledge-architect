@@ -270,11 +270,9 @@ the oldest commit, which the rebase completes with another tree at HEAD and the 
 HEAD. What the run does with the working tree is
 `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`.
 
-**The floor and the ask.** Both commands need git 2.40, per
+**The floor.** Both commands need git 2.40, per
 `design@git@merge-replay-needs-git-2-40`, and report `git`'s refusal below it, `ReplayError::GitTooOld`, as a run that
-could not answer, exit 2, nothing written; the other commands need the checker's git 2.38. The setup
-skill asks git 2.40 of a project, `skill@knowledge-architect-setup@asks-of-a-project`, since the
-installed text runs both commands.
+could not answer, exit 2, nothing written; the other commands need the checker's git 2.38.
 
 **Relies on:**
 
@@ -317,10 +315,14 @@ The undo that a tree-changing rewrite prints, after `--apply` and where the upda
 `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip` fails, is
 two commands: the compare-and-swap of the branch back to the old head, per
 `design@git@ref-writes-never-overwrite-another-writer`, then `git read-tree -u -m <new> <old>`,
-which refuses where a tracked file it would write no longer holds the new tip's, and overwrites an
-ignored file at a path the old head tracks. The rival, the triocfd tool's
-`git reset --hard <old>`, overwrites the branch and the working tree whatever they hold, against
-`design@knowledge-architect@no-operation-loses-content`.
+which refuses where a tracked file it would write no longer holds the new tip's. The rival, the
+triocfd tool's `git reset --hard <old>`, moves the branch whatever it holds and overwrites every
+tracked change of the working tree and the index, which
+`design@knowledge-architect@no-operation-loses-content` counts as lost. The tree update still
+overwrites an ignored file at a path the old head tracks and the new tip does not, one created
+after the move, as the forward update would without the refusal before it: the undo is a command
+an agent runs, with no such refusal, a loss that rule forbids and
+`issue@history@the-printed-undo-overwrites-an-ignored-file` records.
 
 **Relies on:**
 
@@ -356,14 +358,15 @@ of this one's, and the merge's content there would stay. `cli` implements it ove
 `design@check@check-publishes-the-generated-files-of-a-commit`, and passes it to `run` where a
 manifest is found, so the history crate depends on `git` alone, per
 `design@history@history-depends-on-git-alone`. With no manifest the rewrite runs with no hook, and a
-conflict in what would be a generated file stops it, by a reading of
-`goal@serves-one-kind-of-project` the owner chose among those its words permit: outside a target
-project the behaviour is the same, with what needs a target project left out, and a behaviour of
-its own stays excluded. `reword` changes no tree and runs none.
+conflict in what would be a generated file stops it, since
+`goal@serves-one-kind-of-project` admits making what knowledge-architect provides usable outside a
+target project "doing there what it does for a target project": the behaviour is the same, with
+what needs a target project left out, and no behaviour of its own is built there. `reword` changes no tree and runs none.
 
 In a project whose gates run `commits` over a branch, a rewritten branch whose commits keep the
 generated files of their old trees fails that gate, and no command repairs it; the owner reported
-that a reorder conflicts more often in a project with generated indexes, and rarely in triocfd. A
+not believing that a reorder conflicted often in triocfd, and judged that in this repository it may
+be more likely, due to the generated indexes. A
 conflict confined to generated files is resolved by the regeneration, since
 `principle@generated-files-are-pure` makes each a function of the rest of the tree, so the side the
 merge took is overwritten by the one the tree needs. The hook is a writer of the generated files:

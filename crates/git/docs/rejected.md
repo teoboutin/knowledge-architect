@@ -38,7 +38,8 @@ as called by `git rebase`; it reads its todo through a sequence editor, which gi
 "is meant to be interpreted by the shell"; and a run killed between two steps leaves a stopped
 rebase in the repository. A merge per commit runs none of these. The rebase's one advantage, a run
 that resumes after a stop, gains nothing over the triocfd tool it replaces: its driver aborts the
-rebase on every exit path but a killed run, and its guarded commands do not resume after a stop.
+rebase on every exit path but a killed run, and its guarded commands do not resume after a stop,
+as `path@git@docs/grounding/triocfd.md` reads its source.
 
 ### `git replay` replays the commits `##git-replay-replays-the-commits`
 

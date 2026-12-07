@@ -52,8 +52,9 @@ level of the repository the working directory is in and calls the history crate,
 `cli` alone and the setup snippet gains no dependency; each site calling the history crate itself is
 `rejected@cli@each-binary-calls-the-history-crate`. `cli::history` passes no hook, so the run
 regenerates nothing outside a project; `cli::run` passes the adapter that regenerates a commit's
-generated files, whose place in `cli` is
-`design@check@check-publishes-the-generated-files-of-a-commit`. A binary that handed `history` over in `klarch`'s main alone would
+generated files that
+`design@check@check-publishes-the-generated-files-of-a-commit` publishes, in `cli` per
+`design@knowledge-architect@history-crate`. A binary that handed `history` over in `klarch`'s main alone would
 refuse it with no manifest in every other binary, since each flattens the same command enum, per
 `design@cli@the-commands-are-a-library-module`.
 
