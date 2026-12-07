@@ -141,7 +141,11 @@ pub enum Command {
 /// `GIT_INDEX_FILE` set, refused before git runs; for every command but `backups`, no base given
 /// by either and no merge base of the base and HEAD; a revision that names no commit; for
 /// `reword`, no commit named, before git runs, a message file that cannot be read and a commit
-/// named twice; for `backups`, a
+/// named twice; for `move-commits`, no commit named with [`Destination::After`] or one with
+/// [`Destination::Onto`], and a commit named twice; for `squash-scattered`, fewer than two commits
+/// named, an [`Anchor::Commit`] that is none of them, a message file that cannot be read and a
+/// commit named twice; for both, a git older than 2.40 and a [`FixError::Failed`] of the hook; for
+/// `backups`, a
 /// `--drop` that names no backup ref; any failure of git, with git's reason, before any ref is
 /// created or moved, such as a failure to write a new commit, whose objects no ref reaches, or to
 /// create the backup ref, or the first drop of `backups`.

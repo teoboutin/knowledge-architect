@@ -14,6 +14,7 @@ mod tree;
 
 pub(super) use tree::{check_staged, generated_list, index_staged, staged_generated};
 use tree::{commit_tree, Assembly, Depth, Unloadable};
+pub use tree::{generated_files_of_commit, NotGenerated};
 
 use super::output::outln;
 use std::collections::{BTreeMap, BTreeSet, HashSet};

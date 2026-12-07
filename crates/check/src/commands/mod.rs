@@ -32,7 +32,7 @@ use crate::model::slashed;
 use crate::Manifest;
 
 mod history;
-pub use history::commits;
+pub use history::{commits, generated_files_of_commit, NotGenerated};
 
 mod gathered;
 pub use gathered::Gathered;

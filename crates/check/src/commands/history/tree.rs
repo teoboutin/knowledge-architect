@@ -962,6 +962,109 @@ pub(in crate::commands) fn staged_generated(
     })
 }
 
+/// Why [`generated_files_of_commit`] gave no list of generated files.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum NotGenerated {
+    /// The commit's tree cannot have its generated files written, as every writer refuses it: its
+    /// manifest is refused, its model stops in phases 1 to 3, an extension cannot prepare over
+    /// it, or the assembled changelog may not be written over it. The reason, with its repair.
+    Refused(String),
+    /// git failed to read the commit's tree, with git's reason.
+    Failed(String),
+}
+
+/// The generated files the tree of `commit`, a full commit id of the repository `root` lies in,
+/// needs, each its path from `root`, the project's directory in that commit's tree, and its
+/// bytes: each file an extension of the binary generates, prepared with `Purpose::Index`, one
+/// index per file-register instance, and the assembled changelog where one is assembled, the one
+/// list of `index`, `index --staged` and `check --fix`, per
+/// `design@check@one-list-of-generated-files`.
+///
+/// The tree is read from git objects, as `commits` reads a commit's, with no checkout. A tree
+/// holding no manifest is no project and needs none: the list is empty. `checker` is every
+/// directory of the running binary's own source, as for every command.
+///
+/// # Errors
+///
+/// [`NotGenerated::Refused`] where any writer would refuse the tree, its model incomplete
+/// included; [`NotGenerated::Failed`] where git fails to read it.
+///
+/// # Panics
+///
+/// Where a tree that passed the gate of phases 1 to 3 kept no snapshot, which the assembly of a
+/// tree read from git objects never answers.
+pub fn generated_files_of_commit(
+    root: &Path,
+    commit: &str,
+    checker: &[&Path],
+    extensions: &mut [Box<dyn Extension>],
+) -> Result<Vec<(PathBuf, String)>, NotGenerated> {
+    let source = Source::Commit(commit);
+    let listed = crate::git::snapshot_entries(root, source).map_err(|e| {
+        NotGenerated::Failed(format!(
+            "the tree of commit {commit} could not be listed: {e}"
+        ))
+    })?;
+    // A tree holding no manifest is no project, as for `staged_generated`: a commit of a branch
+    // that adds the manifest later has no generated file to get wrong.
+    if !listed.iter().any(|e| {
+        let entry = e.entry();
+        entry.kind == crate::git::EntryKind::File && entry.rel == Path::new(MANIFEST_NAME)
+    }) {
+        return Ok(Vec::new());
+    }
+    let (inside, _) = crate::model::listing::snapshot_checker_dirs(root, checker)
+        .map_err(|e| NotGenerated::Failed(format!("cannot read the project root: {e}")))?;
+    let inside: Vec<&Path> = inside.iter().map(PathBuf::as_path).collect();
+    let lead = format!("the tree of commit {commit}");
+    let assembly = commit_tree(
+        root,
+        source,
+        &inside,
+        extensions,
+        Depth::Gated,
+        Purpose::Index,
+    )
+    .map_err(|e| {
+        // A git read that failed is git's to repair, and no fault of the tree; every other cause
+        // is a tree the tip checker refuses, which no writer writes over.
+        let refusal = e.refusal(&lead);
+        if e.repair == GIT_REPAIR {
+            NotGenerated::Failed(refusal)
+        } else {
+            NotGenerated::Refused(refusal)
+        }
+    })?;
+    // **A writer refuses over an incomplete model**, as `index` does over the working tree.
+    if let Some(report) = assembly
+        .report
+        .as_ref()
+        .filter(|_| assembly.stopped.is_some())
+    {
+        return Err(NotGenerated::Refused(format!(
+            "{lead} gives an incomplete model: {}. `{} commits` reports them",
+            report.phase.stop_line(report.findings.len()),
+            assembly.manifest.command()
+        )));
+    }
+    let snapshot = assembly
+        .snapshot
+        .as_ref()
+        .expect("a gated tree that passed the gate keeps its snapshot");
+    generated_list(
+        &assembly.manifest,
+        &assembly.model,
+        &assembly.inputs(),
+        Tree::Snapshot(snapshot),
+        extensions,
+    )
+    .map_err(|r| {
+        NotGenerated::Refused(
+            Unloadable::from(r).refusal(&format!("{lead}'s generated files cannot be computed")),
+        )
+    })
+}
+
 /// Every generated file whose committed bytes a check compares against: each file an
 /// extension generates, one index per file-register instance, and the assembled changelog where
 /// one is assembled.
