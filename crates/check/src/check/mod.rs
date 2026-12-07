@@ -186,8 +186,6 @@ pub struct Inputs<'a> {
     /// project's root, under the `claude` harness: false for the working tree and the index, where
     /// a tracked file is answered through the ignore rules.
     pub(crate) local_document_committed: bool,
-    /// The tree this run judges, which decides the command that repairs a generated file.
-    pub(crate) judged: Judged,
 }
 
 pub(crate) use crate::model::Judged;

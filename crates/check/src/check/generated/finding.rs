@@ -51,11 +51,11 @@ impl GeneratedRepair {
     fn text(&self, context: &RenderContext) -> String {
         match self {
             GeneratedRepair::Extension(action) => (*action).to_string(),
-            GeneratedRepair::Index => super::index_repair(&context.command, context.judged),
+            GeneratedRepair::Index => super::index_repair(context),
             GeneratedRepair::MoveAwayThenIndex => format!(
                 "move the file away, or set `[changelog] assembled` to another path, then {}: \
                  a file without the generated header is not this tool's to replace",
-                super::index_repair(&context.command, context.judged)
+                super::index_repair(context)
             ),
         }
     }

@@ -232,7 +232,6 @@ mod tests {
             unlisted_shipped: &unlisted_shipped,
             local_document_ignored: None,
             local_document_committed: false,
-            judged: crate::check::Judged::WorkingTree,
         };
         check(&model, &manifest(""), &inputs)
             .iter()
@@ -402,7 +401,6 @@ mod tests {
             unlisted_shipped: &[],
             local_document_ignored,
             local_document_committed,
-            judged: crate::check::Judged::WorkingTree,
         };
         check(&model, manifest, &inputs)
     }
