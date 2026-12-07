@@ -50,6 +50,32 @@ two changelog crates or more are read, per `design@model@assembled-changelog-fro
 are rendered from the parsed changelogs, and its path is named before the walk, per
 `design@model@changelog-crates-read-before-the-walk`.
 
+### `check` publishes the generated files of a commit's tree, and `cli` adapts them to the hook of the history commands `##check-publishes-the-generated-files-of-a-commit`
+
+`generated_files_of_commit` answers the generated files the tree of a commit needs, each by its
+path from the project's directory and its bytes, over the one list, per
+`design@check@one-list-of-generated-files`, and the tree assembly of
+`path@check@src/commands/history/tree.rs`, the binary's extensions prepared with `Purpose::Index`,
+per `design@check@an-extension-reads-a-snapshot`. A tree that holds no manifest has none. It refuses,
+`NotGenerated::Refused`, where any writer refuses the tree, over an incomplete model, per
+`design@check@a-writer-refuses-over-an-incomplete-model`, and per
+`design@model@assembled-file-not-overwritten`; a failure of git is `NotGenerated::Failed`. The
+history commands write each merged tree as a commit no ref reaches before they ask, so an extension
+reads `Revision::Commit` as under `commits`, and no tree variant of `Source` is added.
+
+`cli` holds the adapter, `path@cli@src/cli/generated_files.rs`, which implements the history crate's
+hook, `TreeFixer`, over this function, per `design@history@generated-files-regenerated-through-a-hook`,
+and maps a path between the repository's top level and a project below it. The rival, `check`
+implementing the hook, adds an edge from `check` to the history crate; the hook's substance is
+`check`'s list and tree assembly, which `check` publishes either way, so with the adapter in `cli`
+the history crate stays a dependency of `cli` alone, and `check` depends on no command crate.
+
+**Relies on:**
+
+- `design@check@one-list-of-generated-files`
+- `design@check@a-writer-refuses-over-an-incomplete-model`
+- `design@model@assembled-file-not-overwritten`
+
 ### `index` takes no dry-run flag, since writing a generated file destroys nothing `##index-takes-no-dry-run`
 
 **Writing a generated file destroys nothing**, since its content is a function of the walked tree,

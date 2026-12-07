@@ -462,9 +462,11 @@ pub fn changed_paths(root: &Path, from: &ObjectId, to: &ObjectId) -> io::Result<
 }
 
 /// The patch-id of the difference from the tree `from` to the tree `to`, as
-/// `git patch-id --stable` reads the patch `git diff-tree -p` prints: equal for two differences
-/// that make the same change, whatever the lines it sits at and the order of its files; `None`
-/// where the trees are equal, which make no patch.
+/// `git patch-id --stable` reads the patch `git diff-tree -p -U0` prints: equal for two differences
+/// that make the same change, whatever the lines it sits at, the lines around it and the order of
+/// its files; `None` where the trees are equal, which make no patch. The patch holds no line of
+/// context, since `patch-id` hashes every line of a hunk, so a change carried next to another
+/// commit's change would otherwise take another patch-id.
 ///
 /// # Errors
 ///
@@ -477,7 +479,7 @@ pub fn changed_paths(root: &Path, from: &ObjectId, to: &ObjectId) -> io::Result<
 /// [`Invocation::output`] says.
 pub fn patch_id(root: &Path, from: &ObjectId, to: &ObjectId) -> io::Result<Option<String>> {
     let patch = git(root)
-        .args(["diff-tree", "-p", "--full-index", "--no-color"])
+        .args(["diff-tree", "-p", "-U0", "--full-index", "--no-color"])
         .args(TREE_DIFF)
         .args([from.as_str(), to.as_str(), "--"])
         .output()?;
@@ -1155,9 +1157,10 @@ mod tests {
 
     /// The claim: the paths two trees differ by are every path added, removed or changed, a moved
     /// file at both of its paths, none for equal trees; and the patch-id of a change is the same
-    /// over another base where the change applies at another line, differs for another change, and
-    /// is none for equal trees. Mutation checked, in `patch_id`: `"-p"` made `"--stat"`, which
-    /// prints no patch; caught. `"--no-renames"` removed from `TREE_DIFF` survives with
+    /// over another base where the change applies at another line, and where another change sits
+    /// in the lines around it, differs for another change, and is none for equal trees. Mutations
+    /// checked, in `patch_id`: `"-p"` made `"--stat"`, which prints no patch; caught; `"-U0", `
+    /// removed, which hashes the lines around the change; caught. `"--no-renames"` removed from `TREE_DIFF` survives with
     /// `diff.renames` set, measured on git 2.53.0: `diff-tree` reads no `diff.renames`, so the
     /// option guards only against a rename detection a later option would turn on.
     #[test]
@@ -1193,11 +1196,15 @@ mod tests {
         let changed = blob(&lines(&[(15, "fifteen")]));
         let changed_over_other = blob(&lines(&[(1, "one"), (2, "two"), (15, "fifteen")]));
         let changed_otherwise = blob(&lines(&[(15, "FIFTEEN")]));
+        let near_base = blob(&lines(&[(13, "thirteen")]));
+        let changed_over_near = blob(&lines(&[(13, "thirteen"), (15, "fifteen")]));
         let t0 = tree(&[("a.md", &base)]);
         let t1 = tree(&[("a.md", &changed)]);
         let u0 = tree(&[("a.md", &other_base)]);
         let u1 = tree(&[("a.md", &changed_over_other)]);
         let v1 = tree(&[("a.md", &changed_otherwise)]);
+        let w0 = tree(&[("a.md", &near_base)]);
+        let w1 = tree(&[("a.md", &changed_over_near)]);
         let moved = tree(&[("d/b.md", &base)]);
 
         assert_eq!(
@@ -1212,6 +1219,7 @@ mod tests {
 
         let id = patch_id(repo, &t0, &t1).expect("read").expect("a patch");
         assert_eq!(patch_id(repo, &u0, &u1).expect("read"), Some(id.clone()));
+        assert_eq!(patch_id(repo, &w0, &w1).expect("read"), Some(id.clone()));
         assert_ne!(patch_id(repo, &t0, &v1).expect("read"), Some(id));
         assert_eq!(patch_id(repo, &t0, &t0).expect("read"), None);
     }

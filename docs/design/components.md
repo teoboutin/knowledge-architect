@@ -224,7 +224,8 @@ git: `rejected@knowledge-architect@git-module-made-public`.
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, asking git in git's own terms
 for the checker's tools, pays because the environment it sets reaches every question the checker's
 verdict depends on, per `design@knowledge-architect@checker-asks-git-through-the-crate`. Its
-interface changes with git, as a floor on git's version, `design@git@git-floor-for-commit-trees`,
+interface changes with git, as a floor on git's version, `design@git@git-floor-for-commit-trees`
+and the floor of the merge replay, which `merge_tree` checks itself, `design@git@merge-replay-needs-git-2-40`,
 or an operation in git's terms a tool needs, per
 `principle@an-operation-in-git-s-terms-is-the-library-s`, and stays as it is when a check or the
 model changes. Its own tests sit beside its modules, in `path@git@src/`, with one test binary of

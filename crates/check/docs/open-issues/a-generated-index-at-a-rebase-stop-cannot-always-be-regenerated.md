@@ -32,6 +32,12 @@ The instances, from the retrospective files received at the intake of seventy-ni
   `git rebase --exec 'cargo klarch index …; git add …; git commit --amend --no-edit'`, so every
   commit carried a current index, and checked each result with `git range-diff`.
 
+The rebase onto a moved main is now `klarch history move-commits --onto <base>`, which writes the
+generated files of each replayed commit again and resolves a conflict confined to them, per
+`design@history@generated-files-regenerated-through-a-hook`. Its hook still refuses a commit whose
+model is incomplete, so the first instance would still stop, as a refusal of the plan with no ref
+moved; the second would run with no stop. A hand rebase still meets both.
+
 The suspected mechanism, in one sentence: an index is a function of the tree a commit holds, while
 `index` refuses over any model phase 3 finds incomplete, and nothing runs it at each commit a rebase
 replays.

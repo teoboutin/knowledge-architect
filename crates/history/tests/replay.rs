@@ -5,8 +5,8 @@
 
 use knowledge_architect_git::{self as git, ObjectId, TreeChange};
 use knowledge_architect_history::{
-    run, Anchor, Command, Destination, FixError, GatherMessage, MoveCommitsArgs, Selection,
-    SquashScatteredArgs, TreeFixer,
+    run, Anchor, Command, Destination, FixError, GatherMessage, MoveCommitsArgs, Regenerated,
+    Selection, SquashScatteredArgs, TreeFixer,
 };
 use std::path::Path;
 use std::process::ExitCode;
@@ -91,11 +91,7 @@ fn index_of(names: &[Vec<u8>]) -> String {
 struct Index;
 
 impl TreeFixer for Index {
-    fn is_generated(&self, path: &[u8]) -> bool {
-        path == b"index.md"
-    }
-
-    fn regenerate(&self, root: &Path, commit: &ObjectId) -> Result<ObjectId, FixError> {
+    fn regenerate(&self, root: &Path, commit: &ObjectId) -> Result<Regenerated, FixError> {
         let failed = |e: std::io::Error| FixError::Failed(e.to_string());
         let tree = git::read_commit_object(root, commit)
             .map_err(failed)?
@@ -119,7 +115,7 @@ impl TreeFixer for Index {
             .map_err(failed)?;
         let blob = ObjectId::from_hex(String::from_utf8_lossy(&blob).trim())
             .ok_or_else(|| FixError::Failed("no blob".into()))?;
-        git::write_tree(
+        let tree = git::write_tree(
             root,
             Some(&tree),
             &[TreeChange::Put {
@@ -128,7 +124,11 @@ impl TreeFixer for Index {
                 id: blob,
             }],
         )
-        .map_err(failed)
+        .map_err(failed)?;
+        Ok(Regenerated {
+            tree,
+            generated: vec![b"index.md".to_vec()],
+        })
     }
 }
 
@@ -229,9 +229,13 @@ fn a_move_onto_a_new_base_carries_every_commit_and_brings_the_working_tree() {
 
 /// The claim (C3, C6): a conflict on a path the hook does not regenerate, and with no hook a
 /// conflict in `index.md`, stops the run: exit 1 in the plan and with `--apply`, no ref moved, the
-/// working tree untouched. Mutation checked, in `unresolved` of `path@history@src/replay.rs`:
-/// `.filter(|p| !hook.is_some_and(|h| h.is_generated(p)))` made `.filter(|_| false)`, which goes
-/// on past every conflict; caught.
+/// working tree untouched. A regression guard of the outcome, not of which refusal gives it: in
+/// `path@history@src/replay.rs`, `.filter(|p| !generated.contains(p))` made `.filter(|_| false)`
+/// in `unresolved`, and `else if !conflicted.is_empty()` made `else if false` in `replay`, each
+/// survive here, since the verification then refuses the tree the merge left, and `run` prints the
+/// reason to the process's stdout, which this test does not read. The first is caught by the
+/// message `path@testing@tests/history_replay.rs` reads through the binary; the second is reached
+/// only with no hook, which the binary always passes.
 #[test]
 fn a_conflict_no_regeneration_resolves_stops_the_run_with_nothing_moved() {
     let scratch = repository("conflict");
@@ -269,8 +273,8 @@ fn a_conflict_no_regeneration_resolves_stops_the_run_with_nothing_moved() {
 /// The claim (C5, C4): a conflict confined to the generated `index.md` is resolved by the
 /// regeneration, and the run goes on: each commit's `index.md` is the one its tree generates, and
 /// every other path keeps each commit's change. Mutation checked, in `unresolved` of
-/// `path@history@src/replay.rs`: `!hook.is_some_and(|h| h.is_generated(p))` made `true`, which
-/// stops at every conflict; caught.
+/// `path@history@src/replay.rs`: `.filter(|p| !generated.contains(p))` made `.filter(|_| true)`,
+/// which stops at every conflict; caught.
 #[test]
 fn a_conflict_confined_to_generated_files_is_resolved_by_the_regeneration() {
     let scratch = repository("regenerated");
@@ -461,4 +465,224 @@ fn the_commits_named_gather_at_the_anchor_with_their_messages_joined() {
         .collect();
         assert_eq!(messages, expected);
     }
+}
+
+/// The messages of `<base>..HEAD`, oldest first, each trimmed.
+fn messages(repo: &Path, base: &ObjectId) -> Vec<String> {
+    git_in(
+        repo,
+        &[
+            "log",
+            "--reverse",
+            "--format=%B%x00",
+            &format!("{base}..HEAD"),
+        ],
+    )
+    .split('\0')
+    .map(|m| m.trim().to_string())
+    .filter(|m| !m.is_empty())
+    .collect()
+}
+
+/// A gather of `named` at `anchor` with `message`, applied.
+fn gather(base: &ObjectId, named: &[&ObjectId], anchor: Anchor, message: GatherMessage) -> Command {
+    Command::SquashScattered(SquashScatteredArgs {
+        selection: Selection::Named {
+            commits: named.iter().map(|c| c.as_str().to_string()).collect(),
+            anchor,
+            message,
+        },
+        base: Some(base.as_str().to_string()),
+        apply: true,
+    })
+}
+
+/// The claim (C14): a commit that changed no file before the rewrite stays as it is, and a gather
+/// whose every commit together changes nothing is refused, whatever the anchor, even one that was
+/// empty. Mutations checked, in `replay` and `was_empty` of `path@history@src/replay.rs`:
+/// `!was_empty(&named, rewrite, &objects, &trees)` made `true`, which refuses the empty commit
+/// moved; `std::iter::once(named).chain(fixups).all(` made `std::iter::once(named).all(`, which
+/// writes the gather at the empty anchor.
+#[test]
+fn an_empty_commit_stays_and_a_gather_that_changes_nothing_is_refused() {
+    let scratch = repository("empty-stays");
+    let repo = scratch.path();
+    let base = commit(repo, &[("a.md", "a\n")], "base");
+    let added = commit(repo, &[("x.md", "x\n")], "Add x");
+    std::fs::remove_file(repo.join("x.md")).expect("removed");
+    let reverted = commit(repo, &[], "Revert x");
+    let empty = commit(repo, &[], "Empty");
+    let before = refs(repo);
+    let code = run(
+        repo,
+        &gather(
+            &base,
+            &[&added, &reverted, &empty],
+            Anchor::Commit(empty.as_str().to_string()),
+            GatherMessage::Joined,
+        ),
+        None,
+        None,
+    )
+    .expect("ran");
+    assert_eq!(code, ExitCode::from(1));
+    assert_eq!(refs(repo), before);
+
+    let code = run(repo, &move_after(&[&empty], &base, &base, true), None, None).expect("ran");
+    assert_eq!(code, ExitCode::SUCCESS);
+    assert_eq!(
+        subjects(repo, base.as_str()),
+        ["Empty", "Add x", "Revert x"]
+    );
+}
+
+/// The claim (C14): a fold is judged empty once, by its closing step, so a fixup that undoes its
+/// target's change before another fixup changes it again is folded. Mutation checked, in `replay`
+/// of `path@history@src/replay.rs`: `step.closes && tree == step.parent_tree` made
+/// `tree == step.parent_tree`, which refuses it.
+#[test]
+fn a_fixup_that_undoes_its_target_before_another_changes_it_is_folded() {
+    let scratch = repository("undo-then-change");
+    let repo = scratch.path();
+    let base = commit(repo, &[("a.md", "a\n")], "base");
+    commit(repo, &[("t.md", "1\n")], "T");
+    std::fs::remove_file(repo.join("t.md")).expect("removed");
+    commit(repo, &[], "fixup! T");
+    commit(repo, &[("t.md", "2\n")], "fixup! T");
+    let code = run(repo, &fixups(&base, true), None, None).expect("ran");
+    assert_eq!(code, ExitCode::SUCCESS);
+    assert_eq!(subjects(repo, base.as_str()), ["T"]);
+}
+
+/// The claim (D7): a gather at a named anchor sits where that commit sat, `--keep-anchor-message`
+/// keeps its message, and `--message-file` gives the gathered commit the file's bytes. Mutations
+/// checked, in `named_rewrite` of `path@history@src/squash_scattered.rs`: the anchor named made the
+/// oldest, the anchor's message made the oldest's, and the file's bytes made the joined messages;
+/// each caught.
+#[test]
+fn a_gather_takes_the_anchor_named_and_the_message_asked() {
+    let setup = |tag: &str| {
+        let scratch = repository(tag);
+        let repo = scratch.path();
+        let base = commit(repo, &[("a.md", "a\n")], "base");
+        let one = commit(repo, &[("x.md", "1\n")], "one");
+        commit(repo, &[("b.md", "b\n")], "two");
+        let three = commit(repo, &[("x.md", "3\n")], "three");
+        (scratch, base, one, three)
+    };
+    let (scratch, base, one, three) = setup("gather-keep");
+    let repo = scratch.path();
+    let command = gather(
+        &base,
+        &[&one, &three],
+        Anchor::Commit(three.as_str().to_string()),
+        GatherMessage::KeepAnchor,
+    );
+    assert_eq!(
+        run(repo, &command, None, None).expect("ran"),
+        ExitCode::SUCCESS
+    );
+    assert_eq!(messages(repo, &base), ["two", "three"]);
+
+    let (scratch, base, one, three) = setup("gather-file");
+    let repo = scratch.path();
+    let file = repo.join(".git").join("gathered-message");
+    std::fs::write(&file, "gathered\n\nfrom a file\n").expect("a file");
+    let command = gather(
+        &base,
+        &[&one, &three],
+        Anchor::Oldest,
+        GatherMessage::File(file),
+    );
+    assert_eq!(
+        run(repo, &command, None, None).expect("ran"),
+        ExitCode::SUCCESS
+    );
+    assert_eq!(messages(repo, &base), ["gathered\n\nfrom a file", "two"]);
+}
+
+/// The claims: `move-commits --onto` the range's own merge base moves nothing and is refused, and
+/// an `amend!` commit that leaves its target an empty message is refused. Mutations checked: in
+/// `onto_rewrite` of `path@history@src/move_commits.rs`, `if new_base == range.merge_base {` made
+/// `if false {`; in `fixups_rewrite` of `path@history@src/squash_scattered.rs`,
+/// `if fold.message.iter().all(u8::is_ascii_whitespace) {` made `if false {`; each caught.
+#[test]
+fn a_move_onto_its_own_base_and_an_empty_amend_are_refused() {
+    let scratch = repository("onto-own-base");
+    let repo = scratch.path();
+    let base = commit(repo, &[("a.md", "a\n")], "base");
+    commit(repo, &[("b.md", "b\n")], "Add b");
+    let before = refs(repo);
+    let command = Command::MoveCommits(MoveCommitsArgs {
+        commits: Vec::new(),
+        destination: Destination::Onto(base.as_str().to_string()),
+        base: Some(base.as_str().to_string()),
+        apply: true,
+    });
+    assert_eq!(
+        run(repo, &command, None, None).expect("ran"),
+        ExitCode::from(1)
+    );
+    assert_eq!(refs(repo), before);
+
+    let scratch = repository("empty-amend");
+    let repo = scratch.path();
+    let base = commit(repo, &[("a.md", "a\n")], "base");
+    commit(repo, &[("t.md", "t\n")], "T");
+    commit(repo, &[("u.md", "u\n")], "amend! T");
+    let before = refs(repo);
+    assert_eq!(
+        run(repo, &fixups(&base, true), None, None).expect("ran"),
+        ExitCode::from(1)
+    );
+    assert_eq!(refs(repo), before);
+}
+
+/// The claim (C14): a commit that undoes an earlier one is no commit the rewrite empties, whether
+/// the commit it undoes is kept as it was or written again: the step after either compares its tree
+/// with the new tip's. Mutations checked, in `path@git@src/rewrite.rs`: in `Replay::step`, the line
+/// `self.tip_tree = change.object.tree();` of a commit kept removed; in `Replay::write`, the line
+/// `self.tip_tree = tree.clone();` removed; each caught, a false refusal.
+#[test]
+fn a_commit_that_undoes_another_is_no_commit_the_rewrite_empties() {
+    let scratch = repository("revert-moved");
+    let repo = scratch.path();
+    let base = commit(repo, &[("a.md", "a\n")], "base");
+    let added = commit(repo, &[("x.md", "x\n")], "Add x");
+    commit(repo, &[("y.md", "y\n")], "Add y");
+    std::fs::remove_file(repo.join("x.md")).expect("removed");
+    let reverted = commit(repo, &[], "Revert x");
+    let code = run(
+        repo,
+        &move_after(&[&reverted], &added, &base, true),
+        None,
+        None,
+    )
+    .expect("ran");
+    assert_eq!(code, ExitCode::SUCCESS);
+    assert_eq!(
+        subjects(repo, base.as_str()),
+        ["Add x", "Revert x", "Add y"]
+    );
+
+    let scratch = repository("revert-onto");
+    let repo = scratch.path();
+    let base = commit(repo, &[("a.md", "a\n")], "base");
+    git_in(repo, &["branch", "upstream"]);
+    commit(repo, &[("x.md", "x\n")], "Add x");
+    std::fs::remove_file(repo.join("x.md")).expect("removed");
+    commit(repo, &[], "Revert x");
+    git_in(repo, &["checkout", "-q", "upstream"]);
+    commit(repo, &[("u.md", "u\n")], "Add u upstream");
+    git_in(repo, &["checkout", "-q", "main"]);
+    let command = Command::MoveCommits(MoveCommitsArgs {
+        commits: Vec::new(),
+        destination: Destination::Onto("upstream".to_string()),
+        base: Some(base.as_str().to_string()),
+        apply: true,
+    });
+    assert_eq!(
+        run(repo, &command, None, None).expect("ran"),
+        ExitCode::SUCCESS
+    );
 }

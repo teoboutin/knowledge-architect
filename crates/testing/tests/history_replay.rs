@@ -255,3 +255,163 @@ fn a_changelog_line_the_parse_cannot_read_stops_the_rewrite() {
         assert_eq!(refs(), before);
     }
 }
+
+/// The files that make `lib` a Component of the `core` copy, beside its declaration.
+const LIB: [(&str, &str); 5] = [
+    ("lib/README.md", "# lib\n\nThe library.\n"),
+    (
+        "lib/docs/design.md",
+        "# lib — design\n\nNo decision recorded yet.\n",
+    ),
+    (
+        "lib/docs/rejected.md",
+        "# lib — rejected designs\n\nNo design rejected yet.\n",
+    ),
+    (
+        "lib/docs/tripwires.md",
+        "# Tripwires — lib\n\nNo tripwire yet.\n",
+    ),
+    (
+        "lib/docs/open-issues/README.md",
+        "# Open issues — lib\n\nNothing outstanding.\n",
+    ),
+];
+
+/// `move-commits <commit> --after base --base base`, its plan run; the output and the code.
+fn plan_move(sandbox: &Sandbox, commit: &str) -> (String, String, i32) {
+    sandbox.run(&[
+        "history",
+        "move-commits",
+        commit,
+        "--after",
+        "base",
+        "--base",
+        "base",
+    ])
+}
+
+/// The claim (C3 and C5 with the hook `cli` builds): a conflict at a generated file that the
+/// replayed commit's own regeneration does not write stops the plan, exit 1, naming the path,
+/// since the commit would keep what the merge left there. Here the commit moved before the one that
+/// declares `lib` no longer generates lib's issue index, which the merge leaves holding an issue
+/// the tree lacks. Mutation checked, in `unresolved` of `path@history@src/replay.rs`:
+/// `.filter(|p| !generated.contains(p))` made `.filter(|_| false)`, which commits the stale index
+/// and exits 0.
+#[test]
+fn a_conflict_at_a_file_the_commit_does_not_generate_stops_the_rewrite() {
+    let sandbox = based("history-ungenerated-conflict", &[], false);
+    let manifest = std::fs::read_to_string(sandbox.path("knowledge-architect.toml"))
+        .expect("the manifest")
+        .replace("components = []", "components = [\"lib\"]");
+    sandbox.write("knowledge-architect.toml", &manifest);
+    for (rel, text) in LIB {
+        sandbox.write(rel, text);
+    }
+    commit_indexed(&sandbox, "lib");
+    sandbox.write("lib/docs/open-issues/beta-two.md", &issue("Beta"));
+    commit_indexed(&sandbox, "beta");
+    sandbox.write("lib/docs/open-issues/gamma-three.md", &issue("Gamma"));
+    let gamma = commit_indexed(&sandbox, "gamma");
+    let (out, err, code) = plan_move(&sandbox, &gamma);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        out.contains("conflicts at lib/docs/open-issues/index.md"),
+        "{out}"
+    );
+}
+
+/// The claim (C16): a commit of the range whose manifest the checker refuses stops the plan as a
+/// refusal, exit 1, not as a run that could not answer, and the line says which commit of the range
+/// the commit written for the hook stands for. Mutation checked, in `generated_files_of_commit` of
+/// `path@check@src/commands/history/tree.rs`: `if e.repair == GIT_REPAIR {` made
+/// `if e.repair != GIT_REPAIR {`, which reports exit 2.
+#[test]
+fn a_commit_whose_manifest_is_refused_stops_the_rewrite_as_a_refusal() {
+    let sandbox = based("history-refused-manifest", &[], false);
+    let manifest =
+        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
+    sandbox.write(
+        "knowledge-architect.toml",
+        &format!("{manifest}bogus = [\n"),
+    );
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "broken"]);
+    sandbox.write("knowledge-architect.toml", &manifest);
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "fixed"]);
+    sandbox.write("README.md", "# core-mock\n\nEdited.\n");
+    let edited = commit_indexed(&sandbox, "edited");
+    let (out, err, code) = plan_move(&sandbox, &edited);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains("as the rewrite would write it"), "{out}");
+}
+
+/// The claim (C16): a commit whose tree gives an incomplete model, here an index under a directory
+/// the commit before it declares no register of, kept by hand and conflicted by the move, stops
+/// the plan, exit 1. Mutation checked, in `generated_files_of_commit` of
+/// `path@check@src/commands/history/tree.rs`: `.filter(|_| assembly.stopped.is_some())` made
+/// `.filter(|_| false)`, which panics.
+#[test]
+fn a_commit_whose_model_is_incomplete_stops_the_rewrite() {
+    let sandbox = based("history-incomplete-model", &[], false);
+    for (rel, text) in LIB {
+        sandbox.write(rel, text);
+    }
+    sandbox.write(
+        "lib/docs/open-issues/index.md",
+        "# The index of lib issues\n\nNone yet, kept by hand.\n",
+    );
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "lib by hand"]);
+    let manifest = std::fs::read_to_string(sandbox.path("knowledge-architect.toml"))
+        .expect("the manifest")
+        .replace("components = []", "components = [\"lib\"]");
+    sandbox.write("knowledge-architect.toml", &manifest);
+    commit_indexed(&sandbox, "lib declared");
+    sandbox.write("lib/docs/open-issues/beta-two.md", &issue("Beta"));
+    let beta = commit_indexed(&sandbox, "beta");
+    let lib = stdout(&sandbox, &["rev-parse", "HEAD~2"]);
+    let (out, err, code) = sandbox.run(&[
+        "history",
+        "move-commits",
+        &beta,
+        "--after",
+        &lib,
+        "--base",
+        "base",
+    ]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains(&format!("refused: commit {beta}: ")), "{out}");
+    assert!(out.contains("gives an incomplete model"), "{out}");
+}
+
+/// The claim: a commit whose tree holds no manifest needs no generated file, so commits made before
+/// the project's manifest exists are reordered with the hook. Mutation checked, in
+/// `generated_files_of_commit` of `path@check@src/commands/history/tree.rs`: the early
+/// `return Ok(Vec::new());` for a tree with no manifest removed, which refuses them.
+#[test]
+fn commits_with_no_manifest_are_reordered_with_the_hook() {
+    let sandbox = based("history-no-manifest", &[], false);
+    sandbox.git(&["rm", "-q", "knowledge-architect.toml"]);
+    sandbox.git(&["commit", "-q", "-m", "no manifest"]);
+    let dropped = stdout(&sandbox, &["rev-parse", "HEAD"]);
+    sandbox.write("x1.txt", "x1\n");
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "x1"]);
+    sandbox.write("x2.txt", "x2\n");
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "x2"]);
+    let x2 = stdout(&sandbox, &["rev-parse", "HEAD"]);
+    sandbox.git(&["checkout", "-q", "base", "--", "knowledge-architect.toml"]);
+    commit_indexed(&sandbox, "the manifest again");
+    let (out, err, code) = sandbox.run(&[
+        "history",
+        "move-commits",
+        &x2,
+        "--after",
+        &dropped,
+        "--base",
+        "base",
+    ]);
+    assert_eq!(code, 0, "{out}{err}");
+}

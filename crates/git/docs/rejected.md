@@ -31,3 +31,15 @@ which no head records, is that `git` has no reason to assume every call runs ins
 `issue@check@no-head-argues-that-the-checker-runs-from-a-pre-commit-hook` holds. It would change an interface others
 consume, the signatures of the operations that read an index.
 
+### A scripted `git rebase -i` replays the commits `##scripted-rebase-replays-the-commits`
+
+`live`. A rebase runs the project's `pre-rebase` and `post-rewrite` hooks, which githooks(5) lists
+as called by `git rebase`; it reads its todo through a sequence editor, which git-config(1) says
+"is meant to be interpreted by the shell"; and a run killed between two steps leaves a stopped
+rebase in the repository. A merge per commit runs none of these.
+
+### `git replay` replays the commits `##git-replay-replays-the-commits`
+
+`live`. It appeared in git 2.44, per the release notes read in `path@git@docs/grounding/git.md`,
+and `git replay -h` on git 2.53.0 opens its usage line with "(EXPERIMENTAL!)": a published tool
+would rest on an interface git does not hold stable, and would need a floor above 2.40.

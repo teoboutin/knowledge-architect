@@ -13,3 +13,13 @@ before any object is written, per `design@git@a-message-holding-a-nul-is-refused
   machine, say "git hash-object" "now checks that the resulting object is well formed with the same
   code as "git fsck"", and do not name the NUL byte. That a git below 2.40 writes such a message is
   inferred from that note, and was not measured.
+
+## `merge-tree --merge-base` and `git replay`
+
+It grounds `design@git@merge-replay-needs-git-2-40` and `rejected@git@git-replay-replays-the-commits`.
+
+- **The release notes of 2.40.0**, line 6 of `path@elsewhere@usr/share/doc/git/RelNotes/2.40.0.adoc`
+  on that machine: ""merge-tree" learns a new `--merge-base` option."
+- **The release notes of 2.44.0**, lines 19 and 20 of
+  `path@elsewhere@usr/share/doc/git/RelNotes/2.44.0.adoc` on that machine: "Introduce "git replay",
+  a tool meant on the server side without working tree to recreate a history."

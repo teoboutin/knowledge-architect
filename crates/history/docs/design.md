@@ -29,8 +29,8 @@ from the standard library's clock.
 ### The history commands are the port's commands for the history tasks the owner took in, beside `backups` `##taken-in-history-tasks`
 
 The crate ports the commands of the triocfd development tool's `history` subcommand for the tasks
-the owner took in under `goal@tasks-a-tool-does-better-are-the-tool-s`: it holds `reword` and
-`list-large-paths`, and `backups`, which serves `design@history@old-head-kept`. A command ships only
+the owner took in under `goal@tasks-a-tool-does-better-are-the-tool-s`: it holds `reword`,
+`list-large-paths`, `move-commits` and `squash-scattered`, and `backups`, which serves `design@history@old-head-kept`. A command ships only
 for a task taken in: the nearest rival, the three tasks already taken in before the port alone, lost
 to the owner's word that took the whole table in. Each command's outcomes and codes are the table
 "Exit codes" of `path@cli@README.md`.
@@ -156,6 +156,62 @@ Git LFS pointers are not built, and wait in
 either kept: the session ranked the work each would add to the first commands above its use, which
 no goal ranks.
 
+## `move-commits` and `squash-scattered`
+
+### The fold of fixups is `squash-scattered --fixups`, and the rebase onto a moved main is `move-commits --onto`, each a mode of a command and not a command of its own `##fold-and-rebase-are-modes`
+
+`squash-scattered --fixups` folds each `fixup!`, `amend!` and `squash!` commit of the range into its
+target, chosen by git's autosquash convention, in git's order, among the commits before it: the
+subject with every prefix removed is the whole subject of a commit that is not itself folded, the
+first in range order; else, where it holds no space, a commit id of four digits or more, or its
+beginning; else the beginning of a subject, the first in range order. A subject is the first
+paragraph of a message, its lines joined by one space, as `%s` of `git log` reads it. Each folded commit's change joins its target's at the target's position, by `git`'s `fold`, since
+a fold is an operation in git's terms, per `design@git@replay-and-fold-answer-one-commit-at-a-time`;
+the target keeps its message for `fixup!`, takes the body of an `amend!`, and takes its own
+message, a blank line, then the body of a `squash!`, byte for byte, a body being the message after
+its subject paragraph and every blank line that follows it; an `amend!` after a `squash!` of the
+same target is appended as a `squash!` is, as git does. Two departures from git: lines
+opening with `#` in a `squash!` body are kept, where git's cleanup deletes them, since every rewrite
+of the crate keeps a message byte for byte; and a fixup whose only match comes after it, or that
+matches no commit of the range, is refused in the plan, naming it, where git leaves it unfolded
+without a word. `move-commits --onto <rev>` replays every commit of the range,
+`merge-base(base, HEAD)..HEAD`, onto `<rev>`, in its order; it takes no named commit and no
+`--after`. Both run the merge replay of
+`design@history@a-tree-changing-rewrite-replays-by-merge-tree`, with its check before the move and
+its backup ref.
+
+The rival, dropping the fold, since
+`GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash --keep-base <base>` already does it, loses on
+four points: the harness refuses that command line in places, as it refused a subagent
+`GIT_SEQUENCE_EDITOR`; it checks nothing, and a git before 2.44 folds nothing and exits 0 where `-i`
+is left out, which the release notes of 2.44.0 imply, `path@history@docs/grounding/git.md`; a
+conflict leaves a stopped rebase, with the project's hooks run; and a `squash!` body loses its lines
+opening with `#` to the editor's cleanup. The plain `git rebase <base>` onto a moved main loses to the
+mode on the last three. Measured by `cargo test -p knowledge-architect-history --test autosquash`:
+on the git that runs it, git's autosquash gives each row's outcome, and `--fixups` the same trees and
+messages byte for byte but in the two departures. A mode, over a `fold` command of its own: a
+separate command duplicates the gathering, its loop, its check and its backup ref, which
+`squash-scattered` holds. The owner expects the rebase mode to be rarely useful, since a rebase onto
+a moved main often meets conflicts no regeneration resolves: the owner's report of expected use.
+
+**Relies on:**
+
+- `design@git@replay-and-fold-answer-one-commit-at-a-time`
+
+### `squash-scattered` gathers the commits it names at an anchor, the oldest by default, its message theirs oldest first `##a-gather-sits-at-its-anchor`
+
+Without `--fixups`, `squash-scattered` takes two named commits of the range or more and writes one
+commit where the anchor sat: `--anchor oldest|newest|<commit>`, `oldest` by default, the anchor one
+of the named commits, the gather a fold of `git` whose target is the anchor. Its message is the
+named commits' messages, oldest first, joined by one blank line, byte for byte;
+`--message-file <file>` gives it instead, read byte for byte, and `--keep-anchor-message` keeps the
+anchor's. It takes no `-m`, as `reword` takes none, per
+`design@history@reword-takes-each-message-from-a-file`, and writes no trailer block, since every
+rewrite of the crate keeps a message byte for byte. A gather that moves a change past a commit that
+touches the same lines meets the merge replay's conflict and its check of the tree at HEAD, like
+any other rewrite that keeps the tree. `oldest` over `newest` by default, which no goal ranks: the
+session's ranking.
+
 ## Every rewrite
 
 ### A rewrite refuses a range holding a merge commit, the parents read from each commit's stored object `##a-rewrite-refuses-a-merge-read-from-the-stored-parents`
@@ -168,7 +224,9 @@ the plan run and `git`'s `reword` both make over the same objects, per
 ref or a grafts line is refused. `goal@serves-one-kind-of-project` builds nothing for merge commits:
 a failure on a repository with merges is no defect of knowledge-architect. The refusal keeps a
 rewrite from replaying a merge as a linear commit, which would drop its other parent's line from the
-branch. `list-large-paths` reads the range and rewrites nothing, so it needs no refusal: it reads a
+branch. A tree-changing rewrite makes the same refusal through `git`'s `fold`, which reads each
+commit's stored object and refuses, before any write, one that does not name exactly one parent,
+`ReplayError::NotOneParent`, which the plan reports, exit 1. `list-large-paths` reads the range and rewrites nothing, so it needs no refusal: it reads a
 merge along its first parent.
 
 **Relies on:**
@@ -184,6 +242,138 @@ and an error for a failed git, distinct from a detached HEAD, so a failure is ex
 branch the refusal of exit 1. A rewrite moves the branch it names by compare-and-swap, per
 `design@git@ref-writes-never-overwrite-another-writer`, and keeps it in the backup ref's name; the
 rival, any ref HEAD points at taken for the branch, moves a tag in `reword --apply`.
+
+## The tree-changing rewrites
+
+### A tree-changing rewrite replays its commits by `git`'s merge replay, stops with no ref moved at a conflict no regeneration resolves, and brings the working tree to the new tip once the branch has moved `##a-tree-changing-rewrite-replays-by-merge-tree`
+
+`move-commits` and `squash-scattered` hand `git`'s `fold` the range's commits in their new order,
+the parent of the first, and the folds, per `design@git@replay-and-fold-answer-one-commit-at-a-time`,
+and decide each step `git` answers. A step whose merge conflicts only at paths that the step's own
+regeneration writes keeps the merged tree, per
+`design@history@generated-files-regenerated-through-a-hook`; any other conflict refuses the plan, exit 1, naming the commit and the paths, with no ref moved and the
+working tree untouched, and the agent falls back to a hand rebase. The run leaves no stopped rebase,
+checks nothing out while it replays, runs no hook of the project, and needs no sequence editor. The
+rivals, a scripted `git rebase -i` and `git replay`, are `rejected@git@scripted-rebase-replays-the-commits`
+and `rejected@git@git-replay-replays-the-commits`; the history crate composing the loop from
+`merge_tree` and the writes of commits itself loses to
+`principle@an-operation-in-git-s-terms-is-the-library-s`, since a replay is an operation in git's
+terms. Measured by `cargo test -p knowledge-architect-history --test matches_rebase`: on histories
+built from the triocfd tool's fixtures, each move and gather gives the trees a scripted
+`git rebase -i` with the same todo gives, or stops where it stops.
+
+**The working tree.** The rewrite refuses, exit 1, a working tree that `git`'s `worktree_clean`
+finds not clean, untracked files included, naming each path, since the update after the move
+overwrites what it holds, per `design@knowledge-architect@history-edited-only-with-a-clean-tree`.
+`worktree_clean` runs `git --no-optional-locks status`, since a plain `git status` writes the
+refreshed index out, as `path@history@docs/grounding/git.md` reads git's documentation, and a check
+that reads writes nothing. An ignored file is no part of an unclean tree, and the update overwrites
+one at a path the new tip tracks, as `git rebase` does, since git holds an ignored file expendable:
+measured with git 2.53.0, `git status --porcelain` prints nothing over it and
+`git read-tree -u -m` exits 0 having written the tracked content. Once the branch has moved, `git`'s `update_worktree` brings the index and
+the working tree to the new tip, per `design@git@worktree-brought-to-the-new-tip-after-the-branch-moves`,
+so `git status` prints nothing after the run; where it fails, the run is exit 1 and prints the
+backup ref and the undo, since the ref has moved, per `design@check@fix-exit-code-after-a-write`.
+The undo is two commands: the compare-and-swap of the branch back to the old head, per
+`design@git@ref-writes-never-overwrite-another-writer`, then `git read-tree -u -m <new> <old>`,
+which refuses where the working tree no longer holds the new tip's. The rival, the triocfd tool's
+`git reset --hard <old>`, overwrites the branch and the working tree whatever they hold.
+
+**The check before the move.** `--apply` compares what the replay wrote with what the plan planned,
+byte for byte, before the backup ref and the move: the count of commits; each commit's `author`,
+`committer` and `encoding` headers, and its message, a fold's for a target; the tree at HEAD,
+unchanged, for every rewrite but `move-commits --onto`, which carries each change onto a new base;
+and, for each commit that is no fold target and met no conflict, the patch-id of its change over
+the paths other than the generated files its regeneration wrote, taken with no line of context,
+since `git patch-id` hashes every line of a hunk, so a change carried next to another commit's
+change would otherwise differ. A difference refuses, exit 1, no ref moved, in the plan run as with
+`--apply`, since the plan run writes the same commits, per `design@history@report-before-apply`; a
+change carried across a rename on the new base differs by its paths and is refused, which leaves
+a hand rebase. So a gather or a move
+whose merge leaves the tree at HEAD changed is refused, where a rebase would write it.
+
+**The floor and the ask.** Both commands need git 2.40, per
+`design@git@merge-replay-needs-git-2-40`, and report `merge_tree`'s refusal below it as a run that
+could not answer, exit 2, nothing written; the other commands need the checker's git 2.38. The setup
+skill asks git 2.40 of a project, since the installed text names these commands for the fold and the
+rebase. Raising the ask, over keeping 2.36 with the hand procedure beside the commands: the session
+ranked an upgrade of git for a project on a git older than 2.40 below one procedure in the
+installed text, which no goal ranks.
+
+**Relies on:**
+
+- `principle@an-operation-in-git-s-terms-is-the-library-s`
+- `design@git@replay-and-fold-answer-one-commit-at-a-time`
+- `design@git@merge-replay-needs-git-2-40`
+- `design@git@worktree-brought-to-the-new-tip-after-the-branch-moves`
+- `design@knowledge-architect@history-edited-only-with-a-clean-tree`
+
+### Each tree-changing rewrite writes the generated files of each new commit again through a hook, which resolves a conflict confined to them `##generated-files-regenerated-through-a-hook`
+
+The hook is the trait `TreeFixer` of the history crate: a commit's tree with its generated files
+written again, and the path of each. The merge replay calls it on each new commit's tree, the
+merged tree first written as a commit no ref reaches, so the hook reads a commit as every reader of
+a revision does. A conflict is resolved only where each of its paths is one that commit's own
+regeneration writes: a path generated by another commit's tree, such as the tip's, is no function
+of this one's, and the merge's content there would stay. `cli` implements it over `check`'s generated files of a commit, per
+`design@check@check-publishes-the-generated-files-of-a-commit`, and passes it to `run` where a
+manifest is found, so the history crate depends on `git` alone, per
+`design@history@history-depends-on-git-alone`. With no manifest the rewrite runs with no hook, and a
+conflict in what would be a generated file stops it, on the owner's reading of
+`goal@serves-one-kind-of-project`: outside a target project the behaviour is the same, with what
+needs a target project left out. `reword` changes no tree and runs none.
+
+In a project whose gates run `commits` over a branch, a rewritten branch whose commits keep the
+generated files of their old trees fails that gate, and no command repairs it: the owner's argument,
+with the owner's report that a reorder conflicts more often in a project with generated indexes. A
+conflict confined to generated files is resolved by the regeneration, since
+`principle@generated-files-are-pure` makes each a function of the rest of the tree, so the side the
+merge took is overwritten by the one the tree needs. The hook is a writer of the generated files:
+where `check` refuses the tree, as every writer does over an incomplete model, per
+`design@check@a-writer-refuses-over-an-incomplete-model`, and over a crate's changelog it cannot
+read, per `design@model@assembled-file-not-overwritten`, `FixError::Refused` refuses the plan,
+exit 1, naming the commit of the range and the commit written for the hook that the reason names; a failure of git, `FixError::Failed`, is exit 2. Measured by
+`cargo test -p knowledge-architect-testing --test history_replay`: a reorder whose commits each
+write the root's issue index conflicts in it at both commits, and leaves a branch that `commits`
+passes at every commit.
+
+The rivals: leaving the regeneration out, the session's earlier default, loses to the owner's
+argument above. Running a `klarch index` found on `PATH` loses since the history commands are
+commands of `klarch`, so the call is in-process, with no path to search and no version to match. A
+separate command that applies the checker's fixes across the branch, and `--exec <command>` run
+after each replayed commit, each run after the commit is written, so neither resolves a conflict met
+during the merge; a command the caller names can also be a project's gates, which the owner holds
+are a tool of their own. A callback type of `git` loses to `git` answering each step and the history
+crate deciding, per `design@git@replay-and-fold-answer-one-commit-at-a-time`.
+
+The hook covers the replays the history commands drive, and no stopped `git rebase` or
+cherry-pick: covering a git command outside those the history commands provide has no bound on the
+cases to handle, the owner's argument.
+
+**Relies on:**
+
+- `principle@generated-files-are-pure`
+- `design@check@check-publishes-the-generated-files-of-a-commit`
+- `design@check@a-writer-refuses-over-an-incomplete-model`
+- `design@model@assembled-file-not-overwritten`
+
+### A tree-changing rewrite refuses, in its plan, a commit it would leave changing no file `##a-rewrite-refuses-a-commit-it-empties`
+
+Where a commit's last step of the replay leaves its tree equal to its new parent's, and the commit,
+or a commit the rewrite gathers into it, changed a file before the rewrite, the plan names it as a
+commit the rewrite empties, and refuses, exit 1, no ref moved. A fold whose fixup undoes its
+target's change, a gather whose commits undo each other, and a move whose change is already in the
+commits before it, produce one. A commit that changed no file before the rewrite, gathered with
+commits that changed none either, is kept as it is, as `git rebase` keeps a commit empty from the
+start; judging the target alone would let a gather at an empty anchor write an empty commit. GitHub's rebase merge drops a commit that changes no file, and its message with it,
+per `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`, so an emptied
+commit's record would not reach the main branch. The rivals, writing the empty commit and leaving
+it to the merge to drop, and dropping it in the rewrite, each lose its message without a word; the
+refusal leaves the agent to reword another commit or gather it.
+
+**Relies on:**
+
+- `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`
 
 ## Every command
 
@@ -283,7 +473,8 @@ the project cannot correct, `rejected@history@origin-head-as-the-default-base`.
 ### A revision the caller names is resolved once, and every later question to git takes what it resolved `##a-revision-is-resolved-once`
 
 The base is resolved by `resolve_revision` of `git`, one run of `git rev-parse` that gives its commit
-and the full name of the ref it names, and a commit named to `reword` by `commit_of`; every later
+and the full name of the ref it names, and a commit named to `reword`, `move-commits` or
+`squash-scattered`, and the revision of `--after`, `--onto` or `--anchor`, by `commit_of`; every later
 invocation takes the resolved ids, and the plan's line on the base reads the reflog of the resolved
 full name. A revision that names nothing is the refusal of an argument, exit 2, the run that could
 not answer, per `principle@exit-code-ladder`. The rival, the
@@ -336,6 +527,15 @@ printf 'tree %s\nauthor t 1 +0000\ncommitter t <t@e> 1 +0000\n\nm\n' $T | git ha
 printf 'tree %s\nauthor t <t@e> 1 +0000\ncommitter t <t@e> 1 +0000\n\nm\0n\n' $T | git hash-object -t commit --stdin; echo $?   # 128
 git count-objects -v | head -1                                                     # count: 0
 ```
+
+A plan run of a tree-changing command, `move-commits` or `squash-scattered`, writes objects and no
+ref: `git merge-tree --write-tree` writes each tree it computes, and each commit is written so that
+the next step merges onto it and the hook reads it, as `--apply` writes them. No ref reaches them,
+and git's gc removes them. So it makes every check `--apply` makes, the hook's and the verification
+before the move of `design@history@a-tree-changing-rewrite-replays-by-merge-tree` included, over the
+same objects; a refusal by arguments still comes before any object is written. The rival, a plan run
+that writes nothing, could not merge a step onto the one before it, nor tell a conflict from a clean
+merge.
 
 With `--apply`, the run writes the new commits, verifies them against the old before it moves
 anything, creates the backup ref, per `design@history@old-head-kept`, moves the branch by

@@ -122,7 +122,11 @@ index it names is another's. `init` refuses it, in `path@create@src/command.rs`:
 set git would list and stage the project it writes through an index no commit of that project
 records. So does each worktree operation of `path@git@src/worktree.rs`: under a commit hook the
 variable names the index of the commit being made, against which a `checkout` and a `clean` in
-another worktree would run. So does every command of `klarch history`, at the history crate's
+another worktree would run. So does `update_worktree`, which brings the index and the working tree
+to a rewrite's new tip: under the variable it would bring another index to the new tip while the
+repository's own stays at the old one, per `design@git@worktree-brought-to-the-new-tip-after-the-branch-moves`.
+So does `worktree_clean` of `path@git@src/repository.rs`, the clean-tree check before a rewrite,
+since it belongs to no commit. So does every command of `klarch history`, at the history crate's
 entry, per `design@history@every-command-refuses-the-index-file-variable-at-the-entry`.
 
 For the worktree operations, refusing over dropping the variable for them, as the repository
@@ -267,7 +271,9 @@ knowledge of git's administrative layout outside the library that owns git:
 `read_commit_object` of `path@git@src/objects.rs` reads a commit's stored object, and `CommitObject::rewritten` gives the
 object with its `tree` and `parent` lines replaced and, for a reword, its message: every other header is copied as its own
 bytes, the `encoding` header and an unknown header among them, and the message of a commit not reworded is kept byte for
-byte. `write_commit_object` writes the object by `git hash-object -t commit -w`. A commit whose tree, parents and message
+byte. `write_commit_object` writes the object by `git hash-object -t commit -w`, and `replay` and `fold` write each new
+commit so, from the replayed commit's object, with its tree, its parent and, for a fold's target, its message replaced.
+A commit whose tree, parents and message
 do not change comes back as itself, and keeps its id and its signature. The nearest rival, `git commit-tree`, takes a
 tree, parents and a message, per its documentation, and writes the other headers from the environment and the
 configuration, so a rewrite through it would drop or change the headers the old commit held. A commit's message is read
@@ -290,7 +296,8 @@ git log -1 --format=%B $E | od -c                                       # c a f 
 
 ### A rewritten commit drops its signature headers `##a-rewritten-commit-drops-its-signature`
 
-`CommitObject::rewritten` drops the headers `gpgsig` and `gpgsig-sha256`, matched on the whole name. A signature
+`CommitObject::rewritten` drops the headers `gpgsig` and `gpgsig-sha256`, matched on the whole name, for every commit
+`reword`, `replay` and `fold` write. A signature
 covers the object's bytes, so one kept over changed bytes fails verification on every rewritten signed commit, the
 nearest rival's cost; a commit that is not rewritten keeps its signature, per
 `design@git@commits-rewritten-from-the-raw-object`.
@@ -393,10 +400,12 @@ git checkout -q --detach main; git symbolic-ref --quiet HEAD; echo $?    # 1
 
 ### Every writing invocation of the write side turns automatic gc off `##writes-turn-automatic-gc-off`
 
-Every invocation of the write side that writes an object, or creates, moves or deletes a ref, runs with `-c gc.auto=0`,
+Every invocation of the write side that writes an object, creates, moves or deletes a ref, or updates the working tree,
+runs with `-c gc.auto=0`, `merge-tree --write-tree` and `read-tree -u -m` among them,
 built unrun by a private function of its module so that a unit test reads its arguments. A rewriter may write objects
 and may not reorganise its caller's repository, the reason the triocfd tool gives. On git 2.53.0, the Debian package,
-`hash-object -w`, `mktree` and `update-ref` run no automatic gc, in a repository with `gc.auto=1` and 2000 loose objects:
+`hash-object -w`, `mktree`, `update-ref`, `merge-tree --write-tree` and `read-tree -u -m` run no automatic gc, in a
+repository with `gc.auto=1` and 2000 loose objects:
 `GIT_TRACE=1` shows no `git maintenance run --auto` and no `git gc --auto`, and the objects stay loose, while `git commit`
 in the same repository runs `git maintenance run --auto`, which runs `git gc --auto` and packs them. So the option
 changes nothing there; it is kept because nothing in git's documentation promises that plumbing never starts it, and
@@ -414,12 +423,17 @@ T=$(printf '100644 blob %s\tq\n' $(git rev-parse :f1) | GIT_TRACE=1 git mktree 2
 grep -E 'maintenance|gc' err                                                       # nothing
 GIT_TRACE=1 git update-ref refs/heads/x $(echo m | git commit-tree $T) 2>&1 | grep -E 'maintenance|gc'
 git count-objects -v | grep -E '^(count|packs)'                    # count: 2003, packs: 0
+U=$(printf '100644 blob %s\tr\n' $(git rev-parse :f2) | git mktree)
+A=$(echo a | git commit-tree $T); B=$(echo b | git commit-tree $U -p $A)
+GIT_TRACE=1 git merge-tree --write-tree --merge-base=$A $A $B 2>&1 | grep -E 'maintenance|gc'  # nothing
+GIT_TRACE=1 GIT_INDEX_FILE=.git/other git read-tree -u -m $A $B 2>&1 | grep -E 'maintenance|gc'  # nothing
 GIT_TRACE=1 git commit -qm c 2>&1 | grep -E 'maintenance|gc'       # maintenance run, gc --auto
 ```
 
 ### The objects a rewrite judges are read as stored, whatever replace refs say, and its parents and the holders of its commits whatever a grafts file says `##stored-objects-read-whatever-replace-refs-and-grafts-say`
 
-`read_commit_object`, `read_tree_entries`, `added_blobs` and `commits_with_parents` ask with `--no-replace-objects`, and
+`read_commit_object`, which `replay` and `fold` read each commit with, `read_tree_entries`, `added_blobs` and
+`commits_with_parents` ask with `--no-replace-objects`, and
 `commits_only_reached_by` also sets `GIT_GRAFT_FILE` to the null device through the invocation's environment. A
 `.git/info/grafts` line hides a merge's parent from `rev-list --parents` even with `--no-replace-objects`, so
 `commits_with_parents` still lists the parents a grafts file gives, while `read_commit_object` reads the stored ones. A
@@ -547,3 +561,76 @@ for r in main HEAD HEAD~1; do
 done
 git checkout -q --detach; git rev-parse --verify --symbolic-full-name --end-of-options HEAD
 ```
+
+## The merge replay
+
+### Replaying commits onto a new parent, and folding fixups into their targets, are one function each of `git`, which answers one commit at a time `##replay-and-fold-answer-one-commit-at-a-time`
+
+`replay` replays a list of commits onto a parent, and `fold` replays a range with each fold's
+fixups merged into its target, both in `path@git@src/rewrite.rs`. Each returns a `Replay`, whose
+`step` merges the next commit onto the new parent by `merge_tree`, the base being the commit's own
+parent, and answers the commit, its parent's tree and the merge: the merged tree, or the tree with
+git's conflict markers and the paths in conflict. The caller writes the tree it accepts, by
+`write`, which may be a tree it changed, and `finish` answers the new head. The functions move no
+ref, touch no index and no working tree, and run no hook of the project: the caller moves the
+branch, per `design@git@ref-writes-never-overwrite-another-writer`, and brings the working tree
+along, per `design@git@worktree-brought-to-the-new-tip-after-the-branch-moves`. `fold` merges the
+changes of a target and its fixups in the order the range gives them, at the target's place, so a
+change that builds on an older one of the group is merged after it, whichever commit of the group
+is the target; the last of them takes the fold's message.
+
+Replaying and folding are operations in git's terms, so each is one function of the library, per
+`principle@an-operation-in-git-s-terms-is-the-library-s`, as rewording is; which commits, in which
+order, with which messages, which conflicts are acceptable and what the result must hold are the
+caller's. The rival, the history crate composing the replay from `merge_tree` and the object
+writer, loses on that principle, which names folding a fixup as one function of the library. The
+rival that hands the replay a callback to run on each tree loses on the same ground: which conflict
+is acceptable is a check of the result, the caller's, and the step API returns each tree to the
+caller with no type of the caller's in `git`, which depends on no crate of the workspace. The
+replay is one merge per commit rather than a scripted `git rebase -i`,
+`rejected@git@scripted-rebase-replays-the-commits`, or `git replay`,
+`rejected@git@git-replay-replays-the-commits`. That the loop gives a scripted rebase's trees, or
+stops where it stops, is measured by `cargo test -p knowledge-architect-history --test
+matches_rebase`, over the histories that test describes; one case departs by design, a gather the
+rebase completes with another tree at HEAD, which the history crate's verification refuses.
+
+**Relies on:**
+
+- `principle@an-operation-in-git-s-terms-is-the-library-s`
+
+### The merge replay needs git 2.40, which `merge_tree` checks before it runs `##merge-replay-needs-git-2-40`
+
+Every step of the replay runs `git merge-tree --write-tree --merge-base=<parent> <new parent>
+<commit>`, and `--merge-base` is new in git 2.40, per the release notes read in
+`path@git@docs/grounding/git.md`. So `merge_tree`, which `replay` and `fold` run, asks git's version
+first and refuses below `MERGE_TREE_FLOOR`, 2.40.0, with a typed error naming the version found and
+the floor, before it runs anything. The step passes three commits, so 2.40 is enough; a later git's
+`merge-tree` taking bare trees is not needed. The floor is checked in `git` rather than by each tool
+that calls it, per `design@knowledge-architect@git-crate`, which decides the version floor every
+question needs once: a second caller of `merge_tree` meets the same refusal. The rest of the library
+keeps the floor of `design@git@git-floor-for-commit-trees`. The refusal is tested by
+`cargo test -p knowledge-architect-git rewrite::tests` over a version below, at and above the floor,
+and through a command with a `git` first on `PATH` that answers `git version 2.39.5`, in
+`path@history@tests/git_too_old.rs`.
+
+**Relies on:**
+
+- `design@knowledge-architect@git-crate`
+
+### A rewrite brings the index and the working tree to its new tip by `read-tree -u -m <old> <new>`, once the branch has moved `##worktree-brought-to-the-new-tip-after-the-branch-moves`
+
+`update_worktree` of `path@git@src/worktree.rs` runs `git read-tree -u -m <old> <new>` once its
+caller has moved the branch from `old` to `new`: each file that differs between the two trees is
+written or deleted, and git refuses, changing nothing, where a file it would write differs from
+`old`'s in the index or in the working tree. So `git status` prints nothing after a rewrite run
+from a clean tree, and a change made in the working tree between the caller's check and the update
+is refused rather than overwritten, per `design@knowledge-architect@no-operation-loses-content`. The
+rival, `git checkout --force <branch>`, brings the tree along too and overwrites such a change. The
+undo a rewrite prints runs the same command the other way, `git read-tree -u -m <new> <old>`, with
+the same refusal. It refuses while `GIT_INDEX_FILE` is set, per
+`design@git@index-file-variable-kept`, and runs with `gc.auto=0`, per
+`design@git@writes-turn-automatic-gc-off`.
+
+**Relies on:**
+
+- `design@knowledge-architect@no-operation-loses-content`

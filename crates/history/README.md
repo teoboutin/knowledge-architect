@@ -64,9 +64,9 @@ returns its exit code.
   `Selection::Fixups`, each `fixup!`, `amend!` and `squash!` commit of the range folded into its target by git's
   autosquash convention. Both refuse, exit 1, a dirty tree, untracked files included, naming each path. Each step's merged
   tree is written as a commit no ref reaches, and the `TreeFixer` given to `run` writes that commit's generated files
-  again: `TreeFixer::regenerate` answers the new tree, or `FixError::Refused`, a refusal of the plan, exit 1, or
-  `FixError::Failed`, an `Err`. A conflict whose every path `TreeFixer::is_generated` answers true is resolved so; any
-  other stops the run, exit 1, naming the commit and the paths, as does a commit the rewrite would empty. Without `apply`
+  again: `TreeFixer::regenerate` answers a `Regenerated`, the new tree and the path of each generated file it wrote, or
+  `FixError::Refused`, a refusal of the plan, exit 1, or `FixError::Failed`, an `Err`. A conflict whose every path is
+  among the paths that commit's regeneration wrote is resolved so; any other stops the run, exit 1, naming the commit and the paths, as does a commit the rewrite would empty. Without `apply`
   the plan run writes objects no ref reaches; with it, the rewrite verifies the new commits against its plan, keeps the
   old head in a backup ref, moves the branch, brings the index and the working tree to the new tip, and prints the undo as
   two commands, the move of the branch back and `git read-tree -u -m <new> <old>`.

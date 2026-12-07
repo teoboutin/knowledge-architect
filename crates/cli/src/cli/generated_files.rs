@@ -6,11 +6,10 @@
 //! the two.
 
 use std::cell::RefCell;
-use std::collections::BTreeSet;
 use std::path::Path;
 
 use knowledge_architect_git::{self as git, ObjectId, TreeChange};
-use knowledge_architect_history::{FixError, TreeFixer};
+use knowledge_architect_history::{FixError, Regenerated, TreeFixer};
 
 use crate::check::commands::{self, NotGenerated};
 use crate::extension::Extension;
@@ -23,8 +22,6 @@ pub(super) struct GeneratedFiles<'a> {
     prefix: Vec<u8>,
     checker: &'a [&'a Path],
     extensions: RefCell<&'a mut [Box<dyn Extension>]>,
-    /// Every repository path a regeneration wrote, and those of the tip the run started from.
-    known: RefCell<Option<BTreeSet<Vec<u8>>>>,
 }
 
 impl<'a> GeneratedFiles<'a> {
@@ -49,7 +46,6 @@ impl<'a> GeneratedFiles<'a> {
             prefix: prefix.into_bytes(),
             checker,
             extensions: RefCell::new(extensions),
-            known: RefCell::new(None),
         })
     }
 
@@ -67,39 +63,10 @@ impl<'a> GeneratedFiles<'a> {
             .map(|(rel, text)| (repository_path(&self.prefix, &rel), text))
             .collect())
     }
-
-    /// The paths known to be generated, seeded at the first question with those of the tip the run
-    /// started from, `HEAD`, before any regeneration has run.
-    fn known(&self) -> std::cell::RefMut<'_, BTreeSet<Vec<u8>>> {
-        let mut known = self.known.borrow_mut();
-        if known.is_none() {
-            // A tip whose generated files cannot be computed, or no HEAD, seeds nothing: the
-            // question then rests on the regenerations alone, and a conflict on a path none of
-            // them wrote stops the run, the outcome with no hook.
-            let head = git::rev_parse(self.project, "HEAD")
-                .and_then(|hex| ObjectId::from_hex(&hex))
-                .and_then(|id| self.of_commit(&id).ok());
-            *known = Some(
-                head.unwrap_or_default()
-                    .into_iter()
-                    .map(|(path, _)| path)
-                    .collect(),
-            );
-        }
-        std::cell::RefMut::map(known, |k| k.as_mut().expect("seeded above"))
-    }
 }
 
 impl TreeFixer for GeneratedFiles<'_> {
-    /// A path is generated where the tip the run started from generates it, or a regeneration of
-    /// the run wrote it. A generated file is a function of the rest of its own tree, so the
-    /// question is asked of a commit; the replay asks it of a conflicted path before it regenerates
-    /// that commit, so the commits regenerated before it and the tip answer.
-    fn is_generated(&self, path: &[u8]) -> bool {
-        path.starts_with(&self.prefix) && self.known().contains(path)
-    }
-
-    fn regenerate(&self, root: &Path, commit: &ObjectId) -> Result<ObjectId, FixError> {
+    fn regenerate(&self, root: &Path, commit: &ObjectId) -> Result<Regenerated, FixError> {
         let generated = self.of_commit(commit).map_err(|e| match e {
             NotGenerated::Refused(why) => FixError::Refused(why),
             NotGenerated::Failed(why) => FixError::Failed(why),
@@ -109,10 +76,10 @@ impl TreeFixer for GeneratedFiles<'_> {
             .map_err(failed)?
             .tree();
         let mut changes = Vec::with_capacity(generated.len());
-        let mut known = self.known();
+        let mut paths = Vec::with_capacity(generated.len());
         for (path, text) in generated {
             let id = git::write_blob(root, text.as_bytes()).map_err(failed)?;
-            known.insert(path.clone());
+            paths.push(path.clone());
             // A regular file, as `index` writes it to the working tree and `index --staged` stages
             // a new entry.
             changes.push(TreeChange::Put {
@@ -121,8 +88,11 @@ impl TreeFixer for GeneratedFiles<'_> {
                 id,
             });
         }
-        drop(known);
-        git::write_tree(root, Some(&tree), &changes).map_err(failed)
+        let tree = git::write_tree(root, Some(&tree), &changes).map_err(failed)?;
+        Ok(Regenerated {
+            tree,
+            generated: paths,
+        })
     }
 }
 

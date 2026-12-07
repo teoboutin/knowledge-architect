@@ -177,8 +177,8 @@ What the rule admits today:
   the workflow possible, per `design@check@agents-table`; and its agents run under the `claude`
   harness, which the installed text is written for. Their means are recorded decisions, not parts
   of the named asks: the repository found by git from the project's directory, per
-  `design@git@repository-variables-dropped`, and git 2.36 or newer, per
-  `design@git@git-floor-for-commit-trees`, are means of the git ask, and each rule of the checker
+  `design@git@repository-variables-dropped`, and git 2.40 or newer, per
+  `design@git@git-floor-for-commit-trees` and `design@git@merge-replay-needs-git-2-40`, are means of the git ask, and each rule of the checker
   is a means of using the checker;
 - the maintenance crate, whose commands the installed text names, per
   `design@agent-skills@maintenance-crate-ask`, the hand mutation among them, per
