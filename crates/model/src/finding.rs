@@ -13,7 +13,7 @@ use crate::tree::TreeFinding;
 /// extension raises in phases 1 and 2. The variants but `Custom`, and their bricks, are internal to
 /// knowledge-architect, as the text they render is; a consumer reads a finding through [`ModelFinding::source`],
 /// [`ModelFinding::texts`] and [`ModelFinding::custom`], and an extension builds the variant
-/// `Custom` alone.
+/// `Custom` alone. The text a variant renders changes in any release, so a project never pins it.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum ModelFinding {
     /// A finding of the manifest's resolution, phase 1. Internal.

@@ -20,7 +20,8 @@ use crate::model::{Custom, Fix, Found, ModelFinding, RenderContext, Source};
 /// `commits` raises itself, and `Custom`, which is the extensions'. A consumer reads a finding
 /// through [`Finding::source`], [`Finding::texts`], [`Finding::fix`] and [`Finding::custom`], and
 /// an extension builds the variant `Custom` alone. Every other variant, and the family enums, are
-/// internal, as the text a variant renders is.
+/// internal, as the text a variant renders is: what [`Finding::texts`] returns, and what the binary
+/// prints of a finding, changes in any release, so a project never pins it.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Finding {
     /// A finding of phases 1 to 3, or of a reader of `model`.

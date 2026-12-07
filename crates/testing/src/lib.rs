@@ -44,10 +44,22 @@
 //! narrows or widens that check fails the suite with nothing to repair in the extension.
 //!
 //! **A test pins the set of findings it expects, not their count.** A count that moves says that
-//! something changed and not what. Compare the set of `(file, line)` pairs of
-//! `report.findings` with an expected set written in the test, or in a reference file the test
-//! reads: a failure then names each finding gained or lost. The wording of a finding is left out
-//! of the set, since a rewording is no change to what the check reports.
+//! something changed and not what. Compare the set of `report.findings` with an expected set
+//! written in the test, or in a reference file the test reads: a failure then names each finding
+//! gained or lost. An extension's finding is a `Custom`, which [`Finding::custom`] reads, told
+//! apart by its `check`, its `name` and its source.
+//!
+//! **The text of a finding is internal: a test never pins it.** What [`Finding::texts`] renders,
+//! and what the binary prints of a finding, changes in any release with no changelog entry, for the
+//! checker's findings and for the frame around an extension's, per
+//! `design@knowledge-architect@printed-output-internal-unless-named`.
+//! The variants of [`Finding`] but `Custom`, and the family enums they wrap, are internal too: a
+//! test of an extension pins none, since its mock plants only the defects whose findings the
+//! extension emits.
+//!
+//! [`Finding::custom`]: knowledge_architect_check::Finding::custom
+//! [`Finding::texts`]: knowledge_architect_check::Finding::texts
+//! [`Finding`]: knowledge_architect_check::Finding
 //!
 //! A test reads `report.checks`, `report.not_run` and `report.summaries` rather than the printed
 //! lines they produce. `report.checks` lists every check the last phase performed or was asked
