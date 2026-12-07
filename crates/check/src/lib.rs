@@ -64,7 +64,7 @@ pub use check::agents::finding::AgentsFinding;
 pub use check::changelog::finding::ChangelogFinding;
 pub use check::finding::Finding;
 pub use check::generated::finding::GeneratedFinding;
-pub use check::lists::finding::ListsFinding;
+pub use check::lists::finding::{Label, ListsFinding};
 pub use check::references::finding::ReferencesFinding;
 pub use check::registers::finding::RegistersFinding;
 pub use commands::history::finding::CommitsFinding;
