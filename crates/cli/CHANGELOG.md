@@ -8,6 +8,43 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: a finding is an enum, `knowledge_architect::Finding`, whose variant `Custom`
+  is the one an extension builds, and phases 1 to 3 return a `ModelFinding`, its variant `Custom`
+  likewise. An extension builds a finding as `Custom::at(CHECK, NAME, file, line, what, action)`,
+  `Custom::in_file(CHECK, NAME, file, what, action)` or `Custom::new(CHECK, NAME, source, what,
+  action)`, then `.into()`, `CHECK` its check's name and `NAME` its kind of finding, in place of
+  `Finding::at`, `Finding::in_file` or a struct literal, which are gone. It reads a finding through
+  `path()`, `line()`, `fix()`, `custom()` and `texts(&Default::default())` in place of the fields
+  `file`, `line`, `what` and `action`, which are gone. `Manifest::complaints`,
+  `Manifest::pin_complaint`, `Resolution.complaints`, `normalise_list` and `normalise_one` hold or
+  take `ModelFinding` in place of `Finding`; `ExtensionReport.findings` and the return of
+  `Prepared::check_message` keep the name `Finding` and hold the enum.
+- Migration, major: `document::Trouble` is an enum of the causes a document cannot be parsed, with
+  `texts()` in place of the fields `what` and `action`, and no `new` and no `Default`.
+  `Model::push_unreadable` takes a `Trouble`, and `Model::push_not_utf8` is gone: call
+  `push_unreadable(rel, Trouble::NotUtf8)`. The reason of `CargoTrouble::Unreadable` and the row of
+  `CargoTrouble::KeptOut`, reached through `Model::changelog_crates`, are typed values: call
+  `to_string()` where a `String` was read.
+- Migration, major: the text of a finding, what `texts` returns and what the binary prints of it,
+  is internal: it changes in any release with no entry. An extension's tests compare findings by
+  their variant, their source and, for an extension's own, the `check` and `name` of its `Custom`,
+  never by their text. Of what `klarch` prints, the exit codes and the last line of `check` and of
+  `commits`, `PASSED: …` or `FAILED: …`, are the interface; every other printed form is internal,
+  the forms of `anchors`, `changelog`, `worklist`, `worktree feature` and `transcript` included,
+  which were named before. A script that reads one of them reads it at its own risk, or calls the
+  library.
+- Migration, major: `check --fix` writes only after a full check, from the fixes its findings
+  carry. Over a tree whose phases 1 to 3 find anything it writes nothing, the installed files
+  included, and exits 1: run `install-agent-skills` to repair the installed set there. A refusal of
+  `--fix`, an extension whose preparation fails among them, exits 2 having written nothing.
+- Migration, major: `index` and `check --fix` refuse, exit 2 and writing nothing, a generated file
+  one of whose directories is a symbolic link, where `index` wrote through it: replace the link by
+  the directory.
+- New features, minor: the types of a finding's parts are at `knowledge_architect::`: `Custom`,
+  `ModelFinding`, `Source`, `Region`, `Position`, `CommitId` and `Fix`, with `Finding::source`,
+  `Finding::check`, `Finding::fix` and `Finding::rendered`. A `Custom` given a `Fix::Write` of a
+  file the extension lists as generated, by `Custom::with_fix`, is written by `check --fix`; a fix
+  of any other file makes `--fix` refuse, exit 2, writing nothing.
 - New features, minor: `CargoTrouble::repair` in `knowledge-architect-model`, reached through
   `Model::changelog_crates`: the repair of a changelog crate's `Cargo.toml` that the changelog
   checks cannot use, by its kind, which the `changelog` check's finding and the writers' refusal

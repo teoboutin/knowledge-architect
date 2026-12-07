@@ -8,6 +8,11 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: `Report.findings` holds `knowledge_architect::Finding`, an enum, and
+  `Stop.findings` holds `ModelFinding`; neither has the fields `file`, `line`, `what` and `action`.
+  A test compares the set of findings, an extension's own read by `custom()` and told apart by its
+  `check`, its `name` and its source, as the crate documentation says, and pins no finding's text,
+  which is internal.
 - Migration, major: `CHECKS`, re-exported from the module `run` of `knowledge-architect-check`,
   gains `lists`, its type `[&str; 6]`. A program that names its type changes it.
 
