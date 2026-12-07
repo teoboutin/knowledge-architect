@@ -94,10 +94,10 @@ impl Unread {
     /// refusal over it both state, per `principle@finding-names-the-repair`: a refusal of `index`
     /// runs no check, so it names the repair itself.
     pub const REPAIR: &str = "write it as an entry, `- <category>, <class>: <text>`, indent it \
-         under the entry it continues, or remove it; an entry's category is its first tag, so a \
-         crate's changelog holds no subsection heading, and a version heading is \
-         `## Next release` or `## <major>.<minor>.<patch>`, with no pre-release and no build \
-         metadata";
+         under the entry it continues, write it as a version heading, `## Next release` or \
+         `## <major>.<minor>.<patch>` with no leading zero, no pre-release and no build metadata, \
+         or remove it; an entry's category is its first tag, so a crate's changelog holds no \
+         subsection heading";
 }
 
 static TAG: LazyLock<Regex> =

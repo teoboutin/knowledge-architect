@@ -55,6 +55,15 @@ the session is never told to release them. A stub harness that ran each script w
 answering a take from its `--agent` names, was run once by the session that added the slots, over
 each script's run, its restarts and its application run; it is kept in no tree.
 
+Each of the three scripts also refuses an unknown value of `from` before any step, by one
+condition at the head of its body: `design-record-audit.js` and `tripwire-audit.js` accept
+`calibration`, `verify` and `application`, and `agentic-workflow-audit.js` accepts `verify`,
+`cluster` and `repairs`. Their steps branch on that value, so a condition that lets an unknown value
+through runs a restart the caller did not ask for. An example of a mutation nothing would catch:
+deleting `args.from !== 'cluster' &&` from the agentic-workflow script's condition refuses a
+restart at the cluster step. The agentic-workflow script's condition was run once under `node`, with
+stubs of `phase` and `agent`, by the session that added it; that run is kept in no tree.
+
 Source: finding 1 of the code-shape axis of the review before the merge of the intake of forty
 received retrospective files.
 
@@ -94,5 +103,6 @@ a wrong count reaches the owner's list as a fact the session copied, not one it 
 ### What would close it
 
 A test, run by `cargo x gates` with `node`, that runs the count logic of the three audit workflows
-over fixed agent returns and fails on a planted mutation such as the one above, by one of the two
-shapes of the leads, chosen under `skill@knowledge-architect-design`.
+over fixed agent returns, and their refusal of an unknown `from`, and fails on a planted mutation
+such as those above, by one of the two shapes of the leads, chosen under
+`skill@knowledge-architect-design`.

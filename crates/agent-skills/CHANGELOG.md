@@ -10,7 +10,8 @@ Versions with no category and no class: 0.1.0.
 
 - Workflow, patch: the agentic-workflow audit's saved workflow stops with an error before any step
   where `from` is set to a value other than `verify`, `cluster` and `repairs`, rather than running
-  its cluster step over files no earlier run wrote.
+  its cluster step over the confirmed findings an earlier run left in the scratch directory, as
+  this run's.
 - Workflow, patch: a plan document's "Status and audience" cites the planning skill's section
   "When a plan document leaves" for when it leaves, rather than restating the rule.
 - Workflow, patch: a harvest judges each item of its row against when a decision is recorded, as

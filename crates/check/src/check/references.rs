@@ -1495,8 +1495,11 @@ mod tests {
 
     /// The claim: a `path` reference at a spec, refused in the spec's own `README.md`, is reported
     /// with the repair as it reads at that file, which names the relative link to the file beside
-    /// it, and refused elsewhere with no such clause. Mutation checked: in `reported`,
-    /// `Some(rel)` made `None`; caught.
+    /// it, and refused elsewhere with no such clause, its repair compared whole there, per
+    /// `design@knowledge-architect@cause-text-by-fragment-unless-absence`, since the claim is that
+    /// it offers no link where `design@check@links-are-navigation-rows` admits none. Mutation
+    /// checked, each caught: in `reported`, `Some(rel)` made `None`; and in `link_clause` of
+    /// `model`, the `None` arm made to add a clause.
     #[test]
     fn a_path_at_a_plan_refused_in_its_readme_names_the_relative_link() {
         let m = manifest();
@@ -1523,7 +1526,13 @@ mod tests {
         assert!(readme[0].contains(link), "{found:#?}");
         let prose = at("notes/prose.md");
         assert_eq!(prose.len(), 1, "{found:#?}");
-        assert!(!prose[0].contains("navigation link"), "{found:#?}");
+        let whole = format!(
+            "cite the spec as `spec@{}@a-spec`, and from inside it its items as \
+             `<kind>@a-spec@<id>`; a plan document has one name, so `show` finds every citation \
+             of it",
+            "plans"
+        );
+        assert!(prose[0].ends_with(&whole), "{found:#?}");
     }
 
     /// The claim: an item of a plan resolves from inside its plan and is refused from outside
