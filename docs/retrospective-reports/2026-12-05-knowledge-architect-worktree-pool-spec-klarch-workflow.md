@@ -143,7 +143,7 @@ Members: 2026-12-05-knowledge-architect-worktree-pool-spec-klarch-workflow C1, 2
   lines of the files `--verify` writes are named printed forms, so a change to them is a change of
   the consumer interface. The subject act-verdicts-not-deduplicated of this intake asks `--verify`
   for another file over the same verdicts, and opens the `todo` entry
-  `worklist-verify-writes-no-compact-view-of-acts-or-gaps` of the query crate for it; the new entry
+  `issue@query@worklist-verify-writes-no-compact-view-of-acts-or-gaps` of the query crate for it; the new entry
   cites it, once both land in one commit.
 - **d. Its kind.** A defect of the checker's output, missing: the generated line is the record later
   readers count from, and which of its two values makes a verdict act is stated only in an agent's

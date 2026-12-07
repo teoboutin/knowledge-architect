@@ -29,6 +29,14 @@ plans for its design.
   the session's transcript;
   `design@agent-skills@dispatch-shape`, the take whose output such a workflow takes as its
   `args`, or which its setup agent runs; `issue@agent-skills@no-test-runs-a-saved-workflow-s-logic`.
+- A further instance: C1 of the workflow file of the branch on the code-split scout's units,
+  2026-12-06. The session built seven reviewers' briefs from the text output of `klarch worktree
+  take` with a `sed` template whose placeholder `TARGET` also matched inside `CARGO_TARGET_DIR`, so
+  every brief carried `export CARGO_` followed by the target path and `_DIR=`, and every reviewer
+  repaired its export line by hand. The file asked for a form of `take`'s output with one block per
+  agent ready to paste. The `--json` form of `design@worktree-pool@take-output` gives each value by
+  key, `agent`, `slot`, `path`, `target`, `scratch` and `jobs`, which a saved workflow takes whole
+  with no text substitution.
 
 ### Why it matters
 

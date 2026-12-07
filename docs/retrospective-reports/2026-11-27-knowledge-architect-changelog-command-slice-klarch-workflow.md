@@ -115,12 +115,12 @@ Members: 2026-11-27-knowledge-architect-changelog-command-slice-klarch-workflow 
 - **g. Its route.** An issue: the change is to the Rust source, under `skill@klarch-development`, on
   a branch of its own.
 
-- **h. The proposal.** Open `the-goals-home-s-readme-reaches-no-goal-agent` in
+- **h. The proposal.** Open `issue@query@the-goals-home-s-readme-reaches-no-goal-agent` in
   `register@query@issue`, the whole entry in the edits file of this subject; no change for the two
   answers on agent-facing text, which `design@query@record-is-every-register-entry` decides.
 
 Default: open an issue: a defect of `query` on the goals home's README reaching no goal agent; no change for the agent-facing text.
-Outcome: decided by the session: open an issue: `the-goals-home-s-readme-reaches-no-goal-agent`, kind `defect`, in query; no change for the two answers on agent-facing text, recorded by `design@query@record-is-every-register-entry`. Ground: the measurement of item b shows the definitions that `skill@knowledge-architect-goal-setting@goal-entry-shape` places in a directory home's README reach no goal agent of `design@query@goal-context-once`; the fix is Rust with a choice of shape, so a branch of its own.
+Outcome: decided by the session: open an issue: `issue@query@the-goals-home-s-readme-reaches-no-goal-agent`, kind `defect`, in query; no change for the two answers on agent-facing text, recorded by `design@query@record-is-every-register-entry`. Ground: the measurement of item b shows the definitions that `skill@knowledge-architect-goal-setting@goal-entry-shape` places in a directory home's README reach no goal agent of `design@query@goal-context-once`; the fix is Rust with a choice of shape, so a branch of its own.
 
 ## reword-has-no-command: rewording an older commit's message is carried by a hand-written script
 

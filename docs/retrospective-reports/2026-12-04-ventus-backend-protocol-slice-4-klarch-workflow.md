@@ -73,12 +73,12 @@ Members: 2026-12-04-ventus-backend-protocol-slice-4-klarch-workflow W2,
   The tool part of the answer on tools set up asks nothing and is an observation.
 - **g. Its route.** A decision on an installed head, whose design is open: an issue, kind
   `design`, in agent-skills, for a discussion under `skill@knowledge-architect-design`.
-- **h. The proposal.** Open the issue `the-restatement-rule-names-no-reader-scope` in the
+- **h. The proposal.** Open the issue `issue@agent-skills@the-restatement-rule-names-no-reader-scope` in the
   agent-skills issue home, holding the instance, the three shapes and the re-entry point. Default:
   that issue. Held by the session: the record leaves the shape open, and an issue decides none.
 
 Default: open an issue.
-Outcome: decided by the session: open an issue, `the-restatement-rule-names-no-reader-scope`, kind design, in agent-skills; the tool answer no change, an observation. Ground: the fix narrows `design@agent-skills@restatement-size-test`, a decision whose shape is open among three readings no recorded reason ranks, so it needs a discussion under `skill@knowledge-architect-design`, not an edit now.
+Outcome: decided by the session: open an issue, `issue@agent-skills@the-restatement-rule-names-no-reader-scope`, kind design, in agent-skills; the tool answer no change, an observation. Ground: the fix narrows `design@agent-skills@restatement-size-test`, a decision whose shape is open among three readings no recorded reason ranks, so it needs a discussion under `skill@knowledge-architect-design`, not an edit now.
 
 ## reversal-check-former-wording-search: the reversal check's search for a former wording is a hand grep
 

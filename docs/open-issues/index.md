@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-28 entries
+30 entries
 
 | kind | title |
 | --- | --- |
@@ -9,6 +9,8 @@
 | design | [A test left out on a system is held to the two kinds that the head on platform skips admits by a review alone, and one reached main](a-test-left-out-on-a-system-is-held-by-review-alone.md) |
 | design | [Which data of a command gains a machine-readable form or a library function is not decided](command-output-is-not-declared-a-contract.md) |
 | design | [Four leads for new decisions, named by the judges of the principle candidates, are not decided](four-leads-for-new-decisions-from-the-principle-judges.md) |
+| design | [The pull request opens only once the review is done, so the run on Windows and macOS starts late and finds early defects late](the-platforms-run-starts-only-once-the-review-is-done.md) |
+| design | [The sites a new published crate joins by hand are listed in no text, and each plan lists them again](the-sites-a-new-published-crate-joins-are-listed-in-no-text.md) |
 | design | [The facade head names neither `gates` nor `mutate`, two crates whose library is in the consumer interface](the-tools-facade-head-names-neither-gates-nor-mutate.md) |
 | observation | [On Windows a working directory spelled another way may rebuild the crates tied to their checkout, and on macOS `cargo run` copies a binary while another runs](a-cargo-run-rebuilds-or-replaces-a-binary-by-the-system.md) |
 | observation | [Whether a test's scratch directory is removed on Windows is not established](a-directory-a-test-holds-may-stay-on-windows.md) |
@@ -17,7 +19,7 @@
 | question | [Does a command find each test's recorded mutation whose quoted code has left the source?](no-command-finds-a-recorded-mutation-whose-code-left-the-source.md) |
 | question | [Nothing compares a project's pins of the checker, the gates library and the mutation library, and whether a drift between them fails loudly is not established](nothing-compares-the-pins-of-the-checker-and-its-two-libraries.md) |
 | todo | [A pull request's first CI run starts with no build cache, since nothing runs on main to fill one](a-pull-request-s-first-ci-run-starts-with-no-cache.md) |
-| todo | [A session cannot discard its own uncommitted draft of a path by restoring the path](a-session-cannot-discard-its-own-draft-by-a-restore.md) |
+| todo | [A session cannot discard its own uncommitted draft of a path by restoring the path, nor amend the newest commit with its own staged repair](a-session-cannot-discard-its-own-draft-by-a-restore.md) |
 | todo | [A typed command prints and can end the process, rather than returning its data](a-typed-command-prints-and-exits-rather-than-returning-data.md) |
 | todo | [A typed command trusts its caller to have configured the manifest, and answers wrongly when it has not](a-typed-command-trusts-its-caller-to-have-configured-the-manifest.md) |
 | todo | [Design heads stand on heads they do not cite, so no list names the reliance](heads-stand-on-heads-they-do-not-cite.md) |

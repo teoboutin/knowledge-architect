@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-40 entries
+43 entries
 
 | kind | title |
 | --- | --- |
@@ -18,6 +18,8 @@
 | deferred | [The citation regime could be offered by `check` over any pinned text](citation-regime-over-any-pinned-text.md) |
 | deferred | [The agent configuration serves one provider's harness](configuration-for-several-agent-providers.md) |
 | deferred | [A project cannot reference an entry of another project](cross-project-references.md) |
+| design | [The repair of a bare id names only the live entry, where the span names an entry the work removed](a-bare-id-repair-retargets-a-span-that-names-a-removed-entry.md) |
+| design | [A generated index that conflicts at a rebase stop cannot always be regenerated](a-generated-index-at-a-rebase-stop-cannot-always-be-regenerated.md) |
 | design | [A plan item named as a plain `#<id>`, inside its plan or outside it, is read by no check](a-plain-hash-item-name-is-read-by-nothing.md) |
 | design | [A quotation beside a reference is not checked against the entry it cites](a-quotation-beside-a-reference-is-not-checked-against-its-entry.md) |
 | design | [The head on the per-commit gate says a stricter checker fails every earlier commit of the branch, where it fails only a commit whose tree breaks the new rule](a-stricter-checker-is-said-to-fail-every-earlier-commit.md) |
@@ -38,6 +40,7 @@
 | question | [An extension reads its manifest table as a `toml::Value`, so `check`'s toml version is part of the public API](manifest-table-exposes-the-toml-crate.md) |
 | question | [Does the `"self"` pin hold where a project commits a copy of the checker's crate and builds from it](the-self-pin-is-accepted-over-a-tracked-copy-of-the-checker.md) |
 | question | [Whether a branch that makes the checker stricter is rare in this repository](whether-stricter-checker-changes-are-rare-in-this-repository.md) |
+| todo | [A level-two section of a plan's `README.md` that the fixed list does not name passes the check](a-plan-readme-s-level-two-section-outside-the-fixed-list-passes.md) |
 | todo | [An extension cannot see which register, anchor or entry a document belongs to](an-extension-cannot-see-which-register-a-document-belongs-to.md) |
 | todo | [`commits` sees a citation of a branch commit by SHA only when the cited commit is in the range it judges](branch-sha-citations-are-judged-within-the-range-only.md) |
 | todo | [No check holds that a project's changelog crates declare one `repository`](no-check-holds-that-the-changelog-crates-share-one-repository.md) |

@@ -1,0 +1,72 @@
+---
+kind: design
+---
+# The pull request opens only once the review is done, so the run on Windows and macOS starts late and finds early defects late
+
+## Summary
+
+`design@knowledge-architect@ci-trigger-shape` opens a branch's pull request once it is rebased and
+its review's repairs are pushed, on the premise that a run in the middle of the work has a verdict
+of little value. `platforms.yml`, which runs Windows and macOS on pull requests only, then starts
+after the review. On one branch both of its failures came from tests written before the review
+began, which no repair touched, and the owner twice changed the order by hand.
+
+## Details
+
+### What
+
+The texts, on main at `v0.11.0-412`:
+
+- `path@knowledge-architect@CLAUDE.md`, `## Git` point 4: "Once the branch is rebased and the
+  repairs are pushed, open its pull request, not as a draft"; point 5 reads the platforms run after
+  the merge, per `design@knowledge-architect@post-merge-platform-read`.
+- `design@knowledge-architect@ci-trigger-shape`: "so a run judges the work as it reaches main,
+  never a state in the middle of the work, whose verdict has little value and is one more thing an
+  agent watches".
+
+The instance: P1 of the project file 2026-12-05-knowledge-architect-permanent-worktree-slots, the
+branch that built the worktree pool, begun at `v0.11.0-117`. The owner first asked that the merge
+wait for the Windows gate, stricter than point 5; later, while the review's last record-only rounds
+ran, the owner asked the pull request opened to start the Windows job early, since those rounds
+would change no source. The Windows job then failed twice, each a failure only Windows shows: the
+runner's `core.autocrlf` in two tests of the git crate, and a verbatim path prefix in a test of
+`path@testing@tests/worktree.rs` that runs only once the earlier binaries pass. Both tests came
+from step commits present when the review began, and no repair touched them. Each fix was a
+test-only commit and one more run. The job's length is measured in
+`issue@knowledge-architect@the-windows-ci-job-is-spent-in-two-test-binaries-that-start-processes`.
+
+Suspected mechanism, in one sentence: the head's premise holds for `ci.yml`, whose gates the
+session runs before the merge, and not for `platforms.yml`, whose failures only its machines show
+and come from tests written early.
+
+The shapes, none ranked by the record:
+
+- the pull request opens once the branch's code is final, which may be before the review's
+  record-only rounds end, point 4 reworded, as the project file proposes; a branch whose review
+  repairs change code pays one more platforms run;
+- point 5's read of the platforms run moves before the merge for a branch the platforms could
+  judge, which `design@knowledge-architect@blocking-jobs` and the post-merge read decide against
+  today;
+- no change, the owner directing the order when a branch looks platform-sensitive, as on this
+  branch.
+
+A run started by a dispatch rather than a pull request satisfies no required check, per
+`rejected@knowledge-architect@ready-and-dispatched-runs`, and making every system block a merge
+brings back `rejected@knowledge-architect@every-system-blocks-a-merge`.
+
+Re-entry point: the next change to `design@knowledge-architect@ci-trigger-shape` or to
+`platforms.yml`'s trigger, or the next branch whose platforms run fails after its review on a test
+the review did not touch. A further instance is added here.
+
+### Why it matters
+
+Each failure only Windows shows, found after the review, costs a test-only commit and one more
+slow run after the work was judged done, and the owner's time to change the order by hand. It
+strains `design@knowledge-architect@ci-trigger-shape`, whose premise the instance defeats for
+`platforms.yml`, and serves `goal@branch-work-shaped-for-review`.
+
+### What would close it
+
+A decision under `skill@knowledge-architect-design` on when a branch's pull request opens, or when
+the platforms run is read, written in `design@knowledge-architect@ci-trigger-shape`, in the heads
+it reaches and in `## Git` points 4 and 5; or a ruling that the order stays, with the reason.

@@ -1,14 +1,16 @@
 ---
 kind: observation
 ---
-# A dispatched agent can hand back while agents it dispatched in the background still run
+# A dispatched agent can hand back while agents it dispatched, or commands it started, still run in the background
 
 ## Summary
 
-A dispatched agent that dispatches agents of its own in the background can end its turn, and so
-hand back to its dispatcher, while those agents still run. Two retrospectives of this repository
-report five such hand-backs; after one of them the main session took two running auditors for
-stopped and removed their worktrees. Where a background child's result goes once its dispatcher has
+A dispatched agent that dispatches agents of its own in the background, or starts a shell command
+in the background, can end its turn, and so hand back to its dispatcher, while those agents or
+that command still run. Two retrospectives of this repository report five such hand-backs of
+agents; after one of them the main session took two running auditors for stopped and removed their
+worktrees. Three later sessions report the same of agents and of commands, with the costs listed
+under "What". Where a background child's result goes once its dispatcher has
 handed back is reproduced in the harness's own issue tracker: to the main session. It reads as a
 defect of the harness rather than of the workflow's text, and dispatching such children in the
 foreground is ruled out.
@@ -26,6 +28,33 @@ foreground is ruled out.
   steps, reporting two auditors "still running"; the main session found no result files, took them
   for stopped and removed both worktrees; both were still running, one finished in the main
   checkout, and their reports reached the main session directly.
+- The scoped record search's workflow file, 2026-12-04, its answer on agents that returned
+  unfinished: a measurement agent handed back "with its own nine helper agents still running"; the
+  session, not seeing them, launched a workflow that classified the same searches again, about 2.1
+  million subagent tokens, which then served as the second reading.
+- W1 of the workflow file of thaum's slice on announced costs, 2026-11-26, checker 0.10.0: an
+  installed adversarial reviewer returned its final report while six shell loops it started in the
+  background, `until grep -q DONE <log>; do sleep N; done`, waited on a log line that never came;
+  they ran for more than an hour, and the owner found them, not the session. The harness reported
+  the agent as "waiting on its own background work", which the session read as its ordinary state.
+  The session then added "leave no background loop running when you return" to every later brief,
+  and two later agents still stopped with background work running, live both times, as a listing of
+  the processes showed. The file proposes: "an agent stops every background command it started
+  before it returns, or names it in its report with what it waits for".
+- W5 of the workflow file of thaum's session on cost parts, 2026-11-27, checker 0.10.0: a repair
+  agent handed back with six commits pushed and two drafted but uncommitted while its full test run
+  went on; the session left its 18 uncommitted files alone, the run finished cleanly, the agent did
+  not resume, and the owner asked about an hour and three quarters later whether it still ran,
+  after which the session resumed it by message. Three other agents reported as waiting did resume,
+  and several agents tried `sleep N; cat <output>`, which the harness blocked. The file proposes
+  that an agent does not hand back while a command it needs runs, and waits in the foreground or
+  with the harness's wait tool.
+- What the three files do not hold: the owner's word on what each session would have lacked
+  without an instruction, which `design@agent-skills@behaviour-additions-need-real-use` asks before
+  one is added; the intake of 79 files put that question to the owner, with the default that no
+  instruction is added, and the owner took the default. A foreground wait for a
+  shell command meets the trade of the foreground dispatch ruled out below, a dispatcher blocked
+  until the command returns.
 - What the files report of the mechanism: a child dispatched in the background keeps running after
   its dispatcher's turn ends, and its result reaches the main session, not the dispatcher.
 - The harness's issue tracker holds the mechanism, reproduced: anthropics/claude-code#108513, a
@@ -56,6 +85,8 @@ session that then removes their worktrees, or dispatches the same work again, lo
 an instruction about how an agent behaves is added only on evidence from real use, per
 `design@agent-skills@behaviour-additions-need-real-use`, and the owner reported that, as far as
 the owner knows, no session misbehaved on it.
+The owner's report predates the three later instances under "What", whose costs the owner met: the
+loops the owner found, and the agent the owner asked about.
 
 ### What would close it
 

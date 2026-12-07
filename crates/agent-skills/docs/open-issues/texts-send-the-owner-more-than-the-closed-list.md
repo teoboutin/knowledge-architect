@@ -41,6 +41,16 @@ necessarily one change per text. The texts left:
   with the audit and proposed sending the owner the removal of three heads of the split that fail
   every entry test, while the planning skill makes that edit the conforming step's own work, since
   it writes no new argument and changes no word of the owner.
+  The same branch met it again at its implementation's design audit: a split of a head proposed as
+  an owner's question, which the session decided (W2 of
+  2026-11-30-knowledge-architect-retrospective-slips-klarch-workflow).
+  Another instance, in a project that uses the workflow, under 0.11.0, 2026-12-01 (W2 of
+  2026-12-01-ventus-protocol-slice-2-klarch-workflow): the auditor's drafts proposed outcomes from
+  the audit's design-record axis, one of them "put to the owner, on the owner list: no row of the
+  axis's outcome table names an argument added to a head", an edit the planning skill sends to
+  `skill@knowledge-architect-design`; the session routed it by the planning skill. The file proposes
+  that the agent's definition say a draft's proposed outcome follows the dispatching skill's routing
+  where the brief names one, and the audit's table only under the audit, one instruction added.
 
 The retrospective intake's texts, and the admission standard's routing of a growth of instructions,
 a provable gap's fill and an instruction no agent performs, were brought into line by the work of

@@ -1,7 +1,7 @@
 ---
 kind: todo
 ---
-# A session cannot discard its own uncommitted draft of a path by restoring the path
+# A session cannot discard its own uncommitted draft of a path by restoring the path, nor amend the newest commit with its own staged repair
 
 ## Summary
 
@@ -9,6 +9,9 @@ The rule that no operation loses content bars a restore of a path that holds unc
 even where the content is a draft the session wrote and decided to throw away, which is the purpose
 of the restore. An exception for that case is proposed, bounded by a check, before the command,
 that the path holds nothing else.
+A second case meets the same rule: an amend of the newest commit whose whole content is the
+session's own staged repair, with nothing else uncommitted, which loses nothing and is barred as a
+history edit with a dirty tree.
 
 ## Details
 
@@ -30,6 +33,25 @@ the commit "[transcript] The user name is replaced as a final path segment too, 
 text or before a character that cannot continue a segment". It reported the breach. The only content
 lost was that draft; the previous commit held everything else, and the tree was clean after.
 
+The second case: in the slice that added `cargo-reader`, P3 of the project file
+2026-11-27-knowledge-architect-cargo-reader-slice, a review asked for a one-line repair of a claim
+in the newest commit. The repair was staged and nothing else in the tree was uncommitted, so
+`git commit --amend` would have recorded exactly the staged content and left the tree clean. The
+root `CLAUDE.md`, `## Git` point 2, lists `commit --amend` among the operations barred while
+uncommitted changes exist, per `design@knowledge-architect@history-edited-only-with-a-clean-tree`,
+so the session committed it with `--fixup` and folded it by an autosquash rebase on a clean tree,
+then checked the content diff and the commit count. That head's two reasons: a history edit that
+checks out trees writes over working-tree content, which an amend does not, since it checks out no
+tree; and with a clean tree `git diff <old-head> HEAD` verifies that the rewrite lost nothing. For
+this case the proposed precondition is that, just before the amend, `git diff` shows nothing and
+`git diff --cached` shows only the repair; the verification is then `git diff HEAD@{1} HEAD` equal
+to that staged diff, and a clean tree after (an assumption the discussion checks against the
+head's second reason). `klarch history reword`, the head's second exception, does not cover it: it
+changes no tree, so it repairs a message, never content.
+
+Both cases are one operation whose whole effect on uncommitted content is on content the session
+itself wrote, to commit or to drop; one discussion can state that condition and its check once.
+
 Losing the draft was the purpose of the command, so the content the rule exists to keep was not
 at stake. The proposed exception: a session may discard its own uncommitted change to a path by
 restoring the path, where, just before the command, it verifies that it will lose no more than it
@@ -48,11 +70,14 @@ The rule as written makes an ordinary discard a breach, so either a session spen
 content it means to drop, or it breaks the rule and reports it, as in the instance; a rule broken
 for a harmless purpose teaches that it can be broken. It strains
 `design@knowledge-architect@no-operation-loses-content`.
+The amend case costs a fixup commit and a rebase per such repair, and strains
+`design@knowledge-architect@history-edited-only-with-a-clean-tree`.
 
 ### What would close it
 
 A design discussion under `skill@knowledge-architect-design` on its own branch that decides the
-exception, its precondition and its wording, and rewrites
-`design@knowledge-architect@no-operation-loses-content` and the root `CLAUDE.md`, `## Git` point 2,
-to it; or that keeps the rule with this cost stated in the head, and deletes this entry with that
-reason.
+exception for each case, its precondition and its wording, and rewrites
+`design@knowledge-architect@no-operation-loses-content`,
+`design@knowledge-architect@history-edited-only-with-a-clean-tree` and the root `CLAUDE.md`,
+`## Git` point 2, to it; or that keeps the rule for a case with its cost stated in the head, and
+deletes this entry with that reason once both cases are ruled.

@@ -1,13 +1,15 @@
 **Generated — do not edit.** `cargo klarch index`
 
-16 entries
+19 entries
 
 | kind | title |
 | --- | --- |
 | defect | [A quotation whose last word is cut from its punctuation is refused as words "not in this order"](a-quotation-cut-from-its-punctuation-is-refused-as-out-of-order.md) |
 | defect | [A register's home given as a file of the work is read twice, and its words leave every agent's bound](a-register-home-given-as-work-is-read-twice-and-shrinks-every-agent-s-bound.md) |
 | defect | [`show` answers otherwise than the check on some references, and `issues` calls a new file's date unknown](show-answers-otherwise-than-the-check-on-some-references.md) |
+| defect | [A goals home in the directory shape gives no goal agent its README, where the definitions its goals share sit](the-goals-home-s-readme-reaches-no-goal-agent.md) |
 | defect | [On Windows `worklist` names its reports with a backslash and its files with a verbatim prefix, which the record search's workflow does not read](worklist-spells-its-paths-by-the-system-where-the-search-workflow-reads-slashes.md) |
+| design | [No line of `generated-lines.md` tells an act verdict from a light one](no-generated-line-tells-an-act-verdict-from-a-light-one.md) |
 | design | [The title listing split by search unit packs no unit with another, so each unit takes a seed reviewer of its own](the-title-listing-split-by-search-unit-packs-no-unit-with-another.md) |
 | todo | [A record searcher fills its report by a script or a whole rewrite of its own](a-searcher-fills-its-report-by-a-script-of-its-own.md) |
 | todo | [No command counts a tripwire's horizon](no-command-counts-a-tripwire-s-horizon.md) |
@@ -20,3 +22,4 @@
 | todo | [Two answers of `show` that differ from what the check reads, fixed on one branch](show-s-answers-on-one-branch.md) |
 | todo | [The record search's selection could follow the `**Relies on:**` lists alone once they are complete](the-selection-could-follow-the-relies-on-lists-alone.md) |
 | todo | [`worklist` reports no slice audit's work above half its bound](worklist-reports-no-slice-audit-work-above-half-its-bound.md) |
+| todo | [`worklist --verify` writes no view that gives each act verdict's entry once, nor one line per gap of `gaps.md`](worklist-verify-writes-no-compact-view-of-acts-or-gaps.md) |

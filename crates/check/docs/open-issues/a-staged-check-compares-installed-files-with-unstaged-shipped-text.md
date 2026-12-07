@@ -60,6 +60,11 @@ A further one, from the standing answers of
 `check --staged`, which failed as an artifact of staging installed copies apart from their sources,
 and committed past it, the failure seen.
 
+Another, C2 of 2026-12-05-knowledge-architect-one-bounded-path-klarch-workflow, on a build at
+`v0.11.0-72`: an implementing agent met the finding on each step of its branch that edited the
+installed text's source, the installed copies reported as differing from the shipped text while
+source edits sat unstaged.
+
 ### Why it matters
 
 `design@check@staged-check-semantics` states that `check --staged` applies `check`'s rules "as on a

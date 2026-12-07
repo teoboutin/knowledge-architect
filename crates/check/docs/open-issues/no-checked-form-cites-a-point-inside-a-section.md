@@ -30,6 +30,12 @@ start, and only a reviewer reading by hand found them.
   the section that hosts each differs per host and a fragment holds no slug.
 - The case, this repository's agent-configuration-entities milestone: three citations in words
   went stale or were wrong from the start; a fidelity reviewer reading by hand found them.
+- A project's own skill, cited by number from inside itself: `skill@klarch-release` numbers its
+  steps and cites them as "step 9", "steps 2 and 4 to 8" and "step 11", among others. In this
+  repository's session on the dev profile and CI, 2026-12-02, P3 of its project file, a new check
+  and a failure case could not be added as steps of their own, since each insertion renumbers the
+  steps those citations name; the session opened an existing step with them instead. It proposes
+  citing the steps by section or by the step's name.
 - `check`'s rejected design on register entries at level three,
   `rejected@model@slug-at-any-heading-or-cell`, concerns defining entries, not citing sections.
 

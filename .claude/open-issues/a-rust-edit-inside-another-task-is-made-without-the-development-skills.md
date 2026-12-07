@@ -5,10 +5,10 @@ kind: design
 
 ## Summary
 
-Four small edits of this repository's Rust source were made inside another task, the first three by
-a session and the fourth by an agent a session dispatched, two of them one-line edits inside text
-work. None of the four loaded `skill@klarch-development`, and the first three did not load
-`skill@knowledge-architect-development` either; whether the fourth did is not established.
+Six small edits of this repository's Rust source were made inside another task, four by a session
+and two by an agent a session dispatched, two of them one-line edits inside text work. None of
+the six loaded `skill@klarch-development`; five did not load
+`skill@knowledge-architect-development` either, and whether the fourth did is not established.
 The instruction is delivered at the session's start; the edit comes later, inside the other task.
 Where to deliver it at the moment of the edit is a design question with three rivals.
 
@@ -25,7 +25,7 @@ The instruction and its two deliveries, both read at the session's start:
   use, together with `skill@knowledge-architect-development`, ... before starting or iterating on
   any change to this repository's Rust source".
 
-The instances, from this repository's retrospective files, three project files and one workflow
+The instances, from this repository's retrospective files, five project files and one workflow
 file:
 
 - the intake of seventeen files, 2026-10-31, P1: a row of a test constant edited in an
@@ -48,6 +48,17 @@ file:
   say whether the agent loaded `skill@knowledge-architect-development`. This instance meets the
   entry's re-entry point, "the next instance", and the edit was made by a dispatched agent under a
   brief, one of the homes the second rival names.
+- the split reach rule, 2026-12-05, P1 of its project file, a session at `v0.11.0-169`: a row of
+  `FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs`, added as a step of editing shipped text, which
+  `path@agent-skills@CLAUDE.md` delivers with the editing procedure; neither development skill was
+  loaded, the gates passed, the row being data, and no review flagged it;
+- the consumer interface and the thread slug, 2026-12-06, P1 of its project file, at
+  `v0.11.0-190`: the implementer a session dispatched on the second branch edited the doc comment of
+  `id` in `path@query@src/id.rs`, an example only, beside its text work. The brief listed the files
+  to read first and named neither development skill; the implementer's transcript shows neither
+  loaded, and the agent-configuration skill read by its section headings alone though it then
+  edited installed text. The gates passed, and the agent-facing-text reviewer found no failing
+  statement. The second instance by an agent under a brief.
 
 The suspected mechanism, in one sentence: an instruction read at the session's start is not
 recalled at an edit of Rust made inside a task that looks like text work.

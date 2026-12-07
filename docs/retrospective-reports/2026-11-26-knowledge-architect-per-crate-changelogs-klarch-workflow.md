@@ -146,7 +146,7 @@ Members: 2026-11-26-knowledge-architect-per-crate-changelogs-klarch-workflow C1,
   subject and `gaps-file-no-compact-view`, with the owner's take-in as the question that opens it.
 
 Default: open an issue: a new `todo` entry in the query crate's issue directory, covering this subject and `gaps-file-no-compact-view`.
-Outcome: decided by the session: open an issue, the new `todo` entry `worklist-verify-writes-no-compact-view-of-acts-or-gaps` of the query crate. Ground: the work changes the list of `design@query@occasion-shaped-output` and needs the owner's take-in under `goal@tasks-a-tool-does-better-are-the-tool-s`, so it needs a branch of its own; the entry holds the question, as the take-in questions of earlier intakes were held.
+Outcome: decided by the session: open an issue, the new `todo` entry `issue@query@worklist-verify-writes-no-compact-view-of-acts-or-gaps` of the query crate. Ground: the work changes the list of `design@query@occasion-shaped-output` and needs the owner's take-in under `goal@tasks-a-tool-does-better-are-the-tool-s`, so it needs a branch of its own; the entry holds the question, as the take-in questions of earlier intakes were held.
 
 ## report-file-redirect-for-every-dispatch: the shell write of a report file reaches reviewers only
 

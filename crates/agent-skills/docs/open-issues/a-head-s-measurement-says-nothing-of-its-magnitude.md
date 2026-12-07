@@ -17,11 +17,20 @@ This repository's root `CLAUDE.md` keeps the magnitude out of a head; the instal
 The rule is `path@agent-skills@fragments/head-ground.md`, which the primer and the decision-recording
 skill host, and `design@agent-skills@standing-argument-in-head` decides it.
 
-Instance: W5 of the workflow file and P1 of the project file of the retrospective of the session
+First instance: W5 of the workflow file and P1 of the project file of the retrospective of the session
 that built `klarch worklist`, 2026-10-25. The harvest wrote measured magnitudes into heads, word
 loads taken by a hand script before the command existed and an entry count, and four review axes
 found figures stale at the commit or not reproduced by the named command. The root rule,
 `instructions@where-knowledge-goes`, was read at the session's start and needed at the harvest.
+
+Second instance, from an adopting project on knowledge-architect 0.10.0: W1 of
+2026-12-02-thaum-invariant-checks-slice-2-klarch-workflow. A harvest agent read "the measurement it
+rests on" as the measured figures and wrote magnitudes into several heads and `rejected` entries,
+the same figure in up to five homes, where the project's own rule allows only the claim, the
+command and the direction; the project's routing review caught it. The file proposes a rewording
+to the same effect: "the claim of the measurement it rests on, with the command that takes it
+again … ; the figures stay in the message of the commit that took them, which the head names by
+its subject".
 
 The proposal: one sentence in the installed rule, that a magnitude over a corpus that changes stays
 in the commit that took it, and the head keeps the claim, the command and the direction that would

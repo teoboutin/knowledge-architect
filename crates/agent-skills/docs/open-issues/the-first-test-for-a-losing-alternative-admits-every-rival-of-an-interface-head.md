@@ -83,6 +83,23 @@ reading, each refutation stated in the head that meets it,
 `design@knowledge-architect@entry-owning-component`
 and `design@knowledge-architect@changelog-per-published-crate`, none meeting test 2, 3 or 4.
 
+A further instance, on test 3's own letter: W1 of the workflow file of the branch on the code-split
+scout's units, 2026-12-06. A rival, the scout's units as "module and Component", undefined, was
+refuted by two recorded dispatches of real use. The decision-record and design-conformance reviewers
+read those dispatches as "evidence that cost work to obtain" and asked for a `rejected` entry; the
+session read the derivation sentence as deciding, since a reader derives the refutation again from
+the head, and wrote none, arguing it in the message of the commit "[agent-skills] The code-split
+scout weighs Rust source files, Rust modules and crates, and no other file the work writes into".
+Where a refutation both rests on evidence that cost work and can be derived again from the head,
+test 3's words admit it and the derivation sentence excludes it; test 3's list, "a measurement, a
+prototype, a survey of other projects", also names no observation of real use. So the question of
+which tests the derivation limits reaches test 3 itself.
+
+A further instance, from an adopting project: W3 of the retrospective workflow file
+2026-12-01-ventus-protocol-slice-1-klarch-workflow. A slice's harvest admitted on test 1 every one
+of the slice's seven losing alternatives, and four more that its review found, since each rival of a
+protocol decision would change the protocol; two decision-record reviewers accepted that reading.
+
 ### Why it matters
 
 `rejected@agent-skills@every-losing-thread-recorded` is `live`, with the owner's judgement that the

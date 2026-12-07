@@ -82,13 +82,13 @@ and its answer on references without a checked form;
 - **g. Its route.** An issue, kind `design`, in agent-skills, whose discussion decides the form and
   the finding's repair together, under `skill@knowledge-architect-design`.
 - **h. The proposal.** Open the issue
-  `a-record-of-a-deliberation-has-no-form-for-an-entry-another-branch-removed`. The scripted rewrite
+  `issue@agent-skills@a-record-of-a-deliberation-has-no-form-for-an-entry-another-branch-removed`. The scripted rewrite
   after a rebase (milestone plan C2 and its answer) needs nothing beyond it: its proposal is "none
   beyond the work already planned", and `klarch history reword` now serves the message half. Held by
   the session.
 
 Default: open an issue.
-Outcome: decided by the session: open an issue, `a-record-of-a-deliberation-has-no-form-for-an-entry-another-branch-removed`, kind design, in agent-skills; the scripted rewrite no change. Ground: five occurrences in three files show the missing form, and every proposed fix changes `principle@plain-text-is-no-repair`, `design@agent-skills@plain-text-exceptions` or `design@check@backticked-bare-id`, or crosses `principle@no-history-beyond-the-branch`, a decision whose shapes no recorded reason ranks.
+Outcome: decided by the session: open an issue, `issue@agent-skills@a-record-of-a-deliberation-has-no-form-for-an-entry-another-branch-removed`, kind design, in agent-skills; the scripted rewrite no change. Ground: five occurrences in three files show the missing form, and every proposed fix changes `principle@plain-text-is-no-repair`, `design@agent-skills@plain-text-exceptions` or `design@check@backticked-bare-id`, or crosses `principle@no-history-beyond-the-branch`, a decision whose shapes no recorded reason ranks.
 
 ## installed-file-change-answers: the answers on an installed file changed
 

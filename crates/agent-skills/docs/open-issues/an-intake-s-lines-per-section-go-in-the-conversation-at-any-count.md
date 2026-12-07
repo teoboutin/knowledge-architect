@@ -31,7 +31,12 @@ Instances:
 - the intake of forty-seven files, 2026-11-14, meets the same case: 307 sections, 172 with an
   outcome. The session generated the lines, about 400, into a file by a script; the harness could
   not deliver the file to the owner, since the session was on no project thread, so the lines were
-  never shown (W4 of 2026-11-15-knowledge-architect-intake-forty-seven-files-klarch-workflow).
+  never shown (W4 of 2026-11-15-knowledge-architect-intake-forty-seven-files-klarch-workflow);
+- the intake of twenty files, 2026-11-26, meets it again: 199 sections. The session wrote the lines
+  to a file, gave its path, said it departed from the letter, and put only the nine owner items in
+  the conversation; asked about the take-in items, the owner asked only for what functionality each
+  would bring, less than the longer list held (W1 of
+  2026-11-26-knowledge-architect-intake-twenty-files-klarch-workflow).
 
 The suspected mechanism, in one sentence: a fixed place for the lines, chosen for a batch of a few
 files, does not scale with the count of sections.

@@ -74,6 +74,13 @@ The search at the change of the retrospective intake's division of its items, 20
 a script of the searcher's own, `fill.py`, stands in the directory of 21 of them, with a second,
 `fix.py` or `ext.py`, in several, to extend quotations.
 
+The two searches of the session that planned the milestone on the consumer interface and removed
+the head on thread slugs, 2026-12-06, on a tree at `v0.11.0-190-g2c3e6b7a`, C2 of
+2026-12-06-knowledge-architect-consumer-interface-and-thread-slug-klarch-workflow: 7 of 13
+searchers, then 7 of 9, left a `fill.py` in their directories, one also a `fix.py`, counted with
+`find <search> -name '*.py'` over the two search directories. Whether the others rewrote the file
+whole is not established. Both searches passed `worklist --verify`.
+
 The harness's edit tool replaces one exact string per call, so filling a report of 90 lines by it
 costs 90 calls. Not established: whether another harness offers a cheaper edit.
 

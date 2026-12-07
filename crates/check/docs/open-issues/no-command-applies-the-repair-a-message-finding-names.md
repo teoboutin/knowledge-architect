@@ -27,7 +27,23 @@ Instances seen, from retrospective files:
 - the development-and-components milestone of this repository, 2026-11-02: 21 findings on one
   audit's message, applied by a script, then an amend;
 - the revision of the rules on Components, 2026-11-03: 41 findings on a message and 49 on its
-  rewording, applied in a loop.
+  rewording, applied in a loop;
+- this repository's branch on the goal case answered by layer, 2026-12-05, C1 of its workflow
+  file: a first commit's message cited eleven entries without backticks; `commits` named each with
+  the repair "write it in backticks", every one resolved, and the session applied them by a regex
+  over the message file, then an amend;
+- this repository's milestone on review rounds, 2026-12-06, C1 of its workflow file: after a goal
+  was removed and a head reversed, `check` and `commits` named each stale form with its exact
+  replacement, applied by hand at nine sites of the removed goal, three of the new head's slug, and
+  in two commit messages refused for a bare slug whose first parent held the entry. It proposes a
+  `--fix` that applies a finding's single named replacement, where the finding names exactly one;
+- a slice of a project that installs the workflow, 2026-12-01, C3 of
+  2026-12-01-ventus-protocol-slice-2-klarch-workflow, on knowledge-architect 0.11.0: three planned
+  references whose files the slice created, which `check` reported with their `path` form, converted
+  by `sed`. It proposes that `check --fix` rewrite a planned reference whose target exists to its
+  `path` form. A fact for that case: `design@model@planned-path-form` leaves the conversion to the
+  commit that creates the file, "and whether the plan still holds is that session's report to make",
+  which a fix applied with no reading would skip.
 
 Suspected mechanism, in one sentence: the repairs that are respellings follow from the finding, but
 no fix reaches a message, since a message is history and `--fix` writes the working tree.
