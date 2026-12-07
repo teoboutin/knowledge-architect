@@ -17,9 +17,10 @@ names there.
 ### What
 
 - The site: `anchored_target` in `path@model@src/resolver.rs` returns `Cause::PlanDocumentByPath`
-  where `plan_document` names a plan for the target, before any other rule; that cause's repair,
-  in `Cause::texts_at`, is "cite it as `<form>`; a plan document has one name, so `show` finds every
-  citation of it", whatever document the reference stands in.
+  where `plan_document` names a plan for the target, before the deepest-anchor rule; that cause's
+  repair, in `Cause::texts_at`, is "cite it as `<form>`; a plan document has one name, so `show`
+  finds every citation of it", whatever document the reference stands in. These Rust items are
+  named in prose, per `issue@model@a-rust-item-named-in-prose-has-no-checked-form`.
 - The causes `AtMilestone` and `AtSpec`, of a `path` reference written at the plan's own anchor,
   carry a `PlanLink`, and their repair gains the clause "from this `README.md`, reach the file by a
   relative navigation link, `[<rel>](<rel>)`" where the reference stands in a `README.md` inside the

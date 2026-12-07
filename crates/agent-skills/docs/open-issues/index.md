@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-126 entries
+127 entries
 
 | kind | title |
 | --- | --- |
@@ -92,6 +92,7 @@
 | question | [The admission standard gives two verdicts on a maintainer-only comment of more than one sentence in the installed text's source](a-maintainer-only-comment-of-the-source-gets-two-verdicts.md) |
 | question | [A pending audit report or retrospective analysis is outstanding work that no installed search of what is already known reads](a-pending-ruled-file-is-reached-by-no-installed-search.md) |
 | question | [A slice audit's work may stay above half the bound of `worklist` once the milestone holds only what crosses slices](a-slice-audit-s-work-may-stay-above-half-the-worklist-bound.md) |
+| question | [An issue on a split of code that bounded work changes is met at its re-entry point and weighed by no work](a-split-issue-met-by-bounded-work-is-weighed-by-no-work.md) |
 | question | [An issue's re-entry point is read by no review, for a design issue or any kind that carries one](an-issue-s-re-entry-point-is-read-by-no-review.md) |
 | question | [After a version upgrade, nothing re-reads a project's restatements of installed directives, a project skill whose activity an installed skill now covers, or the session's own copy of the new text, nor the agent types it adds](an-upgrade-re-reads-no-root-restatement.md) |
 | question | [The application judge's reading of tripwires names no fact against the standing-state review as the catch](the-application-judge-s-tripwire-reading-names-no-fact-against-the-standing-state-review.md) |

@@ -440,7 +440,7 @@ mod tests {
         assert!(refused.why.starts_with("c/Cargo.toml: "), "{}", refused.why);
         assert_eq!(
             refused.repair,
-            "repair the manifest as the reason says, and run again"
+            "repair the `Cargo.toml` as the reason says, and run again"
         );
     }
 
@@ -449,7 +449,8 @@ mod tests {
     /// refusal, as a missing file omits nothing. Mutations checked, each caught: in `refusal`,
     /// `.filter(|_| tree.present.contains(&rel));` made `.filter(|_| true);`, and the value of
     /// `row`, `crate::walk::keeping_row(&rel, manifest.walk())` with that filter, made
-    /// `None::<String>`.
+    /// `None::<String>`; and the repair, `format!("{KEPT_OUT_CHANGELOG_REPAIR}, and run again")`,
+    /// made `format!("{}, and run again", Unread::REPAIR)`.
     #[test]
     fn a_changelog_a_walk_row_keeps_out_is_refused_where_the_tree_holds_it() {
         let (manifest, model) = project_with([CLEAN, CLEAN], "\"b/CHANGELOG.md\"", None);
@@ -499,10 +500,10 @@ mod tests {
         assert_eq!(
             refused.repair,
             "write it as an entry, `- <category>, <class>: <text>`, indent it under the entry it \
-             continues, or remove it; an entry's category is its first tag, so a crate's \
-             changelog holds no subsection heading, and a version heading is `## Next release` \
-             or `## <major>.<minor>.<patch>`, with no pre-release and no build metadata, and run \
-             again"
+             continues, write it as a version heading, `## Next release` or \
+             `## <major>.<minor>.<patch>` with no leading zero, no pre-release and no build \
+             metadata, or remove it; an entry's category is its first tag, so a crate's changelog \
+             holds no subsection heading, and run again"
         );
     }
 

@@ -18,7 +18,8 @@ export const meta = {
 // }
 %% An unknown `from` is refused before any step, as the two other audit workflows refuse theirs:
 %% the steps branch on its value, so a typo would skip the preflight, the drafts, the verify and
-%% the dedup, and run the cluster step over files no run of this scratch directory wrote.
+%% the dedup, and, in the scratch directory of an earlier run, run the cluster step over that run's
+%% confirmed findings as this run's.
 if (args.from && args.from !== 'verify' && args.from !== 'cluster' && args.from !== 'repairs') {
   throw new Error('from: verify, cluster or repairs')
 }

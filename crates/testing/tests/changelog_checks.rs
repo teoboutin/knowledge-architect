@@ -191,7 +191,7 @@ fn with_one_changelog_crate_nothing_is_assembled() {
 /// checked, each caught: in `check` of `path@model@src/tree.rs`, phase 2, a finding pushed for each
 /// unread line of each changelog crate's file, after `declarations(&mut out, model, manifest, inputs);`;
 /// and in `grammar` of `path@check@src/check/changelog/mod.rs`, `for unread in &log.unread {` made
-/// `for unread in log.unread.iter().take(0) {`.
+/// `for unread in log.unread.iter().take(0) {`, and its repair, `Unread::REPAIR`, made `""`.
 #[test]
 fn a_malformed_changelog_stops_no_phase() {
     let sandbox = current("changelog-malformed");
@@ -214,6 +214,10 @@ fn a_malformed_changelog_stops_no_phase() {
     assert!(
         out.contains("lib/CHANGELOG.md:10  the line is no entry"),
         "{out}"
+    );
+    assert!(
+        out.contains("write it as a version heading, `## Next release`"),
+        "the repair the writers' refusal states too: {out}"
     );
     let (out, err, code) = sandbox.run(&["id", "a-free-id"]);
     assert_eq!(code, 0, "{out}{err}");
@@ -428,7 +432,8 @@ fn a_preamble_that_differs_is_a_finding_check_fix_does_not_repair() {
 /// finding naming the row, never one that reports it missing; one whose `CHANGELOG.md` is not
 /// there is reported missing. Mutation checked, caught: in `check` of
 /// `path@check@src/check/changelog/mod.rs`, `.filter(|_| inputs.present.contains(&rel))` made
-/// `.filter(|_| false)`, so the file kept out is reported missing.
+/// `.filter(|_| false)`, so the file kept out is reported missing; and the finding's repair,
+/// `KEPT_OUT_CHANGELOG_REPAIR`, made `""`.
 #[test]
 fn a_changelog_a_walk_row_keeps_out_is_named_by_the_row() {
     let sandbox = current("changelog-kept-out");
@@ -445,6 +450,10 @@ fn a_changelog_a_walk_row_keeps_out_is_named_by_the_row() {
         "{out}"
     );
     assert!(!out.contains("holds no CHANGELOG.md"), "{out}");
+    assert!(
+        out.contains("a crate's changelog is read for its structure"),
+        "the repair the writers' refusal states too: {out}"
+    );
 
     let sandbox = current("changelog-missing");
     std::fs::remove_file(sandbox.path("lib/CHANGELOG.md")).expect("the changelog");
@@ -460,7 +469,9 @@ fn a_changelog_a_walk_row_keeps_out_is_named_by_the_row() {
 /// The claim: a changelog crate whose `Cargo.toml` `cargo-reader` refuses
 /// is a finding carrying its reason, of the last phase, so `id` answers over it. Mutation checked,
 /// caught: in `read` of `path@model@src/changelogs/crates.rs`,
-/// `out.trouble.push(unreadable(e.to_string()));` made `let _ = e;`.
+/// `out.trouble.push(unreadable(e.to_string()));` made `let _ = e;`. The finding's repair is the
+/// writers' with the clause the check alone adds; mutation checked, caught: in `trouble` of
+/// `path@check@src/check/changelog/mod.rs`, the format string made `"{}"`.
 #[test]
 fn a_cargo_toml_cargo_reader_refuses_is_a_finding_with_its_reason() {
     let sandbox = current("changelog-refused-cargo");
@@ -470,6 +481,13 @@ fn a_cargo_toml_cargo_reader_refuses_is_a_finding_with_its_reason() {
     assert_eq!(code, 1, "{out}");
     assert!(
         out.contains("lib/Cargo.toml  the changelog checks cannot read `lib/Cargo.toml`: `package.name` is not a string"),
+        "{out}"
+    );
+    assert!(
+        out.contains(
+            "repair the `Cargo.toml` as the reason says; until then its Component is judged no \
+             changelog crate"
+        ),
         "{out}"
     );
     let (out, err, code) = sandbox.run(&["id", "a-free-id"]);

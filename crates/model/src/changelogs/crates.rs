@@ -91,7 +91,7 @@ impl CargoTrouble {
     /// refusal of `index` runs no check, so it names the repair itself.
     pub fn repair(&self) -> &'static str {
         match self {
-            CargoTrouble::Unreadable { .. } => "repair the manifest as the reason says",
+            CargoTrouble::Unreadable { .. } => "repair the `Cargo.toml` as the reason says",
             CargoTrouble::KeptOut { .. } => {
                 "remove the row, or narrow it so it no longer covers the file"
             }
@@ -410,6 +410,40 @@ mod tests {
 
     const WORKSPACE: &str =
         "[workspace]\nmembers = [\"a\"]\n\n[workspace.package]\nversion = \"0.3.0\"\n";
+
+    /// The claim: each kind of trouble names the repair of that kind, which the `changelog` check
+    /// and the writers' refusal both state. Mutations checked, each caught: the text of each arm of
+    /// `CargoTrouble::repair` made empty, one at a time.
+    #[test]
+    fn each_trouble_names_the_repair_of_its_kind() {
+        let file = PathBuf::from("a/Cargo.toml");
+        for (trouble, fragment) in [
+            (
+                CargoTrouble::Unreadable {
+                    file: file.clone(),
+                    reason: "why".to_string(),
+                },
+                "as the reason says",
+            ),
+            (
+                CargoTrouble::KeptOut {
+                    file: file.clone(),
+                    row: "a row".to_string(),
+                },
+                "narrow it so it no longer covers the file",
+            ),
+            (
+                CargoTrouble::Missing { file: file.clone() },
+                "give the Component its crate's Cargo.toml",
+            ),
+            (
+                CargoTrouble::NoPackage { file },
+                "declare the crate's `[package]`",
+            ),
+        ] {
+            assert!(trouble.repair().contains(fragment), "{trouble:?}");
+        }
+    }
 
     /// The changelog crates of a project whose manifest's `[changelog]` table is `table`, its
     /// Components `a`, `b` and `c`, each holding the `Cargo.toml` `files` gives.

@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- New features, minor: `CargoTrouble::repair` in `knowledge-architect-model`, reached through
+  `Model::changelog_crates`: the repair of a changelog crate's `Cargo.toml` that the changelog
+  checks cannot use, by its kind, which the `changelog` check's finding and the writers' refusal
+  both state.
 - New features, minor: `transcript list --branch` and `transcript search --branch` also keep a
   session one of whose lines has its directory in the branch's feature worktree, so a session that
   moved there with `cd`, whose lines can name another branch or `HEAD`, is found.

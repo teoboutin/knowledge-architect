@@ -408,6 +408,13 @@ impl PlanLink {
 /// whose directory holds the target: the one site where a relative link reaches it.
 fn link_clause(link: &Option<PlanLink>, site: Option<&Path>) -> String {
     match link.as_ref().zip(site).and_then(|(l, s)| l.from(s)) {
+        // A bare target ends at its first `)` as the link check reads it, per
+        // `issue@model@a-bare-link-target-ends-at-its-first-closing-parenthesis`, so a path
+        // holding a parenthesis is given in angle brackets, which it reads whole.
+        Some(rel) if rel.contains(['(', ')']) => format!(
+            "; from this `README.md`, reach the file by a relative navigation link, \
+             `[{rel}](<{rel}>)`"
+        ),
         Some(rel) => format!(
             "; from this `README.md`, reach the file by a relative navigation link, \
              `[{rel}]({rel})`"
@@ -424,8 +431,9 @@ impl Cause {
     }
 
     /// The two texts of [`Cause::texts`], for a reference that stands in `site`, the document
-    /// the finding is reported at: a repair that a form legal at that site alone completes names
-    /// it there.
+    /// the finding is reported at, relative to the project's root as an anchor's path is: a repair
+    /// that a form legal at that site alone completes names it there. A `site` given in another
+    /// form names no such form.
     pub fn texts_at(&self, span: &str, site: Option<&Path>) -> (String, String) {
         use Cause::*;
         match self {
@@ -1389,8 +1397,11 @@ fn anchored_target(
             Cause::PathUnknownAnchor { name, names }
         });
     };
-    // A `path` reference names a file a relative link can reach; a `planned` one names a file
-    // that does not exist yet, which a link would leave dangling. A refused shape names no file.
+    // A `path` reference names a file the tree is meant to hold, so a relative link to it is its
+    // form at the plan's `README.md`; where the file is absent, the link's own check reports it,
+    // which is the defect a reader repairs either way. A `planned` one names a file the work has
+    // still to create, so a link would dangle by the reference's meaning. A refused shape names
+    // no file.
     let link = || {
         let (bare, _) = without_suffix(path);
         (!planned && refused(bare).is_none() && !bare.trim_end_matches('/').is_empty()).then(|| {
@@ -2726,9 +2737,15 @@ mod tests {
     /// whose directory holds the target: the plan's own `README.md`, or a slice's for a file of the
     /// slice; never in another file of the plan, a `README.md` outside the plan, a slice's
     /// `README.md` for a file above it, nor for a `planned` reference, a refused shape, or with no
-    /// site. Mutations checked, each in `PlanLink::from`: the `README.md` test removed; the
-    /// `here.starts_with(&self.dir)` test removed; the trailing slash dropped from the link; and in
-    /// `anchored_target`, `!planned &&` removed.
+    /// site. A case with no link compares the repair whole, per
+    /// `design@knowledge-architect@cause-text-by-fragment-unless-absence`, since its claim is that
+    /// the repair offers no link where `design@check@links-are-navigation-rows` admits none.
+    /// Mutations checked, each in `PlanLink::from`: the `README.md` test removed; the
+    /// `here.starts_with(&self.dir)` test removed; the trailing slash dropped from the link; in
+    /// `anchored_target`, `!planned &&` removed; in `link_clause`, the `None` arm made to add a
+    /// clause, and the arm of a path holding a parenthesis made `if false`; in `PlanLink::from`,
+    /// the test of an empty relative path made `false &&`; and in `Cause::texts_at`, the
+    /// `Suffixed` arm given `None` for its site.
     #[test]
     fn a_plan_s_readme_is_told_the_relative_link_to_a_file_under_it() {
         let m = manifest();
@@ -2759,8 +2776,35 @@ mod tests {
             repair("m-one", "a-slice/deliberation.md", false, slice_site)
                 .contains(&link("deliberation.md"))
         );
+        // A citation with a suffix is refused through `Cause::Suffixed`, whose texts keep the site.
+        let suffixed = Cause::Suffixed(Box::new(
+            anchored_target("a-spec", "deliberation.md", &anchors, false).expect_err("refused"),
+        ));
+        assert!(suffixed
+            .texts_at("span", spec_site.map(Path::new))
+            .1
+            .contains(&link("deliberation.md")));
+        // A target whose path holds a parenthesis is given in angle brackets.
+        let bracketed = format!("link, `[{r}](<{r}>)`;", r = "harvested/a(b).rs");
+        assert!(repair("m-one", "harvested/a(b).rs", false, ms_site).contains(&bracketed));
+        let whole = |name: &str| {
+            let tail = "; a plan document has one name, so `show` finds every citation of it";
+            if name == "m-one" {
+                format!(
+                    "cite a slice spec as `spec@{name}@<slice>`, the milestone document as \
+                     `milestone@{PLANS_ANCHOR}@{name}`, and from inside it its items as \
+                     `<kind>@{name}@<id>`{tail}"
+                )
+            } else {
+                format!(
+                    "cite the spec as `spec@{PLANS_ANCHOR}@{name}`, and from inside it its items \
+                     as `<kind>@{name}@<id>`{tail}"
+                )
+            }
+        };
         for (name, path, planned, site) in [
             ("m-one", "deliberation.md", false, slice_site),
+            ("m-one", "a-slice/", false, slice_site),
             (
                 "a-spec",
                 "search/",
@@ -2786,11 +2830,7 @@ mod tests {
             ("a-spec", "deliberation.md", false, None),
         ] {
             let got = repair(name, path, planned, site);
-            assert!(
-                !got.contains("navigation link"),
-                "{name} {path} {planned} {site:?}: {got}"
-            );
-            assert!(got.contains("a plan document has one name"), "{got}");
+            assert_eq!(got, whole(name), "{name} {path} {planned} {site:?}");
         }
     }
 

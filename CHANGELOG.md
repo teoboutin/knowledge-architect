@@ -148,6 +148,10 @@
 
 #### knowledge-architect
 
+- minor: `CargoTrouble::repair` in `knowledge-architect-model`, reached through
+  `Model::changelog_crates`: the repair of a changelog crate's `Cargo.toml` that the changelog
+  checks cannot use, by its kind, which the `changelog` check's finding and the writers' refusal
+  both state.
 - minor: `transcript list --branch` and `transcript search --branch` also keep a
   session one of whose lines has its directory in the branch's feature worktree, so a session that
   moved there with `cd`, whose lines can name another branch or `HEAD`, is found.
@@ -246,7 +250,8 @@
 
 - patch: the agentic-workflow audit's saved workflow stops with an error before any step
   where `from` is set to a value other than `verify`, `cluster` and `repairs`, rather than running
-  its cluster step over files no earlier run wrote.
+  its cluster step over the confirmed findings an earlier run left in the scratch directory, as
+  this run's.
 - patch: a plan document's "Status and audience" cites the planning skill's section
   "When a plan document leaves" for when it leaves, rather than restating the rule.
 - patch: a harvest judges each item of its row against when a decision is recorded, as
