@@ -80,6 +80,7 @@ mod large_paths;
 mod output;
 mod range;
 mod reword;
+mod rewrite;
 mod utc;
 
 pub use backups::{parse_days, BackupsArgs};

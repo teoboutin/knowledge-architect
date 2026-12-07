@@ -16,9 +16,10 @@
 //! With `--apply` it replays, verifies the result, keeps the old head in a backup ref, and moves the
 //! branch by compare-and-swap.
 
-use crate::backup::{self, Moved};
+use crate::backup;
 use crate::output::outln;
 use crate::range::{self, Range};
+use crate::rewrite;
 use knowledge_architect_git::{self as git, CommitObject, ObjectId, RewordError};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -79,18 +80,9 @@ fn plan(
     head_ref: Option<&str>,
     named: &[(ObjectId, Vec<u8>)],
 ) -> Plan {
-    let mut refusals = Vec::new();
-    match (branch, head_ref) {
-        (Some(_), _) => {}
-        (None, Some(target)) => refusals.push(format!(
-            "HEAD is on {target}, which is no branch: a rewrite moves the branch HEAD is on, a ref \
-             under refs/heads/, and HEAD is on none"
-        )),
-        (None, None) => refusals.push(
-            "HEAD is detached: a rewrite moves the branch HEAD is on, and HEAD is on none"
-                .to_string(),
-        ),
-    }
+    let mut refusals: Vec<String> = rewrite::head_refusal(branch, head_ref)
+        .into_iter()
+        .collect();
     let all: BTreeMap<ObjectId, Vec<u8>> = named.iter().cloned().collect();
     refusals.extend(
         git::reword_refusals(parent, commits, &all)
@@ -152,12 +144,6 @@ fn worded(refusal: &RewordError) -> String {
     }
 }
 
-/// The subject of a message, its first line, for a reader.
-fn subject(message: &[u8]) -> String {
-    let line = message.split(|b| *b == b'\n').next().unwrap_or_default();
-    String::from_utf8_lossy(line).into_owned()
-}
-
 /// The lines of the plan: what it rewrites, the base and the range, each commit, the named ones
 /// with their new subjects, each signature the rewrite drops, and each note left on an old commit.
 fn plan_lines(
@@ -181,10 +167,13 @@ fn plan_lines(
     for (id, object) in commits {
         match plan.messages.get(id) {
             Some(message) => {
-                lines.push(format!("reword {id} {}", subject(object.message())));
-                lines.push(format!("    new: {}", subject(message)));
+                lines.push(format!(
+                    "reword {id} {}",
+                    rewrite::subject(object.message())
+                ));
+                lines.push(format!("    new: {}", rewrite::subject(message)));
             }
-            None => lines.push(format!("  {id} {}", subject(object.message()))),
+            None => lines.push(format!("  {id} {}", rewrite::subject(object.message()))),
         }
     }
     for (id, object) in rewritten {
@@ -243,38 +232,6 @@ fn verify(
     problems
 }
 
-/// The commits of `range.merge_base..head`, oldest first, each with its raw object.
-fn commits(
-    top: &Path,
-    base: &ObjectId,
-    head: &ObjectId,
-) -> Result<Vec<(ObjectId, CommitObject)>, String> {
-    git::commits_with_parents(top, base, head)
-        .map_err(|e| format!("cannot read the commits of the range: {e}"))?
-        .into_iter()
-        .map(|(id, _)| {
-            let object = git::read_commit_object(top, &id)
-                .map_err(|e| format!("cannot read commit {id}: {e}"))?;
-            Ok((id, object))
-        })
-        .collect()
-}
-
-/// Every object a note annotates, with the notes refs that annotate it.
-fn notes(top: &Path) -> Result<BTreeMap<ObjectId, Vec<String>>, String> {
-    let mut noted: BTreeMap<ObjectId, Vec<String>> = BTreeMap::new();
-    let refs = git::list_refs(top, "refs/notes/")
-        .map_err(|e| format!("cannot list the notes refs: {e}"))?;
-    for git::ListedRef { name, .. } in refs {
-        for object in git::noted_objects(top, &name)
-            .map_err(|e| format!("cannot read the notes of {name}: {e}"))?
-        {
-            noted.entry(object).or_default().push(name.clone());
-        }
-    }
-    Ok(noted)
-}
-
 /// Run `reword` in the repository whose top level is `top`, `configured` the manifest's
 /// `[history] base`, or `None`.
 pub(crate) fn reword(
@@ -312,17 +269,9 @@ pub(crate) fn reword(
         named.push((id, bytes));
     }
     let base_line = range::base_line(top, &range)?;
-    let branch =
-        git::current_branch(top).map_err(|e| format!("cannot read the branch HEAD is on: {e}"))?;
-    // HEAD on no branch: a detached HEAD names no ref, and a symbolic HEAD names the tag or the
-    // remote-tracking ref the refusal names.
-    let head_ref = match branch {
-        Some(_) => None,
-        None => git::full_ref_name(top, "HEAD")
-            .map_err(|e| format!("cannot read the ref HEAD points to: {e}"))?,
-    };
-    let old = commits(top, &range.merge_base, &range.head)?;
-    let noted = notes(top)?;
+    let (branch, head_ref) = rewrite::head(top)?;
+    let old = rewrite::commits(top, &range.merge_base, &range.head)?;
+    let noted = rewrite::notes(top)?;
     let mut plan = plan(
         &old,
         &range.merge_base,
@@ -395,7 +344,7 @@ fn apply(
             return Ok(ExitCode::from(1));
         }
     };
-    let new = commits(top, &range.merge_base, &rewritten.head)?;
+    let new = rewrite::commits(top, &range.merge_base, &rewritten.head)?;
     let problems = verify(old, &new, &plan.messages);
     if !problems.is_empty() {
         for problem in &problems {
@@ -404,28 +353,19 @@ fn apply(
         outln!("no ref moved");
         return Ok(ExitCode::from(1));
     }
-    match backup::keep_and_move(top, "reword", branch, &range.head, &rewritten.head)? {
-        Moved::Done { backup } => {
-            outln!(
-                "applied: {} commit(s) rewritten; tree at HEAD unchanged; trees, authors and committers kept; the other messages kept",
-                old.len() - plan.first
-            );
-            for id in &rewritten.signatures_dropped {
-                outln!("signature dropped: {id}");
-            }
-            outln!("backup: {backup}");
-            outln!(
-                "undo:   {}",
-                backup::undo(branch, &range.head, &rewritten.head)
-            );
-            Ok(ExitCode::SUCCESS)
-        }
-        Moved::NotMoved { backup, reason } => {
-            outln!("not moved: {branch}: {reason}");
-            outln!("backup: {backup}, which holds the old head {}", range.head);
-            Ok(ExitCode::from(1))
-        }
-    }
+    let moved = backup::keep_and_move(top, "reword", branch, &range.head, &rewritten.head)?;
+    let applied = format!(
+        "applied: {} commit(s) rewritten; tree at HEAD unchanged; trees, authors and committers kept; the other messages kept",
+        old.len() - plan.first
+    );
+    Ok(rewrite::report_move(
+        moved,
+        branch,
+        &range.head,
+        &rewritten.head,
+        &applied,
+        &rewritten.signatures_dropped,
+    ))
 }
 
 #[cfg(test)]

@@ -1,0 +1,117 @@
+//! The procedure every rewriting command shares, `reword`, `move-commits` and `squash-scattered`:
+//! the commits of the range read from their raw objects, the notes, the subject line, the branch
+//! HEAD is on and the refusal of a HEAD on no branch, and the report of the backup ref and of the
+//! undo command once the branch has moved.
+//!
+//! A module of its own, and not `reword`'s, since each rewriting command reads it and a change of
+//! one command's own procedure then touches no other's.
+//!
+//! Each item is `pub(crate)`, wider than the private reach it had in `reword`'s module, since
+//! sibling modules read it: each reads git or prints, and guards no invariant a caller could
+//! bypass.
+
+use crate::backup::{self, Moved};
+use crate::output::outln;
+use knowledge_architect_git::{self as git, CommitObject, ObjectId};
+use std::collections::BTreeMap;
+use std::path::Path;
+use std::process::ExitCode;
+
+/// The branch HEAD is on, a full name under `refs/heads/`, or `None`; and where it is on none, the
+/// ref outside `refs/heads/` HEAD points to, or `None` for a detached HEAD.
+pub(crate) fn head(top: &Path) -> Result<(Option<String>, Option<String>), String> {
+    let branch =
+        git::current_branch(top).map_err(|e| format!("cannot read the branch HEAD is on: {e}"))?;
+    // HEAD on no branch: a detached HEAD names no ref, and a symbolic HEAD names the tag or the
+    // remote-tracking ref the refusal names.
+    let head_ref = match branch {
+        Some(_) => None,
+        None => git::full_ref_name(top, "HEAD")
+            .map_err(|e| format!("cannot read the ref HEAD points to: {e}"))?,
+    };
+    Ok((branch, head_ref))
+}
+
+/// The refusal of a HEAD on no branch, `branch` and `head_ref` as [`head`] gives them: a rewrite
+/// moves the branch HEAD is on, so HEAD on a tag, on a remote-tracking ref or detached is refused;
+/// `None` where HEAD is on a branch.
+pub(crate) fn head_refusal(branch: Option<&str>, head_ref: Option<&str>) -> Option<String> {
+    match (branch, head_ref) {
+        (Some(_), _) => None,
+        (None, Some(target)) => Some(format!(
+            "HEAD is on {target}, which is no branch: a rewrite moves the branch HEAD is on, a ref \
+             under refs/heads/, and HEAD is on none"
+        )),
+        (None, None) => Some(
+            "HEAD is detached: a rewrite moves the branch HEAD is on, and HEAD is on none"
+                .to_string(),
+        ),
+    }
+}
+
+/// The subject of a message, its first line, for a reader.
+pub(crate) fn subject(message: &[u8]) -> String {
+    let line = message.split(|b| *b == b'\n').next().unwrap_or_default();
+    String::from_utf8_lossy(line).into_owned()
+}
+
+/// The commits of `range.merge_base..head`, oldest first, each with its raw object.
+pub(crate) fn commits(
+    top: &Path,
+    base: &ObjectId,
+    head: &ObjectId,
+) -> Result<Vec<(ObjectId, CommitObject)>, String> {
+    git::commits_with_parents(top, base, head)
+        .map_err(|e| format!("cannot read the commits of the range: {e}"))?
+        .into_iter()
+        .map(|(id, _)| {
+            let object = git::read_commit_object(top, &id)
+                .map_err(|e| format!("cannot read commit {id}: {e}"))?;
+            Ok((id, object))
+        })
+        .collect()
+}
+
+/// Every object a note annotates, with the notes refs that annotate it.
+pub(crate) fn notes(top: &Path) -> Result<BTreeMap<ObjectId, Vec<String>>, String> {
+    let mut noted: BTreeMap<ObjectId, Vec<String>> = BTreeMap::new();
+    let refs = git::list_refs(top, "refs/notes/")
+        .map_err(|e| format!("cannot list the notes refs: {e}"))?;
+    for git::ListedRef { name, .. } in refs {
+        for object in git::noted_objects(top, &name)
+            .map_err(|e| format!("cannot read the notes of {name}: {e}"))?
+        {
+            noted.entry(object).or_default().push(name.clone());
+        }
+    }
+    Ok(noted)
+}
+
+/// Print how the move of `branch` from `old` to `new` ended, and give the exit code: once moved,
+/// `applied`, each commit whose signature was dropped, the backup ref and the undo command, exit 0;
+/// not moved, git's reason and the backup ref that holds the old head, exit 1.
+pub(crate) fn report_move(
+    moved: Moved,
+    branch: &str,
+    old: &ObjectId,
+    new: &ObjectId,
+    applied: &str,
+    signatures_dropped: &[ObjectId],
+) -> ExitCode {
+    match moved {
+        Moved::Done { backup } => {
+            outln!("{applied}");
+            for id in signatures_dropped {
+                outln!("signature dropped: {id}");
+            }
+            outln!("backup: {backup}");
+            outln!("undo:   {}", backup::undo(branch, old, new));
+            ExitCode::SUCCESS
+        }
+        Moved::NotMoved { backup, reason } => {
+            outln!("not moved: {branch}: {reason}");
+            outln!("backup: {backup}, which holds the old head {old}");
+            ExitCode::from(1)
+        }
+    }
+}
