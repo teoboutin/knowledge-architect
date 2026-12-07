@@ -184,9 +184,6 @@ pub enum LinkRepair {
     Outside,
 }
 
-/// A `Cause` has no hash of its own, so the family hashes each variant by its kind and its span,
-/// which equal findings share: two findings that differ only in a brick land in the same bucket,
-/// and `Eq` tells them apart.
 /// The repair a finding names in a goals home, the citation check's and an id lint's alike, so
 /// that no finding there sends a writer to a reference the citation check refuses.
 pub(crate) const GOALS_HOME_REPAIR: &str = "cite a goal or a register's home of the root, or \
