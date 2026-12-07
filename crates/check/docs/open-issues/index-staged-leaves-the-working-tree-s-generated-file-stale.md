@@ -70,7 +70,7 @@ correct, and takes the generated files from the one list of
 `design@check@one-list-of-generated-files`.
 
 Re-entry point: a design discussion under `skill@knowledge-architect-design` when a change next
-touches `index --staged`, or earlier on the owner's word.
+changes what `index --staged` writes, or earlier on the owner's word.
 
 ### Why it matters
 

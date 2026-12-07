@@ -1,13 +1,12 @@
 **Generated — do not edit.** `cargo klarch index`
 
-30 entries
+29 entries
 
 | kind | title |
 | --- | --- |
 | deferred | [Design heads name the owner as the source of an argument](design-heads-name-the-owner-as-the-source-of-an-argument.md) |
 | deferred | [The head on a refused combination of arguments names no nearest rival](the-head-on-a-refused-argument-combination-names-no-nearest-rival.md) |
 | design | [A test left out on a system is held to the two kinds that the head on platform skips admits by a review alone, and one reached main](a-test-left-out-on-a-system-is-held-by-review-alone.md) |
-| design | [Which data of a command gains a machine-readable form or a library function is not decided](command-output-is-not-declared-a-contract.md) |
 | design | [Four leads for new decisions, named by the judges of the principle candidates, are not decided](four-leads-for-new-decisions-from-the-principle-judges.md) |
 | design | [The pull request opens only once the review is done, so the run on Windows and macOS starts late and finds early defects late](the-platforms-run-starts-only-once-the-review-is-done.md) |
 | design | [The sites a new published crate joins by hand are listed in no text, and each plan lists them again](the-sites-a-new-published-crate-joins-are-listed-in-no-text.md) |

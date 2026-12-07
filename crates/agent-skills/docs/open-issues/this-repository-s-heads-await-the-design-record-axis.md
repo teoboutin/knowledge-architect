@@ -96,8 +96,10 @@ interface found, which that slice's repairs touched by attributing its assumptio
 
 - `design@history@history-prints-text-alone` cites no goal: its rival, a JSON output, loses on
   "a second form of the same lines, which, the session assumed, no reader asks for", and no goal is
-  argued for it in the record; whether a machine-readable form of a command's data is owed is the
-  open question of `issue@knowledge-architect@command-output-is-not-declared-a-contract`.
+  argued for it in the record; `spec@plans@structured-findings` rules that no machine-readable form
+  of the checker's output becomes consumer interface, and its harvest records that rival in
+  `register@knowledge-architect@rejected` where a recording test admits it, which the head can then
+  cite in place of the assumption.
 
 The `rejected` entries this repository holds that earned their place by entry test 1, as it read
 before it was narrowed to the consumer interface, per

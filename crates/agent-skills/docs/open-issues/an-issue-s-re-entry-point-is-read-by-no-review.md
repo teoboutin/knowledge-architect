@@ -16,12 +16,11 @@ only where the issue-tracking skill gives it?
 
 ### What
 
-A trial of the search agent, run during the work that made the reviewer read every deferred
-trigger, returned `issue@knowledge-architect@command-output-is-not-declared-a-contract` with this
-reason: "its deferral sits in a `### Re-entry point` subsection, not in a `### Trigger`, and its
-kind is design, not deferred. A reviewer that reads only the triggers of deferred issues would not
-read it." That entry's re-entry point is "at the latest before the project leaves 0.x", an event
-a change can meet: the change that moves the version past 0.x.
+A re-entry point can name an event a change meets:
+`issue@agent-skills@the-restatement-rule-names-no-reader-scope` re-enters at "the next change to
+`design@agent-skills@restatement-size-test` or to the restatement rule of `primer@where-knowledge-goes`".
+It sits in a paragraph, not in a `### Trigger`, and its kind is not `deferred`, so a reviewer that
+reads only the triggers of deferred issues does not read it.
 
 The standing-state reviewer, in
 `agent@knowledge-architect-standing-state-reviewer@reread-standing-entries`, runs `{{command}} issues --kind deferred` and reads

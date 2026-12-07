@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-126 entries
+125 entries
 
 | kind | title |
 | --- | --- |
@@ -9,8 +9,6 @@
 | defect | [A spec worked without its design audit, as the rule allows, missed a critical gap an audit would have listed](a-spec-worked-without-its-design-audit-missed-a-critical-gap.md) |
 | defect | [A wrapped `Outcome` line escapes the search for pending outcomes before an intake's merge](a-wrapped-outcome-line-escapes-the-search-for-pending-outcomes.md) |
 | defect | [In an adopting project, a finding sent upstream is counted again as a violation left on old text at every later pass](an-upstream-finding-stays-in-every-later-old-text-count.md) |
-| defect | [No test keeps the reviewers' failure tables and the fragment tests in step](no-test-keeps-the-failure-tables-and-the-fragment-tests-in-step.md) |
-| defect | [Some fragments of the routing and standing-state reviewers' failure tables miss a source form of the finding their row describes](some-failure-table-fragments-miss-a-source-form-of-their-finding.md) |
 | defect | [Texts of the workflow and of this repository send the owner more than the closed list of what is the owner's](texts-send-the-owner-more-than-the-closed-list.md) |
 | defect | [The project-audit skill says a harness may list saved workflows only when a session starts, which two observations contradict](the-audit-skill-says-a-harness-lists-saved-workflows-only-at-session-start.md) |
 | deferred | [The slips that reviews, checks and sessions catch before the merge are tallied by instruction until one recurs](caught-slips-are-tallied-by-instruction.md) |
@@ -104,6 +102,7 @@
 | question | [Whether the design skill's premortem trigger on the bounded path reads the project's consumer interface](whether-the-bounded-path-premortem-trigger-reads-the-consumer-interface.md) |
 | todo | [A pointer that applies a whole standard, with no instruction to read it whole, was not searched for fragments](a-pointer-that-applies-a-whole-standard-without-asking-to-read-it-whole-was-not-searched.md) |
 | todo | [A retrospective's version line names no harness and no version of it, which a finding on the harness's behaviour needs](a-retrospective-s-version-line-names-no-harness.md) |
+| todo | [A review is sent with no requirement that the tree passes the project's gates first](a-review-is-sent-with-no-gate-required-to-pass.md) |
 | todo | [A review dispatched by a workflow keeps no reviewer's report in the session's transcript](a-review-run-by-a-workflow-keeps-no-report-in-the-transcript.md) |
 | todo | [No saved workflow runs the review before a merge, which the owner takes in](a-saved-workflow-runs-the-review-before-a-merge.md) |
 | todo | [A target project whose goal is judged in use collects no feedback from that use](a-target-project-collects-no-feedback-from-use.md) |

@@ -50,8 +50,8 @@ refused outside one, is `design@check@quotation-read-by-no-id-lint`, by design.
 Suspected mechanism, in one sentence: a writer follows the repair a finding names, and this
 finding names the reference of the only entity that holds the id now.
 
-Re-entry point: the next change to `design@check@backticked-bare-id` or to the repair text of
-`id_finding`, or a second instance in a received retrospective file.
+Re-entry point: the next change to `design@check@backticked-bare-id` or to the text of the repair
+that `id_finding` names, or a second instance in a received retrospective file.
 
 ### Why it matters
 
