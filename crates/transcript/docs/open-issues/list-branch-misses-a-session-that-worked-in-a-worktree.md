@@ -16,8 +16,8 @@ review can miss the session that did the work.
 
 ### What
 
-`design@transcript@branch-sessions-by-git-branch-or-worktree`: "`list --branch` computes the sessions that worked on a
-branch from the `gitBranch` field every chain line carries, or from a `cwd` inside the branch's
+`design@transcript@branch-sessions-by-git-branch-or-worktree`: "`list --branch`, and
+`search --branch` alike, computes the sessions that worked on a branch from the `gitBranch` field every chain line carries, or from a `cwd` inside the branch's
 feature worktree". The reader collects that field in
 `path@transcript@src/reader.rs`, in `Corpus::cut`, which cuts a top-level file into sessions and
 keeps each distinct `gitBranch` value of a session's chain lines as its branches, and each distinct
