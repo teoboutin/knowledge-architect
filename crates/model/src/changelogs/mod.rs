@@ -22,7 +22,8 @@ mod render;
 mod table;
 
 pub use crates::{
-    read as changelog_crates, CargoTrouble, Crate, Crates, KEPT_OUT_CHANGELOG_REPAIR,
+    read as changelog_crates, CargoTrouble, CargoUnreadable, Crate, Crates,
+    KEPT_OUT_CHANGELOG_REPAIR,
 };
 pub use parse::{parse, Changelog, Entry, Heading, Section, Tag, Unread};
 pub use refusal::{hand_written, refusal, Refused, WrittenTree};

@@ -48,13 +48,22 @@ pub struct Section {
     pub entries: Vec<Entry>,
 }
 
-/// What a version heading names.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What a version heading names. Its `Display` is the heading's text, after its `## `.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Heading {
     /// `## Next release`, the entries not yet released.
     NextRelease,
     /// `## <version>`, a released version.
     Version(Version),
+}
+
+impl std::fmt::Display for Heading {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Heading::NextRelease => f.write_str(NEXT_RELEASE),
+            Heading::Version(v) => v.fmt(f),
+        }
+    }
 }
 
 /// One entry.

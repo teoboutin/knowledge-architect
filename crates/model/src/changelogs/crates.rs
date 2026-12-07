@@ -12,12 +12,14 @@
 //! the build**: the model is built whatever a manifest holds, so a parent tree of `commits`
 //! assembles over it.
 
+use std::fmt;
 use std::path::{Path, PathBuf};
 
 use knowledge_architect_cargo_reader::{read_manifest, Field, Package, Publish, Readme, Workspace};
 
 use super::CHANGELOG_FILE;
 use crate::manifest::Manifest;
+use crate::walk::WalkRow;
 
 /// A Cargo manifest's name, in a Component's directory.
 const CARGO_FILE: &str = "Cargo.toml";
@@ -57,21 +59,21 @@ impl Crate {
 }
 
 /// Why a Component's `Cargo.toml` gives the changelog checks nothing they can use.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum CargoTrouble {
     /// `cargo-reader` refused it, or the read of its bytes failed, with the reason.
     Unreadable {
         /// The `Cargo.toml`.
         file: PathBuf,
         /// Why.
-        reason: String,
+        reason: CargoUnreadable,
     },
     /// A `[walk]` row keeps it out, so it is read as it is in no tree.
     KeptOut {
         /// The `Cargo.toml`.
         file: PathBuf,
-        /// The row, as a finding names it.
-        row: String,
+        /// The row.
+        row: WalkRow,
     },
     /// `[changelog] components` lists the Component, and its directory holds no `Cargo.toml`.
     Missing {
@@ -86,6 +88,16 @@ pub enum CargoTrouble {
 }
 
 impl CargoTrouble {
+    /// The `Cargo.toml` it is about.
+    pub fn file(&self) -> &Path {
+        match self {
+            CargoTrouble::Unreadable { file, .. }
+            | CargoTrouble::KeptOut { file, .. }
+            | CargoTrouble::Missing { file }
+            | CargoTrouble::NoPackage { file } => file,
+        }
+    }
+
     /// The repair of this trouble, which the `changelog` check's finding on the `Cargo.toml` and
     /// the writers' refusal over it both state, per `principle@finding-names-the-repair`: a
     /// refusal of `index` runs no check, so it names the repair itself.
@@ -102,6 +114,55 @@ impl CargoTrouble {
                 "declare the crate's `[package]`, or remove the Component from [changelog] \
                  components"
             }
+        }
+    }
+}
+
+/// Why the read could not use a `Cargo.toml`. Its `Display` is the reason as the `changelog`
+/// check's finding and the writers' refusal state it.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum CargoUnreadable {
+    /// Its bytes are not UTF-8 text.
+    NotText,
+    /// The read of its bytes failed, with the system's error.
+    Io(String),
+    /// `cargo-reader` refused it, or refused the inheritance of a field, with its error.
+    Refused(String),
+    /// Its `package.workspace` names a directory outside the project.
+    WorkspaceOutside {
+        /// The directory, as `package.workspace` writes it.
+        named: String,
+    },
+    /// It inherits a field, and the `Cargo.toml` of the directory its `package.workspace` names
+    /// holds no `[workspace]` table.
+    NamedWorkspaceHasNone {
+        /// The directory, as `package.workspace` writes it.
+        named: String,
+    },
+    /// It inherits a field, and no `Cargo.toml` at or above its directory within the project holds
+    /// a `[workspace]` table that does not exclude it.
+    NoWorkspace,
+}
+
+impl fmt::Display for CargoUnreadable {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            CargoUnreadable::NotText => f.write_str("its bytes cannot be read as UTF-8 text"),
+            CargoUnreadable::Io(error) => write!(f, "it cannot be read: {error}"),
+            CargoUnreadable::Refused(error) => f.write_str(error),
+            CargoUnreadable::WorkspaceOutside { named } => write!(
+                f,
+                "its `package.workspace`, `{named}`, names a directory outside the project"
+            ),
+            CargoUnreadable::NamedWorkspaceHasNone { named } => write!(
+                f,
+                "it inherits a field from its workspace, and the `Cargo.toml` of `{named}`, \
+                 which its `package.workspace` names, holds no `[workspace]` table"
+            ),
+            CargoUnreadable::NoWorkspace => f.write_str(
+                "it inherits a field from its workspace, and no `Cargo.toml` at or above its \
+                 directory within the project holds a `[workspace]` table that does not exclude it",
+            ),
         }
     }
 }
@@ -180,7 +241,7 @@ pub fn read(
             out.trouble.push(CargoTrouble::KeptOut { file, row });
             continue;
         }
-        let unreadable = |reason: String| CargoTrouble::Unreadable {
+        let unreadable = |reason: CargoUnreadable| CargoTrouble::Unreadable {
             file: file.clone(),
             reason,
         };
@@ -192,10 +253,8 @@ pub fn read(
             }
             Err(e) => {
                 out.trouble.push(unreadable(match e.kind() {
-                    std::io::ErrorKind::InvalidData => {
-                        "its bytes cannot be read as UTF-8 text".to_string()
-                    }
-                    _ => format!("it cannot be read: {e}"),
+                    std::io::ErrorKind::InvalidData => CargoUnreadable::NotText,
+                    _ => CargoUnreadable::Io(e.to_string()),
                 }));
                 continue;
             }
@@ -203,7 +262,8 @@ pub fn read(
         let package = match read_manifest(&text) {
             Ok(manifest) => manifest.package,
             Err(e) => {
-                out.trouble.push(unreadable(e.to_string()));
+                out.trouble
+                    .push(unreadable(CargoUnreadable::Refused(e.to_string())));
                 continue;
             }
         };
@@ -281,7 +341,7 @@ fn inherited(
     listing: &[PathBuf],
     walk: &crate::manifest::Walk,
     read: &dyn Fn(&Path) -> std::io::Result<String>,
-) -> Result<Package, String> {
+) -> Result<Package, CargoUnreadable> {
     let inherits = [
         package.version == Field::Workspace,
         package.publish == Field::Workspace,
@@ -305,15 +365,14 @@ fn inherited(
     };
     let (root, workspace) = match &package.workspace {
         Some(path) => {
-            let root = normalised(&dir.join(path)).ok_or_else(|| {
-                format!("its `package.workspace`, `{path}`, names a directory outside the project")
-            })?;
-            let workspace = workspace_at(&root).ok_or_else(|| {
-                format!(
-                    "it inherits a field from its workspace, and the `Cargo.toml` of `{path}`, \
-                     which its `package.workspace` names, holds no `[workspace]` table"
-                )
-            })?;
+            let root =
+                normalised(&dir.join(path)).ok_or_else(|| CargoUnreadable::WorkspaceOutside {
+                    named: path.clone(),
+                })?;
+            let workspace =
+                workspace_at(&root).ok_or_else(|| CargoUnreadable::NamedWorkspaceHasNone {
+                    named: path.clone(),
+                })?;
             (root, workspace)
         }
         None => dir
@@ -323,15 +382,11 @@ fn inherited(
                 let member = dir.strip_prefix(d).unwrap_or(dir);
                 (d == dir || !excludes(&workspace, member)).then(|| (d.to_path_buf(), workspace))
             })
-            .ok_or_else(|| {
-                "it inherits a field from its workspace, and no `Cargo.toml` at or above its \
-                 directory within the project holds a `[workspace]` table that does not exclude it"
-                    .to_string()
-            })?,
+            .ok_or(CargoUnreadable::NoWorkspace)?,
     };
     let mut resolved = package
         .inherit(&workspace.package)
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| CargoUnreadable::Refused(e.to_string()))?;
     // The inherited path names a file from the workspace's root; the Component's own is read from
     // its directory, so both become project-relative where `read` joins them.
     let from_root = |path: &str| {
@@ -421,14 +476,17 @@ mod tests {
             (
                 CargoTrouble::Unreadable {
                     file: file.clone(),
-                    reason: "why".to_string(),
+                    reason: CargoUnreadable::NotText,
                 },
                 "as the reason says",
             ),
             (
                 CargoTrouble::KeptOut {
                     file: file.clone(),
-                    row: "a row".to_string(),
+                    row: WalkRow {
+                        list: crate::tree::WalkList::SkipFiles,
+                        path: file.clone(),
+                    },
                 },
                 "narrow it so it no longer covers the file",
             ),
@@ -584,7 +642,8 @@ mod tests {
     /// The claim: a `Cargo.toml` that `cargo-reader` refuses, one that
     /// inherits from no workspace, and one a `[walk]` row keeps out are each trouble carrying its
     /// reason, and no crate. Mutation checked: in `read`,
-    /// `out.trouble.push(unreadable(e.to_string()));` made `let _ = e;`; caught.
+    /// `out.trouble.push(unreadable(CargoUnreadable::Refused(e.to_string())));` made `let _ = e;`;
+    /// caught.
     #[test]
     fn a_cargo_toml_the_read_cannot_use_is_trouble_with_its_reason() {
         let crates = crates_of(
@@ -607,11 +666,15 @@ mod tests {
         assert!(
             matches!(&trouble[0], CargoTrouble::Unreadable { file, .. } if file == Path::new("a/Cargo.toml"))
         );
+        assert!(matches!(
+            &trouble[1],
+            CargoTrouble::Unreadable {
+                reason: CargoUnreadable::NoWorkspace,
+                ..
+            }
+        ));
         assert!(
-            matches!(&trouble[1], CargoTrouble::Unreadable { reason, .. } if reason.contains("[workspace]"))
-        );
-        assert!(
-            matches!(&trouble[2], CargoTrouble::KeptOut { row, .. } if row.contains("skip-files"))
+            matches!(&trouble[2], CargoTrouble::KeptOut { row, .. } if row.list == crate::tree::WalkList::SkipFiles)
         );
     }
 
@@ -645,8 +708,8 @@ mod tests {
         assert_eq!(unlisted.trouble().len(), 1, "{unlisted:?}");
         assert!(matches!(
             &unlisted.trouble()[0],
-            CargoTrouble::Unreadable { file, reason }
-                if file == Path::new("b/Cargo.toml") && reason.contains("UTF-8")
+            CargoTrouble::Unreadable { file, reason: CargoUnreadable::NotText }
+                if file == Path::new("b/Cargo.toml")
         ));
         let listed = read(&manifest("components = [\"a\"]\n"), &listing, &reader);
         assert_eq!(
@@ -766,9 +829,12 @@ mod tests {
 
     /// The claim: `package.workspace` names the workspace, the nearer one passed over, and one
     /// that names a directory outside the project, or one whose `Cargo.toml` holds no
-    /// `[workspace]`, is trouble with its reason. Mutation checked: in `inherited`,
+    /// `[workspace]`, is trouble with the reason of its case, naming the directory as
+    /// `package.workspace` writes it. Mutations checked, each caught: in `inherited`,
     /// `let (root, workspace) = match &package.workspace {` made
-    /// `let (root, workspace) = match &None::<String> {`; caught.
+    /// `let (root, workspace) = match &None::<String> {`; and
+    /// `normalised(&dir.join(path)).ok_or_else(|| CargoUnreadable::WorkspaceOutside {` made
+    /// `... CargoUnreadable::NamedWorkspaceHasNone {`.
     #[test]
     fn package_workspace_names_the_workspace() {
         let member = |path: &str| format!("{MEMBER}workspace = \"{path}\"\n");
@@ -778,14 +844,26 @@ mod tests {
             ("x/a/Cargo.toml", &member("../..")),
         ]);
         assert_eq!(include_of(&crates), ["root"]);
-        for path in ["../../..", "."] {
+        let named = |path: &str| path.to_string();
+        for (path, reason) in [
+            (
+                "../../..",
+                CargoUnreadable::WorkspaceOutside {
+                    named: named("../../.."),
+                },
+            ),
+            (
+                ".",
+                CargoUnreadable::NamedWorkspaceHasNone { named: named(".") },
+            ),
+        ] {
             let crates = nested(&[
                 ("Cargo.toml", &workspace("members = [\"x/a\"]", "root")),
                 ("x/a/Cargo.toml", &member(path)),
             ]);
             assert!(crates.all().is_empty(), "{path}: {crates:?}");
             assert!(
-                matches!(&crates.trouble()[0], CargoTrouble::Unreadable { reason, .. } if reason.contains("package.workspace")),
+                matches!(&crates.trouble()[0], CargoTrouble::Unreadable { reason: r, .. } if *r == reason),
                 "{path}: {crates:?}"
             );
         }

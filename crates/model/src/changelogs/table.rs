@@ -36,7 +36,7 @@ pub(crate) struct Declared {
 
 /// The table, resolved: each name it gives checked against the Components and the categories, and
 /// each one refused left out, so it declares nothing.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ChangelogTable {
     components: Vec<String>,
     assembled: PathBuf,

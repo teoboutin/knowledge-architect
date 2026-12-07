@@ -9,7 +9,9 @@
 
 use knowledge_architect_cargo_reader::{exclude_matches, include_matches};
 
+use super::finding::ChangelogFinding;
 use crate::model::changelog::{Crate, CHANGELOG_FILE};
+use crate::model::Found;
 use crate::Finding;
 
 /// A finding for each changelog crate whose package holds no `CHANGELOG.md` of its own, or whose
@@ -35,49 +37,34 @@ fn finding(c: &Crate) -> Option<Finding> {
         .flatten()
         .find_map(|r| r.as_ref().err());
     if let Some(error) = refused {
-        return Some(Finding::in_file(
-            "changelog",
-            "finding",
-            c.manifest(),
-            format!(
-                "`cargo package` lists no file of `{}`, since {error}, which Cargo refuses",
-                c.package
-            ),
-            "correct the pattern: close each `{` and each `[` range, and escape no character at \
-             its end",
+        return Some(finding_at(
+            c,
+            ChangelogFinding::PatternRefused {
+                package: c.package.clone(),
+                error: error.to_string(),
+            },
         ));
     }
     if named(&c.readme) || named(&c.license_file) {
         return None;
     }
+    let package = c.package.clone();
     match (included, excluded) {
-        (Some(Ok(false)), _) => Some(Finding::in_file(
-            "changelog",
-            "finding",
-            c.manifest(),
-            format!(
-                "the `include` of `{}` packages no {CHANGELOG_FILE}, so the published crate ships \
-                 no changelog of its own",
-                c.package
-            ),
-            format!("add `\"/{CHANGELOG_FILE}\"` at the end of the crate's `include`"),
+        (Some(Ok(false)), _) => Some(finding_at(
+            c,
+            ChangelogFinding::IncludeLeavesOut { package },
         )),
-        (None, Some(Ok(true))) => Some(Finding::in_file(
-            "changelog",
-            "finding",
-            c.manifest(),
-            format!(
-                "the `exclude` of `{}` leaves out its {CHANGELOG_FILE}, so the published crate \
-                 ships no changelog of its own",
-                c.package
-            ),
-            format!(
-                "remove the pattern that covers it, or add `\"!/{CHANGELOG_FILE}\"` at the end of \
-                 the crate's `exclude`"
-            ),
+        (None, Some(Ok(true))) => Some(finding_at(
+            c,
+            ChangelogFinding::ExcludeLeavesOut { package },
         )),
         _ => None,
     }
+}
+
+/// The finding `kind` at the crate's `Cargo.toml`.
+fn finding_at(c: &Crate, kind: ChangelogFinding) -> Finding {
+    Found::in_file(kind, c.manifest()).into()
 }
 
 #[cfg(test)]
@@ -103,11 +90,32 @@ mod tests {
         }
     }
 
-    fn found(crates: &[Crate]) -> Vec<String> {
+    fn found(crates: &[Crate]) -> Vec<Finding> {
         check(crates)
-            .iter()
-            .map(|f| format!("{}  {}", f.location(), f.custom().expect("a custom").what))
-            .collect()
+    }
+
+    /// The finding `kind` at `a/Cargo.toml`, the `Cargo.toml` of every crate here.
+    fn at_manifest(kind: ChangelogFinding) -> Finding {
+        Found::in_file(kind, "a/Cargo.toml").into()
+    }
+
+    fn include_of(package: &str) -> Finding {
+        at_manifest(ChangelogFinding::IncludeLeavesOut {
+            package: package.to_string(),
+        })
+    }
+
+    fn exclude_of(package: &str) -> Finding {
+        at_manifest(ChangelogFinding::ExcludeLeavesOut {
+            package: package.to_string(),
+        })
+    }
+
+    fn refused(reason: &str) -> Finding {
+        at_manifest(ChangelogFinding::PatternRefused {
+            package: "pa".to_string(),
+            error: reason.to_string(),
+        })
     }
 
     /// The claim: an `include` that matches no `CHANGELOG.md` is a finding at the crate's
@@ -123,7 +131,7 @@ mod tests {
                 named_with("p3", None, None),
                 named_with("p4", Some(&[]), None),
             ]),
-            ["a/Cargo.toml  the `include` of `p1` packages no CHANGELOG.md, so the published crate ships no changelog of its own"]
+            [include_of("p1")]
         );
     }
 
@@ -142,10 +150,7 @@ mod tests {
                 with(None, Some(&["*.md", "!/CHANGELOG.md"])),
                 with(Some(&["/CHANGELOG.md"]), Some(&["/CHANGELOG.md"])),
             ]),
-            [
-                "a/Cargo.toml  the `exclude` of `pa` leaves out its CHANGELOG.md, so the published crate ships no changelog of its own",
-                "a/Cargo.toml  the `exclude` of `pa` leaves out its CHANGELOG.md, so the published crate ships no changelog of its own",
-            ]
+            [exclude_of("pa"), exclude_of("pa"),]
         );
     }
 
@@ -166,15 +171,14 @@ mod tests {
             readme: Some(PathBuf::from("CHANGELOG.md")),
             ..with(Some(&["/src/**"]), None)
         };
-        assert_eq!(
-            found(&[readme, license, elsewhere]),
-            ["a/Cargo.toml  the `include` of `pa` packages no CHANGELOG.md, so the published crate ships no changelog of its own"]
-        );
+        assert_eq!(found(&[readme, license, elsewhere]), [include_of("pa")]);
     }
 
     /// The claim: a pattern Cargo refuses, in `include` or in `exclude`, an `exclude` beside an
-    /// `include` included, is a finding naming it, since Cargo then packages nothing. Mutation
-    /// checked: `[&included, &excluded]` made `[&included]`; caught.
+    /// `include` included, is a finding carrying the error `cargo-reader` gave, which names the
+    /// pattern, since Cargo then packages nothing. Mutations checked, each caught:
+    /// `[&included, &excluded]` made `[&included]`; and `error: error.to_string(),` made
+    /// `error: String::new(),`.
     #[test]
     fn a_pattern_cargo_refuses_is_a_finding() {
         assert_eq!(
@@ -183,8 +187,8 @@ mod tests {
                 with(Some(&["/CHANGELOG.md"]), Some(&["{x"])),
             ]),
             [
-                "a/Cargo.toml  `cargo package` lists no file of `pa`, since the pattern `{CHANGELOG.md` opens with `{` a group it never closes, which Cargo refuses",
-                "a/Cargo.toml  `cargo package` lists no file of `pa`, since the pattern `{x` opens with `{` a group it never closes, which Cargo refuses",
+                refused("the pattern `{CHANGELOG.md` opens with `{` a group it never closes"),
+                refused("the pattern `{x` opens with `{` a group it never closes"),
             ]
         );
     }
