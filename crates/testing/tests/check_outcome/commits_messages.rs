@@ -245,11 +245,6 @@ fn a_message_naming_in_words_the_entry_its_commit_deletes_is_a_finding() {
 /// The claim: an id that a commit's tree and its parent's define under different kinds is one
 /// finding in its message, listing both references, not one finding per tree. Mutation checked:
 /// judging the message's lints on ids once per tree gives two findings on the line.
-///
-/// Its statement, rendered for the run, is also read: the whole fragment `is written as a plain
-/// word` that the failure table of `agent@knowledge-architect-routing-reviewer` quotes, which
-/// `design@knowledge-architect@printed-output-internal-unless-named` names, in the form of an id
-/// two entries define.
 #[test]
 fn a_message_naming_an_id_two_trees_define_apart_lists_both() {
     let history = History::new("commit-id-two-trees");
@@ -281,11 +276,6 @@ fn a_message_naming_an_id_two_trees_define_apart_lists_both() {
             ),
             message_line(&history, &sha, 3),
         )]
-    );
-    let (what, _) = outcome.findings[0].texts(&outcome.context);
-    assert!(
-        what.starts_with("`second-way` is written as a plain word, and 2 entries define it"),
-        "{what}"
     );
 }
 

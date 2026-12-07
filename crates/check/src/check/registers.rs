@@ -1046,10 +1046,8 @@ mod tests {
             register: "issue".to_string(),
         };
         assert_eq!(found, [("docs/open-issues".to_string(), kind.clone())]);
-        // This finding and the next hold the pieces `the anchor` … `carries no` … `directory`
-        // and `the anchor` … `carries no` … `home` that the failure table of
-        // `agent@knowledge-architect-standing-state-reviewer` quotes, which
-        // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        // This finding's text and the next ones', which each variant renders from its bricks,
+        // are internal, and are compared whole here as a unit of the renderer.
         assert_eq!(
             what(&kind),
             "the anchor `a-project` carries no issue directory"
@@ -1061,8 +1059,7 @@ mod tests {
         let kind = no_heading_home("goal", "docs/goals");
         assert_eq!(found, [("docs/goals.md".to_string(), kind.clone())]);
         assert_eq!(what(&kind), "the anchor `a-project` carries no goal home");
-        // A required document of a Component, whose finding holds the pieces `the component` …
-        // `carries no` that the same table quotes.
+        // A required document of a Component.
         let mut present = all_of("");
         present.retain(|p| p != "README.md");
         let found = tree_findings(&manifest, &present);
@@ -1103,9 +1100,8 @@ mod tests {
             dir: PathBuf::from("docs/open-issues"),
         };
         assert_eq!(found, [("docs/open-issues.md".to_string(), kind.clone())]);
-        // The whole fragment `is the retired file shape of the` … `register` that the failure
-        // table of `agent@knowledge-architect-standing-state-reviewer` quotes, which
-        // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        // The text the variant renders from its bricks names the file as the retired shape of
+        // its register.
         let (what, _) = kind.texts(&RenderContext::default());
         assert!(
             what.contains("is the retired file shape of the issue register"),
@@ -1130,9 +1126,8 @@ mod tests {
                 directory_in_place: false,
             };
             assert_eq!(found, [(missing.to_string(), kind.clone())]);
-            // The pieces `the` … `directory` … `has no README.md`, and `has no index.md`, that
-            // the failure table of `agent@knowledge-architect-standing-state-reviewer` quotes,
-            // which `design@knowledge-architect@printed-output-internal-unless-named` names.
+            // The text the variant renders from its bricks names the file missing, compared whole
+            // as a unit of the renderer.
             let name = missing.rsplit('/').next().unwrap_or_default();
             assert_eq!(
                 texts(&kind).0,
@@ -1295,10 +1290,8 @@ mod tests {
             found,
             [("docs/open-issues/a-group".to_string(), undeclared.clone())]
         );
-        // This finding and the next hold the whole fragments `is a subdirectory of the` …
-        // `register and is no declared group` and `declares the group` … `and there is no
-        // directory` that the failure table of `agent@knowledge-architect-standing-state-reviewer`
-        // quotes, which `design@knowledge-architect@printed-output-internal-unless-named` names.
+        // This finding's text and the next one's, which each variant renders from its bricks, are
+        // compared whole as a unit of the renderer.
         assert_eq!(
             texts(&undeclared).0,
             "`a-group` is a subdirectory of the issue register and is no declared group"
@@ -1512,9 +1505,7 @@ mod tests {
             register: issue(),
         };
         assert_eq!(other, [at(unknown("theme")), at(undeclared.clone())]);
-        // The piece `declares no`, and `is no accepted value` above, that the failure table of
-        // `agent@knowledge-architect-standing-state-reviewer` quotes, which
-        // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        // The texts the two variants render from their bricks, as a unit of the renderer.
         assert_eq!(texts(&undeclared).0, "this issue entry declares no `kind`");
         assert!(
             texts(&unaccepted)
@@ -1558,9 +1549,7 @@ mod tests {
         let no_sub = entry_findings(&ENTRY.replace("### Why it matters", "### Why"));
         let missing = issue_heading_missing(OwedLevel::Subsection, "Why it matters");
         assert!(no_sub.contains(&missing), "{no_sub:#?}");
-        // The pieces `this` … `entry carries no` … `after the ones before it` that the failure
-        // table of `agent@knowledge-architect-standing-state-reviewer` quotes, which
-        // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        // The text the variant renders from its bricks, compared whole as a unit of the renderer.
         assert_eq!(
             texts(&missing.1).0,
             "this issue entry carries no level-three subsection `Why it matters` after the ones \

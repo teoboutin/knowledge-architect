@@ -1514,10 +1514,9 @@ mod tests {
                 "expected {needle:?} at line {line}: {found:#?}"
             );
         };
-        // Lines 1 and 2 hold the whole fragments `names` … `which is no anchor of this project`
-        // and `is referenced and` … `defines no` that the failure table of
-        // `agent@knowledge-architect-routing-reviewer` quotes, which
-        // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        // Each line's finding is told by a fragment of the text its variant renders from its
+        // bricks, with the anchor or the entry it names: that text is internal, and is tested here
+        // as a unit of the renderer.
         at(1, "names `nowhere`, which is no anchor of this project");
         at(
             2,
@@ -1704,10 +1703,8 @@ mod tests {
         );
         assert!(found.iter().any(|f| f
             .contains("`path@a-spec@x.md` names the spec `a-spec`, which carries no path kind")));
-        // An undefined item cited from inside its plan is the ordinary dangling finding, with the
-        // pieces `is referenced and` … `defines no` that the failure table of
-        // `agent@knowledge-architect-routing-reviewer` quotes, which
-        // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        // An undefined item cited from inside its plan is the ordinary dangling finding, told by
+        // the text its variant renders from its bricks, the plan and the item it names.
         assert!(found
             .iter()
             .any(|f| f.contains("is referenced and `a-spec` defines no thread `no-such`")));
@@ -1979,9 +1976,7 @@ mod tests {
         );
         assert_eq!(found.len(), 3, "{found:#?}");
         for f in &found {
-            // The whole fragment `opens with` … `an anchor, where the kind goes` that the failure
-            // table of `agent@knowledge-architect-routing-reviewer` quotes, which
-            // `design@knowledge-architect@printed-output-internal-unless-named` names.
+            // The anchor-in-kind-position variant, told by the text it renders from its bricks.
             assert!(
                 f.contains("opens with `") && f.contains("`, an anchor, where the kind goes"),
                 "{f}"
@@ -2586,9 +2581,7 @@ mod tests {
         for (i, expected) in [
             "the anchor `elsewhere`",
             "the anchor `*`",
-            // The whole fragment `names` … `which is no anchor of this project` that the failure
-            // table of `agent@knowledge-architect-routing-reviewer` quotes, which
-            // `design@knowledge-architect@printed-output-internal-unless-named` names.
+            // The unknown anchor, told by the text its variant renders from its bricks.
             "names `nowhere`, which is no anchor of this project",
             "is refused: an upward segment",
             "reaches inside the anchor `a-part`",
@@ -2695,9 +2688,7 @@ mod tests {
             &anchors,
         );
         assert_eq!(found.len(), 1, "{found:#?}");
-        // The whole fragment `names` … `which is no anchor of this project` that the failure
-        // table of `agent@knowledge-architect-routing-reviewer` quotes, which
-        // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        // The unknown anchor, told by the text its variant renders from its bricks.
         assert!(
             found[0].contains("names `nowhere`, which is no anchor of this project"),
             "{found:#?}"
@@ -3255,9 +3246,8 @@ mod tests {
         );
         assert_eq!(counts.references, 8);
         assert_eq!(found.len(), 4, "{found:#?}");
-        // Each finding of an undefined section holds the pieces `is referenced and` …
-        // `defines no` that the failure table of `agent@knowledge-architect-routing-reviewer`
-        // quotes, which `design@knowledge-architect@printed-output-internal-unless-named` names.
+        // Each finding is told by the text its variant renders from its bricks, the skill or the
+        // primer and the section it names.
         assert!(
             found[0].contains("is referenced and the skill `b-skill` defines no section `a-part`"),
             "{found:#?}"
@@ -3407,10 +3397,8 @@ mod tests {
         let f = one("register@a-part@nothing");
         assert!(f.contains("no register of this project"), "{f}");
         assert!(f.contains("design") && !f.contains("thread"), "{f}");
-        // The two unknown-anchor and anchor-lacking-the-register findings hold the whole
-        // fragments `names` … `which carries no` … `register` and `names` … `which is no anchor
-        // of this project` that the failure table of `agent@knowledge-architect-routing-reviewer`
-        // quotes, which `design@knowledge-architect@printed-output-internal-unless-named` names.
+        // The anchor-lacking-the-register and the unknown-anchor findings, each told by the text
+        // its variant renders from its bricks, the anchor and the register it names.
         let f = one("register@a-part@spec");
         assert!(
             f.contains("names `a-part`, which carries no spec register"),
@@ -3973,10 +3961,8 @@ mod tests {
         // One finding per line, and two, the citation's and the resolution's, on each of the last
         // four lines.
         assert_eq!(in_home.len(), 16, "{in_home:#?}");
-        // The unanchored path's finding in a goals home, a form of its own, holds the fragment
-        // `is shaped like a path and names no anchor` that the failure table of
-        // `agent@knowledge-architect-routing-reviewer` quotes, which
-        // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        // The unanchored path's finding in a goals home, a form of its own, told by the text its
+        // variant renders from its bricks, the span it names.
         assert!(
             in_home
                 .iter()
