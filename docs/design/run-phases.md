@@ -25,9 +25,12 @@ finding added to a building step is gated because of where it is raised, and not
 last phase can undermine anything, because no check reads another check's findings. The run
 stops at the first phase that produced anything, prints those findings, and opens its summary
 with the phase, the count and the phases not judged, so a stop is never mistaken for a pass;
-a clean run names every check it performed. The whole report stops: the per-document form,
-hiding only what an unread file could have defined, is three times the machinery for facts
-that mostly have no per-file scope.
+a clean run names every check it performed. The whole report stops. The rival, a per-document
+gate hiding only what an unread file could have defined, would let a citation finding in one file
+print while another file is unreadable; it would trace which entities the unread file could have
+defined, estimated at three times the machinery of the whole stop and not measured, and the
+tree-level facts of phase 2, a home that is not there or a refused declaration, have no per-file
+scope to trace.
 
 **The installed agent files are the last phase's.** A required document is walked, so one missing leaves the project's own text unread; an installed copy is outside the walk and defines entities alone.
 `Model::build` builds over a stale copy, which still defines its entities, and over a missing one, whose
@@ -38,7 +41,7 @@ model, the model the table, and every check consumes the table. A future check w
 another check reads would be a second chain, and nothing prevents one: such a check is a phase,
 not a check of the last one, and it goes before its consumers.
 
-The designs this decision did not keep: `rejected@knowledge-architect@per-document-phase-gate` and
+The design this decision did not keep beside its inline rival:
 `rejected@knowledge-architect@installed-files-before-the-last-phase`.
 
 ### A command whose output an incomplete model would make false runs the first three phases first, and refuses over it `##a-writer-refuses-over-an-incomplete-model`

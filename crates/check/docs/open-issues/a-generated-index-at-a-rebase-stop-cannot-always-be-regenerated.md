@@ -49,7 +49,8 @@ The shapes the files propose, each with what it changes:
   `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model` for `index`, and, for the generated files of a `--fix` run,
   the statement of `design@check@fixes-after-a-full-check` that a stopped run writes nothing; it must meet the first head's argument, that an index generated over such a
   model "lists rows nobody asked for", such as for an id defined twice; it keeps phase 2 as a whole
-  gate, so `rejected@knowledge-architect@per-document-phase-gate` stays out;
+  gate, so the per-document gate, the rival `design@knowledge-architect@phases-gate-the-report`
+  states, stays out;
 - a form usable as a rebase step or a merge driver, such as an `index` that regenerates, stages and
   amends where the file changed, named in one sentence of the primer: a new printed form and
   instruction; it still refuses over the model the history branch met, and it must keep the stopped
