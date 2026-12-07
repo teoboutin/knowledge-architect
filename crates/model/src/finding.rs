@@ -187,8 +187,8 @@ impl fmt::Display for ModelFinding {
 /// internal.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Custom {
-    /// The check that raised it: an extension's check, as its `checks` names it, or the family of
-    /// knowledge-architect that produced it, until that family's findings are variants of their own.
+    /// The check that raised it: an extension's check, as its `checks` names it. No family of
+    /// knowledge-architect raises a `Custom`: each has variants of its own.
     pub check: &'static str,
     /// The kind of finding, within its check.
     pub name: &'static str,
