@@ -1,7 +1,7 @@
 [package]
 name = "knowledge-architect-git"
 readme = "CRATES-IO.md"
-description = "Wraps git for the tools of knowledge-architect: listings, ignore rules, history, the trees and blobs of a commit or of the index, the operations on linked worktrees a worktree pool needs, and the objects, refs and rewords a rewrite of a branch's history needs."
+description = "Wraps git for the tools of knowledge-architect: listings, ignore rules, history, the trees and blobs of a commit or of the index, the operations on linked worktrees a worktree pool needs, and the objects, refs, rewords and merge replays a rewrite of a branch's history needs."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

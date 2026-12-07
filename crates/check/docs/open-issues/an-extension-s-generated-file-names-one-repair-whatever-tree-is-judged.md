@@ -23,8 +23,8 @@ leaves the staged tree as it was, or no command at all.
   `index` for `Judged::WorkingTree` and `Judged::Commit`, since the commit "[check] A missing or
   out-of-date generated index names `index --staged` under `check --staged`". The same
   `file.action` reaches the missing, unreadable, directory and out-of-date findings.
-- `index --staged`, `index_staged` in `path@check@src/commands/history.rs`, writes every generated
-  file into git's index through `generated_list` in `path@check@src/commands/mod.rs`, which takes
+- `index --staged`, `index_staged` in `path@check@src/commands/history/tree.rs`, writes every
+  generated file into git's index through `generated_list` in the same file, which takes
   each prepared extension's `generated` files beside the register indexes. So `index --staged` is
   the repair of an extension's stale file under `check --staged` too, and `index` is the repair
   under `check` and, as a history edit's step, under `commits`.

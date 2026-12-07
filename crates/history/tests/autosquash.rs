@@ -136,15 +136,17 @@ fn messages(commits: &[(String, String)]) -> Vec<&str> {
 
 /// The claim (C9 for the mapping table of `--fixups`): on the git that runs the test, git's
 /// autosquash, run as `git rebase -i --autosquash` with both editors `true`, gives each row's
-/// outcome, and `--fixups` gives the same trees and messages byte for byte, but in two rows: a
-/// `squash!` body's lines opening with `#`, which git's cleanup deletes and `--fixups` keeps, and
-/// a fixup with no target before it, which git leaves unfolded and `--fixups` refuses. Run it with
+/// outcome, and `--fixups` gives the same trees and messages byte for byte, but in two kinds of
+/// rows: a `squash!` body that git's cleanup changes, its lines opening with `#` or the white space
+/// ending a line, which `--fixups` keeps, and a fixup with no target before it, which git leaves
+/// unfolded and `--fixups` refuses. Run it with
 /// `cargo test -p knowledge-architect-history --test autosquash` to take the measurement again.
 /// Mutations checked, in `path@history@src/squash_scattered.rs`, each caught: in `fixups`,
 /// `Kind::Amend if !squashed[target] =>` made `Kind::Amend if true =>`,
 /// `let target = into[found].unwrap_or(found);` made `let target = found;`, and
 /// `&& wanted.len() >= 4` made `&& wanted.len() >= 1`; in `body`, the test of a blank line made
-/// `if true {`; in `subject`, the paragraph's lines joined made its first line alone.
+/// `if true {`; in `subject`, the paragraph's lines joined made its first line alone; in the
+/// closure `appended`, `if added.is_empty() {` made `if false {`.
 #[test]
 fn fixups_give_what_git_s_autosquash_gives_row_by_row() {
     // The one test of this binary, so no other thread runs git while the variables are set.
@@ -163,14 +165,33 @@ fn fixups_give_what_git_s_autosquash_gives_row_by_row() {
     let c = same("squash", &["T\n", "squash! T\n\nmore\n"]);
     assert_eq!(messages(&c), ["T\n\nmore\n"]);
 
-    // squash! with a `#` line: git's cleanup deletes it, `--fixups` keeps it.
-    let (_, scripted, replayed) = row("squash-hash", &["T\n", "squash! T\n\nmore\n# kept\n"]);
-    let (Outcome::Commits(git_side), Outcome::Commits(ours)) = (&scripted, &replayed) else {
-        panic!("squash-hash: {scripted:?} {replayed:?}");
-    };
-    assert_eq!(messages(git_side), ["T\n\nmore\n"]);
-    assert_eq!(messages(ours), ["T\n\nmore\n# kept\n"]);
-    assert_eq!(git_side[0].0, ours[0].0, "squash-hash: the trees");
+    // squash! with an empty body, before a fixup: nothing appended.
+    let c = same(
+        "squash-empty",
+        &["T\n\nb\n", "squash! T\n", "squash! T\n\n\n", "fixup! T\n"],
+    );
+    assert_eq!(messages(&c), ["T\n\nb\n"]);
+
+    // squash! with a `#` line, or with white space ending a line: git's cleanup removes it,
+    // `--fixups` keeps it.
+    for (tag, body, git_message, ours_message) in [
+        (
+            "squash-hash",
+            "more\n# kept\n",
+            "T\n\nmore\n",
+            "T\n\nmore\n# kept\n",
+        ),
+        ("squash-space", "more   \n", "T\n\nmore\n", "T\n\nmore   \n"),
+    ] {
+        let squash = format!("squash! T\n\n{body}");
+        let (_, scripted, replayed) = row(tag, &["T\n", &squash]);
+        let (Outcome::Commits(git_side), Outcome::Commits(ours)) = (&scripted, &replayed) else {
+            panic!("{tag}: {scripted:?} {replayed:?}");
+        };
+        assert_eq!(messages(git_side), [git_message], "{tag}");
+        assert_eq!(messages(ours), [ours_message], "{tag}");
+        assert_eq!(git_side[0].0, ours[0].0, "{tag}: the trees");
+    }
 
     // Nested prefixes: as the outermost, into the target.
     let c = same("nested", &["T\n", "fixup! amend! squash! T\n\nNew\n"]);

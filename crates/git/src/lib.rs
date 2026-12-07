@@ -11,7 +11,7 @@
 //! and the worktree records pruned. Its write side reads and writes commit objects raw and trees
 //! with no index, moves, creates and deletes refs by compare-and-swap, and rewords the messages of
 //! a range, [`reword`], and replays or folds a range by one merge per commit, [`replay`] and
-//! [`fold`], each step run by [`merge_tree`]; beside it, the reads a rewrite needs: the refs under a prefix, the full name of the ref a
+//! [`fold`], each step merged as [`merge_tree`] merges, the version checked once; beside it, the reads a rewrite needs: the refs under a prefix, the full name of the ref a
 //! revision names, whether a name is a valid branch name, a revision resolved once to its commit and the full name of its ref, the objects a notes ref annotates, the branch HEAD is on, when a ref last moved, the merge base of two commits, the blobs a range adds, the
 //! commits of a range with their parents, the commits only one tip reaches, the paths two trees
 //! differ by and the patch-id of their difference, the top of a work
@@ -94,12 +94,13 @@ pub use refs::{
 };
 pub use repository::{
     commit_of, init_repository, inside_work_tree, is_shallow, main_worktree_path, resolve_revision,
-    rev_parse, top_level, version, worktree_clean, worktree_prefix, GitVersion, Resolved,
+    rev_parse, top_level, untracked_entries, version, worktree_clean, worktree_prefix, GitVersion,
+    Resolved,
 };
 pub use rewrite::{
     check_message, fold, merge_tree, replay, reword, reword_object_refusal, reword_refusals, Fold,
     MergeTreeError, Merged, MessageError, Replay, ReplayError, RewordError, Rewritten, Step,
-    Written, MERGE_TREE_FLOOR,
+    MERGE_TREE_FLOOR,
 };
 pub use snapshot::{
     blob_bytes, blobs, index_differs_from_head, object_name, snapshot_entries, stage_generated,

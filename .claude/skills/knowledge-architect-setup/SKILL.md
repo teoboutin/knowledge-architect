@@ -79,7 +79,8 @@ where one is not followed.
   deletes a slot's untracked files that no such rule covers, a rule of the per-user ignore file not
   counting, and refuses to run where that rule is missing, naming the rule to add; so does
   `cargo klarch worktree feature`, since `git worktree remove` refuses a worktree holding an
-  untracked build.
+  untracked build; and `cargo klarch history move-commits` and `squash-scattered` refuse a working
+  tree holding one.
 - Its main checkout, the first worktree `git worktree list` prints, holds the main branch with no
   uncommitted change, and moves by fast-forward alone: `cargo klarch worktree feature` starts a
   session's branch from its HEAD, and the exit of `primer@feature-worktrees` lands each branch

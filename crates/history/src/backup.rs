@@ -92,9 +92,10 @@ pub(crate) fn undo(branch: &str, old: &ObjectId, new: &ObjectId) -> String {
 }
 
 /// The command that brings the index and the working tree back from the tree of `new` to the tree
-/// of `old`, after [`undo`] moved the branch back: `git read-tree -u -m`, which refuses where the
-/// working tree or the index no longer holds `new`'s tree, so a change made since is reported
-/// rather than lost. Never `git reset --hard`, which would lose such a change.
+/// of `old`, after [`undo`] moved the branch back: `git read-tree -u -m`, which refuses where a tracked
+/// file it would write no longer holds `new`'s content in the index or the working tree, so such a
+/// change made since is reported rather than lost; it overwrites an ignored file at a path `old`
+/// tracks. Never `git reset --hard`, which would lose such a change.
 pub(crate) fn undo_worktree(old: &ObjectId, new: &ObjectId) -> String {
     format!(
         "git read-tree -u -m {} {}",

@@ -39,7 +39,9 @@ avoid a harmless rewrite.
 ### Every writer of the generated files and the `generated` check take them from one list `##one-list-of-generated-files`
 
 **One list names every generated file, and each writer and the gate read it.** `cargo klarch
-index`, `index --staged`, `check --fix` and the `generated` check take the same pairs of
+index`, `index --staged`, `check --fix`, the hook of the history commands, through
+`design@check@check-publishes-the-generated-files-of-a-commit`, and the `generated` check take the
+same pairs of
 destination and expected bytes from one function, so no writer can generate one another reader
 does not know about, nor disagree about what is in it. Each is derived from the file-register instances, one per instance whose
 directory is there. **An extension's generated files are read the same way**: the extension
@@ -61,14 +63,14 @@ per `design@check@an-extension-reads-a-snapshot`. A tree that holds no manifest 
 `design@check@a-writer-refuses-over-an-incomplete-model`, and per
 `design@model@assembled-file-not-overwritten`; a failure of git is `NotGenerated::Failed`. The
 history commands write each merged tree as a commit no ref reaches before they ask, so an extension
-reads `Revision::Commit` as under `commits`, and no tree variant of `Source` is added.
+reads `Revision::Commit` as under `commits`, and no tree variant of `Source` is added. `check`
+publishes it rather than `model`, since the model alone does not compute a tree's generated files:
+the one list and the tree assembly are `check`'s.
 
 `cli` holds the adapter, `path@cli@src/cli/generated_files.rs`, which implements the history crate's
 hook, `TreeFixer`, over this function, per `design@history@generated-files-regenerated-through-a-hook`,
-and maps a path between the repository's top level and a project below it. The rival, `check`
-implementing the hook, adds an edge from `check` to the history crate; the hook's substance is
-`check`'s list and tree assembly, which `check` publishes either way, so with the adapter in `cli`
-the history crate stays a dependency of `cli` alone, and `check` depends on no command crate.
+and maps a path between the repository's top level and a project below it. Why the adapter is in
+`cli` and not in `check` is `design@knowledge-architect@history-crate`.
 
 **Relies on:**
 

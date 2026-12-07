@@ -241,10 +241,11 @@ changes exist in the tree, no history edit runs, with two exceptions:
   `design@history@reword-admitted-with-a-dirty-tree`: every new commit keeps its old commit's tree
   and only the branch ref moves, so the index and the working tree are as valid after it as before.
 
-The history edits that check out trees include `klarch history move-commits` and
+The history edits that check out trees, a checkout here being any write of a tree's files into the
+working tree, include `klarch history move-commits` and
 `klarch history squash-scattered`, which bring the working tree to the new tip after the branch
 moves and refuse a tree that is not clean, untracked files included, per
-`design@history@a-tree-changing-rewrite-replays-by-merge-tree`.
+`design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`.
 
 The rule has two reasons. A history edit that checks out trees writes over working-tree content no
 commit holds. And with a clean tree, `git diff <old-head> HEAD` verifies that a rewrite lost

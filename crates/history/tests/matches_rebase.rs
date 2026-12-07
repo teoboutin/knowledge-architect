@@ -1,11 +1,13 @@
 //! The merge replay against a scripted `git rebase -i` with the same todo, over the four histories
-//! of the reference's `squash-scattered` tests, rebuilt here from their description: `scattered`,
+//! of the reference's `squash-scattered` tests, rebuilt here from their description, and a fifth
+//! of its own, `chained`, a gather of a change that builds on an older one of the group: `scattered`,
 //! commits that do not interact; `contested`, commits that edit one file in turn; `reverted`, a
 //! commit undone by the next; `crossed`, a gather that moves content across a third commit.
 //!
 //! This is the acceptance criterion `loop-matches-rebase` of the history milestone: each move or
 //! gather either succeeds under both, with the same tree at every commit, or stops under both, the
-//! rebase on a conflict or on a commit it empties, the replay with a refusal.
+//! rebase on a conflict or on a commit it empties, the replay with a refusal, but one case that
+//! departs by design, which the test's own doc names.
 
 use knowledge_architect_git::{self as git, Fold, Merged, ObjectId};
 use knowledge_architect_history::{

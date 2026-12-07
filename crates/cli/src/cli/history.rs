@@ -37,8 +37,9 @@ pub enum HistoryVerb {
     /// holds, and drop, with `--apply`, only those whose commits another ref holds.
     Backups(HistoryBackupsArgs),
     /// Move named commits of the branch right after a destination, or, with `--onto`, every
-    /// commit of the branch onto a new base; trees are merged, a conflict in a generated file
-    /// resolved by writing it again; the plan alone without `--apply`.
+    /// commit of the branch onto a new base; trees are merged, a conflict confined to the
+    /// generated files a commit's regeneration writes resolved by writing them again; the plan
+    /// alone without `--apply`.
     MoveCommits(HistoryMoveCommitsArgs),
     /// Gather named commits of the branch into one at an anchor, or, with `--fixups`, fold each
     /// `fixup!`, `amend!` and `squash!` commit into its target; the plan alone without `--apply`.
@@ -184,8 +185,12 @@ impl HistoryVerb {
     ///
     /// # Errors
     ///
-    /// A commit of `--message-for` that is not UTF-8, which the caller prints before it exits 2,
-    /// nothing written.
+    /// A commit of `--message-for` that is not UTF-8, and a value built by hand holding a
+    /// combination the declarations refuse: `move-commits` with both `after` and `onto` or
+    /// neither, `squash-scattered` with `fixups` beside commits named or an option of a gather, or
+    /// with both `message_file` and `keep_anchor_message`, per
+    /// `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`. The caller
+    /// prints it before it exits 2, nothing written.
     pub(super) fn typed(&self) -> Result<Command, String> {
         Ok(match self {
             HistoryVerb::ListLargePaths(a) => Command::ListLargePaths(ListLargePathsArgs {
@@ -222,7 +227,12 @@ impl HistoryVerb {
             HistoryVerb::MoveCommits(a) => Command::MoveCommits(MoveCommitsArgs {
                 commits: a.commits.clone(),
                 destination: match (&a.after, &a.onto) {
-                    (_, Some(onto)) => Destination::Onto(onto.clone()),
+                    (Some(_), Some(_)) => {
+                        return Err("`move-commits` takes `--after` or `--onto`, which exclude \
+                             each other; nothing was written"
+                            .to_string())
+                    }
+                    (None, Some(onto)) => Destination::Onto(onto.clone()),
                     (Some(after), None) => Destination::After(after.clone()),
                     (None, None) => {
                         return Err("`move-commits` takes `--after <REV>` or `--onto <REV>`; \
@@ -233,6 +243,28 @@ impl HistoryVerb {
                 base: a.base.clone(),
                 apply: a.apply,
             }),
+            HistoryVerb::SquashScattered(a)
+                if a.fixups
+                    && (!a.commits.is_empty()
+                        || a.anchor != "oldest"
+                        || a.message_file.is_some()
+                        || a.keep_anchor_message) =>
+            {
+                return Err(
+                    "`squash-scattered --fixups` takes no commit named, no `--anchor`, \
+                     no `--message-file` and no `--keep-anchor-message`; nothing was written"
+                        .to_string(),
+                )
+            }
+            HistoryVerb::SquashScattered(a)
+                if a.message_file.is_some() && a.keep_anchor_message =>
+            {
+                return Err(
+                    "`--message-file` and `--keep-anchor-message` exclude each other; \
+                     nothing was written"
+                        .to_string(),
+                )
+            }
             HistoryVerb::SquashScattered(a) => Command::SquashScattered(SquashScatteredArgs {
                 selection: if a.fixups {
                     Selection::Fixups
@@ -374,7 +406,11 @@ mod tests {
         let gathered = |fixups: bool, anchor: &str, file: Option<&str>, keep: bool| {
             let Command::SquashScattered(args) =
                 HistoryVerb::SquashScattered(HistorySquashScatteredArgs {
-                    commits: vec!["a".to_string(), "b".to_string()],
+                    commits: if fixups {
+                        Vec::new()
+                    } else {
+                        vec!["a".to_string(), "b".to_string()]
+                    },
                     fixups,
                     anchor: anchor.to_string(),
                     message_file: file.map(PathBuf::from),

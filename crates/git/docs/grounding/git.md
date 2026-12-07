@@ -23,3 +23,12 @@ It grounds `design@git@merge-replay-needs-git-2-40` and `rejected@git@git-replay
 - **The release notes of 2.44.0**, lines 19 and 20 of
   `path@elsewhere@usr/share/doc/git/RelNotes/2.44.0.adoc` on that machine: "Introduce "git replay",
   a tool meant on the server side without working tree to recreate a history."
+
+## `git status` and `--no-optional-locks`
+
+It grounds `worktree_clean` of `path@git@src/repository.rs`, which asks whether the worktree is
+clean and writes nothing.
+
+- **The section "BACKGROUND REFRESH" of git-status(1)** on that machine: "By default, git status
+  will automatically refresh the index, updating the cached stat information from the working tree
+  and writing out the result", and scripts "should consider using git --no-optional-locks status".

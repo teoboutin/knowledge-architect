@@ -204,6 +204,7 @@ that merely reads it.
   - a plan document is written for the whole work, the decision included, a spec or a milestone as
     `skill@knowledge-architect-planning@spec-or-milestone` says, the current branch carrying it or
     its first slice, and it goes through the plan reviews before the rest is built;
+%% The rebase by `move-commits --onto`: `design@history@fold-and-rebase-are-modes`.
   - where the commits already on the branch change what the project's per-commit gate checks, the
     plan document goes on a branch of its own from the main branch, is reviewed and merged, and the
     work's branch is moved onto the main branch that holds it, by

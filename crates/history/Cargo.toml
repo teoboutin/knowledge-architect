@@ -1,7 +1,7 @@
 [package]
 name = "knowledge-architect-history"
 readme = "CRATES-IO.md"
-description = "Rewrites a branch's git history and answers queries over it, behind a typed API with no argument parser: the blobs a branch adds at or above a size, alive or dead at HEAD; the messages of commits replaced, every tree kept; and the backup refs a rewrite leaves, dropped only where another ref holds their commits."
+description = "Rewrites a branch's git history and answers queries over it, behind a typed API with no argument parser: the blobs a branch adds at or above a size, alive or dead at HEAD; the messages of commits replaced, every tree kept; commits moved, gathered or folded by a merge replay; and the backup refs a rewrite leaves, dropped only where another ref holds their commits."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

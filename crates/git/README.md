@@ -44,6 +44,14 @@ asks git through it today, and it holds the operations the linked worktrees know
   new object git's own object check refuses, each new object hashed and none written; the messages of such a
   range replaced over its base, every tree kept, nothing written while any refusal holds, with the
   new head and each commit whose signature was dropped. No ref moves: the caller moves the branch.
+- **The merge replay**: one commit merged onto a new parent by `merge-tree`, with the paths in
+  conflict; a range replayed in a new order, or onto another commit, and fixups folded into their
+  targets, each step's tree read from the merge and every refusal answered before the first object
+  is written, with each commit whose signature was dropped; the paths two commits' trees differ by,
+  and a commit's patch id. No ref moves: the caller moves the branch.
+- **The working tree after a move**: the index and the working tree brought from the old tip to the
+  new one, whether a worktree is clean, untracked files included, and its untracked entries, an
+  untracked directory as one entry. Git's version, read once by each caller that needs a floor.
 - **More history**: the merge base of two commits, or none; the blobs a range adds, with their
   sizes, each path and the commits that write them there; the commits of a range with their
   parents; the commits only one tip reaches, read from the stored parents whatever a replace ref or

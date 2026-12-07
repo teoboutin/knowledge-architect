@@ -24,7 +24,7 @@ Three readers of one tree:
 - **`check`** builds its `Manifest` with `Manifest::load` in `path@model@src/manifest.rs`, which
   reads the file at the root's path with `std::fs::read_to_string`, so the filesystem follows the
   link, and passes when the target is a valid manifest.
-- **`check --staged` and `commits`**: `read_tree` in `path@check@src/commands/history.rs` looks the
+- **`check --staged` and `commits`**: `read_tree` in `path@check@src/commands/history/tree.rs` looks the
   manifest up among the entries of kind `File`, and the snapshot lists the link as a `Symlink`. Since
   "[check] A manifest a snapshot holds as a link names its replacement by the file, not its
   staging", the refusal says "its tree holds knowledge-architect.toml as a symbolic link" and names

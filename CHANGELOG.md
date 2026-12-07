@@ -221,7 +221,7 @@
   target; both with `[--base <rev>] [--apply]`, merging each commit onto its new parent with
   `git merge-tree`, which needs git 2.40 or newer, refusing a dirty tree, writing again the
   generated files of each new commit where a manifest of the repository is found, so a conflict
-  confined to them is resolved, and with `--apply` bringing the index and the working tree to the
+  confined to the files that commit's regeneration writes is resolved, and with `--apply` bringing the index and the working tree to the
   new tip; `history` also runs in a git repository
   where no manifest of the repository is found, none at or above the working directory or one above
   the top level of its work tree, where it refuses a binary built from another checkout and meets no

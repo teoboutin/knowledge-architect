@@ -86,7 +86,8 @@ fn issue(title: &str) -> String {
 /// the plan at the first conflict; in `regenerate` of `path@cli@src/cli/generated_files.rs`,
 /// `git::write_tree(root, Some(&tree), &changes)` made `git::write_tree(root, Some(&tree), &[])`,
 /// which keeps the conflicted index; in `report_move` of `path@history@src/rewrite.rs`, the line
-/// printing `backup::undo_worktree` removed; in `GeneratedFiles::new` of the same file,
+/// printing `backup::undo_worktree` removed; in `GeneratedFiles::new` of
+/// `path@cli@src/cli/generated_files.rs`,
 /// `prefix: prefix.into_bytes(),` made `prefix: Vec::new(),`, which writes the nested project's
 /// index at the top; each caught.
 #[test]
@@ -414,4 +415,32 @@ fn commits_with_no_manifest_are_reordered_with_the_hook() {
         "base",
     ]);
     assert_eq!(code, 0, "{out}{err}");
+}
+
+/// The claim (C4 of the verification, with the hook `cli` builds): the patch-id that checks a
+/// commit's change leaves out the generated files its regeneration wrote, so a commit that left the
+/// root's issue index stale, moved after one that refreshes it, passes the verification although
+/// its regenerated index changes more than its own commit did. Mutations checked, in
+/// `path@history@src/replay.rs`: in `change_id`, `.filter(|p| generated.contains(p))` made
+/// `.filter(|_| false)`; in `replay`, `.insert(named.clone(), regenerated.generated);` made
+/// `.insert(named.clone(), Vec::new());`; each caught, the plan run refused by the verification.
+#[test]
+fn a_commit_whose_index_was_stale_passes_the_verification_once_regenerated() {
+    let sandbox = based("history-stale-index", &[], false);
+    sandbox.write("docs/open-issues/alpha-one.md", &issue("Alpha"));
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "alpha, index stale"]);
+    sandbox.write("b.txt", "b\n");
+    let b = commit_indexed(&sandbox, "b, index refreshed");
+    let (out, err, code) = sandbox.run(&[
+        "history",
+        "move-commits",
+        &b,
+        "--after",
+        "base",
+        "--base",
+        "base",
+    ]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(out.contains("--apply would succeed"), "{out}");
 }

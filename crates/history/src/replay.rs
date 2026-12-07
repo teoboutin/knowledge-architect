@@ -3,6 +3,9 @@
 //! resolves and runs the hook on each new commit's tree, the plan's refusals, the verification
 //! before the move, the backup ref, the move, and the working tree brought to the new tip, per
 //! `design@history@a-tree-changing-rewrite-replays-by-merge-tree`,
+//! `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`,
+//! `design@history@a-replay-is-verified-before-the-move`,
+//! `design@history@a-replay-is-undone-by-a-compare-and-swap-and-a-tree-update`,
 //! `design@history@generated-files-regenerated-through-a-hook` and
 //! `design@history@report-before-apply`.
 //!
@@ -12,7 +15,8 @@
 //! **A plan run writes objects and no ref**: the merge of each step writes its tree, and each
 //! commit is written so that the next step merges onto it and the hook reads it, as `--apply`
 //! writes them; no ref reaches them, and git's gc removes them. So a plan run makes every check
-//! `--apply` makes before the verification, the hook's included, over the same objects.
+//! `--apply` makes before the move, the hook's and the verification included, over the same
+//! objects.
 
 use crate::backup;
 use crate::output::outln;
@@ -184,15 +188,34 @@ fn dirty_refusal(paths: &[Vec<u8>]) -> Option<String> {
     Some(format!(
         "the working tree is not clean, and a rewrite that changes trees brings it to the new tip: \
          {}; commit, move or remove each, or ignore an untracked one in the project's \
-         `.gitignore` or in `.git/info/exclude`, since the per-user excludes file is not read; \
-         git overwrites an ignored file at a path the new tip tracks",
+         `.gitignore` or in `.git/info/exclude`, since the per-user excludes file is not read",
         printed(paths)
     ))
 }
 
+/// The untracked entries of `untracked`, as `git::untracked_entries` lists them, at which the
+/// update to the new tip would write one of the paths `changed`: the entry is that path, a
+/// directory that holds it, or a file where the path needs a directory. The clean tree leaves only
+/// ignored entries there, which no commit holds, so the update would lose them, per
+/// `principle@a-tool-s-writes-lose-nothing-the-project-wrote`.
+fn overwritten(changed: &[Vec<u8>], untracked: &[Vec<u8>]) -> Vec<Vec<u8>> {
+    untracked
+        .iter()
+        .filter(|entry| {
+            changed.iter().any(|path| {
+                path == *entry
+                    || (entry.ends_with(b"/") && path.starts_with(entry))
+                    || (path.starts_with(entry) && path.get(entry.len()) == Some(&b'/'))
+            })
+        })
+        .cloned()
+        .collect()
+}
+
 /// Run the merge replay of `rewrite` over `range` in the repository whose top level is `top`,
-/// with the hook `hook` where one is given: print the plan, and with `apply`, verify, keep the old
-/// head, move the branch and bring the working tree to the new tip.
+/// with the hook `hook` where one is given: print the plan, verify the commits written against it and
+/// refuse an untracked entry the update would overwrite, then, with `apply`, keep the old head,
+/// move the branch and bring the working tree to the new tip.
 pub(crate) fn run(
     top: &Path,
     range: &Range,
@@ -269,6 +292,30 @@ pub(crate) fn run(
         for problem in &problems {
             outln!("verification failed: {problem}");
         }
+        outln!(
+            "{}",
+            if apply {
+                "no ref moved"
+            } else {
+                "--apply would refuse"
+            }
+        );
+        return Ok(ExitCode::from(1));
+    }
+    // Read after the verification, since it needs the new tip; before any ref moves, so the plan
+    // run refuses where `--apply` would.
+    let changed = git::changed_paths(top, &range.head, &new_head)
+        .map_err(|e| format!("cannot read the paths the new tip changes: {e}"))?;
+    let untracked = git::untracked_entries(top)
+        .map_err(|e| format!("cannot read the untracked entries of the working tree: {e}"))?;
+    let lost = overwritten(&changed, &untracked);
+    if !lost.is_empty() {
+        outln!(
+            "refused: the new tip tracks a path where the working tree holds an untracked entry, \
+             ignored, that no commit holds, and the update to the new tip would overwrite it: {}; \
+             move or remove each",
+            printed(&lost)
+        );
         outln!(
             "{}",
             if apply {
@@ -415,7 +462,7 @@ fn replay(
 }
 
 /// What differs between what the replay wrote, `new`, the commits of `onto..<new head>`, and what
-/// it planned from `old`, the range's commits, each checked byte for byte, per `design@history@a-tree-changing-rewrite-replays-by-merge-tree`:
+/// it planned from `old`, the range's commits, each checked byte for byte, per `design@history@a-replay-is-verified-before-the-move`:
 /// the tree at HEAD, where the rewrite keeps it; the count of commits; each commit's `author`,
 /// `committer` and `encoding` headers, and its message, the fold's for a target; and, for each
 /// commit that is no fold target and met no conflict, the patch-id of its change over the paths
@@ -536,12 +583,33 @@ fn change_id(
 mod tests {
     use super::*;
 
-    /// A repository with `base`, then on `main` two commits by `fixture`, and on `other` the same
-    /// two changes, the second by another author and the first making another change; each list
-    /// read back with its objects.
     /// A list of commits with their objects.
     type Commits = Vec<(ObjectId, CommitObject)>;
 
+    /// The claim (C11, `principle@a-tool-s-writes-lose-nothing-the-project-wrote`): an untracked
+    /// entry is overwritten where a changed path is that entry, lies under that directory, or
+    /// needs that file to be a directory; an entry that only shares a prefix of its name with a
+    /// path is not. Mutations checked, in `overwritten`: `path == *entry` made `false`;
+    /// `entry.ends_with(b"/") && path.starts_with(entry)` made `false`;
+    /// `path.get(entry.len()) == Some(&b'/')` made `true`.
+    #[test]
+    fn an_untracked_entry_at_a_path_the_update_writes_is_overwritten() {
+        let v = |items: &[&str]| -> Vec<Vec<u8>> {
+            items.iter().map(|s| s.as_bytes().to_vec()).collect()
+        };
+        let untracked = v(&["local.md", "target/", "notes", "loc"]);
+        assert_eq!(overwritten(&v(&["local.md"]), &untracked), v(&["local.md"]));
+        assert_eq!(
+            overwritten(&v(&["target/x/y.rs"]), &untracked),
+            v(&["target/"])
+        );
+        assert_eq!(overwritten(&v(&["notes/a.md"]), &untracked), v(&["notes"]));
+        assert!(overwritten(&v(&["local.md.bak", "targets", "notes.md"]), &untracked).is_empty());
+    }
+
+    /// A repository with `base`, then on `main` two commits by `fixture`, and on `other` the same
+    /// two changes, the second by another author and the first making another change; each list
+    /// read back with its objects.
     fn histories() -> (tempfile::TempDir, ObjectId, Commits, Commits) {
         let dir = tempfile::TempDir::with_prefix("klarch-history-verify-").expect("a directory");
         let top = dir.path();
@@ -580,10 +648,12 @@ mod tests {
     }
 
     /// The claim (C17): the verification before the move names each departure from the plan: a
-    /// commit whose author changed, one whose change is not its own by its patch-id, and a count
-    /// of commits other than planned; it names none for the history the plan wrote. Mutations
-    /// checked, in `verify`: `for header in ["author", "committer", "encoding"]` made
-    /// `for header in ["encoding"]`; `if before != after {` made `if false {`; each caught.
+    /// commit whose author, committer, encoding or message changed, one whose change is not its own
+    /// by its patch-id, and a count of commits other than planned; it names none for the history
+    /// the plan wrote. Mutations checked, in `verify`: `for header in ["author", "committer",
+    /// "encoding"]` made `for header in ["encoding"]`, made `["author", "encoding"]` and made
+    /// `["author", "committer"]`; `if now.message() != wanted {` made `if false {`;
+    /// `if before != after {` made `if false {`; each caught.
     #[test]
     fn the_verification_names_each_departure_from_the_plan() {
         let (dir, base, old, new) = histories();
@@ -619,5 +689,25 @@ mod tests {
             lost[0].contains("does not hold each commit of the range exactly once"),
             "{lost:?}"
         );
+        // The first commit's object, its committer, its encoding or its message changed alone.
+        let raw = String::from_utf8(old[0].1.raw().to_vec()).expect("UTF-8");
+        for (changed, wanted) in [
+            (
+                raw.replacen("committer fixture", "committer another", 1),
+                "`committer` header changed",
+            ),
+            (
+                raw.replacen("\n\n", "\nencoding ISO-8859-1\n\n", 1),
+                "`encoding` header changed",
+            ),
+            (format!("{raw}more\n"), "its message is not the one planned"),
+        ] {
+            let object = CommitObject::parse(changed.into_bytes()).expect("a commit");
+            let mut departed = old.clone();
+            departed[0].1 = object;
+            let problems = verify(top, &rewrite, &old, &departed, &outcome).expect("verified");
+            assert_eq!(problems.len(), 1, "{problems:?}");
+            assert!(problems[0].contains(wanted), "{problems:?}");
+        }
     }
 }

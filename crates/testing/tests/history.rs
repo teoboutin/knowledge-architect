@@ -370,7 +370,8 @@ fn with_no_base_the_run_names_both_repairs() {
 }
 
 /// The claim (C20): `history` refuses while `GIT_INDEX_FILE` is set, exit 2, before any git runs,
-/// nothing written, for each command, `list-large-paths`, `reword --apply` and `backups --apply`: in a repository with no manifest, outside every work tree, and in a project
+/// nothing written, for each command, `list-large-paths`, `reword --apply`, `backups --apply`,
+/// `move-commits --onto --apply` and `squash-scattered --fixups --apply`: in a repository with no manifest, outside every work tree, and in a project
 /// whose manifest is found; no file at the index the variable names, and, where the system runs a
 /// shell script, a `git` first on `PATH` that logs each call is never called. Mutation checked,
 /// in `history` of `path@cli@src/cli/mod.rs`: `knowledge_architect_history::refuse_index_file()?;`
@@ -379,7 +380,7 @@ fn with_no_base_the_run_names_both_repairs() {
 /// `Ok(_) if knowledge_architect_history::refuse_index_file().is_err() => true,` removed, which
 /// asks git for the top level in the project; each caught. The order within each of `cli`'s two
 /// entries is also the test of `path@testing@tests/history_index_file.rs`, in process; for
-/// `reword` and `backups` the runs here are a regression guard, since `cli` refuses before the
+/// the other commands the runs here are a regression guard, since `cli` refuses before the
 /// history crate does, and the discriminating test of the history crate's own refusal for each
 /// command is that of `path@history@tests/index_file.rs`.
 #[test]
@@ -409,7 +410,7 @@ fn history_refuses_while_git_index_file_is_set() {
         paths.extend(std::env::split_paths(&path));
         path = std::env::join_paths(paths).expect("a PATH");
     }
-    let commands: [&[&str]; 3] = [
+    let commands: [&[&str]; 5] = [
         &["history", "list-large-paths", "--base", "HEAD"],
         &[
             "history",
@@ -422,6 +423,23 @@ fn history_refuses_while_git_index_file_is_set() {
             "--apply",
         ],
         &["history", "backups", "--older-than", "0d", "--apply"],
+        &[
+            "history",
+            "move-commits",
+            "--onto",
+            "HEAD",
+            "--base",
+            "HEAD",
+            "--apply",
+        ],
+        &[
+            "history",
+            "squash-scattered",
+            "--fixups",
+            "--base",
+            "HEAD",
+            "--apply",
+        ],
     ];
     for (dir, args) in [
         repo.dir.as_path(),
@@ -550,4 +568,33 @@ fn a_closed_stdout_ends_history_with_exit_2() {
         stderr.is_empty(),
         "the closed pipe is not reported: {stderr}"
     );
+}
+
+/// The claim (C6): in a repository with no manifest the binary runs `move-commits` with no hook,
+/// and a conflict stops the plan run, exit 1, naming the commit and the path, no ref moved.
+/// Mutation checked, in `replay` of `path@history@src/replay.rs`: `} else if !conflicted.is_empty() {`
+/// made `} else if false {`, which leaves the conflicted tree to the verification; caught, the
+/// message naming no conflict.
+#[test]
+fn with_no_manifest_a_conflict_stops_the_move() {
+    let repo = Repo::new("no-manifest-conflict");
+    repo.write("a.md", b"a\n");
+    let base = repo.commit("base");
+    repo.write("a.md", b"one\n");
+    repo.commit("one");
+    repo.write("a.md", b"two\n");
+    let two = repo.commit("two");
+    let before = repo.git(&["for-each-ref"]);
+    let (out, err, code) = repo.run(&[
+        "history",
+        "move-commits",
+        &two,
+        "--after",
+        &base,
+        "--base",
+        &base,
+    ]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains("its change conflicts at a.md"), "{out}");
+    assert_eq!(repo.git(&["for-each-ref"]), before);
 }

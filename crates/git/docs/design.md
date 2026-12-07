@@ -305,8 +305,8 @@ nearest rival's cost; a commit that is not rewritten keeps its signature, per
 ### A rewrite names each commit whose signature it dropped `##a-rewrite-names-each-commit-whose-signature-it-dropped`
 
 Each rewrite of `git` answers, beside the new head, each old commit whose signature it dropped, per
-`design@git@a-rewritten-commit-drops-its-signature`, `Rewritten`, which the history crate prints; `reword` answers it
-today. The rival this rule defeats is not yet argued:
+`design@git@a-rewritten-commit-drops-its-signature`, `Rewritten`, which the history crate prints: `reword` answers it, and `Replay::finish` answers it
+for `replay` and `fold`. The rival this rule defeats is not yet argued:
 `issue@git@the-report-of-dropped-signatures-names-no-rival`.
 
 ### A commit message holding a NUL byte is refused by the library before any object is written, whatever git's version `##a-message-holding-a-nul-is-refused-before-any-write`
@@ -568,8 +568,9 @@ git checkout -q --detach; git rev-parse --verify --symbolic-full-name --end-of-o
 
 `replay` replays a list of commits onto a parent, and `fold` replays a range with each fold's
 fixups merged into its target, both in `path@git@src/rewrite.rs`. Each returns a `Replay`, whose
-`step` merges the next commit onto the new parent by `merge_tree`, the base being the commit's own
-parent, and answers the commit, its parent's tree and the merge: the merged tree, or the tree with
+`step` merges the next commit onto the new parent as `merge_tree` does, the base being the commit's
+own parent, or takes the commit's tree where the new parent is its own parent, and answers the
+commit, the tree of the parent the commit it closes will name, and the merge: the merged tree, or the tree with
 git's conflict markers and the paths in conflict. The caller writes the tree it accepts, by
 `write`, which may be a tree it changed, and `finish` answers the new head. The functions move no
 ref, touch no index and no working tree, and run no hook of the project: the caller moves the
@@ -600,12 +601,13 @@ rebase completes with another tree at HEAD, which the history crate's verificati
 
 ### The merge replay needs git 2.40, which `merge_tree` checks before it runs `##merge-replay-needs-git-2-40`
 
-Every step of the replay runs `git merge-tree --write-tree --merge-base=<parent> <new parent>
-<commit>`, and `--merge-base` is new in git 2.40, per the release notes read in
-`path@git@docs/grounding/git.md`. So `merge_tree`, which `replay` and `fold` run, asks git's version
-first and refuses below `MERGE_TREE_FLOOR`, 2.40.0, with a typed error naming the version found and
-the floor, before it runs anything. The step passes three commits, so 2.40 is enough; a later git's
-`merge-tree` taking bare trees is not needed. The floor is checked in `git` rather than by each tool
+Every step of the replay that merges runs `git merge-tree --write-tree --merge-base=<parent>
+<new parent> <commit>`, and `--merge-base` is new in git 2.40, per the release notes read in
+`path@git@docs/grounding/git.md`. So `merge_tree` asks git's version first and refuses below
+`MERGE_TREE_FLOOR`, 2.40.0, with a typed error naming the version found and the floor, before it
+runs anything; `replay` and `fold` ask it once, before the first step, and refuse the same way,
+`ReplayError::GitTooOld`, and each step runs the merge without asking again. The step passes three commits, so 2.40 is enough; the `merge-tree` of git
+2.45, which takes bare trees, is not needed. The floor is checked in `git` rather than by each tool
 that calls it, per `design@knowledge-architect@git-crate`, which decides the version floor every
 question needs once: a second caller of `merge_tree` meets the same refusal. The rest of the library
 keeps the floor of `design@git@git-floor-for-commit-trees`. The refusal is tested by
@@ -621,13 +623,18 @@ and through a command with a `git` first on `PATH` that answers `git version 2.3
 
 `update_worktree` of `path@git@src/worktree.rs` runs `git read-tree -u -m <old> <new>` once its
 caller has moved the branch from `old` to `new`: each file that differs between the two trees is
-written or deleted, and git refuses, changing nothing, where a file it would write differs from
-`old`'s in the index or in the working tree. So `git status` prints nothing after a rewrite run
-from a clean tree, and a change made in the working tree between the caller's check and the update
-is refused rather than overwritten, per `design@knowledge-architect@no-operation-loses-content`. The
-rival, `git checkout --force <branch>`, brings the tree along too and overwrites such a change. The
-undo a rewrite prints runs the same command the other way, `git read-tree -u -m <new> <old>`, with
-the same refusal. It refuses while `GIT_INDEX_FILE` is set, per
+written or deleted, and git refuses, changing nothing, where a tracked file it would write
+differs from `old`'s in the index or in the working tree. So `git status` prints nothing after a
+rewrite run from a clean tree, and a change made to a tracked file between the caller's check and
+the update is refused rather than overwritten, per
+`design@knowledge-architect@no-operation-loses-content`. An untracked file that an ignore rule
+covers, at a path `new` tracks, git overwrites, exit 0, measured with git 2.53.0, so a caller that
+must lose nothing asks `untracked_entries` of `path@git@src/repository.rs` first and refuses such a
+path itself, as the history crate does, per
+`principle@a-tool-s-writes-lose-nothing-the-project-wrote`. The rival,
+`git checkout --force <branch>`, brings the tree along too and overwrites a changed tracked file.
+The undo a rewrite prints runs the same command the other way, `git read-tree -u -m <new> <old>`,
+with the same refusal and the same overwrite. It refuses while `GIT_INDEX_FILE` is set, per
 `design@git@index-file-variable-kept`, and runs with `gc.auto=0`, per
 `design@git@writes-turn-automatic-gc-off`.
 

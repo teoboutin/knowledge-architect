@@ -81,7 +81,10 @@ The designs this decision did not keep: `rejected@check@per-document-phase-gate`
 The phases are those of `design@check@phases-gate-the-report`. **A writer refuses over an incomplete model**: `index`,
 `new-component` and a writing command of an extension, such as thaum's `rules bump`, run the first
 three phases before touching anything and exit 2 naming the
-phase, since an index generated over such a model lists rows nobody asked for. `id`, which writes
+phase, since an index generated over such a model lists rows nobody asked for. The generated files
+of a commit that `klarch history` writes again through its hook are refused the same way, the
+phase named, as a refusal of the rewrite, exit 1, no ref moved, per
+`design@check@check-publishes-the-generated-files-of-a-commit`. `id`, which writes
 nothing, refuses the same way, since its `free` is a finding computed over the table, false where
 an unread file defines the id; `show`, `issues` and `tripwires` answer ungated, since what they
 print exists whatever else the model misses. `init` writes where
