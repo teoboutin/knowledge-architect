@@ -18,8 +18,9 @@ use std::path::Path;
 use crate::model::declared::{CitationFree, Level};
 use crate::model::document::Observation;
 use crate::model::table::{self, Anchors, Candidate};
-use crate::model::Model;
+use crate::model::{Found, Model};
 use crate::Finding;
+use crate::ReferencesFinding;
 
 /// The repair of every finding a span raises in a file at the level `all`: the reference, and
 /// each lint whose repair elsewhere names a reference form or a `path` form, which the file
@@ -79,24 +80,77 @@ pub(crate) fn span_finding(
     ) {
         return None;
     }
-    match level? {
-        Level::All => Some(Finding::at("references", "span_finding", 
-            rel,
-            line,
-            format!("`{span}` is a reference, in a file [walk.citation-free] all declares free of citations"),
-            ALL_REPAIR,
-        )),
-        Level::Entries => refused_at_entries(candidate, anchors).map(|why| {
-            Finding::at("references", "span_finding", 
-                rel,
-                line,
+    let refusal = match level? {
+        Level::All => LevelRefusal::All,
+        Level::Entries => LevelRefusal::Entries(refused_at_entries(candidate, anchors)?),
+    };
+    let kind = ReferencesFinding::RefusedByLevel {
+        span: span.to_string(),
+        refusal,
+    };
+    Some(Found::at(kind, rel, line).into())
+}
+
+/// Why a file's level refuses a span, which [`ReferencesFinding::RefusedByLevel`] carries.
+///
+/// [`ReferencesFinding::RefusedByLevel`]: crate::ReferencesFinding::RefusedByLevel
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum LevelRefusal {
+    /// The level `all`, which refuses every reference.
+    All,
+    /// The level `entries`, and why it refuses this one.
+    Entries(EntriesRefusal),
+}
+
+/// Why the level `entries` refuses a span.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum EntriesRefusal {
+    /// `instructions@<slug>`, a section of this project's own root CLAUDE.md.
+    InstructionsSection,
+    /// A `planned` reference, a form legal only in a plan document.
+    Planned,
+    /// A `path` or a `register` reference under an anchor of this project.
+    ProjectAnchor,
+    /// An entry of any register.
+    ProjectEntry,
+}
+
+impl EntriesRefusal {
+    /// The clause that follows the span in the finding's statement.
+    fn clause(self) -> &'static str {
+        match self {
+            EntriesRefusal::InstructionsSection => {
+                "names a section of this project's root CLAUDE.md"
+            }
+            EntriesRefusal::Planned => {
+                "is a `planned` reference, a form legal only in a plan document"
+            }
+            EntriesRefusal::ProjectAnchor => "names an anchor of this project",
+            EntriesRefusal::ProjectEntry => "names an entry of this project",
+        }
+    }
+}
+
+impl LevelRefusal {
+    /// The two texts of the finding on `span`.
+    pub(crate) fn texts(self, span: &str) -> (String, String) {
+        match self {
+            LevelRefusal::All => (
                 format!(
-                    "`{span}` {why}, in a file [walk.citation-free] entries declares free of \
-                     citations of the project's entries and anchors"
+                    "`{span}` is a reference, in a file [walk.citation-free] all declares free of \
+                     citations"
                 ),
-                ENTRIES_REPAIR,
-            )
-        }),
+                ALL_REPAIR.to_string(),
+            ),
+            LevelRefusal::Entries(why) => (
+                format!(
+                    "`{span}` {}, in a file [walk.citation-free] entries declares free of \
+                     citations of the project's entries and anchors",
+                    why.clause()
+                ),
+                ENTRIES_REPAIR.to_string(),
+            ),
+        }
     }
 }
 
@@ -112,27 +166,69 @@ pub(crate) fn span_finding(
 /// legal only in a plan document; and `instructions@<slug>`, a section of this project's own root
 /// CLAUDE.md. Any other candidate, such as a malformed span, is no reference, and is refused here
 /// by nothing.
-fn refused_at_entries(candidate: &Candidate, anchors: &Anchors) -> Option<&'static str> {
+fn refused_at_entries(candidate: &Candidate, anchors: &Anchors) -> Option<EntriesRefusal> {
     match candidate {
         Candidate::Harness { kind, .. } if kind.name() == table::INSTRUCTIONS_KIND => {
-            Some("names a section of this project's root CLAUDE.md")
+            Some(EntriesRefusal::InstructionsSection)
         }
         Candidate::Harness { .. } => None,
-        Candidate::Reference { kind, .. } if kind.is_planned() => {
-            Some("is a `planned` reference, a form legal only in a plan document")
-        }
+        Candidate::Reference { kind, .. } if kind.is_planned() => Some(EntriesRefusal::Planned),
         Candidate::Reference { kind, anchor, id } if kind.is_path() || kind.is_register() => {
             let root_home = kind.is_register() && anchors.registers().is_root_register(id);
             (!table::is_reserved_anchor(anchor) && !root_home)
-                .then_some("names an anchor of this project")
+                .then_some(EntriesRefusal::ProjectAnchor)
         }
-        Candidate::Reference { .. } => Some("names an entry of this project"),
+        Candidate::Reference { .. } => Some(EntriesRefusal::ProjectEntry),
         _ => None,
     }
 }
 
-/// Replace the repair of each finding `found`, which one observation raised in a file at `level`,
-/// where it would name a form the level refuses; at no level, leave them.
+/// The repair a file's level gives every finding of one observation, which each variant of
+/// [`ReferencesFinding`] that carries a `level` holds, and which the finding's texts read in place
+/// of its own repair.
+///
+/// [`ReferencesFinding`]: crate::ReferencesFinding
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct LevelRepair {
+    /// The repair, or none where the level keeps the finding's own.
+    pub repair: CitationFreeRepair,
+    /// Whether the advice to rename what an id written as a plain word names follows it.
+    pub rename: bool,
+}
+
+/// The repairs a file's level chooses among, and none.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum CitationFreeRepair {
+    /// The finding keeps its own repair.
+    #[default]
+    None,
+    /// `ALL_REPAIR`.
+    All,
+    /// `ALL_LINK_REPAIR`.
+    AllLink,
+    /// `ENTRIES_REPAIR`.
+    Entries,
+    /// `ENTRIES_LINK_REPAIR`.
+    EntriesLink,
+}
+
+impl LevelRepair {
+    /// The repair it names, or `None` where the finding keeps its own.
+    pub(crate) fn text(&self) -> Option<String> {
+        let repair = match self.repair {
+            CitationFreeRepair::None => return None,
+            CitationFreeRepair::All => ALL_REPAIR,
+            CitationFreeRepair::AllLink => ALL_LINK_REPAIR,
+            CitationFreeRepair::Entries => ENTRIES_REPAIR,
+            CitationFreeRepair::EntriesLink => ENTRIES_LINK_REPAIR,
+        };
+        let rename = if self.rename { PLAIN_WORD_RENAME } else { "" };
+        Some(format!("{repair}{rename}"))
+    }
+}
+
+/// Set the repair of each finding `found`, which one observation raised in a file at `level`,
+/// where its own would name a form the level refuses; at no level, leave them.
 ///
 /// **No repair of a matched file names what the file refuses**, since following it would raise
 /// the level's own finding in place of the old one:
@@ -166,9 +262,9 @@ pub(crate) fn repairs_at(
         ) && refused_at_entries(&candidate, anchors).is_none()
     };
     let repair = match (level, what) {
-        (Level::All, Observation::Link(_)) => ALL_LINK_REPAIR.to_string(),
-        (Level::All, _) => ALL_REPAIR.to_string(),
-        (Level::Entries, Observation::Link(_)) => ENTRIES_LINK_REPAIR.to_string(),
+        (Level::All, Observation::Link(_)) => CitationFreeRepair::AllLink,
+        (Level::All, _) => CitationFreeRepair::All,
+        (Level::Entries, Observation::Link(_)) => CitationFreeRepair::EntriesLink,
         (Level::Entries, Observation::Span(span))
             if matches!(table::candidate(span, anchors), Candidate::Harness { .. }) =>
         {
@@ -178,14 +274,15 @@ pub(crate) fn repairs_at(
         (Level::Entries, Observation::UnquotedReference { token, .. }) if admitted(token) => {
             return;
         }
-        (Level::Entries, _) => ENTRIES_REPAIR.to_string(),
+        (Level::Entries, _) => CitationFreeRepair::Entries,
     };
-    let rename = match what {
-        Observation::PlainWord(_) => PLAIN_WORD_RENAME,
-        _ => "",
-    };
-    for custom in found.iter_mut().filter_map(Finding::custom_mut) {
-        custom.action = format!("{repair}{rename}");
+    let rename = matches!(what, Observation::PlainWord(_));
+    for finding in found.iter_mut() {
+        if let Finding::References(found) = finding {
+            if let Some(level) = found.kind.level_mut() {
+                *level = LevelRepair { repair, rename };
+            }
+        }
     }
 }
 
