@@ -323,15 +323,7 @@ its first failing binary does not give.
 Under the gates' own `--fail-fast`, the rival, cargo's default kept inside the test gate, saves the
 time of the binaries after a failing one, on a red run alone, and leaves each further failure to a
 run of its own. `--fail-fast` stops between gates, and `test` is the last gate of the recommended
-list, so the flag saves no later gate there either way. The defect was met in that mode: in this
-repository, two runs of the workflow that runs the gates with `--fail-fast` on macOS and on
-Windows, read after a merge rather than before it, each stopped at one failing test binary, and
-the binaries of the packages after it and every doc-test ran in neither job, so a second failure
-would have waited for a second run of several minutes.
-
-The test gate's distiller keeps each failing binary's failures block and each of cargo's `error:`
-lines with the lines that continue it, so the extract of a run past several failing binaries names
-each, a binary that died by a signal included, per `design@gates@distill-over-full-logs`.
+list, so the flag saves no later gate there either way.
 
 **Relies on:**
 
