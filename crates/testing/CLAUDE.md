@@ -28,7 +28,7 @@ run reaches them, the family `agents` apart, which needs a served harness; `unso
 committed file can hold and, behind them, the definition-site defects of phase 3, so a run over
 it stops at phase 2. The phase-2 states no committed fixture can hold — a refused name, a symlink,
 a file deleted or unreadable on disk, a nested repository — are built by the tests of
-`path@testing@tests/binary.rs` in a copy; `dirhome` is
+`path@testing@tests/check_outcome/check_phases.rs` in a copy; `dirhome` is
 conformance, every built-in check running and finding nothing; `minimal` is the walk, the
 exclusions, a location and a declared register; `core` is the smallest conformant project, and
 the tests of `klarch`'s refusal of a table nobody claims. **Plant a phase-4 defect in
@@ -72,7 +72,7 @@ deletion needs is staging, or the path stays in the listing with no bytes behind
 carries a finding, the last one included, so each commit a test makes has a tree with none,
 except the one it plants. `dirhome` is the one mock over which every family runs
 and finds nothing, so a copy of it could serve as a base; `History` in
-`path@testing@tests/binary.rs` writes a project out
+`path@testing@tests/support/fixtures.rs` writes a project out
 anyway, because each test states the exact findings the commits it makes carry and a mock's
 contents are shared with every other test over it. `History` then configures `user.name` and
 `user.email` in that project's own configuration, and commits. Two orders it has to keep:
