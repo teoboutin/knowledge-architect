@@ -60,7 +60,8 @@ directory writes each `/` of the branch as `+`, per `design@worktree-pool@featur
 `feat/x` and `feat+x` share one directory, and `list --branch feat+x` keeps a session that worked
 in the worktree of `feat/x`, reproduced over the fixture of `path@testing@tests/transcripts/` named
 `worktree` by the adversarial review of the branch that added the match. `worktree feature` refuses
-the second name only while the first one's directory exists.
+the second name only while the first one's directory exists. That cause is fixed in worktree-pool, by
+`issue@worktree-pool@two-branch-names-share-one-feature-worktree-directory-once-the-first-is-removed`.
 
 ### Why it matters
 
