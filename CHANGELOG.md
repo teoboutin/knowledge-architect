@@ -265,6 +265,9 @@
 
 #### knowledge-architect-agent-skills
 
+- patch: the review skill has the dispatcher tell each subagent it gives a slot of
+  `worktree take` to run every cargo command of the project in its slot, since the scratch
+  directory a take makes holds a workspace of its own, where such a command refuses.
 - patch: the agentic-workflow audit's saved workflow stops with an error before any step
   where `from` is set to a value other than `verify`, `cluster` and `repairs`, rather than running
   its cluster step over the confirmed findings an earlier run left in the scratch directory, as

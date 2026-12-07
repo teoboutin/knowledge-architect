@@ -133,7 +133,10 @@ message of the owner the brief names.
   merges the configuration files of every parent directory, so in a slot the main checkout's file
   restores a key the test removed, and the test reports the main checkout's configuration as the
   commit's. **The dispatcher copies each
-  subagent's slot, target directory, scratch directory and job count into its brief**, and runs
+  subagent's slot, target directory, scratch directory and job count into its brief**, with the
+  instruction to run every cargo command of the project in its slot: a take writes into each
+  scratch directory the `Cargo.toml` of a workspace of its own, so in the scratch directory such a
+  command finds that workspace, where no package of the project is, and refuses. It runs
   `cargo klarch worktree release <take id>` once every subagent's findings have their outcomes,
   which leaves the slots and the scratch directories in place. **The dispatcher never enters a
   slot**, by `cd` or by an edit there: its shell's working directory carries to its later commands,
