@@ -172,10 +172,13 @@ A pathspec given as an argument keeps the system's spelling, as that of `git_tra
 `path@check@src/commands/mod.rs` and of `refuse_ignored` in `path@create@src/command.rs`: git for
 Windows normalises `\` there, as read in its source.
 
-### Reading a commit's tree needs git 2.36 `##git-floor-for-commit-trees`
+### Reading a commit's tree needs git 2.38 `##git-floor-for-commit-trees`
 
-**Reading a commit's tree needs git 2.36.** `cat-file --batch -z` takes its requests
-NUL-terminated, and a tracked filename may hold a newline: under the newline-terminated input
+**Reading a commit's tree needs git 2.38.** `cat-file --batch -z` takes its requests
+NUL-terminated, which git's release notes of 2.38.0 give as new in that version: "Operating modes
+like "--batch" of "git cat-file" command learned to take NUL-terminated input, instead of
+one-item-per-line" (`RelNotes/2.38.0.adoc`, lines 48 and 49, under `/usr/share/doc/git/` in the
+Debian package), and a tracked filename may hold a newline: under the newline-terminated input
 such a name is two requests, git answers both, and every later answer is paired with the wrong
 path while the map still comes back full. An older git refuses the flag loudly, which is an error
 with git's own reason.
@@ -285,13 +288,19 @@ E=$(printf 'tree %s\nauthor t <t@e> 1 +0000\ncommitter t <t@e> 1 +0000\nencoding
 git log -1 --format=%B $E | od -c                                       # c a f 303 251 \n \n
 ```
 
-### A rewritten commit drops its signature headers, and the rewrite names each commit whose signature it dropped `##a-rewritten-commit-drops-its-signature`
+### A rewritten commit drops its signature headers `##a-rewritten-commit-drops-its-signature`
 
-`CommitObject::rewritten` drops the headers `gpgsig` and `gpgsig-sha256`, matched on the whole name, and `reword` answers,
-beside the new head, each old commit whose signature it dropped, `Rewritten`, which the history crate prints. A signature
+`CommitObject::rewritten` drops the headers `gpgsig` and `gpgsig-sha256`, matched on the whole name. A signature
 covers the object's bytes, so one kept over changed bytes fails verification on every rewritten signed commit, the
 nearest rival's cost; a commit that is not rewritten keeps its signature, per
 `design@git@commits-rewritten-from-the-raw-object`.
+
+### A rewrite names each commit whose signature it dropped `##a-rewrite-names-each-commit-whose-signature-it-dropped`
+
+Each rewrite of `git` answers, beside the new head, each old commit whose signature it dropped, per
+`design@git@a-rewritten-commit-drops-its-signature`, `Rewritten`, which the history crate prints; `reword` answers it
+today. The rival this rule defeats is not yet argued:
+`issue@git@the-report-of-dropped-signatures-names-no-rival`.
 
 ### A commit message holding a NUL byte is refused by the library before any object is written, whatever git's version `##a-message-holding-a-nul-is-refused-before-any-write`
 

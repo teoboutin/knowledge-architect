@@ -39,14 +39,16 @@ performed names `check`'s checks, then each extension's.
 
 - `design@check@phases-gate-the-report`
 
-### An extension is handed a snapshot, `Tree::Snapshot`, for a commit's tree and for the tree git's index would commit alike `##an-extension-reads-a-snapshot`
+### An extension is handed one variant, `Tree::Snapshot`, for every tree read from git objects, a commit's and the one git's index would commit alike `##an-extension-reads-a-snapshot`
 
 `extension::Tree` has two variants: `Checkout`, the working tree, which an extension may read on
 disk; and `Snapshot(&Snapshot)`, a tree read from git objects only, which is one commit's under
 `commits` and the one git's index would commit under `check --staged`. `Snapshot::revision()` says
 which. Under `check --staged` an extension is prepared with `Purpose::Check`, under `commits` with
 `Purpose::Commit`, and under `index --staged` with `Purpose::Index`. `Snapshot::object_id` answers
-only for a path the snapshot holds.
+only for a path the snapshot holds. Over the checkout an extension may read the filesystem under
+the root, because a subject such as a vendored corpus is filesystem state, per
+`design@check@model-then-checks`.
 
 The index is not a third kind of tree for an extension: it is read through the same git objects as
 a commit, so a third variant would make every extension write an arm reading the same objects as
@@ -57,13 +59,14 @@ commit. thaum's rules extension lists its `changes` and `corpus` checks as not r
 extension that lists nothing skips them silently. An extension that wants more under `--staged`
 reads `Snapshot::revision()`.
 
-**An extension reads the tree through `check`.** Over the checkout it may read the filesystem under
-the root, because a subject such as a vendored corpus is filesystem state, per
-`design@check@model-then-checks`. Over a snapshot it reads git objects only, through the same
-batch reader `check` assembles that tree with, which also names each blob so that an extension can
-cache what it parsed from one blob across commits.
-
 The design this decision did not keep: `rejected@check@third-tree-variant-for-index`.
+
+### An extension reads a snapshot through `check`'s batch reader, never by its own reads of git `##an-extension-reads-a-snapshot-through-the-batch-reader`
+
+Over a snapshot, `Tree::Snapshot` of `design@check@an-extension-reads-a-snapshot`, an extension
+reads git objects only, through the same batch reader `check` assembles that tree with, which also
+names each blob so that an extension can cache what it parsed from one blob across commits. The rival this rule defeats is
+not yet argued: `issue@check@the-batch-reader-rule-for-an-extension-names-no-rival`.
 
 ### An extension scans `check`'s parse on its own, and `check`'s model carries nothing for it `##an-extension-builds-its-own-model`
 

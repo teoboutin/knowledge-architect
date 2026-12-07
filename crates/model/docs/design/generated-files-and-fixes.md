@@ -59,17 +59,3 @@ declared group holding none prints no heading; an entry whose id, title or metad
 still listed, under its basename and an empty cell. A listing that hid what the directory holds
 because a declaration disagreed would be a listing that stops listing, and the declaration is
 `check::registers`' to report.
-
-### The writer and the `generated` check take the generated files from one list `##one-list-of-generated-files`
-
-**One list names the file-register indexes, and the writer and the gate both read it.**
-`cargo klarch index` and the `generated` check take the same pairs of destination and expected
-bytes from one function, so neither can generate one the other does not know about, nor disagree
-about what is in it. Each is derived from the file-register instances, one per instance whose
-directory is there. **An extension's generated files are read the same way**: the extension
-names their paths before the walk and renders their bytes when prepared, and the writer and the
-gate both take them from those two calls, per
-`design@check@an-extension-plugs-in-through-phased-hooks`. **So is the assembled changelog**, where
-two changelog crates or more are read, per `design@model@assembled-changelog-from-two-crates`: its bytes
-are rendered from the parsed changelogs, and its path is named before the walk, per
-`design@model@changelog-crates-read-before-the-walk`.

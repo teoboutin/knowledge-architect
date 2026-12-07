@@ -36,6 +36,20 @@ avoid a harmless rewrite.
 - `design@check@index-staged-write`
 - `design@agent-skills@overlay-by-separate-skills`
 
+### Every writer of the generated files and the `generated` check take them from one list `##one-list-of-generated-files`
+
+**One list names every generated file, and each writer and the gate read it.** `cargo klarch
+index`, `index --staged`, `check --fix` and the `generated` check take the same pairs of
+destination and expected bytes from one function, so no writer can generate one another reader
+does not know about, nor disagree about what is in it. Each is derived from the file-register instances, one per instance whose
+directory is there. **An extension's generated files are read the same way**: the extension
+names their paths before the walk and renders their bytes when prepared, and the writer and the
+gate both take them from those two calls, per
+`design@check@an-extension-plugs-in-through-phased-hooks`. **So is the assembled changelog**, where
+two changelog crates or more are read, per `design@model@assembled-changelog-from-two-crates`: its bytes
+are rendered from the parsed changelogs, and its path is named before the walk, per
+`design@model@changelog-crates-read-before-the-walk`.
+
 ### `index` takes no dry-run flag, since writing a generated file destroys nothing `##index-takes-no-dry-run`
 
 **Writing a generated file destroys nothing**, since its content is a function of the walked tree,
@@ -84,7 +98,7 @@ of part of the working tree when an unstaged change touches the same register: t
 commit needs then differs from what `index` writes, and without this command the repairs are a
 hand edit of a generated file or moving the unstaged file away.
 
-- It gates the staged tree on phases 1 to 3, per `design@check@phases-gate-the-report`, and refuses,
+- It gates the staged tree on phases 1 to 3, per `design@check@a-writer-refuses-over-an-incomplete-model`, and refuses,
   having staged nothing, a destination the index holds as a symlink, a gitlink or a directory, asked
   of the index itself so that no walk row hides it, or whose directory the staged tree does not
   hold. A symlink's or a gitlink's mode would carry the generated text, and `--index-info` would
@@ -198,7 +212,7 @@ with nothing more written; a partial commit's mismatch is refused, per
 both trees, and after the gate, whose model the comparison reads; the generated files are
 written, from the list `index` reads, after every destination is checked; the full check runs. The
 installed files' bytes do not depend on the model, so they are repaired before the gate, while a
-generated file is never written over an incomplete model, per `design@check@phases-gate-the-report`.
+generated file is never written over an incomplete model, per `design@check@a-writer-refuses-over-an-incomplete-model`.
 Among the refusals checked before the first generated file is written are the assembled
 changelog's: the run writes no generated file while the assembled changelog would omit what a
 changelog crate holds, per `design@model@assembled-file-not-overwritten`. A deletion the install made is left as `design@check@fix-leaves-its-deletion-unstaged` says, and a
@@ -209,7 +223,7 @@ own format, `rejected@check@index-diff-with-write-flag`, is not reopened.
 
 **Relies on:**
 
-- `design@check@phases-gate-the-report`
+- `design@check@a-writer-refuses-over-an-incomplete-model`
 
 ### A fix run leaves a deletion its own install made unstaged, for the last phase to report `##fix-leaves-its-deletion-unstaged`
 

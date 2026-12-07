@@ -470,8 +470,8 @@ its decision and the argument for it when the review before the merge reads it. 
 before the harvest: the design-record review cannot judge fairly a head the harvest changed without
 conforming it, and conforming it in the harvest brings into the harvest work nobody planned, which
 the owner reported is often hard to do properly there. The record shows such work sitting undone:
-`issue@check@core-heads-bundle-decisions-with-many-citing-sites` holds two heads that bundle
-decisions, each with many citing sites to read before a split, left to whoever next touches them.
+`issue@create@init-bundles-three-decisions` holds a head that bundles decisions, with many citing
+sites to read before a split, left to whoever next touches it.
 Listed, their conformance is a step the plan sizes and the review reads apart from the harvest. A
 head a step of the work edits is touched by a change as much as one the harvest edits, per
 `design@agent-skills@existing-heads-on-touch`, so the list holds it too: a list of the harvest's

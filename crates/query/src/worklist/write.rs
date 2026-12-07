@@ -29,7 +29,7 @@ pub(super) const DECIDED_SECTION: &str = "What is already decided";
 /// Write the work list into `dir`.
 ///
 /// Every refusal comes before the first write, so a refused run leaves `dir` as it found it: an
-/// incomplete model, per `design@check@phases-gate-the-report`, a `dir` the walk would read or that
+/// incomplete model, per `design@check@a-writer-refuses-over-an-incomplete-model`, a `dir` the walk would read or that
 /// holds anything, a seed or a pull-in that names no entry of the record, a Component named that
 /// is none, a planned file outside the project or whose path holds a line break, a `seeds_from`
 /// that is no plan document or is a harvested slice, a `since` git refuses, and a file of the work

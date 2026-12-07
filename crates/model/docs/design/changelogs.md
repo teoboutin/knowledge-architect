@@ -30,7 +30,7 @@ among the Components the manifest declares, by what each one's `Cargo.toml` hold
 ### The changelog crates are read where the model is built, before the walk `##changelog-crates-read-before-the-walk`
 
 The walk leaves out every path of the generated list, per
-`design@model@one-list-of-generated-files`, and whether the assembled changelog is on that list
+`design@model@git-supplies-the-walk`, and whether the assembled changelog is on that list
 depends on how many changelog crates there are, per `design@model@assembled-changelog-from-two-crates`,
 which each Component's `Cargo.toml` decides where `[changelog] components` lists none. So each
 `Cargo.toml` is read where the model is built, from the tree the model is built from: the disk for
@@ -40,7 +40,7 @@ hands over after the walk, would decide the walk from what the walk produces.
 
 **Relies on:**
 
-- `design@model@one-list-of-generated-files`
+- `design@model@git-supplies-the-walk`
 - `design@model@assembled-changelog-from-two-crates`
 
 ### A changelog entry is one list item that tags its category and its class, under no category heading `##changelog-entry-categories`
@@ -247,7 +247,7 @@ the assembled changelog, and write no byte of any generated file, where:
 The assembled changelog is the one changelog of the whole project, so it must omit nothing the tree
 holds: written in any of the last three cases, it would leave out a line or a crate with no sign of
 it, as a generated file is never written over a model that misses what the tree holds, per
-`design@check@phases-gate-the-report`. A changelog crate with no `CHANGELOG.md` holds no entry to
+`design@check@a-writer-refuses-over-an-incomplete-model`. A changelog crate with no `CHANGELOG.md` holds no entry to
 leave out, so it stops no writer, and its own finding stands, per `design@check@changelog-opt-in`.
 
 Each refusal names its repair. The generated-files check's finding over a file at the path that
@@ -259,4 +259,4 @@ generated path, so no writer refuses what another would write over.
 **Relies on:**
 
 - `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
-- `design@check@phases-gate-the-report`
+- `design@check@a-writer-refuses-over-an-incomplete-model`

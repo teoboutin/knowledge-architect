@@ -7,7 +7,7 @@ kind: design
 
 The root `CLAUDE.md`, point 3 of `instructions@git-workflow`, resolves a rebase's conflict in a
 generated file by regenerating it with `cargo klarch index`. Where the rebased commit's model is
-incomplete, `index` writes nothing, per `design@check@phases-gate-the-report`, so the procedure
+incomplete, `index` writes nothing, per `design@check@a-writer-refuses-over-an-incomplete-model`, so the procedure
 cannot run and the conflict is resolved by hand. Where it can run, a session still regenerates and
 amends at each stop by a script of its own.
 
@@ -39,8 +39,8 @@ replays.
 The shapes the files propose, each with what it changes:
 
 - `index` writes each generated file whose inputs are complete once phases 1 and 2 pass, and refuses
-  only those that read resolution: it reverses "A writer refuses over an incomplete model" of
-  `design@check@phases-gate-the-report` for `index`, and, for the generated files of a `--fix` run,
+  only those that read resolution: it reverses
+  `design@check@a-writer-refuses-over-an-incomplete-model` for `index`, and, for the generated files of a `--fix` run,
   the sentence of `design@check@fix-before-the-checks` that "a generated file is never written over
   an incomplete model"; it must meet the first head's argument, that an index generated over such a
   model "lists rows nobody asked for", such as for an id defined twice; it keeps phase 2 as a whole
@@ -60,7 +60,7 @@ word, for a design discussion under `skill@knowledge-architect-design`.
 
 A conflict whose resolution follows from the tree is resolved by hand, and a hand resolution took a
 wrong count that only the per-commit gate found, after the rebase. It strains
-`design@check@phases-gate-the-report`, and `goal@tasks-a-tool-does-better-are-the-tool-s` where the
+`design@check@a-writer-refuses-over-an-incomplete-model`, and `goal@tasks-a-tool-does-better-are-the-tool-s` where the
 regeneration at each stop recurs.
 
 ### What would close it

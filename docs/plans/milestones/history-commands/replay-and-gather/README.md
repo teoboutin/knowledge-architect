@@ -29,7 +29,8 @@ In this order, each step a commit or more of its own:
 2. **The heads the slice touches, brought to the rules on design heads**, per
    `skill@knowledge-architect-planning@cutting-steps-and-slices`, before the step that writes into
    each, every edit a relocation, a retitle or a correction a source answers, adding no argument:
-   - `design@model@one-list-of-generated-files` retitled to the rule, every writer and the
+   - the head of `model` on the one list of the generated files, now `design@check@one-list-of-generated-files`,
+     retitled to the rule, every writer and the
      `generated` check taking the generated files from one list, and moved to
      `register@check@design`, subject "Generated files and fixes", since every reader of the list is
      `check`'s and `model`'s `file_register_indexes` is one part it composes, per point 4 of
@@ -50,9 +51,9 @@ In this order, each step a commit or more of its own:
    - `design@history@a-revision-is-resolved-once` citing `principle@exit-code-ladder` for its
      exit 2;
    - `design@check@phases-gate-the-report` split, "A writer refuses over an incomplete model" a head
-     of its own, each site that cites the head for that rule re-pointed, per
-     `issue@check@core-heads-bundle-decisions-with-many-citing-sites`, since the harvest names the
-     hook among the writers that refuse.
+     of its own, each site that cites the head for that rule re-pointed, since the harvest names the
+     hook among the writers that refuse; and its other bundled decisions split or moved, per
+     `design@agent-skills@existing-heads-on-touch`.
 
    A created head whose rival no record argues, the head split out of
    `design@check@an-extension-reads-a-snapshot` and the one split out of
@@ -235,7 +236,7 @@ in the reference, never copied; a mock project whose commits each regenerate an 
   `select.py`, `report.py`), `path@elsewhere@triocfd/tools/triocfd-cli/src/triocfd_cli/common/rebase.py`, `path@elsewhere@triocfd/tools/triocfd-cli/tests/gather/` with
   `conftest.py`, and `path@elsewhere@triocfd/tools/triocfd-cli/docs/design/history.md`.
 - `path@check@src/commands/history.rs`, `path@check@src/commands/mod.rs`, `register@check@design`,
-  `design@model@one-list-of-generated-files`, `principle@generated-files-are-pure`.
+  `design@check@one-list-of-generated-files`, `principle@generated-files-are-pure`.
 - The write side slice 1 landed, and its heads.
 
 ## Fails alone on
@@ -255,7 +256,7 @@ in the reference, never copied; a mock project whose commits each regenerate an 
 **What exists today, at the sites only this slice touches:**
 
 - **The generated files of a tree**: one list, `generated_list` in `path@check@src/commands/mod.rs`,
-  private, per `design@model@one-list-of-generated-files`; the tree read from git objects is
+  private, per `design@check@one-list-of-generated-files`; the tree read from git objects is
   assembled by `read_tree` and `commit_tree` of `path@check@src/commands/history.rs`, both private.
   Each of the two files is past one Read, the size signal slice 2's step 1 weighs, with the
   measurement of each. A Read with no range takes the measurement again. Slice 2 splits
@@ -284,11 +285,11 @@ The fit lines of the slice's first design audit are
 reverses no recorded decision; its harvest rewrites the floor of `merge_tree` into
 `design@knowledge-architect@git-crate`, the row of the table below. The heads the slice's work
 or its harvest touches, each gaining a member that its argument covers or that the argument cited
-beside it adds, drawn from `cargo klarch show` on `design@model@one-list-of-generated-files` and
+beside it adds, drawn from `cargo klarch show` on `design@check@one-list-of-generated-files` and
 `design@git@git-floor-for-commit-trees`, a grep of "generated" and "floor" over the design homes of
 `check`, `model` and `git`, and the plan re-review:
 
-- `design@model@one-list-of-generated-files`: its writers and gate gain the hook's caller.
+- `design@check@one-list-of-generated-files`: its writers and gate gain the hook's caller.
 - `design@git@git-floor-for-commit-trees`: the history commands' floor of 2.40 sits beside it, as a
   head of its own.
 - `principle@ask-by-reliance`: its list names git 2.36 or newer as a means of the git ask; it
@@ -304,10 +305,9 @@ beside it adds, drawn from `cargo klarch show` on `design@model@one-list-of-gene
   (`argument@history-commands@arg-68`, `argument@history-commands@arg-72`); `worktree_clean`
   joins `tracked_differs_from_head` among the questions that refuse it, since it belongs to no
   commit.
-- `design@check@phases-gate-the-report`: its paragraph "A writer refuses over an incomplete model",
-  whose writers are `index`, `new-component`, an extension's writing command and `check --fix`,
-  gains the hook; step 2 splits that paragraph into a head of its own first, per
-  `issue@check@core-heads-bundle-decisions-with-many-citing-sites`.
+- `design@check@a-writer-refuses-over-an-incomplete-model`, which step 2 splits out of
+  `design@check@phases-gate-the-report`: its writers, `index`,
+  `new-component`, an extension's writing command and `check --fix`, gain the hook.
 - `design@worktree-pool@clean-under-the-pin`: `worktree_clean` runs under the per-user ignore file
   the pool pins, so a history command's refusal of a dirty tree reads untracked files as a take
   does.

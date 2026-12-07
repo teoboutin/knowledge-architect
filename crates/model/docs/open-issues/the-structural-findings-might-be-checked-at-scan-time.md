@@ -26,4 +26,4 @@ prints exists whatever else the model misses.
 
 A design discussion under `skill@knowledge-architect-design`, whether to run these findings as part of the build, at the
 first design of a tool over the model that reads its findings, or on the owner's asking. Running them in the build gates
-`show`, `issues` and `tripwires`, which `design@check@phases-gate-the-report` has answer ungated.
+`show`, `issues` and `tripwires`, which `design@check@a-writer-refuses-over-an-incomplete-model` has answer ungated.

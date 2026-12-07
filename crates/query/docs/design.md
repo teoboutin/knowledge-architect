@@ -58,7 +58,7 @@ argument is outside the grammar of `design@model@two-segment-ids`. It reads the 
 every argument is free and 1 otherwise, a malformed argument being a negative answer about the
 candidate, per `principle@exit-code-ladder`, since the run answers every other argument; and 2
 over an incomplete model, since a `free` there is the finding computed over an incomplete model that
-`design@check@phases-gate-the-report` refuses.
+`design@check@a-writer-refuses-over-an-incomplete-model` refuses.
 
 It answers a question no other command answers, per `principle@one-question-one-command`: `show`
 takes a whole reference, and the lints compute the set only to report a span. A new design entry's
@@ -74,9 +74,15 @@ register, has another rule. The nearest rival, a test of one named anchor's desi
 entries, answers for a design entry's slug alone, while the listing answers the same question for
 an id of every kind: `rejected@query@slug-test-of-one-anchor`.
 
+`id` answers over the tree as it is, so its `free` for a section of a missing installed copy holds
+until the install writes the copy, which `check` reports meanwhile, per
+`design@check@phases-gate-the-report`: an id belongs to its anchor, so one minted then collides
+only inside that copy. The rival, `id` consulting the shipped set, answers from another source than
+the table `check` judges the tree by.
+
 **Relies on:**
 
-- `design@check@phases-gate-the-report`
+- `design@check@a-writer-refuses-over-an-incomplete-model`
 - `principle@one-question-one-command`
 
 ### A tripwire guards no `rejected` entry `##tripwire-guards-no-rejected-entry`
@@ -346,7 +352,7 @@ seed review reads, per `design@agent-skills@seed-review`, one file, or, where th
 exceeds the bound less the work's words, one per search unit that holds an entry; `--left-out <dir>` prints, from the snapshot alone, the entries of the whole record
 the search's selection did not hold, per
 `design@agent-skills@verdicts-reach-the-conformance-review`.
-It is a writer, so it refuses over an incomplete model, per `design@check@phases-gate-the-report`,
+It is a writer, so it refuses over an incomplete model, per `design@check@a-writer-refuses-over-an-incomplete-model`,
 and it refuses a directory inside the project, whose files the walk would read, a directory that
 holds anything, a seed or a pull-in that names no entry, a Component named that is none, a planned
 file outside the project, a `--seeds-from` that is no plan document or is a harvested slice, a
@@ -373,7 +379,7 @@ session, and the forms they read are those
 
 **Relies on:**
 
-- `design@check@phases-gate-the-report`
+- `design@check@a-writer-refuses-over-an-incomplete-model`
 
 ### Each line of a report skeleton names the verdicts its entry's register admits `##skeleton-names-the-admitted-verdicts`
 
