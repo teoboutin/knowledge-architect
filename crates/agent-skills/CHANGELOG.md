@@ -19,6 +19,10 @@ Versions with no category and no class: 0.1.0.
   where `from` is set to a value other than `verify`, `cluster` and `repairs`, rather than running
   its cluster step over the confirmed findings an earlier run left in the scratch directory, as
   this run's.
+- Workflow, patch: the agentic-workflow audit's preflight counts a listing of issues or tripwires
+  that lists no row, which prints `(no entry)` and exits 1, as a command that succeeded, so a pass
+  in a project with no issue or no tripwire goes on to its auditors rather than stopping with
+  "preflight failed".
 - Workflow, patch: a repair folded into an earlier commit is committed with
   `git commit --fixup=<commit>` and folded by `history squash-scattered --fixups`, its plan run then
   `--apply`, in the primer and in the project audit's application; a work's branch whose plan
