@@ -1,0 +1,2 @@
+{"type": "user", "uuid": "o12", "parentUuid": null, "sessionId": "cccccccc-0000-0000-0000-000000000072", "timestamp": "2026-03-12T10:00:00.000Z", "cwd": "{{root}}", "gitBranch": "main", "version": "2.1.337", "isSidechain": false, "origin": {"kind": "human"}, "message": {"role": "user", "content": "the owner beside relocated"}}
+{"type": "relocated", "relocatedCwd": "{{root}}/.git/klarch/features/a-branch", "sessionId": "cccccccc-0000-0000-0000-000000000072"}

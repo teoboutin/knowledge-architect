@@ -61,6 +61,15 @@ const KNOWN_METADATA_TYPES: &[&str] = &[
     // `data-flow-incomplete`, 2 lines in one file, holds `v`, `sessionId` and `codes`, on both
     // lines `codes` [9]: no message text.
     "data-flow-incomplete",
+    // The two below, written where a session enters a worktree, measured with
+    // `cargo x transcript-kinds` over every project's files of one machine, 2026-12-07, 5546 files
+    // read, harness 2.1.316 to 2.1.337; neither carries a `version`. `relocated`, 124 lines, holds
+    // `relocatedCwd`, on every line a path, and `sessionId`: no message text.
+    "relocated",
+    // `worktree-state`, 125 lines, holds `worktreeSession` and `sessionId`; `worktreeSession` is
+    // null on 100 lines, and on the others an object of paths, the worktree's name and branch, the
+    // session's id and flags: no message text.
+    "worktree-state",
 ];
 
 /// The `system` subtypes: `local_command`, `compact_boundary` and `model_refusal_no_fallback` are
@@ -131,6 +140,21 @@ const KNOWN_ATTACHMENT_TYPES: &[&str] = &[
     // `pdf_reference`, harness 2.1.328, holds `filename`, `displayPath`, `fileSize` and
     // `pageCount`, naming a PDF the owner attached.
     "pdf_reference",
+    // The three below, measured with `cargo x transcript-kinds` over every project's files of one
+    // machine, 2026-12-07, 5546 files read, harness 2.1.337 alone. `dynamic_skill`, 6 lines, each
+    // in a subagent's file, holds `skillDir`, `displayPath` and `skillNames`, a skills directory
+    // under a worktree of the project and its skills, `renderedRole` `system`: the system reminder
+    // that names those skills as discovered, with no message of the owner or of the session.
+    "dynamic_skill",
+    // `workflow_size_guideline_change`, 8 lines, none in a subagent's file, holds `size`, on every
+    // line "large", `renderedRole` `system`: the system reminder that the session's workflow size
+    // guideline changed, with no message of the owner or of the session.
+    "workflow_size_guideline_change",
+    // `session_cron_carry`, 1 line, holds `tasks`, an empty list on it, and `wakeup`, the `prompt`,
+    // `scheduledFor` and `reason` of a wakeup an earlier session scheduled, with no `rendered`:
+    // the prompt is a copy of the input of that session's call of `ScheduleWakeup`, which its own
+    // file holds, so the line delivers no message. What a non-empty `tasks` holds is not measured.
+    "session_cron_carry",
 ];
 
 /// The `origin.kind` values: `human` is the owner, the others are injected.
