@@ -31,9 +31,10 @@
 //! [`feature_path`] is no verb: it returns the path a branch's feature worktree has, or would have,
 //! and prints nothing.
 //!
-//! Each verb prints as it works and returns its exit code, per
-//! `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`, so a closed stdout
-//! ends the process with exit 2; a warning goes to stderr. Its caller gives it the project's root,
+//! Each verb prints as it works and returns its exit code, which diverges from
+//! `design@knowledge-architect@a-typed-command-returns-its-outcome`, per
+//! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`, so a
+//! closed stdout ends the process with exit 2; a warning goes to stderr. Its caller gives it the project's root,
 //! where it asks git; every question to git and every worktree operation goes through
 //! `knowledge-architect-git`, under the per-user ignore file pinned away, and refuses to run while
 //! `GIT_INDEX_FILE` is set.

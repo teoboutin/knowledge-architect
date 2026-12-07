@@ -1,5 +1,6 @@
-//! `query`, `transcript`, `worktree-pool` and `history` each hold a copy of this writer, per
-//! `design@knowledge-architect@a-copy-of-the-writer-per-crate`.
+//! The writer of [`super::render`], which prints every outcome of the checker's commands, and of
+//! `create`, whose commands still print as they work. `query`, `transcript`, `worktree-pool` and
+//! `history` each hold a copy of it, per `design@knowledge-architect@a-copy-of-the-writer-per-crate`.
 //!
 //! Every write to stdout goes through `out!` and `outln!`, so a reader that closes the pipe
 //! early ends the run quietly instead of with a panic.

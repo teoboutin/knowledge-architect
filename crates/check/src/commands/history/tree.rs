@@ -10,11 +10,10 @@
 //! The commands, and `generated_list`, keep the reach they had in the module of the commands,
 //! through the parent's re-export.
 
-use crate::commands::output::outln;
+use crate::commands::outcome::{IndexOutcome, IndexState, Judgement};
 use crate::model::changelog::Refused;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::process::ExitCode;
 
 use crate::check::{self, Inputs};
 use crate::extension::{Extension, Prepared, Purpose, Snapshot, Tree};
@@ -745,15 +744,15 @@ pub(super) fn commit_tree(
     Ok(assembly)
 }
 
-/// `check --staged`: every check, over the tree git's index would commit, printed as `check`
-/// prints, with a `tree:` line saying which tree was walked.
+/// `check --staged`: every check, over the tree git's index would commit, judged as `check`
+/// judges, with the tree named for the `tree:` line.
 ///
 /// A staged tree that cannot be assembled, an unmerged index among them, is a could-not-run.
 pub(in crate::commands) fn check_staged(
     manifest: &Manifest,
     checker: &[&Path],
     extensions: &mut [Box<dyn Extension>],
-) -> Result<ExitCode, String> {
+) -> Result<Judgement, String> {
     let root = manifest.root();
     let (inside, named) = crate::model::listing::snapshot_checker_dirs(root, checker)
         .map_err(|e| format!("cannot read the project root: {e}"))?;
@@ -778,12 +777,11 @@ pub(in crate::commands) fn check_staged(
     } else {
         "staged (nothing staged: the tree of HEAD)"
     };
-    crate::commands::print_report(&report, &assembly.model, Some(tree));
-    Ok(if report.failed() {
-        ExitCode::FAILURE
-    } else {
-        ExitCode::SUCCESS
-    })
+    Ok(crate::commands::judgement(
+        report,
+        &assembly.model,
+        Some(tree),
+    ))
 }
 
 /// `index --staged`: write each generated file the tree git's index would commit needs into the
@@ -799,7 +797,7 @@ pub(in crate::commands) fn index_staged(
     manifest: &Manifest,
     checker: &[&Path],
     extensions: &mut [Box<dyn Extension>],
-) -> Result<ExitCode, String> {
+) -> Result<IndexOutcome, String> {
     let root = manifest.root();
     let (inside, _) = crate::model::listing::snapshot_checker_dirs(root, checker)
         .map_err(|e| format!("cannot read the project root: {e}"))?;
@@ -855,26 +853,34 @@ pub(in crate::commands) fn index_staged(
             ));
         }
     }
+    let mut outcome = IndexOutcome {
+        files: Vec::new(),
+        out_of_date: Vec::new(),
+        command: manifest.command().to_string(),
+        failure: None,
+    };
     let mut stale = Vec::new();
     for (rel, text) in generated {
         if assembly.committed.get(&rel) == Some(&text) {
-            outln!("{:<40} already current", slashed(&rel));
+            outcome.files.push((rel, IndexState::Current));
         } else {
             stale.push((rel, text));
         }
     }
     // One repair for every cause: a refusal of an entry's kind names the change to the index
     // that lifts it, and a failure of git carries git's reason, which names its own, as for a
-    // held index lock. Git's reason may end with a period of its own.
-    crate::git::stage_generated(root, &stale).map_err(|e| {
-        format!(
+    // held index lock. Git's reason may end with a period of its own. Nothing is staged then, so
+    // the outcome holds the files already current alone.
+    if let Err(e) = crate::git::stage_generated(root, &stale) {
+        outcome.failure = Some(format!(
             "{}. Nothing was staged.\n       {STAGE_REPAIR}",
             e.to_string().trim_end().trim_end_matches('.')
-        )
-    })?;
-    for (rel, _) in &stale {
-        outln!("{:<40} staged", slashed(rel));
+        ));
+        return Ok(outcome);
     }
+    outcome
+        .files
+        .extend(stale.into_iter().map(|(rel, _)| (rel, IndexState::Staged)));
     // **A working copy out of date for the working tree is named.** No working-tree file is
     // written, per `design@check@index-staged-write`, so after an entry removed with `git rm` the
     // working copy still lists it, and a session that edits the register next works from it. The
@@ -882,19 +888,13 @@ pub(in crate::commands) fn index_staged(
     // staged: in the partial commit this command serves, the working copy rightly differs from the
     // staged file. Where the working tree's model is incomplete, `index` itself would refuse, so
     // nothing is named. A copy that cannot be read is out of date.
-    for rel in crate::commands::working_generated(manifest, checker, extensions)
+    outcome.out_of_date = crate::commands::working_generated(manifest, checker, extensions)
         .unwrap_or_default()
         .into_iter()
         .filter(|(rel, text)| !crate::currency::is_current(&root.join(rel), text))
         .map(|(rel, _)| rel)
-    {
-        outln!(
-            "{:<40} the working copy is out of date for the working tree: `{} index` rewrites it",
-            slashed(&rel),
-            manifest.command()
-        );
-    }
-    Ok(ExitCode::SUCCESS)
+        .collect();
+    Ok(outcome)
 }
 
 /// The generated files the tree git's index would commit needs, for `check --fix`, which compares
@@ -1420,13 +1420,13 @@ mod tests {
 
         let mut extensions = configured(&mut manifest, "nowhere/listing.md", false);
         assert_eq!(
-            check_staged(&manifest, &[], &mut extensions),
-            Err(format!("the staged tree cannot be judged: {reason}"))
+            check_staged(&manifest, &[], &mut extensions).err(),
+            Some(format!("the staged tree cannot be judged: {reason}"))
         );
         let mut extensions = configured(&mut manifest, "nowhere/listing.md", false);
         assert_eq!(
-            index_staged(&manifest, &[], &mut extensions),
-            Err(format!(
+            index_staged(&manifest, &[], &mut extensions).err(),
+            Some(format!(
                 "the staged tree's generated files cannot be computed: {reason}"
             ))
         );
@@ -1496,8 +1496,8 @@ mod tests {
         let (_scratch, _, mut manifest) = committed_project("nowhere-staged");
         let mut extensions = configured(&mut manifest, "nowhere/listing.md", true);
         assert_eq!(
-            index_staged(&manifest, &[], &mut extensions),
-            Err(
+            index_staged(&manifest, &[], &mut extensions).err(),
+            Some(
                 "nowhere: the directory this file is generated into is not in the staged tree. \
                  Nothing was written.\n       stage a file under that directory, or give the \
                  file a path in a directory the staged tree holds: by the configuration of the \
@@ -1505,6 +1505,67 @@ mod tests {
                  changelog"
                     .to_string()
             )
+        );
+    }
+
+    /// The generated files of `committed_project` with the extension `configured` gives it over
+    /// `listing.md`, in the order a run reaches them; the project commits none of them.
+    const GENERATED: [&str; 4] = [
+        "listing.md",
+        "docs/open-issues/index.md",
+        "docs/plans/milestones/index.md",
+        "docs/plans/specs/index.md",
+    ];
+
+    /// The claim: `index --staged` says in its outcome what it did with each generated file, the
+    /// file staged and its working copy out of date on a first run, then the file already current,
+    /// which is what its renderer prints. Mutation checked: `(rel, IndexState::Staged)` made
+    /// `(rel, IndexState::Rewritten)` where `index_staged` extends its files; caught.
+    #[test]
+    fn index_staged_holds_what_it_did_in_its_outcome() {
+        let (_scratch, _, mut manifest) = committed_project("index-staged-outcome");
+        let mut extensions = configured(&mut manifest, "listing.md", true);
+        let first = index_staged(&manifest, &[], &mut extensions).expect("the index runs");
+        let each = |state| -> Vec<(PathBuf, IndexState)> {
+            GENERATED
+                .iter()
+                .map(|rel| (PathBuf::from(rel), state))
+                .collect()
+        };
+        assert_eq!(first.files, each(IndexState::Staged));
+        let out_of_date: Vec<PathBuf> = GENERATED.iter().map(PathBuf::from).collect();
+        assert_eq!(first.out_of_date, out_of_date);
+        assert_eq!(first.failure, None);
+        assert!(first.wrote());
+        let second = index_staged(&manifest, &[], &mut extensions).expect("the index runs");
+        assert_eq!(second.files, each(IndexState::Current));
+        assert!(!second.wrote());
+    }
+
+    /// The claim: `check --fix` lists in its outcome each file it wrote, in order, beside the
+    /// judgement of the final check, which is what its renderer prints. Mutation checked:
+    /// `FixedFile::Regenerated(rel)` made `FixedFile::Installed(rel)` in `fix_then_check`; caught.
+    #[test]
+    fn check_fix_holds_the_files_it_wrote_and_its_judgement_in_its_outcome() {
+        let (scratch, _, mut manifest) = committed_project("fix-outcome");
+        let mut extensions = configured(&mut manifest, "listing.md", true);
+        let outcome = crate::commands::check(
+            &manifest,
+            crate::commands::CheckMode::Fix,
+            &[],
+            &mut extensions,
+        )
+        .expect("the fix runs");
+        let fixed: Vec<crate::commands::FixedFile> = GENERATED
+            .iter()
+            .map(|rel| crate::commands::FixedFile::Regenerated(PathBuf::from(rel)))
+            .collect();
+        assert_eq!(outcome.fixed, fixed);
+        let judgement = outcome.judgement().expect("the final check ran");
+        assert!(!judgement.failed(), "{:?}", judgement.report.findings);
+        assert_eq!(
+            std::fs::read_to_string(scratch.path().join("listing.md")).expect("the file"),
+            "listing\n"
         );
     }
 

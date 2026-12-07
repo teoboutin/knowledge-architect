@@ -295,7 +295,7 @@ the live tree.
 - `design@knowledge-architect@one-program-for-the-tools` and
   `rejected@knowledge-architect@one-program-per-tool`; `design@knowledge-architect@platforms-served`;
   `design@knowledge-architect@a-stopped-rebase-keeps-its-message`;
-  `design@knowledge-architect@a-typed-command-prints-and-returns-its-code` and
+  `a-typed-command-prints-and-returns-its-code` (now `design@knowledge-architect@a-typed-command-returns-its-outcome`) and
   `design@knowledge-architect@a-copy-of-the-writer-per-crate`, whose lists of crates name the
   history crate, as slice 1's harvest wrote them, the second on an argument its spec lists
   (`argument@history-commands@arg-63`), its copy the fifth, a member of the head's rule

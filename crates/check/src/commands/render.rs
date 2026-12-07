@@ -1,0 +1,529 @@
+//! The one place the checker's commands print: [`render`] writes an [`Outcome`] to stdout and
+//! stderr, and returns the run's exit code, in the meaning `principle@exit-code-ladder` gives each:
+//! 0 ran-and-clean, 1 ran-and-negative, 2 could-not-run, which for a command that writes means it
+//! wrote nothing. A closed stdout ends the process with exit 2, as `output::write` says.
+
+use std::io::Write as _;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+use super::outcome::{
+    CheckEnd, CheckOutcome, CommitVerdict, CommitsOutcome, FixedFile, IndexOutcome, IndexState,
+    InstallOutcome, Judgement, ModelDump, Outcome,
+};
+use super::output::{out, outln};
+use crate::check::{Phase, Report};
+use crate::model::slashed;
+
+/// Print `outcome` and return the run's exit code.
+pub fn render(outcome: &Outcome) -> ExitCode {
+    match outcome {
+        Outcome::Check(outcome) => check(outcome),
+        Outcome::Commits(outcome) => commits(outcome),
+        Outcome::Index(outcome) => index(outcome),
+        Outcome::Install(outcome) => install(outcome),
+        Outcome::Model(outcome) => model(outcome),
+    }
+}
+
+/// A message to stderr, under the `error: ` the binary prints before a could-not-run, its error
+/// ignored, per `design@knowledge-architect@stderr-written-with-its-error-ignored`.
+fn error(message: &str) {
+    let _ = writeln!(std::io::stderr(), "error: {message}");
+}
+
+/// Exit 1 where the run wrote something before it failed, and 2, which promises a caller the tree
+/// as they left it, where it wrote nothing.
+fn failed_after(wrote: bool) -> ExitCode {
+    if wrote {
+        ExitCode::FAILURE
+    } else {
+        ExitCode::from(2)
+    }
+}
+
+fn check(outcome: &CheckOutcome) -> ExitCode {
+    // Each file written or removed is listed before the report, so a session sees what to commit.
+    for fixed in &outcome.fixed {
+        match fixed {
+            FixedFile::Installed(rel) => outln!("fixed: wrote {} (installed)", slashed(rel)),
+            FixedFile::RemovedInstalled(rel) => {
+                outln!("fixed: removed {} (installed)", slashed(rel))
+            }
+            FixedFile::Regenerated(rel) => outln!("fixed: wrote {} (regenerated)", slashed(rel)),
+        }
+    }
+    let wrote = !outcome.fixed.is_empty();
+    match &outcome.end {
+        CheckEnd::Judged(judgement) => {
+            if wrote {
+                outln!();
+            }
+            report(judgement);
+            if judgement.failed() {
+                ExitCode::FAILURE
+            } else {
+                ExitCode::SUCCESS
+            }
+        }
+        CheckEnd::Refused(message) => {
+            error(message);
+            failed_after(wrote)
+        }
+        CheckEnd::NotJudged(message) => {
+            if wrote {
+                outln!();
+            }
+            error(message);
+            failed_after(wrote)
+        }
+    }
+}
+
+/// The summary first, the findings under it, then the note on untracked files when one is owed,
+/// and the verdict on the last line.
+///
+/// The order is the whole point: a caller reading the tail of the output has to reach the
+/// answer, and when the findings came first every `| tail` and every `| grep` for a count
+/// printed a success-shaped report over a failing run.
+fn report(judgement: &Judgement) {
+    let report = &judgement.report;
+    out!("{}", counts(report, judgement.tree));
+    if !report.findings.is_empty() {
+        outln!();
+        for finding in &report.findings {
+            outln!("{finding}");
+        }
+        if let Some(note) = untracked_note(&judgement.untracked) {
+            outln!("{note}");
+        }
+    }
+    outln!("{}", verdict(report.findings.len()));
+}
+
+/// The untracked files of a run's findings, named in one note, or `None` where there are none.
+///
+/// The walk reads an untracked file like a committed one, so a scratch file left in the tree
+/// fails the run with findings that say nothing of where the file came from. The note says it,
+/// and what to do with a file that belongs to the project and with one that does not. It sits
+/// above the verdict, which stays the last line.
+fn untracked_note(files: &std::collections::BTreeSet<PathBuf>) -> Option<String> {
+    if files.is_empty() {
+        return None;
+    }
+    let names: Vec<String> = files
+        .iter()
+        .map(|file| crate::model::escaped(&slashed(file)))
+        .collect();
+    let (count, verb) = match names.len() {
+        1 => ("1 file".to_string(), "is"),
+        n => (format!("{n} files"), "are"),
+    };
+    Some(format!(
+        "{count} above {verb} untracked: {}\n    → the walk reads every file git does not ignore, \
+         tracked or not, so committing one clears none of its findings: repair a file that \
+         belongs to the project as its findings say, and move out of the tree or ignore one that \
+         does not",
+        names.join(", ")
+    ))
+}
+
+/// The last line, and the only one that states the outcome.
+///
+/// **It is derived from the finding list rather than tracked beside it**, so it cannot
+/// disagree with the exit code: `Report::failed` is the same predicate over the same vector.
+/// A caller scripting against this reads the exit code; a person reads this line.
+pub(crate) fn verdict(findings: usize) -> String {
+    match findings {
+        0 => "PASSED: no findings".to_string(),
+        1 => "FAILED: 1 finding above".to_string(),
+        n => format!("FAILED: {n} findings above"),
+    }
+}
+
+/// The checker's directories as the summary line names them, comma-separated.
+fn sources(dirs: &[PathBuf]) -> String {
+    dirs.iter()
+        .map(|d| {
+            // One outside the project is named by its absolute path, as the system writes it.
+            if d.is_absolute() {
+                d.display().to_string()
+            } else {
+                slashed(d)
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// What a run looked at, as the block printed above the findings.
+///
+/// **A check that did not run contributes nothing.** Its counts are not zero, they are
+/// unasked, and a zero would read as "nothing found" for a check that never ran. The
+/// `checked:` line is what makes that legible for a check that carries no count of its own,
+/// such as `generated`: without it, a run of `generated` alone and a run that performed
+/// nothing look the same.
+///
+/// `tree` names the tree walked, where it is not the working tree: plain `check` prints no
+/// `tree:` line, so its output is what it was before `--staged` existed, and a `walk:` count
+/// with no `tree:` line is of the working tree.
+fn counts(report: &Report, tree: Option<&str>) -> String {
+    use std::fmt::Write;
+
+    let mut out = String::new();
+    if report.phase != Phase::Content {
+        // A stop names itself, and prints what every phase read: the walk. No family count
+        // follows, because no family ran, and a zero would read as nothing found.
+        let _ = write!(out, "\n{}", report.phase.stop_line(report.findings.len()));
+        let _ = write!(out, "\nwalk: {} file(s)", report.structure.walked);
+        if let Some(tree) = tree {
+            let _ = write!(out, "\ntree: {tree}");
+        }
+        if !report.structure.checker_sources.is_empty() {
+            let _ = write!(
+                out,
+                "\nchecker source: {}, {} file(s) with string literals read as data",
+                sources(&report.structure.checker_sources),
+                report.structure.checker_files
+            );
+        }
+        return out;
+    }
+    // Every check the last phase performed, by name. The line is what makes a check that
+    // carries no count of its own — `generated` — legible as having run.
+    let checked: Vec<&str> = report
+        .checks
+        .iter()
+        .copied()
+        .filter(|name| !report.not_run.contains(name))
+        .collect();
+    let _ = write!(out, "\nchecked: {}", checked.join(", "));
+    // Not a check: every check read this walk. Git supplies it, per
+    // `design@model@git-supplies-the-walk`, so the count is what a reader compares between CI and
+    // a local run. It prints on a failing run as readily as a passing one.
+    let _ = write!(out, "\nwalk: {} file(s)", report.structure.walked);
+    if let Some(tree) = tree {
+        let _ = write!(out, "\ntree: {tree}");
+    }
+    if !report.not_run.is_empty() {
+        // Not performed. Without this line the two failures are the same output: a check
+        // that ran and found nothing, and one that could not run at all.
+        let _ = write!(
+            out,
+            "\nNOT RUN: {} — the input it reads is not there",
+            report.not_run.join(", ")
+        );
+    }
+
+    // Not a check: it describes the walk every check read, and a count of zero in a
+    // checkout that holds the tool is the loud failure the decision promises.
+    if !report.structure.checker_sources.is_empty() {
+        let _ = write!(
+            out,
+            "\nchecker source: {}, {} file(s) with string literals read as data",
+            sources(&report.structure.checker_sources),
+            report.structure.checker_files
+        );
+    }
+
+    let s = &report.structure;
+    let _ = write!(
+        out,
+        "\n\nregisters: {} component(s), {} location(s), {} instance(s), {} file entry(ies)",
+        s.components, s.locations, s.instances, s.entries
+    );
+    let _ = write!(
+        out,
+        "\nreferences: {} entities defined, {} reference(s), {} link(s)",
+        s.entities, s.references, s.links
+    );
+    // Each extension's block, after `check`'s lines, per
+    // `design@check@an-extension-plugs-in-through-phased-hooks`.
+    for summary in &report.summaries {
+        out.push_str(summary);
+    }
+    out.push('\n');
+    out
+}
+
+fn commits(outcome: &CommitsOutcome) -> ExitCode {
+    let range = &outcome.range;
+    if outcome.commits.is_empty() {
+        outln!("\ncommits: no commit is in range {range}");
+        outln!("{}", verdict(0));
+        return ExitCode::SUCCESS;
+    }
+    let passed = outcome
+        .commits
+        .iter()
+        .filter(|(_, v)| matches!(v, CommitVerdict::Passed))
+        .count();
+    let failed = outcome.commits.len() - passed;
+    let total = match outcome.commits.len() {
+        1 => "1 commit".to_string(),
+        n => format!("{n} commits"),
+    };
+    outln!("\ncommits in {range}: {total}, {passed} passed, {failed} failed");
+    for (short, verdict) in &outcome.commits {
+        match verdict {
+            CommitVerdict::Passed => outln!("  {short} passed"),
+            CommitVerdict::Failed { why } => outln!("  {short} failed: {why}"),
+        }
+    }
+    // **A generated file several commits fail on is one repair**, which a finding per commit does
+    // not show: `index` at the tip rewrites the last commit's file alone. The line names the repair
+    // and no cause, per `principle@finding-names-the-repair`: a branch that changes the
+    // generator and an early commit that left the file stale need the same one.
+    for (path, count) in &outcome.shared_generated {
+        outln!(
+            "  {}: {count} commits fail on this generated file; regenerate it at each of them and \
+             fold each regeneration into its commit",
+            slashed(path)
+        );
+    }
+    if !outcome.findings.is_empty() {
+        outln!();
+        for finding in &outcome.findings {
+            outln!("{finding}");
+        }
+    }
+    outln!("{}", verdict(outcome.findings.len()));
+    if outcome.failed() {
+        ExitCode::FAILURE
+    } else {
+        ExitCode::SUCCESS
+    }
+}
+
+fn index(outcome: &IndexOutcome) -> ExitCode {
+    for (rel, state) in &outcome.files {
+        let word = match state {
+            IndexState::Current => "already current",
+            IndexState::Rewritten => "rewritten",
+            IndexState::Staged => "staged",
+        };
+        outln!("{:<40} {word}", slashed(rel));
+    }
+    if let Some(message) = &outcome.failure {
+        error(message);
+        return failed_after(outcome.wrote());
+    }
+    for rel in &outcome.out_of_date {
+        outln!(
+            "{:<40} the working copy is out of date for the working tree: `{} index` rewrites it",
+            slashed(rel),
+            outcome.command
+        );
+    }
+    ExitCode::SUCCESS
+}
+
+fn install(outcome: &InstallOutcome) -> ExitCode {
+    match outcome {
+        InstallOutcome::NoHarness => {
+            outln!("the project declares no agent harness: nothing was installed");
+        }
+        InstallOutcome::Installed {
+            written,
+            deleted,
+            primer_not_imported,
+        } => {
+            for rel in written {
+                outln!("wrote    {}", slashed(rel));
+            }
+            for rel in deleted {
+                outln!("deleted  {}", slashed(rel));
+            }
+            if written.is_empty() && deleted.is_empty() {
+                outln!("the installed set is already the shipped one");
+            }
+            if *primer_not_imported {
+                outln!(
+                    "the root CLAUDE.md does not import the primer on its first line: make that \
+                     line exactly `{}`, and remove it wherever else it stands",
+                    crate::agents::IMPORT_LINE
+                );
+            }
+        }
+    }
+    ExitCode::SUCCESS
+}
+
+fn model(outcome: &ModelDump) -> ExitCode {
+    // The count goes to stderr so that redirecting stdout gives a file that is only
+    // observations, while a reader still learns how much was walked. A document with nothing
+    // in it produces no line, so the two numbers together are what say whether the walk agrees
+    // with another implementation of it.
+    let _ = writeln!(
+        std::io::stderr(),
+        "{} documents, {} observations",
+        outcome.documents,
+        outcome.observations()
+    );
+    out!("{}", outcome.dump);
+    ExitCode::SUCCESS
+}
+
+/// The files of `findings` that git does not track, the manifest left out, for a [`Judgement`].
+///
+/// The manifest is left out: it is read because it is the manifest, not because the walk lists
+/// it, so neither moving it out nor ignoring it is a way out, and the note would say both.
+pub(crate) fn untracked_files(
+    findings: &[crate::Finding],
+    untracked: &std::collections::HashSet<PathBuf>,
+) -> std::collections::BTreeSet<PathBuf> {
+    findings
+        .iter()
+        .map(|f| &f.file)
+        .filter(|file| untracked.contains(*file))
+        .filter(|file| file.as_path() != Path::new(crate::MANIFEST_NAME))
+        .cloned()
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{counts, verdict, Report};
+    use crate::check::{Phase, CHECKS};
+
+    fn report() -> Report {
+        Report {
+            phase: Phase::Content,
+            findings: Vec::new(),
+            structure: Default::default(),
+            checks: CHECKS.to_vec(),
+            not_run: Vec::new(),
+            summaries: Vec::new(),
+        }
+    }
+
+    /// A report whose every number is different from every other.
+    ///
+    /// Distinct values on purpose: with zeros everywhere, two counts printed in the wrong
+    /// order render identically, so a line could read the reverse of what it means and no
+    /// assertion would move.
+    fn numbered() -> Report {
+        let mut r = report();
+        r.structure.components = 188;
+        r.structure.locations = 199;
+        r.structure.instances = 88;
+        r.structure.entries = 99;
+        r.structure.entities = 55;
+        r.structure.references = 77;
+        r.structure.links = 78;
+        r.structure.checker_sources = vec!["tools/knowledge".into()];
+        r.structure.checker_files = 200;
+        r
+    }
+
+    /// The claim: the checker's directories are named with `/` where they are the project's, and as the
+    /// system writes an absolute path where they are outside it. Mutation checked: the absolute arm's
+    /// `d.display().to_string()` made `String::new()`; caught.
+    #[test]
+    fn a_checker_s_directory_outside_the_project_is_named_by_its_absolute_path() {
+        let outside = std::env::current_dir().expect("a working directory");
+        let inside = std::path::Path::new("crates").join("check");
+        assert_eq!(
+            super::sources(&[outside.clone(), inside]),
+            format!("{}, crates/check", outside.display())
+        );
+    }
+
+    #[test]
+    fn the_verdict_line_counts_what_was_found() {
+        assert_eq!(verdict(0), "PASSED: no findings");
+        assert_eq!(verdict(1), "FAILED: 1 finding above");
+        assert_eq!(verdict(3), "FAILED: 3 findings above");
+    }
+
+    #[test]
+    fn every_count_is_rendered_in_the_position_its_label_promises() {
+        let out = counts(&numbered(), None);
+        for expected in [
+            "registers: 188 component(s), 199 location(s), 88 instance(s), 99 file entry(ies)",
+            "references: 55 entities defined, 77 reference(s), 78 link(s)",
+            "checker source: tools/knowledge, 200 file(s) with string literals read as data",
+        ] {
+            assert!(out.contains(expected), "missing {expected:?} in {out}");
+        }
+    }
+
+    #[test]
+    fn each_extension_block_follows_the_lines_of_check_in_order() {
+        let mut r = numbered();
+        r.summaries = vec!["\nfirst: 1".to_string(), "\nsecond: 2".to_string()];
+        let out = counts(&r, None);
+        let references = out.find("references:").expect("`check` line");
+        let first = out.find("first: 1").expect("the first block");
+        let second = out.find("second: 2").expect("the second block");
+        assert!(references < first && first < second, "{out}");
+    }
+
+    #[test]
+    fn a_check_that_could_not_run_is_named_as_not_run_and_left_out_of_checked() {
+        // The failure this guards is a check gated on an input that is not there: its name in
+        // `checked:` would say it ran.
+        let mut r = report();
+        r.checks.extend(["history", "sources"]);
+        r.not_run = vec!["history", "sources"];
+        let out = counts(&r, None);
+        assert!(out.contains("NOT RUN: history, sources"), "{out}");
+        let checked = out
+            .lines()
+            .find(|l| l.starts_with("checked:"))
+            .expect("the line");
+        assert!(
+            !checked.contains("sources") && !checked.contains("history"),
+            "{checked}"
+        );
+        // Nothing is withheld when everything ran.
+        assert!(!counts(&report(), None).contains("NOT RUN"));
+    }
+
+    #[test]
+    fn a_full_run_names_every_check_it_performed() {
+        // `generated` reports findings and counts nothing, so the `checked:` line is the
+        // only thing separating "ran and found nothing" from "did not run".
+        let mut r = report();
+        r.checks.push("an-extension-check");
+        let out = counts(&r, None);
+        let checked = out
+            .lines()
+            .find(|l| l.starts_with("checked:"))
+            .expect("the line");
+        for name in CHECKS.iter().chain(&["an-extension-check"]) {
+            assert!(
+                checked.contains(name),
+                "{name} should be named in {checked}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_stop_prints_its_line_and_no_check_count() {
+        let mut r = report();
+        r.phase = Phase::Tree;
+        r.findings
+            .push(crate::Finding::in_file("a.md", "what", "action"));
+        r.structure.checker_sources = vec!["crates/check".into()];
+        r.structure.checker_files = 27;
+        let out = counts(&r, None);
+        assert!(
+            out.contains("phase 2: 1 finding(s); phases 3 and 4 were not judged"),
+            "{out}"
+        );
+        // A stop still names the checker's directories, so the exemption's state is visible
+        // in every run, per `design@check@checker-directories-are-compiled-in`.
+        assert!(
+            out.contains(
+                "\nchecker source: crates/check, 27 file(s) with string literals read as data"
+            ),
+            "{out}"
+        );
+        assert!(out.contains("walk: "), "{out}");
+        assert!(
+            !out.contains("checked:") && !out.contains("registers:"),
+            "{out}"
+        );
+    }
+}
