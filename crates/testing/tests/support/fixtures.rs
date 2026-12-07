@@ -1,0 +1,519 @@
+//! The fixtures the tests of the checker's commands share, in `binary.rs` and in
+//! `check_outcome.rs`: a throwaway repository with its history, the small projects written into
+//! it, and the readers of a tree's bytes and of git's index.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use super::{pinned, run_in, Sandbox};
+
+/// One git command in `dir`, with the variables that would point it elsewhere removed: a suite run
+/// from a commit hook inherits them, and would otherwise write into the outer repository.
+pub fn git(dir: &Path, args: &[&str]) {
+    let status = Command::new("git")
+        .args(args)
+        .env_remove("GIT_DIR")
+        .env_remove("GIT_INDEX_FILE")
+        .env_remove("GIT_WORK_TREE")
+        .current_dir(dir)
+        .status()
+        .expect("git runs");
+    assert!(status.success(), "git {args:?}");
+}
+
+/// A reference to a decision no home defines, for a document to carry.
+pub const DANGLING: &str =
+    "# Another mock document\n\nIt points at `design@minimal@no-such-thing`.\n";
+
+/// A throwaway repository holding a project the checks find nothing wrong with.
+///
+/// **The mock projects under `path@testing@tests/projects/` are not used here.** A commit whose
+/// tree fails fails the range, and `dirhome` is the mock over which every family
+/// runs and finds nothing — so a copy of it could serve as a base. The project below is written out anyway, because each test
+/// below states the exact findings its commits carry, and a mock's contents are shared with
+/// every other test over it: a document added here for one commit's sake would move another
+/// test's counts.
+pub struct History {
+    /// The project's own directory, which is where every command is run.
+    pub dir: PathBuf,
+    /// The repository's root, which is `dir` unless the project is vendored under it. It is removed
+    /// when dropped.
+    pub repo: tempfile::TempDir,
+}
+
+impl History {
+    pub fn new(tag: &str) -> Self {
+        Self::at(tag, "")
+    }
+
+    /// The same, with the project `under` a subdirectory of its repository.
+    ///
+    /// A project vendored that way is what the manifest's `find` already supports, and every
+    /// git question the per-commit read asks has to be answered project-relative rather than
+    /// repository-relative.
+    pub fn at(tag: &str, under: &str) -> Self {
+        let repo =
+            tempfile::TempDir::with_prefix(format!("klarch-{tag}-")).expect("a scratch directory");
+        let dir = if under.is_empty() {
+            repo.path().to_path_buf()
+        } else {
+            repo.path().join(under)
+        };
+        std::fs::create_dir_all(&dir).expect("a temporary directory");
+        let history = History { dir, repo };
+        history.git(&["init", "-q"]);
+        // An identity in the repository's own configuration, not the machine's: a fixture
+        // that read the developer's would fail wherever none is set, which is every runner.
+        history.git(&["config", "user.name", "fixture"]);
+        history.git(&["config", "user.email", "fixture@example.invalid"]);
+        history
+    }
+
+    /// One git command at the REPOSITORY root, which is where `init`, `add` and `commit`
+    /// belong: `add -A` run inside a subdirectory stages that subdirectory alone.
+    pub fn git(&self, args: &[&str]) {
+        let out = Command::new("git")
+            .args(args)
+            .current_dir(self.repo.path())
+            .output()
+            .expect("git runs");
+        assert!(
+            out.status.success(),
+            "git {args:?}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+
+    /// Write a file into the project; a manifest is written pinned to this binary's version.
+    pub fn write(&self, rel: &str, text: &str) {
+        if rel == "knowledge-architect.toml" {
+            self.write_bytes(rel, pinned(text).as_bytes());
+        } else {
+            self.write_bytes(rel, text.as_bytes());
+        }
+    }
+
+    /// The same, for bytes that are not text: a blob the walk reads as a document.
+    pub fn write_bytes(&self, rel: &str, bytes: &[u8]) {
+        let path = self.dir.join(rel);
+        std::fs::create_dir_all(path.parent().expect("a parent")).expect("the parent directory");
+        std::fs::write(&path, bytes).expect("a written fixture file");
+    }
+
+    pub fn remove(&self, rel: &str) {
+        std::fs::remove_file(self.dir.join(rel)).expect("a fixture file to delete");
+    }
+
+    pub fn run(&self, args: &[&str]) -> (String, String, i32) {
+        run_in(&self.dir, args)
+    }
+
+    /// Regenerate the indexes, stage everything, and commit with this message.
+    ///
+    /// The indexes are regenerated first because the `generated` family compares their text: a
+    /// commit that adds or deletes a register entry and leaves the index alone has a tree
+    /// that fails, and every such commit would fail the range for its tree rather than for
+    /// what the test planted.
+    pub fn commit(&self, message: &str) -> String {
+        // **Staged, then regenerated, then staged again.** The walk is git's listing, so a
+        // deleted file the index still holds is walked and its register entry still counted:
+        // regenerating before the deletion is staged writes the listing the tree no longer
+        // has. A tree whose manifest this tool refuses to load regenerates no index, and neither
+        // does a tree that stops at phase 2, such as one holding a symlink; tests commit both
+        // shapes on purpose, so the run's own code is not asserted.
+        self.git(&["-c", "core.excludesFile=/dev/null", "add", "-A"]);
+        self.run(&["index"]);
+        self.git(&["-c", "core.excludesFile=/dev/null", "add", "-A"]);
+        let file = self.repo.path().join("message.txt");
+        std::fs::write(&file, message).expect("a message file");
+        let path = file.to_string_lossy().into_owned();
+        // `--allow-empty`, because a test commits a message over a tree it did not change:
+        // the subject here is the message, and a tree edit per commit would be noise the
+        // reader has to discount.
+        self.git(&[
+            "commit",
+            "-q",
+            "--allow-empty",
+            "--cleanup=verbatim",
+            "-F",
+            &path,
+        ]);
+        std::fs::remove_file(&file).expect("the message file leaves the tree");
+        let out = Command::new("git")
+            .args(["rev-parse", "--short=7", "HEAD"])
+            .current_dir(self.repo.path())
+            .output()
+            .expect("git runs");
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    }
+}
+
+/// A plan document holding every section a spec or a milestone's README owes, each empty but
+/// those `sections` fills, as `(title, body)` pairs. Its Threads and Arguments are its
+/// `deliberation.md`'s, which a README.md may not hold.
+pub fn plan_document(title: &str, intro: &str, sections: &[(&str, &str)]) -> String {
+    const OWED: [&str; 18] = [
+        "Status and audience",
+        "How the work is done",
+        "Names",
+        "What the work is",
+        "What is already decided",
+        "Criteria",
+        "New names, in one place",
+        "Decided design",
+        "Mapping tables",
+        "Losing alternatives",
+        "Readings",
+        "Premortem",
+        "Acceptance criteria",
+        "Implementation sequence",
+        "Order rationale",
+        "Defaults awaiting the owner",
+        "Harvest",
+        "Later consequences",
+    ];
+    let mut out = format!("# {title}\n\n{intro}\n");
+    for owed in OWED {
+        let body = sections
+            .iter()
+            .find(|(t, _)| *t == owed)
+            .map(|(_, b)| *b)
+            .unwrap_or("None.");
+        out.push_str(&format!("\n## {owed}\n\n{body}\n"));
+    }
+    out
+}
+
+/// A slice spec holding every section a slice owes, each empty.
+pub fn slice_document(title: &str) -> String {
+    let mut out = format!("# {title}\n");
+    for owed in [
+        "Builds",
+        "Claims",
+        "Audit subjects",
+        "Fails alone on",
+        "Premises that expire",
+    ] {
+        out.push_str(&format!("\n## {owed}\n\nNone.\n"));
+    }
+    out
+}
+
+/// Everything a project owes, written out, with one design slug and one issue entry.
+///
+/// `unloadable` writes a `[project]` key the grammar does not know, so the manifest does not
+/// load and the commit fails the range.
+pub fn tiny_project(history: &History, unloadable: bool) {
+    let unknown = if unloadable { "no-such-key = []\n" } else { "" };
+    history.write(
+        "knowledge-architect.toml",
+        &format!(
+            "[project]\nname = \"tiny\"\ncomponents = []\n{unknown}\n\
+             [walk]\nskip-dirs = []\nskip-files = []\nexclude = []\n\n\
+             [agents]\nharness = []\n"
+        ),
+    );
+    history.write(
+        "README.md",
+        "# tiny\n\nA project a test builds so a commit has a tree with nothing wrong in it.\n",
+    );
+    history.write(
+        "CLAUDE.md",
+        "# tiny\n\nNothing here holds of any code: this project has none.\n",
+    );
+    history.write(
+        "docs/design.md",
+        "# tiny — design\n\n### A decision this project records `##tiny-anchor`\n\n\
+         It exists so that a message has something to name.\n",
+    );
+    history.write(
+        "docs/goals.md",
+        "# Goals — tiny\n\n## Be committed, so a message has a tree `##tiny-goal`\n\n\
+         The one goal of this project.\n",
+    );
+    history.write(
+        "docs/principles.md",
+        "# Principles — tiny\n\nNo principle yet.\n",
+    );
+    history.write(
+        "docs/tripwires.md",
+        "# Tripwires — tiny\n\n## Guarding `design@tiny@tiny-anchor` `##tiny-tripwire`\n\n\
+         **Fires when:** the project stops being committed.\n**Response:** reopen it.\n",
+    );
+    history.write(
+        "docs/rejected.md",
+        "# tiny — rejected designs\n\nNothing has lost yet.\n",
+    );
+    history.write(
+        "docs/open-issues/README.md",
+        "# Open issues — tiny\n\nOne file per entry; the listing beside this file is generated.\n",
+    );
+    history.write(
+        "docs/open-issues/a-closable-issue.md",
+        "---\nkind: observation\n---\n# A closable issue\n\n## Summary\n\n\
+         An entry a commit can delete.\n\n## Details\n\n### What\n\n\
+         This entry exists to be closed.\n\n### Why it matters\n\n\
+         A message naming a deleted entry resolves against the parent tree or against nothing.\n\n\
+         ### What would close it\n\nThe commit that deletes this file.\n",
+    );
+    // The plans layout every project carries, holding no plan document; `commit` generates
+    // the two indexes.
+    history.write(
+        "docs/plans/README.md",
+        "# Plans — tiny\n\nNo plan document is open.\n",
+    );
+    history.write(
+        "docs/plans/specs/README.md",
+        "# Specs — tiny\n\nOne directory per spec; the listing beside this file is generated.\n",
+    );
+    history.write(
+        "docs/plans/milestones/README.md",
+        "# Milestones — tiny\n\nOne directory per milestone; the listing beside this file is \
+         generated.\n",
+    );
+}
+
+/// `tiny_project`, with `[commits] refuse-branch-shas = true` in its manifest.
+pub fn tiny_project_refusing_branch_shas(history: &History) {
+    tiny_project(history, false);
+    let manifest = history.dir.join("knowledge-architect.toml");
+    let text = std::fs::read_to_string(&manifest).expect("the manifest");
+    std::fs::write(
+        &manifest,
+        format!("{text}\n[commits]\nrefuse-branch-shas = true\n"),
+    )
+    .expect("the manifest is rewritten");
+}
+
+/// The case of an ignore refusal over a span that its own tree holds, as its repair names it.
+pub const CORRECT_SPAN_REPAIR: &str = "where a tree the span is judged in holds the path git's \
+     reason names, the span is correct, and git, which answers about the working tree alone, \
+     refuses it because the working tree holds a symbolic link or a submodule in its place";
+
+/// The milestone `a-milestone` of a `tiny_project_refusing_branch_shas`, under `history`'s project,
+/// with the live slices `names`, each holding its README.md and a deliberation.md. Its README.md
+/// links none of them, so a slice moved under `harvested/` leaves no link dangling.
+pub fn milestone_with_slices(history: &History, names: &[&str]) {
+    let m = "docs/plans/milestones/a-milestone";
+    tiny_project_refusing_branch_shas(history);
+    history.write(
+        &format!("{m}/README.md"),
+        &plan_document("A milestone", "Its slices are its directories.", &[]),
+    );
+    for name in names {
+        history.write(
+            &format!("{m}/{name}/README.md"),
+            &slice_document("One of its slices"),
+        );
+        history.write(
+            &format!("{m}/{name}/deliberation.md"),
+            "# Its deliberation\n\n## Threads\n\nNone.\n\n## Arguments\n\nNone.\n",
+        );
+    }
+}
+
+impl History {
+    /// `git mv` of a path of the project to another, the target's parent created first.
+    pub fn mv(&self, from: &str, to: &str) {
+        let target = self.dir.join(to);
+        std::fs::create_dir_all(target.parent().expect("a parent")).expect("the target's parent");
+        let from = self.dir.join(from).to_string_lossy().into_owned();
+        self.git(&["mv", &from, &target.to_string_lossy()]);
+    }
+}
+
+/// Every file under `dir` with its bytes, `.git` left out.
+pub fn tree_bytes(dir: &Path) -> std::collections::BTreeMap<PathBuf, Vec<u8>> {
+    let mut out = std::collections::BTreeMap::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(d) = stack.pop() {
+        for entry in std::fs::read_dir(&d).expect("a readable directory") {
+            let path = entry.expect("a directory entry").path();
+            if path.file_name().is_some_and(|n| n == ".git") {
+                continue;
+            }
+            if path.is_dir() {
+                stack.push(path);
+            } else {
+                let bytes = std::fs::read(&path).expect("a readable file");
+                out.insert(
+                    path.strip_prefix(dir)
+                        .expect("under the copy")
+                        .to_path_buf(),
+                    bytes,
+                );
+            }
+        }
+    }
+    out
+}
+
+/// The issue the `--fix` tests retitle, and the index that lists it.
+pub const FIX_ISSUE: &str = "docs/open-issues/the-mock-has-one-issue.md";
+
+pub const FIX_INDEX: &str = "docs/open-issues/index.md";
+
+/// A copy of `minimal` whose issue is retitled, so its index is stale.
+pub fn stale_index(tag: &str) -> Sandbox {
+    let sandbox = Sandbox::new(tag, "minimal");
+    let issue = std::fs::read_to_string(sandbox.path(FIX_ISSUE)).expect("the mock's issue");
+    sandbox.write(
+        FIX_ISSUE,
+        &issue.replace(
+            "# The mock has one issue so the register is not empty",
+            "# A retitled issue",
+        ),
+    );
+    sandbox.stage();
+    sandbox
+}
+
+/// A note citing what no entry defines, so a tree has a finding of the reference check.
+pub const UNRESOLVED_NOTE: &str = "A reference to `issue@minimal@no-such-entry`.\n";
+
+/// `tiny_project` serving the `claude` harness: the manifest declares it, the root CLAUDE.md
+/// imports the primer, `.gitignore` ignores the machine-local instruction file, and the shipped
+/// set is installed.
+pub fn tiny_project_serving_claude(history: &History) {
+    tiny_project(history, false);
+    history.write(".gitignore", "CLAUDE.local.md\n");
+    history.write(
+        "knowledge-architect.toml",
+        "[project]\nname = \"tiny\"\ncomponents = []\n\n\
+         [walk]\nskip-dirs = []\nskip-files = []\nexclude = []\n\n\
+         [agents]\nharness = [\"claude\"]\n",
+    );
+    history.write(
+        "CLAUDE.md",
+        "@.claude/knowledge-architect/PRIMER.md\n\n# tiny\n\n\
+         Nothing here holds of any code: this project has none.\n",
+    );
+    let (out, err, code) = history.run(&["install-agent-skills"]);
+    assert_eq!(code, 0, "{out}{err}");
+}
+
+/// Commit what the sandbox holds, with the identity `Sandbox::git_command` gives.
+pub fn commit_all(sandbox: &Sandbox, subject: &str) {
+    sandbox.stage();
+    sandbox.git(&["commit", "-qm", subject]);
+}
+
+/// The line of a report that opens with `prefix`, or `None`.
+pub fn line_of<'a>(out: &'a str, prefix: &str) -> Option<&'a str> {
+    out.lines().find(|l| l.starts_with(prefix))
+}
+
+/// Every file of the sandbox but git's own, with its bytes.
+pub fn working_files(sandbox: &Sandbox) -> std::collections::BTreeMap<PathBuf, Vec<u8>> {
+    pub fn walk(dir: &Path, root: &Path, out: &mut std::collections::BTreeMap<PathBuf, Vec<u8>>) {
+        for entry in std::fs::read_dir(dir).expect("a directory") {
+            let path = entry.expect("an entry").path();
+            if path.file_name().is_some_and(|n| n == ".git") {
+                continue;
+            }
+            if path.is_dir() {
+                walk(&path, root, out);
+            } else {
+                let rel = path
+                    .strip_prefix(root)
+                    .expect("under the root")
+                    .to_path_buf();
+                out.insert(rel, std::fs::read(&path).expect("a file"));
+            }
+        }
+    }
+    let mut out = std::collections::BTreeMap::new();
+    walk(&sandbox.path(""), &sandbox.path(""), &mut out);
+    out
+}
+
+/// What `git ls-files -s` lists in the sandbox, one entry per line.
+pub fn index_lines(sandbox: &Sandbox) -> Vec<String> {
+    let out = Command::new("git")
+        .args(["ls-files", "-s"])
+        .current_dir(sandbox.path(""))
+        .output()
+        .expect("git runs");
+    String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .map(str::to_string)
+        .collect()
+}
+
+/// The lines of `after` that `before` does not hold.
+pub fn changed_lines(before: &[String], after: &[String]) -> Vec<String> {
+    after
+        .iter()
+        .filter(|l| !before.contains(l))
+        .cloned()
+        .collect()
+}
+
+pub const STAGED_ENTRY: &str = "---\nkind: todo\n---\n# An entry staged for this commit\n\n## Summary\n\nStaged.\n\n## Details\n\n### What\n\nStaged.\n\n### Why it matters\n\nIt is.\n\n### What would close it\n\nA commit.\n";
+
+pub const WORKING_ENTRY: &str = "---\nkind: todo\n---\n# An entry left for a later commit\n\n## Summary\n\nUnstaged.\n\n## Details\n\n### What\n\nUnstaged.\n\n### Why it matters\n\nIt is.\n\n### What would close it\n\nA later commit.\n";
+
+/// The manifest of a project that declares a Directory register at a location's own path, each
+/// entry carrying one heading register, per `design@model@declarable-directory-register` and
+/// `design@model@home-at-the-carrier-path`: the layout a game project keeps its game design in, one
+/// subject per directory.
+pub const GAME_MANIFEST: &str = "[project]\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
+    components = []\n\n\
+    [locations.gdd]\npath = \"game-design\"\nregisters = [\"subject\"]\n\n\
+    [registers.subject]\nscope = \"opt-in\"\nshape = \"directory\"\ndir = \".\"\n\
+    carries = [\"game-design\"]\n\n\
+    [registers.game-design]\nscope = \"opt-in\"\nshape = \"heading\"\nlevel = 3\n\n\
+    [walk]\nskip-dirs = []\nskip-files = []\n\n\
+    [agents]\nharness = []\n";
+
+/// The documents of that project's game design: two subjects, each a README linking its files,
+/// whose entries cite each other across subjects.
+pub const GAME_FILES: [(&str, &str); 7] = [
+    ("knowledge-architect.toml", GAME_MANIFEST),
+    (
+        "game-design/README.md",
+        "# Game design\n\nOne directory per subject; the listing beside this file is generated.\n",
+    ),
+    (
+        "game-design/close-combat/README.md",
+        "# Combat\n\n- [Melee](melee.md)\n- [Ranged](ranged.md)\n",
+    ),
+    (
+        "game-design/close-combat/melee.md",
+        "# Melee\n\n### A sword swing takes 400 ms `##sword-swing`\n\n\
+         It costs stamina, per `game-design@war-economy@stamina-is-a-currency`.\n",
+    ),
+    (
+        "game-design/close-combat/ranged.md",
+        "# Ranged\n\n### Arrows drop with gravity `##arrow-drop`\n\n\
+         Slower than `game-design@close-combat@sword-swing`, in the subject `subject@gdd@close-combat`, \
+         beside `path@close-combat@melee.md`.\n",
+    ),
+    (
+        "game-design/war-economy/README.md",
+        "# Economy\n\n- [Resources](resources.md)\n",
+    ),
+    (
+        "game-design/war-economy/resources.md",
+        "# Resources\n\n### Stamina is spent like a currency `##stamina-is-a-currency`\n\n\
+         See `game-design@close-combat@arrow-drop`, and every subject in `register@gdd@subject`.\n",
+    ),
+];
+
+/// A copy of the `core` mock holding that game design, its indexes generated, staged.
+pub fn game_sandbox(tag: &str) -> Sandbox {
+    let sandbox = Sandbox::seeded(tag, "core", &GAME_FILES);
+    let (stdout, stderr, code) = sandbox.run(&["index"]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    sandbox.stage();
+    sandbox
+}
+
+/// The game manifest with a second location, `zz` at aa-lore/, carrying the same Directory
+/// register at its own path, so one register keeps two homes.
+pub fn two_homes_manifest() -> String {
+    GAME_MANIFEST.replace(
+        "[registers.subject]",
+        "[locations.zz]\npath = \"aa-lore\"\nregisters = [\"subject\"]\n\n[registers.subject]",
+    )
+}
