@@ -37,11 +37,11 @@ use crate::model::declared::{GOAL_REGISTER, PRINCIPLE_REGISTER, REJECTED_REGISTE
 use std::path::Path;
 
 use crate::model::document::Observation;
-use crate::model::slashed;
 use crate::model::table::{self, Anchors, Candidate, Entities, Kind};
 use crate::model::Manifest;
-use crate::model::Model;
+use crate::model::{Found, Model};
 use crate::Finding;
+use finding::{IdForm, LinkRepair, ReferencesFinding};
 
 use super::citation_free;
 use super::Inputs;
@@ -51,8 +51,31 @@ use crate::model::resolve::{self, assert_target, in_plans_directory, is_navigati
 /// The finding at a site for a reference the resolver refuses, in the two texts of its cause as
 /// they read at `rel`, so a repair names a form legal at that site alone where one completes it.
 fn reported(cause: &resolve::Cause, rel: &Path, line: u32, span: &str) -> Finding {
-    let (what, action) = cause.texts_at(span, Some(rel));
-    Finding::at("references", "reported", rel, line, what, action)
+    unresolved(cause, rel, line, span, false)
+}
+
+/// The finding of a reference the resolver refuses, its repair the goals home's where
+/// `goals_home`.
+fn unresolved(
+    cause: &resolve::Cause,
+    rel: &Path,
+    line: u32,
+    span: &str,
+    goals_home: bool,
+) -> Finding {
+    let kind = ReferencesFinding::Unresolved {
+        span: span.to_string(),
+        cause: cause.clone(),
+        file: rel.to_path_buf(),
+        goals_home,
+        level: Default::default(),
+    };
+    Found::at(kind, rel, line).into()
+}
+
+/// A finding of this family at a line of `rel`.
+fn at(kind: ReferencesFinding, rel: &Path, line: u32) -> Finding {
+    Found::at(kind, rel, line).into()
 }
 
 /// What the check looked at: the entities the table holds, the reference occurrences it
@@ -116,19 +139,13 @@ fn orphans(model: &Model, entities: &Entities, anchors: &Anchors) -> Vec<Finding
             continue;
         }
         let Some(site) = sites.first() else { continue };
-        out.push(Finding::at(
-            "references",
-            "orphans",
+        out.push(at(
+            ReferencesFinding::OrphanRejected {
+                id: id.to_string(),
+                anchor: anchor.to_string(),
+            },
             &site.file,
             site.line,
-            format!(
-                "the `rejected` entry `{id}` of `{anchor}` is cited by no design entry and no \
-                 principle"
-            ),
-            "cite it from the design head or the principle whose argument covers it, or from a \
-             head of absence that records the decision not to build it; where what it lost to is \
-             an instruction no head states, delete it and name the design and its reason beside \
-             that instruction",
         ));
     }
     out
@@ -216,88 +233,85 @@ pub(crate) fn judge_part(
                         continue;
                     }
                     match candidate {
-                    Candidate::Reference { kind, anchor, id } => {
-                        counts.references += 1;
-                        let citation = goals_of.and_then(|owner| {
-                            goals_home_citation(
+                        Candidate::Reference { kind, anchor, id } => {
+                            counts.references += 1;
+                            let citation = goals_of.and_then(|owner| {
+                                goals_home_citation(
+                                    &doc.rel,
+                                    l.line,
+                                    span,
+                                    owner,
+                                    Some((&kind, anchor)),
+                                )
+                            });
+                            let refused_here = citation.is_some();
+                            out.extend(citation);
+                            if goals_of.is_some() && (kind.is_path() || kind.is_planned()) {
+                                // Refused by the citation check above, whatever it names: its own
+                                // repairs would send the writer to another form refused here.
+                            } else if let Err(cause) = resolve::reference(
+                                &kind,
+                                anchor,
+                                id,
                                 &doc.rel,
-                                l.line,
-                                span,
-                                owner,
-                                Some((&kind, anchor)),
-                            )
-                        });
-                        let refused_here = citation.is_some();
-                        out.extend(citation);
-                        if goals_of.is_some() && (kind.is_path() || kind.is_planned()) {
-                            // Refused by the citation check above, whatever it names: its own
-                            // repairs would send the writer to another form refused here.
-                        } else if let Err(cause) = resolve::reference(
-                            &kind,
-                            anchor,
-                            id,
+                                anchors,
+                                entities,
+                                &inputs.tree(),
+                            ) {
+                                out.push(reported_in(
+                                    &cause,
+                                    &doc.rel,
+                                    l.line,
+                                    span,
+                                    goals_of.is_some(),
+                                    refused_here,
+                                ));
+                            }
+                        }
+                        Candidate::Harness { kind, owner, id } => {
+                            counts.references += 1;
+                            if let Some(home_owner) = goals_of {
+                                out.extend(goals_home_citation(
+                                    &doc.rel, l.line, span, home_owner, None,
+                                ));
+                            }
+                            if let Err(cause) = resolve::harness(&kind, owner, id, entities) {
+                                // A harness reference is refused in a goals home whatever it names.
+                                let in_home = goals_of.is_some();
+                                out.push(reported_in(
+                                    &cause, &doc.rel, l.line, span, in_home, in_home,
+                                ));
+                            }
+                        }
+                        Candidate::Malformed { why, repair } => out.push(at(
+                            ReferencesFinding::Malformed {
+                                span: span.clone(),
+                                why,
+                                repair,
+                                goals_home: goals_of.is_some() && !names_a_goal_form(span, anchors),
+                                level: Default::default(),
+                            },
                             &doc.rel,
-                            anchors,
-                            entities,
-                            &inputs.tree(),
-                        ) {
-                            out.push(reported_in(
-                                &cause,
-                                &doc.rel,
-                                l.line,
-                                span,
-                                goals_of.is_some(),
-                                refused_here,
-                            ));
-                        }
-                    }
-                    Candidate::Harness { kind, owner, id } => {
-                        counts.references += 1;
-                        if let Some(home_owner) = goals_of {
-                            out.extend(goals_home_citation(
-                                &doc.rel, l.line, span, home_owner, None,
-                            ));
-                        }
-                        if let Err(cause) = resolve::harness(&kind, owner, id, entities) {
-                            // A harness reference is refused in a goals home whatever it names.
-                            let in_home = goals_of.is_some();
-                            out.push(reported_in(
-                                &cause, &doc.rel, l.line, span, in_home, in_home,
-                            ));
-                        }
-                    }
-                    Candidate::Malformed { why, repair } => out.push(Finding::at("references", "judge_part", 
-                        &doc.rel,
-                        l.line,
-                        format!("`{span}` is malformed: {why}"),
-                        if goals_of.is_some() && !names_a_goal_form(span, anchors) {
-                            GOALS_HOME_REPAIR
-                        } else {
-                            repair
-                        },
-                    )),
-                    Candidate::AnchorInKindPosition { head } => out.push(Finding::at("references", "judge_part", 
-                        &doc.rel,
-                        l.line,
-                        format!("`{span}` opens with `{head}`, an anchor, where the kind goes"),
-                        match goals_of {
-                            Some(_) => GOALS_HOME_REPAIR.to_string(),
-                            None => format!(
-                                "prefix the kind, one of {}: a path is written `path@{head}@<path>`",
-                                anchors.kinds_listed()
-                            ),
-                        },
-                    )),
-                    Candidate::NotOne => {}
+                            l.line,
+                        )),
+                        Candidate::AnchorInKindPosition { head } => out.push(at(
+                            ReferencesFinding::AnchorInKindPosition {
+                                span: span.clone(),
+                                head: head.to_string(),
+                                kinds: anchors.kinds_listed(),
+                                goals_home: goals_of.is_some(),
+                                level: Default::default(),
+                            },
+                            &doc.rel,
+                            l.line,
+                        )),
+                        Candidate::NotOne => {}
                     }
                 }
                 Observation::UnanchoredPath(span) if lints => {
                     if !names_this_tree(span, &doc.rel, anchors, inputs) {
                         continue;
                     }
-                    // A line suffix or a fragment is part of the span but no part of a path
-                    // reference, whose id is the file: the repair says to drop it.
-                    let located = span.contains([':', '#']);
                     // In a plan document a path that does not exist yet is usually one the
                     // plan's work will create, so the repair names the form for it there.
                     // A path that exists is cited as one, so the planned form is offered only
@@ -312,45 +326,17 @@ pub(crate) fn judge_part(
                         .chain(doc.rel.parent())
                         .filter_map(|base| followed(base, file))
                         .any(|t| inputs.present.contains(&t));
-                    let planned = if !exists && in_plans_directory(&doc.rel, anchors) {
-                        ", or `planned@<anchor>@<path>` for a path the plan's work will create"
-                    } else {
-                        ""
-                    };
-                    if goals_of.is_some() {
-                        out.push(Finding::at(
-                            "references",
-                            "judge_part",
-                            &doc.rel,
-                            l.line,
-                            format!("`{span}` is shaped like a path and names no anchor"),
-                            GOALS_HOME_REPAIR,
-                        ));
-                    } else {
-                        out.push(Finding::at(
-                            "references",
-                            "judge_part",
-                            &doc.rel,
-                            l.line,
-                            format!("`{span}` is shaped like a path and names no anchor"),
-                            format!(
-                                "write `path@<anchor>@<path>`, a path of this project its ignore \
-                             rules cover included, a directory with its trailing slash, which \
-                             resolves whether or not it exists, \
-                             `register@<anchor>@<register>` for a register's home, \
-                             `path@elsewhere@<path>` for any other path this tree does not hold, \
-                             with the project's name as its first segment for a file \
-                             of another project, as `path@elsewhere@<project>/<path>`, or \
-                             `path@*@<path>` for every component's own copy{planned}{}",
-                                if located {
-                                    ". A reference names a file: drop the line number or the \
-                                 fragment, and name the function or the heading in prose"
-                                } else {
-                                    ""
-                                }
-                            ),
-                        ))
-                    }
+                    let planned = !exists && in_plans_directory(&doc.rel, anchors);
+                    out.push(at(
+                        ReferencesFinding::UnanchoredPath {
+                            span: span.clone(),
+                            planned,
+                            goals_home: goals_of.is_some(),
+                            level: Default::default(),
+                        },
+                        &doc.rel,
+                        l.line,
+                    ));
                 }
                 Observation::BareName(_)
                 | Observation::PlainWord(_)
@@ -359,16 +345,13 @@ pub(crate) fn judge_part(
                 {
                     out.extend(id_lint(&doc.rel, l.line, &l.what, &tables));
                 }
-                Observation::WrappedSpan(span) if references => out.push(Finding::at(
-                    "references",
-                    "judge_part",
+                Observation::WrappedSpan(span) if references => out.push(at(
+                    ReferencesFinding::WrappedSpan {
+                        span: span.clone(),
+                        level: Default::default(),
+                    },
                     &doc.rel,
                     l.line,
-                    format!(
-                        "`{span}` crosses a line break, so no check reads it as the pointer it is"
-                    ),
-                    "keep the span on one line: a line break inside backticks is read as two \
-                     halves, and a renderer shows it as a space",
                 )),
                 // Markdown documents only: in Rust prose a markdown link is rustdoc's
                 // mechanism, resolved by rustdoc against the crate namespace, and this
@@ -424,25 +407,16 @@ fn goals_home_citation(
             return None;
         }
     }
-    Some(Finding::at(
-        "references",
-        "goals_home_citation",
+    Some(at(
+        ReferencesFinding::GoalsHomeCitation {
+            span: span.to_string(),
+            owner: owner.name.clone(),
+            level: Default::default(),
+        },
         rel,
         line,
-        format!(
-            "`{span}` is cited in the goals home of `{}`, which cites only a goal or a register's \
-             home of the project's root",
-            owner.name
-        ),
-        GOALS_HOME_REPAIR,
     ))
 }
-
-/// The repair a finding names in a goals home, the citation check's and an id lint's alike, so
-/// that no finding there sends a writer to a reference the citation check refuses.
-const GOALS_HOME_REPAIR: &str = "cite a goal or a register's home of the root, or rewrite the \
-     sentence so it names no entry, a goal's rewording going through its project's goal-setting; a \
-     goal holds whatever it needs in its own words. Never keep the span with its backticks removed";
 
 /// Whether a reference of `kind` naming `anchor` may stand in the goals home `owner` keeps, the
 /// root's: a goal, which every goal is of the root, or a register's home of the root.
@@ -468,18 +442,8 @@ fn reported_in(
     in_goals_home: bool,
     refused_here: bool,
 ) -> Finding {
-    if !in_goals_home || (!refused_here && names_an_admitted_form(cause)) {
-        return reported(cause, rel, line, span);
-    }
-    let (what, _) = cause.texts(span);
-    Finding::at(
-        "references",
-        "reported_in",
-        rel,
-        line,
-        what,
-        GOALS_HOME_REPAIR,
-    )
+    let goals_home = in_goals_home && (refused_here || !names_an_admitted_form(cause));
+    unresolved(cause, rel, line, span, goals_home)
 }
 
 /// Whether the repair of `cause`, met by a reference the goals home admits, names that reference
@@ -542,15 +506,6 @@ fn followed(base: &Path, path: &str) -> Option<std::path::PathBuf> {
     Some(at)
 }
 
-/// How an id was written outside its reference form.
-#[derive(Clone, Copy)]
-enum IdForm {
-    /// In backticks, alone.
-    Bare,
-    /// As a plain word.
-    Plain,
-}
-
 /// One tree's entity table and anchors, with its ids indexed, as the lints on ids read them.
 pub(crate) struct IdTable<'a> {
     entities: &'a Entities,
@@ -608,13 +563,13 @@ fn id_lint(rel: &Path, line: u32, what: &Observation, tables: &[IdTable]) -> Opt
             .filter(|(kind, anchor)| admitted_in_goals_home(owner, kind, anchor))
             .collect();
         if admitted.is_empty() && defined {
-            return Some(Finding::at(
-                "references",
-                "id_lint",
+            return Some(at(
+                ReferencesFinding::UncitableId {
+                    id: id.to_string(),
+                    level: Default::default(),
+                },
                 rel,
                 line,
-                format!("`{id}` names an entry this goals home cannot cite"),
-                GOALS_HOME_REPAIR,
             ));
         }
         id_finding(rel, line, id, &render_forms(id, admitted), how)
@@ -638,21 +593,14 @@ fn id_lint(rel: &Path, line: u32, what: &Observation, tables: &[IdTable]) -> Opt
                     }
                     _ => true,
                 });
-            let repair = if refused {
-                GOALS_HOME_REPAIR.to_string()
-            } else {
-                format!(
-                    "write it in backticks, as `{token}`, so the check reads it; where it names \
-                     nothing of this project, rewrite the sentence"
-                )
-            };
-            Some(Finding::at(
-                "references",
-                "id_lint",
+            Some(at(
+                ReferencesFinding::UnquotedReference {
+                    token: token.clone(),
+                    goals_home: refused,
+                    level: Default::default(),
+                },
                 rel,
                 line,
-                format!("`{token}` is a reference written without backticks"),
-                repair,
             ))
         }
         _ => None,
@@ -695,57 +643,19 @@ fn defined_pairs(id: &str, tables: &[IdTable], rel: &Path) -> Vec<(String, Strin
 /// The finding on an id written outside its reference form, or `None` where no entity this
 /// document may cite has that id.
 fn id_finding(rel: &Path, line: u32, id: &str, forms: &[String], how: IdForm) -> Option<Finding> {
-    // A slug that is an ordinary word collides with the prose that uses the word, so an entry
-    // of any kind, a design head included, is renamed so that its slug is not one, per
-    // `design@check@plain-word-lint`. A goal changes only through the owner, per
-    // `goal@the-owner-decides`, so its renaming goes through goal-setting, as the goals home's
-    // repair says.
-    let goal = if forms.iter().any(|f| f.starts_with("goal@")) {
-        "; a goal is renamed by the owner, through its project's goal-setting"
-    } else {
-        ""
-    };
-    let (written, rename) = match how {
-        IdForm::Bare => ("in backticks without its kind", ""),
-        IdForm::Plain => (
-            "as a plain word",
-            "; where the word is meant as an ordinary term, rename what it names so that its slug \
-             is not an ordinary word",
-        ),
-    };
-    let word = match how {
-        IdForm::Bare => String::new(),
-        IdForm::Plain => format!("{rename}{goal}"),
-    };
-    let listed = |forms: &[String]| {
-        forms
-            .iter()
-            .map(|f| format!("`{f}`"))
-            .collect::<Vec<_>>()
-            .join(", ")
-    };
-    match forms {
-        [] => None,
-        [form] => Some(Finding::at(
-            "references",
-            "id_finding",
-            rel,
-            line,
-            format!("`{id}` is written {written}, and names `{form}`"),
-            format!("write `{form}`{word}"),
-        )),
-        _ => Some(Finding::at(
-            "references",
-            "id_finding",
-            rel,
-            line,
-            format!(
-                "`{id}` is written {written}, and {} entries define it",
-                forms.len()
-            ),
-            format!("write the reference meant, one of {}{word}", listed(forms)),
-        )),
+    if forms.is_empty() {
+        return None;
     }
+    Some(at(
+        ReferencesFinding::IdOutsideForm {
+            id: id.to_string(),
+            how,
+            forms: forms.to_vec(),
+            level: Default::default(),
+        },
+        rel,
+        line,
+    ))
 }
 
 /// Whether a token outside backticks is a reference: a kind, and the segments that kind takes,
@@ -855,18 +765,14 @@ fn link(
     }
     counts.links += 1;
     if !nav {
-        out.push(Finding::at(
-            "references",
-            "link",
+        out.push(at(
+            ReferencesFinding::LinkOutsideNavigation {
+                target: target.to_string(),
+                goals_home: in_goals_home,
+                level: Default::default(),
+            },
             &doc.rel,
             line,
-            format!("`{target}` is linked from a file that is not a navigation home"),
-            if in_goals_home {
-                GOALS_HOME_REPAIR
-            } else {
-                "a relative link is an index row and lives in a README.md or an index.md; in \
-                 prose, point with a backticked `path@<anchor>@<path>` reference"
-            },
         ));
         return;
     }
@@ -885,24 +791,22 @@ fn link(
         let names_a_directory =
             file_part.ends_with('/') || matches!(file_part.rsplit('/').next(), Some("." | ".."));
         let repair = match beside {
-            Some(plain) => format!(
-                "link as `{}{}{}`, the same target written relative to this file",
-                slashed(&plain),
-                if names_a_directory { "/" } else { "" },
-                target.find('#').map_or("", |at| &target[at..])
-            ),
-            None if in_goals_home => GOALS_HOME_REPAIR.to_string(),
-            None => "a link reaches only a target under this file's directory: point to this \
-                     one with a backticked `path@<anchor>@<path>` reference"
-                .to_string(),
+            Some(plain) => LinkRepair::Beside {
+                plain,
+                directory: names_a_directory,
+            },
+            None if in_goals_home => LinkRepair::GoalsHome,
+            None => LinkRepair::Outside,
         };
-        out.push(Finding::at(
-            "references",
-            "link",
+        out.push(at(
+            ReferencesFinding::LinkRefused {
+                target: target.to_string(),
+                why,
+                repair,
+                level: Default::default(),
+            },
             &doc.rel,
             line,
-            format!("the link `{target}` is refused: {why}"),
-            repair,
         ));
         return;
     }
@@ -949,12 +853,29 @@ fn link(
 
 #[cfg(test)]
 mod tests {
+    use super::finding::GOALS_HOME_REPAIR;
     use super::*;
 
-    /// The claim: a finding carries the two texts of the cause, each in its own place. Each text
-    /// is told by a fragment only it holds and by the values it carries, per
-    /// `design@knowledge-architect@cause-text-by-fragment-unless-absence`. Mutation checked: in `reported`,
-    /// `Finding::at("references", "link", rel, line, what, action)` made `Finding::at("references", "link", rel, line, action, what)`.
+    /// A finding of this family at a line of `file`, with no fix, as a run collects it.
+    fn found_at(kind: ReferencesFinding, file: &str, line: u32) -> Finding {
+        Finding::References(Found {
+            kind,
+            source: Some(crate::model::Source::file(
+                PathBuf::from(file),
+                Some(crate::model::Region::line(line)),
+            )),
+            fix: None,
+        })
+    }
+
+    /// The claim: a reference the resolver refuses is the variant carrying its cause, its span and
+    /// its document, at its line; it renders the two texts the cause gives at that document, each
+    /// in its own place, and in a goals home the cause's statement with the goals home's repair.
+    /// Each text is told by a fragment only it holds and by the values it carries, per
+    /// `design@knowledge-architect@cause-text-by-fragment-unless-absence`. That the brick `file`
+    /// reaches the cause's texts is the claim of
+    /// `a_path_at_a_plan_refused_in_its_readme_names_the_relative_link`. Mutation checked: the
+    /// goals home's arm of `Unresolved` given `cause.texts_at(span, Some(file))`.
     #[test]
     fn a_reported_cause_writes_its_two_texts_in_a_finding() {
         let cause = resolve::Cause::Missing {
@@ -965,9 +886,134 @@ mod tests {
         assert!(what.contains("`a/b.rs`"), "{what}");
         assert!(action.starts_with("repair the pointer"), "{action}");
         let finding = reported(&cause, Path::new("r.md"), 3, "path@x@b.rs");
-        let custom = finding.custom().expect("a custom");
-        assert_eq!((custom.what.clone(), custom.action.clone()), (what, action));
+        let kind = |goals_home| ReferencesFinding::Unresolved {
+            span: "path@x@b.rs".to_string(),
+            cause: cause.clone(),
+            file: PathBuf::from("r.md"),
+            goals_home,
+            level: Default::default(),
+        };
+        assert_eq!(finding, found_at(kind(false), "r.md", 3));
+        let context = crate::model::RenderContext::default();
+        assert_eq!(finding.texts(&context), (what.clone(), action));
+        let in_home = reported_in(&cause, Path::new("r.md"), 3, "path@x@b.rs", true, false);
+        assert_eq!(in_home, found_at(kind(true), "r.md", 3));
+        assert_eq!(
+            in_home.texts(&context),
+            (what, GOALS_HOME_REPAIR.to_string())
+        );
     }
+
+    /// The claim: in a file `[walk.citation-free]` matches, every finding an observation raises
+    /// carries the repair its level gives, as a brick `repairs_at` sets, a link's the level's link
+    /// repair and a plain word's with the advice to rename; a reference the level refuses is the
+    /// variant of the refusal, unresolved; and a file no glob matches keeps every repair its own.
+    /// The texts read the brick in place of the variant's own repair. Mutations checked: in
+    /// `repairs_at`, `matches!(what, Observation::PlainWord(_))` made `false`; the arm
+    /// `(Level::Entries, Observation::Link(_))` given `CitationFreeRepair::Entries`; and in
+    /// `ReferencesFinding::texts`, the brick's text ignored.
+    #[test]
+    fn a_citation_free_level_sets_its_repair_on_each_finding_as_a_brick() {
+        let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
+             components = [\"parts/a-part\"]\n\n[walk]\nskip-dirs = []\nskip-files = []\n\n\
+             [walk.citation-free]\nall = [\"free/all-*.md\"]\nentries = [\"free/entries-*.md\"]\n";
+        let m = Manifest::parse(std::path::Path::new("/nowhere"), text).expect("a declaration");
+        let anchors = Anchors::of(&m, &[] as &[std::path::PathBuf]);
+        let (found, _) = found_under(
+            vec![
+                ("docs/design.md", head()),
+                (
+                    "free/entries-a.md",
+                    "The a-decision word.\n\nSee [it](gone.md).\n\n`design@a-project@a-decision`\n",
+                ),
+                ("free/all-a.md", "The bare `a-decision`.\n"),
+                ("notes/prose.md", "The a-decision word.\n"),
+            ],
+            &[],
+            &[],
+            &anchors,
+            m.citation_free(),
+        );
+        use crate::check::citation_free::{
+            CitationFreeRepair, EntriesRefusal, LevelRefusal, LevelRepair,
+        };
+        let form = vec!["design@a-project@a-decision".to_string()];
+        let plain = |level| ReferencesFinding::IdOutsideForm {
+            id: "a-decision".to_string(),
+            how: IdForm::Plain,
+            forms: form.clone(),
+            level,
+        };
+        assert_eq!(
+            found,
+            [
+                found_at(
+                    plain(LevelRepair {
+                        repair: CitationFreeRepair::Entries,
+                        rename: true,
+                    }),
+                    "free/entries-a.md",
+                    1
+                ),
+                found_at(
+                    ReferencesFinding::LinkOutsideNavigation {
+                        target: "gone.md".to_string(),
+                        goals_home: false,
+                        level: LevelRepair {
+                            repair: CitationFreeRepair::EntriesLink,
+                            rename: false,
+                        },
+                    },
+                    "free/entries-a.md",
+                    3
+                ),
+                found_at(
+                    ReferencesFinding::RefusedByLevel {
+                        span: "design@a-project@a-decision".to_string(),
+                        refusal: LevelRefusal::Entries(EntriesRefusal::ProjectEntry),
+                    },
+                    "free/entries-a.md",
+                    5
+                ),
+                found_at(
+                    ReferencesFinding::IdOutsideForm {
+                        id: "a-decision".to_string(),
+                        how: IdForm::Bare,
+                        forms: form.clone(),
+                        level: LevelRepair {
+                            repair: CitationFreeRepair::All,
+                            rename: false,
+                        },
+                    },
+                    "free/all-a.md",
+                    1
+                ),
+                found_at(plain(LevelRepair::default()), "notes/prose.md", 1),
+            ]
+        );
+        let context = crate::model::RenderContext::default();
+        let action = |f: &Finding| f.texts(&context).1;
+        assert!(
+            action(&found[0]).starts_with("rewrite the sentence in words, naming what it points at with no reference, or cite only")
+                && action(&found[0]).ends_with("rename what it names so that its slug is not an ordinary word, a goal through its project's goal-setting"),
+            "{found:#?}"
+        );
+        assert!(
+            action(&found[1]).starts_with("rewrite the link in words")
+                && action(&found[1]).contains("entries declares"),
+            "{found:#?}"
+        );
+        assert!(
+            action(&found[3]).contains("[walk.citation-free] all declares this file free"),
+            "{found:#?}"
+        );
+        assert_eq!(
+            action(&found[4]),
+            "write `design@a-project@a-decision`; where the word is meant as an ordinary term, \
+             rename what it names so that its slug is not an ordinary word"
+        );
+    }
+
     use crate::model::Model;
     use std::collections::{HashMap, HashSet};
     use std::path::PathBuf;
@@ -996,6 +1042,33 @@ mod tests {
         )
     }
 
+    /// The findings themselves, and the counts, over documents, against a listing.
+    fn found_docs(
+        manifest: &Manifest,
+        docs: Vec<(&str, &str)>,
+        present: &[String],
+    ) -> (Vec<Finding>, Counts) {
+        let anchors = Anchors::of(manifest, &[] as &[std::path::PathBuf]);
+        found_under(docs, present, &[], &anchors, &CitationFree::default())
+    }
+
+    /// The findings of an orphan `rejected` entry among `found`, in order.
+    fn orphans(found: &[Finding]) -> Vec<Finding> {
+        found
+            .iter()
+            .filter(|f| {
+                matches!(
+                    f,
+                    Finding::References(Found {
+                        kind: ReferencesFinding::OrphanRejected { .. },
+                        ..
+                    })
+                )
+            })
+            .cloned()
+            .collect()
+    }
+
     /// The same, over a stated anchor list.
     fn checked_under(
         docs: Vec<(&str, &str)>,
@@ -1015,6 +1088,19 @@ mod tests {
         ignored: &[&str],
         anchors: &Anchors,
     ) -> (Vec<String>, Counts) {
+        let (found, counts) =
+            found_under(docs, present, ignored, anchors, &CitationFree::default());
+        (found.iter().map(|f| f.to_string()).collect(), counts)
+    }
+
+    /// The findings themselves, and the counts, over documents judged under `free`.
+    fn found_under(
+        docs: Vec<(&str, &str)>,
+        present: &[String],
+        ignored: &[&str],
+        anchors: &Anchors,
+        free: &CitationFree,
+    ) -> (Vec<Finding>, Counts) {
         let model = Model::from_documents(
             docs.into_iter()
                 .map(|(p, t)| (PathBuf::from(p), t.to_string()))
@@ -1043,8 +1129,7 @@ mod tests {
             local_document_committed: false,
             judged: crate::check::Judged::WorkingTree,
         };
-        let (found, counts) = check_under(&model, &inputs, anchors, &CitationFree::default());
-        (found.iter().map(|f| f.to_string()).collect(), counts)
+        check_under(&model, &inputs, anchors, free)
     }
 
     /// The findings and counts over one document, placed under `notes/`.
@@ -1208,7 +1293,7 @@ mod tests {
     /// pass the entry.
     #[test]
     fn an_entry_no_design_entry_cites_is_reported_whatever_else_cites_it() {
-        let (found, _) = checked_docs(
+        let (found, _) = found_docs(
             &manifest(),
             vec![
                 (
@@ -1232,21 +1317,31 @@ mod tests {
             ],
             &[],
         );
-        let orphans: Vec<&String> = found
-            .iter()
-            .filter(|f| f.contains("is cited by no design entry"))
-            .collect();
-        assert_eq!(orphans.len(), 2, "{found:#?}");
-        assert!(orphans[0].starts_with("docs/rejected.md:3"), "{found:#?}");
-        assert!(
-            orphans[0].contains("the `rejected` entry `not-kept` of `a-project`"),
+        let orphan = |id: &str, line| {
+            found_at(
+                ReferencesFinding::OrphanRejected {
+                    id: id.to_string(),
+                    anchor: "a-project".to_string(),
+                },
+                "docs/rejected.md",
+                line,
+            )
+        };
+        assert_eq!(
+            orphans(&found),
+            [orphan("not-kept", 3), orphan("other-kept", 7)],
             "{found:#?}"
         );
-        assert!(orphans[1].starts_with("docs/rejected.md:7"), "{found:#?}");
-        assert!(orphans[0].contains("head of absence"), "{found:#?}");
+        let (what, action) = orphans(&found)[0].texts(&crate::model::RenderContext::default());
+        assert_eq!(
+            what,
+            "the `rejected` entry `not-kept` of `a-project` is cited by no design entry and no \
+             principle"
+        );
+        assert!(action.contains("head of absence"), "{action}");
         assert!(
-            orphans[0].contains("name the design and its reason beside that instruction"),
-            "the third route of the repair: {found:#?}"
+            action.contains("name the design and its reason beside that instruction"),
+            "the third route of the repair: {action}"
         );
     }
 
@@ -1258,7 +1353,7 @@ mod tests {
     #[test]
     fn a_citation_counts_inside_its_entry_s_section_and_of_its_own_kind_only() {
         let orphans = |design: &str| {
-            let (found, _) = checked_docs(
+            let (found, _) = found_docs(
                 &manifest(),
                 vec![
                     not_kept(),
@@ -1267,10 +1362,7 @@ mod tests {
                 ],
                 &[],
             );
-            found
-                .iter()
-                .filter(|f| f.contains("is cited by no design entry"))
-                .count()
+            orphans(&found).len()
         };
         // A citation in a design home's text after the entry's section: no citation.
         assert_eq!(
@@ -1297,7 +1389,7 @@ mod tests {
     /// which reports the entry the other anchor's head cites.
     #[test]
     fn a_citation_from_a_subdocument_or_another_anchor_counts() {
-        let (found, _) = checked_docs(
+        let (found, _) = found_docs(
             &manifest(),
             vec![
                 not_kept(),
@@ -1313,12 +1405,22 @@ mod tests {
             ],
             &[],
         );
-        assert!(found.iter().all(|f| !f.contains("not-kept")), "{found:#?}");
-        let orphans = found
-            .iter()
-            .filter(|f| f.contains("is cited by no design entry"))
-            .count();
-        assert_eq!(orphans, 1, "{found:#?}");
+        assert!(
+            found.iter().all(|f| !f.to_string().contains("not-kept")),
+            "{found:#?}"
+        );
+        assert_eq!(
+            orphans(&found),
+            [found_at(
+                ReferencesFinding::OrphanRejected {
+                    id: "kept-elsewhere".to_string(),
+                    anchor: "a-part".to_string(),
+                },
+                "parts/a-part/docs/rejected.md",
+                1
+            )],
+            "{found:#?}"
+        );
         let (found, _) = checked_docs(
             &manifest(),
             vec![
