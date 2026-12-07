@@ -292,11 +292,17 @@ pub enum Cause {
     AtMilestone {
         /// The milestone's name.
         name: String,
+        /// For a `path` reference, the file it names inside the plan, which a `README.md` of the
+        /// plan reaches by a relative link.
+        link: Option<PlanLink>,
     },
     /// A `path` or `planned` reference at a spec, which carries no path kind.
     AtSpec {
         /// The spec's name.
         name: String,
+        /// For a `path` reference, the file it names inside the plan, which a `README.md` of the
+        /// plan reaches by a relative link.
+        link: Option<PlanLink>,
     },
     /// A `path` or `planned` reference at a named anchor whose shape is refused.
     Refused {
@@ -361,10 +367,66 @@ pub enum Cause {
 const DROP_THE_SUFFIX: &str = "A reference names its target whole: drop the line number or the \
                                fragment, and name the point inside it in prose";
 
+/// What a `path` reference at a plan names inside the plan's directory: what a `README.md` of
+/// the plan reaches by a relative navigation link, per
+/// `design@model@plan-document-path-citation-refused`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlanLink {
+    /// The plan's directory, project-relative.
+    dir: PathBuf,
+    /// The path as written under the plan's anchor, its line suffix and fragment dropped, its
+    /// trailing slash kept.
+    written: String,
+}
+
+impl PlanLink {
+    /// The link from `site`, the document the reference stands in, or `None` where no relative
+    /// link is legal there. A relative link is legal in a `README.md` alone among a plan's
+    /// documents, a plan directory holding no hand-written `index.md`, and reaches only a target
+    /// under the file's own directory, per `design@check@links-are-navigation-rows`; the site
+    /// sits inside the plan, so a link into a milestone's `harvested/` comes from inside the
+    /// milestone, where the check admits it.
+    fn from(&self, site: &Path) -> Option<String> {
+        if site.file_name()? != crate::plan::README {
+            return None;
+        }
+        let here = site.parent()?;
+        let target = self.dir.join(self.written.trim_end_matches('/'));
+        if !here.starts_with(&self.dir) || target == site {
+            return None;
+        }
+        let rel = target.strip_prefix(here).ok()?;
+        if rel.as_os_str().is_empty() {
+            return None;
+        }
+        let slash = if self.written.ends_with('/') { "/" } else { "" };
+        Some(format!("{}{slash}", slashed(rel)))
+    }
+}
+
+/// The clause a plan's repair gains where the reference stands in a `README.md` of the plan
+/// whose directory holds the target: the one site where a relative link reaches it.
+fn link_clause(link: &Option<PlanLink>, site: Option<&Path>) -> String {
+    match link.as_ref().zip(site).and_then(|(l, s)| l.from(s)) {
+        Some(rel) => format!(
+            "; from this `README.md`, reach the file by a relative navigation link, \
+             `[{rel}]({rel})`"
+        ),
+        None => String::new(),
+    }
+}
+
 impl Cause {
     /// What is wrong with the reference written `span`, and what repairs it: the two texts of a
     /// finding.
     pub fn texts(&self, span: &str) -> (String, String) {
+        self.texts_at(span, None)
+    }
+
+    /// The two texts of [`Cause::texts`], for a reference that stands in `site`, the document
+    /// the finding is reported at: a repair that a form legal at that site alone completes names
+    /// it there.
+    pub fn texts_at(&self, span: &str, site: Option<&Path>) -> (String, String) {
         use Cause::*;
         match self {
             TableUnknownAnchor { anchor, listed } => (
@@ -624,21 +686,23 @@ impl Cause {
                 format!("`{span}` names `{name}`, which is no anchor of this project"),
                 format!("anchor at the one of {names} that will hold the target"),
             ),
-            AtMilestone { name } => (
+            AtMilestone { name, link } => (
                 format!("`{span}` names the milestone `{name}`, which carries no path kind"),
                 format!(
                     "cite a slice spec as `spec@{name}@<slice>`, the milestone document as \
                      `milestone@{PLANS_ANCHOR}@{name}`, and from inside it its items as \
-                     `<kind>@{name}@<id>`; a plan document has one name, so `show` finds every \
-                     citation of it"
+                     `<kind>@{name}@<id>`{}; a plan document has one name, so `show` finds every \
+                     citation of it",
+                    link_clause(link, site)
                 ),
             ),
-            AtSpec { name } => (
+            AtSpec { name, link } => (
                 format!("`{span}` names the spec `{name}`, which carries no path kind"),
                 format!(
                     "cite the spec as `spec@{PLANS_ANCHOR}@{name}`, and from inside it its items as \
-                     `<kind>@{name}@<id>`; a plan document has one name, so `show` finds every \
-                     citation of it"
+                     `<kind>@{name}@<id>`{}; a plan document has one name, so `show` finds every \
+                     citation of it",
+                    link_clause(link, site)
                 ),
             ),
             Refused { why } => (
@@ -699,7 +763,7 @@ impl Cause {
                 ),
             ),
             Suffixed(cause) => {
-                let (what, action) = cause.texts(span);
+                let (what, action) = cause.texts_at(span, site);
                 (what, format!("{action}. {DROP_THE_SUFFIX}"))
             }
         }
@@ -1325,14 +1389,27 @@ fn anchored_target(
             Cause::PathUnknownAnchor { name, names }
         });
     };
+    // A `path` reference names a file a relative link can reach; a `planned` one names a file
+    // that does not exist yet, which a link would leave dangling. A refused shape names no file.
+    let link = || {
+        let (bare, _) = without_suffix(path);
+        (!planned && refused(bare).is_none() && !bare.trim_end_matches('/').is_empty()).then(|| {
+            PlanLink {
+                dir: a.path.clone(),
+                written: bare.to_string(),
+            }
+        })
+    };
     if a.is_milestone() {
         return Err(Cause::AtMilestone {
             name: name.to_string(),
+            link: link(),
         });
     }
     if a.is_plan() {
         return Err(Cause::AtSpec {
             name: name.to_string(),
+            link: link(),
         });
     }
     // Judged on the path as written: a lone `/` trims to nothing and would resolve
@@ -2642,6 +2719,79 @@ mod tests {
                 form: "path@one@src/a.rs".to_string()
             })
         );
+    }
+
+    /// The claim: the repair of a `path` reference at a plan names the relative navigation link
+    /// to its target, written whole, only where the finding stands in a `README.md` inside the plan
+    /// whose directory holds the target: the plan's own `README.md`, or a slice's for a file of the
+    /// slice; never in another file of the plan, a `README.md` outside the plan, a slice's
+    /// `README.md` for a file above it, nor for a `planned` reference, a refused shape, or with no
+    /// site. Mutations checked, each in `PlanLink::from`: the `README.md` test removed; the
+    /// `here.starts_with(&self.dir)` test removed; the trailing slash dropped from the link; and in
+    /// `anchored_target`, `!planned &&` removed.
+    #[test]
+    fn a_plan_s_readme_is_told_the_relative_link_to_a_file_under_it() {
+        let m = manifest();
+        let (spec, milestone, slice) = (
+            PathBuf::from("docs/plans/specs/a-spec/README.md"),
+            PathBuf::from("docs/plans/milestones/m-one/README.md"),
+            PathBuf::from("docs/plans/milestones/m-one/a-slice/README.md"),
+        );
+        let anchors = Anchors::of(&m, &[spec.clone(), milestone.clone(), slice.clone()]);
+        let repair = |name: &str, path: &str, planned: bool, site: Option<&str>| {
+            let cause = anchored_target(name, path, &anchors, planned).expect_err("refused");
+            cause.texts_at("span", site.map(Path::new)).1
+        };
+        let link = |rel: &str| {
+            format!("; from this `README.md`, reach the file by a relative navigation link, `[{rel}]({rel})`;")
+        };
+        let spec_site = Some("docs/plans/specs/a-spec/README.md");
+        assert!(repair("a-spec", "deliberation.md", false, spec_site)
+            .contains(&link("deliberation.md")));
+        assert!(repair("a-spec", "search/", false, spec_site).contains(&link("search/")));
+        assert!(repair("a-spec", "deliberation.md:3", false, spec_site)
+            .contains(&link("deliberation.md")));
+        let ms_site = Some("docs/plans/milestones/m-one/README.md");
+        assert!(repair("m-one", "a-slice/deliberation.md", false, ms_site)
+            .contains(&link("a-slice/deliberation.md")));
+        let slice_site = Some("docs/plans/milestones/m-one/a-slice/README.md");
+        assert!(
+            repair("m-one", "a-slice/deliberation.md", false, slice_site)
+                .contains(&link("deliberation.md"))
+        );
+        for (name, path, planned, site) in [
+            ("m-one", "deliberation.md", false, slice_site),
+            (
+                "a-spec",
+                "search/",
+                false,
+                Some("docs/plans/specs/a-spec/deliberation.md"),
+            ),
+            (
+                "a-spec",
+                "deliberation.md",
+                false,
+                Some("docs/plans/specs/README.md"),
+            ),
+            ("a-spec", "deliberation.md", false, Some("notes/README.md")),
+            (
+                "m-one",
+                "deliberation.md",
+                false,
+                Some("docs/plans/specs/a-spec/README.md"),
+            ),
+            ("a-spec", "deliberation.md", true, spec_site),
+            ("a-spec", "../x.md", false, spec_site),
+            ("a-spec", "README.md", false, spec_site),
+            ("a-spec", "deliberation.md", false, None),
+        ] {
+            let got = repair(name, path, planned, site);
+            assert!(
+                !got.contains("navigation link"),
+                "{name} {path} {planned} {site:?}: {got}"
+            );
+            assert!(got.contains("a plan document has one name"), "{got}");
+        }
     }
 
     /// The claim: an item a plan does not define, cited from inside it, is told to define it
