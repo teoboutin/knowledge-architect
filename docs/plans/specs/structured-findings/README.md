@@ -802,7 +802,14 @@ installed text, the section "Editing an installed skill or agent" of `path@agent
 
 ## Defaults awaiting the owner
 
-None.
+Put to the owner in the review before the merge, each built as its default:
+
+- the two goal constraints step 2 wrote, into `design@knowledge-architect@phases-gate-the-report`
+  and `design@query@worklist-writes-and-verifies-the-reports`: kept as written;
+- `rejected@knowledge-architect@per-document-phase-gate`, whose recording test 1 step 9 removed:
+  it leaves, and `design@knowledge-architect@phases-gate-the-report` states its rival inline;
+- the order of the findings of `commits` over a range: the order "Decided design" states, family
+  first, against commit first, which the branch built before its review.
 
 ## Harvest
 
@@ -818,7 +825,7 @@ test it fails.
 | `thread@structured-findings@structured-provenance` | a head of `register@model@design` on `Source` |
 | `thread@structured-findings@fix-as-data` | nothing more for `design@check@fixes-after-a-full-check`, which step 5 rewrites; `design@check@fix-scope` naming `apply` as where its list is enforced; the horizon of `tripwire@knowledge-architect@fix-makes-a-choice`, three commits on the main branch that change the text of `design@check@fix-scope`, counted, since step 2 and this harvest each make one such commit, and the tripwire removed where the count reaches three |
 | `thread@structured-findings@hooks-return-values` | nothing new: `design@check@an-extension-plugs-in-through-phased-hooks` stands; `thread@structured-findings@extension-drives-the-run` to `register@check@rejected`, as its tests admit |
-| `thread@structured-findings@order-at-render` | a comment at `render` |
+| `thread@structured-findings@order-at-render` | `design@knowledge-architect@findings-ordered-where-collected`, which the review before the merge gave a head, since its reason was stated at three sites |
 | `thread@structured-findings@tests-read-the-list` | `design@knowledge-architect@cause-text-by-fragment-unless-absence` extended from `Cause` to every variant of a finding, a member its argument covers, since it already tells a cause by its value and not by its text, its sentence on the reviewers' tables having left at step 9; the doc of `path@testing@src/lib.rs` cites it |
 | `thread@structured-findings@repair-text-internal`, `thread@structured-findings@printed-output-policy` | nothing more for `design@knowledge-architect@printed-output-internal-unless-named`, which step 9 rewrites; `thread@structured-findings@json-form` to `register@knowledge-architect@rejected`, as its tests admit, keyed as a machine-readable form of the checker's output made consumer interface, since `klarch transcript` and `klarch worktree` print JSON that stays internal, and cited by the rewritten head |
 | `thread@structured-findings@reviewer-tables-dropped` | a head of `register@agent-skills@design` that the installed reviewers carry no table of the checker's finding texts, by entry test 2, a decision about an absence whose rival, a table for a reviewer that meets a failing tree, `argument@structured-findings@arg-78` names; it cites `issue@agent-skills@a-review-is-sent-with-no-gate-required-to-pass` |

@@ -88,7 +88,11 @@ one file would interleave.
 `commits` sorts its findings once, over the whole range: by the same families, the findings it
 raises itself after the six of the last phase and before the extensions, each extension's ranked by
 the check that raised it; inside a family, a finding with no source first, then by commit, oldest
-first, and inside one commit its message before its files.
+first, and inside one commit its message before its files. Family first over commit first, the
+rival, is a fork: the reason `agents` comes first holds inside each commit under both, so it ranks
+neither. The session ranked keeping one family's findings over the whole range together, so that one
+repair is read once for every commit it applies to, above keeping one commit's findings together,
+so that one commit's repairs are read together, which no goal ranks.
 
 **Relies on:**
 
