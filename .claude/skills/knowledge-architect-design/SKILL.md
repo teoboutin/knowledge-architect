@@ -192,7 +192,9 @@ that merely reads it.
     its first slice, and it goes through the plan reviews before the rest is built;
   - where the commits already on the branch change what the project's per-commit gate checks, the
     plan document goes on a branch of its own from the main branch, is reviewed and merged, and the
-    work's branch is rebased onto it; otherwise it is committed on the same branch, and the code
+    work's branch is moved onto the main branch that holds it, by
+    `cargo klarch history move-commits --onto <the main branch>`, its plan run then `--apply`, as
+    `primer@branch-commits` runs a fold; otherwise it is committed on the same branch, and the code
     already written stays there;
   - the plan document lists the heads the branch's commits already touched, with those its
     remaining work will touch, and conforms them as

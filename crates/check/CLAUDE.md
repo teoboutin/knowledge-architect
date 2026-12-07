@@ -13,7 +13,7 @@ so that the string literals of the tool's own source are read as data, per
 directory and package name are compiled in too, so a binary built from another checkout of the
 tool is refused, per `design@check@a-foreign-build-is-refused`.
 
-**`git` 2.36 or newer is a hard dependency, and every invocation is the `git` crate's,
+**`git` 2.38 or newer is a hard dependency, and every invocation is the `git` crate's,
 run in `path@git@src/invocation.rs`, and `check` names the crate `crate::git`.** The floor is `cat-file --batch -z`, which
 `commits` reads a commit's tree with. A check may spawn nothing, so that read is taken by the caller and handed in. The walk and the ignore batch are
 `path@model@CLAUDE.md`. The decisions are `design@git@git-floor-for-commit-trees`,

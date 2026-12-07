@@ -576,9 +576,12 @@ that sets what the tip's checker requires of every tree, such as adding the mani
 pin, or, in a project that builds the checker, a change to it under which a tree that passed
 before can fail, goes in the branch's first commit, with every fix the tree needs to pass it, or
 the branch is squashed to one commit before its review. A repair that would leave an earlier
-commit failing is folded into the earliest commit it repairs**,
-by a history edit with no uncommitted work in the tree, confirmed afterwards to have lost no
-content.
+commit failing is folded into the earliest commit it repairs**:
+committed as `git commit --fixup=<commit>`, then folded by
+`{{command}} history squash-scattered --fixups`, which prints its plan and writes nothing, then by
+the same command with `--apply` where the plan run exits 0, each given `--base <the main branch>`
+where the manifest declares no `[history] base`. The command refuses a tree holding uncommitted
+work, checks that the tree at HEAD is unchanged, and keeps the old head in a backup ref.
 
 ## Design heads {{slug:design-heads}}
 

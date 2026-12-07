@@ -281,11 +281,8 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
   the move. It leaves the index and the working tree untouched, so it runs while uncommitted changes
   exist, per `design@knowledge-architect@history-edited-only-with-a-clean-tree`.
 - **To fold a repair into an earlier commit**: commit the repair as `git commit --fixup=<commit>`,
-  then, with a clean tree, run
-  `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash --keep-base origin/main`, which needs no
-  editor and keeps the branch's base even when `origin/main` has moved. Check that
-  `git diff <old-head> HEAD` is empty and that the branch holds one commit fewer;
-  before git 2.44, `git rebase --autosquash` without `-i` folds nothing and exits 0.
+  then run `cargo klarch history squash-scattered --fixups --base origin/main`, which prints its
+  plan and writes nothing, then the same command with `--apply`, as `primer@branch-commits` says.
 - **main's history is never rewritten**: the ruleset of
   `design@knowledge-architect@main-is-guarded-by-a-ruleset` blocks force pushes to main. It is the
   shared trunk. A pushed branch of your own may
@@ -308,7 +305,12 @@ git fetch origin main
 git merge-base --is-ancestor origin/main HEAD    # if false, rebase
 ```
 
-A rebase that stops on a conflict in a generated file, an `index.md` or the CHANGELOG.md at the
+**The rebase is `cargo klarch history move-commits --onto origin/main --base origin/main`**, its
+plan run, then the same command with `--apply` where the plan run exits 0. It regenerates a
+generated file in conflict, and refuses a conflict on any other path, exit 1, moving nothing: that
+conflict is resolved by a hand rebase, `git rebase origin/main`.
+
+A hand rebase that stops on a conflict in a generated file, an `index.md` or the CHANGELOG.md at the
 root, is resolved by regenerating it: `cargo klarch index`, then `git add` on the file. Its content is computed, so no hand merge is
 needed and none is lost. A conflict in a crate's CHANGELOG.md, which is hand-written, is merged by
 hand first: every writer of the generated files refuses, writing none, while a crate's changelog

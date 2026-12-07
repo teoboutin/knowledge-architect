@@ -6,6 +6,13 @@
 
 #### knowledge-architect-agent-skills
 
+- patch: knowledge-architect asks every target project that its machines run git 2.40
+  or newer, as the setup skill's section "What knowledge-architect asks of a project" lists, since
+  the primer folds a repair into an earlier commit by `history squash-scattered --fixups`, and the
+  design skill moves a work's branch onto the main branch by `history move-commits --onto`, whose
+  merge replay refuses an older git. A machine with an older git upgrades it. A project whose root
+  `CLAUDE.md` folds a repair or rebases a branch by `git rebase` replaces that procedure with the
+  two commands, keeping a hand rebase only for a conflict outside the generated files.
 - patch: the design-conformance reviewer reads the outcome of each verdict of a
   discussion's record search in the plan document's `deliberation.md`. In each plan document still
   live, move each row of the table of outcomes in "What is already decided" into `deliberation.md`,
@@ -262,6 +269,11 @@
   where `from` is set to a value other than `verify`, `cluster` and `repairs`, rather than running
   its cluster step over the confirmed findings an earlier run left in the scratch directory, as
   this run's.
+- patch: a repair folded into an earlier commit is committed with
+  `git commit --fixup=<commit>` and folded by `history squash-scattered --fixups`, its plan run then
+  `--apply`, in the primer and in the project audit's application; a work's branch whose plan
+  document merged on a branch of its own is moved onto the main branch by
+  `history move-commits --onto`.
 - patch: a plan document's "Status and audience" cites the planning skill's section
   "When a plan document leaves" for when it leaves, rather than restating the rule.
 - patch: a harvest judges each item of its row against when a decision is recorded, as

@@ -3,7 +3,8 @@
 The binary `klarch` and its library, the package `knowledge-architect`: the tools of knowledge-architect as one
 program, those whose result needs the project's build or tests apart, parsed here, and the API a binary that registers an extension is written against. A project that runs them
 names this package alone of those that make up the program. What the checks hold a project's documents to is
-`path@check@README.md`, which also states what the tool needs of git, 2.36 or newer, and how `check` and `commits`
+`path@check@README.md`, which also states what the tool needs of git, 2.38 or newer, 2.40 for `history move-commits` and
+`history squash-scattered`, and how `check` and `commits`
 behave. A command's logic is the crate that holds it: `check`, `query`, `transcript`, `create`, `worktree-pool` or `history`.
 
 **`klarch`, and a binary per set of extensions.** `klarch` runs every command below with no extension

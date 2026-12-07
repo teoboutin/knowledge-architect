@@ -21,7 +21,8 @@ target project, a repository with no manifest included, with no guarantee there.
 
 - **A git work tree**: the caller hands each command the top level of the work tree it runs in, and every path is named from
   there.
-- **`git` 2.36 or newer** on the path, as `knowledge-architect-git` needs.
+- **`git` 2.38 or newer** on the path, as `knowledge-architect-git` needs, and 2.40 or newer for `move-commits` and
+  `squash-scattered`, whose merge replay refuses an older git, exit 2, naming the floor.
 - **`GIT_INDEX_FILE` unset**: every command refuses to run while it is set, as under a commit hook, before it runs git. A
   program that asks git anything before it calls `run`, such as the top level it hands `run`, calls `refuse_index_file`
   first.

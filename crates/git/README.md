@@ -54,11 +54,14 @@ asks git through it today, and it holds the operations the linked worktrees know
 
 ## What it needs and guarantees
 
-- **`git` 2.36 or newer on the path** to read blobs: they are read with `cat-file --batch -z`.
+- **`git` 2.38 or newer on the path** to read blobs: they are read with `cat-file --batch -z`.
 - **`git` 2.30 or newer** to resolve a revision to one commit and list the paths changed since it:
   `rev-parse` reads `--end-of-options` from 2.30.
 - **`git` 2.31 or newer** for the common directory, a path in a worktree's git directory and a
   worktree's lock: `rev-parse` reads `--path-format` from 2.31.
+- **`git` 2.40 or newer** for the merge replay, `merge_tree`, `replay` and `fold`: every step runs
+  `merge-tree --write-tree --merge-base`, whose `--merge-base` is new in 2.40. Each asks the version
+  first, and refuses an older git naming the floor.
 - **A project inside a git worktree**, whose `.git` sits at or above the directory it is given,
   for every question but whether a directory is inside one and the creation of a repository.
 - **Every invocation runs from the directory it is given**, with the per-user ignore file pointed at

@@ -25,7 +25,7 @@ It asks more of a target project than these conditions: among what it asks, the 
 repository, and its agents run under the `claude` harness. Nothing is guaranteed outside these
 conditions, or where an ask is not followed.
 
-**It needs `git` 2.36 or newer on the path, and a project inside a git worktree.** What the tool reads is what
+**It needs `git` 2.38 or newer on the path, and a project inside a git worktree.** What the tool reads is what
 `git ls-files` reports from the project root, so every pattern git honours decides the walk,
 nested `.gitignore` files included, and a file git tracks is read whatever the ignore rules say.
 A file whose name holds a line break, or a name Windows cannot create, is read by nothing and
