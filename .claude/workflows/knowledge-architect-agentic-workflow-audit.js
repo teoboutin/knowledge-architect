@@ -16,6 +16,9 @@ export const meta = {
 //   counts      optional: { L1 … L9, clusters, repairsPerCause }, each missing key taking its default
 //   from        optional: 'verify', 'cluster' or 'repairs', to restart from the files a run wrote
 // }
+if (args.from && args.from !== 'verify' && args.from !== 'cluster' && args.from !== 'repairs') {
+  throw new Error('from: verify, cluster or repairs')
+}
 // The lens table. What each lens looks for is in the workflow auditor's definition, its one home.
 const LENSES = [
   { id: 'L1', name: 'contradiction', count: 3 },

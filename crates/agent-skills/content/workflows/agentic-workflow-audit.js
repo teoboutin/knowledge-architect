@@ -16,6 +16,12 @@ export const meta = {
 //   counts      optional: { L1 … L9, clusters, repairsPerCause }, each missing key taking its default
 //   from        optional: 'verify', 'cluster' or 'repairs', to restart from the files a run wrote
 // }
+%% An unknown `from` is refused before any step, as the two other audit workflows refuse theirs:
+%% the steps branch on its value, so a typo would skip the preflight, the drafts, the verify and
+%% the dedup, and run the cluster step over files no run of this scratch directory wrote.
+if (args.from && args.from !== 'verify' && args.from !== 'cluster' && args.from !== 'repairs') {
+  throw new Error('from: verify, cluster or repairs')
+}
 // The lens table. What each lens looks for is in the workflow auditor's definition, its one home.
 const LENSES = [
   { id: 'L1', name: 'contradiction', count: 3 },
