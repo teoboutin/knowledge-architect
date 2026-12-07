@@ -35,6 +35,12 @@ from step commits present when the review began, and no repair touched them. Eac
 test-only commit and one more run. The job's length is measured in
 `issue@knowledge-architect@the-windows-ci-job-is-spent-in-two-test-binaries-that-start-processes`.
 
+A second instance: pull request 131, the slice "replay and gather" of the history milestone. Its
+Windows job failed on `path@git@tests/update_worktree_refusal.rs`, the runner's `core.autocrlf`
+again, a test added by a step commit present when the review began, which no repair touched. The
+job ended 29 seconds after the merge, which point 5 allows, and the fix was a test-only branch
+with one more run.
+
 Suspected mechanism, in one sentence: the head's premise holds for `ci.yml`, whose gates the
 session runs before the merge, and not for `platforms.yml`, whose failures only its machines show
 and come from tests written early.

@@ -87,6 +87,21 @@ the permanent worktree slots; the fixtures of the `git` and `worktree-pool` crat
 `check`, `cli` and `testing` this entry names do not; whether a test of theirs compares a
 checked-out file's bytes is not checked.
 
+A third test failed so on Windows, in the run of `platforms.yml` on pull request 131:
+`update_worktree_refuses_while_git_index_file_is_set_and_writes_no_index` of
+`path@git@tests/update_worktree_refusal.rs`, which builds its repository with the library's
+`init_repository` and compared `a.md` after `reset --hard` with "old\n". It now pins
+`core.autocrlf` to `false` itself: an integration test under `path@git@tests/` cannot reach the
+fixtures above, which are `pub(crate)` in a test module, and the other two integration tests of
+that directory compare no checked-out file's bytes. The whole workspace suite, run on Linux under
+a `GIT_CONFIG_GLOBAL` holding `core.autocrlf = true` with that test repaired, passed. The pin in
+the repository's own configuration still loses to two settings, measured by the adversarial
+reviewer of that repair on Linux, each failing the test with "old\r\n": `core.autocrlf` given by
+the environment, `GIT_CONFIG_COUNT=1` with `GIT_CONFIG_KEY_0=core.autocrlf` and
+`GIT_CONFIG_VALUE_0=true`, and a global `core.attributesFile` holding `* text eol=crlf`. The
+workflows under `path@knowledge-architect@.github/workflows/` set neither; whether a Windows runner ships a system
+attributes file that sets `eol=crlf` is not established.
+
 ### Why it matters
 
 A contributor or a CI runner with commit signing or a hooks directory set globally sees `check`'s
