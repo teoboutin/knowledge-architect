@@ -56,7 +56,8 @@ The rivals, none ranked by the record:
 
 - the transcript reviewer checks, for each head a branch creates or contradicts, that the
   transcript shows `skill@knowledge-architect-design` and the decision-recording skill loaded
-  before the head's text was written, as the ventus file proposes (adds 1): it catches the miss
+  before the head's text was written, the ventus file's proposal, which names the design skill
+  alone, widened here to the decision-recording skill (adds 1): it catches the miss
   before the merge and changes the two checks `design@agent-skills@transcript-reviewer-agent`
   fixes;
 - a delivery at the write: a sentence where the other tasks that write heads are delivered, beside

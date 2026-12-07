@@ -34,7 +34,7 @@ foreground is ruled out.
   million subagent tokens, which then served as the second reading.
 - W1 of the workflow file of thaum's slice on announced costs, 2026-11-26, checker 0.10.0: an
   installed adversarial reviewer returned its final report while six shell loops it started in the
-  background, `until grep -q DONE <log>; do sleep N; done`, waited on a log line that never came;
+  background, `until grep -q DONE <log>; do sleep N; done; …`, waited on a log line that never came;
   they ran for more than an hour, and the owner found them, not the session. The harness reported
   the agent as "waiting on its own background work", which the session read as its ordinary state.
   The session then added "leave no background loop running when you return" to every later brief,
@@ -48,11 +48,12 @@ foreground is ruled out.
   after which the session resumed it by message. Three other agents reported as waiting did resume,
   and several agents tried `sleep N; cat <output>`, which the harness blocked. The file proposes
   that an agent does not hand back while a command it needs runs, and waits in the foreground or
-  with the harness's wait tool.
+  with the harness's wait tool, and that a dispatcher treats a hand-back with uncommitted work as a
+  new piece to resume.
 - What the three files do not hold: the owner's word on what each session would have lacked
   without an instruction, which `design@agent-skills@behaviour-additions-need-real-use` asks before
-  one is added; the intake of 79 files put that question to the owner, with the default that no
-  instruction is added, and the owner took the default. A foreground wait for a
+  one is added; the intake of 79 files put that question to the owner, and the owner named no act a
+  session would have lacked, so no instruction is added. A foreground wait for a
   shell command meets the trade of the foreground dispatch ruled out below, a dispatcher blocked
   until the command returns.
 - What the files report of the mechanism: a child dispatched in the background keeps running after

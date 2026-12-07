@@ -87,7 +87,7 @@ A further instance, on test 3's own letter: W1 of the workflow file of the branc
 scout's units, 2026-12-06. A rival, the scout's units as "module and Component", undefined, was
 refuted by two recorded dispatches of real use. The decision-record and design-conformance reviewers
 read those dispatches as "evidence that cost work to obtain" and asked for a `rejected` entry; the
-session read the derivation sentence as deciding, since a reader derives the refutation again from
+session read the derivation sentence as deciding, since a reader derives the refutation again by reasoning from
 the head, and wrote none, arguing it in the message of the commit "[agent-skills] The code-split
 scout weighs Rust source files, Rust modules and crates, and no other file the work writes into".
 Where a refutation both rests on evidence that cost work and can be derived again from the head,

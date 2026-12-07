@@ -49,12 +49,11 @@ A stale citation by subject names a commit that no longer exists under that subj
 of the message or the document cannot find it, against `goal@branch-work-shaped-for-review`. The
 search after each reword follows from the range and the two subjects with no judgement, a task
 `goal@tasks-a-tool-does-better-are-the-tool-s` gives a tool once knowledge-architect's owner takes
-it in.
+it in, which the owner did at the intake of seventy-nine files.
 
 ### What would close it
 
 The plan of `history reword`, with and without `--apply`, names each message of the range and each
 file of HEAD's tree that quotes a subject it rewrites, with a test through the binary over a branch
 whose later message quotes a reworded subject; its printed line designed under
-`skill@knowledge-architect-design`. Or the owner rules the task not taken in, and the entry is
-deleted with that ruling in its commit.
+`skill@knowledge-architect-design`.

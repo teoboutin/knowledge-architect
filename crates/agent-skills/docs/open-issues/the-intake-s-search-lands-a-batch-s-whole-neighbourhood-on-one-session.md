@@ -78,9 +78,9 @@ neighbourhoods, so whatever the search's shape, everything the batch touches rea
 that holds the batch, or the one work that every searcher reads.
 
 Re-entry point: met at the intake of seventy-nine files, 2026-12-07, by the retrospective of the
-intake of twenty files, the first run under the text that lets agents establish any item; on the
-owner's ruling at that intake, the discussion opens in a session of its own once that intake's
-branch merges.
+intake of twenty files, the first run under the text that lets agents establish any item. The
+discussion opens in a session of its own once that intake's branch merges, over a discussion inside
+that intake: the owner's ranking of the moment, which no goal ranks.
 
 ### Why it matters
 

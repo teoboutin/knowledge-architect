@@ -32,7 +32,7 @@ The instances, from the retrospective workflow files of the intake of seventy-ni
   2026-11-27-knowledge-architect-changelog-checks-slice-klarch-workflow: the first round's repairs
   added behaviour, a rewrite of about 700 lines of a pattern matcher, a new workspace search, new
   refusals of three writing commands and new public API items. A fresh adversarial reviewer, sent
-  only because the first one's report was lost, found a writer silently dropping a crate's entries
+  only because the session had lost the first one, found a writer silently dropping a crate's entries
   and ten mutations no test caught, all in repaired or moved code;
 - the changelog-command slice of this repository, 2026-11-27, W1 of
   2026-11-27-knowledge-architect-changelog-command-slice-klarch-workflow and P1 of its project file:
