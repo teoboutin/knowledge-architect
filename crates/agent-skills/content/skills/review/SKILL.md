@@ -141,7 +141,10 @@ message of the owner the brief names.
   merges the configuration files of every parent directory, so in a slot the main checkout's file
   restores a key the test removed, and the test reports the main checkout's configuration as the
   commit's. **The dispatcher copies each
-  subagent's slot, target directory, scratch directory and job count into its brief**, and runs
+  subagent's slot, target directory, scratch directory and job count into its brief**, with the
+  instruction to run every cargo command of the project in its slot: a take writes into each
+  scratch directory the `Cargo.toml` of a workspace of its own, so in the scratch directory such a
+  command finds that workspace, where no package of the project is, and refuses. It runs
   `{{command}} worktree release <take id>` once every subagent's findings have their outcomes,
   which leaves the slots and the scratch directories in place. **The dispatcher never enters a
   slot**, by `cd` or by an edit there: its shell's working directory carries to its later commands,
@@ -157,8 +160,9 @@ message of the owner the brief names.
 %% output in the briefs: `design@agent-skills@dispatch-shape`; the dispatcher outside every slot:
 %% `design@agent-skills@dispatcher-never-enters-a-slot`; `prune` and `release --force` the owner's:
 %% `design@agent-skills@pool-deletions-are-the-owner-s`; a test of the Cargo configuration outside the
-%% pool: `design@agent-skills@cargo-configuration-outside-the-pool`; no commit and no file kept in a
-%% slot: `design@agent-skills@branch-work-takes-no-slot`.
+%% pool: `design@agent-skills@cargo-configuration-outside-the-pool`; the scratch directory's own
+%% workspace: `design@worktree-pool@scratch-holds-a-workspace-of-its-own`; no commit and no file kept
+%% in a slot: `design@agent-skills@branch-work-takes-no-slot`.
 - **Every subagent dispatched together gets a scratch directory distinct from every other's**, the
   one `take` printed for a subagent the session dispatches into a slot, or, for an agent of a saved
   workflow's run, the directory under the run's own `scratch` argument that the run names, and a
