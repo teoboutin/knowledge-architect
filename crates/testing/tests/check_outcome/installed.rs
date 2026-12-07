@@ -982,3 +982,33 @@ fn install_agent_skills_refuses_a_manifest_holding_a_refused_declaration() {
     assert!(installed.is_err(), "{installed:?}");
     assert!(!sandbox.path(".claude").exists(), "nothing is installed");
 }
+
+/// The claim: an install with nothing to write or remove still removes an empty directory of the
+/// installer's namespace under `.claude/skills`, as every install did before the one applier wrote
+/// its files. Mutation: the call of `remove_empty_owned_dirs` that ends `install_into` deleted
+/// leaves the directory.
+#[test]
+fn an_install_with_nothing_to_change_removes_an_empty_owned_directory() {
+    let sandbox = Sandbox::new("install-empty-dir", "minimal");
+    sandbox.serve_claude();
+    runner::install(&sandbox.dir).expect("the first install runs");
+    let empty = sandbox.path(".claude/skills/knowledge-architect-left-empty/nested");
+    std::fs::create_dir_all(&empty).expect("an empty owned directory");
+    let installed = runner::install(&sandbox.dir).expect("the second install runs");
+    let InstallOutcome::Installed {
+        written, deleted, ..
+    } = installed
+    else {
+        panic!("the harness is served: {installed:?}");
+    };
+    assert!(
+        written.is_empty() && deleted.is_empty(),
+        "{written:?} {deleted:?}"
+    );
+    assert!(
+        !sandbox
+            .path(".claude/skills/knowledge-architect-left-empty")
+            .exists(),
+        "the empty owned directory is left"
+    );
+}
