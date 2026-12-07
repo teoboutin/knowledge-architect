@@ -1,7 +1,7 @@
 # WHAT THIS MOCK EXERCISES, for `klarch`: detection. Its documents are wrong on purpose,
 # one planted defect per built-in check of the last phase, the family `agents` apart, and a test asserts the findings
 # themselves rather than merely that something failed. Every other built-in check owes a row in
-# `PLANTED` in `path@testing@tests/checks_over_mocks.rs`, so a new defect goes here and its count
+# `PLANTED` in `path@testing@tests/checks_over_mocks.rs`, so a new defect goes here and its finding
 # goes there.
 
 [project]

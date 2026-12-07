@@ -2,14 +2,18 @@
 //! checked through `check`'s public API over a whole project: each resolution path names the
 //! repair of the suffix where the entry or the file exists and only the suffix fails, and a
 //! written form that resolves passes, an ignored path among them. The resolver's own tests hold
-//! each cause; this one holds what a finding prints, and the answers of the ignore batch the run
-//! gathers from git.
+//! each cause and its texts; this one holds the cause each finding of a run carries, and the
+//! answers of the ignore batch the run gathers from git.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use knowledge_architect_check::commands::Gathered;
-use knowledge_architect_check::{Finding, Manifest, Model, RenderContext};
+use knowledge_architect_check::{
+    CitationFreeRepair, Finding, Found, LevelRepair, Manifest, Model, Position, ReferencesFinding,
+    Region, Source,
+};
+use knowledge_architect_model::resolve::Cause;
 use knowledge_architect_testing::run_with;
 
 fn git(dir: &Path, args: &[&str]) {
@@ -93,30 +97,48 @@ fn project(tag: &str, documents: &[(&str, &str)]) -> (tempfile::TempDir, Manifes
     (scratch, manifest)
 }
 
-/// The findings of a run over `manifest` on the document `rel`, each as its statement and its
-/// repair.
-fn findings_in(manifest: &Manifest, rel: &str) -> Vec<(String, String)> {
+/// The findings of a run over `manifest` on the document `rel`.
+fn findings_in(manifest: &Manifest, rel: &str) -> Vec<Finding> {
     let model = Model::build(manifest, &[]).expect("a model");
     let gathered = Gathered::over(manifest, &model).expect("what a run reads");
     run_with(&model, manifest, &gathered.inputs(), &[])
         .findings
         .into_iter()
         .filter(|f: &Finding| f.path().expect("a path") == Path::new(rel))
-        .map(|f| {
-            (
-                f.texts(&RenderContext::default()).0,
-                f.texts(&RenderContext::default()).1,
-            )
-        })
         .collect()
+}
+
+/// The finding that `span`, at line `line` of `rel`, a file no level of `[walk.citation-free]`
+/// matches, resolves to nothing for `cause`.
+fn unresolved(rel: &str, line: u32, span: &str, cause: Cause) -> Finding {
+    let at = Position { line, column: None };
+    Finding::References(Found {
+        kind: ReferencesFinding::Unresolved {
+            span: span.to_string(),
+            cause,
+            file: PathBuf::from(rel),
+            goals_home: false,
+            level: LevelRepair {
+                repair: CitationFreeRepair::None,
+                rename: false,
+            },
+        },
+        source: Some(Source::File {
+            commit: None,
+            path: PathBuf::from(rel),
+            region: Some(Region { start: at, end: at }),
+        }),
+        fix: None,
+    })
 }
 
 /// The claim: for each resolution path, a register kind, a `register` home, a harness kind with
 /// each of its three repairs, `path` under a named anchor and under `*`, and `planned`, a
 /// reference whose entry or file exists and whose suffix alone fails is told to drop the suffix,
 /// naming the form without it; and one whose rest fails too keeps the repair of what fails, the
-/// sentence on the suffix after it. The project's design entry is `one-decision`. Each text is
-/// told by a fragment only it holds and by the values it carries, the span and the form, per
+/// sentence on the suffix after it. The project's design entry is `one-decision`. Each finding
+/// carries its span and the cause `Located` with the form, which its repair names: which cause an
+/// arm returns is told by the `Cause` value, per
 /// `design@knowledge-architect@cause-text-by-fragment-unless-absence`. Mutations checked, each caught: the call to `located` in
 /// `path` of `path@model@src/resolver.rs` made `resolve(path)`, which gives `README.md` the
 /// `Missing` cause; and in `located`, the form `entity::spelled(kind, anchor, bare)` made
@@ -145,25 +167,28 @@ fn each_resolution_path_names_the_repair_of_a_suffix() {
         .map(|(span, _)| format!("See `{span}`.\n"))
         .collect();
     let (_scratch, m) = project("located", &[("notes.md", &format!("# Notes\n\n{text}"))]);
-    let found = findings_in(&m, "notes.md");
-    assert_eq!(found.len(), spans.len(), "{found:#?}");
-    for ((what, action), (span, form)) in found.iter().zip(spans) {
-        assert!(what.starts_with(&format!("`{span}` ")), "{what}");
-        assert!(what.contains(&format!("points inside `{form}`")), "{what}");
-        assert!(
-            action.starts_with(&format!(
-                "drop the line number or the fragment, as `{form}`"
-            )),
-            "{action}"
-        );
-    }
+    let want: Vec<Finding> = spans
+        .iter()
+        .zip(3..)
+        .map(|((span, form), line)| {
+            unresolved(
+                "notes.md",
+                line,
+                span,
+                Cause::Located {
+                    form: form.to_string(),
+                },
+            )
+        })
+        .collect();
+    assert_eq!(findings_in(&m, "notes.md"), want);
 }
 
 /// The claim: a suffixed reference whose written form resolves passes, as it would with no
 /// suffix: a path under a directory the ignore rules cover, whose written spelling git reports
 /// ignored, and a planned path in a plan document whose target does not exist. A planned path
 /// pointing into a file that exists beside them is reported, so the plan document is read; its
-/// repair is told by a fragment only it holds and by the form it carries, per
+/// cause, `PointsIntoExisting`, carries the file and the form its repair names, per
 /// `design@knowledge-architect@cause-text-by-fragment-unless-absence`. Mutations checked, each caught: in `located` of
 /// `path@model@src/resolver.rs`, `written.is_ok() || ` removed, which tells the ignored path to
 /// drop its suffix; and in `planned_in_plans`, the `PointsIntoExisting` cause returned as
@@ -183,21 +208,23 @@ fn a_suffixed_reference_whose_written_form_resolves_passes() {
         ],
     );
     assert_eq!(findings_in(&m, "notes.md"), []);
-    let found = findings_in(&m, "docs/plans/README.md");
-    assert_eq!(found.len(), 1, "{found:#?}");
-    let action = &found[0].1;
-    assert!(
-        action.starts_with("write `path@core-mock@README.md`,"),
-        "{action}"
-    );
-    assert!(
-        action.contains("name the function or the heading in prose"),
-        "{action}"
+    assert_eq!(
+        findings_in(&m, "docs/plans/README.md"),
+        [unresolved(
+            "docs/plans/README.md",
+            4,
+            "planned@core-mock@README.md:3",
+            Cause::PointsIntoExisting {
+                file: "README.md".to_string(),
+                form: "path@core-mock@README.md".to_string(),
+            },
+        )]
     );
 }
 
 /// The claim: a suffixed path whose spelling without the suffix climbs out of the root, as `..#a`,
-/// is a finding of the run, which gathers its ignore batch from git without an error. Mutation
+/// is a finding of the run, the refusal of its shape held under the cause of a suffix, and the run
+/// gathers its ignore batch from git without an error. Mutation
 /// checked: in
 /// `ignore_queries` of `path@model@src/resolver.rs`, `&& refused(bare).is_none()` removed, which
 /// makes the gathering fail with git's `outside repository`.
@@ -210,9 +237,22 @@ fn a_suffixed_upward_segment_is_a_finding_and_no_failed_run() {
             "# Notes\n\nSee `path@core-mock@..#a`.\nSee `path@*@..:3`.\n",
         )],
     );
-    let found = findings_in(&m, "notes.md");
-    assert_eq!(found.len(), 2, "{found:#?}");
-    for (what, _) in &found {
-        assert!(what.contains("is refused"), "{found:#?}");
-    }
+    let upward = "an upward segment is anchored at the wrong place by definition";
+    assert_eq!(
+        findings_in(&m, "notes.md"),
+        [
+            unresolved(
+                "notes.md",
+                3,
+                "path@core-mock@..#a",
+                Cause::Suffixed(Box::new(Cause::Refused { why: upward })),
+            ),
+            unresolved(
+                "notes.md",
+                4,
+                "path@*@..:3",
+                Cause::Suffixed(Box::new(Cause::EveryRefused { why: upward })),
+            ),
+        ]
+    );
 }

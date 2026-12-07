@@ -141,11 +141,11 @@ fn an_extension_written_against_the_public_api_runs_over_a_mock_project() {
         .position(|l| l.starts_with("# "))
         .expect("the README opens with a level-1 heading") as u32
         + 1;
-    let found: Vec<String> = report.findings.iter().map(|f| f.to_string()).collect();
     assert_eq!(
         report.findings.len(),
         1,
-        "dirhome holds no finding of `check`, so the extension's is the only one: {found:#?}"
+        "dirhome holds no finding of `check`, so the extension's is the only one: {:#?}",
+        report.findings
     );
     assert_eq!(
         report.findings[0].path().expect("a path"),
