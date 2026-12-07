@@ -825,25 +825,7 @@ Each slice is one branch and one pull request, merged before the next begins.
 
 ## Defaults awaiting the owner
 
-- **D7. Where `squash-scattered` without `--fixups` places the gathered commit, and its message.**
-  Slice 2's design audit met it: no thread decided it, and tcfd's choice is one of several shapes
-  that each meet every binding constraint; which serves better weighs the reader of the gathered
-  commit against the length of its command line, which no goal ranks. The default, built by
-  slice 2, follows tcfd's `squash` at the reference, its option names adapted:
-  - `--anchor oldest|newest|<commit>`, `oldest` by default: the gathered commit sits where the
-    anchor sat, and the anchor is one of the named commits;
-  - its message: the named commits' messages, oldest first, joined by one blank line, byte for
-    byte; `--message-file <file>` gives it instead, and `--keep-anchor-message` keeps the anchor's,
-    tcfd's `--fixup` renamed, since `--fixups` names the fold; no `-m`, as for `reword`;
-  - tcfd's deduplicated trailer block, and its `--no-trailer-block`, dropped: the messages are kept
-    byte for byte, as every rewrite of the crate keeps them;
-  - tcfd's `--confined-to`, `--allow-detached-notes` and `--allow-other-refs` dropped, as for
-    `reword`, `issue@history@the-dropped-options-of-reword-wait-for-triage`.
-
-  The rivals: `newest` by default, which keeps the gathered commit where the last change landed;
-  tcfd's trailer block, which merges the trailers of every message into one. Each would change only
-  the default of an option and one function of the history crate. The slice merges once the owner
-  has ruled, per `primer@question-authority`.
+None awaits the owner.
 
 ## Harvest
 

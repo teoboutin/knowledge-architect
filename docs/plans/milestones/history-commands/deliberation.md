@@ -305,6 +305,20 @@ mode of `move-commits`; the owner confirmed it, and reported expecting it to be 
 `argument@history-commands@arg-31`, `argument@history-commands@arg-81`. Shape: Decided design of
 slice 2, "The fold is `squash-scattered --fixups`".
 
+### `squash-scattered` without `--fixups` gathers at the oldest named commit by default, its message the named messages oldest first `##gather-placement-and-message`
+
+Met by slice 2's design audit, as question 10 of the cold-implementer review before slice 1's
+merge: where the gathered commit sits and how its message is composed were unstated. Put to the
+owner as D7 in the session of slice 2's design audit, with the default after tcfd's `squash` at the
+reference: `--anchor oldest|newest|<commit>`, `oldest` by default; the named messages oldest first,
+joined by one blank line, byte for byte; `--message-file <file>` and `--keep-anchor-message`, no
+`-m`; tcfd's trailer block and its `--confined-to`, `--allow-detached-notes` and
+`--allow-other-refs` dropped. Its rivals, `newest` by default and tcfd's trailer block, each change
+one default or one function. The owner approved the default, D7, in the session's next message;
+closed approved, the session's ranking, since no goal ranks the reader of the gathered commit
+against the length of its command line. Shape: Decided design of slice 2, "`squash-scattered`
+gathers at an anchor".
+
 ## Arguments
 
 ### The owner's proposal: port `tcfd history`, named `history` `##arg-1`
