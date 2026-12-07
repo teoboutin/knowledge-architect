@@ -13,8 +13,9 @@
 pub(crate) mod finding;
 mod tree;
 
+use finding::CommitsFinding;
 pub(super) use tree::{check_staged, generated_list, index_staged, staged_generated};
-use tree::{commit_tree, Assembly, Depth, Unloadable};
+use tree::{commit_tree, Assembly, Depth};
 pub use tree::{generated_files_of_commit, NotGenerated};
 
 use super::outcome::{CommitVerdict, CommitsOutcome};
@@ -25,7 +26,7 @@ use crate::check;
 use crate::extension::{Extension, Purpose};
 use crate::git::Source;
 use crate::model::table::Entities;
-use crate::model::{slashed, CommitId, Source as FindingSource};
+use crate::model::{slashed, CommitId, Found, Region, Source as FindingSource};
 use crate::{Finding, Manifest, Model};
 
 // ---------------------------------------------------------------------------------------
@@ -176,29 +177,6 @@ fn message_ignored(
     crate::git::ignored(root, &queries).map_err(|e| e.to_string())
 }
 
-/// The repair of an ignore batch git refuses, for a span of a document or of a message alike.
-///
-/// git reads each question as a pathspec against the working tree, and refuses the whole batch
-/// over one path that goes through a symbolic link or into a submodule of the working tree, or
-/// that opens with pathspec magic, per
-/// `issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`. Two cases need
-/// different repairs. Where no tree the span is judged in holds the path, or the span opens with
-/// magic, the span is wrong in its own tree and is reworded. Where a tree the span is judged in
-/// holds the path, the span is correct: the working tree holds a symbolic link or a submodule in
-/// its place, as a later commit of the branch or an uncommitted change can leave it, and git has
-/// no form that asks a commit's tree. A reword of a correct span would work around the checker's
-/// limit, so it is not named; the refusal still fails the run, per
-/// `design@git@failed-git-is-an-error`, since a span nobody judged does not pass. Any other
-/// refusal is git's own, and its reason names it.
-const IGNORE_REPAIR: &str = "where a tree the span is judged in holds the path git's reason \
-     names, the span is correct, and git, which answers about the working tree alone, refuses it \
-     because the working tree holds a symbolic link or a submodule in its place: run again from a \
-     working tree that holds that path as that tree does, and where the branch's tip must hold the \
-     link, report the case to the checker's maintainers, since nothing in the span is wrong; where \
-     no tree the span is judged in holds that path, or git's reason names a pathspec magic, reword \
-     the span so that git reads it as the path it is; otherwise repair what git's reason names, \
-     and run again";
-
 /// What a reference finding is about: the line, and the span it opens with.
 ///
 /// Every finding the reference family writes begins with the backticked span it judged, and
@@ -302,18 +280,13 @@ pub fn commits(
         );
         let tree = match assembled {
             Ok(tree) => tree,
-            Err(Unloadable { why, repair }) => {
+            Err(cause) => {
                 // **Every commit of the range must load under the tip checker.** A branch that
                 // changes the manifest format puts that change in its first commit, or is squashed,
                 // per `design@check@every-commit-judged-by-the-tip-checker`; a git read that failed
                 // is no fault of the branch, and its repair is git's.
-                findings.push(Finding::in_file(
-                    "commits",
-                    "commits",
-                    format!("commit {short}"),
-                    format!("this commit's tree does not load under the tip checker: {why}"),
-                    repair,
-                ));
+                let why = cause.why();
+                findings.push(of_message(sha, CommitsFinding::TreeDoesNotLoad { cause }).into());
                 summary.push((
                     short.to_string(),
                     CommitVerdict::Failed {
@@ -362,7 +335,7 @@ pub fn commits(
                 if phase != check::Phase::Resolution && tree.manifest.refuses_branch_shas() {
                     let message =
                         crate::git::commit_message(root, sha).map_err(|e| e.to_string())?;
-                    let cited = branch_sha_findings(short, &message, &tree, &shas, range);
+                    let cited = branch_sha_findings(sha, &message, &tree, &shas, range);
                     if !cited.is_empty() {
                         why.push_str(&format!(
                             "; it cites the range by SHA {} time(s)",
@@ -437,18 +410,9 @@ pub fn commits(
         // would print a failed commit above a pass.
         let ignored = match message_ignored(root, &message, &tree, parent.map(|(a, _)| a)) {
             Ok(ignored) => ignored,
-            Err(why) => {
+            Err(reason) => {
                 causes.push("git refused the ignore question of its message".to_string());
-                findings.push(Finding::in_file(
-                    "commits",
-                    "commits",
-                    format!("commit {short}"),
-                    format!(
-                        "git refused to say whether the paths this commit's message names are \
-                         ignored, so its message was judged with no ignore answer: {why}"
-                    ),
-                    IGNORE_REPAIR,
-                ));
+                findings.push(of_message(sha, CommitsFinding::IgnoreRefused { reason }).into());
                 HashSet::new()
             }
         };
@@ -460,7 +424,7 @@ pub fn commits(
         // **Read from this commit's own manifest**, as everything a commit is judged against
         // is, per `design@check@a-commit-message-is-a-document`.
         let cited = if tree.manifest.refuses_branch_shas() {
-            branch_sha_findings(short, &message, &tree, &shas, range)
+            branch_sha_findings(sha, &message, &tree, &shas, range)
         } else {
             Vec::new()
         };
@@ -524,43 +488,58 @@ fn branch_sha_citations<'a>(text: &str, shas: &'a [String]) -> Vec<(u32, String,
     out
 }
 
-/// The findings for every citation of a commit of the range in one commit's message and in its
-/// tree's documents, each named by the commit and by the site.
+/// The findings for every citation of a commit of the range in the message of the commit `sha`
+/// and in its tree's documents, each at its line of the message, or of the document in that
+/// commit's tree.
 fn branch_sha_findings(
-    short: &str,
+    sha: &str,
     message: &str,
     tree: &Assembly,
     shas: &[String],
     range: &str,
 ) -> Vec<Finding> {
-    let finding = |file: String, (line, word, sha): (u32, String, &str)| {
-        Finding::at(
-            "commits",
-            "branch_sha_findings",
-            file,
-            line,
-            format!(
-                "`{word}` cites commit {}, a commit of the range {range}, by its SHA; a rebase \
-                 merge gives that commit a new SHA, and the citation then names nothing",
-                &sha[..7.min(sha.len())]
-            ),
-            "name that commit by its subject; where the word cites a commit outside the \
-             range whose first digits are the same, write enough of its digits that no commit \
-             of the range starts with them",
-        )
+    let kind = |(_, word, cited): &(u32, String, &str)| CommitsFinding::BranchShaCited {
+        word: word.clone(),
+        commit: CommitId(cited.to_string()),
+        range: range.to_string(),
     };
     let mut out: Vec<Finding> = branch_sha_citations(message, shas)
-        .into_iter()
-        .map(|c| finding(format!("commit {short}"), c))
+        .iter()
+        .map(|c| {
+            let mut found = of_message(sha, kind(c));
+            if let Some(FindingSource::Message { region, .. }) = &mut found.source {
+                *region = Some(Region::line(c.0));
+            }
+            found.into()
+        })
         .collect();
     for doc in tree.model.documents() {
-        out.extend(
-            branch_sha_citations(&doc.text, shas)
-                .into_iter()
-                .map(|c| finding(format!("commit {short}: {}", slashed(&doc.rel)), c)),
-        );
+        out.extend(branch_sha_citations(&doc.text, shas).iter().map(|c| {
+            Found {
+                kind: kind(c),
+                source: Some(FindingSource::File {
+                    commit: Some(CommitId(sha.to_string())),
+                    path: PathBuf::from(slashed(&doc.rel)),
+                    region: Some(Region::line(c.0)),
+                }),
+                fix: None,
+            }
+            .into()
+        }));
     }
     out
+}
+
+/// A finding of the message of the commit `sha` as a whole.
+fn of_message(sha: &str, kind: CommitsFinding) -> Found<CommitsFinding> {
+    Found {
+        kind,
+        source: Some(FindingSource::Message {
+            commit: Some(CommitId(sha.to_string())),
+            region: None,
+        }),
+        fix: None,
+    }
 }
 
 #[cfg(test)]
@@ -576,18 +555,25 @@ mod tests {
     /// relabelling replaces the file and nothing else.
     #[test]
     fn relabelling_names_the_commit_and_keeps_the_line() {
-        let found = vec![Finding::at(
-            "commits",
-            "relabelling_names_the_commit_and_keeps_the_line",
-            "commit-message.md",
-            4,
-            "what",
-            "action",
-        )];
+        let kind = CommitsFinding::BranchShaCited {
+            word: "0123456".to_string(),
+            commit: CommitId("0123456789".to_string()),
+            range: "main..HEAD".to_string(),
+        };
+        let found = vec![Found::at(kind.clone(), "commit-message.md", 4).into()];
         let out = relabelled(found, "abc1234def");
-        let source = out[0].source().expect("a source");
-        assert_eq!(source.location(), "commit abc1234:4");
-        assert_eq!(out[0].custom().expect("a custom").what, "what");
+        assert_eq!(out[0].location(), "commit abc1234:4");
+        assert_eq!(
+            out,
+            vec![Finding::Commits(Found {
+                kind,
+                source: Some(FindingSource::Message {
+                    commit: Some(CommitId("abc1234def".to_string())),
+                    region: Some(Region::line(4)),
+                }),
+                fix: None,
+            })]
+        );
     }
 
     /// The claim: a run of 7 to 64 lowercase hex digits bounded by non-word bytes is a citation
