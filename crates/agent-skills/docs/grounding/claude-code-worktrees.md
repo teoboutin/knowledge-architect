@@ -45,13 +45,40 @@ sweeps. Each is read again at the source it names, or taken again by the measure
 
   | how the session moved into the worktree | skill copy | agent copy | a skill only in the worktree |
   | --- | --- | --- | --- |
-  | `cd`, which reverted at the next call in one run of three | main | main | not listed |
+  | `cd` | main | main | not listed |
   | `EnterWorktree` with `path` | main | main | not listed |
   | read and edit files there, then `cd` | main | not tried | `Unknown skill` |
   | launched there, `cd <path> && claude` | worktree | worktree | available |
 
   Taken again by the same four runs, the one of `EnterWorktree` interactive, each asking the session
   which copy of the skill and of the agent it holds.
+- **A `cd` into a directory inside the session's working directories carries to every later call;
+  a call sent in the same message as the `cd` runs in the directory the session had before it.**
+  Measured with Claude Code 2.1.337 from this repository's main checkout, by `claude -p` sessions
+  told to `cd` into a feature worktree under `.git/klarch/features/`: with each later call sent
+  alone, `pwd` and `git rev-parse --abbrev-ref HEAD` gave the worktree and its branch in three runs
+  of three; with `pwd` sent in the same message as the `cd`, that `pwd` gave the main checkout and
+  the next call, sent alone, the worktree, in three runs of three. A `cd` outside the working
+  directories reverts at the next call, and `--add-dir` with the directory makes it carry, one
+  `claude -p` run each.
+- **A subagent's working directory is reset between its calls.** Measured the same way, two
+  `claude -p` sessions each dispatching one agent that ran `cd` into a slot under
+  `.git/klarch/worktrees/`, then `pwd` twice, each call sent alone: both `pwd` gave the session's
+  directory, with or without `--add-dir .git/klarch`. In a session that had moved into its feature
+  worktree by `cd`, an agent's `cd <slot> && ...` and `git -C <slot> ...` ran in the slot, and its
+  report written by a shell redirect under `.git/klarch/scratch/` was written; the Write tool refused
+  the same file with "Subagents should return findings as text, not write report files".
+- **`EnterWorktree` isolates the session and its subagents to the worktree.** In the session that
+  landed feature worktrees, entered with `EnterWorktree` at its feature worktree under
+  `.git/klarch/features/`, Claude Code 2.1.337 refused the session's commands naming a path under
+  `.git/klarch/scratch/`, "This session is isolated in the worktree …, but this command names git in
+  a form too complex to verify that it stays inside the worktree", and four reviewers it dispatched
+  were refused a `cd` into their slots, a command naming one, or a write of their report outside the
+  worktree; two reports written by a shell redirect were written.
+- **After a `cd`, a transcript line's `gitBranch` no longer names the branch, and its `cwd` follows
+  the `cd`.** Read in that session's transcript file, the `gitBranch` and `cwd` fields of each line:
+  after `EnterWorktree`, `gitBranch` gave the feature worktree's branch; after a `cd` into a feature
+  worktree, `main`, then `HEAD`, while `cwd` gave the worktree.
 - **`git worktree remove` keeps uncommitted work.** In a scratch repository, with git 2.53.0, it
   refused a worktree holding an untracked file, refused one holding a modified tracked file, and
   removed one whose only extra file was under an ignored `target/`.

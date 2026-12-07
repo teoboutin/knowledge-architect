@@ -68,7 +68,11 @@ directory, on Windows no `APPDATA`, or a `redact.toml` it cannot read or refuses
 `design@transcript@redaction-refuses-before-printing`.
 
 `list --branch` computes the sessions that worked on a branch from the `gitBranch` field every chain
-line carries, which the review before a merge needs, and `list --containing` the session holding
+line carries, or from a `cwd` inside the branch's feature worktree, whose path the caller computes
+through worktree-pool and hands in, per `design@worktree-pool@feature-worktree-verb`: a session that
+moved there by `cd`, per `design@agent-skills@session-moves-in-by-cd`, keeps on its lines the
+`gitBranch` of before the move, measured, per
+`path@agent-skills@docs/grounding/claude-code-worktrees.md`. The review before a merge needs it, and `list --containing` the session holding
 the message where a piece of work begins. The
 nearest rival, one verb that prints a whole extraction, leaves those two lists and every survey to a
 script each session writes again, which `goal@tasks-a-tool-does-better-are-the-tool-s` gives to a

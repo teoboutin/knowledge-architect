@@ -597,7 +597,8 @@ pub fn run(
         }
         Command::Worklist(args) => query::worklist(manifest, &worklist_mode(&args)?, checker),
         Command::Transcript(args) => {
-            knowledge_architect_transcript::transcript(manifest.root(), &args.verb.into())
+            let verb = with_branch_worktree(manifest.root(), args.verb.into());
+            knowledge_architect_transcript::transcript(manifest.root(), &verb)
         }
         Command::Worktree(args) => worktree::run(manifest.root(), &args.verb.typed()?),
         Command::History(args) => {
@@ -629,6 +630,26 @@ fn check_mode(args: &CheckArgs) -> Result<CheckMode, String> {
         (false, true) => Ok(CheckMode::Staged),
         (false, false) => Ok(CheckMode::Working),
     }
+}
+
+/// The verb of `transcript`, with the path of the feature worktree of its `--branch`, which
+/// worktree-pool computes, so a session that moved there by `cd` is kept, per
+/// `design@transcript@transcript-query-verbs`. A clone whose common directory git cannot give has
+/// no feature worktree, so the branch is matched on `gitBranch` alone there.
+fn with_branch_worktree(
+    root: &std::path::Path,
+    mut verb: knowledge_architect_transcript::TranscriptVerb,
+) -> knowledge_architect_transcript::TranscriptVerb {
+    use knowledge_architect_transcript::TranscriptVerb as Typed;
+    let (branch, worktree) = match &mut verb {
+        Typed::List(o) => (o.branch.clone(), &mut o.branch_worktree),
+        Typed::Search(o) => (o.branch.clone(), &mut o.branch_worktree),
+        Typed::Show(_) => return verb,
+    };
+    if let Some(branch) = branch {
+        *worktree = knowledge_architect_worktree_pool::feature_path(root, &branch).ok();
+    }
+    verb
 }
 
 /// The request of `changelog`, or the refusal of a `--to` not above `--from`, which the type of

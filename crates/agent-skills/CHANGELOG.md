@@ -8,6 +8,13 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: a session moves into its feature worktree with `cd`, sending each later command
+  in a message of its own, and returns to the main checkout with `cd`, as the primer's section
+  "Where a session works" says; it no longer calls `EnterWorktree` or `ExitWorktree`, so no approval
+  is asked at the entry, and the reviewers it dispatches can use their slots.
+- Migration, patch: a project whose root `CLAUDE.md` tells its sessions to enter their feature
+  worktree with `EnterWorktree`, or to leave it with `ExitWorktree`, replaces each with a `cd` into
+  the printed path, or back to the main checkout.
 - Workflow, patch: the code-split scout weighs the project's Rust code alone, each Rust source file,
   module and crate the planned work writes into, a crate being the package one `Cargo.toml`
   declares: it reports no signal over a document, a design home, a changelog, a skill or another

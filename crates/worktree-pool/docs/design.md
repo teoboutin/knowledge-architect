@@ -445,17 +445,13 @@ Code's `--worktree` makes a worktree on a branch `worktree-<name>`, per
 `path@agent-skills@docs/grounding/claude-code-worktrees.md`. It costs an ignore rule in every
 project that lacks one, the ground of `rejected@worktree-pool@pool-in-a-project-directory-with-a-checker-rule`,
 a location computed apart from the pool's, and, for a worktree `--worktree` makes, a prefix on every
-branch. The location chosen costs one approval of the owner at each entry: `EnterWorktree` asks
-none for a path under the harness's directory and one for any other, which no permission rule
-suppresses, per `path@agent-skills@docs/grounding/claude-code-worktrees.md`. The owner reported
-that a project that uses Claude Code likely ignores the harness's directory already, and that the
-approval costs little in practice: a branch is created at a moment the owner is present, usually at
-a checkpoint, and the owner would use `bypassPermissions` were the prompt a bother. Both shapes
-survive those reports, so the choice is a fork: the common directory over the harness's, the
-session ranked a location computed with the pool's and no ignore rule asked of a project that may
-lack it above one approval per session at its entry, which no goal ranks. A directory outside the
-checkout loses on the permission prompts the harness may raise there, as
-`design@worktree-pool@pool-location` says of the pool.
+branch; the owner reported that a project that uses Claude Code likely ignores the harness's
+directory already, which lowers the first cost and leaves the two others. The location chosen costs
+none of them, and a session reaches it by a `cd`, per `design@agent-skills@session-moves-in-by-cd`,
+which asks no approval in either place. A directory outside the checkout loses on the permission
+prompts the harness may raise there, as `design@worktree-pool@pool-location` says of the pool, and
+on the session's `cd`, which reverts at the next call outside the session's working directories,
+measured, per `path@agent-skills@docs/grounding/claude-code-worktrees.md`.
 
 Its other cost, accepted over a location outside the main checkout, which loses on the permission
 prompts above: a cargo run in a feature worktree reads the main checkout's Cargo configuration files, so a key the branch removes from its own is restored for its gates, per

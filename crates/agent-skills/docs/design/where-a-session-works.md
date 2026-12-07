@@ -8,7 +8,7 @@ The primer's section `primer@feature-worktrees` tells every session of every tar
 main checkout holds the main branch, with no uncommitted change, and moves by fast-forward alone;
 before its first edit, a session started there runs `git pull --ff-only` where the project has a
 remote, then `klarch worktree feature <branch>`, spelled with the project's declared command, and
-enters the printed path, per `design@agent-skills@session-enters-by-enter-worktree`; every edit,
+moves into the printed path, per `design@agent-skills@session-moves-in-by-cd`; every edit,
 commit, gate and dispatch happens in that feature worktree; and the session leaves it as
 `design@agent-skills@feature-exit-in-plain-git` says. The main checkout kept on the main branch is
 an ask of the setup skill's list, `skill@knowledge-architect-setup@asks-of-a-project`, per
@@ -55,32 +55,41 @@ reopens `design@worktree-pool@feature-worktree-takes-no-hook-input`.
 
 - `design@worktree-pool@feature-worktree-takes-no-hook-input`
 
-### A session enters its feature worktree with `EnterWorktree` and its `path` argument, at the cost of one approval of the owner `##session-enters-by-enter-worktree`
+### A session moves into its feature worktree by `cd`, and sends every later command alone, never in the message that holds the `cd` `##session-moves-in-by-cd`
 
-A session started in the main checkout enters the path `klarch worktree feature` printed alone on
-its first line, per `design@worktree-pool@feature-worktree-verb`, with the harness's `EnterWorktree` tool, its `path` argument. The tool moves the session's working directory,
-its write access and its project configuration there, per
-`path@agent-skills@docs/grounding/claude-code-worktrees.md`. Entering by `cd` loses, measured:
-`rejected@agent-skills@session-enters-by-cd`. A session launched in the feature worktree, which
-would load the branch's skills and agents, is no rival a session can take: a session cannot control
-how it was launched.
+A session started in the main checkout moves into the path `klarch worktree feature` printed alone
+on its first line, per `design@worktree-pool@feature-worktree-verb`, by a `cd` in its shell, and
+sends each later command in a message of its own, never in the message that holds the `cd`; at the
+exit it returns to the main checkout by a `cd`, per `design@agent-skills@feature-exit-in-plain-git`.
+Measured with Claude Code 2.1.337, per `path@agent-skills@docs/grounding/claude-code-worktrees.md`:
+a `cd` into a directory inside the session's working directories carries to every later call, in
+every run; a call sent in the same message as the `cd` runs in the directory the session had before
+it, in every run, so a command sent beside the `cd` lands in the main checkout. The feature
+worktrees lie under git's common directory, per
+`design@worktree-pool@feature-worktrees-under-the-common-directory`, which a clone holds as `.git`
+inside its main checkout, so the `cd` stays inside the session's working directories. A subagent the
+session dispatches can enter its slot in each of its commands and write its report in its scratch
+directory, measured, as `skill@knowledge-architect-review@review-invariants` has it do.
 
-The cost: `EnterWorktree` asks the owner's approval for a path outside the harness's own
-directory, at every entry, and no permission rule suppresses it, only `bypassPermissions` mode, per
-the same grounding file. The owner reported that this costs little: a branch is created at a moment
-the owner is present, usually at a checkpoint, and the owner would use `bypassPermissions` were the
-prompt a bother. The location that would ask nothing, the harness's own directory, is weighed in
-`design@worktree-pool@feature-worktrees-under-the-common-directory`.
+The nearest rival, the harness's `EnterWorktree` with its `path` argument, loses: it isolates the
+session, and every subagent it dispatches, to the worktree, refusing a command that names a path
+under `.git/` and a write outside the worktree, so a reviewer can use neither its slot nor its
+scratch directory; and it gives the session nothing a `cd` does not, measured for the skills and the
+agents, which stay the main checkout's either way, and, by the owner's report, for the `CLAUDE.md`
+loaded and the write access: `rejected@agent-skills@session-enters-by-enter-worktree`. A session
+launched in the feature worktree, which would load the branch's skills and agents, is no rival a
+session can take: a session cannot control how it was launched.
 
 **Relies on:**
 
 - `design@worktree-pool@feature-worktree-verb`
+- `design@worktree-pool@feature-worktrees-under-the-common-directory`
 
 ### A session leaves its feature worktree with plain git once the project's checks before a merge hold `##feature-exit-in-plain-git`
 
-Once the branch is ready to land and the project's checks before a merge hold, the session calls
-`ExitWorktree` with `action: "keep"`, which returns it to the main checkout and leaves a worktree
-entered by path in place; brings the main branch to the branch's commits by fast-forward in the
+Once the branch is ready to land and the project's checks before a merge hold, the session returns
+to the main checkout by a `cd`, per `design@agent-skills@session-moves-in-by-cd`, which leaves the
+feature worktree in place; brings the main branch to the branch's commits by fast-forward in the
 main checkout, `git pull --ff-only` after a merge made on the remote, `git merge --ff-only <branch>`
 where the project merges locally, so the exit serves a project with no remote and no pull request,
 per `design@agent-skills@installed-text-requires-no-ci-and-no-pull-request`; then runs
@@ -104,7 +113,7 @@ which a rebase merge's conflict resolution misleads: `rejected@worktree-pool@fea
 ### The installed text gives no remedy for a session that follows the main branch's copies of the skills and agents its branch rewrites `##no-remedy-for-the-main-branch-copies`
 
 A session started in the main checkout keeps, for its whole life, the skills and agents the harness
-loaded there, the main branch's copies, under their own names, after `EnterWorktree` as after `cd`,
+loaded there, the main branch's copies, under their own names, after a `cd` as after `EnterWorktree`,
 measured, per `path@agent-skills@docs/grounding/claude-code-worktrees.md`; the same file records the
 harness listing a skill of a directory the session's agents worked in under a scoped name, which no
 installed text names. The installed text adds nothing for a branch that rewrites one of them.

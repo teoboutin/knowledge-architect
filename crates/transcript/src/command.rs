@@ -5,7 +5,7 @@
 //! `design@knowledge-architect@printed-output-internal-unless-named` names are interface, and the rest, the JSON of
 //! `--json` included, is internal, per `design@transcript@transcript-query-verbs`.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use serde_json::{json, Value};
@@ -46,6 +46,11 @@ pub enum TranscriptVerb {
 pub struct ListOptions {
     /// Keep a session one of whose lines carries this git branch.
     pub branch: Option<String>,
+    /// With `branch`, the path of that branch's feature worktree: a session one of whose lines has a
+    /// `cwd` inside it is kept too, since a session that moved there by `cd` records the branch it
+    /// started on, per `design@transcript@transcript-query-verbs`. The caller computes it, as this
+    /// crate knows no layout of the pool.
+    pub branch_worktree: Option<PathBuf>,
     /// Keep a session holding a line the owner typed whose text contains this.
     pub containing: Option<String>,
     /// Keep a session whose last line is on or after this date, `YYYY-MM-DD`, in UTC; a value that
@@ -138,6 +143,8 @@ pub struct SearchOptions {
     pub tools: bool,
     /// Search only the sessions one of whose lines carries this git branch.
     pub branch: Option<String>,
+    /// With `branch`, the path of that branch's feature worktree, as in [`ListOptions`].
+    pub branch_worktree: Option<PathBuf>,
     /// Search only the sessions whose last line is on or after this date, `YYYY-MM-DD`, in UTC; a
     /// value that is no day of the calendar is refused, per [`check_since`].
     pub since: Option<String>,
@@ -292,15 +299,37 @@ fn check_date(date: &Option<String>) -> Result<(), String> {
     }
 }
 
-/// Whether a session passes `--branch` and `--since`. A timestamp is ISO 8601 in UTC, so its
-/// first ten characters compare as text with a `YYYY-MM-DD` date.
-fn session_kept(session: &Session, branch: &Option<String>, since: &Option<String>) -> bool {
-    branch
+/// Whether a session passes `--branch` and `--since`: one of its lines carries the branch, or has
+/// a `cwd` inside the branch's feature worktree. A timestamp is ISO 8601 in UTC, so its first ten
+/// characters compare as text with a `YYYY-MM-DD` date.
+fn session_kept(
+    session: &Session,
+    branch: &Option<String>,
+    worktree: &Option<PathBuf>,
+    since: &Option<String>,
+) -> bool {
+    branch.as_ref().is_none_or(|b| {
+        session.branches.iter().any(|x| x == b)
+            || worktree
+                .as_ref()
+                .is_some_and(|w| session.cwds.iter().any(|c| cwd_inside(c, w)))
+    }) && since
         .as_ref()
-        .is_none_or(|b| session.branches.iter().any(|x| x == b))
-        && since
-            .as_ref()
-            .is_none_or(|d| session.last_timestamp.get(..10).unwrap_or("") >= d.as_str())
+        .is_none_or(|d| session.last_timestamp.get(..10).unwrap_or("") >= d.as_str())
+}
+
+/// Whether a `cwd` lies in `worktree` or below it, component by component, compared as written and,
+/// where both exist, canonicalized: the harness writes the shell's spelling, git the resolved one,
+/// as `/var` and `/private/var` differ on macOS.
+fn cwd_inside(cwd: &str, worktree: &Path) -> bool {
+    let cwd = Path::new(cwd);
+    if cwd.starts_with(worktree) {
+        return true;
+    }
+    match (cwd.canonicalize(), worktree.canonicalize()) {
+        (Ok(c), Ok(w)) => c.starts_with(w),
+        _ => false,
+    }
 }
 
 fn list(root: &Path, dir: &Path, args: &ListOptions) -> Result<ExitCode, String> {
@@ -309,7 +338,7 @@ fn list(root: &Path, dir: &Path, args: &ListOptions) -> Result<ExitCode, String>
     let mut sessions: Vec<&Session> = corpus
         .sessions
         .iter()
-        .filter(|s| session_kept(s, &args.branch, &args.since))
+        .filter(|s| session_kept(s, &args.branch, &args.branch_worktree, &args.since))
         .filter(|s| {
             args.containing.as_ref().is_none_or(|text| {
                 s.entries
@@ -520,7 +549,7 @@ fn search(root: &Path, dir: &Path, args: &SearchOptions) -> Result<ExitCode, Str
     for s in corpus
         .sessions
         .iter()
-        .filter(|s| session_kept(s, &args.branch, &args.since))
+        .filter(|s| session_kept(s, &args.branch, &args.branch_worktree, &args.since))
     {
         let mut units: Vec<(String, &Vec<Entry>)> = vec![(s.handle.clone(), &s.entries)];
         if args.subagents {
@@ -833,6 +862,25 @@ mod tests {
     }
 
     use super::*;
+
+    /// The claim: a `cwd` is inside a worktree when it is the worktree or a path below it, compared
+    /// by component, so a sibling whose name extends the worktree's is outside. The paths name no
+    /// directory, so they are compared as written. Mutation checked: in `cwd_inside`,
+    /// `cwd.starts_with(worktree)` made `worktree.starts_with(cwd)`; caught.
+    #[test]
+    fn a_cwd_is_inside_a_worktree_at_it_or_below_it_by_component() {
+        let worktree = Path::new("/nowhere/.git/klarch/features/feat+x");
+        assert!(cwd_inside("/nowhere/.git/klarch/features/feat+x", worktree));
+        assert!(cwd_inside(
+            "/nowhere/.git/klarch/features/feat+x/crates",
+            worktree
+        ));
+        assert!(!cwd_inside(
+            "/nowhere/.git/klarch/features/feat+xy",
+            worktree
+        ));
+        assert!(!cwd_inside("/nowhere", worktree));
+    }
 
     /// The claim: `list` and `search` refuse a `since` that is no date before reading anything,
     /// since an options value can be built without the declaration that refuses it while parsing.

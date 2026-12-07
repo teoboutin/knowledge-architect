@@ -6,6 +6,9 @@
 
 #### knowledge-architect-agent-skills
 
+- patch: a project whose root `CLAUDE.md` tells its sessions to enter their feature
+  worktree with `EnterWorktree`, or to leave it with `ExitWorktree`, replaces each with a `cd` into
+  the printed path, or back to the main checkout.
 - patch: the design-conformance reviewer reads the outcome of each verdict of a
   discussion's record search in the plan document's `deliberation.md`. In each plan document still
   live, move each row of the table of outcomes in "What is already decided" into `deliberation.md`,
@@ -148,6 +151,9 @@
 
 #### knowledge-architect
 
+- minor: `transcript list --branch` and `transcript search --branch` also keep a
+  session one of whose lines has its directory in the branch's feature worktree, so a session that
+  moved there with `cd`, whose lines name the branch it started on, is found.
 - minor: the number `transcript show` prints before each line, the line's number in
   the session's own file, is a printed form the installed text reads: a planning item cites the
   owner's message by it, so it changes only with an entry here.
@@ -241,6 +247,10 @@
 
 #### knowledge-architect-agent-skills
 
+- patch: a session moves into its feature worktree with `cd`, sending each later command
+  in a message of its own, and returns to the main checkout with `cd`, as the primer's section
+  "Where a session works" says; it no longer calls `EnterWorktree` or `ExitWorktree`, so no approval
+  is asked at the entry, and the reviewers it dispatches can use their slots.
 - patch: the code-split scout weighs the project's Rust code alone, each Rust source file,
   module and crate the planned work writes into, a crate being the package one `Cargo.toml`
   declares: it reports no signal over a document, a design home, a changelog, a skill or another

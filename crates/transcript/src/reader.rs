@@ -420,6 +420,9 @@ pub(crate) struct Session {
     pub(crate) entries: Vec<Entry>,
     pub(crate) subagents: Vec<Subagent>,
     pub(crate) branches: Vec<String>,
+    /// Each distinct `cwd` of the session's lines, in the order first met: a session that moves into
+    /// a feature worktree by `cd` keeps `gitBranch` from before the move, and `cwd` follows it.
+    pub(crate) cwds: Vec<String>,
     pub(crate) first_timestamp: String,
     pub(crate) last_timestamp: String,
     pub(crate) compactions: usize,
@@ -538,12 +541,18 @@ impl Corpus {
             };
             let entries = ctx.label(&lines);
             let mut branches: Vec<String> = Vec::new();
+            let mut cwds: Vec<String> = Vec::new();
             let mut compactions = 0;
             for &i in &lines {
                 let value = file.json(i).expect("a chain line is JSON");
                 if let Some(branch) = str_field(value, "gitBranch") {
                     if !branches.iter().any(|b| b == branch) {
                         branches.push(branch.to_string());
+                    }
+                }
+                if let Some(cwd) = str_field(value, "cwd") {
+                    if !cwds.iter().any(|c| c == cwd) {
+                        cwds.push(cwd.to_string());
                     }
                 }
                 if str_field(value, "subtype") == Some("compact_boundary") {
@@ -566,6 +575,7 @@ impl Corpus {
                 entries,
                 subagents: Vec::new(),
                 branches,
+                cwds,
                 first_timestamp,
                 last_timestamp,
                 compactions,
