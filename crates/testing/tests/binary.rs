@@ -68,7 +68,7 @@ fn the_binary_passes_over_a_project_that_declares_only_what_it_reads() {
 }
 
 /// `klarch` compiles in the directory of each Component whose library it links and whose
-/// source is the checker's, so their fixtures are read as data,
+/// source is the checker's, so their string literals are read as data,
 /// per `design@check@checker-directories-are-compiled-in`. Over this checkout the summary names each
 /// directory and counts their walked Rust files, whatever the run finds.
 #[test]
@@ -1426,12 +1426,12 @@ fn a_symlink_with_a_refused_name_is_one_finding() {
     assert!(about[0].contains("symlink"), "{out}");
 }
 
-/// The claim: a tree holding `check`'s own crate at another path than the binary was built
-/// from is a second checkout of the tool, and no command runs over it: the binary would judge it
-/// with the other checkout's code.
+/// The claim: a tree holding the binary's own crate, `cli`'s, at another path than the binary was
+/// built from is a second checkout of the tool, and no command runs over it: the binary would judge
+/// it with the other checkout's code.
 ///
-/// The copy stands for the second checkout: a crate declaring `check`'s package name at the
-/// path relative to the tree `check` has in this repository. The reverse arrangement, two
+/// The copy stands for the second checkout: a crate declaring the binary's package name at the
+/// path relative to the tree `cli` has in this repository. The reverse arrangement, two
 /// checkouts building into one target directory, is what produces this state in practice.
 #[test]
 fn a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused() {
