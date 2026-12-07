@@ -248,7 +248,8 @@ recorded is checked before diagnosing; the record of code is read before changin
 independent verification that stands for the dispatching session's own, is in
 `primer@dispatching-work`, per `design@agent-skills@at-least-one-independent-verification`, since
 every session that dispatches meets it. The design skill's grounding
-reads the section again, and its steps and the plan-execution skill point to it. Each skill's and agent's narrower rule,
+reads the section again, and its steps, the planning skill and the plan-execution skill point to
+it. Each skill's and agent's narrower rule,
 such as a reviewer's "establish the state of the tree yourself", stays where its moment needs it.
 
 The evidence of real use that `design@agent-skills@behaviour-additions-need-real-use` asks is the
