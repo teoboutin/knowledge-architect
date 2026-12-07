@@ -148,7 +148,9 @@ if (!args.from) {
       at(args.scratch, '<label>') + ' of each agent label of the take but reading, creating it;' : '',
     '- in the worktree of the slot of reading, the path the take\'s JSON names, run the checker command ' +
       'cargo klarch issues and save its output to ' + at(preflightDir, 'issues.txt') + ', and ' +
-      'cargo klarch tripwires to ' + at(preflightDir, 'tripwires.txt') + ';',
+      'cargo klarch tripwires to ' + at(preflightDir, 'tripwires.txt') + '; a listing that lists ' +
+      'no row prints only its header and (no entry) and exits 1, and that is a command that ' +
+      'succeeded;',
     '- save the messages of the commits of the range ' + args.history + ', with git log ' +
       '--format="=== %h %s%n%n%b", to ' + at(preflightDir, 'history.txt') + ';',
     '- save the report file of every earlier pass of this axis, of any audit, found by its path, ' +
