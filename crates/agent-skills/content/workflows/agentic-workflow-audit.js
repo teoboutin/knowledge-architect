@@ -150,6 +150,9 @@ if (!args.from) {
     '- create ' + preflightDir + ', then ' + takeStep(args.commit, auditors.map((a) => a.label).concat(['reading']), preflightTakeFile) + ';',
     args.kept ? '- copy the kept list ' + args.kept + ' to kept.md in the directory ' +
       at(args.scratch, '<label>') + ' of each agent label of the take but reading, creating it;' : '',
+%% A listing with no row exits 1, the negative answer of row 1 of `principle@exit-code-ladder`,
+%% so an agent told to return done only if every command succeeded would otherwise stop the pass
+%% in a project with no issue or no tripwire, such as one `init` created.
     '- in the worktree of the slot of reading, the path the take\'s JSON names, run the checker command ' +
       '{{command}} issues and save its output to ' + at(preflightDir, 'issues.txt') + ', and ' +
       '{{command}} tripwires to ' + at(preflightDir, 'tripwires.txt') + '; a listing that lists ' +

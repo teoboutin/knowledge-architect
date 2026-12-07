@@ -204,11 +204,7 @@ pub fn rust_project(checker: Checker, base: &str) -> Vec<Gate> {
         },
         // Plain on purpose: this is the verdict run, and CI runs it too. The gates only surface
         // libtest's own over-60-seconds warnings. `--no-fail-fast`, under the gates' own
-        // `--fail-fast` too: cargo otherwise stops at the first test binary with a failing test,
-        // so the binaries after it and every doc-test give no verdict, against the complete work
-        // list of `design@gates@gates-run-all`, whose `--fail-fast` stops between gates and has no
-        // gate after this one to stop. The verdict is still cargo's exit status, a failure when
-        // any target failed, and `Distiller::Tests` keeps the line cargo prints per failing target.
+        // `--fail-fast` too, is `design@gates@test-gate-runs-every-binary`.
         gate(
             "test",
             "cargo",
@@ -526,7 +522,9 @@ fn without_progress(text: &str) -> String {
 /// The test gate's distiller. libtest prints one line per passing test; what needs acting
 /// is each binary's `failures:` block, which carries the captured panics and the failing
 /// names, through its closing `test result:` line — plus the `Running`/`Doc-tests` header
-/// that says which binary it was, and cargo's own `error:` rerun hint.
+/// that says which binary it was, and each of cargo's own `error:` lines with the lines that
+/// continue it: the `Caused by:` block of a binary that died, such as one aborted by a
+/// signal, and the indented list of failed targets that `--no-fail-fast` prints last.
 ///
 /// Anything without a `failures:` block — a compile failure, a format this function does
 /// not know — passes through whole, minus progress lines. Unrecognized output is shown,
@@ -538,11 +536,23 @@ fn distill_test(text: &str) -> String {
     let mut kept = String::new();
     let mut target: Option<&str> = None;
     let mut in_failures = false;
+    // After an `error:` line outside a failures block, cargo continues it with blank lines,
+    // a `Caused by:` line and indented lines; the next header or unindented line ends it.
+    let mut in_error = false;
     for line in text.lines() {
         let trimmed = line.trim_start();
         if trimmed.starts_with("Running ") || trimmed.starts_with("Doc-tests ") {
             target = Some(line);
+            in_error = false;
             continue;
+        }
+        if in_error {
+            if line.is_empty() || line == "Caused by:" || line.starts_with(' ') {
+                kept.push_str(line);
+                kept.push('\n');
+                continue;
+            }
+            in_error = false;
         }
         if line.trim() == "failures:" && !in_failures {
             in_failures = true;
@@ -561,6 +571,7 @@ fn distill_test(text: &str) -> String {
         } else if trimmed.starts_with("error:") {
             kept.push_str(line);
             kept.push('\n');
+            in_error = true;
         }
     }
     kept
@@ -819,9 +830,14 @@ mod tests {
         );
     }
 
-    // The claim: the test gate runs every test binary and doc-test of the workspace, whatever an
-    // earlier binary returned, so its run is a complete work list, per `design@gates@gates-run-all`;
-    // it resolves and is distilled as a test run. Mutation check: in `rust_project`,
+    // The claim, on the gate's configuration alone: the test gate passes `--no-fail-fast`, so
+    // that its run is a complete work list, per `design@gates@gates-run-all`, and it resolves and
+    // is distilled as a test run. That cargo then runs every test binary and doc-test past a
+    // failing one is not observed here, since the test runs no cargo: the measurement recorded in
+    // the commit "[gates, xtask, knowledge-architect] The test gate passes `--no-fail-fast`, so a
+    // failing test binary leaves every other binary and doc-test a verdict" shows it, and
+    // `test_extract_keeps_every_failing_binary_of_a_no_fail_fast_run` holds its output. Mutation
+    // check: in `rust_project`,
     // `owned(&["test", "--workspace", "--no-fail-fast"])` made `owned(&["test", "--workspace"])`
     // is caught by the assertion on the arguments.
     #[test]
@@ -1051,6 +1067,88 @@ error: test failed, to rerun pass `-p thaum-engine --lib`
         let kept = distill_test(&text);
         assert!(!kept.contains("mutate-def456"));
         assert!(kept.contains("thaum_engine-abc123"));
+    }
+
+    // The output of `cargo test --no-fail-fast`, taken with cargo 1.98.0 over two test binaries,
+    // `a` aborted by a signal and `b` with a failing test, cut to them, with a third binary `c`
+    // written in `b`'s shape, and the target list and the paths edited to match.
+    const NO_FAIL_FAST_SUITE: &str = "\
+     Running tests/a.rs (target/debug/deps/a-2e7c767c0d7db909)
+
+running 1 test
+error: test failed, to rerun pass `--test a`
+
+Caused by:
+  process didn't exit successfully: `target/debug/deps/a-2e7c767c0d7db909` (signal: 6, SIGABRT: process abort signal)
+     Running tests/b.rs (target/debug/deps/b-89b8a120e02a3954)
+
+running 1 test
+test fails ... FAILED
+
+failures:
+
+---- fails stdout ----
+assertion `left == right` failed: b fails
+
+failures:
+    fails
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test b`
+     Running tests/c.rs (target/debug/deps/c-0f1e2d3c4b5a6978)
+
+running 2 tests
+test passes ... ok
+test also_fails ... FAILED
+
+failures:
+
+---- also_fails stdout ----
+assertion `left == right` failed: c fails
+
+failures:
+    also_fails
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test c`
+   Doc-tests pkg
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: 3 targets failed:
+    `--test a`
+    `--test b`
+    `--test c`
+";
+
+    // The claim: over the output of a run that went on past a failing binary, the test
+    // distiller keeps every binary's failures block with its header, the cause of a binary
+    // that died before any block, and the list of failed targets, and drops what passed.
+    // Mutation checks: keeping only the first failures block, `if line.trim() ==
+    // "failures:" && !in_failures` made `... && !in_failures && kept.is_empty()`, is
+    // caught by the `c fails` assertion; never entering an error's continuation,
+    // `in_error = true;` made `in_error = false;`, is caught by the `SIGABRT` assertion.
+    #[test]
+    fn test_extract_keeps_every_failing_binary_of_a_no_fail_fast_run() {
+        let kept = distill_test(NO_FAIL_FAST_SUITE);
+        assert!(kept.contains("Caused by:"), "{kept}");
+        assert!(kept.contains("SIGABRT: process abort signal"), "{kept}");
+        assert!(kept.contains("Running tests/b.rs"), "{kept}");
+        assert!(kept.contains("b fails"), "{kept}");
+        assert!(kept.contains("Running tests/c.rs"), "{kept}");
+        assert!(kept.contains("c fails"), "{kept}");
+        assert!(
+            kept.contains(
+                "error: 3 targets failed:\n    `--test a`\n    `--test b`\n    `--test c`\n"
+            ),
+            "{kept}"
+        );
+        assert!(!kept.contains("... ok"), "{kept}");
+        assert!(!kept.contains("running 0 tests"), "{kept}");
     }
 
     // The claim behind the fallback: output with no failures block — a compile failure —

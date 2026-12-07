@@ -299,8 +299,44 @@ The design this decision did not keep: `rejected@gates@streams-through-one-file`
 CI stops at the first failing step because its deliverable is a red X. The gates' deliverable
 is a complete work list, and a fail-fast default costs one full re-run per fixed gate. So the
 default runs all gates in cost order whatever the earlier ones returned, and `--fail-fast`
-is the flag CI or an impatient session opts into. The accepted cost: on a broken build,
-`cargo test` repeats the compile errors clippy already reported.
+is the flag CI or an impatient session opts into; it stops between gates, and inside the test
+gate cargo runs every test binary in either mode, per `design@gates@test-gate-runs-every-binary`.
+The accepted cost: on a broken build, `cargo test` repeats the compile errors clippy already
+reported.
+
+### The test gate runs every test binary and doc-test past a failing one, under `--fail-fast` too `##test-gate-runs-every-binary`
+
+The `test` gate of the recommended list runs `cargo test --workspace --no-fail-fast`, whatever
+flags the run was given. Without `--no-fail-fast`, cargo stops at the first test binary holding a
+failing test: the binaries after it and every doc-test give no verdict in that run. Measured with
+cargo 1.99.1, over a package holding two test files, each with one failing test, and one doc-test:
+`cargo test` exits 101 after the first file's failure, and runs neither the second file nor the
+doc-test; `cargo test --no-fail-fast` exits 101 after running all three, and ends with
+`error: 2 targets failed:` and one indented line per target. Take it again by writing such a
+package and running both commands in it.
+
+The gate's verdict is cargo's exit status in both modes, so the flag changes no tree's verdict,
+per `design@gates@verdict-from-exit-codes`; it changes what the run reports. The default run's
+deliverable is the complete work list of `design@gates@gates-run-all`, which a test run stopped at
+its first failing binary does not give.
+
+Under the gates' own `--fail-fast`, the rival, cargo's default kept inside the test gate, saves the
+time of the binaries after a failing one, on a red run alone, and leaves each further failure to a
+run of its own. `--fail-fast` stops between gates, and `test` is the last gate of the recommended
+list, so the flag saves no later gate there either way. The defect was met in that mode: in this
+repository, two runs of the workflow that runs the gates with `--fail-fast` on macOS and on
+Windows, read after a merge rather than before it, each stopped at one failing test binary, and
+the binaries of the packages after it and every doc-test ran in neither job, so a second failure
+would have waited for a second run of several minutes.
+
+The test gate's distiller keeps each failing binary's failures block and each of cargo's `error:`
+lines with the lines that continue it, so the extract of a run past several failing binaries names
+each, a binary that died by a signal included, per `design@gates@distill-over-full-logs`.
+
+**Relies on:**
+
+- `design@gates@gates-run-all`
+- `design@gates@verdict-from-exit-codes`
 
 ### The verdict comes from child exit codes alone `##verdict-from-exit-codes`
 

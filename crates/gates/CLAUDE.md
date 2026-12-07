@@ -7,7 +7,7 @@ The library that runs a project's merge gates. What it does for a user is
 
 ## No test here may invoke a gates run over a real project
 
-`cargo test --workspace`, run by the test gate, compiles and runs this crate's own tests. A test
+`cargo test --workspace --no-fail-fast`, run by the test gate, compiles and runs this crate's own tests. A test
 that runs the gates over this repository runs the suite that is running it. Test the pieces
 (distillers, the verdict, the list, the argument insertion) through their functions, and the
 spawn helper through short `sh -c` children. The runner is tested end to end through this
