@@ -12,7 +12,7 @@ use knowledge_architect::document::Observation;
 use knowledge_architect::extension::{
     configure, DumpRow, Extension, ExtensionReport, Inputs, Prepared, Purpose, Resolution, Tree,
 };
-use knowledge_architect::{cli, Document, Finding, Manifest, Model};
+use knowledge_architect::{cli, Custom, Document, Finding, Manifest, Model};
 use knowledge_architect_testing::{foundation, run_with, CHECKS};
 
 /// The mock projects of this crate. A test here runs in process, and no command refuses a pin there.
@@ -73,12 +73,14 @@ impl Prepared for Prepared1 {
             _ => None,
         });
         if let Some(line) = first {
-            report.findings.push(Finding::at(
+            report.findings.push(Finding::from(Custom::at(
+                "first-heading",
+                "check",
                 &readme.rel,
                 line,
                 "the first level-1 heading",
                 "nothing: this extension reports it to show it ran",
-            ));
+            )));
         }
         // Each line of a summary starts with a newline, as `check`'s lines do.
         report.summary = format!("\nfirst-heading: {} file(s) present", inputs.present.len());
@@ -142,8 +144,11 @@ fn an_extension_written_against_the_public_api_runs_over_a_mock_project() {
         1,
         "dirhome holds no finding of `check`, so the extension's is the only one: {found:#?}"
     );
-    assert_eq!(report.findings[0].file, PathBuf::from("README.md"));
-    assert_eq!(report.findings[0].line, Some(line));
+    assert_eq!(
+        report.findings[0].path().expect("a path"),
+        PathBuf::from("README.md")
+    );
+    assert_eq!(report.findings[0].line(), Some(line));
     assert!(report.failed(), "a finding fails the run");
     // `changelog` runs where the manifest declares `[changelog]` alone, which dirhome does not.
     let mut checks: Vec<&str> = CHECKS

@@ -58,10 +58,10 @@ references: 2 entities defined, 1 reference(s), 2 link(s)
 
 ALL-CHANGES.md:11  the generated file is out of date
     → run `klarch index`
-lib/CHANGELOG.md:10  the line is no entry, no version heading and no continuation of an entry
-    → write it as an entry, `- <category>, <class>: <text>`, indent it under the entry it continues, write it as a version heading, `## Next release` or `## <major>.<minor>.<patch>` with no leading zero, no pre-release and no build metadata, or remove it; an entry's category is its first tag, so a crate's changelog holds no subsection heading
 lib/CHANGELOG.md:9  `Migraton` is no category [changelog] categories declares
     → tag the entry with a declared category, Migration, New features, or declare it in [changelog] categories
+lib/CHANGELOG.md:10  the line is no entry, no version heading and no continuation of an entry
+    → write it as an entry, `- <category>, <class>: <text>`, indent it under the entry it continues, write it as a version heading, `## Next release` or `## <major>.<minor>.<patch>` with no leading zero, no pre-release and no build metadata, or remove it; an entry's category is its first tag, so a crate's changelog holds no subsection heading
 FAILED: 3 findings above
 
 --- stderr

@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use crate::finding::Finding;
+use crate::finding::ModelFinding;
 use crate::manifest::{toml_key, Manifest, MANIFEST_NAME};
 
 /// The phase-1 contribution of every extension of a binary.
@@ -12,7 +12,7 @@ pub struct Contribution {
     pub tables: Vec<&'static str>,
     /// Declarations they refused, each a finding of phase 1. A refused declaration is absent from
     /// their configuration, as `check`'s are.
-    pub complaints: Vec<Finding>,
+    pub complaints: Vec<ModelFinding>,
     /// The paths they declare, by the label a finding names them with. Phase 2 asserts that each
     /// exists, with `check`'s own declared paths.
     pub paths: Vec<(String, Vec<PathBuf>)>,
@@ -50,7 +50,9 @@ pub fn contribute(manifest: &mut Manifest, contribution: Contribution) {
                     toml_key(table)
                 )
             };
-            complaints.push(Finding::in_file(
+            complaints.push(ModelFinding::in_file(
+                "manifest",
+                "contribute",
                 MANIFEST_NAME,
                 what,
                 "delete it, or run the binary that registers the extension it belongs to; a \
@@ -61,7 +63,9 @@ pub fn contribute(manifest: &mut Manifest, contribution: Contribution) {
     let present: Vec<String> = manifest.extension_tables().map(str::to_string).collect();
     for table in &tables {
         if !present.iter().any(|p| p == table) {
-            complaints.push(Finding::in_file(
+            complaints.push(ModelFinding::in_file(
+                "manifest",
+                "contribute",
                 MANIFEST_NAME,
                 format!(
                     "[{}] is missing, and an extension this binary registers reads it",
@@ -97,7 +101,13 @@ mod tests {
             &mut m,
             Contribution {
                 tables: vec!["rules", "absent"],
-                complaints: vec![Finding::in_file(MANIFEST_NAME, "theirs", "repair")],
+                complaints: vec![ModelFinding::in_file(
+                    "manifest",
+                    "a_contribution_is_judged_with_no_extension",
+                    MANIFEST_NAME,
+                    "theirs",
+                    "repair",
+                )],
                 paths: vec![("a label".to_string(), vec![PathBuf::from("a/path")])],
                 generated: vec![PathBuf::from("gen.md")],
             },
@@ -107,7 +117,11 @@ mod tests {
             [("a label".to_string(), vec![PathBuf::from("a/path")])]
         );
         assert_eq!(m.extension_generated(), [PathBuf::from("gen.md")]);
-        let whats: Vec<&str> = m.complaints().iter().map(|f| f.what.as_str()).collect();
+        let whats: Vec<&str> = m
+            .complaints()
+            .iter()
+            .map(|f| f.custom().expect("a custom").what.as_str())
+            .collect();
         assert_eq!(
             whats,
             [
@@ -127,7 +141,11 @@ mod tests {
     fn an_unread_key_is_named_as_toml_writes_it() {
         let mut m = manifest("\"a.b\" = 1\n\n[\"a b\"]\nx = 1\n");
         contribute(&mut m, Contribution::default());
-        let mut whats: Vec<&str> = m.complaints().iter().map(|f| f.what.as_str()).collect();
+        let mut whats: Vec<&str> = m
+            .complaints()
+            .iter()
+            .map(|f| f.custom().expect("a custom").what.as_str())
+            .collect();
         whats.sort_unstable();
         assert_eq!(
             whats,

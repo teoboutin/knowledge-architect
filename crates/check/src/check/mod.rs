@@ -7,6 +7,7 @@
 pub(crate) mod agents;
 pub(crate) mod changelog;
 pub(crate) mod citation_free;
+pub(crate) mod finding;
 pub(crate) mod generated;
 pub(crate) mod lists;
 pub(crate) mod references;
@@ -18,7 +19,8 @@ use std::path::PathBuf;
 use crate::extension::{Generated, Prepared};
 use crate::model::foundation::TreeInputs;
 pub use crate::model::foundation::{Phase, Stop};
-use crate::model::{Finding, Manifest, Model};
+use crate::model::{Manifest, Model};
+use crate::Finding;
 
 /// What the structural checks looked at, so that finding nothing is distinguishable from
 /// looking at nothing.
@@ -107,7 +109,7 @@ impl Report {
         };
         Report {
             phase: stop.phase,
-            findings: stop.findings,
+            findings: stop.findings.into_iter().map(Finding::from).collect(),
             structure,
             checks: Vec::new(),
             not_run: Vec::new(),
@@ -185,20 +187,7 @@ pub struct Inputs<'a> {
     pub(crate) judged: Judged,
 }
 
-/// The tree a run judges.
-///
-/// Within one run it fixes the repair of a generated file, so a finding names that one repair,
-/// per `principle@finding-names-the-repair`: the working tree's file is written by `index`,
-/// the index's by `index --staged`, and a commit's by a history edit that runs `index`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Judged {
-    /// `check`, `check --fix` and every command that reads the working tree.
-    WorkingTree,
-    /// `check --staged`: the tree git's index would commit.
-    Index,
-    /// One commit's tree, under `commits`.
-    Commit,
-}
+pub(crate) use crate::model::Judged;
 
 impl<'a> Inputs<'a> {
     /// What phases 1 to 3 and the resolver read: every input but those phase 4 alone reads.
@@ -243,25 +232,30 @@ pub(crate) fn run(
     let mut structure = Structure::default();
     // First, since a stale install explains a reference finding below it: a missing shipped file's
     // entities are unresolved, and the install is the repair of both.
-    findings.extend(agents::check(model, manifest, inputs));
-    findings.extend(generated::check(model, manifest, inputs, extension_files));
+    findings.extend(family(agents::check(model, manifest, inputs)));
+    findings.extend(family(generated::check(
+        model,
+        manifest,
+        inputs,
+        extension_files,
+    )));
     {
         let (found, counts) = registers::check(model, manifest, inputs);
-        findings.extend(found);
+        findings.extend(family(found));
         structure.components = counts.components;
         structure.locations = counts.locations;
         structure.instances = counts.instances;
         structure.entries = counts.entries;
     }
-    findings.extend(lists::check(model, manifest, inputs));
+    findings.extend(family(lists::check(model, manifest, inputs)));
     {
         let (found, c) = references::check(model, manifest, inputs);
-        findings.extend(found);
+        findings.extend(family(found));
         structure.entities = c.entities;
         structure.references = c.references;
         structure.links = c.links;
     }
-    findings.extend(changelog::check(model, manifest, inputs));
+    findings.extend(family(changelog::check(model, manifest, inputs)));
     structure.walked = model.documents().len();
     structure.checker_sources = model.checker_sources().to_vec();
     structure.checker_files = model.checker_files();
@@ -285,6 +279,13 @@ pub(crate) fn run(
     }
 }
 
+/// One family's findings, in the order a run prints them: the families keep the order the run
+/// collects them in, and each is sorted by source, per `spec@plans@structured-findings`.
+fn family(mut findings: Vec<Finding>) -> Vec<Finding> {
+    crate::model::sort_by_source(&mut findings, Finding::source);
+    findings
+}
+
 /// The last phase over `check` and every prepared extension: `check`'s checks, then each
 /// extension's, merged into one report.
 pub fn run_with(
@@ -301,7 +302,7 @@ pub fn run_with(
     for (checks, prepared) in extensions {
         let theirs = prepared.check(model, manifest, inputs);
         report.checks.extend(checks.iter().copied());
-        report.findings.extend(theirs.findings);
+        report.findings.extend(family(theirs.findings));
         report.not_run.extend(theirs.not_run);
         report.summaries.push(theirs.summary);
     }

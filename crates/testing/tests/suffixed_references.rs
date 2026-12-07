@@ -101,8 +101,13 @@ fn findings_in(manifest: &Manifest, rel: &str) -> Vec<(String, String)> {
     run_with(&model, manifest, &gathered.inputs(), &[])
         .findings
         .into_iter()
-        .filter(|f: &Finding| f.file == Path::new(rel))
-        .map(|f| (f.what, f.action))
+        .filter(|f: &Finding| f.path().expect("a path") == Path::new(rel))
+        .map(|f| {
+            (
+                f.custom().expect("a custom").what.clone(),
+                f.custom().expect("a custom").action.clone(),
+            )
+        })
         .collect()
 }
 

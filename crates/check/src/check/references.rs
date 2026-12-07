@@ -35,10 +35,11 @@ use crate::model::declared::{GOAL_REGISTER, PRINCIPLE_REGISTER, REJECTED_REGISTE
 use std::path::Path;
 
 use crate::model::document::Observation;
+use crate::model::slashed;
 use crate::model::table::{self, Anchors, Candidate, Entities, Kind};
 use crate::model::Manifest;
 use crate::model::Model;
-use crate::model::{slashed, Finding};
+use crate::Finding;
 
 use super::citation_free;
 use super::Inputs;
@@ -49,7 +50,7 @@ use crate::model::resolve::{self, assert_target, in_plans_directory, is_navigati
 /// they read at `rel`, so a repair names a form legal at that site alone where one completes it.
 fn reported(cause: &resolve::Cause, rel: &Path, line: u32, span: &str) -> Finding {
     let (what, action) = cause.texts_at(span, Some(rel));
-    Finding::at(rel, line, what, action)
+    Finding::at("references", "reported", rel, line, what, action)
 }
 
 /// What the check looked at: the entities the table holds, the reference occurrences it
@@ -114,6 +115,8 @@ fn orphans(model: &Model, entities: &Entities, anchors: &Anchors) -> Vec<Finding
         }
         let Some(site) = sites.first() else { continue };
         out.push(Finding::at(
+            "references",
+            "orphans",
             &site.file,
             site.line,
             format!(
@@ -261,7 +264,7 @@ pub(crate) fn judge_part(
                             ));
                         }
                     }
-                    Candidate::Malformed { why, repair } => out.push(Finding::at(
+                    Candidate::Malformed { why, repair } => out.push(Finding::at("references", "judge_part", 
                         &doc.rel,
                         l.line,
                         format!("`{span}` is malformed: {why}"),
@@ -271,7 +274,7 @@ pub(crate) fn judge_part(
                             repair
                         },
                     )),
-                    Candidate::AnchorInKindPosition { head } => out.push(Finding::at(
+                    Candidate::AnchorInKindPosition { head } => out.push(Finding::at("references", "judge_part", 
                         &doc.rel,
                         l.line,
                         format!("`{span}` opens with `{head}`, an anchor, where the kind goes"),
@@ -314,6 +317,8 @@ pub(crate) fn judge_part(
                     };
                     if goals_of.is_some() {
                         out.push(Finding::at(
+                            "references",
+                            "judge_part",
                             &doc.rel,
                             l.line,
                             format!("`{span}` is shaped like a path and names no anchor"),
@@ -321,6 +326,8 @@ pub(crate) fn judge_part(
                         ));
                     } else {
                         out.push(Finding::at(
+                            "references",
+                            "judge_part",
                             &doc.rel,
                             l.line,
                             format!("`{span}` is shaped like a path and names no anchor"),
@@ -351,6 +358,8 @@ pub(crate) fn judge_part(
                     out.extend(id_lint(&doc.rel, l.line, &l.what, &tables));
                 }
                 Observation::WrappedSpan(span) if references => out.push(Finding::at(
+                    "references",
+                    "judge_part",
                     &doc.rel,
                     l.line,
                     format!(
@@ -414,6 +423,8 @@ fn goals_home_citation(
         }
     }
     Some(Finding::at(
+        "references",
+        "goals_home_citation",
         rel,
         line,
         format!(
@@ -459,7 +470,14 @@ fn reported_in(
         return reported(cause, rel, line, span);
     }
     let (what, _) = cause.texts(span);
-    Finding::at(rel, line, what, GOALS_HOME_REPAIR)
+    Finding::at(
+        "references",
+        "reported_in",
+        rel,
+        line,
+        what,
+        GOALS_HOME_REPAIR,
+    )
 }
 
 /// Whether the repair of `cause`, met by a reference the goals home admits, names that reference
@@ -589,6 +607,8 @@ fn id_lint(rel: &Path, line: u32, what: &Observation, tables: &[IdTable]) -> Opt
             .collect();
         if admitted.is_empty() && defined {
             return Some(Finding::at(
+                "references",
+                "id_lint",
                 rel,
                 line,
                 format!("`{id}` names an entry this goals home cannot cite"),
@@ -625,6 +645,8 @@ fn id_lint(rel: &Path, line: u32, what: &Observation, tables: &[IdTable]) -> Opt
                 )
             };
             Some(Finding::at(
+                "references",
+                "id_lint",
                 rel,
                 line,
                 format!("`{token}` is a reference written without backticks"),
@@ -703,12 +725,16 @@ fn id_finding(rel: &Path, line: u32, id: &str, forms: &[String], how: IdForm) ->
     match forms {
         [] => None,
         [form] => Some(Finding::at(
+            "references",
+            "id_finding",
             rel,
             line,
             format!("`{id}` is written {written}, and names `{form}`"),
             format!("write `{form}`{word}"),
         )),
         _ => Some(Finding::at(
+            "references",
+            "id_finding",
             rel,
             line,
             format!(
@@ -828,6 +854,8 @@ fn link(
     counts.links += 1;
     if !nav {
         out.push(Finding::at(
+            "references",
+            "link",
             &doc.rel,
             line,
             format!("`{target}` is linked from a file that is not a navigation home"),
@@ -867,6 +895,8 @@ fn link(
                 .to_string(),
         };
         out.push(Finding::at(
+            "references",
+            "link",
             &doc.rel,
             line,
             format!("the link `{target}` is refused: {why}"),
@@ -922,7 +952,7 @@ mod tests {
     /// The claim: a finding carries the two texts of the cause, each in its own place. Each text
     /// is told by a fragment only it holds and by the values it carries, per
     /// `design@knowledge-architect@cause-text-by-fragment-unless-absence`. Mutation checked: in `reported`,
-    /// `Finding::at(rel, line, what, action)` made `Finding::at(rel, line, action, what)`.
+    /// `Finding::at("references", "link", rel, line, what, action)` made `Finding::at("references", "link", rel, line, action, what)`.
     #[test]
     fn a_reported_cause_writes_its_two_texts_in_a_finding() {
         let cause = resolve::Cause::Missing {
@@ -933,7 +963,8 @@ mod tests {
         assert!(what.contains("`a/b.rs`"), "{what}");
         assert!(action.starts_with("repair the pointer"), "{action}");
         let finding = reported(&cause, Path::new("r.md"), 3, "path@x@b.rs");
-        assert_eq!((finding.what, finding.action), (what, action));
+        let custom = finding.custom().expect("a custom");
+        assert_eq!((custom.what.clone(), custom.action.clone()), (what, action));
     }
     use crate::model::Model;
     use std::collections::{HashMap, HashSet};

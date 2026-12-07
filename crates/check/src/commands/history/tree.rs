@@ -466,7 +466,7 @@ pub(super) fn commit_tree(
             tracked_and_ignored: Vec::new(),
             local_document_ignored: None,
             local_document_committed: false,
-            trouble,
+            trouble: trouble.into_iter().map(Finding::from).collect(),
             stopped: Some(check::Phase::Resolution),
             compare_installed: false,
             shipped: Vec::new(),
@@ -1479,8 +1479,8 @@ mod tests {
         let on: Vec<&str> = tree
             .trouble
             .iter()
-            .filter(|f| f.file == Path::new("listing.md"))
-            .map(|f| f.what.as_str())
+            .filter(|f| f.path().expect("a path") == Path::new("listing.md"))
+            .map(|f| f.custom().expect("a custom").what.as_str())
             .collect();
         assert_eq!(on, vec!["the generated file cannot be read as UTF-8 text"]);
     }

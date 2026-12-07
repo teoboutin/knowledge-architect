@@ -86,10 +86,10 @@ checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crate
 registers: 2 component(s), 0 location(s), 12 instance(s), 0 file entry(ies)
 references: 2 entities defined, 1 reference(s), 2 link(s)
 
-lib/docs/open-issues/index.md:5  the generated file is out of date
-    → run `klarch index`
 ALL-CHANGES.md:1  the generated file is out of date
     → move the file away, or set `[changelog] assembled` to another path, then run `klarch index`: a file without the generated header is not this tool's to replace
+lib/docs/open-issues/index.md:5  the generated file is out of date
+    → run `klarch index`
 FAILED: 2 findings above
 
 --- stderr
@@ -109,10 +109,10 @@ checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crate
 registers: 2 component(s), 0 location(s), 12 instance(s), 0 file entry(ies)
 references: 2 entities defined, 1 reference(s), 2 link(s)
 
-lib/docs/open-issues/index.md:5  the generated file is out of date
-    → run `klarch index --staged`
 ALL-CHANGES.md:1  the generated file is out of date
     → move the file away, or set `[changelog] assembled` to another path, then run `klarch index --staged`: a file without the generated header is not this tool's to replace
+lib/docs/open-issues/index.md:5  the generated file is out of date
+    → run `klarch index --staged`
 FAILED: 2 findings above
 
 --- stderr

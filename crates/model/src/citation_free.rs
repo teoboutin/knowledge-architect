@@ -15,7 +15,7 @@ use std::path::Path;
 
 use serde::Deserialize;
 
-use crate::finding::Finding;
+use crate::finding::ModelFinding;
 use crate::manifest::MANIFEST_NAME;
 
 /// The table as written: two lists of globs, each empty by default.
@@ -227,14 +227,16 @@ impl CitationFree {
 
 /// Parse each glob of the table, holding a complaint for each one whose spelling is refused; a
 /// refused glob leaves its list, so it declares nothing.
-pub(crate) fn resolve(declared: &Declared, complaints: &mut Vec<Finding>) -> CitationFree {
+pub(crate) fn resolve(declared: &Declared, complaints: &mut Vec<ModelFinding>) -> CitationFree {
     let mut parsed = |level: Level, globs: &[String]| -> Vec<Glob> {
         globs
             .iter()
             .filter_map(|text| match Glob::parse(text) {
                 Ok(glob) => Some(glob),
                 Err(why) => {
-                    complaints.push(Finding::in_file(
+                    complaints.push(ModelFinding::in_file(
+                        "manifest",
+                        "resolve",
                         MANIFEST_NAME,
                         format!("`{text}` in [walk.citation-free] {} {why}", level.key()),
                         "spell the glob the way git lists a path, relative to the manifest's \
@@ -395,11 +397,13 @@ mod tests {
         let mut complaints = Vec::new();
         let resolved = resolve(&declared, &mut complaints);
         assert_eq!(complaints.len(), 5, "{complaints:#?}");
-        assert!(complaints
-            .iter()
-            .all(|c| c.what.contains("in [walk.citation-free] all")));
+        assert!(complaints.iter().all(|c| c
+            .custom()
+            .expect("a custom")
+            .what
+            .contains("in [walk.citation-free] all")));
         assert_eq!(
-            complaints[0].what,
+            complaints[0].custom().expect("a custom").what,
             "`/abs` in [walk.citation-free] all is not project-relative"
         );
         let kept: Vec<&str> = resolved.globs().map(|(_, g)| g.as_str()).collect();
@@ -450,7 +454,7 @@ mod tests {
         let complaints: Vec<&str> = manifest
             .complaints()
             .iter()
-            .map(|c| c.what.as_str())
+            .map(|c| c.custom().expect("a custom").what.as_str())
             .collect();
         assert_eq!(
             complaints,

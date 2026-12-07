@@ -35,10 +35,11 @@ use serde::Deserialize;
 
 use crate::model::declared::{Register, Shape};
 use crate::model::document::Observation;
+use crate::model::slashed;
 use crate::model::table::{Anchor, Anchors, Home};
 use crate::model::Manifest;
-use crate::model::{slashed, Finding};
 use crate::model::{Document, Model};
+use crate::Finding;
 
 use super::Inputs;
 
@@ -133,6 +134,8 @@ fn heading_home(
     // nothing reads. Left silent it looks like configuration that took effect.
     if inputs.present.contains(&home.config) {
         out.push(Finding::in_file(
+            "registers",
+            "heading_home",
             &home.config,
             format!(
                 "`{}` sits beside the {} register, which is a heading register",
@@ -170,6 +173,8 @@ fn heading_home(
             for subdocument in subdocuments {
                 if !linked.contains(subdocument) {
                     out.push(Finding::in_file(
+                        "registers",
+                        "heading_home",
                         &home.readme,
                         format!(
                             "`{}` is not linked from its {} README",
@@ -343,6 +348,8 @@ fn plan_home(
                 .is_some_and(|groups| !groups.contains(&name))
             {
                 out.push(Finding::in_file(
+                    "registers",
+                    "plan_home",
                     path,
                     format!(
                         "`{name}` is a subdirectory of the {} register and is no declared group",
@@ -363,6 +370,8 @@ fn plan_home(
         for group in groups.into_iter().flatten() {
             if !present.contains(&group) {
                 out.push(Finding::in_file(
+                    "registers",
+                    "plan_home",
                     home.dir.join(&group),
                     format!(
                         "the {} register declares the group `{group}` and there is no directory",
@@ -418,6 +427,8 @@ fn deliberation_in_readme(
             .rel
             .with_file_name(crate::model::declared::DELIBERATION_FILE);
         out.push(Finding::at(
+            "registers",
+            "deliberation_in_readme",
             &doc.rel,
             l.line,
             format!(
@@ -472,6 +483,8 @@ fn navigation(
             continue;
         };
         out.push(Finding::in_file(
+            "registers",
+            "navigation",
             path,
             format!(
                 "the {} directory `{}` has no {what}",
@@ -494,6 +507,8 @@ fn config(
 ) -> Option<BTreeSet<String>> {
     if inputs.configs_not_text.contains(&home.config) {
         out.push(Finding::in_file(
+            "registers",
+            "config",
             &home.config,
             format!(
                 "the {} register's options are not UTF-8 text, so the groups they declare are \
@@ -511,6 +526,8 @@ fn config(
         Ok(parsed) => Some(parsed.groups.into_iter().collect()),
         Err(e) => {
             out.push(Finding::in_file(
+                "registers",
+                "config",
                 &home.config,
                 format!("the {} register's options do not parse: {e}", register.name),
                 // One repair fits every cause the parser reports, a key other than `groups`, a
@@ -561,7 +578,7 @@ fn directory_contents(
             if depth == 1 {
                 present.insert(name.clone());
                 if groups.is_some_and(|groups| !groups.contains(&name)) {
-                    out.push(Finding::in_file(
+                    out.push(Finding::in_file("registers", "directory_contents", 
                         path,
                         format!("`{name}` is a subdirectory of the {} register and is no declared group", register.name),
                         "declare it in the instance's register.toml, or move its entries up; \
@@ -570,6 +587,8 @@ fn directory_contents(
                 }
             } else {
                 out.push(Finding::in_file(
+                    "registers",
+                    "directory_contents",
                     path,
                     format!("`{}` nests a group inside a group", slashed(path)),
                     "groups are one level deep; move the entries into a group of their own \
@@ -583,6 +602,8 @@ fn directory_contents(
         }
         if path.extension().is_none_or(|e| e != "md") {
             out.push(Finding::in_file(
+                "registers",
+                "directory_contents",
                 path,
                 format!(
                     "`{}` is not an entry of the {} register",
@@ -600,6 +621,8 @@ fn directory_contents(
     for group in groups.into_iter().flatten() {
         if !present.contains(group) {
             out.push(Finding::in_file(
+                "registers",
+                "directory_contents",
                 home.dir.join(group),
                 format!(
                     "the {} register declares the group `{group}` and there is no directory",
@@ -650,6 +673,8 @@ fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: 
         // Where the register declares no key, a block that parses is still refused, below, so
         // the repair that clears both is the deletion, or the declaration of its keys.
         (Some(Err(why)), true) => out.push(Finding::in_file(
+            "registers",
+            "entry",
             &doc.rel,
             format!(
                 "the frontmatter of this {} entry does not parse: {why}",
@@ -661,6 +686,8 @@ fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: 
             },
         )),
         (Some(Err(why)), false) => out.push(Finding::in_file(
+            "registers",
+            "entry",
             &doc.rel,
             format!(
                 "the frontmatter of this {} entry does not parse: {why}",
@@ -669,6 +696,8 @@ fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: 
             format!("rewrite it as {subset}"),
         )),
         (Some(Ok(_)), true) => out.push(Finding::in_file(
+            "registers",
+            "entry",
             &doc.rel,
             format!(
                 "this {} entry carries frontmatter and the register declares none",
@@ -679,6 +708,8 @@ fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: 
         // The parser reads a block with a blank line in it, or with no closing line, as none: its
         // opening `---` is a thematic break. So the repair names the shape that is read.
         (None, false) => out.push(Finding::in_file(
+            "registers",
+            "entry",
             &doc.rel,
             format!(
                 "this {} entry carries no frontmatter and the register declares {}",
@@ -694,6 +725,8 @@ fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: 
             for (key, value) in keys {
                 match register.metadata.iter().find(|(k, _)| k == key) {
                     None => out.push(Finding::in_file(
+                        "registers",
+                        "entry",
                         &doc.rel,
                         format!(
                             "`{key}` is no frontmatter key of the {} register",
@@ -712,6 +745,8 @@ fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: 
                     )),
                     Some((_, accepted)) if !accepted.iter().any(|v| v == value) => {
                         out.push(Finding::in_file(
+                            "registers",
+                            "entry",
                             &doc.rel,
                             format!(
                                 "`{key}: {value}` is no accepted value of the {} register",
@@ -728,6 +763,8 @@ fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: 
             for (key, _) in &register.metadata {
                 if !keys.iter().any(|(k, _)| k == key) {
                     out.push(Finding::in_file(
+                        "registers",
+                        "entry",
                         &doc.rel,
                         format!("this {} entry declares no `{key}`", register.name),
                         "every declared metadata key is carried by every entry, so a listing \
@@ -742,6 +779,8 @@ fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: 
     match headings.first() {
         Some((1, _)) => {}
         _ => out.push(Finding::in_file(
+            "registers",
+            "entry",
             &doc.rel,
             format!("this {} entry opens with no level-one title", register.name),
             "the first heading is the entry's title, on one line; a listing prints it and a \
@@ -831,6 +870,8 @@ fn in_order(
         match present[at..].iter().position(|t| t == name) {
             Some(i) => at += i + 1,
             None => out.push(Finding::in_file(
+                "registers",
+                "in_order",
                 &doc.rel,
                 format!(
                     "this {} entry carries no {what} `{name}` after the ones before it",
@@ -953,12 +994,19 @@ mod tests {
         // the shapes' own findings, and `model` holds the tests of the phases before them.
         let mut found: Vec<Finding> = match crate::check::foundation(&model, manifest, &inputs) {
             Ok(()) => Vec::new(),
-            Err(stop) => stop.findings,
+            Err(stop) => stop.findings.into_iter().map(Finding::from).collect(),
         };
         found.extend(check(&model, manifest, &inputs).0);
         found
             .iter()
-            .map(|f| format!("{}  {}  → {}", f.location(), f.what, f.action))
+            .map(|f| {
+                format!(
+                    "{}  {}  → {}",
+                    f.location(),
+                    f.custom().expect("a custom").what,
+                    f.custom().expect("a custom").action
+                )
+            })
             .collect()
     }
 
@@ -1572,29 +1620,37 @@ mod tests {
             let found = shapes_and_generated(index, &add);
             let on: Vec<&Finding> = found
                 .iter()
-                .filter(|f| f.file == Path::new(index))
+                .filter(|f| f.path().expect("a path") == Path::new(index))
                 .collect();
             // The shapes' finding and the generated file's, and no third reading the directory
             // as a group.
             assert_eq!(on.len(), 2, "{add:?}: {found:#?}");
-            assert!(on.iter().all(|f| f.action == action), "{add:?}: {on:#?}");
+            assert!(
+                on.iter()
+                    .all(|f| f.custom().expect("a custom").action == action),
+                "{add:?}: {on:#?}"
+            );
         }
         let readme = "docs/open-issues/README.md";
         let found = shapes_and_generated(readme, &[]);
         assert_eq!(found.len(), 1, "{found:#?}");
         assert!(
-            found[0].action.starts_with("write it by hand"),
+            found[0]
+                .custom()
+                .expect("a custom")
+                .action
+                .starts_with("write it by hand"),
             "{found:#?}"
         );
         let found = shapes_and_generated(readme, &[readme, "docs/open-issues/README.md/a.md"]);
         let on: Vec<&Finding> = found
             .iter()
-            .filter(|f| f.file == Path::new(readme))
+            .filter(|f| f.path().expect("a path") == Path::new(readme))
             .collect();
         // The shapes' finding alone, and no second one reading the directory as a group.
         assert_eq!(on.len(), 1, "{found:#?}");
         assert!(
-            on[0].action.starts_with(
+            on[0].custom().expect("a custom").action.starts_with(
                 "move out what the directory holds, then remove it, then write it by hand"
             ),
             "{found:#?}"
@@ -1627,11 +1683,12 @@ mod tests {
                 let found = shapes_and_generated_in(index, &add, judged);
                 let on: Vec<&Finding> = found
                     .iter()
-                    .filter(|f| f.file == Path::new(index))
+                    .filter(|f| f.path().expect("a path") == Path::new(index))
                     .collect();
                 assert_eq!(on.len(), 2, "{judged:?} {add:?}: {found:#?}");
                 assert!(
-                    on.iter().all(|f| f.action == action),
+                    on.iter()
+                        .all(|f| f.custom().expect("a custom").action == action),
                     "{judged:?} {add:?}: {on:#?}"
                 );
             }
@@ -1681,12 +1738,27 @@ mod tests {
         let found = check(&Model::from_documents(Vec::new()), &manifest, &inputs).0;
         let under: Vec<&Finding> = found
             .iter()
-            .filter(|f| f.file.starts_with("docs/open-issues"))
+            .filter(|f| f.path().expect("a path").starts_with("docs/open-issues"))
             .collect();
         assert_eq!(under.len(), 1, "{found:#?}");
-        assert_eq!(under[0].file, Path::new(config), "{found:#?}");
-        assert!(under[0].what.contains("are not UTF-8 text"), "{found:#?}");
-        assert_eq!(under[0].action, "re-encode the file as UTF-8", "{found:#?}");
+        assert_eq!(
+            under[0].path().expect("a path"),
+            Path::new(config),
+            "{found:#?}"
+        );
+        assert!(
+            under[0]
+                .custom()
+                .expect("a custom")
+                .what
+                .contains("are not UTF-8 text"),
+            "{found:#?}"
+        );
+        assert_eq!(
+            under[0].custom().expect("a custom").action,
+            "re-encode the file as UTF-8",
+            "{found:#?}"
+        );
     }
 
     /// The claim: a file of another suffix in an instance names the rename of an entry beside
@@ -2286,7 +2358,7 @@ mod tests {
         let complaints: Vec<String> = manifest
             .complaints()
             .iter()
-            .map(|f| f.what.clone())
+            .map(|f| f.custom().expect("a custom").what.clone())
             .collect();
         assert_eq!(complaints.len(), 2, "{complaints:#?}");
         assert!(complaints

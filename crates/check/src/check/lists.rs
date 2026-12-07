@@ -35,7 +35,8 @@ use std::path::PathBuf;
 use crate::model::declared::PRINCIPLE_REGISTER;
 use crate::model::document::Observation;
 use crate::model::table::{self, Anchors, Candidate, Entities, Kind, LabelledList, Site};
-use crate::model::{Finding, Manifest, Model};
+use crate::model::{Manifest, Model};
+use crate::Finding;
 
 use super::Inputs;
 
@@ -109,6 +110,8 @@ fn stray(model: &Model, anchors: &Anchors, entities: &Entities) -> Vec<Finding> 
             for line in table::near_labels(model, &doc.rel, label) {
                 let text = doc.text.lines().nth(line as usize - 1).unwrap_or_default();
                 out.push(Finding::at(
+                    "lists",
+                    "stray",
                     &doc.rel,
                     line,
                     format!(
@@ -121,6 +124,8 @@ fn stray(model: &Model, anchors: &Anchors, entities: &Entities) -> Vec<Finding> 
             for list in table::labelled_lists_in(model, &doc.rel, label) {
                 if !held.contains(&(doc.rel.clone(), list.line)) {
                     out.push(Finding::at(
+                        "lists",
+                        "stray",
                         &doc.rel,
                         list.line,
                         format!("a `{label}` list stands outside every entry"),
@@ -141,6 +146,8 @@ fn constrains(model: &Model, entities: &Entities, components: &[&str]) -> Vec<Fi
         let lists = table::labelled_lists(model, site, table::CONSTRAINS_LABEL);
         if lists.is_empty() {
             out.push(Finding::at(
+                "lists",
+                "constrains",
                 &site.file,
                 site.line,
                 format!("the principle `{id}` carries no `**Constrains:**` list"),
@@ -149,7 +156,7 @@ fn constrains(model: &Model, entities: &Entities, components: &[&str]) -> Vec<Fi
         }
         // A second list is reported at its label, the first standing as the principle's list.
         for list in lists.iter().skip(1) {
-            out.push(Finding::at(
+            out.push(Finding::at("lists", "constrains", 
                 &site.file,
                 list.line,
                 format!(
@@ -163,6 +170,8 @@ fn constrains(model: &Model, entities: &Entities, components: &[&str]) -> Vec<Fi
         for list in &lists {
             if list.items.is_empty() {
                 out.push(Finding::at(
+                    "lists",
+                    "constrains",
                     &site.file,
                     list.line,
                     format!("the `**Constrains:**` list of the principle `{id}` holds no item"),
@@ -175,6 +184,8 @@ fn constrains(model: &Model, entities: &Entities, components: &[&str]) -> Vec<Fi
                     .is_some_and(|name| name == "*" || components.contains(&name));
                 if !named {
                     out.push(Finding::at(
+                        "lists",
+                        "constrains",
                         &site.file,
                         item.line,
                         format!(
@@ -267,6 +278,8 @@ fn elsewhere(
         .into_iter()
         .map(|((file, line), (_, entry))| {
             Finding::at(
+                "lists",
+                "elsewhere",
                 &file,
                 line,
                 format!("`{entry}` carries a `{label}` list, which only {carriers_say}"),
@@ -290,6 +303,8 @@ fn carried(
     let mut out = Vec::new();
     if list.items.is_empty() {
         out.push(Finding::at(
+            "lists",
+            "carried",
             &site.file,
             list.line,
             format!("the `**Relies on:**` list of `{entry}` holds no item"),
@@ -304,6 +319,8 @@ fn carried(
             .map(|span| table::candidate(span, anchors));
         let Some(Candidate::Reference { kind, anchor, id }) = named else {
             out.push(Finding::at(
+                "lists",
+                "carried",
                 &site.file,
                 item.line,
                 format!(
@@ -317,6 +334,8 @@ fn carried(
         };
         if kind.name() != "design" && kind.name() != PRINCIPLE_REGISTER {
             out.push(Finding::at(
+                "lists",
+                "carried",
                 &site.file,
                 item.line,
                 format!(
@@ -331,6 +350,8 @@ fn carried(
         let key = (kind.name().to_string(), anchor.to_string(), id.to_string());
         if table::spelled(kind.name(), anchor, id) == entry {
             out.push(Finding::at(
+                "lists",
+                "carried",
                 &site.file,
                 item.line,
                 format!("the `**Relies on:**` list of `{entry}` names the entry itself"),
@@ -341,6 +362,8 @@ fn carried(
         }
         if listed.contains(&key) {
             out.push(Finding::at(
+                "lists",
+                "carried",
                 &site.file,
                 item.line,
                 format!(
@@ -354,6 +377,8 @@ fn carried(
         listed.push(key.clone());
         if !cited.contains(&key) {
             out.push(Finding::at(
+                "lists",
+                "carried",
                 &site.file,
                 item.line,
                 format!(
@@ -369,6 +394,8 @@ fn carried(
     }
     if let Some(next) = list.followed_by {
         out.push(Finding::at(
+            "lists",
+            "carried",
             &site.file,
             list.line,
             format!(

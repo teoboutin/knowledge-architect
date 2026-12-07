@@ -18,7 +18,8 @@ use std::path::Path;
 use crate::model::declared::{CitationFree, Level};
 use crate::model::document::Observation;
 use crate::model::table::{self, Anchors, Candidate};
-use crate::model::{Finding, Model};
+use crate::model::Model;
+use crate::Finding;
 
 /// The repair of every finding a span raises in a file at the level `all`: the reference, and
 /// each lint whose repair elsewhere names a reference form or a `path` form, which the file
@@ -79,14 +80,14 @@ pub(crate) fn span_finding(
         return None;
     }
     match level? {
-        Level::All => Some(Finding::at(
+        Level::All => Some(Finding::at("references", "span_finding", 
             rel,
             line,
             format!("`{span}` is a reference, in a file [walk.citation-free] all declares free of citations"),
             ALL_REPAIR,
         )),
         Level::Entries => refused_at_entries(candidate, anchors).map(|why| {
-            Finding::at(
+            Finding::at("references", "span_finding", 
                 rel,
                 line,
                 format!(
@@ -183,8 +184,8 @@ pub(crate) fn repairs_at(
         Observation::PlainWord(_) => PLAIN_WORD_RENAME,
         _ => "",
     };
-    for f in found {
-        f.action = format!("{repair}{rename}");
+    for custom in found.iter_mut().filter_map(Finding::custom_mut) {
+        custom.action = format!("{repair}{rename}");
     }
 }
 

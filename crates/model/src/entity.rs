@@ -32,7 +32,7 @@ use std::sync::{Arc, LazyLock};
 
 use regex::Regex;
 
-use crate::finding::{slashed, Finding};
+use crate::finding::{slashed, ModelFinding};
 use crate::manifest::{
     Manifest, PlanKind, Register, Registers, Shape, CARRIER_DIR, COMPONENT_DOCUMENTS,
     ITEM_REGISTERS, MILESTONES_HOME, MILESTONE_REGISTER, PLANS_DIR, SLICE_SECTIONS, SPEC_REGISTER,
@@ -1319,7 +1319,7 @@ pub enum Resolution {
 pub struct Entities {
     defined: BTreeMap<(Kind, String, String), Vec<Site>>,
     /// Misplaced, malformed and duplicate definitions, found while building.
-    findings: Vec<Finding>,
+    findings: Vec<ModelFinding>,
     /// The misplaced slugs among `findings`, whose repair names the reference forms of what the
     /// slug resolves to once the table is whole.
     misplaced: Vec<Misplaced>,
@@ -1394,7 +1394,9 @@ impl Entities {
                     continue;
                 };
                 let misplaced = |why: String| {
-                    Finding::at(
+                    ModelFinding::at(
+                        "entities",
+                        "heading_definitions",
                         &doc.rel,
                         l.line,
                         format!("`##{id}` is written {why} and defines nothing"),
@@ -1530,7 +1532,9 @@ impl Entities {
                 continue;
             }
             if let Some(register) = section_at(*line) {
-                self.findings.push(Finding::at(
+                self.findings.push(ModelFinding::at(
+                    "entities",
+                    "item_definitions",
                     &doc.rel,
                     *line,
                     format!(
@@ -1560,7 +1564,9 @@ impl Entities {
             if let (None, SlugSite::Heading(level), Some(section)) =
                 (register, site, section_at(l.line))
             {
-                let f = Finding::at(
+                let f = ModelFinding::at(
+                    "entities",
+                    "item_definitions",
                     &doc.rel,
                     l.line,
                     format!(
@@ -1594,7 +1600,9 @@ impl Entities {
                         SlugSite::LineHead => "at the head of a plain line",
                         SlugSite::Inline => "in the middle of a line",
                     };
-                    let f = Finding::at(
+                    let f = ModelFinding::at(
+                        "entities",
+                        "item_definitions",
                         &doc.rel,
                         l.line,
                         format!(
@@ -1622,7 +1630,9 @@ impl Entities {
             let Observation::SlugDef { id, .. } = &l.what else {
                 continue;
             };
-            self.findings.push(Finding::at(
+            self.findings.push(ModelFinding::at(
+                "entities",
+                "unanchored_plan",
                 &doc.rel,
                 l.line,
                 format!(
@@ -1682,7 +1692,9 @@ impl Entities {
                 };
                 if !is_entry_id(name) {
                     let a = if kind.name() == AGENT_KIND { "an" } else { "a" };
-                    findings.push(Finding::in_file(
+                    findings.push(ModelFinding::in_file(
+                        "entities",
+                        "section_home",
                         &doc.rel,
                         format!("`{name}` cannot be the name of {a} {kind}"),
                         format!(
@@ -1701,7 +1713,9 @@ impl Entities {
                 // here, which refuses `synced` in every capitalization, so only the prefix
                 // remains to refuse.
                 if kind.name() == SKILL_KIND && name.starts_with("anthropic-skills") {
-                    findings.push(Finding::in_file(
+                    findings.push(ModelFinding::in_file(
+                        "entities",
+                        "section_home",
                         &doc.rel,
                         format!("the harness loads no skill named `{name}`"),
                         "rename the skill's directory; the harness loads no skill whose name \
@@ -1717,12 +1731,16 @@ impl Entities {
                     "the harness names the agent by its `name`, and a reference cites the file's"
                 };
                 match frontmatter_name(&doc.text) {
-                    NameLine::Twice => findings.push(Finding::in_file(
+                    NameLine::Twice => findings.push(ModelFinding::in_file(
+                        "entities",
+                        "section_home",
                         &doc.rel,
                         format!("the frontmatter of the {kind} `{name}` sets `name` twice"),
                         "keep one `name` line; two values for one name leave the harness to pick",
                     )),
-                    NameLine::One(set) if set != *name => findings.push(Finding::in_file(
+                    NameLine::One(set) if set != *name => findings.push(ModelFinding::in_file(
+                        "entities",
+                        "section_home",
                         &doc.rel,
                         format!(
                             "the frontmatter names this {kind} `{set}`, and {what} names it \
@@ -1764,7 +1782,9 @@ impl Entities {
         for l in doc.observations.iter().filter(|l| l.line > block) {
             match &l.what {
                 Observation::Heading { level: 2, text } if !slugged.contains(&l.line) => {
-                    findings.push(Finding::at(
+                    findings.push(ModelFinding::at(
+                        "entities",
+                        "section_home",
                         &doc.rel,
                         l.line,
                         format!("the level-2 heading \"{text}\" of {file} carries no slug"),
@@ -1785,7 +1805,9 @@ impl Entities {
                             });
                     } else {
                         misplaced.push((findings.len(), id.clone()));
-                        findings.push(Finding::at(
+                        findings.push(ModelFinding::at(
+                            "entities",
+                            "section_home",
                             &doc.rel,
                             l.line,
                             format!(
@@ -1814,7 +1836,7 @@ impl Entities {
 
     /// Push the finding on a slug written where it defines nothing, recorded for
     /// `Entities::name_pointer_forms` to complete.
-    fn push_misplaced(&mut self, finding: Finding, id: &str, plan: Option<&str>) {
+    fn push_misplaced(&mut self, finding: ModelFinding, id: &str, plan: Option<&str>) {
         self.misplaced.push(Misplaced {
             index: self.findings.len(),
             id: id.to_string(),
@@ -1827,13 +1849,13 @@ impl Entities {
     /// among them following its finding. A stable sort, so two findings on one line keep the
     /// order they were found in.
     fn sort_from(&mut self, first: usize) {
-        let mut tail: Vec<(usize, Finding)> = self
+        let mut tail: Vec<(usize, ModelFinding)> = self
             .findings
             .drain(first..)
             .enumerate()
             .map(|(i, f)| (first + i, f))
             .collect();
-        tail.sort_by_key(|(_, f)| f.line);
+        tail.sort_by_key(|(_, f)| f.line());
         let moved: std::collections::HashMap<usize, usize> = tail
             .iter()
             .enumerate()
@@ -1868,7 +1890,10 @@ impl Entities {
                 })
                 .map(|(kind, anchor, id)| format!("`{}`", spelled(kind.name(), anchor, id)))
                 .collect();
-            let action = &mut self.findings[m.index].action;
+            let Some(custom) = self.findings[m.index].custom_mut() else {
+                continue;
+            };
+            let action = &mut custom.action;
             match forms.as_slice() {
                 [] => {}
                 [one] => action.push_str(&format!(", or, to point at it, write {one}")),
@@ -1902,7 +1927,9 @@ impl Entities {
                 Observation::Heading { level: n, text }
                     if *n == level && !slugged.contains(&l.line) =>
                 {
-                    self.findings.push(Finding::at(
+                    self.findings.push(ModelFinding::at(
+                        "entities",
+                        "unslugged_headings",
                         &doc.rel,
                         l.line,
                         format!(
@@ -1959,7 +1986,9 @@ impl Entities {
                 // entry wearing a name that means something else, which the grammar refuses,
                 // since each is one word.
                 if !is_entry_id(&id) {
-                    self.findings.push(Finding::in_file(
+                    self.findings.push(ModelFinding::in_file(
+                        "entities",
+                        "file_definitions",
                         &doc.rel,
                         format!(
                             "`{id}` cannot be an entry id of the {} register",
@@ -2026,7 +2055,9 @@ impl Entities {
             if !is_entry_id(&dir.name) {
                 // A harvested slice whose name is no id is reported in phase 2 by the layout,
                 // which stops the run before this finding is read.
-                self.findings.push(Finding::in_file(
+                self.findings.push(ModelFinding::in_file(
+                    "entities",
+                    "plan_definitions",
                     &readme,
                     format!(
                         "`{}` cannot be an entry id of the {} register",
@@ -2107,7 +2138,9 @@ impl Entities {
                     .map(Site::to_string)
                     .collect();
                 let named = spelled(kind.name(), anchor, id);
-                found.push(Finding::at(
+                found.push(ModelFinding::at(
+                    "entities",
+                    "report_duplicates",
                     &site.file,
                     site.line,
                     format!("`{named}` is also defined at {}", others.join(", ")),
@@ -2263,7 +2296,7 @@ impl Entities {
     /// The misplaced, malformed and duplicate definitions found while building the table, phase 3's
     /// findings, per `goal@documentation-has-a-structure-and-a-model`: a tool that builds the table reads here
     /// whether it can rely on it, whatever phase 2 found of the same tree.
-    pub fn definition_findings(&self) -> &[Finding] {
+    pub fn definition_findings(&self) -> &[ModelFinding] {
         &self.findings
     }
 }
@@ -2274,9 +2307,11 @@ impl Entities {
 /// The scanner records a slug of one segment, so that it is reported here rather than read as a
 /// heading carrying no slug. It is still defined, so a reference to it resolves and the one repair
 /// the finding names, the rename, is the whole of what the run reports about it.
-fn one_segment(rel: &Path, line: u32, id: &str) -> Option<Finding> {
+fn one_segment(rel: &Path, line: u32, id: &str) -> Option<ModelFinding> {
     (!is_entry_id(id)).then(|| {
-        Finding::at(
+        ModelFinding::at(
+            "entities",
+            "one_segment",
             rel,
             line,
             format!("`##{id}` is an id of one segment, and an id has two or more"),
@@ -2399,7 +2434,7 @@ mod tests {
         let found = e
             .definition_findings()
             .iter()
-            .map(|f| format!("{}  {}", f.location(), f.what))
+            .map(|f| format!("{}  {}", f.location(), f.custom().expect("a custom").what))
             .collect();
         (e, found)
     }
@@ -2552,14 +2587,19 @@ mod tests {
         let docs = vec![("docs/plans/specs/Bad_Name/README.md", "# A spec\n")];
         let paths: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
         let e = table_under(docs, &Anchors::of(&manifest, &paths));
-        let found: Vec<&Finding> = e
+        let found: Vec<&ModelFinding> = e
             .definition_findings()
             .iter()
-            .filter(|f| f.what.contains("`Bad_Name` cannot be an entry id"))
+            .filter(|f| {
+                f.custom()
+                    .expect("a custom")
+                    .what
+                    .contains("`Bad_Name` cannot be an entry id")
+            })
             .collect();
         assert_eq!(found.len(), 1, "{:#?}", e.definition_findings());
         assert_eq!(
-            found[0].action,
+            found[0].custom().expect("a custom").action,
             "name the directory in two or more lower-case words joined by hyphens; an id no \
              reference can spell is a plan document nothing points at"
         );
@@ -2616,7 +2656,7 @@ mod tests {
         table(docs)
             .definition_findings()
             .iter()
-            .map(|f| format!("{}  {}", f.location(), f.what))
+            .map(|f| format!("{}  {}", f.location(), f.custom().expect("a custom").what))
             .collect()
     }
 
@@ -2785,9 +2825,23 @@ mod tests {
         assert_eq!(e.len(), 0);
         let found = e.definition_findings();
         assert_eq!(found.len(), 1, "{found:#?}");
-        assert!(found[0].what.contains("level-3"), "{found:#?}");
+        assert!(
+            found[0]
+                .custom()
+                .expect("a custom")
+                .what
+                .contains("level-3"),
+            "{found:#?}"
+        );
         // The action names each home with the level its entries sit at.
-        assert!(found[0].action.contains("goal at level 2"), "{found:#?}");
+        assert!(
+            found[0]
+                .custom()
+                .expect("a custom")
+                .action
+                .contains("goal at level 2"),
+            "{found:#?}"
+        );
     }
 
     #[test]
@@ -2854,7 +2908,7 @@ mod tests {
         let found: Vec<String> = e
             .definition_findings()
             .iter()
-            .map(|f| f.what.clone())
+            .map(|f| f.custom().expect("a custom").what.clone())
             .collect();
         assert_eq!(found.len(), 1, "{found:#?}");
         assert!(found[0].contains("no heading register home"), "{found:#?}");
@@ -2922,7 +2976,7 @@ mod tests {
         let found: Vec<String> = e
             .definition_findings()
             .iter()
-            .map(|f| format!("{}  {}", f.location(), f.what))
+            .map(|f| format!("{}  {}", f.location(), f.custom().expect("a custom").what))
             .collect();
         assert_eq!(found.len(), 2, "{found:#?}");
         assert!(
@@ -2960,7 +3014,11 @@ mod tests {
         );
         assert_eq!(e.len(), 1);
         assert_eq!(e.definition_findings().len(), 1, "{:#?}", e.findings);
-        assert!(e.definition_findings()[0].what.contains("carries no slug"));
+        assert!(e.definition_findings()[0]
+            .custom()
+            .expect("a custom")
+            .what
+            .contains("carries no slug"));
     }
 
     #[test]
@@ -3015,9 +3073,11 @@ mod tests {
             "### One `##twice-defined`\n\n### Two `##twice-defined`\n",
         )]);
         assert!(
-            e.definition_findings().iter().all(|f| f.action.contains(
+            e.definition_findings().iter().all(|f| {
+                f.custom().expect("a custom").action.contains(
                 "where they are two entries, give one a new id, and the references meant for it"
-            )),
+            )
+            }),
             "{:#?}",
             e.definition_findings()
         );
@@ -3393,7 +3453,7 @@ mod tests {
     fn whats(e: &Entities) -> Vec<String> {
         e.definition_findings()
             .iter()
-            .map(|f| f.what.clone())
+            .map(|f| f.custom().expect("a custom").what.clone())
             .collect()
     }
 
@@ -3472,21 +3532,37 @@ mod tests {
         let found = e.definition_findings();
         assert_eq!(found.len(), 2, "{:#?}", whats(&e));
         assert!(
-            found[0].action.contains("end it with its slug"),
+            found[0]
+                .custom()
+                .expect("a custom")
+                .action
+                .contains("end it with its slug"),
             "{}",
-            found[0].action
+            found[0].custom().expect("a custom").action
         );
         // The pieces `heading`, `is written` and `and defines nothing` that the failure table
         // of `agent@knowledge-architect-routing-reviewer` quotes, which
         // `design@knowledge-architect@printed-output-internal-unless-named` names.
         assert!(
-            found[0].what.contains("heading \"Bare\""),
+            found[0]
+                .custom()
+                .expect("a custom")
+                .what
+                .contains("heading \"Bare\""),
             "{:#?}",
             whats(&e)
         );
         assert!(
-            found[1].what.contains("`##too-deep` is written")
-                && found[1].what.contains("and defines nothing"),
+            found[1]
+                .custom()
+                .expect("a custom")
+                .what
+                .contains("`##too-deep` is written")
+                && found[1]
+                    .custom()
+                    .expect("a custom")
+                    .what
+                    .contains("and defines nothing"),
             "{:#?}",
             whats(&e)
         );
@@ -3850,14 +3926,17 @@ mod tests {
     /// The definition findings of a project serving the `claude` harness, so the root CLAUDE.md
     /// is a section home, over the documents given. The table reads the documents alone: no walk
     /// and no file system, since a misplaced slug and the entity it names are both in the model.
-    fn misplaced(docs: Vec<(&str, &str)>) -> Vec<Finding> {
+    fn misplaced(docs: Vec<(&str, &str)>) -> Vec<ModelFinding> {
         let (e, _) = plan_table(docs);
         e.definition_findings().to_vec()
     }
 
     /// The one finding whose statement holds `what`.
-    fn one_finding(found: &[Finding], what: &str) -> Finding {
-        let hits: Vec<&Finding> = found.iter().filter(|f| f.what.contains(what)).collect();
+    fn one_finding(found: &[ModelFinding], what: &str) -> ModelFinding {
+        let hits: Vec<&ModelFinding> = found
+            .iter()
+            .filter(|f| f.custom().expect("a custom").what.contains(what))
+            .collect();
         assert_eq!(hits.len(), 1, "expected exactly one {what:?} in {found:#?}");
         hits[0].clone()
     }
@@ -3879,9 +3958,12 @@ mod tests {
             ),
         ]);
         let f = one_finding(&found, "`##git-workflow` is written");
-        assert_eq!(f.file, Path::new("docs/plans/specs/a-spec/README.md"));
+        assert_eq!(
+            f.path().expect("a path"),
+            Path::new("docs/plans/specs/a-spec/README.md")
+        );
         assert!(
-            f.action.ends_with(
+            f.custom().expect("a custom").action.ends_with(
                 "move it there, or delete it, or, to point at it, write `instructions@git-workflow`"
             ),
             "{f:#?}"
@@ -3903,24 +3985,41 @@ mod tests {
         // The heading's finding is found first and put after the slug's in line order, so the
         // form follows the slug's finding through that sort.
         let heading = one_finding(&found, "\"A thread with no slug\"");
-        assert!(!heading.action.contains("to point at"), "{heading:#?}");
+        assert!(
+            !heading
+                .custom()
+                .expect("a custom")
+                .action
+                .contains("to point at"),
+            "{heading:#?}"
+        );
         // The pieces `heading` and `carries no slug` that the failure table of
         // `agent@knowledge-architect-routing-reviewer` quotes, which
         // `design@knowledge-architect@printed-output-internal-unless-named` names; this form
         // holds no `home`.
         assert!(
-            heading.what.contains("heading \"A thread with no slug\"")
-                && heading.what.contains("carries no slug"),
+            heading
+                .custom()
+                .expect("a custom")
+                .what
+                .contains("heading \"A thread with no slug\"")
+                && heading
+                    .custom()
+                    .expect("a custom")
+                    .what
+                    .contains("carries no slug"),
             "{heading:#?}"
         );
         let f = one_finding(&found, "`##the-argument` is written");
         assert_eq!(
-            f.what,
+            f.custom().expect("a custom").what,
             "`##the-argument` is written in the middle of a line of the plan `a-spec` and defines \
              nothing"
         );
         assert!(
-            f.action
+            f.custom()
+                .expect("a custom")
+                .action
                 .ends_with("or, to point at it, write `argument@a-spec@the-argument`"),
             "{f:#?}"
         );
@@ -3944,8 +4043,17 @@ mod tests {
         ]);
         for slug in ["`##the-argument`", "`##names-nothing`"] {
             let f = one_finding(&found, &format!("{slug} is written"));
-            assert_eq!(f.file, Path::new("docs/plans/specs/another-spec/README.md"));
-            assert!(f.action.ends_with("move it there, or delete it"), "{f:#?}");
+            assert_eq!(
+                f.path().expect("a path"),
+                Path::new("docs/plans/specs/another-spec/README.md")
+            );
+            assert!(
+                f.custom()
+                    .expect("a custom")
+                    .action
+                    .ends_with("move it there, or delete it"),
+                "{f:#?}"
+            );
         }
     }
 
@@ -3972,7 +4080,7 @@ mod tests {
         ]);
         let f = one_finding(&found, "`##one-subject` is written");
         assert!(
-            f.action.ends_with(
+            f.custom().expect("a custom").action.ends_with(
                 "or, to point at the entity it names, write one of \
                  `design@a-project@one-subject`, `issue@a-project@one-subject`"
             ),
@@ -3980,7 +4088,7 @@ mod tests {
         );
         let f = one_finding(&found, "`##git-workflow` is written in the root CLAUDE.md");
         assert!(
-            f.action.ends_with(
+            f.custom().expect("a custom").action.ends_with(
                 "move the slug to one, or delete it, or, to point at it, write \
                  `instructions@git-workflow`"
             ),

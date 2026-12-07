@@ -10,14 +10,14 @@ checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crate
 registers: 2 component(s), 0 location(s), 12 instance(s), 0 file entry(ies)
 references: 7 entities defined, 1 reference(s), 2 link(s)
 
+docs/principles.md:3  the principle `rule-with-no-list` carries no `**Constrains:**` list
+    → list under a line holding `**Constrains:**` alone, one bullet per Component whose design the principle constrains, each the Component's name in backticks as a reference names it, or the one item `*`, in backticks, for every Component
+docs/principles.md:9  the `**Constrains:**` list of the principle `rule-with-an-empty-list` holds no item
+    → list under a line holding `**Constrains:**` alone, one bullet per Component whose design the principle constrains, each the Component's name in backticks as a reference names it, or the one item `*`, in backticks, for every Component
 docs/principles.md:17  the `**Constrains:**` list of the principle `rule-naming-no-component` holds an item that names no Component: `nowhere`
     → list under a line holding `**Constrains:**` alone, one bullet per Component whose design the principle constrains, each the Component's name in backticks as a reference names it, or the one item `*`, in backticks, for every Component; this project's Components are `core-mock`, `part`
 docs/principles.md:18  the `**Constrains:**` list of the principle `rule-naming-no-component` holds an item that names no Component: part, not in backticks
     → list under a line holding `**Constrains:**` alone, one bullet per Component whose design the principle constrains, each the Component's name in backticks as a reference names it, or the one item `*`, in backticks, for every Component; this project's Components are `core-mock`, `part`
-docs/principles.md:9  the `**Constrains:**` list of the principle `rule-with-an-empty-list` holds no item
-    → list under a line holding `**Constrains:**` alone, one bullet per Component whose design the principle constrains, each the Component's name in backticks as a reference names it, or the one item `*`, in backticks, for every Component
-docs/principles.md:3  the principle `rule-with-no-list` carries no `**Constrains:**` list
-    → list under a line holding `**Constrains:**` alone, one bullet per Component whose design the principle constrains, each the Component's name in backticks as a reference names it, or the one item `*`, in backticks, for every Component
 FAILED: 4 findings above
 
 --- stderr

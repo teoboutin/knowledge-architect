@@ -8,7 +8,7 @@
 use std::collections::HashSet;
 use std::path::PathBuf;
 
-use crate::finding::Finding;
+use crate::finding::ModelFinding;
 use crate::manifest::Manifest;
 use crate::model::Model;
 use crate::survey::Survey;
@@ -87,7 +87,7 @@ pub struct Stop {
     /// The phase that produced something.
     pub phase: Phase,
     /// What it produced.
-    pub findings: Vec<Finding>,
+    pub findings: Vec<ModelFinding>,
 }
 
 /// Phases 1 to 3, in order. The first that produces anything ends the run.
@@ -109,7 +109,8 @@ pub fn foundation(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> Re
             findings: complaints.to_vec(),
         });
     }
-    let findings = crate::tree::check(model, manifest, inputs);
+    let mut findings = crate::tree::check(model, manifest, inputs);
+    crate::finding::sort_by_source(&mut findings, ModelFinding::source);
     if !findings.is_empty() {
         return Err(Stop {
             phase: Phase::Tree,
@@ -117,9 +118,10 @@ pub fn foundation(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> Re
         });
     }
     let anchors = crate::entity::Anchors::of(manifest, inputs.present);
-    let findings = crate::entity::Entities::build(model, &anchors)
+    let mut findings = crate::entity::Entities::build(model, &anchors)
         .definition_findings()
         .to_vec();
+    crate::finding::sort_by_source(&mut findings, ModelFinding::source);
     if !findings.is_empty() {
         return Err(Stop {
             phase: Phase::Definitions,
@@ -310,7 +312,11 @@ mod phase_tests {
             .expect_err("the run stops");
         assert_eq!(stop.phase, Phase::Resolution);
         assert_eq!(stop.findings.len(), 1, "{:#?}", stop.findings);
-        assert!(stop.findings[0].what.contains("spells a `..` segment"));
+        assert!(stop.findings[0]
+            .custom()
+            .expect("a custom")
+            .what
+            .contains("spells a `..` segment"));
     }
 
     #[test]
@@ -340,6 +346,8 @@ mod phase_tests {
         assert_eq!(stop.findings.len(), 1, "{:#?}", stop.findings);
         assert!(
             stop.findings[0]
+                .custom()
+                .expect("a custom")
                 .what
                 .contains("holds the design, goal, principle, tripwire, rejected and issue homes"),
             "{:#?}",
@@ -357,7 +365,11 @@ mod phase_tests {
         let stop = foundation_over(&m, complete_tree(), &model).expect_err("the run stops");
         assert_eq!(stop.phase, Phase::Definitions, "{:#?}", stop.findings);
         assert!(
-            stop.findings[0].what.contains("`##too-deep`"),
+            stop.findings[0]
+                .custom()
+                .expect("a custom")
+                .what
+                .contains("`##too-deep`"),
             "{:#?}",
             stop.findings
         );
@@ -393,9 +405,12 @@ mod phase_tests {
             .err()
             .map(|stop| {
                 assert_eq!(stop.phase, Phase::Tree, "{:#?}", stop.findings);
-                stop.findings
-                    .iter()
-                    .any(|f| f.what.contains("outside the walk"))
+                stop.findings.iter().any(|f| {
+                    f.custom()
+                        .expect("a custom")
+                        .what
+                        .contains("outside the walk")
+                })
             })
         };
         let skip_file = "skip-dirs = []\nskip-files = [\"CLAUDE.md\"]\nexclude = []";
@@ -417,10 +432,11 @@ mod phase_tests {
         )
         .expect_err("the required document is missing");
         assert!(
-            !stop
-                .findings
-                .iter()
-                .any(|f| f.what.contains("outside the walk")),
+            !stop.findings.iter().any(|f| f
+                .custom()
+                .expect("a custom")
+                .what
+                .contains("outside the walk")),
             "{:#?}",
             stop.findings
         );

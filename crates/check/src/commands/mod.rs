@@ -276,6 +276,7 @@ fn refuse_another_version_built_at(
         // removes a complaint.
         let complaint = manifest
             .pin_complaint()
+            .and_then(crate::ModelFinding::custom)
             .expect("a manifest with no pin holds the complaint about its key");
         return Err(format!("{}\n       {}", complaint.what, complaint.action));
     };

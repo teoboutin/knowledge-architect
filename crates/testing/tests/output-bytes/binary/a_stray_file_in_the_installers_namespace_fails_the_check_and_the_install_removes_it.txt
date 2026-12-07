@@ -39,6 +39,8 @@ references: 8 entities defined, 8 reference(s), 2 link(s)
     → if an untracked directory stands in its place, move out what it holds, then remove it; if an ignore rule covers it, remove the rule; then run `klarch install-agent-skills`, and commit the file
 .claude/agents/knowledge-architect-standing-state-reviewer.md  version 0.11.0 ships this file, and git lists no installed copy: it is missing, an ignore rule covers it, or an untracked directory stands in its place
     → if an untracked directory stands in its place, move out what it holds, then remove it; if an ignore rule covers it, remove the rule; then run `klarch install-agent-skills`, and commit the file
+.claude/agents/knowledge-architect-stray.md  this file sits in the installer's namespace, and version 0.11.0 does not ship it
+    → if the project wrote this file, rename it first to a name outside the namespace, which is .claude/knowledge-architect/ and the names beginning with `knowledge-architect-` under .claude/skills, .claude/agents and .claude/workflows; otherwise run `klarch install-agent-skills`, which removes it
 .claude/agents/knowledge-architect-transcript-reviewer.md  version 0.11.0 ships this file, and git lists no installed copy: it is missing, an ignore rule covers it, or an untracked directory stands in its place
     → if an untracked directory stands in its place, move out what it holds, then remove it; if an ignore rule covers it, remove the rule; then run `klarch install-agent-skills`, and commit the file
 .claude/agents/knowledge-architect-tripwire-auditor.md  version 0.11.0 ships this file, and git lists no installed copy: it is missing, an ignore rule covers it, or an untracked directory stands in its place
@@ -65,9 +67,9 @@ references: 8 entities defined, 8 reference(s), 2 link(s)
     → if an untracked directory stands in its place, move out what it holds, then remove it; if an ignore rule covers it, remove the rule; then run `klarch install-agent-skills`, and commit the file
 .claude/skills/knowledge-architect-project-audit/SKILL.md  version 0.11.0 ships this file, and git lists no installed copy: it is missing, an ignore rule covers it, or an untracked directory stands in its place
     → if an untracked directory stands in its place, move out what it holds, then remove it; if an ignore rule covers it, remove the rule; then run `klarch install-agent-skills`, and commit the file
-.claude/skills/knowledge-architect-retrospective-intake/SKILL.md  version 0.11.0 ships this file, and git lists no installed copy: it is missing, an ignore rule covers it, or an untracked directory stands in its place
-    → if an untracked directory stands in its place, move out what it holds, then remove it; if an ignore rule covers it, remove the rule; then run `klarch install-agent-skills`, and commit the file
 .claude/skills/knowledge-architect-retrospective/SKILL.md  version 0.11.0 ships this file, and git lists no installed copy: it is missing, an ignore rule covers it, or an untracked directory stands in its place
+    → if an untracked directory stands in its place, move out what it holds, then remove it; if an ignore rule covers it, remove the rule; then run `klarch install-agent-skills`, and commit the file
+.claude/skills/knowledge-architect-retrospective-intake/SKILL.md  version 0.11.0 ships this file, and git lists no installed copy: it is missing, an ignore rule covers it, or an untracked directory stands in its place
     → if an untracked directory stands in its place, move out what it holds, then remove it; if an ignore rule covers it, remove the rule; then run `klarch install-agent-skills`, and commit the file
 .claude/skills/knowledge-architect-review/SKILL.md  version 0.11.0 ships this file, and git lists no installed copy: it is missing, an ignore rule covers it, or an untracked directory stands in its place
     → if an untracked directory stands in its place, move out what it holds, then remove it; if an ignore rule covers it, remove the rule; then run `klarch install-agent-skills`, and commit the file
@@ -81,8 +83,6 @@ references: 8 entities defined, 8 reference(s), 2 link(s)
     → if an untracked directory stands in its place, move out what it holds, then remove it; if an ignore rule covers it, remove the rule; then run `klarch install-agent-skills`, and commit the file
 .claude/workflows/knowledge-architect-tripwire-audit.js  version 0.11.0 ships this file, and git lists no installed copy: it is missing, an ignore rule covers it, or an untracked directory stands in its place
     → if an untracked directory stands in its place, move out what it holds, then remove it; if an ignore rule covers it, remove the rule; then run `klarch install-agent-skills`, and commit the file
-.claude/agents/knowledge-architect-stray.md  this file sits in the installer's namespace, and version 0.11.0 does not ship it
-    → if the project wrote this file, rename it first to a name outside the namespace, which is .claude/knowledge-architect/ and the names beginning with `knowledge-architect-` under .claude/skills, .claude/agents and .claude/workflows; otherwise run `klarch install-agent-skills`, which removes it
 FAILED: 37 findings above
 
 --- stderr

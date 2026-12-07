@@ -26,7 +26,10 @@ fn declaring(components: &str) -> Manifest {
 
 /// The statement of each complaint, in order.
 fn whats(m: &Manifest) -> Vec<String> {
-    m.complaints().iter().map(|f| f.what.clone()).collect()
+    m.complaints()
+        .iter()
+        .map(|f| f.custom().expect("a custom").what.clone())
+        .collect()
 }
 
 #[test]
@@ -79,6 +82,8 @@ fn an_assembled_changelog_in_the_installer_s_namespace_is_refused() {
     let served = with_agents(table);
     assert_eq!(served.complaints().len(), 1, "{:?}", served.complaints());
     assert!(served.complaints()[0]
+        .custom()
+        .expect("a custom")
         .what
         .contains("installer's namespace"));
     let unserved = with_agents(&format!("[agents]\nharness = []\n\n{table}"));
@@ -155,7 +160,11 @@ fn the_agent_document_is_required_only_under_the_claude_harness() {
 #[test]
 fn an_unknown_harness_is_refused_and_named() {
     let m = with_agents("[agents]\nharness = [\"claude\", \"gemini\"]\n");
-    let complaints: Vec<&str> = m.complaints().iter().map(|f| f.what.as_str()).collect();
+    let complaints: Vec<&str> = m
+        .complaints()
+        .iter()
+        .map(|f| f.custom().expect("a custom").what.as_str())
+        .collect();
     assert_eq!(
         complaints,
         ["[agents] harness `gemini` is no harness this tool knows"]
@@ -270,7 +279,10 @@ fn the_checker_version_reads_three_forms_and_refuses_the_rest() {
     let absent = read("");
     assert_eq!(absent.pin(), None);
     let complaint = absent.pin_complaint().expect("the key's complaint");
-    assert_eq!(complaint.what, "[project] checker-version is absent");
+    assert_eq!(
+        complaint.custom().expect("a custom").what,
+        "[project] checker-version is absent"
+    );
     for bad in [
         "01.2.3",
         "0.2",
@@ -286,8 +298,14 @@ fn the_checker_version_reads_three_forms_and_refuses_the_rest() {
         assert_eq!(m.pin(), None, "{bad}");
         let complaint = m.pin_complaint().expect("the key's complaint");
         assert!(
-            complaint.what.starts_with("[project] checker-version")
+            complaint
+                .custom()
+                .expect("a custom")
+                .what
+                .starts_with("[project] checker-version")
                 && complaint
+                    .custom()
+                    .expect("a custom")
                     .what
                     .contains("is not a version, \"fixture\" or \"self\""),
             "{bad}: {complaint:?}"
@@ -833,6 +851,8 @@ fn a_declared_register_named_principle_is_refused_as_a_built_in() {
     );
     assert!(
         m.complaints()[0]
+            .custom()
+            .expect("a custom")
             .action
             .contains("a register stored otherwise is declared under a name of its own"),
         "{:?}",
@@ -1175,14 +1195,19 @@ fn a_register_at_its_carrier_s_path_is_opt_in_and_alone_at_its_location() {
         let m = with_registers(&format!(
             "[registers.subject]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"{bad}\"\n"
         ));
-        let found: Vec<&Finding> = m
+        let found: Vec<&ModelFinding> = m
             .complaints()
             .iter()
-            .filter(|f| f.what.contains("is not one plain segment"))
+            .filter(|f| {
+                f.custom()
+                    .expect("a custom")
+                    .what
+                    .contains("is not one plain segment")
+            })
             .collect();
         assert_eq!(found.len(), 1, "{bad}: {:?}", whats(&m));
         assert_eq!(
-            found[0].action,
+            found[0].custom().expect("a custom").action,
             "rename it in lower-case letters and digits, as words joined by hyphens",
             "{bad}"
         );
@@ -1273,13 +1298,17 @@ fn each_register_complaint_names_its_own_repair() {
         ),
     ] {
         let m = with_registers(&body);
-        let found: Vec<&Finding> = m
+        let found: Vec<&ModelFinding> = m
             .complaints()
             .iter()
-            .filter(|f| f.what.contains(complaint))
+            .filter(|f| f.custom().expect("a custom").what.contains(complaint))
             .collect();
         assert_eq!(found.len(), 1, "{complaint}: {:?}", whats(&m));
-        assert_eq!(found[0].action, repair, "{complaint}");
+        assert_eq!(
+            found[0].custom().expect("a custom").action,
+            repair,
+            "{complaint}"
+        );
     }
 }
 
@@ -1305,8 +1334,18 @@ fn an_anchor_name_no_reference_can_spell_is_repaired_where_it_is_declared() {
     let spelled = |m: &Manifest| -> Vec<(String, String)> {
         m.complaints()
             .iter()
-            .filter(|f| f.what.contains("which cannot be spelled in a reference"))
-            .map(|f| (f.what.clone(), f.action.clone()))
+            .filter(|f| {
+                f.custom()
+                    .expect("a custom")
+                    .what
+                    .contains("which cannot be spelled in a reference")
+            })
+            .map(|f| {
+                (
+                    f.custom().expect("a custom").what.clone(),
+                    f.custom().expect("a custom").action.clone(),
+                )
+            })
             .collect()
     };
     for (row, shown) in [("\".\"", "."), ("\"./\"", "./"), ("\"\"", "\"\"")] {
@@ -1402,8 +1441,13 @@ fn an_empty_anchor_name_is_stated_in_words_where_it_is_declared() {
         .expect("a declaration")
         .complaints()
         .iter()
-        .filter(|f| f.what.contains("which cannot be spelled in a reference"))
-        .map(|f| f.what.clone())
+        .filter(|f| {
+            f.custom()
+                .expect("a custom")
+                .what
+                .contains("which cannot be spelled in a reference")
+        })
+        .map(|f| f.custom().expect("a custom").what.clone())
         .collect()
     };
     assert_eq!(
@@ -1445,7 +1489,7 @@ fn every_refused_components_row_is_shown_as_written() {
         .expect("a declaration")
         .complaints()
         .iter()
-        .map(|f| f.what.clone())
+        .map(|f| f.custom().expect("a custom").what.clone())
         .collect()
     };
     assert_eq!(
@@ -1484,7 +1528,12 @@ fn a_refused_anchor_name_is_renamed_where_it_is_declared() {
         .expect("a declaration")
         .complaints()
         .iter()
-        .map(|f| (f.what.clone(), f.action.clone()))
+        .map(|f| {
+            (
+                f.custom().expect("a custom").what.clone(),
+                f.custom().expect("a custom").action.clone(),
+            )
+        })
         .collect()
     };
     let reserved = "this word is reserved by the tool";
@@ -1630,9 +1679,13 @@ fn an_opt_in_register_is_carried_by_the_components_it_names() {
         let found = m
             .complaints()
             .iter()
-            .find(|f| f.what.contains(complaint))
+            .find(|f| f.custom().expect("a custom").what.contains(complaint))
             .expect("the complaint");
-        assert_eq!(found.action, repair, "{complaint}");
+        assert_eq!(
+            found.custom().expect("a custom").action,
+            repair,
+            "{complaint}"
+        );
         assert_eq!(
             m.registers().by_name("lore").expect("lore").components,
             left

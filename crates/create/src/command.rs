@@ -22,7 +22,7 @@ use crate::model::declared::{
 };
 use crate::model::table::{Anchor, Anchors, Constructed};
 use crate::model::Manifest;
-use crate::model::{slashed, MANIFEST_NAME};
+use crate::model::{slashed, Judged, RenderContext, MANIFEST_NAME};
 use crate::output::outln;
 
 /// What `init` creates.
@@ -95,6 +95,17 @@ pub fn check_name(name: &str) -> Result<(), String> {
         ));
     }
     Ok(())
+}
+
+/// What the first complaint of a manifest a command would write states, as a run over the working
+/// tree prints it, or `None` where the manifest draws no complaint.
+fn first_complaint(manifest: &Manifest) -> Option<String> {
+    let context = RenderContext {
+        command: manifest.command().to_string(),
+        judged: Judged::WorkingTree,
+    };
+    let complaint = manifest.complaints().first()?;
+    Some(complaint.texts(&context).0)
 }
 
 /// Create a knowledge-architect project at `args.path`, as `klarch init` does.
@@ -228,11 +239,10 @@ pub fn init(
     let manifest = manifest_text(&name, command.as_deref(), &components);
     let parsed = Manifest::parse(&root, &manifest)
         .map_err(|e| format!("the manifest `init` would write does not parse: {e}"))?;
-    if let Some(complaint) = parsed.complaints().first() {
+    if let Some(what) = first_complaint(&parsed) {
         return Err(format!(
-            "the manifest `init` would write is refused: {}. Pass another --name or \
-             --component",
-            complaint.what
+            "the manifest `init` would write is refused: {what}. Pass another --name or \
+             --component"
         ));
     }
     if root.is_dir() {
@@ -880,10 +890,9 @@ pub fn new_component(
     let edited = with_component(&text, &rel)?;
     let parsed = Manifest::parse(root, &edited)
         .map_err(|e| format!("{MANIFEST_NAME} with `{rel}` added does not parse: {e}"))?;
-    if let Some(complaint) = parsed.complaints().first() {
+    if let Some(what) = first_complaint(&parsed) {
         return Err(format!(
-            "{MANIFEST_NAME} with `{rel}` added is refused: {}. Nothing was written.",
-            complaint.what
+            "{MANIFEST_NAME} with `{rel}` added is refused: {what}. Nothing was written."
         ));
     }
     let wanted = |a: &Anchor| a.is_component && a.path == Path::new(&rel);
