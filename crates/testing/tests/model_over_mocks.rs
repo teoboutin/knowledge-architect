@@ -329,15 +329,42 @@ mod unsound {
     use km::declared::PlanKind;
     use km::document::{SlugSite, Trouble};
     use km::foundation::{foundation, Gathered, Phase};
-    use km::table::{Anchors, Entities};
+    use km::table::{Anchors, Entities, Site};
     use km::{
-        EntityFinding, EntryRefusal, Misplacement, ModelFinding, NameClash, NumberedDir,
-        TreeFinding,
+        EntityFinding, EntryRefusal, Misplacement, ModelFinding, NameClash, NumberedDir, Position,
+        Region, Source, TreeFinding,
     };
 
+    /// A one-line region of a file of the tree the run judged.
+    fn line(path: &str, line: u32) -> Option<Source> {
+        let at = Position { line, column: None };
+        Some(Source::File {
+            commit: None,
+            path: PathBuf::from(path),
+            region: Some(Region { start: at, end: at }),
+        })
+    }
+
+    /// A file of the tree the run judged, as a whole.
+    fn file(path: &str) -> Option<Source> {
+        Some(Source::File {
+            commit: None,
+            path: PathBuf::from(path),
+            region: None,
+        })
+    }
+
+    /// A site of a definition, as a duplicate names the others.
+    fn site(file: &str, line: u32) -> Site {
+        Site {
+            file: PathBuf::from(file),
+            line,
+        }
+    }
+
     /// The findings of phase 2 over the project, which is where its run stops, each as its
-    /// location and its kind; a finding of another family fails the test.
-    fn phase_two() -> Vec<(String, TreeFinding)> {
+    /// source and its kind; a finding of another family fails the test.
+    fn phase_two() -> Vec<(Option<Source>, TreeFinding)> {
         let manifest = mock("unsound");
         let model = Model::build(&manifest, &[]).expect("a model");
         let gathered = Gathered::over(&manifest, &model).expect("what the phases read");
@@ -352,7 +379,7 @@ mod unsound {
             .findings
             .iter()
             .map(|f| match f {
-                ModelFinding::Tree(tree) => (f.location(), tree.kind.clone()),
+                ModelFinding::Tree(tree) => (tree.source.clone(), tree.kind.clone()),
                 other => panic!("a finding of another family: {other:?}"),
             })
             .collect()
@@ -363,9 +390,9 @@ mod unsound {
     #[test]
     fn the_stop_keeps_phase_two_s_order() {
         let found = phase_two();
-        let first_files: Vec<&str> = found
+        let first_files: Vec<&Path> = found
             .iter()
-            .map(|(location, _)| location.split(':').next().unwrap_or(""))
+            .map(|(source, _)| source.as_ref().and_then(Source::path).expect("a file"))
             .collect();
         let want: Vec<&str> = vec![
             "agent-config/open-issues",
@@ -389,12 +416,13 @@ mod unsound {
             "parts/the-widget/docs/goals.md",
             "parts/the-widget/docs/tripwires.md",
         ];
+        let want: Vec<&Path> = want.into_iter().map(Path::new).collect();
         assert_eq!(first_files, want, "{found:#?}");
     }
 
     /// The findings of the entity table, phase 3, over the project.
-    /// The definition findings of `unsound`, each with its location.
-    fn phase_three() -> Vec<(String, EntityFinding)> {
+    /// The definition findings of `unsound`, each with its source.
+    fn phase_three() -> Vec<(Option<Source>, EntityFinding)> {
         let manifest = mock("unsound");
         let model = Model::build(&manifest, &[]).expect("a model");
         let anchors = Anchors::of(&manifest, model.listing());
@@ -402,7 +430,7 @@ mod unsound {
             .definition_findings()
             .iter()
             .map(|f| match f {
-                km::ModelFinding::Entities(found) => (f.location(), found.kind.clone()),
+                km::ModelFinding::Entities(found) => (found.source.clone(), found.kind.clone()),
                 other => panic!("not a finding of the entity table: {other:#?}"),
             })
             .collect()
@@ -410,10 +438,11 @@ mod unsound {
 
     /// The one finding of phase 3 that `pick` takes.
     fn one_found(
-        all: &[(String, EntityFinding)],
+        all: &[(Option<Source>, EntityFinding)],
         pick: impl Fn(&EntityFinding) -> bool,
-    ) -> (String, EntityFinding) {
-        let hits: Vec<&(String, EntityFinding)> = all.iter().filter(|(_, k)| pick(k)).collect();
+    ) -> (Option<Source>, EntityFinding) {
+        let hits: Vec<&(Option<Source>, EntityFinding)> =
+            all.iter().filter(|(_, k)| pick(k)).collect();
         assert_eq!(hits.len(), 1, "expected exactly one in {all:#?}");
         hits[0].clone()
     }
@@ -429,11 +458,9 @@ mod unsound {
     }
 
     /// The other sites a duplicate names.
-    fn others(k: &EntityFinding) -> Vec<String> {
+    fn others(k: &EntityFinding) -> &[Site] {
         match k {
-            EntityFinding::Duplicate { others, .. } => {
-                others.iter().map(|s| s.to_string()).collect()
-            }
+            EntityFinding::Duplicate { others, .. } => others,
             other => panic!("not a duplicate: {other:#?}"),
         }
     }
@@ -464,18 +491,18 @@ mod unsound {
         let spec_name =
             |id: &str, clash: NameClash| TreeFinding::SpecNameTaken { id: s(id), clash };
         let plan = "docs/plans/milestones/a-defective-plan";
-        let want: Vec<(&str, TreeFinding)> = vec![
+        let want: Vec<(Option<Source>, TreeFinding)> = vec![
             // A location carries the registers it declares and nothing else, so a missing home
             // is a finding against the location.
             (
-                "agent-config/open-issues",
+                file("agent-config/open-issues"),
                 TreeFinding::NoFileHome {
                     anchor: s("agent-config"),
                     register: s("issue"),
                 },
             ),
             (
-                "docs/open-issues.md",
+                file("docs/open-issues.md"),
                 TreeFinding::RetiredFileHome {
                     file: p("docs/open-issues.md"),
                     register: s("issue"),
@@ -487,14 +514,14 @@ mod unsound {
             // with no README, a stray file and two options files in milestones/; and four names
             // `design@model@a-placed-name-reads-as-nothing-else` refuses.
             (
-                "docs/plans/milestones/Not_An_Id",
+                file("docs/plans/milestones/Not_An_Id"),
                 not_anchor("Not_An_Id", EntryRefusal::NotAnId),
             ),
             // A plan document is a directory, so a spec file and a slice file are each a finding
             // whose repair names the directory, and search/ holds `discussion-<n>.txt` and
             // `design-audit-<n>.txt` alone.
             (
-                "docs/plans/milestones/a-defective-plan/a-slice-file.md",
+                file("docs/plans/milestones/a-defective-plan/a-slice-file.md"),
                 in_milestone(
                     "docs/plans/milestones/a-defective-plan/a-slice-file.md",
                     plan,
@@ -502,14 +529,14 @@ mod unsound {
                 ),
             ),
             (
-                "docs/plans/milestones/a-defective-plan/search/verdicts.md",
+                file("docs/plans/milestones/a-defective-plan/search/verdicts.md"),
                 TreeFinding::StrayInNumbered {
                     path: p("docs/plans/milestones/a-defective-plan/search/verdicts.md"),
                     dir: NumberedDir::Search,
                 },
             ),
             (
-                "docs/plans/milestones/held-twice/register.toml",
+                file("docs/plans/milestones/held-twice/register.toml"),
                 in_milestone(
                     "docs/plans/milestones/held-twice/register.toml",
                     "docs/plans/milestones/held-twice",
@@ -517,7 +544,7 @@ mod unsound {
                 ),
             ),
             (
-                "docs/plans/milestones/no-readme",
+                file("docs/plans/milestones/no-readme"),
                 TreeFinding::NoEntryReadme {
                     path: p("docs/plans/milestones/no-readme"),
                     register: s("milestone"),
@@ -525,52 +552,52 @@ mod unsound {
                 },
             ),
             (
-                "docs/plans/milestones/register.toml",
+                file("docs/plans/milestones/register.toml"),
                 milestones("docs/plans/milestones/register.toml"),
             ),
             (
-                "docs/plans/milestones/stray.md",
+                file("docs/plans/milestones/stray.md"),
                 milestones("docs/plans/milestones/stray.md"),
             ),
             (
-                "docs/plans/milestones/the-widget",
+                file("docs/plans/milestones/the-widget"),
                 not_anchor("the-widget", EntryRefusal::ComponentName),
             ),
             // A file beside a directory that is no milestone is no retired single file of any
             // home, so the layout check names it.
             (
-                "docs/plans/milestones/the-widget.md",
+                file("docs/plans/milestones/the-widget.md"),
                 milestones("docs/plans/milestones/the-widget.md"),
             ),
             (
-                "docs/plans/specs/a-spec-file.md",
+                file("docs/plans/specs/a-spec-file.md"),
                 TreeFinding::SpecFile {
                     path: p("docs/plans/specs/a-spec-file.md"),
                 },
             ),
             (
-                "docs/plans/specs/agent-config/README.md",
+                file("docs/plans/specs/agent-config/README.md"),
                 spec_name("agent-config", NameClash::Location),
             ),
             (
-                "docs/plans/specs/held-twice/README.md",
+                file("docs/plans/specs/held-twice/README.md"),
                 spec_name("held-twice", NameClash::Milestone),
             ),
             (
-                "docs/plans/stray.md",
+                file("docs/plans/stray.md"),
                 TreeFinding::StrayInPlans {
                     path: p("docs/plans/stray.md"),
                 },
             ),
             (
-                km::MANIFEST_NAME,
+                file(km::MANIFEST_NAME),
                 TreeFinding::DeclaredPathMissing {
                     list: s("[walk] skip-files"),
                     path: p("notes/gone.md"),
                 },
             ),
             (
-                "notes/latin1.md:1",
+                line("notes/latin1.md", 1),
                 TreeFinding::Unparsed {
                     // The reason the standard library gives a text read of bytes that are not
                     // UTF-8.
@@ -581,11 +608,11 @@ mod unsound {
             ),
             // A setext heading, which markdown reads and the scanner does not, per
             // `design@model@headings-open-with-hash-marks`.
-            ("notes/structure.md:7", TreeFinding::UnreadHeading),
+            (line("notes/structure.md", 7), TreeFinding::UnreadHeading),
             // A goals home in a Component, which the root alone carries, holding a goal, per
             // `design@model@goal-register-carried-by-the-root-alone`: its repair moves the goal.
             (
-                "parts/the-widget/docs/goals.md",
+                file("parts/the-widget/docs/goals.md"),
                 TreeFinding::ForeignRootHome {
                     home: p("parts/the-widget/docs/goals.md"),
                     register: s("goal"),
@@ -594,7 +621,7 @@ mod unsound {
                 },
             ),
             (
-                "parts/the-widget/docs/tripwires.md",
+                file("parts/the-widget/docs/tripwires.md"),
                 TreeFinding::NoHeadingHome {
                     anchor: s("the-widget"),
                     register: s("tripwire"),
@@ -603,10 +630,6 @@ mod unsound {
                 },
             ),
         ];
-        let want: Vec<(String, TreeFinding)> = want
-            .into_iter()
-            .map(|(location, kind)| (location.to_string(), kind))
-            .collect();
         assert_eq!(phase_two(), want);
     }
 
@@ -615,19 +638,21 @@ mod unsound {
         // A rename that left one behind. The reader who opens either copy is told about the
         // other.
         let all = phase_three();
-        let dup: Vec<&(String, EntityFinding)> = all
+        let dup: Vec<&(Option<Source>, EntityFinding)> = all
             .iter()
             .filter(|(_, k)| duplicate_of(k, "design@unsound@twice-defined"))
             .collect();
         assert_eq!(dup.len(), 2, "{all:#?}");
         assert!(
-            dup.iter().any(|(at, k)| at == "docs/design/planted.md:3"
-                && others(k) == ["docs/design/planted.md:7"]),
+            dup.iter()
+                .any(|(at, k)| *at == line("docs/design/planted.md", 3)
+                    && others(k) == [site("docs/design/planted.md", 7)]),
             "{dup:#?}"
         );
         assert!(
-            dup.iter().any(|(at, k)| at == "docs/design/planted.md:7"
-                && others(k) == ["docs/design/planted.md:3"]),
+            dup.iter()
+                .any(|(at, k)| *at == line("docs/design/planted.md", 7)
+                    && others(k) == [site("docs/design/planted.md", 3)]),
             "{dup:#?}"
         );
     }
@@ -641,29 +666,29 @@ mod unsound {
         let at = |slug: &str, how: Misplacement| one_found(&all, |k| misplaced(k, slug, &how)).0;
         assert_eq!(
             at("too-deep", Misplacement::Level(4)),
-            "docs/design/planted.md:9"
+            line("docs/design/planted.md", 9)
         );
         assert_eq!(
             at("line-head", Misplacement::LineHead),
-            "docs/design/planted.md:11"
+            line("docs/design/planted.md", 11)
         );
         assert_eq!(
             at("in-a-cell", Misplacement::Cell),
-            "docs/design/planted.md:17"
+            line("docs/design/planted.md", 17)
         );
         let stray = Misplacement::NoHome {
             file: PathBuf::from("notes/structure.md"),
             owner: "unsound".to_string(),
         };
-        assert_eq!(at("stray-anchor", stray), "notes/structure.md:3");
+        assert_eq!(at("stray-anchor", stray), line("notes/structure.md", 3));
         assert_eq!(
             at("twice-defined", Misplacement::Inline),
-            "notes/structure.md:5"
+            line("notes/structure.md", 5)
         );
         let (file, _) = one_found(&all, |k| {
             matches!(k, EntityFinding::UnspellableEntryFile { .. })
         });
-        assert_eq!(file, "docs/open-issues/Not_An_Id.md");
+        assert_eq!(file, self::file("docs/open-issues/Not_An_Id.md"));
         // A plan's items: a slug outside its item sections, and one id defined in a milestone's
         // README and in its slice spec, which share one namespace.
         let (item, _) = one_found(&all, |k| {
@@ -673,9 +698,12 @@ mod unsound {
                     if id == "not-an-item"
             )
         });
-        assert!(
-            item.starts_with("docs/plans/milestones/a-defective-plan/README.md"),
-            "{item}"
+        assert_eq!(
+            item.as_ref().and_then(Source::path),
+            Some(Path::new(
+                "docs/plans/milestones/a-defective-plan/README.md"
+            )),
+            "{item:#?}"
         );
         let twice = all
             .iter()
@@ -687,9 +715,12 @@ mod unsound {
         let (frozen, _) = one_found(&all, |k| {
             duplicate_of(k, "thread@a-defective-plan@frozen-twice")
         });
-        assert!(
-            frozen.starts_with("docs/plans/milestones/a-defective-plan/a-step/deliberation.md"),
-            "{frozen}"
+        assert_eq!(
+            frozen.as_ref().and_then(Source::path),
+            Some(Path::new(
+                "docs/plans/milestones/a-defective-plan/a-step/deliberation.md"
+            )),
+            "{frozen:#?}"
         );
         // An id of one segment, reported where it is defined, per
         // `design@model@two-segment-ids`.
@@ -697,7 +728,15 @@ mod unsound {
             &all,
             |k| matches!(k, EntityFinding::OneSegment { id } if id == "lonely"),
         );
-        assert!(lonely.starts_with("docs/design/planted.md:"), "{lonely}");
+        assert_eq!(
+            lonely.as_ref().and_then(Source::path),
+            Some(Path::new("docs/design/planted.md")),
+            "{lonely:#?}"
+        );
+        assert!(
+            lonely.as_ref().and_then(Source::line).is_some(),
+            "{lonely:#?}"
+        );
         // The goal in the Component's goals home defines nothing at phase 3, since the root alone
         // carries the register; phase 2 stops a run first, with the repair.
         let widget = Misplacement::NoHome {
@@ -722,7 +761,7 @@ mod unsound {
                     | EntityFinding::UnsluggedSection { .. }
             )
         });
-        assert_eq!(at, "docs/design/planted.md:13");
+        assert_eq!(at, line("docs/design/planted.md", 13));
         assert!(
             matches!(
                 &lost,
