@@ -118,15 +118,6 @@ impl Finding {
         self.source().and_then(Source::line)
     }
 
-    /// The [`Custom`], where it is mutable: a check that sets a brick of its own finding after it
-    /// built it reaches it here, until its family is converted.
-    pub(crate) fn custom_mut(&mut self) -> Option<&mut Custom> {
-        match self {
-            Finding::Custom(custom) => Some(custom),
-            _ => None,
-        }
-    }
-
     /// The family that produced it, as the `checked:` line names the families.
     pub fn check(&self) -> &'static str {
         match self {

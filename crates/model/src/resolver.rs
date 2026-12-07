@@ -70,7 +70,7 @@ fn missing_owner_repair(kind: impl std::fmt::Display, name: &str) -> String {
 /// Each variant holds what its two texts need beyond the span, so the words are the same wherever
 /// a consumer prints them, per `principle@finding-names-the-repair`. A variant is named for the arm
 /// that refuses, and a `String` field such as `listed` or `carriers` holds text ready to print.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Cause {
     /// A table reference names an anchor nothing declares.
     TableUnknownAnchor {
@@ -370,7 +370,7 @@ const DROP_THE_SUFFIX: &str = "A reference names its target whole: drop the line
 /// What a `path` reference at a plan names inside the plan's directory: what a `README.md` of
 /// the plan reaches by a relative navigation link, per
 /// `design@model@plan-document-path-citation-refused`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct PlanLink {
     /// The plan's directory, project-relative.
     dir: PathBuf,
