@@ -139,8 +139,8 @@ One file per entry in your scratch directory, named as your brief says, holding:
 - **the proposed edit**: for kept, the horizon line and its command, and any rewording of a label
   or a ground; for reworded, the text before and after; for absorbed, the entry it folds into and
   that entry's text after the fold; for converted, the check, what it computes, where it runs, and
-  whether it is small enough to write in the branch; for fired, the issue's kind and title, or the
-  decision reopened, as its response says; for a deletion, the texts that cite the entry, from the
+  whether the work's scope admits it or the `todo` issue that names it, per condition 1 of the
+  standard; for fired, the issue's kind and title, or the decision reopened, as its response says; for a deletion, the texts that cite the entry, from the
   `referenced at` part of `{{command}} show`, and a `rejected` entry among them kept on a doubt;
 - **the proposed outcome**: where it goes, one of those
   `agent@knowledge-architect-tripwire-auditor@outcome-table` and

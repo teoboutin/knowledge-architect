@@ -118,17 +118,18 @@ On a branch of its own, `release-<version>`, under the Git rules of the root `CL
    `rejected@knowledge-architect@dev-profile-opt-level` reopens, under
    `skill@knowledge-architect-design`. This repository's pin is `"self"` and never moves, so the
    release is its occasion for the re-check that `skill@knowledge-architect-setup@moving-the-pin`
-   gives a pin move. Then `cargo x gates --require-rebased`, then the push, and the review
+   gives a pin move. Then each tripwire whose horizon passes at this release's tag is deleted on
+   this branch, ahead of the tag, in a commit that names the tag as the occasion, as its horizon's
+   exit says: no branch is opened between this branch's merge and the tag of step 11, and the
+   review below reads the deletion. Then `cargo x gates --require-rebased`, then the push, and the
+   review
    under `skill@knowledge-architect-review`. Its axes include
    `agent@klarch-changelog-reviewer`, dispatched on `v<previous>..<commit under review>`, the head's commit at the dispatch: every change of the range
    has the entries the policy owes, and each entry's class, category and crate are right, per `design@knowledge-architect@changelog-reviewed-at-the-release`. The axis is one agent
    or several, each briefed with some of its predicates or a sub-range of that range, at your
    judgement; an entry's net effect, per `design@knowledge-architect@changelog-entries`, is judged
    by an agent given the whole range. A repair lands as `skill@knowledge-architect-review@what-review-leaves` says, and
-   each of steps 2 and 4 to 8 whose result the repair changes runs again on the head. A tripwire
-   whose horizon passes at this release's tag is deleted on this branch, as its horizon's exit
-   says: no branch is opened between this review and the tag of step 11, made on main once this
-   branch merges.
+   each of steps 2 and 4 to 8 whose result the repair changes runs again on the head.
 
 ## Merge, then publish `##merge-then-publish`
 

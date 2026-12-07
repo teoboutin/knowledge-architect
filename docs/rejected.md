@@ -129,7 +129,11 @@ select a version for the requirement `knowledge-architect-agent-skills = "=0.99.
 ### The session pushing a release's tag, and deleting a pushed one, where the owner did not ask it to `##session-pushes-the-release-tag`
 
 `live`. Refuted by an observation of an outside tool: the harness's auto mode refused the tag push
-to the session in the release of 0.10.0, before `git tag` ran. The deletion pushes the same ref,
+to the session in the release of 0.10.0, before `git tag` ran, a push the release skill gave the
+session as its own step, with no request of the owner that the report records. A push the owner
+asked the session to run, in the release of 0.11.0, ran with no refusal; which condition separates
+the two is not established, as
+`design@knowledge-architect@owner-pushes-the-release-tag` says. The deletion pushes the same ref,
 and its refusal is assumed from the push's, not seen.
 
 ### The session reading a new crate's trusted publisher itself `##session-reads-the-trusted-publisher`

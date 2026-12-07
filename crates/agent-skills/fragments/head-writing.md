@@ -60,7 +60,7 @@ as a new member does.
 commit message, a decision with a head takes no line in the commit that writes it: the head holds
 its nearest rival and the fact that defeated it. Those two records keep their line per decision, its
 choices, its nearest rival and the fact that defeated it, and owe no other. A decision with no head
-keeps its line in the commit that implements it. The mapping of a thread to its entries' slugs is
+keeps its line in the commit that implements it. The mapping of a thread to its entries is
 kept, as the rule on the slug of a thread's decision says.
 
 %% The final check and the claim check restated at it are stated by this fragment alone, one

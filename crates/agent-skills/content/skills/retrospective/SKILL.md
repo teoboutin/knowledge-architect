@@ -64,8 +64,7 @@ Each item quotes the instruction, says what happened when it was followed, and w
 instead.
 %% A needless item names one task at one moment, and its repair weighs every other occasion the
 %% instruction serves, per `design@agent-skills@one-session-cost-weighed-before-removal`. A cost
-%% imposed by a rule about code goes to the standing question on those rules, which
-%% `tripwire@agent-skills@shape-findings-fragment-code` reads.
+%% imposed by a rule about code goes to the standing question on those rules.
 A needless item names the task and the moment it was met. A cost that a rule about code, tests or
 the split into Components imposed is answered under the standing question on those rules below, not
 as a needless item.

@@ -5,8 +5,8 @@ kind: design
 
 ## Summary
 
-The reader names as a cut by the harness every `... (truncated <N> chars)` that opens a line of a
-kept line's text. A subagent's shell command whose output prints transcript text, such as the
+The reader names as a cut by the harness every `... (truncated <N> chars)` that opens a line of the
+text of a tool line, or of an injected line other than a shell's or a command's output. A subagent's shell command whose output prints transcript text, such as the
 reader's own tests or the reader run over a fixture, prints that marker on a line of its own, so
 the header names a cut that does not exist, with a path a reader may try to open.
 

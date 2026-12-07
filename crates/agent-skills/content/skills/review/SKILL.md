@@ -111,7 +111,8 @@ message of the owner the brief names.
 %% `design@agent-skills@report-written-through-the-shell`, and its return as text
 %% `design@agent-skills@reviewer-returns-its-report-whole`.
 - **Every brief names a path for the reviewer's report, in its scratch directory, and asks the
-  reviewer to write it and return it as `primer@dispatching-work` says.** The file is the copy the
+  reviewer to write it as `primer@dispatching-work` says, and to return the same report whole as
+  text.** The file is the copy the
   record of the review is built from, since a compaction of the conversation keeps no report, and
   the text returned keeps the findings in the transcript the transcript reviewer reads.
 %% One independent verification of a finding: `design@agent-skills@at-least-one-independent-verification`.

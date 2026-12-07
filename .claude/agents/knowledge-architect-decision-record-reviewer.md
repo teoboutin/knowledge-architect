@@ -105,8 +105,8 @@ carries the argument. A reason that fits in one comment at one site, about that 
 fails test 2.
 
 **A head carries the intent it serves, its shape and the standing argument, not implementation.**
-How the project is arranged to reach its goals belongs here, each head citing the goal it derives a
-constraint from; what a Component is for belongs
+How the project is arranged to reach its goals belongs here, each head that derives a constraint
+from a goal citing that goal; what a Component is for belongs
 here too, and what the project is for is its goals home's. How a particular function does its
 work belongs in a comment at that function. The test: **if changing a piece of code would force a
 change to the design home, it is design; if the design home would be unaffected, it is a comment.**
@@ -375,7 +375,7 @@ as a new member does.
 commit message, a decision with a head takes no line in the commit that writes it: the head holds
 its nearest rival and the fact that defeated it. Those two records keep their line per decision, its
 choices, its nearest rival and the fact that defeated it, and owe no other. A decision with no head
-keeps its line in the commit that implements it. The mapping of a thread to its entries' slugs is
+keeps its line in the commit that implements it. The mapping of a thread to its entries is
 kept, as the rule on the slug of a thread's decision says.
 
 **The final check.** Before the commit that writes a head, run every binding rule on what a head

@@ -12,6 +12,9 @@ decision have to be argued again? If yes, it is in the head.** If no, it is deli
 %% The table: `design@agent-skills@heads-stand-on-argument`. The weak form and its guard:
 %% `design@agent-skills@fork-choice-in-weak-form`; whose ranking a fork's choice names:
 %% `design@agent-skills@fork-choice-names-whose-ranking-it-was`.
+%% The approval row's last sentence: a ruling read by its direction,
+%% `design@agent-skills@ruling-read-by-its-direction`, and a default ruled before the merge,
+%% `design@agent-skills@default-ruled-before-merge`.
 **A head stands on its argument.** Most decisions are proposed, argued over their costs and rivals,
 and approved by the owner. The head records such a decision on that argument, with its costs and
 rivals in its body or in the `rejected` entries it cites. What the owner brings lands by its kind:

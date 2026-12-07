@@ -98,7 +98,8 @@ decides nothing against an argument.
   irreversible plan is reversible, running the migration is not. Held
   work is named as held, with what it waits for; it is never silently
   completed and never silently dropped. And at the design audit of a
-  slice or a spec, a load-bearing gap stops the work, as
+  slice or a spec, a load-bearing gap stops the part of the work that
+  rests on what the gap defeats, as
   `skill@knowledge-architect-planning@working-a-slice` says, whatever
   the other cases would hold or let proceed. Presenting the finding reopens
   the thread, with the finding noted on its ledger line; it closes again
@@ -320,8 +321,8 @@ carries the argument. A reason that fits in one comment at one site, about that 
 fails test 2.
 
 **A head carries the intent it serves, its shape and the standing argument, not implementation.**
-How the project is arranged to reach its goals belongs here, each head citing the goal it derives a
-constraint from; what a Component is for belongs
+How the project is arranged to reach its goals belongs here, each head that derives a constraint
+from a goal citing that goal; what a Component is for belongs
 here too, and what the project is for is its goals home's. How a particular function does its
 work belongs in a comment at that function. The test: **if changing a piece of code would force a
 change to the design home, it is design; if the design home would be unaffected, it is a comment.**
@@ -460,7 +461,7 @@ In the plan document the
 thread becomes an item, which the plan document cites by its checked form,
 from inside its own plan only, per `skill@knowledge-architect-planning`;
 the plain form stays there only in the harvest row's mapping of a thread to
-its entries' slugs, which `skill@knowledge-architect-decision-recording@head-writing` states. When the natural name is a
+its entries, which `skill@knowledge-architect-decision-recording@head-writing` states. When the natural name is a
 common prose word, choose a two-word slug so references stay unambiguous.
 
 **Granularity.** Every proposal either party made is a thread. A
@@ -498,7 +499,7 @@ State the groups with the closure, since the record is assembled from what the d
 The thread stays one thread in the ledger. Each decision that earns an entry takes its slug when
 its entry is written, by the rule on a new entry's slug of
 `skill@knowledge-architect-decision-recording@head-writing`, and the text that keeps the deliberation
-maps the thread to those slugs.
+maps the thread to those entries.
 Each decision is recorded in one line, its choices, its nearest rival and the fact that defeated
 it: in the plan document's decided design on the full path, in the commit message on the bounded
 path.

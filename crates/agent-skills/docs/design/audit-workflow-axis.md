@@ -270,8 +270,7 @@ met. `goal@agents-get-a-complete-workflow` asks that an agent carry each activit
 the workflow and its project provide, so an instruction one session did not need still serves the
 sessions that meet its other moments. The nearest rival, a removal on the finding alone, lets one
 session's report take from every other session an instruction it needs, and no procedure reports
-the loss until a later session lacks it, which
-`tripwire@agent-skills@needless-removal-found-missing` watches. The weighing is the owner's
+the loss until a later session lacks it. The weighing is the owner's
 argument, recorded on its merits, and the move a repair the owner named; preferring it to a removal
 where it closes the cause is the session's reading of that argument.
 
