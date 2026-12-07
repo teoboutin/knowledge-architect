@@ -113,6 +113,21 @@ pub(crate) fn dir_name(branch: &str) -> String {
     branch.replace('/', "+")
 }
 
+/// The path of the feature worktree `branch` has, or would have, in the pool of the clone `root`
+/// lies in; nothing is read there and nothing is written. The location is computed here alone, per
+/// `design@worktree-pool@feature-worktree-verb`, so `klarch transcript list --branch` asks for it.
+///
+/// # Errors
+///
+/// When git cannot give the clone's common directory, with git's message.
+pub fn feature_path(root: &Path, branch: &str) -> Result<PathBuf, String> {
+    Ok(features_path(&Pool::open(root)?, branch))
+}
+
+fn features_path(pool: &Pool, branch: &str) -> PathBuf {
+    pool.features().join(dir_name(branch))
+}
+
 /// The worktree [`feature`] makes, and its refusals, with nothing printed.
 pub(crate) fn feature_worktree(root: &Path, args: &FeatureArgs) -> Result<Made, String> {
     // The refusals that write nothing. The branch name first, before any path is computed from
@@ -165,7 +180,7 @@ pub(crate) fn feature_worktree(root: &Path, args: &FeatureArgs) -> Result<Made, 
     }
     let pool = Pool::open(root)?;
     let features = pool.features();
-    let path = features.join(dir_name(branch));
+    let path = features_path(&pool, branch);
 
     // The first write: the worktree's directory, created exclusively, as `take` creates a slot's,
     // since git accepts an existing empty directory, so two runs never share one.

@@ -608,7 +608,8 @@ under it, as a worktree under the root is; `--all-projects` reads every project'
   session.
 - **`list`** prints one row per session, oldest first: its handle, its first and last time, its git
   branches, its count of lines the owner typed, of compactions and of subagents, and its first
-  message from the owner. `--branch` keeps the sessions that worked on a branch, `--containing` the
+  message from the owner. `--branch` keeps the sessions that worked on a branch, by a line that
+  carries it or a line whose `cwd` lies in its feature worktree, `--containing` the
   sessions holding a text the owner typed, and `--since <YYYY-MM-DD>` those whose last line is on or
   after the date, in UTC. In the text `--containing`, `--from` and `--to` take, a space matches any
   whitespace of the owner's line but a line break, a non-breaking space included.

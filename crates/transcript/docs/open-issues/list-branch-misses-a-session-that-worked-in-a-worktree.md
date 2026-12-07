@@ -6,9 +6,10 @@ kind: defect
 ## Summary
 
 `list --branch <branch>` finds the sessions of which at least one chain line carries that branch in
-its `gitBranch` field. A session that worked on a branch from a linked worktree can carry it in none
-of its chain lines, each naming the branch the main checkout had or another one, and `--branch` then
-does not list it. The review skill finds a branch's sessions with `--branch`, so the transcript
+its `gitBranch` field, or has a `cwd` inside the branch's feature worktree. A session that worked on
+a branch from another linked worktree, one that is not the branch's feature worktree, can carry the
+branch in none of its chain lines, each naming the branch the main checkout had or another one, and
+`--branch` then does not list it. The review skill finds a branch's sessions with `--branch`, so the transcript
 review can miss the session that did the work.
 
 ## Details
@@ -16,7 +17,8 @@ review can miss the session that did the work.
 ### What
 
 `design@transcript@transcript-query-verbs`: "`list --branch` computes the sessions that worked on a
-branch from the `gitBranch` field every chain line carries". The reader collects that field in
+branch from the `gitBranch` field every chain line carries, or from a `cwd` inside the branch's
+feature worktree". The reader collects that field in
 `path@transcript@src/reader.rs`, in `Corpus::cut`, which cuts a top-level file into sessions and
 keeps each distinct `gitBranch` value of a session's chain lines as its branches. The filter,
 `session_kept` in `path@transcript@src/command.rs`, keeps a session when any of those branches
@@ -63,11 +65,10 @@ Ruled out: a change to the field's reading since the release of 0.9.0, as
 `design@transcript@transcript-directory-resolution` makes a worktree's sessions the project's, which
 is a different question: the session is found under the project, and the branch filter drops it.
 
-A session that enters a feature worktree with `EnterWorktree`, as `primer@feature-worktrees` has
-every session do, is not such a case, measured: the transcript of a session that entered its
-worktree so carries `gitBranch` `main` on its 47 lines before the entry and the worktree's branch
-on its 21 lines after, counted by reading the `gitBranch` field of each line of that session's
-transcript file, so `list --branch` finds it.
+A session that moves into its feature worktree by `cd`, as `primer@feature-worktrees` has every
+session do, is not such a case: its lines keep the `gitBranch` of before the move, measured, per
+`path@agent-skills@docs/grounding/claude-code-worktrees.md`, and their `cwd` lies in the branch's
+feature worktree, which `--branch` matches, tested in `path@testing@tests/transcript.rs`.
 
 ### Why it matters
 
@@ -81,7 +82,7 @@ compute the sessions that worked on a branch for that review.
 
 A discussion under `skill@knowledge-architect-design`, since a fix changes what
 `design@transcript@transcript-query-verbs` says `--branch` computes, that measures the field over
-worktree sessions and either widens what `--branch` matches, for instance a line whose `cwd` is a
-worktree that had the branch checked out, which git cannot tell once the worktree is removed, or has
-the review skill name `--containing` for that case; with a test over a fixture of a worktree
-session.
+sessions in linked worktrees other than feature worktrees and either widens what `--branch` matches,
+for instance a line whose `cwd` is a worktree that had the branch checked out, which git cannot tell
+once the worktree is removed, or has the review skill name `--containing` for that case; with a test
+over a fixture of such a session.

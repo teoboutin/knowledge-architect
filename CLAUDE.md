@@ -170,7 +170,7 @@ subagent, per
 **A session whose branch changes or adds a skill or an agent under .claude, which
 `git diff --name-only origin/main...HEAD -- .claude/` lists, follows the branch's copy, not the one the
 harness loaded.** The harness loads the skills and the agents from the directory a session starts
-in, the main checkout, and keeps them after `EnterWorktree`, so the Skill tool, under a skill's own
+in, the main checkout, and keeps them after a `cd`, so the Skill tool, under a skill's own
 name, and a dispatch by agent type give the main branch's copy, per
 `design@agent-skills@no-remedy-for-the-main-branch-copies`. Such a skill is read whole
 from the feature worktree's file with Read, in place of the Skill tool. Such an agent, dispatched at

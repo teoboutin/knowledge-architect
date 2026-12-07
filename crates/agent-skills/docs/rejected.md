@@ -1131,10 +1131,14 @@ is frozen once its slice lands, without a second home that drifts. It is kept he
 remains that the kept design keeps the audit's work small:
 `issue@agent-skills@a-slice-audit-s-work-may-stay-above-half-the-worklist-bound`.
 
-### A session that enters its feature worktree by `cd` `##session-enters-by-cd`
+### A session that enters its feature worktree with the harness's `EnterWorktree` `##session-enters-by-enter-worktree`
 
-`live`. A session would move into its feature worktree by `cd` in its shell. It was not kept because
-the move does not hold: measured with Claude Code 2.1.337, the working directory reverted at the
-next call in one run of three, as `path@agent-skills@docs/grounding/claude-code-worktrees.md`
-records; the harness's `EnterWorktree` moves the working directory, the write access and the
-project configuration together.
+`live`. A session would enter its feature worktree with `EnterWorktree` and its `path` argument, and
+leave it with `ExitWorktree`. Not kept: measured with Claude Code 2.1.337, as
+`path@agent-skills@docs/grounding/claude-code-worktrees.md` records, the tool isolates the session
+and every subagent it dispatches to the worktree, so a reviewer is refused a command in its slot
+under `.git/` and the write of its report in its scratch directory; the session keeps the main
+checkout's skills and agents, as after a `cd`; the owner reported that the `CLAUDE.md` it loads is
+the main checkout's and that the session already writes in the worktree; and it asks the owner's
+approval at each entry outside the harness's own directory. A `cd` gives the same working directory
+with none of the refusals.

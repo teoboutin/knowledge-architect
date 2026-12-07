@@ -8,9 +8,7 @@ kind: todo
 The reader does not know the top-level `type` values `relocated` and `worktree-state`, which the
 harness writes in a session that enters a worktree with `EnterWorktree`, so every run whose
 transcripts hold one names both in its header as unrecognised, with the line asking for a finding
-on the checker. `primer@feature-worktrees` has every session that changes a project enter its
-feature worktree so, so the header of nearly every later transcript will name them. They are to be
-measured and classed, as the types of the inventory of `path@transcript@src/inventory.rs` were.
+on the checker. They are to be measured and classed, as the types of the inventory of `path@transcript@src/inventory.rs` were.
 
 ## Details
 

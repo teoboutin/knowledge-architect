@@ -63,6 +63,52 @@ fn transcript_sessions_are_cut_at_a_new_id_and_a_root_that_is_no_compaction() {
     assert!(rows[0].starts_with("bbbbbbbb#2 "), "{stdout}");
 }
 
+/// The claim: `list --branch` and `search --branch` keep a session that moved into the branch's
+/// feature worktree by `cd`, whose lines carry `gitBranch` `main`, then `HEAD`, as the harness
+/// writes them, and a `cwd` there; and not one whose `cwd` lies in the worktree of another branch
+/// whose directory name extends this one's, per `design@transcript@transcript-query-verbs`.
+/// Mutations checked: in `session_kept` of `path@transcript@src/command.rs`, the `cwd` match
+/// `|| worktree` made `&& worktree`; caught. In `with_branch_worktree` of `path@cli@src/cli/mod.rs`,
+/// `*worktree = knowledge_architect_worktree_pool::feature_path(root, &branch).ok();` made
+/// `*worktree = None; let _ = (root, branch);`; caught.
+#[test]
+fn transcript_branch_keeps_a_session_that_moved_into_the_branch_s_feature_worktree() {
+    let (sandbox, config) = transcript_case("worktree", "worktree-branch");
+    // The worktrees' directories, so their spelling is compared canonicalized where git's differs.
+    for name in ["feat+x", "feat+xy"] {
+        std::fs::create_dir_all(sandbox.path(&format!(".git/klarch/features/{name}")))
+            .expect("a feature worktree's directory");
+    }
+    let run = |args: &[&str]| {
+        let mut all = vec!["transcript"];
+        all.extend_from_slice(args);
+        run_with_env(&sandbox.dir, &all, &[("CLAUDE_CONFIG_DIR", &config)])
+    };
+
+    let (stdout, stderr, code) = run(&["list", "--branch", "feat/x"]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    let rows: Vec<&str> = stdout.lines().filter(|l| !l.starts_with('#')).collect();
+    assert_eq!(rows.len(), 1, "{stdout}");
+    assert!(rows[0].starts_with("aaaaaaaa "), "{stdout}");
+
+    let (stdout, stderr, code) = run(&["search", "--branch", "feat/x", "the work of"]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    assert!(stdout.contains("the work of feat/x"), "{stdout}");
+    assert!(!stdout.contains("the work of feat/xy"), "{stdout}");
+
+    // No session: exit 1, as for any list that keeps none.
+    let (stdout, _, code) = run(&["list", "--branch", "feat/none"]);
+    assert_eq!(code, 1, "{stdout}");
+    assert_eq!(
+        stdout
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.is_empty())
+            .count(),
+        0,
+        "{stdout:?}"
+    );
+}
+
 /// A cleared session is listed apart, found by its first owner message, and its `/clear` is the
 /// owner's command, per `design@transcript@transcript-session-split`.
 #[test]

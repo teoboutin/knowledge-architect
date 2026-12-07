@@ -47,10 +47,5 @@ merge meets it, in every project that follows `primer@feature-worktrees` with th
 
 ### What would close it
 
-A measurement of what lifts the refusal, then a design discussion under
-`skill@knowledge-architect-design` reopening
-`design@agent-skills@session-enters-by-enter-worktree` or
-`design@worktree-pool@feature-worktrees-under-the-common-directory` on it: a dispatch made after
-`ExitWorktree`, a pool or a feature worktree placed elsewhere, or a setting the setup skill asks
-for; and the instruction built, with a review whose reviewers each use their own slot from a session
-that follows it.
+A review before a merge whose reviewers each use their own slot, dispatched from a session that
+moved into its feature worktree by `cd`, as `design@agent-skills@session-moves-in-by-cd` has it.

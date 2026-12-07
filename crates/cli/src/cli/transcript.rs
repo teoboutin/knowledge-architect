@@ -27,7 +27,8 @@ pub enum TranscriptVerb {
 /// The arguments of `transcript list`.
 #[derive(Args)]
 pub struct TranscriptListArgs {
-    /// Keep a session one of whose lines carries this git branch.
+    /// Keep a session one of whose lines carries this git branch, or has its directory in the
+    /// branch's feature worktree.
     #[arg(long, value_name = "BRANCH")]
     pub branch: Option<String>,
     /// Keep a session holding a line the owner typed whose text contains TEXT.
@@ -111,7 +112,8 @@ pub struct TranscriptSearchArgs {
     /// Search tool calls and tool results too.
     #[arg(long)]
     pub tools: bool,
-    /// Search only the sessions one of whose lines carries this git branch.
+    /// Search only the sessions one of whose lines carries this git branch, or has its directory
+    /// in the branch's feature worktree.
     #[arg(long, value_name = "BRANCH")]
     pub branch: Option<String>,
     /// Search only the sessions whose last line is on or after DATE, `YYYY-MM-DD`, in UTC.
@@ -145,6 +147,7 @@ impl From<TranscriptVerb> for knowledge_architect_transcript::TranscriptVerb {
         match verb {
             TranscriptVerb::List(a) => Self::List(ListOptions {
                 branch: a.branch,
+                branch_worktree: None,
                 containing: a.containing,
                 since: a.since,
                 all_projects: a.all_projects,
@@ -178,6 +181,7 @@ impl From<TranscriptVerb> for knowledge_architect_transcript::TranscriptVerb {
                 tool: a.tool,
                 tools: a.tools,
                 branch: a.branch,
+                branch_worktree: None,
                 since: a.since,
                 all_projects: a.all_projects,
                 subagents: a.subagents,
