@@ -108,7 +108,9 @@ on each form listed.
 **A change of an internal form that changes what agents do in a project still takes its changelog
 entry**, as a change of a skill does, per `design@knowledge-architect@skill-change-is-a-patch`: it
 is owed for what agents do, not for the form. No machine-readable form of what `klarch` prints is
-built: data a consumer needs is offered by the Rust library, as the finding types are.
+built: data a consumer needs is offered by the Rust library, as the finding types are, per
+`design@knowledge-architect@a-finding-is-an-enum-of-kinds`, and
+`rejected@knowledge-architect@machine-readable-checker-output` records the form not built.
 
 The nearest rival names each form the installed text has an agent read and act on, from
 `goal@agents-get-a-complete-workflow`: a change of such a form would change what a project's agents
@@ -206,6 +208,45 @@ The design this decision did not keep: `rejected@knowledge-architect@non-exhaust
 **Relies on:**
 
 - `design@knowledge-architect@zero-x-minor-takes-the-second-number`
+
+### A finding is an enum of kinds whose text the crate holding the kind builds from its bricks, and an extension builds only the variant `Custom` `##a-finding-is-an-enum-of-kinds`
+
+`model`'s `ModelFinding` holds the findings of phases 1 to 3, and `check`'s `Finding` holds
+`Model(ModelFinding)`, the findings of the last phase and of `commits`, and `Custom`. Each holds one
+variant per family, wrapping an enum of that family's kinds, and a variant `Custom`, which an
+extension builds with its check's name, its kind's name, its source, its two texts and its fix. A
+kind's variant holds the bricks its text needs, and the crate that holds the variant builds the two
+texts of `principle@finding-names-the-repair` from those bricks and a render context, the command
+and the tree judged. A repair that depends on the cause is a brick, or one variant per cause. No
+family of knowledge-architect raises `Custom`.
+
+The consumer interface, per `design@knowledge-architect@this-repository-s-consumer-interface`, is
+`Finding` and `ModelFinding` read through the methods that return a finding's source, its fix, its
+two texts and its `Custom`, built by an extension only as `Custom`, and the types `Custom`,
+`Source`, `Region`, `Position`, `Fix` and `CommitId` at `knowledge_architect::`. Every other
+variant, the family enums and their bricks are internal: `pub`, so this repository's tests match
+them, and documented as internal, as the text a variant renders is, per
+`design@knowledge-architect@printed-output-internal-unless-named`. So a check removed with its
+variant, or a variant whose bricks change, changes no consumer interface. The enums are exhaustive,
+per `design@knowledge-architect@ne-minimal`.
+
+- **A kind and a text built at the site, beside it, lose**,
+  `rejected@knowledge-architect@finding-kind-beside-its-text`: the site writes both, so a kind can
+  disagree with its text, and a test of the kind passes over a wrong text.
+- **One renderer of every variant, in `check` or in `cli`, loses**: it would bring back
+  `rejected@model@cause-words-in-the-lints`, since `show` and a writer's refusal print the words of
+  `model`'s variants with no check linked, per `design@model@cause-words-in-the-resolver`; and in
+  `cli` it would make a cycle, since `model` and `query` render causes and `cli` depends on both.
+- **Internal variants over an extension that builds the checker's variants and gets their text**,
+  `rejected@knowledge-architect@extension-builds-the-checker-s-variants`: the owner ranked a check
+  removed or a variant reshaped with no change of the consumer interface above one text per kind
+  for an extension, which no goal ranks.
+
+**Relies on:**
+
+- `design@model@cause-words-in-the-resolver`
+- `design@knowledge-architect@printed-output-internal-unless-named`
+- `design@knowledge-architect@ne-minimal`
 
 ### Each published crate ships a whitelist of files `##package-include-whitelist`
 

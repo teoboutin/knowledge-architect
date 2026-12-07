@@ -91,6 +91,10 @@ fn report(judgement: &Judgement) {
     out!("{}", counts(report, judgement.tree));
     if !report.findings.is_empty() {
         outln!();
+        // The findings are printed in the report's order, which the run sets where it collects
+        // each family: the families in the order the run calls them, `agents` first, since a
+        // stale install explains a reference finding below it, then each extension; inside a
+        // family, by source, as `sort_by_source` orders it. A sort here would lose the first.
         for finding in &report.findings {
             outln!("{}", finding.rendered(&judgement.context));
         }

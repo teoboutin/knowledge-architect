@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-43 entries
+44 entries
 
 | kind | title |
 | --- | --- |
@@ -19,6 +19,7 @@
 | deferred | [The citation regime could be offered by `check` over any pinned text](citation-regime-over-any-pinned-text.md) |
 | deferred | [The agent configuration serves one provider's harness](configuration-for-several-agent-providers.md) |
 | deferred | [A project cannot reference an entry of another project](cross-project-references.md) |
+| deferred | [A finding carries a fix, which `check --fix` applies, and no suggestion an editor or an agent could offer beside it](no-suggestion-is-carried-beside-a-fix.md) |
 | design | [The repair of a bare id names only the live entry, where the span names an entry the work removed](a-bare-id-repair-retargets-a-span-that-names-a-removed-entry.md) |
 | design | [A generated index that conflicts at a rebase stop cannot always be regenerated](a-generated-index-at-a-rebase-stop-cannot-always-be-regenerated.md) |
 | design | [A plan item named as a plain `#<id>`, inside its plan or outside it, is read by no check](a-plain-hash-item-name-is-read-by-nothing.md) |

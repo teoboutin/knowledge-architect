@@ -227,6 +227,14 @@ git's listing after normalising line endings: a file git does not list, such as 
 the namespace, is never removed, since git holds no copy of it. The generated files alone, the rival, lost: repairing the installed set costs little, and it removes the
 install-then-index sequence from an upgrade.
 
+The list is enforced in one place, `apply` in `path@check@src/commands/apply.rs`, the one writer of
+the installed set and of the generated files into the working tree and git's index, which every
+command that writes them there calls. It
+refuses, before its first write, a fix that is none of the listed kinds, whoever produced it, an
+extension's `Custom` included, and the whole set of fixes with it. An extension's write of a file
+of its own generated list is of the generated kind. So a finding that carries a fix of an unlisted
+kind is refused at the one place every writer passes, and no producer of a fix can widen the list.
+
 The design this decision did not keep: `rejected@check@fix-converting-old-entries`.
 
 **Relies on:**
@@ -249,6 +257,9 @@ exit code are the run's. With no fix to apply, the first check is the run's.
 
 The fixes are data the findings carry, so one full check decides what is wrong and what `--fix`
 repairs: each judgement is made once, and a reader of the report sees which findings a fix repairs.
+A fix as data, a write of a text to a path or a removal of a path, can be compared by a test and
+checked by `apply` before it is written, which a fix that applies itself cannot,
+`rejected@check@fix-as-a-trait-object`.
 The nearest rival repairs the installed files before the gate of phases 1 to 3, since their bytes
 do not depend on the model, from a comparison made apart from the findings,
 `rejected@check@installed-repairs-before-the-gate`. One source of fixes over that rival: the session

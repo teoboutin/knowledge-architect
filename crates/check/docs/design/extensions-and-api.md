@@ -38,6 +38,10 @@ table alone, prepares no extension.
 **`check`'s summary prints its own count lines, then each extension's**, and the list of checks
 performed names `check`'s checks, then each extension's.
 
+The hooks over an extension that drives the run itself, `rejected@check@extension-drives-the-run`:
+what each hook returns is needed at a point of the run that only the checker's sequence reaches,
+and every command of `cli::run` then serves the extension with no code of its own.
+
 **Relies on:**
 
 - `design@knowledge-architect@phases-gate-the-report`

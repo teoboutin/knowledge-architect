@@ -335,3 +335,28 @@ of the tree as it is, and a reference to what it defined is reported as unresolv
 `live`. It assumed the attribute prevents breakage. It relabels a break that hits only the consumers
 who opted into an exhaustive match, and removes that option from every consumer. Under 0.x it buys
 no version number, because major and minor both bump 0.MINOR.
+
+### A finding's kind beside a text built at the site that raises it `##finding-kind-beside-its-text`
+
+`live`. A finding would hold a kind, as a string `{ check, name }` or as an enum, and the two texts
+its site formats. The site writes both, so the kind can disagree with the text, and a test that
+compares the kind passes over a wrong text; a kind held as a string also fails silently when it is
+renamed, as the classifiers that told a finding by its text did. The variant that holds its bricks,
+whose text the crate holding it builds, has one source for both.
+
+### An extension that builds the checker's variants and gets their text `##extension-builds-the-checker-s-variants`
+
+`live`. An extension would raise a kind of the checker, such as a dangling reference, and get the
+checker's text for it. Every variant and its bricks would then be consumer interface, so a check
+removed with its variant, or a variant reshaped, would be a breaking change of the library. It
+stays live as a fork's choice: the owner ranked internal variants above one text per kind for an
+extension, which no goal ranks.
+
+### A machine-readable form of the checker's output made consumer interface `##machine-readable-checker-output`
+
+`live`. `klarch` would print its findings and its outcomes in a form such as JSON that a consumer
+relies on. No goal names a consumer that reads the checker's output from another language, and the
+Rust library at `knowledge_architect::` already gives a consumer every finding as data. The owner
+reported, as a judgement of expected use, that such a form would serve little or no purpose. The JSON that `klarch transcript` and
+`klarch worktree` print, which a saved workflow reads, stays internal, per
+`design@knowledge-architect@printed-output-internal-unless-named`, and is outside this alternative.

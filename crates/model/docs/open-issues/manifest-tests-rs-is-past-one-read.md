@@ -26,7 +26,7 @@ the next work that changes the file's code, per `design@agent-skills@split-issue
 - That branch placed its later tests of the key spelling in `path@model@src/manifest/toml_key.rs`
   rather than here, for the same signal.
 
-A later instance: the work of `spec@plans@structured-findings` converted the assertions of its tests from a finding's text to its variant, and decided no split of the file, since a move beside the conversion of each site would hide it. Measured again after its conversion: a Read of all 2070 lines, with no size override, was refused at 31919 tokens, against a reader's limit of 25000, so the size signal still holds. The weighing passes to the next work that changes the file's code after it.
+A later instance: the work that made a finding an enum of kinds, `design@knowledge-architect@a-finding-is-an-enum-of-kinds` converted the assertions of its tests from a finding's text to its variant, and decided no split of the file, since a move beside the conversion of each site would hide it. Measured again after its conversion: a Read of all 2070 lines, with no size override, was refused at 31919 tokens, against a reader's limit of 25000, so the size signal still holds. The weighing passes to the next work that changes the file's code after it.
 
 ### Why it matters
 

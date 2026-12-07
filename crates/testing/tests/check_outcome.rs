@@ -1,7 +1,8 @@
 //! The tests of the checker's commands, `check` in its three modes, `commits`, `index` and
 //! `install-agent-skills`, over the library: each runs a command as the binary's dispatch does,
 //! with no extension registered, and asserts on the outcome it returns, the findings' variants and
-//! sources, the files written and the fixes, per `spec@plans@structured-findings`. What the binary
+//! sources, the files written and the fixes, per
+//! `design@knowledge-architect@cause-text-by-fragment-unless-absence`. What the binary
 //! prints of them, its verdict line and its exit codes, stays tested in `path@testing@tests/binary.rs`.
 //!
 //! A test file at the root of `tests/` is a crate root, so its modules under

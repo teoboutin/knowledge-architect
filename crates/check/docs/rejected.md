@@ -427,3 +427,22 @@ is built, and the findings of the check after it, so each judgement of an instal
 twice, the two can disagree, and a reader of the report cannot see which finding a write repaired.
 Its gain, an install over a tree that phases 1 to 3 stop, is the repair of a pin move whose manifest
 phase 1 refuses, which `design@check@fix-before-the-checks` gives up.
+
+### An extension that drives the run itself: it scans, runs the checks, adds its findings and prints `##extension-drives-the-run`
+
+`live`. An extension would call a function that scans the project and runs the checks, add its own
+findings to those returned, and call a function that prints them. It loses what the hooks of
+`design@check@an-extension-plugs-in-through-phased-hooks` give at fixed points of the run: its
+manifest tables claimed before the manifest is judged, its declared and generated paths known before
+the walk, its judgement of each commit's tree and message inside the loop of `commits`, a snapshot
+handed to it, and every other command of `cli::run`, `index`, `check --staged` and `show` among them,
+which a binary that registers it gets with no code of its own. A driver per extension would also
+repeat the checker's sequence and could drift from it.
+
+### A fix as a trait object, which applies itself `##fix-as-a-trait-object`
+
+`live`. Each finding would carry an object whose own method writes its repair. No test can compare
+such a fix with an expected one, the one applier cannot check what it would write before it writes,
+so it cannot refuse a kind `design@check@fix-scope` does not list, and two fixes of one file cannot be
+found to conflict. A fix as data, a write of a text to a path or a removal of a path, has none of
+these three costs.

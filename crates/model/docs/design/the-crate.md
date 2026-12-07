@@ -49,6 +49,9 @@ of a `Cargo.toml` the changelog checks cannot use, `CargoTrouble::repair`, and o
 `check --fix` states the texts of `NoPlace::texts` and these three repairs, and the `changelog`
 check states the same texts in its findings, so a refusal that runs no check names the repair
 itself.
+The same holds for every variant of `ModelFinding`, per
+`design@knowledge-architect@a-finding-is-an-enum-of-kinds`: `model` builds the two texts of each from
+its bricks, so a refusal of a writer that runs no check, or a tool over `model` alone, prints them.
 A tool over the documents needs them and no check, per `design@knowledge-architect@model-crate`.
 These items are named in prose, per `issue@model@a-rust-item-named-in-prose-has-no-checked-form`.
 The nearest rival is `rejected@model@cause-words-in-the-lints`.
@@ -56,6 +59,27 @@ The nearest rival is `rejected@model@cause-words-in-the-lints`.
 **Relies on:**
 
 - `design@knowledge-architect@model-crate`
+
+### A finding's source is data: a file or a commit message, of a commit or of the tree judged, with a region `##finding-source-is-data`
+
+A finding carries an `Option<Source>`, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
+`Source::File` names a path, which may not exist, as a missing home's, and a region, none for a
+whole file; `Source::Message` names a commit message. Each holds the commit it was read in, or none
+for the tree a run judges: `commits` sets the commit of every finding of a commit's tree or message,
+an extension's included. A region runs from a start to an end `Position`, so a finding over several
+lines, such as an HTML comment that never closes, says so; a column is a byte offset in its line,
+filled where the producer knows it. A finding with no place, such as git failing, has no source.
+`CommitId` holds the full SHA. A path is spelled as its producer spells it: with `/` by
+`Custom::at` and `Custom::in_file`, and as git listed it by `Custom::of_a_listed_name`, whose name on
+Windows can hold a `\` of its own.
+
+The rival, a path and one line, loses: a finding over several lines, a commit message and a file of
+a commit's tree have no faithful form in it, and `commits` wrote a label into the path to name the
+commit, which a consumer then had to parse.
+
+**Relies on:**
+
+- `design@knowledge-architect@a-finding-is-an-enum-of-kinds`
 
 ### What a tool reads of the working tree for phases 1 to 3 and the resolver is gathered in `model`, the ignore batch included `##tree-inputs-gathered-here`
 

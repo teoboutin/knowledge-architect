@@ -281,7 +281,8 @@ pub(crate) fn run(
 }
 
 /// One family's findings, in the order a run prints them: the families keep the order the run
-/// collects them in, and each is sorted by source, per `spec@plans@structured-findings`.
+/// collects them in, `agents` first, since a stale install explains a reference finding below it,
+/// then each extension in registration order, and each is sorted by source, by `sort_by_source`.
 fn family(mut findings: Vec<Finding>) -> Vec<Finding> {
     crate::model::sort_by_source(&mut findings, Finding::source);
     findings

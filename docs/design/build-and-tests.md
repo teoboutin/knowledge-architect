@@ -169,15 +169,17 @@ and, in each crate the ask does not cover, a table of its own without them and w
 `workspace = true`, the shape `design@knowledge-architect@doc-lints-table` weighs for `xtask`, with the costs it names
 there borne in each such crate.
 
-### A test tells a cause's text by a fragment, and compares the text whole only where its claim is that the text holds nothing of a kind `##cause-text-by-fragment-unless-absence`
+### A test tells a finding's text, or a cause's, by a fragment, and compares the text whole only where its claim is that the text holds nothing of a kind `##cause-text-by-fragment-unless-absence`
 
-A test that reads the texts of `Cause::texts`, beside
-`issue@model@a-rust-item-named-in-prose-has-no-checked-form`, in `model` or in a crate that
-prints them, such as `check`, `query` or `testing`, asserts a fragment that the text the arm chooses
-holds and that the texts the rival arms would produce do not, and the values the text carries, the
-span, the anchor or a listed set, where its claim is about them. Such a fragment fails when an arm
-chooses the wrong text, as `show` printing a cause's two texts out of their order does. Which cause
-an arm returns is told by the `Cause` value, not by its text.
+A test that reads the texts a variant of a finding renders, per
+`design@knowledge-architect@a-finding-is-an-enum-of-kinds`, or those of `Cause::texts`, beside
+`issue@model@a-rust-item-named-in-prose-has-no-checked-form`, in the crate that holds the variant
+or the cause or in a crate that prints them, such as `check`, `query` or `testing`, asserts a
+fragment that the text the arm chooses holds and that the texts the rival arms would produce do
+not, and the values the text carries, the span, the anchor or a listed set, where its claim is
+about them. Such a fragment fails when an arm chooses the wrong text, as `show` printing a cause's
+two texts out of their order does. Which finding a site raises, and which cause an arm returns, is
+told by the value, the variant with its bricks and its source or the `Cause`, not by its text.
 
 A test whose claim is that a text holds nothing of a kind, in any words, compares the text whole,
 and its comment names the head that constrains the text, such as a repair that names no cause, per
