@@ -5,10 +5,11 @@ kind: design
 
 ## Summary
 
-Two retrospectives report entries that a searcher of the record search graded below what they bore
-on the work: one `unrelated` against a draft whose rule it contradicts, three `constrains, respect`
-that another reading found `conflicts`. Each was found later, by reviewers or by an experiment's
-cross-checkers. A miss by a searcher's judgement has no entry that collects it, while a miss on a
+Thirteen retrospective workflow files report entries that a searcher of the record search graded
+below what they bore on the work: six `unrelated`, one of them by inference, and fourteen
+`constrains` or `touches` with the action `respect` or `none`, where another reading found that the
+work contradicted the entry or had to rewrite it. Each was found later, by reviewers or by an
+experiment's cross-checkers. A miss by a searcher's judgement has no entry that collects it, while a miss on a
 part added after the search does, so the evidence on the search's recall is read in no one place.
 
 ## Details
@@ -36,7 +37,72 @@ The instances, from this repository's retrospective workflow files:
   searchers' reasons; that cause is repaired, a light line keeping its reason per
   `design@query@light-line-keeps-its-reason`. Not established here: whether a reading of the work
   confirms each of the three refutations, which is what such a refutation counts for, per
-  `design@agent-skills@synthetic-evidence-not-built`.
+  `design@agent-skills@synthetic-evidence-not-built`;
+- 2026-12-01-ventus-protocol-slice-2-klarch-workflow, W3 and its standing answer on missed entries,
+  in a project that installs the workflow, on knowledge-architect 0.11.0: at a harvest's in-change
+  record search, the searcher of one Component's cluster graded `unrelated` the head that states the
+  recorded reading of the goal the thread argued from; the work then extended another reading of
+  that goal to a sibling head, and the second decision-record round before the merge found the head
+  and the departure. The file does not name the head, which is that project's.
+
+Five more, from four workflow files of the intake of seventy-nine received files, 2026-11-27 to
+2026-12-02, each an entry a searcher graded `unrelated` or `constrains, none` that bore on the work;
+the file of ventus-setup-to-protocol-design states the cause as a reading of the entry's subject
+rather than of what the work did to it, that of thaum-cost-parts as the searcher's judgement that
+the slice takes no record, and the other two give no cause beyond the grade:
+
+- 2026-11-27-thaum-cost-parts-klarch-workflow: a head of thaum on where bench records are taken,
+  graded `unrelated` by a searcher that judged the slice takes no record, while the slice's landing
+  owed a comparison that the head's policy governs; reviewers found it.
+- 2026-11-30-knowledge-architect-retrospective-slips-klarch-workflow: two heads graded `unrelated`
+  by a searcher of the first search: a head arguing that a project's intake analyses only the
+  project's own file, whose rival "would filter lapses", found by the decision-record reviewer of
+  the first plan review; and a head saying that a project's intake applies the same lapse rule as
+  this repository's, found by the design-conformance reviewer of the second plan review, the second
+  search having graded it `constrains` against a part of the work the session did not act on.
+- 2026-12-01-ventus-setup-to-protocol-design-klarch-workflow: a head of ventus's root on its
+  maintenance crate, graded `constrains, none` as bearing on that crate alone, while a thread
+  present before the search added a command to the crate; the decision-record and conformance
+  reviewers of the second batch found that the plan widened the head. The file's cause: "The
+  searcher read the head's subject, not the thread that touched it."
+- 2026-12-02-knowledge-architect-dev-profile-and-ci-klarch-workflow: an issue on comparing the pins
+  of the checker and its libraries, which the work's `--ci` made false, while the draft named
+  `--ci`; a plan reviewer found it. The file does not establish why the search missed it; that it
+  was graded `unrelated` is an inference, since the search of that version read the whole record,
+  before the change that made it read a selection, and the issue is absent from the generated lines.
+
+Ten more, from seven workflow files of the intake of seventy-nine received files, 2026-12-01 to
+2026-12-07, each an entry the search returned with a light verdict, `constrains` or `touches` with
+the action `respect` or `none`, that a later review found the work contradicted or had to rewrite:
+
+- 2026-12-01-knowledge-architect-version-lockstep-kept-klarch-workflow: a goal on scope, graded
+  `constrains, respect`, whose clause on a state that does not follow an ask defeated the premise of
+  the head the branch wrote and its re-entry condition, found by the self-consistency and
+  design-conformance reviewers; and the rule on additions about how an agent behaves, graded
+  `constrains, respect`, in which the design-conformance reviewer found a conflict that the
+  agent-facing-text reviewer and the searcher had both read away.
+- 2026-12-02-knowledge-architect-dev-profile-and-ci-klarch-workflow: a goal whose words the premise
+  of a reversed head narrowed, graded `constrains`; the design-conformance reviewer found it before
+  the merge.
+- 2026-12-04-ventus-shared-service-rescope-klarch-workflow: two entries of ventus graded
+  `touches, none` that the work then had to rewrite; the design-conformance reviewer found them.
+- 2026-12-05-knowledge-architect-goal-case-answer-by-layer-klarch-workflow: two entries graded
+  `constrains, respect` where the review found a collision with the shipped shape. The session did
+  not run `show` on them, which the description of `agent@knowledge-architect-record-searcher` asks
+  for a light verdict whose line looks like a downgrade.
+- 2026-12-05-knowledge-architect-known-item-no-finding-klarch-workflow: an issue graded
+  `constrains, none` whose closing condition is a new occurrence a later retrospective reports,
+  which the first wording of the branch's clause would have forbidden; the self-consistency reviewer
+  found it.
+- 2026-12-05-knowledge-architect-permanent-worktree-slots-klarch-workflow: the goal the file
+  describes as reserving to the owner every action that cannot be undone, which
+  `goal@the-owner-decides` states, returned by both searches as `constrains, respect` and judged
+  against two deletions only; the design-conformance reviewer found that a third deletion, the clean
+  of a slot's take, took a reading of it, which the owner then ruled.
+- 2026-12-07-knowledge-architect-feature-worktree-entry-by-cd-klarch-workflow:
+  `principle@ask-by-reliance`, graded `constrains, respect`; the searcher read the principle as
+  satisfied where the shape it reviewed created a reliance, and the design-conformance reviewer
+  found that the new reliance needed an ask.
 
 The suspected mechanism, in one sentence, an assumption: a searcher grades an entry against the
 words of the draft, so an entry whose subject the draft does not name reads as `unrelated` or

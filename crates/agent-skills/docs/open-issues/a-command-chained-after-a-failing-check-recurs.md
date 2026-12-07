@@ -8,7 +8,7 @@ kind: design
 The installed primer asks that a failing staged check be repaired before the commit, and this
 repository's root asks that a push follow a passing `commits` check. Sessions keep joining the
 check and the commit or the push in one command whose separator runs the second whatever the check
-found: eleven instances in eight sessions of this repository, two in two sessions of thaum. Each
+found: fourteen instances in eleven sessions of this repository, six in four sessions of thaum. Each
 is a lapse of a clear instruction; the recurrence is the argument for moving where it is delivered.
 
 ## Details
@@ -68,6 +68,13 @@ intent). In this repository, 2026-11-16, a repair subagent pushed after a failed
 a command chained with `;`, so a message with a bare slug reached origin, repaired by an amend and a
 force push (the standing answers of
 2026-11-16-knowledge-architect-committed-transcripts-klarch-workflow).
+
+One more, in this repository, 2026-11-27: in slice 3 of the per-crate changelogs, the session
+chained the push behind `tail -1` of the redirected output of a `commits` check, which had failed,
+and the push went to the branch's draft pull request (P2 of
+2026-11-27-knowledge-architect-changelog-checks-slice, which reads it as a slip of a clear
+instruction and makes no proposal, since `cargo x gates` already refuses a pipe and the push is the
+session's own act).
 
 Further instances, from the answers on caught slips of the intake of seventy-nine retrospective
 files of 2026-11-26 to 2026-12-07, each caught before the merge. The push chained behind `tail -1`

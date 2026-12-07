@@ -203,12 +203,12 @@ project skill missed, 2026-12-05-ventus-backend-protocol-slice-5-klarch-workflow
 - **g. Its route.** An issue, kind `design`, in agent-skills, on the delivery of the primer's
   skill loads at a write made inside another task.
 - **h. The proposal.** Open the issue
-  `a-write-into-a-design-home-is-made-without-the-decision-recording-skill`, with the three
+  `issue@agent-skills@a-write-into-a-design-home-is-made-without-the-decision-recording-skill`, with the three
   instances, the rivals and a pointer to the agent-config issue for the shared mechanism. The
   history slice's second proposal: no change, already repaired by 7c6232b5. Held by the session.
 
 Default: open an issue.
-Outcome: decided by the session: open an issue, `a-write-into-a-design-home-is-made-without-the-decision-recording-skill`, kind design, in agent-skills; the issue premise no change, already repaired by 7c6232b5. Ground: a lapse at one point of delivery in three files, at moments the delivery e9ba7944 added at the review's outcome step does not reach, moves its delivery, per the lapse rule of `skill@knowledge-architect-retrospective-intake@admission-rules`, and the delivery's shape changes `design@agent-skills@transcript-reviewer-agent` or `design@agent-skills@new-or-reshaped-head-needs-design`, a decision for `skill@knowledge-architect-design`.
+Outcome: decided by the session: open an issue, `issue@agent-skills@a-write-into-a-design-home-is-made-without-the-decision-recording-skill`, kind design, in agent-skills; the issue premise no change, already repaired by 7c6232b5. Ground: a lapse at one point of delivery in three files, at moments the delivery e9ba7944 added at the review's outcome step does not reach, moves its delivery, per the lapse rule of `skill@knowledge-architect-retrospective-intake@admission-rules`, and the delivery's shape changes `design@agent-skills@transcript-reviewer-agent` or `design@agent-skills@new-or-reshaped-head-needs-design`, a decision for `skill@knowledge-architect-design`.
 
 ## reword-has-no-command: rewording an older commit's message is carried by a hand-written script
 

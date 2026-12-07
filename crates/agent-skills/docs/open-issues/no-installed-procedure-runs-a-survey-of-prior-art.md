@@ -23,6 +23,16 @@ forty-seven files, and reports having plans for it.
   of 2026-11-12-knowledge-architect-finding-repairs-klarch-workflow, which "[intake] The forty-seven
   retrospective analyses leave, every outcome carried out" removed, where the owner ruled it taken
   in.
+- Leads from a project that adopted the workflow, in the standing answer on tools set up of
+  2026-12-01-ventus-setup-to-protocol-design-klarch-workflow, on knowledge-architect 0.10.0:
+  - a home for what a survey read: one file per external project, with its sources, what was not
+    read, and the survey's implications labelled as the survey's, kept in the project and rewritten
+    when a later survey reads the same project again. The primer's knowledge table has no row for
+    it, so that project added one of its own;
+  - a comparison with the system a new design replaces: one agent lists every concept crossing that
+    system's boundary and says where the design places each, or that it has none and whether a goal
+    needs it. In that session it found three concepts a goal needed that the design lacked, after a
+    design grounded in a partial reading of the earlier system.
 
 ### Why it matters
 

@@ -49,6 +49,46 @@ itself, and the search's light lines, about 30,000 tokens, which it read (the st
 2026-11-15-knowledge-architect-intake-forty-seven-files-klarch-workflow and
 2026-11-25-knowledge-architect-intake-items-divided-klarch-workflow).
 
+A fourth instance, through a workflow in a project that uses the workflow: a record search of five
+agents and a review batch of seven axes ran through the harness's workflow tool, and their reports
+reached the session through a journal file, which `transcript show` does not print; the transcript
+reviewer read the reviewers' report files and the commit messages instead, and said it could not
+check their outcomes against the transcript (C2 of
+2026-12-01-ventus-setup-to-protocol-design-klarch-workflow). Its proposal: `transcript` reads a
+saved workflow's journal, or says in its header that such reports are not shown.
+
+The same loss by another path, an agent dispatched by a subagent: in the first slice of the per-crate
+changelogs, 2026-11-26, three implementing agents each dispatched a checking auditor, as
+`skill@knowledge-architect-planning@cutting-steps-and-slices` asks of a step that creates or
+retitles a head; the auditors' reports reached only their dispatchers, whose own reports summarised
+the verdicts, one leaving a verdict to the session, and the transcript reviewer reported that it
+could not review them (W3 of 2026-11-26-knowledge-architect-citation-free-slice-klarch-workflow).
+Its proposal: an agent that dispatches a checking auditor includes the auditor's report whole in its
+own report; one instruction added. Its nearest rival, the transcript reviewer reading the subagents'
+transcripts, it judged unavailable, while `transcript show --subagents` prints each subagent file
+attached to the session, and the reader places an agent dispatched from another subagent's file
+among the session's subagents, per its comment in `path@transcript@src/reader.rs`; no run over that
+session shows it. The transcript reviewer's extraction, as its agent states it, passes `--full` and
+no `--subagents`.
+
+Four sessions of this repository report the same weight, in their answers on work an agent could
+have carried, from the retrospective files received at the intake of seventy-nine files:
+
+- the branch that made a slip caught before the merge no finding, 2026-11-30: about 30 reports of
+  reviewers, auditors, searchers, an assembler, three repairers and an implementer, each received
+  whole as a message and read to route its items, which spent most of the session's context
+  (2026-11-30-knowledge-architect-retrospective-slips-klarch-workflow);
+- the branch of `transcript show --redact`, 2026-11-30: the reports of eighteen reviewers, "each
+  returned whole as the review skill asks", filled most of the session's context
+  (2026-11-30-knowledge-architect-transcript-redact-klarch-workflow);
+- the branch of six issue fixes, 2026-12-05: the nine round-1 reports took the largest share of the
+  session's context (2026-12-05-knowledge-architect-six-issue-fixes-klarch-workflow);
+- the branch of four small issues, 2026-12-06: four rounds of re-review reports passed through the
+  main context, which cost context the exchange with the owner did not need
+  (2026-12-06-knowledge-architect-four-small-issues-klarch-workflow).
+
+None of the four proposes a change.
+
 ### Why it matters
 
 The transcript reviewer is the one axis that can see whether the other axes' findings were acted on,
@@ -58,6 +98,8 @@ have kept.
 
 ### What would close it
 
-The review skill states how a review dispatched by a workflow delivers each report to the
-transcript, or the transcript reviewer's brief names the report files and its definition reads
-them; chosen under `skill@knowledge-architect-design`.
+The review skill states how a review dispatched by a workflow, and a report that reaches only a
+dispatching subagent, deliver each report to the transcript; or the transcript reviewer's brief
+names the report files and its definition reads them; or the transcript reviewer extracts the
+subagents' files with `--subagents`, or `transcript` prints a workflow's journal; chosen under
+`skill@knowledge-architect-design`.

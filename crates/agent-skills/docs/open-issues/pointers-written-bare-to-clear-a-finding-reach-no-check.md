@@ -7,8 +7,8 @@ kind: design
 
 `principle@plain-text-is-no-repair` refuses plain text as the repair of a finding. Its
 tripwire fired at its second instance, so the decision is reopened, with a mechanical check for
-plain-text pointers among the candidates. Nine instances are known, and the re-entry point has
-been met six times with no discussion. Of the first three, the finding on a reference-shaped token outside backticks, `design@check@reference-shape-outside-span`, reports the
+plain-text pointers among the candidates. Ten instances are known, and the re-entry point has
+been met seven times with no discussion. Of the first three, the finding on a reference-shaped token outside backticks, `design@check@reference-shape-outside-span`, reports the
 first, references in the checker's syntax with their backticks removed, and neither of the other
 two: a bare path, and the bare name of a skill still to be created, which no table defines.
 
@@ -114,6 +114,19 @@ reported as the thread written without its kind; the plain form is read by no ch
 the thread's reference, which the finding names as its repair, since the heads were still to be
 written and the reference to the thread holding each one's decision was the only checked form
 inside the spec that reached it.
+
+A further instance, meeting the re-entry point again, from the retrospective files of the intake of
+seventy-nine files: C1 of 2026-12-02-thaum-pin-move-0-11-0-klarch-workflow, the project whose
+tripwire audit of 2026-11-01 is listed above. Twelve tripwire horizons counted occasions from the
+commit that deletes a plan document's file, written as plain paths beside the project's issue that
+records the missing form, which the first exception of `design@agent-skills@plain-text-exceptions`
+admits. The 0.11.0 migration of plan documents into directories moved each such file, so the
+deletion each horizon waited for had already happened, in the migration commit, and `check` passed;
+the standing-state reviewer found it. The session rewrote the twelve paths by a text substitution
+to the plain path of each plan's directory, again beside that issue. The file proposes a check over
+every `**Watches until:**` line reporting a path-shaped span the tree does not hold, a scoped form
+of the question this entry's closing names; it meets `design@check@tripwire-horizon-unchecked` and
+`rejected@check@every-path-shaped-span-reported`.
 
 ### Why it matters
 

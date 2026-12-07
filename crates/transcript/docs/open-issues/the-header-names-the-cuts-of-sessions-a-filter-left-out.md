@@ -40,7 +40,25 @@ Instances:
   sessions listed;
 - the branch that let agents establish an intake's items, 2026-11-25, C1 of its workflow file:
   `transcript list --branch <branch>` printed 36 lines opening "# cut by the harness:" before the
-  one session it listed.
+  one session it listed;
+- the slice on the changelog's checks, 2026-11-27, C1 of its workflow file: the listing's "cut by
+  the harness" notes named, for several sessions, paths such as "/t/x.output" and "no file named",
+  beside the unrecognised types, and a reviewer has to judge whether each note hides content;
+- the slice on the changelog command, 2026-11-27, C1 of its workflow file: `transcript list`
+  printed, for other sessions' files, two cuts whose output paths look wrong,
+  "/cache/tasks/w1.output" and "/t/x.output", one with "no file named";
+- the conversion to per-crate changelogs, 2026-11-29, C3 of its workflow file:
+  `transcript list --branch <branch>` printed more than ten header lines, unrecognised types and
+  "cut by the harness" notices about other sessions, two with paths that look malformed, before
+  the one row the session needed;
+- the slice that created `cargo-reader`, 2026-11-27, C2 of its workflow file, built from main at
+  `v0.10.0-384-g15d9ab75`: `transcript list --containing` printed 18 "cut by the harness" lines
+  about other sessions' files, some naming paths with no session directory, such as a bare
+  `/t/x.output`, which may be
+  `issue@transcript@a-marker-a-command-prints-is-read-as-a-cut-by-the-harness` instead;
+- the branch that wrote the code-split scout's units in Rust terms, 2026-12-06, C4 of its workflow
+  file, built from main at `v0.11.0-390-g65a3caa8`: `transcript list --branch` and `--containing`
+  printed the harness's cuts of other sessions in their header.
 
 The question the discussion answers is what a header is about. An unrecognised value is a fact
 about the reader, true whichever session holds it, which argues for a header over every file read;
@@ -51,7 +69,9 @@ change, since the notices are cheap, against which the run above carried 34 noti
 about a session it excluded.
 
 The same discussion can settle `issue@transcript@a-persisted-tool-result-is-named-in-no-header`, a
-second kind of cut the head does not name.
+second kind of cut the head does not name, and
+`issue@transcript@a-marker-a-command-prints-is-read-as-a-cut-by-the-harness`, a marker the head
+reads as a cut that is none.
 
 Re-entry point: a design discussion under `skill@knowledge-architect-design` whose work changes what
 the header of `transcript` prints.

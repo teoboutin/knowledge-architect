@@ -533,11 +533,11 @@ Members: 2026-11-26-thaum-casting-announced-costs-slice-klarch-workflow S-hand-w
   both shapes for the discussion.
 - **g. Its route.** An issue, the same as `act-verdicts-not-deduplicated`.
 - **h. The proposal.** The two instances above go into the entry
-  `worklist-verify-writes-no-compact-view-of-acts-or-gaps` that the section
+  `issue@query@worklist-verify-writes-no-compact-view-of-acts-or-gaps` that the section
   `act-verdicts-not-deduplicated` opens, whose text is written there.
 
-Default: open an issue: the instances added to the new entry `worklist-verify-writes-no-compact-view-of-acts-or-gaps` of the query crate.
-Outcome: decided by the session: open an issue, the instances carried by the new entry `worklist-verify-writes-no-compact-view-of-acts-or-gaps`, which the section `act-verdicts-not-deduplicated` opens. Ground: the view adds a member to `design@query@occasion-shaped-output` and needs the owner's take-in under `goal@tasks-a-tool-does-better-are-the-tool-s`; one entry carries both views to one take-in.
+Default: open an issue: the instances added to the new entry `issue@query@worklist-verify-writes-no-compact-view-of-acts-or-gaps` of the query crate.
+Outcome: decided by the session: open an issue, the instances carried by the new entry `issue@query@worklist-verify-writes-no-compact-view-of-acts-or-gaps`, which the section `act-verdicts-not-deduplicated` opens. Ground: the view adds a member to `design@query@occasion-shaped-output` and needs the owner's take-in under `goal@tasks-a-tool-does-better-are-the-tool-s`; one entry carries both views to one take-in.
 
 ## milestone-document-too-large: a milestone document read whole at every slice
 

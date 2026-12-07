@@ -1048,7 +1048,7 @@ Members: 2026-11-26-knowledge-architect-citation-free-slice-klarch-workflow S-mi
   the question these answers answer, and no answer bears on its causes.
 
 Default: no change, an observation.
-Outcome: decided by the session: no change, an observation. Ground: no answer names a missed entry, blames a text or proposes a fix; five of them are counted as the denominator of `the-seed-review-leaves-out-entries-that-bear-on-the-work`, opened under seed-review-misses-outside-selection.
+Outcome: decided by the session: no change, an observation. Ground: no answer names a missed entry, blames a text or proposes a fix; five of them are counted as the denominator of `issue@agent-skills@the-seed-review-leaves-out-entries-that-bear-on-the-work`, opened under seed-review-misses-outside-selection.
 
 ## review-cost-answers: the review-cost counts of every received workflow file
 

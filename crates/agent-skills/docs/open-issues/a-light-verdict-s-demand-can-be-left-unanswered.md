@@ -77,6 +77,40 @@ design-conformance reviewer of the review before the merge found it, and a repai
 added the citations. It is the same verdict the first instance quotes, on another entry of the same
 kind, a head that names an item of the library.
 
+Six more instances, from the intake of seventy-nine retrospective files, each in a piece of work of
+its own, each found by a review or not at all before it:
+
+- 2026-11-27-knowledge-architect-changelog-checks-slice-klarch-workflow, W2, knowledge-architect
+  built from main at `v0.10.0-401-gedf879ce`: the search graded
+  `rejected@knowledge-architect@cargo-read-in-model` `constrains, respect`, and the slice put
+  Cargo's publish rule and its workspace search into the crate that entry keeps Cargo's formats out
+  of. The code-split scout and the decision-record reviewer raised the point; only the transcript
+  reviewer, last, found that it had no outcome.
+- 2026-11-27-thaum-cost-parts-klarch-workflow, W6, in a project that pins the checker at `0.10.0`:
+  a design head of the project, `constrains, respect`, one of 301 fit lines in the audit's commit
+  message and named in no step's brief; an implementer broke it, and an adversarial reviewer of the review before the merge found it, graded critical. The file
+  proposes that the design-conformance reviewer of that review also read the audit's `constrains`
+  lines with `respect` against the diff, one instruction added; its nearest rival, the session
+  copying the `respect` lines into each step's brief, lost on the size, a few of the 301 lines per
+  step.
+- 2026-12-01-knowledge-architect-release-0-11-0-klarch-workflow, a standing answer, built from main
+  at `v0.10.0-540-gf8c0066b`: the rule that a crate's registry page restates no contract, returned
+  with a demand on the work, was left unanswered until the design-conformance review.
+- 2026-12-02-thaum-invariant-checks-slice-2-klarch-workflow, a standing answer, pinned at `0.10.0`:
+  an entry graded `constrains` had its outcome stated in a fit row of the plan document on a false
+  premise; point 2 of `skill@knowledge-architect-planning@working-a-slice` treats a fit row as read,
+  so the audit did not read it again, and the review before the merge caught it.
+- 2026-12-06-knowledge-architect-consumer-interface-and-thread-slug-klarch-workflow, W2, built from
+  main at `v0.11.0-190-g2c3e6b7a`: `design@agent-skills@losing-shape-test`, `constrains, respect`,
+  whose reason ends "a removed head with nothing built in its place would need a head of absence to
+  cite any entry it earns"; neither the session nor the implementer answered it, and the routing and
+  decision-record reviewers found the head the work owed. The second instance in which the demand
+  is a head.
+- 2026-12-07-knowledge-architect-feature-worktree-entry-by-cd-klarch-workflow, a standing answer,
+  built from main at `v0.11.0-385-gb10326fb`: `design@git@failed-git-is-an-error`, `respect`, with
+  the searcher's warning of a third invocation that degrades; the session did not act on the
+  warning, and the design-conformance reviewer found it.
+
 ### Why it matters
 
 A demand left unanswered is found after the work is built, where it costs rework, or is not found. It
@@ -87,10 +121,11 @@ to keep within the sentence it quotes, against `goal@agents-work-without-drift`.
 ### What would close it
 
 The design discussion of the re-entry point, deciding where a demand that a light verdict makes is
-carried and what shows its answer, or that nothing more is needed, with the reason. One instance is
-no recurrence, so it moves no instruction by itself, per
-`skill@knowledge-architect-agent-configuration@admission-standard`: a second one, in another piece of
-work, is the evidence that text asks for.
+carried and what shows its answer, or that nothing more is needed, with the reason. The instances
+above, in ten pieces of work, are the recurrence that
+`skill@knowledge-architect-agent-configuration@admission-standard` asks of a lapse before it moves
+an instruction, so that discussion is due, on a branch of its own; the proposal of the thaum
+cost-parts file is one shape it weighs.
 
 ### Suspected mechanism
 
@@ -113,3 +148,13 @@ acts on the verdicts, or which verdicts the design-conformance reviewer judges.
   every light line to keep the work within it", which this instance shows can be false.
 - What found the 17 was one agent given the 144 deduplicated lines, the diff and the messages, after
   the work was built.
+- The sentence of step 1 of `skill@knowledge-architect-design@discussion-loop`, "The round after
+  the search states the outcome of each verdict other than `unrelated`", is read two ways: one line
+  per verdict, or one statement for the light verdicts the design respects. W1 of
+  2026-12-05-knowledge-architect-thread-decisions-at-closure-klarch-workflow: a search of 118
+  verdicts other than `unrelated`, 112 light; the session stated the 6 act verdicts one by one and
+  the 112 light ones in one sentence, "the design respects each", and no review reported it. That
+  file proposes the round state the act verdicts one by one and the respected light verdicts
+  together, a light verdict whose demand the design does not meet stated alone: the shape whose
+  cost the first instance above measured, unless the discussion also decides what shows a demand's
+  answer.

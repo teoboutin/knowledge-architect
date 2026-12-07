@@ -29,6 +29,12 @@ twenty files.
 - A trap such a tool meets: an `Outcome` line copied into the commit message's list of decided
   outcomes can point "above" to the section's item h, which the message does not hold; the intake of
   twenty files carried two such lines.
+- Two more steps of the intake of twenty files followed from the drafts and the tree, and were
+  carried by scripts of the session: the owner's rulings written into `Outcome` lines, 12 edits by a
+  Python script keyed by section id, and the marking and moving of the 20 received files, by a shell
+  loop (the standing answer on tasks carried by hand or by script of
+  2026-11-26-knowledge-architect-intake-twenty-files-klarch-workflow). Not taken in: the file
+  reports the owner's take-in for the lists alone.
 - Bearing on it: `issue@agent-skills@an-intake-s-lines-per-section-go-in-the-conversation-at-any-count`,
   the lines such a tool would write; `goal@tasks-a-tool-does-better-are-the-tool-s`.
 

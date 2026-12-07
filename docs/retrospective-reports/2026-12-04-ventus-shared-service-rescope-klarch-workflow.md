@@ -148,12 +148,12 @@ Members: 2026-12-04-ventus-shared-service-rescope-klarch-workflow W3,
   stop cost the owner an intervention. The fix is small but its two open points need a discussion.
 - **g. Its route.** A decision on installed text: an issue, kind `todo`, in agent-skills, the
   discussion under `skill@knowledge-architect-design` when the work is taken up.
-- **h. The proposal.** Open the issue `the-setup-asks-no-action-the-project-reserves-to-its-owner`
+- **h. The proposal.** Open the issue `issue@agent-skills@the-setup-asks-no-action-the-project-reserves-to-its-owner`
   in the agent-skills issue home. The answer on tools set up: no change beyond the issue, the
   procedure itself not proposed as taken in. Held by the session.
 
 Default: open an issue.
-Outcome: decided by the session: open an issue, `the-setup-asks-no-action-the-project-reserves-to-its-owner`, kind todo, in agent-skills; the tool answer no change. Ground: a missing step shown in two projects, whose fix keeps `design@agent-skills@questions-go-to-their-authority` but leaves open how an already set-up project meets it and which acts it names, against `goal@the-owner-decides` on a push.
+Outcome: decided by the session: open an issue, `issue@agent-skills@the-setup-asks-no-action-the-project-reserves-to-its-owner`, kind todo, in agent-skills; the tool answer no change. Ground: a missing step shown in two projects, whose fix keeps `design@agent-skills@questions-go-to-their-authority` but leaves open how an already set-up project meets it and which acts it names, against `goal@the-owner-decides` on a push.
 
 ## question-label-collisions: labels put to the owner collided in a milestone and in a branch's messages
 

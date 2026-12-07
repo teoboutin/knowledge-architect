@@ -97,3 +97,11 @@ routing by the primer's paragraph at a turn's closing section while the superses
 root's section on skills. The leads they propose: a row of the root's knowledge table; the sentence
 moved to a section of the root named for the moment; no change, the sentence being in context. The
 shape decided here settles where it goes.
+
+Further instances, from the files received at the intake of seventy-nine files: the session on the
+dev profile and CI, 2026-12-02, routed the design skill's path trigger to the retrospective, then
+corrected it to an issue entry (P5 of 2026-12-02-knowledge-architect-dev-profile-and-ci, and W5 of
+its workflow file); the session on the history milestone's first slice, 2026-12-06, gave three items
+the outcome "kept for the retrospective", one caught by the transcript review before the merge and
+two that reached the merge with no issue entry, each then a finding of its retrospective files (P2
+of 2026-12-06-knowledge-architect-history-slice-1). Six sessions in twenty-two days.

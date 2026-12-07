@@ -26,6 +26,11 @@ Instances seen:
 - This repository, the session that wrote the pool's spec: once that session's own shell entered a
   probe slot, the listing offered a copy of every skill scoped to the slot, and still offered them
   once the slot was removed.
+- This repository, the session of 2026-12-06 that edited the code-split scout, on a tree at
+  `v0.11.0-390-g65a3caa8`: after seven reviewers dispatched into slots worked there, the harness
+  listed every project skill again, scoped to a slot's directory, as W3 of
+  2026-12-06-knowledge-architect-scout-units-klarch-workflow reports. That file states no
+  reproduction and does not say whether the session's own shell entered a slot.
 
 Conditions: Claude Code, on Linux, a session whose subagents ran their commands in a slot, the
 slot holding its own copy of the project's skills, of `path@agent-config@skills/`, since it is a

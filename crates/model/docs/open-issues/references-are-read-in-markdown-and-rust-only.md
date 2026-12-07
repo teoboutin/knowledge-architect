@@ -44,6 +44,15 @@ audit found one such pointer already broken, a prompt naming a point the section
   language: `show` printing, after its list, the number or the names of the tracked files it does
   not read that hold the entry's slug, which would reach YAML and TOML files as well, per C3 of the
   retrospective file 2026-11-25-knowledge-architect-windows-and-macos-gates-klarch-workflow.
+- A third instance, from the branches on the dev profile and CI, built from main at `v0.11.0`, C5
+  of 2026-12-02-knowledge-architect-dev-profile-and-ci-klarch-workflow: reviewers resolved each
+  reference of kind `design` in the comments of the four workflow files under
+  `path@knowledge-architect@.github/workflows/` by hand with `show`, in three separate reviews.
+- A consequence, from the slice that created `cargo-reader`, built from main at
+  `v0.10.0-384-g15d9ab75`, C6 of 2026-11-27-knowledge-architect-cargo-reader-slice-klarch-workflow:
+  a review found a comment of a `Cargo.toml` restating a design rule with no pointer. No check finds
+  a restatement in any language; its repair, a pointer in the comment, is a reference this entry
+  leaves unread.
 
 ### Why it matters
 

@@ -78,12 +78,12 @@ Members: 2026-12-05-knowledge-architect-permanent-worktree-slots P1.
   the merge for a platform-sensitive branch alone, are two shapes the record does not rank. The
   decision is a reopening, with four heads to read: a design discussion, not an edit now.
 - **g. Its route.** An issue, kind `design`, in the root Component.
-- **h. The proposal.** Open the issue `the-platforms-run-starts-only-once-the-review-is-done` in
+- **h. The proposal.** Open the issue `issue@knowledge-architect@the-platforms-run-starts-only-once-the-review-is-done` in
   the root's issue home, holding the instance, the reopened premise and the heads it reaches. Held
   by the session.
 
 Default: open an issue.
-Outcome: decided by the session: open an issue, `the-platforms-run-starts-only-once-the-review-is-done`, kind design, in the root Component. Ground: a fact defeats a premise of `design@knowledge-architect@ci-trigger-shape` for `platforms.yml`, and its reopening reaches `design@knowledge-architect@post-merge-platform-read` and `design@knowledge-architect@blocking-jobs`, a decision for `skill@knowledge-architect-design`.
+Outcome: decided by the session: open an issue, `issue@knowledge-architect@the-platforms-run-starts-only-once-the-review-is-done`, kind design, in the root Component. Ground: a fact defeats a premise of `design@knowledge-architect@ci-trigger-shape` for `platforms.yml`, and its reopening reaches `design@knowledge-architect@post-merge-platform-read` and `design@knowledge-architect@blocking-jobs`, a decision for `skill@knowledge-architect-design`.
 
 ## items-already-recorded: items the session met that are already recorded
 

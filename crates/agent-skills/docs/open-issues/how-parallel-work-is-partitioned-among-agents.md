@@ -64,6 +64,15 @@ The facts a design starts from:
   2026-11-16-knowledge-architect-record-search-workflow). The doc-gate branch and the record-search
   branch each worked from a spec whose work dispatched agents in parallel, which this entry's
   trigger names, and neither retrospective file reports a partition designed by its discussion.
+- Two more sessions of this repository carried dispatched agents' commits onto the branch by hand:
+  the first slice of the per-crate changelogs, 2026-11-26, from each agent's worktree, by
+  cherry-picks, a rebase with a range-diff check and a fast-forward; and the intake of twenty files,
+  2026-11-26, the branches of five agents by cherry-pick, one conflict resolved by hand, which its
+  file counts among the work an agent could carry, each step relying on details the session held
+  from its exchange with the owner (the standing answers of
+  2026-11-26-knowledge-architect-citation-free-slice-klarch-workflow and
+  2026-11-26-knowledge-architect-intake-twenty-files-klarch-workflow). The second file reports that
+  the owner declined to take the combination in as a tool.
 
 Two records partition work among agents too:
 `issue@agent-skills@the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session` and

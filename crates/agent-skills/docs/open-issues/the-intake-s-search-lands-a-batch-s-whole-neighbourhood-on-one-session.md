@@ -46,17 +46,41 @@ The partition that the intake's text gives: agents may establish any of the item
 `skill@knowledge-architect-retrospective-intake@what-to-establish`, briefed as
 `skill@knowledge-architect-retrospective-intake@intake-subagents` says, on the session's judgement of
 `design@agent-skills@session-carries-its-own-work`, and the session decides each outcome, per
-`design@agent-skills@intake-outcome-authority`. Not observed: an intake run under that text, its
-brief included. The search itself is not partitioned: every received file is the work of every
+`design@agent-skills@intake-outcome-authority`. The two intakes run under that text, its brief
+included, are below. The search itself is not partitioned: every received file is the work of every
 searcher.
+
+The intake of twenty files, 2026-11-26, the first run under that text: an inventory and one record
+search, then analysts per group of files and fresh verifiers per group, 199 sections; the verifiers
+changed four outcomes the analysts drafted; the session carried the cherry-picks of five agents'
+branches, one conflict and the owner's rulings into `Outcome` lines, at a context cost its file
+calls moderate, each step relying on details the session held from its exchange with the owner (the
+workflow file 2026-11-26-knowledge-architect-intake-twenty-files-klarch-workflow, its first
+paragraph and its standing answers). Not measured: the context the session spent, in tokens or in
+bytes.
+
+The intake of seventy-nine files, 2026-12-07, the second run under that text: 79 received files,
+879 items in 190 subjects; the record search read 928 of the record's 1586 entries with 21
+searchers, under a bound raised to 150,000 words since the work held 106,014; 14 agents
+established items a to h by group and 14 fresh agents verified them; the analyses were assembled
+by a script of the session's; the session read every `Outcome` line and the verifiers' reports,
+not every section whole. Not measured: the context the session spent.
+
+The same intake's record search had for its work 80 files, the 79 received files of 597,614 bytes
+and the cluster file of 118,806 bytes holding 190 subjects, given whole to each of 21 searchers.
+Each of the 21 reported that it read the cluster file whole and the received files only at the
+passages its entries reached, found by search, and that the search needs splitting, by cluster, by
+group of clusters or by Component; so a verdict `unrelated` rests on a cluster summary or a search,
+not on the received file. The seed review read the cluster file and the listing alone.
 
 The suspected mechanism, in one sentence: an intake's work is the union of its findings'
 neighbourhoods, so whatever the search's shape, everything the batch touches reaches the one session
 that holds the batch, or the one work that every searcher reads.
 
-Re-entry point: the retrospective of the first intake the owner runs after the commit "[agent-skills]
-A retrospective intake's items a to h may be established by agents, divided by judgement" reaches the
-main branch, or the owner's word.
+Re-entry point: met at the intake of seventy-nine files, 2026-12-07, by the retrospective of the
+intake of twenty files, the first run under the text that lets agents establish any item; on the
+owner's ruling at that intake, the discussion opens in a session of its own once that intake's
+branch merges.
 
 ### Why it matters
 

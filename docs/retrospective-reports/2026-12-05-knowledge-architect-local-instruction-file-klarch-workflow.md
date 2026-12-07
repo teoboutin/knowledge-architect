@@ -147,13 +147,13 @@ Members: 2026-12-05-knowledge-architect-local-instruction-file-klarch-workflow S
 - **g. Its route.** An issue only: a new entry, kind `design`, in `register@agent-skills@issue`,
   written in the commit that writes the analysis.
 
-- **h. The proposal.** Open `the-seed-review-leaves-out-entries-that-bear-on-the-work`, the whole
+- **h. The proposal.** Open `issue@agent-skills@the-seed-review-leaves-out-entries-that-bear-on-the-work`, the whole
   entry in the edits file of this subject. The question the search raised, the small misses expected
   or the recurrence the head names, is the discussion's to answer on these instances, and scheduling
   that discussion is the owner's, which this intake does not wait on.
 
 Default: open an issue: a new design entry collecting the misses outside the selection.
-Outcome: decided by the session: open an issue: `the-seed-review-leaves-out-entries-that-bear-on-the-work`, kind `design`, in agent-skills. Ground: `design@agent-skills@search-reads-a-selection` and `design@agent-skills@seed-review` name the label "left out by the search" as their reopening signal and their measure of recall, and no entry assembles those labels; deciding the reopening is a design discussion, not an intake's outcome.
+Outcome: decided by the session: open an issue: `issue@agent-skills@the-seed-review-leaves-out-entries-that-bear-on-the-work`, kind `design`, in agent-skills. Ground: `design@agent-skills@search-reads-a-selection` and `design@agent-skills@seed-review` name the label "left out by the search" as their reopening signal and their measure of recall, and no entry assembles those labels; deciding the reopening is a design discussion, not an intake's outcome.
 
 ## installed-file-change-answers: the answers on an installed file changed
 

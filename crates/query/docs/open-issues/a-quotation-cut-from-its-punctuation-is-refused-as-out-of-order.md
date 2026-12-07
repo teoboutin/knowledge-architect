@@ -81,6 +81,26 @@ Another, 2026-12-05, the search at the design discussion on how a module split k
 searcher reported that 7 of the 12 findings of its first `--check` said "each of its words is in the
 text, but not in this order", each a quotation cut before the punctuation of its last word, and that
 adding the punctuation repaired each; the other 5 named the word and its punctuated form.
+From the retrospective files received at the intake of seventy-nine files:
+Another, 2026-11-27, a slice's design audit in a project that uses the workflow, checker 0.10.0 (C1
+of 2026-11-27-thaum-cost-parts-klarch-workflow): every one of its 18 searchers' first `--check`
+failed on quotations, 5 to 103 findings each; over all runs the check printed 171 messages naming a
+word and its punctuated form, 164 "not in this order" and 28 on a quotation too short. One "not in
+this order" case was checked: the quotation stopped at "one library" where the text reads "one
+library, as". Each searcher repaired its report with a script that copied each quotation again token
+for token from its entries file.
+Another, 2026-12-01, two searches in the same project, checker 0.10.0 (C1 of
+2026-12-01-thaum-invariant-checks-klarch-workflow): nearly every searcher failed its first `--check`
+on quotations and repaired them over two to five runs, most of them cut before their last word's
+punctuation. It names three more shapes refused as "not in this order" though copied verbatim, which
+its writer did not reproduce: a run ending in a superscript; a run with a code span followed by a
+comma; and a run right after a rule block quotation, or an inline rule quotation, that ends in an
+elision, a cause its agent marked as an assumption. Not established:
+whether any of the three is refused for another cause than an edge word cut from its punctuation.
+Another, 2026-12-05, the search at the design discussion of the bounded path chosen by the scope of
+the change, in this repository (C3 of
+2026-12-05-knowledge-architect-one-bounded-path-klarch-workflow): a quotation cut from its
+punctuation was refused as "not in this order", which misled since the order was right.
 The files propose three shapes: the finding prints the whole-word run it would accept, punctuation
 included, which keeps every head; `--check --fix` writes that run, against
 `design@query@worklist-check-judges-one-report`; or the check accepts a quotation that differs only

@@ -40,6 +40,24 @@ Instances:
   loops over `git rev-list`; the file reports one horizon countable only with GitHub's pull-request
   data, where the horizon of the tripwire of agent-skills on a decision taken on the bounded path, since
   removed with its decision, counted by release tags.
+- W2 and C3 of the workflow file of thaum's slice on announced costs, 2026-11-26, checker 0.10.0:
+  at the deletion of the slice's spec an agent decided whether five horizons, "the tenth plan
+  document deleted", had passed, counting plan-document deletions by reading `git log`; a reviewer
+  gave a second count, 8 against 9, since whether a milestone's README and its slice specs, and the
+  generated indexes, count as one plan document was read two ways. Two agents each counted by hand
+  19 commits touching a path for another horizon, each taking the other's count again.
+- C3 of the workflow file of thaum's slice on casting modes, 2026-11-26, checker 0.10.0: the
+  standing-state reviewer wrote a shell script and a Python helper to count, for each of 89
+  tripwires, the occasions since the commit that wrote its line, and met one horizon, "the
+  validation of X, `f` in file F", that reads as changes to `f` whole or to X's part of it. The
+  file proposes a command that lists, per tripwire, the commits since its line was written that
+  touch each path its horizon names.
+- C6 of the workflow file of thaum's session on cost parts, 2026-11-27, checker 0.10.0: the
+  standing-state reviewer counted by reading `git log`, found two horizons passing at that merge,
+  and had to define a relocation commit to do it.
+- the standing answer on work done by script or by hand of the workflow file of the retrospective
+  of the release of 0.11.0, 2026-12-01: the session counted a tripwire's horizon in release tags
+  with `git blame` of its line and `git tag --contains`.
 
 The shapes, per `skill@knowledge-architect-issue-tracking@tripwire-entry`: commits on the main
 branch that change a named path or the guarded head's text, release tags, audit reports of an axis,

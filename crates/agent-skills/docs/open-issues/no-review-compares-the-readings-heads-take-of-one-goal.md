@@ -28,7 +28,8 @@ It is not built. It is an instruction about how an agent behaves that rests on a
 owner ruled that it stands if the session has an argument that it leads to a better result in a
 target project, and that an issue is fine if the session has doubts. The session has two:
 
-- no instance of the failure is recorded. The two recorded cases are of one head's reading held
+- no instance of the failure was recorded when the comparison was weighed. The two cases then
+  recorded are of one head's reading held
   apart from the goal and not found from it, in
   `issue@model@a-reference-to-an-anchor-s-own-directory-breaks-when-the-anchor-moves` and in
   `design@transcript@transcript-labels-in-code`; none is of two heads reading one goal in opposite
@@ -37,6 +38,20 @@ target project, and that an issue is fine if the session has doubts. The session
   the comparison was weighed, and `cargo klarch show` gives a file and a line for each citation,
   which a reviewer maps to its head by hand, per
   `issue@query@no-command-lists-the-standing-entries-citing-a-set-of-entries`.
+
+The first instance, from a retrospective workflow file received at the intake of seventy-nine files:
+2026-12-01-ventus-protocol-slice-2-klarch-workflow, W3, in a project that installs the workflow, on
+knowledge-architect 0.11.0. At a harvest's in-change record search, two searchers reported a reading
+of a goal under "Decided", ranking a fork the draft had called unranked. The session took the
+reading and extended it to a sibling head. The second decision-record round before the merge found
+that the extension departed from the reading three heads of the same Component already stated, and
+the session restored the sibling head. The searcher of that Component's cluster had graded the head
+holding the recorded reading `unrelated`. It meets this entry's closing condition, a retrospective
+that finds two heads whose stated constraints from one goal cannot both hold, so the discussion that
+`### What would close it` names is due. The file proposes a rival the discussion weighs beside the
+review's comparison: a searcher that reports a goal reading under "Decided" names the heads it read
+that state a reading of the same goal, or says it read none, and the session reads those heads
+before taking it.
 
 The suspected mechanism: thinner goals leave more to each head's reading, and a head is written
 against the goal's text, not against the readings other heads already took.

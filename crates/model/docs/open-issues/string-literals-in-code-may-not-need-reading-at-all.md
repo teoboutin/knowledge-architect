@@ -58,6 +58,27 @@ git grep -nE '`(design|rejected|issue|goal|tripwire|register|path|skill|agent|pr
 It is a line search, so it misses a span split across a literal's lines. Whether thaum's citations
 still stand is `not established`.
 
+**Instances in a project that installs the workflow**, from retrospective workflow files received
+at the intake of seventy-nine files, both on knowledge-architect 0.11.0:
+
+- 2026-12-01-ventus-protocol-slice-2-klarch-workflow, C1: a harvest created a head whose slug equals
+  a backend's display name that a test passes to a function as a string literal; `check` reported
+  the literal as the slug written as a plain word, and the session renamed the test's backend.
+- 2026-12-05-ventus-backend-protocol-slice-5-klarch-workflow, C3: a slice's slug equals the name of
+  the directory its package builds into. `check` reported a function-call argument of a test naming
+  that directory, two supervisor labels in code that equal the slugs of two heads, and the
+  directory's name written as a plain word in the slice's spec. The session renamed the literals and
+  the labels, and rewrote the spec's sentence so that it named no directory, without trying a
+  `path` reference; whether that reference would have resolved there is not established.
+
+In each case the code renamed was data, not a citation. The finding's repair, "where the word is
+meant as an ordinary term, rename what it names so that its slug is not an ordinary word", asks for
+the entry to be renamed; both sessions renamed the code that used the word instead. The files'
+proposals, for the discussion that `### What would close it` names: report a slug in a literal only
+where it holds several words, or never in a call's single argument; let a literal that is a path
+segment pass; an inline opt-out; or a repair message that names the `path` form for a word that
+names a file or a directory of the tree.
+
 **What the reading costs**, each named by its record:
 
 - the exemption, `design@check@checker-source-literals-are-data`, and its compiled lists,
@@ -79,6 +100,8 @@ citation written in a literal that nothing reads dangles silently when its entry
 `goal@documentation-stays-consistent` counts against. Against that, each test
 that expects a rule-shaped text outside the compiled lists owes a binding, an exclusion from the walk
 or a further exempt directory, for a class of citation this repository does not hold.
+A project that installs the workflow pays the same cost: its working code is renamed for a slug
+coined later, as the instances above show.
 
 ### What would close it
 

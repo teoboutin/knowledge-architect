@@ -35,6 +35,16 @@ commits argued against a rival on that very reading, while the primer's text adm
   the messages of its second slice's branch, where the head's table gives `Q` no committed
   document, though the skill's reason implies the label need not reach the document. No review
   reported it; the intake of forty-seven retrospective files found it.
+- W2 of the workflow file 2026-12-05-knowledge-architect-permanent-worktree-slots-klarch-workflow,
+  on a branch begun at `v0.11.0-117`: the session put seven questions to the owner as `Q1` to `Q7`
+  while the branch's spec held its own `Q1` to `Q3`, which the branch's messages also carried, such
+  as "Q1 (b)" and "Q3 (A)". The spec-conformity reviewer reported one collision, "Q2", in one
+  message, which a reword removed; this meets the re-entry point below. Two others reached the main
+  branch: one merged message names "the owner's rulings Q4 and Q5 of this session" and, in the same
+  message, the spec's "Q1 (b)"; the message of the last review repair names "the Q1 ruling" for the
+  session's `Q1`, while three other messages of the branch use `Q1` for the spec's item. Checked by
+  `git log --format=%B` over the commits of that branch on the main branch. A label qualified in a
+  message, "Q4 of this session", still sat beside the spec's unqualified "Q1 (b)".
 
 Suspected mechanism: the primer's list of records was written for the numbering, which needs every
 record a label reaches, and the head's split of prefixes was written before the commit messages of a

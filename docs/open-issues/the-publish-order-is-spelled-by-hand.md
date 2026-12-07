@@ -37,6 +37,11 @@ published set as the changelog checks read it, every Component whose `Cargo.toml
 publish, per `design@model@changelog-crates-are-listed-or-published`. The workflow's two loops
 need a source the workflow runs, which is code, so they are this entry's.
 
+A further instance: the standing answer on work done by script or by hand of the retrospective
+workflow file 2026-12-01-knowledge-architect-release-0-11-0-klarch-workflow, whose session
+compared the release workflow's hand-spelled list with `cargo metadata` by hand at the release of
+0.11.0.
+
 Measured at the intake of 2026-11-07, with `cargo metadata --no-deps`: every normal dependency of
 each crate of the loops comes before it in their order, and every workspace package but `xtask` is
 in them, so no list is false today.

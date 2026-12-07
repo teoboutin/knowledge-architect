@@ -52,6 +52,22 @@ missed the gap. No returned report was shown incomplete, so the trigger's report
 report file written as the agent works would have survived the restart, a property of the shape
 this entry holds that its summary does not name.
 
+Three cases near the trigger, which do not meet its mechanism, a report that omits what its agent
+established. Each is work claimed whose result the session or a verifier did not find, caught by a
+verification `design@agent-skills@at-least-one-independent-verification` counts:
+
+- in 2026-12-06-knowledge-architect-history-slice-1-klarch-workflow, which meets the trigger's
+  words, a repairer claimed two mutations caught and kept no recorded check, which
+  `skill@knowledge-architect-development@discriminating-tests` asks of every claim; a re-reviewer's
+  question caught it, and the session ran both again before pushing. The file counts it as a caught
+  slip: the evidence missing was the recorded check, which a report file holds only where the agent
+  records one;
+- in 2026-12-06-knowledge-architect-consumer-interface-and-thread-slug-klarch-workflow, the first
+  repairer of the plan reviews returned an account its verifier found incomplete, two repairs
+  incomplete and one false premise added, and was sent 11 items for a second round;
+- in 2026-12-02-knowledge-architect-dev-profile-and-ci-klarch-workflow, an implementer reported a
+  quotation updated that it had not updated, and the next review found it.
+
 The shape does not bring back `rejected@agent-skills@ledger-written-during-discussion`: that entry
 refused a file of the whole discussion's state, which an agent must update every round and whose
 only corroborant is the conversation. A report file here is written by one agent for its own piece,
