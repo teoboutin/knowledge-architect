@@ -27,6 +27,11 @@ rules, and no milestone has yet been written under them from its start.
 `klarch worklist` prints the work's word count under `--titles` and `--out` at every audit, so the measurement is taken at no cost;
 nothing reports a count above the bound below as a defect.
 
+The first audit under the rules, that of the slice that replays and gathers, gave its record search
+a work of 15034 words, as `klarch worklist --out` printed it, at the commit "[plans] The history
+milestone's own harvest row removes the triocfd clones from the machine-local file": at or under
+the bound. One audit remains to close it.
+
 ### Why it matters
 
 The bound is half the 40000 words of `design@query@worklist-bound-is-40000-words`: a work of 21879
