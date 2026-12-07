@@ -1419,161 +1419,6 @@ fn a_closed_stdout_ends_a_command_over_the_record_with_exit_2() {
     );
 }
 
-/// The claim: a file in the installer's namespace that this version does not ship fails the check
-/// in the last phase, and is not walked as a document; `install-agent-skills` removes it and leaves a
-/// project's own skill, and the check then passes. Per `design@check@owned-namespace-check` and
-/// `design@check@installed-files-compared-by-bytes`.
-/// Mutations: dropping the namespace from the walk's exclusions walks the stray file as a
-/// document; dropping the unshipped branch of the installed-file check lets the first run pass.
-#[test]
-fn a_stray_file_in_the_installers_namespace_fails_the_check_and_the_install_removes_it() {
-    let sandbox = Sandbox::seeded(
-        "stray-installed",
-        "minimal",
-        &[
-            (
-                ".claude/agents/knowledge-architect-stray.md",
-                "a reference `design@nowhere@nothing` that is read by nothing\n",
-            ),
-            (".claude/skills/project-own/SKILL.md", "# Project skill\n"),
-        ],
-    );
-    sandbox.serve_claude();
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{stderr}");
-    // The stray file, and each shipped file the copy does not hold yet.
-    let expected = format!(
-        "FAILED: {} findings above",
-        knowledge_architect_agent_skills::FILES.len() + 1
-    );
-    assert!(out.contains(&expected), "{out}");
-    assert!(!out.contains("phase 2:"), "{out}");
-    assert!(
-        out.contains(".claude/agents/knowledge-architect-stray.md  this file sits in the installer's namespace"),
-        "{out}"
-    );
-    let (out, stderr, code) = sandbox.run(&["install-agent-skills"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(
-        out.contains("deleted  .claude/agents/knowledge-architect-stray.md"),
-        "{out}"
-    );
-    assert!(!sandbox
-        .path(".claude/agents/knowledge-architect-stray.md")
-        .exists());
-    assert!(sandbox.path(".claude/skills/project-own/SKILL.md").exists());
-    // git still lists the deleted file until the deletion is staged, and the check says so.
-    let (out, _, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}");
-    assert!(out.contains("the deletion is not staged"), "{out}");
-    assert!(out.contains("→ stage the deletion"), "{out}");
-    sandbox.stage();
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-}
-
-/// The claim: `commits` does not compare a commit's installed files, so a commit holding a file of
-/// the installer's namespace that the running version does not ship is judged on its message and
-/// its documents alone, while `check` on the working tree still reports it. Per
-/// `design@check@only-check-compares-installed-files`. Mutation: giving the per-commit inputs the installed set
-/// fails the range.
-#[test]
-fn commits_does_not_compare_installed_files_and_check_does() {
-    let history = History::new("commit-installed");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    // The harness is declared after the base commit: the range is judged with nothing of the
-    // shipped set installed, which `check` reports and `commits` does not.
-    let manifest = std::fs::read_to_string(history.dir.join("knowledge-architect.toml"))
-        .expect("the manifest");
-    history.write(
-        "knowledge-architect.toml",
-        &manifest.replace("harness = []", "harness = [\"claude\"]"),
-    );
-    history.write(".gitignore", "CLAUDE.local.md\n");
-    history.write(
-        ".claude/agents/knowledge-architect-older.md",
-        "an installed file of another version\n",
-    );
-    history.commit("An installed file of another version is committed\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    let (stdout, _, code) = history.run(&["check"]);
-    assert_eq!(code, 1, "{stdout}");
-    assert!(stdout.contains("does not ship it"), "{stdout}");
-}
-
-/// The claim: under `harness = []` a component owes no CLAUDE.md, the namespace is walked like any
-/// other path, and the install writes and deletes nothing. Mutations: requiring the compiled
-/// document set regardless of the harness, or running the install without its harness guard,
-/// each fail a case.
-#[test]
-fn no_harness_owes_no_claude_md_and_installs_nothing() {
-    let sandbox = Sandbox::seeded(
-        "no-harness",
-        "minimal",
-        &[(
-            ".claude/agents/knowledge-architect-kept.md",
-            "# A file the project keeps\n",
-        )],
-    );
-    let manifest =
-        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
-    assert!(manifest.contains("[agents]\nharness = []\n"), "{manifest}");
-    std::fs::remove_file(sandbox.path("CLAUDE.md")).expect("the root CLAUDE.md is removed");
-    sandbox.stage();
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    let (out, stderr, code) = sandbox.run(&["install-agent-skills"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(out.contains("nothing was installed"), "{out}");
-    assert!(sandbox
-        .path(".claude/agents/knowledge-architect-kept.md")
-        .exists());
-}
-
-/// The claim: the binary hands the check and the install the files this version ships. Before
-/// the install, the check reports each one missing; the install writes each, rendered with the
-/// project's command, here the default; then the check passes. Per
-/// `design@check@installed-files-compared-by-bytes`. Rendering with a declared command is a unit test of
-/// `agents`. Mutations: handing `Gathered` an empty set instead of
-/// `agents::shipped` lets the first check pass; handing the install an empty set writes nothing.
-#[test]
-fn the_check_and_the_install_receive_the_shipped_set() {
-    let files = knowledge_architect_agent_skills::FILES;
-    assert!(
-        !files.is_empty(),
-        "this version ships no file, so the test proves nothing"
-    );
-    let sandbox = Sandbox::new("shipped-set", "minimal");
-    sandbox.serve_claude();
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{stderr}");
-    assert!(
-        out.contains(&format!("FAILED: {} findings above", files.len())),
-        "{out}"
-    );
-    for (rel, _) in files {
-        assert!(out.contains(rel), "{rel} is not reported missing:\n{out}");
-    }
-    let (out, stderr, code) = sandbox.run(&["install-agent-skills"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    for (rel, template) in files {
-        assert!(out.contains(&format!("wrote    {rel}")), "{out}");
-        let installed = std::fs::read_to_string(sandbox.path(rel)).expect("an installed file");
-        assert_eq!(
-            installed,
-            template
-                .replace("{{command}}", "klarch")
-                .replace("\r\n", "\n"),
-            "{rel}"
-        );
-    }
-    sandbox.stage();
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-}
-
 /// The claim: a writer refuses over an incomplete model. `index` over `unsound`, which stops at
 /// phase 2, exits 2, says why, and writes nothing.
 #[test]
@@ -1683,172 +1528,6 @@ fn check_fix_with_nothing_to_fix_is_a_plain_check() {
     assert_eq!(fixed, plain);
 }
 
-/// The claim: `check --fix` installs an installed file that differs from the shipped text, lists
-/// it, and the run passes. Mutation checked: skipping the install when it is needed leaves the
-/// finding, and the run exits 1.
-#[test]
-fn check_fix_installs_a_differing_installed_file() {
-    let sandbox = Sandbox::new("fix-installed", "minimal");
-    sandbox.serve_claude();
-    let (out, err, code) = sandbox.run(&["install-agent-skills"]);
-    assert_eq!(code, 0, "{out}{err}");
-    let (rel, _) = knowledge_architect_agent_skills::FILES
-        .first()
-        .expect("this version ships a file");
-    sandbox.write(rel, "an edit the install overwrites\n");
-    sandbox.stage();
-    let (out, _, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}");
-    let (out, err, code) = sandbox.run(&["check", "--fix"]);
-    assert_eq!(code, 0, "{out}{err}");
-    assert!(
-        out.contains(&format!("fixed: wrote {rel} (installed)")),
-        "{out}"
-    );
-}
-
-/// The claim: `check --fix` over a tree that stops at phases 1 to 3 writes nothing, an installed
-/// file included, and reports the stop, per `design@check@fix-before-the-checks`: the fixes are those
-/// a full check's findings carry, and a stopped run carries none. Mutation checked: applying the
-/// fixes of the installed set computed apart from the findings, before the gate, writes the file.
-#[test]
-fn check_fix_over_a_stopped_tree_writes_nothing() {
-    let sandbox = harnessed("fix-before-the-gate");
-    let (rel, _) = knowledge_architect_agent_skills::FILES
-        .first()
-        .expect("this version ships a file");
-    sandbox.write(rel, "an edit\n");
-    std::fs::remove_file(sandbox.path("README.md")).expect("a required document");
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["check", "--fix"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(out.contains("phase 2:"), "{out}");
-    assert!(!out.contains("fixed:"), "{out}");
-    assert_eq!(
-        std::fs::read_to_string(sandbox.path(rel)).expect("the installed file"),
-        "an edit\n"
-    );
-}
-
-/// The claim: an installed file that differs is a finding of the last phase, listed with a
-/// reference finding of the same tree. Mutation checked: `foundation` of the checks stopping on the
-/// family's findings lists the install finding alone, in phase 2.
-#[test]
-fn a_differing_installed_file_is_listed_beside_a_reference_finding() {
-    let sandbox = harnessed("installed-differs");
-    let (rel, _) = knowledge_architect_agent_skills::FILES
-        .first()
-        .expect("this version ships a file");
-    sandbox.write(rel, "an edit\n");
-    sandbox.write("docs/note.md", UNRESOLVED_NOTE);
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(!out.contains("phase 2:"), "{out}");
-    assert!(
-        out.contains(&format!("{rel}  this installed file differs")),
-        "{out}"
-    );
-    assert!(out.contains("no-such-entry"), "{out}");
-    assert!(out.contains("FAILED: 2 findings above"), "{out}");
-    assert!(
-        out.find("this installed file differs") < out.find("no-such-entry"),
-        "the install finding is listed first: {out}"
-    );
-}
-
-/// The claim: a shipped file deleted with the deletion staged is a finding of the last phase, and a
-/// reference to the skill it defined is reported beside it as unresolved, since the model is built
-/// over the tree as it is, and names the install as its repair. Mutations checked: `foundation` of
-/// the checks stopping on the family's findings lists the install finding alone, in phase 2; the
-/// repair text with no case for the namespace fails the last assertion.
-#[test]
-fn a_missing_shipped_file_is_listed_beside_the_references_to_what_it_defined() {
-    let sandbox = harnessed("installed-missing");
-    let (rel, name) = knowledge_architect_agent_skills::FILES
-        .iter()
-        .find_map(|(path, _)| {
-            let name = path
-                .strip_prefix(".claude/skills/")?
-                .strip_suffix("/SKILL.md")?;
-            Some((*path, name))
-        })
-        .expect("this version ships a skill");
-    sandbox.write("docs/note.md", &format!("See `skill@{name}`.\n"));
-    std::fs::remove_file(sandbox.path(rel)).expect("the installed skill");
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(!out.contains("phase 2:"), "{out}");
-    assert!(
-        out.contains(&format!("{rel}  ")) && out.contains("no installed copy"),
-        "{out}"
-    );
-    assert!(
-        out.lines()
-            .any(|l| l.starts_with("docs/note.md") && l.contains(name)),
-        "{out}"
-    );
-    assert!(
-        out.contains("run `install-agent-skills` if the installed skill is missing"),
-        "{out}"
-    );
-}
-
-/// The claim: `index` writes over a stale install, since the family is no part of the gate of phases
-/// 1 to 3. Mutation checked: the foundation of the gate stopping on the family exits 2 and writes
-/// nothing.
-#[test]
-fn index_writes_over_a_stale_install() {
-    let sandbox = harnessed("index-stale-install");
-    let (rel, _) = knowledge_architect_agent_skills::FILES
-        .first()
-        .expect("this version ships a file");
-    sandbox.write(rel, "an edit\n");
-    let issue = std::fs::read_to_string(sandbox.path(FIX_ISSUE)).expect("the mock's issue");
-    sandbox.write(
-        FIX_ISSUE,
-        &issue.replace(
-            "# The mock has one issue so the register is not empty",
-            "# A retitled issue",
-        ),
-    );
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["index"]);
-    assert_eq!(code, 0, "{out}{err}");
-    let index = std::fs::read_to_string(sandbox.path("docs/open-issues/index.md"))
-        .expect("the register's index");
-    assert!(index.contains("A retitled issue"), "{index}");
-}
-
-/// The claim: `index --staged` writes into git's index over a stale install staged. Mutation
-/// checked: the foundation of `commit_tree` stopping on the family exits 2 and stages nothing.
-#[test]
-fn index_staged_writes_over_a_stale_install() {
-    let sandbox = harnessed("index-staged-stale-install");
-    let (rel, _) = knowledge_architect_agent_skills::FILES
-        .first()
-        .expect("this version ships a file");
-    sandbox.write(rel, "an edit\n");
-    let issue = std::fs::read_to_string(sandbox.path(FIX_ISSUE)).expect("the mock's issue");
-    sandbox.write(
-        FIX_ISSUE,
-        &issue.replace(
-            "# The mock has one issue so the register is not empty",
-            "# A retitled issue",
-        ),
-    );
-    sandbox.stage();
-    let before = index_lines(&sandbox);
-    let (out, err, code) = sandbox.run(&["index", "--staged"]);
-    assert_eq!(code, 0, "{out}{err}");
-    let changed: Vec<String> = changed_lines(&before, &index_lines(&sandbox))
-        .into_iter()
-        .map(|l| l.split('\t').nth(1).unwrap_or_default().to_string())
-        .collect();
-    assert_eq!(changed, vec!["docs/open-issues/index.md".to_string()]);
-}
-
 /// The claim: `--fix` belongs to `check` alone; `commits` judges history and refuses it, which
 /// clap answers with exit 2.
 #[test]
@@ -1857,77 +1536,11 @@ fn commits_takes_no_fix() {
     assert_eq!(code, 2, "{err}");
 }
 
-/// The claim: on a harnessed tree the check passes, `check --fix` touches nothing and prints what
-/// `check` prints. Mutation checked: putting every listed shipped file in the repairs, whatever
-/// its bytes, prints `fixed:` lines and fails the comparison.
-#[test]
-fn check_fix_on_a_clean_harnessed_tree_is_a_plain_check() {
-    let sandbox = harnessed("fix-harnessed");
-    let before = tree_bytes(&sandbox.path(".claude"));
-    let plain = sandbox.run(&["check"]);
-    assert_eq!(plain.2, 0, "{}{}", plain.0, plain.1);
-    assert_eq!(sandbox.run(&["check", "--fix"]), plain);
-    assert_eq!(tree_bytes(&sandbox.path(".claude")), before);
-}
-
-/// The claim: `check --fix` never deletes a file of the installer's namespace that git does not
-/// list, such as an ignored editor swap file the check never reports. Mutation checked: judging
-/// the namespace from the filesystem, as the install does, deletes it.
-#[test]
-fn check_fix_never_deletes_an_ignored_file_in_the_namespace() {
-    let sandbox = harnessed("fix-ignored");
-    sandbox.write(".gitignore", "*.swp\nCLAUDE.local.md\n");
-    let swap = ".claude/skills/knowledge-architect-design/.SKILL.md.swp";
-    sandbox.write(swap, "my unsaved edits\n");
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["check", "--fix"]);
-    assert_eq!(code, 0, "{out}{err}");
-    assert!(!out.contains("fixed:"), "{out}");
-    assert!(sandbox.path(swap).exists());
-}
-
-/// The claim: `check --fix` deletes an unshipped file git lists in the namespace and lists the
-/// removal; the deletion is unstaged, so the check reports it in the last phase, which the run
-/// reaches, so the stale generated file is written in that same run; after `git add` a second run
-/// passes. Mutations checked: dropping the removal line fails it; stopping `foundation` on the
-/// family's findings leaves the index unwritten. Not counting a removal as a write survives here:
-/// it changes the exit code only when a later write fails, which this case does not reach.
-#[test]
-fn check_fix_removes_an_unshipped_file_and_writes_the_generated_files_in_that_run() {
-    let sandbox = harnessed("fix-removed");
-    let stray = ".claude/agents/knowledge-architect-retired.md";
-    sandbox.write(stray, "a file an older version shipped\n");
-    let issue = std::fs::read_to_string(sandbox.path(FIX_ISSUE)).expect("the mock's issue");
-    sandbox.write(
-        FIX_ISSUE,
-        &issue.replace(
-            "# The mock has one issue so the register is not empty",
-            "# A retitled issue",
-        ),
-    );
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["check", "--fix"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(
-        out.contains(&format!("fixed: removed {stray} (installed)")),
-        "{out}"
-    );
-    assert!(out.contains("the deletion is not staged"), "{out}");
-    assert!(out.contains("(regenerated)"), "{out}");
-    assert!(!out.contains("phase 2:"), "{out}");
-    assert!(!sandbox.path(stray).exists());
-    let index = std::fs::read_to_string(sandbox.path("docs/open-issues/index.md"))
-        .expect("the register's index");
-    assert!(index.contains("A retitled issue"), "{index}");
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["check", "--fix"]);
-    assert_eq!(code, 0, "{out}{err}");
-}
-
-/// The claim: when a write fails after another file was written, `check --fix` lists what it
-/// wrote and exits 1, since 2 would promise an untouched tree. The write fails because a file
-/// stands where the last shipped file's directory goes. Mutations checked: exiting 2 whatever was
-/// written, or dropping the error, each fail it.
+/// The claim: when a write fails after another file was written, `check --fix` exits 1, since 2
+/// would promise an untouched tree, and names the failure on stderr. The write fails because a
+/// file stands where the last shipped file's directory goes. Mutations checked: exiting 2 whatever
+/// was written, or dropping the error, each fail it. What the run wrote, and how it ends, are the
+/// test of the same name in `check_outcome.rs`.
 #[test]
 fn check_fix_exits_one_when_a_write_fails_after_a_write() {
     let sandbox = Sandbox::new("fix-partway", "minimal");
@@ -1943,39 +1556,7 @@ fn check_fix_exits_one_when_a_write_fails_after_a_write() {
     sandbox.stage();
     let (out, err, code) = sandbox.run(&["check", "--fix"]);
     assert_eq!(code, 1, "{out}{err}");
-    assert!(out.contains("fixed: wrote"), "{out}");
     assert!(err.contains(parent), "{err}");
-}
-
-/// The claim: a directory at the path of a shipped file is left alone by `check --fix` and named
-/// with its repair, whether git lists the path or not: the run exits 1, writes nothing over it, and
-/// the finding says a directory stands there. Mutations checked: the unlisted arm of `repairs`
-/// writing over a directory exits 2 with an OS error; the listed-directory arm of the check
-/// reporting the file as differing loses the directory from the message.
-#[test]
-fn check_fix_leaves_a_directory_at_a_shipped_path_and_names_it() {
-    let (rel, _) = knowledge_architect_agent_skills::FILES
-        .first()
-        .expect("this version ships a file");
-    for listed in [false, true] {
-        let sandbox = harnessed(if listed {
-            "fix-dir-listed"
-        } else {
-            "fix-dir-unlisted"
-        });
-        if listed {
-            std::fs::remove_file(sandbox.path(rel)).expect("the installed file");
-        } else {
-            sandbox.git(&["rm", "-q", "--cached", rel]);
-            std::fs::remove_file(sandbox.path(rel)).expect("the installed file");
-        }
-        std::fs::create_dir_all(sandbox.path(rel)).expect("a directory in the file's place");
-        let (out, err, code) = sandbox.run(&["check", "--fix"]);
-        assert_eq!(code, 1, "listed {listed}: {out}{err}");
-        assert!(!out.contains(&format!("fixed: wrote {rel}")), "{out}");
-        assert!(out.contains("directory"), "listed {listed}: {out}");
-        assert!(sandbox.path(rel).is_dir());
-    }
 }
 
 /// The claim: a generated destination that is a symlink is refused before anything is written,
@@ -2005,28 +1586,6 @@ fn check_fix_refuses_a_symlinked_destination_and_writes_nothing() {
         std::fs::read_to_string(&outside).expect("the outside file"),
         "outside the project\n"
     );
-}
-
-/// The claim: a manifest holding a refused declaration makes `check --fix` write nothing, not even
-/// the agent files, since the shipped text is rendered with the declared command. Mutation
-/// checked: removing the early return installs the files.
-#[test]
-fn check_fix_over_a_refused_manifest_writes_nothing() {
-    let sandbox = Sandbox::new("fix-refused", "minimal");
-    sandbox.serve_claude();
-    let manifest =
-        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
-    sandbox.write(
-        "knowledge-architect.toml",
-        &format!("{manifest}\n[bogus]\nkey = 1\n"),
-    );
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["check", "--fix"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(!out.contains("fixed:"), "{out}");
-    assert!(!sandbox
-        .path(".claude/knowledge-architect/PRIMER.md")
-        .exists());
 }
 
 /// The claim: a finding in a file git does not track is followed by one note naming the file
@@ -2212,37 +1771,6 @@ fn a_foreign_build_is_refused_before_its_pin_is_read() {
     assert!(!stderr.contains("the manifest pins"), "{stderr}");
 }
 
-/// The claim, per `design@check@import-on-first-line`: `install-agent-skills` says the primer is
-/// not imported exactly when the root CLAUDE.md's first line, read as it is on disk, is not the
-/// import line; not over a file that cannot be read as text, which `check` reports with its own
-/// cause. Mutations: the condition made `if false` fails the second and third cases; the text
-/// trimmed at its start fails the third; a failed read taken as an empty file fails the last.
-#[test]
-fn the_install_names_an_import_line_off_the_first_line_and_nothing_else() {
-    let history = History::new("install-import-line");
-    tiny_project_serving_claude(&history);
-    let said = "does not import the primer on its first line";
-    let (out, err, code) = history.run(&["install-agent-skills"]);
-    assert_eq!(code, 0, "{out}{err}");
-    assert!(!out.contains(said), "{out}");
-    for text in [
-        "# tiny\n\n@.claude/knowledge-architect/PRIMER.md\n",
-        "    @.claude/knowledge-architect/PRIMER.md\n\n# tiny\n",
-    ] {
-        history.write("CLAUDE.md", text);
-        let (out, err, code) = history.run(&["install-agent-skills"]);
-        assert_eq!(code, 0, "{out}{err}");
-        assert!(out.contains(said), "{text:?}: {out}");
-    }
-    history.write_bytes(
-        "CLAUDE.md",
-        b"@.claude/knowledge-architect/PRIMER.md\n\n# tiny\n\ncaf\xe9\n",
-    );
-    let (out, err, code) = history.run(&["install-agent-skills"]);
-    assert_eq!(code, 0, "{out}{err}");
-    assert!(!out.contains(said), "{out}");
-}
-
 /// The claim: `show` prints a skill whole and a section of it, and lists what cites each.
 /// Mutation checked: the harness arm of `show` removed makes both resolve to nothing.
 #[test]
@@ -2264,48 +1792,6 @@ fn show_prints_a_skill_and_one_of_its_sections() {
     assert!(out.contains("`##review-axes`"), "{out}");
     assert!(!out.contains("## 2."), "a section stops at the next: {out}");
     assert!(out.contains("README.md:"), "{out}");
-}
-
-/// The claim, per `design@model@section-homes-carry-slugs`: a project skill
-/// with a level-two heading that carries no slug fails the check, and the finding names the
-/// repair. Mutation checked: the finding's action replaced by an empty one fails the assertion.
-#[test]
-fn an_unslugged_heading_of_a_project_skill_is_reported_with_its_repair() {
-    let sandbox = harnessed("unslugged-skill");
-    sandbox.write(
-        ".claude/skills/tiny-own/SKILL.md",
-        "---\nname: tiny-own\ndescription: a project skill\n---\n# Own\n\n## A section\n",
-    );
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(out.contains("the level-2 heading \"A section\""), "{out}");
-    assert!(out.contains("end it with its slug"), "{out}");
-}
-
-/// The claim: a walk row that skips the installer's namespace leaves `check` and `commits` judging
-/// one tree alike, both reading the installed copies for definitions. Mutation checked: `read_tree`
-/// fetching no installed blob a walk row skips makes `commits` report the primer's section missing.
-#[test]
-fn a_skipped_installed_namespace_defines_alike_under_check_and_commits() {
-    let history = History::new("skipped-installed");
-    tiny_project_serving_claude(&history);
-    history.write(
-        "knowledge-architect.toml",
-        "[project]\nname = \"tiny\"\ncomponents = []\n\n\
-         [walk]\nskip-dirs = [\".claude/knowledge-architect\"]\nskip-files = []\nexclude = []\n\n\
-         [agents]\nharness = [\"claude\"]\n",
-    );
-    let base = history.commit("The project is created\n");
-    history.write(
-        "docs/rejected.md",
-        "# tiny — rejected designs\n\nNothing has lost yet; see `primer@room-to-judge`.\n",
-    );
-    history.commit("Cite a section of the primer\n");
-    let (out, err, code) = history.run(&["check"]);
-    assert_eq!(code, 0, "{out}{err}");
-    let (out, err, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 0, "{out}{err}");
 }
 
 /// The claim: `show` prints a section of the primer, not the whole primer, and lists the
@@ -2343,41 +1829,6 @@ fn show_prints_one_primer_section_and_its_own_references() {
     assert_eq!(code, 0, "{out}{err}");
     let cited: Vec<&str> = out.lines().filter(|l| l.contains("README.md:")).collect();
     assert_eq!(cited.len(), 1, "{out}");
-}
-
-/// The claim: the bare-name lint reports under the `claude` harness and nothing under
-/// `harness = []`, where no skill is an entity. Mutation checked: the skills' definitions taken
-/// whatever the harness makes the unharnessed copy report the span.
-#[test]
-fn a_bare_skill_name_is_silent_under_no_harness() {
-    let plant = |sandbox: &Sandbox| {
-        sandbox.write(
-            ".claude/skills/tiny-own/SKILL.md",
-            "---\nname: tiny-own\ndescription: a project skill\n---\n# Own\n",
-        );
-        sandbox.write(
-            "README.md",
-            &format!(
-                "{}\nRun `tiny-own`.\n",
-                std::fs::read_to_string(sandbox.path("README.md")).expect("the README")
-            ),
-        );
-        sandbox.stage();
-    };
-    let harnessed = harnessed("bare-skill-harnessed");
-    plant(&harnessed);
-    let (out, err, code) = harnessed.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(
-        out.contains(
-            "`tiny-own` is written in backticks without its kind, and names `skill@tiny-own`"
-        ),
-        "{out}"
-    );
-    let bare = Sandbox::new("bare-skill-unharnessed", "minimal");
-    plant(&bare);
-    let (out, err, code) = bare.run(&["check"]);
-    assert_eq!(code, 0, "{out}{err}");
 }
 
 /// The claim: a commit made through `Sandbox::git` carries the sandbox's identity, not the
@@ -2631,137 +2082,6 @@ fn a_git_dir_in_the_environment_does_not_redirect_the_walk() {
     }
     let (out, stderr, code) = run_with_env(&sandbox.dir, &["check"], &[("GIT_WORK_TREE", &other)]);
     assert_eq!(code, 0, "GIT_WORK_TREE names another tree: {out}{stderr}");
-}
-
-/// The claim: `check --staged` compares the staged installed files against the shipped set, as
-/// `check` does on disk, and prints the `checker source:` line `check` prints.
-#[test]
-fn check_staged_compares_the_staged_installed_files_and_names_the_checker_source() {
-    let sandbox = Sandbox::new("staged-installed", "dirhome");
-    sandbox.serve_claude();
-    let (out, stderr, code) = sandbox.run(&["install-agent-skills"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    commit_all(&sandbox, "the base, installed");
-    let primer = ".claude/knowledge-architect/PRIMER.md";
-    let shipped = std::fs::read_to_string(sandbox.path(primer)).expect("the primer");
-    sandbox.write(
-        primer,
-        &format!("{shipped}\nA line the version does not ship.\n"),
-    );
-    sandbox.git(&["add", primer]);
-    sandbox.write(primer, &shipped);
-
-    let (plain, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(
-        code, 0,
-        "the working copy is the shipped one: {plain}{stderr}"
-    );
-    let (staged, stderr, code) = sandbox.run(&["check", "--staged"]);
-    assert_eq!(code, 1, "the staged copy is not: {staged}{stderr}");
-    // The one finding is the staged primer's: every other installed file is staged as shipped.
-    assert!(staged.contains("FAILED: 1 finding above"), "{staged}");
-    assert!(!staged.contains("phase 2:"), "{staged}");
-    assert!(
-        staged.contains(&format!("{primer}  this installed file differs")),
-        "{staged}"
-    );
-    let checker = line_of(&plain, "checker source:");
-    assert!(checker.is_some(), "{plain}");
-    assert_eq!(line_of(&staged, "checker source:"), checker, "{staged}");
-}
-
-/// The claim, per `design@check@staged-check-semantics`: `check --staged` compares every staged
-/// installed file, a workflow script that a walk row skips included, as `check` compares it on
-/// disk. Mutation checked: `read_tree` reading under the index only the installed files whose
-/// name ends in `.md` reports each shipped workflow as differing.
-#[test]
-fn check_staged_compares_an_installed_file_a_walk_row_skips() {
-    let sandbox = harnessed("staged-skipped-installed");
-    let manifest =
-        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
-    // Asserted, since a row missed by the replacement leaves this test the existing staged one,
-    // which the mutation survives.
-    assert_eq!(
-        manifest.matches("skip-dirs = [\"build\"]").count(),
-        1,
-        "{manifest}"
-    );
-    sandbox.write(
-        "knowledge-architect.toml",
-        &manifest.replace(
-            "skip-dirs = [\"build\"]",
-            "skip-dirs = [\"build\", \".claude/workflows\"]",
-        ),
-    );
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["check", "--staged"]);
-    assert_eq!(code, 0, "{out}{err}");
-    let (workflow, shipped) = knowledge_architect_agent_skills::FILES
-        .iter()
-        .find(|(path, _)| path.starts_with(".claude/workflows/"))
-        .expect("this version ships a workflow");
-    sandbox.write(workflow, &format!("{shipped}\n// an edit\n"));
-    sandbox.git(&["add", workflow]);
-    let (out, err, code) = sandbox.run(&["check", "--staged"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(out.contains("FAILED: 1 finding above"), "{out}");
-    assert!(
-        out.contains(&format!("{workflow}  this installed file differs")),
-        "{out}"
-    );
-}
-
-/// The claim: a symbolic link in the installer's namespace that a `skip-files` row keeps is
-/// still judged by the installed-file check, which reads the namespace whatever the walk rows
-/// say: the row silences the link's own finding and no other. Ownership is decided by the name,
-/// per `design@check@owned-namespace-check`, and the installed files are outside the walk, so no
-/// walk row governs them, per `design@check@installed-files-outside-the-walk`. Mutation checked: `from_listing`
-/// leaving a link out of `installed` at the owned test makes the stray pass.
-#[test]
-fn a_link_in_the_installers_namespace_a_skip_row_keeps_is_still_judged() {
-    let sandbox = harnessed("owned-link");
-    let link = ".claude/agents/knowledge-architect-linked.md";
-    link_file("../../notes/a.md", sandbox.path(link));
-    let manifest =
-        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
-    sandbox.write(
-        "knowledge-architect.toml",
-        &manifest.replace(
-            "skip-files = [\"notes/generated.md\"]",
-            &format!("skip-files = [\"{link}\", \"notes/generated.md\"]"),
-        ),
-    );
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(!out.contains("is a symlink"), "{out}");
-    assert!(out.contains("FAILED: 1 finding above"), "{out}");
-    assert!(
-        out.contains(&format!(
-            "{link}  this file sits in the installer's namespace"
-        )),
-        "{out}"
-    );
-}
-
-/// The claim: `check --fix` removes the skill directory its deletion of an unshipped skill left
-/// empty, as the install does. Mutation checked: `apply` not calling `remove_empty_owned_dirs`
-/// leaves the directory.
-#[test]
-fn check_fix_removes_the_skill_directory_its_deletion_empties() {
-    let sandbox = harnessed("fix-empty-skill");
-    let stray = ".claude/skills/knowledge-architect-retired/SKILL.md";
-    sandbox.write(stray, "a skill an older version shipped\n");
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["check", "--fix"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(
-        out.contains(&format!("fixed: removed {stray} (installed)")),
-        "{out}"
-    );
-    assert!(!sandbox
-        .path(".claude/skills/knowledge-architect-retired")
-        .exists());
 }
 
 /// The claim: an index holding an unmerged path is refused with exit 2, naming the path once.
@@ -3150,10 +2470,10 @@ fn fix_writes_the_working_trees_files_where_nothing_is_staged() {
     );
 }
 
-/// The claim: the refusal of a partial commit's mismatch comes before every write, per
-/// `design@check@fix-before-the-checks` and `design@check@fix-refusal-mixed-state`: a run with an
-/// installed file to repair that refuses exits 2, and writes neither that file nor a generated one.
+/// The claim: a run of `check --fix` with an installed file to repair that refuses for a partial
+/// commit's mismatch exits 2, naming the mismatch, per `design@check@fix-refusal-mixed-state`.
 /// Mutation checked: the installed fixes applied before the refusal write the primer and exit 1.
+/// That the refusal comes before every write is the test of the same name in `check_outcome.rs`.
 #[test]
 fn fix_refuses_before_the_installed_repairs_with_exit_two() {
     let sandbox = Sandbox::new("fix-differs-installed", "dirhome");
@@ -3167,20 +2487,9 @@ fn fix_refuses_before_the_installed_repairs_with_exit_two() {
     sandbox.write("docs/open-issues/staged-entry.md", STAGED_ENTRY);
     sandbox.git(&["add", "docs/open-issues/staged-entry.md"]);
     sandbox.write("docs/open-issues/working-entry.md", WORKING_ENTRY);
-    let index = std::fs::read(sandbox.path("docs/open-issues/index.md")).expect("the index");
     let (out, stderr, code) = sandbox.run(&["check", "--fix"]);
     assert_eq!(code, 2, "{out}{stderr}");
-    assert!(!out.contains("fixed:"), "{out}");
     assert!(stderr.contains("would differ"), "{stderr}");
-    assert_eq!(
-        std::fs::read_to_string(sandbox.path(primer)).expect("the primer"),
-        edited
-    );
-    assert_eq!(
-        std::fs::read(sandbox.path("docs/open-issues/index.md")).expect("the index"),
-        index,
-        "no generated file is written"
-    );
 }
 
 /// The claim: `--fix` with `--staged` is refused with exit 2 before anything is read: run where no
@@ -4179,10 +3488,10 @@ fn a_working_directory_that_is_gone_is_exit_two_naming_it() {
 }
 
 /// The claim: `install-agent-skills` over a manifest holding a declaration the tool refused
-/// installs nothing and exits 2, naming the command that reports it. Mutation checked: in
-/// `install_agent_skills` of `path@check@src/commands/mod.rs`,
+/// exits 2, saying on stderr that the manifest holds refused declarations and that nothing was
+/// installed. Mutation checked: in `install_agent_skills` of `path@check@src/commands/mod.rs`,
 /// `if !manifest.complaints().is_empty() {` made `if false {`, which installs the shipped set;
-/// caught.
+/// caught. That nothing is installed is the test of the same name in `check_outcome.rs`.
 #[test]
 fn install_agent_skills_refuses_a_manifest_holding_a_refused_declaration() {
     let sandbox = Sandbox::new("install-refused", "core");
@@ -4198,10 +3507,6 @@ fn install_agent_skills_refuses_a_manifest_holding_a_refused_declaration() {
         "{err}"
     );
     assert!(err.contains("Nothing was installed"), "{err}");
-    assert!(
-        !sandbox.path(".claude").exists(),
-        "nothing is installed: {out}"
-    );
 }
 
 /// The claim: a file at the path of a home's other shape is no home: a file beside a file
