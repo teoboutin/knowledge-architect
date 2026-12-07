@@ -7,7 +7,7 @@ kind: design
 
 A crate added under crates/ joins lists of the workspace's crates written by hand in code, tests,
 workflows and documents. No text lists those sites, so each plan that adds a crate lists them again
-from its writer's memory, and its design audit finds the sites the list missed. Three entries hold
+from its writer's memory, and its design audit finds the sites the list missed. Two entries hold
 some sites; the rest, and the absence of one list, are this entry's.
 
 ## Details
@@ -39,10 +39,12 @@ split); the slice that created `cargo-reader`, P1 of the project file
 found four more; slice 1 of the history milestone, above. Six pieces of work in all.
 
 Already held elsewhere: the release workflow's loops and the head that spells the publish order, by
-`issue@knowledge-architect@the-publish-order-is-spelled-by-hand`; the three lists of `main` and two
-lines of `path@testing@tests/binary.rs`, by `issue@cli@the-linked-libraries-are-listed-by-hand`;
-`repository.workspace = true`, a check no tool runs, by
-`issue@check@no-check-holds-that-the-changelog-crates-share-one-repository`.
+`issue@knowledge-architect@the-publish-order-is-spelled-by-hand`; `repository.workspace = true`, a
+check no tool runs, by `issue@check@no-check-holds-that-the-changelog-crates-share-one-repository`.
+This entry's own sites include `main` in `path@cli@src/main.rs`, which names each library the binary
+links in one row of its list `linked` and reads its three lists from those rows, and two lines of
+`path@testing@tests/binary.rs`, which spell the packages and the directories again in the output
+they expect.
 
 Suspected mechanism, in one sentence: each site lists the crates for its own reason, and nothing
 that a session adding a crate reads names them together.
@@ -52,14 +54,16 @@ The shapes:
 - a list of the sites, each with the command that finds it, in the text a session adding a crate
   loads, P1's proposal; it is itself a hand-written list, the kind of text whose drift the instances
   record, and the history slice's audit found three sites P1's list did not name;
-- each list derived from one source, as the first two entries above propose for their sites; it
+- each list derived from one source, as
+  `issue@knowledge-architect@the-publish-order-is-spelled-by-hand` proposes for its sites, and as
+  `main` reads its three lists from its rows; it
   leaves the README's table, the workspace's header comment and the `include` key;
 - a test that every crate under crates/ appears at each site, which
   `issue@knowledge-architect@the-publish-order-is-spelled-by-hand` rules out for its four sites
   only, since a comparing test keeps each list written by hand.
 
 Re-entry point: a design discussion under `skill@knowledge-architect-design` raised by the next
-plan that adds a crate under crates/, or by the work that closes one of the three entries above.
+plan that adds a crate under crates/, or by the work that closes one of the two entries above.
 
 ### Why it matters
 
@@ -70,6 +74,6 @@ against `goal@agents-work-without-drift`.
 
 ### What would close it
 
-The discussion picks a shape for the sites the three entries above do not hold, or rules that the
+The discussion picks a shape for the sites the two entries above do not hold, or rules that the
 design audit's finding is the accepted cost, with the reason; the shape is built on a branch of its
 own.

@@ -28,91 +28,100 @@ fn main() -> ExitCode {
     // Parsed before the project is located, so `--help` answers from anywhere. clap exits 2 on
     // a parse failure, which is already the could-not-run code.
     let cli = Cli::parse();
-    // The paths compiled in: this crate's own Component, the checker's, and each crate's below it, whose fixtures are read as data, per `design@check@checker-directories-are-compiled-in`.
-    let dir = knowledge_architect::component_dir();
-    let check_dir = knowledge_architect_check::component_dir();
-    let git_dir = knowledge_architect_git::component_dir();
-    let cargo_reader_dir = knowledge_architect_cargo_reader::component_dir();
-    let model_dir = knowledge_architect_model::component_dir();
-    let create_dir = knowledge_architect_create::component_dir();
-    let query_dir = knowledge_architect_query::component_dir();
-    let transcript_dir = knowledge_architect_transcript::component_dir();
-    let worktree_pool_dir = knowledge_architect_worktree_pool::component_dir();
-    let history_dir = knowledge_architect_history::component_dir();
-    let dirs: Vec<&Path> = vec![
-        dir.as_path(),
-        check_dir.as_path(),
-        git_dir.as_path(),
-        cargo_reader_dir.as_path(),
-        model_dir.as_path(),
-        create_dir.as_path(),
-        query_dir.as_path(),
-        transcript_dir.as_path(),
-        worktree_pool_dir.as_path(),
-        history_dir.as_path(),
-    ];
-    // Every library this binary links, so a stale copy of any is refused. The first covers the
-    // binary too, since the two are one package.
+    // Every library this binary links, once: its crate directory and package, the copies a
+    // foreign build is looked for by, per `design@check@a-foreign-build-is-refused`, and the
+    // directory of its Component where it exports one, whose fixtures the walk reads as data, per
+    // `design@check@checker-directories-are-compiled-in`. The three lists the commands take are
+    // read from these rows, in their order, so a library joins all three by one row. The first
+    // row covers the binary too, since the two are one package. `agent-skills` exports no
+    // directory: it is no part of the checker's source that head lists.
     let library = |crate_dir: &str, package| knowledge_architect::cli::Library {
         crate_dir: std::path::PathBuf::from(crate_dir),
         package,
     };
-    let libraries = [
-        knowledge_architect::cli::this_library(),
-        library(
-            knowledge_architect_check::CRATE_DIR,
-            knowledge_architect_check::PACKAGE,
+    let linked = [
+        (
+            knowledge_architect::cli::this_library(),
+            Some(knowledge_architect::component_dir()),
         ),
-        library(
-            knowledge_architect_git::CRATE_DIR,
-            knowledge_architect_git::PACKAGE,
+        (
+            library(
+                knowledge_architect_check::CRATE_DIR,
+                knowledge_architect_check::PACKAGE,
+            ),
+            Some(knowledge_architect_check::component_dir()),
         ),
-        library(
-            knowledge_architect_cargo_reader::CRATE_DIR,
-            knowledge_architect_cargo_reader::PACKAGE,
+        (
+            library(
+                knowledge_architect_git::CRATE_DIR,
+                knowledge_architect_git::PACKAGE,
+            ),
+            Some(knowledge_architect_git::component_dir()),
         ),
-        library(
-            knowledge_architect_model::CRATE_DIR,
-            knowledge_architect_model::PACKAGE,
+        (
+            library(
+                knowledge_architect_cargo_reader::CRATE_DIR,
+                knowledge_architect_cargo_reader::PACKAGE,
+            ),
+            Some(knowledge_architect_cargo_reader::component_dir()),
         ),
-        library(
-            knowledge_architect_create::CRATE_DIR,
-            knowledge_architect_create::PACKAGE,
+        (
+            library(
+                knowledge_architect_model::CRATE_DIR,
+                knowledge_architect_model::PACKAGE,
+            ),
+            Some(knowledge_architect_model::component_dir()),
         ),
-        library(
-            knowledge_architect_query::CRATE_DIR,
-            knowledge_architect_query::PACKAGE,
+        (
+            library(
+                knowledge_architect_create::CRATE_DIR,
+                knowledge_architect_create::PACKAGE,
+            ),
+            Some(knowledge_architect_create::component_dir()),
         ),
-        library(
-            knowledge_architect_transcript::CRATE_DIR,
-            knowledge_architect_transcript::PACKAGE,
+        (
+            library(
+                knowledge_architect_query::CRATE_DIR,
+                knowledge_architect_query::PACKAGE,
+            ),
+            Some(knowledge_architect_query::component_dir()),
         ),
-        library(
-            knowledge_architect_worktree_pool::CRATE_DIR,
-            knowledge_architect_worktree_pool::PACKAGE,
+        (
+            library(
+                knowledge_architect_transcript::CRATE_DIR,
+                knowledge_architect_transcript::PACKAGE,
+            ),
+            Some(knowledge_architect_transcript::component_dir()),
         ),
-        library(
-            knowledge_architect_history::CRATE_DIR,
-            knowledge_architect_history::PACKAGE,
+        (
+            library(
+                knowledge_architect_worktree_pool::CRATE_DIR,
+                knowledge_architect_worktree_pool::PACKAGE,
+            ),
+            Some(knowledge_architect_worktree_pool::component_dir()),
         ),
-        library(
-            knowledge_architect_agent_skills::CRATE_DIR,
-            knowledge_architect_agent_skills::PACKAGE,
+        (
+            library(
+                knowledge_architect_history::CRATE_DIR,
+                knowledge_architect_history::PACKAGE,
+            ),
+            Some(knowledge_architect_history::component_dir()),
+        ),
+        (
+            library(
+                knowledge_architect_agent_skills::CRATE_DIR,
+                knowledge_architect_agent_skills::PACKAGE,
+            ),
+            None,
         ),
     ];
-    let packages = [
-        env!("CARGO_PKG_NAME"),
-        knowledge_architect_check::PACKAGE,
-        knowledge_architect_git::PACKAGE,
-        knowledge_architect_cargo_reader::PACKAGE,
-        knowledge_architect_model::PACKAGE,
-        knowledge_architect_create::PACKAGE,
-        knowledge_architect_query::PACKAGE,
-        knowledge_architect_transcript::PACKAGE,
-        knowledge_architect_worktree_pool::PACKAGE,
-        knowledge_architect_history::PACKAGE,
-        knowledge_architect_agent_skills::PACKAGE,
-    ];
+    let libraries: Vec<knowledge_architect::cli::Library> =
+        linked.iter().map(|(library, _)| library.clone()).collect();
+    let packages: Vec<&str> = libraries.iter().map(|library| library.package).collect();
+    let dirs: Vec<&Path> = linked
+        .iter()
+        .filter_map(|(_, dir)| dir.as_deref())
+        .collect();
     // `init` makes the project the other commands locate, so it is dispatched first, and
     // `history` runs where no manifest of the repository is found, so it goes to `cli::history`
     // there, per `design@cli@init-is-handed-over-before-a-project-is-located` and

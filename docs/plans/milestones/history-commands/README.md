@@ -208,8 +208,9 @@ the live tree.
   `Worktree` and `Transcript`, and ends with `_ => {}`. `path@cli@src/cli/mod.rs` declares the
   commands; the arguments of `transcript`, `worktree` and `history` are in its submodules
   `path@cli@src/cli/transcript.rs`, `path@cli@src/cli/worktree.rs` and
-  `path@cli@src/cli/history.rs`. `path@cli@src/main.rs` lists by hand every library the binary
-  links, the history crate among them, per `issue@cli@the-linked-libraries-are-listed-by-hand`.
+  `path@cli@src/cli/history.rs`. `path@cli@src/main.rs` names every library the binary links
+  in one row of its list `linked`, the history crate among them, and reads from those rows the
+  three lists its commands take.
   `path@cli@README.md` lists, in its table "Exit codes", which outcome of each command maps to which
   code, per `principle@exit-code-ladder`, the outcomes of slice 1's three commands among them.
 - **The tests of the binary**: `path@testing@tests/binary.rs` is past one read, per
