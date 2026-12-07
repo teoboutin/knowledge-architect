@@ -2510,9 +2510,7 @@ mod tests {
             )),
             "{found:#?}"
         );
-        // The piece `and defines nothing` that the failure table of
-        // `agent@knowledge-architect-routing-reviewer` quotes, which
-        // `design@knowledge-architect@printed-output-internal-unless-named` names, in both forms.
+        // The text each variant renders from its bricks names its slug and that it defines nothing.
         for slug in ["`##thread-one`", "`##too-deep`"] {
             assert!(
                 found.iter().any(|(_, k)| {
@@ -2774,9 +2772,8 @@ mod tests {
                 ),
                 "{line:?}: {found:#?}"
             );
-            // The pieces `is written` and `and defines nothing` that the failure table of
-            // `agent@knowledge-architect-routing-reviewer` quotes, which
-            // `design@knowledge-architect@printed-output-internal-unless-named` names.
+            // The text the variant renders from its bricks names the slug and that it defines
+            // nothing.
             let w = what(&found[0].1);
             assert!(
                 w.contains("`##deep` is written") && w.contains("and defines nothing"),
@@ -2828,9 +2825,7 @@ mod tests {
                 }
             )
         );
-        // The pieces `heading` and `home carries no slug` that the failure table of
-        // `agent@knowledge-architect-routing-reviewer` quotes, which
-        // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        // The text the variant renders from its bricks names the heading and the register's home.
         let w = what(&found[0].1);
         assert!(
             w.contains("heading \"Guarding it\"")
@@ -3562,9 +3557,7 @@ mod tests {
             ),
             "{found:#?}"
         );
-        // The pieces `heading`, `is written` and `and defines nothing` that the failure table
-        // of `agent@knowledge-architect-routing-reviewer` quotes, which
-        // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        // The text each variant renders from its bricks names its heading or its slug.
         assert!(what(&found[0]).contains("heading \"Bare\""), "{found:#?}");
         assert!(
             what(&found[1]).contains("`##too-deep` is written")
@@ -3905,9 +3898,7 @@ mod tests {
                 file: SectionFile::Instructions,
             }]
         );
-        // The piece `heading` that the failure table of
-        // `agent@knowledge-architect-routing-reviewer` quotes, which
-        // `design@knowledge-architect@printed-output-internal-unless-named` names.
+        // The text the variant renders from its bricks names the heading.
         assert!(what(&found[0]).contains("heading \"Bare\""), "{found:#?}");
     }
 
@@ -4037,10 +4028,7 @@ mod tests {
             }],
             "{found:#?}"
         );
-        // The pieces `heading` and `carries no slug` that the failure table of
-        // `agent@knowledge-architect-routing-reviewer` quotes, which
-        // `design@knowledge-architect@printed-output-internal-unless-named` names; this form
-        // holds no `home`.
+        // The text the variant renders from its bricks names the heading and the slug it lacks.
         let w = what(headings[0]);
         assert!(
             w.contains("heading \"A thread with no slug\"") && w.contains("carries no slug"),
