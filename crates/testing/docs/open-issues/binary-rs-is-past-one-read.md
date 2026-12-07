@@ -81,6 +81,8 @@ file to name the new crate. It made no split, for the same reason, and its tests
 went in a file of their own, `path@testing@tests/history.rs`. The weighing passes to the next work
 that changes the file's code after it.
 
+A later instance: the work of `spec@plans@structured-findings` moved the tests of the checker's commands, `check`, `commits`, `index` and `install-agent-skills`, out of the file into `path@testing@tests/check_outcome.rs` and its modules, where they assert on the outcome the library returns. The entry stays open for the tests left, those of the query commands among them: measured again after the move, the file holds 91 tests, counted by `grep -c '^#\[test\]' crates/testing/tests/binary.rs`, and a Read of all its 2766 lines, with no size override, was refused at 48779 tokens, against a reader's limit of 25000. The weighing passes to the next work that changes the file's code after it.
+
 ### Why it matters
 
 A review of a change to the tests of one command reads in parts a file it cannot read whole, which

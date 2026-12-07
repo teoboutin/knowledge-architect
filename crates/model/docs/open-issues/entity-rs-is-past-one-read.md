@@ -33,6 +33,8 @@ edits would hide them, which the commit "[model, check, query, create, xtask] A 
 printed with slashes on every system, by one function of the model" argues. The weighing passes to the next
 work that changes the file's code after it.
 
+A later instance: the work of `spec@plans@structured-findings` converted the findings of phase 3 into variants of their family, and decided no split of the file, since a move beside the conversion of each site would hide it. Measured again after its conversion: a Read of all 4135 lines, with no size override, was refused at 64225 tokens, against a reader's limit of 25000, so the size signal still holds. The weighing passes to the next work that changes the file's code after it.
+
 ### Why it matters
 
 A review of a change to the file reads in parts a file it cannot read whole, which
