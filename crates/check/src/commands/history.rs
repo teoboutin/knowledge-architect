@@ -205,7 +205,8 @@ const IGNORE_REPAIR: &str = "where a tree the span is judged in holds the path g
 /// that span plus the line is what identifies the site across two trees that phrase their
 /// refusals differently. A finding opening with no span is its own site, spelled whole.
 fn site(finding: &Finding) -> (Option<u32>, String) {
-    let what = finding.custom().map_or("", |c| c.what.as_str());
+    let (what, _) = finding.texts(&crate::RenderContext::default());
+    let what = what.as_str();
     let span = what
         .strip_prefix('`')
         .and_then(|rest| rest.split_once('`'))
