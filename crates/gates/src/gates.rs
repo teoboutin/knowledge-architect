@@ -203,11 +203,16 @@ pub fn rust_project(checker: Checker, base: &str) -> Vec<Gate> {
             )
         },
         // Plain on purpose: this is the verdict run, and CI runs it too. The gates only surface
-        // libtest's own over-60-seconds warnings.
+        // libtest's own over-60-seconds warnings. `--no-fail-fast`, under the gates' own
+        // `--fail-fast` too: cargo otherwise stops at the first test binary with a failing test,
+        // so the binaries after it and every doc-test give no verdict, against the complete work
+        // list of `design@gates@gates-run-all`, whose `--fail-fast` stops between gates and has no
+        // gate after this one to stop. The verdict is still cargo's exit status, a failure when
+        // any target failed, and `Distiller::Tests` keeps the line cargo prints per failing target.
         gate(
             "test",
             "cargo",
-            owned(&["test", "--workspace"]),
+            owned(&["test", "--workspace", "--no-fail-fast"]),
             true,
             Distiller::Tests,
         ),
@@ -812,6 +817,32 @@ mod tests {
                 "origin/main..HEAD"
             ]
         );
+    }
+
+    // The claim: the test gate runs every test binary and doc-test of the workspace, whatever an
+    // earlier binary returned, so its run is a complete work list, per `design@gates@gates-run-all`;
+    // it resolves and is distilled as a test run. Mutation check: in `rust_project`,
+    // `owned(&["test", "--workspace", "--no-fail-fast"])` made `owned(&["test", "--workspace"])`
+    // is caught by the assertion on the arguments.
+    #[test]
+    fn the_test_gate_runs_every_binary() {
+        let gates = rust_project(
+            Checker {
+                package: "p",
+                prefix: &[],
+            },
+            "origin/main",
+        );
+        let test = gates
+            .iter()
+            .find(|gate| gate.name == "test")
+            .expect("a test gate");
+        assert_eq!(test.program, "cargo");
+        assert_eq!(test.args, ["test", "--workspace", "--no-fail-fast"]);
+        assert!(test.resolves);
+        assert!(!test.rebased_only);
+        assert_eq!(test.distiller, Distiller::Tests);
+        assert!(test.envs.is_empty());
     }
 
     // The claim, on the gate's configuration alone: the doc gate builds the workspace's
