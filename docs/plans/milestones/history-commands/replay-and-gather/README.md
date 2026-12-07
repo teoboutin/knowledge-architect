@@ -21,7 +21,7 @@ In this order, each step a commit or more of its own:
    pushed, per `design@agent-skills@move-lands-in-move-only-commits`; the prose of the tree is then
    searched for the old paths of each moved item, matching across a line break, and each site
    re-pointed. The size signal holds over both files: a Read with no range is refused for each, and
-   step 1's commit states the figures a Read takes again. `issue@check@commands-mod-rs-is-past-one-read`
+   step 1's commit states the figures a Read takes again. The issue `commands-mod-rs-is-past-one-read`
    closes in that commit, by the split, or by its argued decision that a further split of
    `path@check@src/commands/mod.rs` does not pay, weighing the size signal and the parts that change
    apart, the refusal of a checker at another version and the runs, against the signals against a

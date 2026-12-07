@@ -111,7 +111,7 @@ fn a_forced_local_instruction_file_is_tracked_and_ignored() {
 /// it. And while the index tracks the file under rules that cover it, `commits` does not report
 /// those rules as not covering it. Mutations checked: the condition
 /// `matches!(source, Source::Commit(_))` of `local_document_committed` in `commit_tree` of
-/// `path@check@src/commands/history.rs` made `false`, caught; `--no-index` dropped from
+/// `path@check@src/commands/history/tree.rs` made `false`, caught; `--no-index` dropped from
 /// `gitignore_files_cover` of `path@git@src/listing.rs`, caught.
 #[test]
 fn commits_reports_a_commit_that_holds_the_local_instruction_file() {
@@ -138,7 +138,7 @@ fn commits_reports_a_commit_that_holds_the_local_instruction_file() {
 /// it asks every ignore question, so a commit fails on the finding while the working tree's
 /// `.gitignore` lacks the line, and passes once it holds it, with no commit changed. Mutation
 /// checked: `local_document_ignored: self.local_document_ignored` in `Assembly::inputs` of
-/// `path@check@src/commands/history.rs` made `local_document_ignored: None`; caught.
+/// `path@check@src/commands/history/tree.rs` made `local_document_ignored: None`; caught.
 #[test]
 fn commits_asks_the_working_tree_s_rules() {
     let sandbox = harnessed("local-commits");

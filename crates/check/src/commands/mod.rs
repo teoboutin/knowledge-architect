@@ -574,7 +574,7 @@ fn fix_then_check(
         return Ok(ExitCode::FAILURE);
     }
 
-    let generated = match generated_list(
+    let generated = match history::generated_list(
         manifest,
         &model,
         &gathered.inputs(),
@@ -738,7 +738,7 @@ pub(super) fn working_generated(
     let model = crate::Model::build(manifest, checker).ok()?;
     let gathered = Gathered::over(manifest, &model).ok()?;
     crate::check::foundation(&model, manifest, &gathered.inputs()).ok()?;
-    generated_list(
+    history::generated_list(
         manifest,
         &model,
         &gathered.inputs(),
@@ -757,7 +757,7 @@ fn index_working(
     // The gate first: a file an extension reads that is not there is phase 2's finding, named
     // by path, and reading it before the gate would turn that into an error naming nothing.
     let gathered = complete_working_tree(manifest, &model)?;
-    let generated = generated_list(
+    let generated = history::generated_list(
         manifest,
         &model,
         &gathered.inputs(),
@@ -791,64 +791,6 @@ fn index_working(
         outln!("{:<40} rewritten", slashed(&rel));
     }
     Ok(ExitCode::SUCCESS)
-}
-
-/// Every generated file, destination and bytes, over a model the writer gate has passed: each
-/// extension's, then one index per file-register instance, then the assembled changelog where one
-/// is assembled.
-///
-/// It refuses where an extension cannot prepare over the tree, and where the assembled changelog
-/// may not be written over the tree `inputs` holds, by the one function of `model` the three
-/// writers share, so no writer writes a byte of any generated file.
-///
-/// One function for `index`, `index --staged` and `check --fix`, so the three generate the same
-/// files from one tree, per `design@model@one-list-of-generated-files`. `tree` is the tree each
-/// extension is prepared over: the checkout, or the staged snapshot. Every generated file comes in
-/// one call, so a flag choosing between them buys nothing and cannot be given an invalid
-/// combination. `inputs` answers which instance directories are there, and an instance without one
-/// contributes no index rather than having its home created here.
-fn generated_list(
-    manifest: &Manifest,
-    model: &crate::Model,
-    inputs: &crate::check::Inputs,
-    tree: Tree,
-    extensions: &mut [Box<dyn Extension>],
-) -> Result<Vec<(std::path::PathBuf, String)>, Refused> {
-    let mut generated = Vec::new();
-    for extension in extensions.iter_mut() {
-        let prepared = extension
-            .prepare(manifest, model, tree, Purpose::Index)
-            .map_err(|why| Refused {
-                why,
-                repair: EXTENSION_REPAIR.to_string(),
-            })?;
-        generated.extend(
-            prepared
-                .generated(model, manifest)
-                .into_iter()
-                .map(|g| (g.rel, g.text)),
-        );
-    }
-    generated.extend(crate::model::generated::file_register_indexes(
-        model,
-        manifest,
-        inputs.present,
-        inputs.directories,
-    ));
-    if let Some(refused) = crate::model::changelog::refusal(
-        manifest,
-        model,
-        crate::model::changelog::WrittenTree {
-            present: inputs.present,
-            directories: inputs.directories,
-            committed: inputs.committed,
-            unreadable: inputs.generated_unreadable,
-        },
-    ) {
-        return Err(refused);
-    }
-    generated.extend(crate::model::changelog::assembled_file(manifest, model));
-    Ok(generated)
 }
 
 /// The paths whose generated texts differ between two lists, by more than their line endings, one
