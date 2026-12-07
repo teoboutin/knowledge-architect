@@ -91,6 +91,18 @@ pub(crate) fn undo(branch: &str, old: &ObjectId, new: &ObjectId) -> String {
     )
 }
 
+/// The command that brings the index and the working tree back from the tree of `new` to the tree
+/// of `old`, after [`undo`] moved the branch back: `git read-tree -u -m`, which refuses where the
+/// working tree or the index no longer holds `new`'s tree, so a change made since is reported
+/// rather than lost. Never `git reset --hard`, which would lose such a change.
+pub(crate) fn undo_worktree(old: &ObjectId, new: &ObjectId) -> String {
+    format!(
+        "git read-tree -u -m {} {}",
+        quoted(new.as_str()),
+        quoted(old.as_str())
+    )
+}
+
 /// `word` as one word of a POSIX shell's command line: as it is where every byte is an ASCII
 /// letter, a digit or one of `_-./:@%+,=`, which no shell reads specially inside a word that does
 /// not open the line, and otherwise between single quotes, each single quote it holds written

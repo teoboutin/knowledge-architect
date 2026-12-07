@@ -49,6 +49,14 @@ pub(crate) fn head_refusal(branch: Option<&str>, head_ref: Option<&str>) -> Opti
     }
 }
 
+/// The commit `revision` names, a refusal of the run naming it where it names none.
+pub(crate) fn resolve(top: &Path, revision: &str) -> Result<ObjectId, String> {
+    let hex =
+        git::commit_of(top, revision).map_err(|e| format!("`{revision}` names no commit: {e}"))?;
+    ObjectId::from_hex(&hex)
+        .ok_or_else(|| format!("git named `{hex}` for `{revision}`, which is no object name"))
+}
+
 /// The subject of a message, its first line, for a reader.
 pub(crate) fn subject(message: &[u8]) -> String {
     let line = message.split(|b| *b == b'\n').next().unwrap_or_default();
@@ -89,7 +97,9 @@ pub(crate) fn notes(top: &Path) -> Result<BTreeMap<ObjectId, Vec<String>>, Strin
 
 /// Print how the move of `branch` from `old` to `new` ended, and give the exit code: once moved,
 /// `applied`, each commit whose signature was dropped, the backup ref and the undo command, exit 0;
-/// not moved, git's reason and the backup ref that holds the old head, exit 1.
+/// not moved, git's reason and the backup ref that holds the old head, exit 1. `trees` says the
+/// rewrite brought the working tree to the new tip, so the undo brings it back too, a second
+/// command.
 pub(crate) fn report_move(
     moved: Moved,
     branch: &str,
@@ -97,6 +107,7 @@ pub(crate) fn report_move(
     new: &ObjectId,
     applied: &str,
     signatures_dropped: &[ObjectId],
+    trees: bool,
 ) -> ExitCode {
     match moved {
         Moved::Done { backup } => {
@@ -106,6 +117,9 @@ pub(crate) fn report_move(
             }
             outln!("backup: {backup}");
             outln!("undo:   {}", backup::undo(branch, old, new));
+            if trees {
+                outln!("        {}", backup::undo_worktree(old, new));
+            }
             ExitCode::SUCCESS
         }
         Moved::NotMoved { backup, reason } => {

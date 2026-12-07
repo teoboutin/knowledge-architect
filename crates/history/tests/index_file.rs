@@ -3,18 +3,22 @@
 //! under them.
 
 /// The claim (C20, the library's entry): `run` refuses while `GIT_INDEX_FILE` is set, naming the
-/// variable, before any git runs, for every command, `list-large-paths`, `reword --apply` and
-/// `backups --apply`: a `git` first on `PATH` that logs each call is never called.
+/// variable, before any git runs, for every command, `list-large-paths`, `reword --apply`,
+/// `backups --apply`, `move-commits --apply` and `squash-scattered --apply`: a `git` first on
+/// `PATH` that logs each call is never called.
 /// Mutation checked, in `run` of `path@history@src/lib.rs`: a read of the range whose answer is
 /// dropped, `let _ = range::range(top, "HEAD");`, put before `refuse_index_file()?;`, which runs
 /// git first and refuses all the same; and `refuse_index_file()?;` made
 /// `if !matches!(command, Command::Reword(_)) { refuse_index_file()?; }`, which runs `reword`
-/// under the variable; each caught.
+/// under the variable; each caught. For C15 of slice 2, `refuse_index_file()?;` made
+/// `if !matches!(command, Command::MoveCommits(_)) { refuse_index_file()?; }`, and the same for
+/// `Command::SquashScattered(_)`; each caught.
 #[cfg(unix)]
 #[test]
 fn run_refuses_git_index_file_before_any_git_runs() {
     use knowledge_architect_history::{
-        run, BackupsArgs, Command, ListLargePathsArgs, RewordArgs, DEFAULT_MIN_BYTES,
+        run, BackupsArgs, Command, Destination, ListLargePathsArgs, MoveCommitsArgs, RewordArgs,
+        Selection, SquashScatteredArgs, DEFAULT_MIN_BYTES,
     };
     use std::os::unix::fs::PermissionsExt;
 
@@ -52,10 +56,21 @@ fn run_refuses_git_index_file_before_any_git_runs() {
             drop: Vec::new(),
             apply: true,
         }),
+        Command::MoveCommits(MoveCommitsArgs {
+            commits: Vec::new(),
+            destination: Destination::Onto("HEAD".to_string()),
+            base: Some("HEAD~1".to_string()),
+            apply: true,
+        }),
+        Command::SquashScattered(SquashScatteredArgs {
+            selection: Selection::Fixups,
+            base: Some("HEAD~1".to_string()),
+            apply: true,
+        }),
     ];
     let refused: Vec<_> = commands
         .iter()
-        .map(|command| run(scratch.path(), command, None))
+        .map(|command| run(scratch.path(), command, None, None))
         .collect();
     std::env::remove_var("GIT_INDEX_FILE");
     std::env::set_var("PATH", path);

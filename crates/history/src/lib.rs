@@ -18,10 +18,28 @@
 //!   another ref holds; a name of one holding a commit no other ref holds refuses the run, exit 1,
 //!   nothing dropped.
 //!
-//! **A rewriting command, and `backups`, prints its plan and writes nothing without `apply`**: it
+//! - [`Command::MoveCommits`] moves named commits of the range right after a destination, or, with
+//!   [`Destination::Onto`], every commit of the range onto a new base, the rebase onto a moved
+//!   main branch.
+//! - [`Command::SquashScattered`] gathers named commits of the range into one at an anchor, or,
+//!   with [`Selection::Fixups`], folds each `fixup!`, `amend!` and `squash!` commit of the range into
+//!   its target, by git's autosquash convention.
+//!
+//! **`move-commits` and `squash-scattered` change trees, by the merge replay**: one
+//! `git merge-tree` per commit, no checkout, no hook of the project run, and no stopped rebase left.
+//! They need git 2.40 or newer, below which they are refused, exit 2, nothing written; they refuse a
+//! dirty tree, untracked files included, exit 1. A conflict stops the run with no ref moved, except
+//! one confined to the files the [`TreeFixer`] given to [`run`] regenerates, which the regeneration
+//! resolves; the hook runs on each new commit's tree. A commit the rewrite would empty is refused.
+//! Their plan run writes objects and no ref. With `apply`, once the branch has moved, the index and
+//! the working tree are brought to the new tip, and the undo is two commands, the move of the branch
+//! back and `git read-tree -u -m <new> <old>`.
+//!
+//! **A rewriting command, and `backups`, prints its plan and moves no ref without `apply`**: it
 //! exits 1 where it finds a refusal, and 0 otherwise, where `apply` would succeed: it makes every
-//! check `apply` makes before it writes, git's object check over each new commit included, which
-//! hashes the commit without writing it. With `apply`, a rewrite
+//! check `apply` makes before it verifies. `reword` and `backups` write nothing, `reword` making
+//! git's object check over each new commit by hashing it without writing it; `move-commits` and
+//! `squash-scattered` write the objects of the replay, which no ref reaches. With `apply`, a rewrite
 //! verifies its result, keeps the old head in a backup ref,
 //! `refs/klarch-history/<command>/<branch>/<UTC YYYYMMDDTHHMMSSZ>`, a name that exists taking the
 //! suffix `-<n>`, n from 2, then moves the branch by compare-and-swap from the old head, and prints
@@ -60,7 +78,7 @@
 //!     base: Some("origin/main".to_string()),
 //!     min_bytes: DEFAULT_MIN_BYTES,
 //! });
-//! let code = run(top, &command, None)?;
+//! let code = run(top, &command, None, None)?;
 //! # let _ = code;
 //! # Ok::<(), String>(())
 //! ```
@@ -77,15 +95,21 @@ const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 mod backup;
 mod backups;
 mod large_paths;
+mod move_commits;
 mod output;
 mod range;
+mod replay;
 mod reword;
 mod rewrite;
+mod squash_scattered;
 mod utc;
 
 pub use backups::{parse_days, BackupsArgs};
 pub use large_paths::{parse_size, ListLargePathsArgs, DEFAULT_MIN_BYTES};
+pub use move_commits::{Destination, MoveCommitsArgs};
+pub use replay::{FixError, TreeFixer};
 pub use reword::RewordArgs;
+pub use squash_scattered::{Anchor, GatherMessage, Selection, SquashScatteredArgs};
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -99,11 +123,17 @@ pub enum Command {
     Reword(RewordArgs),
     /// The backup refs listed, and those another ref holds dropped.
     Backups(BackupsArgs),
+    /// Named commits moved after a destination, or the range moved onto a new base.
+    MoveCommits(MoveCommitsArgs),
+    /// Named commits gathered into one, or each fixup folded into its target.
+    SquashScattered(SquashScatteredArgs),
 }
 
 /// Run `command` in the git work tree whose top level is `top`, `configured_base` the base the
 /// project's manifest declares in `[history] base`, or `None` where no manifest of the repository
-/// is found or it declares none. It prints as it works and returns the command's exit code.
+/// is found or it declares none, and `hook` the [`TreeFixer`] a tree-changing rewrite runs on each
+/// new commit's tree, `None` where no manifest is found. It prints as it works and returns the
+/// command's exit code.
 ///
 /// # Errors
 ///
@@ -125,12 +155,17 @@ pub fn run(
     top: &Path,
     command: &Command,
     configured_base: Option<&str>,
+    hook: Option<&dyn TreeFixer>,
 ) -> Result<ExitCode, String> {
     refuse_index_file()?;
     match command {
         Command::ListLargePaths(args) => large_paths::list_large_paths(top, args, configured_base),
         Command::Reword(args) => reword::reword(top, args, configured_base),
         Command::Backups(args) => backups::backups(top, args),
+        Command::MoveCommits(args) => move_commits::move_commits(top, args, configured_base, hook),
+        Command::SquashScattered(args) => {
+            squash_scattered::squash_scattered(top, args, configured_base, hook)
+        }
     }
 }
 

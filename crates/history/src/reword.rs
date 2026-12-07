@@ -365,6 +365,7 @@ fn apply(
         &rewritten.head,
         &applied,
         &rewritten.signatures_dropped,
+        false,
     ))
 }
 
@@ -387,8 +388,8 @@ mod tests {
                 base: Some("main".to_string()),
                 apply,
             };
-            let refused =
-                crate::run(dir.path(), &crate::Command::Reword(args), None).expect_err("refused");
+            let refused = crate::run(dir.path(), &crate::Command::Reword(args), None, None)
+                .expect_err("refused");
             assert!(refused.starts_with("no commit named"), "{refused}");
         }
     }
