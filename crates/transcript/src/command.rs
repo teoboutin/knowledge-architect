@@ -1,9 +1,9 @@
 //! `transcript`: the sessions of Claude Code's transcripts, listed, shown and searched.
 //!
 //! The reader is `crate::reader`; this module picks the files a
-//! verb reads, and prints. Of its output, the forms
-//! `design@knowledge-architect@printed-output-internal-unless-named` names are interface, and the rest, the JSON of
-//! `--json` included, is internal, per `design@transcript@transcript-query-verbs`.
+//! verb reads, and prints. Its output, the JSON of `--json` included, is internal, per
+//! `design@knowledge-architect@printed-output-internal-unless-named` and
+//! `design@transcript@transcript-query-verbs`.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;

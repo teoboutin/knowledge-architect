@@ -26,8 +26,8 @@ of the verdict files.
 
 The line's shape, from the doc comment of the writer in `path@query@src/worklist/judge.rs`: a
 backticked reference, then "(seed)" or "(pull-in)" where it applies, then the verdict and the
-action. `design@query@occasion-shaped-output` lists the same content. The lines are a named printed
-form, per `design@knowledge-architect@printed-output-internal-unless-named`.
+action. `design@query@occasion-shaped-output` lists the same content. The lines are internal, per
+`design@knowledge-architect@printed-output-internal-unless-named`.
 
 Shapes proposed or nearby:
 

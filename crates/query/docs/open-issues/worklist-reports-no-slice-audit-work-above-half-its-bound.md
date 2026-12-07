@@ -21,12 +21,13 @@ reported by nothing.
 
 By condition 1 of the tripwire standard, a firing a script can compute is a check, not a tripwire:
 the question issue above stays open until a session reads the count at two audits, where a notice
-would report it at the audit that meets it. The count is a printed form
-`design@knowledge-architect@printed-output-internal-unless-named` names under `worklist`'s notices,
-so the notice is a change of that form.
+would report it at the audit that meets it. The notices of `worklist` are internal, per
+`design@knowledge-architect@printed-output-internal-unless-named`, so a new notice changes no named
+form; a session acts on it, so it takes the changelog entry that head owes for a change of what
+agents do.
 
 ### What would close it
 
-A notice of `worklist --out` naming a work above half its bound, decided under the design skill
-since it adds a printed form, with its changelog entry; or the question issue closing as answered,
+A notice of `worklist --out` naming a work above half its bound, decided under the design skill,
+with its changelog entry; or the question issue closing as answered,
 which leaves the notice no doubt to report.

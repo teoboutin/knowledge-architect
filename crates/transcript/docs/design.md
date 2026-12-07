@@ -56,12 +56,12 @@ text the owner typed after the first line printed or to `--to-line` a line numbe
 expression, with `--role`, `--tool` and `--tools`; the role `tool` keeps the tool lines, as `--tools`
 does. Each prints a header first, a refusal of `show` included, per
 `design@transcript@transcript-format-tolerated-and-reported`, and `--json` prints one object per row
-or line instead. Of the output, the forms the installed text reads, each session's handle that
-`list` prints, each line's number that `search` prints, and `show`'s lines in order with their
-labels and each line's number, its header and its last line under `--redact`, are printed forms
-`design@knowledge-architect@printed-output-internal-unless-named` names; the rest, the JSON of `--json` included, is internal, and
-whether that JSON becomes a stable form is decided by
-`spec@plans@structured-findings`. The exit codes are
+or line instead. The output is internal, per
+`design@knowledge-architect@printed-output-internal-unless-named`, which makes no machine-readable
+form stable, so the JSON of `--json` is internal too; so are the forms the installed text reads,
+each session's handle that `list` prints, each line's number that `search` prints, and `show`'s
+lines in order with their labels and each line's number, its header and its last line under
+`--redact`. The exit codes are
 `principle@exit-code-ladder`'s: 1 when a verb finds nothing to print, or `show`'s argument names
 no session or more than one, or `--from`, `--from-line`, `--to` or `--to-line` reaches no line; 2 when the transcript
 directory, a file, a regular expression or a date cannot be read, or `--redact` refuses: no home

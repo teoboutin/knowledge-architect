@@ -360,9 +360,8 @@ each spec. One line per anchor gives its name, its kind and its path; an entry's
 register it is an entry of. Under every anchor but a plan's, one line per register it carries
 gives the home the tree holds: the file, the directory, both where both exist, or `missing`, which
 `check` reports with its repair. A plan's items live in the plan's own documents, so a milestone
-and a spec list no register. Each anchor with its kind and its path, and the home of each register
-it carries, are printed forms `design@knowledge-architect@printed-output-internal-unless-named`
-names; the rest of the output is internal.
+and a spec list no register. The output is internal, per
+`design@knowledge-architect@printed-output-internal-unless-named`.
 
 ## `changelog`
 
@@ -411,9 +410,7 @@ cargo klarch changelog knowledge-architect --from 0.10.0
   per entry of a category its preamble does not list, or with no tag in a classed version, each of
   these naming the file and the line. The exit is then 1.
 
-Each version's entries, and its Migration entries under one heading, are printed forms
-`design@knowledge-architect@printed-output-internal-unless-named` names; the rest of the output is
-internal.
+The output is internal, per `design@knowledge-architect@printed-output-internal-unless-named`.
 
 ## `worklist`
 
@@ -701,10 +698,8 @@ that is unset or empty, or on Windows an unset or empty `APPDATA`.
 **The harness deletes transcripts after 30 days by default**: the setting `cleanupPeriodDays` of
 Claude Code's own settings keeps them longer.
 
-Every verb takes `--json`, which prints one JSON object per row or line instead, the header first. Of the output, a
-session's handle that `list` prints, a line's number that `search` prints, and `show`'s lines with their labels, its header
-and its last line under `--redact` are stable, per `design@knowledge-architect@printed-output-internal-unless-named`; the
-rest, the JSON included, may change in any release with no changelog entry.
+Every verb takes `--json`, which prints one JSON object per row or line instead, the header first. The output, the JSON
+included, is internal, per `design@knowledge-architect@printed-output-internal-unless-named`.
 
 ## `worktree`
 

@@ -49,7 +49,7 @@ The shapes the files name: files written by `--verify` beside the per-subject fi
 their role of `design@query@occasion-shaped-output`, a subject handed to an agent being that
 subject's file; or a flag of `worklist` that prints the view on demand, a second command for a
 question `--verify` answers, against `principle@one-question-one-command`. The file names and lines
-would be printed forms, per `design@knowledge-architect@printed-output-internal-unless-named`.
+would be internal, per `design@knowledge-architect@printed-output-internal-unless-named`.
 
 ### Why it matters
 

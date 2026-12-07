@@ -37,21 +37,19 @@ false.
 ### Why it matters
 
 A reader of the header, a session or a reviewer, takes the line as a statement of what the command
-read, and a claim built on it is false, as the instance shows. The header of `show` is a printed
-form the installed text reads, per `design@transcript@transcript-query-verbs` and
-`design@knowledge-architect@printed-output-internal-unless-named`, met through `cli`, and
-`path@cli@README.md` calls it stable, so a new label owes a changelog entry of the `cli` crate, per
-`design@knowledge-architect@entry-owning-component`, with the class
-`design@knowledge-architect@versioning-policy` gives a command change that breaks a reader of the
-old label.
+read, and a claim built on it is false, as the instance shows. The header of `show` is a form the
+installed text reads, and it is internal, as `design@transcript@transcript-query-verbs` and
+`design@knowledge-architect@printed-output-internal-unless-named` say, so a new label changes no
+named form. A new label changes what a session concludes from the header, so it takes a changelog
+entry of the `cli` crate, the crate a consumer meets `klarch transcript` through, per
+`design@knowledge-architect@entry-owning-component`, as the printed-output head owes for a change
+of an internal form that changes what agents do.
 
-A fix is no bounded work of `skill@knowledge-architect-design`: no sentence of a stated contract
-admits a change to the label, since `design@transcript@transcript-query-verbs` says only "Each
-prints a header first" and the README calls the header stable. A fix built as bounded work, which
-printed "# files of the session: <n>" and, under `--json`, `"header": "session-files"`, was
-dropped at its review before the merge on that ground.
-
-That review found two more facts a fix must weigh, each reproduced over the fixture `gaps` of
+A fix built as bounded work of `skill@knowledge-architect-design`, which printed "# files of the
+session: <n>" and, under `--json`, `"header": "session-files"`, was dropped at its review before
+the merge, on the ground that no stated contract admitted a new label, `path@cli@README.md` then
+calling the header stable. The README calls the output of `transcript` internal. That review found
+two more facts a fix must weigh, each reproduced over the fixture `gaps` of
 `path@testing@tests/transcripts/`:
 
 - the header of a shown session holds lines about files that are not the session's: `show` passes

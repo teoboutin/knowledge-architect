@@ -38,10 +38,9 @@ A milestone and a spec list no register: a plan
 anchor's registers keep their homes inside the plan itself, the sections of its `README.md` and its
 `deliberation.md`, or a milestone's own directory for its slices. A home is judged held by the rule phase 2 of a run judges it by, over the
 same listing, so the two agree on what a project carries. It exits 1 when a home is missing, a negative answer
-about the project, per `principle@exit-code-ladder`. Each anchor it prints with its kind and its
-path, and the home of each register it carries, are printed forms
-`design@knowledge-architect@printed-output-internal-unless-named` names, since the installed text reads them; the rest of its output is
-internal.
+about the project, per `principle@exit-code-ladder`. What it prints is internal, per
+`design@knowledge-architect@printed-output-internal-unless-named`, the anchors and the homes the
+installed text reads included.
 
 It answers a question no other command answers, per `principle@one-question-one-command`: `model` prints observations, and `show` one
 register's homes. The rival, each project's root `CLAUDE.md` listing its anchors by hand, goes stale
@@ -376,8 +375,8 @@ not by a reader. The nearest rival, each searcher deriving its group from the li
 its report by hand, listed one entry under two lists in the discussion that produced the `rejected`
 register, and only the searcher's own correction, appended to its report, showed it. The command's
 output is read by its own `--verify`, the searcher, the saved workflow of the record search and the
-session, and the forms they read are those
-`design@knowledge-architect@printed-output-internal-unless-named` names of `worklist`.
+session, and the forms they read are internal, per
+`design@knowledge-architect@printed-output-internal-unless-named`.
 
 **Relies on:**
 
@@ -495,8 +494,8 @@ acts on, is a script each session writes again: the grounding of the discussion 
 the entries did so over 202 entries, 576 KB of `show` output, as the message of the commit
 "[harvest] The graded entries' assembly, `klarch id`, the narrower grounding and the retrospective's
 new question recorded" states. The files are read by `--verify`, the searcher and the session, and
-their names and their lines are printed forms
-`design@knowledge-architect@printed-output-internal-unless-named` names.
+their names and their lines are internal, per
+`design@knowledge-architect@printed-output-internal-unless-named`.
 
 ### A verdict file gives each act verdict with its entry's text whole, then each light verdict as its verdict line, with no entry text `##verdicts-split-by-action`
 

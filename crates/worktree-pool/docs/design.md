@@ -520,8 +520,8 @@ before any write. The last is found by the exclusive create of the worktree's di
 pool's own directory `<common>/klarch/features/` is created where it is missing. It then runs
 `git worktree add -b`; what a run that fails from there removes is
 `design@worktree-pool@a-failed-feature-run-leaves-nothing-of-its-own`. It prints the absolute path alone on its
-first line, then `branch <branch> at commit <sha>`, the path being a form the installed text has an
-agent act on, per `design@knowledge-architect@printed-output-internal-unless-named`. No other verb
+first line, which the installed text has an agent act on, then `branch <branch> at commit <sha>`;
+both lines are internal, per `design@knowledge-architect@printed-output-internal-unless-named`. No other verb
 reads `features/`: a feature worktree holds no lease, no slot state and no take record.
 
 It serves `goal@tasks-a-tool-does-better-are-the-tool-s`: the tool took in the creation of feature
