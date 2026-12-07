@@ -25,7 +25,7 @@
 | design | [A plan item named as a plain `#<id>`, inside its plan or outside it, is read by no check](a-plain-hash-item-name-is-read-by-nothing.md) |
 | design | [A quotation beside a reference is not checked against the entry it cites](a-quotation-beside-a-reference-is-not-checked-against-its-entry.md) |
 | design | [The head on the per-commit gate says a stricter checker fails every earlier commit of the branch, where it fails only a commit whose tree breaks the new rule](a-stricter-checker-is-said-to-fail-every-earlier-commit.md) |
-| design | [`commits` judges every commit of a range, where the owner proposes it stop at the first failing commit, its tree before its message](commits-stops-at-the-first-failing-commit.md) |
+| design | [`commits` judges every commit of a range and orders its findings by family, where stopping at the first failing commit, its tree before its message, would put each repair in the commit that introduced its defect](commits-stops-at-the-first-failing-commit.md) |
 | design | [After `index --staged` and the commit, the working tree's generated file is stale](index-staged-leaves-the-working-tree-s-generated-file-stale.md) |
 | design | [No checked form cites a level-three subsection or a numbered point inside a section of a skill, an agent or the primer](no-checked-form-cites-a-point-inside-a-section.md) |
 | design | [No command applies the repair a finding on a commit message names](no-command-applies-the-repair-a-message-finding-names.md) |
