@@ -384,35 +384,50 @@ fn lease_all(
     leased: &mut Vec<(AgentEntry, u32)>,
     warnings: &mut Vec<String>,
 ) -> Result<(), String> {
+    // The slots this take skipped, each judged and warned on once. What skips a slot is either
+    // what `unrecorded_work` finds, work no commit holds, a mutation record or a commit no ref
+    // reaches, which stays for the length of one take, or a failure of git on the slot: its lock, a
+    // detach, a question or a clean. A judgement again for the next agent would ask git the same
+    // question and print the same warning. The cost, for a failure that ends within the take, is
+    // one new slot for each later agent that would have taken this one.
+    let mut skipped = HashSet::new();
     for entry in lease_order(agents).into_iter().map(|i| &agents[i]) {
         let holder = Holder {
             take: take.to_string(),
             agent: entry.name.clone(),
             time: now,
         };
-        let n = lease_one(pool, entry, &holder, to, warnings)?;
+        let n = lease_one(pool, entry, &holder, to, &mut skipped, warnings)?;
         leased.push((entry.clone(), n));
     }
     Ok(())
 }
 
 /// Lease one slot for `entry`: a free slot whose last kind is the entry's kind first, then any free
-/// slot, in ascending order, then a new slot.
+/// slot, in ascending order, then a new slot. A slot in `skipped` is passed over, and a slot this
+/// call skips is added to it.
 fn lease_one(
     pool: &Pool,
     entry: &AgentEntry,
     holder: &Holder,
     to: &ResetTo<'_>,
+    skipped: &mut HashSet<u32>,
     warnings: &mut Vec<String>,
 ) -> Result<u32, String> {
     let existing: Vec<(u32, Option<String>)> = pool
         .slots()?
         .into_iter()
+        .filter(|n| !skipped.contains(n))
         .map(|n| (n, pool.state(n).and_then(|s| s.kind)))
         .collect();
     for n in slot_order(&existing, entry.kind.as_deref()) {
-        if reset_slot(pool, n, holder, to, Made::Earlier, warnings)? == Reset::Taken {
-            return Ok(n);
+        match reset_slot(pool, n, holder, to, Made::Earlier, warnings)? {
+            Reset::Taken => return Ok(n),
+            // Not kept in `skipped`: another holder's lease can end within the take.
+            Reset::Held => {}
+            Reset::Skipped => {
+                skipped.insert(n);
+            }
         }
     }
     loop {
@@ -657,6 +672,28 @@ mod tests {
                 .any(|w| w.starts_with("slot 1 is skipped: its tracked files differ")),
             "{warnings:?}"
         );
+    }
+
+    /// The claim: a take of several agents judges a free slot it skips once, so the slot's warning
+    /// is printed once, not once per agent, and each agent takes another slot. Mutation checked, in
+    /// `lease_one`: `skipped.insert(n);` made `let _ = n;`; caught.
+    #[test]
+    fn a_take_of_several_agents_warns_once_on_a_skipped_slot() {
+        let repo = Repo::new("dirty-several");
+        let first = repo.take(&["a"], NOW).expect("a take");
+        repo.release_all(&first);
+        let slot = &first.slots[0].path;
+        std::fs::write(slot.join("README.md"), "a change no commit holds\n").expect("a change");
+        let mut warnings = Vec::new();
+        let second = repo
+            .take_warned(&["a", "b", "c"], NOW + 10, &mut warnings)
+            .expect("a take");
+        assert_eq!(slot_numbers(&second), vec![2, 3, 4]);
+        let skips = warnings
+            .iter()
+            .filter(|w| w.starts_with("slot 1 is skipped"))
+            .count();
+        assert_eq!(skips, 1, "{warnings:?}");
     }
 
     /// The claim: a free slot whose git directory holds a mutation record is skipped and reported,
