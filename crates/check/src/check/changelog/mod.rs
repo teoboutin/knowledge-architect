@@ -12,8 +12,8 @@ mod bump;
 mod include;
 
 use crate::model::changelog::{
-    expected_preamble, no_place, parse, CargoTrouble, Changelog, Class, Crate, Heading,
-    CHANGELOG_FILE, GENERATED_HEADER, NEXT_RELEASE,
+    expected_preamble, no_place, parse, CargoTrouble, Changelog, Class, Crate, Heading, Unread,
+    CHANGELOG_FILE, GENERATED_HEADER, KEPT_OUT_CHANGELOG_REPAIR, NEXT_RELEASE,
 };
 use crate::model::declared::ChangelogTable;
 use crate::model::{slashed, Finding, Manifest, Model};
@@ -67,8 +67,7 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
                         "{row} keeps out the changelog of `{}`, which the changelog checks read",
                         crate_.component
                     ),
-                    "remove the row, or narrow it so it no longer covers the file: a crate's \
-                     changelog is read for its structure",
+                    KEPT_OUT_CHANGELOG_REPAIR,
                 )),
                 None => out.push(Finding::in_file(
                     &rel,
@@ -125,8 +124,10 @@ fn trouble(trouble: &CargoTrouble) -> Finding {
                 "the changelog checks cannot read `{}`: {reason}",
                 slashed(file)
             ),
-            "repair the manifest as the reason says; until then its Component is judged no \
-             changelog crate",
+            format!(
+                "{}; until then its Component is judged no changelog crate",
+                trouble.repair()
+            ),
         ),
         CargoTrouble::KeptOut { file, row } => Finding::in_file(
             file,
@@ -134,7 +135,7 @@ fn trouble(trouble: &CargoTrouble) -> Finding {
                 "{row} keeps out `{}`, which the changelog checks read",
                 slashed(file)
             ),
-            "remove the row, or narrow it so it no longer covers the file",
+            trouble.repair(),
         ),
         CargoTrouble::Missing { file } => Finding::in_file(
             file,
@@ -142,7 +143,7 @@ fn trouble(trouble: &CargoTrouble) -> Finding {
                 "`{}` is not there, and [changelog] components lists its Component",
                 slashed(file)
             ),
-            "give the Component its crate's Cargo.toml, or remove it from [changelog] components",
+            trouble.repair(),
         ),
         CargoTrouble::NoPackage { file } => Finding::in_file(
             file,
@@ -150,7 +151,7 @@ fn trouble(trouble: &CargoTrouble) -> Finding {
                 "`{}` declares no package, and [changelog] components lists its Component",
                 slashed(file)
             ),
-            "declare the crate's `[package]`, or remove the Component from [changelog] components",
+            trouble.repair(),
         ),
     }
 }
@@ -165,9 +166,7 @@ fn grammar(table: &ChangelogTable, crate_: &Crate, log: &Changelog, out: &mut Ve
             &rel,
             unread.line,
             "the line is no entry, no version heading and no continuation of an entry",
-            "write it as an entry, `- <category>, <class>: <text>`, indent it under the entry it \
-             continues, or remove it; an entry's category is its first tag, so a crate's changelog \
-             holds no subsection heading",
+            Unread::REPAIR,
         ));
     }
     if !log

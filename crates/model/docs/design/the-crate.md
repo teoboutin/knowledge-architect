@@ -41,9 +41,12 @@ candidate of an anchored kind to the function of its kind, and `harness` takes o
 A cause's two texts, what is wrong and what repairs it, per `principle@finding-names-the-repair`,
 are given in `model`: a reference's by the resolver's `Cause::texts`, which `show` prints, or by
 `Cause::texts_at` where the document that writes the reference is known, as at a finding, so a
-repair names a form legal at that document alone; and why the assembled changelog has no place for
-an entry by `NoPlace::texts`, which the writers' refusal of `index`, `index --staged` and
-`check --fix` states, and the `changelog` check states as its finding.
+repair names a form legal at that document alone; why the assembled changelog has no place for an
+entry by `NoPlace::texts`; and the repairs of an unread line of a crate's changelog, `Unread::REPAIR`,
+of a `Cargo.toml` the changelog checks cannot use, `CargoTrouble::repair`, and of a crate's
+`CHANGELOG.md` a `[walk]` row keeps out. The writers' refusal of `index`, `index --staged` and
+`check --fix` states each of the changelog's, and the `changelog` check states it in its finding,
+so a refusal that runs no check names the repair itself.
 A tool over the documents needs them and no check, per `design@knowledge-architect@model-crate`.
 These items are named in prose, per `issue@model@a-rust-item-named-in-prose-has-no-checked-form`.
 The nearest rival is `rejected@model@cause-words-in-the-lints`.

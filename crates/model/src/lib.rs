@@ -177,7 +177,7 @@ pub mod changelog {
         expected_preamble, hand_written, no_place, parse, read_preamble, refusal, unplaced,
         CargoTrouble, Changelog, Class, Crate, Crates, Entry, Heading, NoPlace, ReadPreamble,
         Refused, Section, Tag, Unread, Version, WrittenTree, CHANGELOG_FILE, GENERATED_HEADER,
-        NEXT_RELEASE,
+        KEPT_OUT_CHANGELOG_REPAIR, NEXT_RELEASE,
     };
 }
 

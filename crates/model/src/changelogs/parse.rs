@@ -89,6 +89,17 @@ pub struct Unread {
     pub text: String,
 }
 
+impl Unread {
+    /// The repair of an unread line, which the `changelog` check's finding on it and the writers'
+    /// refusal over it both state, per `principle@finding-names-the-repair`: a refusal of `index`
+    /// runs no check, so it names the repair itself.
+    pub const REPAIR: &str = "write it as an entry, `- <category>, <class>: <text>`, indent it \
+         under the entry it continues, or remove it; an entry's category is its first tag, so a \
+         crate's changelog holds no subsection heading, and a version heading is \
+         `## Next release` or `## <major>.<minor>.<patch>`, with no pre-release and no build \
+         metadata";
+}
+
 static TAG: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^([^,:\n]+), ([A-Za-z]+): ").expect("the tag pattern compiles"));
 

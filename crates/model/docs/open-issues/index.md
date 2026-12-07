@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-27 entries
+26 entries
 
 | kind | title |
 | --- | --- |
@@ -10,7 +10,6 @@
 | defect | [A backticked span whose head shortens a kind's name, as `arg@<plan>@<id>` for `argument`, passes the check silent](a-span-whose-head-shortens-a-kind-passes-the-check-silent.md) |
 | defect | [A backticked span with an empty head and a slash is reported as malformed, which the candidate rule says is silent](a-span-with-an-empty-head-is-malformed-against-its-head.md) |
 | defect | [An ignored directory cited with no trailing slash gets a verdict that depends on what is on disk](an-ignored-path-with-no-slash-passes-by-build-state.md) |
-| defect | [Two repairs of the writers' refusal send the reader to the changelog check, which `index` does not run](two-repairs-of-the-writers-refusal-send-the-reader-to-a-check-index-does-not-run.md) |
 | deferred | [The head on git's walk bundles several decisions under one title joined by "and"](the-walk-head-bundles-several-decisions.md) |
 | design | [A Rust item named in prose has no checked form](a-rust-item-named-in-prose-has-no-checked-form.md) |
 | design | [A slug in the definition form inside a quotation is reported as a misplaced definition](a-slug-in-a-quotation-is-reported-as-a-misplaced-definition.md) |
