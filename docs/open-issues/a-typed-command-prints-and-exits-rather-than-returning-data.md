@@ -44,9 +44,9 @@ thin layer that decides nothing a test of the logic should cover", where a comma
 exit code and ends the process holds side effects in its logic. A guideline is a default, so it ranks the shapes as a default
 does and no goal ranks them.
 
-Which printed forms are interface is `design@knowledge-architect@printed-output-internal-unless-named`,
-which `spec@plans@structured-findings` rewrites; a command that returns data offers it by a library function, and
-that spec builds no machine-readable form.
+Which printed forms are interface is `design@knowledge-architect@printed-output-internal-unless-named`: of what `klarch`
+prints, its exit codes and its verdict line alone. A command that returns data offers it by a library function, and no
+machine-readable form is built, per the same head.
 
 ### What would close it
 
