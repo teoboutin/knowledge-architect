@@ -155,12 +155,10 @@ pub struct CommitsOutcome {
     pub commits: Vec<(String, CommitVerdict)>,
     /// Each generated file more than one commit fails on, with the number of those commits.
     pub shared_generated: Vec<(PathBuf, usize)>,
-    /// Every finding of every commit, in the order they were judged: commit by commit, oldest
-    /// first, and in each its tree's, then its message's, then its citations'. The findings of one
-    /// commit's tree are sorted as `check` sorts them; the run is not sorted by family across
-    /// commits, since a reader repairs a branch commit by commit, and an order by family over
-    /// the whole run would also need a rank of each extension's `Custom` findings that no type
-    /// carries.
+    /// Every finding of every commit, by family, in the order a run calls them, each extension's
+    /// in registration order; inside a family, a finding with no source first, then by commit,
+    /// oldest first, and inside one commit its message's before its files', files by path, then
+    /// by line, per `design@knowledge-architect@findings-ordered-where-collected`.
     pub findings: Vec<Finding>,
     /// What the findings' texts are rendered against: the project's declared command and one
     /// commit's tree.

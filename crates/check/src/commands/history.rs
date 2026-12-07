@@ -446,6 +446,9 @@ pub fn commits(
         previous = Some((sha.clone(), tree, entities));
     }
 
+    let checks: Vec<&[&'static str]> = extensions.iter().map(|e| e.checks()).collect();
+    sort_for_the_range(&mut findings, &shas, &checks);
+
     Ok(CommitsOutcome {
         range: range.to_string(),
         commits: summary,
@@ -455,6 +458,64 @@ pub fn commits(
         findings,
         context,
     })
+}
+
+/// The rank of a finding's family, in the order a run calls the families: phases 1 to 3, then the
+/// six of the last phase, then the findings `commits` raises itself, then each extension in
+/// registration order, its rank found by the check that raised it among `checks`.
+fn family_rank(finding: &Finding, checks: &[&[&'static str]]) -> usize {
+    use crate::model::ModelFinding;
+    const EXTENSIONS: usize = 10;
+    let extension = |check: &str| {
+        EXTENSIONS
+            + checks
+                .iter()
+                .position(|names| names.contains(&check))
+                .unwrap_or(checks.len())
+    };
+    match finding {
+        Finding::Model(ModelFinding::Manifest(_) | ModelFinding::Custom(_)) => 0,
+        Finding::Model(ModelFinding::Tree(_)) => 1,
+        Finding::Model(ModelFinding::Entities(_)) => 2,
+        Finding::Agents(_) => 3,
+        Finding::Generated(_) => 4,
+        Finding::Registers(_) => 5,
+        Finding::Lists(_) => 6,
+        Finding::References(_) => 7,
+        Finding::Changelog(_) => 8,
+        Finding::Commits(_) => 9,
+        Finding::Custom(custom) => extension(custom.check),
+    }
+}
+
+/// Order the findings of a range as `design@knowledge-architect@findings-ordered-where-collected`
+/// says: by family; inside one, a finding with no source first, then by commit, in the order
+/// `shas` lists them, and inside one commit its message before its files, files by path, then by
+/// the region's start. The sort is stable, so findings with one key keep the order they were found
+/// in.
+fn sort_for_the_range(findings: &mut [Finding], shas: &[String], checks: &[&[&'static str]]) {
+    let commit_of = |source: &FindingSource| {
+        let commit = match source {
+            FindingSource::File { commit, .. } | FindingSource::Message { commit, .. } => commit,
+        };
+        commit
+            .as_ref()
+            .and_then(|c| shas.iter().position(|sha| *sha == c.0))
+            .unwrap_or(shas.len())
+    };
+    findings.sort_by_cached_key(|f| {
+        let place = f.source().map(|source| match source {
+            FindingSource::Message { region, .. } => {
+                (commit_of(source), None, region.map(|r| r.start))
+            }
+            FindingSource::File { path, region, .. } => (
+                commit_of(source),
+                Some(path.clone()),
+                region.map(|r| r.start),
+            ),
+        });
+        (family_rank(f, checks), place)
+    });
 }
 
 /// Every citation of a commit of the range in `text`: a run of 7 to 64 lowercase hex digits,
@@ -558,6 +619,73 @@ mod tests {
 
     // Every fixture is written as the bytes it means: the checker reads no string literal of
     // its own source, per `design@check@checker-source-literals-are-data`.
+
+    /// The claim: a range's findings are ordered by family, the findings `commits` raises itself
+    /// before an extension's and each extension's in registration order; inside a family, a
+    /// finding with no source first, then by commit, oldest first, and inside one commit its
+    /// message before its files, files by path.
+    #[test]
+    fn a_range_s_findings_are_ordered_by_family_then_commit_then_message_before_files() {
+        let shas = vec!["a".repeat(40), "b".repeat(40)];
+        let file = |sha: &str, path: &str| {
+            Some(FindingSource::File {
+                commit: Some(CommitId(sha.to_string())),
+                path: PathBuf::from(path),
+                region: None,
+            })
+        };
+        let message = |sha: &str| {
+            Some(FindingSource::Message {
+                commit: Some(CommitId(sha.to_string())),
+                region: None,
+            })
+        };
+        let custom = |check: &'static str, what: &str, source| {
+            Finding::Custom(crate::model::Custom::new(
+                check, "kind", source, what, "repair",
+            ))
+        };
+        let cited = Finding::Commits(of_message(
+            &shas[1],
+            CommitsFinding::BranchShaCited {
+                word: "bbbbbbb".to_string(),
+                commit: CommitId(shas[1].clone()),
+                range: "base..HEAD".to_string(),
+            },
+        ));
+        let mut findings = vec![
+            custom("second", "second's", file(&shas[0], "a.md")),
+            custom("first", "b's z.md", file(&shas[1], "z.md")),
+            custom("first", "b's message", message(&shas[1])),
+            custom("first", "a's z.md", file(&shas[0], "z.md")),
+            custom("first", "a's b.md", file(&shas[0], "b.md")),
+            custom("first", "no place", None),
+            custom("first", "a's message", message(&shas[0])),
+            cited,
+        ];
+        let checks: Vec<&[&'static str]> = vec![&["first"], &["second"]];
+        sort_for_the_range(&mut findings, &shas, &checks);
+        let order: Vec<String> = findings
+            .iter()
+            .map(|f| match f {
+                Finding::Custom(c) => c.what.clone(),
+                _ => "cited".to_string(),
+            })
+            .collect();
+        assert_eq!(
+            order,
+            [
+                "cited",
+                "no place",
+                "a's message",
+                "a's b.md",
+                "a's z.md",
+                "b's message",
+                "b's z.md",
+                "second's",
+            ]
+        );
+    }
 
     /// The claim: the line a finding names is the line of the message, counted from one.
     ///

@@ -260,7 +260,7 @@ The rival, an extension that builds the checker's variants and gets their text,
 `rejected@knowledge-architect@extension-builds-the-checker-s-variants`, loses on a ranking: the
 session ranked a check removed or a variant reshaped with no change of the consumer interface above
 one text per kind for an extension, which no goal ranks. The owner reported, as a judgement of
-expected use, little reason for an extension to match on the checker's variants.
+expected use, little reason for now for an extension to match on the checker's variants.
 
 **Relies on:**
 

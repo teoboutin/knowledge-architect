@@ -570,11 +570,12 @@ fn a_commit_holding_no_manifest_names_the_range_or_the_first_commit_as_its_repai
 }
 
 /// The claim: a commit whose tree carries a finding fails the run with that finding, named by the
-/// commit and the file, and its message is still judged.
+/// commit and the file, and its message is still judged, its finding listed before the file's.
 ///
 /// The tip checker judges every commit of the branch, so a tree that fails at any commit is a
 /// finding of the branch. Its message is judged too, since the tree reached the last phase and
-/// its table is complete: a dangling reference in it is reported beside the tree's own.
+/// its table is complete: a dangling reference in it is reported beside the tree's own, the message
+/// first inside one commit, per `design@knowledge-architect@findings-ordered-where-collected`.
 #[test]
 fn a_failing_tree_is_a_finding_and_its_message_is_still_judged() {
     let history = History::new("commit-middle-fails");
@@ -600,15 +601,15 @@ fn a_failing_tree_is_a_finding_and_its_message_is_still_judged() {
     assert_eq!(
         unresolved(&outcome),
         vec![
-            // The tree's finding, named by the commit and by the file inside it.
-            (
-                "design@tiny@no-such-decision",
-                in_tree(&mid, "docs/note.md", Some(3)).as_ref()
-            ),
             // The message's finding, on line three of the message.
             (
                 "design@tiny@no-such-message-ref",
                 in_message(&mid, Some(3)).as_ref()
+            ),
+            // The tree's finding, named by the commit and by the file inside it.
+            (
+                "design@tiny@no-such-decision",
+                in_tree(&mid, "docs/note.md", Some(3)).as_ref()
             ),
         ],
         "{:#?}",

@@ -2311,8 +2311,8 @@ mod tests {
     /// finding per section, naming its deliberation.md. Mutations checked: a slice's README
     /// checked against the plan sections; the `in_order` call over a deliberation.md dropped; the
     /// `deliberation_in_readme` call dropped; its `with_file_name` made `join`, which names a
-    /// path inside the README.md; and its `level: 2` made `level: _`, which reports a Threads or
-    /// an Arguments heading of another level.
+    /// path inside the README.md; its `level: 2` made `level: _`, which reports a Threads or an
+    /// Arguments heading of another level; and its `l.line` made `1`, which names no heading.
     #[test]
     fn a_plan_document_owes_the_sections_of_its_kind() {
         let table = Anchors::of(
@@ -2451,6 +2451,7 @@ mod tests {
         // A README.md that holds a Threads or an Arguments section, a spec's, a milestone's or a
         // slice's, is one finding per section, its repair naming the deliberation.md beside it.
         let mut held = docs(&plan_sections, &slice_sections);
+        let mut heading_lines = std::collections::HashMap::new();
         for (rel, text) in held.iter_mut() {
             let section = if rel.contains("a-spec") {
                 "Threads"
@@ -2458,6 +2459,13 @@ mod tests {
                 "Arguments"
             };
             text.push_str(&format!("\n## {section}\n\nNone.\n"));
+            let heading = format!("## {section}");
+            let line = text
+                .lines()
+                .position(|l| l == heading)
+                .expect("the heading")
+                + 1;
+            heading_lines.insert(rel.clone(), line);
         }
         let found = run(held);
         assert_eq!(found.len(), 3, "{found:#?}");
@@ -2479,12 +2487,11 @@ mod tests {
                 section: section.to_string(),
                 deliberation: PathBuf::from(format!("{dir}/deliberation.md")),
             };
+            let readme = format!("{dir}/README.md");
+            let at = format!("{readme}:{}", heading_lines[&readme]);
             assert!(
-                found
-                    .iter()
-                    .any(|(at, found)| at.starts_with(&format!("{dir}/README.md:"))
-                        && *found == kind),
-                "{dir}: {found:#?}"
+                found.iter().any(|(on, found)| *on == at && *found == kind),
+                "{at}: {found:#?}"
             );
             assert!(
                 texts(&kind)

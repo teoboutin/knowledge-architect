@@ -295,7 +295,9 @@ mod tests {
     /// file deleted from the working tree until the deletion is staged. Each statement counts as
     /// this family's. Mutations: dropping the directory arm or the unreadable arm each fail one
     /// case, and the unreadable arm keyed on `inputs.present` in place of
-    /// `inputs.generated_unreadable` fails the listed absent file's.
+    /// `inputs.generated_unreadable` fails the listed absent file's. A directory carries no fix,
+    /// since no writer replaces one, and the others the index's write: the directory's finding
+    /// built with the fix the others carry fails.
     #[test]
     fn a_generated_file_not_read_is_named_by_what_the_listing_holds() {
         let index = "docs/open-issues/index.md";
@@ -356,6 +358,12 @@ mod tests {
                 "{present:?}"
             );
             assert!(is_generated_finding(&found[0]), "{found:?}");
+            let directory = matches!(on.kind, GeneratedFinding::Directory { .. });
+            assert_eq!(
+                found[0].fix().is_none(),
+                directory,
+                "{present:?}: {found:?}"
+            );
         }
     }
 
@@ -412,8 +420,33 @@ mod tests {
     }
 
     /// The findings on one generated file that holds `on_disk` and would be generated as
-    /// `expected`.
+    /// `expected`, which its writers may replace.
     fn compared(on_disk: &str, expected: &str) -> Vec<Finding> {
+        compared_as(on_disk, expected, true)
+    }
+
+    /// The claim: a generated file out of date carries its writers' write as its fix where they
+    /// may replace it, and none where the caller says they refuse to, as over an assembled
+    /// changelog written by hand. Mutation: `writable.then(` in `compare` made `true.then(`, caught.
+    #[test]
+    fn a_file_the_writers_refuse_to_replace_carries_no_fix() {
+        let replaced = compared_as("stale\n", "current\n", true);
+        assert_eq!(
+            replaced[0].fix(),
+            Some(&Fix::Write {
+                path: path_of_compared(),
+                text: "current\n".to_string(),
+            }),
+            "{replaced:?}"
+        );
+        let kept = compared_as("stale\n", "current\n", false);
+        assert_eq!(kept.len(), 1, "{kept:?}");
+        assert_eq!(kept[0].fix(), None, "{kept:?}");
+    }
+
+    /// The findings on one generated file that holds `on_disk` and would be generated as
+    /// `expected`, `writable` saying whether its writers may replace it.
+    fn compared_as(on_disk: &str, expected: &str, writable: bool) -> Vec<Finding> {
         use std::collections::{HashMap, HashSet};
         use std::path::PathBuf;
 
@@ -445,7 +478,7 @@ mod tests {
             expected,
             &inputs,
             GeneratedRepair::Extension("regenerate"),
-            true,
+            writable,
             &mut out,
         );
         out

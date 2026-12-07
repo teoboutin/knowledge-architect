@@ -15,9 +15,8 @@ The tripwire that watched this premise fired, and was deleted in the commit that
 
 ### What
 
-The instances, each a head written after the decision was recorded, by the commit "The harvest of
-the head-rules work: the decisions are recorded, the tripwires written, the issue closed, and the
-spec leaves":
+The instances, the first two split by the commit "The harvest of the head-rules work: the
+decisions are recorded, the tripwires written, the issue closed, and the spec leaves":
 
 - `design@worktree-pool@feature-worktree-verb`, written by the commit "The harvest of feature
   worktrees: the heads of the verb, the session's worktree, its entry and exit, and the copies it
@@ -27,9 +26,14 @@ spec leaves":
   command: list, show and search over Claude Code's sessions" introduced. The split moved how
   `--branch` finds a branch's sessions into
   `design@transcript@branch-sessions-by-git-branch-or-worktree`.
+- `design@knowledge-architect@an-extension-builds-only-custom`, kept as one head by the review
+  before the merge of the structured findings. Its decision-record re-reviewer judged that keeping
+  `Display` on `Finding` and `ModelFinding` is a decision apart, since its rival falls to a
+  consumer's tests and not to the head's ranking; the writer read it as a member of "their
+  methods", which the head's rule names.
 
-In each case the writer's session judged the head one decision, and the design-record auditor of
-the later step judged that the defeat of one choice's rival needed a premise the head's argument
+In each case the writer's session judged the head one decision, and a later reader of the
+decision record judged that the defeat of one choice's rival needed a premise the head's argument
 did not state. The suspected mechanism: the test asks whether a premise is "stated" by the
 argument, and a writer counts a premise the argument implies, where an auditor counts only one it
 writes.
