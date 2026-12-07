@@ -555,7 +555,7 @@ meets a failing tree only after a slip, which the gates before the merge catch.
   `render.rs` and `apply.rs`; `path@check@src/commands/output.rs`, the writer, becomes the
   renderer's.
 - The tests of the checker's commands leave `path@testing@tests/binary.rs` for
-  `planned@testing@tests/check_outcome.rs`, the split by command `issue@testing@binary-rs-is-past-one-read` asks for; the issue
+  `path@testing@tests/check_outcome.rs`, the split by command `issue@testing@binary-rs-is-past-one-read` asks for; the issue
   stays open for the tests of the query commands, measured again at step 9.
 - `apply` is the one writer of the installer's namespace and of the generated files, into the
   working tree and into git's index. `install-agent-skills`, `init` through `install_into`, `index`
@@ -756,16 +756,16 @@ installed text, the section "Editing an installed skill or agent" of `path@agent
    `commits`' own; `is_generated_finding` and `site` become matches; the
    `PLANTED` table, the tests of `path@testing@tests/` that read a finding's text, and the finding
    tests of `path@testing@tests/binary.rs` move to variants, the latter into
-   `planned@testing@tests/check_outcome.rs`. Builds: `path@check@src/check/agents/finding.rs`
+   `path@testing@tests/check_outcome.rs`. Builds: `path@check@src/check/agents/finding.rs`
    and its five siblings, `path@check@src/commands/history/finding.rs`, the files of their sites, `path@check@src/commands/history.rs`, the
-   tests named and `planned@testing@tests/check_outcome.rs`. Claims: as step 6, and each moved test
+   tests named and `path@testing@tests/check_outcome.rs`. Claims: as step 6, and each moved test
    compares variants and sources; the doc comment of `PLANTED` rewritten, since a finding then
    names its family, and since its row for each check of `CHECKS` excepts `agents`, as its test
    does. Fails alone on: a recorded byte changed, or a test lost.
 8. **No `Custom` from the checker.** A test over every mock project and copy asserts that no family
    of the checker yields `Custom`, through `Finding::custom`, so in both of its places; the doc of
    `Custom` states that it is the extensions'. Builds: a test in
-   `planned@testing@tests/check_outcome.rs`, and `path@model@src/finding.rs`. Claims: the test
+   `path@testing@tests/check_outcome.rs`, and `path@model@src/finding.rs`. Claims: the test
    passes, and fails on a mutation that raises one `Custom` from a family. Fails alone on: a
    `Custom` found.
 9. **The record and the text.** `design@knowledge-architect@printed-output-internal-unless-named`

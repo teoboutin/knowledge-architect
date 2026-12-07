@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
 
+pub mod fixtures;
 pub mod output_bytes;
 
 /// The real binary, built from this checkout once per run of this test file.

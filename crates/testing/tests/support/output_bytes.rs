@@ -57,6 +57,11 @@ pub fn before(dir: &Path, args: &[&str]) -> Option<Before> {
     if !RECORDED.contains(first) {
         return None;
     }
+    // The tests of `check_outcome.rs` assert on the library's outcomes: a run of the binary there
+    // prepares a tree, and its bytes are no claim.
+    if test_file() == "check_outcome" {
+        return None;
+    }
     // A run over this checkout, outside its mock projects, prints what the session's own edits
     // change: it is no record of the checker's bytes.
     let mocks = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/projects");
@@ -141,13 +146,18 @@ pub fn after(before: Before, args: &[&str], stdout: &str, stderr: &str, code: i3
 
 /// `tests/output-bytes/<test file>/<test>.txt`: the test file from this executable's name, the test
 /// from its thread's.
-fn record_path() -> PathBuf {
+/// The test file whose executable runs, as cargo names it without its hash.
+fn test_file() -> String {
     let exe = std::env::current_exe().expect("this test's path");
     let stem = exe
         .file_stem()
         .and_then(|s| s.to_str())
         .expect("a test executable's name");
-    let file = stem.rsplit_once('-').map_or(stem, |(f, _)| f);
+    stem.rsplit_once('-').map_or(stem, |(f, _)| f).to_string()
+}
+
+fn record_path() -> PathBuf {
+    let file = test_file();
     let thread = std::thread::current();
     let test = thread.name().unwrap_or("main").replace("::", "-");
     Path::new(env!("CARGO_MANIFEST_DIR"))
