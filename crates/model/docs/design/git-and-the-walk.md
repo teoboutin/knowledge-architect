@@ -18,7 +18,7 @@ tool derives the set from the register instances rather than from a declared row
 `[walk] skip-files` row names a file-register index and a new instance cannot arrive with its
 index inside the walk; an extension's generated files, such as thaum's rule index, are in the same
 set, so no row names them either, and so is the assembled changelog, where two changelog crates or
-more are read, per `design@model@one-list-of-generated-files`. Outside the walk also means outside the files the survey hands
+more are read, per `design@model@assembled-changelog-from-two-crates`. Outside the walk also means outside the files the survey hands
 over as unwalked: a listing is a function of the tree rather than a claim anybody wrote, so no
 check reads its rows as one.
 

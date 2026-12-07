@@ -317,7 +317,7 @@ the live tree.
   `design@git@git-floor-for-commit-trees`, `design@git@paths-to-git-with-slashes`,
   `design@git@per-user-ignore-file-pinned`,
   `design@git@the-library-brings-no-parse-of-the-model-into-a-tool-s-build`.
-- `design@model@one-list-of-generated-files`, `design@model@an-extension-claims-its-manifest-tables`.
+- `design@check@one-list-of-generated-files`, `design@model@an-extension-claims-its-manifest-tables`.
 - `design@cli@command-parsing-home`, `design@agent-skills@move-lands-in-move-only-commits`,
   `design@agent-skills@module-split-guidelines`, `design@agent-skills@asks-stated-in-installed-text`.
 - `design@knowledge-architect@scratch-worktree-outside-git-rules`, under which a slot is outside
@@ -488,8 +488,8 @@ the check that every commit carried over, `move-commits`, `squash-scattered`, `s
 `prune-dead-paths` and `list-large-paths`. `backups` serves `thread@history-commands@old-head-kept`.
 The fold and the rebase are modes of other commands, per `thread@history-commands@fold-shape`.
 
-- The commands built join `design@history@taken-in-history-tasks`, which holds the rival and the
-  commands' character as generic tools.
+- The commands built join `design@history@taken-in-history-tasks`, which holds the rival, and
+  `design@history@a-history-command-shapes-no-branch` holds their character as generic tools.
 - A rewrite that would leave a commit changing no file reports that commit in its plan, and
   `--apply` refuses while one exists, naming it: GitHub's rebase merge drops such a commit, and its
   message with it, per `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`.
@@ -656,7 +656,7 @@ From `thread@history-commands@generated-files-at-replay` and
 - `check` publishes one function: the generated files of a tree read from git objects, with the
   binary's extensions, over `generated_list` and the tree assembly of
   `path@check@src/commands/history/tree.rs`, so the regeneration takes the one list
-  `design@model@one-list-of-generated-files` requires. `cli` holds only the adapter that implements
+  `design@check@one-list-of-generated-files` requires. `cli` holds only the adapter that implements
   the hook with that function, so `check` does not depend on the history crate.
 - The hook covers the replays the history commands drive, and no stopped `git rebase` or cherry-pick
   (the owner, transcript 1, L993).

@@ -67,7 +67,7 @@ The shapes:
 
 Any change keeps `design@check@fix-refusal-mixed-state`, both repairs the refusal names staying
 correct, and takes the generated files from the one list of
-`design@model@one-list-of-generated-files`.
+`design@check@one-list-of-generated-files`.
 
 Re-entry point: a design discussion under `skill@knowledge-architect-design` when a change next
 touches `index --staged`, or earlier on the owner's word.

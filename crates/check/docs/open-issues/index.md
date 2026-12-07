@@ -24,7 +24,6 @@
 | design | [A plan item named as a plain `#<id>`, inside its plan or outside it, is read by no check](a-plain-hash-item-name-is-read-by-nothing.md) |
 | design | [A quotation beside a reference is not checked against the entry it cites](a-quotation-beside-a-reference-is-not-checked-against-its-entry.md) |
 | design | [The head on the per-commit gate says a stricter checker fails every earlier commit of the branch, where it fails only a commit whose tree breaks the new rule](a-stricter-checker-is-said-to-fail-every-earlier-commit.md) |
-| design | [Heads of `check` and `create` bundle decisions, and each has many citing sites](core-heads-bundle-decisions-with-many-citing-sites.md) |
 | design | [After `index --staged` and the commit, the working tree's generated file is stale](index-staged-leaves-the-working-tree-s-generated-file-stale.md) |
 | design | [No checked form cites a level-three subsection or a numbered point inside a section of a skill, an agent or the primer](no-checked-form-cites-a-point-inside-a-section.md) |
 | design | [No command applies the repair a finding on a commit message names](no-command-applies-the-repair-a-message-finding-names.md) |
@@ -32,6 +31,7 @@
 | design | [The head on the regime's opt-out reads the consistency goal more narrowly than the goal's words and the model's head](no-opt-out-reads-the-consistency-goal-more-narrowly-than-its-words.md) |
 | design | [`references.rs` is past one read](references-rs-is-past-one-read.md) |
 | design | [`registers.rs` is past one read](registers-rs-is-past-one-read.md) |
+| design | [The rule that an extension reads a snapshot through `check`'s batch reader names no rival it defeats](the-batch-reader-rule-for-an-extension-names-no-rival.md) |
 | design | [No head argues that a relocation of a project's documents must cost mechanical edits alone, nor defines a relocation](the-cost-of-a-relocation-is-bounded-by-no-argued-head.md) |
 | observation | [`commits` passes a message with no blank line after its subject](a-message-with-no-blank-line-after-its-subject-passes.md) |
 | observation | [The lints on ids may cost as much as their bound of 10%](the-lints-on-ids-may-cost-as-much-as-their-bound.md) |

@@ -32,12 +32,17 @@ The crate ports the commands of the triocfd development tool's `history` subcomm
 the owner took in under `goal@tasks-a-tool-does-better-are-the-tool-s`: it holds `reword` and
 `list-large-paths`, and `backups`, which serves `design@history@old-head-kept`. A command ships only
 for a task taken in: the nearest rival, the three tasks already taken in before the port alone, lost
-to the owner's word that took the whole table in. Each command is a generic tool, judged by what it
-does to a history: it shapes no branch by itself, since what to shape for review needs a judgement
-no command has. The command lines are adapted from the triocfd tool's, never copied, as
-`design@history@reword-takes-each-message-from-a-file` and
-`design@history@list-large-paths-takes-a-size-alone` adapt them. Each command's outcomes and codes
-are the table "Exit codes" of `path@cli@README.md`.
+to the owner's word that took the whole table in. Each command's outcomes and codes are the table
+"Exit codes" of `path@cli@README.md`.
+
+### A history command is a generic tool, and shapes no branch by itself `##a-history-command-shapes-no-branch`
+
+Each command of the history crate is judged by what it does to a history: it shapes no branch by
+itself, since what to shape for review needs a judgement no command has, and
+`goal@tasks-a-tool-does-better-are-the-tool-s` reaches updating a project's history only where the
+judgement stays the agent's.
+
+## `reword`
 
 ### `reword` takes each new message byte for byte from a file, and none of the triocfd tool's edits of a message `##reword-takes-each-message-from-a-file`
 
@@ -124,6 +129,24 @@ commit of `merge-base(origin/main, HEAD)..HEAD`. Whether the plan names such a r
 `issue@history@the-dropped-options-of-reword-wait-for-triage`, which lists the triocfd tool's
 `--allow-other-refs`.
 
+### `reword` admits uncommitted changes in the working tree and the index, and writes neither `##reword-admitted-with-a-dirty-tree`
+
+`reword` writes each new commit with its old commit's tree and moves only the branch ref, so the
+index and the working tree are as valid after it as before: it reads no `git status`, writes neither,
+and checks before the move that the tree at HEAD is unchanged and that every rewritten commit keeps
+its tree, its `author`, `committer` and `encoding` headers, and every commit it did not name its
+message. Its undo is printed as the compare-and-swap of the branch ref, never `git reset --hard`,
+which would destroy the dirty tree it admits. Why a history edit that changes no tree runs with
+uncommitted changes, over the clean-tree rule for every history edit, is the second exception of
+`design@knowledge-architect@history-edited-only-with-a-clean-tree`. It reads no `git status`, since
+it admits a dirty tree and so asks nothing of its state.
+
+**Relies on:**
+
+- `design@knowledge-architect@history-edited-only-with-a-clean-tree`
+
+## `list-large-paths`
+
 ### `list-large-paths` takes a size threshold alone, 512 KiB by default `##list-large-paths-takes-a-size-alone`
 
 `list-large-paths` takes `--min-bytes <size>`, 512 KiB by default, the triocfd tool's value, read as
@@ -132,6 +155,8 @@ Git LFS pointers are not built, and wait in
 `issue@history@list-large-paths-lacks-lfs-pointers-and-a-manifest-default`. The size alone over
 either kept: the session ranked the work each would add to the first commands above its use, which
 no goal ranks.
+
+## Every rewrite
 
 ### A rewrite refuses a range holding a merge commit, the parents read from each commit's stored object `##a-rewrite-refuses-a-merge-read-from-the-stored-parents`
 
@@ -159,6 +184,8 @@ and an error for a failed git, distinct from a detached HEAD, so a failure is ex
 branch the refusal of exit 1. A rewrite moves the branch it names by compare-and-swap, per
 `design@git@ref-writes-never-overwrite-another-writer`, and keeps it in the backup ref's name; the
 rival, any ref HEAD points at taken for the branch, moves a tag in `reword --apply`.
+
+## Every command
 
 ### With no merge base of the base and HEAD, the run is refused, exit 2, naming both causes `##no-merge-base-refused-naming-both-causes`
 
@@ -220,22 +247,6 @@ rule and argument cover a verdict on a project's documents.
 - `design@git@failed-git-is-an-error`
 - `principle@exit-code-ladder`
 
-### `reword` admits uncommitted changes in the working tree and the index, and writes neither `##reword-admitted-with-a-dirty-tree`
-
-`reword` writes each new commit with its old commit's tree and moves only the branch ref, so the
-index and the working tree are as valid after it as before: it reads no `git status`, writes neither,
-and checks before the move that the tree at HEAD is unchanged and that every rewritten commit keeps
-its tree, its `author`, `committer` and `encoding` headers, and every commit it did not name its
-message. Its undo is printed as the compare-and-swap of the branch ref, never `git reset --hard`,
-which would destroy the dirty tree it admits. Why a history edit that changes no tree runs with
-uncommitted changes, over the clean-tree rule for every history edit, is the second exception of
-`design@knowledge-architect@history-edited-only-with-a-clean-tree`. It reads no `git status`, since
-it admits a dirty tree and so asks nothing of its state.
-
-**Relies on:**
-
-- `design@knowledge-architect@history-edited-only-with-a-clean-tree`
-
 ### Every history command refuses `GIT_INDEX_FILE` at the crate's entry, before it runs git `##every-command-refuses-the-index-file-variable-at-the-entry`
 
 Every command of `klarch history` is refused, exit 2, while `GIT_INDEX_FILE` is set, by
@@ -251,8 +262,6 @@ the rival, a refusal in each command, leaves a command added without it unrefuse
 **Relies on:**
 
 - `design@git@index-file-variable-kept`
-
-## Every command
 
 ### The base is `--base`, or the manifest's `[history] base`, and with neither the run is refused `##range-and-base`
 
@@ -276,7 +285,8 @@ the project cannot correct, `rejected@history@origin-head-as-the-default-base`.
 The base is resolved by `resolve_revision` of `git`, one run of `git rev-parse` that gives its commit
 and the full name of the ref it names, and a commit named to `reword` by `commit_of`; every later
 invocation takes the resolved ids, and the plan's line on the base reads the reflog of the resolved
-full name. A revision that names nothing is the refusal of an argument, exit 2. The rival, the
+full name. A revision that names nothing is the refusal of an argument, exit 2, the run that could
+not answer, per `principle@exit-code-ladder`. The rival, the
 caller's text handed to each invocation that needs it, reads a ref that moves between two
 invocations twice, so a plan could describe the commit of one state and the ref of another.
 

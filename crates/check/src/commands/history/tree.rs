@@ -3,7 +3,7 @@
 //! `index --staged`, which assemble the tree git's index would commit, per
 //! `design@check@staged-tree-source`, and the comparison of `check --fix`; with the one list of
 //! the generated files every writer and the `generated` check take, per
-//! `design@model@one-list-of-generated-files`.
+//! `design@check@one-list-of-generated-files`.
 //!
 //! A child of the module of commit messages, which judges each message against a tree assembled
 //! here: the parent names the items marked `pub(super)`, the reach they had as its private items.
@@ -984,7 +984,7 @@ fn extra_generated(generated: &HashSet<PathBuf>) -> Vec<PathBuf> {
 /// writers share, so no writer writes a byte of any generated file.
 ///
 /// One function for `index`, `index --staged` and `check --fix`, so the three generate the same
-/// files from one tree, per `design@model@one-list-of-generated-files`. `tree` is the tree each
+/// files from one tree, per `design@check@one-list-of-generated-files`. `tree` is the tree each
 /// extension is prepared over: the checkout, or the staged snapshot. Every generated file comes in
 /// one call, so a flag choosing between them buys nothing and cannot be given an invalid
 /// combination. `inputs` answers which instance directories are there, and an instance without one

@@ -186,7 +186,7 @@ and `rejected@create@init-refused-outside-a-repository-root`.
 
 `klarch new-component <DIR>` runs inside a located project and behind the writer gate, so over a
 model phases 1 to 3 find incomplete it refuses, exit 2, writing nothing, per
-`design@check@phases-gate-the-report`. DIR is relative to the working directory, inside the root,
+`design@check@a-writer-refuses-over-an-incomplete-model`. DIR is relative to the working directory, inside the root,
 and is written relative to the root with `/` separators. A DIR in a `.git` directory, which no walk
 reads, or in the installer's namespace, whose files every install deletes, is refused, by
 `new-component` and by `init --component` alike. It writes the Component's required
@@ -199,7 +199,7 @@ beyond its files, its purpose and the record a split moves into it, is no comman
 
 **Relies on:**
 
-- `design@check@phases-gate-the-report`
+- `design@check@a-writer-refuses-over-an-incomplete-model`
 
 ### The manifest is edited with a format-preserving editor, and parsed before it is written `##component-manifest-edit`
 

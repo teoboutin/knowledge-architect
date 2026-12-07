@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-11 entries
+12 entries
 
 | kind | title |
 | --- | --- |
@@ -10,6 +10,7 @@
 | defect | [Public functions of the git library decode a path, so a path that is not plain UTF-8 or ASCII, or that holds a backslash on Windows, loses its answer](paths-are-decoded-outside-the-listings.md) |
 | defect | [`rev_parse` answers `None` for every failure of git, though its contract says only a missing revision does](rev-parse-answers-none-for-every-git-failure.md) |
 | defect | [git's ignore match ignores case where the repository says so, so a reference passes on one machine and fails on another](the-ignore-match-follows-the-case-of-the-disk.md) |
+| design | [The rule that a rewrite names each commit whose signature it dropped names no rival it defeats](the-report-of-dropped-signatures-names-no-rival.md) |
 | design | [Whom the git library serves, and why no tool wraps git itself, are argued by no head](whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head.md) |
 | observation | [A path or a revision a caller hands the git library can reach git as an option, and a directory reads as a blob](arguments-reach-git-unchecked.md) |
 | todo | [The git library's contracts on what reaches git and what a failure answers, fixed on one branch](the-git-library-s-failure-contracts-on-one-branch.md) |

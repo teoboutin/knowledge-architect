@@ -836,7 +836,7 @@ fn ignore_file_text(
 /// `dir` is read relative to the working directory, and so is a relative `manifest.root()`.
 ///
 /// It runs inside a located project and behind the writer gate, so over a model phases 1 to 3
-/// find incomplete it refuses, per `design@check@phases-gate-the-report`. Every refusal comes
+/// find incomplete it refuses, per `design@check@a-writer-refuses-over-an-incomplete-model`. Every refusal comes
 /// before its first write and is `Err`, exit 2. It edits the manifest with `toml_edit`, which
 /// keeps every byte it does not change, comments included, per
 /// `design@create@component-manifest-edit`.

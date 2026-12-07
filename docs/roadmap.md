@@ -34,10 +34,10 @@ document; the procedure that edits it is `skill@knowledge-architect-planning@spe
 - `issue@agent-skills@the-upstream-set-omits-the-published-libraries`
 - `issue@agent-skills@the-agentic-workflow-audit-s-repair-agents-read-the-admission-standard-by-a-pointer`
 - `issue@check@manifest-table-exposes-the-toml-crate`
-- `issue@check@core-heads-bundle-decisions-with-many-citing-sites`
 - `issue@check@no-head-argues-that-the-checker-runs-from-a-pre-commit-hook`
 - `issue@check@the-tests-read-the-machine-s-git-configuration`
 - `issue@create@a-new-register-home-still-says-no-entry-yet-after-its-first-entry`
+- `issue@create@init-bundles-three-decisions`
 - `issue@create@init-outside-a-worktree-deletes-an-owned-file-silently`
 - `issue@mutate@a-mutation-of-several-files`
 - `issue@xtask@the-merge-predicate-has-no-command`

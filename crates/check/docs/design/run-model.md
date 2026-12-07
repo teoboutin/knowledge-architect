@@ -14,7 +14,7 @@ reference in the run could ask about. An extension's checks read, besides these,
 own preparation read for the tree, per `design@check@an-extension-plugs-in-through-phased-hooks`.
 The phases that precede the checks are pure over the same inputs, per
 `design@check@phases-gate-the-report`, and an extension prepares only once the last phase is
-reached.
+reached, per `design@check@an-extension-prepares-once-the-first-three-phases-pass`.
 
 Three things follow, and the rival in which each check reads the tree for itself pays for each of
 them; the paragraph after them states the one exception.
@@ -66,10 +66,19 @@ that mostly have no per-file scope, and `register@check@tripwire` guards that ch
 
 **The installed agent files are the last phase's.** A required document is walked, so one missing leaves the project's own text unread; an installed copy is outside the walk and defines entities alone.
 `Model::build` builds over a stale copy, which still defines its entities, and over a missing one, whose
-references are then reported as unresolved, beside the finding that names the install. An installed copy raises no finding of phase 3, per `design@model@installed-entities-from-the-tree`. What a writer writes is read off the walked documents, so no writer needs to refuse a stale install. `id` answers over the tree as it is, so its `free` for a section of a missing copy holds until the install writes the copy, which `check` reports meanwhile: an id belongs to its anchor, so one minted then collides only inside that copy. The rival, `id` consulting the shipped set, answers from another source than the table `check` judges the tree by.
+references are then reported as unresolved, beside the finding that names the install. An installed copy raises no finding of phase 3, per `design@model@installed-entities-from-the-tree`.
 
-**An extension prepares its tree when the last phase is reached**, so a run that stops earlier
-resolves no release and fetches nothing, whatever it would have judged. **A writer refuses over an incomplete model**: `index`,
+**One producer chain, and a rule for a second.** The manifest feeds the walk, the walk the
+model, the model the table, and every check consumes the table. A future check whose findings
+another check reads would be a second chain, and nothing prevents one: such a check is a phase,
+not a check of the last one, and it goes before its consumers. A tripwire names the event.
+
+The designs this decision did not keep: `rejected@check@per-document-phase-gate` and
+`rejected@check@installed-files-before-the-last-phase`.
+
+### A command whose output an incomplete model would make false runs the first three phases first, and refuses over it `##a-writer-refuses-over-an-incomplete-model`
+
+The phases are those of `design@check@phases-gate-the-report`. **A writer refuses over an incomplete model**: `index`,
 `new-component` and a writing command of an extension, such as thaum's `rules bump`, run the first
 three phases before touching anything and exit 2 naming the
 phase, since an index generated over such a model lists rows nobody asked for. `id`, which writes
@@ -85,15 +94,23 @@ repaired before that gate only the installed files, whose bytes do not depend on
 no message's references against a commit whose tree stops early, and says so, since a message
 judged against an incomplete entity table is judged against nothing. The scan for citations of the
 range by SHA needs no entity table, so it still reads that message, per
-`design@check@branch-shas-are-refused`.
+`design@check@branch-shas-are-refused`. What a writer writes is read off the walked documents, so
+no writer needs to refuse a stale install.
 
-**One producer chain, and a rule for a second.** The manifest feeds the walk, the walk the
-model, the model the table, and every check consumes the table. A future check whose findings
-another check reads would be a second chain, and nothing prevents one: such a check is a phase,
-not a check of the last one, and it goes before its consumers. A tripwire names the event.
+**Relies on:**
 
-The designs this decision did not keep: `rejected@check@per-document-phase-gate` and
-`rejected@check@installed-files-before-the-last-phase`.
+- `design@check@phases-gate-the-report`
+
+### An extension prepares its tree only once the first three phases find nothing `##an-extension-prepares-once-the-first-three-phases-pass`
+
+An extension prepares its tree when the last phase of `design@check@phases-gate-the-report` is
+reached, so a run that stops earlier resolves no release and fetches nothing, whatever it would
+have judged. The rival, preparing before
+the gate, would resolve and fetch for a run whose report the gate then stops.
+
+**Relies on:**
+
+- `design@check@phases-gate-the-report`
 
 ### Nothing selects a subset of the checks `##no-check-selected`
 
