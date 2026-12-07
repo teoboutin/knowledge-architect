@@ -108,9 +108,9 @@ plan had left to slice 2's design audit, and on a message holding a NUL byte, an
 argued: `argument@history-commands@arg-60`, `argument@history-commands@arg-70`. Reopened by the
 third review on the fold's shape, on the reads that answered a failed git as an empty answer, and
 on the plan run's check of a message holding a NUL byte, and closed again argued:
-`argument@history-commands@arg-75`, `argument@history-commands@arg-76`. Shape: Decided
-design, "`git`
-gains a raw commit-object reader and writer".
+`argument@history-commands@arg-75`, `argument@history-commands@arg-76`. Shape: built by
+slices 1 and 2, recorded in `design@git@commits-rewritten-from-the-raw-object` and
+`design@git@replay-and-fold-answer-one-commit-at-a-time`.
 
 ### A commit moved onto another parent is replayed by `git merge-tree`, once per commit, floor git 2.40 `##replay-mechanism`
 
@@ -126,8 +126,10 @@ closed again argued: `argument@history-commands@arg-61`, `argument@history-comma
 rebase revision read the refusal of `GIT_INDEX_FILE` against
 `design@git@index-file-variable-kept` as the main branch rewrote it, a member its rule admits:
 `argument@history-commands@arg-72`.
-Shape: Decided design, "A
-commit moved onto another parent is replayed". Guarded by
+Shape: built by slice 2, recorded in
+`design@history@a-tree-changing-rewrite-replays-by-merge-tree`,
+`design@git@merge-replay-needs-git-2-40` and
+`design@git@worktree-brought-to-the-new-tip-after-the-branch-moves`. Guarded by
 `acceptance@history-commands@loop-matches-rebase`.
 
 Defaults ruled on it:
@@ -175,8 +177,8 @@ writes, and closed again argued. Arguments: `argument@history-commands@arg-11`,
 `argument@history-commands@arg-53`. Reopened by the plan re-review on the exit code of a failure
 after a write, and closed again argued: `argument@history-commands@arg-64`. Reopened by the third
 review on what "nothing written" means where objects were written, and closed again argued:
-`argument@history-commands@arg-79`. Shape: Decided design, "Every command reports its plan by
-default".
+`argument@history-commands@arg-79`. Shape: built by slices 1 and 2, recorded in
+`design@history@report-before-apply`.
 
 ### Text reports, no JSON `##history-output-shape`
 
@@ -208,15 +210,19 @@ approved, within the history commands alone. Reopened by the plan review on shap
 `argument@history-commands@arg-43`, `argument@history-commands@arg-44`,
 `argument@history-commands@arg-58`. Reopened by the plan re-review on where the hook is defined,
 and on the heads its writes meet, and closed again argued: `argument@history-commands@arg-60`,
-`argument@history-commands@arg-62`. Shape: Decided design, "Each tree-changing rewrite regenerates".
+`argument@history-commands@arg-62`. Shape: built by slice 2, recorded in
+`design@history@generated-files-regenerated-through-a-hook`.
 
 ### `check` publishes the generated files of a tree read from git objects, and `cli` holds the adapter that implements the hook `##tree-fixer-home`
 
 Proposed by the session from the scout's report, relayed in the reply to transcript 1, L600, and named in the
 reply to transcript 1, L836. Closed argued in the reply to transcript 1, L898, with the split of `check`'s two files first.
 Arguments: `argument@history-commands@arg-28`, `argument@history-commands@arg-33`,
-`argument@history-commands@arg-39`. Shape: Decided design, "Each tree-changing rewrite regenerates".
-Guarded by `acceptance@history-commands@reorder-passes-commits`.
+`argument@history-commands@arg-39`. Shape: built by slice 2, recorded in
+`design@check@check-publishes-the-generated-files-of-a-commit` and
+`design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`.
+Guarded by #reorder-passes-commits, which fired at slice 2 and left the milestone document;
+the decision stands, the session's default, which the owner approved as Q1 of slice 2's branch.
 
 ### `reword` admits a dirty tree `##reword-with-dirty-tree`
 
@@ -228,7 +234,9 @@ approval of the session's default, the session's ranking. Reopened by the plan r
 argument of the clean-tree rule, which no record held, and closed again approved by the owner at
 the plan review. Arguments: `argument@history-commands@arg-41`,
 `argument@history-commands@arg-46`, `argument@history-commands@arg-49`,
-`argument@history-commands@arg-59`. Shape: Decided design, "`reword` admits uncommitted changes".
+`argument@history-commands@arg-59`. Shape: built by slices 1 and 2, recorded in
+`design@history@reword-admitted-with-a-dirty-tree` and
+`design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`.
 
 Defaults ruled on it:
 
@@ -240,8 +248,8 @@ Defaults ruled on it:
 Proposed by the session in the reply to transcript 1, L898, from the search's verdict on the history issue's
 last close condition. Shown `argued` at the checkpoint of the reply to transcript 1, L993, not contested; closed
 argued at convergence. Arguments: `argument@history-commands@arg-40`,
-`argument@history-commands@arg-42`. Shape: Decided design of slice 2, "The installed text, and
-this repository's root, name the commands".
+`argument@history-commands@arg-42`. Shape: built by slice 2, in the installed text and
+this repository's root `CLAUDE.md`.
 
 ### The triocfd version is the reference each slice ports from `##port-reference`
 
@@ -302,8 +310,8 @@ transcript 1, L898. The transcript review asked whether that word also took the 
 mode of `move-commits`; the owner confirmed it, and reported expecting it to be rarely useful
 (`argument@history-commands@arg-81`). Arguments: `argument@history-commands@arg-13`,
 `argument@history-commands@arg-20`, `argument@history-commands@arg-27`,
-`argument@history-commands@arg-31`, `argument@history-commands@arg-81`. Shape: Decided design of
-slice 2, "The fold is `squash-scattered --fixups`".
+`argument@history-commands@arg-31`, `argument@history-commands@arg-81`. Shape: built by slice 2,
+recorded in `design@history@fold-and-rebase-are-modes`.
 
 ### `squash-scattered` without `--fixups` gathers at the oldest named commit by default, its message the named messages oldest first `##gather-placement-and-message`
 
@@ -316,8 +324,8 @@ joined by one blank line, byte for byte; `--message-file <file>` and `--keep-anc
 `--allow-other-refs` dropped. Its rivals, `newest` by default and tcfd's trailer block, each change
 one default or one function. The owner approved the default, D7, in the session's next message;
 closed approved, the session's ranking, since no goal ranks the reader of the gathered commit
-against the length of its command line. Shape: Decided design of slice 2, "`squash-scattered`
-gathers at an anchor".
+against the length of its command line. Shape: built by slice 2, recorded in
+`design@history@a-gather-sits-at-its-anchor`.
 
 ## Arguments
 
