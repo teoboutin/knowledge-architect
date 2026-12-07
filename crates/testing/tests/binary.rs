@@ -1535,44 +1535,6 @@ fn the_fixture_project_is_one_the_checks_find_nothing_wrong_with() {
     assert!(stdout.contains("PASSED: no findings"), "{stdout}");
 }
 
-#[test]
-fn a_message_naming_nothing_that_exists_fails_and_names_the_commit_and_the_line() {
-    let history = History::new("commit-dangling");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    let sha = history.commit(
-        "A subject line\n\nA body naming `design@tiny@no-such-decision`, which is nowhere.\n",
-    );
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(
-        stdout.contains(&format!("{sha} failed: its message carries 1 finding(s)")),
-        "{stdout}"
-    );
-    // The commit, then the line inside the message: the body sits on line three.
-    assert!(
-        stdout.contains(&format!("commit {sha}:3")),
-        "the finding names the commit and the line: {stdout}"
-    );
-    assert!(stdout.contains("no-such-decision"), "{stdout}");
-}
-
-#[test]
-fn a_message_naming_the_entry_its_commit_deletes_resolves_against_the_parent() {
-    let history = History::new("commit-parent");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    history.remove("docs/open-issues/a-closable-issue.md");
-    let sha = history
-        .commit("The closable issue is closed\n\nIt closed `issue@tiny@a-closable-issue`.\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(
-        code, 0,
-        "the parent tree still defines it: {stdout}{stderr}"
-    );
-    assert!(stdout.contains(&format!("{sha} passed")), "{stdout}");
-}
-
 /// The claim: `--help` opens with the binary's own description, not with the doc comment the
 /// library writes for a binary's author about the command enum.
 #[test]
@@ -1591,118 +1553,18 @@ fn help_opens_with_the_binarys_description() {
     assert!(!stdout.contains("flattens this enum"), "{stdout}");
 }
 
-/// The claim: in a message, an unanchored path whose first segment only the parent tree holds
-/// is still a finding, since the message points at what its commit deletes; a path-shaped span
-/// that names nothing in either tree is silent.
-#[test]
-fn a_message_naming_the_file_its_commit_deletes_by_a_bare_path_is_a_finding() {
-    let history = History::new("commit-bare-path");
-    tiny_project(&history, false);
-    history.write(
-        "scratch/notes.md",
-        "# Notes\n\nA file a later commit deletes.\n",
-    );
-    let base = history.commit("The project is created\n");
-    let silent = history.commit("A subject line\n\nIt answers in `application/json`.\n");
-    history.remove("scratch/notes.md");
-    let sha = history.commit("The notes leave\n\nIt deletes `scratch/notes.md`.\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(
-        stdout.contains(&format!("commit {sha}:3"))
-            && stdout.contains("`scratch/notes.md` is shaped like a path"),
-        "{stdout}"
-    );
-    assert!(!stdout.contains(&format!("commit {silent}:")), "{stdout}");
-}
-
-/// The claim: a message's lints on ids read its first parent's tree too, so a message that names
-/// in words the decision its commit deletes is reported, and one that names it in the commit
-/// before is reported too, against its own tree. Mutation checked: judging the message's lints
-/// against its own tree alone leaves the deleting commit's message silent.
-#[test]
-fn a_message_naming_in_words_the_entry_its_commit_deletes_is_a_finding() {
-    let history = History::new("commit-plain-id");
-    tiny_project(&history, false);
-    let design = "# tiny — design\n\n### A decision this project records `##tiny-anchor`\n\n\
-                  It exists so that a message has something to name.\n";
-    history.write(
-        "docs/design.md",
-        &format!("{design}\n### A decision a later commit removes `##gone-anchor`\n"),
-    );
-    let base = history.commit("The project is created\n");
-    let named = history.commit("A subject line\n\nIt keeps the gone-anchor decision.\n");
-    history.write("docs/design.md", design);
-    let sha = history.commit("The decision leaves\n\nIt removes the gone-anchor decision.\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    for commit in [named, sha] {
-        assert!(
-            stdout.contains(&format!("commit {commit}:3"))
-                && stdout.contains("`gone-anchor` is written as a plain word"),
-            "{stdout}"
-        );
-    }
-}
-
-/// The claim: an id that a commit's tree and its parent's define under different kinds is one
-/// finding in its message, listing both references, not one finding per tree. Mutation checked:
-/// judging the message's lints on ids once per tree gives two findings on the line.
-#[test]
-fn a_message_naming_an_id_two_trees_define_apart_lists_both() {
-    let history = History::new("commit-id-two-trees");
-    tiny_project(&history, false);
-    let design = "# tiny — design\n\n### A decision this project records `##tiny-anchor`\n\n\
-                  It exists so that a message has something to name.\n";
-    history.write(
-        "docs/design.md",
-        &format!("{design}\n### A second decision `##second-way`\n"),
-    );
-    let base = history.commit("The project is created\n");
-    history.write(
-        "docs/design.md",
-        &format!("{design}It rejected `rejected@tiny@second-way`.\n"),
-    );
-    history.write(
-        "docs/rejected.md",
-        "# tiny — rejected designs\n\n### A second decision `##second-way`\n\n`live`. It lost.\n",
-    );
-    let sha = history.commit("The decision is reversed\n\nThe second-way decision is rejected.\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    let lines: Vec<&str> = stdout
-        .lines()
-        .filter(|l| l.starts_with(&format!("commit {sha}:3")))
-        .collect();
-    assert_eq!(lines.len(), 1, "{stdout}");
-    // The whole fragment `is written as a plain word` that the failure table of
-    // `agent@knowledge-architect-routing-reviewer` quotes, which
-    // `design@knowledge-architect@printed-output-internal-unless-named` names, in the form of
-    // an id two entries define.
-    assert!(
-        lines[0].contains("`second-way` is written as a plain word, and 2 entries define it"),
-        "{stdout}"
-    );
-}
-
-/// The claim: a commit whose message alone carries findings is counted failed, and its line
-/// says so, while the commit before it passes. Mutation checked: the message's findings left
-/// out of the causes.
+/// The claim: the count line of `commits` counts a commit whose message alone carries findings
+/// as failed, beside the commit before it that passed, and alone in a range of its own. Its verdict
+/// and its findings are `check_outcome.rs`'s test of the same name.
 #[test]
 fn a_commit_failing_on_its_message_alone_is_counted_failed() {
     let history = History::new("commit-message-fails");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
     let clean = history.commit("A subject line\n\nIt argues from `design@tiny@tiny-anchor`.\n");
-    let sha = history
-        .commit("A subject line\n\nIt names `design@tiny@nothing` and `design@tiny@none`.\n");
+    history.commit("A subject line\n\nIt names `design@tiny@nothing` and `design@tiny@none`.\n");
     let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
     assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(stdout.contains(&format!("{clean} passed")), "{stdout}");
-    assert!(
-        stdout.contains(&format!("{sha} failed: its message carries 2 finding(s)")),
-        "{stdout}"
-    );
     assert!(stdout.contains("2 commits, 1 passed, 1 failed"), "{stdout}");
     let (stdout, stderr, _) = history.run(&["commits", &format!("{clean}..HEAD")]);
     assert!(
@@ -1711,91 +1573,10 @@ fn a_commit_failing_on_its_message_alone_is_counted_failed() {
     );
 }
 
-/// The claim: a lint both trees raise on one line is reported once, and a lint on another line
-/// is reported again. Mutation checked: the union of the two trees' lints made a plain extend.
-#[test]
-fn a_lint_both_trees_raise_is_reported_once() {
-    let history = History::new("commit-lint-once");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    let sha =
-        history.commit("A subject line\n\nIt reads `docs/design.md`.\nAnd `docs/design.md`.\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    for line in [3, 4] {
-        let site = format!("commit {sha}:{line} ");
-        assert_eq!(
-            stdout.lines().filter(|l| l.contains(&site)).count(),
-            1,
-            "{stdout}"
-        );
-    }
-}
-
-/// The claim: a message's `path` reference to a target an ignore rule covers is exempt, as the
-/// same reference in a document is, though no document of either tree cites it. Mutation checked:
-/// the message's own ignore answers left empty reports the target as missing.
-#[test]
-fn a_message_citing_an_ignored_target_no_document_cites_passes() {
-    let history = History::new("commit-message-ignored");
-    tiny_project(&history, false);
-    // No file is written under `build/`: an ignored target is exempt whether or not it exists,
-    // and a file on disk would not tell the two trees' listings from the ignore answer.
-    history.write(".gitignore", "build/\n");
-    let base = history.commit("The project is created\n");
-    history.commit("A subject line\n\nIt reads `path@tiny@build/out.txt`.\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-}
-
-/// The claim: each tree judges a message's span with the message's own ignore answers, asked
-/// against its own anchors: in a commit that renames the project, a span to an ignored path at
-/// the old root's name, which only the parent's anchors hold, and one at the new name, which only
-/// the commit's own hold, both pass. Mutations checked: the commit's tree, or the parent's, judged
-/// with its own answers alone, and the parent's anchors left out of the message's batch, each
-/// reports a span.
-#[test]
-fn a_message_s_ignored_spans_are_judged_in_each_tree_with_its_own_anchors() {
-    let history = History::new("commit-message-ignored-rename");
-    tiny_project(&history, false);
-    history.write(".gitignore", "build/\n");
-    let base = history.commit("The project is created\n");
-    for rel in ["knowledge-architect.toml", "docs/tripwires.md"] {
-        let text = std::fs::read_to_string(history.dir.join(rel)).expect("a file of the project");
-        history.write(
-            rel,
-            &text
-                .replace("name = \"tiny\"", "name = \"small\"")
-                .replace("design@tiny@", "design@small@"),
-        );
-    }
-    // The old name alone is the case where only the parent's anchors give the question: both
-    // names are the root's, so a span at the new name asks git the same path.
-    for message in [
-        "The project is renamed\n\nIts old build output was `path@tiny@build/out.txt`.\n\
-         Its new one is `path@small@build/out.txt`.\n",
-        "The project is renamed\n\nIts old build output was `path@tiny@build/out.txt`.\n",
-    ] {
-        history.commit(message);
-        let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-        assert_eq!(code, 0, "{message}: {stdout}{stderr}");
-        history.git(&["reset", "-q", "--hard", &base]);
-        for rel in ["knowledge-architect.toml", "docs/tripwires.md"] {
-            let text =
-                std::fs::read_to_string(history.dir.join(rel)).expect("a file of the project");
-            history.write(
-                rel,
-                &text
-                    .replace("name = \"tiny\"", "name = \"small\"")
-                    .replace("design@tiny@", "design@small@"),
-            );
-        }
-    }
-}
-
-/// The claim: a message's span that git refuses to be asked about, one beyond a symbolic link,
-/// fails its commit alone, naming git's reason, and the run judges the range rather than stopping.
-/// Mutation checked: the refusal propagated with `?` again exits 2 with no commit judged.
+/// The claim: a range whose one commit's message holds a span git refuses to be asked about,
+/// one beyond a symbolic link, is judged and exits 1, its count line counting that commit failed,
+/// rather than stopping with exit 2. Its verdict and its finding are `check_outcome.rs`'s test of
+/// the same name.
 #[test]
 fn a_message_span_git_refuses_to_ask_about_fails_its_commit_alone() {
     let history = History::new("commit-message-beyond-link");
@@ -1806,40 +1587,25 @@ fn a_message_span_git_refuses_to_ask_about_fails_its_commit_alone() {
     let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
     assert_eq!(code, 1, "{stdout}{stderr}");
     assert!(stdout.contains("1 commit, 0 passed, 1 failed"), "{stdout}");
-    assert!(
-        stdout.contains("failed: git refused the ignore question of its message"),
-        "{stdout}"
-    );
 }
 
 /// The claim: a message's ignore batch that git refuses fails the run, though nothing else is wrong
-/// with the commit: the refusal is a finding naming the commit, git's reason and the repair, the
-/// verdict counts it and the run exits 1. The commit's tree holds the target as a file under a
-/// directory, so the span resolves; the working tree then holds that directory as a symbolic
-/// link, which git refuses to be asked through. The repair names the case of a correct span
-/// first, since the span is correct here.
+/// with the commit: the count line counts the commit failed, the verdict line counts the refusal,
+/// and the run exits 1. The commit's tree holds the target as a file under a directory, so the span
+/// resolves; the working tree then holds that directory as a symbolic link, which git refuses to
+/// be asked through. The finding and its repair are `check_outcome.rs`'s test of the same name.
 #[test]
 fn a_refused_message_ignore_batch_fails_a_commit_that_has_nothing_else_wrong() {
     let history = History::new("commit-message-refused-alone");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
     history.write("link/data.txt", "data\n");
-    let sha = history.commit("A subject line\n\nIt adds `path@tiny@link/data.txt`.\n");
+    history.commit("A subject line\n\nIt adds `path@tiny@link/data.txt`.\n");
     std::fs::remove_dir_all(history.dir.join("link")).expect("the directory");
     link_dir("docs", history.dir.join("link"));
     let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
     assert_eq!(code, 1, "{stdout}{stderr}");
     assert!(stdout.contains("1 commit, 0 passed, 1 failed"), "{stdout}");
-    let finding = stdout
-        .lines()
-        .position(|l| l.starts_with(&format!("commit {sha}  ")))
-        .expect("a finding naming the commit");
-    let lines: Vec<&str> = stdout.lines().collect();
-    assert!(
-        lines[finding].contains("beyond a symbolic link"),
-        "{stdout}"
-    );
-    assert!(lines[finding + 1].contains(CORRECT_SPAN_REPAIR), "{stdout}");
     assert_eq!(
         stdout.trim_end().lines().last(),
         Some("FAILED: 1 finding above"),
@@ -1848,18 +1614,17 @@ fn a_refused_message_ignore_batch_fails_a_commit_that_has_nothing_else_wrong() {
 }
 
 /// The claim, per `issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`: a branch
-/// whose later commit replaces a directory by a symbolic link fails `commits` on the earlier
-/// commit whose message names a path under that directory, though the span is correct in its own
-/// tree and the tip passes `check`; the finding's repair names that case as a correct span, which
-/// no reword of the message repairs. Mutation checked: `IGNORE_REPAIR` given its former text,
-/// which named a reword of the span for a path beyond a symbolic link, fails the repair's assertion.
+/// whose later commit replaces a directory by a symbolic link exits 1 under `commits`, its count
+/// line counting failed the earlier commit whose message names a path under that directory and
+/// passed the later one. That the tip passes `check`, the finding and its repair, which names no
+/// reword, are `check_outcome.rs`'s test of the same name.
 #[test]
 fn a_span_correct_in_its_commit_and_refused_through_the_tip_s_link_names_no_reword() {
     let history = History::new("commit-message-tip-link");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
     history.write("link/data.txt", "data\n");
-    let added = history.commit("A file is added\n\nIt adds `path@tiny@link/data.txt`.\n");
+    history.commit("A file is added\n\nIt adds `path@tiny@link/data.txt`.\n");
     std::fs::remove_dir_all(history.dir.join("link")).expect("the directory");
     link_dir("docs", history.dir.join("link"));
     let manifest = history.dir.join("knowledge-architect.toml");
@@ -1870,397 +1635,9 @@ fn a_span_correct_in_its_commit_and_refused_through_the_tip_s_link_names_no_rewo
     )
     .expect("the manifest is rewritten");
     history.commit("The directory becomes a link\n");
-    let (stdout, stderr, code) = history.run(&["check"]);
-    assert_eq!(code, 0, "the tip passes: {stdout}{stderr}");
     let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
     assert_eq!(code, 1, "{stdout}{stderr}");
     assert!(stdout.contains("2 commits, 1 passed, 1 failed"), "{stdout}");
-    let lines: Vec<&str> = stdout.lines().collect();
-    let finding = lines
-        .iter()
-        .position(|l| l.starts_with(&format!("commit {added}  ")))
-        .expect("a finding naming the commit");
-    assert!(
-        lines[finding].contains("beyond a symbolic link"),
-        "{stdout}"
-    );
-    assert!(lines[finding + 1].contains(CORRECT_SPAN_REPAIR), "{stdout}");
-}
-
-/// The claim: a span repeated on one line of a message is one finding per occurrence, whichever
-/// tree holds what it names: the commit's own, both, or the parent's alone, as the commit that
-/// deletes the file has it. Mutation checked: the union of the two trees' lints made a set again
-/// collapses the parent's two occurrences into one.
-#[test]
-fn a_lint_repeated_on_a_line_is_one_finding_per_occurrence_in_either_tree() {
-    let history = History::new("commit-lint-repeated");
-    tiny_project(&history, false);
-    history.write(
-        "scratch/notes.md",
-        "# Notes\n\nA file the next commit deletes.\n",
-    );
-    let base = history.commit("The project is created\n");
-    history.remove("scratch/notes.md");
-    let sha = history.commit(
-        "The notes leave\n\nIt deletes `scratch/notes.md` and `scratch/notes.md`.\n\
-         It keeps `docs/design.md` and `docs/design.md`.\n",
-    );
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    for line in [3, 4] {
-        let site = format!("commit {sha}:{line} ");
-        assert_eq!(
-            stdout.lines().filter(|l| l.contains(&site)).count(),
-            2,
-            "line {line}: {stdout}"
-        );
-    }
-}
-
-/// The claim: in a message, a backticked `#<id>` is read by no check, whether its id is an entry
-/// of the project or names nothing here. Observed failing before the lint was removed: the
-/// commit naming `#tiny-anchor` failed the range.
-#[test]
-fn a_message_holding_a_hash_slug_span_passes() {
-    let history = History::new("commit-hash-slug");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    history.commit("A subject line\n\nIt closes `#123` and keeps `#include`.\n");
-    history.commit("A subject line\n\nIt argues from `#tiny-anchor`.\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-}
-
-/// The claim: in a message, an unanchored path whose first segment only the commit's own tree
-/// holds is a finding, as one only the parent holds is.
-#[test]
-fn a_message_naming_the_file_its_commit_adds_by_a_bare_path_is_a_finding() {
-    let history = History::new("commit-bare-added");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    history.write("scratch/notes.md", "# Notes\n\nA file this commit adds.\n");
-    let sha = history.commit("The notes arrive\n\nIt adds `scratch/notes.md`.\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(
-        stdout.contains(&format!("commit {sha}:3"))
-            && stdout.contains("`scratch/notes.md` is shaped like a path"),
-        "{stdout}"
-    );
-}
-
-/// The claim: in a message, a bare path is read from the parent's anchors in the parent's tree, so
-/// a path relative to a Component the commit removes is still a finding.
-#[test]
-fn a_message_naming_a_path_of_a_component_its_commit_removes_is_a_finding() {
-    let history = History::new("commit-bare-component");
-    tiny_project(&history, false);
-    let manifest = history.dir.join("knowledge-architect.toml");
-    let text = std::fs::read_to_string(&manifest).expect("the manifest");
-    std::fs::write(
-        &manifest,
-        text.replace("components = []", "components = [\"part\"]"),
-    )
-    .expect("the manifest is rewritten");
-    let part = [
-        (
-            "part/README.md",
-            "# part\n\nA Component a later commit removes.\n",
-        ),
-        ("part/docs/design.md", "# part — design\n\nNo entry.\n"),
-        (
-            "part/docs/tripwires.md",
-            "# Tripwires — part\n\nNo entry.\n",
-        ),
-        ("part/docs/rejected.md", "# part — rejected\n\nNothing.\n"),
-        (
-            "part/docs/open-issues/README.md",
-            "# Open issues — part\n\nOne file per entry.\n",
-        ),
-        ("part/src/lib.rs", "pub fn f() {}\n"),
-    ];
-    for (rel, body) in part {
-        history.write(rel, body);
-    }
-    let base = history.commit("The project is created\n");
-    std::fs::write(&manifest, text).expect("the manifest is restored");
-    std::fs::remove_dir_all(history.dir.join("part")).expect("the Component is removed");
-    let sha = history.commit("The part leaves\n\nIt drops `src/lib.rs`.\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(
-        stdout.contains(&format!("commit {sha}:3"))
-            && stdout.contains("`src/lib.rs` is shaped like a path"),
-        "{stdout}"
-    );
-}
-
-/// The claim: an unanchored path through a tracked symlink is judged like any other, in a
-/// document and in a message, and asks git nothing that a symlink makes it refuse.
-#[test]
-fn a_bare_path_through_a_tracked_symlink_is_a_finding_and_not_an_error() {
-    let history = History::new("bare-symlink");
-    tiny_project(&history, false);
-    let manifest = history.dir.join("knowledge-architect.toml");
-    let text = std::fs::read_to_string(&manifest).expect("the manifest");
-    std::fs::write(
-        &manifest,
-        text.replace("skip-files = []", "skip-files = [\"lnk\"]"),
-    )
-    .expect("the manifest is rewritten");
-    link_dir("docs", history.dir.join("lnk"));
-    let base = history.commit("The project is created\n");
-    history.commit("A subject line\n\nIt reads `lnk/design.md`.\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(
-        stdout.contains("`lnk/design.md` is shaped like a path"),
-        "{stdout}"
-    );
-    history.write("notes.md", "# Notes\n\nSee `lnk/design.md`.\n");
-    let (stdout, stderr, code) = history.run(&["check"]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(
-        stdout.contains("`lnk/design.md` is shaped like a path"),
-        "{stdout}"
-    );
-}
-
-/// The claim: a commit message citing a plan document in the commit that deletes it resolves
-/// against the parent, for a spec of `specs/` and for a slice spec, and also when the whole
-/// milestone leaves, so its anchor is gone from the commit's tree. The deletion that ends a plan
-/// document's life is written this way, since a `path` citation of one is refused.
-#[test]
-fn a_message_naming_the_plan_document_its_commit_deletes_resolves_against_the_parent() {
-    let history = History::new("commit-plan-parent");
-    tiny_project(&history, false);
-    history.write(
-        "docs/plans/specs/a-spec/README.md",
-        &plan_document(
-            "A spec that lands",
-            "It is the plan of one pull request.",
-            &[],
-        ),
-    );
-    history.write(
-        "docs/plans/milestones/a-milestone/README.md",
-        &plan_document(
-            "A milestone that lands",
-            "Its steps: [the first](first-step/README.md), [the last](last-step/README.md); [the index](index.md).",
-            &[],
-        ),
-    );
-    history.write(
-        "docs/plans/milestones/a-milestone/first-step/README.md",
-        &slice_document("Its first step"),
-    );
-    history.write(
-        "docs/plans/milestones/a-milestone/last-step/README.md",
-        &slice_document("Its last step"),
-    );
-    let base = history.commit("The plans are written\n");
-    history.remove("docs/plans/specs/a-spec/README.md");
-    history.remove("docs/plans/milestones/a-milestone/first-step/README.md");
-    history.write(
-        "docs/plans/milestones/a-milestone/README.md",
-        &plan_document(
-            "A milestone that lands",
-            "Its step: [the last](last-step/README.md); [the index](index.md).",
-            &[],
-        ),
-    );
-    let spec = history.commit(
-        "The spec and the first step land\n\nThey leave: `spec@plans@a-spec` and \
-         `spec@a-milestone@first-step`.\n",
-    );
-    for rel in ["README.md", "last-step/README.md", "index.md"] {
-        history.remove(&format!("docs/plans/milestones/a-milestone/{rel}"));
-    }
-    let milestone = history.commit(
-        "The milestone lands\n\nIt leaves: `milestone@plans@a-milestone` and \
-         `spec@a-milestone@last-step`.\n",
-    );
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(
-        code, 0,
-        "the parent tree still defines each: {stdout}{stderr}"
-    );
-    assert!(stdout.contains(&format!("{spec} passed")), "{stdout}");
-    assert!(stdout.contains(&format!("{milestone} passed")), "{stdout}");
-}
-
-/// The claim: a commit message cites a plan document whole, never an item. It is one document
-/// at the root, inside no plan, so an item citation in it is the out-of-plan refusal, while the
-/// whole document resolves. Mutation checked: `judge_message` resolving with no citing file,
-/// which treats the message as inside every plan.
-#[test]
-fn a_message_cites_a_plan_whole_and_never_an_item() {
-    let history = History::new("commit-plan-item");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    history.write(
-        "docs/plans/specs/a-spec/README.md",
-        &plan_document(
-            "A spec with one thread",
-            "It is the plan of one pull request.",
-            &[],
-        ),
-    );
-    history.write(
-        "docs/plans/specs/a-spec/deliberation.md",
-        "# Its deliberation\n\n## Threads\n\n### It holds one thread `##one-thread`\n\nApproved.\n\n\
-         ## Arguments\n\nNone.\n",
-    );
-    let whole = history.commit("A spec is planned\n\nIt is `spec@plans@a-spec`.\n");
-    let item = history.commit("Its thread is named\n\nIt is `thread@a-spec@one-thread`.\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(stdout.contains(&format!("{whole} passed")), "{stdout}");
-    assert!(
-        stdout.contains(&format!("commit {item}:3"))
-            && stdout.contains("cites an item of the plan `a-spec` from outside it"),
-        "{stdout}"
-    );
-}
-
-/// The claims of the frozen location under `commits`: no change under `harvested/` is a finding of
-/// `commits`, since the review before a merge judges whether one is the move that freezes a slice,
-/// per `design@check@a-frozen-file-is-guarded-by-the-review`; so the freezing move, a file added beside
-/// a frozen slice, an edit of a frozen file and its deletion each pass. And a transcript,
-/// `transcripts/1.txt`, never parsed, holding a dangling reference, a slug definition and the SHA
-/// of a commit of the range yields no finding, under `refuse-branch-shas`. A regression guard: no code under test
-/// remains to mutate for the first claim.
-#[test]
-fn no_change_under_harvested_is_a_finding_of_commits() {
-    let history = History::new("commit-frozen");
-    let m = "docs/plans/milestones/a-milestone";
-    milestone_with_slices(&history, &["first-step", "last-step"]);
-    let base = history.commit("The milestone is planned\n");
-    let early = history.commit("An early change of the range\n");
-    history.write(
-        &format!("{m}/transcripts/1.txt"),
-        &format!(
-            "A transcript quotes `design@tiny@no-such-entry`, a heading\n\n\
-             ### A quoted heading `##a-quoted-slug`\n\nand the commit {early} of the range.\n"
-        ),
-    );
-    let quoted = history.commit("The transcript is committed\n");
-    history.write(
-        &format!("{m}/README.md"),
-        &plan_document(
-            "A milestone",
-            "Its slices: [the last](last-step/README.md), and one harvested.",
-            &[],
-        ),
-    );
-    history.mv(
-        &format!("{m}/first-step"),
-        &format!("{m}/harvested/first-step"),
-    );
-    let frozen = history.commit("The first step is harvested\n");
-    history.write(
-        &format!("{m}/harvested/first-step/notes.md"),
-        "# Notes added after the move\n",
-    );
-    let added = history.commit("A file is added under harvested\n");
-    history.write(
-        &format!("{m}/harvested/first-step/README.md"),
-        &slice_document("Its first step, edited once frozen"),
-    );
-    let edited = history.commit("A harvested file is edited\n");
-    history.remove(&format!("{m}/harvested/first-step/notes.md"));
-    let deleted = history.commit("A file under harvested is deleted\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    for sha in [&early, &quoted, &frozen, &added, &edited, &deleted] {
-        assert!(stdout.contains(&format!("{sha} passed")), "{sha}: {stdout}");
-    }
-    assert!(stdout.contains("PASSED: no findings"), "{stdout}");
-}
-
-/// The claim: the anchors a message is judged against are its commit's, milestone anchors
-/// included, and not the working tree's. The milestone's deletion is staged and not committed
-/// before the range is judged, so git's listing of the working tree holds no anchor
-/// `a-milestone`, and a run that read the anchors off it would find none in either tree.
-#[test]
-fn a_commit_s_milestone_anchors_are_read_off_its_own_tree() {
-    let history = History::new("commit-milestone-anchor");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    history.write(
-        "docs/plans/milestones/a-milestone/README.md",
-        &plan_document(
-            "A milestone",
-            "Its step: [the step](a-step/README.md); [the index](index.md).",
-            &[],
-        ),
-    );
-    history.write(
-        "docs/plans/milestones/a-milestone/a-step/README.md",
-        &slice_document("Its step"),
-    );
-    let sha = history.commit("A milestone is planned\n\nIts step is `spec@a-milestone@a-step`.\n");
-    for rel in ["README.md", "a-step/README.md", "index.md"] {
-        history.remove(&format!("docs/plans/milestones/a-milestone/{rel}"));
-    }
-    history.git(&["add", "-A"]);
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(
-        code, 0,
-        "the commit's own tree defines it: {stdout}{stderr}"
-    );
-    assert!(stdout.contains(&format!("{sha} passed")), "{stdout}");
-}
-
-/// The claim: a reference that resolves in NEITHER tree is reported, however differently the
-/// two trees phrase their refusal.
-///
-/// A commit that adds a component makes the two arms disagree about the words: the parent has
-/// no such anchor at all, the commit has the anchor and not the id. Intersecting the findings
-/// whole then produces the empty set, and a reference nothing defines anywhere passes.
-#[test]
-fn a_reference_no_tree_defines_is_reported_though_the_two_refuse_it_differently() {
-    let history = History::new("commit-both-refuse");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-
-    // A second component, which the parent tree does not know as an anchor at all.
-    for (rel, text) in [
-        ("other/README.md", "# other\n\nA second component.\n"),
-        ("other/CLAUDE.md", "# other\n\nNothing holds of it.\n"),
-        (
-            "other/docs/design.md",
-            "# other — design\n\n### It records one decision `##other-anchor`\n\nIt exists.\n",
-        ),
-        (
-            "other/docs/tripwires.md",
-            "# Tripwires — other\n\nNothing yet.\n",
-        ),
-        (
-            "other/docs/rejected.md",
-            "# other — rejected designs\n\nNo design rejected yet.\n",
-        ),
-        (
-            "other/docs/open-issues/README.md",
-            "# Open issues — other\n\nOne file per entry.\n",
-        ),
-    ] {
-        history.write(rel, text);
-    }
-    let manifest =
-        std::fs::read_to_string(history.dir.join("knowledge-architect.toml")).expect("a manifest");
-    history.write(
-        "knowledge-architect.toml",
-        &manifest.replace("components = []", "components = [\"other\"]"),
-    );
-    let sha = history.commit(
-        "A second component arrives\n\nIt names `design@other@no-such-slug`, which nothing defines.\n",
-    );
-
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "neither tree defines it: {stdout}{stderr}");
-    assert!(stdout.contains(&format!("commit {sha}:3")), "{stdout}");
-    assert!(stdout.contains("no-such-slug"), "{stdout}");
 }
 
 /// The claim: a commit whose manifest does not load fails the run with exit 1, its count line
@@ -2410,23 +1787,6 @@ fn a_last_commit_whose_manifest_does_not_load_is_a_finding_of_the_run() {
     assert_eq!(code, 1, "{stdout}{stderr}");
     let last = stdout.trim_end().lines().last().expect("a verdict line");
     assert!(last.starts_with("FAILED"), "{last}");
-}
-
-/// The claim: a `#` line a commit actually holds is judged like any other line.
-///
-/// Git's default cleanup for `-m` is whitespace-only, so such a line reaches the commit.
-/// `commits` reads the message the commit holds and cleans nothing, or a `CR:` marker on such a
-/// line would leave the regime in silence.
-#[test]
-fn a_hash_line_a_commit_holds_is_judged_and_not_cleaned_away() {
-    let history = History::new("commit-hash-line");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    let sha = history.commit("A subject line\n\n# A line naming `design@tiny@no-such-thing`.\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(stdout.contains(&format!("commit {sha}:3")), "{stdout}");
-    assert!(stdout.contains("no-such-thing"), "{stdout}");
 }
 
 #[test]
@@ -3461,38 +2821,6 @@ fn show_prints_one_primer_section_and_its_own_references() {
     assert_eq!(code, 0, "{out}{err}");
     let cited: Vec<&str> = out.lines().filter(|l| l.contains("README.md:")).collect();
     assert_eq!(cited.len(), 1, "{out}");
-}
-
-/// The claim: a commit message naming a skill by its bare name is a finding, judged against the
-/// commit's own tree and its parent's, so a project skill the commit adds is reported in its
-/// message, and so is one it deletes; the message citing the skill as a reference passes.
-/// Mutations checked: the bare-name arm left out of the lints part makes the planted message pass;
-/// the parent tree's lints dropped makes the deleting commit's message pass.
-#[test]
-fn a_message_naming_a_skill_its_commit_adds_by_its_bare_name_is_a_finding() {
-    let history = History::new("commit-bare-skill");
-    tiny_project_serving_claude(&history);
-    let base = history.commit("The project is created\n");
-    history.write(
-        ".claude/skills/tiny-own/SKILL.md",
-        "---\nname: tiny-own\ndescription: a project skill\n---\n# Own\n",
-    );
-    let sha = history.commit("A skill arrives\n\nIt adds `tiny-own`.\n");
-    let cited = history.commit("A subject line\n\nIt cites `skill@tiny-own`.\n");
-    history.remove(".claude/skills/tiny-own/SKILL.md");
-    let gone = history.commit("A skill leaves\n\nIt deletes `tiny-own`.\n");
-    let (out, err, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(out.contains(&format!("commit {gone}:3")), "{out}");
-    assert!(
-        out.contains(&format!("commit {sha}:3"))
-            && out.contains(
-                "`tiny-own` is written in backticks without its kind, and names `skill@tiny-own`"
-            )
-            && out.contains("write `skill@tiny-own`"),
-        "{out}"
-    );
-    assert!(!out.contains(&format!("commit {cited}:")), "{out}");
 }
 
 /// The claim: the bare-name lint reports under the `claude` harness and nothing under
@@ -4817,49 +4145,6 @@ fn an_entry_s_directory_is_cited_by_the_entry_and_by_nothing_else() {
                 .matches("cite it as `subject@gdd@close-combat`")
                 .count(),
         3,
-        "{stdout}"
-    );
-}
-
-/// The claim: `commits` judges a message against the entry anchors of its own commit's tree, or
-/// of its first parent's: a message naming an entry the commit adds resolves, one naming it from
-/// the commit that deletes it resolves against the parent, and one naming it after resolves to
-/// nothing: AC5 of the discussion that made the shape declarable.
-#[test]
-fn commits_reads_the_entry_anchors_of_each_commit_s_own_tree() {
-    let history = History::new("directory-commits");
-    tiny_project(&history, false);
-    let manifest = GAME_MANIFEST.replace("name = \"core-mock\"", "name = \"tiny\"");
-    history.write("knowledge-architect.toml", &manifest);
-    for (rel, text) in &GAME_FILES[1..] {
-        history.write(rel, text);
-    }
-    let base = history.commit("The project is created\n");
-    history.write(
-        "game-design/high-magic/README.md",
-        "# Magic\n\n- [Spells](spells.md)\n",
-    );
-    history.write(
-        "game-design/high-magic/spells.md",
-        "# Spells\n\n### A fireball costs mana `##fireball-cost`\n",
-    );
-    history.commit(
-        "The subject `subject@gdd@high-magic` holds `game-design@high-magic@fireball-cost`\n",
-    );
-    for rel in [
-        "game-design/high-magic/README.md",
-        "game-design/high-magic/spells.md",
-    ] {
-        history.remove(rel);
-    }
-    history.commit("The subject `subject@gdd@high-magic` leaves, with `game-design@high-magic@fireball-cost`\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    let late = history.commit("Nothing names `game-design@high-magic@fireball-cost` any more\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(
-        stdout.contains(&late) && stdout.contains("`game-design@high-magic@fireball-cost`"),
         "{stdout}"
     );
 }
