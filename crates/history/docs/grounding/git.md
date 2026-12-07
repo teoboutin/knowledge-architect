@@ -4,14 +4,6 @@ Findings read in the documentation git ships, on a machine with `git version 2.5
 package. What git does there, measured, is in the design head each measurement serves, with the
 command that takes it again, in `register@history@design`.
 
-## `git status` and `--no-optional-locks`
-
-It grounds the clean-tree check of `design@history@a-tree-changing-rewrite-replays-by-merge-tree`.
-
-- **The section "BACKGROUND REFRESH" of git-status(1)** on that machine: "By default, git status
-  will automatically refresh the index, updating the cached stat information from the working tree
-  and writing out the result", and scripts "should consider using git --no-optional-locks status".
-
 ## `git rebase --autosquash` without `-i`
 
 It grounds the second of the four points of `design@history@fold-and-rebase-are-modes`.

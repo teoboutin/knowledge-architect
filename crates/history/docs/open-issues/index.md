@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-6 entries
+7 entries
 
 | kind | title |
 | --- | --- |
@@ -10,3 +10,4 @@
 | todo | [`list-large-paths` reads no Git LFS pointer, and its default size is not configurable in the manifest](list-large-paths-lacks-lfs-pointers-and-a-manifest-default.md) |
 | todo | [`history reword` names no message or file that cites a subject it rewrites](reword-names-no-citation-of-a-subject-it-rewrites.md) |
 | todo | [The options of tcfd's `reword` that `klarch history reword` drops wait for a triage of need](the-dropped-options-of-reword-wait-for-triage.md) |
+| todo | [Three cases of the merge replay have no test: a named move that changes the tree at HEAD, a swap of two commits with one subject, and the lines a plan prints](three-cases-of-the-merge-replay-have-no-test.md) |

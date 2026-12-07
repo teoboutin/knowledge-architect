@@ -93,7 +93,8 @@ pub fn is_shallow(root: &Path) -> io::Result<bool> {
 /// ignore file it pins among them, as the crate documentation says.
 ///
 /// `--no-optional-locks`, since a plain `git status` rewrites the index when its cached stat data
-/// is stale, and a question writes nothing. `--ignore-submodules=untracked`, so a submodule counts
+/// is stale, as `path@git@docs/grounding/git.md` reads git's documentation, and a question writes
+/// nothing. `--ignore-submodules=untracked`, so a submodule counts
 /// where its commit or its tracked files differ, whatever the configuration says, and an untracked
 /// file inside it does not.
 ///
@@ -115,6 +116,28 @@ pub fn worktree_clean(root: &Path) -> io::Result<Vec<Vec<u8>>> {
         ])
         .output()?;
     status_paths(&out)
+}
+
+/// Each untracked entry of the worktree `root` lies in, ignored or not, as git spells it from the
+/// worktree's top, in git's order: a file by its path, and a directory that holds no tracked file by
+/// its path and a closing `/`, whose files are not listed: `git ls-files -z --others --directory`,
+/// which reads no ignore rule. A directory of build output is one entry, so the question does not
+/// walk it.
+///
+/// # Errors
+///
+/// - `GIT_INDEX_FILE` is set, before anything runs: what is untracked is read against the index,
+///   and the question belongs to no commit, per `design@git@index-file-variable-kept`;
+/// - `git ls-files` fails: an `Err` carrying git's reason, as [`Invocation::output`] says.
+pub fn untracked_entries(root: &Path) -> io::Result<Vec<Vec<u8>>> {
+    refuse_index_file("asking which entries of the worktree are untracked")?;
+    let out = git(root)
+        .args(["ls-files", "-z", "--others", "--directory"])
+        .output()?;
+    Ok(crate::invocation::nul_separated(&out)
+        .into_iter()
+        .map(<[u8]>::to_vec)
+        .collect())
 }
 
 /// The paths of the output of `git status --porcelain -z`: each entry is two status letters, a
@@ -417,6 +440,27 @@ mod tests {
         assert_eq!(
             worktree_clean(repo).expect("paths"),
             vec![b"a.md".to_vec(), b"b.md".to_vec(), b"new/u.md".to_vec()]
+        );
+    }
+
+    /// The claim: the untracked entries are each untracked file, ignored or not, and each
+    /// untracked directory as one entry closed by `/`, its files unlisted; a tracked file is none.
+    /// Mutation checked, in `untracked_entries`: `"--directory"` removed, which lists each file of
+    /// the ignored directory; caught.
+    #[test]
+    fn the_untracked_entries_are_files_and_whole_directories_ignored_or_not() {
+        let scratch = isolated_repository("untracked");
+        let repo = scratch.path();
+        write(repo, ".gitignore", "target/\nlocal.md\n");
+        write(repo, "a.md", "a\n");
+        commit_all(repo, "c");
+        assert!(untracked_entries(repo).expect("none").is_empty());
+        write(repo, "local.md", "mine\n");
+        write(repo, "target/x/y", "y\n");
+        write(repo, "u.md", "u\n");
+        assert_eq!(
+            untracked_entries(repo).expect("entries"),
+            vec![b"local.md".to_vec(), b"target/".to_vec(), b"u.md".to_vec()]
         );
     }
 

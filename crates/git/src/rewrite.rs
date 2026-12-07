@@ -8,7 +8,7 @@
 //! `path@git@src/objects.rs`, whose writing invocations carry `-c gc.auto=0`, and moves no ref:
 //! which ref moves, and when, is its caller's.
 
-use crate::invocation::git;
+use crate::invocation::{git, Invocation};
 use crate::objects::{
     check_commit_object, read_commit_object, write_commit_object, CommitCheck, CommitObject,
     ObjectId,
@@ -385,15 +385,25 @@ fn merge_tree_unchecked(
     ours: &ObjectId,
     theirs: &ObjectId,
 ) -> io::Result<Merged> {
-    let invocation = git(root)
+    let (code, out) = merge_tree_invocation(root, base, ours, theirs).code_and_output()?;
+    parse_merge_tree(code, &out)
+}
+
+/// The invocation [`merge_tree_unchecked`] runs, built unrun so a test reads its arguments, per
+/// `design@git@writes-turn-automatic-gc-off`.
+fn merge_tree_invocation(
+    root: &Path,
+    base: &ObjectId,
+    ours: &ObjectId,
+    theirs: &ObjectId,
+) -> Invocation {
+    git(root)
         .args(["-c", "gc.auto=0", "merge-tree", "--write-tree", "-z"])
         .args(["--name-only", "--no-messages"])
         .args([format!("--merge-base={base}")])
         .args([ours.as_str(), theirs.as_str()])
         // git exits 1 where the merge met a conflict, having written its tree.
-        .accept(1);
-    let (code, out) = invocation.code_and_output()?;
-    parse_merge_tree(code, &out)
+        .accept(1)
 }
 
 /// The output of `git merge-tree --write-tree -z --name-only --no-messages`, which exited `code`:
@@ -503,15 +513,6 @@ pub struct Step {
     /// replayed alone, or the last step of a fold. A step that does not close writes a provisional
     /// commit, which the next step of its fold merges onto and no ref or later commit reaches.
     pub closes: bool,
-}
-
-/// What [`Replay::write`] wrote.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Written {
-    /// The commit written.
-    pub id: ObjectId,
-    /// Whether it is provisional, as [`Step::closes`] says.
-    pub provisional: bool,
 }
 
 /// How the commit of one change is written.
@@ -743,8 +744,9 @@ impl Replay {
     ///
     /// # Panics
     ///
-    /// When no step is given and unwritten.
-    pub fn write(&mut self, tree: &ObjectId) -> io::Result<Written> {
+    /// When no step is given and unwritten, and when the operating system cannot create the thread
+    /// that writes git's input, as [`crate::Invocation::output`] says.
+    pub fn write(&mut self, tree: &ObjectId) -> io::Result<()> {
         let change = self
             .pending
             .take()
@@ -789,7 +791,7 @@ impl Replay {
         }
         self.tip = id.clone();
         self.tip_tree = tree.clone();
-        Ok(Written { id, provisional })
+        Ok(())
     }
 
     /// The new head, the commit written or kept last, `onto` for an empty range, and each commit,
@@ -813,6 +815,39 @@ impl Replay {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The claim (`design@git@writes-turn-automatic-gc-off`): the invocation `merge_tree` runs turns
+    /// automatic gc off. Mutation checked, in `merge_tree_invocation`: `"gc.auto=0"` made `"gc.auto=1"`; caught.
+    #[test]
+    fn the_merge_runs_with_automatic_gc_off() {
+        let a = ObjectId::from_hex("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa").expect("an id");
+        let b = ObjectId::from_hex("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb").expect("an id");
+        let args: Vec<String> = merge_tree_invocation(
+            Path::new("."),
+            &a,
+            &b,
+            &ObjectId::from_hex("cccccccccccccccccccccccccccccccccccccccc").expect("an id"),
+        )
+        .arguments()
+        .iter()
+        .map(|a| a.to_string_lossy().into_owned())
+        .collect();
+        assert_eq!(
+            args,
+            [
+                "-c",
+                "gc.auto=0",
+                "merge-tree",
+                "--write-tree",
+                "-z",
+                "--name-only",
+                "--no-messages",
+                "--merge-base=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "cccccccccccccccccccccccccccccccccccccccc"
+            ]
+        );
+    }
     use crate::invocation::tests::{
         commit_all, hash_raw, isolated_repository, object_counts, write,
     };
@@ -1183,14 +1218,14 @@ mod tests {
     }
 
     /// Run `replay` to its end, writing each step's merged tree as it is: the steps, and the result.
-    fn drive(mut replay: Replay) -> (Vec<Step>, Vec<Written>, Rewritten) {
-        let (mut steps, mut written) = (Vec::new(), Vec::new());
+    fn drive(mut replay: Replay) -> (Vec<Step>, Rewritten) {
+        let mut steps = Vec::new();
         while let Some(step) = replay.step() {
             let step = step.expect("a step");
-            written.push(replay.write(step.merged.tree()).expect("written"));
+            replay.write(step.merged.tree()).expect("written");
             steps.push(step);
         }
-        (steps, written, replay.finish())
+        (steps, replay.finish())
     }
 
     fn object_of(repo: &Path, id: &ObjectId) -> CommitObject {
@@ -1290,15 +1325,14 @@ mod tests {
         let onto = change(repo, "d.md", "d\n", "onto");
 
         let kept = replay(repo, &base, &[first.clone(), second.clone()]).expect("a replay");
-        let (steps, _, rewritten) = drive(kept);
+        let (steps, rewritten) = drive(kept);
         assert!(steps.is_empty(), "a range on its own base takes no step");
         assert_eq!(rewritten.head, second);
 
         let moved = replay(repo, &onto, &[first.clone(), second.clone()]).expect("a replay");
-        let (steps, written, rewritten) = drive(moved);
+        let (steps, rewritten) = drive(moved);
         assert_eq!(steps.len(), 2);
         assert!(steps.iter().all(|s| s.closes));
-        assert!(written.iter().all(|w| !w.provisional));
         let head = object_of(repo, &rewritten.head);
         let names: Vec<Vec<u8>> = crate::read_tree_entries(repo, &head.tree())
             .expect("entries")
@@ -1327,6 +1361,9 @@ mod tests {
 
     /// The claim: a replay in another order moves commits, and a change that clashes with the tip
     /// is a step naming its conflicted path, with the tree of the commit it would close onto.
+    /// Mutations checked, in `Replay::step`, each caught: `let onto_tip = change.parent == self.tip;`
+    /// made `let onto_tip = true;`; the `None => self.tip_tree.clone(),` arm of `parent_tree` made
+    /// `None => change.object.tree(),`.
     #[test]
     fn a_replay_in_another_order_moves_commits_and_names_a_conflict() {
         let scratch = isolated_repository("replay-order");
@@ -1334,7 +1371,7 @@ mod tests {
         let base = change(repo, "a.md", "a\n", "base");
         let first = change(repo, "b.md", "b\n", "first");
         let second = change(repo, "c.md", "c\n", "second");
-        let (steps, _, rewritten) =
+        let (steps, rewritten) =
             drive(replay(repo, &base, &[second.clone(), first.clone()]).expect("a replay"));
         assert_eq!(steps.len(), 2);
         assert_eq!(steps[0].parent_tree, object_of(repo, &base).tree());
@@ -1371,11 +1408,10 @@ mod tests {
             fixups: vec![fixup.clone()],
             message: b"target\n\n# kept\n".to_vec(),
         }];
-        let (steps, written, rewritten) = drive(fold(repo, &base, &range, &folds).expect("a fold"));
+        let (steps, rewritten) = drive(fold(repo, &base, &range, &folds).expect("a fold"));
         let closes: Vec<bool> = steps.iter().map(|s| s.closes).collect();
         assert_eq!(closes, [false, true, true]);
         assert_eq!(steps[1].parent_tree, object_of(repo, &base).tree());
-        assert!(written[0].provisional);
         let head = object_of(repo, &rewritten.head);
         assert_eq!(head.tree(), object_of(repo, &fixup).tree());
         assert_eq!(head.message(), b"other\n");
@@ -1406,7 +1442,7 @@ mod tests {
             fixups: vec![older.clone()],
             message: b"gathered\n".to_vec(),
         }];
-        let (steps, _, rewritten) = drive(fold(repo, &base, &range, &folds).expect("a fold"));
+        let (steps, rewritten) = drive(fold(repo, &base, &range, &folds).expect("a fold"));
         assert!(
             steps.iter().all(|s| matches!(s.merged, Merged::Clean(_))),
             "{steps:?}"
@@ -1418,7 +1454,11 @@ mod tests {
     }
 
     /// The claim: a fold naming a commit out of the range, a commit named twice, or a message
-    /// holding a NUL byte, and a replay over a merge, are refused before any write.
+    /// holding a NUL byte, and a replay over a merge, are refused before any write. Mutations
+    /// checked, in `fold`, each caught: `if !in_range.contains(commit) {` made `if false {`;
+    /// `if !named.insert(commit) {` made `if false && !named.insert(commit) {`; the
+    /// `check_message(..)?` of each fold made `let _ = check_message(&f.message);`; and the
+    /// `[parent] => {` arm of `read` made `[parent, ..] => {`.
     #[test]
     fn a_replay_refuses_a_bad_fold_and_a_merge_before_any_write() {
         let scratch = isolated_repository("replay-refusals");
@@ -1479,9 +1519,9 @@ mod tests {
         let base = change(repo, "z.md", "z\n", "base");
         let (one, _) = signed(repo, &tree_of(repo, "1"), &base, 1);
         let (two, _) = signed(repo, &tree_of(repo, "2"), &one, 2);
-        let (_, _, kept) = drive(replay(repo, &base, &[one.clone(), two.clone()]).expect("a"));
+        let (_, kept) = drive(replay(repo, &base, &[one.clone(), two.clone()]).expect("a"));
         assert!(kept.signatures_dropped.is_empty());
-        let (_, _, reordered) =
+        let (_, reordered) =
             drive(replay(repo, &base, &[two.clone(), one.clone()]).expect("a replay"));
         assert_eq!(reordered.signatures_dropped, vec![two.clone(), one.clone()]);
         let unchanged = hash_raw(
@@ -1503,7 +1543,7 @@ mod tests {
             fixups: vec![unchanged.clone()],
             message,
         }];
-        let (_, _, written_back) =
+        let (_, written_back) =
             drive(fold(repo, &base, &[one.clone(), unchanged], &back).expect("a fold"));
         assert!(written_back.signatures_dropped.is_empty());
         // Onto another base, so the fold's provisional commit differs from the target too.
@@ -1513,7 +1553,7 @@ mod tests {
             fixups: vec![two.clone()],
             message: b"one\n".to_vec(),
         }];
-        let (_, _, folded) =
+        let (_, folded) =
             drive(fold(repo, &elsewhere, &[one.clone(), two], &folds).expect("a fold"));
         assert_eq!(folded.signatures_dropped, vec![one]);
     }

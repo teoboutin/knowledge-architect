@@ -6,7 +6,7 @@ kind: defect
 ## Summary
 
 `move-commits` and `squash-scattered` refuse a working tree that is not clean, read by `git`'s
-`worktree_clean`, per `design@history@a-tree-changing-rewrite-replays-by-merge-tree`. `git status`
+`worktree_clean`, per `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`. `git status`
 does not show an edit to a tracked file whose index entry carries the `assume-unchanged` or the
 `skip-worktree` bit, so the plan run passes and exits 0. Where the rewrite changes that file,
 `--apply` moves the branch, then `update_worktree` refuses, and the run exits 1 with the backup ref

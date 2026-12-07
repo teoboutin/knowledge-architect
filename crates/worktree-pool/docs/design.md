@@ -309,7 +309,10 @@ that count, at each use and before any write, and names the rule to add, so the 
 on the ask checks it where it relies on it, and a project that never takes a slot meets no finding.
 `klarch worktree feature` relies on it too and refuses the same way, per
 `design@worktree-pool@feature-worktree-verb`, since `git worktree remove` refuses a feature worktree
-holding an untracked build.
+holding an untracked build. `klarch history move-commits` and `klarch history squash-scattered`
+rely on it too: `worktree_clean` runs under the same pin, so their refusal of a working tree that
+is not clean, per `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`,
+reads such a `target/` as untracked and refuses every rewrite, naming the two homes of a rule.
 The checker does not check it, so a Migration entry names it, per
 `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`.
 

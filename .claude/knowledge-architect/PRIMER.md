@@ -552,7 +552,7 @@ before can fail, goes in the branch's first commit, with every fix the tree need
 the branch is squashed to one commit before its review. A repair that would leave an earlier
 commit failing is folded into the earliest commit it repairs**:
 committed as `git commit --fixup=<commit>`, then folded by
-`cargo klarch history squash-scattered --fixups`, which prints its plan and writes nothing, then by
+`cargo klarch history squash-scattered --fixups`, which prints its plan and moves no ref, then by
 the same command with `--apply` where the plan run exits 0, each given `--base <the main branch>`
 where the manifest declares no `[history] base`. The command refuses a tree holding uncommitted
 work, checks that the tree at HEAD is unchanged, and keeps the old head in a backup ref.

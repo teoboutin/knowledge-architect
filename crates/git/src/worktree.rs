@@ -20,9 +20,7 @@
 //! `design@git@a-path-is-bytes`; outside Unix that decoder decodes, per
 //! `issue@git@paths-are-decoded-outside-the-listings`.
 
-#[cfg(doc)]
-use crate::invocation::Invocation;
-use crate::invocation::{as_path, git};
+use crate::invocation::{as_path, git, Invocation};
 use crate::objects::ObjectId;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -186,9 +184,10 @@ pub fn detach_at(worktree: &Path, commit: &str) -> io::Result<()> {
 /// the tree of `new`, as `git read-tree -u -m <old> <new>` does, once its caller has moved the
 /// branch from `old` to `new`: a file that differs between the two trees is written or deleted, and
 /// every other file is left as it is. git refuses, changing nothing, where a tracked file it would
-/// write differs from `old`'s in the index or in the working tree; an untracked file that a
-/// `.gitignore` rule covers, at a path `new` tracks, git overwrites, as `git checkout` and
-/// `git rebase` do, since git holds an ignored file expendable.
+/// write differs from `old`'s in the index or in the working tree; an untracked file that an
+/// ignore rule covers, at a path `new` tracks, git overwrites, as `git checkout` and `git rebase`
+/// do, since git holds an ignored file expendable. A caller that must keep such a file asks
+/// [`untracked_entries`](crate::untracked_entries) first.
 ///
 /// **It refuses while `GIT_INDEX_FILE` is set, before it runs anything**: `read-tree` writes the
 /// index that variable names, which every invocation keeps, per
@@ -202,11 +201,17 @@ pub fn detach_at(worktree: &Path, commit: &str) -> io::Result<()> {
 ///   says.
 pub fn update_worktree(root: &Path, old: &ObjectId, new: &ObjectId) -> io::Result<()> {
     refuse_index_file("bringing the working tree to a new commit")?;
+    update_worktree_invocation(root, old, new)
+        .output()
+        .map(|_| ())
+}
+
+/// The invocation [`update_worktree`] runs, built unrun so a test reads its arguments, per
+/// `design@git@writes-turn-automatic-gc-off`.
+fn update_worktree_invocation(root: &Path, old: &ObjectId, new: &ObjectId) -> Invocation {
     git(root)
         .args(["-c", "gc.auto=0", "read-tree", "-u", "-m"])
         .args([old.as_str(), new.as_str()])
-        .output()
-        .map(|_| ())
 }
 
 /// Whether the tracked files of the worktree `worktree` lies in differ from its HEAD, in its work
@@ -475,6 +480,31 @@ pub fn prune_worktrees(root: &Path) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The claim (`design@git@writes-turn-automatic-gc-off`): the invocation `update_worktree` runs turns
+    /// automatic gc off. Mutation checked, in `update_worktree_invocation`: `"gc.auto=0"` made `"gc.auto=1"`; caught.
+    #[test]
+    fn the_worktree_update_runs_with_automatic_gc_off() {
+        let a = ObjectId::from_hex("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa").expect("an id");
+        let b = ObjectId::from_hex("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb").expect("an id");
+        let args: Vec<String> = update_worktree_invocation(Path::new("."), &a, &b)
+            .arguments()
+            .iter()
+            .map(|a| a.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(
+            args,
+            [
+                "-c",
+                "gc.auto=0",
+                "read-tree",
+                "-u",
+                "-m",
+                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            ]
+        );
+    }
     use crate::invocation::tests::{isolated_repository, scratch_repository, write};
     use crate::repository::{commit_of, main_worktree_path};
 

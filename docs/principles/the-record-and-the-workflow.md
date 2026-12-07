@@ -178,7 +178,7 @@ What the rule admits today:
   harness, which the installed text is written for. Their means are recorded decisions, not parts
   of the named asks: the repository found by git from the project's directory, per
   `design@git@repository-variables-dropped`, and git 2.40 or newer, per
-  `design@git@git-floor-for-commit-trees` and `design@git@merge-replay-needs-git-2-40`, are means of the git ask, and each rule of the checker
+  `design@git@merge-replay-needs-git-2-40`, are means of the git ask, and each rule of the checker
   is a means of using the checker;
 - the maintenance crate, whose commands the installed text names, per
   `design@agent-skills@maintenance-crate-ask`, the hand mutation among them, per
@@ -195,7 +195,8 @@ What the rule admits today:
   `clippy::undocumented_unsafe_blocks`, turned into a failure by the same clippy gate, on which the
   review's lack of a security axis relies, per `design@agent-skills@no-security-axis`;
 - the project's ignore files, or the clone's exclude file, ignoring `target/`, on which the clean of
-  a slot by `klarch worktree take` and the removal of a feature worktree rely, per
+  a slot by `klarch worktree take`, the removal of a feature worktree and the tree-changing history
+commands rely, per
   `design@worktree-pool@clean-under-the-pin`;
 - the design heads recording the project's consumer interface, one in its root listing the
   Components in it, argued from goals that name its intended consumers, on which the code-claims

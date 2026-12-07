@@ -1,13 +1,14 @@
 //! The procedure every rewriting command shares, `reword`, `move-commits` and `squash-scattered`:
-//! the commits of the range read from their raw objects, the notes, the subject line, the branch
-//! HEAD is on and the refusal of a HEAD on no branch, and the report of the backup ref and of the
-//! undo command once the branch has moved.
+//! a revision resolved to the commit it names, the commits of the range read from their raw
+//! objects, the notes, the subject line, the branch HEAD is on and the refusal of a HEAD on no
+//! branch, and the report of the backup ref and of the undo command once the branch has moved.
 //!
 //! A module of its own, and not `reword`'s, since each rewriting command reads it and a change of
 //! one command's own procedure then touches no other's.
 //!
-//! Each item is `pub(crate)`, wider than the private reach it had in `reword`'s module, since
-//! sibling modules read it: each reads git or prints, and guards no invariant a caller could
+//! Each item is `pub(crate)`, the reach sibling modules need, `resolve` included, which the
+//! tree-changing commands brought, and every other item wider than the private reach it had in
+//! `reword`'s module: each reads git or prints, and guards no invariant a caller could
 //! bypass.
 
 use crate::backup::{self, Moved};
@@ -63,7 +64,7 @@ pub(crate) fn subject(message: &[u8]) -> String {
     String::from_utf8_lossy(line).into_owned()
 }
 
-/// The commits of `range.merge_base..head`, oldest first, each with its raw object.
+/// The commits of `base..head`, oldest first, each with its raw object.
 pub(crate) fn commits(
     top: &Path,
     base: &ObjectId,

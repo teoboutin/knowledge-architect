@@ -2,8 +2,8 @@
 //! `--fixups`, each `fixup!`, `amend!` and `squash!` commit of the range folded into its target, by
 //! git's autosquash convention, both a fold of the merge replay of `crate::replay`.
 //!
-//! The selection of `--fixups` and every message are chosen here, by pure functions over the
-//! range's subjects and messages, per `design@history@fold-and-rebase-are-modes` and
+//! The folds, their messages and their refusals are chosen here, by pure functions over the
+//! range's commits and messages, `fixups` and `gather`, once git has resolved each revision named, per `design@history@fold-and-rebase-are-modes` and
 //! `design@history@a-gather-sits-at-its-anchor`; the
 //! replay, its checks and the move are the replay module's.
 
@@ -157,7 +157,8 @@ fn ended(message: &[u8]) -> Vec<u8> {
 /// first in range order; else, where it holds no space, a commit id of four digits or more, or the
 /// beginning of one; else the beginning of a commit's subject, the first in range order. A fixup
 /// of a fixup is folded into the first one's target. An `amend!` replaces the message while no
-/// `squash!` of its target came before it, and is appended as a `squash!` is after one.
+/// `squash!` of its target came before it, and is appended as a `squash!` is after one. A range
+/// with nothing to fold, and a fold whose message the `amend!` leaves empty, are refusals too.
 fn fixups(commits: &[(ObjectId, Vec<u8>)]) -> (Vec<Fold>, Vec<String>) {
     let mut folds: Vec<Fold> = Vec::new();
     let mut refusals = Vec::new();
@@ -223,7 +224,11 @@ fn fixups(commits: &[(ObjectId, Vec<u8>)]) -> (Vec<Fold>, Vec<String>) {
             }
         };
         fold.fixups.push(id.clone());
+        // An empty body adds no blank line, as git's autosquash adds none.
         let appended = |message: &[u8], added: &[u8]| {
+            if added.is_empty() {
+                return message.to_vec();
+            }
             let mut joined = ended(message);
             joined.push(b'\n');
             joined.extend_from_slice(added);
@@ -237,6 +242,20 @@ fn fixups(commits: &[(ObjectId, Vec<u8>)]) -> (Vec<Fold>, Vec<String>) {
                 fold.message = appended(&fold.message, body(message));
                 squashed[target] = true;
             }
+        }
+    }
+    if folds.is_empty() && refusals.is_empty() {
+        refusals.push(
+            "the range holds no `fixup!`, `amend!` or `squash!` commit: nothing to fold"
+                .to_string(),
+        );
+    }
+    for fold in &folds {
+        if fold.message.iter().all(u8::is_ascii_whitespace) {
+            refusals.push(format!(
+                "commit {}: its new message, from an `amend!` commit, is empty",
+                fold.target
+            ));
         }
     }
     (folds, refusals)
@@ -322,21 +341,7 @@ fn fixups_rewrite(range: &Range, old: &[(ObjectId, CommitObject)]) -> Rewrite {
         .iter()
         .map(|(id, o)| (id.clone(), o.message().to_vec()))
         .collect();
-    let (folds, mut refusals) = fixups(&messages);
-    if folds.is_empty() && refusals.is_empty() {
-        refusals.push(
-            "the range holds no `fixup!`, `amend!` or `squash!` commit: nothing to fold"
-                .to_string(),
-        );
-    }
-    for fold in &folds {
-        if fold.message.iter().all(u8::is_ascii_whitespace) {
-            refusals.push(format!(
-                "commit {}: its new message, from an `amend!` commit, is empty",
-                fold.target
-            ));
-        }
-    }
+    let (folds, refusals) = fixups(&messages);
     let count: usize = folds.iter().map(|f| f.fixups.len()).sum();
     let mut lines = vec![format!(
         "plan: fold {count} commit(s) into {} target(s)",
@@ -354,7 +359,16 @@ fn fixups_rewrite(range: &Range, old: &[(ObjectId, CommitObject)]) -> Rewrite {
     }
 }
 
-/// The rewrite of the commits named, gathered at the anchor.
+/// The anchor of a gather, its commit resolved.
+#[derive(Debug)]
+enum Resolved {
+    Oldest,
+    Newest,
+    Commit(ObjectId),
+}
+
+/// The rewrite of the commits named, gathered at the anchor: each revision resolved by git, then
+/// the fold and its refusals chosen by [`gather`].
 fn named_rewrite(
     top: &Path,
     range: &Range,
@@ -374,7 +388,9 @@ fn named_rewrite(
         }
         named.push(id);
     }
-    let anchor_id = match anchor {
+    let anchor = match anchor {
+        Anchor::Oldest => Resolved::Oldest,
+        Anchor::Newest => Resolved::Newest,
         Anchor::Commit(revision) => {
             let id = rewrite::resolve(top, revision)?;
             if !named.contains(&id) {
@@ -383,54 +399,14 @@ fn named_rewrite(
                      nothing was written"
                 ));
             }
-            Some(id)
+            Resolved::Commit(id)
         }
-        _ => None,
     };
-    let mut refusals: Vec<String> = named
+    let messages: Vec<(ObjectId, Vec<u8>)> = old
         .iter()
-        .filter(|c| !old.iter().any(|(id, _)| id == *c))
-        .map(|c| format!("commit {c} is not in the range"))
+        .map(|(id, o)| (id.clone(), o.message().to_vec()))
         .collect();
-    // The commits named in range order, the order every choice below reads them in.
-    let in_order: Vec<&(ObjectId, CommitObject)> =
-        old.iter().filter(|(id, _)| named.contains(id)).collect();
-    let mut folds = Vec::new();
-    if refusals.is_empty() {
-        let target = match (anchor, &anchor_id) {
-            (Anchor::Newest, _) => in_order.last().expect("two named").0.clone(),
-            (Anchor::Commit(_), Some(id)) => id.clone(),
-            _ => in_order[0].0.clone(),
-        };
-        let text = match message {
-            GatherMessage::Joined => joined(
-                &in_order
-                    .iter()
-                    .map(|(_, o)| o.message())
-                    .collect::<Vec<_>>(),
-            ),
-            GatherMessage::File(_) => file.expect("read before the range"),
-            GatherMessage::KeepAnchor => old
-                .iter()
-                .find(|(id, _)| *id == target)
-                .expect("in the range")
-                .1
-                .message()
-                .to_vec(),
-        };
-        if text.iter().all(u8::is_ascii_whitespace) {
-            refusals.push("the gathered commit's message is empty".to_string());
-        }
-        folds.push(Fold {
-            fixups: in_order
-                .iter()
-                .map(|(id, _)| id.clone())
-                .filter(|id| *id != target)
-                .collect(),
-            target,
-            message: text,
-        });
-    }
+    let (folds, refusals) = gather(&messages, &named, &anchor, message, file);
     let mut lines = vec![format!("plan: gather {} commit(s) into one", named.len())];
     lines.extend(fold_lines(&folds, old));
     Ok(Rewrite {
@@ -442,6 +418,65 @@ fn named_rewrite(
         lines,
         refusals,
     })
+}
+
+/// The fold that gathers the commits `named` at `anchor`, over `commits`, the range's commits
+/// oldest first with their messages, its message the one `message` asks, `file` the message
+/// file's bytes where it names one; and each refusal of the plan: a commit named that is not in
+/// the range, which leaves no fold, and an empty message.
+fn gather(
+    commits: &[(ObjectId, Vec<u8>)],
+    named: &[ObjectId],
+    anchor: &Resolved,
+    message: &GatherMessage,
+    file: Option<Vec<u8>>,
+) -> (Vec<Fold>, Vec<String>) {
+    let mut refusals: Vec<String> = named
+        .iter()
+        .filter(|c| !commits.iter().any(|(id, _)| id == *c))
+        .map(|c| format!("commit {c} is not in the range"))
+        .collect();
+    if !refusals.is_empty() {
+        return (Vec::new(), refusals);
+    }
+    // The commits named in range order, the order every choice below reads them in.
+    let in_order: Vec<&(ObjectId, Vec<u8>)> = commits
+        .iter()
+        .filter(|(id, _)| named.contains(id))
+        .collect();
+    let target = match anchor {
+        Resolved::Newest => in_order.last().expect("two named").0.clone(),
+        Resolved::Commit(id) => id.clone(),
+        Resolved::Oldest => in_order[0].0.clone(),
+    };
+    let text = match message {
+        GatherMessage::Joined => joined(
+            &in_order
+                .iter()
+                .map(|(_, m)| m.as_slice())
+                .collect::<Vec<_>>(),
+        ),
+        GatherMessage::File(_) => file.expect("read before the range"),
+        GatherMessage::KeepAnchor => in_order
+            .iter()
+            .find(|(id, _)| *id == target)
+            .expect("among those named")
+            .1
+            .clone(),
+    };
+    if text.iter().all(u8::is_ascii_whitespace) {
+        refusals.push("the gathered commit's message is empty".to_string());
+    }
+    let fold = Fold {
+        fixups: in_order
+            .iter()
+            .map(|(id, _)| id.clone())
+            .filter(|id| *id != target)
+            .collect(),
+        target,
+        message: text,
+    };
+    (vec![fold], refusals)
 }
 
 #[cfg(test)]
@@ -475,16 +510,18 @@ mod tests {
     }
 
     /// The claim (C7, the mapping table of `--fixups`, one case per row): `fixup!` keeps the
-    /// target's message; `amend!` gives the body after its first line and blank line, `#` lines
-    /// kept; `squash!` appends its body after a blank line, `#` lines kept; nested prefixes go to
-    /// the target as the outermost; a commit id or its prefix names its commit; a subject that is
-    /// the beginning of another's goes to the first such commit; several matches go to the first;
-    /// a target after the fixup, and no target, are refused; any other subject is unchanged.
-    /// Mutations checked: in `prefixed`, `while let Some((_, len)) = strip(&subject[at..])` made
-    /// `if let Some((_, len)) = strip(&subject[at..])`, one prefix level removed at most; in
-    /// `body`, `rest.strip_prefix(b"\n").unwrap_or(rest)` made `rest`; in `fixups`, the search
-    /// `(0..at).find(|i| matches(*i))` made `(0..at).rev().find(|i| matches(*i))`, the last
-    /// match; each caught.
+    /// target's message; `amend!` gives the body after its subject paragraph and every blank line
+    /// after it, `#` lines kept; `squash!` appends its body after a blank line, `#` lines kept, and
+    /// so does an `amend!` after a `squash!` of its target; nested prefixes go to the target as the
+    /// outermost; a commit id of four digits or more, or its prefix, names its commit, after a
+    /// subject whole; the subject is the first paragraph; a subject that is the beginning of
+    /// another's goes to the first such commit; several matches go to the first; a fixup of a fixup
+    /// goes to the first one's target; a target after the fixup, no target, nothing to fold and an
+    /// emptied message are refused. Mutations checked, in `fixups`, each caught:
+    /// `Kind::Amend if !squashed[target] =>` made `Kind::Amend if true =>`;
+    /// `let target = into[found].unwrap_or(found);` made `let target = found;`;
+    /// `&& wanted.len() >= 4` made `&& wanted.len() >= 1`; the title search made `.find(|_| false)`;
+    /// the test of nothing to fold, and that of an emptied message, each made `if false {`.
     #[test]
     fn the_fixups_follow_git_s_autosquash_convention_row_by_row() {
         let r = range(&["T\n\nbody\n", "fixup! T\n"]);
@@ -526,10 +563,90 @@ mod tests {
         assert!(refused[0].contains("names no commit"), "{refused:?}");
 
         let r = range(&["T\n", "Other\n"]);
-        assert_eq!(fixups(&r), (vec![], vec![]));
+        let (folds, refused) = fixups(&r);
+        assert!(folds.is_empty());
+        assert!(refused[0].contains("nothing to fold"), "{refused:?}");
 
         let r = range(&["T\n", "fixup! T\n", "squash! T\n\nb\n"]);
         assert_eq!(fixups(&r), (vec![fold(0, &[1, 2], "T\n\nb\n")], vec![]));
+
+        let r = range(&["T\n\nbody\n", "squash! T\n\nS\n", "amend! T\n\nA\n"]);
+        assert_eq!(
+            fixups(&r),
+            (vec![fold(0, &[1, 2], "T\n\nbody\n\nS\n\nA\n")], vec![])
+        );
+
+        let r = range(&["T\n", "amend! T\n\n\nA\n"]);
+        assert_eq!(fixups(&r), (vec![fold(0, &[1], "A\n")], vec![]));
+
+        let r = range(&["X\ncontinued\n\nb\n", "X\n\nc\n", "fixup! X\n"]);
+        assert_eq!(fixups(&r), (vec![fold(1, &[2], "X\n\nc\n")], vec![]));
+
+        let fixup = id(0xa2).as_str()[..7].to_string();
+        let r = range(&["T\n", "Other\n", "fixup! T\n", &format!("fixup! {fixup}\n")]);
+        assert_eq!(fixups(&r), (vec![fold(0, &[2, 3], "T\n")], vec![]));
+
+        let title = id(0xa0).as_str()[..7].to_string();
+        let r = range(&["T\n", &format!("{title}\n"), &format!("fixup! {title}\n")]);
+        assert_eq!(
+            fixups(&r),
+            (vec![fold(1, &[2], &format!("{title}\n"))], vec![])
+        );
+
+        let short = id(0xa0).as_str()[..3].to_string();
+        let r = range(&["T\n", &format!("fixup! {short}\n")]);
+        let (folds, refused) = fixups(&r);
+        assert!(folds.is_empty());
+        assert!(refused[0].contains("names no commit"), "{refused:?}");
+
+        let r = range(&["T\n", "amend! T\n"]);
+        let (_, refused) = fixups(&r);
+        assert!(refused[0].contains("is empty"), "{refused:?}");
+    }
+
+    /// The claim (D7, `design@history@a-gather-sits-at-its-anchor`): a gather sits at the oldest
+    /// commit named by default, at the newest or at the commit named where asked, its other commits
+    /// in range order as its fixups; its message is theirs joined oldest first, the anchor's, or
+    /// the file's bytes; a commit named outside the range leaves no fold, and an empty message is
+    /// refused. Mutations checked, in `gather`, each caught: the `Resolved::Newest` arm made the
+    /// oldest; the `Resolved::Commit` arm made the oldest; the `GatherMessage::File` arm made other
+    /// bytes; the test of a commit outside the range, and that of an empty message, each made
+    /// `if false {`.
+    #[test]
+    fn a_gather_takes_its_anchor_and_its_message_as_asked() {
+        let r = range(&["A\n", "B\n", "C\n"]);
+        let all = [id(0xa2), id(0xa0)];
+        let (folds, refused) = gather(&r, &all, &Resolved::Oldest, &GatherMessage::Joined, None);
+        assert_eq!((folds, refused), (vec![fold(0, &[2], "A\n\nC\n")], vec![]));
+
+        let (folds, _) = gather(
+            &r,
+            &all,
+            &Resolved::Newest,
+            &GatherMessage::KeepAnchor,
+            None,
+        );
+        assert_eq!(folds, vec![fold(2, &[0], "C\n")]);
+
+        let three = [id(0xa0), id(0xa1), id(0xa2)];
+        let anchor = Resolved::Commit(id(0xa1));
+        let file = GatherMessage::File(PathBuf::from("m"));
+        let (folds, _) = gather(&r, &three, &anchor, &file, Some(b"M\n".to_vec()));
+        assert_eq!(folds, vec![fold(1, &[0, 2], "M\n")]);
+
+        let outside = [id(0xa0), id(0xff)];
+        let (folds, refused) = gather(
+            &r,
+            &outside,
+            &Resolved::Oldest,
+            &GatherMessage::Joined,
+            None,
+        );
+        assert!(folds.is_empty());
+        assert!(refused[0].contains("not in the range"), "{refused:?}");
+
+        let (_, refused) = gather(&r, &all, &Resolved::Oldest, &file, Some(b"\n".to_vec()));
+        assert!(refused[0].contains("message is empty"), "{refused:?}");
     }
 
     /// The claim (D7): the messages named are joined oldest first, one blank line between two,

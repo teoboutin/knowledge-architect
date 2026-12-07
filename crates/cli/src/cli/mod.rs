@@ -125,7 +125,8 @@ pub enum Command {
     Worktree(WorktreeArgs),
     /// The commands over a branch's git history, which also run in a repository with no
     /// manifest: the blobs the branch adds at or above a size, each path alive or dead at HEAD;
-    /// the messages of commits replaced, every tree kept; and the backup refs a rewrite leaves.
+    /// the messages of commits replaced, every tree kept; commits moved, gathered or folded into
+    /// their targets by a merge replay; and the backup refs a rewrite leaves.
     History(HistoryArgs),
 }
 
@@ -543,6 +544,7 @@ pub fn run(
         Command::Worklist(args) => drop(worklist_mode(args)?),
         Command::Changelog(args) => drop(changelog_request(args)?),
         Command::Worktree(args) => drop(args.verb.typed()?),
+        Command::History(args) => drop(args.verb.typed()?),
         Command::Transcript(TranscriptArgs {
             verb: TranscriptVerb::Show(args),
         }) if args.from.is_some() && args.from_line.is_some() => {
@@ -801,6 +803,9 @@ pub fn init(
 /// where the top level is; a binary built from another checkout of the tool; a commit of
 /// `--message-for` that is not UTF-8, which no revision is; and every refusal of the history
 /// crate's own entry.
+///
+/// It hands the history crate no hook, since no manifest says which files are generated: under it
+/// `move-commits` and `squash-scattered` regenerate nothing, and any conflict stops them.
 pub fn history(
     args: HistoryArgs,
     libraries: &[Library],
@@ -1088,6 +1093,49 @@ mod tests {
                 }),
             }),
             "is refused",
+        );
+    }
+
+    /// The claim: `run` refuses a hand-built history value holding a combination the declarations
+    /// refuse, before an extension runs: `move-commits` with both `after` and `onto`,
+    /// `squash-scattered` with `fixups` beside a commit named, and with both `message_file` and
+    /// `keep_anchor_message`. Mutations checked: in `run`,
+    /// `Command::History(args) => drop(args.verb.typed()?),` removed; in `typed` of
+    /// `path@cli@src/cli/history.rs`, `(Some(_), Some(_)) => {` made
+    /// `(Some(_), Some(_)) if a.apply => {` with `(None, Some(onto))` made `(_, Some(onto))`, and
+    /// the guard `if a.fixups` of the refusal made `if false`; each caught.
+    #[test]
+    fn run_refuses_a_history_value_holding_a_refused_combination() {
+        let moved = HistoryMoveCommitsArgs {
+            commits: vec!["a".to_string()],
+            after: Some("b".to_string()),
+            onto: Some("c".to_string()),
+            base: None,
+            apply: false,
+        };
+        refused_by_run_saying(
+            Command::History(HistoryArgs {
+                verb: HistoryVerb::MoveCommits(moved),
+            }),
+            "exclude each other",
+        );
+        let gathered = |fixups: bool, message_file: Option<std::path::PathBuf>, keep: bool| {
+            Command::History(HistoryArgs {
+                verb: HistoryVerb::SquashScattered(HistorySquashScatteredArgs {
+                    commits: vec!["a".to_string(), "b".to_string()],
+                    fixups,
+                    anchor: "oldest".to_string(),
+                    message_file,
+                    keep_anchor_message: keep,
+                    base: None,
+                    apply: false,
+                }),
+            })
+        };
+        refused_by_run_saying(gathered(true, None, false), "takes no commit named");
+        refused_by_run_saying(
+            gathered(false, Some(std::path::PathBuf::from("m")), true),
+            "exclude each other",
         );
     }
 

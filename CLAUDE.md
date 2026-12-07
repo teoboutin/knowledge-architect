@@ -280,9 +280,8 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
   is unchanged, and keeps the old head in a backup ref, which it prints with the command that undoes
   the move. It leaves the index and the working tree untouched, so it runs while uncommitted changes
   exist, per `design@knowledge-architect@history-edited-only-with-a-clean-tree`.
-- **To fold a repair into an earlier commit**: commit the repair as `git commit --fixup=<commit>`,
-  then run `cargo klarch history squash-scattered --fixups --base origin/main`, which prints its
-  plan and writes nothing, then the same command with `--apply`, as `primer@branch-commits` says.
+- **To fold a repair into an earlier commit**, as `primer@branch-commits` says, give each run
+  `--base origin/main`: the manifest declares no `[history] base`.
 - **main's history is never rewritten**: the ruleset of
   `design@knowledge-architect@main-is-guarded-by-a-ruleset` blocks force pushes to main. It is the
   shared trunk. A pushed branch of your own may
@@ -306,9 +305,10 @@ git merge-base --is-ancestor origin/main HEAD    # if false, rebase
 ```
 
 **The rebase is `cargo klarch history move-commits --onto origin/main --base origin/main`**, its
-plan run, then the same command with `--apply` where the plan run exits 0. It regenerates a
-generated file in conflict, and refuses a conflict on any other path, exit 1, moving nothing: that
-conflict is resolved by a hand rebase, `git rebase origin/main`.
+plan run, then the same command with `--apply` where the plan run exits 0, per
+`design@history@fold-and-rebase-are-modes`. It regenerates a
+generated file in conflict that the commit's own regeneration writes. Where it refuses, exit 1,
+moving nothing, as it does on any other conflict, the rebase is a hand rebase, `git rebase origin/main`.
 
 A hand rebase that stops on a conflict in a generated file, an `index.md` or the CHANGELOG.md at the
 root, is resolved by regenerating it: `cargo klarch index`, then `git add` on the file. Its content is computed, so no hand merge is

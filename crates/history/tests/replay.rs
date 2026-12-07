@@ -234,8 +234,9 @@ fn a_move_onto_a_new_base_carries_every_commit_and_brings_the_working_tree() {
 /// in `unresolved`, and `else if !conflicted.is_empty()` made `else if false` in `replay`, each
 /// survive here, since the verification then refuses the tree the merge left, and `run` prints the
 /// reason to the process's stdout, which this test does not read. The first is caught by the
-/// message `path@testing@tests/history_replay.rs` reads through the binary; the second is reached
-/// only with no hook, which the binary always passes.
+/// message `path@testing@tests/history_replay.rs` reads through the binary; the second by the message
+/// `path@testing@tests/history.rs` reads through the binary in a repository with no manifest, where
+/// it runs with no hook.
 #[test]
 fn a_conflict_no_regeneration_resolves_stops_the_run_with_nothing_moved() {
     let scratch = repository("conflict");
@@ -356,10 +357,50 @@ fn a_dirty_tree_untracked_files_included_is_refused() {
     let _ = one;
 }
 
+/// The claim (C11, `principle@a-tool-s-writes-lose-nothing-the-project-wrote`): where the new tip
+/// tracks a path at which the working tree holds an ignored file, which the clean-tree check does
+/// not see, the run is refused, exit 1 in the plan and with `--apply`, no ref moved and the file
+/// kept. Mutation checked, in `run` of `path@history@src/replay.rs`: `if !lost.is_empty() {` made
+/// `if false {`; caught.
+#[test]
+fn an_ignored_file_the_new_tip_would_overwrite_is_refused() {
+    let scratch = repository("ignored");
+    let repo = scratch.path();
+    let base = commit(repo, &[("a.md", "a\n")], "base");
+    git_in(repo, &["branch", "upstream"]);
+    commit(repo, &[("b.md", "b\n")], "one");
+    git_in(repo, &["checkout", "-q", "upstream"]);
+    commit(
+        repo,
+        &[("local.md", "tracked\n")],
+        "upstream tracks local.md",
+    );
+    git_in(repo, &["checkout", "-q", "main"]);
+    std::fs::write(repo.join(".git").join("info").join("exclude"), "local.md\n").expect("excludes");
+    std::fs::write(repo.join("local.md"), "mine\n").expect("an ignored file");
+    let before = refs(repo);
+    for apply in [false, true] {
+        let command = Command::MoveCommits(MoveCommitsArgs {
+            commits: Vec::new(),
+            destination: Destination::Onto("upstream".to_string()),
+            base: Some(base.as_str().to_string()),
+            apply,
+        });
+        let code = run(repo, &command, None, None).expect("ran");
+        assert_eq!(code, ExitCode::from(1));
+        assert_eq!(refs(repo), before);
+    }
+    assert_eq!(
+        std::fs::read_to_string(repo.join("local.md")).expect("kept"),
+        "mine\n"
+    );
+}
+
 /// The claim (C7, C17): `--fixups` folds each `fixup!`, `amend!` and `squash!` commit into its
 /// target: the tree at HEAD unchanged, the branch the folded commits fewer, each commit that is no
 /// target keeping its message, and each target taking the message of the mapping table, its `#`
-/// lines kept.
+/// lines kept. Mutation checked, in `fixups_rewrite` of `path@history@src/squash_scattered.rs`:
+/// the folds `fixups` answers dropped for an empty list; caught.
 #[test]
 fn the_fixups_fold_into_their_targets_with_the_tree_at_head_unchanged() {
     let scratch = repository("fixups");
@@ -424,7 +465,9 @@ fn a_commit_the_rewrite_would_empty_is_refused() {
 }
 
 /// The claim (D7): the commits named gather at the anchor, oldest by default, newest on asking,
-/// with their messages joined oldest first; the tree at HEAD unchanged.
+/// with their messages joined oldest first; the tree at HEAD unchanged. Mutation checked, in
+/// `named_rewrite` of `path@history@src/squash_scattered.rs`: `Anchor::Newest => Resolved::Newest,`
+/// made `Anchor::Newest => Resolved::Oldest,`; caught.
 #[test]
 fn the_commits_named_gather_at_the_anchor_with_their_messages_joined() {
     for (anchor, expected) in [
@@ -685,4 +728,40 @@ fn a_commit_that_undoes_another_is_no_commit_the_rewrite_empties() {
         run(repo, &command, None, None).expect("ran"),
         ExitCode::SUCCESS
     );
+}
+
+/// The claim: a gather that names a commit twice, under two revisions, and one whose anchor
+/// is none of the commits named, is refused before any write, an error the binary prints before it
+/// exits 2, no ref moved. Mutations checked, in `named_rewrite` of
+/// `path@history@src/squash_scattered.rs`: `if named.contains(&id) {` made `if false {`;
+/// `if !named.contains(&id) {` made `if false {`; each caught.
+#[test]
+fn a_gather_naming_a_commit_twice_or_an_anchor_outside_is_refused() {
+    let scratch = repository("gather-refused");
+    let repo = scratch.path();
+    let base = commit(repo, &[("a.md", "a\n")], "base");
+    let one = commit(repo, &[("b.md", "b\n")], "one");
+    let two = commit(repo, &[("c.md", "c\n")], "two");
+    let three = commit(repo, &[("d.md", "d\n")], "three");
+    let before = refs(repo);
+    let twice = Command::SquashScattered(SquashScatteredArgs {
+        selection: Selection::Named {
+            commits: vec![one.as_str().to_string(), "HEAD~2".to_string()],
+            anchor: Anchor::Oldest,
+            message: GatherMessage::Joined,
+        },
+        base: Some(base.as_str().to_string()),
+        apply: true,
+    });
+    let error = run(repo, &twice, None, None).expect_err("refused");
+    assert!(error.contains("is named twice"), "{error}");
+    let outside = gather(
+        &base,
+        &[&one, &two],
+        Anchor::Commit(three.as_str().to_string()),
+        GatherMessage::Joined,
+    );
+    let error = run(repo, &outside, None, None).expect_err("refused");
+    assert!(error.contains("is not one of the commits named"), "{error}");
+    assert_eq!(refs(repo), before);
 }

@@ -53,7 +53,10 @@ owner's.
 %% The rule of what becomes an ask is `principle@ask-by-reliance`, this list is
 %% `design@agent-skills@asks-stated-in-installed-text`, and its verification by reading is
 %% `principle@ask-checked-where-cheaper` and
-%% `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`.
+%% `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`. The git floor of the
+%% first ask carries to a target project the floor of the commands the installed text runs there:
+%% the fold and the rebase, `history squash-scattered` and `history move-commits`, need git 2.40,
+%% per `design@git@merge-replay-needs-git-2-40`, where the checker's other commands need 2.38.
 Each of these is either a condition knowledge-architect sets on the projects it serves, or a
 property an installed instruction or a tool of knowledge-architect relies on with no other mode
 shipped. knowledge-architect is built for a project that follows every one, and guarantees nothing
@@ -83,7 +86,8 @@ where one is not followed.
   deletes a slot's untracked files that no such rule covers, a rule of the per-user ignore file not
   counting, and refuses to run where that rule is missing, naming the rule to add; so does
   `{{command}} worktree feature`, since `git worktree remove` refuses a worktree holding an
-  untracked build.
+  untracked build; and `{{command}} history move-commits` and `squash-scattered` refuse a working
+  tree holding one.
 - Its main checkout, the first worktree `git worktree list` prints, holds the main branch with no
   uncommitted change, and moves by fast-forward alone: `{{command}} worktree feature` starts a
   session's branch from its HEAD, and the exit of `primer@feature-worktrees` lands each branch

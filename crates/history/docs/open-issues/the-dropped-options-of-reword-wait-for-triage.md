@@ -38,6 +38,16 @@ The options of tcfd's `reword`, in
   `klarch history reword` names each such commit in its plan and refuses nothing, so the option has
   nothing to lift.
 
+The options of tcfd's `move-commits` and `squash-scattered`, in
+`path@elsewhere@triocfd/tools/triocfd-cli/src/triocfd_cli/gather/`, that the port drops for the
+commands of the same names:
+
+- `--confined-to <dir>...`: the commits selected by the paths they touch, rather than named, which
+  gathers commits scattered through the branch into one block;
+- `--allow-other-refs` and `--allow-detached-notes`, each lifting the refusal of the same name, as
+  for `reword` above: neither command refuses a range another ref points into, and each names in its
+  plan each rewritten commit that carries a note, so neither option has anything to lift.
+
 The owner reported that at least `--filter` and `--replace` would be useful to agents; tcfd's shape
 was designed for agents. `--filter` runs a command the caller names, which the milestone
 holds outside its work, so its triage meets that decision. The rival D5 weighed: the literal edits
@@ -53,7 +63,7 @@ which were never read.
 
 ### What would close it
 
-Each option judged under `skill@knowledge-architect-design`: built in `reword`, with its tests, or
+Each option judged under `skill@knowledge-architect-design`: built in its command, with its tests, or
 recorded as a design not kept in `register@history@rejected` with its reason; `--filter`'s judgement
 reading the decision that holds a command the caller names outside the history commands; and the
 question of `--allow-other-refs`'s bullet, whether the plan names each other ref into the range,

@@ -153,8 +153,9 @@ pub enum Command {
 /// # Panics
 ///
 /// When the operating system cannot create the thread that writes git's input, as
-/// `knowledge_architect_git::Invocation::output` says: `list-large-paths`, `reword --apply` and
-/// `backups` hand git input on its stdin.
+/// `knowledge_architect_git::Invocation::output` says: `list-large-paths`, `reword --apply`,
+/// `backups`, and `move-commits` and `squash-scattered` in the plan run too, hand git input on its
+/// stdin.
 pub fn run(
     top: &Path,
     command: &Command,

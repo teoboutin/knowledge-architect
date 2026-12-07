@@ -50,7 +50,10 @@ which `cli::history` then refuses with its reason; and `true` while `GIT_INDEX_F
 refusals and `cli::run` like every other command. `cli::history` refuses a build from another checkout over the top
 level of the repository the working directory is in and calls the history crate, so a binary links that crate through
 `cli` alone and the setup snippet gains no dependency; each site calling the history crate itself is
-`rejected@cli@each-binary-calls-the-history-crate`. A binary that handed `history` over in `klarch`'s main alone would
+`rejected@cli@each-binary-calls-the-history-crate`. `cli::history` passes no hook, so the run
+regenerates nothing outside a project; `cli::run` passes the adapter that regenerates a commit's
+generated files, whose place in `cli` is
+`design@check@check-publishes-the-generated-files-of-a-commit`. A binary that handed `history` over in `klarch`'s main alone would
 refuse it with no manifest in every other binary, since each flattens the same command enum, per
 `design@cli@the-commands-are-a-library-module`.
 

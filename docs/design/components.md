@@ -453,7 +453,11 @@ the backup ref and the compare-and-swap move of the branch that every rewrite sh
 function per command. It depends on `git`, by path and by exact version, and on no other crate of the workspace, per
 `design@history@history-depends-on-git-alone`, and asks git through it alone, per
 `design@knowledge-architect@checker-asks-git-through-the-crate`. `cli` depends on it, and offers the command
-`klarch history`, per `design@knowledge-architect@cli-crate` and `design@knowledge-architect@one-program-for-the-tools`. It
+`klarch history`, per `design@knowledge-architect@cli-crate` and `design@knowledge-architect@one-program-for-the-tools`.
+No other crate does: `cli` implements its hook, which writes a commit's generated files again, over the function `check`
+publishes, per `design@check@check-publishes-the-generated-files-of-a-commit`. The rival, `check` implementing the hook,
+adds an edge from `check` to the history crate; the hook's substance is `check`'s list and tree assembly, which `check`
+publishes either way, so `check` depends on no command crate. It
 serves `goal@tasks-a-tool-does-better-are-the-tool-s`, under which the owner took in the history tasks the commands do,
 and `goal@branch-work-shaped-for-review`, which the commands serve as means: what to shape is a judgement no command
 makes, and how to rewrite the commits once it is made follows from the commits and the arguments with no judgement.

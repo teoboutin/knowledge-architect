@@ -26,7 +26,8 @@ the first write, each with a rival of its own.
 **Suspected mechanism**: the head grew by appending a bold paragraph for a decision argued later in
 the same subject, and a citing site then cited the head for whichever paragraph it needed.
 
-**The re-entry point**: the next work a plan document plans that touches the head, which
+**The re-entry point**: the next work a plan document plans that touches the head, in a
+branch other than the one that opened this entry, which
 `design@agent-skills@existing-heads-on-touch` brings to the rules on heads before the change that
 touches it; or the next run of the design-record axis of
 `skill@knowledge-architect-project-audit`. A change no plan document plans owes only what it
