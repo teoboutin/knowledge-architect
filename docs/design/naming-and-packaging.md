@@ -77,58 +77,45 @@ is written against `knowledge_architect::…`, the package a project's build nam
 - `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`
 - `design@knowledge-architect@the-binary-crate-keeps-the-package-name`
 
-### A printed form of a tool knowledge-architect ships is internal unless the installed text has an agent read it and act on it, each such form named here `##printed-output-internal-unless-named`
+### What `klarch` prints is internal but its exit codes and its verdict line; a printed form of the gates runner or of `cargo x mutate` the installed text reads is named here `##printed-output-internal-unless-named`
 
-What a command prints is internal, so its wording changes with no changelog entry and no bump,
-except the forms this head names: the verdict line and the exit codes, and each printed form the
-installed text instructs an agent to read and act on, each listed with the crate whose interface a
-consumer meets it through. Found by a search of the installed sources under
-`path@agent-skills@content/`, `path@agent-skills@fragments/` and `path@agent-skills@snippets/`, read
-at each site:
+What a tool knowledge-architect ships prints is internal, so its wording changes with no changelog
+entry and no bump, except the forms this head names, each with the crate whose interface a consumer
+meets it through:
 
-- through `cli`, what `klarch` prints:
-  - `check`, `check --staged` and `check --fix`: the exit codes 0, 1 and 2; the last line, `PASSED:
-    no findings`, `FAILED: 1 finding above` or `FAILED: <n> findings above`; each finding line by
-    its shape, its location, its message and its repair as lines; of a finding's words, each fragment that the failure tables of
-    `agent@knowledge-architect-routing-reviewer` and `agent@knowledge-architect-standing-state-reviewer`
-    quote, each mapped there to what it means and to its repair, which those agents act on, while
-    the other words of a finding stay internal, those of a cause as
-    `design@knowledge-architect@cause-text-by-fragment-unless-absence` tests them; the notice naming the phases
-    a stopped run did not judge; the summary lines `checked:`, `registers:` and `references:`; and the
-    refusal of `check --fix` naming its two repairs;
-  - `commits`: its findings by the same shape, and its exit codes;
-  - `show`: an entry's text, its file and line, and its inbound references after `referenced at:`;
-    `issues` and `tripwires`, `tripwires --guarding` included: the header and the row of each entry,
-    its columns, and `(no entry)`; `anchors`: each anchor with its kind and its path, and the home of
-    each register it carries; `model`: each heading and slug definition with its file and line; `id`:
-    each entity defined under each candidate; `changelog`: each version's entries, its Migration
-    entries under one heading; and the help text of each command;
-  - `worklist`: the exit code of each mode; the refusal of `--titles` and of `--out` on stderr,
-    `the seed <ref> names no entry of the record` and its `pull-in` form among them; the notices
-    `--out` prints; the files `--titles`, `--out` and `--verify` write, by their names and their
-    lines; the findings and the last line of `--check`; each finding line of `--verify`, naming
-    `agent-<n>/report.md`; and the list `--left-out` prints;
-  - `worktree feature`: the path on its first line;
-  - `worktree take`: its take id and, per agent, its slot's path, target directory, scratch
-    directory and job count, and the JSON `--json` prints;
-  - `transcript list`: each session's handle; `transcript search`: each line's number; `transcript
-    show`: its lines in order with their labels and each line's number, its header, and, with `--redact`, its last line
-    counting the replacements;
+- through `cli`, what `klarch` prints: the exit codes of each command, per
+  `principle@exit-code-ladder`; and the last line of `check`, `check --staged`, `check --fix` and
+  `commits`, `PASSED: no findings`, `FAILED: 1 finding above` or `FAILED: <n> findings above`.
+  Every other form `klarch` prints is internal, the finding lines and every form another installed
+  text reads included;
 - through `gates`, a project's gates command: its exit code, and the complete output of each gate
   under target/gates/;
 - through `mutate`, `cargo x mutate run`: its verdict word, `caught`, `SURVIVED` or
   `unmutatable here`, its exit codes, and its line `mutation applied to <file>, first changed line
   <n>`.
 
-It serves `goal@agents-get-a-complete-workflow`: the workflow that goal needs complete acts on what
-the installed text has agents read, so a change of such a form changes what a target project's
-agents do, and a consumer meets it as a change of the command. The nearest rival reads every printed
-change as a command change of `design@knowledge-architect@versioning-policy`, every printed line a
-part of the command's usage. It loses because a line the installed text names nowhere is acted on by
-no consumer the goals name. The owner reported, as a judgement of expected use, that a command's
-output is usually no stable interface, with documented exceptions left open, which agrees. Whether a command's
-data gains a machine-readable form or a library function is decided by
-`spec@plans@structured-findings`.
+**A form of `klarch` that the installed text reads is internal**, because the installed text and the
+binary ship in one version, at the one exact pin of `design@agent-skills@exact-pin`: a change of
+the form and of the text that reads it reach a project together, so no project relies on the form
+apart from that text. **The exit codes and the verdict line stay named**, because what a project
+writes itself, its gates, its CI and its own instructions, reads them, and moves with no pin.
+**The forms of the gates runner and of `cargo x mutate` stay named**, because their libraries are
+pinned in a project's maintenance crate apart from the binary, and nothing compares the pins, as
+`issue@knowledge-architect@nothing-compares-the-pins-of-the-checker-and-its-two-libraries` records:
+the premise of one version does not hold for them, and the installed text has agents read and act
+on each form listed.
+
+**A change of an internal form that changes what agents do in a project still takes its changelog
+entry**, as a change of a skill does, per `design@knowledge-architect@skill-change-is-a-patch`: it
+is owed for what agents do, not for the form. No machine-readable form of what `klarch` prints is
+built: data a consumer needs is offered by the Rust library, as the finding types are.
+
+The nearest rival names each form the installed text has an agent read and act on, from
+`goal@agents-get-a-complete-workflow`: a change of such a form would change what a project's agents
+do. It loses because the form and the text ship in one version, so that change reaches a project
+only with the text that reads it, and the changelog entry the goal needs is owed under the row of
+what agents do differently. The owner reported, as a judgement of expected use, that a command's
+output is usually no stable interface, which agrees.
 
 ### The crates of the checker's tools are facades, every module but a role module private `##api-facade`
 
