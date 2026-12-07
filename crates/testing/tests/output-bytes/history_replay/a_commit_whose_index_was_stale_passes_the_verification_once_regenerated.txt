@@ -1,0 +1,23 @@
+=== run 1: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+
+--- stderr
+
+--- files
+--- index
+=== run 2: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                rewritten
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+
+--- stderr
+
+--- files
+~ docs/open-issues/index.md 120 de60e540968c46aa
+--- index

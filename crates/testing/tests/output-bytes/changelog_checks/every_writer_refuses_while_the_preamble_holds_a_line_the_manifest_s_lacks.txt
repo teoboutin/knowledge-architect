@@ -1,0 +1,152 @@
+=== run 1: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+lib/docs/open-issues/index.md            rewritten
+ALL-CHANGES.md                           rewritten
+
+--- stderr
+
+--- files
++ ALL-CHANGES.md 331 ff2fec543479e734
++ lib/docs/open-issues/index.md 57 33910192dcf16389
+--- index
+=== run 2: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+lib/docs/open-issues/index.md            already current
+ALL-CHANGES.md                           rewritten
+
+--- stderr
+
+--- files
++ ALL-CHANGES.md 331 ff2fec543479e734
+--- index
+=== run 3: check
+--- exit 0
+--- stdout
+
+checked: generated, registers, lists, references, changelog
+walk: 18 file(s)
+NOT RUN: agents — the input it reads is not there
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+
+registers: 2 component(s), 0 location(s), 12 instance(s), 0 file entry(ies)
+references: 2 entities defined, 1 reference(s), 2 link(s)
+PASSED: no findings
+
+--- stderr
+
+--- files
+--- index
+=== run 4: check --fix
+--- exit 2
+--- stdout
+
+--- stderr
+error: lib/CHANGELOG.md:7: the line is above the first version heading and is no line of the preamble the manifest determines, and the assembled changelog would omit it. Nothing was written.
+       move the line below its version heading, as an entry, or remove it, so the lines above the first version heading are those the changelog check gives, and run again; a misspelled version heading leaves every line below it above the first one
+
+--- files
+--- index
+=== run 5: index
+--- exit 2
+--- stdout
+
+--- stderr
+error: lib/CHANGELOG.md:7: the line is above the first version heading and is no line of the preamble the manifest determines, and the assembled changelog would omit it. Nothing was written.
+       move the line below its version heading, as an entry, or remove it, so the lines above the first version heading are those the changelog check gives, and run again; a misspelled version heading leaves every line below it above the first one
+
+--- files
+--- index
+=== run 6: index --staged
+--- exit 2
+--- stdout
+
+--- stderr
+error: the staged tree's generated files cannot be computed: lib/CHANGELOG.md:7: the line is above the first version heading and is no line of the preamble the manifest determines, and the assembled changelog would omit it. Nothing was written.
+       move the line below its version heading, as an entry, or remove it, so the lines above the first version heading are those the changelog check gives, and run again; a misspelled version heading leaves every line below it above the first one
+
+--- files
+--- index
+=== run 7: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+lib/docs/open-issues/index.md            rewritten
+ALL-CHANGES.md                           rewritten
+
+--- stderr
+
+--- files
++ ALL-CHANGES.md 331 ff2fec543479e734
++ lib/docs/open-issues/index.md 57 33910192dcf16389
+--- index
+=== run 8: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+lib/docs/open-issues/index.md            already current
+ALL-CHANGES.md                           rewritten
+
+--- stderr
+
+--- files
++ ALL-CHANGES.md 331 ff2fec543479e734
+--- index
+=== run 9: check
+--- exit 0
+--- stdout
+
+checked: generated, registers, lists, references, changelog
+walk: 18 file(s)
+NOT RUN: agents — the input it reads is not there
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+
+registers: 2 component(s), 0 location(s), 12 instance(s), 0 file entry(ies)
+references: 2 entities defined, 1 reference(s), 2 link(s)
+PASSED: no findings
+
+--- stderr
+
+--- files
+--- index
+=== run 10: check --fix
+--- exit 2
+--- stdout
+
+--- stderr
+error: lib/CHANGELOG.md:7: the line is above the first version heading and is no line of the preamble the manifest determines, and the assembled changelog would omit it. Nothing was written.
+       move the line below its version heading, as an entry, or remove it, so the lines above the first version heading are those the changelog check gives, and run again; a misspelled version heading leaves every line below it above the first one
+
+--- files
+--- index
+=== run 11: index
+--- exit 2
+--- stdout
+
+--- stderr
+error: lib/CHANGELOG.md:7: the line is above the first version heading and is no line of the preamble the manifest determines, and the assembled changelog would omit it. Nothing was written.
+       move the line below its version heading, as an entry, or remove it, so the lines above the first version heading are those the changelog check gives, and run again; a misspelled version heading leaves every line below it above the first one
+
+--- files
+--- index
+=== run 12: index --staged
+--- exit 2
+--- stdout
+
+--- stderr
+error: the staged tree's generated files cannot be computed: lib/CHANGELOG.md:7: the line is above the first version heading and is no line of the preamble the manifest determines, and the assembled changelog would omit it. Nothing was written.
+       move the line below its version heading, as an entry, or remove it, so the lines above the first version heading are those the changelog check gives, and run again; a misspelled version heading leaves every line below it above the first one
+
+--- files
+--- index

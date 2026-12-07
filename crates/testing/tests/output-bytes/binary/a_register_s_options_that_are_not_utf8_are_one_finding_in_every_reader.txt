@@ -1,0 +1,77 @@
+=== run 1: check
+--- exit 1
+--- stdout
+
+checked: generated, registers, lists, references
+walk: 23 file(s)
+NOT RUN: agents — the input it reads is not there
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+
+registers: 1 component(s), 0 location(s), 17 instance(s), 6 file entry(ies)
+references: 19 entities defined, 26 reference(s), 16 link(s)
+
+docs/open-issues/register.toml  the issue register's options are not UTF-8 text, so the groups they declare are read by no check
+    → re-encode the file as UTF-8
+FAILED: 1 finding above
+
+--- stderr
+
+--- files
+--- index
+=== run 2: check --staged
+--- exit 1
+--- stdout
+
+checked: generated, registers, lists, references
+walk: 23 file(s)
+tree: staged
+NOT RUN: agents — the input it reads is not there
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+
+registers: 1 component(s), 0 location(s), 17 instance(s), 6 file entry(ies)
+references: 19 entities defined, 26 reference(s), 16 link(s)
+
+docs/open-issues/register.toml  the issue register's options are not UTF-8 text, so the groups they declare are read by no check
+    → re-encode the file as UTF-8
+FAILED: 1 finding above
+
+--- stderr
+
+--- files
+--- index
+=== run 3: check --staged
+--- exit 1
+--- stdout
+
+checked: generated, registers, lists, references
+walk: 23 file(s)
+tree: staged
+NOT RUN: agents — the input it reads is not there
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+
+registers: 1 component(s), 0 location(s), 17 instance(s), 6 file entry(ies)
+references: 19 entities defined, 26 reference(s), 16 link(s)
+
+docs/open-issues/register.toml  the issue register's options are not UTF-8 text, so the groups they declare are read by no check
+    → re-encode the file as UTF-8
+FAILED: 1 finding above
+
+--- stderr
+
+--- files
+--- index
+=== run 4: commits HEAD~1..HEAD
+--- exit 1
+--- stdout
+
+commits in HEAD~1..HEAD: 1 commit, 0 passed, 1 failed
+  <commit 2> failed: its tree fails 1 finding(s)
+
+commit <commit 2>: docs/open-issues/register.toml  the issue register's options are not UTF-8 text, so the groups they declare are read by no check
+    → re-encode the file as UTF-8
+FAILED: 1 finding above
+
+--- stderr
+
+--- files
+--- index

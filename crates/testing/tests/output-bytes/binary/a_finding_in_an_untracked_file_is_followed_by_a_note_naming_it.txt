@@ -1,0 +1,72 @@
+=== run 1: check
+--- exit 1
+--- stdout
+
+checked: generated, registers, lists, references
+walk: 12 file(s)
+NOT RUN: agents — the input it reads is not there
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+
+registers: 1 component(s), 0 location(s), 8 instance(s), 0 file entry(ies)
+references: 2 entities defined, 1 reference(s), 2 link(s)
+
+tracked.md:1  `docs/a` is shaped like a path and names no anchor
+    → write `path@<anchor>@<path>`, a path of this project its ignore rules cover included, a directory with its trailing slash, which resolves whether or not it exists, `register@<anchor>@<register>` for a register's home, `path@elsewhere@<path>` for any other path this tree does not hold, with the project's name as its first segment for a file of another project, as `path@elsewhere@<project>/<path>`, or `path@*@<path>` for every component's own copy
+FAILED: 1 finding above
+
+--- stderr
+
+--- files
+--- index
+=== run 2: check
+--- exit 1
+--- stdout
+
+checked: generated, registers, lists, references
+walk: 13 file(s)
+NOT RUN: agents — the input it reads is not there
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+
+registers: 1 component(s), 0 location(s), 8 instance(s), 0 file entry(ies)
+references: 2 entities defined, 1 reference(s), 2 link(s)
+
+scratch.md:1  `docs/c` is shaped like a path and names no anchor
+    → write `path@<anchor>@<path>`, a path of this project its ignore rules cover included, a directory with its trailing slash, which resolves whether or not it exists, `register@<anchor>@<register>` for a register's home, `path@elsewhere@<path>` for any other path this tree does not hold, with the project's name as its first segment for a file of another project, as `path@elsewhere@<project>/<path>`, or `path@*@<path>` for every component's own copy
+tracked.md:1  `docs/a` is shaped like a path and names no anchor
+    → write `path@<anchor>@<path>`, a path of this project its ignore rules cover included, a directory with its trailing slash, which resolves whether or not it exists, `register@<anchor>@<register>` for a register's home, `path@elsewhere@<path>` for any other path this tree does not hold, with the project's name as its first segment for a file of another project, as `path@elsewhere@<project>/<path>`, or `path@*@<path>` for every component's own copy
+1 file above is untracked: scratch.md
+    → the walk reads every file git does not ignore, tracked or not, so committing one clears none of its findings: repair a file that belongs to the project as its findings say, and move out of the tree or ignore one that does not
+FAILED: 2 findings above
+
+--- stderr
+
+--- files
+--- index
+=== run 3: check
+--- exit 1
+--- stdout
+
+checked: generated, registers, lists, references
+walk: 14 file(s)
+NOT RUN: agents — the input it reads is not there
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+
+registers: 1 component(s), 0 location(s), 8 instance(s), 0 file entry(ies)
+references: 2 entities defined, 1 reference(s), 2 link(s)
+
+other.md:1  `docs/g` is shaped like a path and names no anchor
+    → write `path@<anchor>@<path>`, a path of this project its ignore rules cover included, a directory with its trailing slash, which resolves whether or not it exists, `register@<anchor>@<register>` for a register's home, `path@elsewhere@<path>` for any other path this tree does not hold, with the project's name as its first segment for a file of another project, as `path@elsewhere@<project>/<path>`, or `path@*@<path>` for every component's own copy
+scratch.md:1  `docs/c` is shaped like a path and names no anchor
+    → write `path@<anchor>@<path>`, a path of this project its ignore rules cover included, a directory with its trailing slash, which resolves whether or not it exists, `register@<anchor>@<register>` for a register's home, `path@elsewhere@<path>` for any other path this tree does not hold, with the project's name as its first segment for a file of another project, as `path@elsewhere@<project>/<path>`, or `path@*@<path>` for every component's own copy
+scratch.md:2  `docs/e` is shaped like a path and names no anchor
+    → write `path@<anchor>@<path>`, a path of this project its ignore rules cover included, a directory with its trailing slash, which resolves whether or not it exists, `register@<anchor>@<register>` for a register's home, `path@elsewhere@<path>` for any other path this tree does not hold, with the project's name as its first segment for a file of another project, as `path@elsewhere@<project>/<path>`, or `path@*@<path>` for every component's own copy
+tracked.md:1  `docs/a` is shaped like a path and names no anchor
+    → write `path@<anchor>@<path>`, a path of this project its ignore rules cover included, a directory with its trailing slash, which resolves whether or not it exists, `register@<anchor>@<register>` for a register's home, `path@elsewhere@<path>` for any other path this tree does not hold, with the project's name as its first segment for a file of another project, as `path@elsewhere@<project>/<path>`, or `path@*@<path>` for every component's own copy
+2 files above are untracked: other.md, scratch.md
+    → the walk reads every file git does not ignore, tracked or not, so committing one clears none of its findings: repair a file that belongs to the project as its findings say, and move out of the tree or ignore one that does not
+FAILED: 4 findings above
+
+--- stderr
+
+--- files
+--- index

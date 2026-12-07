@@ -1,0 +1,13 @@
+=== run 1: check --fix --staged
+--- exit 2
+--- stdout
+
+--- stderr
+error: the argument '--fix' cannot be used with '--staged'
+
+Usage: klarch check --fix
+
+For more information, try '--help'.
+
+--- files
+--- index

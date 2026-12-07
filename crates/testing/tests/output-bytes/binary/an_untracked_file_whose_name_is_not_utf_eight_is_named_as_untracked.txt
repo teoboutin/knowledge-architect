@@ -1,0 +1,17 @@
+=== run 1: check
+--- exit 1
+--- stdout
+
+phase 2: 1 finding(s); phases 3 and 4 were not judged, because their findings would be computed over a model these leave incomplete
+walk: 21 file(s)
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+notes/b�.md:1  this file could not be read as text: stream did not contain valid UTF-8
+    → re-encode it as UTF-8; where it is not text, name it in [walk] skip-files
+1 file above is untracked: notes/b�.md
+    → the walk reads every file git does not ignore, tracked or not, so committing one clears none of its findings: repair a file that belongs to the project as its findings say, and move out of the tree or ignore one that does not
+FAILED: 1 finding above
+
+--- stderr
+
+--- files
+--- index

@@ -8,6 +8,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
 
+pub mod output_bytes;
+
 /// The real binary, built from this checkout once per run of this test file.
 ///
 /// `CARGO_BIN_EXE_klarch` is set in `klarch`'s own package alone, and a dev-dependency on it does not
@@ -81,16 +83,28 @@ pub fn source(name: &str) -> PathBuf {
 
 /// Stdout, stderr and the exit code of one run in a directory.
 pub fn run_in(dir: &Path, args: &[&str]) -> (String, String, i32) {
+    let before = output_bytes::before(dir, args);
     let out = Command::new(klarch())
         .args(args)
         .current_dir(dir)
         .output()
         .expect("the binary runs");
-    (
-        String::from_utf8_lossy(&out.stdout).into_owned(),
-        String::from_utf8_lossy(&out.stderr).into_owned(),
-        out.status.code().unwrap_or(-1),
-    )
+    recorded(before, args, out)
+}
+
+/// The run's stdout, stderr and exit code, after the byte instrument has recorded or compared it.
+fn recorded(
+    before: Option<output_bytes::Before>,
+    args: &[&str],
+    out: std::process::Output,
+) -> (String, String, i32) {
+    let stdout = String::from_utf8_lossy(&out.stdout).into_owned();
+    let stderr = String::from_utf8_lossy(&out.stderr).into_owned();
+    let code = out.status.code().unwrap_or(-1);
+    if let Some(before) = before {
+        output_bytes::after(before, args, &stdout, &stderr, code);
+    }
+    (stdout, stderr, code)
 }
 
 /// Stdout, stderr and the exit code of one run in a directory, with environment variables replaced.
@@ -100,12 +114,9 @@ pub fn run_with_env(dir: &Path, args: &[&str], env: &[(&str, &Path)]) -> (String
     for (name, value) in env {
         command.env(name, value);
     }
+    let before = output_bytes::before(dir, args);
     let out = command.output().expect("the binary runs");
-    (
-        String::from_utf8_lossy(&out.stdout).into_owned(),
-        String::from_utf8_lossy(&out.stderr).into_owned(),
-        out.status.code().unwrap_or(-1),
-    )
+    recorded(before, args, out)
 }
 
 /// A copy of a mock project, a [`Sandbox`] its caller owns, for a test that needs nothing of its own

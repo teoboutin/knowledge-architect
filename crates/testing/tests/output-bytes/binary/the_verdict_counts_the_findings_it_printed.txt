@@ -1,0 +1,197 @@
+=== run 1: check
+--- exit 1
+--- stdout
+
+checked: generated, registers, lists, references, changelog
+walk: 55 file(s)
+NOT RUN: agents — the input it reads is not there
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+
+registers: 3 component(s), 1 location(s), 26 instance(s), 9 file entry(ies)
+references: 25 entities defined, 51 reference(s), 9 link(s)
+
+docs/open-issues/index.md  the generated file is missing
+    → run `klarch index`
+parts/widget/docs/open-issues/index.md:3  the generated file is out of date
+    → run `klarch index`
+docs/open-issues/index.md  the issue directory `docs/open-issues` has no index.md
+    → run `klarch index`
+docs/open-issues/an-undeclared-group  `an-undeclared-group` is a subdirectory of the issue register and is no declared group
+    → declare it in the instance's register.toml, or move its entries up; a grouping nobody announced is one nobody reviewed
+docs/open-issues/nonsense.txt  `docs/open-issues/nonsense.txt` is not an entry of the issue register
+    → if it is an entry, rename it to end in `.md`; otherwise move it out, since an instance holds one markdown file per entry, its README, its index and its register.toml
+docs/open-issues/a-missing-subsection.md  this issue entry carries no level-three subsection `What would close it` after the ones before it
+    → the owed level-three subsections, in this order, under `## Details`: What, Why it matters, What would close it
+docs/open-issues/a-wrong-kind.md  `kind: nonesuch` is no accepted value of the issue register
+    → the accepted values are defect, observation, question, todo, deferred, design
+docs/open-issues/two-kinds.md  the frontmatter of this issue entry does not parse: line 3 declares `kind` a second time
+    → rewrite it as a block opened and closed by a line holding only `---`, at the very top of the file, of `key: value` lines with scalar values, each key once
+docs/principles.md:17  the `**Constrains:**` list of the principle `rule-naming-no-component` holds an item that names no Component: `nowhere`
+    → list under a line holding `**Constrains:**` alone, one bullet per Component whose design the principle constrains, each the Component's name in backticks as a reference names it, or the one item `*`, in backticks, for every Component; this project's Components are `planted`, `widget`, `gizmo`
+docs/principles.md:9  the `**Constrains:**` list of the principle `rule-with-an-empty-list` holds no item
+    → list under a line holding `**Constrains:**` alone, one bullet per Component whose design the principle constrains, each the Component's name in backticks as a reference names it, or the one item `*`, in backticks, for every Component
+docs/principles.md:3  the principle `rule-with-no-list` carries no `**Constrains:**` list
+    → list under a line holding `**Constrains:**` alone, one bullet per Component whose design the principle constrains, each the Component's name in backticks as a reference names it, or the one item `*`, in backticks, for every Component
+docs/design.md:46  the `**Relies on:**` list of `design@planted@empty-list` holds no item
+    → list under a line holding `**Relies on:**` alone, the last block of a design head or a principle, one bullet per design head or principle the entry stands on, each its reference in backticks and nothing else, and each cited in the entry's body above the label, where its argument says why the entry stands on it
+docs/design.md:25  the `**Relies on:**` list of `design@planted@list-not-last` is not the last block of the entry: line 29 follows it
+    → move the list to the end of the entry, after its body, and merge a second list into it: an entry carries one `**Relies on:**` list, its last block
+docs/design.md:37  the `**Relies on:**` list of `design@planted@malformed-list` holds an item that is not one reference to a design head or a principle: the decision above
+    → list under a line holding `**Relies on:**` alone, the last block of a design head or a principle, one bullet per design head or principle the entry stands on, each its reference in backticks and nothing else, and each cited in the entry's body above the label, where its argument says why the entry stands on it
+docs/design.md:38  the `**Relies on:**` list of `design@planted@malformed-list` names the entry itself
+    → remove the item: an entry stands on other entries, and its own reversal argues it again whatever its list holds
+docs/design.md:40  the `**Relies on:**` list of `design@planted@malformed-list` names `design@planted@twice-defined` a second time
+    → remove the second item: a list names each entry it stands on once
+docs/design.md:18  the `**Relies on:**` list of `design@planted@names-what-it-stands-on` names `goal@planted-goal`, which is neither a design head nor a principle
+    → list under a line holding `**Relies on:**` alone, the last block of a design head or a principle, one bullet per design head or principle the entry stands on, each its reference in backticks and nothing else, and each cited in the entry's body above the label, where its argument says why the entry stands on it
+docs/design.md:19  the `**Relies on:**` list of `design@planted@names-what-it-stands-on` names `design@planted@list-not-last`, which the entry's body does not cite
+    → cite it in the body, above the label, in the sentence of the argument that says why the entry stands on it, or remove the item: the list only marks which citations of the body are premises
+docs/rejected.md:7  `rejected@planted@uncited-design` carries a `**Relies on:**` list, which only a design head and a principle carry
+    → delete the list, and keep in the entry's text each citation it names; a design head or a principle marks what it stands on with that list
+notes/lists.md:5  a `**Constrains:**` list stands outside every entry
+    → move it into the principle whose Components it names, or delete it: only a principle carries a `**Constrains:**` list
+docs/design.md:52  `**Relies on**:` reads as the label `**Relies on:**` and is none, so no check reads its list
+    → write `**Relies on:**` alone on its line, its items as bullets below it
+docs/goals.md:7  `design@planted@twice-defined` is cited in the goals home of `planted`, which cites only a goal or a register's home of the project's root
+    → cite a goal or a register's home of the root, or rewrite the sentence so it names no entry, a goal's rewording going through its project's goal-setting; a goal holds whatever it needs in its own words. Never keep the span with its backticks removed
+free/all-dangles.md:3  `design@planted@no-such-decision` is a reference, in a file [walk.citation-free] all declares free of citations
+    → rewrite the sentence in words, naming what it points at with no reference and no path in backticks, or write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`, where the sentence illustrates a form: [walk.citation-free] all declares this file free of citations. Never keep the span with its backticks removed
+free/all-forms.md:3  `design@planted` is malformed: two segments; a reference has three
+    → rewrite the sentence in words, naming what it points at with no reference and no path in backticks, or write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`, where the sentence illustrates a form: [walk.citation-free] all declares this file free of citations. Never keep the span with its backticks removed
+free/all-forms.md:5  `planted@notes/p.md` opens with `planted`, an anchor, where the kind goes
+    → rewrite the sentence in words, naming what it points at with no reference and no path in backticks, or write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`, where the sentence illustrates a form: [walk.citation-free] all declares this file free of citations. Never keep the span with its backticks removed
+free/all-forms.md:7  `../notes/p.md` is linked from a file that is not a navigation home
+    → rewrite the link in words, naming what it points at with no link and no reference: [walk.citation-free] all declares this file free of citations
+free/all-forms.md:9  `design@planted@twice-defined` crosses a line break, so no check reads it as the pointer it is
+    → rewrite the sentence in words, naming what it points at with no reference and no path in backticks, or write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`, where the sentence illustrates a form: [walk.citation-free] all declares this file free of citations. Never keep the span with its backticks removed
+free/all-ids.md:3  `goal@planted-goal` is a reference written without backticks
+    → rewrite the sentence in words, naming what it points at with no reference and no path in backticks, or write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`, where the sentence illustrates a form: [walk.citation-free] all declares this file free of citations. Never keep the span with its backticks removed
+free/all-ids.md:5  `planted-goal` is written in backticks without its kind, and names `goal@planted-goal`
+    → rewrite the sentence in words, naming what it points at with no reference and no path in backticks, or write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`, where the sentence illustrates a form: [walk.citation-free] all declares this file free of citations. Never keep the span with its backticks removed
+free/all-ids.md:7  `planted-goal` is written as a plain word, and names `goal@planted-goal`
+    → rewrite the sentence in words, naming what it points at with no reference and no path in backticks, or write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`, where the sentence illustrates a form: [walk.citation-free] all declares this file free of citations. Never keep the span with its backticks removed; where the word is meant as an ordinary term, rename what it names so that its slug is not an ordinary word, a goal through its project's goal-setting
+free/all-path.md:3  `notes/p.md` is shaped like a path and names no anchor
+    → rewrite the sentence in words, naming what it points at with no reference and no path in backticks, or write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`, where the sentence illustrates a form: [walk.citation-free] all declares this file free of citations. Never keep the span with its backticks removed
+free/all-resolves.md:3  `design@planted@twice-defined` is a reference, in a file [walk.citation-free] all declares free of citations
+    → rewrite the sentence in words, naming what it points at with no reference and no path in backticks, or write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`, where the sentence illustrates a form: [walk.citation-free] all declares this file free of citations. Never keep the span with its backticks removed
+free/entries-admitted.md:15  `path@*@nowhere.md` resolves in no component
+    → rewrite the sentence in words, naming what it points at with no reference, or cite only what every installing project holds: a skill, an agent or a section of the primer, a path under the anchor `*`, `plans` or `elsewhere`, a register's home under `*` or `plans`, `register@goal` or `register@principle`; where the sentence illustrates a form, write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed
+free/entries-forms.md:3  `notes/p.md` is shaped like a path and names no anchor
+    → rewrite the sentence in words, naming what it points at with no reference, or cite only what every installing project holds: a skill, an agent or a section of the primer, a path under the anchor `*`, `plans` or `elsewhere`, a register's home under `*` or `plans`, `register@goal` or `register@principle`; where the sentence illustrates a form, write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed
+free/entries-forms.md:5  `planted@notes/p.md` opens with `planted`, an anchor, where the kind goes
+    → rewrite the sentence in words, naming what it points at with no reference, or cite only what every installing project holds: a skill, an agent or a section of the primer, a path under the anchor `*`, `plans` or `elsewhere`, a register's home under `*` or `plans`, `register@goal` or `register@principle`; where the sentence illustrates a form, write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed
+free/entries-forms.md:7  `../notes/p.md` is linked from a file that is not a navigation home
+    → rewrite the link in words, naming what it points at with no link, or cite only what every installing project holds, as a path under the anchor `*`, `plans` or `elsewhere`: [walk.citation-free] entries declares this file free of citations of the project's entries and anchors
+free/entries-forms.md:9  `design@planted` is malformed: two segments; a reference has three
+    → rewrite the sentence in words, naming what it points at with no reference, or cite only what every installing project holds: a skill, an agent or a section of the primer, a path under the anchor `*`, `plans` or `elsewhere`, a register's home under `*` or `plans`, `register@goal` or `register@principle`; where the sentence illustrates a form, write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed
+free/entries-forms.md:11  `goal@planted-goal` is a reference written without backticks
+    → rewrite the sentence in words, naming what it points at with no reference, or cite only what every installing project holds: a skill, an agent or a section of the primer, a path under the anchor `*`, `plans` or `elsewhere`, a register's home under `*` or `plans`, `register@goal` or `register@principle`; where the sentence illustrates a form, write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed
+free/entries-forms.md:13  `design@planted@twice-defined` crosses a line break, so no check reads it as the pointer it is
+    → rewrite the sentence in words, naming what it points at with no reference, or cite only what every installing project holds: a skill, an agent or a section of the primer, a path under the anchor `*`, `plans` or `elsewhere`, a register's home under `*` or `plans`, `register@goal` or `register@principle`; where the sentence illustrates a form, write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed
+free/entries-forms.md:16  `path@elsewhere@another-project/README.md` crosses a line break, so no check reads it as the pointer it is
+    → keep the span on one line: a line break inside backticks is read as two halves, and a renderer shows it as a space
+free/entries-forms.md:19  `path@elsewhere@another-project/README.md` is a reference written without backticks
+    → write it in backticks, as `path@elsewhere@another-project/README.md`, so the check reads it; where it names nothing of this project, rewrite the sentence
+free/entries-ids.md:3  `planted-goal` is written in backticks without its kind, and names `goal@planted-goal`
+    → rewrite the sentence in words, naming what it points at with no reference, or cite only what every installing project holds: a skill, an agent or a section of the primer, a path under the anchor `*`, `plans` or `elsewhere`, a register's home under `*` or `plans`, `register@goal` or `register@principle`; where the sentence illustrates a form, write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed
+free/entries-ids.md:5  `planted-goal` is written as a plain word, and names `goal@planted-goal`
+    → rewrite the sentence in words, naming what it points at with no reference, or cite only what every installing project holds: a skill, an agent or a section of the primer, a path under the anchor `*`, `plans` or `elsewhere`, a register's home under `*` or `plans`, `register@goal` or `register@principle`; where the sentence illustrates a form, write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed; where the word is meant as an ordinary term, rename what it names so that its slug is not an ordinary word, a goal through its project's goal-setting
+free/entries-refused.md:3  `design@planted@twice-defined` names an entry of this project, in a file [walk.citation-free] entries declares free of citations of the project's entries and anchors
+    → rewrite the sentence in words, naming what it points at with no reference, or cite only what every installing project holds: a skill, an agent or a section of the primer, a path under the anchor `*`, `plans` or `elsewhere`, a register's home under `*` or `plans`, `register@goal` or `register@principle`; where the sentence illustrates a form, write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed
+free/entries-refused.md:5  `issue@planted@a-well-formed-one` names an entry of this project, in a file [walk.citation-free] entries declares free of citations of the project's entries and anchors
+    → rewrite the sentence in words, naming what it points at with no reference, or cite only what every installing project holds: a skill, an agent or a section of the primer, a path under the anchor `*`, `plans` or `elsewhere`, a register's home under `*` or `plans`, `register@goal` or `register@principle`; where the sentence illustrates a form, write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed
+free/entries-refused.md:7  `planned@planted@free/later.md` is a `planned` reference, a form legal only in a plan document, in a file [walk.citation-free] entries declares free of citations of the project's entries and anchors
+    → rewrite the sentence in words, naming what it points at with no reference, or cite only what every installing project holds: a skill, an agent or a section of the primer, a path under the anchor `*`, `plans` or `elsewhere`, a register's home under `*` or `plans`, `register@goal` or `register@principle`; where the sentence illustrates a form, write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed
+free/entries-refused.md:9  `path@planted@notes/p.md` names an anchor of this project, in a file [walk.citation-free] entries declares free of citations of the project's entries and anchors
+    → rewrite the sentence in words, naming what it points at with no reference, or cite only what every installing project holds: a skill, an agent or a section of the primer, a path under the anchor `*`, `plans` or `elsewhere`, a register's home under `*` or `plans`, `register@goal` or `register@principle`; where the sentence illustrates a form, write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed
+free/entries-refused.md:11  `register@planted@design` names an anchor of this project, in a file [walk.citation-free] entries declares free of citations of the project's entries and anchors
+    → rewrite the sentence in words, naming what it points at with no reference, or cite only what every installing project holds: a skill, an agent or a section of the primer, a path under the anchor `*`, `plans` or `elsewhere`, a register's home under `*` or `plans`, `register@goal` or `register@principle`; where the sentence illustrates a form, write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed
+free/unmatched.md:5  `design@planted@no-such-decision` is referenced and `planted` defines no design `no-such-decision`
+    → define it in the design home of `planted`, or repair the reference
+notes/ids.md:5  `goal@planted-goal` is a reference written without backticks
+    → write it in backticks, as `goal@planted-goal`, so the check reads it; where it names nothing of this project, rewrite the sentence
+notes/ids.md:7  `planted-goal` is written in backticks without its kind, and names `goal@planted-goal`
+    → write `goal@planted-goal`
+notes/ids.md:9  `planted-goal` is written as a plain word, and names `goal@planted-goal`
+    → write `goal@planted-goal`; where the word is meant as an ordinary term, rename what it names so that its slug is not an ordinary word; a goal is renamed by the owner, through its project's goal-setting
+notes/plans.md:6  `path@plans@specs/a-spec/README.md` cites a plan document by its path
+    → cite it as `spec@plans@a-spec`; a plan document has one name, so `show` finds every citation of it
+notes/plans.md:7  `path@planted@docs/plans/milestones/m-one/` cites a plan document by its path
+    → cite it as `milestone@plans@m-one`; a plan document has one name, so `show` finds every citation of it
+notes/plans.md:8  `path@plans@milestones/m-one/a-step/README.md` cites a plan document by its path
+    → cite it as `spec@m-one@a-step`; a plan document has one name, so `show` finds every citation of it
+notes/plans.md:9  `path@m-one@a-step/README.md` names the milestone `m-one`, which carries no path kind
+    → cite a slice spec as `spec@m-one@<slice>`, the milestone document as `milestone@plans@m-one`, and from inside it its items as `<kind>@m-one@<id>`; a plan document has one name, so `show` finds every citation of it
+notes/plans.md:10  `path@planted@docs/plans/README.md` reaches inside the anchor `plans`
+    → anchor at the deepest anchor holding the target, so a move edits knowledge-architect.toml and no document
+notes/plans.md:12  `thread@m-one@planted-thread` cites an item of the plan `m-one` from outside it
+    → cite the plan whole, as `milestone@plans@m-one`, and name the item beside it in plain text as #planted-thread; an item is cited only from inside its own plan, so retiring the plan asks no other document to be redesigned
+notes/plans.md:14  `spec@m-one@a-landed-step` cites the harvested slice `a-landed-step` of the milestone `m-one` from outside the milestone
+    → cite the milestone whole, as `milestone@plans@m-one`; a harvested slice is frozen under its milestone's harvested/ and cited only from inside that milestone, which leaves whole
+notes/plans.md:15  `thread@m-one@landed-thread` cites an item of the plan `m-one` from outside it
+    → cite the plan whole, as `milestone@plans@m-one`, and name the item beside it in plain text as #landed-thread; an item is cited only from inside its own plan, so retiring the plan asks no other document to be redesigned
+notes/structure.md:5  `design@planted@dangling-anchor` is referenced and `planted` defines no design `dangling-anchor`
+    → define it in the design home of `planted`, or repair the reference
+notes/structure.md:7  `design@nowhere@twice-defined` names `nowhere`, which is no anchor of this project
+    → anchor at one of planted, widget, gizmo, agent-config, plans, m-one, a-spec; `elsewhere` serves the path kind alone, and `*` the path and register kinds
+notes/structure.md:9  `design@planted` is malformed: two segments; a reference has three
+    → write `<kind>@<anchor>@<id>`, and for a path `path@<anchor>@<path>`
+notes/structure.md:11  `design@planted@twice@defined` is malformed: four or more segments; a reference has three
+    → write `<kind>@<anchor>@<id>`, and for a path `path@<anchor>@<path>`
+notes/structure.md:13  `planted@notes/p.md` opens with `planted`, an anchor, where the kind goes
+    → prefix the kind, one of design, goal, principle, tripwire, rejected, issue, spec, milestone, thread, argument, criterion, acceptance, path, planned, register: a path is written `path@planted@<path>`
+notes/structure.md:15  `*@notes/p.md` opens with `*`, an anchor, where the kind goes
+    → prefix the kind, one of design, goal, principle, tripwire, rejected, issue, spec, milestone, thread, argument, criterion, acceptance, path, planned, register: a path is written `path@*@<path>`
+notes/structure.md:25  `path@planted@notes/missing.md` does not exist, at `notes/missing.md`
+    → repair the pointer, or delete it
+notes/structure.md:27  `notes/missing.md` is shaped like a path and names no anchor
+    → write `path@<anchor>@<path>`, a path of this project its ignore rules cover included, a directory with its trailing slash, which resolves whether or not it exists, `register@<anchor>@<register>` for a register's home, `path@elsewhere@<path>` for any other path this tree does not hold, with the project's name as its first segment for a file of another project, as `path@elsewhere@<project>/<path>`, or `path@*@<path>` for every component's own copy
+notes/structure.md:29  `path@planted@notes` claims a file and names a directory
+    → add the trailing slash, or repair the path; the slash is the kind claim
+notes/structure.md:31  `path@elsewhere@notes/p.md` resolves in this tree, as `path@planted@notes/p.md`
+    → the escape anchor is for a path this tree does not hold: write `path@planted@notes/p.md`, or, for a file of another project, begin the path with that project's name, as `path@elsewhere@<project>/<path>`
+notes/structure.md:33  `path@planted@parts/widget/README.md` reaches inside the anchor `widget`
+    → anchor at the deepest anchor holding the target, so a move edits knowledge-architect.toml and no document
+notes/structure.md:35  `path@*@notes/void.md` resolves in no component
+    → the generic form names a required document, or a path at least one component carries; repair the path, or anchor at one component
+notes/structure.md:37  `tripwire@planted@nothing` is referenced and `planted` defines no tripwire `nothing`
+    → define it in the tripwires home of `planted`, or repair the reference
+notes/structure.md:39  `p.md` is linked from a file that is not a navigation home
+    → a relative link is an index row and lives in a README.md or an index.md; in prose, point with a backticked `path@<anchor>@<path>` reference
+notes/structure.md:43  `@notes/p.md` is malformed: the kind segment is empty
+    → write `<kind>@<anchor>@<id>`, and for a path `path@<anchor>@<path>`
+docs/rejected.md:3  the `rejected` entry `uncited-design` of `planted` is cited by no design entry and no principle
+    → cite it from the design head or the principle whose argument covers it, or from a head of absence that records the decision not to build it; where what it lost to is an instruction no head states, delete it and name the design and its reason beside that instruction
+parts/widget/CHANGELOG.md:12  `Nonesuch` is no category [changelog] categories declares
+    → tag the entry with a declared category, Migration, New features, Workflow, or declare it in [changelog] categories
+parts/widget/CHANGELOG.md:13  the category `Workflow` is restricted to `gizmo` by [changelog.category-components], and this is the changelog of `widget`
+    → move the entry to the changelog of a Component its category admits, or add this Component to the category's row
+parts/widget/CHANGELOG.md:14  `mjor` is no class: the classes are patch, minor and major
+    → write the class as one of patch, minor and major, Cargo's semver classes
+parts/widget/CHANGELOG.md:20  the section `## 0.2.0` is out of order
+    → order the sections: `## Next release` first, then each released version once, in descending order
+parts/widget/CHANGELOG.md:23  the entry carries no category and no class, and `0.2.0` is no version [changelog] unclassed lists
+    → open it `- <category>, <class>: `, a declared category and one of patch, minor and major
+parts/widget/CHANGELOG.md:25  the section `## 0.1.5` holds no entry
+    → remove the heading: a crate's changelog holds a section for each version with an entry in that crate alone
+parts/gizmo/CHANGELOG.md:1  the preamble, the lines above the first version heading, differs from the one the manifest determines
+    → replace the lines above the first version heading with these, which `check --fix` does not write, since the file is hand-written:
+
+# Changelog of planted-gizmo
+
+This file holds the entries of this crate only. The changelog of the whole project is [notes/CHANGELOG.md](https://example.org/planted/CHANGELOG.md) in its repository.
+
+Categories, in order: Migration, New features, Workflow.
+
+Versions with no category and no class: 0.1.0.
+
+parts/gizmo/CHANGELOG.md:13  `0.4.0` follows `0.2.1`, and the highest class of its entries over every changelog crate, minor, in `gizmo`, gives `0.3.0`
+    → give the release the version its highest class over every changelog crate implies, or correct the class of the entry that is wrong
+parts/gizmo/Cargo.toml  the `include` of `planted-gizmo` packages no CHANGELOG.md, so the published crate ships no changelog of its own
+    → add `"/CHANGELOG.md"` at the end of the crate's `include`
+FAILED: 85 findings above
+
+--- stderr
+
+--- files
+--- index

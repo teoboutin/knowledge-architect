@@ -1,0 +1,24 @@
+=== run 1: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                rewritten
+docs/plans/milestones/index.md           rewritten
+docs/plans/specs/index.md                rewritten
+
+--- stderr
+
+--- files
++ docs/open-issues/index.md 145 bfa64b17796bcd16
++ docs/plans/milestones/index.md 57 33910192dcf16389
++ docs/plans/specs/index.md 57 33910192dcf16389
+--- index
+=== run 2: check --staged
+--- exit 2
+--- stdout
+
+--- stderr
+error: the staged tree cannot be judged: its tree holds no knowledge-architect.toml
+       stage knowledge-architect.toml
+
+--- files
+--- index

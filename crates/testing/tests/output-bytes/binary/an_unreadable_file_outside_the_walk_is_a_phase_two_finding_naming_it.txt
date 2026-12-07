@@ -1,0 +1,32 @@
+=== run 1: check
+--- exit 1
+--- stdout
+
+phase 2: 1 finding(s); phases 3 and 4 were not judged, because their findings would be computed over a model these leave incomplete
+walk: 20 file(s)
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+notes/old.txt  this file is outside the walk and could not be read, so no check judged what it says: Too many levels of symbolic links (os error 40)
+    → where the working tree refuses the file, make it readable to the user running the check, or name it in [walk] skip-files to keep it unchecked; where git's object store holds no blob for it, restore the missing object, which `git fsck` names, from a remote or another clone that holds it
+FAILED: 1 finding above
+
+--- stderr
+
+--- files
+--- index
+=== run 2: check
+--- exit 0
+--- stdout
+
+checked: generated, registers, lists, references
+walk: 20 file(s)
+NOT RUN: agents — the input it reads is not there
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+
+registers: 1 component(s), 1 location(s), 11 instance(s), 3 file entry(ies)
+references: 7 entities defined, 8 reference(s), 2 link(s)
+PASSED: no findings
+
+--- stderr
+
+--- files
+--- index

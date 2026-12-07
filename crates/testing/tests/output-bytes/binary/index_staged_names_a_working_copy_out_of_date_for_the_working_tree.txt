@@ -1,0 +1,80 @@
+=== run 1: index --staged
+--- exit 0
+--- stdout
+docs/plans/milestones/a-milestone/index.md already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+docs/open-issues/index.md                staged
+docs/open-issues/index.md                the working copy is out of date for the working tree: `klarch index` rewrites it
+
+--- stderr
+
+--- files
+--- index
+- 100644 50b9291c8de3c846f932a3872ab59344c0e4a2fb 0	docs/open-issues/index.md
++ 100644 fa4a0620f659be68a624509f52e3fcd6a9ef9829 0	docs/open-issues/index.md
+=== run 2: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                rewritten
+docs/plans/milestones/a-milestone/index.md already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+
+--- stderr
+
+--- files
+~ docs/open-issues/index.md 193 08f9bd367815ff51
+--- index
+=== run 3: index --staged
+--- exit 0
+--- stdout
+docs/open-issues/index.md                already current
+docs/plans/milestones/a-milestone/index.md already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+
+--- stderr
+
+--- files
+--- index
+=== run 4: index
+--- exit 0
+--- stdout
+docs/open-issues/index.md                rewritten
+docs/plans/milestones/a-milestone/index.md already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+
+--- stderr
+
+--- files
+~ docs/open-issues/index.md 353 4ba1bf1ebc345612
+--- index
+=== run 5: index --staged
+--- exit 0
+--- stdout
+docs/plans/milestones/a-milestone/index.md already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+docs/open-issues/index.md                staged
+
+--- stderr
+
+--- files
+--- index
+- 100644 fa4a0620f659be68a624509f52e3fcd6a9ef9829 0	docs/open-issues/index.md
++ 100644 9329d2ff98c933de6a94c13d78c97ef904194d8f 0	docs/open-issues/index.md
+=== run 6: index --staged
+--- exit 0
+--- stdout
+docs/open-issues/index.md                already current
+docs/plans/milestones/a-milestone/index.md already current
+docs/plans/milestones/index.md           already current
+docs/plans/specs/index.md                already current
+docs/plans/specs/index.md                the working copy is out of date for the working tree: `klarch index` rewrites it
+
+--- stderr
+
+--- files
+--- index

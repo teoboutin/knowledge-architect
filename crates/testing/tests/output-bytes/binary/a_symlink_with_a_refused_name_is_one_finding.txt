@@ -1,0 +1,15 @@
+=== run 1: check
+--- exit 1
+--- stdout
+
+phase 2: 1 finding(s); phases 3 and 4 were not judged, because their findings would be computed over a model these leave incomplete
+walk: 20 file(s)
+checker source: <checkout>/crates/cli, <checkout>/crates/check, <checkout>/crates/git, <checkout>/crates/cargo-reader, <checkout>/crates/model, <checkout>/crates/create, <checkout>/crates/query, <checkout>/crates/transcript, <checkout>/crates/worktree-pool, <checkout>/crates/history, 0 file(s) with string literals read as data
+a:b  `a:b` is a symlink, and the walk reads no document through one
+    → replace it with the file it points at, or with a reference to that file; a checkout without symlinks holds the target's path as text here, so two readers of this tree would judge two documents. Name it in [walk] skip-files to keep it
+FAILED: 1 finding above
+
+--- stderr
+
+--- files
+--- index
