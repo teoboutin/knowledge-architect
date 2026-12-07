@@ -83,6 +83,3 @@ mkdir -p r/t1/a r/t2/b && printf '[workspace]\nresolver = "2"\n' > r/Cargo.toml
 (cd r/t1/a && cargo new -q --vcs none p) && (cd r/t2/b && cargo new -q --vcs none q)
 rm -r r/t1 && (cd r/t2/b/q && cargo build)    # exit 101: failed to load manifest for member r/t1/a/p
 ```
-
-A file per agent, `design@worktree-pool@scratch-holds-a-workspace-of-its-own`, lists only that
-agent's packages, which `prune` deletes with it.

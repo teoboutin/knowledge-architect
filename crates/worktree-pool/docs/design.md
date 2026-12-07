@@ -400,25 +400,26 @@ own. A scratch directory lies inside the main checkout's directory, per
 `design@worktree-pool@pool-location`, and Cargo searches the parent directories of a new package
 for a workspace root: without the file, `cargo new` run in a scratch directory adds the package to
 the main checkout's `[workspace] members`, and the next cargo command that resolves that workspace
-writes the package into its `Cargo.lock`, an edit of the live tree its agent does not see, where the
-review's invariants forbid a reviewer any edit of the live tree. With the file, Cargo adds the
+writes the package into its `Cargo.lock`, an edit of the live tree its agent does not see, where
+`skill@knowledge-architect-review@review-invariants` forbids a reviewer any edit of the live tree. With the file, Cargo adds the
 package to the agent's file and keeps the lock file beside it. The test
 `a_package_made_in_a_scratch_directory_leaves_the_main_workspace_unchanged` of
 `path@worktree-pool@src/take.rs` takes the measurement again.
 
 The `resolver` key keeps the feature resolution a package made today gets on its own: a virtual
 workspace that names none defaults to resolver 1, under which a feature a build dependency enables
-reaches the normal build too, measured with cargo 1.98.0, where Cargo also warns at each command.
-`"2"` is read by every cargo since 1.51; `"3"`, the default of edition 2024, adds only the choice of
-dependency versions by `rust-version`, and a cargo older than 1.84, which a project's own
-`rust-toolchain.toml` can select in a scratch directory, refuses to read it.
+reaches the normal build too, and Cargo warns at each command. `"2"` is read by every cargo since
+1.51; `"3"`, the default of edition 2024, adds only the choice of dependency versions by
+`rust-version`, and a cargo older than 1.84, which a project's own `rust-toolchain.toml` can select
+in a scratch directory, refuses to read it. The source is the section on resolver versions of
+Cargo's reference page on the dependency resolver.
 
 What an agent meets in its scratch directory: `cargo new <name>` works there, and `cargo init` in
 the directory itself refuses, since it already holds a manifest; a cargo command that names a
 package of the project, such as `cargo klarch`, refuses there, exit 101, the package not found in
-the scratch workspace, where without the file it built and ran the main checkout's code against the
-main checkout rather than the commit the agent's slot holds. Such a command runs in the agent's
-slot. A directory a take made before this file existed holds none until `prune` deletes it.
+the scratch workspace, where without the file the same command builds and runs the main checkout's code
+against the main checkout rather than the commit the agent's slot holds. Such a command runs in the
+agent's slot.
 
 The nearest rival, one such file at `<common>/klarch/scratch/`, gains members that `prune` deletes:
 `rejected@worktree-pool@one-scratch-workspace-at-the-root`.
