@@ -29,6 +29,8 @@
 //! read the same items. This module holds the checks of the lists alone, apart from `references`
 //! and `registers`, each a subject of its own.
 
+pub(crate) mod finding;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 

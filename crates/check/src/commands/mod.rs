@@ -36,7 +36,7 @@ use crate::model::changelog::Refused;
 use crate::model::slashed;
 use crate::Manifest;
 
-mod history;
+pub(crate) mod history;
 pub use history::{commits, generated_files_of_commit, NotGenerated};
 
 mod gathered;

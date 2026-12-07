@@ -31,6 +31,8 @@
 //! definitions are found while the table is built, and `model`'s `foundation` reports them: where a
 //! definition may sit is a question about a register's shape.
 
+pub(crate) mod finding;
+
 use crate::model::declared::{GOAL_REGISTER, PRINCIPLE_REGISTER, REJECTED_REGISTER};
 use std::path::Path;
 

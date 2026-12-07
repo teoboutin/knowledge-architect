@@ -27,6 +27,8 @@
 //! the entity table's, phase 3; both stop the run before this check reads anything. What is
 //! asserted here is the shape of what the earlier phases found present.
 
+pub(crate) mod finding;
+
 use crate::model::MANIFEST_NAME;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};

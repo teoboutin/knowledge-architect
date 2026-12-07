@@ -756,8 +756,8 @@ installed text, the section "Editing an installed skill or agent" of `path@agent
    `commits`' own; `is_generated_finding` and `site` become matches; the
    `PLANTED` table, the tests of `path@testing@tests/` that read a finding's text, and the finding
    tests of `path@testing@tests/binary.rs` move to variants, the latter into
-   `planned@testing@tests/check_outcome.rs`. Builds: `planned@check@src/check/agents/finding.rs`
-   and its five siblings, `planned@check@src/commands/history/finding.rs`, the files of their sites, `path@check@src/commands/history.rs`, the
+   `planned@testing@tests/check_outcome.rs`. Builds: `path@check@src/check/agents/finding.rs`
+   and its five siblings, `path@check@src/commands/history/finding.rs`, the files of their sites, `path@check@src/commands/history.rs`, the
    tests named and `planned@testing@tests/check_outcome.rs`. Claims: as step 6, and each moved test
    compares variants and sources; the doc comment of `PLANTED` rewritten, since a finding then
    names its family, and since its row for each check of `CHECKS` excepts `agents`, as its test

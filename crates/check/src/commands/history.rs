@@ -10,6 +10,7 @@
 //! `commits <range>` lives here: it walks the range and judges each commit's message and tree
 //! against that commit's own tree, which its child module `tree` assembles from git objects.
 
+pub(crate) mod finding;
 mod tree;
 
 pub(super) use tree::{check_staged, generated_list, index_staged, staged_generated};

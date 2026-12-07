@@ -17,6 +17,8 @@
 //! definitions alone, so a stale copy leaves it right, and a missing one leaves it right about the
 //! tree as it is, per `design@knowledge-architect@phases-gate-the-report`.
 
+pub(crate) mod finding;
+
 use std::path::{Path, PathBuf};
 
 use super::Inputs;

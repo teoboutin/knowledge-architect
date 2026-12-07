@@ -166,7 +166,7 @@ impl ModelFinding {
     /// and its statement, then its repair. Internal, as the texts are.
     pub fn rendered(&self, context: &RenderContext) -> String {
         let (what, action) = self.texts(context);
-        lines(self.source(), &what, &action)
+        finding_lines(self.source(), &what, &action)
     }
 }
 
@@ -298,16 +298,21 @@ impl Custom {
 
 impl fmt::Display for Custom {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&lines(self.source.as_ref(), &self.what, &self.action))
+        f.write_str(&finding_lines(
+            self.source.as_ref(),
+            &self.what,
+            &self.action,
+        ))
     }
 }
 
-/// A finding's two lines: its location and its statement, then its repair.
+/// A finding's two lines: its location and its statement, then its repair. `check` renders the
+/// variants of its own families with it. Internal, as the texts are.
 ///
 /// The statement is escaped like the location: a path a check formatted into it — an anchor's path
 /// out of the manifest, a declared row — may hold a line break the walk never saw, and the first
 /// line is the one a reader takes by line.
-fn lines(source: Option<&Source>, what: &str, action: &str) -> String {
+pub fn finding_lines(source: Option<&Source>, what: &str, action: &str) -> String {
     let location = source.map(Source::location).unwrap_or_default();
     format!("{location}  {}\n    → {action}", escaped(what))
 }
