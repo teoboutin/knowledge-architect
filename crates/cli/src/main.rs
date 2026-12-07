@@ -30,11 +30,14 @@ fn main() -> ExitCode {
     let cli = Cli::parse();
     // Every library this binary links, once: its crate directory and package, the copies a
     // foreign build is looked for by, per `design@check@a-foreign-build-is-refused`, and the
-    // directory of its Component where it exports one, whose fixtures the walk reads as data, per
-    // `design@check@checker-directories-are-compiled-in`. The three lists the commands take are
-    // read from these rows, in their order, so a library joins all three by one row. The first
-    // row covers the binary too, since the two are one package. `agent-skills` exports no
-    // directory: it is no part of the checker's source that head lists.
+    // directory of its Component where it exports one, under which the walk reads every string
+    // literal as data, per `design@check@checker-directories-are-compiled-in`, and inside which
+    // a mock project may pin `"fixture"`, per `design@check@installed-binary-version-check`. A
+    // row's crate directory and package are still two names written by hand: the foreign-copy
+    // tests of `path@testing@tests/binary.rs` seed each row's crate. The three lists the commands
+    // take are read from these rows, in their order, so a library joins all three by one row.
+    // The first row covers the binary too, since the two are one package. `agent-skills` exports
+    // no directory: it is no part of the checker's source that head lists.
     let library = |crate_dir: &str, package| knowledge_architect::cli::Library {
         crate_dir: std::path::PathBuf::from(crate_dir),
         package,

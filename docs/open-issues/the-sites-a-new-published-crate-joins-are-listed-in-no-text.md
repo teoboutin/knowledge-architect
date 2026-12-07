@@ -42,9 +42,10 @@ Already held elsewhere: the release workflow's loops and the head that spells th
 `issue@knowledge-architect@the-publish-order-is-spelled-by-hand`; `repository.workspace = true`, a
 check no tool runs, by `issue@check@no-check-holds-that-the-changelog-crates-share-one-repository`.
 This entry's own sites include `main` in `path@cli@src/main.rs`, which names each library the binary
-links in one row of its list `linked` and reads its three lists from those rows, and two lines of
-`path@testing@tests/binary.rs`, which spell the packages and the directories again in the output
-they expect.
+links in one row of its list `linked` and reads its three lists from those rows, and three sites of
+`path@testing@tests/binary.rs`: two tests that spell the packages and the directories again in the
+output they expect, and the tests of the refusal of a foreign build, which seed each linked crate
+by name.
 
 Suspected mechanism, in one sentence: each site lists the crates for its own reason, and nothing
 that a session adding a crate reads names them together.
@@ -63,7 +64,7 @@ The shapes:
   only, since a comparing test keeps each list written by hand.
 
 Re-entry point: a design discussion under `skill@knowledge-architect-design` raised by the next
-plan that adds a crate under crates/, or by the work that closes one of the two entries above.
+plan that adds a crate under crates/.
 
 ### Why it matters
 

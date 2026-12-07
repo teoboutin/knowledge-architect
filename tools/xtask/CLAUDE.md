@@ -16,7 +16,7 @@ here reintroduces that panic. This is a restatement; its home is
 
 ## No test here may invoke the gates
 
-`cargo test --workspace`, run by the `gates` subcommand, compiles and runs this crate's own
+`cargo test --workspace --no-fail-fast`, run by the `gates` subcommand, compiles and runs this crate's own
 tests. A test that invokes `cargo x gates` (or `cargo run -p xtask -- gates`) therefore runs
 the suite that is running it. `path@xtask@tests/gates_bin.rs` runs the built binary over a fake
 project, whose gates are stubbed, and asserts the library's contracts through it: the pipe

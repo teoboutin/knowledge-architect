@@ -1507,6 +1507,32 @@ fn a_tree_holding_a_command_s_crate_at_another_path_than_the_binarys_is_refused(
     }
 }
 
+/// The claim: the refusal covers each library a command's crate links that no other test of the
+/// refusal seeds, so a tree holding one at another path than the binary was built from is refused.
+/// Mutation checks, in `main`'s list `linked`: the crate directory of the row of `history` made
+/// `knowledge_architect_worktree_pool::CRATE_DIR`, and those of `cargo-reader` and `worktree-pool`
+/// each made `knowledge_architect_model::CRATE_DIR`, are each caught.
+#[test]
+fn a_tree_holding_a_linked_library_at_another_path_than_the_binarys_is_refused() {
+    for name in ["cargo-reader", "worktree-pool", "history"] {
+        let package = format!("knowledge-architect-{name}");
+        let manifest = format!("[package]\nname = \"{package}\"\n");
+        let path = format!("crates/{name}/Cargo.toml");
+        let sandbox = Sandbox::seeded(
+            &format!("foreign-{name}"),
+            "minimal",
+            &[(path.as_str(), manifest.as_str())],
+        );
+        let (out, stderr, code) = sandbox.run(&["check"]);
+        assert_eq!(code, 2, "{name}: {out}{stderr}");
+        assert!(
+            stderr.contains(&format!("its `{package}` was compiled at")),
+            "{stderr}"
+        );
+        assert!(out.is_empty(), "nothing ran: {out}");
+    }
+}
+
 /// The claim: the refusal covers the model crate too, so a tree holding it at another path than the
 /// binary was built from is refused.
 #[test]
