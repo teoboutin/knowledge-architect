@@ -27,6 +27,8 @@ tests: the `present` list of the fixture `all_of`, which gained the principles h
 one test asserts, which names the principles home among those a location holds. Its plan weighed
 the split and did not take it, and opened this entry, per `design@agent-skills@split-not-needed-is-an-issue`.
 
+A later instance: the work of `spec@plans@structured-findings` converted the findings of the family `registers` into variants of `RegistersFinding`, and decided no split of the file, since a move beside the conversion of each site would hide it. Measured again after its conversion: a Read of all 3300 lines, with no size override, was refused at 47102 tokens, against a reader's limit of 25000, so the size signal still holds. The weighing passes to the next work that changes the file's code after it.
+
 ### Why it matters
 
 A review that reads the file in parts judges code it has not read whole, which is the failure the
