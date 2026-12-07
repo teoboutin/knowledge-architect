@@ -1,15 +1,15 @@
 ---
 kind: design
 ---
-# `commits` judges every commit of a range, where the owner proposes it stop at the first failing commit, its tree before its message
+# `commits` judges every commit of a range and orders its findings by family, where stopping at the first failing commit, its tree before its message, would put each repair in the commit that introduced its defect
 
 ## Summary
 
-The owner proposed, in the review before the merge of the structured findings, that `commits`
-judge a range from its oldest commit, stop at the first commit that fails, print that commit's
-findings, its tree's before its message's, and say that the commits after it may hold more. The
-built shape judges every commit of the range and orders the findings by family, then by commit, a
-commit's message before its files. The owner ruled to keep the built shape for now.
+A shape proposed in the review before the merge of the structured findings: `commits` judges a
+range from its oldest commit, stops at the first commit that fails, prints that commit's findings,
+its tree's before its message's, and says that the commits after it may hold more. The built shape
+judges every commit of the range and orders the findings by family, then by commit, a commit's
+message before its files. The built shape is kept until this entry is designed.
 
 ## Details
 
@@ -20,18 +20,19 @@ What is built:
 - `design@check@every-commit-judged-by-the-tip-checker`: every commit of the range is judged alike,
   the last one included, and the summary counts the commits that passed and failed;
 - `design@knowledge-architect@findings-ordered-where-collected`: the findings of the range sorted
-  once, by family, then by commit, oldest first, and inside one commit its message before its files,
-  a fork the session ranked.
+  once, by family, then by commit, oldest first, and inside one commit its message before its files.
 
-What the owner proposed, and the owner's argument for it:
+The proposed shape, and the argument for it:
 
-- stop at the first failing commit, since a commit that follows a failing one is likely to fail too,
-  carrying the same defect, and repairing commits from the oldest failing one is the only order
-  that guarantees a repair introduces no defect and lands in the commit that introduced it;
-- inside that commit, the tree's findings before the message's, for the same reasons.
+- stop at the first failing commit: a commit that follows a failing one is likely to fail too,
+  carrying the same defect, and repairing from the oldest failing commit is the one order that
+  guarantees a repair introduces no defect and lands in the commit that introduced it;
+- inside that commit, the tree's findings before the message's, for the same reasons: a finding of
+  the tree can explain one of the message.
 
-The proposal contradicts the first head: a stop leaves the later commits unjudged, where the head
-reports every commit's failure as a finding. It reverses the order of the second inside a commit.
+The stop contradicts the first head, which reports every commit's failure as a finding. The
+argument also ranks commit first over family first, even where every commit is judged, so it reopens
+the fork the second head records; the order inside one commit reverses the second head's.
 
 ### Why it matters
 
@@ -42,11 +43,11 @@ it. It bears on `design@check@every-commit-judged-by-the-tip-checker` and
 
 ### What would close it
 
-A design discussion under `skill@knowledge-architect-design` that weighs the owner's argument
-against the first head's: that a range not ending at the checkout, such as a pre-push hook's or an
-audit of old history, would otherwise leave a failure unreported. It ends either with the two heads
-reversed and the shape built, or with the heads kept and the owner's proposal recorded as a
-rejected design.
+A design discussion under `skill@knowledge-architect-design` that weighs the argument above against
+each of the two heads: against the first, that a range not ending at the checkout, such as a
+pre-push hook's or an audit of old history, would otherwise leave a failure unreported; against the
+second, its ranking of family first. It ends with each head kept or reversed, the shape that loses
+recorded as the recording tests of `skill@knowledge-architect-decision-recording` say.
 
 ### Re-entry point
 

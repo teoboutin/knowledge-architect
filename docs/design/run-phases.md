@@ -28,7 +28,8 @@ with the phase, the count and the phases not judged, so a stop is never mistaken
 a clean run names every check it performed. The whole report stops. The rival, a per-document
 gate hiding only what an unread file could have defined, would let a citation finding in one file
 print while another file is unreadable; it would trace which entities the unread file could have
-defined, estimated at three times the machinery of the whole stop and not measured, and the
+defined, which the session that recorded this head estimated, with no measurement, at three times
+the machinery of the whole stop, and the
 tree-level facts of phase 2, a home that is not there or a refused declaration, have no per-file
 scope to trace.
 
@@ -95,7 +96,13 @@ first, and inside one commit its message before its files. Family first over com
 rival, is a fork: the reason `agents` comes first holds inside each commit under both, so it ranks
 neither. The session ranked keeping one family's findings over the whole range together, so that one
 repair is read once for every commit it applies to, above keeping one commit's findings together,
-so that one commit's repairs are read together, which no goal ranks.
+so that one commit's repairs are read together, which no goal ranks. The findings `commits` raises
+itself are of a built-in family, so they come before the extensions, as the built-in families of a
+run do. Inside one commit, its message before its files has no argument over its files first, the
+rival: a tree's finding can explain one of its message, such as a reference to an entry the tree
+does not define, which ranks the files first. The built order stands until
+`issue@check@commits-stops-at-the-first-failing-commit` is designed, which argues the files first
+and weighs both choices of this paragraph.
 
 **Relies on:**
 
