@@ -1,5 +1,5 @@
 //! The findings of the family `commits`: one variant per kind, its bricks as fields, and the texts
-//! each renders, per `spec@plans@structured-findings`.
+//! each renders, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
 //!
 //! Internal, as the text a variant renders is: a consumer reads a finding through
 //! [`Finding`](crate::Finding)'s methods, and an extension builds only its `Custom`.

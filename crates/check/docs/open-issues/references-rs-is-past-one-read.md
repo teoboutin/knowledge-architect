@@ -40,7 +40,7 @@ The instances:
   `id_lint` or `link`, and put the checks of a principle's lists in a module of their own,
   `path@check@src/check/lists.rs`; its plan weighed the split and did not take it.
 
-A later instance: the work of `spec@plans@structured-findings` converted the findings of the family `references` into variants of `ReferencesFinding`, and decided no split of the file, since a move beside the conversion of each site would hide it. Measured again after its conversion: a Read of all 4251 lines, with no size override, was refused at 71958 tokens, against a reader's limit of 25000, so the size signal still holds. The weighing passes to the next work that changes the file's code after it.
+A later instance: the work that made a finding an enum of kinds, `design@knowledge-architect@a-finding-is-an-enum-of-kinds` converted the findings of the family `references` into variants of `ReferencesFinding`, and decided no split of the file, since a move beside the conversion of each site would hide it. Measured again after its conversion: a Read of all 4251 lines, with no size override, was refused at 71958 tokens, against a reader's limit of 25000, so the size signal still holds. The weighing passes to the next work that changes the file's code after it.
 
 ### Why it matters
 

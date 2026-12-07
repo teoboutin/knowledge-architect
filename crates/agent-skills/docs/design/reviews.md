@@ -213,6 +213,22 @@ split findings of pull requests 108 and 114 stated an entry test per part.
 - `design@agent-skills@one-decision-per-head`
 - `design@agent-skills@only-a-head-changing-repair-is-reviewed-again`
 
+### The installed reviewers carry no table of the checker's finding texts `##reviewers-carry-no-table-of-finding-texts`
+
+No installed reviewer holds a table that tells it how to act on each finding the checker prints.
+The routing reviewer reads the `references:` and `registers:` lines of `check`, for a trend in the
+counts; those lines are internal, as every form `klarch` prints is but its exit codes and its
+verdict line, per `design@knowledge-architect@printed-output-internal-unless-named`, and change
+with the text that reads them.
+
+The rival keeps a table for a reviewer that meets a tree failing the checker, which can happen in
+an adopting project, since the per-commit gate of `primer@branch-commits` is a recommendation and
+the review skill asks no gate to pass before the reviewers are sent, as
+`issue@agent-skills@a-review-is-sent-with-no-gate-required-to-pass` records. It loses: each row
+restated what the finding's own repair already says, per `principle@finding-names-the-repair`, a
+statement no act needs, and each row matched a fragment of a text that is internal and changes with
+no entry. Such a tree is a slip that the gates before the merge catch.
+
 ### The review before the merge does not wait for the owner's rulings, the merge alone waiting for them `##review-timing`
 
 The review before the merge runs once the work and its harvest are done, whether or not the owner

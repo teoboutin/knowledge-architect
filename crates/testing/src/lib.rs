@@ -55,7 +55,8 @@
 //! `design@knowledge-architect@printed-output-internal-unless-named`.
 //! The variants of [`Finding`] but `Custom`, and the family enums they wrap, are internal too: a
 //! test of an extension pins none, since its mock plants only the defects whose findings the
-//! extension emits.
+//! extension emits. This repository's own tests of the checker's text tell it by a fragment, per
+//! `design@knowledge-architect@cause-text-by-fragment-unless-absence`.
 //!
 //! [`Finding::custom`]: knowledge_architect_check::Finding::custom
 //! [`Finding::texts`]: knowledge_architect_check::Finding::texts

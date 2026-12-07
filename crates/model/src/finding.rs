@@ -442,8 +442,7 @@ impl Source {
     }
 }
 
-/// Put one family's findings in the order a run prints them, per `spec@plans@structured-findings`:
-/// a finding with no source first; then a commit's message before its files; files by path, then
+/// Put one family's findings in the order a run prints them: a finding with no source first; then a commit's message before its files; files by path, then
 /// by the region's start, a file as a whole before its lines.
 ///
 /// The sort is stable, so findings with the same key keep the order they were found in. A family

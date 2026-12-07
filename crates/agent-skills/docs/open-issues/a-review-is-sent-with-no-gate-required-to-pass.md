@@ -18,7 +18,7 @@ A search of the installed review skill for "gate" returns one line, which names 
 the merge as the occasion of a repair; none asks for one before the dispatch:
 `grep -n -i 'gate' .claude/skills/knowledge-architect-review/SKILL.md`, run on 2026-12-07.
 
-`spec@plans@structured-findings` removes from the installed reviewers the tables that told a reviewer
+`design@agent-skills@reviewers-carry-no-table-of-finding-texts` removes from the installed reviewers the tables that told a reviewer
 what a finding of the checker means and how it is repaired, on the ground that a reviewer reads a
 tree that passes the checker. That ground is the owner's report of practice, not a rule of the
 installed text. In a project that adopts the workflow, a session that sends a review over a failing

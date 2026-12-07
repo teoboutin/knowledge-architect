@@ -3,8 +3,7 @@
 //! into the working tree or into git's index.
 //!
 //! It admits only the kinds of repair `design@check@fix-scope` lists, each on a file the caller
-//! lists for that kind, whoever produced the fix, an extension's `Custom` included, per
-//! `spec@plans@structured-findings`: a write of a shipped file, the removal of a file of the
+//! lists for that kind, whoever produced the fix, an extension's `Custom` included: a write of a shipped file, the removal of a file of the
 //! installer's namespace this version does not ship, and a write of a generated file. A fix it
 //! does not admit refuses the whole set, before the first write, so a refused set writes nothing.
 
