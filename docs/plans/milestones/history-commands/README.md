@@ -811,7 +811,9 @@ None awaits the owner.
   consequence below is in the issue entry or the plan document of the later work it names; P1 and
   P2 are reported on once more and judged by the standard of
   `skill@knowledge-architect-planning@acceptance-criteria`; the rules of "How the work is done"
-  leave with it, since they bind this milestone alone.
+  leave with it, since they bind this milestone alone; and, on the owner's word, once that commit
+  has merged into the main branch, the section on the triocfd clones leaves
+  `path@knowledge-architect@CLAUDE.local.md` on each machine whose file holds one.
 - Each slice's row is in its spec.
 
 ## Later consequences
