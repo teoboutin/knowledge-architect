@@ -193,9 +193,10 @@ states give no verdict, and the watch leaves each by its own exit: a pull reques
 with main gets no run, as GitHub's documentation says, read in
 `path@knowledge-architect@docs/grounding/github-actions.md`, so a wait for the check stops while
 `mergeable` reads `CONFLICTING`, where it would otherwise poll with no end; and `gh run watch`
-exits 1 on an HTTP error of GitHub's API while the run goes on, as one session saw with an HTTP 502 on pull request 127, so a non-zero
-exit is a verdict only once the run's status is `completed`, and the verdict is then the run's own,
-read with `gh run view --exit-status`.
+exits 1 on an HTTP error of GitHub's API while the run goes on, as one session saw with an HTTP 502
+on pull request 127, so a non-zero exit is a verdict only once the run's status is `completed`, and
+the verdict is then the run's own, read with `gh run view --exit-status`, which `gh run view
+--help` describes as "Exit with non-zero status if run failed".
 
 **Relies on:**
 
