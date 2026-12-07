@@ -231,8 +231,7 @@ pub(crate) fn run(
 ) -> Report {
     let mut findings = Vec::new();
     let mut structure = Structure::default();
-    // First, since a stale install explains a reference finding below it: a missing shipped file's
-    // entities are unresolved, and the install is the repair of both.
+    // First, per `design@knowledge-architect@findings-ordered-where-collected`.
     findings.extend(family(agents::check(model, manifest, inputs)));
     findings.extend(family(generated::check(
         model,
@@ -280,9 +279,8 @@ pub(crate) fn run(
     }
 }
 
-/// One family's findings, in the order a run prints them: the families keep the order the run
-/// collects them in, `agents` first, since a stale install explains a reference finding below it,
-/// then each extension in registration order, and each is sorted by source, by `sort_by_source`.
+/// One family's findings, sorted by source, in the order a run prints them, per
+/// `design@knowledge-architect@findings-ordered-where-collected`.
 fn family(mut findings: Vec<Finding>) -> Vec<Finding> {
     crate::model::sort_by_source(&mut findings, Finding::source);
     findings

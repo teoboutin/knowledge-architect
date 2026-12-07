@@ -10,7 +10,8 @@ use knowledge_architect_check::commands::{
 use knowledge_architect_check::run::Phase;
 use knowledge_architect_check::{
     CommitId, Finding, Fix, Found, GeneratedFinding, GeneratedRepair, Judged, LevelRepair,
-    ModelFinding, NavigationFile, ReferencesFinding, Region, RegistersFinding, Source,
+    ModelFinding, NavigationFile, ReferencesFinding, Region, RegistersFinding, RenderContext,
+    Source,
 };
 use knowledge_architect_model::resolve::Cause;
 use knowledge_architect_model::{
@@ -391,7 +392,7 @@ fn check_fix_refuses_a_symlinked_destination_and_writes_nothing() {
 
 /// The claim: `check --fix` over a tree that stops at phases 1 to 3 ends with the judgement of the
 /// stop, and refuses nothing a later step would refuse over the incomplete model, per
-/// `design@check@fix-before-the-checks`. The case is a symlink at a generated path that no walk row
+/// `design@check@fixes-after-a-full-check`. The case is a symlink at a generated path that no walk row
 /// keeps out: it is a phase-2 finding, and the same path is one `check_destinations` refuses.
 /// Mutation checked: in `fix_then_check` of `path@check@src/commands/mod.rs`, the stop
 /// `if report.phase != crate::model::foundation::Phase::Content {` made `if false {` ends the run
@@ -719,6 +720,34 @@ fn fix_refuses_where_the_two_trees_need_different_generated_files() {
         other => panic!("a refusal: {other:?}"),
     }
     assert_eq!(working_files(&sandbox), before, "nothing is written");
+}
+
+/// The claim: the refusal of a partial commit names only the generated files `--fix` would write,
+/// never one already current on disk that differs between the two trees, per
+/// `design@check@fix-refusal-mixed-state`. Mutation checked: in `fix_then_check`, the filter
+/// `written_here.contains(&path.as_path())` removed; caught.
+#[test]
+fn fix_refuses_naming_only_the_files_it_would_write() {
+    let sandbox = Sandbox::new("fix-differs-current", "dirhome");
+    commit_all(&sandbox, "the base");
+    sandbox.write("docs/open-issues/staged-entry.md", STAGED_ENTRY);
+    sandbox.git(&["add", "docs/open-issues/staged-entry.md"]);
+    sandbox.write("docs/open-issues/working-entry.md", WORKING_ENTRY);
+    // The issue index is made current on disk, so `--fix` does not write it, though the staged
+    // tree, which lacks the working entry, needs another.
+    let indexed = runner::index(&sandbox.dir, IndexMode::Working).expect("index runs");
+    assert_eq!(indexed.failure, None);
+    sandbox.git(&["add", "docs/open-issues/staged-entry.md"]);
+    // A spec the working tree alone holds leaves the specs' index for `--fix` to write.
+    sandbox.write("docs/plans/specs/a-plan/README.md", "# A plan\n");
+    let outcome = runner::check(&sandbox.dir, CheckMode::Fix).expect("the fix runs");
+    match &outcome.end {
+        CheckEnd::Refused(why) => {
+            assert!(why.contains("docs/plans/specs/index.md"), "{why}");
+            assert!(!why.contains(ISSUE_INDEX), "{why}");
+        }
+        other => panic!("a refusal: {other:?}"),
+    }
 }
 
 /// The claim: with the index equal to HEAD, `check --fix` compares nothing and writes the working
@@ -1409,7 +1438,8 @@ fn each_home_of_a_directory_register_lists_its_own_entries() {
 /// The claim: an entry's name is no anchor word, so a span headed by it is silent, and a path of
 /// either path kind to an entry's directory or README, through the escape anchor or as a
 /// `planned` path the tree now holds, is refused with the entry's reference as the repair. The
-/// findings of the family `references` are compared whole, so `close-combat@north` raises none.
+/// findings of the family `references` are compared whole, and no finding of any family names
+/// `close-combat@north`.
 #[test]
 fn every_path_to_an_entry_s_directory_names_the_entry() {
     let sandbox = game_sandbox("entry-path-forms");
@@ -1444,5 +1474,36 @@ fn every_path_to_an_entry_s_directory_names_the_entry() {
                 Cause::EntryByPath { form: form() }
             ),
         ]
-    );
+    ); // No finding of any family names the span headed by the entry's name.
+    let context = RenderContext::default();
+    for finding in &found {
+        let (what, action) = finding.texts(&context);
+        assert!(
+            !format!("{what}{action}").contains("close-combat@north"),
+            "{finding:?}"
+        );
+    }
+}
+
+/// The claim: `index` that cannot write a generated file stops there, and lists no file after it,
+/// since it never reached them. Mutation checked: in `index_working`, the `break` after a file it
+/// did not write made `continue`; caught.
+#[cfg(unix)]
+#[test]
+fn index_lists_no_file_after_the_one_it_failed_to_write() {
+    use std::os::unix::fs::PermissionsExt;
+    let sandbox = Sandbox::new("index-stops-at-a-failure", "dirhome");
+    let all = runner::index(&sandbox.dir, IndexMode::Working).expect("index runs");
+    assert!(all.files.len() >= 2, "{:?}", all.files);
+    let (first, _) = all.files[0].clone();
+    let path = sandbox.path(&first.to_string_lossy());
+    std::fs::write(&path, "stale\n").expect("the file");
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o444)).expect("read-only");
+    if std::fs::write(&path, "stale\n").is_ok() {
+        // A user the permissions do not bind, such as root, cannot make the write fail.
+        return;
+    }
+    let outcome = runner::index(&sandbox.dir, IndexMode::Working).expect("index runs");
+    assert!(outcome.failure.is_some(), "{outcome:?}");
+    assert_eq!(outcome.files, []);
 }

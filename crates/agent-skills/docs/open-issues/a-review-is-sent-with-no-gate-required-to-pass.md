@@ -18,17 +18,17 @@ A search of the installed review skill for "gate" returns one line, which names 
 the merge as the occasion of a repair; none asks for one before the dispatch:
 `grep -n -i 'gate' .claude/skills/knowledge-architect-review/SKILL.md`, run on 2026-12-07.
 
-`design@agent-skills@reviewers-carry-no-table-of-finding-texts` removes from the installed reviewers the tables that told a reviewer
-what a finding of the checker means and how it is repaired, on the ground that a reviewer reads a
-tree that passes the checker. That ground is the owner's report of practice, not a rule of the
-installed text. In a project that adopts the workflow, a session that sends a review over a failing
-tree leaves its reviewers with findings they have no table to read.
+`design@agent-skills@reviewers-carry-no-table-of-finding-texts` keeps from the installed reviewers
+any table that tells a reviewer what a finding of the checker means and how it is repaired: such a
+row restates the finding's own repair, and matches a text that is internal. It names a tree that
+fails the checker as a slip the gates before the merge catch, which no rule of the installed text
+asks to happen before the dispatch. In a project that adopts the workflow, a session that sends a
+review over a failing tree leaves its reviewers reading each finding's own repair.
 
 ### Why it matters
 
 A reviewer that meets a finding of the checker spends its run on what a gate reports for nothing,
-or reports it as a finding of its own axis. The removal of the reviewers' tables is sound only where
-the tree passes first.
+or reports it as a finding of its own axis.
 
 ### What would close it
 

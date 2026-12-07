@@ -1013,7 +1013,8 @@ fn help_opens_with_the_binarys_description() {
 
 /// The claim: the count line of `commits` counts a commit whose message alone carries findings
 /// as failed, beside the commit before it that passed, and alone in a range of its own. Its verdict
-/// and its findings are `check_outcome.rs`'s test of the same name.
+/// and its findings are
+/// `path@testing@tests/check_outcome/commits_messages.rs`'s test of the same name.
 #[test]
 fn a_commit_failing_on_its_message_alone_is_counted_failed() {
     let history = History::new("commit-message-fails");
@@ -1033,7 +1034,8 @@ fn a_commit_failing_on_its_message_alone_is_counted_failed() {
 
 /// The claim: a range whose one commit's message holds a span git refuses to be asked about,
 /// one beyond a symbolic link, is judged and exits 1, its count line counting that commit failed,
-/// rather than stopping with exit 2. Its verdict and its finding are `check_outcome.rs`'s test of
+/// rather than stopping with exit 2. Its verdict and its finding are
+/// `path@testing@tests/check_outcome/commits_messages.rs`'s test of
 /// the same name.
 #[test]
 fn a_message_span_git_refuses_to_ask_about_fails_its_commit_alone() {
@@ -1051,7 +1053,8 @@ fn a_message_span_git_refuses_to_ask_about_fails_its_commit_alone() {
 /// with the commit: the count line counts the commit failed, the verdict line counts the refusal,
 /// and the run exits 1. The commit's tree holds the target as a file under a directory, so the span
 /// resolves; the working tree then holds that directory as a symbolic link, which git refuses to
-/// be asked through. The finding and its repair are `check_outcome.rs`'s test of the same name.
+/// be asked through. The finding and its repair are
+/// `path@testing@tests/check_outcome/commits_messages.rs`'s test of the same name.
 #[test]
 fn a_refused_message_ignore_batch_fails_a_commit_that_has_nothing_else_wrong() {
     let history = History::new("commit-message-refused-alone");
@@ -1075,7 +1078,8 @@ fn a_refused_message_ignore_batch_fails_a_commit_that_has_nothing_else_wrong() {
 /// whose later commit replaces a directory by a symbolic link exits 1 under `commits`, its count
 /// line counting failed the earlier commit whose message names a path under that directory and
 /// passed the later one. That the tip passes `check`, the finding and its repair, which names no
-/// reword, are `check_outcome.rs`'s test of the same name.
+/// reword, are
+/// `path@testing@tests/check_outcome/commits_messages.rs`'s test of the same name.
 #[test]
 fn a_span_correct_in_its_commit_and_refused_through_the_tip_s_link_names_no_reword() {
     let history = History::new("commit-message-tip-link");
@@ -1389,7 +1393,8 @@ fn commits_takes_no_fix() {
 /// would promise an untouched tree, and names the failure on stderr. The write fails because a
 /// file stands where the last shipped file's directory goes. Mutations checked: exiting 2 whatever
 /// was written, or dropping the error, each fail it. What the run wrote, and how it ends, are the
-/// test of the same name in `check_outcome.rs`.
+/// test of the same name in
+/// `path@testing@tests/check_outcome/installed.rs`.
 #[test]
 fn check_fix_exits_one_when_a_write_fails_after_a_write() {
     let sandbox = Sandbox::new("fix-partway", "minimal");
@@ -2055,7 +2060,8 @@ fn fix_refuses_where_the_two_trees_need_different_generated_files() {
 /// The claim: a run of `check --fix` with an installed file to repair that refuses for a partial
 /// commit's mismatch exits 2, naming the mismatch, per `design@check@fix-refusal-mixed-state`.
 /// Mutation checked: the installed fixes applied before the refusal write the primer and exit 1.
-/// That the refusal comes before every write is the test of the same name in `check_outcome.rs`.
+/// That the refusal comes before every write is the test of the same name in
+/// `path@testing@tests/check_outcome/installed.rs`.
 #[test]
 fn fix_refuses_before_the_installed_repairs_with_exit_two() {
     let sandbox = Sandbox::new("fix-differs-installed", "dirhome");
@@ -2632,7 +2638,8 @@ fn a_working_directory_that_is_gone_is_exit_two_naming_it() {
 /// exits 2, saying on stderr that the manifest holds refused declarations and that nothing was
 /// installed. Mutation checked: in `install_agent_skills` of `path@check@src/commands/mod.rs`,
 /// `if !manifest.complaints().is_empty() {` made `if false {`, which installs the shipped set;
-/// caught. That nothing is installed is the test of the same name in `check_outcome.rs`.
+/// caught. That nothing is installed is the test of the same name in
+/// `path@testing@tests/check_outcome/installed.rs`.
 #[test]
 fn install_agent_skills_refuses_a_manifest_holding_a_refused_declaration() {
     let sandbox = Sandbox::new("install-refused", "core");

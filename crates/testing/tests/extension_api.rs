@@ -15,6 +15,10 @@ use knowledge_architect::extension::{
     configure, DumpRow, Extension, ExtensionReport, Inputs, Prepared, Purpose, Resolution, Tree,
 };
 use knowledge_architect::{cli, Custom, Document, Finding, Fix, Manifest, Model};
+use knowledge_architect_check::commands::{
+    self, CheckEnd, CheckMode, FixedFile, IndexMode, IndexOutcome, IndexState,
+};
+use knowledge_architect_check::{CommitId, Source};
 use knowledge_architect_testing::{foundation, run_with, CHECKS};
 use links::link_dir;
 
@@ -337,6 +341,227 @@ fn check_fix_writes_an_extensions_generated_file_and_the_run_passes() {
     assert_eq!(
         check(false, &mut extensions),
         std::process::ExitCode::SUCCESS
+    );
+}
+
+/// A copy of `dirhome` with every file staged, and its manifest configured with `Listing`.
+fn listing_project(tag: &str) -> (tempfile::TempDir, Manifest, Vec<Box<dyn Extension>>) {
+    let scratch = tempfile::TempDir::with_prefix(format!("klarch-{tag}-")).expect("a scratch");
+    let root = scratch.path();
+    copy_tree(&mocks().join("dirhome"), root);
+    git(root, &["init", "-q"]);
+    git(root, &["add", "-A"]);
+    let mut manifest = Manifest::load(root).expect("the copy's manifest");
+    let mut extensions: Vec<Box<dyn Extension>> = vec![Box::new(Listing)];
+    configure(&mut manifest, &mut extensions);
+    (scratch, manifest, extensions)
+}
+
+/// The claim: `index --staged` says in its outcome what it did with an extension's generated
+/// file, staged and its working copy out of date on a first run, then already current. Mutation
+/// checked: `(rel, IndexState::Staged)` made `(rel, IndexState::Rewritten)` where `index_staged`
+/// extends its files; caught.
+#[test]
+fn index_staged_holds_what_it_did_with_an_extensions_file_in_its_outcome() {
+    let (_scratch, manifest, mut extensions) = listing_project("index-staged-outcome");
+    let listing = PathBuf::from("listing.md");
+    let state = |outcome: &IndexOutcome| {
+        outcome
+            .files
+            .iter()
+            .find(|(rel, _)| *rel == listing)
+            .map(|(_, state)| *state)
+    };
+    let first = commands::index(&manifest, IndexMode::Staged, &[], &mut extensions)
+        .expect("the index runs");
+    assert_eq!(state(&first), Some(IndexState::Staged));
+    assert!(
+        first.out_of_date.contains(&listing),
+        "{:?}",
+        first.out_of_date
+    );
+    assert_eq!(first.failure, None);
+    let second = commands::index(&manifest, IndexMode::Staged, &[], &mut extensions)
+        .expect("the index runs");
+    assert_eq!(state(&second), Some(IndexState::Current));
+}
+
+/// The claim: `check --fix` lists in its outcome the extension's file it wrote, beside the
+/// judgement of the final check. Mutation checked: `FixedFile::Regenerated(rel)` made
+/// `FixedFile::Installed(rel)` where `into_working_tree` records a generated file it wrote; caught.
+#[test]
+fn check_fix_holds_an_extensions_file_it_wrote_and_its_judgement_in_its_outcome() {
+    let (_scratch, manifest, mut extensions) = listing_project("fix-outcome");
+    let outcome =
+        commands::check(&manifest, CheckMode::Fix, &[], &mut extensions).expect("the fix runs");
+    assert_eq!(
+        outcome.fixed,
+        [FixedFile::Regenerated(PathBuf::from("listing.md"))]
+    );
+    let judgement = outcome.judgement().expect("the final check ran");
+    assert!(!judgement.failed(), "{:?}", judgement.report.findings);
+}
+
+/// An extension whose check raises one finding carrying `fix`, and whose message check raises
+/// one finding with no place where `message_finding`.
+struct MisFixing {
+    fix: Option<Fix>,
+    message_finding: bool,
+}
+
+impl Extension for MisFixing {
+    fn tables(&self) -> &'static [&'static str] {
+        &[]
+    }
+
+    fn resolve(&mut self, _: &Manifest) -> Resolution {
+        Resolution::default()
+    }
+
+    fn checks(&self) -> &'static [&'static str] {
+        &["fixing"]
+    }
+
+    fn dump(&self, _: &Model) -> Vec<DumpRow> {
+        Vec::new()
+    }
+
+    fn prepare(
+        &mut self,
+        _: &Manifest,
+        _: &Model,
+        _: Tree<'_>,
+        _: Purpose,
+    ) -> Result<Box<dyn Prepared>, String> {
+        Ok(Box::new(MisFixing {
+            fix: self.fix.clone(),
+            message_finding: self.message_finding,
+        }))
+    }
+}
+
+impl Prepared for MisFixing {
+    fn check(&self, _: &Model, _: &Manifest, _: &Inputs) -> ExtensionReport {
+        let mut report = ExtensionReport::default();
+        if let Some(fix) = &self.fix {
+            report.findings.push(Finding::from(
+                Custom::in_file("fixing", "check", "README.md", "what", "action")
+                    .with_fix(fix.clone()),
+            ));
+        }
+        report
+    }
+
+    fn check_message(&self, _: &Document) -> Vec<Finding> {
+        if self.message_finding {
+            vec![Finding::from(Custom::new(
+                "fixing", "nowhere", None, "what", "action",
+            ))]
+        } else {
+            Vec::new()
+        }
+    }
+
+    fn generated(&self, _: &Model, _: &Manifest) -> Vec<knowledge_architect::extension::Generated> {
+        Vec::new()
+    }
+}
+
+/// A copy of `dirhome` with every file staged, and its manifest configured with `extension`.
+fn configured_copy(
+    tag: &str,
+    extension: Box<dyn Extension>,
+) -> (tempfile::TempDir, Manifest, Vec<Box<dyn Extension>>) {
+    let scratch = tempfile::TempDir::with_prefix(format!("klarch-{tag}-")).expect("a scratch");
+    let root = scratch.path();
+    copy_tree(&mocks().join("dirhome"), root);
+    git(root, &["init", "-q"]);
+    git(root, &["add", "-A"]);
+    let mut manifest = Manifest::load(root).expect("the copy's manifest");
+    let mut extensions = vec![extension];
+    configure(&mut manifest, &mut extensions);
+    (scratch, manifest, extensions)
+}
+
+/// The claim: an extension's fix that writes a generated file with bytes its generator did not
+/// compute is refused before any write, whoever raised it, per `principle@safe-fix-definition`.
+/// Mutation checked: in `admitted`, `if listed == text {` made `if true {`; caught.
+#[test]
+fn check_fix_refuses_a_write_of_bytes_no_generator_computed() {
+    let index = "docs/open-issues/index.md";
+    let (scratch, manifest, mut extensions) = configured_copy(
+        "fix-foreign-bytes",
+        Box::new(MisFixing {
+            fix: Some(Fix::Write {
+                path: PathBuf::from(index),
+                text: "not a listing\n".to_string(),
+            }),
+            message_finding: false,
+        }),
+    );
+    let before = std::fs::read_to_string(scratch.path().join(index)).expect("the index");
+    let outcome =
+        commands::check(&manifest, CheckMode::Fix, &[], &mut extensions).expect("the fix runs");
+    assert_eq!(outcome.fixed, []);
+    assert!(
+        matches!(&outcome.end, CheckEnd::Refused(why) if why.contains(index)),
+        "{:?}",
+        outcome.end
+    );
+    assert_eq!(
+        std::fs::read_to_string(scratch.path().join(index)).expect("the index"),
+        before
+    );
+}
+
+/// The claim: in `commits`, an extension's message finding with no place is a finding of its
+/// commit's message as a whole, so it names its commit. Mutation checked: the arm of `relabelled`
+/// that sets the source of a finding with none removed; caught.
+#[test]
+fn commits_names_the_commit_of_a_message_finding_with_no_place() {
+    let (scratch, manifest, mut extensions) = configured_copy(
+        "commits-placeless",
+        Box::new(MisFixing {
+            fix: None,
+            message_finding: true,
+        }),
+    );
+    let root = scratch.path();
+    let commit = |args: &[&str]| {
+        let mut all = vec![
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@example.com",
+            "commit",
+            "-q",
+        ];
+        all.extend_from_slice(args);
+        git(root, &all);
+    };
+    commit(&["-m", "The base"]);
+    commit(&["--allow-empty", "-m", "One"]);
+    let outcome = commands::commits(&manifest, "HEAD~1..HEAD", &[], &mut extensions)
+        .expect("the run completes");
+    let head = String::from_utf8(
+        std::process::Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(root)
+            .output()
+            .expect("git runs")
+            .stdout,
+    )
+    .expect("a name");
+    assert_eq!(
+        outcome
+            .findings
+            .iter()
+            .map(|f| f.source().cloned())
+            .collect::<Vec<_>>(),
+        [Some(Source::Message {
+            commit: Some(CommitId(head.trim().to_string())),
+            region: None,
+        })]
     );
 }
 

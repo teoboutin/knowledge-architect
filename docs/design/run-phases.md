@@ -57,7 +57,7 @@ no model exists yet: its guarantee is that it judges every destination before it
 `design@create@init-asks-no-confirmation`, and it writes the indexes, as `check --fix` does, only
 once the three phases find nothing over what it wrote. `check --fix` writes
 nothing over such a model either, an installed file included; it prints the stopped report and
-exits 1, per `design@check@fix-before-the-checks`. `commits` judges
+exits 1, per `design@check@fixes-after-a-full-check`. `commits` judges
 no message's references against a commit whose tree stops early, and says so, since a message
 judged against an incomplete entity table is judged against nothing. The scan for citations of the
 range by SHA needs no entity table, so it still reads that message, per
@@ -68,3 +68,25 @@ would have every writer do.
 **Relies on:**
 
 - `design@knowledge-architect@phases-gate-the-report`
+
+### A run's findings are ordered where the run collects each family, `agents` first and each family by its source, and the renderer prints them in that order `##findings-ordered-where-collected`
+
+A report holds its findings, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`, in the
+order a reader acts on them: the families in the order the run
+calls them, `agents` first, then the other built-in families, then each extension in registration
+order; inside a family, by source, a source's path and then its region's start, a finding with no
+source first, a sort that keeps the order of findings at one place. `model` sorts each family of
+phases 1 to 3 as it collects it, and `check` each family of the last phase and each extension's,
+with the one function `sort_by_source` of `model`; `render` prints the report as it is and sorts
+nothing.
+
+`agents` comes first since a stale install explains a reference finding below it: a missing shipped
+file's entities are unresolved, and the install is the repair of both. The rival, one sort by path
+and line at the renderer, loses that order, since the findings of `agents` and of `references` on
+one file would interleave; it would also need a rank of each extension's `Custom` findings among the
+built-in families, which no type carries. `commits` keeps the same order inside each commit, its
+tree's findings before its message's, and orders the commits as the range lists them.
+
+**Relies on:**
+
+- `design@knowledge-architect@a-finding-is-an-enum-of-kinds`

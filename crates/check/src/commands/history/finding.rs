@@ -94,7 +94,8 @@ pub enum Unloadable {
         /// The paths.
         paths: Vec<PathBuf>,
     },
-    /// The snapshot holds the manifest as a link, which is read as no document.
+    /// The snapshot holds the manifest as a link, which is read as no document: the file is there
+    /// on disk, so staging it is no repair.
     ManifestLinked {
         /// The kind of link.
         link: Link,

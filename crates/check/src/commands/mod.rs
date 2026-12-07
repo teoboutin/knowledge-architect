@@ -22,8 +22,8 @@ pub mod output;
 
 mod outcome;
 pub use outcome::{
-    CheckEnd, CheckOutcome, CommitVerdict, CommitsOutcome, FixedFile, IndexOutcome, IndexState,
-    InstallOutcome, Judgement, ModelDump, Outcome,
+    CheckEnd, CheckOutcome, CommitCause, CommitVerdict, CommitsOutcome, FixedFile, IndexOutcome,
+    IndexState, InstallOutcome, Judgement, ModelDump, Outcome,
 };
 
 pub(crate) mod apply;
@@ -485,7 +485,7 @@ pub(super) fn judgement(
     tree: Option<&'static str>,
     context: crate::model::RenderContext,
 ) -> Judgement {
-    let untracked = render::untracked_files(&report.findings, model.untracked());
+    let untracked = untracked_files(&report.findings, model.untracked());
     Judgement {
         report,
         untracked,
@@ -504,7 +504,7 @@ fn working_tree(manifest: &Manifest) -> crate::model::RenderContext {
 
 /// Apply the safe fixes `design@check@fix-scope` admits, then run the full check: `check --fix`, per
 /// `design@check@check-fix-flag`, `principle@safe-fix-definition` and
-/// `design@check@fix-before-the-checks`.
+/// `design@check@fixes-after-a-full-check`.
 ///
 /// **A fix is safe when its bytes are determined by the tree and the pinned version, and it
 /// writes or removes only files of the installer's namespace or of the generated list.** Two pass that test: the install
@@ -627,15 +627,18 @@ fn fix_then_check(
         )));
     }
     let inputs = gathered.inputs();
+    // **A file git does not list is never removed**: the unshipped files are those of the
+    // namespace in git's listing, which the survey read, never a walk of the filesystem, which
+    // would remove an ignored file in the namespace, such as an editor's swap file.
     let listed = apply::Listed {
-        installed: inputs.shipped.iter().map(|(rel, _)| rel.clone()).collect(),
+        installed: inputs.shipped.to_vec(),
         unshipped: inputs
             .installed
             .iter()
             .filter(|(rel, _)| !inputs.shipped.iter().any(|(s, _)| s == rel))
             .map(|(rel, _)| rel.clone())
             .collect(),
-        generated: generated.into_iter().map(|(rel, _)| rel).collect(),
+        generated,
     };
     let applied = match apply::apply(
         manifest.root(),
@@ -719,7 +722,7 @@ fn index_working(
         })
         .collect();
     let listed = apply::Listed {
-        generated: generated.iter().map(|(rel, _)| rel.clone()).collect(),
+        generated: generated.clone(),
         ..apply::Listed::default()
     };
     let applied = apply::apply(
@@ -738,7 +741,7 @@ fn index_working(
         command: manifest.command().to_string(),
         failure: applied.failure,
     };
-    for rel in listed.generated {
+    for (rel, _) in listed.generated {
         if fixes.iter().all(|fix| fix.path() != rel) {
             outcome.files.push((rel, IndexState::Current));
         } else if applied.done.contains(&FixedFile::Regenerated(rel.clone())) {
@@ -823,6 +826,23 @@ fn check_destinations(
         }
     }
     Ok(())
+}
+
+/// The files of `findings` that git does not track, the manifest left out, for a [`Judgement`].
+///
+/// The manifest is left out: it is read because it is the manifest, not because the walk lists
+/// it, so neither moving it out nor ignoring it is a way out, and the note would say both.
+fn untracked_files(
+    findings: &[crate::Finding],
+    untracked: &std::collections::HashSet<PathBuf>,
+) -> std::collections::BTreeSet<PathBuf> {
+    findings
+        .iter()
+        .filter_map(crate::Finding::path)
+        .filter(|file| untracked.contains(*file))
+        .filter(|file| *file != Path::new(crate::MANIFEST_NAME))
+        .map(Path::to_path_buf)
+        .collect()
 }
 
 #[cfg(test)]

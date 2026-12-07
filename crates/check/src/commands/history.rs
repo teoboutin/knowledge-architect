@@ -18,7 +18,7 @@ pub(super) use tree::{check_staged, generated_list, index_staged, staged_generat
 use tree::{commit_tree, Assembly, Depth};
 pub use tree::{generated_files_of_commit, NotGenerated};
 
-use super::outcome::{CommitVerdict, CommitsOutcome};
+use super::outcome::{CommitCause, CommitVerdict, CommitsOutcome};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
@@ -198,7 +198,7 @@ fn site(finding: &Finding) -> Site<'_> {
 }
 
 /// The same findings, each a finding of the message of the commit `sha`, at the region it had in
-/// the document the message was parsed as.
+/// the document the message was parsed as, or over the whole message for one with no place.
 fn relabelled(findings: Vec<Finding>, sha: &str) -> Vec<Finding> {
     findings
         .into_iter()
@@ -213,6 +213,13 @@ fn relabelled(findings: Vec<Finding>, sha: &str) -> Vec<Finding> {
                     commit: Some(CommitId(sha.to_string())),
                     region,
                 };
+            } else if let Finding::Custom(custom) = &mut f {
+                // An extension's finding with no place is about the message as a whole, so it
+                // still names its commit.
+                custom.source = Some(FindingSource::Message {
+                    commit: Some(CommitId(sha.to_string())),
+                    region: None,
+                });
             }
             f
         })
@@ -289,14 +296,11 @@ pub fn commits(
                 // changes the manifest format puts that change in its first commit, or is squashed,
                 // per `design@check@every-commit-judged-by-the-tip-checker`; a git read that failed
                 // is no fault of the branch, and its repair is git's.
-                let why = cause.why();
-                findings.push(of_message(sha, CommitsFinding::TreeDoesNotLoad { cause }).into());
                 summary.push((
                     short.to_string(),
-                    CommitVerdict::Failed {
-                        why: format!("its tree does not load: {why}"),
-                    },
+                    CommitVerdict::of(vec![CommitCause::DoesNotLoad(cause.clone())]),
                 ));
+                findings.push(of_message(sha, CommitsFinding::TreeDoesNotLoad { cause }).into());
                 previous = None;
                 continue;
             }
@@ -325,11 +329,10 @@ pub fn commits(
                 f
             }));
             if let Some(phase) = tree.stopped {
-                let mut why = format!(
-                    "its tree stops at phase {} with {trouble} finding(s); its message was \
-                     judged against nothing",
-                    phase.number()
-                );
+                causes.push(CommitCause::Stopped {
+                    phase,
+                    findings: trouble,
+                });
                 // The citation scan needs no entity table and no verdict: the manifest, the
                 // message, the documents and the range's SHAs. A tree stopped at phase 2 or 3
                 // has all four, so its citations are reported in this run rather than in the
@@ -341,14 +344,13 @@ pub fn commits(
                         crate::git::commit_message(root, sha).map_err(|e| e.to_string())?;
                     let cited = branch_sha_findings(sha, &message, &tree, &shas, range);
                     if !cited.is_empty() {
-                        why.push_str(&format!(
-                            "; it cites the range by SHA {} time(s)",
-                            cited.len()
-                        ));
+                        causes.push(CommitCause::CitesShas {
+                            citations: cited.len(),
+                        });
                     }
                     findings.extend(cited);
                 }
-                summary.push((short.to_string(), CommitVerdict::Failed { why }));
+                summary.push((short.to_string(), CommitVerdict::of(causes)));
                 if phase == check::Phase::Resolution {
                     // Phase 1 failed and nothing of the tree was read, so it serves as no
                     // parent. An empty tree kept as a parent would not be the same: a finding
@@ -367,7 +369,7 @@ pub fn commits(
             }
             // The tree reached the last phase, so its message is judged below and its own
             // findings join this cause.
-            causes.push(format!("its tree fails {trouble} finding(s)"));
+            causes.push(CommitCause::TreeFails { findings: trouble });
         }
 
         // The parent model is the previous commit's where the walk followed the parent chain,
@@ -415,14 +417,16 @@ pub fn commits(
         let ignored = match message_ignored(root, &message, &tree, parent.map(|(a, _)| a)) {
             Ok(ignored) => ignored,
             Err(reason) => {
-                causes.push("git refused the ignore question of its message".to_string());
+                causes.push(CommitCause::IgnoreRefused);
                 findings.push(of_message(sha, CommitsFinding::IgnoreRefused { reason }).into());
                 HashSet::new()
             }
         };
         let found = judge_message(&message, &tree, &entities, parent, &ignored);
         if !found.is_empty() {
-            causes.push(format!("its message carries {} finding(s)", found.len()));
+            causes.push(CommitCause::MessageFindings {
+                findings: found.len(),
+            });
         }
         findings.extend(relabelled(found, sha));
         // **Read from this commit's own manifest**, as everything a commit is judged against
@@ -433,7 +437,9 @@ pub fn commits(
             Vec::new()
         };
         if !cited.is_empty() {
-            causes.push(format!("it cites the range by SHA {} time(s)", cited.len()));
+            causes.push(CommitCause::CitesShas {
+                citations: cited.len(),
+            });
         }
         findings.extend(cited);
         summary.push((short.to_string(), CommitVerdict::of(causes)));

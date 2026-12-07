@@ -199,8 +199,8 @@ command of an extension run the first three phases too, and
 write no generated file while one of them holds anything; `init`, which writes where no project
 exists yet, checks every destination before its first write instead, and writes the indexes only
 once the three phases find nothing. `index` and an extension's command refuse
-with exit 2; `check --fix` prints the stopped report and exits 1, having installed agent files
-before that gate when they needed it, since their bytes do not depend on the model: an index generated over an incomplete model lists rows nobody asked for.
+with exit 2; `check --fix` prints the stopped report and exits 1, with nothing written, an
+installed file included: an index generated over an incomplete model lists rows nobody asked for.
 
 **`check --fix` applies the safe fixes `design@check@fix-scope` admits, then runs the check**, per
 `design@check@check-fix-flag`. A fix is safe, per `principle@safe-fix-definition`, when its
@@ -213,7 +213,7 @@ file. An installed or generated file that differs by its line endings alone, as 
 `fixed: removed <path> (installed)`, before the report. Every other finding's repair is a choice,
 or touches git or a hand-written file, and stays the reader's.
 
-- The order, per `design@check@fix-before-the-checks`: a manifest holding a refused declaration
+- The order, per `design@check@fixes-after-a-full-check`: a manifest holding a refused declaration
   writes nothing; then the full check, whose stop at the first three phases writes nothing; then
   every refusal, the partial commit's mismatch below among them, before the first write; then the
   fixes the findings carry, the agent files and the generated files; then the full check again,
@@ -225,7 +225,7 @@ or touches git or a hand-written file, and stays the reader's.
   `check --staged`, to commit the staged changes; `index`, to fix the working tree as a whole.
   Staged with a partial commit, the files `--fix` writes would make a commit whose tree fails. A
   file already current on disk is not written, so it is not refused, and after `index` the run
-  writes nothing and refuses nothing. It exits 2, or 1 when agent files were already installed.
+  writes nothing and refuses nothing. The refusal comes before the first write, so it exits 2.
   Where no staged tree is there to commit, an unmerged index, a staged tree holding no manifest or
   one stopped in phases 1 to 3, `--fix` compares nothing and runs; any other failure to compute the staged side,
   such as an extension that cannot prepare over a snapshot, refuses the same way, naming it.

@@ -5,7 +5,7 @@
 
 use std::process::Command;
 
-use knowledge_architect_check::commands::{CheckMode, CommitVerdict, CommitsOutcome};
+use knowledge_architect_check::commands::{CheckMode, CommitCause, CommitVerdict, CommitsOutcome};
 use knowledge_architect_check::{
     CommitId, CommitsFinding, Finding, Found, IdForm, LevelRepair, ReferencesFinding, Region,
     Source,
@@ -93,10 +93,10 @@ fn outside_form(id: &str, how: IdForm, forms: &[&str]) -> ReferencesFinding {
     }
 }
 
-/// The verdict of a commit that failed for `why`.
-fn failed(why: &str) -> CommitVerdict {
+/// The verdict of a commit that failed for each of `causes`, in order.
+fn failed<const N: usize>(causes: [CommitCause; N]) -> CommitVerdict {
     CommitVerdict::Failed {
-        why: why.to_string(),
+        causes: causes.to_vec(),
     }
 }
 
@@ -155,7 +155,10 @@ fn a_message_naming_nothing_that_exists_fails_and_names_the_commit_and_the_line(
     let outcome = commits_since(&history, &base);
     assert_eq!(
         verdicts(&outcome),
-        [(sha.as_str(), &failed("its message carries 1 finding(s)"))]
+        [(
+            sha.as_str(),
+            &failed([CommitCause::MessageFindings { findings: 1 }])
+        )]
     );
     assert_eq!(
         outcome.findings,
@@ -290,7 +293,7 @@ fn a_commit_failing_on_its_message_alone_is_counted_failed() {
     let clean = history.commit("A subject line\n\nIt argues from `design@tiny@tiny-anchor`.\n");
     let sha = history
         .commit("A subject line\n\nIt names `design@tiny@nothing` and `design@tiny@none`.\n");
-    let carries_two = failed("its message carries 2 finding(s)");
+    let carries_two = failed([CommitCause::MessageFindings { findings: 2 }]);
     let outcome = commits_since(&history, &base);
     assert_eq!(
         verdicts(&outcome),
@@ -422,10 +425,10 @@ fn a_message_span_git_refuses_to_ask_about_fails_its_commit_alone() {
         verdicts(&outcome),
         [(
             sha.as_str(),
-            &failed(
-                "git refused the ignore question of its message; \
-                 its message carries 1 finding(s)"
-            )
+            &failed([
+                CommitCause::IgnoreRefused,
+                CommitCause::MessageFindings { findings: 1 }
+            ])
         )]
     );
     the_ignore_refusal(&history, &outcome, &sha);
@@ -450,10 +453,7 @@ fn a_refused_message_ignore_batch_fails_a_commit_that_has_nothing_else_wrong() {
     assert!(outcome.failed());
     assert_eq!(
         verdicts(&outcome),
-        [(
-            sha.as_str(),
-            &failed("git refused the ignore question of its message")
-        )]
+        [(sha.as_str(), &failed([CommitCause::IgnoreRefused]))]
     );
     let repair = the_ignore_refusal(&history, &outcome, &sha);
     assert!(repair.starts_with(CORRECT_SPAN_REPAIR), "{repair}");
@@ -490,10 +490,7 @@ fn a_span_correct_in_its_commit_and_refused_through_the_tip_s_link_names_no_rewo
     assert_eq!(
         verdicts(&outcome),
         [
-            (
-                added.as_str(),
-                &failed("git refused the ignore question of its message")
-            ),
+            (added.as_str(), &failed([CommitCause::IgnoreRefused])),
             (linked.as_str(), &CommitVerdict::Passed),
         ]
     );

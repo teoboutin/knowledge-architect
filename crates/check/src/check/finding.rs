@@ -21,7 +21,10 @@ use crate::model::{Custom, Fix, Found, ModelFinding, RenderContext, Source};
 /// through [`Finding::source`], [`Finding::texts`], [`Finding::fix`] and [`Finding::custom`], and
 /// an extension builds the variant `Custom` alone. Every other variant, and the family enums, are
 /// internal, as the text a variant renders is: what [`Finding::texts`] returns, and what the binary
-/// prints of a finding, changes in any release, so a project never pins it.
+/// prints of a finding, changes in any release, so a project never pins it. The decisions are
+/// `design@knowledge-architect@a-finding-is-an-enum-of-kinds`,
+/// `design@knowledge-architect@an-extension-builds-only-custom` and
+/// `design@knowledge-architect@printed-output-internal-unless-named`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Finding {
     /// A finding of phases 1 to 3, or of a reader of `model`.
@@ -80,6 +83,9 @@ impl Finding {
     }
 
     /// What is wrong, and what to do about it, as the run that judged `context`'s tree prints them.
+    ///
+    /// A caller outside this project passes `&Default::default()`, the texts of a run of `klarch`
+    /// over the working tree: the context's type is internal.
     pub fn texts(&self, context: &RenderContext) -> (String, String) {
         by_variant!(self,
             found => found.kind.texts(context),
@@ -118,7 +124,9 @@ impl Finding {
         self.source().and_then(Source::line)
     }
 
-    /// The family that produced it, as the `checked:` line names the families.
+    /// The family that produced it, as the `checked:` line names the families of the last phase;
+    /// `model` for a finding of phases 1 to 3, `commits` for one `commits` raises itself, and an
+    /// extension's check name for its `Custom`.
     pub fn check(&self) -> &'static str {
         match self {
             Finding::Model(finding) => finding.custom().map_or("model", |c| c.check),
@@ -168,7 +176,8 @@ impl From<ModelFinding> for Finding {
 
 impl Finding {
     /// The finding's two lines as the run that judged `context`'s tree prints them: its location
-    /// and its statement, then its repair. Internal, as the texts are.
+    /// and its statement, then its repair. Internal, as the texts are; a caller outside this project
+    /// passes `&Default::default()`, as for the texts.
     pub fn rendered(&self, context: &RenderContext) -> String {
         match self {
             Finding::Model(finding) => finding.rendered(context),

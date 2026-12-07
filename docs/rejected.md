@@ -341,16 +341,24 @@ no version number, because major and minor both bump 0.MINOR.
 `live`. A finding would hold a kind, as a string `{ check, name }` or as an enum, and the two texts
 its site formats. The site writes both, so the kind can disagree with the text, and a test that
 compares the kind passes over a wrong text; a kind held as a string also fails silently when it is
-renamed, as the classifiers that told a finding by its text did. The variant that holds its bricks,
-whose text the crate holding it builds, has one source for both.
+renamed, as the classifiers that told a finding by its text did.
 
 ### An extension that builds the checker's variants and gets their text `##extension-builds-the-checker-s-variants`
 
 `live`. An extension would raise a kind of the checker, such as a dangling reference, and get the
 checker's text for it. Every variant and its bricks would then be consumer interface, so a check
 removed with its variant, or a variant reshaped, would be a breaking change of the library. It
-stays live as a fork's choice: the owner ranked internal variants above one text per kind for an
+stays live as a fork's choice: the session ranked internal variants above one text per kind for an
 extension, which no goal ranks.
+
+### Every form of `klarch` the installed text has an agent read made consumer interface `##forms-the-installed-text-reads-made-interface`
+
+`live`. Each printed form of `klarch` that an installed skill or agent reads and acts on, such as a
+finding's line, the notice naming the phases a stopped run did not judge, or a command's summary,
+would be consumer interface of `cli`, so a change of its wording would take a changelog entry and a
+bump, from `goal@agents-get-a-complete-workflow`: a change of such a form changes what a project's
+agents do. The installed text and the binary ship in one version, at one exact pin, so a change of
+the form reaches a project only with the text that reads it.
 
 ### A machine-readable form of the checker's output made consumer interface `##machine-readable-checker-output`
 

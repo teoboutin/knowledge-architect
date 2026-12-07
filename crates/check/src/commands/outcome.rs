@@ -10,7 +10,8 @@
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
-use crate::check::Report;
+use crate::check::{Phase, Report};
+use crate::commands::history::finding::Unloadable;
 use crate::model::RenderContext;
 use crate::Finding;
 
@@ -93,25 +94,53 @@ pub enum CommitVerdict {
     /// Nothing of the run's findings belongs to it: its tree, its message and its citations
     /// all passed.
     Passed,
-    /// At least one finding of the run belongs to it. `why` names every source, joined by
-    /// `; `: its tree does not load, its tree carries findings, its message carries findings,
-    /// or it cites the range by SHA. Where its tree stopped before the last phase, `why` says
-    /// its message was judged against nothing.
+    /// At least one finding of the run belongs to it, for each of its causes, in the order the
+    /// commit was judged: its tree, then its message, then its citations.
     Failed {
-        /// Every cause, joined by `; `.
-        why: String,
+        /// Every cause, at least one.
+        causes: Vec<CommitCause>,
+    },
+}
+
+/// Why a commit of a `commits` range failed: one source of findings it carries.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CommitCause {
+    /// Its tree does not load under the tip checker, so nothing else of it was judged.
+    DoesNotLoad(Unloadable),
+    /// Its tree stopped before the last phase with this many findings, so its message was
+    /// judged against nothing.
+    Stopped {
+        /// The phase that found something.
+        phase: Phase,
+        /// How many findings that phase made.
+        findings: usize,
+    },
+    /// Its tree reached the last phase and carries this many findings.
+    TreeFails {
+        /// How many.
+        findings: usize,
+    },
+    /// git refused to say whether the paths its message names are ignored.
+    IgnoreRefused,
+    /// Its message carries this many findings.
+    MessageFindings {
+        /// How many.
+        findings: usize,
+    },
+    /// Its message cites a commit of the range by SHA this many times.
+    CitesShas {
+        /// How many citations.
+        citations: usize,
     },
 }
 
 impl CommitVerdict {
     /// Passed when nothing failed, and failed with every cause otherwise.
-    pub(crate) fn of(causes: Vec<String>) -> Self {
+    pub(crate) fn of(causes: Vec<CommitCause>) -> Self {
         if causes.is_empty() {
             CommitVerdict::Passed
         } else {
-            CommitVerdict::Failed {
-                why: causes.join("; "),
-            }
+            CommitVerdict::Failed { causes }
         }
     }
 }
@@ -126,7 +155,12 @@ pub struct CommitsOutcome {
     pub commits: Vec<(String, CommitVerdict)>,
     /// Each generated file more than one commit fails on, with the number of those commits.
     pub shared_generated: Vec<(PathBuf, usize)>,
-    /// Every finding of every commit, in the order they were judged.
+    /// Every finding of every commit, in the order they were judged: commit by commit, oldest
+    /// first, and in each its tree's, then its message's, then its citations'. The findings of one
+    /// commit's tree are sorted as `check` sorts them; the run is not sorted by family across
+    /// commits, since a reader repairs a branch commit by commit, and an order by family over
+    /// the whole run would also need a rank of each extension's `Custom` findings that no type
+    /// carries.
     pub findings: Vec<Finding>,
     /// What the findings' texts are rendered against: the project's declared command and one
     /// commit's tree.
@@ -182,9 +216,9 @@ pub enum InstallOutcome {
     NoHarness,
     /// The installed set is the shipped one afterwards.
     Installed {
-        /// Each file written, in the order written.
+        /// Each file written, sorted by path.
         written: Vec<PathBuf>,
-        /// Each file of the installer's namespace removed, in the order removed.
+        /// Each file of the installer's namespace removed, sorted by path.
         deleted: Vec<PathBuf>,
         /// Whether the root CLAUDE.md, read as text, does not import the primer on its first line,
         /// which the install says and does not write.

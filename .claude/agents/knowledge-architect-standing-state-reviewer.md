@@ -53,6 +53,9 @@ every tripwire entry as a row; `issues <anchor>` narrows to one anchor, and
 
 Grepping the one issue directory or tripwires home you happen to think of is not the check.
 
+**An issue directory nothing declares is no register home**: none of the three reports it or counts
+its entries, so one the diff adds where the manifest declares no issue register is yours to report.
+
 ## Re-read every tripwire and every deferred trigger `##reread-standing-entries`
 
 **Every Component carries a tripwires home, `register@*@tripwire`, one file or a directory.** A tripwire guards a recorded decision, and a decision lives in the Component it is

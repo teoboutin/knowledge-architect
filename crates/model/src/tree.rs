@@ -11,12 +11,13 @@
 use std::path::{Path, PathBuf};
 
 use crate::entity::{self, Anchor, Anchors, Constructed, Home};
-use crate::finding::{Found, ModelFinding};
+use crate::finding::{Found, ModelFinding, Region};
 use crate::git::EntryKind;
 use crate::manifest::{
     Manifest, Register, Shape, MANIFEST_NAME, MILESTONE_REGISTER, SPEC_REGISTER,
 };
 use crate::model::Model;
+use crate::source::Trouble;
 
 use crate::phases::TreeInputs;
 
@@ -59,12 +60,22 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
     // file, and the guard the premortem named for a grammar that changes under an upgrade.
     for doc in model.documents() {
         if let Some(trouble) = &doc.parsed.trouble {
-            out.push(ModelFinding::from(Found::at(
+            // A comment that never closes parks every line from its opening to the file's end,
+            // so its finding covers them, per `design@model@finding-source-is-data`; any other
+            // trouble is about the file as the parser met it, at its first line.
+            let region = match trouble {
+                Trouble::UnclosedComment { line } => {
+                    let last = u32::try_from(doc.text.lines().count()).unwrap_or(u32::MAX);
+                    Region::lines(*line, last.max(*line))
+                }
+                _ => Region::line(1),
+            };
+            out.push(ModelFinding::from(Found::over(
                 TreeFinding::Unparsed {
                     trouble: trouble.clone(),
                 },
                 &doc.rel,
-                1,
+                region,
             )));
         }
         // A heading markdown shows and the scanner does not read opens a section no check
@@ -2342,6 +2353,39 @@ mod plans_tests {
         }
     }
 
+    /// The claim: an HTML comment that never closes is a finding over every line it parks, from
+    /// its opening to the file's last line. Mutation checked: the region made `Region::line(1)`;
+    /// caught.
+    #[test]
+    fn an_unclosed_comment_covers_the_lines_it_parks() {
+        let manifest = declaring("");
+        let present: HashSet<PathBuf> = all_of("").iter().map(PathBuf::from).collect();
+        let directories = crate::phases::testing::implied_directories(&present);
+        let inputs = TreeInputs {
+            present: &present,
+            directories: &directories,
+            outside: &[],
+            ignored: &HashSet::new(),
+            tracked_and_ignored: &[],
+            refused: &[],
+            links: &[],
+        };
+        let model = Model::from_documents(vec![(
+            PathBuf::from("notes.md"),
+            "# Notes\n\n<!-- parked\n\ntext\n".to_string(),
+        )]);
+        let found = check(&model, &manifest, &inputs);
+        let regions: Vec<Option<Region>> = found
+            .iter()
+            .filter(|f| matches!(f, ModelFinding::Tree(t) if matches!(t.kind, TreeFinding::Unparsed { .. })))
+            .map(|f| match f.source() {
+                Some(crate::finding::Source::File { region, .. }) => *region,
+                other => panic!("{other:?}"),
+            })
+            .collect();
+        assert_eq!(regions, [Some(Region::lines(3, 5))]);
+    }
+
     /// The claim: a heading markdown reads and the checker does not names the repair for a line
     /// meant as a heading and for a line of `-` or `=` meant as none: one kind, whose texts name
     /// both. A regression guard: no logic chooses between the two.
@@ -2367,6 +2411,14 @@ mod plans_tests {
         assert_eq!(
             found,
             [("notes.md:3".to_string(), TreeFinding::UnreadHeading)]
+        );
+        // The two repairs are `design@model@headings-open-with-hash-marks`'s, so a fragment of
+        // each is the claim, per `design@knowledge-architect@cause-text-by-fragment-unless-absence`.
+        let (_, action) = TreeFinding::UnreadHeading.texts(&RenderContext::default());
+        assert!(action.contains("opens with `#` marks"), "{action}");
+        assert!(
+            action.contains("put a blank line above that line"),
+            "{action}"
         );
     }
 

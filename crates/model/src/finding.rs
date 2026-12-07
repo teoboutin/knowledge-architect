@@ -10,10 +10,13 @@ use crate::tree::TreeFinding;
 /// A finding of phases 1 to 3, or of a reader of `model` that judges no tree, such as the resolver.
 ///
 /// One variant per family of `model`, each wrapping that family's enum, and `Custom`, which an
-/// extension raises in phases 1 and 2. The variants but `Custom`, and their bricks, are internal to
+/// extension raises in phase 1, as a complaint of its tables. The variants but `Custom`, and their bricks, are internal to
 /// knowledge-architect, as the text they render is; a consumer reads a finding through [`ModelFinding::source`],
 /// [`ModelFinding::texts`] and [`ModelFinding::custom`], and an extension builds the variant
 /// `Custom` alone. The text a variant renders changes in any release, so a project never pins it.
+/// The decisions are `design@knowledge-architect@a-finding-is-an-enum-of-kinds`,
+/// `design@knowledge-architect@an-extension-builds-only-custom` and
+/// `design@knowledge-architect@printed-output-internal-unless-named`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum ModelFinding {
     /// A finding of the manifest's resolution, phase 1. Internal.
@@ -42,12 +45,14 @@ pub struct Found<K> {
 impl<K> Found<K> {
     /// A finding at a one-based line of a file, spelled as [`Custom::at`] spells it.
     pub fn at(kind: K, file: impl AsRef<Path>, line: u32) -> Self {
+        Found::over(kind, file, Region::line(line))
+    }
+
+    /// A finding over `region` of `file`, which may span several lines.
+    pub fn over(kind: K, file: impl AsRef<Path>, region: Region) -> Self {
         Found {
             kind,
-            source: Some(Source::file(
-                spelled(file.as_ref()),
-                Some(Region::line(line)),
-            )),
+            source: Some(Source::file(spelled(file.as_ref()), Some(region))),
             fix: None,
         }
     }
@@ -84,6 +89,9 @@ impl ModelFinding {
     }
 
     /// What is wrong, and what to do about it, as the run that judged `context`'s tree prints them.
+    ///
+    /// A caller outside this project passes `&Default::default()`, the texts of a run of `klarch`
+    /// over the working tree: the context's type is internal.
     pub fn texts(&self, context: &RenderContext) -> (String, String) {
         match self {
             ModelFinding::Manifest(found) => found.kind.texts(context),
@@ -163,7 +171,8 @@ impl From<Found<EntityFinding>> for ModelFinding {
 
 impl ModelFinding {
     /// The finding's two lines as the run that judged `context`'s tree prints them: its location
-    /// and its statement, then its repair. Internal, as the texts are.
+    /// and its statement, then its repair. Internal, as the texts are; a caller outside this project
+    /// passes `&Default::default()`, as for the texts.
     pub fn rendered(&self, context: &RenderContext) -> String {
         let (what, action) = self.texts(context);
         finding_lines(self.source(), &what, &action)
@@ -199,7 +208,7 @@ pub struct Custom {
     /// What to do about it: the repair.
     pub action: String,
     /// The repair as data, where `check --fix` may apply it: one of the kinds
-    /// `design@check@fix-scope` lists, which the applier alone admits.
+    /// `design@check@fix-scope` lists, which the applier alone admits, as [`Fix`] says.
     pub fix: Option<Fix>,
 }
 
@@ -320,7 +329,13 @@ pub fn finding_lines(source: Option<&Source>, what: &str, action: &str) -> Strin
 /// A repair as data: the bytes a file of the project is to hold, or its removal.
 ///
 /// A path is project-relative. A fix is applied by the checker's applier alone, which admits only
-/// the kinds `design@check@fix-scope` lists, on a listed file, whoever produced the fix.
+/// the kinds `design@check@fix-scope` lists, on a listed file, whoever produced the fix. For an
+/// extension, that is a [`Fix::Write`] of a file its own generated list names, with the exact text
+/// its generator computed. The applier refuses a fix whose path is absolute or holds a `.` or a
+/// `..` component, that names no listed file of its kind, that writes other bytes than the listed
+/// ones, that writes one file differently from another fix, or whose path passes through a
+/// symbolic link. **One refused fix refuses the whole set**: `check --fix` then writes nothing and
+/// exits 2, so a wrong fix of an extension blocks every `check --fix` of the project.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Fix {
     /// Write `text` at `path`, creating the file where it is absent.
@@ -355,7 +370,7 @@ pub enum Source {
     File {
         /// The commit whose tree holds the file, where the run judged one commit's.
         commit: Option<CommitId>,
-        /// Repository-relative, spelled as its producer spells it.
+        /// Project-relative, spelled as its producer spells it.
         path: PathBuf,
         /// The lines, or none for the whole file.
         region: Option<Region>,
@@ -486,6 +501,20 @@ impl Region {
     pub fn line(line: u32) -> Self {
         let at = Position { line, column: None };
         Region { start: at, end: at }
+    }
+
+    /// The lines from `start` to `end`, both included, with no column.
+    pub fn lines(start: u32, end: u32) -> Self {
+        Region {
+            start: Position {
+                line: start,
+                column: None,
+            },
+            end: Position {
+                line: end,
+                column: None,
+            },
+        }
     }
 }
 

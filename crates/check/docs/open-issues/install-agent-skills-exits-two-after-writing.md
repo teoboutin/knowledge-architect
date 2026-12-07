@@ -23,7 +23,9 @@ Reproduced by an adversarial reviewer over a project `init` made, committed:
 ### Why it matters
 
 A session reading exit 2 takes the tree as it left it, against `principle@exit-code-ladder`, and the rewritten
-files reach its next commit unannounced, against `goal@agents-work-without-drift`.
+files reach its next commit unannounced, against `goal@agents-work-without-drift`. It strains
+`design@knowledge-architect@a-typed-command-returns-its-outcome`: the command returns an `Err` in
+place of an outcome that would hold what it wrote, which `check --fix` returns beside its failure.
 
 `init` outside a worktree meets the same case, through `install_into`: with a file of the namespace it cannot
 rewrite, it prints each file it wrote, then the error, exit 1, since `refuse_unwritable` covers shipped

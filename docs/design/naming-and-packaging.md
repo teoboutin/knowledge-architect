@@ -53,7 +53,8 @@ interface at the path the consumer uses, with every method a consumer can call o
 `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`: among the items that list
 holds, `Model`, `Manifest`, `Finding`, `Document` and `FindError` are defined in `model` or `check`,
 and `Entry` and `EntryKind` in `git`, which `check`'s module `extension` re-exports; and `testing`
-re-exports the items of `check`'s module `run` at its crate root.
+re-exports the items of `check`'s module `run` at its crate root. Of `Finding` and `ModelFinding`,
+every variant but `Custom` is internal, per `design@knowledge-architect@an-extension-builds-only-custom`.
 
 Every other crate is internal: `check`, `model`, `git`, `cargo-reader`, `query`, `transcript`,
 `worktree-pool`, `create` and `history`, `agent-skills` as a library, and `xtask`, the maintenance
@@ -112,12 +113,14 @@ built: data a consumer needs is offered by the Rust library, as the finding type
 `design@knowledge-architect@a-finding-is-an-enum-of-kinds`, and
 `rejected@knowledge-architect@machine-readable-checker-output` records the form not built.
 
-The nearest rival names each form the installed text has an agent read and act on, from
+The nearest rival, `rejected@knowledge-architect@forms-the-installed-text-reads-made-interface`,
+names each form the installed text has an agent read and act on, from
 `goal@agents-get-a-complete-workflow`: a change of such a form would change what a project's agents
 do. It loses because the form and the text ship in one version, so that change reaches a project
 only with the text that reads it, and the changelog entry the goal needs is owed under the row of
 what agents do differently. The owner reported, as a judgement of expected use, that a command's
-output is usually no stable interface, which agrees.
+output is usually no stable interface, with documented exceptions left open, such as the verdict,
+which agrees.
 
 ### The crates of the checker's tools are facades, every module but a role module private `##api-facade`
 
@@ -209,26 +212,17 @@ The design this decision did not keep: `rejected@knowledge-architect@non-exhaust
 
 - `design@knowledge-architect@zero-x-minor-takes-the-second-number`
 
-### A finding is an enum of kinds whose text the crate holding the kind builds from its bricks, and an extension builds only the variant `Custom` `##a-finding-is-an-enum-of-kinds`
+### A finding is an enum of kinds whose text the crate holding the kind builds from its bricks `##a-finding-is-an-enum-of-kinds`
 
 `model`'s `ModelFinding` holds the findings of phases 1 to 3, and `check`'s `Finding` holds
 `Model(ModelFinding)`, the findings of the last phase and of `commits`, and `Custom`. Each holds one
-variant per family, wrapping an enum of that family's kinds, and a variant `Custom`, which an
-extension builds with its check's name, its kind's name, its source, its two texts and its fix. A
-kind's variant holds the bricks its text needs, and the crate that holds the variant builds the two
-texts of `principle@finding-names-the-repair` from those bricks and a render context, the command
-and the tree judged. A repair that depends on the cause is a brick, or one variant per cause. No
-family of knowledge-architect raises `Custom`.
-
-The consumer interface, per `design@knowledge-architect@this-repository-s-consumer-interface`, is
-`Finding` and `ModelFinding` read through the methods that return a finding's source, its fix, its
-two texts and its `Custom`, built by an extension only as `Custom`, and the types `Custom`,
-`Source`, `Region`, `Position`, `Fix` and `CommitId` at `knowledge_architect::`. Every other
-variant, the family enums and their bricks are internal: `pub`, so this repository's tests match
-them, and documented as internal, as the text a variant renders is, per
-`design@knowledge-architect@printed-output-internal-unless-named`. So a check removed with its
-variant, or a variant whose bricks change, changes no consumer interface. The enums are exhaustive,
-per `design@knowledge-architect@ne-minimal`.
+variant per family, wrapping an enum of that family's kinds, and a variant `Custom`, which holds a
+check's name, a kind's name, a source, two texts and a fix. A kind's variant holds the bricks its
+text needs, and the crate that holds the variant builds the two texts of
+`principle@finding-names-the-repair` from those bricks and a render context, the command and the
+tree judged. A repair that depends on the cause is a brick, or one variant per cause. No family of
+knowledge-architect raises `Custom`. The enums are exhaustive, per
+`design@knowledge-architect@ne-minimal`.
 
 - **A kind and a text built at the site, beside it, lose**,
   `rejected@knowledge-architect@finding-kind-beside-its-text`: the site writes both, so a kind can
@@ -237,16 +231,41 @@ per `design@knowledge-architect@ne-minimal`.
   `rejected@model@cause-words-in-the-lints`, since `show` and a writer's refusal print the words of
   `model`'s variants with no check linked, per `design@model@cause-words-in-the-resolver`; and in
   `cli` it would make a cycle, since `model` and `query` render causes and `cli` depends on both.
-- **Internal variants over an extension that builds the checker's variants and gets their text**,
-  `rejected@knowledge-architect@extension-builds-the-checker-s-variants`: the owner ranked a check
-  removed or a variant reshaped with no change of the consumer interface above one text per kind
-  for an extension, which no goal ranks.
 
 **Relies on:**
 
 - `design@model@cause-words-in-the-resolver`
-- `design@knowledge-architect@printed-output-internal-unless-named`
 - `design@knowledge-architect@ne-minimal`
+
+### An extension builds only the variant `Custom` of a finding, and every other variant is internal `##an-extension-builds-only-custom`
+
+An extension builds a finding as `Custom`, with its check's name, its kind's name, its source, its
+two texts and its fix, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`. The consumer
+interface, per `design@knowledge-architect@this-repository-s-consumer-interface`, is `Finding` and
+`ModelFinding` read through their methods, every one a consumer can call at
+`knowledge_architect::`, per `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`,
+such as those that return a finding's check, its source, its fix, its two texts and its `Custom`,
+the text a method returns being internal; the trait `Display` of each, which prints a finding's two
+lines as `render` does, so that a consumer's test that compares a finding's `to_string()` still
+builds, as the tests of `path@elsewhere@thaum/tools/rules-corpus/tests/mock_projects.rs` do, where
+dropping it, since its text is internal, would break that build; and the types `Custom`, `Source`, `Region`, `Position`,
+`Fix` and `CommitId` at `knowledge_architect::`. Every other variant, the family enums and their
+bricks are internal: `pub`, so this repository's tests match them, and documented as internal, as
+the text a variant renders is, per `design@knowledge-architect@printed-output-internal-unless-named`;
+a brick that is also the type of an item of the interface elsewhere, as `Trouble` is of a document's
+parse at `knowledge_architect::document`, is interface there. So a check removed with its variant, or a variant whose bricks change, changes no consumer
+interface.
+
+The rival, an extension that builds the checker's variants and gets their text,
+`rejected@knowledge-architect@extension-builds-the-checker-s-variants`, loses on a ranking: the
+session ranked a check removed or a variant reshaped with no change of the consumer interface above
+one text per kind for an extension, which no goal ranks. The owner reported, as a judgement of
+expected use, little reason for an extension to match on the checker's variants.
+
+**Relies on:**
+
+- `design@knowledge-architect@a-finding-is-an-enum-of-kinds`
+- `design@knowledge-architect@printed-output-internal-unless-named`
 
 ### Each published crate ships a whitelist of files `##package-include-whitelist`
 

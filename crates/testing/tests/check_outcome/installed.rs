@@ -280,7 +280,7 @@ fn check_fix_installs_a_differing_installed_file() {
 
 /// The claim: `check --fix` over a tree that stops at phases 1 to 3 writes nothing, an installed
 /// file and a stale generated file included, and its judgement is the stop, per
-/// `design@check@fix-before-the-checks`: the fixes are those a full check's findings carry, and a
+/// `design@check@fixes-after-a-full-check`: the fixes are those a full check's findings carry, and a
 /// stopped run carries none. Mutation checked: in `foundation` of
 /// `path@model@src/phases.rs`, the phase-2 stop's `if !findings.is_empty() {` made `if false {`
 /// writes the installed file and the index; caught. The gate of `fix_then_check` made `if false {`
@@ -471,6 +471,7 @@ fn index_staged_writes_over_a_stale_install() {
         .map(|l| l.split('\t').nth(1).unwrap_or_default().to_string())
         .collect();
     assert_eq!(changed, vec!["docs/open-issues/index.md".to_string()]);
+    assert_eq!(outcome.failure, None);
 }
 
 /// The claim: on a harnessed tree the check passes, and `check --fix` fixes nothing, touches
@@ -911,7 +912,7 @@ fn a_link_in_the_installers_namespace_a_skip_row_keeps_is_still_judged() {
 }
 
 /// The claim: `check --fix` removes the skill directory its deletion of an unshipped skill left
-/// empty, as the install does. Mutation checked: `apply` not calling `remove_empty_owned_dirs`
+/// empty, as the install does, and the run ends failed on that deletion alone, which is unstaged. Mutation checked: `apply` not calling `remove_empty_owned_dirs`
 /// leaves the directory.
 #[test]
 fn check_fix_removes_the_skill_directory_its_deletion_empties() {
@@ -927,10 +928,18 @@ fn check_fix_removes_the_skill_directory_its_deletion_empties() {
     assert!(!sandbox
         .path(".claude/skills/knowledge-architect-retired")
         .exists());
+    let findings = &judged(&outcome).report.findings;
+    assert!(
+        matches!(
+            findings.as_slice(),
+            [Finding::Agents(found)] if found.kind == AgentsFinding::UnshippedDeletedUnstaged
+        ),
+        "{findings:?}"
+    );
 }
 
 /// The claim: the refusal of a partial commit's mismatch comes before every write, per
-/// `design@check@fix-before-the-checks` and `design@check@fix-refusal-mixed-state`: a run with an
+/// `design@check@fixes-after-a-full-check` and `design@check@fix-refusal-mixed-state`: a run with an
 /// installed file to repair that refuses ends refused, fixes nothing, and writes neither that file
 /// nor a generated one. Mutation checked: the installed fixes applied before the refusal write the
 /// primer. The exit code of the refusal is `binary.rs`'s test of the same name.
@@ -1010,5 +1019,36 @@ fn an_install_with_nothing_to_change_removes_an_empty_owned_directory() {
             .path(".claude/skills/knowledge-architect-left-empty")
             .exists(),
         "the empty owned directory is left"
+    );
+}
+
+/// The claim: `check --fix` with a fix of the installed set refuses, before any write, where
+/// `.claude/skills` is a symbolic link, though no fix writes through it: the removal of the empty
+/// directories of the namespace that ends such a fix would follow it. Here the link is ignored and
+/// its shipped copies are current, so the one fix is the primer's. Mutation checked: in `apply`,
+/// `refuse_a_link(root, Path::new(".claude/skills"), Kind::Installed)?;` removed; caught.
+#[test]
+fn check_fix_refuses_a_linked_skills_directory_it_would_tidy() {
+    let sandbox = harnessed("fix-skills-link");
+    let outside = tempfile::TempDir::with_prefix("klarch-skills-elsewhere-").expect("a scratch");
+    sandbox.git(&["rm", "-r", "-q", "--cached", ".claude/skills"]);
+    sandbox.write(".gitignore", ".claude/skills\n");
+    sandbox.git(&["add", ".gitignore"]);
+    let target = outside.path().join("skills");
+    std::fs::rename(sandbox.path(".claude/skills"), &target).expect("the skills moved out");
+    crate::links::link_dir(&target, sandbox.path(".claude/skills"));
+    let primer = ".claude/knowledge-architect/PRIMER.md";
+    sandbox.write(primer, "A primer the version does not ship.\n");
+    let outcome = check(&sandbox.dir, CheckMode::Fix);
+    assert_eq!(outcome.fixed, []);
+    assert!(
+        matches!(&outcome.end, CheckEnd::Refused(why)
+            if why.contains(".claude/skills is a symbolic link")),
+        "{:?}",
+        outcome.end
+    );
+    assert_eq!(
+        std::fs::read_to_string(sandbox.path(primer)).expect("the primer"),
+        "A primer the version does not ship.\n"
     );
 }

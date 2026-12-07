@@ -87,7 +87,7 @@ The re-entry point: a discussion under `skill@knowledge-architect-design` that a
 rewriting the sentence of `design@check@check-fix-flag`; held at the first design discussion that
 adds a fix replacing a span of a file to the kinds of `design@check@fix-scope`, whose question
 includes this one, or earlier on the owner's word. The design that made a fix data a finding carries,
-`design@check@fix-before-the-checks`, weighed such a fix and set it aside, leaving this question
+`design@check@fixes-after-a-full-check`, weighed such a fix and set it aside, leaving this question
 unruled. If admitted,
 with a test through the binary over a mock project whose commit message holds one finding of each
 class above, only the first repaired.

@@ -27,7 +27,7 @@ parse again, as often as its checks need, per `design@check@an-extension-builds-
 all, which keeps a planted-defect corpus cheap to build.
 
 **No check writes to the tree; `check --fix` writes between two full checks, each over a model
-built from the tree as it stands then**, per `design@check@fix-before-the-checks`. Every generated index is rendered into a `String` and
+built from the tree as it stands then**, per `design@check@fixes-after-a-full-check`. Every generated index is rendered into a `String` and
 compared. A check that regenerates by writing the file, comparing,
 and writing the old bytes back mutates the tree it is checking, and a history replay over it
 needs a discarding checkout between commits.

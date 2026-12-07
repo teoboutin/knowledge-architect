@@ -33,7 +33,7 @@ edits would hide them, which the commit "[model, check, query, create, xtask] A 
 printed with slashes on every system, by one function of the model" argues. The weighing passes to the next
 work that changes the file's code after it.
 
-A later instance: the work that made a finding an enum of kinds, `design@knowledge-architect@a-finding-is-an-enum-of-kinds` converted the findings of phase 3 into variants of their family, and decided no split of the file, since a move beside the conversion of each site would hide it. Measured again after its conversion: a Read of all 4135 lines, with no size override, was refused at 64225 tokens, against a reader's limit of 25000, so the size signal still holds. The weighing passes to the next work that changes the file's code after it.
+A later instance: the work that made a finding an enum of kinds, `design@knowledge-architect@a-finding-is-an-enum-of-kinds` converted the findings of phase 3 into variants of their family, and decided no split of the file, since a move beside the conversion of each site would hide it. Measured again after its conversion and the repairs of its review before the merge: a Read of all 4139 lines, with no size override, was refused at 64230 tokens, against a reader's limit of 25000, so the size signal still holds. The weighing passes to the next work that changes the file's code after it.
 
 ### Why it matters
 

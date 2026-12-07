@@ -4,12 +4,12 @@
 //! wrote nothing. A closed stdout ends the process with exit 2, as `output::write` says.
 
 use std::io::Write as _;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::ExitCode;
 
 use super::outcome::{
-    CheckEnd, CheckOutcome, CommitVerdict, CommitsOutcome, FixedFile, IndexOutcome, IndexState,
-    InstallOutcome, Judgement, ModelDump, Outcome,
+    CheckEnd, CheckOutcome, CommitCause, CommitVerdict, CommitsOutcome, FixedFile, IndexOutcome,
+    IndexState, InstallOutcome, Judgement, ModelDump, Outcome,
 };
 use super::output::{out, outln};
 use crate::check::{Phase, Report};
@@ -92,9 +92,8 @@ fn report(judgement: &Judgement) {
     if !report.findings.is_empty() {
         outln!();
         // The findings are printed in the report's order, which the run sets where it collects
-        // each family: the families in the order the run calls them, `agents` first, since a
-        // stale install explains a reference finding below it, then each extension; inside a
-        // family, by source, as `sort_by_source` orders it. A sort here would lose the first.
+        // each family, per `design@knowledge-architect@findings-ordered-where-collected`: a sort
+        // here would lose `agents` first.
         for finding in &report.findings {
             outln!("{}", finding.rendered(&judgement.context));
         }
@@ -268,23 +267,7 @@ fn commits(outcome: &CommitsOutcome) -> ExitCode {
         n => format!("{n} commits"),
     };
     outln!("\ncommits in {range}: {total}, {passed} passed, {failed} failed");
-    for (short, verdict) in &outcome.commits {
-        match verdict {
-            CommitVerdict::Passed => outln!("  {short} passed"),
-            CommitVerdict::Failed { why } => outln!("  {short} failed: {why}"),
-        }
-    }
-    // **A generated file several commits fail on is one repair**, which a finding per commit does
-    // not show: `index` at the tip rewrites the last commit's file alone. The line names the repair
-    // and no cause, per `principle@finding-names-the-repair`: a branch that changes the
-    // generator and an early commit that left the file stale need the same one.
-    for (path, count) in &outcome.shared_generated {
-        outln!(
-            "  {}: {count} commits fail on this generated file; regenerate it at each of them and \
-             fold each regeneration into its commit",
-            slashed(path)
-        );
-    }
+    out!("{}", commit_lines(outcome));
     if !outcome.findings.is_empty() {
         outln!();
         for finding in &outcome.findings {
@@ -368,27 +351,58 @@ fn model(outcome: &ModelDump) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// The files of `findings` that git does not track, the manifest left out, for a [`Judgement`].
-///
-/// The manifest is left out: it is read because it is the manifest, not because the walk lists
-/// it, so neither moving it out nor ignoring it is a way out, and the note would say both.
-pub(crate) fn untracked_files(
-    findings: &[crate::Finding],
-    untracked: &std::collections::HashSet<PathBuf>,
-) -> std::collections::BTreeSet<PathBuf> {
-    findings
-        .iter()
-        .filter_map(crate::Finding::path)
-        .filter(|file| untracked.contains(*file))
-        .filter(|file| *file != Path::new(crate::MANIFEST_NAME))
-        .map(Path::to_path_buf)
-        .collect()
+/// One line per commit of the range, with its verdict and every cause of a failure, then one line
+/// per generated file several commits fail on.
+fn commit_lines(outcome: &CommitsOutcome) -> String {
+    let mut lines = String::new();
+    for (short, verdict) in &outcome.commits {
+        match verdict {
+            CommitVerdict::Passed => lines.push_str(&format!("  {short} passed\n")),
+            CommitVerdict::Failed { causes } => {
+                let why: Vec<String> = causes.iter().map(cause).collect();
+                lines.push_str(&format!("  {short} failed: {}\n", why.join("; ")));
+            }
+        }
+    }
+    // **A generated file several commits fail on is one repair**, which a finding per commit does
+    // not show: `index` at the tip rewrites the last commit's file alone. The line names the repair
+    // and no cause, per `principle@finding-names-the-repair`: a branch that changes the
+    // generator and an early commit that left the file stale need the same one.
+    for (path, count) in &outcome.shared_generated {
+        lines.push_str(&format!(
+            "  {}: {count} commits fail on this generated file; regenerate it at each of them and \
+             fold each regeneration into its commit\n",
+            slashed(path)
+        ));
+    }
+    lines
+}
+
+/// One cause of a failed commit, as its verdict line names it.
+fn cause(cause: &CommitCause) -> String {
+    match cause {
+        CommitCause::DoesNotLoad(why) => format!("its tree does not load: {}", why.why()),
+        CommitCause::Stopped { phase, findings } => format!(
+            "its tree stops at phase {} with {findings} finding(s); its message was judged \
+             against nothing",
+            phase.number()
+        ),
+        CommitCause::TreeFails { findings } => format!("its tree fails {findings} finding(s)"),
+        CommitCause::IgnoreRefused => "git refused the ignore question of its message".to_string(),
+        CommitCause::MessageFindings { findings } => {
+            format!("its message carries {findings} finding(s)")
+        }
+        CommitCause::CitesShas { citations } => {
+            format!("it cites the range by SHA {citations} time(s)")
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{counts, verdict, Report};
+    use super::{commit_lines, counts, index, verdict, Report};
     use crate::check::{Phase, CHECKS};
+    use crate::commands::{CommitCause, CommitVerdict, CommitsOutcome, IndexOutcome, IndexState};
 
     fn report() -> Report {
         Report {
@@ -529,5 +543,62 @@ mod tests {
             !out.contains("checked:") && !out.contains("registers:"),
             "{out}"
         );
+    }
+
+    /// The claim: a failed commit's line names every cause in order, joined by `; `, and a
+    /// generated file several commits fail on gets a line of its own, naming the file, the count
+    /// and the repair. Mutations checked: the loop over `shared_generated` made to iterate nothing;
+    /// the causes joined by `, `.
+    #[test]
+    fn a_failed_commit_names_its_causes_and_a_shared_generated_file_its_repair() {
+        let outcome = CommitsOutcome {
+            range: "main..HEAD".to_string(),
+            commits: vec![
+                ("aaaaaaa".to_string(), CommitVerdict::Passed),
+                (
+                    "bbbbbbb".to_string(),
+                    CommitVerdict::Failed {
+                        causes: vec![
+                            CommitCause::Stopped {
+                                phase: Phase::Tree,
+                                findings: 2,
+                            },
+                            CommitCause::CitesShas { citations: 1 },
+                        ],
+                    },
+                ),
+            ],
+            shared_generated: vec![("docs/open-issues/index.md".into(), 3)],
+            findings: Vec::new(),
+            context: Default::default(),
+        };
+        assert_eq!(
+            commit_lines(&outcome),
+            "  aaaaaaa passed\n  bbbbbbb failed: its tree stops at phase 2 with 2 finding(s); its \
+             message was judged against nothing; it cites the range by SHA 1 time(s)\n  \
+             docs/open-issues/index.md: 3 commits fail on this generated file; regenerate it at \
+             each of them and fold each regeneration into its commit\n"
+        );
+    }
+
+    /// The claim: `index` that fails after it wrote a file exits 1, since 2 promises an untouched
+    /// tree, and one that fails before any write exits 2. Mutation checked: in `index`,
+    /// `return failed_after(outcome.wrote());` made `return ExitCode::from(2);`.
+    #[test]
+    fn an_index_failing_after_a_write_exits_one_and_before_any_exits_two() {
+        let failed = |files: Vec<(std::path::PathBuf, IndexState)>| IndexOutcome {
+            files,
+            out_of_date: Vec::new(),
+            command: "klarch".to_string(),
+            failure: Some("docs/b/index.md: Permission denied".to_string()),
+        };
+        assert_eq!(
+            index(&failed(vec![(
+                "docs/a/index.md".into(),
+                IndexState::Rewritten
+            )])),
+            std::process::ExitCode::FAILURE
+        );
+        assert_eq!(index(&failed(Vec::new())), std::process::ExitCode::from(2));
     }
 }

@@ -21,26 +21,6 @@ intake of a retrospective file; and each pass of a project audit.
 main branch whose commit message states a class of the bounded path with its quotations, counted
 from the commit that writes this line.
 
-## Guarding `design@agent-skills@one-decision-per-head`: the premise test reads one way `##premise-test-read-two-ways`
-
-The decision rests on the premise that two sessions applying the test of one decision to one head
-agree on what counts as a premise the head's argument states, and so on its groups.
-
-**Fires when:** a commit on the main branch merges back two heads that another branch split under
-the decision, on the ground that the argument of the head they came from already stated the premise
-that defeats each rival; or a later review or an audit splits on the main branch a head written
-under the decision, on the ground that the argument that defeats one choice's rival needs a premise
-the head does not state.
-**Response:** reopen `design@agent-skills@one-decision-per-head`, with the definition of a premise
-the head's argument states among what is argued.
-**Re-entry:** each pass of the design-record axis of a project audit, the decision-record review of
-a change that touches a head it did not write, and the standing-state review, for a commit that
-merges back or splits a head on that ground.
-**Watches until:** 20 commits on the main branch that add a level-three heading to a design home,
-and one pass of the design-record axis, each counted from the commit that writes this line. A
-commit whose added level-three heading lines are all lines it also removes, a relocation, is not
-counted.
-
 ## Guarding `design@agent-skills@title-misleads-bar`: a title held to not misleading stays within what its head decides `##misleading-title-found-on-main`
 
 The decision rests on the premise that the test of a misleading title, which replaces the tests of

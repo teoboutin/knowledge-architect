@@ -33,6 +33,7 @@ brief names, the worktree leased to you, never in the live tree**, with any buil
 export `CARGO_TARGET_DIR` and `CARGO_BUILD_JOBS`, set to the target directory and the job count the brief
 names, as `skill@knowledge-architect-review@review-invariants` says.
 
+%% The paragraph below is the one reading of the checker's printed counts that `design@agent-skills@reviewers-carry-no-table-of-finding-texts` keeps; no table of the finding texts follows it.
 The command prints `checked:` naming what it ran, a `references:` line counting the entities
 defined, the references and the navigation links, and a `registers:` line counting the components,
 locations, register instances and file entries. Report those counts as well as the findings: a

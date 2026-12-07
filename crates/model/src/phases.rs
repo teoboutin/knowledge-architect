@@ -389,6 +389,40 @@ mod phase_tests {
         assert!(foundation_over(&m, complete_tree(), &clean).is_ok());
     }
 
+    /// The claim: the findings of a run stopped at phase 3 are in the order of their source, the
+    /// file's path, then the line, as a run's findings are, though the entity table raises a
+    /// duplicate's findings after every document's own. Mutation checked: the sort of phase 3 in
+    /// `foundation` removed; caught.
+    #[test]
+    fn the_stop_at_phase_three_keeps_the_order_of_the_sources() {
+        let m = manifest("");
+        let model = Model::from_documents(vec![
+            (
+                PathBuf::from("docs/design.md"),
+                "# Design\n\n### One `##one-twice`\n\n### Two `##one-twice`\n".to_string(),
+            ),
+            (
+                PathBuf::from("docs/goals.md"),
+                "# Goals\n\nA slug `##stray-slug` mid-line.\n".to_string(),
+            ),
+        ]);
+        let stop = foundation_over(&m, complete_tree(), &model).expect_err("the run stops");
+        assert_eq!(stop.phase, Phase::Definitions, "{:#?}", stop.findings);
+        let sources: Vec<(String, u32)> = stop
+            .findings
+            .iter()
+            .map(|f| {
+                let source = f.source().expect("a source");
+                let path = source.path().expect("a file").display().to_string();
+                (path, source.line().unwrap_or(0))
+            })
+            .collect();
+        let mut sorted = sources.clone();
+        sorted.sort();
+        assert_eq!(sources.len(), 3, "{:#?}", stop.findings);
+        assert_eq!(sources, sorted);
+    }
+
     /// The claim: a root CLAUDE.md a row of `[walk]` keeps out stops the run in phase 2, whichever
     /// row it is, since the model cannot read it and no row may waive its import of the primer;
     /// only declaring no harness does, and a root CLAUDE.md no row names owes nothing here, nor one

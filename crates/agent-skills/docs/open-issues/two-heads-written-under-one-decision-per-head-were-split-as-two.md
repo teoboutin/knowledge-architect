@@ -1,0 +1,53 @@
+---
+kind: design
+---
+# Two heads written under the one-decision rule were split as holding two decisions, so the premise test reads two ways
+
+## Summary
+
+`design@agent-skills@one-decision-per-head` rests on the premise that two sessions applying its
+test to one head agree on what counts as a premise the head's argument states. The commit "Step 2
+of the spec of structured findings: the touched heads conform" split two heads that their writers
+had written under that decision as one decision each, on the auditor's verdict that each holds two.
+The tripwire that watched this premise fired, and was deleted in the commit that opens this entry.
+
+## Details
+
+### What
+
+The instances, each a head written after the decision was recorded, by the commit "The harvest of
+the head-rules work: the decisions are recorded, the tripwires written, the issue closed, and the
+spec leaves":
+
+- `design@worktree-pool@feature-worktree-verb`, written by the commit "The harvest of feature
+  worktrees: the heads of the verb, the session's worktree, its entry and exit, and the copies it
+  keeps". Its title joined the verb and what a failed run removes; the split moved the second into
+  `design@worktree-pool@a-failed-feature-run-leaves-nothing-of-its-own`.
+- `design@transcript@transcript-query-verbs`, whose slug the commit "The spec of the transcript
+  command: list, show and search over Claude Code's sessions" introduced. The split moved how
+  `--branch` finds a branch's sessions into
+  `design@transcript@branch-sessions-by-git-branch-or-worktree`.
+
+In each case the writer's session judged the head one decision, and the design-record auditor of
+the later step judged that the defeat of one choice's rival needed a premise the head's argument
+did not state. The suspected mechanism: the test asks whether a premise is "stated" by the
+argument, and a writer counts a premise the argument implies, where an auditor counts only one it
+writes.
+
+### Why it matters
+
+`design@agent-skills@one-decision-per-head` is the test every head is written and judged by. A
+test two sessions read two ways splits and merges heads back and forth across reviews and audits,
+and each move is a commit that changes no decision.
+
+### What would close it
+
+That discussion's outcome: the test reworded so that the two instances above read one way, or a
+ruling that both readings are admitted, recorded in the head.
+
+### Re-entry point
+
+The design discussion that reopens `design@agent-skills@one-decision-per-head`, with the definition
+of a premise the head's argument states among what is argued, as the deleted tripwire's response
+said; raised at the next design-record pass of a project audit, or at the next change of the
+partition step of `skill@knowledge-architect-decision-recording`, whichever comes first.

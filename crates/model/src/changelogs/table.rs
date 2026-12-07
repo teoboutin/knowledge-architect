@@ -287,6 +287,28 @@ mod tests {
         );
     }
 
+    /// The claim: a Component a row of `[changelog.category-components]` cannot name is a
+    /// complaint that names that row, in its brick and its text, and the row keeps its other
+    /// Components. Mutations checked, each caught: in `resolve`,
+    /// `ChangelogList::CategoryComponents(category.clone())` made `ChangelogList::Components`; in
+    /// `ManifestFinding::texts`, `format!("category-components {category}")` made
+    /// `"components".to_string()`.
+    #[test]
+    fn an_unknown_component_of_a_category_s_row_names_the_row() {
+        let (table, complaints) =
+            resolved("categories = [\"A\"]\n\n[category-components]\nA = [\"nope\", \"beta\"]\n");
+        assert_eq!(table.restricted_to("A"), Some(&["beta".to_string()][..]));
+        assert_eq!(
+            complaints.iter().map(kind).collect::<Vec<_>>(),
+            [ManifestFinding::ChangelogUnknownComponent {
+                component: "nope".to_string(),
+                list: ChangelogList::CategoryComponents("A".to_string()),
+            }]
+        );
+        let (what, _) = complaints[0].texts(&crate::finding::RenderContext::default());
+        assert!(what.contains("[changelog] category-components A"), "{what}");
+    }
+
     /// The claim, the defaults and the refusals of the other keys: `assembled` defaults to
     /// `CHANGELOG.md`, and is spelled as git lists it; a category that could be read back as
     /// another, an unclassed text that is no version and a restriction of an undeclared category
