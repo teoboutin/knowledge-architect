@@ -14,7 +14,7 @@ use std::process::Command;
 use support::fixtures::*;
 use support::{
     a_tool_citing, core_with_a_part, harnessed, klarch, project, refused_with_an_untouched_tree,
-    run_in, run_with_env, source, worklist_issue, worklist_project, Sandbox,
+    run_in, run_with_env, worklist_issue, worklist_project, Sandbox,
 };
 
 /// Stdout, stderr and the exit code of one run in one mock project.
@@ -98,6 +98,9 @@ fn the_binary_names_the_checker_s_directories_and_counts_the_files_under_them() 
     );
 }
 
+/// The claim: a table no extension of the binary reads fails the run at phase 1, with exit 1. The
+/// finding, its key and its phase are `the_binary_refuses_a_table_no_extension_of_it_claims` of
+/// `path@testing@tests/check_outcome/check_phases.rs`.
 #[test]
 fn the_binary_refuses_a_table_no_extension_of_it_claims() {
     let sandbox = project("core");
@@ -112,10 +115,6 @@ fn the_binary_refuses_a_table_no_extension_of_it_claims() {
     let (code, out) = check(&sandbox.dir);
     assert_eq!(code, 1, "{out}");
     assert!(out.contains("phase 1: 1 finding(s)"), "{out}");
-    assert!(
-        out.contains("[rules] is a table no extension of this binary reads"),
-        "{out}"
-    );
 }
 
 const FIRST_ISSUE: &str = "\
@@ -179,69 +178,6 @@ fn walked_count(stdout: &str) -> usize {
 // Commit messages: `commits`
 // ---------------------------------------------------------------------------------------
 
-/// The claim: a definition-site defect alone stops the run at phase 3, and the references
-/// that would dangle because of it are not judged.
-#[test]
-fn a_definition_site_defect_stops_the_run_at_phase_three() {
-    let sandbox = Sandbox::seeded(
-        "phase-three",
-        "dirhome",
-        &[(
-            "docs/design/misplaced.md",
-            "# Misplaced\n\n#### Too deep `##too-deep`\n\nIt points at `design@dirhome@too-deep`.\n",
-        )],
-    );
-    let (stdout, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(
-        stdout.contains("phase 3:") && stdout.contains("phase 4 was not judged"),
-        "{stdout}"
-    );
-    assert!(
-        stdout.contains("`##too-deep` is written at a level-4 heading"),
-        "{stdout}"
-    );
-    assert!(
-        !stdout.contains("is referenced") && !stdout.contains("not linked from"),
-        "no phase-4 finding: {stdout}"
-    );
-}
-
-/// The claim: a symlink at a walked name is read as no document and is a phase-2 finding,
-/// `check` and `commits` agree on it by the mode git records, and a `skip-files` row keeps it.
-#[test]
-fn a_symlink_is_a_phase_two_finding_in_both_readers_and_a_skip_row_keeps_it() {
-    let sandbox = Sandbox::new("symlink", "minimal");
-    link_file("a.md", sandbox.path("notes/link.md"));
-    sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(
-        stdout.contains("phase 2: 1 finding(s)") && stdout.contains("`notes/link.md` is a symlink"),
-        "{stdout}"
-    );
-    // Untracked, the same: the kind is read off the working tree where the index has none.
-    let untracked = Sandbox::new("symlink-untracked", "minimal");
-    link_file("a.md", untracked.path("notes/link.md"));
-    let (stdout, _, code) = untracked.run(&["check"]);
-    assert_eq!(code, 1, "{stdout}");
-    assert!(stdout.contains("`notes/link.md` is a symlink"), "{stdout}");
-
-    let manifest =
-        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
-    sandbox.write(
-        "knowledge-architect.toml",
-        &manifest.replace(
-            "skip-files = [\"notes/generated.md\"]",
-            "skip-files = [\"notes/link.md\", \"notes/generated.md\"]",
-        ),
-    );
-    sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    assert!(!stdout.contains("link.md"), "{stdout}");
-}
-
 /// The claim: a symlink at a generated path is told to leave and the file to be generated in its
 /// place, not to be replaced by its target or kept by a walk row, in both readers; and the
 /// repair it names makes each reader pass.
@@ -280,49 +216,6 @@ fn a_symlink_at_a_generated_path_is_told_to_make_way_for_the_generated_file() {
     assert_eq!(code, 0, "{out}{stderr}");
     let (out, _, code) = sandbox.run(&["check"]);
     assert_eq!(code, 0, "{out}");
-}
-
-/// The claim: a submodule's gitlink is a phase-2 finding naming it, and an `exclude` row is
-/// the declared silence. The entry is written straight into the index, since a submodule
-/// needs no checkout to be one.
-#[test]
-fn a_gitlink_is_a_phase_two_finding_and_an_exclude_row_declares_the_silence() {
-    let history = History::new("gitlink");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    // A gitlink names a commit, which need not be reachable; the empty directory is what an
-    // uninitialised submodule looks like, and what keeps the staging step from removing it.
-    std::fs::create_dir_all(history.dir.join("vendor/sub")).expect("the submodule's place");
-    history.git(&[
-        "update-index",
-        "--add",
-        "--cacheinfo",
-        "160000,e69de29bb2d1d6434b8b29ae775ad8c2e48c5391,vendor/sub",
-    ]);
-    let (stdout, stderr, code) = history.run(&["check"]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(
-        stdout.contains("phase 2: 1 finding(s)") && stdout.contains("`vendor/sub` is a submodule"),
-        "{stdout}"
-    );
-    let sha = history.commit("A submodule is added\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(
-        stdout.contains(&format!(
-            "{sha} failed: its tree stops at phase 2 with 1 finding(s)"
-        )),
-        "the two readers agree: {stdout}"
-    );
-
-    let manifest = std::fs::read_to_string(history.dir.join("knowledge-architect.toml"))
-        .expect("the manifest");
-    history.write(
-        "knowledge-architect.toml",
-        &manifest.replace("exclude = []", "exclude = [\"vendor/sub\"]"),
-    );
-    let (stdout, stderr, code) = history.run(&["check"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
 }
 
 /// The claim: a symlink at a generated path is told to make way for the file that the project's
@@ -976,206 +869,6 @@ fn show_of_a_planned_path_lists_its_citations_and_says_whether_it_exists() {
     assert!(present.contains("docs/plans/README.md:5"), "{present}");
 }
 
-/// The claim: a tracked document a `.gitignore` line covers is still walked, and the pair is a
-/// finding naming the file.
-///
-/// The recipe is the one the tracker entry this closed carried, and the entry is gone with the
-/// defect. Under the hand-rolled matcher the second run printed nothing:
-/// the ignore line pruned the document from the walk AND from the inverse assertion, so the
-/// dangling reference in it was read by no check and the run exited 0. Git's tracked listing is
-/// unaffected by the ignore rules, so the reference is still found, and the contradiction
-/// between the index and the ignore rules is reported instead of being silent.
-#[test]
-fn a_tracked_document_an_ignore_line_covers_is_walked_and_reported() {
-    let sandbox = Sandbox::new("tracked-ignored", "minimal");
-    sandbox.write("notes/b.md", DANGLING);
-    sandbox.stage();
-
-    let (before, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(
-        code, 1,
-        "the dangling reference is a finding: {before}{stderr}"
-    );
-    assert!(before.contains("no-such-thing"), "{before}");
-
-    // The recipe: one root gitignore line holding the document's bare filename. The document
-    // is already tracked, so `git add -A` leaves it tracked.
-    sandbox.write(".gitignore", "b.md\n");
-    sandbox.stage();
-    let (after, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{after}{stderr}");
-    // The contradiction is a phase-2 fact, so the run stops there and the dangling reference
-    // is not judged; that the document is still walked is what the walk count says.
-    assert_eq!(
-        walked_count(&after),
-        walked_count(&before),
-        "the document must still be walked: {after}"
-    );
-    assert!(after.contains("phase 2:"), "{after}");
-    assert!(
-        !after.contains("no-such-thing"),
-        "nothing later is judged over an incomplete model: {after}"
-    );
-    assert!(
-        after.contains("notes/b.md") && after.contains("git tracks this file"),
-        "the tracked-and-ignored pair must be named: {after}"
-    );
-    // The summary says how much was walked, on a failing run as readily as a passing one.
-    assert!(walked_count(&after) > 0, "{after}");
-}
-
-/// The claim: a file outside the walk that cannot be read stops the run at phase 2, naming it.
-///
-/// The read is made to fail by a loop, not by a mode: the tracked file is replaced on disk by a
-/// symlink to itself, which every user fails to open, root included, where root reads through a
-/// mode of 000. The index still records a regular file, so the listing does not report a
-/// symlink and the file reaches the read.
-#[test]
-fn an_unreadable_file_outside_the_walk_is_a_phase_two_finding_naming_it() {
-    let sandbox = Sandbox::seeded("unreadable-outside", "minimal", &[("notes/old.txt", "x\n")]);
-    let path = sandbox.path("notes/old.txt");
-    std::fs::remove_file(&path).expect("the file");
-    link_file("old.txt", &path);
-    assert!(
-        std::fs::read(&path).is_err(),
-        "the loop must fail every read, or this test asserts nothing"
-    );
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{stderr}");
-    assert!(out.contains("phase 2:"), "{out}");
-    let about: Vec<&str> = out
-        .lines()
-        .filter(|l| l.contains("notes/old.txt"))
-        .collect();
-    assert_eq!(about.len(), 1, "{out}");
-    assert!(about[0].contains("could not be read"), "{out}");
-
-    // Readable again, it is an ordinary file outside the walk, and the run passes.
-    std::fs::remove_file(&path).expect("the symlink");
-    std::fs::write(&path, "x\n").expect("the file");
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-}
-
-/// The claim: a file outside the walk that git lists and the disk does not hold, and an untracked
-/// nested repository, are each a phase-2 finding with a statement of its own, not the one for a
-/// file that could not be read.
-#[test]
-fn a_missing_file_and_a_nested_repository_outside_the_walk_are_named_for_what_they_are() {
-    let sandbox = Sandbox::seeded("missing-outside", "minimal", &[("notes/old.txt", "x\n")]);
-    std::fs::remove_file(sandbox.path("notes/old.txt")).expect("the file");
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{stderr}");
-    let about: Vec<&str> = out
-        .lines()
-        .filter(|l| l.contains("notes/old.txt"))
-        .collect();
-    assert_eq!(about.len(), 1, "{out}");
-    assert!(
-        about[0].contains("the working tree does not hold it"),
-        "{out}"
-    );
-    assert!(out.contains("stage the deletion"), "{out}");
-
-    let nested = Sandbox::new("nested-outside", "minimal");
-    nested.write("sub/a.txt", "x\n");
-    git(&nested.path("sub"), &["init", "-q"]);
-    let (out, stderr, code) = nested.run(&["check"]);
-    assert_eq!(code, 1, "{out}{stderr}");
-    let about: Vec<&str> = out.lines().filter(|l| l.starts_with("sub")).collect();
-    assert_eq!(about.len(), 1, "{out}");
-    assert!(
-        about[0].contains("a repository nested in this one"),
-        "{out}"
-    );
-}
-
-/// The claim: a name the walk refuses is printed as git lists it, by `check --staged` and by the label
-/// of `commits`, a link's as a file's, and is reported beside a file whose path differs from it by the
-/// separator alone. The index and the commit hold the names, so every system runs it, though Windows
-/// alone can take one for the other. Mutations, each caught: the label of `commits` respelling `\`;
-/// and, on Windows alone, the links printed by `Finding::in_file`, the covered set asked before the
-/// refusal.
-#[test]
-fn a_refused_name_of_an_index_or_a_commit_is_printed_as_listed() {
-    let history = History::new("refused-listed");
-    tiny_project(&history, false);
-    history.write("notes/b.md", "# B\n\nA note.\n");
-    let base = history.commit("The project is created\n");
-    // Git for Windows refuses such a name otherwise.
-    history.git(&["config", "core.protectNTFS", "false"]);
-    let blob = {
-        let out = Command::new("git")
-            .args(["rev-parse", "HEAD:notes/b.md"])
-            .current_dir(&history.dir)
-            .output()
-            .expect("git runs");
-        String::from_utf8_lossy(&out.stdout).trim().to_string()
-    };
-    for entry in [
-        format!("100644,{blob},notes\\b.md"),
-        format!("120000,{blob},notes\\link.md"),
-    ] {
-        history.git(&["update-index", "--add", "--cacheinfo", &entry]);
-    }
-    let named = |out: &str, prefix: &str, name: &str, what: &str| {
-        let line = format!("{prefix}notes\\{name}  ");
-        assert!(
-            out.lines()
-                .any(|l| l.starts_with(&line) && l.contains(what)),
-            "no `{line}` with `{what}` in {out}"
-        );
-        assert!(!out.contains(&format!("{prefix}notes/{name}")), "{out}");
-    };
-    let (out, stderr, code) = history.run(&["check", "--staged"]);
-    assert_eq!(code, 1, "{out}{stderr}");
-    named(&out, "", "b.md", "Windows forbids in a name");
-    named(&out, "", "link.md", "is a symlink");
-    history.git(&["commit", "-q", "-m", "The names are committed"]);
-    let (out, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{out}{stderr}");
-    let sha = out
-        .lines()
-        .find_map(|l| l.strip_prefix("commit ")?.split(':').next())
-        .expect("a finding of a commit")
-        .to_string();
-    let prefix = format!("commit {sha}: ");
-    named(&out, &prefix, "b.md", "Windows forbids in a name");
-    named(&out, &prefix, "link.md", "is a symlink");
-}
-
-/// The claim: an untracked file whose name is not UTF-8 and that is no text is named in the note on
-/// untracked files, which asks git's listing for the finding's file by the bytes the name has. Windows
-/// and macOS refuse the name, per `design@knowledge-architect@platform-skips`. Mutation:
-/// `spelled` of `path@model@src/finding.rs` giving the text of `slashed` on every system; caught.
-#[cfg(target_os = "linux")]
-#[test]
-fn an_untracked_file_whose_name_is_not_utf_eight_is_named_as_untracked() {
-    use std::os::unix::ffi::OsStrExt;
-    let sandbox = Sandbox::new("untracked-bytes", "minimal");
-    sandbox.stage();
-    let name = std::ffi::OsStr::from_bytes(b"notes/b\xff.md");
-    std::fs::write(sandbox.path("").join(name), b"\xff\xfe").expect("the file");
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{stderr}");
-    assert!(out.contains("1 file above is untracked: notes/b"), "{out}");
-}
-
-/// The claim: a symlink whose name the walk refuses is one finding, the link's, and not a second
-/// for its name. Windows refuses the name, per `design@knowledge-architect@platform-skips`.
-#[cfg(unix)]
-#[test]
-fn a_symlink_with_a_refused_name_is_one_finding() {
-    let sandbox = Sandbox::new("symlink-refused", "minimal");
-    link_file("README.md", sandbox.path("a:b"));
-    sandbox.stage();
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{stderr}");
-    let about: Vec<&str> = out.lines().filter(|l| l.starts_with("a:b")).collect();
-    assert_eq!(about.len(), 1, "{out}");
-    assert!(about[0].contains("symlink"), "{out}");
-}
-
 /// The claim: a tree holding the binary's own crate, `cli`'s, at another path than the binary was
 /// built from is a second checkout of the tool, and no command runs over it: the binary would judge
 /// it with the other checkout's code.
@@ -1304,83 +997,6 @@ fn a_tree_holding_the_model_crate_at_another_path_than_the_binarys_is_refused() 
     assert!(out.is_empty(), "nothing ran: {out}");
 }
 
-/// The claim: a name holding a line break is one finding, on one line, and the file is read by
-/// nothing; a `skip-files` row keeps it. Windows refuses the name, per
-/// `design@knowledge-architect@platform-skips`.
-#[cfg(unix)]
-#[test]
-fn a_name_holding_a_newline_is_one_finding_on_one_line_and_its_contents_are_read_by_nothing() {
-    // The reproduction the issue named: a markdown file whose name holds a newline, holding a
-    // reference that would be a finding if the file were read. The refusal is the one finding,
-    // on one line, with the newline escaped; the reference inside is reported by nothing.
-    let sandbox = Sandbox::seeded("newline-name", "minimal", &[("notes/a\nb.md", DANGLING)]);
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{stderr}");
-    let about: Vec<&str> = out.lines().filter(|l| l.contains("notes/a")).collect();
-    assert_eq!(about.len(), 1, "{out}");
-    assert!(
-        about[0].starts_with("notes/a\\nb.md  ") && about[0].contains("holds a line break"),
-        "{out}"
-    );
-    assert!(!out.contains("no-such-thing"), "read by nothing: {out}");
-
-    // The declared way to keep such a file: a `skip-files` row, which a TOML string spells
-    // with an escape. The row takes the file out of the walk like any other, so the run
-    // passes and the file is still read by nothing.
-    let kept = Sandbox::seeded("newline-kept", "minimal", &[("notes/a\nb.md", DANGLING)]);
-    let manifest =
-        std::fs::read_to_string(kept.path("knowledge-architect.toml")).expect("the manifest");
-    kept.write(
-        "knowledge-architect.toml",
-        &manifest.replace(
-            "skip-files = [\"notes/generated.md\"]",
-            "skip-files = [\"notes/a\\nb.md\", \"notes/generated.md\"]",
-        ),
-    );
-    kept.stage();
-    let (out, stderr, code) = kept.run(&["check"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(!out.contains("notes/a"), "{out}");
-}
-
-/// The claim: a `.gitignore` below the root decides the walk too.
-///
-/// The matcher this replaced read the root file alone, so a document under a nested ignore was
-/// walked and its planted defect reported. Both halves are asserted, because a test that only
-/// showed the silence would pass over a walk that had stopped reading anything at all.
-#[test]
-fn a_nested_gitignore_is_honoured() {
-    let ignored = Sandbox::seeded(
-        "nested-ignored",
-        "minimal",
-        &[
-            ("notes/.gitignore", "scratch.md\n"),
-            ("notes/scratch.md", DANGLING),
-        ],
-    );
-    let (out, stderr, code) = ignored.run(&["check"]);
-    assert!(
-        !out.contains("no-such-thing"),
-        "the nested ignore rule covers it: {out}{stderr}"
-    );
-    assert_eq!(code, 0, "{out}{stderr}");
-
-    let walked = Sandbox::seeded(
-        "nested-walked",
-        "minimal",
-        &[("notes/scratch.md", DANGLING)],
-    );
-    let (walked_out, stderr, code) = walked.run(&["check"]);
-    assert_eq!(
-        code, 1,
-        "without the rule the file is live: {walked_out}{stderr}"
-    );
-    assert!(walked_out.contains("no-such-thing"), "{walked_out}");
-    // Exactly one file separates the two copies, and the count says so. A count that did not
-    // follow the walk would read alike here.
-    assert_eq!(walked_count(&walked_out), walked_count(&out) + 1);
-}
-
 /// The claim: no `git` on the path is exit 2 naming git, never an empty walk.
 ///
 /// An empty walk is the dangerous answer: a project with no document is reported as one with
@@ -1407,83 +1023,6 @@ fn a_project_outside_a_worktree_is_exit_two_carrying_gits_reason() {
         "{stderr}"
     );
     assert!(!stdout.contains("PASSED"), "{stdout}");
-}
-
-/// The claim: a path reference whose target the ignore rules cover is exempt from the existence
-/// assertion, and the exemption is decided by the rules rather than by what is on disk.
-///
-/// The target below is on no disk at all: it is a generated path, which is the case the
-/// exemption exists for. A run that asked the filesystem, or that asked git nothing, reports it
-/// as dangling — so the second half of the test is the same tree without the ignore line.
-#[test]
-fn a_reference_to_an_ignored_target_is_exempt_and_the_rules_decide_it() {
-    let pointer = "# A mock document\n\nIt points at `path@minimal@build-output/out.txt` and at \
-                   `path@minimal@build-output/`.\n";
-    let exempt = Sandbox::seeded(
-        "ignored-target",
-        "minimal",
-        &[(".gitignore", "build-output/\n"), ("notes/a.md", pointer)],
-    );
-    let (out, stderr, code) = exempt.run(&["check"]);
-    assert_eq!(code, 0, "the ignore rules cover the target: {out}{stderr}");
-    assert!(!out.contains("build-output"), "{out}");
-
-    let asserted = Sandbox::seeded("unignored-target", "minimal", &[("notes/a.md", pointer)]);
-    let (out, stderr, code) = asserted.run(&["check"]);
-    assert_eq!(
-        code, 1,
-        "without the rule the target is asserted: {out}{stderr}"
-    );
-    assert_eq!(
-        out.lines().filter(|l| l.contains("does not exist")).count(),
-        2,
-        "both the file claim and the directory claim: {out}"
-    );
-}
-
-/// The claim: a tracked file the working tree does not hold is reported, not dropped.
-///
-/// An unstaged deletion leaves a path in git's listing with no bytes behind it. Dropping it
-/// would take a live document out of every check on the strength of a working-tree state, which
-/// is the shape `design@model@a-failed-parse-is-loud` refuses. The finding names the deletion
-/// rather than reporting an encoding failure, because the two need different repairs.
-#[test]
-fn a_tracked_file_the_working_tree_does_not_hold_is_reported() {
-    let sandbox = Sandbox::new("deleted-tracked", "minimal");
-    let (before, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(
-        code, 0,
-        "the fixture starts clean under this family: {before}{stderr}"
-    );
-
-    std::fs::remove_file(sandbox.path("notes/b.md")).expect("a staged fixture file");
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{stderr}");
-    assert!(
-        out.contains("notes/b.md") && out.contains("the working tree does not hold it"),
-        "{out}"
-    );
-    assert_eq!(
-        walked_count(&out),
-        walked_count(&before),
-        "the path stays in the walk while the index holds it"
-    );
-
-    // Staging the deletion is the repair, and it takes the path out of the listing. What is
-    // then reported is the fixture's own pointer at the file, dangling, which is the tree's
-    // fact and not the walk's.
-    sandbox.stage();
-    let (after, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{after}{stderr}");
-    assert!(
-        !after.contains("the working tree does not hold it"),
-        "{after}"
-    );
-    assert!(
-        after.contains("`path@notes@b.md` does not exist"),
-        "{after}"
-    );
-    assert_eq!(walked_count(&after), walked_count(&before) - 1);
 }
 
 /// The claim: the developer's own global ignore file does not decide what is walked.
@@ -2493,21 +2032,21 @@ fn check_fix_over_a_refused_manifest_writes_nothing() {
 /// The claim: a finding in a file git does not track is followed by one note naming the file
 /// as untracked, above the verdict, and naming the findings' own repairs for a file that belongs
 /// to the project, since the walk reads it whether or not it is committed; a finding in a tracked
-/// file brings no note.
+/// file brings no note. The untracked set the note names is
+/// `a_finding_in_an_untracked_file_is_followed_by_a_note_naming_it` of
+/// `path@testing@tests/check_outcome/check_phases.rs`.
 #[test]
 fn a_finding_in_an_untracked_file_is_followed_by_a_note_naming_it() {
     // Each finding is an unanchored path into `docs/`, a directory the mock holds.
     let sandbox = Sandbox::seeded("untracked-note", "core", &[("tracked.md", "`docs/a`\n")]);
     let (out, stderr, code) = sandbox.run(&["check"]);
     assert_eq!(code, 1, "{out}{stderr}");
-    assert!(out.contains("tracked.md:1"), "{out}");
     assert!(!out.contains("untracked:"), "{out}");
 
     // Written after the copy was staged, so git does not track it.
     sandbox.write("scratch.md", "`docs/c`\n");
     let (out, stderr, code) = sandbox.run(&["check"]);
     assert_eq!(code, 1, "{out}{stderr}");
-    assert!(out.contains("scratch.md:1"), "{out}");
     let lines: Vec<&str> = out.lines().collect();
     let note = lines
         .iter()
@@ -2539,7 +2078,9 @@ fn a_finding_in_an_untracked_file_is_followed_by_a_note_naming_it() {
 }
 
 /// The claim: a finding with no line, from a run stopped at phase 2, is noted like any other,
-/// and a line break in the untracked name is escaped, so the note stays one line.
+/// and a line break in the untracked name is escaped, so the note stays one line. The phase and
+/// the untracked set are `the_untracked_note_covers_a_phase_two_stop_and_escapes_the_name` of
+/// `path@testing@tests/check_outcome/check_phases.rs`.
 #[test]
 fn the_untracked_note_covers_a_phase_two_stop_and_escapes_the_name() {
     let mut cases = vec![(
@@ -2562,27 +2103,8 @@ fn the_untracked_note_covers_a_phase_two_stop_and_escapes_the_name() {
         std::fs::write(sandbox.path(file), bytes).expect("an untracked file");
         let (out, stderr, code) = sandbox.run(&["check"]);
         assert_eq!(code, 1, "{out}{stderr}");
-        assert!(out.contains("phase 2:"), "{out}");
         assert!(out.lines().any(|l| l == note), "{out}");
     }
-}
-
-/// The claim: an untracked manifest brings no note, since it is read whatever git says of it
-/// and neither moving it out nor ignoring it is a way out.
-#[test]
-fn an_untracked_manifest_brings_no_untracked_note() {
-    let sandbox = Sandbox::new("untracked-note-manifest", "core");
-    sandbox.git(&["rm", "-q", "--cached", "knowledge-architect.toml"]);
-    let manifest =
-        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
-    sandbox.write(
-        "knowledge-architect.toml",
-        &format!("{manifest}\n[bogus]\n"),
-    );
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{stderr}");
-    assert!(out.contains("knowledge-architect.toml"), "{out}");
-    assert!(!out.contains("untracked:"), "{out}");
 }
 
 /// Write a copy's manifest with `[project] checker-version` set to `value` exactly, bypassing
@@ -2875,47 +2397,6 @@ fn a_sandbox_commit_carries_the_sandbox_identity() {
     );
 }
 
-/// The claim: `check --staged` judges the tree git's index would commit and nothing of the
-/// working tree, in both directions, and plain `check` judges the working tree and prints no
-/// `tree:` line. With nothing staged it says it judged HEAD's tree. Per
-/// `design@check@staged-tree-source`.
-#[test]
-fn check_staged_judges_the_index_and_not_the_working_tree() {
-    let sandbox = Sandbox::new("staged-verdict", "dirhome");
-    commit_all(&sandbox, "the base");
-    let readme = std::fs::read_to_string(sandbox.path("README.md")).expect("the README");
-    let dangling = format!("{readme}\nIt leans on `design@dirhome@no-such-entry` too.\n");
-
-    // A dangling reference staged, and the working tree restored: the index fails alone.
-    sandbox.write("README.md", &dangling);
-    sandbox.git(&["add", "README.md"]);
-    sandbox.write("README.md", &readme);
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 0, "the working tree passes: {out}{stderr}");
-    assert_eq!(
-        line_of(&out, "tree:"),
-        None,
-        "plain `check` names no tree: {out}"
-    );
-    let (out, stderr, code) = sandbox.run(&["check", "--staged"]);
-    assert_eq!(code, 1, "the staged tree fails: {out}{stderr}");
-    assert!(out.contains("no-such-entry"), "{out}");
-    assert_eq!(line_of(&out, "tree:"), Some("tree: staged"), "{out}");
-
-    // The reverse: the index holds HEAD's README, the working tree the dangling one.
-    sandbox.git(&["add", "README.md"]);
-    sandbox.write("README.md", &dangling);
-    let (out, _, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "the working tree fails: {out}");
-    let (out, stderr, code) = sandbox.run(&["check", "--staged"]);
-    assert_eq!(code, 0, "the staged tree passes: {out}{stderr}");
-    assert_eq!(
-        line_of(&out, "tree:"),
-        Some("tree: staged (nothing staged: the tree of HEAD)"),
-        "nothing is staged, and the run says so: {out}"
-    );
-}
-
 /// The claim: `check --staged` run as a pre-commit hook judges the index the commit records, which
 /// git names by `GIT_INDEX_FILE`: `.git/index` for a commit of what is staged, a lock file of its
 /// own for `commit -a` and for `commit <paths>`, which leave `.git/index` holding what was staged
@@ -3152,68 +2633,6 @@ fn a_git_dir_in_the_environment_does_not_redirect_the_walk() {
     assert_eq!(code, 0, "GIT_WORK_TREE names another tree: {out}{stderr}");
 }
 
-/// The claim: a required document missing at the root Component names the one repair that
-/// applies, creating it: the root is no member of `[project] components`, so the repair a listed
-/// Component's finding names, to stop listing it, cannot be carried out there.
-#[test]
-fn a_root_missing_a_required_document_is_told_only_to_create_it() {
-    let sandbox = Sandbox::new("root-readme", "dirhome");
-    std::fs::remove_file(sandbox.path("README.md")).expect("the root README");
-    sandbox.stage();
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{stderr}");
-    let at = out
-        .lines()
-        .position(|l| l.starts_with("README.md  "))
-        .unwrap_or_else(|| panic!("a finding on README.md: {out}"));
-    let repair = out.lines().nth(at + 1).expect("the repair line");
-    assert!(repair.contains("create it"), "{repair}");
-    assert!(!repair.contains("stop listing"), "{repair}");
-}
-
-/// The claim, per `design@model@escape-anchor-elsewhere`: an escape whose target is a plan document is told
-/// the plan document's own form, never a `path` the next run refuses; and a path opening with `..`
-/// is read from its document first, so the form names the file its writer meant.
-#[test]
-fn an_escape_resolving_here_names_a_form_the_next_run_accepts() {
-    let sandbox = Sandbox::new("escape-forms", "dirhome");
-    let cases = [
-        (
-            "docs/plans/milestones/a-milestone/",
-            "`milestone@plans@a-milestone`",
-        ),
-        (
-            "docs/plans/milestones/a-milestone/README.md",
-            "`milestone@plans@a-milestone`",
-        ),
-        (
-            "docs/plans/milestones/a-milestone/a-step/README.md",
-            "`spec@a-milestone@a-step`",
-        ),
-        (
-            "docs/plans/milestones/a-milestone/harvested/a-landed-step/README.md",
-            "`milestone@plans@a-milestone`",
-        ),
-        ("docs/plans/specs/a-spec/README.md", "`spec@plans@a-spec`"),
-        ("../README.md", "`path@dirhome@README.md`"),
-    ];
-    let text: String = cases
-        .iter()
-        .map(|(path, _)| format!("See `path@elsewhere@{path}`.\n\n"))
-        .collect();
-    sandbox.write("docs/probe.md", &format!("# Probe\n\n{text}"));
-    sandbox.stage();
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{stderr}");
-    for (path, form) in cases {
-        let line = out
-            .lines()
-            .find(|l| l.contains(&format!("`path@elsewhere@{path}`")))
-            .unwrap_or_else(|| panic!("a finding on {path}: {out}"));
-        assert!(line.contains(form), "{path}: {line}");
-    }
-}
-
 /// The claim: `check --staged` compares the staged installed files against the shipped set, as
 /// `check` does on disk, and prints the `checker source:` line `check` prints.
 #[test]
@@ -3345,24 +2764,6 @@ fn check_fix_removes_the_skill_directory_its_deletion_empties() {
         .exists());
 }
 
-/// The claim: `check --staged` reads a staged file outside the walk whose bytes are not UTF-8 as
-/// `check` reads it on disk, binary, and so judges it no differently. Mutation checked: `read_tree`
-/// keeping no state for a blob that does not decode reports the file as unreadable.
-#[test]
-fn check_staged_reads_a_staged_binary_file_as_check_does() {
-    let sandbox = Sandbox::new("staged-binary", "minimal");
-    std::fs::write(
-        sandbox.path("notes/img.png"),
-        b"\x89PNG\r\n\x1a\n\0\0\xff\xfe",
-    )
-    .expect("a binary file");
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 0, "{out}{err}");
-    let (out, err, code) = sandbox.run(&["check", "--staged"]);
-    assert_eq!(code, 0, "{out}{err}");
-}
-
 /// The claim: an index holding an unmerged path is refused with exit 2, naming the path once.
 #[test]
 fn check_staged_refuses_an_unmerged_index() {
@@ -3409,29 +2810,6 @@ fn check_staged_refuses_an_unmerged_index() {
                 .ends_with("the index holds unmerged paths: README.md"),
         "{stderr}"
     );
-}
-
-/// The claim: `check --staged` reports a file git both tracks and ignores, as `check` does,
-/// since the question is about the index.
-#[test]
-fn check_staged_reports_a_tracked_file_the_ignore_rules_cover() {
-    let sandbox = Sandbox::new("staged-tracked-ignored", "dirhome");
-    // Staged first, then covered: the add finds the file already in the index.
-    sandbox.write("notes.txt", "kept\n");
-    sandbox.stage();
-    sandbox.write(".gitignore", "notes.txt\n");
-    sandbox.git(&["add", ".gitignore"]);
-    let (plain, _, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{plain}");
-    let (staged, _, code) = sandbox.run(&["check", "--staged"]);
-    assert_eq!(code, 1, "{staged}");
-    assert!(staged.contains("notes.txt"), "{staged}");
-    let finding = |out: &str| {
-        out.lines()
-            .find(|l| l.starts_with("notes.txt"))
-            .map(str::to_string)
-    };
-    assert_eq!(finding(&staged), finding(&plain), "{plain}\n{staged}");
 }
 
 /// The claim: `index --staged` names each generated file whose working copy is out of date for
@@ -4639,243 +4017,7 @@ fn a_copy_of_the_installed_text_s_crate_is_refused() {
     );
 }
 
-/// The claim: a path reference whose path holds a shape the resolver refuses, a leading slash or
-/// an upward segment, at a named anchor or at `*`, is one finding at its line, and the rest of the
-/// run goes on: git is asked nothing about such a path, since `git check-ignore` fails the whole
-/// batch over a path outside the repository. Mutation checked: removing the test of `refused` from
-/// the span arm of `ignore_queries` makes the run exit 2 with git's `outside repository`.
-#[test]
-fn a_refused_path_shape_is_one_finding_and_the_run_goes_on() {
-    let sandbox = Sandbox::seeded(
-        "refused-span",
-        "core",
-        &[(
-            "README.md",
-            "# core-mock\n\nA mock project for the binary.\n\n\
-             See `path@core-mock@/etc/passwd`, `path@core-mock@../outside.md` and `path@*@/x.md`.\n",
-        )],
-    );
-    let (out, err, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(!err.contains("check-ignore"), "{err}");
-    assert_eq!(
-        out.matches("a leading slash is outside the project's namespace")
-            .count(),
-        2,
-        "{out}"
-    );
-    assert_eq!(
-        out.matches("an upward segment is anchored at the wrong place by definition")
-            .count(),
-        1,
-        "{out}"
-    );
-}
-
 // --- the register `goal` is the root's alone, and is cited with no anchor ----------------------
-
-/// The claim: a goals home in a Component other than the root is refused, at phase 2, with the
-/// repair of its case: deleted where it holds no goal, its goals moved where it holds one; and the
-/// same Component with no goals home passes. Mutations checked, in `foreign_root_homes` of
-/// `path@model@src/tree.rs`: the presence test made `if true {`, which reports nothing; and
-/// `holds_entries` made `false`, which names the deletion for a home holding a goal; each caught.
-#[test]
-fn a_goals_home_in_a_component_is_refused_with_the_repair_of_its_case() {
-    let (out, err, code) = core_with_a_part("goals-home-none", &[]).run(&["check"]);
-    assert_eq!(code, 0, "{out}{err}");
-
-    let empty = core_with_a_part(
-        "goals-home-empty",
-        &[("part/docs/goals.md", "# Goals — part\n\nNo entry.\n")],
-    );
-    let (out, err, code) = empty.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(
-        out.contains("`part/docs/goals.md` is a home of the goal register in the component `part`"),
-        "{out}"
-    );
-    assert!(out.contains("delete it; it holds no entry"), "{out}");
-    assert!(out.contains("phase"), "{out}");
-
-    let holding = core_with_a_part(
-        "goals-home-holding",
-        &[(
-            "part/docs/goals.md",
-            "# Goals — part\n\n## A goal of the part `##part-goal`\n\nIt.\n",
-        )],
-    );
-    let (out, err, code) = holding.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(out.contains("move each entry to the root's home"), "{out}");
-    assert!(!out.contains("delete it; it holds no entry"), "{out}");
-
-    // A heading with no slug defines no goal, so its home is deleted like an empty one.
-    let unslugged = core_with_a_part(
-        "goals-home-unslugged",
-        &[(
-            "part/docs/goals.md",
-            "# Goals — part\n\n## Notes\n\nProse.\n",
-        )],
-    );
-    let (out, err, code) = unslugged.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(out.contains("delete it; it holds no entry"), "{out}");
-}
-
-/// The claim: a goals home in a Component in its directory shape is refused too, its repair by
-/// what its files hold. Mutations checked, in `foreign_root_homes` of `path@model@src/tree.rs`:
-/// `for home in [file, base] {` made `for home in [file] {`, which leaves the directory unreported;
-/// and the file filter `d.rel == home || d.rel.starts_with(&home)` made `d.rel == home`, which tells
-/// a directory holding a goal to be deleted; each caught.
-#[test]
-fn a_goals_home_in_a_component_in_its_directory_shape_is_refused() {
-    let empty = core_with_a_part(
-        "goals-dir-empty",
-        &[("part/docs/goals/README.md", "# Goals — part\n\nNo entry.\n")],
-    );
-    let (out, err, code) = empty.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(
-        out.contains("`part/docs/goals` is a home of the goal register in the component `part`"),
-        "{out}"
-    );
-    assert!(out.contains("delete it; it holds no entry"), "{out}");
-
-    let holding = core_with_a_part(
-        "goals-dir-holding",
-        &[
-            (
-                "part/docs/goals/README.md",
-                "# Goals — part\n\n- [One](one.md)\n",
-            ),
-            (
-                "part/docs/goals/one.md",
-                "# One\n\n## A goal of the part `##part-goal`\n\nIt.\n",
-            ),
-        ],
-    );
-    let (out, err, code) = holding.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(out.contains("move each entry to the root's home"), "{out}");
-}
-
-/// The claim: a goal is cited `goal@<id>` whichever theme file of the root's goals home in its
-/// directory shape holds it. Test: the `dirhome` mock, whose goals home is a directory, with a
-/// second theme file and a design head citing a goal of each.
-#[test]
-fn a_goal_is_cited_with_no_anchor_whatever_theme_file_holds_it() {
-    let sandbox = Sandbox::seeded(
-        "goal-theme-files",
-        "dirhome",
-        &[(
-            "docs/goals/two-goal.md",
-            "# Two\n\n## A second goal `##second-goal`\n\nIt.\n",
-        )],
-    );
-    let readme = std::fs::read_to_string(sandbox.path("docs/goals/README.md")).expect("a README");
-    sandbox.write(
-        "docs/goals/README.md",
-        &format!("{readme}- [Two](two-goal.md)\n"),
-    );
-    let first = std::fs::read_to_string(sandbox.path("docs/goals/one-goal.md")).expect("one goal");
-    let slug = first
-        .lines()
-        .find_map(|l| {
-            l.split("`##")
-                .nth(1)
-                .map(|s| s.trim_end_matches('`').to_string())
-        })
-        .expect("a slug");
-    let design =
-        std::fs::read_to_string(sandbox.path("docs/design/README.md")).expect("a design home");
-    sandbox.write(
-        "docs/design/README.md",
-        &format!("{design}\nIt serves `goal@{slug}` and `goal@second-goal`.\n"),
-    );
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 0, "{out}{err}");
-}
-
-/// The claim: a location that declares the register `goal` is refused, the register dropped from
-/// its row and the run stopped at phase 1, the manifest's phase. Mutation checked: the refusal in `resolve_anchors` of
-/// `path@model@src/manifest.rs`, `if known.scope == Scope::Root {` made `if false {`; caught.
-#[test]
-fn a_location_that_declares_the_goal_register_is_refused() {
-    let manifest = std::fs::read_to_string(source("core").join("knowledge-architect.toml"))
-        .expect("the core manifest");
-    let manifest =
-        format!("{manifest}\n[locations.notes]\npath = \"notes\"\nregisters = [\"goal\"]\n");
-    let sandbox = Sandbox::seeded(
-        "goal-location",
-        "core",
-        &[
-            ("knowledge-architect.toml", &manifest),
-            ("notes/goals.md", "# Goals — notes\n\nNo entry.\n"),
-        ],
-    );
-    let (out, err, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(
-        out.contains("[locations.notes] carries `goal`, which the project's root alone carries"),
-        "{out}"
-    );
-    assert!(!out.contains("notes/goals.md:"), "{out}");
-}
-
-/// The claim: a goal is cited `goal@<id>` and the root's goals home `register@goal`, and each
-/// anchored form is refused with the form with no anchor as its repair. Mutations checked, in
-/// `candidate` of `path@model@src/entity.rs`: the arm of a root-scoped register made to fall
-/// through, `if anchors.registers.is_root_register(kind.name()) {` made `if false {`, which
-/// refuses `goal@<id>` as two segments; the `register` arm's no-anchor case made to fall
-/// through, `None if anchors.registers.is_root_register(rest)` made `None if false`, which refuses
-/// `register@goal`; and its anchored case, `Some((_, id)) if anchors.registers.is_root_register(id)`
-/// made `Some((_, id)) if false`, which accepts `register@core-mock@goal`; each caught.
-#[test]
-fn a_goal_is_cited_with_no_anchor_and_each_anchored_form_is_refused() {
-    let goals = "# Goals — core-mock\n\n## A goal of the root `##core-goal`\n\nIt.\n";
-    let cited = core_with_a_part(
-        "goal-forms-ok",
-        &[
-            ("docs/goals.md", goals),
-            (
-                "part/docs/design.md",
-                "# part — design\n\nIt serves `goal@core-goal`, in `register@goal`.\n",
-            ),
-        ],
-    );
-    let (out, err, code) = cited.run(&["check"]);
-    assert_eq!(code, 0, "{out}{err}");
-
-    let anchored = core_with_a_part(
-        "goal-forms-anchored",
-        &[
-            ("docs/goals.md", goals),
-            (
-                "part/docs/design.md",
-                "# part — design\n\nIt serves `goal@core-mock@core-goal`, in \
-                 `register@core-mock@goal`, or `register@*@goal`.\n",
-            ),
-        ],
-    );
-    let (out, err, code) = anchored.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(
-        out.contains("`goal@core-mock@core-goal` is malformed")
-            && out.contains("write `<kind>@<id>` with no anchor"),
-        "{out}"
-    );
-    for span in ["`register@core-mock@goal`", "`register@*@goal`"] {
-        assert!(
-            out.contains(&format!("{span} is malformed")),
-            "{span}: {out}"
-        );
-    }
-    assert!(
-        out.contains("write `register@<register>` with no anchor"),
-        "{out}"
-    );
-}
 
 /// The claim: `show` resolves a goal and the root's goals home in the forms with no anchor, as the
 /// check does, and lists each citation; `id` prints a goal in that form; an anchored form is
