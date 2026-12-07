@@ -1484,11 +1484,11 @@ mod tests {
         )
         .ok()
         .expect("the commit's tree loads");
-        let on: Vec<&str> = tree
+        let on: Vec<String> = tree
             .trouble
             .iter()
             .filter(|f| f.path().expect("a path") == Path::new("listing.md"))
-            .map(|f| f.custom().expect("a custom").what.as_str())
+            .map(|f| f.texts(&crate::model::RenderContext::default()).0)
             .collect();
         assert_eq!(on, vec!["the generated file cannot be read as UTF-8 text"]);
     }

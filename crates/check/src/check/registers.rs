@@ -1688,7 +1688,7 @@ mod tests {
             assert_eq!(on.len(), 2, "{add:?}: {found:#?}");
             assert!(
                 on.iter()
-                    .all(|f| f.custom().expect("a custom").action == action),
+                    .all(|f| f.texts(&RenderContext::default()).1 == action),
                 "{add:?}: {on:#?}"
             );
         }
@@ -1747,9 +1747,12 @@ mod tests {
                     .filter(|f| f.path().expect("a path") == Path::new(index))
                     .collect();
                 assert_eq!(on.len(), 2, "{judged:?} {add:?}: {found:#?}");
+                let context = RenderContext {
+                    command: "klarch".to_string(),
+                    judged,
+                };
                 assert!(
-                    on.iter()
-                        .all(|f| f.custom().expect("a custom").action == action),
+                    on.iter().all(|f| f.texts(&context).1 == action),
                     "{judged:?} {add:?}: {on:#?}"
                 );
             }
