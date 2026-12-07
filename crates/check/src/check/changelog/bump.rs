@@ -14,8 +14,10 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
+use super::finding::ChangelogFinding;
 use crate::model::changelog::{Changelog, Class, Crate, Heading, Version};
 use crate::model::declared::ChangelogTable;
+use crate::model::Found;
 use crate::Finding;
 
 /// One version over the files judged together: its highest class with the first crate in the
@@ -83,42 +85,20 @@ pub(super) fn check(
             let class = *class;
             let admitted = previous.successors(class);
             if !admitted.contains(version) {
-                let gives = if admitted.is_empty() {
-                    "no version, since the number it bumps is the largest a version holds"
-                        .to_string()
-                } else {
-                    admitted
-                        .iter()
-                        .map(|v| format!("`{v}`"))
-                        .collect::<Vec<_>>()
-                        .join(" or ")
-                };
-                // Under the lockstep the class is the highest over every crate, and the finding
-                // sits in the first crate holding the version, which may hold a lower one, so the
-                // statement names the crate whose entry carries it.
-                let class_of = if lockstep {
-                    format!(
-                        "the highest class of its entries over every changelog crate, {}, in \
-                         `{carrier}`",
-                        class.word()
+                out.push(
+                    Found::at(
+                        ChangelogFinding::Bump {
+                            version: *version,
+                            previous: *previous,
+                            class,
+                            carrier: lockstep.then(|| carrier.clone()),
+                            admitted,
+                        },
+                        &released.file,
+                        released.line,
                     )
-                } else {
-                    format!("the highest class of its entries, {}", class.word())
-                };
-                out.push(Finding::at(
-                    "changelog",
-                    "check",
-                    &released.file,
-                    released.line,
-                    format!("`{version}` follows `{previous}`, and {class_of}, gives {gives}"),
-                    if lockstep {
-                        "give the release the version its highest class over every changelog \
-                         crate implies, or correct the class of the entry that is wrong"
-                    } else {
-                        "give the release the version its highest class implies, or correct the \
-                         class of the entry that is wrong"
-                    },
-                ));
+                    .into(),
+                );
             }
         }
     }
@@ -154,16 +134,41 @@ mod tests {
         }
     }
 
-    fn found(read: &[(&Crate, Changelog)]) -> Vec<String> {
+    fn found(read: &[(&Crate, Changelog)]) -> Vec<Finding> {
         let crates: Vec<Crate> = read.iter().map(|(c, _)| (*c).clone()).collect();
         found_over(&crates, read)
     }
 
-    fn found_over(crates: &[Crate], read: &[(&Crate, Changelog)]) -> Vec<String> {
+    fn found_over(crates: &[Crate], read: &[(&Crate, Changelog)]) -> Vec<Finding> {
         check(&table(), crates, read)
-            .iter()
-            .map(|f| format!("{}  {}", f.location(), f.custom().expect("a custom").what))
-            .collect()
+    }
+
+    fn v(text: &str) -> Version {
+        Version::parse(text).expect("a version")
+    }
+
+    /// The bump finding at `file:line`: `version` after `previous` by `class`, carried, under the
+    /// lockstep, by `carrier`, the class admitting `admitted`.
+    fn bump(
+        file: &str,
+        line: u32,
+        (version, previous): (&str, &str),
+        class: Class,
+        carrier: Option<&str>,
+        admitted: &[&str],
+    ) -> Finding {
+        Found::at(
+            ChangelogFinding::Bump {
+                version: v(version),
+                previous: v(previous),
+                class,
+                carrier: carrier.map(str::to_string),
+                admitted: admitted.iter().map(|a| v(a)).collect(),
+            },
+            file,
+            line,
+        )
+        .into()
     }
 
     const A: &str = "# a\n\n## 0.4.1\n\n- M, major: a breaks\n\n## 0.3.0\n\n- M, minor: a adds\n\n\
@@ -186,16 +191,32 @@ mod tests {
         assert_eq!(
             found(&read),
             [
-                "a/CHANGELOG.md:3  `0.4.1` follows `0.3.0`, and the highest class of its entries over every changelog crate, major, in `a`, gives `0.4.0` or `1.0.0`",
-                "b/CHANGELOG.md:3  `0.5.0` follows `0.4.1`, and the highest class of its entries over every changelog crate, patch, in `b`, gives `0.4.2`",
+                bump(
+                    "a/CHANGELOG.md",
+                    3,
+                    ("0.4.1", "0.3.0"),
+                    Class::Major,
+                    Some("a"),
+                    &["0.4.0", "1.0.0"]
+                ),
+                bump(
+                    "b/CHANGELOG.md",
+                    3,
+                    ("0.5.0", "0.4.1"),
+                    Class::Patch,
+                    Some("b"),
+                    &["0.4.2"]
+                ),
             ]
         );
     }
 
     /// The claim: where a crate does not inherit the workspace version, each file is
     /// judged alone: B alone has 0.2.1 by patch from 0.1.0, which gives 0.1.1, then 0.3.0 by patch
-    /// from 0.2.1, and 0.5.0 by patch from 0.3.0. Mutation checked:
-    /// `read.iter().map(|r| vec![r]).collect()` made `vec![read.iter().collect()]`; caught.
+    /// from 0.2.1, and 0.5.0 by patch from 0.3.0, each finding naming no carrying crate.
+    /// Mutations checked, each caught: `read.iter().map(|r| vec![r]).collect()` made
+    /// `vec![read.iter().collect()]`; and `carrier: lockstep.then(|| carrier.clone()),` made
+    /// `carrier: Some(carrier.clone()),`.
     #[test]
     fn otherwise_each_file_is_judged_alone() {
         let (a, b) = (crate_("a", true), crate_("b", false));
@@ -203,10 +224,38 @@ mod tests {
         assert_eq!(
             found(&read),
             [
-                "a/CHANGELOG.md:3  `0.4.1` follows `0.3.0`, and the highest class of its entries, major, gives `0.4.0` or `1.0.0`",
-                "b/CHANGELOG.md:11  `0.2.1` follows `0.1.0`, and the highest class of its entries, patch, gives `0.1.1`",
-                "b/CHANGELOG.md:7  `0.3.0` follows `0.2.1`, and the highest class of its entries, patch, gives `0.2.2`",
-                "b/CHANGELOG.md:3  `0.5.0` follows `0.3.0`, and the highest class of its entries, patch, gives `0.3.1`",
+                bump(
+                    "a/CHANGELOG.md",
+                    3,
+                    ("0.4.1", "0.3.0"),
+                    Class::Major,
+                    None,
+                    &["0.4.0", "1.0.0"]
+                ),
+                bump(
+                    "b/CHANGELOG.md",
+                    11,
+                    ("0.2.1", "0.1.0"),
+                    Class::Patch,
+                    None,
+                    &["0.1.1"]
+                ),
+                bump(
+                    "b/CHANGELOG.md",
+                    7,
+                    ("0.3.0", "0.2.1"),
+                    Class::Patch,
+                    None,
+                    &["0.2.2"]
+                ),
+                bump(
+                    "b/CHANGELOG.md",
+                    3,
+                    ("0.5.0", "0.3.0"),
+                    Class::Patch,
+                    None,
+                    &["0.3.1"]
+                ),
             ]
         );
     }
@@ -222,7 +271,14 @@ mod tests {
             parse("# a\n\n## 1.2.1\n\n- M, minor: an addition\n\n## 1.2.0\n\n- M, patch: a fix\n");
         assert_eq!(
             found(&[(&a, log)]),
-            ["a/CHANGELOG.md:3  `1.2.1` follows `1.2.0`, and the highest class of its entries over every changelog crate, minor, in `a`, gives `1.3.0`"]
+            [bump(
+                "a/CHANGELOG.md",
+                3,
+                ("1.2.1", "1.2.0"),
+                Class::Minor,
+                Some("a"),
+                &["1.3.0"]
+            )]
         );
     }
 
@@ -248,10 +304,38 @@ mod tests {
         assert_eq!(
             found_over(&[a.clone(), b.clone(), c], &read),
             [
-                "a/CHANGELOG.md:3  `0.4.1` follows `0.3.0`, and the highest class of its entries, major, gives `0.4.0` or `1.0.0`",
-                "b/CHANGELOG.md:11  `0.2.1` follows `0.1.0`, and the highest class of its entries, patch, gives `0.1.1`",
-                "b/CHANGELOG.md:7  `0.3.0` follows `0.2.1`, and the highest class of its entries, patch, gives `0.2.2`",
-                "b/CHANGELOG.md:3  `0.5.0` follows `0.3.0`, and the highest class of its entries, patch, gives `0.3.1`",
+                bump(
+                    "a/CHANGELOG.md",
+                    3,
+                    ("0.4.1", "0.3.0"),
+                    Class::Major,
+                    None,
+                    &["0.4.0", "1.0.0"]
+                ),
+                bump(
+                    "b/CHANGELOG.md",
+                    11,
+                    ("0.2.1", "0.1.0"),
+                    Class::Patch,
+                    None,
+                    &["0.1.1"]
+                ),
+                bump(
+                    "b/CHANGELOG.md",
+                    7,
+                    ("0.3.0", "0.2.1"),
+                    Class::Patch,
+                    None,
+                    &["0.2.2"]
+                ),
+                bump(
+                    "b/CHANGELOG.md",
+                    3,
+                    ("0.5.0", "0.3.0"),
+                    Class::Patch,
+                    None,
+                    &["0.3.1"]
+                ),
             ]
         );
     }
@@ -282,7 +366,14 @@ mod tests {
             "# x\n\n## 0.2.1\n\n- M, minor: an addition\n\n## 0.2.0\n\n- M, minor: an addition\n";
         assert_eq!(
             found(&[(&a, parse(log)), (&b, parse(log))]),
-            ["a/CHANGELOG.md:3  `0.2.1` follows `0.2.0`, and the highest class of its entries over every changelog crate, minor, in `a`, gives `0.3.0`"]
+            [bump(
+                "a/CHANGELOG.md",
+                3,
+                ("0.2.1", "0.2.0"),
+                Class::Minor,
+                Some("a"),
+                &["0.3.0"]
+            )]
         );
     }
 
@@ -307,13 +398,21 @@ mod tests {
             "# b\n\n## 0.2.1\n\n- M, minor: an addition\n\n## 0.2.0\n\n- M, minor: an addition\n";
         assert_eq!(
             found(&[(&a, parse(a_log)), (&b, parse(b_log))]),
-            ["a/CHANGELOG.md:3  `0.2.1` follows `0.2.0`, and the highest class of its entries over every changelog crate, minor, in `b`, gives `0.3.0`"]
+            [bump(
+                "a/CHANGELOG.md",
+                3,
+                ("0.2.1", "0.2.0"),
+                Class::Minor,
+                Some("b"),
+                &["0.3.0"]
+            )]
         );
     }
 
     /// The claim: a release after a version whose bumped number is the largest a version holds
-    /// is a finding saying so, never a panic or a wrapped number. Mutation checked: in `check`,
-    /// `let gives = if admitted.is_empty() {` made `let gives = if false {`; caught.
+    /// is a finding whose class admits no version, never a panic or a wrapped number. Regression
+    /// guard: the words of an empty `admitted` are `finding`'s, whose test carries their
+    /// mutation.
     #[test]
     fn a_release_after_the_largest_number_is_a_finding() {
         let a = crate_("a", true);
@@ -323,7 +422,14 @@ mod tests {
         );
         assert_eq!(
             found(&[(&a, log)]),
-            ["a/CHANGELOG.md:3  `1.18446744073709551615.1` follows `1.18446744073709551615.0`, and the highest class of its entries over every changelog crate, minor, in `a`, gives no version, since the number it bumps is the largest a version holds"]
+            [bump(
+                "a/CHANGELOG.md",
+                3,
+                ("1.18446744073709551615.1", "1.18446744073709551615.0"),
+                Class::Minor,
+                Some("a"),
+                &[]
+            )]
         );
     }
 }

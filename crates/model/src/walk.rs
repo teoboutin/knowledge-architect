@@ -5,9 +5,11 @@
 //! so nothing here strips a prefix off anything.
 
 use std::collections::HashSet;
+use std::fmt;
 use std::path::{Path, PathBuf};
 
 use crate::manifest::Walk;
+use crate::tree::WalkList;
 
 /// Every file in the repository whose contents are checked.
 ///
@@ -152,19 +154,44 @@ pub(crate) fn kept_out(rel: &Path, walk: &Walk) -> bool {
     keeping_row(rel, walk).is_some()
 }
 
-/// The row of `[walk]` that keeps this path out, as a finding names it, or `None` where none does.
-pub fn keeping_row(rel: &Path, walk: &Walk) -> Option<String> {
-    let shown = |p: &Path| crate::finding::slashed(p);
+/// The row of `[walk]` that keeps this path out, or `None` where none does.
+pub fn keeping_row(rel: &Path, walk: &Walk) -> Option<WalkRow> {
+    let row = |list, path: &PathBuf| WalkRow {
+        list,
+        path: path.clone(),
+    };
     if let Some(f) = walk.skip_files.iter().find(|f| *f == rel) {
-        return Some(format!("[walk] skip-files `{}`", shown(f)));
+        return Some(row(WalkList::SkipFiles, f));
     }
     if let Some(d) = walk.skip_dirs.iter().find(|d| rel.starts_with(d)) {
-        return Some(format!("[walk] skip-dirs `{}`", shown(d)));
+        return Some(row(WalkList::SkipDirs, d));
     }
     walk.exclude
         .iter()
         .find(|e| rel.starts_with(e))
-        .map(|e| format!("[walk] exclude `{}`", shown(e)))
+        .map(|e| row(WalkList::Exclude, e))
+}
+
+/// A row of `[walk]`: its list and the path it names. Its `Display` is the row as a finding names
+/// it: the list's label, then the path in backticks, spelled as [`slashed`](crate::slashed)
+/// spells it.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct WalkRow {
+    /// The list that holds the row.
+    pub list: WalkList,
+    /// The path the row names, as the manifest declares it.
+    pub path: PathBuf,
+}
+
+impl fmt::Display for WalkRow {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "{} `{}`",
+            self.list.label(),
+            crate::finding::slashed(&self.path)
+        )
+    }
 }
 
 /// The file kinds this tool can parse, and therefore the whole of the walk.
@@ -207,7 +234,7 @@ mod tests {
             exclude: vec![PathBuf::from("c/d")],
             ..Walk::sample()
         };
-        let row = |rel: &str| keeping_row(Path::new(rel), &walk);
+        let row = |rel: &str| keeping_row(Path::new(rel), &walk).map(|r| r.to_string());
         assert_eq!(
             row("a/Cargo.toml").as_deref(),
             Some("[walk] skip-files `a/Cargo.toml`")

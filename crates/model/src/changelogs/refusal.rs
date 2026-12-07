@@ -379,8 +379,8 @@ mod tests {
     /// version is told that, naming the version, `Next release` included, each with its own
     /// repair, never the statement or the repair of a restricted category. Mutations checked, each
     /// caught: in `render::place`, `if !table.categories().contains(&tag.category) {` made
-    /// `if false {`; the untagged version's `Heading::NextRelease => super::NEXT_RELEASE.to_string(),`
-    /// made `Heading::NextRelease => String::new(),`; and in `NoPlace::texts`, the declared
+    /// `if false {`; the untagged entry's `NoPlace::Untagged { section: heading }` made
+    /// `NoPlace::Untagged { section: Heading::NextRelease }`; and in `NoPlace::texts`, the declared
     /// categories' `declared.join(", ")` made `String::new()`.
     #[test]
     fn an_omitted_entry_is_refused_with_the_statement_and_the_repair_of_its_case() {

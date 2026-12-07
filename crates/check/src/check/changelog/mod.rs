@@ -13,14 +13,15 @@ pub(crate) mod finding;
 mod include;
 
 use crate::model::changelog::{
-    expected_preamble, no_place, parse, CargoTrouble, Changelog, Class, Crate, Heading, Unread,
-    CHANGELOG_FILE, GENERATED_HEADER, KEPT_OUT_CHANGELOG_REPAIR, NEXT_RELEASE,
+    no_place, parse, Changelog, Class, Crate, Heading, GENERATED_HEADER,
 };
 use crate::model::declared::ChangelogTable;
-use crate::model::{slashed, Manifest, Model};
+use crate::model::{Found, Manifest, Model};
 use crate::Finding;
+use std::path::Path;
 
 use super::Inputs;
+use finding::{ChangelogFinding, Preamble};
 
 /// Every changelog finding, or none where the manifest declares no `[changelog]`.
 pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<Finding> {
@@ -29,58 +30,70 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
     };
     let crates = model.changelog_crates();
     let assembled = crates.assembled(manifest);
-    let mut out: Vec<Finding> = crates.trouble().iter().map(trouble).collect();
+    let mut out: Vec<Finding> = crates
+        .trouble()
+        .iter()
+        .map(|trouble| {
+            Found::in_file(
+                ChangelogFinding::Cargo {
+                    trouble: trouble.clone(),
+                },
+                trouble.file(),
+            )
+            .into()
+        })
+        .collect();
     let mut read: Vec<(&Crate, Changelog)> = Vec::new();
     for crate_ in crates.all() {
         let rel = crate_.changelog();
-        let expected = expected_preamble(table, &crate_.package, assembled);
+        let expected = Preamble {
+            table: table.clone(),
+            package: crate_.package.clone(),
+            assembled: assembled.map(Path::to_path_buf),
+        };
         match model.documents().iter().find(|d| d.rel == rel) {
             Some(doc) => {
                 let log = parse(&doc.text);
                 grammar(table, crate_, &log, &mut out);
-                if log.preamble.trim_end() != expected {
-                    out.push(Finding::at("changelog", "check", 
-                        &rel,
-                        1,
-                        "the preamble, the lines above the first version heading, differs from \
-                         the one the manifest determines",
-                        format!(
-                            "replace the lines above the first version heading with these, which \
-                             `check --fix` does not write, since the file is hand-written:\n\n{expected}\n"
-                        ),
-                    ));
+                if log.preamble.trim_end() != expected.text() {
+                    out.push(
+                        Found::at(ChangelogFinding::PreambleDiffers { expected }, &rel, 1).into(),
+                    );
                 }
                 read.push((crate_, log));
             }
-            None if assembled == Some(rel.as_path()) => out.push(Finding::in_file("changelog", "check", 
-                &rel,
-                format!(
-                    "the assembled changelog's path is the changelog of `{}`",
-                    crate_.component
-                ),
-                "set `[changelog] assembled` to a path no crate's changelog takes",
-            )),
+            None if assembled == Some(rel.as_path()) => out.push(
+                Found::in_file(
+                    ChangelogFinding::AssembledIsACrateChangelog {
+                        component: crate_.component.clone(),
+                    },
+                    &rel,
+                )
+                .into(),
+            ),
             None => match crate::model::listing::keeping_row(&rel, manifest.walk())
                 .filter(|_| inputs.present.contains(&rel))
             {
-                Some(row) => out.push(Finding::in_file("changelog", "check", 
-                    &rel,
-                    format!(
-                        "{row} keeps out the changelog of `{}`, which the changelog checks read",
-                        crate_.component
-                    ),
-                    KEPT_OUT_CHANGELOG_REPAIR,
-                )),
-                None => out.push(Finding::in_file("changelog", "check", 
-                    &rel,
-                    format!(
-                        "the changelog crate `{}` holds no {CHANGELOG_FILE}",
-                        crate_.component
-                    ),
-                    format!(
-                        "write it, opening with the preamble the manifest determines:\n\n{expected}\n"
-                    ),
-                )),
+                Some(row) => out.push(
+                    Found::in_file(
+                        ChangelogFinding::ChangelogKeptOut {
+                            row,
+                            component: crate_.component.clone(),
+                        },
+                        &rel,
+                    )
+                    .into(),
+                ),
+                None => out.push(
+                    Found::in_file(
+                        ChangelogFinding::NoChangelog {
+                            component: crate_.component.clone(),
+                            expected,
+                        },
+                        &rel,
+                    )
+                    .into(),
+                ),
             },
         }
     }
@@ -106,66 +119,7 @@ fn stale_assembled(table: &ChangelogTable, crates: &[Crate], model: &Model) -> O
     doc.text
         .trim_start_matches('\u{feff}')
         .starts_with(GENERATED_HEADER)
-        .then(|| {
-            Finding::in_file(
-                "changelog",
-                "stale_assembled",
-                path,
-                "the file opens with the generated header, and no changelog is assembled, since \
-                 the project has fewer than two changelog crates",
-                "delete the file: the assembled changelog is generated only where two changelog \
-                 crates or more are read",
-            )
-        })
-}
-
-/// The finding of a `Cargo.toml` the read could not use.
-fn trouble(trouble: &CargoTrouble) -> Finding {
-    match trouble {
-        CargoTrouble::Unreadable { file, reason } => Finding::in_file(
-            "changelog",
-            "trouble",
-            file,
-            format!(
-                "the changelog checks cannot read `{}`: {reason}",
-                slashed(file)
-            ),
-            format!(
-                "{}; until then its Component is judged no changelog crate",
-                trouble.repair()
-            ),
-        ),
-        CargoTrouble::KeptOut { file, row } => Finding::in_file(
-            "changelog",
-            "trouble",
-            file,
-            format!(
-                "{row} keeps out `{}`, which the changelog checks read",
-                slashed(file)
-            ),
-            trouble.repair(),
-        ),
-        CargoTrouble::Missing { file } => Finding::in_file(
-            "changelog",
-            "trouble",
-            file,
-            format!(
-                "`{}` is not there, and [changelog] components lists its Component",
-                slashed(file)
-            ),
-            trouble.repair(),
-        ),
-        CargoTrouble::NoPackage { file } => Finding::in_file(
-            "changelog",
-            "trouble",
-            file,
-            format!(
-                "`{}` declares no package, and [changelog] components lists its Component",
-                slashed(file)
-            ),
-            trouble.repair(),
-        ),
-    }
+        .then(|| Found::in_file(ChangelogFinding::StaleAssembled, path).into())
 }
 
 /// The findings of the grammar over one crate's changelog: each unread line, a missing
@@ -173,39 +127,22 @@ fn trouble(trouble: &CargoTrouble) -> Finding {
 /// version or the manifest refuses.
 fn grammar(table: &ChangelogTable, crate_: &Crate, log: &Changelog, out: &mut Vec<Finding>) {
     let rel = crate_.changelog();
+    let at = |kind: ChangelogFinding, line: u32| -> Finding { Found::at(kind, &rel, line).into() };
     for unread in &log.unread {
-        out.push(Finding::at(
-            "changelog",
-            "grammar",
-            &rel,
-            unread.line,
-            "the line is no entry, no version heading and no continuation of an entry",
-            Unread::REPAIR,
-        ));
+        out.push(at(ChangelogFinding::UnreadLine, unread.line));
     }
     if !log
         .sections
         .iter()
         .any(|s| s.heading == Heading::NextRelease)
     {
-        out.push(Finding::at(
-            "changelog",
-            "grammar",
-            &rel,
+        out.push(at(
+            ChangelogFinding::NoNextRelease,
             log.sections.first().map_or(1, |s| s.line),
-            format!("the changelog holds no `## {NEXT_RELEASE}`"),
-            format!(
-                "write `## {NEXT_RELEASE}` below the preamble, above the first version heading: it \
-                 may hold no entry"
-            ),
         ));
     }
     let mut previous: Option<Heading> = None;
     for section in &log.sections {
-        let name = match section.heading {
-            Heading::NextRelease => NEXT_RELEASE.to_string(),
-            Heading::Version(v) => v.to_string(),
-        };
         let in_order = match (previous, section.heading) {
             (None, _) => true,
             (Some(Heading::NextRelease), Heading::Version(_)) => true,
@@ -213,28 +150,22 @@ fn grammar(table: &ChangelogTable, crate_: &Crate, log: &Changelog, out: &mut Ve
             (_, Heading::NextRelease) => false,
         };
         if !in_order {
-            out.push(Finding::at(
-                "changelog",
-                "grammar",
-                &rel,
+            out.push(at(
+                ChangelogFinding::OutOfOrder {
+                    section: section.heading,
+                },
                 section.line,
-                format!("the section `## {name}` is out of order"),
-                "order the sections: `## Next release` first, then each released version once, \
-                 in descending order",
             ));
         }
         previous = Some(section.heading);
         let unclassed =
             matches!(section.heading, Heading::Version(v) if table.unclassed().contains(&v));
         if section.entries.is_empty() && section.heading != Heading::NextRelease {
-            out.push(Finding::at(
-                "changelog",
-                "grammar",
-                &rel,
+            out.push(at(
+                ChangelogFinding::EmptySection {
+                    section: section.heading,
+                },
                 section.line,
-                format!("the section `## {name}` holds no entry"),
-                "remove the heading: a crate's changelog holds a section for each version with an \
-                 entry in that crate alone",
             ));
         }
         if unclassed {
@@ -244,30 +175,17 @@ fn grammar(table: &ChangelogTable, crate_: &Crate, log: &Changelog, out: &mut Ve
         // which the writers' refusal states too, per `design@model@cause-words-in-the-resolver`.
         for entry in &section.entries {
             if let Some(cause) = no_place(table, &crate_.component, section.heading, entry) {
-                let (what, repair) = cause.texts();
-                out.push(Finding::at(
-                    "changelog",
-                    "grammar",
-                    &rel,
-                    entry.line,
-                    what,
-                    repair,
-                ));
+                out.push(at(ChangelogFinding::NoPlace { cause }, entry.line));
             }
             let Some(tag) = &entry.tag else {
                 continue;
             };
             if Class::parse(&tag.class).is_none() {
-                out.push(Finding::at(
-                    "changelog",
-                    "grammar",
-                    &rel,
+                out.push(at(
+                    ChangelogFinding::NoClass {
+                        word: tag.class.clone(),
+                    },
                     entry.line,
-                    format!(
-                        "`{}` is no class: the classes are patch, minor and major",
-                        tag.class
-                    ),
-                    "write the class as one of patch, minor and major, Cargo's semver classes",
                 ));
             }
         }
@@ -277,8 +195,10 @@ fn grammar(table: &ChangelogTable, crate_: &Crate, log: &Changelog, out: &mut Ve
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::model::changelog::{CargoTrouble, Version};
+    use crate::model::{WalkList, WalkRow};
     use std::collections::{HashMap, HashSet};
-    use std::path::{Path, PathBuf};
+    use std::path::PathBuf;
 
     /// The preamble of the crate `package` under the table of `findings_over`, with no file
     /// assembled.
@@ -291,9 +211,9 @@ mod tests {
 
     /// The changelog findings of a project of the Components `a` and `b`, its manifest's
     /// `[changelog]` table holding `table` beside `categories = ["M"]`, each file of `files`
-    /// present and each Markdown one walked, but those `skip` lists; each finding as
-    /// `<location>  <what>`.
-    fn findings_over(table: &str, skip: &[&str], files: &[(&str, &str)]) -> Vec<String> {
+    /// present and each Markdown one walked, but those `skip` lists, in the order the check
+    /// produces them.
+    fn findings_over(table: &str, skip: &[&str], files: &[(&str, &str)]) -> Vec<Finding> {
         let skips = skip
             .iter()
             .map(|s| format!("\"{s}\""))
@@ -345,18 +265,27 @@ mod tests {
             local_document_ignored: None,
             local_document_committed: false,
         };
-        let mut found: Vec<String> = check(&model, &manifest, &inputs)
-            .iter()
-            .map(|f| format!("{}  {}", f.location(), f.custom().expect("a custom").what))
-            .collect();
-        found.sort();
-        found
+        check(&model, &manifest, &inputs)
+    }
+
+    /// The finding `kind` at the one-based `line` of `file`.
+    fn at(kind: ChangelogFinding, file: &str, line: u32) -> Finding {
+        Found::at(kind, file, line).into()
+    }
+
+    /// The finding `kind` about `file` as a whole.
+    fn in_file(kind: ChangelogFinding, file: &str) -> Finding {
+        Found::in_file(kind, file).into()
+    }
+
+    fn version(text: &str) -> Heading {
+        Heading::Version(Version::parse(text).expect("a version"))
     }
 
     const PUBLISHED_A: &str = "[package]\nname = \"pa\"\nversion = \"0.1.0\"\n";
 
     /// The findings over the one crate `a`, whose changelog holds `body` below its preamble.
-    fn grammar_of(body: &str) -> Vec<String> {
+    fn grammar_of(body: &str) -> Vec<Finding> {
         let log = format!("{}\n\n{body}", preamble("pa"));
         findings_over(
             "",
@@ -374,7 +303,7 @@ mod tests {
     fn next_release_is_required_and_may_be_empty() {
         assert_eq!(
             grammar_of("## 0.1.0\n\n- M, minor: the first\n"),
-            ["a/CHANGELOG.md:7  the changelog holds no `## Next release`"]
+            [at(ChangelogFinding::NoNextRelease, "a/CHANGELOG.md", 7)]
         );
         assert!(
             grammar_of("## Next release\n\n## 0.1.0\n\n- M, minor: the first\n").is_empty(),
@@ -394,20 +323,32 @@ mod tests {
                 "## Next release\n\n- M, patch: a fix\n\n## 0.1.0\n\n- M, minor: the first\n\n\
                  ## Next release\n\n- M, patch: another\n"
             ),
-            ["a/CHANGELOG.md:15  the section `## Next release` is out of order"]
+            [at(
+                ChangelogFinding::OutOfOrder {
+                    section: Heading::NextRelease
+                },
+                "a/CHANGELOG.md",
+                15
+            )]
         );
         assert_eq!(
             grammar_of(
                 "## Next release\n\n## 0.2.0\n\n- M, minor: an addition\n\n## 0.2.0\n\n- M, minor: again\n"
             ),
-            ["a/CHANGELOG.md:13  the section `## 0.2.0` is out of order"]
+            [at(
+                ChangelogFinding::OutOfOrder {
+                    section: version("0.2.0")
+                },
+                "a/CHANGELOG.md",
+                13
+            )]
         );
     }
 
     /// The claim: an assembled path that is a crate's changelog, where that file is not there, is
     /// a finding saying so, never that the crate holds no changelog. Mutation checked: in
-    /// `check`, `None if assembled == Some(rel.as_path()) => out.push(Finding::in_file("changelog", "a_next_release_after_a_version_and_a_version_twice_are_out_of_order", ` made
-    /// `None if false => out.push(Finding::in_file("changelog", "a_next_release_after_a_version_and_a_version_twice_are_out_of_order", `; caught.
+    /// `check`, `None if assembled == Some(rel.as_path()) => out.push(` made
+    /// `None if false => out.push(`; caught.
     #[test]
     fn an_assembled_path_that_is_a_crate_s_changelog_is_named_as_such() {
         let b_log = format!("{}\n\n## Next release\n", preamble("pb"));
@@ -424,31 +365,106 @@ mod tests {
             ],
         );
         assert!(
-            found.contains(
-                &"a/CHANGELOG.md  the assembled changelog's path is the changelog of `a`"
-                    .to_string()
-            ),
+            found.contains(&in_file(
+                ChangelogFinding::AssembledIsACrateChangelog {
+                    component: "a".to_string()
+                },
+                "a/CHANGELOG.md"
+            )),
             "{found:#?}"
         );
         assert!(
-            !found.iter().any(|f| f.contains("holds no CHANGELOG.md")),
+            !found.iter().any(|f| matches!(
+                f,
+                Finding::Changelog(Found {
+                    kind: ChangelogFinding::NoChangelog { .. },
+                    ..
+                })
+            )),
             "{found:#?}"
         );
     }
 
+    /// The claim: a crate whose changelog the tree does not hold is a finding at that path,
+    /// carrying the preamble the manifest determines, which its repair quotes; and one whose
+    /// preamble differs from it is a finding at its first line carrying the same. Mutations
+    /// checked, each caught: in `check`, `if log.preamble.trim_end() != expected.text() {` made
+    /// `if false {`; and `assembled: assembled.map(Path::to_path_buf),` made `assembled: None,`.
+    #[test]
+    fn a_missing_or_differing_changelog_carries_the_expected_preamble() {
+        let files = |a_log: &str| {
+            let b_log = "# Changelog of pb\n\nThis file holds the entries of this crate only. \
+                 The changelog of the whole project is CHANGELOG.md in its repository.\n\n\
+                 Categories, in order: M.\n\n## Next release\n"
+                .to_string();
+            let mut files = vec![
+                ("a/Cargo.toml", PUBLISHED_A.to_string()),
+                (
+                    "b/Cargo.toml",
+                    "[package]\nname = \"pb\"\nversion = \"0.1.0\"\n".to_string(),
+                ),
+                ("b/CHANGELOG.md", b_log),
+            ];
+            if !a_log.is_empty() {
+                files.push(("a/CHANGELOG.md", a_log.to_string()));
+            }
+            let files: Vec<(&str, &str)> = files.iter().map(|(p, t)| (*p, t.as_str())).collect();
+            findings_over("", &[], &files)
+        };
+        let manifest_table = Manifest::parse(
+            Path::new("/nowhere"),
+            "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = [\"a\", \"b\"]\n\n\
+             [walk]\nskip-dirs = []\nskip-files = []\n\n[changelog]\ncategories = [\"M\"]\n",
+        )
+        .expect("a declaration")
+        .changelog()
+        .expect("the table")
+        .clone();
+        let expected = Preamble {
+            table: manifest_table,
+            package: "pa".to_string(),
+            assembled: Some(PathBuf::from("CHANGELOG.md")),
+        };
+        assert_eq!(
+            files(""),
+            [in_file(
+                ChangelogFinding::NoChangelog {
+                    component: "a".to_string(),
+                    expected: expected.clone(),
+                },
+                "a/CHANGELOG.md"
+            )]
+        );
+        assert_eq!(
+            files(&format!("{}\n\n## Next release\n", preamble("pa"))),
+            [at(
+                ChangelogFinding::PreambleDiffers { expected },
+                "a/CHANGELOG.md",
+                1
+            )]
+        );
+    }
+
     /// The claim: a `Cargo.toml` that a `[walk]` row keeps out, a listed Component with no
-    /// `Cargo.toml`, and one whose `Cargo.toml` declares no package are each a finding naming the
-    /// file and what keeps it from being read. Mutations checked, each caught: in `trouble`, the
-    /// message of `KeptOut`, of `Missing` and of `NoPackage` each made `String::new()`.
+    /// `Cargo.toml`, and one whose `Cargo.toml` declares no package are each a finding at that
+    /// file carrying the trouble the read recorded, the row named by its list and its path.
+    /// Mutation checked: in `check`, `trouble.file(),` made `std::path::Path::new("Cargo.toml"),`; caught.
     #[test]
     fn a_cargo_toml_the_checks_cannot_use_is_a_finding_naming_why() {
         assert_eq!(
-            findings_over(
-                "",
-                &["a/Cargo.toml"],
-                &[("a/Cargo.toml", PUBLISHED_A)],
-            ),
-            ["a/Cargo.toml  [walk] skip-files `a/Cargo.toml` keeps out `a/Cargo.toml`, which the changelog checks read"]
+            findings_over("", &["a/Cargo.toml"], &[("a/Cargo.toml", PUBLISHED_A)],),
+            [in_file(
+                ChangelogFinding::Cargo {
+                    trouble: CargoTrouble::KeptOut {
+                        file: PathBuf::from("a/Cargo.toml"),
+                        row: WalkRow {
+                            list: WalkList::SkipFiles,
+                            path: PathBuf::from("a/Cargo.toml"),
+                        },
+                    }
+                },
+                "a/Cargo.toml"
+            )]
         );
         assert_eq!(
             findings_over(
@@ -457,8 +473,22 @@ mod tests {
                 &[("b/Cargo.toml", "[workspace]\n")],
             ),
             [
-                "a/Cargo.toml  `a/Cargo.toml` is not there, and [changelog] components lists its Component",
-                "b/Cargo.toml  `b/Cargo.toml` declares no package, and [changelog] components lists its Component",
+                in_file(
+                    ChangelogFinding::Cargo {
+                        trouble: CargoTrouble::Missing {
+                            file: PathBuf::from("a/Cargo.toml")
+                        }
+                    },
+                    "a/Cargo.toml"
+                ),
+                in_file(
+                    ChangelogFinding::Cargo {
+                        trouble: CargoTrouble::NoPackage {
+                            file: PathBuf::from("b/Cargo.toml")
+                        }
+                    },
+                    "b/Cargo.toml"
+                ),
             ]
         );
     }
@@ -484,8 +514,10 @@ mod tests {
             )
         };
         assert_eq!(
-            files(&format!("{GENERATED_HEADER} `klarch index`\n\n## Next release\n")),
-            ["CHANGELOG.md  the file opens with the generated header, and no changelog is assembled, since the project has fewer than two changelog crates"]
+            files(&format!(
+                "{GENERATED_HEADER} `klarch index`\n\n## Next release\n"
+            )),
+            [in_file(ChangelogFinding::StaleAssembled, "CHANGELOG.md")]
         );
         assert!(files("# Changes\n\nWritten by hand.\n").is_empty());
         let own = findings_over(
@@ -500,8 +532,13 @@ mod tests {
             ],
         );
         assert!(
-            !own.iter()
-                .any(|f| f.contains("opens with the generated header")),
+            !own.iter().any(|f| matches!(
+                f,
+                Finding::Changelog(Found {
+                    kind: ChangelogFinding::StaleAssembled,
+                    ..
+                })
+            )),
             "{own:#?}"
         );
     }

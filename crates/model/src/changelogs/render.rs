@@ -212,11 +212,7 @@ fn place<'e>(
         return Ok(Place::Unclassed);
     }
     let Some(tag) = &entry.tag else {
-        let version = match heading {
-            Heading::NextRelease => super::NEXT_RELEASE.to_string(),
-            Heading::Version(v) => v.to_string(),
-        };
-        return Err(NoPlace::Untagged { version });
+        return Err(NoPlace::Untagged { section: heading });
     };
     if !table.categories().contains(&tag.category) {
         return Err(NoPlace::Undeclared {
@@ -239,13 +235,13 @@ fn place<'e>(
 
 /// Why the assembled file has no place for an entry of a crate's changelog, as the rule of what
 /// it keeps decides it, holding what its two texts need, [`NoPlace::texts`].
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum NoPlace {
-    /// The entry carries no category and no class, in the section of `version`, as its heading
-    /// writes it, which `[changelog] unclassed` does not list.
+    /// The entry carries no category and no class, in the section `section` names, which
+    /// `[changelog] unclassed` does not list.
     Untagged {
-        /// The section's version, or `Next release`.
-        version: String,
+        /// What the section's heading names.
+        section: Heading,
     },
     /// The entry's category is none `[changelog] categories` declares.
     Undeclared {
@@ -274,9 +270,9 @@ impl NoPlace {
     /// each caller states where it places the text.
     pub fn texts(&self) -> (String, String) {
         match self {
-            NoPlace::Untagged { version } => (
+            NoPlace::Untagged { section } => (
                 format!(
-                    "the entry carries no category and no class, and `{version}` is no version \
+                    "the entry carries no category and no class, and `{section}` is no version \
                      [changelog] unclassed lists"
                 ),
                 "open it `- <category>, <class>: `, a declared category and one of patch, minor \

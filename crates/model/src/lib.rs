@@ -95,7 +95,7 @@ pub use manifest::{
 };
 pub use model::{Document, Model};
 pub use tree::{NameClash, NumberedDir, TreeFinding, WalkList};
-pub use walk::NameRefusal;
+pub use walk::{NameRefusal, WalkRow};
 
 /// What a manifest declares.
 pub mod declared {
@@ -186,9 +186,9 @@ pub mod changelog {
     pub use crate::changelogs::{
         assembled_body_by_table, assembled_file, assembled_text, changelog_crates,
         expected_preamble, hand_written, no_place, parse, read_preamble, refusal, unplaced,
-        CargoTrouble, Changelog, Class, Crate, Crates, Entry, Heading, NoPlace, ReadPreamble,
-        Refused, Section, Tag, Unread, Version, WrittenTree, CHANGELOG_FILE, GENERATED_HEADER,
-        KEPT_OUT_CHANGELOG_REPAIR, NEXT_RELEASE,
+        CargoTrouble, CargoUnreadable, Changelog, Class, Crate, Crates, Entry, Heading, NoPlace,
+        ReadPreamble, Refused, Section, Tag, Unread, Version, WrittenTree, CHANGELOG_FILE,
+        GENERATED_HEADER, KEPT_OUT_CHANGELOG_REPAIR, NEXT_RELEASE,
     };
 }
 
