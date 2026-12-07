@@ -143,12 +143,14 @@ pub mod table {
 /// [`reference`](resolve::reference) resolves a candidate of an anchored kind by the function of its
 /// kind, and [`harness`](resolve::harness) one of a harness kind. Each returns an
 /// [`Outcome`](resolve::Outcome): a [`Target`](resolve::Target), or a [`Cause`](resolve::Cause), whose
-/// [`texts`](resolve::Cause::texts) a consumer prints or writes into a finding of its own. `rel` names
-/// the document that writes the reference.
+/// [`texts`](resolve::Cause::texts) a consumer prints or writes into a finding of its own, or
+/// [`texts_at`](resolve::Cause::texts_at) where it knows the document that writes the reference.
+/// `rel` names the document that writes the reference.
 pub mod resolve {
     pub use crate::resolver::{
         assert_target, harness, has_scheme, ignore_queries, in_plans_directory, is_navigation,
-        path, planned, planned_target, reference, refused, register, table, Cause, Outcome, Target,
+        path, planned, planned_target, reference, refused, register, table, Cause, Outcome,
+        PlanLink, Target,
     };
 }
 

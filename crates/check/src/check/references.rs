@@ -45,9 +45,10 @@ use super::Inputs;
 use crate::model::declared::CitationFree;
 use crate::model::resolve::{self, assert_target, in_plans_directory, is_navigation, refused};
 
-/// The finding at a site for a reference the resolver refuses, in the two texts of its cause.
+/// The finding at a site for a reference the resolver refuses, in the two texts of its cause as
+/// they read at `rel`, so a repair names a form legal at that site alone where one completes it.
 fn reported(cause: &resolve::Cause, rel: &Path, line: u32, span: &str) -> Finding {
-    let (what, action) = cause.texts(span);
+    let (what, action) = cause.texts_at(span, Some(rel));
     Finding::at(rel, line, what, action)
 }
 
@@ -1490,6 +1491,39 @@ mod tests {
         assert!(found
             .iter()
             .any(|f| f.contains("`plans` defines no milestone `m-one`")));
+    }
+
+    /// The claim: a `path` reference at a spec, refused in the spec's own `README.md`, is reported
+    /// with the repair as it reads at that file, which names the relative link to the file beside
+    /// it, and refused elsewhere with no such clause. Mutation checked: in `reported`,
+    /// `Some(rel)` made `None`; caught.
+    #[test]
+    fn a_path_at_a_plan_refused_in_its_readme_names_the_relative_link() {
+        let m = manifest();
+        let docs = vec![
+            (
+                "docs/plans/specs/a-spec/README.md",
+                "# A spec\n\nSee `path@a-spec@deliberation.md`.\n",
+            ),
+            ("notes/prose.md", "See `path@a-spec@deliberation.md`.\n"),
+        ];
+        let tree: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
+        let anchors = Anchors::of(&m, &tree);
+        let present: Vec<String> = docs.iter().map(|(p, _)| p.to_string()).collect();
+        let (found, _) = checked_under(docs, &present, &anchors);
+        let link = "relative navigation link, `[deliberation.md](deliberation.md)`";
+        let at = |file: &str| -> Vec<&String> {
+            found
+                .iter()
+                .filter(|f| f.contains(file) && f.contains("carries no path kind"))
+                .collect()
+        };
+        let readme = at("docs/plans/specs/a-spec/README.md");
+        assert_eq!(readme.len(), 1, "{found:#?}");
+        assert!(readme[0].contains(link), "{found:#?}");
+        let prose = at("notes/prose.md");
+        assert_eq!(prose.len(), 1, "{found:#?}");
+        assert!(!prose[0].contains("navigation link"), "{found:#?}");
     }
 
     /// The claim: an item of a plan resolves from inside its plan and is refused from outside

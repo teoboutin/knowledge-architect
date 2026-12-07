@@ -33,15 +33,17 @@ per `issue@check@an-extension-cannot-see-which-register-a-document-belongs-to`.
 The function of each kind, in `model::resolve`, returns a `Target`, or a `Cause` holding what its
 texts need. A site renderer needs the resolution and no finding, per
 `goal@documents-render-as-a-linked-site`, and the lints of `check` need a finding at a site, so they write
-one from `Cause::texts`, and this crate writes none, per `goal@documentation-has-a-structure-and-a-model`. `reference` takes a
+one from `Cause::texts_at`, and this crate writes none, per `goal@documentation-has-a-structure-and-a-model`. `reference` takes a
 candidate of an anchored kind to the function of its kind, and `harness` takes one of a harness kind.
 
 ### The words of a cause are `model`'s, so a tool that links no check prints them `##cause-words-in-the-resolver`
 
 A cause's two texts, what is wrong and what repairs it, per `principle@finding-names-the-repair`,
-are given in `model`: a reference's by the resolver's `Cause::texts`, which `show` prints; and why
-the assembled changelog has no place for an entry by `NoPlace::texts`, which the writers' refusal of
-`index`, `index --staged` and `check --fix` states, and the `changelog` check states as its finding.
+are given in `model`: a reference's by the resolver's `Cause::texts`, which `show` prints, or by
+`Cause::texts_at` where the document that writes the reference is known, as at a finding, so a
+repair names a form legal at that document alone; and why the assembled changelog has no place for
+an entry by `NoPlace::texts`, which the writers' refusal of `index`, `index --staged` and
+`check --fix` states, and the `changelog` check states as its finding.
 A tool over the documents needs them and no check, per `design@knowledge-architect@model-crate`.
 These items are named in prose, per `issue@model@a-rust-item-named-in-prose-has-no-checked-form`.
 The nearest rival is `rejected@model@cause-words-in-the-lints`.
