@@ -96,10 +96,9 @@ interface found, which that slice's repairs touched by attributing its assumptio
 
 - `design@history@history-prints-text-alone` cites no goal: its rival, a JSON output, loses on
   "a second form of the same lines, which, the session assumed, no reader asks for", and no goal is
-  argued for it in the record; `rejected@knowledge-architect@machine-readable-checker-output`
-  records that no machine-readable form of the checker's output becomes consumer interface, which
-  the head can then
-  cite in place of the assumption.
+  argued for it in the record; `design@knowledge-architect@printed-output-internal-unless-named`
+  states that no machine-readable form of what `klarch` prints is built, data a consumer needs being
+  offered by the Rust library, which the head can then cite in place of the assumption.
 
 The `rejected` entries this repository holds that earned their place by entry test 1, as it read
 before it was narrowed to the consumer interface, per

@@ -469,7 +469,7 @@ of that discussion, in this spec's `transcripts/`, not a line of the file. An ar
 - transcript 1, L194
 - given by: the session
 - threads: `thread@structured-findings@fix-as-data`
-- note: a cost; changes `design@check@fix-before-the-checks`.
+- note: a cost; changes `design@check@fixes-after-a-full-check`.
 - key words: "So a run stopped at phase 2 would repair nothing, and you would fix the phase-2 finding first, then run `--fix` again. I judge that cost small, but it changes a recorded head."
 
 ### An extension's manifest tables must be claimed before the manifest is judged `##arg-28`

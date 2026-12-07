@@ -108,11 +108,8 @@ pub fn install_into(
     ] {
         refuse_link(root, Path::new(rel))?;
     }
-    for (rel, _) in shipped {
-        for ancestor in rel.ancestors() {
-            refuse_link(root, ancestor)?;
-        }
-    }
+    // A link on the path of a file to write or remove is refused by `apply`, before its first
+    // write.
     // The install compares by bytes, per `design@check@installed-files-compared-by-bytes`, and
     // removes every file of the namespace on disk that this version does not ship, tracked or not.
     let mut fixes = Vec::new();
@@ -134,7 +131,7 @@ pub fn install_into(
             .map(|rel| Fix::Remove { path: rel.clone() }),
     );
     let listed = Listed {
-        installed: shipped.iter().map(|(rel, _)| rel.clone()).collect(),
+        installed: shipped.to_vec(),
         unshipped,
         generated: Vec::new(),
     };
@@ -161,9 +158,6 @@ pub fn install_into(
 
 /// An error naming the path when it is a symbolic link.
 fn refuse_link(root: &Path, rel: &Path) -> Result<(), String> {
-    if rel.as_os_str().is_empty() {
-        return Ok(());
-    }
     match std::fs::symlink_metadata(root.join(rel)) {
         Ok(m) if m.file_type().is_symlink() => Err(format!(
             "{} is a symbolic link: the install writes and deletes only inside the project, so \

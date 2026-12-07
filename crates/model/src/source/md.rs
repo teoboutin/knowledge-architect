@@ -329,6 +329,8 @@ mod tests {
             .trouble
             .expect("a trouble");
         assert_eq!(trouble, crate::source::Trouble::UnclosedComment { line: 3 });
+        let (_, action) = trouble.texts();
+        assert!(action.contains("close the comment with `-->`"), "{action}");
     }
 
     #[test]

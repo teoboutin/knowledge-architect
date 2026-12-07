@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-125 entries
+126 entries
 
 | kind | title |
 | --- | --- |
@@ -75,6 +75,7 @@
 | design | [The record of a whole-set goal review must hold reviewers' material that is not in checked forms](the-whole-set-record-cannot-hold-its-reviewers-material-in-checked-forms.md) |
 | design | [The workflow assumes one owner, unnamed, which a project with several contributors does not have](the-workflow-assumes-one-unnamed-owner.md) |
 | design | [Turns omit the "Decided" section, or misstate what the owner was told, in several sessions](turns-omit-the-decided-section-in-several-sessions.md) |
+| design | [Two heads written under the one-decision rule were split as holding two decisions, so the premise test reads two ways](two-heads-written-under-one-decision-per-head-were-split-as-two.md) |
 | design | [Lapses of the primer's rules on verifying before relying recur outside the claim check](verify-before-relying-lapses-recur-beyond-the-claim-check.md) |
 | design | [Slips against the primer's section on where knowledge goes recur, most in the reference forms of commit messages](where-knowledge-goes-slips-recur-in-commit-messages-and-heads.md) |
 | design | [Whether a step that a recorded decision adds to a procedure is an instruction about how an agent behaves, which two installed reviewers read two ways](whether-a-step-a-recorded-decision-adds-is-an-instruction-about-how-an-agent-behaves.md) |

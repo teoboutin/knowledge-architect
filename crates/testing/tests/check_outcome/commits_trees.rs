@@ -5,7 +5,10 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use knowledge_architect_check::commands::{self, CheckMode, CommitVerdict, CommitsOutcome};
+use knowledge_architect_check::commands::{
+    self, CheckMode, CommitCause, CommitVerdict, CommitsOutcome,
+};
+use knowledge_architect_check::run::Phase;
 use knowledge_architect_check::{
     CommitId, CommitsFinding, Finding, Found, ModelFinding, ReferencesFinding, Region, Source,
     Unloadable,
@@ -32,19 +35,20 @@ fn verdict<'a>(outcome: &'a CommitsOutcome, short: &str) -> &'a CommitVerdict {
         .unwrap_or_else(|| panic!("{short} is in the range: {:?}", outcome.commits))
 }
 
-/// A failed verdict, with every cause joined.
-fn failed(why: &str) -> CommitVerdict {
+/// The verdict of a commit that failed for each of `causes`, in order.
+fn failed<const N: usize>(causes: [CommitCause; N]) -> CommitVerdict {
     CommitVerdict::Failed {
-        why: why.to_string(),
+        causes: causes.to_vec(),
     }
 }
 
 /// Whether `verdict` fails a commit for a manifest the tip checker refuses alone, whatever the
 /// parser's reason.
 fn does_not_parse(verdict: &CommitVerdict) -> bool {
-    matches!(verdict, CommitVerdict::Failed { why } if why.starts_with(
-        "its tree does not load: its knowledge-architect.toml does not parse: "
-    ) && !why.contains("; "))
+    matches!(verdict, CommitVerdict::Failed { causes } if matches!(
+        causes.as_slice(),
+        [CommitCause::DoesNotLoad(Unloadable::ManifestRefused { .. })]
+    ))
 }
 
 /// The full object name of the commit `short` names.
@@ -157,9 +161,10 @@ fn a_committed_symlink_is_one_phase_two_finding_in_commits() {
     let outcome = judged(&history, &base);
     assert_eq!(
         verdict(&outcome, &sha),
-        &failed(
-            "its tree stops at phase 2 with 1 finding(s); its message was judged against nothing"
-        )
+        &failed([CommitCause::Stopped {
+            phase: Phase::Tree,
+            findings: 1
+        }])
     );
     assert_eq!(
         outcome.findings,
@@ -249,7 +254,7 @@ fn a_message_citing_a_commit_of_the_range_by_sha_fails_under_refuse_branch_shas(
     );
     assert_eq!(
         verdict(&outcome, &second),
-        &failed("it cites the range by SHA 2 time(s)")
+        &failed([CommitCause::CitesShas { citations: 2 }])
     );
     assert_eq!(verdict(&outcome, &first), &CommitVerdict::Passed);
     assert_eq!(
@@ -282,7 +287,7 @@ fn a_commit_is_judged_for_branch_shas_under_its_own_manifest() {
     let outcome = judged(&history, &base);
     assert_eq!(
         verdict(&outcome, &second),
-        &failed("it cites the range by SHA 1 time(s)")
+        &failed([CommitCause::CitesShas { citations: 1 }])
     );
     assert_eq!(verdict(&outcome, &third), &CommitVerdict::Passed);
 }
@@ -350,10 +355,13 @@ fn a_citation_in_a_commit_whose_tree_stops_at_phase_two_is_reported() {
     );
     assert_eq!(
         verdict(&outcome, &second),
-        &failed(
-            "its tree stops at phase 2 with 1 finding(s); its message was judged against \
-             nothing; it cites the range by SHA 2 time(s)"
-        )
+        &failed([
+            CommitCause::Stopped {
+                phase: Phase::Tree,
+                findings: 1
+            },
+            CommitCause::CitesShas { citations: 2 }
+        ])
     );
 
     let plain = History::new("commit-branch-sha-stopped-tree-off");
@@ -368,9 +376,10 @@ fn a_citation_in_a_commit_whose_tree_stops_at_phase_two_is_reported() {
     let outcome = judged(&plain, &base);
     assert_eq!(
         verdict(&outcome, &second),
-        &failed(
-            "its tree stops at phase 2 with 1 finding(s); its message was judged against nothing"
-        )
+        &failed([CommitCause::Stopped {
+            phase: Phase::Tree,
+            findings: 1
+        }])
     );
     assert_eq!(citations(&outcome), Vec::<&Finding>::new());
 }
@@ -392,9 +401,10 @@ fn a_commit_whose_tree_stops_at_phase_one_is_not_scanned_for_citations() {
     let outcome = judged(&history, &base);
     assert_eq!(
         verdict(&outcome, &second),
-        &failed(
-            "its tree stops at phase 1 with 1 finding(s); its message was judged against nothing"
-        )
+        &failed([CommitCause::Stopped {
+            phase: Phase::Resolution,
+            findings: 1
+        }])
     );
     assert_eq!(citations(&outcome), Vec::<&Finding>::new());
     let message = in_message(&id(&history, &second), Some(3));
@@ -580,7 +590,10 @@ fn a_failing_tree_is_a_finding_and_its_message_is_still_judged() {
     let outcome = judged(&history, &base);
     assert_eq!(
         verdict(&outcome, &mid),
-        &failed("its tree fails 1 finding(s); its message carries 1 finding(s)")
+        &failed([
+            CommitCause::TreeFails { findings: 1 },
+            CommitCause::MessageFindings { findings: 1 },
+        ])
     );
     assert_eq!(verdict(&outcome, &fixed), &CommitVerdict::Passed);
     let mid = id(&history, &mid);
@@ -622,9 +635,10 @@ fn a_tree_that_stops_early_fails_and_its_message_is_not_judged() {
     let outcome = judged(&history, &base);
     assert_eq!(
         verdict(&outcome, &mid),
-        &failed(
-            "its tree stops at phase 2 with 1 finding(s); its message was judged against nothing"
-        )
+        &failed([CommitCause::Stopped {
+            phase: Phase::Tree,
+            findings: 1
+        }])
     );
     assert_eq!(
         outcome.findings,
@@ -654,9 +668,10 @@ fn a_commit_holding_a_blob_that_is_not_text_fails_its_tree() {
     let outcome = judged(&history, &base);
     assert_eq!(
         verdict(&outcome, &sha),
-        &failed(
-            "its tree stops at phase 2 with 1 finding(s); its message was judged against nothing"
-        )
+        &failed([CommitCause::Stopped {
+            phase: Phase::Tree,
+            findings: 1
+        }])
     );
     assert_eq!(
         outcome.findings,
@@ -690,8 +705,8 @@ fn lose_the_blob(history: &History, path: &str) {
 }
 
 /// The claim: a walked tree entry whose blob git's object store does not hold is a finding of
-/// its tree naming that cause, whose repair is restoring the object, and not bytes that are not
-/// UTF-8. Mutation checked: every entry with no text read as bytes that are not UTF-8.
+/// its tree naming that cause, and not bytes that are not UTF-8; its repair is the shared constant
+/// the next test reads. Mutation checked: every entry with no text read as bytes that are not UTF-8.
 #[test]
 fn a_commit_whose_walked_blob_is_missing_names_the_object_store() {
     let history = History::new("commit-blob-missing");
@@ -703,9 +718,10 @@ fn a_commit_whose_walked_blob_is_missing_names_the_object_store() {
     let outcome = judged(&history, &base);
     assert_eq!(
         verdict(&outcome, &sha),
-        &failed(
-            "its tree stops at phase 2 with 1 finding(s); its message was judged against nothing"
-        )
+        &failed([CommitCause::Stopped {
+            phase: Phase::Tree,
+            findings: 1
+        }])
     );
     assert_eq!(
         outcome.findings,
@@ -734,9 +750,10 @@ fn a_commit_whose_unwalked_blob_is_missing_is_told_to_restore_it() {
     let outcome = judged(&history, &base);
     assert_eq!(
         verdict(&outcome, &sha),
-        &failed(
-            "its tree stops at phase 2 with 1 finding(s); its message was judged against nothing"
-        )
+        &failed([CommitCause::Stopped {
+            phase: Phase::Tree,
+            findings: 1
+        }])
     );
     assert_eq!(
         outcome.findings,
@@ -773,9 +790,10 @@ fn a_last_commit_whose_tree_stops_before_the_last_phase_fails_and_its_message_is
     let outcome = judged(&history, &base);
     assert_eq!(
         verdict(&outcome, &sha),
-        &failed(
-            "its tree stops at phase 2 with 1 finding(s); its message was judged against nothing"
-        )
+        &failed([CommitCause::Stopped {
+            phase: Phase::Tree,
+            findings: 1
+        }])
     );
     assert_eq!(
         outcome.findings,
@@ -807,7 +825,7 @@ fn a_last_commit_whose_tree_fails_is_a_finding_of_the_run() {
     assert!(outcome.failed());
     assert_eq!(
         verdict(&outcome, &sha),
-        &failed("its tree fails 1 finding(s)")
+        &failed([CommitCause::TreeFails { findings: 1 }])
     );
     assert_eq!(
         unresolved(&outcome),
@@ -880,9 +898,10 @@ fn a_tree_whose_phase_one_fails_serves_as_no_parent() {
     let outcome = judged(&history, &base);
     assert_eq!(
         verdict(&outcome, &failed_tree),
-        &failed(
-            "its tree stops at phase 1 with 1 finding(s); its message was judged against nothing"
-        )
+        &failed([CommitCause::Stopped {
+            phase: Phase::Resolution,
+            findings: 1
+        }])
     );
     let message = in_message(&id(&history, &next), Some(1));
     assert_eq!(
@@ -1004,9 +1023,10 @@ fn commits_reports_a_tree_whose_row_keeps_the_root_claude_md_out() {
     let outcome = judged(&history, &base);
     assert_eq!(
         verdict(&outcome, &sha),
-        &failed(
-            "its tree stops at phase 2 with 1 finding(s); its message was judged against nothing"
-        )
+        &failed([CommitCause::Stopped {
+            phase: Phase::Tree,
+            findings: 1
+        }])
     );
     assert!(
         matches!(

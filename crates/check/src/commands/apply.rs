@@ -26,12 +26,14 @@ pub(crate) enum Destination {
 /// writes it.
 #[derive(Debug, Default)]
 pub(crate) struct Listed {
-    /// The shipped files of the installed set, which a fix may write.
-    pub installed: Vec<PathBuf>,
+    /// The shipped files of the installed set, each with the bytes this version ships, which a
+    /// fix may write and no other.
+    pub installed: Vec<(PathBuf, String)>,
     /// The files of the installer's namespace this version does not ship, which a fix may remove.
     pub unshipped: Vec<PathBuf>,
-    /// The generated files, which a fix may write.
-    pub generated: Vec<PathBuf>,
+    /// The generated files, each with the bytes its generator computed over the tree, which a fix
+    /// may write and no other.
+    pub generated: Vec<(PathBuf, String)>,
 }
 
 /// What `apply` did: each file written or removed, in the order it did, and the failure that
@@ -105,7 +107,7 @@ pub(crate) fn apply(
             let staged: Vec<(PathBuf, String)> = listed
                 .generated
                 .iter()
-                .filter_map(|rel| match by_path.get(rel.as_path()) {
+                .filter_map(|(rel, _)| match by_path.get(rel.as_path()) {
                     Some((Fix::Write { text, .. }, _)) => Some((rel.clone(), text.clone())),
                     _ => None,
                 })
@@ -138,20 +140,47 @@ fn admitted(fix: &Fix, listed: &Listed) -> Result<Kind, String> {
     }
     // Compared component by component, so a listed path matches the same path spelled with the
     // system's other separator on Windows.
-    let holds = |list: &[PathBuf]| list.iter().any(|l| l.components().eq(path.components()));
+    let same = |l: &Path| l.components().eq(path.components());
+    fn text_of<'a>(list: &'a [(PathBuf, String)], path: &Path) -> Option<&'a str> {
+        list.iter()
+            .find(|(l, _)| l.components().eq(path.components()))
+            .map(|(_, text)| text.as_str())
+    }
     let kind = match fix {
-        Fix::Write { .. } if holds(&listed.installed) => Some(Kind::Installed),
-        Fix::Write { .. } if holds(&listed.generated) => Some(Kind::Generated),
-        Fix::Remove { .. } if holds(&listed.unshipped) => Some(Kind::Unshipped),
-        _ => None,
+        Fix::Write { text, .. } => [
+            (Kind::Installed, text_of(&listed.installed, path)),
+            (Kind::Generated, text_of(&listed.generated, path)),
+        ]
+        .into_iter()
+        .find_map(|(kind, listed)| listed.map(|listed| (kind, listed)))
+        .map(|(kind, listed)| {
+            // **A fix writes the bytes the tree and the pinned version determine**, per
+            // `principle@safe-fix-definition`: a write whose bytes are not the ones this version
+            // ships, or not the ones the generator computed, is refused whoever raised it.
+            if listed == text {
+                Ok(kind)
+            } else {
+                Err(format!(
+                    "{}: a fix writes bytes other than those {}, so it is refused; nothing was \
+                     written",
+                    slashed(path),
+                    match kind {
+                        Kind::Generated => "its generator computes over the tree",
+                        Kind::Installed | Kind::Unshipped => "this version ships",
+                    }
+                ))
+            }
+        }),
+        Fix::Remove { .. } if listed.unshipped.iter().any(|l| same(l)) => Some(Ok(Kind::Unshipped)),
+        Fix::Remove { .. } => None,
     };
-    kind.ok_or_else(|| {
-        format!(
+    kind.unwrap_or_else(|| {
+        Err(format!(
             "{}: `--fix` writes a shipped or a generated file and removes a file of the \
              installer's namespace this version does not ship, and this fix is none of them; \
              nothing was written",
             slashed(path)
-        )
+        ))
     })
 }
 
@@ -190,7 +219,7 @@ fn into_working_tree(
     let mut applied = Applied::default();
     let fix_of = |rel: &PathBuf| by_path.get(rel.as_path()).map(|(fix, _)| *fix);
     let mut touched_installed = false;
-    for rel in &listed.installed {
+    for (rel, _) in &listed.installed {
         let Some(Fix::Write { text, .. }) = fix_of(rel) else {
             continue;
         };
@@ -224,13 +253,12 @@ fn into_working_tree(
             return applied;
         }
     }
-    for rel in &listed.generated {
+    for (rel, _) in &listed.generated {
         let Some(Fix::Write { text, .. }) = fix_of(rel) else {
             continue;
         };
-        let path = root.join(rel);
-        if let Err(e) = std::fs::write(&path, text) {
-            applied.failure = Some(format!("{}: {e}", path.display()));
+        if let Err(e) = std::fs::write(root.join(rel), text) {
+            applied.failure = Some(format!("{}: {e}", slashed(rel)));
             return applied;
         }
         applied.done.push(FixedFile::Regenerated(rel.clone()));

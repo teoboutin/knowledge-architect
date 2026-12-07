@@ -4051,6 +4051,22 @@ mod tests {
         assert_eq!(forms(&f), vec!["argument@a-spec@the-argument"], "{f:#?}");
     }
 
+    /// The claim: a slug at the wrong heading level in an item section, whose id names an item of
+    /// the plan, is told the item's reference form. Mutation checked, and caught: in
+    /// `EntityFinding::forms_mut`, the arm `MisplacedItemLevel` removed.
+    #[test]
+    fn a_slug_at_the_wrong_level_of_an_item_section_names_the_item_s_reference() {
+        let spec = "# A spec\n\n## Arguments\n\n### The argument `##the-argument`\n\n\
+                    #### Again `##the-argument`\n";
+        let found = misplaced(vec![("docs/plans/specs/a-spec/README.md", spec)]);
+        let f = one_finding(&found, "the-argument");
+        assert!(
+            matches!(entity(&f), EntityFinding::MisplacedItemLevel { .. }),
+            "{f:#?}"
+        );
+        assert_eq!(forms(&f), vec!["argument@a-spec@the-argument"], "{f:#?}");
+    }
+
     /// The claim: an item of another plan is not offered, since an item is cited only from inside
     /// its own plan, and a slug that names nothing keeps its repair as it was. Mutation checked,
     /// and caught: in `Entities::name_pointer_forms`,

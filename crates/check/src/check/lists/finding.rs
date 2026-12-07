@@ -283,13 +283,11 @@ impl ListsFinding {
 mod tests {
     use super::*;
 
-    /// The claim: the variants no recorded run prints render the texts the check printed before
-    /// they were variants: a principle's second `**Constrains:**` list, a `**Constrains:**` list on
-    /// another entry, and a `**Relies on:**` list outside every entry, each repair the one its
-    /// label gives. The other variants' texts are pinned by the recorded bytes of
-    /// `path@testing@tests/`.
+    /// The claim: a principle's second `**Constrains:**` list, a `**Constrains:**` list on another
+    /// entry, and a `**Relies on:**` list outside every entry each name the repair its label gives.
+    /// A regression guard of the texts the check printed before they were variants.
     #[test]
-    fn the_texts_no_recorded_run_prints() {
+    fn three_misplaced_lists_name_the_repair_their_label_gives() {
         let context = RenderContext::default();
         let second = ListsFinding::SecondConstrains {
             id: "two-lists".into(),

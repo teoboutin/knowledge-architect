@@ -274,7 +274,8 @@ const NOT_UTF8_REPAIR: &str =
     "re-encode it as UTF-8; where it is not text, name it in [walk] skip-files";
 
 impl Trouble {
-    /// What is wrong, naming no repair, and the repair, naming no cause.
+    /// What is wrong, naming no repair, and the repair, naming no cause. The texts are internal and
+    /// change in any release, per `design@knowledge-architect@printed-output-internal-unless-named`.
     pub fn texts(&self) -> (String, String) {
         let (what, action): (String, &str) = match self {
             Trouble::UnclosedComment { line } => (

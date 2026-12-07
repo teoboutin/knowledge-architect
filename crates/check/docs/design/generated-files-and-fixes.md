@@ -183,7 +183,7 @@ manifest, as one where the manifest is written and not yet staged, or a staged t
 phases 1 to 3, nothing is compared and the fix runs. Any other failure to compute the staged
 side refuses, naming it, such as an extension that cannot prepare over a snapshot: a comparison
 skipped in silence lets the partial commit through, per `design@model@a-failed-parse-is-loud`. The
-refusal comes before the first write, per `design@check@fix-before-the-checks`, so it is exit 2,
+refusal comes before the first write, per `design@check@fixes-after-a-full-check`, so it is exit 2,
 which promises an untouched tree, per `design@check@fix-exit-code-after-a-write`.
 
 A refusal wherever the tree holds both staged and unstaged changes loses: it also fires where
@@ -241,7 +241,7 @@ The design this decision did not keep: `rejected@check@fix-converting-old-entrie
 
 - `principle@safe-fix-definition`
 
-### A fix run writes only the fixes its full check's findings carry, after every refusal, then runs the full check again `##fix-before-the-checks`
+### A fix run writes only the fixes its full check's findings carry, after every refusal, then runs the full check again `##fixes-after-a-full-check`
 
 The order of a `--fix` run: `--fix` with `--staged` is refused while parsing; a manifest holding a
 refused declaration writes nothing; the full check runs, and a finding of phases 1 to 3 stops the

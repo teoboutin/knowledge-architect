@@ -8,7 +8,9 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use knowledge_architect_check::commands::{CheckEnd, CheckMode, CommitVerdict, Judgement};
+use knowledge_architect_check::commands::{
+    CheckEnd, CheckMode, CommitCause, CommitVerdict, Judgement,
+};
 use knowledge_architect_check::run::Phase;
 use knowledge_architect_check::{
     CommitId, Finding, Found, LevelRepair, ModelFinding, ReferencesFinding, Region, Source,
@@ -246,9 +248,12 @@ fn a_gitlink_is_a_phase_two_finding_and_an_exclude_row_declares_the_silence() {
         .set_commit(CommitId(head(&history.dir)));
     assert_eq!(commits.findings, vec![in_commit]);
     match &commits.commits[..] {
-        [(name, CommitVerdict::Failed { why })] if *name == sha => assert!(
-            why.starts_with("its tree stops at phase 2 with 1 finding(s)"),
-            "{why}"
+        [(name, CommitVerdict::Failed { causes })] if *name == sha => assert_eq!(
+            causes,
+            &[CommitCause::Stopped {
+                phase: Phase::Tree,
+                findings: 1
+            }]
         ),
         other => panic!("{other:?}"),
     }

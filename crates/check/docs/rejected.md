@@ -426,7 +426,7 @@ would change the grammar of the list every project writes.
 is built, and the findings of the check after it, so each judgement of an installed file is made
 twice, the two can disagree, and a reader of the report cannot see which finding a write repaired.
 Its gain, an install over a tree that phases 1 to 3 stop, is the repair of a pin move whose manifest
-phase 1 refuses, which `design@check@fix-before-the-checks` gives up.
+phase 1 refuses, which `design@check@fixes-after-a-full-check` gives up.
 
 ### An extension that drives the run itself: it scans, runs the checks, adds its findings and prints `##extension-drives-the-run`
 
@@ -444,5 +444,4 @@ repeat the checker's sequence and could drift from it.
 `live`. Each finding would carry an object whose own method writes its repair. No test can compare
 such a fix with an expected one, the one applier cannot check what it would write before it writes,
 so it cannot refuse a kind `design@check@fix-scope` does not list, and two fixes of one file cannot be
-found to conflict. A fix as data, a write of a text to a path or a removal of a path, has none of
-these three costs.
+found to conflict.

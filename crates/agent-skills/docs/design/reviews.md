@@ -225,8 +225,8 @@ The rival keeps a table for a reviewer that meets a tree failing the checker, wh
 an adopting project, since the per-commit gate of `primer@branch-commits` is a recommendation and
 the review skill asks no gate to pass before the reviewers are sent, as
 `issue@agent-skills@a-review-is-sent-with-no-gate-required-to-pass` records. It loses: each row
-restated what the finding's own repair already says, per `principle@finding-names-the-repair`, a
-statement no act needs, and each row matched a fragment of a text that is internal and changes with
+would restate what the finding's own repair already says, per `principle@finding-names-the-repair`,
+a statement no act needs, and would match a fragment of a text that is internal and changes with
 no entry. Such a tree is a slip that the gates before the merge catch.
 
 ### The review before the merge does not wait for the owner's rulings, the merge alone waiting for them `##review-timing`

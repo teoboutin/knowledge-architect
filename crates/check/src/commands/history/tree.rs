@@ -739,7 +739,7 @@ pub(in crate::commands) fn index_staged(
     let mut stale = Vec::new();
     let mut listed = crate::commands::apply::Listed::default();
     for (rel, text) in generated {
-        listed.generated.push(rel.clone());
+        listed.generated.push((rel.clone(), text.clone()));
         if assembly.committed.get(&rel) == Some(&text) {
             outcome.files.push((rel, IndexState::Current));
         } else {
@@ -1422,67 +1422,6 @@ mod tests {
                  changelog"
                     .to_string()
             )
-        );
-    }
-
-    /// The generated files of `committed_project` with the extension `configured` gives it over
-    /// `listing.md`, in the order a run reaches them; the project commits none of them.
-    const GENERATED: [&str; 4] = [
-        "listing.md",
-        "docs/open-issues/index.md",
-        "docs/plans/milestones/index.md",
-        "docs/plans/specs/index.md",
-    ];
-
-    /// The claim: `index --staged` says in its outcome what it did with each generated file, the
-    /// file staged and its working copy out of date on a first run, then the file already current,
-    /// which is what its renderer prints. Mutation checked: `(rel, IndexState::Staged)` made
-    /// `(rel, IndexState::Rewritten)` where `index_staged` extends its files; caught.
-    #[test]
-    fn index_staged_holds_what_it_did_in_its_outcome() {
-        let (_scratch, _, mut manifest) = committed_project("index-staged-outcome");
-        let mut extensions = configured(&mut manifest, "listing.md", true);
-        let first = index_staged(&manifest, &[], &mut extensions).expect("the index runs");
-        let each = |state| -> Vec<(PathBuf, IndexState)> {
-            GENERATED
-                .iter()
-                .map(|rel| (PathBuf::from(rel), state))
-                .collect()
-        };
-        assert_eq!(first.files, each(IndexState::Staged));
-        let out_of_date: Vec<PathBuf> = GENERATED.iter().map(PathBuf::from).collect();
-        assert_eq!(first.out_of_date, out_of_date);
-        assert_eq!(first.failure, None);
-        assert!(first.wrote());
-        let second = index_staged(&manifest, &[], &mut extensions).expect("the index runs");
-        assert_eq!(second.files, each(IndexState::Current));
-        assert!(!second.wrote());
-    }
-
-    /// The claim: `check --fix` lists in its outcome each file it wrote, in order, beside the
-    /// judgement of the final check, which is what its renderer prints. Mutation checked:
-    /// `FixedFile::Regenerated(rel)` made `FixedFile::Installed(rel)` in `fix_then_check`; caught.
-    #[test]
-    fn check_fix_holds_the_files_it_wrote_and_its_judgement_in_its_outcome() {
-        let (scratch, _, mut manifest) = committed_project("fix-outcome");
-        let mut extensions = configured(&mut manifest, "listing.md", true);
-        let outcome = crate::commands::check(
-            &manifest,
-            crate::commands::CheckMode::Fix,
-            &[],
-            &mut extensions,
-        )
-        .expect("the fix runs");
-        let fixed: Vec<crate::commands::FixedFile> = GENERATED
-            .iter()
-            .map(|rel| crate::commands::FixedFile::Regenerated(PathBuf::from(rel)))
-            .collect();
-        assert_eq!(outcome.fixed, fixed);
-        let judgement = outcome.judgement().expect("the final check ran");
-        assert!(!judgement.failed(), "{:?}", judgement.report.findings);
-        assert_eq!(
-            std::fs::read_to_string(scratch.path().join("listing.md")).expect("the file"),
-            "listing\n"
         );
     }
 

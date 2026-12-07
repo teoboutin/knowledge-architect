@@ -34,7 +34,7 @@ The instances:
 - the work that added the register `principle` makes `foreign_root_homes` name the skill of its repair per
   register, `goal` or `principle`, and its plan weighed the split and did not take it.
 
-A later instance: the work that made a finding an enum of kinds, `design@knowledge-architect@a-finding-is-an-enum-of-kinds` converted the findings of phase 2 into variants of their family, and decided no split of the file, since a move beside the conversion of each site would hide it. Measured again after its conversion: a Read of all 2480 lines, with no size override, was refused at 36562 tokens, against a reader's limit of 25000, so the size signal still holds. The weighing passes to the next work that changes the file's code after it.
+A later instance: the work that made a finding an enum of kinds, `design@knowledge-architect@a-finding-is-an-enum-of-kinds` converted the findings of phase 2 into variants of their family, and decided no split of the file, since a move beside the conversion of each site would hide it. Measured again after its conversion and the repairs of its review before the merge: a Read of all 2532 lines, with no size override, was refused at 37456 tokens, against a reader's limit of 25000, so the size signal still holds. The weighing passes to the next work that changes the file's code after it.
 
 ### Why it matters
 

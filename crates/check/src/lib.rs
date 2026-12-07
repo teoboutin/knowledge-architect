@@ -21,7 +21,7 @@
 //!
 //! | module | for |
 //! | --- | --- |
-//! | the crate root | the nouns every consumer meets: [`Manifest`], [`Model`], [`Document`], [`Finding`], [`MANIFEST_NAME`], [`CHECKER_VERSION`], [`component_dir`], [`CRATE_DIR`], [`PACKAGE`] |
+//! | the crate root | the nouns every consumer meets: [`Manifest`], [`Model`], [`Document`], [`Finding`], [`ModelFinding`] and the types a finding holds, [`Custom`], [`Source`], [`CommitId`], [`Region`], [`Position`], [`Fix`], [`Found`] and [`RenderContext`], [`MANIFEST_NAME`], [`CHECKER_VERSION`], [`component_dir`], [`CRATE_DIR`], [`PACKAGE`]; and, for this repository's crates and tests, the family enums of the findings and their bricks |
 //! | [`commands`] | the logic of `check`, `index`, `model`, `commits` and `install-agent-skills` as typed functions, gathering a run's inputs, refusing a build from another checkout or another version, and what `init` calls of the install |
 //! | [`extension`] | writing an extension: the two traits, what `check` hands them, and what they return |
 //! | [`document`] | reading a document's parse: prose regions, scopes, code spans, observations |

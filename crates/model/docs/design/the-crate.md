@@ -37,7 +37,7 @@ one from `Cause::texts_at`, or from `Cause::texts` where the goals home gives it
 this crate writes none, per `goal@documentation-has-a-structure-and-a-model`. `reference` takes a
 candidate of an anchored kind to the function of its kind, and `harness` takes one of a harness kind.
 
-### The words of a cause are `model`'s, so a tool that links no check prints them `##cause-words-in-the-resolver`
+### The words of a cause, and the two texts of every finding of phases 1 to 3, are `model`'s, so a tool that links no check prints them `##cause-words-in-the-resolver`
 
 A cause's two texts, what is wrong and what repairs it, per `principle@finding-names-the-repair`,
 are given in `model`: a reference's by the resolver's `Cause::texts`, which `show` prints, or by
@@ -65,8 +65,9 @@ The nearest rival is `rejected@model@cause-words-in-the-lints`.
 A finding carries an `Option<Source>`, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
 `Source::File` names a path, which may not exist, as a missing home's, and a region, none for a
 whole file; `Source::Message` names a commit message. Each holds the commit it was read in, or none
-for the tree a run judges: `commits` sets the commit of every finding of a commit's tree or message,
-an extension's included. A region runs from a start to an end `Position`, so a finding over several
+for the tree a run judges: `commits` sets the commit of every finding of a commit's tree or message
+that has a source, an extension's included, and gives an extension's finding with no place, raised
+over a message, that whole message as its source. A region runs from a start to an end `Position`, so a finding over several
 lines, such as an HTML comment that never closes, says so; a column is a byte offset in its line,
 filled where the producer knows it. A finding with no place, such as git failing, has no source.
 `CommitId` holds the full SHA. A path is spelled as its producer spells it: with `/` by
@@ -74,8 +75,8 @@ filled where the producer knows it. A finding with no place, such as git failing
 Windows can hold a `\` of its own.
 
 The rival, a path and one line, loses: a finding over several lines, a commit message and a file of
-a commit's tree have no faithful form in it, and `commits` wrote a label into the path to name the
-commit, which a consumer then had to parse.
+a commit's tree have no faithful form in it, and under it `commits` writes a label into the path
+to name the commit, which a consumer then has to parse.
 
 **Relies on:**
 

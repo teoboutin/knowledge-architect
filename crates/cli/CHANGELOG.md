@@ -43,8 +43,9 @@ Versions with no category and no class: 0.1.0.
 - New features, minor: the types of a finding's parts are at `knowledge_architect::`: `Custom`,
   `ModelFinding`, `Source`, `Region`, `Position`, `CommitId` and `Fix`, with `Finding::source`,
   `Finding::check`, `Finding::fix` and `Finding::rendered`. A `Custom` given a `Fix::Write` of a
-  file the extension lists as generated, by `Custom::with_fix`, is written by `check --fix`; a fix
-  of any other file makes `--fix` refuse, exit 2, writing nothing.
+  file the extension lists as generated, by `Custom::with_fix`, is written by `check --fix` where
+  its text is the one the extension's generator computed; a fix of any other file, or of other
+  bytes, makes `--fix` refuse, exit 2, writing nothing.
 - New features, minor: `CargoTrouble::repair` in `knowledge-architect-model`, reached through
   `Model::changelog_crates`: the repair of a changelog crate's `Cargo.toml` that the changelog
   checks cannot use, by its kind, which the `changelog` check's finding and the writers' refusal

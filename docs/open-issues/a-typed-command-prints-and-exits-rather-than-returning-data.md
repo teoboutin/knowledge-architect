@@ -51,6 +51,7 @@ machine-readable form is built, per the same head.
 ### What would close it
 
 Each typed command of these crates returns a value holding what it found and what it wrote, and a renderer prints it
-and maps it to an exit code, as `check`'s commands do. The binary's suite holds the output and the codes unchanged. It
+and maps it to an exit code, as `check`'s commands do. The binary's suite holds the exit codes unchanged, and a
+test of a command reads its outcome, never its printed text. It
 can be done one command at a time; each crate's copy of `write` becomes its renderer's, per
 `design@knowledge-architect@a-copy-of-the-writer-per-crate`.

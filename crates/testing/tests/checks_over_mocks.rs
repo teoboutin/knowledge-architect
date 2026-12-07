@@ -2018,5 +2018,14 @@ mod planted {
         // The negative half. Without it the entry checks could fire on everything and every
         // planted assertion above would still pass.
         assert_eq!(in_file("docs/open-issues/a-well-formed-one.md"), []);
+        // Nor does a finding sourced elsewhere name it, as a listing's would.
+        let context = RenderContext::default();
+        for finding in findings() {
+            let (what, action) = finding.texts(&context);
+            assert!(
+                !format!("{what}{action}").contains("a-well-formed-one.md"),
+                "{finding:?}"
+            );
+        }
     }
 }

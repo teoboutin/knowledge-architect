@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-44 entries
+46 entries
 
 | kind | title |
 | --- | --- |
@@ -35,6 +35,7 @@
 | design | [The rule that an extension reads a snapshot through `check`'s batch reader names no rival it defeats](the-batch-reader-rule-for-an-extension-names-no-rival.md) |
 | design | [No head argues that a relocation of a project's documents must cost mechanical edits alone, nor defines a relocation](the-cost-of-a-relocation-is-bounded-by-no-argued-head.md) |
 | observation | [`commits` passes a message with no blank line after its subject](a-message-with-no-blank-line-after-its-subject-passes.md) |
+| observation | [A finding with no place, raised over a commit's tree by `commits`, may name no commit](a-placeless-finding-of-a-commit-s-tree-names-no-commit.md) |
 | observation | [The lints on ids may cost as much as their bound of 10%](the-lints-on-ids-may-cost-as-much-as-their-bound.md) |
 | question | [A changelog crate whose changelog no citation-free glob matches may hold a reference, and the assembled changelog copies it](a-changelog-crate-outside-the-citation-free-glob-may-cite.md) |
 | question | [A project's own saved workflow can declare the name of an installed one, and nothing reports it](a-project-workflow-can-declare-an-installed-workflow-s-name.md) |
@@ -42,6 +43,7 @@
 | question | [Does the `"self"` pin hold where a project commits a copy of the checker's crate and builds from it](the-self-pin-is-accepted-over-a-tracked-copy-of-the-checker.md) |
 | question | [Whether a branch that makes the checker stricter is rare in this repository](whether-stricter-checker-changes-are-rare-in-this-repository.md) |
 | todo | [A level-two section of a plan's `README.md` that the fixed list does not name passes the check](a-plan-readme-s-level-two-section-outside-the-fixed-list-passes.md) |
+| todo | [A refusal of `check --fix` is a string, so a caller tells its kind and its paths by text](a-refusal-of-check-fix-is-text.md) |
 | todo | [An extension cannot see which register, anchor or entry a document belongs to](an-extension-cannot-see-which-register-a-document-belongs-to.md) |
 | todo | [`commits` sees a citation of a branch commit by SHA only when the cited commit is in the range it judges](branch-sha-citations-are-judged-within-the-range-only.md) |
 | todo | [No check holds that a project's changelog crates declare one `repository`](no-check-holds-that-the-changelog-crates-share-one-repository.md) |

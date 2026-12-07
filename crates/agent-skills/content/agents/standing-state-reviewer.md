@@ -51,7 +51,11 @@ shape of every entry file. The other two read the entity table and print every i
 every tripwire entry as a row; `issues <anchor>` narrows to one anchor, and
 `tripwires --guarding <ref>` to the entries naming one decision.
 
+%% No table of the checker's finding texts follows, per `design@agent-skills@reviewers-carry-no-table-of-finding-texts`.
 Grepping the one issue directory or tripwires home you happen to think of is not the check.
+
+**An issue directory nothing declares is no register home**: none of the three reports it or counts
+its entries, so one the diff adds where the manifest declares no issue register is yours to report.
 
 ## Re-read every tripwire and every deferred trigger {{slug:reread-standing-entries}}
 
