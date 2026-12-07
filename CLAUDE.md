@@ -141,7 +141,7 @@ cargo fmt --all --check
 cargo klarch check
 cargo klarch commits origin/main..HEAD
 cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+cargo test --workspace --no-fail-fast
 ```
 
 **Which gates you owe depends on what you touched.** Anything that writes a reference or touches a

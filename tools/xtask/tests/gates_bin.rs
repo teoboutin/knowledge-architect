@@ -254,7 +254,7 @@ fn locked_reaches_every_gate_that_resolves_dependencies() {
         log("doc")
     );
     assert!(
-        log("test").contains("test --workspace --locked"),
+        log("test").contains("test --workspace --no-fail-fast --locked"),
         "{}",
         log("test")
     );
