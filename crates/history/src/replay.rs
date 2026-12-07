@@ -2,8 +2,9 @@
 //! refusal of a dirty tree, the loop over `git`'s step API that decides which conflicts the hook
 //! resolves and runs the hook on each new commit's tree, the plan's refusals, the verification
 //! before the move, the backup ref, the move, and the working tree brought to the new tip, per
-//! `design@history@report-before-apply` and the decided design of the merge replay in
-//! `milestone@plans@history-commands`.
+//! `design@history@a-tree-changing-rewrite-replays-by-merge-tree`,
+//! `design@history@generated-files-regenerated-through-a-hook` and
+//! `design@history@report-before-apply`.
 //!
 //! A module of its own, and not one command's, since both commands run it whole and differ only in
 //! the commits they choose, their order and their folds, which each hands it as a [`Rewrite`].
@@ -24,25 +25,21 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::process::ExitCode;
 
-/// The hook a tree-changing rewrite runs on each new commit's tree: which paths are generated, and
-/// the tree with its generated files written again. `cli` implements it over `check` where a
-/// manifest is found, so the history crate depends on `git` alone; with no manifest, the rewrite
-/// runs with none, and a conflict in what would be a generated file stops it.
+/// The hook a tree-changing rewrite runs on each new commit's tree: the tree with its generated
+/// files written again, and their paths. `cli` implements it over `check` where a manifest is
+/// found, so the history crate depends on `git` alone; with no manifest, the rewrite runs with
+/// none, and any conflict stops it.
 ///
 /// Every path is the repository's, from its top level, git's bytes with `/` between segments; an
-/// implementation over a project that lies below the top level maps a path in and out, and answers
-/// [`TreeFixer::is_generated`] false outside the project.
+/// implementation over a project that lies below the top level maps a path in and out.
 pub trait TreeFixer {
-    /// Whether the file at `path` is one [`TreeFixer::regenerate`] writes: a conflict confined to
-    /// such paths is resolved by the regeneration, since a generated file is a function of the
-    /// rest of the tree.
-    fn is_generated(&self, path: &[u8]) -> bool;
-
     /// The tree of `commit`, a commit of the repository whose top level is `root`, with every
     /// generated file written again from the rest of the tree, as a commit of the project's
-    /// branch would hold it; the tree unchanged where it holds them already. The rewrite writes
-    /// each merged tree as a commit no ref reaches before it calls this, so the hook reads a
-    /// commit as every reader of a revision does.
+    /// branch would hold it, and the path of each file written. The rewrite writes each merged
+    /// tree as a commit no ref reaches before it calls this, so the hook reads a commit as every
+    /// reader of a revision does, and a conflict is resolved only where each of its paths is one
+    /// this commit's regeneration writes, since a generated file is a function of the rest of its
+    /// own tree.
     ///
     /// # Errors
     ///
@@ -50,7 +47,16 @@ pub trait TreeFixer {
     /// crate's changelog holding a line the parse cannot read, which the rewrite reports as a
     /// refusal of its plan, exit 1; [`FixError::Failed`] where git or the reading of the tree
     /// fails, which the rewrite reports as a run that could not answer, exit 2.
-    fn regenerate(&self, root: &Path, commit: &ObjectId) -> Result<ObjectId, FixError>;
+    fn regenerate(&self, root: &Path, commit: &ObjectId) -> Result<Regenerated, FixError>;
+}
+
+/// What [`TreeFixer::regenerate`] wrote.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Regenerated {
+    /// The tree with every generated file written again.
+    pub tree: ObjectId,
+    /// The repository path of each generated file the tree holds.
+    pub generated: Vec<Vec<u8>>,
 }
 
 /// Why [`TreeFixer::regenerate`] gave no tree.
@@ -96,6 +102,8 @@ struct Outcome {
     signatures_dropped: Vec<ObjectId>,
     /// Each commit, or fold target, with the conflicted paths the regeneration resolved.
     resolved: Vec<(ObjectId, Vec<Vec<u8>>)>,
+    /// Each commit, or fold target, with the paths of the generated files its regeneration wrote.
+    generated: BTreeMap<ObjectId, Vec<Vec<u8>>>,
 }
 
 /// The commit the plan names for a step of `commit`: the target of the fold it belongs to, or
@@ -116,14 +124,55 @@ fn printed(paths: &[Vec<u8>]) -> String {
         .join(", ")
 }
 
-/// Which conflicted `paths` of a step stop the run: every one, with no hook; those the hook does
-/// not regenerate, with one. Empty where the regeneration resolves the conflict whole.
-fn unresolved(paths: &[Vec<u8>], hook: Option<&dyn TreeFixer>) -> Vec<Vec<u8>> {
+/// Which conflicted `paths` of a step stop the run: those `generated`, the paths the step's
+/// regeneration wrote, does not hold. Empty where the regeneration resolves the conflict whole.
+fn unresolved(paths: &[Vec<u8>], generated: &[Vec<u8>]) -> Vec<Vec<u8>> {
     paths
         .iter()
-        .filter(|p| !hook.is_some_and(|h| h.is_generated(p)))
+        .filter(|p| !generated.contains(p))
         .cloned()
         .collect()
+}
+
+/// Whether the commit `named`, a fold's target or a commit of its own, changed no file before the
+/// rewrite, nor did any commit the fold gathers into it: such a commit stays empty, as it was,
+/// where a commit with a change the rewrite empties is refused. `trees` holds the tree of each
+/// commit of the range and of the merge base.
+fn was_empty(
+    named: &ObjectId,
+    rewrite: &Rewrite,
+    objects: &BTreeMap<&ObjectId, &CommitObject>,
+    trees: &BTreeMap<ObjectId, ObjectId>,
+) -> bool {
+    let fixups = rewrite
+        .folds
+        .iter()
+        .find(|f| f.target == *named)
+        .map_or(&[][..], |f| f.fixups.as_slice());
+    std::iter::once(named).chain(fixups).all(|c| {
+        let object = objects[c];
+        object
+            .parents()
+            .first()
+            .and_then(|p| trees.get(p))
+            .is_some_and(|t| *t == object.tree())
+    })
+}
+
+/// The refusal of a commit the rewrite empties.
+fn empties(named: &ObjectId) -> String {
+    format!(
+        "commit {named}: the rewrite empties it, as its change is already in the commits before it"
+    )
+}
+
+/// The refusal of a step whose change conflicts at `stopping`, which no regeneration resolves.
+fn conflict_refusal(named: &ObjectId, stopping: &[Vec<u8>]) -> String {
+    format!(
+        "commit {named}: its change conflicts at {}, which no regeneration resolves: the rewrite \
+         stops there; reorder by hand, or rebase",
+        printed(stopping)
+    )
 }
 
 /// The refusal of a dirty tree, naming each path `git status` lists, untracked files included,
@@ -135,7 +184,8 @@ fn dirty_refusal(paths: &[Vec<u8>]) -> Option<String> {
     Some(format!(
         "the working tree is not clean, and a rewrite that changes trees brings it to the new tip: \
          {}; commit, move or remove each, or ignore an untracked one in the project's \
-         `.gitignore` or in `.git/info/exclude`, since the per-user excludes file is not read",
+         `.gitignore` or in `.git/info/exclude`, since the per-user excludes file is not read; \
+         git overwrites an ignored file at a path the new tip tracks",
         printed(paths)
     ))
 }
@@ -214,7 +264,7 @@ pub(crate) fn run(
     // The plan run verifies too, since it wrote the same commits `--apply` writes: an exit 0 of
     // the plan promises an `--apply` that moves the branch, per `design@history@report-before-apply`.
     let new = rewrite::commits(top, &rewrite.onto, &new_head)?;
-    let problems = verify(top, rewrite, &old, &new, &outcome, hook)?;
+    let problems = verify(top, rewrite, &old, &new, &outcome)?;
     if !problems.is_empty() {
         for problem in &problems {
             outln!("verification failed: {problem}");
@@ -299,18 +349,10 @@ fn replay(
         let step = step.map_err(|e| format!("git failed to merge: {e}"))?;
         let named = named_as(&step.commit, &rewrite.folds).clone();
         let mut tree = step.merged.tree().clone();
-        if let Merged::Conflicted { paths, .. } = &step.merged {
-            let stopping = unresolved(paths, hook);
-            if !stopping.is_empty() {
-                outcome.refusals.push(format!(
-                    "commit {named}: its change conflicts at {}, which no regeneration resolves: \
-                     the rewrite stops there; reorder by hand, or rebase",
-                    printed(&stopping)
-                ));
-                return Ok(outcome);
-            }
-            outcome.resolved.push((named.clone(), paths.clone()));
-        }
+        let conflicted: &[Vec<u8>] = match &step.merged {
+            Merged::Conflicted { paths, .. } => paths,
+            Merged::Clean(_) => &[],
+        };
         if let Some(hook) = hook {
             let object = objects
                 .get(&step.commit)
@@ -319,10 +361,32 @@ fn replay(
             let commit = git::write_commit_object(top, &provisional)
                 .map_err(|e| format!("git failed to write a commit for the hook: {e}"))?;
             tree = match hook.regenerate(top, &commit) {
-                Ok(tree) => tree,
+                Ok(regenerated) => {
+                    let stopping = unresolved(conflicted, &regenerated.generated);
+                    if !stopping.is_empty() {
+                        outcome.refusals.push(conflict_refusal(&named, &stopping));
+                        return Ok(outcome);
+                    }
+                    if !conflicted.is_empty() {
+                        outcome.resolved.push((named.clone(), conflicted.to_vec()));
+                    }
+                    outcome
+                        .generated
+                        .insert(named.clone(), regenerated.generated);
+                    regenerated.tree
+                }
                 Err(FixError::Refused(reason)) => {
+                    // The commit the reason names is the one written for the hook, which no ref
+                    // reaches, so the line says which commit of the range it stands for.
+                    let what = if conflicted.is_empty() {
+                        String::new()
+                    } else {
+                        format!("its change conflicts at {}, and ", printed(conflicted))
+                    };
                     outcome.refusals.push(format!(
-                        "commit {named}: its generated files cannot be written again: {reason}"
+                        "commit {named}: {what}its generated files cannot be written again: \
+                         {reason}; commit {commit} is {named} as the rewrite would write it, \
+                         which no ref reaches"
                     ));
                     return Ok(outcome);
                 }
@@ -332,19 +396,13 @@ fn replay(
                     ));
                 }
             };
+        } else if !conflicted.is_empty() {
+            outcome.refusals.push(conflict_refusal(&named, conflicted));
+            return Ok(outcome);
         }
-        if step.closes && tree == step.parent_tree {
-            let parent = objects[&named].parents();
-            let was_empty = parent
-                .first()
-                .and_then(|p| trees.get(p))
-                .is_some_and(|t| *t == objects[&named].tree());
-            if !was_empty {
-                outcome.refusals.push(format!(
-                    "commit {named}: the rewrite empties it, as its change is already in the \
-                     commits before it"
-                ));
-            }
+        if step.closes && tree == step.parent_tree && !was_empty(&named, rewrite, &objects, &trees)
+        {
+            outcome.refusals.push(empties(&named));
         }
         replay
             .write(&tree)
@@ -357,11 +415,11 @@ fn replay(
 }
 
 /// What differs between what the replay wrote, `new`, the commits of `onto..<new head>`, and what
-/// it planned from `old`, the range's commits, each checked byte for byte, per C17 of the slice:
+/// it planned from `old`, the range's commits, each checked byte for byte, per `design@history@a-tree-changing-rewrite-replays-by-merge-tree`:
 /// the tree at HEAD, where the rewrite keeps it; the count of commits; each commit's `author`,
 /// `committer` and `encoding` headers, and its message, the fold's for a target; and, for each
 /// commit that is no fold target and met no conflict, the patch-id of its change over the paths
-/// the hook does not regenerate. Empty where the replay kept everything it must.
+/// other than the generated files its regeneration wrote. Empty where the replay kept everything it must.
 ///
 /// # Errors
 ///
@@ -372,7 +430,6 @@ fn verify(
     old: &[(ObjectId, CommitObject)],
     new: &[(ObjectId, CommitObject)],
     outcome: &Outcome,
-    hook: Option<&dyn TreeFixer>,
 ) -> Result<Vec<String>, String> {
     // The order is checked against the range, not against itself, so an order that drops or
     // repeats a commit cannot certify the result it planned.
@@ -435,8 +492,9 @@ fn verify(
         }
         let old_parent = tree_of(&was.parents()[0])?;
         let new_parent = tree_of(&now.parents()[0])?;
-        let before = change_id(top, &old_parent, &was.tree(), hook)?;
-        let after = change_id(top, &new_parent, &now.tree(), hook)?;
+        let generated = outcome.generated.get(old_id).map_or(&[][..], Vec::as_slice);
+        let before = change_id(top, &old_parent, &was.tree(), generated)?;
+        let after = change_id(top, &new_parent, &now.tree(), generated)?;
         if before != after {
             problems.push(format!(
                 "{old_id} -> {new_id}: its change is not the one it made, by its patch-id"
@@ -446,30 +504,31 @@ fn verify(
     Ok(problems)
 }
 
-/// The patch-id of the change from the tree `from` to the tree `to`, the paths the hook
-/// regenerates left out of both, since the regeneration changes them by design; `None` for no
-/// change.
+/// The patch-id of the change from the tree `from` to the tree `to`, the paths of `generated`, the
+/// generated files the new commit's regeneration wrote, left out of both, since the regeneration
+/// changes them by design; `None` for no change.
 fn change_id(
     top: &Path,
     from: &ObjectId,
     to: &ObjectId,
-    hook: Option<&dyn TreeFixer>,
+    generated: &[Vec<u8>],
 ) -> Result<Option<String>, String> {
     let failed = |e: std::io::Error| format!("cannot read the change from {from} to {to}: {e}");
-    let generated: Vec<TreeChange> = match hook {
-        None => Vec::new(),
-        Some(hook) => git::changed_paths(top, from, to)
+    let left_out: Vec<TreeChange> = if generated.is_empty() {
+        Vec::new()
+    } else {
+        git::changed_paths(top, from, to)
             .map_err(failed)?
             .into_iter()
-            .filter(|p| hook.is_generated(p))
+            .filter(|p| generated.contains(p))
             .map(|path| TreeChange::Remove { path })
-            .collect(),
+            .collect()
     };
-    if generated.is_empty() {
+    if left_out.is_empty() {
         return git::patch_id(top, from, to).map_err(failed);
     }
-    let from = git::write_tree(top, Some(from), &generated).map_err(failed)?;
-    let to = git::write_tree(top, Some(to), &generated).map_err(failed)?;
+    let from = git::write_tree(top, Some(from), &left_out).map_err(failed)?;
+    let to = git::write_tree(top, Some(to), &left_out).map_err(failed)?;
     git::patch_id(top, &from, &to).map_err(failed)
 }
 
@@ -539,14 +598,14 @@ mod tests {
             refusals: Vec::new(),
         };
         let outcome = Outcome::default();
-        assert!(verify(top, &rewrite, &old, &old, &outcome, None)
+        assert!(verify(top, &rewrite, &old, &old, &outcome)
             .expect("verified")
             .is_empty());
-        let problems = verify(top, &rewrite, &old, &new, &outcome, None).expect("verified");
+        let problems = verify(top, &rewrite, &old, &new, &outcome).expect("verified");
         let text = problems.join("\n");
         assert!(text.contains("`author` header changed"), "{text}");
         assert!(text.contains("by its patch-id"), "{text}");
-        let fewer = verify(top, &rewrite, &old, &new[..1], &outcome, None).expect("verified");
+        let fewer = verify(top, &rewrite, &old, &new[..1], &outcome).expect("verified");
         assert!(
             fewer[0].contains("holds 1 commit(s) where the plan writes 2"),
             "{fewer:?}"
@@ -555,7 +614,7 @@ mod tests {
             order: vec![old[0].0.clone()],
             ..rewrite.clone()
         };
-        let lost = verify(top, &dropped, &old, &old[..1], &outcome, None).expect("verified");
+        let lost = verify(top, &dropped, &old, &old[..1], &outcome).expect("verified");
         assert!(
             lost[0].contains("does not hold each commit of the range exactly once"),
             "{lost:?}"

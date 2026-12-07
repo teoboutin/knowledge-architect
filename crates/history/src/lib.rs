@@ -29,8 +29,8 @@
 //! `git merge-tree` per commit, no checkout, no hook of the project run, and no stopped rebase left.
 //! They need git 2.40 or newer, below which they are refused, exit 2, nothing written; they refuse a
 //! dirty tree, untracked files included, exit 1. A conflict stops the run with no ref moved, except
-//! one confined to the files the [`TreeFixer`] given to [`run`] regenerates, which the regeneration
-//! resolves; the hook runs on each new commit's tree. A commit the rewrite would empty is refused.
+//! one confined to the files the [`TreeFixer`] given to [`run`] writes again for that commit, which
+//! the regeneration resolves; the hook runs on each new commit's tree. A commit the rewrite would empty is refused.
 //! Their plan run writes objects and no ref. With `apply`, once the branch has moved, the index and
 //! the working tree are brought to the new tip, and the undo is two commands, the move of the branch
 //! back and `git read-tree -u -m <new> <old>`.
@@ -107,7 +107,7 @@ mod utc;
 pub use backups::{parse_days, BackupsArgs};
 pub use large_paths::{parse_size, ListLargePathsArgs, DEFAULT_MIN_BYTES};
 pub use move_commits::{Destination, MoveCommitsArgs};
-pub use replay::{FixError, TreeFixer};
+pub use replay::{FixError, Regenerated, TreeFixer};
 pub use reword::RewordArgs;
 pub use squash_scattered::{Anchor, GatherMessage, Selection, SquashScatteredArgs};
 

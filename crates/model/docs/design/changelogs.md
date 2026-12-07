@@ -222,8 +222,10 @@ else.
 
 ### Every writer of the assembled changelog refuses, writing nothing, over a file at its path without the generated header and while the file would omit what a changelog crate holds `##assembled-file-not-overwritten`
 
-`cargo klarch index`, `cargo klarch index --staged` and `cargo klarch check --fix` each refuse to write
-the assembled changelog, and write no byte of any generated file, where:
+`cargo klarch index`, `cargo klarch index --staged`, `cargo klarch check --fix` and the hook of a
+tree-changing history command, over each new commit's tree, per
+`design@check@check-publishes-the-generated-files-of-a-commit`, each refuse to write the assembled
+changelog, and write no byte of any generated file, where:
 
 - a file at its path, in the tree the writer writes, does not open with the generated header, since
   that file is what the project wrote, per

@@ -1467,9 +1467,11 @@ mod tests {
     }
 
     /// The claim: a signed commit written again is named among the signatures dropped, oldest
-    /// first; a signed commit kept as it is, folded as a fixup or written as a provisional commit,
-    /// is not. Mutation checked: in `Replay::write`, `!provisional &&` removed from the test of a
-    /// dropped signature, which names the target twice; caught.
+    /// first; a signed commit kept as it is, folded as a fixup, written as a provisional commit, or
+    /// written back byte for byte as a fold's target whose fixup changes nothing and whose message
+    /// stays, is not. Mutations checked, in `Replay::write`: `!provisional &&` removed from the test
+    /// of a dropped signature, which names the target twice; `new != *object && ` removed, which
+    /// names the target written back; each caught.
     #[test]
     fn a_replay_names_each_signed_commit_it_writes_again() {
         let scratch = isolated_repository("replay-signed");
@@ -1482,6 +1484,28 @@ mod tests {
         let (_, _, reordered) =
             drive(replay(repo, &base, &[two.clone(), one.clone()]).expect("a replay"));
         assert_eq!(reordered.signatures_dropped, vec![two.clone(), one.clone()]);
+        let unchanged = hash_raw(
+            repo,
+            "commit",
+            format!(
+                "tree {}\nparent {one}\nauthor A <a@x> 1 +0000\ncommitter C <c@x> 1 +0000\n\n\
+                 fixup! subject 1\n",
+                tree_of(repo, "1")
+            )
+            .as_bytes(),
+        );
+        let message = crate::read_commit_object(repo, &one)
+            .expect("a commit")
+            .message()
+            .to_vec();
+        let back = [Fold {
+            target: one.clone(),
+            fixups: vec![unchanged.clone()],
+            message,
+        }];
+        let (_, _, written_back) =
+            drive(fold(repo, &base, &[one.clone(), unchanged], &back).expect("a fold"));
+        assert!(written_back.signatures_dropped.is_empty());
         // Onto another base, so the fold's provisional commit differs from the target too.
         let elsewhere = change(repo, "y.md", "y\n", "elsewhere");
         let folds = [Fold {

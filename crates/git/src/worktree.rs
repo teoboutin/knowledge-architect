@@ -185,8 +185,10 @@ pub fn detach_at(worktree: &Path, commit: &str) -> io::Result<()> {
 /// Bring the index and the working tree of the repository `root` lies in from the tree of `old` to
 /// the tree of `new`, as `git read-tree -u -m <old> <new>` does, once its caller has moved the
 /// branch from `old` to `new`: a file that differs between the two trees is written or deleted, and
-/// every other file is left as it is. git refuses, changing nothing, where a file it would write
-/// differs from `old`'s in the index or in the working tree.
+/// every other file is left as it is. git refuses, changing nothing, where a tracked file it would
+/// write differs from `old`'s in the index or in the working tree; an untracked file that a
+/// `.gitignore` rule covers, at a path `new` tracks, git overwrites, as `git checkout` and
+/// `git rebase` do, since git holds an ignored file expendable.
 ///
 /// **It refuses while `GIT_INDEX_FILE` is set, before it runs anything**: `read-tree` writes the
 /// index that variable names, which every invocation keeps, per
@@ -752,6 +754,23 @@ mod tests {
     /// or only in the index, and not for an untracked file, ignored or not. Mutation checked, in
     /// `tracked_differs_from_head`: `"--untracked-files=no"` made `"--untracked-files=all"`, which
     /// answers `true` for the untracked file; caught.
+    #[test]
+    fn tracked_files_differ_for_a_modified_file_and_not_for_an_untracked_one() {
+        let (_scratch, slot) = repository_with_slot(
+            "worktree-differs",
+            &[(".gitignore", "/target/\n"), ("a.md", "# A\n")],
+        );
+        assert!(!tracked_differs_from_head(&slot).expect("a clean slot"));
+        write(&slot, "untracked.md", "# U\n");
+        write(&slot, "target/out.txt", "a build\n");
+        assert!(!tracked_differs_from_head(&slot).expect("an untracked file"));
+        write(&slot, "a.md", "# A, modified\n");
+        assert!(tracked_differs_from_head(&slot).expect("a modified file"));
+        git(&slot).args(["add", "a.md"]).output().expect("staged");
+        write(&slot, "a.md", "# A\n");
+        assert!(tracked_differs_from_head(&slot).expect("a change in the index alone"));
+    }
+
     /// The claim (C11, `git`'s half): once the branch has moved from `old` to `new`,
     /// `update_worktree` brings the index and the working tree to `new`'s tree: a changed file is
     /// rewritten, an added one written, a deleted one removed, an untracked file kept, and
@@ -786,23 +805,6 @@ mod tests {
         assert!(!repo.join("gone.md").exists());
         assert!(repo.join("untracked.md").is_file());
         assert!(!tracked_differs_from_head(repo).expect("status"));
-    }
-
-    #[test]
-    fn tracked_files_differ_for_a_modified_file_and_not_for_an_untracked_one() {
-        let (_scratch, slot) = repository_with_slot(
-            "worktree-differs",
-            &[(".gitignore", "/target/\n"), ("a.md", "# A\n")],
-        );
-        assert!(!tracked_differs_from_head(&slot).expect("a clean slot"));
-        write(&slot, "untracked.md", "# U\n");
-        write(&slot, "target/out.txt", "a build\n");
-        assert!(!tracked_differs_from_head(&slot).expect("an untracked file"));
-        write(&slot, "a.md", "# A, modified\n");
-        assert!(tracked_differs_from_head(&slot).expect("a modified file"));
-        git(&slot).args(["add", "a.md"]).output().expect("staged");
-        write(&slot, "a.md", "# A\n");
-        assert!(tracked_differs_from_head(&slot).expect("a change in the index alone"));
     }
 
     /// The claim: a submodule whose tracked file is modified differs, even where the repository's

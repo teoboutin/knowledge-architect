@@ -45,7 +45,9 @@ performed names `check`'s checks, then each extension's.
 disk; and `Snapshot(&Snapshot)`, a tree read from git objects only, which is one commit's under
 `commits` and the one git's index would commit under `check --staged`. `Snapshot::revision()` says
 which. Under `check --staged` an extension is prepared with `Purpose::Check`, under `commits` with
-`Purpose::Commit`, and under `index --staged` with `Purpose::Index`. `Snapshot::object_id` answers
+`Purpose::Commit`, and under `index --staged` and the hook of a tree-changing history command, which
+writes a commit's generated files, per `design@check@check-publishes-the-generated-files-of-a-commit`,
+with `Purpose::Index`. `Snapshot::object_id` answers
 only for a path the snapshot holds. Over the checkout an extension may read the filesystem under
 the root, because a subject such as a vendored corpus is filesystem state, per
 `design@check@model-then-checks`.

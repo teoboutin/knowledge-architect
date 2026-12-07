@@ -3,7 +3,8 @@
 //! git's autosquash convention, both a fold of the merge replay of `crate::replay`.
 //!
 //! The selection of `--fixups` and every message are chosen here, by pure functions over the
-//! range's subjects and messages, the mapping table of `--fixups` of the slice's spec; the
+//! range's subjects and messages, per `design@history@fold-and-rebase-are-modes` and
+//! `design@history@a-gather-sits-at-its-anchor`; the
 //! replay, its checks and the move are the replay module's.
 
 use crate::range::{self, Range};
@@ -94,20 +95,48 @@ fn prefixed(subject: &[u8]) -> Option<(Kind, &[u8])> {
     Some((kind, &subject[at..]))
 }
 
-/// The first line of `message`.
-fn first_line(message: &[u8]) -> &[u8] {
-    message.split(|b| *b == b'\n').next().unwrap_or_default()
+/// Each line of `message` up to the first blank one, a blank line holding white space alone, with
+/// the white space that ends it removed, and the first line where none ends: the lines of its
+/// subject paragraph.
+fn paragraph(message: &[u8]) -> (Vec<&[u8]>, &[u8]) {
+    let mut lines = Vec::new();
+    let mut rest = message;
+    while !rest.is_empty() {
+        let end = rest
+            .iter()
+            .position(|b| *b == b'\n')
+            .map_or(rest.len(), |at| at + 1);
+        let line = rest[..end].trim_ascii_end();
+        if line.is_empty() {
+            break;
+        }
+        lines.push(line);
+        rest = &rest[end..];
+    }
+    (lines, rest)
 }
 
-/// `message` after its first line and the blank line that follows it, where it has one.
+/// The subject of `message` as git's autosquash reads it, the `%s` of `git log`: the lines of its
+/// first paragraph joined by one space.
+fn subject(message: &[u8]) -> Vec<u8> {
+    paragraph(message).0.join(&b' ')
+}
+
+/// `message` after its subject paragraph and every blank line that follows it: the body an
+/// `amend!` or a `squash!` commit gives its target.
 fn body(message: &[u8]) -> &[u8] {
-    match message.iter().position(|b| *b == b'\n') {
-        None => &[],
-        Some(at) => {
-            let rest = &message[at + 1..];
-            rest.strip_prefix(b"\n").unwrap_or(rest)
+    let mut rest = paragraph(message).1;
+    while !rest.is_empty() {
+        let end = rest
+            .iter()
+            .position(|b| *b == b'\n')
+            .map_or(rest.len(), |at| at + 1);
+        if !rest[..end].trim_ascii().is_empty() {
+            break;
         }
+        rest = &rest[end..];
     }
+    rest
 }
 
 /// `message` with a line feed added where it ends with none, so two joined messages keep their
@@ -123,30 +152,52 @@ fn ended(message: &[u8]) -> Vec<u8> {
 /// The folds of `--fixups` over `commits`, the range's commits oldest first with their messages,
 /// by git's autosquash convention, each target's message computed by the mapping table; and each
 /// refusal of the plan: a fixup whose only match comes after it, naming both, and one that matches
-/// no commit of the range. A commit's target is searched among the commits before it: its subject
-/// with every prefix removed is a commit id, or the prefix of one, of a commit of the range; else
-/// the subject of a commit whole, the first in range order; else the beginning of one, the first in
-/// range order. A fixup of a fixup is folded into the first one's target.
+/// no commit of the range. A commit's target is searched among the commits before it, in git's
+/// order: the subject, every prefix removed, is the subject whole of a commit that is no fixup, the
+/// first in range order; else, where it holds no space, a commit id of four digits or more, or the
+/// beginning of one; else the beginning of a commit's subject, the first in range order. A fixup
+/// of a fixup is folded into the first one's target. An `amend!` replaces the message while no
+/// `squash!` of its target came before it, and is appended as a `squash!` is after one.
 fn fixups(commits: &[(ObjectId, Vec<u8>)]) -> (Vec<Fold>, Vec<String>) {
     let mut folds: Vec<Fold> = Vec::new();
     let mut refusals = Vec::new();
+    let subjects: Vec<Vec<u8>> = commits.iter().map(|(_, m)| subject(m)).collect();
     // The target each commit is folded into, by index, so a later fixup of a fixup follows it.
     let mut into: Vec<Option<usize>> = vec![None; commits.len()];
+    // Whether a `squash!` was folded into each target, by its index.
+    let mut squashed: Vec<bool> = vec![false; commits.len()];
+    let find = |wanted: &[u8], within: &mut dyn Iterator<Item = usize>, into: &[Option<usize>]| {
+        let within: Vec<usize> = within.collect();
+        let titled = within
+            .iter()
+            .copied()
+            .find(|i| into[*i].is_none() && subjects[*i] == wanted);
+        let named = || {
+            within.iter().copied().find(|i| {
+                !wanted.contains(&b' ')
+                    && wanted.len() >= 4
+                    && commits[*i].0.as_str().as_bytes().starts_with(wanted)
+            })
+        };
+        let begun = || {
+            within
+                .iter()
+                .copied()
+                .find(|i| !wanted.is_empty() && subjects[*i].starts_with(wanted))
+        };
+        titled.or_else(named).or_else(begun)
+    };
     for (at, (id, message)) in commits.iter().enumerate() {
-        let Some((kind, wanted)) = prefixed(first_line(message)) else {
+        let Some((kind, wanted)) = prefixed(&subjects[at]) else {
             continue;
         };
-        let matches = |i: usize| -> bool {
-            let (c, m) = &commits[i];
-            let hex = c.as_str().as_bytes();
-            (wanted.len() >= 4 && hex.starts_with(wanted)) || first_line(m) == wanted
-        };
-        let begins = |i: usize| first_line(&commits[i].1).starts_with(wanted) && !wanted.is_empty();
-        let found = (0..at)
-            .find(|i| matches(*i))
-            .or_else(|| (0..at).find(|i| begins(*i)));
-        let Some(found) = found else {
-            match (at + 1..commits.len()).find(|i| matches(*i) || begins(*i)) {
+        let Some(found) = find(wanted, &mut (0..at), &into) else {
+            let later = find(
+                wanted,
+                &mut (at + 1..commits.len()),
+                &vec![None; commits.len()],
+            );
+            match later {
                 Some(later) => refusals.push(format!(
                     "commit {id}: its target is {}, which comes after it in the range, so git \
                      would leave both unfolded",
@@ -172,14 +223,19 @@ fn fixups(commits: &[(ObjectId, Vec<u8>)]) -> (Vec<Fold>, Vec<String>) {
             }
         };
         fold.fixups.push(id.clone());
+        let appended = |message: &[u8], added: &[u8]| {
+            let mut joined = ended(message);
+            joined.push(b'\n');
+            joined.extend_from_slice(added);
+            joined
+        };
         match kind {
             Kind::Fixup => {}
-            Kind::Amend => fold.message = body(message).to_vec(),
+            Kind::Amend if !squashed[target] => fold.message = body(message).to_vec(),
+            Kind::Amend => fold.message = appended(&fold.message, body(message)),
             Kind::Squash => {
-                let mut joined = ended(&fold.message);
-                joined.push(b'\n');
-                joined.extend_from_slice(body(message));
-                fold.message = joined;
+                fold.message = appended(&fold.message, body(message));
+                squashed[target] = true;
             }
         }
     }

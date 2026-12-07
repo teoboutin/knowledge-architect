@@ -71,7 +71,8 @@ enum Outcome {
 
 /// A history of one commit per message, each writing a file of its own, then git's autosquash
 /// on a branch of its own, `scripted`, then `--fixups --apply` on `feature`. A message may name
-/// the id of an earlier commit as `{<index>}`, replaced by its first seven digits.
+/// the id of an earlier commit as `{<index>}`, replaced by its first seven digits, or as
+/// `[<index>]`, replaced by its first three.
 fn row(tag: &str, messages: &[&str]) -> (Vec<(String, String)>, Outcome, Outcome) {
     let scratch = repository(tag);
     let repo = scratch.path();
@@ -82,6 +83,7 @@ fn row(tag: &str, messages: &[&str]) -> (Vec<(String, String)>, Outcome, Outcome
         let mut message = message.to_string();
         for (j, id) in ids.iter().enumerate() {
             message = message.replace(&format!("{{{j}}}"), &id.as_str()[..7]);
+            message = message.replace(&format!("[{j}]"), &id.as_str()[..3]);
         }
         ids.push(commit(repo, &format!("f{i}.txt"), &message));
     }
@@ -138,8 +140,11 @@ fn messages(commits: &[(String, String)]) -> Vec<&str> {
 /// `squash!` body's lines opening with `#`, which git's cleanup deletes and `--fixups` keeps, and
 /// a fixup with no target before it, which git leaves unfolded and `--fixups` refuses. Run it with
 /// `cargo test -p knowledge-architect-history --test autosquash` to take the measurement again.
-/// A regression guard over the unit test of each row in `path@history@src/squash_scattered.rs`,
-/// whose mutations it shares: in `body`, `rest.strip_prefix(b"\n").unwrap_or(rest)` made `rest`.
+/// Mutations checked, in `path@history@src/squash_scattered.rs`, each caught: in `fixups`,
+/// `Kind::Amend if !squashed[target] =>` made `Kind::Amend if true =>`,
+/// `let target = into[found].unwrap_or(found);` made `let target = found;`, and
+/// `&& wanted.len() >= 4` made `&& wanted.len() >= 1`; in `body`, the test of a blank line made
+/// `if true {`; in `subject`, the paragraph's lines joined made its first line alone.
 #[test]
 fn fixups_give_what_git_s_autosquash_gives_row_by_row() {
     // The one test of this binary, so no other thread runs git while the variables are set.
@@ -190,10 +195,42 @@ fn fixups_give_what_git_s_autosquash_gives_row_by_row() {
     );
     assert_eq!(messages(&c), ["T\n\nb\n", "Other\n"]);
 
-    // A target after the fixup, and no target: git leaves the range as it was; `--fixups` refuses.
+    // An `amend!` after a `squash!` of its target is appended, as the `squash!` is.
+    let c = same(
+        "amend-after-squash",
+        &[
+            "T\n\nbody\n",
+            "squash! T\n\nS body\n",
+            "amend! T\n\nA body\n",
+        ],
+    );
+    assert_eq!(messages(&c), ["T\n\nbody\n\nS body\n\nA body\n"]);
+
+    // Every blank line after an `amend!` subject is skipped.
+    let c = same("amend-blank-lines", &["T\n", "amend! T\n\n\nA body\n"]);
+    assert_eq!(messages(&c), ["A body\n"]);
+
+    // The subject is the first paragraph, its lines joined by one space.
+    let c = same(
+        "paragraph",
+        &["X\ncontinued\n\nb\n", "X\n\nc\n", "fixup! X\n"],
+    );
+    assert_eq!(messages(&c), ["X\ncontinued\n\nb\n", "X\n\nc\n"]);
+
+    // A fixup naming a fixup by its id folds into that fixup's target.
+    let c = same(
+        "fixup-of-fixup",
+        &["T\n", "Other\n", "fixup! T\n", "fixup! {2}\n"],
+    );
+    assert_eq!(messages(&c), ["T\n", "Other\n"]);
+
+    // A target after the fixup, no target, a subject paragraph of two lines that names none, and
+    // an id of three digits, below git's four: git leaves the range as it was; `--fixups` refuses.
     for (tag, messages) in [
         ("after", &["fixup! T\n", "T\n"][..]),
         ("none", &["T\n", "fixup! U\n"][..]),
+        ("paragraph-fixup", &["X\n", "fixup! X\nmore\n"][..]),
+        ("short-id", &["T\n", "fixup! [0]\n"][..]),
     ] {
         let (original, scripted, replayed) = row(tag, messages);
         assert_eq!(

@@ -9,8 +9,7 @@ The merge predicate of the root `CLAUDE.md`, section `## Git`, needs no judgemen
 steps and comes at a recurring moment, and has no command: a session runs it by hand, step by step.
 It is a procedure this repository's own instructions fix, so its command is this tool's, per
 `design@xtask@a-local-task-is-the-maintenance-tool-s`. The reword of an older commit is
-`klarch history reword`, and the fold of a repair is scheduled by `milestone@plans@history-commands`,
-as a command of `klarch history`.
+`klarch history reword`, and the fold of a repair is `klarch history squash-scattered --fixups`.
 
 ## Details
 
@@ -72,5 +71,5 @@ a skipped or an in-progress run reads a verdict that is not the head's.
 ### What would close it
 
 A command of the tool for the merge predicate. Where the tool keeps a command of its own for the
-reword or the fold once `klarch history` ships them, it calls the published command and keeps only
-this repository's part.
+reword or the fold, it calls `klarch history reword` or `klarch history squash-scattered --fixups`
+and keeps only this repository's part.

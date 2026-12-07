@@ -67,9 +67,10 @@ asks git through it today, and it holds the operations the linked worktrees know
 - **Every invocation runs from the directory it is given**, with the per-user ignore file pointed at
   the null device, without the variables that point git at another repository, and with
   `GIT_INDEX_FILE` kept, so a pre-commit hook reads the index its commit records. The worktree
-  operations refuse to run while `GIT_INDEX_FILE` is set, before running anything, since they
-  belong to no commit. Every invocation that writes an object or a ref runs with `gc.auto=0`, so
-  no write starts a `git gc` in the caller's repository.
+  operations, `update_worktree` and `worktree_clean` refuse to run while `GIT_INDEX_FILE` is set,
+  before running anything, since they belong to no commit. Every invocation that writes an object
+  or a ref, and `update_worktree`, runs with `gc.auto=0`, so no write starts a `git gc` in the
+  caller's repository.
 - **A failure of an invocation a verdict depends on, such as a listing, is an `Err` carrying
   what was run and git's reason, never an empty answer.** The dates of a listing's last change
   and the main worktree's path answer nothing where git cannot say, since no verdict depends on
