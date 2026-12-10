@@ -30,9 +30,9 @@ fn agent_files(out: &Path, name: &str) -> Vec<String> {
 /// an issue of another search unit included; it prints the selection's size against the whole
 /// record's; and a head no agent grades that an attached issue cites is given whole beside it.
 /// Mutations checked, each caught: in `write` of `path@query@src/worklist/write.rs`, the
-/// restricted graph replaced by the whole one, `let mut graph = selection::restrict(&whole,
-/// &selected);` made `let mut graph = whole.clone();`; and in the size printed, `graph.held.len(),`
-/// made `graph.entries.len(),`.
+/// restricted graph replaced by the whole one, `let mut graph = selection::restrict(whole,
+/// selected);` made `let mut graph = whole.clone();`; and in `summary` of
+/// `path@query@src/worklist/scope.rs`, `self.selected.graded.len(),` made `graph.entries.len(),`.
 #[test]
 fn worklist_out_reads_the_seed_s_selection_and_prints_its_size() {
     let (sandbox, out) = worklist_project("worklist-selection");
@@ -339,7 +339,7 @@ fn worklist_out_lists_the_planned_files_and_the_components_and_spells_the_root_a
 
 /// The claim: a seed and a pull-in are taken with the whitespace around them trimmed, as the
 /// workflow's `bare` trims them. Mutation checked: in `named_entries` of
-/// `path@query@src/worklist/write.rs`, `given.trim().trim_matches('`')` made
+/// `path@query@src/worklist/scope.rs`, `given.trim().trim_matches('`')` made
 /// `given.trim_matches('`')`; caught.
 #[test]
 fn worklist_out_takes_a_seed_and_a_pull_in_with_whitespace_around_them() {

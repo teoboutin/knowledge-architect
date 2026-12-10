@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use super::format::*;
 use super::inputs::*;
 use super::judge::*;
+use super::scope::*;
 use super::write::*;
 use crate::Model;
 
