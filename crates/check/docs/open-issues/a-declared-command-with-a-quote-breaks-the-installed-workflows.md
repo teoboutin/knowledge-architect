@@ -7,8 +7,8 @@ kind: defect
 
 The install renders `{{command}}` into each installed file by a plain replace, and every placeholder
 of the four saved workflows, the three audits' and the record search's, sits inside a single-quoted
-JavaScript string literal. A
-`[project] command` holding `'` or `\` therefore installs workflows whose script does not parse, and
+JavaScript string literal, but those in a `//` comment, where a quote or a backslash breaks nothing.
+A `[project] command` holding `'` or `\` therefore installs workflows whose script does not parse, and
 the parse test of this repository, which parses the copies installed for its own command, does not
 see it.
 
@@ -19,9 +19,10 @@ see it.
 - The render: `render` in `path@check@src/agents.rs` is
   `lf(&template.replace(PLACEHOLDER, command))`, with no escaping for the file it writes.
 - The sites: `grep -n "{{command}}" crates/agent-skills/content/workflows/*.js` lists each
-  placeholder inside a `'…'` string, in each of the four files, as in design-record-audit.js,
-  `'- run {{command}} issues and save its output to '`, and in record-search.js,
-  `'Your report failed the check of every report, {{command}} worklist --verify, '`. The three audit workflows also build every prompt that takes
+  placeholder, those outside a `//` comment inside a `'…'` string, in each of the four files, as in
+  design-record-audit.js, `'- run {{command}} issues and save its output to '`, and in
+  record-search.js, `'Your report failed the check of every report, {{command}} worklist --verify, '`.
+  The three audit workflows also build every prompt that takes
   their agents' slots from one such literal, `takeStep`, `'run {{command}} worktree take --at '`,
   which the preflight, the setup agent and the agentic-workflow audit's check-step agent run, so a
   command holding a quote stops a run at its first step.

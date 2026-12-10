@@ -24,8 +24,9 @@ member or a citation its argument does not cover, is a decision: it goes to
 loop step 1 "for a design question and for bounded work alike", per
 `design@agent-skills@record-searched-before-the-work`, which also runs a second search "for a thread
 that opens on a subject the first work did not cover" and says "No verdict of the first search
-stands for the second". The record searcher's description sends a session that cannot run the
-workflow, "inside an agent, which holds no `Workflow` tool", to dispatch its steps by hand.
+stands for the second". The steps of the record search, which the design skill hosts, send a
+session that cannot run the workflow, "inside an agent, which holds no `Workflow` tool", to dispatch
+its searchers by hand.
 
 The instance: the conversion slice of the per-crate changelogs in this repository, 2026-11-29, W1 of
 2026-11-29-knowledge-architect-per-crate-changelogs-conversion-klarch-workflow. Two conforming edits

@@ -18,7 +18,7 @@ search, or the agent hand it back, is not decided.
 
 - The line, in the steps of the search that the design, plan-execution and retrospective-intake
   skills state: "Where you cannot run the saved workflow: inside an agent, which holds no `Workflow`
-  tool; ... Then dispatch at step 4 one `agent@knowledge-architect-record-searcher` per agent
+  tool; ... Then dispatch at search step 4 one `agent@knowledge-architect-record-searcher` per agent
   directory yourself", per
   `design@agent-skills@fallback-dispatch-line`, which measured once that a general-purpose subagent
   holds no `Workflow` tool.
@@ -45,9 +45,13 @@ search, or the agent hand it back, is not decided.
 Suspected mechanism, in one sentence: a session dispatches a whole step to an agent without seeing
 that the step owes a saved workflow only a session can run.
 
-Re-entry point: a design discussion under `skill@knowledge-architect-design` on the dispatch of a
-record search, opened on the owner's word, or when a second retrospective file reports a search
-dispatched by hand inside an agent, with its cost measured.
+Re-entry point: the intake of a second retrospective file that reports a search dispatched by hand
+inside an agent, with its cost measured, which opens a design discussion under
+`skill@knowledge-architect-design` on the dispatch. The discussion of the commit "[agent-skills,
+query, cli] The record search is run by the session, with one seed reviewer and a workflow of one
+step", opened on the owner's word on the dispatch of the search, kept the issue open: it left an
+agent's hand dispatch the searchers alone, the commands and the seed review being a session's own
+steps in an agent too, and held no measured cost to weigh.
 
 ### Why it matters
 

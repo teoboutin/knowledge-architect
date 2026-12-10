@@ -7,8 +7,9 @@ kind: design
 
 `klarch worklist --verify` writes `generated-lines.md` with one line per entry given a verdict other
 than `unrelated`: its reference, its verdict and its action. Whether a verdict is act or light
-depends on both values together, a rule stated in the record searcher's description and in the two
-headings of each verdict file, never in the line. A session that counted act verdicts over the lines
+depends on both values together, a rule stated in the steps of the record search that the design,
+plan-execution and retrospective-intake skills host, and in the two headings of each verdict file,
+never in the line. A session that counted act verdicts over the lines
 by their action alone reported a wrong count to the owner twice.
 
 ## Details

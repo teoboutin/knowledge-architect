@@ -27,8 +27,8 @@ write working files in the scratch directory the brief names, and nowhere else.
 ## Your brief `##seed-review-brief`
 
 - **The work**: its files. Read each whole. At a retrospective intake, the work is the received
-  files, and the brief gives the clusters of their findings in a file of their own: read the
-  clusters, and open a received file only where a cluster leaves a doubt.
+  files, and the brief gives the clusters of their findings and the findings left alone in a file
+  of their own: read that file, and open a received file only where it leaves a doubt.
 - **The listing**: `titles.md`.
 - **The occasion**: the grounding of a design discussion, the design audit of a milestone slice or
   of a spec, or a retrospective intake.
@@ -41,8 +41,9 @@ planned files and the Components the work touches, then holds three parts:
 
 - **The seeds**, numbered, each with its reference and its title.
 - **The entries the search reads**, by search unit, each with its reference, its title and, in
-  brackets, the numbers of the seeds that select it, and `in scope` where the Components the work
-  touches select it whatever the seeds. An entry whose brackets hold one number alone leaves the
+  brackets, the numbers of the seeds that select it, and `in scope` where the search reads it
+  whatever the seeds: a goal, a principle whose list names `*` or a Component the work touches, or
+  an entry of a register read whole for a touched Component. An entry whose brackets hold one number alone leaves the
   search with that seed.
 - **The entries the search does not read**, by search unit, each with its reference and its title,
   an issue with its trigger and its re-entry point on the lines under it where it states them, and

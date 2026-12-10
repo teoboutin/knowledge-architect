@@ -634,8 +634,10 @@ choices whose option space genuinely is closed and consequence-free.
 %% Each verdict names the threads it is against, so a goal that constrains a shape is named with
 %% that shape: `design@agent-skills@searcher-grades-goals`. Goals stay no seed, per
 %% `design@agent-skills@seeds-name-decisions`.
-   `{{command}} show <kind>@<anchor>@<id>` reads any other entry the
-   question bears on. Act on each verdict by its action:
+   Keep `<scratch>` until the review before the merge, whose
+   design-conformance reviewer reads there what the search did not
+   read. `{{command}} show <kind>@<anchor>@<id>` reads any other entry
+   the question bears on. Act on each verdict by its action:
 
    - `respect`: the shapes keep within the quoted sentence;
    - `check-reversal`: `skill@knowledge-architect-decision-recording@reversal-check`,

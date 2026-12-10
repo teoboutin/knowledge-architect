@@ -24,7 +24,7 @@ commands brought to the planning rules: history and slice 1's landed design dele
 table replaced by transcript lines, each slice's rows in its spec". No audit has yet run under the
 rules, and no milestone has yet been written under them from its start.
 
-`klarch worklist` prints the work's word count under `--titles` and `--out` at every audit, so the measurement is taken at no cost;
+`klarch worklist` prints the work's word count under `--out` at every audit, so the measurement is taken at no cost;
 nothing reports a count above the bound below as a defect.
 
 The first audit under the rules, that of the slice that replays and gathers, gave its record search

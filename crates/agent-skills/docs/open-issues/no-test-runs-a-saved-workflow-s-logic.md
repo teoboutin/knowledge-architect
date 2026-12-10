@@ -1,7 +1,7 @@
 ---
 kind: todo
 ---
-# No test runs the audit workflows' logic: the counts they report as exact are untested
+# No test runs the saved workflows' own logic: the audit counts reported as exact and the record search's checks are untested
 
 ## Summary
 
@@ -65,8 +65,18 @@ deleting `args.from !== 'cluster' &&` from the agentic-workflow script's conditi
 restart at the cluster step. The agentic-workflow script's condition was run once under `node`, with
 stubs of `phase` and `agent`, by the session that added it; that run is kept in no tree.
 
+The record search's script checks its `args` at the head of its body, refusing a run with no
+`search`, no `agents`, an agent named twice or a `findings` key that names no agent, and splits the
+searchers' returns into `reports` and `silent` after its one step; `briefs` alone is a function a
+test calls. Two mutations nothing catches, each run with `node` installed over the whole
+`knowledge-architect-agent-skills` package by the adversarial reviewer of the review before the
+merge of the branch that gave the search its one step: deleting the line that refuses an agent named
+twice, and making each searcher's `label` its agent's name alone, which drops `again` from a
+searcher sent back.
+
 Source: finding 1 of the code-shape axis of the review before the merge of the intake of forty
-received retrospective files.
+received retrospective files, and finding 2 of the code-shape axis of the review before the merge of
+the branch that gave the record search its one step.
 
 ### Leads for the shape of the test
 
@@ -103,6 +113,7 @@ a wrong count reaches the owner's list as a fact the session copied, not one it 
 ### What would close it
 
 A test, run by `cargo x gates` with `node`, that runs the count logic of the three audit workflows
-over fixed agent returns, and their refusal of an unknown `from`, and fails on a planted mutation
+over fixed agent returns, and their refusal of an unknown `from`, and the record search's checks of
+its `args` and its split of the returns into `reports` and `silent`, and fails on a planted mutation
 such as those above, by one of the two shapes of the leads, chosen under
 `skill@knowledge-architect-design`.

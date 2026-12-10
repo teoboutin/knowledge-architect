@@ -1566,6 +1566,56 @@ fn the_title_listing_marks_what_each_seed_selects() {
     assert!(!text.contains("goal@"), "{text}");
 }
 
+/// The claim: an entry a seed selects that the search also reads whatever the seeds, as a rule of a
+/// register read whole for a touched Component is, shows the seed's number and `in scope` both, so
+/// the reviewer does not take it for an entry the search loses with that seed. Mutation checked,
+/// caught: in `listing`, `if scope.selected.in_scope.contains(&i) {` made
+/// `if scope.selected.in_scope.contains(&i) && by.is_empty() {`.
+#[test]
+fn the_title_listing_marks_in_scope_beside_a_seed_s_number() {
+    let g = crate::selection::tests::project();
+    let seeds = ["design@a-project@head-a", "design@a-project@head-d"];
+    let selected = crate::selection::tests::selected(&g, &seeds, &[], &["inner"]);
+    let scope = Scope {
+        seeds: (0..g.entries.len())
+            .filter(|&i| seeds.contains(&g.entries[i].reference().as_str()))
+            .collect(),
+        pull_ins: BTreeSet::new(),
+        planned: Vec::new(),
+        touched: ["inner".to_string()].into(),
+        audit: None,
+        selected,
+    };
+    let text = super::titles::listing(&g, &scope);
+    assert!(
+        text.contains("\n- rule@notes@a-rule  A rule  [2, in scope]\n"),
+        "{text}"
+    );
+}
+
+/// The claim: a listing with no seed and no entry beside the goals holds no section heading: the
+/// seeds' section and each list are left out where they hold nothing. Mutations checked, each
+/// caught: in `listing`, `if !numbers.is_empty() {` made `if true {`; and in `section`, the
+/// `return` where `units.is_empty()` removed.
+#[test]
+fn the_title_listing_leaves_out_a_section_with_nothing_to_hold() {
+    let g = crate::selection::tests::graph_over(&[(
+        "docs/goals.md",
+        "# Goals\n\n## A goal `##a-goal`\n\nx\n".to_string(),
+    )]);
+    let scope = Scope {
+        seeds: BTreeSet::new(),
+        pull_ins: BTreeSet::new(),
+        planned: Vec::new(),
+        touched: BTreeSet::new(),
+        audit: None,
+        selected: crate::selection::tests::selected(&g, &[], &[], &[]),
+    };
+    let text = super::titles::listing(&g, &scope);
+    assert!(text.starts_with("# The titles of the record\n\n"), "{text}");
+    assert!(!text.contains("\n## "), "{text}");
+}
+
 /// The claim: a subject's notice weighs the whole subject, wherever the selection holds one of its
 /// heads, and only there: a subject the selection reaches through an issue alone gets none; a
 /// cluster above the bound in the packing gets no second notice; and the words weighed are the

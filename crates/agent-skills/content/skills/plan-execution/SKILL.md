@@ -48,8 +48,9 @@ that puts it to the owner names one: it stops the part of the slice point 2 says
 1. **Ground**: the Component's `CLAUDE.md`, its design home, its `rejected` home; then the
    milestone's `README.md` entire, then the slice's `README.md`, and the items of a
    `deliberation.md` that either cites where a shape's argument is needed. The issues and the
-   tripwires, of every anchor, reach the audit through its search, whose seed review reads every
-   trigger, every re-entry point and every firing clause.
+   tripwires, of every anchor, reach the audit through its search: it reads those its selection
+   holds, and its seed review reads the trigger, the re-entry point and the firing clause of every
+   other one.
 %% The fit lines, one per entry given a verdict other than `unrelated`: a judgement that an entry
 %% bears on nothing is the claim a later reader cannot check without it, and an entry that did bear
 %% and was dismissed is the failure the search exists to prevent. The rival, no record of such an

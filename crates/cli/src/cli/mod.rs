@@ -246,14 +246,14 @@ pub struct WorklistArgs {
     )]
     pub out: Option<std::path::PathBuf>,
     /// Write the title listing the seed review reads into DIR, a new or empty directory outside
-    /// the project: `titles.md`, every entry of the record but the goals, each by its title, under
-    /// the planned files and the Components they touch. It numbers the seeds; it lists the entries
-    /// `--out` would select from the same `--seed`, `--seeds-from`, `--planned` and `--component`,
-    /// each with the numbers of the seeds that select it; and it lists every other entry, an issue
-    /// with its trigger, from a `### Trigger` subsection, and its re-entry point, from a
-    /// `### Re-entry` or `### Re-entry point` subsection or else from the first paragraph that
-    /// names a re-entry point, in any case, and a tripwire with its firing clause, up to the
-    /// entry's next bold label; both lists by search unit.
+    /// the project: `titles.md`, every entry of the record but the goals that are no seed, each by
+    /// its title, under the planned files and the Components they touch. It numbers the seeds; it
+    /// lists the entries `--out` would select from the same `--seed`, `--seeds-from`, `--planned`
+    /// and `--component`, each with the numbers of the seeds that select it; and it lists every
+    /// other entry, an issue with its trigger, from a `### Trigger` subsection, and its re-entry
+    /// point, from a `### Re-entry` or `### Re-entry point` subsection or else from the first
+    /// paragraph that names a re-entry point, in any case, and a tripwire with its firing clause,
+    /// up to the entry's next bold label; both lists by search unit.
     #[arg(long, value_name = "DIR", conflicts_with_all = ["verify", "left_out"])]
     pub titles: Option<std::path::PathBuf>,
     /// Print the left-out list of the search whose work list `--out` wrote into DIR: every entry
@@ -308,11 +308,13 @@ pub struct WorklistArgs {
     /// A reference the work names, repeatable: it is selected with every entry that cites it and
     /// every entry it cites, but a goal or a principle, which a hop never selects; a goal or a
     /// principle seed is selected alone; each report line of an entry that cites
-    /// it, or is it, names it, and such an entry is never given the verdict `unrelated`.
+    /// it, or is it, names it, and such an entry is never given the verdict `unrelated`. A
+    /// reference that names no entry of the record is refused, nothing written.
     #[arg(long = "seed", value_name = "REF", conflicts_with_all = ["verify", "left_out"])]
     pub seeds: Vec<String>,
-    /// An entry the seed review pulled in, repeatable: it is selected alone, with no entry it
-    /// cites or that cites it, and nothing attached through it.
+    /// An entry read alone, repeatable, such as one the seed review names: it is selected alone,
+    /// with no entry it cites or that cites it, and nothing attached through it. A reference that
+    /// names no entry of the record is refused, nothing written.
     #[arg(
         long = "pull-in",
         value_name = "REF",

@@ -118,7 +118,7 @@ checker resolves. It serves `goal@records-reach-their-reader`, a listing compute
 ### A search reads its seeds, the entries that cite a seed and those a seed cites, one hop over every citation, with their standing entries, its pull-ins, every goal and the principles in its scope `##seeded-selection`
 
 `klarch worklist --out` computes, from the record and the search's inputs, the selection its agents
-grade, in `path@query@src/selection.rs`:
+grade, in `path@query@src/selection.rs`, and `--titles` computes the same from the same inputs:
 
 - the seeds, every entry that cites a seed and every entry a seed cites, by any reference, one hop
   in both directions, since reliance sometimes runs against the citation, a general head citing its
@@ -126,8 +126,9 @@ grade, in `path@query@src/selection.rs`:
   body, so following the lists alone could only drop an edge;
 - the attached standing entries: the `rejected` entries a selected design head or declared-register
   entry cites, and the issues and tripwires that cite one, whatever their search unit;
-- the pull-ins the seed review names, per `design@agent-skills@seed-review`, each selected alone,
-  with no hop from it and no entry attached through it;
+- the pull-ins, the entries the session reads alone, such as those it takes from the lists of the
+  seed review, per `design@agent-skills@reviewer-additions-read-alone`, each selected alone, with no
+  hop from it and no entry attached through it;
 - for a declared register with a `search-whole-for` rule, per `design@model@registers-are-declared`,
   every entry of the register where the work touches a Component the rule names, each selected
   alone as a pull-in is, since a hop from every entry of a register would grow the selection with
@@ -374,8 +375,8 @@ give every entry one verdict, with a quotation of its text, is kept by a command
 not by a reader. The nearest rival, each searcher deriving its group from the listings and writing
 its report by hand, listed one entry under two lists in the discussion that produced the `rejected`
 register, and only the searcher's own correction, appended to its report, showed it. The command's
-output is read by its own `--verify`, the searcher, the saved workflow of the record search and the
-session, and the forms they read are internal, per
+output is read by its own `--verify`, the searcher and the session, and the forms they read are
+internal, per
 `design@knowledge-architect@printed-output-internal-unless-named`.
 
 **Relies on:**
@@ -559,8 +560,9 @@ listed with them empty.
 `closing-sections.md` is read by the dispatching session itself. The record search runs as a saved
 workflow, per `design@agent-skills@search-runs-a-saved-workflow`, whose script dispatches each
 searcher by `agent()` with a schema, and `agent()` "returns the validated object" to the script,
-as the Workflow tool's authoring reference says, so the searchers' returns never reach the session, and their closing
-sections are otherwise read in each `report.md`,
+as the Workflow tool's authoring reference says; the script returns to the session, of each
+searcher, whether it wrote its report and, where the harness refused the write, the report's text,
+so the closing sections are otherwise read in each `report.md`,
 one file per searcher, 22 in the search of the discussion that designed the file, the reading that
 left unread the closing sections of 16 of 18 reports in one search, two of whose items bore on the
 work, as the issue on those sections recorded until the commit that planned this file deleted it;

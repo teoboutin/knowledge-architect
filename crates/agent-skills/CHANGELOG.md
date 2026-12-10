@@ -254,18 +254,23 @@ Versions with no category and no class: 0.1.0.
 - Workflow, patch: the record search, at a design grounding, a design audit and a retrospective
   intake, reads a selection of the record rather than the whole of it, by steps the design,
   plan-execution and retrospective-intake skills state alike: the session writes the title listing
-  with `worklist --titles` and dispatches one new agent, the seed reviewer, which reads every title
-  but the goals', every trigger and firing clause, and each re-entry point an issue states under a
-  `### Re-entry` or `### Re-entry point` subsection or in a paragraph that names it, against the
-  work, opening no entry, and returns the seeds it doubts and the entries the search misses; the
+  with `worklist --titles` and dispatches one new agent, the seed reviewer, which reads the title of
+  every entry but a goal and, of each entry the search does not read, an issue's trigger and the
+  re-entry point it states under a `### Re-entry` or `### Re-entry point` subsection or in a
+  paragraph that names it, and a tripwire's firing clause, against the work, opening no entry, and returns the seeds it doubts and the entries the search misses; the
   session makes each such entry a pull-in, read alone, or a seed where the work changes it, writes
   the work list with `worklist --out`, runs the saved workflow `knowledge-architect-record-search`,
   whose one step dispatches the searchers, its `args` being `search`, the directory `--out` wrote,
   `agents`, the agent directories to dispatch, and `findings`, the check's lines for each agent sent
   back, writes each report the searchers return, and runs `worklist --verify` itself, sending a
   failing report back at most twice. The session edits nothing in the tree from the title listing
-  until that check passes, and keeps the directories it wrote until the review before the merge. A thread
-  opened after the search gets a search whose whole selection is graded against the thread.
+  until that check passes, and keeps the directories it wrote until the review before the merge. A
+  thread opened after the search gets a search whose whole selection is graded against the thread.
+- Migration, patch: the saved workflow `knowledge-architect-record-search` takes the `args`
+  `search`, `agents` and `findings`, and returns `search`, `reports` and `silent`. A project whose
+  own text runs it with the `args` it took before, `scratch`, `work`, `subjects`, `seeds`, `since`,
+  `seedsFrom`, `bound` or `maxRounds`, follows in its place the steps of the record search that the
+  design, plan-execution and retrospective-intake skills state.
 - Workflow, patch: the design-conformance reviewer runs `worklist --left-out` on the search's
   directory its brief names, reads the entries the search left out, and labels a finding on one of
   them "left out by the search"; at the review before a merge, its axis is owed whenever the commit

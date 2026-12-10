@@ -2,9 +2,12 @@
 //! document's section gives, the pull-ins, the planned files and the Components they touch, and the
 //! selection of `path@query@src/selection.rs` they give, with the refusal of each.
 //!
-//! Apart from the `--out` writer of `path@query@src/worklist/write.rs`, because one decision binds
-//! it, `design@query@seeded-selection`, where the writer also changes with the packing and with the
-//! files an agent is given.
+//! Apart from the `--out` writer of `path@query@src/worklist/write.rs`, because two decisions bind
+//! it, `design@query@seeded-selection` and `design@query@seeds-from-the-plan-s-decided-section`,
+//! which `--titles` applies as `--out` does, where the writer also changes with the packing and
+//! with the files an agent is given. The two stay together: the seeds a plan document's section
+//! gives are seeds of the selection, refused and selected as a seed given by hand is, so a change
+//! of either is read beside the other.
 
 use super::format::WORK_FILE;
 use super::inputs::{absolute, refuse_a_line_break, touched};
@@ -151,7 +154,9 @@ pub(super) fn scope(
         None => None,
         Some(path) => {
             let mut real = absolute(path)?;
-            refuse_a_line_break("--seeds-from", &real, WORK_FILE)?;
+            // Named as `--out`'s file in every mode: `--titles` writes none, and refuses what
+            // `--out` would, so that a search is refused before its seed review.
+            refuse_a_line_break("--seeds-from", &real, &format!("{WORK_FILE}` of `--out"))?;
             // A plan document is its directory and its `README.md` alike: the directory names
             // the `README.md`, which holds the section the seeds come from.
             if real.is_dir() {

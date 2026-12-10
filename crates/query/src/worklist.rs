@@ -4,7 +4,7 @@
 //!
 //! The selection is `path@query@src/selection.rs`'s, the clusters and the packing are
 //! `path@query@src/graph.rs`'s; this module writes them out and reads them back. The files, by their names and their lines,
-//! are read by the searcher, the saved workflow of the record search and `--verify`, and are
+//! are read by the searcher, the session that runs the search and `--verify`, and are
 //! internal, per `design@knowledge-architect@printed-output-internal-unless-named`.
 //!
 //! **Five modules, one per part that changes apart, and the two smaller modes beside them.**

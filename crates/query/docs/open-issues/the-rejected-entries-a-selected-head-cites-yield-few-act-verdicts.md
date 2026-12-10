@@ -10,8 +10,8 @@ The selection attaches to every selected design head the `rejected` entries it c
 the neighbouring `rejected` entries were 985 of the entries graded in 29 design searches, for 3 act
 verdicts, and 525 in 7 design audits, for 4; they cost about 5% of the words graded, since each
 averages about 105 words against 360 to 400 for an entry graded. They stay in the selection, the
-session's default, which the owner approved, reporting that such entries are much smaller than the
-others; the word count confirms it.
+session's default; the owner reported that such entries are much smaller than the others, and the
+word count confirms it.
 
 ## Details
 
@@ -46,10 +46,12 @@ attaches to a selected head.
 
 ### Why it matters
 
-Under `goal@agents-work-without-drift` the search's cost follows the work's scope; a neighbour that
-yields one act verdict in about 300 graded costs every search its words. The session ranked the
-reading of these entries above the act verdicts their removal would lose, on their small size, which
-no goal ranks; the neighbouring issues, which cost nine times their words, are a larger share of the same question.
+Under `goal@agents-work-without-drift` the search's cost follows the work's scope, and
+`design@query@seeded-selection` attaches these entries to every selected head that cites one: a
+kind of neighbour that yields 3 act verdicts in 985 graded at the design searches, and 4 in 525 at
+the audits, costs every search its words. The session ranked the reading of these entries above
+the act verdicts their removal would lose, on their small size, which no goal ranks; the
+neighbouring issues, which cost nine times their words, are a larger share of the same question.
 
 ### What would close it
 

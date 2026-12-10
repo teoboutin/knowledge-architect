@@ -20,8 +20,8 @@ search reaches its entries on its own.
 `work_load` in `path@query@src/worklist/inputs.rs` counts the words of every `--work` file and subtracts
 them from the bound, per `design@query@clusters-packed-under-a-word-bound`, whatever the file holds.
 Nothing in `worklist` tells a file of the work from a home of a register the work list reads, and
-the record searcher's description, `agent@knowledge-architect-record-searcher`, gives the work as
-"the files of the work" with no exclusion, so the session that dispatches the search meets no
+the steps of the record search, which the skill of each occasion hosts, give the work as "the files
+of the work" with no exclusion, so the session that dispatches the search meets no
 refusal and no notice.
 
 Measured over this repository, on the branch `release-0.11.0`, on the owner's machine, with
@@ -65,5 +65,5 @@ its own entries against a work that holds the whole home they come from, which n
 the work list reads, a design home, a `rejected` home, a tripwires home, the goals home or an issue
 entry among them, with the repair of giving the draft that quotes the sentences at stake instead;
 a test drives `worklist` with such a file and asserts the refusal or the notice. Refusal or notice,
-and whether the record searcher's description or the dispatching skills state the rule as well, is
-decided by the work that closes this entry.
+and whether the steps of the record search or the inputs each dispatching skill names state the
+rule as well, is decided by the work that closes this entry.

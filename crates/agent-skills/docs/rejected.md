@@ -1146,18 +1146,18 @@ approval at each entry outside the harness's own directory.
 ### The commands of `klarch worklist` run by agents of the record search's saved workflow `##worklist-commands-run-by-workflow-agents`
 
 `live`. Each agent that runs one command starts from a context of its own, which it reads uncached,
-to run a command whose output the session reads either way. Over the 38 record searches this
-repository ran from 2026-12-04 to 2026-12-10, the agents that ran `--titles`, `--out` and `--verify`
-cost about a fifteenth of each search's cost, counted in input-token equivalents, each starting
-with about 70,000 tokens it read uncached; the
+to run a command whose output the session reads either way. Over the 38 runs of the record search's
+saved workflow in this repository from 2026-12-04 to 2026-12-10, the agents that ran `--titles`,
+`--out` and `--verify` cost about a fifteenth of each search's cost, counted in input-token
+equivalents, each reading about 70,000 tokens uncached over its run; the
 script that measures it is in the message of the commit "[agent-skills, query, cli] The record search is run by the session, with one seed reviewer and a workflow of one step".
 
 ### The title listing cut by search unit, one seed reviewer per part `##title-listing-cut-by-search-unit`
 
 `live`. Each seed reviewer reads the work whole for its one judgement, so a listing cut into parts
 sends the same work to each reviewer of a search, up to 17 in one search, and the seed review cost
-about an eighth of each search's cost, in input-token equivalents, over the 38 searches of
-2026-12-04 to 2026-12-10. One
+about an eighth of each search's cost, in input-token equivalents, over the 38 runs of the record
+search's saved workflow of 2026-12-04 to 2026-12-10. One
 reviewer that read one whole listing peaked under 250,000 tokens of context in every search where
 the listing was one file; the script that measures both is in the message of the commit "[agent-skills, query, cli] The record search is run by the session, with one seed reviewer and a workflow of one step".
 
@@ -1166,6 +1166,6 @@ the listing was one file; the script that measures both is in the message of the
 `live`. Over 29 design searches of this repository, the neighbours of the reviewer's seeds added
 1,569 entries and about 27% of the words read, for 11 of the 346 act verdicts; over 7 design
 audits, about 35% of the words for 5 of 142. Of the 16 acts, six were real corrections and none
-critical: the session ranked their rework below the reading of every neighbour, which no goal
-ranks, and the owner read the 16 one by one before approving it.
+critical, in the session's reading of each: the session ranked their rework below the reading of
+every neighbour, which no goal ranks.
 The counts and the script are in the message of the commit "[agent-skills, query, cli] The record search is run by the session, with one seed reviewer and a workflow of one step".

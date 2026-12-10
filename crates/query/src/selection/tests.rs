@@ -72,7 +72,7 @@ pub(crate) fn project() -> Graph {
 }
 
 /// The graph of `docs`, each a path and its text, under `MANIFEST`.
-fn graph_over(docs: &[(&str, String)]) -> Graph {
+pub(crate) fn graph_over(docs: &[(&str, String)]) -> Graph {
     let manifest = Manifest::parse(Path::new("/nowhere"), MANIFEST).expect("a declaration");
     let model = Model::from_documents(
         docs.iter()

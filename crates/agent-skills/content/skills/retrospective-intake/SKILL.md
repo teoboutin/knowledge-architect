@@ -69,8 +69,8 @@ A finding is cited by its id and its file's stem, in the form
    `--component` per Component whose text the findings name, since an intake plans no file: they
    decide the principles in scope and the declared registers read whole. The seeds are the findings'
    own citations, so the seed review contests none. Give the seed reviewer, beside the received
-   files, the clusters of point 3 written into a file of your scratch space: it reads the clusters,
-   and opens a received file only where a cluster leaves a doubt. A proposed fix on a subject the files did not
+   files, the clusters and the findings left alone of point 3, written into a file of your scratch
+   space: it reads that file, and opens a received file only where the file leaves a doubt. A proposed fix on a subject the files did not
    raise runs the search again, with the fix as its work, before its outcome is decided or put to
    the owner.
 
