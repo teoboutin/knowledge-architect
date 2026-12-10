@@ -169,7 +169,7 @@ message of the owner the brief names.
   workflow's run, the directory the run names under the directory its `args` give it, and a
   subagent that writes working files
   writes them there only: subagents sharing one scratch directory overwrite one another's files.
-%% A workflow's agents under its own `scratch` argument: `design@agent-skills@workflow-scratch-root`.
+%% A workflow's agents under the directory its `args` give: `design@agent-skills@workflow-scratch-root`.
 - **The subagent's build output stays inside its worktree.** Unless every target is tied to its
   checkout, as the setup skill shows, a build directory two checkouts share lets the live checkout
   run the subagent's build, which judges the live tree with the subagent's code. Where every

@@ -1163,12 +1163,14 @@ fn worklist_seeds_from_takes_the_decided_section_s_design_and_declared_entries()
 }
 
 /// The claim: `--out` refuses, with exit 2 and nothing written, a file of the work and a plan
-/// document whose path holds a line break, which `work.txt`, one item per line, cannot list. The
-/// project is a copy whose own directory's name holds one. Mutations checked, in
+/// document whose path holds a line break, which `work.txt`, one item per line, cannot list; and
+/// `--titles` refuses the same plan document, naming the file as `--out`'s, since it writes none.
+/// The project is a copy whose own directory's name holds one. Mutations checked, in
 /// `path@query@src/worklist/inputs.rs` and `path@query@src/worklist/scope.rs`: in `read_work`,
-/// `refuse_a_line_break("the file of the work", &real, WORK_FILE)?;` removed; in `scope`,
-/// `refuse_a_line_break("--seeds-from", &real, WORK_FILE)?;` removed; in `refuse_a_line_break`,
-/// `.contains(['\n', '\r'])` made `.contains(['\r'])`; each caught.
+/// `refuse_a_line_break("the file of the work", &real, WORK_FILE)?;` removed; in `scope`, the
+/// call of `refuse_a_line_break` for `--seeds-from` removed, and its `&format!("{WORK_FILE}` of
+/// `--out")` made `WORK_FILE`; in `refuse_a_line_break`, `.contains(['\n', '\r'])` made
+/// `.contains(['\r'])`; each caught.
 ///
 /// Windows refuses the name, per `design@knowledge-architect@platform-skips`.
 #[cfg(unix)]
@@ -1188,6 +1190,19 @@ fn worklist_refuses_a_path_of_the_work_holding_a_line_break() {
         assert!(stderr.contains("its path holds a line break"), "{stderr}");
         assert!(!out.exists(), "nothing written");
     }
+    let (stdout, stderr, code) = sandbox.run(&[
+        "worklist",
+        "--titles",
+        &out_text,
+        "--seeds-from",
+        "docs/plans/specs/an-audit/README.md",
+    ]);
+    assert_eq!(code, 2, "--titles: {stdout}{stderr}");
+    assert!(
+        stderr.contains("its path holds a line break, which `work.txt` of `--out` cannot list"),
+        "{stderr}"
+    );
+    assert!(!out.exists(), "nothing written");
 }
 
 /// The claim: a directory given inside the project is refused where the project's manifest was
@@ -1227,7 +1242,7 @@ fn worklist_refuses_a_directory_inside_a_project_found_through_a_link() {
 
 /// The claim: a seed is taken in backticks, as a reference is written in a document. Mutation
 /// checked: in `named_entries` of `path@query@src/worklist/scope.rs`,
-/// `let reference = given.trim_matches('`');` made `let reference = given.as_str();`, which
+/// `let reference = given.trim().trim_matches('`');` made `let reference = given.trim();`, which
 /// refuses the seed as naming no entry; caught.
 #[test]
 fn worklist_takes_a_seed_in_backticks() {

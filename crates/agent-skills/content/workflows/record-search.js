@@ -14,6 +14,8 @@ export const meta = {
 //   findings  optional, on such a run: for each agent sent back, the lines of the check that name
 //             its report, verbatim, as one text
 // }
+%% These checks of `args`, and the split of the returns into `reports` and `silent` after the
+%% step, no test runs: `issue@agent-skills@no-test-runs-a-saved-workflow-s-logic`.
 const isName = (x) => typeof x === 'string' && /^agent-[0-9]+$/.test(x)
 if (!(typeof args.search === 'string' && args.search !== '')) throw new Error('search: the directory `worklist --out` wrote')
 if (!(Array.isArray(args.agents) && args.agents.length && args.agents.every(isName))) {

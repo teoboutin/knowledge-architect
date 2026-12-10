@@ -37,7 +37,7 @@ on anything but a report.
 
 A bound is owed, since a searcher can repeat a finding, and a loop with none would never end. The
 session chose two sendings back over any other bound, none weighed and none grounded by a
-measurement, which no goal ranks; the owner approved it.
+measurement, which no goal ranks.
 
 **Relies on:**
 
@@ -63,7 +63,8 @@ The standing argument:
   cost, as the commit "[agent-skills, query, cli] The record search is run by the session, with one seed reviewer and a workflow of one step" measures with the script its message keeps. A searcher the
   session dispatches by hand returns to it on its own, and each return is a turn that reads the
   session's context again, so the nearest rival, no workflow, adds a turn of the session per agent
-  directory: 10 or more in each search that commit measured.
+  directory: 394 turns over the 37 searches of that commit's corpus that dispatched a searcher,
+  from 3 to 25 in one search, which the script it keeps counts again.
 - **The searchers' prompt has one home, the script's function `briefs`**, which a test of the
   installed text runs, and which a session that cannot run the workflow reads, per
   `design@agent-skills@fallback-dispatch-line`. The script keeps no other step, so no other step has
@@ -128,7 +129,12 @@ session. In an agent, each command costs a fresh context the agent reads uncache
 output the session reads either way, through the agent's return or from the command, as the commit
 "[agent-skills, query, cli] The record search is run by the session, with one seed reviewer and a workflow of one step" measures with the script its message keeps: `rejected@agent-skills@worklist-commands-run-by-workflow-agents`.
 The session pays a turn per command instead, each reading its context from the cache; a measurement
-in which those turns cost a search more than the agents did reopens the decision.
+in which those turns cost a search more than the agents did reopens the decision. The check and the
+sending back of the reports it fails recur at every search, the case
+`goal@tasks-a-tool-does-better-are-the-tool-s` gives a tool where the tool does it at a lower cost;
+the script reaches the check only through an agent, at the cost above, so the goal gives the script
+no part of that loop: the session runs the check, and the script's run on the failing agents alone
+is the sending back, per `design@agent-skills@failing-report-goes-back-to-its-searcher`.
 
 **Relies on:**
 
@@ -244,6 +250,17 @@ whole record, in entries and words, and labels "left out by the search" that rec
 changes in the review records reopen the decision. The nearest rival, the whole record at every
 search, is `rejected@agent-skills@whole-record-search`.
 
+The misses were weighed once against that ranking: six of the eleven workflow files of this
+repository of 2026-12-05 and 2026-12-06 that read a selection report eleven entries that bore on
+the work, lay outside the selection and were not named by the seed review, each caught by a later
+review, one of them forcing a thread to be rebuilt. Against them, the whole record would have graded
+1,662 entries where the search of the commit "[agent-skills, query, cli] The record search is run
+by the session, with one seed reviewer and a workflow of one step" graded 298, at every design
+discussion and audit. The selection stays: the session ranked the rework of those misses, caught by
+reviews, below that reading, which no goal ranks. Two kinds of miss recur in those files: a title
+that states the rule of a head's first member or its subject, not the member or the premise the
+work met; and a title or a re-entry point the listing showed that the reviewer did not name.
+
 **Relies on:**
 
 - `design@query@seeded-selection`
@@ -252,8 +269,11 @@ search, is `rejected@agent-skills@whole-record-search`.
 ### Before the selection is computed, one seed reviewer reads every title of the record and names the seeds it doubts and the entries the search would miss `##seed-review`
 
 At each occasion of the record search, before `klarch worklist --out`, the session dispatches one
-`agent@knowledge-architect-seed-reviewer`. It reads the work, or, at an intake, the clusters of the
-received findings, opening a received file only where a cluster leaves a doubt, and the title
+`agent@knowledge-architect-seed-reviewer`, a point of view apart from the session's, since it
+contests the seeds the session chose: the property that fixes the dispatch, per
+`design@agent-skills@dispatch-fixed-only-on-a-step-property`. It reads the work, or, at an intake,
+the clusters and the findings left alone of the received files, opening a received file only where
+they leave a doubt, and the title
 listing `klarch worklist --titles` writes, one file whatever its size: the planned files and the
 Components the work touches; the seeds, numbered; the entries the selection holds, each with the
 numbers of the seeds that select it, computed by the function `--out` calls, per
@@ -263,8 +283,15 @@ title shows neither. It judges on that listing and opens no entry: a searcher re
 the search selects, so an entry the reviewer opened would be read twice, and an entry whose title
 leaves a doubt is named for a searcher to read. It returns the seeds it doubts, each with its reason
 and the entries reached through that seed alone that still bear on the work; and the entries the
-search would miss, each with what in the work meets it and whether the work changes it. At an
-intake the seeds are the findings' own citations, which it doubts none of. The session checks each
+search would miss, each with what in the work meets it and whether the work changes it. It names
+both because the two errors cost apart: an entry the search misses is met at a later review, after
+the work, where it costs rework, while a seed the work neither rests on nor changes brings its
+neighbours into the selection, and doubting it costs the session one ruling. At an intake the seeds
+are the findings' own citations, which it doubts none of, and it reads the clusters rather than the
+received files whole, since the files of one intake can be larger than the listing: the 47 files of
+the intake that `issue@agent-skills@the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session`
+records held 46,922 words, and several of its searchers read them through an inventory of the
+findings rather than whole. The session checks each
 claim and rules, per `design@agent-skills@reviewer-additions-read-alone`. At the grounding of a
 discussion that expects its full path the code-split scout runs before it, so that each thread a
 signal opens is in the draft it reads; where the test sends work to the full path after the search,
@@ -289,8 +316,8 @@ review's recall is judged in real use, by the label "left out by the search" in 
 and by the question of `design@agent-skills@retrospective-asks-about-missed-entries`.
 
 One reviewer reads the whole listing. Each reviewer reads the work whole for its one judgement, so a
-listing cut by search unit, as it was above a bound, sent the same work to each of up to 17 reviewers
-of one search: `rejected@agent-skills@title-listing-cut-by-search-unit`. The load of the one reviewer
+listing cut by search unit sends the same work to each of its reviewers, up to 17 in one search of
+the corpus that commit measures: `rejected@agent-skills@title-listing-cut-by-search-unit`. The load of the one reviewer
 is what `rejected@agent-skills@one-agent-reads-every-standing-entry` weighs, one agent's load
 growing with the project: it reads titles and clauses, never an entry whole, and the reviewers that
 read one whole listing peaked under 250,000 tokens of context, as the commit "[agent-skills, query, cli] The record search is run by the session, with one seed reviewer and a workflow of one step" measures
@@ -313,24 +340,26 @@ the review's additions, which that commit counts; and seeds computed from the pl
 
 The session rules on the seed reviewer's list, per `design@agent-skills@seed-review`, after checking
 its claims as it checks its own. An entry the reviewer names becomes a pull-in, read whole and alone,
-with no entry that cites it or that it cites; the session makes it a seed only where the work changes
-it, since the entries that cite an entry the work changes have to be read against the change. A
-doubted seed the session drops leaves the search, and each entry the reviewer names as reached
-through it alone and still bearing becomes a pull-in. At a design audit a doubted seed is a gap of
-the plan document's section "What is already decided", which seeds the audit, sorted as the audit's
-other gaps.
+with no entry that cites it or that it cites, as `design@query@seeded-selection` selects a pull-in;
+the session makes it a seed only where the work changes it, since the entries that cite an entry the
+work changes have to be read against the change. A doubted seed the session gave and drops leaves
+the search, and each entry the reviewer names as reached through it alone and still bearing becomes
+a pull-in. At a design audit a doubted seed that the plan document's section "What is already
+decided" gives stays in the search, since `klarch worklist --seeds-from` takes it from the section
+and the session edits nothing while the search runs, and is a gap of that section, sorted as the
+audit's other gaps.
 
 The neighbours of the reviewer's additions, read as seeds, cost each search a large share of its
 selection for few act verdicts, as the commit "[agent-skills, query, cli] The record search is run by the session, with one seed reviewer and a workflow of one step" measures with the script its message
 keeps over the design searches and the design audits it names: `rejected@agent-skills@reviewer-additions-as-seeds`.
 Read alone, an addition loses the act verdicts that came through its neighbours alone: the session
-ranked their rework below the reading of every neighbour, which no goal ranks, and the owner read
-those verdicts one by one before approving it. A review's label "left out by the search" on an
+ranked their rework below the reading of every neighbour, which no goal ranks. A review's label "left out by the search" on an
 entry that cites an addition, recurring, reopens the ranking.
 
 **Relies on:**
 
 - `design@agent-skills@seed-review`
+- `design@query@seeded-selection`
 
 ### Goal agents grade every goal, beside the session's own reading of the goals its grounding names `##searcher-grades-goals`
 
@@ -756,9 +785,9 @@ depends on. A cause of the milestone document's premortem whose firing condition
 meets is listed with them: it enters a tripwires home only at the harvest, if the standard admits
 it, so the search cannot return it, and the audit reads it in the milestone document. The slice's
 grounding, point 1 of `skill@knowledge-architect-plan-execution@working-a-slice`, reads no issues and no
-tripwires, since the audit's seed review reads, in every anchor, each issue's trigger and re-entry
-point and each tripwire's firing clause, and names each the work meets, per
-`design@agent-skills@seed-review`.
+tripwires, since the audit's search reads those its selection holds, and its seed review reads, in
+every anchor, the trigger and the re-entry point of every other issue and the firing clause of every
+other tripwire, and names each the work meets, per `design@agent-skills@seed-review`.
 
 It serves `goal@agents-work-without-drift`: a standing entry the slice's code meets costs a
 ruling before the work rather than rework after it, as the search before the work does for

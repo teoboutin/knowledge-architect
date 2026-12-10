@@ -311,7 +311,8 @@ an audit's saved workflow, and any other dispatched agent whose brief asks a rep
 `cat > <path> <<'EOF'`, or, for the searcher, by `Edit` of the skeleton, never by `Write`, and fall
 back to returning the report as text where the harness refuses the write. The session writes each
 report the record search's saved workflow returns as text into that searcher's `report.md` by a
-shell redirect, per `design@agent-skills@the-session-runs-the-worklist-commands`. An auditor writes each draft under
+shell redirect, at the step of the fragment of `design@agent-skills@search-steps-in-a-fragment` that
+runs the workflow. An auditor writes each draft under
 the name its brief gives, and with a shell redirect where the file tool is refused: the saved
 workflows of the design-record and tripwire axes name a draft `<nn>-<slug>.md` or `<nn>-<id>.md`,
 which no name the harness refuses matches, while the planning skill's dispatch names it by the head's slug, which the harness refuses

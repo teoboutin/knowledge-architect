@@ -518,8 +518,9 @@ touch:
 
 - the seeds, numbered, those of `--seeds-from` included, each with its reference and its title;
 - the entries `--out` selects from the same four options, by search unit, each with its title and,
-  in brackets, the numbers of the seeds that select it, and `in scope` where the Components the work
-  touches select it whatever the seeds;
+  in brackets, the numbers of the seeds that select it, and `in scope` where the search reads it
+  whatever the seeds: a goal, a principle whose list names `*` or a Component the work touches, or
+  an entry of a register read whole for a touched Component;
 - every other entry, by search unit, each with its title and, indented below it, an issue's
   `Trigger:`, from its `### Trigger` subsection, and its `Re-entry point:`, from a `### Re-entry` or
   `### Re-entry point` subsection, in any case, or else from the first paragraph that names a

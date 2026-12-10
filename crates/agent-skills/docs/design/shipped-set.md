@@ -119,7 +119,9 @@ Components, per
 `design@agent-skills@component-skill-delivery`: the occasion of a Component's creation or split,
 hosted by the design skill, the development skill and the code-split scout, and how to split, the
 load of the component-creation skill with the signals of a wrong cut, hosted by the two skills
-alone. The occasion is a fragment because the design skill, the development skill and the scout
+alone; and the steps of the record search that every occasion shares, hosted by the design, the
+plan-execution and the retrospective-intake skills, per
+`design@agent-skills@search-steps-in-a-fragment`. The occasion is a fragment because the design skill, the development skill and the scout
 apply it whole. How to split is a fragment of its own, at the cost of one more fragment,
 since a fragment named for when to split holds no content on how to split. Its two rivals each leave
 content on how to split in the fragment on when to split: the session's default, the scout dropped

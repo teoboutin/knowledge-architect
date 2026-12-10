@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-122 entries
+121 entries
 
 | kind | title |
 | --- | --- |
@@ -68,7 +68,6 @@
 | design | [The labels head and the primer give two answers for a label that reaches a branch's commit messages](the-labels-head-and-the-primer-differ-on-a-label-in-a-branch-s-messages.md) |
 | design | [The restatement rule names no reader, so a document for readers outside the repository reads two ways under it](the-restatement-rule-names-no-reader-scope.md) |
 | design | [The installed review names neither of two questions of meaning that a passing check leaves open](the-review-does-not-ask-whether-items-are-cited-where-they-bear.md) |
-| design | [The seed review leaves outside the selection entries that bear on the work, and no entry collects the misses](the-seed-review-leaves-out-entries-that-bear-on-the-work.md) |
 | design | [The record of a whole-set goal review must hold reviewers' material that is not in checked forms](the-whole-set-record-cannot-hold-its-reviewers-material-in-checked-forms.md) |
 | design | [The workflow assumes one owner, unnamed, which a project with several contributors does not have](the-workflow-assumes-one-unnamed-owner.md) |
 | design | [Turns omit the "Decided" section, or misstate what the owner was told, in several sessions](turns-omit-the-decided-section-in-several-sessions.md) |
@@ -113,7 +112,7 @@
 | todo | [No check compares an audit pass's count of severe violations left with the previous pass's](no-check-compares-an-audit-pass-s-owner-list-count-with-the-previous-pass-s.md) |
 | todo | [No check reports a lens of the agentic-workflow axis whose second agent found nothing the first did not](no-check-reports-a-duplicated-workflow-lens-whose-other-agents-found-nothing.md) |
 | todo | [No installed procedure says how a survey of prior art runs, which the owner takes in](no-installed-procedure-runs-a-survey-of-prior-art.md) |
-| todo | [No test runs the audit workflows' logic: the counts they report as exact are untested](no-test-runs-a-saved-workflow-s-logic.md) |
+| todo | [No test runs the saved workflows' own logic: the audit counts reported as exact and the record search's checks are untested](no-test-runs-a-saved-workflow-s-logic.md) |
 | todo | [No tool assembles an intake's analyses from its drafts, which the owner takes in](no-tool-assembles-an-intake-s-analyses.md) |
 | todo | [A project cannot change one instruction of an installed skill](patching-an-installed-skill.md) |
 | todo | [The agentic-workflow audit's cluster, merge and repair agents read the admission standard by a pointer](the-agentic-workflow-audit-s-repair-agents-read-the-admission-standard-by-a-pointer.md) |

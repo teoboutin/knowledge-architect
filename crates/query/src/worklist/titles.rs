@@ -7,10 +7,11 @@
 //!
 //! - **The seeds**, numbered, each with its title.
 //! - **The entries the search reads**, each with its title and, in brackets, the numbers of the
-//!   seeds that select it, and `in scope` where the work's Components select it whatever the seeds:
-//!   an entry whose bracket holds one number is what the search loses with that seed. A title, not
-//!   a slug alone, because the reviewer names which of them still bear on the work once the seed
-//!   is dropped.
+//!   seeds that select it, and `in scope` where the search reads it whatever the seeds: a goal, a
+//!   principle whose list names `*` or a Component the work touches, or an entry of a register read
+//!   whole for a touched Component. An entry whose brackets hold one number alone is what the
+//!   search loses with that seed. A title, not a slug alone, because the reviewer names which of
+//!   them still bear on the work once the seed is dropped.
 //! - **The entries it does not read**, each with its title and what a title does not show: an
 //!   issue's trigger and re-entry point, and a tripwire's firing clause.
 //!
@@ -123,9 +124,10 @@ pub(super) fn listing(graph: &Graph, scope: &Scope) -> String {
     };
     out.push_str(
         "In the first two lists below, the brackets after a title hold the numbers of the seeds \
-         that select the entry, other than itself, and `in scope` where the Components the work \
-         touches select it whatever the seeds. An entry whose brackets hold one number alone leaves \
-         the search with that seed.\n\n",
+         that select the entry, other than itself, and `in scope` where the search reads it \
+         whatever the seeds: a goal, a principle whose list names `*` or a Component the work \
+         touches, or an entry of a register read whole for a touched Component. An entry of the \
+         second list whose brackets hold one number alone leaves the search with that seed.\n\n",
     );
     if !numbers.is_empty() {
         out.push_str("## The seeds\n\n");

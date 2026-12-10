@@ -89,8 +89,8 @@ the action `respect` or `none`, that a later review found the work contradicted 
   `touches, none` that the work then had to rewrite; the design-conformance reviewer found them.
 - 2026-12-05-knowledge-architect-goal-case-answer-by-layer-klarch-workflow: two entries graded
   `constrains, respect` where the review found a collision with the shipped shape. The session did
-  not run `show` on them, which the description of `agent@knowledge-architect-record-searcher` asks
-  for a light verdict whose line looks like a downgrade.
+  not run `show` on them, which the steps of the record search ask for a light verdict whose line
+  looks like a downgrade.
 - 2026-12-05-knowledge-architect-known-item-no-finding-klarch-workflow: an issue graded
   `constrains, none` whose closing condition is a new occurrence a later retrospective reports,
   which the first wording of the branch's clause would have forbidden; the self-consistency reviewer
