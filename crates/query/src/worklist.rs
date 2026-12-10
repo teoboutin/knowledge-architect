@@ -7,9 +7,10 @@
 //! are read by the searcher, the saved workflow of the record search and `--verify`, and are
 //! internal, per `design@knowledge-architect@printed-output-internal-unless-named`.
 //!
-//! **Four modules, one per part that changes apart, and the two smaller modes beside them.**
+//! **Five modules, one per part that changes apart, and the two smaller modes beside them.**
 //! `write` is the `--out` writer, `judge` the `--verify` and `--check` judge, `format` what
-//! both read, and `inputs` the inputs and the refusals `--out` and `--titles` share; `titles`
+//! both read, `inputs` the inputs and the refusals `--out` and `--titles` share, and `scope` the
+//! seeds and the selection they give; `titles`
 //! writes the title listing, and `left_out` reads the snapshot back. The writer and the judge change
 //! apart, and the file that held both was past one read, its code alone; the formats are in a
 //! module of their own because both halves read them, so a change of a format edits one file.
@@ -18,6 +19,7 @@ mod format;
 mod inputs;
 mod judge;
 mod left_out;
+mod scope;
 mod titles;
 mod write;
 

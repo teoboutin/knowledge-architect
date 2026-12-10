@@ -6,26 +6,21 @@ use super::format::{
     AGENTS_FILE, CHANGED_MARK, DECIDED, GRADED_ABOVE, MET_OUTSIDE, QUOTE_WORDS, REPORT_FILE,
     SHOWN_FILE, WORK_FILE,
 };
-use super::inputs::{absolute, output_dir, read_work, refuse_a_line_break, touched, work_load};
+use super::inputs::{output_dir, read_work, work_load};
+use super::scope::{scope, Record, Scope, ScopeAsked};
 use super::Asked;
 use crate::graph::{self, Graph, Role};
-use crate::model::declared::{MILESTONE_REGISTER, SPEC_REGISTER};
-use crate::model::document::Observation;
 use crate::model::slashed;
-use crate::model::table::{Anchors, Candidate, Entities, Kind};
-use crate::model::Document;
 use crate::output::outln;
 use crate::selection;
 use crate::Manifest;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 /// The file holding an agent's entries whole.
 pub(super) const ENTRIES_FILE: &str = "entries.md";
-/// The section of a plan document whose design and declared-register references `--seeds-from`
-/// takes as seeds, a level-two heading.
-pub(super) const DECIDED_SECTION: &str = "What is already decided";
+
 /// Write the work list into `dir`.
 ///
 /// Every refusal comes before the first write, so a refused run leaves `dir` as it found it: an
@@ -55,86 +50,32 @@ pub(super) fn write(
     crate::model::foundation::complete_working_tree(manifest, &model)?;
     let (dir, root) = output_dir(manifest, dir)?;
 
-    let anchors = Anchors::of(manifest, model.listing());
-    let entities = Entities::build(&model, &anchors);
-    let whole = graph::graph(&model, &anchors, &entities);
-    let index: BTreeMap<String, usize> = whole
-        .entries
-        .iter()
-        .enumerate()
-        .map(|(i, e)| (e.reference(), i))
-        .collect();
-    let mut seeds = named_entries(named, "seed", &index, &anchors, manifest)?;
-    let pull_ins = named_entries(pulled, "pull-in", &index, &anchors, manifest)?;
-    let (planned_files, touched) = touched(manifest, &root, planned, named_components, SHOWN_FILE)?;
-
-    // The plan document of a design audit: its citation, its real path for `work.txt`, and the
-    // seeds its section "What is already decided" gives, a design entry or an entry of a declared
-    // register, the role `unit`; a reference there that names no entry of the record is the
-    // checker's finding, and gives no seed.
-    let audit = match seeds_from {
-        None => None,
-        Some(path) => {
-            let mut real = absolute(path)?;
-            refuse_a_line_break("--seeds-from", &real, WORK_FILE)?;
-            // A plan document is its directory and its `README.md` alike: the directory names
-            // the `README.md`, which holds the section the seeds come from.
-            if real.is_dir() {
-                real = real.join("README.md");
-            }
-            let found = real
-                .strip_prefix(&root)
-                .ok()
-                .and_then(|rel| Some((plan_citation(&entities, rel)?, rel)));
-            let Some((citation, rel)) = found else {
-                return Err(format!(
-                    "--seeds-from {}: no plan document of the project, a spec's, a slice's or a \
-                     milestone's directory or its README.md, is at that path. Nothing was \
-                     written.",
-                    path.display()
-                ));
-            };
-            // A harvested slice landed, and its design audit was run while it was live: its
-            // files are frozen, out of the walk, and a later audit would judge them against a
-            // tree they were never written for.
-            if crate::model::listing::frozen_file(manifest, rel) {
-                return Err(format!(
-                    "--seeds-from {}: a harvested slice, under its milestone's harvested/, is \
-                     landed, and its design audit was done while it was live: give a live plan \
-                     document, a spec's, a live slice's or a milestone's directory or its \
-                     README.md. Nothing was written.",
-                    path.display()
-                ));
-            }
-            let decided = model
-                .documents()
-                .iter()
-                .find(|d| d.rel == rel)
-                .and_then(|d| decided_references(d, &anchors));
-            let taken = decided_seeds(&whole, &index, decided.as_deref().unwrap_or_default());
-            seeds.extend(&taken);
-            Some((citation, real, decided.is_some(), taken.len()))
-        }
-    };
-
-    // The selection the seeds, the pull-ins and the touched Components give, and the grouping
-    // restricted to it.
-    let whole_for: BTreeMap<String, Vec<String>> = anchors
-        .registers()
-        .all()
-        .iter()
-        .map(|r| (r.name.clone(), r.search_whole_for.clone()))
-        .collect();
-    let selected = selection::select(
-        &whole,
-        &selection::Asked {
-            seeds: &seeds,
-            pull_ins: &pull_ins,
-            touched: &touched,
-            whole_for: &whole_for,
+    let record = Record::of(manifest, &model);
+    let scope = scope(
+        manifest,
+        &root,
+        &record,
+        &ScopeAsked {
+            seeds: named,
+            pull_ins: pulled,
+            planned,
+            components: named_components,
+            seeds_from,
         },
-    );
-    let mut graph = selection::restrict(&whole, &selected);
+        SHOWN_FILE,
+    )?;
+    let whole = &record.graph;
+    let Scope {
+        seeds,
+        pull_ins,
+        planned: planned_files,
+        audit,
+        selected,
+        ..
+    } = &scope;
+
+    // The grouping restricted to the selection.
+    let mut graph = selection::restrict(whole, selected);
 
     // The entries whose file changed since the commit `--since` names, and that commit's subject,
     // which `work.txt` keeps for the fit lines. Only an entry's own file is compared, never code,
@@ -162,7 +103,7 @@ pub(super) fn write(
     let mut files = render(
         &graph,
         &agent_groups,
-        &seeds,
+        seeds,
         &changed,
         &work_subjects(subjects),
     );
@@ -172,20 +113,22 @@ pub(super) fn write(
     let searched = Searched {
         planned: planned_files.iter().map(|p| slashed(p)).collect(),
         components: named_components.to_vec(),
-        seeds: by_index(&seeds),
-        pull_ins: by_index(&pull_ins),
+        seeds: by_index(seeds),
+        pull_ins: by_index(pull_ins),
         selected: by_index(&graph.held),
     };
     files.push((
         PathBuf::from(SHOWN_FILE),
-        snapshot(&graph, &anchors, &model, &searched),
+        snapshot(&graph, &record.anchors, &model, &searched),
     ));
     files.push((
         PathBuf::from(WORK_FILE),
         work_text(
             &work_paths,
             subjects,
-            audit.as_ref().map(|(c, p, ..)| (c.as_str(), p.as_path())),
+            audit
+                .as_ref()
+                .map(|a| (a.citation.as_str(), a.real.as_path())),
             since_subject.as_deref(),
         ),
     ));
@@ -203,31 +146,8 @@ pub(super) fn write(
     if !work_paths.is_empty() {
         outln!("the work holds {work_words} words, which leaves {bound_left} of the {bound}-word bound");
     }
-    // The selection's size against the whole record's, so a seed list that inflates it is seen
-    // at once, per `design@query@seeded-selection`.
-    let words = |set: &mut dyn Iterator<Item = usize>| -> usize {
-        set.map(|i| graph.entries[i].words).sum()
-    };
-    outln!(
-        "the selection holds {} of the record's {} entries, {} of its {} words",
-        graph.held.len(),
-        graph.entries.len(),
-        words(&mut graph.held.iter().copied()),
-        words(&mut (0..graph.entries.len()))
-    );
-    if !touched.is_empty() {
-        outln!(
-            "the work touches the Components {}",
-            touched.iter().cloned().collect::<Vec<_>>().join(", ")
-        );
-    }
-    if let Some((citation, _, has_section, taken)) = &audit {
-        if *has_section {
-            let noun = if *taken == 1 { "seed" } else { "seeds" };
-            outln!("{citation}: {taken} {noun} from its section \"{DECIDED_SECTION}\"");
-        } else {
-            outln!("{citation}: no section \"{DECIDED_SECTION}\", so no seed from it");
-        }
+    for line in scope.summary(whole) {
+        outln!("{line}");
     }
     if since.is_some() {
         let noun = if changed.len() == 1 {
@@ -257,7 +177,7 @@ pub(super) fn write(
             names.join("; ")
         );
     }
-    for line in notices(&whole, &graph, &plan.above, bound_left) {
+    for line in notices(whole, &graph, &plan.above, bound_left) {
         outln!("{line}");
     }
     outln!(
@@ -268,40 +188,6 @@ pub(super) fn write(
         dir.display()
     );
     Ok(ExitCode::SUCCESS)
-}
-
-/// The entries `named` names, by index, each a reference of the record, written with or without
-/// backticks and the whitespace around them, or `Err` refusing the first that names none, as
-/// `what`.
-pub(super) fn named_entries(
-    named: &[String],
-    what: &str,
-    index: &BTreeMap<String, usize>,
-    anchors: &Anchors,
-    manifest: &Manifest,
-) -> Result<BTreeSet<usize>, String> {
-    let mut out = BTreeSet::new();
-    for given in named {
-        let reference = given.trim().trim_matches('`');
-        let found = match crate::model::table::candidate(reference, anchors) {
-            Candidate::Reference { .. } => index.get(reference),
-            _ => None,
-        };
-        match found {
-            Some(&i) => {
-                out.insert(i);
-            }
-            None => {
-                return Err(format!(
-                    "the {what} {reference} names no entry of the record: give the reference of a \
-                     design entry or of another entry `{} show` prints, a goal at an intake. \
-                     Nothing was written.",
-                    manifest.command()
-                ))
-            }
-        }
-    }
-    Ok(out)
 }
 
 /// The notices of a run whose whole record is `whole`, whose selection is `graph`, and whose groups
@@ -383,21 +269,6 @@ pub(super) fn subject_of(message: &str) -> String {
         .join(" ")
 }
 
-/// The entries `references` names that are seeds of a design audit: each that is an entry of the
-/// record of the role `unit`, a design entry or an entry of a declared register, by index. A
-/// reference that names no entry of the record, the checker's finding, gives none.
-pub(super) fn decided_seeds(
-    graph: &Graph,
-    index: &BTreeMap<String, usize>,
-    references: &[String],
-) -> BTreeSet<usize> {
-    references
-        .iter()
-        .filter_map(|r| index.get(r.as_str()).copied())
-        .filter(|&i| graph.entries[i].role == Role::Unit)
-        .collect()
-}
-
 /// The entries whose own file is one of `paths`, by index: an entry's file alone is compared,
 /// never code, per `design@query@record-is-every-register-entry`.
 pub(super) fn changed_entries(graph: &Graph, paths: &[PathBuf]) -> BTreeSet<usize> {
@@ -409,69 +280,6 @@ pub(super) fn changed_entries(graph: &Graph, paths: &[PathBuf]) -> BTreeSet<usiz
         .filter(|(_, e)| paths.contains(&e.record.site.file))
         .map(|(i, _)| i)
         .collect()
-}
-
-/// The level and the text of a heading, or `None` for any other observation.
-pub(super) fn heading(what: &Observation) -> Option<(u8, &str)> {
-    match what {
-        Observation::Heading { level, text } => Some((*level, text.trim())),
-        _ => None,
-    }
-}
-
-/// The citation of the plan document whose `README.md` is `rel`, project-relative, or whose
-/// directory is: an entry of `spec`, a spec of the plans directory or a slice, or of `milestone`;
-/// `None` for any other path.
-pub(super) fn plan_citation(entities: &Entities, rel: &Path) -> Option<String> {
-    let readme = rel.join("README.md");
-    [SPEC_REGISTER, MILESTONE_REGISTER]
-        .into_iter()
-        .find_map(|register| {
-            entities
-                .of_kind(&Kind::new(register))
-                .into_iter()
-                .find(|(_, _, sites)| {
-                    sites
-                        .first()
-                        .is_some_and(|s| s.file == rel || s.file == readme)
-                })
-                .map(|(anchor, id, _)| format!("{register}@{anchor}@{id}"))
-        })
-}
-
-/// Every reference the section "What is already decided" of `doc` writes, in the order written,
-/// as `spelled` writes it, or `None` where `doc` holds no level-two heading of that title.
-///
-/// The section runs from its heading to the next heading of level two or one, so its own
-/// subsections are in it. A span that is no reference of the project's kinds is left out; whether
-/// a reference names an entry is the caller's to ask.
-pub(super) fn decided_references(doc: &Document, anchors: &Anchors) -> Option<Vec<String>> {
-    let start = doc
-        .observations
-        .iter()
-        .find(|l| heading(&l.what) == Some((2, DECIDED_SECTION)))?
-        .line;
-    let end = doc
-        .observations
-        .iter()
-        .filter(|l| l.line > start)
-        .find(|l| heading(&l.what).is_some_and(|(level, _)| level <= 2))
-        .map_or(u32::MAX, |l| l.line);
-    Some(
-        doc.observations
-            .iter()
-            .filter(|l| l.line > start && l.line < end)
-            .filter_map(|l| match &l.what {
-                Observation::Span(span) => match crate::model::table::candidate(span, anchors) {
-                    Candidate::Reference { kind, anchor, id } => {
-                        Some(crate::model::table::spelled(kind.name(), anchor, id))
-                    }
-                    _ => None,
-                },
-                _ => None,
-            })
-            .collect(),
-    )
 }
 
 /// One entry whole, as `entries.md` gives it: a line `=== <reference>  <site>`, followed by

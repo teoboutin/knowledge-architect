@@ -1000,13 +1000,13 @@ fn worklist_since_a_revision_git_cannot_resolve_stops_with_git_s_reason() {
 /// the selection out of `write`, which no mutation of the present code brings back. A plan
 /// document with no such section gives no seed, and the run says so. A plan document is named by
 /// its directory or by its README.md, a slice's included. Mutations checked, in
-/// `write` of `path@query@src/worklist/write.rs`: `seeds.extend(&taken);` made `let _ = &taken;`, which
+/// `scope` of `path@query@src/worklist/scope.rs`: `seeds.extend(&taken);` made `let _ = &taken;`, which
 /// takes no seed; the refusal `let Some((citation, rel)) = found else {` given the citation
-/// `spec@plans@x` for any path; and `if *has_section {` made `if true {`; each caught. A harvested
+/// `spec@plans@x` for any path; and, in `summary`, `if *has_section {` made `if true {`; each caught. A harvested
 /// slice is refused, given by its directory or its README.md; mutation checked: the refusal's
 /// condition `frozen_file(manifest, rel)` made `false`, caught. The count takes the singular for
 /// one seed, the slice's, and the plural for two, the spec's, and for none, a spec whose section
-/// cites only a goal; mutations checked, in `write`: `if *taken == 1 { "seed" }` made
+/// cites only a goal; mutations checked, in `summary`: `if *taken == 1 { "seed" }` made
 /// `if *taken == 0 { "seed" }`, and made `if *taken <= 1 { "seed" }`; each caught.
 #[test]
 fn worklist_seeds_from_takes_the_decided_section_s_design_and_declared_entries() {
@@ -1165,9 +1165,9 @@ fn worklist_seeds_from_takes_the_decided_section_s_design_and_declared_entries()
 /// The claim: `--out` refuses, with exit 2 and nothing written, a file of the work and a plan
 /// document whose path holds a line break, which `work.txt`, one item per line, cannot list. The
 /// project is a copy whose own directory's name holds one. Mutations checked, in
-/// `path@query@src/worklist/write.rs` and `path@query@src/worklist/inputs.rs`: in `write`,
-/// `refuse_a_line_break("the file of the work", &real)?;` removed, and
-/// `refuse_a_line_break("--seeds-from", &real)?;` removed; in `refuse_a_line_break`,
+/// `path@query@src/worklist/inputs.rs` and `path@query@src/worklist/scope.rs`: in `read_work`,
+/// `refuse_a_line_break("the file of the work", &real, WORK_FILE)?;` removed; in `scope`,
+/// `refuse_a_line_break("--seeds-from", &real, WORK_FILE)?;` removed; in `refuse_a_line_break`,
 /// `.contains(['\n', '\r'])` made `.contains(['\r'])`; each caught.
 ///
 /// Windows refuses the name, per `design@knowledge-architect@platform-skips`.
@@ -1226,7 +1226,7 @@ fn worklist_refuses_a_directory_inside_a_project_found_through_a_link() {
 }
 
 /// The claim: a seed is taken in backticks, as a reference is written in a document. Mutation
-/// checked: in `named_entries` of `path@query@src/worklist/write.rs`,
+/// checked: in `named_entries` of `path@query@src/worklist/scope.rs`,
 /// `let reference = given.trim_matches('`');` made `let reference = given.as_str();`, which
 /// refuses the seed as naming no entry; caught.
 #[test]
