@@ -64,19 +64,22 @@ A finding is cited by its id and its file's stem, in the form
    finding recurs across sessions is evidence: say how many times. Give each cluster, and each
    finding left alone, an id in the grammar of an entry id: the search's subjects.
 4. **Search the record with the received files as the work.** One search covers every file
-   received together. Run it, the saved workflow
-   `knowledge-architect-record-search`, as the description of
-   `agent@knowledge-architect-record-searcher` says, with each received file in its `work`, each id
-   of point 3 in its `subjects`, as its `seeds` the design heads and goals the findings name, or
-   none, and as its `components` the Components whose text the findings name, since an intake plans
-   no file: they decide the principles in scope and the declared registers read whole. A proposed
-   fix on a subject the files did not raise runs the search again, with the fix as its `work`, before its outcome is
-   decided or put to the owner.
+   received together. Run it by the steps below, with each received file as its work, each id of
+   point 3 as a subject, as its seeds the design heads and goals the findings name, or none, and a
+   `--component` per Component whose text the findings name, since an intake plans no file: they
+   decide the principles in scope and the declared registers read whole. The seeds are the findings'
+   own citations, so the seed review contests none. Give the seed reviewer, beside the received
+   files, the clusters of point 3 written into a file of your scratch space: it reads the clusters,
+   and opens a received file only where a cluster leaves a doubt. A proposed fix on a subject the files did not
+   raise runs the search again, with the fix as its work, before its outcome is decided or put to
+   the owner.
+
+   {{fragment:record-search-steps.md}}
 %% The searcher is `design@agent-skills@one-record-searcher`, its clusters
 %% `design@query@cluster-rooted-at-a-subject`, and its verdicts at an intake
 %% `design@agent-skills@verdict-report`.
 
-   Read the verdict files the search's check writes, one per subject, as that description says,
+   Read the verdict files the search's check writes, one per subject, as the steps above say,
    the agents you hand them to being those of
    `skill@knowledge-architect-retrospective-intake@intake-subagents`, and act on each verdict by
    its action:

@@ -348,8 +348,8 @@ given, `--seed <ref>`, `--pull-in <ref>`, `--planned <path>`, `--component <name
 `--since`, per `design@query@since-marks-changed-entries`, and `--seeds-from`, per
 `design@query@seeds-from-the-plan-s-decided-section`, and prints the selection's size, per
 `design@query@seeded-selection`. Two more modes: `--titles <dir>` writes the title listing the
-seed review reads, per `design@agent-skills@seed-review`, one file, or, where the whole listing
-exceeds the bound less the work's words, one per search unit that holds an entry; `--left-out <dir>` prints, from the snapshot alone, the entries of the whole record
+seed review reads, per `design@agent-skills@seed-review`, one file whatever its size, its
+selection computed by the function `--out` calls on the same inputs; `--left-out <dir>` prints, from the snapshot alone, the entries of the whole record
 the search's selection did not hold, per
 `design@agent-skills@verdicts-reach-the-conformance-review`.
 It is a writer, so it refuses over an incomplete model, per `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`,

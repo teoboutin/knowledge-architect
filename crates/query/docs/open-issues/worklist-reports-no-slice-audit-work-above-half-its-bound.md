@@ -5,7 +5,7 @@ kind: todo
 
 ## Summary
 
-`klarch worklist` prints the word count of the work under `--titles` and `--out`, and compares it
+`klarch worklist` prints the word count of the work under `--out`, and compares it
 with nothing but its bound of 40000 words. A work above 20000 words at a slice's design audit, which
 `issue@agent-skills@a-slice-audit-s-work-may-stay-above-half-the-worklist-bound` watches, is
 reported by nothing.
@@ -14,7 +14,7 @@ reported by nothing.
 
 ### What
 
-`path@query@src/worklist/write.rs` and `path@query@src/worklist/titles.rs` print "the work holds
+`path@query@src/worklist/write.rs` prints "the work holds
 <n> words, which leaves <m> of the <bound>-word bound". No notice names a work above half the bound.
 
 ### Why it matters

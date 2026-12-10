@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-124 entries
+122 entries
 
 | kind | title |
 | --- | --- |
@@ -66,7 +66,6 @@
 | design | [The first test for a losing alternative admits every rival of a head that earned its place as an interface](the-first-test-for-a-losing-alternative-admits-every-rival-of-an-interface-head.md) |
 | design | [A retrospective intake handles many unrelated findings at once, so its grounding may still load one session beyond one reading](the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session.md) |
 | design | [The labels head and the primer give two answers for a label that reaches a branch's commit messages](the-labels-head-and-the-primer-differ-on-a-label-in-a-branch-s-messages.md) |
-| design | [The record searcher's description carries the search's procedure into every session's agent list](the-record-searcher-s-description-carries-the-search-s-procedure-into-every-session.md) |
 | design | [The restatement rule names no reader, so a document for readers outside the repository reads two ways under it](the-restatement-rule-names-no-reader-scope.md) |
 | design | [The installed review names neither of two questions of meaning that a passing check leaves open](the-review-does-not-ask-whether-items-are-cited-where-they-bear.md) |
 | design | [The seed review leaves outside the selection entries that bear on the work, and no entry collects the misses](the-seed-review-leaves-out-entries-that-bear-on-the-work.md) |
@@ -115,7 +114,6 @@
 | todo | [No check reports a lens of the agentic-workflow axis whose second agent found nothing the first did not](no-check-reports-a-duplicated-workflow-lens-whose-other-agents-found-nothing.md) |
 | todo | [No installed procedure says how a survey of prior art runs, which the owner takes in](no-installed-procedure-runs-a-survey-of-prior-art.md) |
 | todo | [No test runs the audit workflows' logic: the counts they report as exact are untested](no-test-runs-a-saved-workflow-s-logic.md) |
-| todo | [No test runs the body of the record search's workflow: its round loop, its report writer and its outputs are untested](no-test-runs-the-record-search-workflow-s-body.md) |
 | todo | [No tool assembles an intake's analyses from its drafts, which the owner takes in](no-tool-assembles-an-intake-s-analyses.md) |
 | todo | [A project cannot change one instruction of an installed skill](patching-an-installed-skill.md) |
 | todo | [The agentic-workflow audit's cluster, merge and repair agents read the admission standard by a pointer](the-agentic-workflow-audit-s-repair-agents-read-the-admission-standard-by-a-pointer.md) |

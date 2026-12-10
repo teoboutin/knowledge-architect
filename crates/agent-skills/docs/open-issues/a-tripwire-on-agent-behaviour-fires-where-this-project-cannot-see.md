@@ -77,8 +77,9 @@ A design discussion about how the tripwires of the shipped skills are watched, r
 word. An incoming retrospective file is analysed under
 `skill@knowledge-architect-retrospective-intake`, with what this repository's
 `skill@klarch-retrospective-intake` adds, and the seed review of the installed intake's search
-reads every tripwire's firing clause against the file, and pulls in a tripwire it meets, which a
-searcher then reads whole.
+reads the firing clause of every tripwire its selection does not hold against the file, and names
+a tripwire it meets, which a searcher then reads whole, as it reads each tripwire the selection
+holds.
 That search reads only what the file carries. The shape the owner is considering,
 in their words: "add re-entry points 'when receiving retrospectives' to tripwires that look at agent
 behaviors under the workflow, and to record the watched behaviors in the shipped retrospective skill

@@ -6,8 +6,8 @@ kind: design
 ## Summary
 
 A dispatched agent holds no `Workflow` tool, so an agent that owes a record search, such as one
-carrying a spec's design audit, runs the saved workflow's steps by hand, as the searcher's
-description tells it. In one session this was 32 searchers dispatched by the agent itself. The
+carrying a spec's design audit, dispatches the searchers by hand, as the steps of the search tell
+it. In one session this was 32 searchers dispatched by the agent itself. The
 session that dispatched the agent could have run the workflow, where it holds the tool and its
 opt-in. Whether a session should keep the
 search, or the agent hand it back, is not decided.
@@ -16,9 +16,10 @@ search, or the agent hand it back, is not decided.
 
 ### What
 
-- The line, in the description of `agent@knowledge-architect-record-searcher`: "A session that
-  cannot run the workflow, inside an agent, which holds no `Workflow` tool, where the permission mode
-  refuses the run, or without an opt-in for that tool, ... dispatches its steps by hand", per
+- The line, in the steps of the search that the design, plan-execution and retrospective-intake
+  skills state: "Where you cannot run the saved workflow: inside an agent, which holds no `Workflow`
+  tool; ... Then dispatch at step 4 one `agent@knowledge-architect-record-searcher` per agent
+  directory yourself", per
   `design@agent-skills@fallback-dispatch-line`, which measured once that a general-purpose subagent
   holds no `Workflow` tool.
 - The instance: this repository's session on the dev profile and CI, 2026-12-02, W4 of its workflow
@@ -26,7 +27,7 @@ search, or the agent hand it back, is not decided.
   audit, point 2 of `skill@knowledge-architect-plan-execution@working-a-slice`, and dispatched the search's
   32 searchers by hand. The search ran, and the work went on to its implementation; the cost was
   the agent's steps and context. Not measured: its tokens or time against a run of the workflow by the session.
-- The file's proposal: the searcher's description says that a dispatched agent returns to the
+- The file's proposal: the text that states the search says that a dispatched agent returns to the
   session for the search instead of dispatching it by hand; one instruction added, one removed.
 - The rivals:
   - the file's return to the session. The agent's piece then comes back unfinished, a new piece the
@@ -51,8 +52,8 @@ dispatched by hand inside an agent, with its cost measured.
 ### Why it matters
 
 A search dispatched by hand inside an agent spends that agent's context on dozens of dispatches the
-saved workflow carries in one run, and moves the check of the reports into the agent, against
-`design@agent-skills@search-runs-a-saved-workflow`, where the workflow carries the steps. It bears on
+saved workflow carries in one run, against `design@agent-skills@search-runs-a-saved-workflow`, where
+the workflow carries the searchers' dispatch. It bears on
 `goal@tasks-a-tool-does-better-are-the-tool-s`.
 
 ### What would close it

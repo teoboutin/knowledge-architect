@@ -555,11 +555,10 @@ choices whose option space genuinely is closed and consequence-free.
    **Once the shapes settle, and before any thread closes, a record
    search runs, with the draft as its work.** It reads a selection of
    the record: every goal; the principles in the scope of the
-   Components the planned files touch; each seed, those you give and
-   those its seed review adds after reading the titles of the record,
-   with the entries that cite it and those it cites, and the
-   `rejected` entries, issues and tripwires attached to the design
-   heads among them; each entry the seed review pulls in; and every
+   Components the planned files touch; each seed, with the entries
+   that cite it and those it cites, and the `rejected` entries, issues
+   and tripwires attached to the design heads among them; each
+   pull-in, alone; and every
    entry of a declared register whose `search-whole-for` names a
    Component the planned files touch. The draft is
    the draft of the document that will carry the deliberation, in the
@@ -620,26 +619,23 @@ choices whose option space genuinely is closed and consequence-free.
    search grades `trigger-met`, because the bounded work changes its
    code, stays open: the bounded path does not owe the split.
 
-   Run the search, the saved workflow
-   `knowledge-architect-record-search`, as the description of
-   `agent@knowledge-architect-record-searcher` says, with the draft as
-   its `work`, each thread's slug in its `subjects`, as its `planned`
-   the files of the project the draft says the work will change or
-   create, and as its `seeds` the decisions read so far that the
-   problem and the shapes rest on or may change, never a goal: a goal
-   is graded whole by a goal agent whatever the seeds, and an entry
-   citing a seed is never `unrelated`, so a goal seed puts every
-   selected entry citing it in `generated-lines.md`, and into the
-   outcomes the round after the search states. Keep the directory the
-   workflow returns as `search` until the review before the merge:
-   the design-conformance reviewer reads there what the search left
-   out.
+   Run the search by the steps below, with the draft as its work,
+   each thread's slug as a subject, as its planned files the files of
+   the project the draft says the work will change or create, and as
+   its seeds the decisions read so far that the problem and the
+   shapes rest on or may change, never a goal: a goal is graded whole
+   by a goal agent whatever the seeds, and an entry citing a seed is
+   never `unrelated`, so a goal seed puts every selected entry citing
+   it in `generated-lines.md`, and into the outcomes the round after
+   the search states.
+
+   {{fragment:record-search-steps.md}}
+
 %% Each verdict names the threads it is against, so a goal that constrains a shape is named with
 %% that shape: `design@agent-skills@searcher-grades-goals`. Goals stay no seed, per
 %% `design@agent-skills@seeds-name-decisions`.
    `{{command}} show <kind>@<anchor>@<id>` reads any other entry the
-   question bears on. Act on the verdict files the search writes as
-   that description says, each verdict by its action:
+   question bears on. Act on each verdict by its action:
 
    - `respect`: the shapes keep within the quoted sentence;
    - `check-reversal`: `skill@knowledge-architect-decision-recording@reversal-check`,

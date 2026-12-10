@@ -1488,50 +1488,82 @@ fn the_title_listing_gives_each_issue_s_trigger_and_re_entry_point_and_each_firi
     );
 }
 
-/// The claim: the listing is one file where it holds at most the bound's words, exactly the bound
-/// included, and one file per search unit above it, each under the planned files and the
-/// Components touched; it holds no goal; and within a unit a head comes first, then the issues,
-/// then the tripwires. Mutations checked, each caught: in `listings`, `if words(&whole) <= bound {`
-/// made `if true {`, and made `if words(&whole) < bound {`; in `by_unit`,
-/// `.filter(|&i| graph.entries[i].role != Role::Goal)` made `.filter(|_| true)`, which lists the
-/// goal; and `order.sort_by_key(|&i| graph.entries[i].role);` made `order.sort_by_key(|&i| i);`,
-/// which lists the tripwire before the issues.
+/// The claim: over the project of `crate::selection::tests`, the listing numbers the seeds; it
+/// gives each entry the search reads its title and the numbers of the seeds that select it, two
+/// where two do, and `in scope` for a principle the Components select; it lists every other entry
+/// apart; a goal is listed as a seed alone; and within a search unit the heads come first, then
+/// the principles, the `rejected` entries, the issues and the tripwires. Mutations checked, each
+/// caught: in `listing`, `.filter(|&&seed| seed != i)` made `.filter(|_| true)`, which marks a seed
+/// by its own number; `&|i| !read(i),` made `&|_| true,`, which lists a read entry twice; and the
+/// push of `in scope` removed; in `section`, `graph.entries[i].role != Role::Goal && held(i)` made
+/// `held(i)`, which lists the goal, and `order.sort_by_key(|&i| graph.entries[i].role);` made
+/// `order.sort_by_key(|&i| i);`; and in `select` of `path@query@src/selection.rs`,
+/// `through.entry(i).or_default().insert(seed);` made
+/// `through.entry(i).or_insert_with(|| [seed].into());`, which names the first seed alone.
 #[test]
-fn the_title_listing_is_cut_by_search_unit_above_the_bound() {
-    let g = titled_graph();
-    let planned = [PathBuf::from("docs/design.md")];
-    let touched: BTreeSet<String> = ["a-project".to_string()].into();
-    let one = super::titles::listings(&g, &planned, &touched, 10_000);
-    assert_eq!(one.len(), 1);
-    assert_eq!(one[0].0, "titles.md");
-    assert!(one[0].1.starts_with(
-        "# The titles of the record\n\nThe planned files:\n\n- docs/design.md\n\n\
-         The Components the work touches: a-project.\n\n## a-project\n\n"
-    ));
-    assert!(one[0]
-        .1
-        .contains("## notes\n\n- rule@notes@a-rule  A rule\n"));
-    let cut = super::titles::listings(&g, &planned, &touched, 20);
-    let names: Vec<&str> = cut.iter().map(|(n, _)| n.as_str()).collect();
-    assert_eq!(names, ["titles-a-project.md", "titles-notes.md"]);
-    assert!(cut[1]
-        .1
-        .starts_with("# The titles of notes\n\nThe planned files:\n\n- docs/design.md\n\n"));
-    assert!(!cut[0].1.contains("rule@notes@a-rule"));
-    assert!(!one[0].1.contains("goal@"), "{}", one[0].1);
-    let at = |text: &str, reference: &str| text.find(reference).expect(reference);
-    let text = &one[0].1;
-    assert!(at(text, "- design@a-project@a-head") < at(text, "- issue@a-project@by-subsection"));
-    assert!(at(text, "- issue@a-project@by-subsection") < at(text, "- tripwire@a-project@a-wire"));
-    let exact = text.split_whitespace().count();
-    assert_eq!(
-        super::titles::listings(&g, &planned, &touched, exact).len(),
-        1
+fn the_title_listing_marks_what_each_seed_selects() {
+    let g = crate::selection::tests::project();
+    let seeds = [
+        "goal@a-goal",
+        "design@a-project@head-a",
+        "design@a-project@head-b",
+    ];
+    let selected = crate::selection::tests::selected(&g, &seeds, &[], &[]);
+    let scope = Scope {
+        seeds: (0..g.entries.len())
+            .filter(|&i| seeds.contains(&g.entries[i].reference().as_str()))
+            .collect(),
+        pull_ins: BTreeSet::new(),
+        planned: vec![PathBuf::from("docs/design.md")],
+        touched: ["a-project".to_string()].into(),
+        audit: None,
+        selected,
+    };
+    let text = super::titles::listing(&g, &scope);
+    let (opening, lists) = text.split_once("## The seeds\n\n").expect("the seeds");
+    assert!(
+        opening.starts_with(
+            "# The titles of the record\n\nThe planned files:\n\n- docs/design.md\n\n\
+             The Components the work touches: a-project.\n\n"
+        ),
+        "{opening}"
     );
     assert_eq!(
-        super::titles::listings(&g, &planned, &touched, exact - 1).len(),
-        2
+        lists,
+        "1. design@a-project@head-a  Head a  [2]\n\
+         2. design@a-project@head-b  Head b  [1]\n\
+         3. goal@a-goal  A goal  [in scope]\n\n\
+         ## The entries the search reads\n\n\
+         ### a-project\n\n\
+         - design@a-project@head-c  Head c  [2]\n\
+         - principle@every-component  Everywhere  [in scope]\n\
+         - rejected@a-project@lost-shape  A lost shape  [1, 2]\n\
+         - tripwire@a-project@on-a  Guarding `design@a-project@head-a`  [1, 2]\n\n\
+         ### outer\n\n\
+         - issue@outer@on-b  An issue  [1, 2]\n\n\
+         ## The entries the search does not read\n\n\
+         ### a-project\n\n\
+         - design@a-project@head-d  Head d\n\
+         - principle@of-inner  Of inner\n\
+         - principle@of-other  Of other\n\
+         - issue@a-project@on-d  An issue\n\n\
+         ### notes\n\n\
+         - rule@notes@a-rule  A rule\n\
+         - rule@notes@another-rule  Another rule\n\n"
     );
+    // A goal that is no seed is listed nowhere, though every search reads it.
+    let no_goal = Scope {
+        seeds: scope
+            .seeds
+            .iter()
+            .copied()
+            .filter(|&i| g.entries[i].role != Role::Goal)
+            .collect(),
+        selected: crate::selection::tests::selected(&g, &seeds[1..], &[], &[]),
+        ..scope
+    };
+    let text = super::titles::listing(&g, &no_goal);
+    assert!(!text.contains("goal@"), "{text}");
 }
 
 /// The claim: a subject's notice weighs the whole subject, wherever the selection holds one of its

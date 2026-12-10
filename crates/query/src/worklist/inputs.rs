@@ -1,7 +1,7 @@
-//! The inputs `--out` and `--titles` both take, and the refusals both apply before they write:
-//! the output directory, the planned files and the Components the work touches, and the files of
-//! the work with the words they take from the bound. Both writing modes apply the same refusals,
-//! so a change to one is read once for both, here, apart from the `--out` writer of
+//! The paths a writing mode is given, and the refusals it applies to them before it writes: the
+//! output directory, and the planned files with the Components the work touches, which `--out` and
+//! `--titles` both take; and the files of the work with the words they take from the bound, which
+//! `--out` alone takes. They are apart from the `--out` writer of
 //! `path@query@src/worklist/write.rs`, which changes for reasons of its own.
 
 use super::format::WORK_FILE;

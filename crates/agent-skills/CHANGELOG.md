@@ -50,9 +50,6 @@ Versions with no category and no class: 0.1.0.
   later commit of the branch that names the round, so no record needs a history edit to be placed.
 - Workflow, patch: the mapping of a thread to the entries it gave names each entry by its reference,
   or by its bare slug while the tree does not hold the entry yet.
-- Workflow, patch: the record search's saved workflow no longer returns `statement`; its `meta`
-  description and the searcher's description, read before the run, state that the session edits
-  nothing in the tree while the search runs.
 - Workflow, patch: a plan document states an interface its work decides, such as a command line, its
   flags or an output format, as text in the decided design; only a snippet of code is labelled as an
   illustration of a shape.
@@ -255,17 +252,19 @@ Versions with no category and no class: 0.1.0.
   so a test that needs a tool fails where the tool is missing rather than skips; the command needs
   the gates library at 0.10.0 or later. A project may bring its own workflow to it.
 - Workflow, patch: the record search, at a design grounding, a design audit and a retrospective
-  intake, reads a selection of the record rather than the whole of it: its saved workflow writes
-  the title listing with `worklist --titles`, dispatches a new agent, the seed reviewer, once per
-  listing, which reads every title but the goals', every trigger and firing clause, and each
-  re-entry point an issue states under a `### Re-entry` or `### Re-entry point` subsection or in a
-  paragraph that names it, against the work, and returns seeds to add and entries to pull in, then
-  runs `worklist --out` with them; where `--out` refuses a seed or a pull-in that a seed reviewer
-  alone chose and that names no entry, the workflow drops it, runs `--out` again and names the drop
-  in `notices`, so a `refusal` it returns names an argument of the session's own. Its `args` gain `planned`, the files the work will change or
-  create, and, at an intake, `components`, the Components the received findings name; it writes
-  under `scratch` into `titles/`, `seed-review-<n>/` and `search/`, and returns `search`, the
-  directory of the work list, which the session keeps until the review before the merge. A thread
+  intake, reads a selection of the record rather than the whole of it, by steps the design,
+  plan-execution and retrospective-intake skills state alike: the session writes the title listing
+  with `worklist --titles` and dispatches one new agent, the seed reviewer, which reads every title
+  but the goals', every trigger and firing clause, and each re-entry point an issue states under a
+  `### Re-entry` or `### Re-entry point` subsection or in a paragraph that names it, against the
+  work, opening no entry, and returns the seeds it doubts and the entries the search misses; the
+  session makes each such entry a pull-in, read alone, or a seed where the work changes it, writes
+  the work list with `worklist --out`, runs the saved workflow `knowledge-architect-record-search`,
+  whose one step dispatches the searchers, its `args` being `search`, the directory `--out` wrote,
+  `agents`, the agent directories to dispatch, and `findings`, the check's lines for each agent sent
+  back, writes each report the searchers return, and runs `worklist --verify` itself, sending a
+  failing report back at most twice. The session edits nothing in the tree from the title listing
+  until that check passes, and keeps the directories it wrote until the review before the merge. A thread
   opened after the search gets a search whose whole selection is graded against the thread.
 - Workflow, patch: the design-conformance reviewer runs `worklist --left-out` on the search's
   directory its brief names, reads the entries the search left out, and labels a finding on one of

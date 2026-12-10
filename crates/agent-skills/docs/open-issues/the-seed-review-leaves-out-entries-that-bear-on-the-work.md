@@ -6,7 +6,7 @@ kind: design
 ## Summary
 
 Six retrospective workflow files of this repository, of 2026-12-05 and 2026-12-06, report eleven
-entries that bore on the work, lay outside the record search's selection, and were not pulled in by
+entries that bore on the work, lay outside the record search's selection, and were not named by
 the seed review; reviewers found each after the work existed.
 `design@agent-skills@search-reads-a-selection` names the label "left out by the search" that recurs
 on direction changes as what reopens it, and `design@agent-skills@seed-review` judges the seed
@@ -57,7 +57,7 @@ repository's intake of seventy-nine received files:
 Two kinds of miss, as the files tell them, not established for the other three files: a title that
 states the rule of a head's first member, or its subject, and not the member or the premise the work
 met (six-issue-fixes, plan-documents-thinning); and a title or a re-entry point the listing showed,
-which the seed reviewer did not pull in (consumer-interface-and-thread-slug).
+which the seed reviewer did not name (consumer-interface-and-thread-slug).
 
 The denominator, from the same intake: five workflow files of this repository whose searches read a
 selection report no missed entry, 2026-12-05-knowledge-architect-split-reach-rule-klarch-workflow,

@@ -49,7 +49,7 @@ that puts it to the owner names one: it stops the part of the slice point 2 says
    milestone's `README.md` entire, then the slice's `README.md`, and the items of a
    `deliberation.md` that either cites where a shape's argument is needed. The issues and the
    tripwires, of every anchor, reach the audit through its search, whose seed review reads every
-   trigger and every firing clause.
+   trigger, every re-entry point and every firing clause.
 %% The fit lines, one per entry given a verdict other than `unrelated`: a judgement that an entry
 %% bears on nothing is the claim a later reader cannot check without it, and an entry that did bear
 %% and was dismissed is the failure the search exists to prevent. The rival, no record of such an
@@ -63,17 +63,21 @@ that puts it to the owner names one: it stops the part of the slice point 2 says
    a tripwire whose firing condition, or a `deferred` issue whose trigger, the planned code meets, and an issue of any kind the slice's code touches, closes, makes worse or depends on. A cause of the milestone document's premortem whose firing condition the planned
    code meets bears on it too: read it in the milestone document, since no register holds it before
    the harvest. Run the
-   record search, the saved workflow `knowledge-architect-record-search`, as the
-   description of `agent@knowledge-architect-record-searcher` says, with `work` the milestone's
-   `README.md` and the slice's `README.md`, and no other file, `subjects` `slice-audit`,
-   `seedsFrom` the slice's `README.md`, `planned` the files of the project that the slice's Builds
-   name, the files its work will change or create, and `since` the commit that last changed the slice's
-   `README.md`, `git log -1 --format=%H -- <slice>/README.md`; for a spec, `work` and `seedsFrom`
-   the spec's `README.md`, `subjects` `spec-audit`, `planned` the files of the project that its
-   steps' Builds name, and `since` the commit that last changed it. `deliberation.md`, `search/` and `transcripts/` are never the
-   search's work: the decided design carries every condition the search checks. `seedsFrom` takes as
-   seeds the design entries and the declared-register entries the `README.md`'s section "What is already
-   decided" cites. The search's check writes, beside the verdict file of its subject, `gaps.md`, each verdict other than `constrains` and
+   record search by the steps below, with as its work the milestone's `README.md` and the slice's
+   `README.md`, and no other file, the subject `slice-audit`, `--seeds-from` the slice's
+   `README.md`, as its planned files the files of the project that the slice's Builds name, the
+   files its work will change or create, and `--since` the commit that last changed the slice's
+   `README.md`, `git log -1 --format=%H -- <slice>/README.md`; for a spec, as its work and
+   `--seeds-from` the spec's `README.md`, the subject `spec-audit`, as its planned files the files of
+   the project that its steps' Builds name, and `--since` the commit that last changed it.
+   `deliberation.md`, `search/` and `transcripts/` are never the search's work: the decided design
+   carries every condition the search checks. `--seeds-from` takes as seeds the design entries and
+   the declared-register entries the `README.md`'s section "What is already decided" cites, so a
+   seed the seed review doubts is a gap of that section, sorted as the other gaps below.
+
+   {{fragment:record-search-steps.md}}
+
+   The search's check writes, beside the verdict file of its subject, `gaps.md`, each verdict other than `constrains` and
    `unrelated`, with its entry's text: read it, and sort each verdict into the sorts below as a gap;
    a `constrains` verdict is a fit. A gap whose entry `gaps.md` marks `changed-since` is on an entry
    the spec's design could not have read in its current text, since its file changed after the

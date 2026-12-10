@@ -1,25 +1,34 @@
 //! `worklist --titles`: the title listing the seed review reads before `--out`, per
 //! `design@agent-skills@seed-review`.
 //!
-//! The listing holds what a title shows of every entry of the record but the goals, which the goal
-//! agents grade whole at every search: the title of each design head, principle, `rejected` entry
-//! and entry of a declared register; each issue's title with its trigger and its re-entry point,
-//! which a title does not show; and each tripwire's title with its firing clause. It counts
-//! against the bound as an agent's reading does, less the words of the work each seed reviewer
-//! reads beside it: above it, the listing is cut by search unit, one file per unit, so that one
-//! seed reviewer per file reads it.
+//! The listing gives the one seed reviewer what it judges on, since it opens no entry: what the
+//! search already reads, so that it contests a seed, and what the search leaves out, so that it
+//! names an entry that bears on the work.
+//!
+//! - **The seeds**, numbered, each with its title.
+//! - **The entries the search reads**, each with its title and, in brackets, the numbers of the
+//!   seeds that select it, and `in scope` where the work's Components select it whatever the seeds:
+//!   an entry whose bracket holds one number is what the search loses with that seed. A title, not
+//!   a slug alone, because the reviewer names which of them still bear on the work once the seed
+//!   is dropped.
+//! - **The entries it does not read**, each with its title and what a title does not show: an
+//!   issue's trigger and re-entry point, and a tripwire's firing clause.
+//!
+//! The goals are in none of the last two, since the goal agents grade each goal at every search.
+//! The selection is the one `--out` computes from the same seeds, by the same function, so the
+//! listing never calls read an entry the work list leaves out.
 
-use super::inputs::{output_dir, read_work, touched, work_load};
-use crate::graph::{self, Entry, Graph, Role};
+use super::inputs::output_dir;
+use super::scope::{scope, Record, Scope, ScopeAsked};
+use crate::graph::{Entry, Graph, Role};
 use crate::model::slashed;
-use crate::model::table::{Anchors, Entities};
 use crate::output::outln;
 use crate::Manifest;
-use std::collections::{BTreeMap, BTreeSet};
-use std::path::{Path, PathBuf};
+use std::collections::BTreeMap;
+use std::path::Path;
 use std::process::ExitCode;
 
-/// The listing, where it holds no more words than the bound.
+/// The listing.
 pub(super) const TITLES_FILE: &str = "titles.md";
 
 /// The issue subsection that holds its trigger, at level three.
@@ -33,135 +42,148 @@ const RE_ENTRY_PARAGRAPH: &str = "Re-entry point:";
 /// The opening of a tripwire's firing clause.
 const FIRES_WHEN: &str = "**Fires when:**";
 
-/// What `WorklistMode::Titles` asks, borrowed.
-pub(super) struct TitlesAsked<'a> {
-    pub(super) dir: &'a Path,
-    pub(super) bound: usize,
-    pub(super) work: &'a [PathBuf],
-    pub(super) planned: &'a [PathBuf],
-    pub(super) components: &'a [String],
-}
-
 /// Write the title listing into `dir`, per `WorklistMode::Titles`.
 ///
 /// Every refusal comes before the first write, as `--out`'s do: an incomplete model, a `dir` the
-/// walk would read or that holds anything, a Component named that is none, a planned file outside
-/// the project or whose path holds a line break, and a file of the work it cannot read or whose
-/// path holds a line break.
+/// walk would read or that holds anything, and those of [`scope`], which `--out` applies too.
 pub(super) fn titles(
     manifest: &Manifest,
-    asked: &TitlesAsked,
+    dir: &Path,
+    asked: &ScopeAsked,
     checker: &[&Path],
 ) -> Result<ExitCode, String> {
-    let TitlesAsked {
-        dir,
-        bound,
-        work,
-        planned,
-        components,
-    } = *asked;
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
     crate::model::foundation::complete_working_tree(manifest, &model)?;
     let (dir, root) = output_dir(manifest, dir)?;
-    let (planned, touched) = touched(manifest, &root, planned, components, TITLES_FILE)?;
-    // Each seed reviewer reads the work beside its listing, so the work's words come out of the
-    // bound the listing is cut by, as they come out of every agent's bound under `--out`.
-    let (work_paths, work_words, bound_left) = work_load(&read_work(work)?, bound);
-    let anchors = Anchors::of(manifest, model.listing());
-    let entities = Entities::build(&model, &anchors);
-    let graph = graph::graph(&model, &anchors, &entities);
-    let files = listings(&graph, &planned, &touched, bound_left);
+    let record = Record::of(manifest, &model);
+    let scope = scope(manifest, &root, &record, asked, TITLES_FILE)?;
+    let text = listing(&record.graph, &scope);
     std::fs::create_dir_all(&dir)
         .map_err(|e| format!("{}: {e}. Nothing was written.", dir.display()))?;
-    for (name, text) in &files {
-        let path = dir.join(name);
-        std::fs::write(&path, text).map_err(|e| format!("{}: {e}", path.display()))?;
+    let path = dir.join(TITLES_FILE);
+    std::fs::write(&path, &text).map_err(|e| format!("{}: {e}", path.display()))?;
+    for line in scope.summary(&record.graph) {
+        outln!("{line}");
     }
-    if !work_paths.is_empty() {
-        outln!("the work holds {work_words} words, which leaves {bound_left} of the {bound}-word bound");
-    }
-    if files.len() > 1 {
-        let whole: usize = files.iter().map(|(_, t)| words(t)).sum();
-        outln!(
-            "the listing holds about {whole} words, above the {bound_left}-word bound the work \
-             leaves: one listing per search unit"
-        );
-    }
-    for (name, text) in &files {
-        outln!("{}  {} words", dir.join(name).display(), words(text));
-    }
+    outln!(
+        "{}  {} words",
+        path.display(),
+        text.split_whitespace().count()
+    );
     Ok(ExitCode::SUCCESS)
 }
 
-fn words(text: &str) -> usize {
-    text.split_whitespace().count()
-}
-
-/// The files of the listing, each its name and its text: `titles.md` where the whole listing holds
-/// at most `bound` words, or else one `titles-<search unit>.md` per search unit that holds an entry
-/// of the listing, each under the same opening lines, which name the planned files and the
-/// Components the work touches.
-pub(super) fn listings(
-    graph: &Graph,
-    planned: &[PathBuf],
-    touched: &BTreeSet<String>,
-    bound: usize,
-) -> Vec<(String, String)> {
-    let mut opening = String::new();
-    if !planned.is_empty() {
-        opening.push_str("The planned files:\n\n");
-        for file in planned {
-            opening.push_str(&format!("- {}\n", slashed(file)));
+/// The text of the listing, as the module's documentation states it, under the planned files and
+/// the Components the work touches. A section with nothing to hold is left out.
+pub(super) fn listing(graph: &Graph, scope: &Scope) -> String {
+    let mut out = String::from("# The titles of the record\n\n");
+    if !scope.planned.is_empty() {
+        out.push_str("The planned files:\n\n");
+        for file in &scope.planned {
+            out.push_str(&format!("- {}\n", slashed(file)));
         }
-        opening.push('\n');
+        out.push('\n');
     }
-    if !touched.is_empty() {
-        opening.push_str(&format!(
+    if !scope.touched.is_empty() {
+        out.push_str(&format!(
             "The Components the work touches: {}.\n\n",
-            touched.iter().cloned().collect::<Vec<_>>().join(", ")
+            scope.touched.iter().cloned().collect::<Vec<_>>().join(", ")
         ));
     }
-    let units = by_unit(graph);
-    let whole: String = std::iter::once(format!("# The titles of the record\n\n{opening}"))
-        .chain(
-            units
-                .iter()
-                .map(|(unit, text)| format!("## {unit}\n\n{text}\n")),
-        )
-        .collect();
-    if words(&whole) <= bound {
-        return vec![(TITLES_FILE.to_string(), whole)];
-    }
-    units
-        .iter()
-        .map(|(unit, text)| {
-            (
-                format!("titles-{unit}.md"),
-                format!("# The titles of {unit}\n\n{opening}## {unit}\n\n{text}\n"),
-            )
-        })
-        .collect()
-}
-
-/// The listing of each search unit that holds an entry of it, by name: every entry but the goals,
-/// a head or an entry of a declared register first, then the principles, the `rejected` entries,
-/// the issues and the tripwires, each role in the graph's order.
-fn by_unit(graph: &Graph) -> BTreeMap<String, String> {
-    let mut order: Vec<usize> = (0..graph.entries.len())
-        .filter(|&i| graph.entries[i].role != Role::Goal)
-        .collect();
-    order.sort_by_key(|&i| graph.entries[i].role);
-    let mut out: BTreeMap<String, String> = BTreeMap::new();
-    for i in order {
+    let numbers: BTreeMap<usize, usize> = scope.seeds.iter().copied().zip(1..).collect();
+    // The seeds that select `i`, but `i` itself, then `in scope`, in brackets; empty where neither
+    // does, as for a seed no other seed selects.
+    let selected_by = |i: usize| -> String {
+        let mut by: Vec<String> = scope
+            .selected
+            .through
+            .get(&i)
+            .into_iter()
+            .flatten()
+            .filter(|&&seed| seed != i)
+            .map(|seed| numbers[seed].to_string())
+            .collect();
+        if scope.selected.in_scope.contains(&i) {
+            by.push("in scope".to_string());
+        }
+        if by.is_empty() {
+            String::new()
+        } else {
+            format!("  [{}]", by.join(", "))
+        }
+    };
+    let titled = |i: usize| -> String {
         let entry = &graph.entries[i];
-        out.entry(entry.unit.clone())
-            .or_default()
-            .push_str(&line(entry));
+        format!(
+            "{}  {}{}\n",
+            entry.reference(),
+            entry.record.title,
+            selected_by(i)
+        )
+    };
+    out.push_str(
+        "In the first two lists below, the brackets after a title hold the numbers of the seeds \
+         that select the entry, other than itself, and `in scope` where the Components the work \
+         touches select it whatever the seeds. An entry whose brackets hold one number alone leaves \
+         the search with that seed.\n\n",
+    );
+    if !numbers.is_empty() {
+        out.push_str("## The seeds\n\n");
+        for (&i, n) in &numbers {
+            out.push_str(&format!("{n}. {}", titled(i)));
+        }
+        out.push('\n');
     }
+    let read = |i: usize| scope.selected.graded.contains(&i);
+    section(
+        &mut out,
+        graph,
+        "## The entries the search reads",
+        &|i| read(i) && !numbers.contains_key(&i),
+        &|i| format!("- {}", titled(i)),
+    );
+    section(
+        &mut out,
+        graph,
+        "## The entries the search does not read",
+        &|i| !read(i),
+        &|i| line(&graph.entries[i]),
+    );
     out
 }
 
-/// One entry of the listing: `- <reference>  <title>`, then, indented under it, an issue's trigger
+/// Append to `out` the section `heading`: the entries `held` admits, but the goals, by search unit,
+/// each as `written` gives it; a head or an entry of a declared register first, then the
+/// principles, the `rejected` entries, the issues and the tripwires, each role in the graph's
+/// order. Nothing is appended where it holds no entry.
+fn section(
+    out: &mut String,
+    graph: &Graph,
+    heading: &str,
+    held: &dyn Fn(usize) -> bool,
+    written: &dyn Fn(usize) -> String,
+) {
+    let mut order: Vec<usize> = (0..graph.entries.len())
+        .filter(|&i| graph.entries[i].role != Role::Goal && held(i))
+        .collect();
+    order.sort_by_key(|&i| graph.entries[i].role);
+    let mut units: BTreeMap<&str, String> = BTreeMap::new();
+    for i in order {
+        units
+            .entry(&graph.entries[i].unit)
+            .or_default()
+            .push_str(&written(i));
+    }
+    if units.is_empty() {
+        return;
+    }
+    out.push_str(&format!("{heading}\n\n"));
+    for (unit, text) in units {
+        out.push_str(&format!("### {unit}\n\n{text}\n"));
+    }
+}
+
+/// One entry the search does not read: `- <reference>  <title>`, then, indented under it, an issue's trigger
 /// and re-entry point and a tripwire's firing clause, each where the entry states it.
 pub(super) fn line(entry: &Entry) -> String {
     let mut out = format!("- {}  {}\n", entry.reference(), entry.record.title);

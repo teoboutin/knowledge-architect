@@ -130,9 +130,10 @@ tripwire standard, deleted by the commit "[plans] The spec of the tripwire stand
 has landed", keeps the counts and names the 8, and the judgements per firing were not kept.
 Condition 2
 is the cost of watching: a tripwire whose evidence no reading occasion holds is read at every
-merge for nothing; a received retrospective file counts, since the intake's seed review reads
-every tripwire's firing clause against it, and the intake's search reads whole each tripwire it
-meets, per `design@agent-skills@seed-review`. Condition 3 removes the clause that counts what the decision instructs, which can fire
+merge for nothing; a received retrospective file counts, since the intake's search reads whole
+each tripwire its selection holds, and its seed review reads against the file the firing clause of
+every other tripwire and names each it meets, which the search then reads whole, per
+`design@agent-skills@seed-review`. Condition 3 removes the clause that counts what the decision instructs, which can fire
 only on the decision working: the three false alarms of the 49 firings. Condition 4 removes the
 number written to make a clause specific, which fires on noise or never: thaum's `t-event-payload`
 fired five times, the last three only moving its own bound, inside the noise of its instrument.

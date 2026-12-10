@@ -76,9 +76,7 @@ and are judged again by their verifiers); an output whose form a command checks 
 through `klarch worklist --verify`; the transcript extraction at a plan's assembly, whose lines a
 command, `klarch transcript show`, writes, which fixes their form); an occasion most work meets (a merge, a development
 checkpoint); and a step of a saved workflow that runs a command, which its script cannot run (the
-agents of the record search's workflow that run `klarch worklist --out` and `--verify`, per
-`design@agent-skills@workflow-runs-the-worklist` and `design@agent-skills@report-loop-in-the-workflow`, and the preflight of an audit axis's workflow,
-which runs the checker's commands). An output verified by a session other than its author is no such property: under
+preflight of an audit axis's workflow, which runs the checker's commands). An output verified by a session other than its author is no such property: under
 `design@agent-skills@at-least-one-independent-verification` every returned conclusion is, so it
 would admit any dispatch, and a cross-check stage of the record search's workflow lost on it,
 `rejected@agent-skills@verdicts-verified-in-the-workflow`. Any other "always dispatch X" is a size claim in disguise.

@@ -126,7 +126,7 @@ finding gets one id in each file, each naming the other, since the two files may
   session's work, which the record search of its grounding had not returned? For each, in words:
   the entry, the work, what found it, and why the search missed it: a searcher graded it
   `unrelated`, it was recorded after the search ran, it bore on a part of the work added after
-  the search, or it was outside the search's selection and its seed review did not pull it in, as
+  the search, or it was outside the search's selection and its seed review did not name it, as
   a review's label "left out by the search" marks it.
 - For each branch merged in this session before the retrospective: the review rounds it went
   through before its merge, each dispatch of one or more reviewers counted once, the commits that

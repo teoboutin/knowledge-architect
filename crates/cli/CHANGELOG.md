@@ -85,8 +85,8 @@ Versions with no category and no class: 0.1.0.
   outside the selection is given by its title line; it prints the selection's size against the
   whole record's, and its snapshot
   lists the planned files, the Components named, the seeds, the pull-ins and the selection.
-  `worklist --titles <dir>` writes the title listing a seed review reads, cut by search unit above
-  the bound less the words of the `--work` files, and `worklist --left-out <dir>` prints the entries a
+  `worklist --titles <dir>` writes the title listing a seed review reads, in one file whatever its
+  size, with the entries `--out` would select from the same options, and `worklist --left-out <dir>` prints the entries a
   search's selection did not hold. `worklist --verify` marks the line of a seed `(seed)` and that of
   a pull-in `(pull-in)` in `generated-lines.md` and `fit-lines.md`.
 - New features, minor: `init` writes the principles home of the root, docs/principles.md, with a
