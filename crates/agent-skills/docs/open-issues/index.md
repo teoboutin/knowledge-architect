@@ -106,7 +106,7 @@
 | todo | [A target project whose goal is judged in use collects no feedback from that use](a-target-project-collects-no-feedback-from-use.md) |
 | todo | [Rules of the installed text that no head argues, each given its argument or refused, on one branch](agent-skills-heads-owing-an-argument-on-one-branch.md) |
 | todo | [The project audit has three axes, and the other axes the owner named have none](audit-axes-beyond-the-design-record.md) |
-| todo | [Only the design and setup skills state what they expect of the owner](expectation-sets-for-the-installed-skills.md) |
+| todo | [Only the design, setup and review skills state what they expect of the owner](expectation-sets-for-the-installed-skills.md) |
 | todo | [How parallel work is partitioned among agents, who commits and how the parts are merged, is not designed](how-parallel-work-is-partitioned-among-agents.md) |
 | todo | [Improving performance has no installed activity, nor a benchmark procedure](improving-performance-has-no-activity.md) |
 | todo | [Installed instructions assume pull requests and continuous integration](installed-text-assumes-pull-requests-and-ci.md) |
