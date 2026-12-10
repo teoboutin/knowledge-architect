@@ -242,24 +242,23 @@ words on average, and one search of 2026-12 packed the record into 26 agents. Th
 search's seeds read 12 to 17% of the record's words over those searches and over the 16 searches of
 thaum from 2026-11-03 that recorded an outcome. The selection over the whole record: the owner ranked
 the rework that a later review's catch of a miss costs below the cost of reading the whole record at
-every search, which no goal ranks. The owner reported that work significantly against the design
-should only rarely happen, more rarely still at a critical scale, most misses being small mistakes
-with low impact. The scripts of these counts, each naming the corpus it reads, are in the message
+every search, which no goal ranks. The scripts of these counts, each naming the corpus it reads, are in the message
 of the commit "[agent-skills, query, model, check, testing, knowledge-architect, plans] The harvest of the scoped record search: the selection, the seed review, the principles and the `**Relies on:**` list recorded"; `klarch worklist --out` prints each search's selection against the
 whole record, in entries and words, and labels "left out by the search" that recur on direction
 changes in the review records reopen the decision. The nearest rival, the whole record at every
 search, is `rejected@agent-skills@whole-record-search`.
 
-The misses were weighed once against that ranking: six of the eleven workflow files of this
-repository of 2026-12-05 and 2026-12-06 that read a selection report eleven entries that bore on
-the work, lay outside the selection and were not named by the seed review, each caught by a later
-review, one of them forcing a thread to be rebuilt. Against them, the whole record would have graded
-1,662 entries where the search of the commit "[agent-skills, query, cli] The record search is run
-by the session, with one seed reviewer and a workflow of one step" graded 298, at every design
-discussion and audit. The selection stays: the session ranked the rework of those misses, caught by
-reviews, below that reading, which no goal ranks. Two kinds of miss recur in those files: a title
-that states the rule of a head's first member or its subject, not the member or the premise the
-work met; and a title or a re-entry point the listing showed that the reviewer did not name.
+The misses that ranking accepts are measured. Six of the eleven workflow files of this repository
+of 2026-12-05 and 2026-12-06 that read a selection report eleven entries that bore on the work, lay
+outside the selection and were not named by the seed review; a later review caught each, and one
+forced a thread to be rebuilt. The issue entry that listed them is deleted by the commit "[review]
+Repairs of the review of the branch", which holds it in its parent. Against them stands the size
+`klarch worklist --out` prints: the search of the commit "[agent-skills, query, cli] The record
+search is run by the session, with one seed reviewer and a workflow of one step" held 298 of the
+record's 1,662 entries, which the whole record would grade at every design discussion and audit.
+Two kinds of miss recur in those files: a title that states the rule of a head's first member or
+its subject, not the member or the premise the work met; and a title or a re-entry point the
+listing showed that the reviewer did not name.
 
 **Relies on:**
 

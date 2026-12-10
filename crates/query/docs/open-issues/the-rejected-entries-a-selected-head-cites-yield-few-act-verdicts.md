@@ -49,8 +49,8 @@ attaches to a selected head.
 Under `goal@agents-work-without-drift` the search's cost follows the work's scope, and
 `design@query@seeded-selection` attaches these entries to every selected head that cites one: a
 kind of neighbour that yields 3 act verdicts in 985 graded at the design searches, and 4 in 525 at
-the audits, costs every search its words. The session ranked the reading of these entries above
-the act verdicts their removal would lose, on their small size, which no goal ranks; the
+the audits, costs every search its words. The session ranked the act verdicts their removal would
+lose above the words they cost, on their small size, which no goal ranks; the
 neighbouring issues, which cost nine times their words, are a larger share of the same question.
 
 ### What would close it
