@@ -33,8 +33,10 @@ of the entry's text in `shown.md`, from its `===` line to its `referenced at:` l
 | design | neighbouring tripwire | 101 | 1 | 19,137 | 0.9% |
 | audit | neighbouring `rejected` entry | 525 | 4 | 54,683 | 5.4% |
 
-Every act verdict on a neighbouring `rejected` entry was `new-argument-needed`. The scripts, an
-assumption to rebuild where the run files are gone: read each run file's `args.scratch`, take
+Every act verdict on a neighbouring `rejected` entry was `new-argument-needed`. The scripts,
+`neighw.py` and `r5.py`, are kept in the message of the commit "[agent-skills, query, cli] The
+record search is run by the session, with one seed reviewer and a workflow of one step"; where the
+run files are gone, rebuild them on this assumption: read each run file's `args.scratch`, take
 `search/shown.md` for the seed, pull-in and text of each entry, and each
 `search/agent-*/report.md` line for its verdict and action.
 
